@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Student.Dashboard.TileChannelsText" xml:space="preserve"><value>تابع الدروس والتحديثات والنقاشات في قنواتك.</value></data>
+  <data name="Student.Dashboard.Curiosity" xml:space="preserve"><value>شويّة فضول بتفتحلك عالم من الاحتمالات.</value></data>
+  <data name="Student.Dashboard.TileTourText" xml:space="preserve"><value>تجوّل بين الصفوف والمكتبة والمختبر.</value></data>
+  <data name="Student.Dashboard.Quote" xml:space="preserve"><value>كل مفهوم جديد، خطوة أقرب لأحلامك.</value></data>
+  <data name="Student.Dashboard.SearchPlaceholder" xml:space="preserve"><value>ابحث عن دروس، مواضيع أو أسئلة</value></data>
+  <data name="Student.Dashboard.Ready" xml:space="preserve"><value>جاهز لاكتشاف إشي جديد اليوم؟</value></data>
+  <data name="Student.Dashboard.TileLabsText" xml:space="preserve"><value>غيّر متغيّر، واكتشف النتيجة.</value></data>
+  <data name="Student.Dashboard.TileExchangeText" xml:space="preserve"><value>خلّي كتبك وأدواتك تفيد غيرك.</value></data>
+  <data name="Student.Dashboard.NoEnrollments" xml:space="preserve"><value>لا توجد تسجيلات مدرسية نشطة.</value></data>
+  <data name="Student.Dashboard.TileLessonsText" xml:space="preserve"><value>اختَر موضوعك وكمّل تعلّمك.</value></data>
+  <data name="Student.Dashboard.NoChannels" xml:space="preserve"><value>لا توجد قنوات نشطة متاحة.</value></data>
+  <data name="Student.Dashboard.SearchLabel" xml:space="preserve"><value>ابحث في المحتوى التعليمي</value></data>
+  <data name="Student.Dashboard.UpcomingTasks" xml:space="preserve"><value>المهام والواجبات القادمة</value></data>
+  <data name="Student.Dashboard.NoMeetings" xml:space="preserve"><value>لا توجد اجتماعات قادمة.</value></data>
+  <data name="Student.Dashboard.NoAchievements" xml:space="preserve"><value>لم تُكتسب إنجازات بعد.</value></data>
+  <data name="Student.Dashboard.NoNotifications" xml:space="preserve"><value>لا توجد إشعارات جديدة.</value></data>
+  <data name="Student.Dashboard.NoTasks" xml:space="preserve"><value>لا توجد واجبات قادمة.</value></data>
+  <data name="Student.Dashboard.SearchHeading" xml:space="preserve"><value>شو حاب تتعلّم اليوم؟</value></data>
+  <data name="Student.Dashboard.UpcomingMeetingsLabel" xml:space="preserve"><value>الاجتماعات القادمة</value></data>
+  <data name="Student.Dashboard.TileTour" xml:space="preserve"><value>المدرسة الافتراضية</value></data>
+  <data name="Student.Dashboard.StartLearning" xml:space="preserve"><value>ابدأ التعلّم الآن</value></data>
+  <data name="Student.Dashboard.QuizAttemptsInline" xml:space="preserve"><value>محاولات الاختبار:</value></data>
+  <data name="Student.Dashboard.EducationalChannels" xml:space="preserve"><value>القنوات التعليمية</value></data>
+  <data name="Student.Dashboard.QuizAttempts" xml:space="preserve"><value>محاولات الاختبار</value></data>
+  <data name="Nav.ExamResults" xml:space="preserve"><value>نتائج الامتحانات</value></data>
+  <data name="Student.Dashboard.YourProgress" xml:space="preserve"><value>تقدّمك التعليمي</value></data>
+  <data name="Student.Dashboard.StatsLabel" xml:space="preserve"><value>إحصاءات تعلّمك</value></data>
+  <data name="Student.Dashboard.CompletedTopicsInline" xml:space="preserve"><value>مواضيع مكتملة:</value></data>
+  <data name="Student.Dashboard.UpcomingMeetingsStat" xml:space="preserve"><value>اجتماعات قادمة</value></data>
+  <data name="Student.Dashboard.ContinueLearning" xml:space="preserve"><value>متابعة التعلّم</value></data>
+  <data name="Student.Dashboard.PublishedTimetable" xml:space="preserve"><value>الجدول المنشور</value></data>
+  <data name="Student.Dashboard.QuizResult" xml:space="preserve"><value>نتيجة الاختبار</value></data>
+  <data name="Student.Dashboard.CompletedTopics" xml:space="preserve"><value>مواضيع مكتملة</value></data>
+  <data name="Student.Dashboard.Destinations" xml:space="preserve"><value>وجهات التعلّم</value></data>
+  <data name="Student.Dashboard.ClassesAndChannels" xml:space="preserve"><value>صفوفك وقنواتك</value></data>
+  <data name="Shell.AllNotifications" xml:space="preserve"><value>كل الإشعارات</value></data>
+  <data name="Student.Dashboard.Title" xml:space="preserve"><value>لوحة الطالب</value></data>
+  <data name="Student.Dashboard.TileExchange" xml:space="preserve"><value>تبادل الكتب</value></data>
+  <data name="Student.Dashboard.YourMeetings" xml:space="preserve"><value>اجتماعاتك</value></data>
+  <data name="Student.Dashboard.TileLabs" xml:space="preserve"><value>المختبرات</value></data>
+  <data name="Nav.Achievements" xml:space="preserve"><value>الإنجازات</value></data>
+  <data name="Shell.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="Common.ViewAll" xml:space="preserve"><value>عرض الكل</value></data>
+  <data name="Student.Dashboard.Welcome" xml:space="preserve"><value>مرحبًا،</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>العودة</value></data>
+  <data name="Student.Dashboard.Explore" xml:space="preserve"><value>استكشف</value></data>
+  <data name="Student.Dashboard.TileLessons" xml:space="preserve"><value>الدروس</value></data>
+  <data name="Nav.MyChannels" xml:space="preserve"><value>قنواتي</value></data>
+  <data name="Student.Dashboard.MyClasses" xml:space="preserve"><value>صفوفي</value></data>
+  <data name="Common.Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Student.Topic.forces" xml:space="preserve"><value>القوى وقوانين نيوتن</value></data>
+  <data name="Student.Topic.energy" xml:space="preserve"><value>الطاقة والشغل</value></data>
+  <data name="Student.Topic.waves" xml:space="preserve"><value>الموجات والصوت</value></data>
+  <data name="Student.Topic.circuits" xml:space="preserve"><value>الدوائر الكهربائية</value></data>
+  <data name="Student.Subject.physics" xml:space="preserve"><value>الفيزياء</value></data>
+  <data name="Student.Level.primary" xml:space="preserve"><value>أساسي</value></data>
+  <data name="Student.Level.secondary" xml:space="preserve"><value>ثانوي</value></data>
+  <data name="Student.Level.university" xml:space="preserve"><value>جامعي</value></data>
+  <data name="Student.Dashboard.ProgressPercent" xml:space="preserve"><value>أنجزت {0}% من هذا الدرس</value></data>
+  <data name="Student.Dashboard.NextAvailable" xml:space="preserve"><value>درسك التالي المتاح</value></data>
+  <data name="Student.Dashboard.ContinueLesson" xml:space="preserve"><value>متابعة الدرس</value></data>
+  <data name="Student.Dashboard.StartLesson" xml:space="preserve"><value>ابدأ الدرس</value></data>
+  <data name="Student.Dashboard.AllDoneTitle" xml:space="preserve"><value>أنهيت كل الدروس المتاحة</value></data>
+  <data name="Student.Dashboard.AllDoneText" xml:space="preserve"><value>راجع أي موضوع من قائمة الدروس.</value></data>
+</root>

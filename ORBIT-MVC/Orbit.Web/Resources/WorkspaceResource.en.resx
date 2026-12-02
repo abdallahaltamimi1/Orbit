@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Student.Dashboard.TileChannelsText" xml:space="preserve"><value>Follow lessons, updates and discussions in your channels.</value></data>
+  <data name="Student.Dashboard.Curiosity" xml:space="preserve"><value>A little curiosity opens a world of possibilities.</value></data>
+  <data name="Student.Dashboard.TileTourText" xml:space="preserve"><value>Walk through the classrooms, library and lab.</value></data>
+  <data name="Student.Dashboard.Quote" xml:space="preserve"><value>Every new idea is a step closer to your dreams.</value></data>
+  <data name="Student.Dashboard.SearchPlaceholder" xml:space="preserve"><value>Search lessons, topics or questions</value></data>
+  <data name="Student.Dashboard.Ready" xml:space="preserve"><value>Ready to discover something new today?</value></data>
+  <data name="Student.Dashboard.TileLabsText" xml:space="preserve"><value>Change a variable and see the result.</value></data>
+  <data name="Student.Dashboard.TileExchangeText" xml:space="preserve"><value>Let your books and tools help someone else.</value></data>
+  <data name="Student.Dashboard.NoEnrollments" xml:space="preserve"><value>No active school enrollments.</value></data>
+  <data name="Student.Dashboard.TileLessonsText" xml:space="preserve"><value>Pick a topic and keep learning.</value></data>
+  <data name="Student.Dashboard.NoChannels" xml:space="preserve"><value>No active channels available.</value></data>
+  <data name="Student.Dashboard.SearchLabel" xml:space="preserve"><value>Search learning content</value></data>
+  <data name="Student.Dashboard.UpcomingTasks" xml:space="preserve"><value>Upcoming tasks and assignments</value></data>
+  <data name="Student.Dashboard.NoMeetings" xml:space="preserve"><value>No upcoming meetings.</value></data>
+  <data name="Student.Dashboard.NoAchievements" xml:space="preserve"><value>No achievements earned yet.</value></data>
+  <data name="Student.Dashboard.NoNotifications" xml:space="preserve"><value>No new notifications.</value></data>
+  <data name="Student.Dashboard.NoTasks" xml:space="preserve"><value>No upcoming assignments.</value></data>
+  <data name="Student.Dashboard.SearchHeading" xml:space="preserve"><value>What do you want to learn today?</value></data>
+  <data name="Student.Dashboard.UpcomingMeetingsLabel" xml:space="preserve"><value>Upcoming meetings</value></data>
+  <data name="Student.Dashboard.TileTour" xml:space="preserve"><value>Virtual school</value></data>
+  <data name="Student.Dashboard.StartLearning" xml:space="preserve"><value>Start learning now</value></data>
+  <data name="Student.Dashboard.QuizAttemptsInline" xml:space="preserve"><value>Quiz attempts:</value></data>
+  <data name="Student.Dashboard.EducationalChannels" xml:space="preserve"><value>Educational channels</value></data>
+  <data name="Student.Dashboard.QuizAttempts" xml:space="preserve"><value>Quiz attempts</value></data>
+  <data name="Nav.ExamResults" xml:space="preserve"><value>Exam results</value></data>
+  <data name="Student.Dashboard.YourProgress" xml:space="preserve"><value>Your learning progress</value></data>
+  <data name="Student.Dashboard.StatsLabel" xml:space="preserve"><value>Your learning statistics</value></data>
+  <data name="Student.Dashboard.CompletedTopicsInline" xml:space="preserve"><value>Completed topics:</value></data>
+  <data name="Student.Dashboard.UpcomingMeetingsStat" xml:space="preserve"><value>Upcoming meetings</value></data>
+  <data name="Student.Dashboard.ContinueLearning" xml:space="preserve"><value>Continue learning</value></data>
+  <data name="Student.Dashboard.PublishedTimetable" xml:space="preserve"><value>Published timetable</value></data>
+  <data name="Student.Dashboard.QuizResult" xml:space="preserve"><value>Quiz result</value></data>
+  <data name="Student.Dashboard.CompletedTopics" xml:space="preserve"><value>Completed topics</value></data>
+  <data name="Student.Dashboard.Destinations" xml:space="preserve"><value>Learning destinations</value></data>
+  <data name="Student.Dashboard.ClassesAndChannels" xml:space="preserve"><value>Your classes and channels</value></data>
+  <data name="Shell.AllNotifications" xml:space="preserve"><value>All notifications</value></data>
+  <data name="Student.Dashboard.Title" xml:space="preserve"><value>Student dashboard</value></data>
+  <data name="Student.Dashboard.TileExchange" xml:space="preserve"><value>Book exchange</value></data>
+  <data name="Student.Dashboard.YourMeetings" xml:space="preserve"><value>Your meetings</value></data>
+  <data name="Student.Dashboard.TileLabs" xml:space="preserve"><value>Labs</value></data>
+  <data name="Nav.Achievements" xml:space="preserve"><value>Achievements</value></data>
+  <data name="Shell.Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Common.ViewAll" xml:space="preserve"><value>View all</value></data>
+  <data name="Student.Dashboard.Welcome" xml:space="preserve"><value>Welcome,</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Student.Dashboard.Explore" xml:space="preserve"><value>Explore</value></data>
+  <data name="Student.Dashboard.TileLessons" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Nav.MyChannels" xml:space="preserve"><value>My channels</value></data>
+  <data name="Student.Dashboard.MyClasses" xml:space="preserve"><value>My classes</value></data>
+  <data name="Common.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Student.Topic.forces" xml:space="preserve"><value>Forces and Newton's laws</value></data>
+  <data name="Student.Topic.energy" xml:space="preserve"><value>Energy and work</value></data>
+  <data name="Student.Topic.waves" xml:space="preserve"><value>Waves and sound</value></data>
+  <data name="Student.Topic.circuits" xml:space="preserve"><value>Electric circuits</value></data>
+  <data name="Student.Subject.physics" xml:space="preserve"><value>Physics</value></data>
+  <data name="Student.Level.primary" xml:space="preserve"><value>Primary</value></data>
+  <data name="Student.Level.secondary" xml:space="preserve"><value>Secondary</value></data>
+  <data name="Student.Level.university" xml:space="preserve"><value>University</value></data>
+  <data name="Student.Dashboard.ProgressPercent" xml:space="preserve"><value>{0}% of this lesson done</value></data>
+  <data name="Student.Dashboard.NextAvailable" xml:space="preserve"><value>Your next available lesson</value></data>
+  <data name="Student.Dashboard.ContinueLesson" xml:space="preserve"><value>Continue lesson</value></data>
+  <data name="Student.Dashboard.StartLesson" xml:space="preserve"><value>Start lesson</value></data>
+  <data name="Student.Dashboard.AllDoneTitle" xml:space="preserve"><value>You finished every available lesson</value></data>
+  <data name="Student.Dashboard.AllDoneText" xml:space="preserve"><value>Review any topic from the lesson list.</value></data>
+</root>

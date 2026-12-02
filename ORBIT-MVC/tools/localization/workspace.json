@@ -1,0 +1,258 @@
+{
+  "Student.Dashboard.TileChannelsText": [
+    "تابع الدروس والتحديثات والنقاشات في قنواتك.",
+    "Follow lessons, updates and discussions in your channels."
+  ],
+  "Student.Dashboard.Curiosity": [
+    "شويّة فضول بتفتحلك عالم من الاحتمالات.",
+    "A little curiosity opens a world of possibilities."
+  ],
+  "Student.Dashboard.TileTourText": [
+    "تجوّل بين الصفوف والمكتبة والمختبر.",
+    "Walk through the classrooms, library and lab."
+  ],
+  "Student.Dashboard.Quote": [
+    "كل مفهوم جديد، خطوة أقرب لأحلامك.",
+    "Every new idea is a step closer to your dreams."
+  ],
+  "Student.Dashboard.SearchPlaceholder": [
+    "ابحث عن دروس، مواضيع أو أسئلة",
+    "Search lessons, topics or questions"
+  ],
+  "Student.Dashboard.Ready": [
+    "جاهز لاكتشاف إشي جديد اليوم؟",
+    "Ready to discover something new today?"
+  ],
+  "Student.Dashboard.TileLabsText": [
+    "غيّر متغيّر، واكتشف النتيجة.",
+    "Change a variable and see the result."
+  ],
+  "Student.Dashboard.TileExchangeText": [
+    "خلّي كتبك وأدواتك تفيد غيرك.",
+    "Let your books and tools help someone else."
+  ],
+  "Student.Dashboard.NoEnrollments": [
+    "لا توجد تسجيلات مدرسية نشطة.",
+    "No active school enrollments."
+  ],
+  "Student.Dashboard.TileLessonsText": [
+    "اختَر موضوعك وكمّل تعلّمك.",
+    "Pick a topic and keep learning."
+  ],
+  "Student.Dashboard.NoChannels": [
+    "لا توجد قنوات نشطة متاحة.",
+    "No active channels available."
+  ],
+  "Student.Dashboard.SearchLabel": [
+    "ابحث في المحتوى التعليمي",
+    "Search learning content"
+  ],
+  "Student.Dashboard.UpcomingTasks": [
+    "المهام والواجبات القادمة",
+    "Upcoming tasks and assignments"
+  ],
+  "Student.Dashboard.NoMeetings": [
+    "لا توجد اجتماعات قادمة.",
+    "No upcoming meetings."
+  ],
+  "Student.Dashboard.NoAchievements": [
+    "لم تُكتسب إنجازات بعد.",
+    "No achievements earned yet."
+  ],
+  "Student.Dashboard.NoNotifications": [
+    "لا توجد إشعارات جديدة.",
+    "No new notifications."
+  ],
+  "Student.Dashboard.NoTasks": [
+    "لا توجد واجبات قادمة.",
+    "No upcoming assignments."
+  ],
+  "Student.Dashboard.SearchHeading": [
+    "شو حاب تتعلّم اليوم؟",
+    "What do you want to learn today?"
+  ],
+  "Student.Dashboard.UpcomingMeetingsLabel": [
+    "الاجتماعات القادمة",
+    "Upcoming meetings"
+  ],
+  "Student.Dashboard.TileTour": [
+    "المدرسة الافتراضية",
+    "Virtual school"
+  ],
+  "Student.Dashboard.StartLearning": [
+    "ابدأ التعلّم الآن",
+    "Start learning now"
+  ],
+  "Student.Dashboard.QuizAttemptsInline": [
+    "محاولات الاختبار:",
+    "Quiz attempts:"
+  ],
+  "Student.Dashboard.EducationalChannels": [
+    "القنوات التعليمية",
+    "Educational channels"
+  ],
+  "Student.Dashboard.QuizAttempts": [
+    "محاولات الاختبار",
+    "Quiz attempts"
+  ],
+  "Nav.ExamResults": [
+    "نتائج الامتحانات",
+    "Exam results"
+  ],
+  "Student.Dashboard.YourProgress": [
+    "تقدّمك التعليمي",
+    "Your learning progress"
+  ],
+  "Student.Dashboard.StatsLabel": [
+    "إحصاءات تعلّمك",
+    "Your learning statistics"
+  ],
+  "Student.Dashboard.CompletedTopicsInline": [
+    "مواضيع مكتملة:",
+    "Completed topics:"
+  ],
+  "Student.Dashboard.UpcomingMeetingsStat": [
+    "اجتماعات قادمة",
+    "Upcoming meetings"
+  ],
+  "Student.Dashboard.ContinueLearning": [
+    "متابعة التعلّم",
+    "Continue learning"
+  ],
+  "Student.Dashboard.PublishedTimetable": [
+    "الجدول المنشور",
+    "Published timetable"
+  ],
+  "Student.Dashboard.QuizResult": [
+    "نتيجة الاختبار",
+    "Quiz result"
+  ],
+  "Student.Dashboard.CompletedTopics": [
+    "مواضيع مكتملة",
+    "Completed topics"
+  ],
+  "Student.Dashboard.Destinations": [
+    "وجهات التعلّم",
+    "Learning destinations"
+  ],
+  "Student.Dashboard.ClassesAndChannels": [
+    "صفوفك وقنواتك",
+    "Your classes and channels"
+  ],
+  "Shell.AllNotifications": [
+    "كل الإشعارات",
+    "All notifications"
+  ],
+  "Student.Dashboard.Title": [
+    "لوحة الطالب",
+    "Student dashboard"
+  ],
+  "Student.Dashboard.TileExchange": [
+    "تبادل الكتب",
+    "Book exchange"
+  ],
+  "Student.Dashboard.YourMeetings": [
+    "اجتماعاتك",
+    "Your meetings"
+  ],
+  "Student.Dashboard.TileLabs": [
+    "المختبرات",
+    "Labs"
+  ],
+  "Nav.Achievements": [
+    "الإنجازات",
+    "Achievements"
+  ],
+  "Shell.Notifications": [
+    "الإشعارات",
+    "Notifications"
+  ],
+  "Common.ViewAll": [
+    "عرض الكل",
+    "View all"
+  ],
+  "Student.Dashboard.Welcome": [
+    "مرحبًا،",
+    "Welcome,"
+  ],
+  "Common.Back": [
+    "العودة",
+    "Back"
+  ],
+  "Student.Dashboard.Explore": [
+    "استكشف",
+    "Explore"
+  ],
+  "Student.Dashboard.TileLessons": [
+    "الدروس",
+    "Lessons"
+  ],
+  "Nav.MyChannels": [
+    "قنواتي",
+    "My channels"
+  ],
+  "Student.Dashboard.MyClasses": [
+    "صفوفي",
+    "My classes"
+  ],
+  "Common.Search": [
+    "بحث",
+    "Search"
+  ],
+  "Student.Topic.forces": [
+    "القوى وقوانين نيوتن",
+    "Forces and Newton's laws"
+  ],
+  "Student.Topic.energy": [
+    "الطاقة والشغل",
+    "Energy and work"
+  ],
+  "Student.Topic.waves": [
+    "الموجات والصوت",
+    "Waves and sound"
+  ],
+  "Student.Topic.circuits": [
+    "الدوائر الكهربائية",
+    "Electric circuits"
+  ],
+  "Student.Subject.physics": [
+    "الفيزياء",
+    "Physics"
+  ],
+  "Student.Level.primary": [
+    "أساسي",
+    "Primary"
+  ],
+  "Student.Level.secondary": [
+    "ثانوي",
+    "Secondary"
+  ],
+  "Student.Level.university": [
+    "جامعي",
+    "University"
+  ],
+  "Student.Dashboard.ProgressPercent": [
+    "أنجزت {0}% من هذا الدرس",
+    "{0}% of this lesson done"
+  ],
+  "Student.Dashboard.NextAvailable": [
+    "درسك التالي المتاح",
+    "Your next available lesson"
+  ],
+  "Student.Dashboard.ContinueLesson": [
+    "متابعة الدرس",
+    "Continue lesson"
+  ],
+  "Student.Dashboard.StartLesson": [
+    "ابدأ الدرس",
+    "Start lesson"
+  ],
+  "Student.Dashboard.AllDoneTitle": [
+    "أنهيت كل الدروس المتاحة",
+    "You finished every available lesson"
+  ],
+  "Student.Dashboard.AllDoneText": [
+    "راجع أي موضوع من قائمة الدروس.",
+    "Review any topic from the lesson list."
+  ]
+}

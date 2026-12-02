@@ -1,0 +1,16 @@
+{
+  "Student.Topic.forces": ["القوى وقوانين نيوتن", "Forces and Newton's laws"],
+  "Student.Topic.energy": ["الطاقة والشغل", "Energy and work"],
+  "Student.Topic.waves": ["الموجات والصوت", "Waves and sound"],
+  "Student.Topic.circuits": ["الدوائر الكهربائية", "Electric circuits"],
+  "Student.Subject.physics": ["الفيزياء", "Physics"],
+  "Student.Level.primary": ["أساسي", "Primary"],
+  "Student.Level.secondary": ["ثانوي", "Secondary"],
+  "Student.Level.university": ["جامعي", "University"],
+  "Student.Dashboard.ProgressPercent": ["أنجزت {0}% من هذا الدرس", "{0}% of this lesson done"],
+  "Student.Dashboard.NextAvailable": ["درسك التالي المتاح", "Your next available lesson"],
+  "Student.Dashboard.ContinueLesson": ["متابعة الدرس", "Continue lesson"],
+  "Student.Dashboard.StartLesson": ["ابدأ الدرس", "Start lesson"],
+  "Student.Dashboard.AllDoneTitle": ["أنهيت كل الدروس المتاحة", "You finished every available lesson"],
+  "Student.Dashboard.AllDoneText": ["راجع أي موضوع من قائمة الدروس.", "Review any topic from the lesson list."]
+}

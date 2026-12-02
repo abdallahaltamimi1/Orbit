@@ -72,6 +72,11 @@ public sealed class StudentController(OrbitIdentityContext db, UserManager<Orbit
             .OrderBy(row => row.AwardedAt).Select(row => new { row.Key, row.Xp }).ToListAsync(ct);
         var completedTopics = await db.StudentLearningProgress.AsNoTracking()
             .CountAsync(row => row.UserId == user.Id && row.Understood, ct);
+        // Continue learning comes from the stored per-topic progress (the same rows the learning API writes).
+        var progressRows = await db.StudentLearningProgress.AsNoTracking().Where(row => row.UserId == user.Id)
+            .Select(row => new { row.TopicKey, row.Understood, row.CorrectQuestions, row.UpdatedAt }).ToListAsync(ct);
+        var continueTopic = LearningCatalog.Next(progressRows
+            .Select(row => (row.TopicKey, row.Understood, Orbit.Web.Controllers.StudentLearningRules.ParseCorrect(row.CorrectQuestions).Length, row.UpdatedAt)).ToList());
         var quizAttempts = await db.StudentQuizAttempts.AsNoTracking()
             .CountAsync(row => row.UserId == user.Id, ct);
         var meetings = new List<DashboardMeeting>();
@@ -90,7 +95,7 @@ public sealed class StudentController(OrbitIdentityContext db, UserManager<Orbit
         }
         return View(new DashboardModel(user.DisplayName, enrollments, assignments, channels, notifications,
             meetings, completedTopics, quizAttempts, achievements.Sum(row => row.Xp),
-            achievements.Select(row => row.Key).ToList()));
+            achievements.Select(row => row.Key).ToList(), continueTopic));
     }
 
     [HttpGet("/student-profile/student-profile.html")]
