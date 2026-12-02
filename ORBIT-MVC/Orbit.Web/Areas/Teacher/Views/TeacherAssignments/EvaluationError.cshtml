@@ -1,0 +1,11 @@
+@model string
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "تعذّر حفظ التقييم";
+    var review = Context.Request.Path.Value;
+    if (review is not null) review = review[..review.LastIndexOf('/')];
+}
+<h1>تعذّر حفظ التقييم</h1>
+<p role="alert">@Model</p>
+<p><a href="@review">العودة إلى التقييم</a></p>
+

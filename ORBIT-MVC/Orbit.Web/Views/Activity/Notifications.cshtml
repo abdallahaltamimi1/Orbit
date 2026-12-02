@@ -1,0 +1,36 @@
+@using Orbit.Web.Controllers
+@model ActivityController.NotificationPage
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "الإشعارات";
+    const string root = "/notifications/notifications.html";
+}
+<h1>الإشعارات</h1>
+<p><a href="/account/notification-preferences">تفضيلات الإشعارات</a></p>
+<form method="post" action="/notifications/read-all">
+    @Html.AntiForgeryToken()
+    <button class="btn soft">تحديد الكل كمقروء</button>
+</form>
+@if (Model.Items.Count == 0) { <p>لا توجد إشعارات في هذه الصفحة.</p> }
+<ul class="grid">
+    @foreach (var item in Model.Items)
+    {
+        <li class="card">
+            <p>@item.Message</p>
+            <time datetime="@item.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.CreatedAt).Replace('T',' ')</time> · توقيت عمّان
+            @if (item.ReadAt is null || item.Destination is not null)
+            {
+                <form action="/notifications/@item.Id/read" method="post">
+                    @Html.AntiForgeryToken()
+                    @if (item.ReadAt is null) { <button class="btn soft">تحديد كمقروء</button> }
+                    @if (item.Destination is not null) { <button class="btn" name="open" value="true">فتح</button> }
+                </form>
+            }
+        </li>
+    }
+</ul>
+<nav aria-label="صفحات الإشعارات">
+    @if (Model.Page > 1) { <a href="@root?page=@(Model.Page - 1)">السابقة</a> }
+    @if (Model.HasNext) { <a href="@root?page=@(Model.Page + 1)">التالية</a> }
+</nav>
+

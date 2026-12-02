@@ -1,0 +1,66 @@
+@using Orbit.Web.Controllers
+@using System.Globalization
+@model EducationalAssignmentsController.SubmissionReviewPage
+@{
+    var evaluation = Model.Evaluation;
+    var url = $"/school-channels/{Model.ChannelId}/assignments/{Model.Submission.AssignmentId}/submissions/{Model.Submission.Id}/evaluation";
+    var version = evaluation is null ? "" : Convert.ToHexString(evaluation.Version);
+    var corrected = Model.History.Any(row => row.Audit.Action == "Corrected");
+}
+<section class="card" aria-labelledby="evaluation-title">
+    <h2 id="evaluation-title">تقييم الواجب</h2>
+    @if (TempData["EvaluationMessage"] is string message)
+    {
+        <p role="status">@message</p>
+    }
+    <p>@EducationalAssignmentsController.EvaluationStatus(evaluation?.State, evaluation?.ReleasedAt, corrected)</p>
+    <p>الدرجة القصوى <bdi>@Model.MaximumScore.ToString("0.##")</bdi></p>
+    @if (Model.CanEvaluate)
+    {
+        <form method="post" action="@url">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Version" value="@version" />
+            <p><label>الدرجة <input type="number" name="Score" min="0" max="@Model.MaximumScore.ToString(CultureInfo.InvariantCulture)" step="0.01"
+                value="@evaluation?.Score.ToString(CultureInfo.InvariantCulture)" required /></label></p>
+            <p><label for="evaluation-feedback">الملاحظات</label></p>
+            <p><textarea id="evaluation-feedback" name="Feedback" rows="5" maxlength="4000" required>@evaluation?.Feedback</textarea></p>
+            <button class="btn" name="Operation" value="save">حفظ مسودة التقييم</button>
+        </form>
+        @if (evaluation is { State: "Draft" })
+        {
+            <form method="post" action="@url">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Version" value="@version" />
+                <p><label><input type="checkbox" name="Confirmed" value="true" required /> أؤكد عرض المسودة المحفوظة للطالب</label></p>
+                <button class="btn" name="Operation" value="release">@(evaluation.ReleasedAt.HasValue ? "نشر التصحيح" : "نشر التقييم")</button>
+            </form>
+        }
+    }
+    else
+    {
+        <p>التقييم للقراءة فقط.</p>
+    }
+</section>
+@if (Model.History.Count > 0)
+{
+    <section class="card" aria-labelledby="history-title">
+        <h2 id="history-title">سجل التقييم</h2>
+        @foreach (var revision in Model.History)
+        {
+            var change = revision.Audit;
+            <details style="overflow-wrap:anywhere">
+                <summary>@(change.Action switch { "Created" => "إنشاء", "Edited" => "تعديل المسودة", "Published" => "نشر", _ => "نشر تصحيح" })
+                    · @revision.Actor · <time datetime="@change.OccurredAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(change.OccurredAt).Replace('T',' ')</time> · توقيت عمّان
+                </summary>
+                @if (change.OldState is not null)
+                {
+                    <p>سابقًا · @(change.OldState == "Draft" ? "مسودة" : "منشور") · <bdi>@change.OldScore?.ToString("0.##")</bdi></p>
+                    <p style="white-space:pre-wrap">@change.OldFeedback</p>
+                }
+                <p>بعد التغيير · @(change.NewState == "Draft" ? "مسودة" : "منشور") · <bdi>@change.NewScore.ToString("0.##")</bdi></p>
+                <p style="white-space:pre-wrap">@change.NewFeedback</p>
+            </details>
+        }
+    </section>
+}
+

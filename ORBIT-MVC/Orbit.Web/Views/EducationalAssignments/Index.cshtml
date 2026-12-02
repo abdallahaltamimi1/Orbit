@@ -1,0 +1,40 @@
+@using Orbit.Web.Controllers
+@model EducationalAssignmentsController.AssignmentList
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "الواجبات";
+    var channel = Model.Context;
+    var root = $"/school-channels/{channel.ChannelId}/assignments";
+}
+<p><a href="/school-channels/@channel.ChannelId">@channel.Channel</a></p>
+<h1>الواجبات</h1>
+<p>@channel.Subject · @channel.Year</p>
+@if (channel.Archived) { <p>سنة مؤرشفة · للقراءة فقط</p> }
+@if (channel.Writable && Model.Targets.Count > 0)
+{
+    <details class="card" open="@(Model.Worksheet is not null)">
+        <summary>إنشاء مسودة واجب</summary>
+        <form method="post" action="@root">
+            @Html.AntiForgeryToken()
+            @await Html.PartialAsync("_DraftFields", new EducationalAssignmentsController.DraftFields(null, Model.Targets, [], Model.Worksheet))
+            <button class="btn">حفظ المسودة</button>
+        </form>
+    </details>
+}
+@if (Model.Items.Count == 0) { <p>لا توجد واجبات متاحة.</p> }
+<div class="grid">
+    @foreach (var assignment in Model.Items)
+    {
+        <article class="card">
+            <h2><a href="@root/@assignment.Id">@assignment.Title</a></h2>
+            <p>@(assignment.Status == "Draft" ? "مسودة" : assignment.Status == "Published" ? "منشور" : "مغلق")</p>
+            <p>موعد التسليم <time datetime="@assignment.DueAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(assignment.DueAt).Replace('T', ' ')</time> · توقيت عمّان</p>
+        </article>
+    }
+</div>
+
+
+@if (User.IsInRole("Student"))
+{
+    <p><a class="btn soft" href="@root/submissions/mine">تسليماتي</a></p>
+}

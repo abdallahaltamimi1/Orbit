@@ -1,0 +1,23 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminOverviewController.Dashboard
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "نظرة عامة"; ViewData["AdminPage"] = "Dashboard"; }
+<h1>نظرة عامة</h1><p>أرقام من سجلات المنصة الحالية.</p>
+<div class="platform-grid">
+    <div class="platform-metric"><strong>@Model.Users</strong><span>المستخدمون المسجلون</span></div>
+    <div class="platform-metric"><strong>@Model.Schools</strong><span>كل المدارس</span></div>
+    <div class="platform-metric"><strong>@Model.PendingReviews</strong><span>طلبات موافقة معلقة</span></div>
+    <div class="platform-metric"><strong>@Model.ApprovedSchools</strong><span>مدارس معتمدة</span></div>
+    <div class="platform-metric"><strong>@Model.RejectedSchools</strong><span>مدارس مرفوضة</span></div>
+</div>
+<section class="platform-panel"><h2>إجراءات سريعة</h2><div class="platform-actions"><a href="/admin/school-reviews">مراجعة الطلبات المعلقة</a><a href="/admin/users">إدارة المستخدمين</a><a href="/admin/schools">كل المدارس</a></div></section>
+<section class="platform-panel"><h2>المستخدمون حسب الدور</h2><p>الأعداد تمثل ارتباطات الأدوار؛ قد يظهر الحساب في أكثر من دور.</p>
+    @if (Model.Roles.Count == 0) { <p>لا توجد أدوار مسجلة.</p> }
+    <div class="platform-grid">@foreach (var role in Model.Roles) { <div class="platform-metric"><strong>@role.Count</strong><span>@role.Role</span></div> }</div>
+</section>
+<section class="platform-panel"><h2>أحدث المدارس المسجلة</h2><div class="platform-list">
+    @if (Model.RecentSchools.Count == 0) { <p>لا توجد مدارس مسجلة.</p> }
+    @foreach (var school in Model.RecentSchools) { <article><a href="/admin/schools/@school.Id">@school.Name</a> · @school.Status · @school.CreatedAt.ToString("yyyy-MM-dd")</article> }
+</div></section>
+<section class="platform-panel"><h2>أحدث إجراءات إدارة الحسابات</h2><div class="platform-list">
+    @if (Model.RecentActions.Count == 0) { <p>لا توجد إجراءات مسجلة.</p> }
+    @foreach (var action in Model.RecentActions) { <article>@action.At.ToString("yyyy-MM-dd HH:mm") UTC · @action.Actor: @action.Action لحساب <a href="/admin/users/@action.TargetId">@action.Target</a></article> }
+</div><a href="/admin/audit-logs">عرض السجل</a></section>

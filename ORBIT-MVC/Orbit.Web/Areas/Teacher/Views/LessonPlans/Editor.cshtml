@@ -1,0 +1,45 @@
+@model Orbit.Web.Areas.Teacher.Models.TeacherLearning.LessonPlanEditor
+@{
+    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
+    ViewData["Title"] = Model.Id.HasValue ? "تعديل تحضير" : "تحضير جديد";
+    ViewData["Page"] = "lesson-planner";
+    var action = Model.Id.HasValue ? $"/lesson-planner/{Model.Id}/save" : "/lesson-planner/save";
+}
+@section WorkspaceHead { <link rel="stylesheet" href="/lesson-planner/lesson-planner-mvc.css" /> }
+<div class="lesson-planner-mvc">
+    <header class="planner-head"><div><h1>@ViewData["Title"]</h1><p>احفظ مسودة خاصة أو ضع علامة جاهز للمشاركة لاحقًا.</p></div><a href="/lesson-planner/lesson-planner.html">تحضيراتي</a></header>
+    <form class="planner-card planner-form" method="post" action="@action">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Input.Version" />
+        <label>العنوان <input asp-for="Input.Title" required maxlength="160" /></label>
+        <label>المبحث <input asp-for="Input.Subject" required maxlength="160" /></label>
+        <label>الموضوع <input asp-for="Input.Topic" required maxlength="160" /></label>
+        <label>الصف <input asp-for="Input.GradeLevel" required maxlength="80" /></label>
+        <label>مدة الحصة بالدقائق <input asp-for="Input.DurationMinutes" type="number" required min="10" max="240" /></label>
+        <label>التكليف التدريسي (اختياري)
+            <select asp-for="Input.TeachingAssignmentId">
+                <option value="">تحضير شخصي</option>
+                @if (Model.Input.TeachingAssignmentId.HasValue && Model.Assignments.All(x => x.Id != Model.Input.TeachingAssignmentId))
+                {
+                    <option value="@Model.Input.TeachingAssignmentId">تكليف سابق محفوظ</option>
+                }
+                @foreach (var assignment in Model.Assignments)
+                {
+                    <option value="@assignment.Id">@assignment.Label</option>
+                }
+            </select>
+        </label>
+        <label>الأهداف التعليمية <textarea asp-for="Input.Objectives" required maxlength="4000" rows="4"></textarea></label>
+        <label>استراتيجيات التدريس <textarea asp-for="Input.Strategies" required maxlength="4000" rows="4"></textarea></label>
+        <label>الأنشطة ومحتوى الحصة <textarea asp-for="Input.Activities" required maxlength="8000" rows="7"></textarea></label>
+        <label>المواد والموارد <textarea asp-for="Input.Materials" maxlength="4000" rows="3"></textarea></label>
+        <label>طريقة التقييم <textarea asp-for="Input.Assessment" maxlength="4000" rows="3"></textarea></label>
+        <label>ورقة عمل الطلاب <textarea asp-for="Input.Worksheet" maxlength="8000" rows="5"></textarea></label>
+        <label>نموذج الإجابات (خاص بالمعلم) <textarea asp-for="Input.AnswerKey" maxlength="8000" rows="5"></textarea></label>
+        <label>روابط فيديو المعلم <textarea asp-for="Input.VideoLinks" maxlength="4000" rows="3"></textarea></label>
+        <partial name="~/Areas/Teacher/Views/Shared/_ManualPlannerFields.cshtml" model="Model.Input" />
+        <label>الحالة <select asp-for="Input.Status"><option value="Draft">مسودة خاصة</option><option value="Ready">جاهز</option></select></label>
+        <div class="planner-actions"><button class="btn" type="submit">حفظ التحضير</button><a class="btn soft" href="/lesson-planner/lesson-planner.html">إلغاء</a></div>
+    </form>
+</div>
+<script src="/lesson-planner/lesson-planner-mvc.js" defer></script>

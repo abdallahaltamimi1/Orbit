@@ -1,0 +1,6 @@
+@model string
+@{ Layout = "_AccountLayout"; ViewData["Title"] = "أمان الحساب"; }
+<h1>أمان الحساب</h1>
+<p role="status">@Model</p>
+<p><a href="@(User.Identity?.IsAuthenticated == true ? "/account" : "/login")">@(User.Identity?.IsAuthenticated == true ? "العودة إلى الحساب" : "تسجيل الدخول")</a></p>
+

@@ -1,0 +1,65 @@
+@using Orbit.Web.Data
+@model Orbit.Web.Controllers.SubscriptionsController.SubscriptionDetails
+@{
+    Layout = "~/Views/Account/_AccountLayout.cshtml";
+    ViewData["Title"] = Model.Title;
+    var plan = Model.Entitlement.Plan;
+}
+<h1>@Model.Title</h1>
+<p>الباقة الحالية: <strong>@plan.Name</strong></p>
+@if (Model.IsSchoolTeacher)
+{
+    <p>تُطبّق باقة المدرسة وصلاحيات المعلم التي يحددها مدير المدرسة على عملك ضمن هذه المدرسة.</p>
+}
+@if (Model.Entitlement.ProExpiresAt is DateTimeOffset expires)
+{
+    <p>نهاية الاشتراك المدفوع: <time datetime="@expires.ToString("O")">@expires.ToString("yyyy-MM-dd")</time></p>
+}
+<p>تُعرض الباقة المجانية تلقائيًا إذا انتهى الاشتراك المدفوع.</p>
+<h2>حدود الباقة</h2>
+<dl>
+    @if (plan.Limits.Teachers is int teachers) { <dt>المعلمون</dt><dd>@teachers</dd> }
+    @if (plan.Limits.Students is int students) { <dt>الطلاب</dt><dd>@students</dd> }
+    <dt>الصفوف</dt><dd>@plan.Limits.Classes</dd>
+    <dt>الطلاب في الصف</dt><dd>@plan.Limits.StudentsPerClass</dd>
+    <dt>الدروس</dt><dd>@plan.Limits.Lessons</dd>
+    <dt>المختبرات</dt><dd>@plan.Limits.Labs</dd>
+    <dt>الواجبات</dt><dd>@plan.Limits.Assignments</dd>
+    @if (plan.Limits.Jobs is int jobs) { <dt>الوظائف</dt><dd>@jobs</dd> }
+</dl>
+<h2>المزايا</h2>
+<ul>
+    @if (Model.IsSchoolTeacher)
+    {
+        <li>النشر: @(Model.Entitlement.Allows(SubscriptionFeature.Publishing) ? "متاح" : "غير متاح")</li>
+        <li>الواجبات: @(Model.Entitlement.Allows(SubscriptionFeature.Assignments) ? "متاحة" : "غير متاحة")</li>
+        <li>نشر الدروس: @(Model.Entitlement.Allows(SubscriptionFeature.LessonPublishing) ? "متاح" : "غير متاح")</li>
+        <li>التخطيط: @(Model.Entitlement.Allows(SubscriptionFeature.Planning) ? "متاح" : "غير متاح")</li>
+        <li>المختبرات: @(Model.Entitlement.Allows(SubscriptionFeature.Labs) ? "متاحة" : "غير متاحة")</li>
+        <li>الصفوف: @(Model.Entitlement.Allows(SubscriptionFeature.Classes) ? "متاحة" : "غير متاحة")</li>
+        <li>التقارير الأساسية: @(Model.Entitlement.Allows(SubscriptionFeature.BasicReports) ? "متاحة" : "غير متاحة")</li>
+        <li>التقارير المتقدمة: @(Model.Entitlement.Allows(SubscriptionFeature.AdvancedReports) ? "متاحة" : "غير متاحة")</li>
+        <li>أدوات الإنتاجية: @(Model.Entitlement.Allows(SubscriptionFeature.Productivity) ? "متاحة" : "غير متاحة")</li>
+    }
+    else
+    {
+        @if (plan.Features.Publishing) { <li>النشر</li> }
+        @if (plan.Features.Planning) { <li>التخطيط</li> }
+        @if (plan.Features.BasicReports) { <li>التقارير الأساسية</li> }
+        @if (plan.Features.AdvancedReports) { <li>التقارير المتقدمة</li> }
+        @if (plan.Features.Productivity) { <li>أدوات الإنتاجية</li> }
+        @if (plan.Features.Recruitment) { <li>التوظيف</li> }
+        @if (plan.Features.SchoolStats) { <li>إحصاءات المدرسة</li> }
+    }
+</ul>
+@if (Model.Schools.Count > 0)
+{
+    <h2>المدارس المرتبط بها</h2>
+    <ul>
+        @foreach (var school in Model.Schools)
+        {
+            <li><a href="/schools/@school.SchoolId/teacher-subscription">@school.SchoolName — عرض الباقة والصلاحيات</a></li>
+        }
+    </ul>
+}
+<p><a href="/pricing/pricing.html">مقارنة جميع الباقات</a> · <a href="/account">العودة إلى الحساب</a></p>

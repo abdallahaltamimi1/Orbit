@@ -1,0 +1,41 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminSubscriptionsController.SubscriptionDirectory
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "الاشتراكات";
+    ViewData["AdminPage"] = "Subscriptions";
+    var pages = Math.Max(1, (Model.Total + Model.PageSize - 1) / Model.PageSize);
+}
+<h1>الاشتراكات</h1>
+<p>الباقات الفعلية للمعلمين النشطين والمدارس المعتمدة. يظهر الاشتراك المجاني حتى إن لم يُنشأ سجل اشتراك.</p>
+<form class="admin-filters" method="get" action="/admin/subscriptions">
+    <label>الفئة <select name="kind">
+        <option value="School" selected="@(Model.Kind == "School")">المدارس</option>
+        <option value="Teacher" selected="@(Model.Kind == "Teacher")">المعلمون</option>
+    </select></label>
+    <label>بحث <input name="search" maxlength="100" value="@Model.Search" /></label>
+    <button type="submit">بحث</button>
+</form>
+<p role="status">@Model.Total نتيجة · صفحة @Model.Page من @pages</p>
+@if (Model.Rows.Count == 0) { <p>لا توجد نتائج مطابقة.</p> }
+else
+{
+    <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>الاسم</th><th>الباقة الفعلية</th><th>نهاية الباقة المدفوعة</th><th>السجل</th><th>إجراء</th></tr></thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr><td>@row.Name</td><td>@row.EffectivePlan</td>
+                    <td>@(row.ProExpiresAt?.ToString("yyyy-MM-dd") ?? "—")</td>
+                    <td>@(row.HasRecord ? "موجود" : "مجاني افتراضي")</td>
+                    <td><a href="/admin/subscriptions/@Model.Kind.ToLowerInvariant()/@row.Id/activate">تفعيل Pro</a>
+                        @if (row.HasProRecord) { <span> · </span><a href="/admin/subscriptions/@Model.Kind.ToLowerInvariant()/@row.Id/downgrade">العودة إلى المجاني</a> }
+                        @if (row.HasRecord) { <span> · </span><a href="/admin/subscriptions/@Model.Kind.ToLowerInvariant()/@row.Id/history">السجل</a> }
+                    </td></tr>
+            }
+        </tbody>
+    </table></div>
+}
+<div class="admin-pages">
+    @if (Model.Page > 1) { <a href="@Url.Action("Index", "AdminSubscriptions", new { area = "Admin", kind = Model.Kind, search = Model.Search, page = Model.Page - 1 })">السابق</a> }
+    @if (Model.Page < pages) { <a href="@Url.Action("Index", "AdminSubscriptions", new { area = "Admin", kind = Model.Kind, search = Model.Search, page = Model.Page + 1 })">التالي</a> }
+</div>

@@ -1,0 +1,30 @@
+@model Orbit.Web.Controllers.ChannelWorkspaceController.ChannelList
+@{ Layout = "../SchoolChannels/_ChannelLayout"; ViewData["Title"] = "القنوات التعليمية"; }
+<h1>القنوات التعليمية</h1>
+<p><a class="btn soft" href="/school-channels">قنوات المدرسة</a></p>
+@if (User.IsInRole("Teacher"))
+{
+    <form class="card" method="post" action="/channel-workspace/independent">
+        @Html.AntiForgeryToken()
+        <h2>قناة مستقلة جديدة</h2>
+        <p><label>اسم القناة <input name="name" maxlength="160" required /></label></p>
+        <p><label>المادة <select name="subjectId" required><option value="">اختر المادة</option>@foreach (var subject in Model.Subjects) { <option value="@subject.Id">@subject.NameAr</option> }</select></label></p>
+        <p><label>الوصف <textarea name="description" maxlength="4000"></textarea></label></p>
+        <p><label><input type="checkbox" name="privateChannel" value="true" /> خاصة بكود دعوة</label></p>
+        <button class="btn">إنشاء القناة</button>
+    </form>
+}
+@if (User.IsInRole("Student"))
+{
+    <form class="card" method="get" action="/channel-workspace/join"><h2>الانضمام إلى قناة خاصة</h2>
+        <p>أدخل معرّف القناة الذي أعطاك إياه المعلم، ثم كود الدعوة.</p>
+        <p><label>معرّف القناة <input name="id" required /></label></p><button class="btn">متابعة</button>
+    </form>
+}
+<h2>القنوات المستقلة</h2>
+@if (Model.Independent.Count == 0) { <p>لا توجد قنوات متاحة.</p> }
+@foreach (var channel in Model.Independent)
+{
+    <article class="card"><h3>@(channel.NameAr ?? channel.NameEn)</h3><p>@channel.DescriptionAr</p>
+        <p>@(channel.IsPrivate ? "خاصة" : "عامة")</p><a class="btn" href="/channel-workspace/@channel.Id">فتح القناة</a></article>
+}

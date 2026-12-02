@@ -1,0 +1,46 @@
+@model Orbit.Web.Controllers.AccountController.RegisterInput
+@{ Layout = "_AccountLayout"; ViewData["Title"] = "إنشاء حساب"; }
+<h1>إنشاء حساب</h1>
+<form action="/register" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" role="alert"></div>
+    <label asp-for="Role">نوع الحساب</label>
+    <select asp-for="Role"><option value="Student">طالب</option><option value="Teacher">معلم</option><option value="School">مدرسة</option></select>
+    <label asp-for="Name">الاسم الكامل / اسم المدرسة</label><input asp-for="Name" autocomplete="name" required />
+    <label asp-for="Email">البريد الإلكتروني</label><input asp-for="Email" type="email" autocomplete="username" required />
+    <label asp-for="Password">كلمة المرور</label><input asp-for="Password" type="password" autocomplete="new-password" required />
+    <label asp-for="ConfirmPassword">تأكيد كلمة المرور</label><input asp-for="ConfirmPassword" type="password" autocomplete="new-password" required />
+    <fieldset id="teacher-fields">
+        <legend>بيانات المعلم</legend>
+        <label asp-for="SubjectId">تخصص التدريس</label>
+        <select asp-for="SubjectId">
+            <option value="">اختر من التخصصات المتاحة</option>
+            @foreach (var subject in (IEnumerable<Orbit.Web.Controllers.AccountController.SubjectOption>)ViewData["Subjects"]!)
+            { <option value="@subject.Id">@subject.Name</option> }
+        </select>
+        <label asp-for="Qualification">المؤهلات</label><input asp-for="Qualification" maxlength="800" />
+        <label asp-for="ExperienceYears">سنوات الخبرة</label><input asp-for="ExperienceYears" type="number" min="0" max="60" />
+        <label asp-for="TeacherLocation">المدينة</label><input asp-for="TeacherLocation" maxlength="200" />
+    </fieldset>
+    <fieldset id="school-fields">
+        <legend>بيانات المدرسة</legend>
+        <label asp-for="SchoolType">نوع المدرسة</label>
+        <select asp-for="SchoolType"><option value="">اختر النوع</option><option value="Private">خاصة</option><option value="Public">حكومية</option><option value="International">دولية</option></select>
+        <label asp-for="Location">الموقع</label><input asp-for="Location" />
+        <label asp-for="Levels">المراحل التعليمية، مفصولة بفواصل</label><input asp-for="Levels" maxlength="1000" />
+        <label asp-for="Contact">معلومات التواصل العامة</label><input asp-for="Contact" />
+    </fieldset>
+    <button type="submit">إنشاء الحساب</button>
+</form>
+<p>لديك حساب؟ <a href="/login">تسجيل الدخول</a></p>
+<script>
+    const role = document.getElementById('Role');
+    const fields = document.getElementById('school-fields');
+        const teacher = document.getElementById('teacher-fields');
+    function updateFields() {
+        fields.hidden = fields.disabled = role.value !== 'School';
+        teacher.hidden = teacher.disabled = role.value !== 'Teacher';
+    }
+    role.addEventListener('change', updateFields);
+    updateFields();
+</script>

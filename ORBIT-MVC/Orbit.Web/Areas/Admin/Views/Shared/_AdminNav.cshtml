@@ -1,0 +1,15 @@
+@{ var page = ViewData["AdminPage"] as string; var en = (ViewData["AdminLang"] as string) == "en"; }
+<nav class="platform-nav" aria-label="الصفحات الإدارية">
+    <a href="/admin" aria-current="@(page == "Dashboard" ? "page" : null)">@(en ? "Overview" : "نظرة عامة")</a>
+    <a href="/admin/school-reviews" aria-current="@(page == "Reviews" ? "page" : null)">@(en ? "School reviews" : "طلبات المدارس")</a>
+    <a href="/admin/schools" aria-current="@(page == "Schools" ? "page" : null)">@(en ? "Schools" : "المدارس والسجل")</a>
+    <a href="/admin/users" aria-current="@(page == "Users" ? "page" : null)">@(en ? "Users" : "المستخدمون")</a>
+    <a href="/admin/subscriptions" aria-current="@(page == "Subscriptions" ? "page" : null)">@(en ? "Subscriptions" : "الاشتراكات")</a>
+    <a href="/admin/audit-logs" aria-current="@(page == "Audits" ? "page" : null)">@(en ? "Account audit" : "سجل إجراءات الحسابات")</a>
+    <a href="/admin/moderation" aria-current="@(page == "Moderation" ? "page" : null)">@(en ? "Moderation" : "مراجعة المحتوى")</a>
+    <a href="/admin/recruitment" aria-current="@(page == "Recruitment" ? "page" : null)">@(en ? "Recruitment" : "متابعة التوظيف")</a>
+    <a href="/admin/insights/reports?lang=@(en ? "en" : "ar")" aria-current="@(page == "Reports" ? "page" : null)">@(en ? "Analytics & Reports" : "التحليلات والتقارير")</a>
+    <a href="/admin/insights/audit?lang=@(en ? "en" : "ar")" aria-current="@(page == "AuditHistory" ? "page" : null)">@(en ? "Audit history" : "سجل التدقيق الموحد")</a>
+    <a href="/admin/insights/health?lang=@(en ? "en" : "ar")" aria-current="@(page == "Health" ? "page" : null)">@(en ? "System health" : "حالة النظام")</a>
+    <a href="/admin/settings" aria-current="@(page == "Settings" ? "page" : null)">@(en ? "Settings" : "الإعدادات")</a>
+</nav>

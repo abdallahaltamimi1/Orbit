@@ -1,0 +1,107 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+
+namespace Orbit.Web.Data;
+
+public static class OrbitAuthentication
+{
+    public const string DevelopmentDatabaseName = "ORBIT_Development";
+    public const string DevelopmentAdminEmail = "orbit-dev-admin@example.test";
+    public const string AreaMigrationTestDatabaseName = "ORBIT_AreaMigration_Test";
+    public const string FinalVerificationDatabaseName = "ORBIT_FinalVerification_20261202";
+    // Set only after the dedicated local instance and its restricted identity are verified.
+    private const string ApprovedAreaMigrationTestSqlInstance = @"(localdb)\ORBIT_AreaMigration_Test";
+    private const string DedicatedFinalVerificationSqlInstance = @"(localdb)\ORBIT_FunctionalVerification_20261202";
+
+    public static void AddOrbitAuthentication(this WebApplicationBuilder builder)
+    {
+        var database = builder.Configuration["Orbit:DevelopmentDatabase"];
+        var testDatabase = builder.Configuration["Orbit:AreaMigrationTest:Database"];
+        var testInstance = builder.Configuration["Orbit:AreaMigrationTest:SqlInstance"];
+        var testEnvironment = builder.Environment.IsEnvironment("AreaMigrationTest");
+        if (database is not null && (testDatabase is not null || testInstance is not null))
+            throw new InvalidOperationException("Development and AreaMigrationTest database selectors cannot be combined.");
+        if (!testEnvironment && (testDatabase is not null || testInstance is not null))
+            throw new InvalidOperationException("AreaMigrationTest database settings require the AreaMigrationTest environment.");
+
+        if (testEnvironment)
+        {
+            if (database is not null ||
+                !(string.Equals(testDatabase, AreaMigrationTestDatabaseName, StringComparison.Ordinal) ||
+                  string.Equals(testDatabase, FinalVerificationDatabaseName, StringComparison.Ordinal)) ||
+                string.IsNullOrWhiteSpace(testInstance) ||
+                !testInstance.StartsWith(@"(localdb)\", StringComparison.OrdinalIgnoreCase) ||
+                !(string.Equals(testDatabase, AreaMigrationTestDatabaseName, StringComparison.Ordinal) &&
+                  string.Equals(testInstance, ApprovedAreaMigrationTestSqlInstance, StringComparison.OrdinalIgnoreCase) ||
+                  string.Equals(testDatabase, FinalVerificationDatabaseName, StringComparison.Ordinal) &&
+                  string.Equals(testInstance, DedicatedFinalVerificationSqlInstance, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException("An explicitly approved local AreaMigrationTest SQL instance and exact test database are required.");
+        }
+        else if (database is not null && (!builder.Environment.IsDevelopment() ||
+            !string.Equals(database, DevelopmentDatabaseName, StringComparison.Ordinal)))
+            throw new InvalidOperationException("Only an isolated ORBIT development database is permitted.");
+
+        builder.Services.AddDbContext<OrbitIdentityContext>(options =>
+        {
+            if (testEnvironment)
+            {
+                var testConnection = new SqlConnectionStringBuilder
+                {
+                    DataSource = testInstance, InitialCatalog = testDatabase, IntegratedSecurity = true,
+                    TrustServerCertificate = true
+                };
+                options.UseSqlServer(testConnection.ConnectionString);
+                return;
+            }
+            if (database is null) return;
+            var connection = new SqlConnectionStringBuilder
+            {
+                DataSource = "localhost", InitialCatalog = database, IntegratedSecurity = true,
+                TrustServerCertificate = true
+            };
+            options.UseSqlServer(connection.ConnectionString);
+        });
+        builder.Services.AddIdentity<OrbitUser, IdentityRole<Guid>>(options =>
+        {
+            options.Stores.SchemaVersion = IdentitySchemaVersions.Version1;
+            options.User.RequireUniqueEmail = true;
+            options.Password.RequiredLength = 10;
+            options.Lockout.MaxFailedAccessAttempts = 5;
+        }).AddEntityFrameworkStores<OrbitIdentityContext>().AddDefaultTokenProviders();
+
+        builder.Services.Configure<Microsoft.AspNetCore.Identity.DataProtectionTokenProviderOptions>(options =>
+            options.TokenLifespan = TimeSpan.FromSeconds(Math.Clamp(builder.Configuration.GetValue("Orbit:SecurityMail:TokenLifetimeSeconds", 1800), 1, 1800)));
+
+        builder.Services.ConfigureApplicationCookie(options =>
+        {
+            options.Cookie.Name = "__Host-ORBIT";
+            options.Cookie.Path = "/";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.LoginPath = "/login";
+            options.AccessDeniedPath = "/access-denied";
+            options.ExpireTimeSpan = TimeSpan.FromHours(8);
+            options.Events = new CookieAuthenticationEvents { OnValidatePrincipal = ValidateAccount };
+        });
+    }
+
+    private static async Task ValidateAccount(CookieValidatePrincipalContext context)
+    {
+        await SecurityStampValidator.ValidatePrincipalAsync(context);
+        if (context.Principal is null) return;
+        var users = context.HttpContext.RequestServices.GetRequiredService<UserManager<OrbitUser>>();
+        var user = await users.GetUserAsync(context.Principal);
+        if (user?.MustChangePassword == true) context.HttpContext.Items[typeof(OrbitUser)] = true;
+        var identity = context.HttpContext.RequestServices.GetRequiredService<Microsoft.Extensions.Options.IOptions<IdentityOptions>>().Value;
+        var stamp = context.Principal.FindFirst(identity.ClaimsIdentity.SecurityStampClaimType)?.Value;
+        if (user is null || user.AccountStatus != "Active" || stamp != user.SecurityStamp)
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+        }
+    }
+}

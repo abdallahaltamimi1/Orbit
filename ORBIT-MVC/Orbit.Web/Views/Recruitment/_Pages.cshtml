@@ -1,0 +1,9 @@
+@model (string? Previous, string? Next)
+@if (Model.Previous is not null || Model.Next is not null)
+{
+    <nav aria-label="الصفحات">
+        @if (Model.Previous is not null) { <a href="@Model.Previous">السابقة</a> }
+        @if (Model.Next is not null) { <a href="@Model.Next">التالية</a> }
+    </nav>
+}
+

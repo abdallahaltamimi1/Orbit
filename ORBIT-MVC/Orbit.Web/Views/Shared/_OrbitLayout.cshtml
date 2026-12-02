@@ -1,0 +1,39 @@
+@{
+    // Opt-in workspace shell: a view or role layout sets ViewData["Shell"] to "full" (sidebar + top bar) or "rail" (sidebar only).
+    // It renders only for an authenticated Student, Teacher or School account; everyone else gets the page exactly as before.
+    // "rail" is for pages that build their own top bar; they keep the existing notification strip. "inline" is for a page that
+    // renders the top-bar actions itself (the student dashboard), so no extra strip is added.
+    var shellMode = ViewData["Shell"] as string;
+    var shell = shellMode is not null && WorkspaceShell.Active(User, Context);
+    var bodyAttributes = shell ? WorkspaceShell.BodyAttributes(ViewData["BodyAttributes"] as string) : ViewData["BodyAttributes"] as string;
+}
+<!doctype html>
+@Html.Raw("<html " + ViewData["HtmlAttributes"] + ">")
+<head>
+    <base href="@ViewData["AssetBase"]" />
+    @await RenderSectionAsync("Head", required: true)
+    @if (shell)
+    {
+        <link rel="stylesheet" href="/shared/portal-shell.css" />
+        <link rel="stylesheet" href="/shared/workspace-shell.css" />
+        <script src="/shared/workspace-shell.js"></script>
+    }
+    @if (User.Identity?.IsAuthenticated == true) { <link rel="stylesheet" href="/shared/account-notifications.css" /> }
+</head>
+@Html.Raw("<body" + bodyAttributes + ">")
+    @if (shell)
+    {
+        @await Component.InvokeAsync("WorkspaceRail")
+        if (shellMode == "full")
+        {
+            <header class="orbit-workspace-topbar">@await Component.InvokeAsync("WorkspaceActions")</header>
+        }
+        else if (shellMode == "rail")
+        {
+            @await Component.InvokeAsync("NotificationBell")
+        }
+    }
+    else if (User.Identity?.IsAuthenticated == true) { @await Component.InvokeAsync("NotificationBell") }
+    @RenderBody()
+@Html.Raw("</body>")
+</html>

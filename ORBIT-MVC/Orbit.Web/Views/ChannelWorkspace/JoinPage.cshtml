@@ -1,0 +1,8 @@
+@model Orbit.Web.Controllers.ChannelWorkspaceController.JoinPageModel
+@{ Layout = "../SchoolChannels/_ChannelLayout"; ViewData["Title"] = "الانضمام إلى قناة"; }
+<p><a href="/channel-workspace">القنوات التعليمية</a></p>
+<form class="card" method="post" action="/channel-workspace/@Model.Id/join">
+    @Html.AntiForgeryToken()<h1>الانضمام إلى @Model.Name</h1>
+    @if (Model.Private) { <p><label>كود الدعوة <input name="code" maxlength="19" autocomplete="off" required /></label></p> }
+    <button class="btn">انضمام</button>
+</form>

@@ -1,0 +1,28 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminSubscriptionActionsController.ActivationForm
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "تفعيل باقة Pro";
+    ViewData["AdminPage"] = "Subscriptions";
+}
+<section class="admin-card">
+    <h1>تفعيل باقة Pro</h1>
+    <p>@Model.OwnerName · @Model.CurrentPlan</p>
+    @if (Model.CurrentExpiry is DateTimeOffset expiry)
+    {
+        <p>النهاية الحالية: @expiry.ToString("yyyy-MM-dd")</p>
+    }
+    <p>إذا كانت باقة Pro فعالة، تُضاف المدة إلى نهايتها الحالية. وإلا تبدأ من وقت التأكيد.</p>
+    <form method="post" action="/admin/subscriptions/@Model.Kind/@Model.OwnerId/activate">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="version" value="@Model.Version" />
+        <label>المدة <select name="duration" required>
+            <option value="ThirtyDays">30 يومًا</option>
+            <option value="NinetyDays">90 يومًا</option>
+            <option value="OneYear">سنة واحدة</option>
+        </select></label>
+        <label>سبب التفعيل <textarea name="reason" maxlength="500" required></textarea></label>
+        <label><input type="checkbox" name="confirmed" value="true" required /> أؤكد تفعيل باقة Pro لهذا الحساب</label>
+        <button type="submit">تأكيد التفعيل</button>
+        <a href="/admin/subscriptions">إلغاء</a>
+    </form>
+</section>

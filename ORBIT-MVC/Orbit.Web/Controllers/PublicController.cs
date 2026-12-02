@@ -1,0 +1,115 @@
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Orbit.Web.Controllers;
+
+public sealed class PublicController : Controller
+{
+    [HttpGet("/")]
+    [HttpGet("/index.html")]
+    [HttpGet("/home")]
+    [HttpGet("/hompage/hompage.html")]
+    public IActionResult Landing() => View();
+
+    [HttpGet("/about")]
+    [HttpGet("/about/about.html")]
+    public IActionResult About() => View();
+
+    [HttpGet("/contact")]
+    [HttpGet("/contact/contact.html")]
+    public IActionResult Contact() => View();
+
+    [HttpGet("/pricing/pricing.html")]
+    public IActionResult Plans() => View();
+
+    [HttpGet("/pricing")]
+    public IActionResult PlansAlias() => LocalRedirect("/pricing/pricing.html" + Request.QueryString);
+
+    [HttpGet("/lessons/lessons.html")]
+    public IActionResult Lessons() => View();
+
+    [HttpGet("/lessons")]
+    public IActionResult LessonsAlias() => LocalRedirect("/lessons/lessons.html" + Request.QueryString);
+
+    [HttpGet("/lesson/lesson.html")]
+    public IActionResult Lesson() => View();
+
+    [HttpGet("/lesson")]
+    public IActionResult LessonAlias() => LocalRedirect("/lesson/lesson.html" + Request.QueryString);
+
+    [HttpGet("/lab/lab.html")]
+    public IActionResult Labs() => View();
+
+    [HttpGet("/lab")]
+    public IActionResult LabsAlias() => LocalRedirect("/lab/lab.html" + Request.QueryString);
+
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [HttpGet("/lab/forces.html")]
+    public IActionResult ForcesLab() => StudentLearningPage(nameof(ForcesLab));
+
+    [HttpGet("/car-lab/car-lab.html")]
+    public IActionResult CarLab() => View();
+
+    [HttpGet("/car-lab")]
+    public IActionResult CarLabAlias() => LocalRedirect("/car-lab/car-lab.html" + Request.QueryString);
+
+    [HttpGet("/channels/channels.html")]
+    public IActionResult Channels() => LocalRedirect("/channel-workspace");
+
+    [HttpGet("/channels")]
+    public IActionResult ChannelsAlias() => LocalRedirect("/channel-workspace");
+
+    [HttpGet("/channel/channel.html")]
+    public IActionResult Channel(Guid? id) => id.HasValue ? LocalRedirect($"/channel-workspace/{id}") :
+        LocalRedirect("/channel-workspace");
+
+    [HttpGet("/channel")]
+    public IActionResult ChannelAlias(Guid? id) => Channel(id);
+
+    [HttpGet("/jobs")]
+    public IActionResult JobsAlias() => LocalRedirect("/jobs/jobs.html" + Request.QueryString);
+    [Authorize(Roles = "Student")]
+    [HttpGet("/school-tour/school-tour.html")]
+    public IActionResult Tour() => View();
+    
+
+    [HttpGet("/shared/presentation-guide.html")]
+    public IActionResult PresentationGuide() => View();
+
+    [HttpGet("/palette-preview/index.html")]
+    public IActionResult PalettePreview() => View();
+
+    [HttpGet("/class-details/class-details.html")]
+    public IActionResult ClassDetails() => LocalRedirect("/lessons/lessons.html");
+
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [Authorize(Roles = "Student")]
+    [HttpGet("/practice/practice.html")]
+    public IActionResult Practice() => StudentLearningPage(nameof(Practice));
+
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [Authorize(Roles = "Student")]
+    [HttpGet("/quiz/quiz.html")]
+    public IActionResult Quiz() => StudentLearningPage(nameof(Quiz));
+
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [Authorize(Roles = "Student")]
+    [HttpGet("/result/result.html")]
+    public IActionResult Result() => StudentLearningPage(nameof(Result));
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [Authorize(Roles = "Student")]
+    [HttpGet("/achievements/achievements.html")]
+    public IActionResult Achievements() => StudentLearningPage(nameof(Achievements));
+
+    [Authorize(Roles = "Student,Teacher,School")]
+    [Authorize, HttpGet("/settings/settings.html")]
+    public IActionResult Settings() => View();
+
+    private IActionResult StudentLearningPage(string view)
+    {
+        var userId = User.IsInRole("Student") && Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
+            ? id.ToString("N") : "";
+        return View(view, userId);
+    }
+}

@@ -1,0 +1,30 @@
+@model Orbit.Web.Controllers.ExchangeController.ExchangeDetail
+@{ Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml"; ViewData["Title"] = Model.Listing.Title; ViewData["Page"] = "exchange"; var x = Model.Listing; var mine = x.OwnerId == Model.ActorId; }
+@section WorkspaceHead { <link rel="stylesheet" href="/exchange/exchange.css" /> }
+<p><a href="/exchange">التبادل</a></p>
+<article class="card"><span class="pill">@(x.Type == "sale" ? "للبيع" : "للإعارة")</span><h1>@x.Title</h1>
+    @foreach (var image in Model.Images) { <img class="book-photo" src="/exchange/@x.Id/images/@image.Id" alt="صورة @x.Title" /> }
+    <p>@x.Category · @x.Condition</p><p>@x.Description</p><p>@x.Location · @x.Quantity نسخ</p>
+    <p><strong>@(x.Type == "sale" ? $"{x.Price:0.00} دينار للنسخة" : $"{x.LoanDays} يوم · {x.ReturnTerms}")</strong></p>
+    <p>المتاح: @Math.Max(0, x.Quantity - Model.Accepted)</p><h2>@Model.Owner</h2><p>وسيلة التواصل: @x.Contact</p>
+    @if (mine)
+    {
+        <a class="btn" href="/exchange/@x.Id/edit">تعديل</a>
+        <form method="post" action="/exchange/@x.Id/delete" onsubmit="return confirm('تحذف الإعلان؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(x.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">حذف</button></form>
+    }
+</article>
+@if (TempData["ExchangeSuccess"] is string success) { <p role="status">@success</p> }
+@if (!mine)
+{
+    @if (Model.RequestStatus is not null) { <p class="card" role="status">طلبك محفوظ. الحالة: @Model.RequestStatus</p> }
+    else if (Model.Accepted >= x.Quantity) { <p class="card" role="status">لم يعد الإعلان متاحًا.</p> }
+    else
+    {
+        <form class="card" method="post" action="/exchange/@x.Id/requests">@Html.AntiForgeryToken()<h2>@(x.Type == "sale" ? "طلب شراء" : "طلب استعارة")</h2>
+            <label>وسيلة التواصل معك <input name="contact" maxlength="200" required /></label>
+            <label>رسالتك <textarea name="message" maxlength="1000" required></textarea></label>
+            <label><input type="checkbox" name="consent" value="true" required /> أوافق على مشاركة اسمي وتواصلي مع صاحب الإعلان</label>
+            <button class="btn">إرسال الطلب</button><p>تواصل مع صاحب الإعلان للاتفاق على الاستلام. لا تُرسل رسالة خارجية.</p>
+        </form>
+    }
+}

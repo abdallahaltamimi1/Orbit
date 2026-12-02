@@ -1,0 +1,10 @@
+@using Orbit.Web.Controllers
+@model RecruitmentController.JobEditor
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "إنشاء فرصة تدريس";
+}
+<p><a href="/schools/@Model.SchoolId/opportunities">فرص المدرسة</a></p>
+<h1>إنشاء فرصة تدريس</h1>
+@await Html.PartialAsync("_JobForm", Model)
+

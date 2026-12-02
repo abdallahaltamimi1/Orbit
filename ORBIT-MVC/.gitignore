@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/App_Data/
+.vs/
+*.user
+.smoke-build/
+
+# Audit artifacts: throwaway test credentials and local configuration must never be committed
+audit-visual/test-accounts.local.json
+*.local.json
+audit-visual/_*.html

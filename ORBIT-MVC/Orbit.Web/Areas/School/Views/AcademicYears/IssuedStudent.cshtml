@@ -1,0 +1,23 @@
+@model Orbit.Web.Areas.School.Models.AcademicYears.IssuedStudent
+@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = Model.IsTeacher ? "حساب المعلم" : "حساب الطالب"; }
+<h1>@(Model.IsTeacher ? "تم إصدار حساب المعلم" : "تم إصدار حساب الطالب")</h1>
+<p dir="ltr">@Model.Email</p>
+<p>تظهر كلمة المرور المؤقتة هنا فقط. يجب تغييرها عند تسجيل الدخول لأول مرة.</p>
+<label>كلمة المرور المؤقتة <input id="issued-password" type="text" readonly autocomplete="off" dir="ltr" value="@Model.Password" /></label>
+<button id="copy-issued-password" type="button">نسخ كلمة المرور</button>
+<p id="copy-issued-status" role="status"></p>
+<p><a href="/schools/@Model.SchoolId/academic-years/@Model.YearId/@(Model.IsTeacher ? "teachers" : "roster")">@(Model.IsTeacher ? "العودة إلى سجل المعلمين" : "العودة إلى سجل الطلبة")</a></p>
+<script>
+    const password = document.getElementById('issued-password');
+    document.getElementById('copy-issued-password').addEventListener('click', async () => {
+        if (!password.value) return;
+        try {
+            await navigator.clipboard.writeText(password.value);
+            document.getElementById('copy-issued-status').textContent = 'تم النسخ.';
+        } catch {
+            password.select();
+            document.getElementById('copy-issued-status').textContent = 'حدّد النص لنسخه يدويًا.';
+        }
+    });
+    window.addEventListener('pagehide', () => { password.value = ''; password.removeAttribute('value'); });
+</script>

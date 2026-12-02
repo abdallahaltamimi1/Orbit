@@ -1,0 +1,43 @@
+@using Orbit.Web.Areas.School.Controllers
+@using Orbit.Web.Controllers
+@model Orbit.Web.Areas.School.Models.StudentPromotions.BatchPage
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "سجل دفعة الترفيع";
+    var root = $"/schools/{Model.SchoolId}/promotions";
+}
+<p><a href="@root">العودة إلى الترفيع والتخرّج</a></p>
+<h1>سجل دفعة الترفيع</h1>
+<p>@Model.Source ← @Model.Target</p>
+<p>@Model.Executor · <time datetime="@Model.ExecutedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(Model.ExecutedAt).Replace('T',' ')</time> · توقيت عمّان</p>
+<p role="status">تم تنفيذ الدفعة لـ @Model.Decisions.Count طالبًا.</p>
+<ul class="grid">
+    @foreach (var row in Model.Decisions)
+    {
+        <li class="card" style="overflow-wrap:anywhere">
+            <h2>@row.Student</h2>
+            <p>@StudentPromotionsController.Outcomes[row.Outcome] · @row.SourceGrade · @row.SourceSection</p>
+            @if (row.TargetGrade is not null) { <p>الوجهة · @row.TargetGrade · @row.TargetSection</p> }
+            @if (row.CorrectedAt is { } corrected)
+            {
+                <p>صُحّح القرار · @row.CorrectedBy · <time datetime="@corrected.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(corrected).Replace('T',' ')</time> · توقيت عمّان</p>
+                <p style="white-space:pre-wrap">@row.CorrectionReason</p>
+            }
+            else if (Model.CorrectionWindow)
+            {
+                <details>
+                    <summary>تصحيح القرار</summary>
+                    <form method="post" action="@root/@Model.Id/decisions/@row.Id/correct">
+                        @Html.AntiForgeryToken()
+                        <p>@(row.Outcome is "Promote" or "Repeat" ? "سحب التسجيل المستهدف مع حفظ سجل التوزيع." :
+                            row.Outcome == "Graduate" ? "إلغاء حالة التخرّج مع حفظ القرار الأصلي." : "تسجيل إلغاء قرار الاستبعاد.")</p>
+                        <p><label>سبب التصحيح <textarea name="Reason" maxlength="500" rows="3" required></textarea></label></p>
+                        <p><label><input type="checkbox" name="Confirmed" value="true" required /> أؤكد تسجيل التصحيح</label></p>
+                        <button class="btn soft">حفظ التصحيح</button>
+                    </form>
+                </details>
+            }
+        </li>
+    }
+</ul>
+

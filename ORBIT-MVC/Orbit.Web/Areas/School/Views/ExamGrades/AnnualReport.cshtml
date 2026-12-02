@@ -1,0 +1,36 @@
+@model Orbit.Web.Areas.School.Controllers.ExamGradesController.AnnualPage
+@{
+    Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    var root = $"/schools/{Model.Enrollment.SchoolId}/exam-grades";
+    var url = $"{root}/annual-reports/{Model.Year.Id}/{Model.Enrollment.Id}";
+    var latest = Model.History.FirstOrDefault();
+    var outdated = latest is not null && (latest.Semester1CardId != Model.Preview.Semester1?.Id ||
+        latest.Semester2CardId != Model.Preview.Semester2?.Id);
+}
+@section Head { <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>ORBIT · البطاقة السنوية</title><link rel="stylesheet" href="/shared/tokens.css" /><link rel="stylesheet" href="/shared/recruitment.css" /> }
+<main class="wrap" dir="rtl"><p><a href="@root">الامتحانات والدرجات</a></p><h1>معاينة البطاقة السنوية</h1><p>@Model.Year.Name</p>
+    <p>الفصل الأول: @(Model.Preview.Semester1 is null ? "غير منشور" : $"نسخة {Model.Preview.Semester1.VersionNumber}") · الفصل الثاني: @(Model.Preview.Semester2 is null ? "غير منشور" : $"نسخة {Model.Preview.Semester2.VersionNumber}")</p>
+    @if (outdated) { <p role="status">البطاقة السنوية المنشورة قديمة بعد تصحيح إحدى بطاقتي الفصل. راجع المعاينة وانشر نسخة جديدة.</p> }
+    @if (Model.Preview.Error is not null) { <p role="status">لا يمكن النشر: @Model.Preview.Error</p> }
+    @foreach (var name in Model.Preview.IncompleteSubjects) { <p role="status">نتيجة غير مكتملة: @name</p> }
+    @if (Model.Preview.Subjects.Count > 0)
+    {
+        <section class="card"><table><thead><tr><th>المادة</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>السنوي</th></tr></thead><tbody>
+        @foreach (var row in Model.Preview.Subjects) { <tr><td>@row.SubjectName</td><td>@row.Semester1%</td><td>@row.Semester2%</td><td>@row.Annual%</td></tr> }
+        </tbody></table></section>
+    }
+    @if (Model.Preview.Error is null && Model.Year.Status == "Active" && (latest is null || outdated))
+    {
+        <form method="post" action="@url/publish">@Html.AntiForgeryToken()
+            <input type="hidden" name="semester1Id" value="@Model.Preview.Semester1!.Id" />
+            <input type="hidden" name="semester2Id" value="@Model.Preview.Semester2!.Id" />
+            <input type="hidden" name="previousId" value="@latest?.Id" />
+            @if (latest is not null) { <label>سبب النسخة المصححة <textarea name="reason" required maxlength="500"></textarea></label> }
+            <label><input type="checkbox" name="confirmed" value="true" required /> راجعت نسختي الفصل والحسابات وأؤكد النشر</label><button>نشر البطاقة السنوية</button>
+        </form>
+    }
+    <section class="card"><h2>النسخ السنوية المنشورة</h2>
+        @foreach (var card in Model.History) { <p>نسخة @card.VersionNumber · @card.PublishedAt.ToString("yyyy-MM-dd") · @card.CorrectionReason</p> }
+    </section>
+</main>

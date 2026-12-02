@@ -1,0 +1,19 @@
+@{
+    Layout = "~/Views/Account/_AccountLayout.cshtml";
+    ViewData["Title"] = "الإعدادات";
+}
+<h1>الإعدادات</h1>
+<p><a href="/account">الحساب</a> · <a href="/account/edit">الملف الشخصي</a> · <a href="/account/change-password">كلمة المرور</a></p>
+<p><a href="/account/change-email">البريد الإلكتروني</a> · <a href="/account/notification-preferences">تفضيلات الإشعارات</a></p>
+<form id="appearance-settings">
+    <p><label>المظهر <select name="appearance">
+        <option value="auto">تلقائي</option><option value="light">فاتح</option><option value="dark">داكن</option>
+    </select></label></p>
+    <p><label>اللغة <select name="language">
+        <option value="ar">العربية</option><option value="en" lang="en">English</option>
+    </select></label></p>
+    <button type="submit">حفظ تفضيلات المتصفح</button>
+    <p role="status" id="appearance-status"></p>
+</form>
+<script src="/settings/account-appearance.js" defer></script>
+

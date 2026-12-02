@@ -1,0 +1,13 @@
+@model Orbit.Web.Controllers.AccountController.ChangeEmailInput
+@{ Layout = "_AccountLayout"; ViewData["Title"] = "تغيير البريد الإلكتروني"; }
+<h1>تغيير البريد الإلكتروني</h1>
+@if (ViewData["CurrentEmail"] is string email) { <p>البريد الحالي <bdi>@email</bdi></p> }
+<p>سيبقى البريد الحالي فعالًا حتى تؤكّد العنوان الجديد. افتح رابط التأكيد وأنت مسجّل الدخول إلى حسابك.</p>
+<form method="post" action="/account/change-email">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" role="alert"></div>
+    <label asp-for="Email">البريد الجديد</label><input asp-for="Email" type="email" autocomplete="email" maxlength="256" dir="ltr" required />
+    <label asp-for="CurrentPassword">كلمة المرور الحالية</label><input asp-for="CurrentPassword" type="password" autocomplete="current-password" required />
+    <button type="submit">طلب رابط التأكيد</button>
+</form>
+

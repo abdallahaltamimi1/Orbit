@@ -1,0 +1,55 @@
+@using Orbit.Web.Controllers
+@model AcademicMonitoringController.RecordPage
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    var row = Model.Record;
+    ViewData["Title"] = AcademicMonitoringController.Kinds[row.Kind];
+    var root = $"/schools/{row.SchoolId}/academic-monitoring";
+}
+<p><a href="@root">المتابعة الأكاديمية</a></p>
+<h1>@ViewData["Title"]</h1>
+@if (TempData["MonitoringMessage"] is string message)
+{
+    <p role="status">@message</p>
+}
+<article class="card" style="overflow-wrap:anywhere">
+    <h2>@Model.Student</h2>
+    <p>@Model.Year · @Model.Section</p>
+    <p>@Model.Creator · <time datetime="@row.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T', ' ')</time> · توقيت عمّان</p>
+    <p>@AcademicMonitoringController.Classification(row.Classification)</p>
+    <p style="white-space:pre-wrap">@row.Notes</p>
+</article>
+@if (Model.Editable)
+{
+    <form class="card" action="@root/@row.Id" method="post">
+        <h2>تعديل السجل</h2>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Version" value="@Convert.ToHexString(row.Version)" />
+        @await Html.PartialAsync("_Fields", row)
+        <button class="btn">حفظ التعديلات</button>
+    </form>
+}
+else
+{
+    <p>السجل للقراءة فقط.</p>
+}
+<section class="card" aria-labelledby="monitoring-history">
+    <h2 id="monitoring-history">سجل التغييرات</h2>
+    @foreach (var entry in Model.History)
+    {
+        var audit = entry.Audit;
+        <details style="overflow-wrap:anywhere">
+            <summary>@(audit.Action == "Created" ? "إنشاء" : "تعديل") · @entry.Actor ·
+                <time datetime="@audit.OccurredAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(audit.OccurredAt).Replace('T', ' ')</time> · توقيت عمّان
+            </summary>
+            @if (audit.OldNotes is not null)
+            {
+                <p>سابقًا · @AcademicMonitoringController.Classification(audit.OldClassification)</p>
+                <p style="white-space:pre-wrap">@audit.OldNotes</p>
+            }
+            <p>بعد الحفظ · @AcademicMonitoringController.Classification(audit.NewClassification)</p>
+            <p style="white-space:pre-wrap">@audit.NewNotes</p>
+        </details>
+    }
+</section>
+

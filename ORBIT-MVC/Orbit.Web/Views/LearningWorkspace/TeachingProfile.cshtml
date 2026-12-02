@@ -1,0 +1,35 @@
+@model IReadOnlyList<Orbit.Web.Controllers.LearningWorkspaceController.TeachingChannel>
+@{
+    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
+    ViewData["Title"] = "الملف التعليمي";
+    ViewData["Page"] = "teaching-profile";
+}
+@section WorkspaceHead {
+    <link rel="stylesheet" href="/teacher-profile/teaching-profile.css" />
+}
+<div class="teaching-profile">
+    <a href="/channels/channels.html">العودة إلى قنواتي</a>
+    <header class="teaching-profile-heading">
+        <h1>الملف التعليمي</h1>
+        @if (Model.Count > 0) { <h2><bdi>@Model[0].FullName</bdi></h2> }
+    </header>
+    @if (Model.Count == 0)
+    {
+        <section class="teaching-profile-empty" role="status">
+            <h2>الملف التعليمي غير متاح</h2>
+            <p>لا توجد قنوات تعليمية متاحة للعرض.</p>
+        </section>
+    }
+    else
+    {
+        <section aria-labelledby="teaching-channels-title">
+            <h2 id="teaching-channels-title">القنوات التعليمية</h2>
+            <ul class="teaching-channel-list">
+                @foreach (var channel in Model)
+                {
+                    <li><div><h3>@channel.Name</h3><p>@channel.Description</p><small>@(channel.IsPrivate ? "قناة خاصة انضممت إليها" : "قناة عامة")</small></div></li>
+                }
+            </ul>
+        </section>
+    }
+</div>

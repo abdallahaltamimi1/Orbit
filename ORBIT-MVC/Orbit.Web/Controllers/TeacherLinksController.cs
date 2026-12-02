@@ -1,0 +1,141 @@
+using System.ComponentModel.DataAnnotations;
+using System.Data;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Orbit.Web.Data;
+
+namespace Orbit.Web.Controllers;
+
+[AutoValidateAntiforgeryToken]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public sealed class TeacherLinksController(OrbitIdentityContext db, SchoolAccess access, UserManager<OrbitUser> users) : Controller
+{
+    [Authorize(Roles = "School")]
+    [HttpGet("/schools/{schoolId:guid}/academic-years/{yearId:guid}/teachers/invitations")]
+    public async Task<IActionResult> SchoolInvitations(Guid schoolId, Guid yearId, CancellationToken ct)
+    {
+        if (!TryUserId(out var manager) || !await access.IsManagerAsync(schoolId, manager, ct)) return Forbid();
+        var year = await ReadYear(schoolId, yearId, ct);
+        if (year is null) return NotFound();
+        var rows = await (
+            from invitation in db.Set<TeacherLinkInvitation>().AsNoTracking()
+            join account in db.Users.AsNoTracking() on invitation.TargetUserId equals account.Id
+            where invitation.SchoolId == schoolId && invitation.AcademicYearId == yearId
+            orderby invitation.CreatedAt descending, invitation.Id descending
+            select new InvitationRow(invitation.Id, account.Email ?? "", invitation.Status, invitation.Version))
+            .ToListAsync(ct);
+        return View(new SchoolInvitationsPage(schoolId, yearId, year.Name, year.Status == "Archived", rows));
+    }
+
+    [Authorize(Roles = "School")]
+    [HttpPost("/schools/{schoolId:guid}/academic-years/{yearId:guid}/teachers/invitations")]
+    public async Task<IActionResult> Invite(Guid schoolId, Guid yearId, InviteInput input, CancellationToken ct)
+    {
+        if (!TryUserId(out var manager)) return Forbid();
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        if (!await LockSchool(schoolId, ct) || !await access.IsManagerAsync(schoolId, manager, ct)) return Forbid();
+        var year = await ReadYear(schoolId, yearId, ct);
+        if (year is null) return NotFound();
+        if (year.Status == "Archived") return Conflict("السنة المؤرشفة للقراءة فقط.");
+        if (!ModelState.IsValid || !input.Confirmed) return BadRequest("راجع البريد وأكّد إرسال الدعوة.");
+
+        var email = input.Email.Trim();
+        var target = await users.FindByNameAsync(email);
+        if (target is null || target.Id == manager || target.AccountStatus != "Active" || target.MustChangePassword ||
+            target.NormalizedEmail != users.NormalizeEmail(email) || !await users.IsInRoleAsync(target, "Teacher"))
+            return Conflict("لا يمكن إرسال دعوة إلى هذا الحساب.");
+        var teacherId = await db.Set<TeacherRecord>().Where(row => row.UserId == target.Id)
+            .Select(row => row.Id).SingleOrDefaultAsync(ct);
+        if (teacherId == Guid.Empty || await HasRosterEntry(schoolId, teacherId, ct) ||
+            await db.Set<TeacherLinkInvitation>().AnyAsync(row =>
+                row.SchoolId == schoolId && row.TargetUserId == target.Id && row.Status == "Pending", ct))
+            return Conflict("لا يمكن إرسال دعوة جديدة إلى هذا الحساب.");
+
+        db.Add(new TeacherLinkInvitation
+        {
+            SchoolId = schoolId, AcademicYearId = yearId, TeacherId = teacherId,
+            TargetUserId = target.Id, RequestedById = manager
+        });
+        return await Commit(transaction, RedirectToAction(nameof(SchoolInvitations), new { schoolId, yearId }), ct);
+    }
+
+    [Authorize(Roles = "School")]
+    [HttpPost("/schools/{schoolId:guid}/academic-years/{yearId:guid}/teachers/invitations/{id:guid}/cancel")]
+    public async Task<IActionResult> Cancel(Guid schoolId, Guid yearId, Guid id, string? version, CancellationToken ct)
+    {
+        if (!TryUserId(out var manager)) return Forbid();
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        if (!await LockSchool(schoolId, ct) || !await access.IsManagerAsync(schoolId, manager, ct)) return Forbid();
+        var invitation = await db.Set<TeacherLinkInvitation>().SingleOrDefaultAsync(row =>
+            row.Id == id && row.SchoolId == schoolId && row.AcademicYearId == yearId, ct);
+        if (invitation is null) return NotFound();
+        if (!IsPendingVersion(invitation, version)) return Conflict("تغيّرت حالة الدعوة.");
+        SetDecision(invitation, manager, "Cancelled");
+        return await Commit(transaction, RedirectToAction(nameof(SchoolInvitations), new { schoolId, yearId }), ct);
+    }
+
+    private bool TryUserId(out Guid id) => Guid.TryParse(users.GetUserId(User), out id);
+
+    private Task<bool> LockSchool(Guid schoolId, CancellationToken ct) =>
+        db.Database.SqlQuery<int>($"""
+            SELECT 1 AS [Value] FROM dbo.Schools WITH (UPDLOCK, HOLDLOCK) WHERE Id = {schoolId}
+            """).AnyAsync(ct);
+
+    private Task<AcademicYear?> ReadYear(Guid schoolId, Guid yearId, CancellationToken ct) =>
+        db.Set<AcademicYear>().AsNoTracking().SingleOrDefaultAsync(row => row.Id == yearId && row.SchoolId == schoolId, ct);
+
+    private Task<bool> HasRosterEntry(Guid schoolId, Guid teacherId, CancellationToken ct) =>
+        db.Set<SchoolTeacher>().AnyAsync(row => row.SchoolId == schoolId && row.TeacherId == teacherId, ct);
+
+    private static bool IsPendingVersion(TeacherLinkInvitation invitation, string? version) =>
+        invitation.Status == "Pending" && Convert.ToHexString(invitation.Version) == version;
+
+    private static void SetDecision(TeacherLinkInvitation invitation, Guid actor, string status)
+    {
+        invitation.Status = status;
+        invitation.DecidedById = actor;
+        invitation.DecidedAt = DateTime.UtcNow;
+    }
+
+    private async Task<IActionResult> Commit(Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction,
+        IActionResult success, CancellationToken ct)
+    {
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+            return success;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict("تغيّرت حالة الدعوة.");
+        }
+        catch (DbUpdateException error) when (error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 or 1205 })
+        {
+            return Conflict("تغيّرت حالة الدعوة.");
+        }
+    }
+
+    public sealed class InviteInput
+    {
+        [Required, EmailAddress, StringLength(256)] public string Email { get; set; } = "";
+        public bool Confirmed { get; set; }
+    }
+
+    public sealed record InvitationRow(Guid Id, string Label, string Status, byte[] Version)
+    {
+        public string StatusLabel => Status switch
+        {
+            "Pending" => "معلقة",
+            "Approved" => "مقبولة",
+            "Declined" => "مرفوضة",
+            "Cancelled" => "ملغاة",
+            _ => Status
+        };
+    }
+
+    public sealed record SchoolInvitationsPage(Guid SchoolId, Guid YearId, string YearName, bool Archived,
+        IReadOnlyList<InvitationRow> Invitations);
+}

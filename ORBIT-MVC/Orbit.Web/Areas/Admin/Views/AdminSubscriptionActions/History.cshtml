@@ -1,0 +1,26 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminSubscriptionActionsController.SubscriptionHistory
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "سجل الاشتراك";
+    ViewData["AdminPage"] = "Subscriptions";
+}
+<h1>سجل الاشتراك</h1>
+<p>@Model.OwnerName · الباقة المسجلة: @Model.StoredPlan</p>
+<p><a href="/admin/subscriptions?kind=@(Model.Kind == "teacher" ? "Teacher" : "School")">العودة إلى الاشتراكات</a></p>
+@if (Model.Audits.Count == 0) { <p>لا توجد إجراءات مسجلة.</p> }
+else
+{
+    <div class="admin-table-wrap"><table class="admin-table">
+        <thead><tr><th>الوقت UTC</th><th>الإجراء</th><th>من</th><th>إلى</th><th>النهاية السابقة</th><th>النهاية الجديدة</th><th>السبب</th><th>المدير</th></tr></thead>
+        <tbody>
+        @foreach (var audit in Model.Audits)
+        {
+            <tr><td>@audit.At.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@audit.Action</td><td>@audit.PreviousPlan</td><td>@audit.NewPlan</td>
+                <td>@(audit.PreviousExpiry?.ToString("yyyy-MM-dd") ?? "—")</td>
+                <td>@(audit.NewExpiry?.ToString("yyyy-MM-dd") ?? "—")</td>
+                <td>@audit.Reason</td><td>@audit.AdminId</td></tr>
+        }
+        </tbody>
+    </table></div>
+}

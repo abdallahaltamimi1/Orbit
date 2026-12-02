@@ -1,0 +1,24 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminUsersController.UserDirectory
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "إدارة المستخدمين"; ViewData["AdminPage"] = "Users"; var pages = Math.Max(1, (Model.Total + Model.PageSize - 1) / Model.PageSize); }
+<nav class="admin-nav"><a href="/admin">نظرة عامة</a><strong>المستخدمون</strong></nav>
+<h1>إدارة المستخدمين</h1><p>ابحث عن حساب، راجع دوره وحالته، وافتح التفاصيل قبل اتخاذ إجراء.</p>
+<p><a href="/admin/users/export.csv">تنزيل تقرير الحسابات CSV</a></p>
+<form class="admin-filters" method="get" action="/admin/users">
+    <label>الاسم أو البريد <input name="search" value="@Model.Search" maxlength="100" /></label>
+    <label>الدور <select name="role"><option value="">كل الأدوار</option>@foreach (var role in new[] { "Admin", "School", "Teacher", "Student" }) { <option value="@role" selected="@(Model.Role == role)">@role</option> }</select></label>
+    <label>الحالة <select name="status"><option value="">كل الحالات</option><option value="Active" selected="@(Model.Status == "Active")">نشط</option><option value="Suspended" selected="@(Model.Status == "Suspended")">معلق</option><option value="Archived" selected="@(Model.Status == "Archived")">مؤرشف</option></select></label>
+    <button type="submit">بحث</button>
+</form>
+<p role="status">@Model.Total حساب · صفحة @Model.Page من @pages</p>
+@if (Model.Users.Count == 0) { <p>لا توجد حسابات مطابقة.</p> }
+else
+{
+    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الاسم والبريد</th><th>الدور</th><th>الحالة</th><th>تاريخ التسجيل</th><th></th></tr></thead><tbody>
+    @foreach (var user in Model.Users)
+    { <tr><td><strong>@user.Name</strong><small>@user.Email</small></td><td>@(Model.Roles.GetValueOrDefault(user.Id) ?? "—")</td><td><span class="status @(user.Status == "Active" ? "active" : "inactive")">@user.Status</span></td><td>@user.CreatedAt.ToString("yyyy-MM-dd")</td><td><a href="/admin/users/@user.Id">التفاصيل</a></td></tr> }
+    </tbody></table></div>
+}
+<div class="admin-pages">
+    @if (Model.Page > 1) { <a href="@Url.Action("Index", "AdminUsers", new { area = "Admin", search = Model.Search, role = Model.Role, status = Model.Status, page = Model.Page - 1 })">السابق</a> }
+    @if (Model.Page < pages) { <a href="@Url.Action("Index", "AdminUsers", new { area = "Admin", search = Model.Search, role = Model.Role, status = Model.Status, page = Model.Page + 1 })">التالي</a> }
+</div>

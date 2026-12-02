@@ -1,0 +1,26 @@
+@model IReadOnlyList<Orbit.Web.Areas.Teacher.Models.TeacherLearning.ChannelCard>
+@{
+    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
+    ViewData["Title"] = "استوديو المعلم";
+    ViewData["Page"] = "teacher-studio";
+}
+@section WorkspaceHead {
+    <link rel="stylesheet" href="/teacher-studio/teacher-studio.css" />
+}
+<h1>استوديو المعلم</h1>
+<p><a class="btn soft" href="/school-channels">القنوات المدرسية</a></p>
+<section aria-labelledby="owned-channels">
+    <h2 id="owned-channels">قنواتي المستقلة</h2>
+    <p>إدارة النشر غير متاحة حاليًا.</p>
+    @if (Model.Count == 0) { <p>لا توجد قنوات مستقلة نشطة.</p> }
+    <div class="grid">
+        @foreach (var channel in Model)
+        {
+            <article class="card">
+                <h3>@channel.Name</h3>
+                <p>@channel.Description</p>
+                <small>@(channel.IsPrivate ? "قناة خاصة" : "قناة عامة")</small>
+            </article>
+        }
+    </div>
+</section>

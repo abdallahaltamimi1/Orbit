@@ -1,0 +1,75 @@
+@model Orbit.Web.Areas.Teacher.Models.TeacherLearning.LessonPlanInput
+@using Orbit.Web.Areas.Teacher.Models.TeacherLearning
+<section class="planner-manual" data-planner-manual>
+    <h2>المنهاج وسياق الصف</h2>
+    <div class="planner-manual-grid">
+        <label>عنوان الوحدة <input name="Input.UnitTitle" value="@Model.UnitTitle" maxlength="100" /></label>
+        <label>الدولة / المنهاج <input name="Input.Curriculum" value="@Model.Curriculum" maxlength="160" /></label>
+        <label>من تاريخ <input name="Input.FromDate" type="date" value="@Model.FromDate?.ToString("yyyy-MM-dd")" /></label>
+        <label>إلى تاريخ <input name="Input.ToDate" type="date" value="@Model.ToDate?.ToString("yyyy-MM-dd")" /></label>
+        <label>الأدوات المتاحة <input name="Input.Equipment" value="@Model.Equipment" maxlength="1000" /></label>
+        <label>استراتيجية التدريس
+            <select name="Input.StrategyCode">
+                <option value="">اختر استراتيجية</option>
+                @foreach (var strategy in new[] { ("cooperative", "التعلم التعاوني"), ("inquiry", "التعلم بالاستقصاء"),
+                    ("problems", "حل المشكلات"), ("direct", "الشرح المباشر"), ("flipped", "الصف المقلوب") })
+                { <option value="@strategy.Item1" selected="@(Model.StrategyCode == strategy.Item1)">@strategy.Item2</option> }
+            </select>
+        </label>
+        <label>عدد الحصص <input name="Input.SessionCount" data-planner-sessions type="number" min="1" max="4" required value="@Model.SessionCount" /></label>
+        <label>احتياجات الطلاب / التمايز <textarea name="Input.StudentNeeds" maxlength="4000" rows="3">@Model.StudentNeeds</textarea></label>
+        <label>التعلم القبلي <textarea name="Input.PriorLearning" maxlength="4000" rows="3">@Model.PriorLearning</textarea></label>
+        <label>التكامل الرأسي <textarea name="Input.VerticalIntegration" maxlength="4000" rows="3">@Model.VerticalIntegration</textarea></label>
+        <label>التكامل الأفقي <textarea name="Input.HorizontalIntegration" maxlength="4000" rows="3">@Model.HorizontalIntegration</textarea></label>
+    </div>
+    <h2>توزيع وقت الحصص</h2>
+    <p>لكل حصة: التهيئة، الشرح، نشاط الطلاب، التقويم، الختام. يجب أن يساوي مجموع الدقائق مدة الحصة.</p>
+    <p data-planner-timing-status role="status"></p>
+    <div class="planner-table-scroll"><table class="planner-table">
+        <thead><tr><th>الحصة / المرحلة</th><th>النتاجات الخاصة</th><th>المواد والمصادر</th><th>استراتيجية التدريس</th><th>استراتيجية التقويم</th><th>أداة التقويم</th><th>إجراءات التنفيذ</th><th>الدقائق</th></tr></thead>
+        <tbody>
+        @for (var i = 0; i < Model.StageRows.Count; i++)
+        {
+            var row = Model.StageRows[i];
+            var inactive = row.Session > Model.SessionCount;
+            <tr data-planner-session="@row.Session" hidden="@inactive">
+                <th>الحصة @row.Session · @LessonPlannerManual.StageLabels[i % 5]
+                    <input name="Input.StageRows[@i].Session" type="hidden" value="@row.Session" disabled="@inactive" />
+                    <input name="Input.StageRows[@i].Stage" type="hidden" value="@row.Stage" disabled="@inactive" />
+                </th>
+                <td><textarea name="Input.StageRows[@i].Outcomes" maxlength="2000" aria-label="نتاجات المرحلة @(i + 1)" disabled="@inactive">@row.Outcomes</textarea></td>
+                <td><textarea name="Input.StageRows[@i].Materials" maxlength="2000" aria-label="مواد المرحلة @(i + 1)" disabled="@inactive">@row.Materials</textarea></td>
+                <td><textarea name="Input.StageRows[@i].Strategy" maxlength="2000" aria-label="استراتيجية المرحلة @(i + 1)" disabled="@inactive">@row.Strategy</textarea></td>
+                <td><textarea name="Input.StageRows[@i].Assessment" maxlength="2000" aria-label="تقويم المرحلة @(i + 1)" disabled="@inactive">@row.Assessment</textarea></td>
+                <td><textarea name="Input.StageRows[@i].Tool" maxlength="2000" aria-label="أداة المرحلة @(i + 1)" disabled="@inactive">@row.Tool</textarea></td>
+                <td><textarea name="Input.StageRows[@i].Procedures" maxlength="2000" aria-label="إجراءات المرحلة @(i + 1)" disabled="@inactive">@row.Procedures</textarea></td>
+                <td><input name="Input.StageRows[@i].Minutes" data-planner-minutes type="number" min="0" max="240" step="1" required value="@row.Minutes" aria-label="دقائق المرحلة @(i + 1)" disabled="@inactive" /></td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+    <div class="planner-manual-grid">
+        <label>أشعر بالرضا عن <textarea name="Input.ReflectionSatisfied" maxlength="4000" rows="3">@Model.ReflectionSatisfied</textarea></label>
+        <label>تحديات واجهتني <textarea name="Input.ReflectionChallenges" maxlength="4000" rows="3">@Model.ReflectionChallenges</textarea></label>
+        <label>اقتراحات للتحسين <textarea name="Input.ReflectionImprovements" maxlength="4000" rows="3">@Model.ReflectionImprovements</textarea></label>
+    </div>
+    <p>التأمل الذاتي خاص بالمعلم ولا يظهر في التحضير المشترك.</p>
+    <h2>جدول المتابعة اليومي · بعد التنفيذ</h2>
+    <div class="planner-table-scroll"><table class="planner-table planner-follow-up">
+        <thead><tr><th>اليوم والتاريخ</th><th>الشعبة</th><th>الحصة</th><th>النتاجات المتحققة</th><th>الواجب البيتي</th></tr></thead>
+        <tbody>
+        @for (var i = 0; i < Model.FollowUps.Count; i++)
+        {
+            var row = Model.FollowUps[i];
+            <tr>
+                <td><input name="Input.FollowUps[@i].Date" value="@row.Date" maxlength="1000" aria-label="تاريخ المتابعة @(i + 1)" /></td>
+                <td><input name="Input.FollowUps[@i].Section" value="@row.Section" maxlength="1000" aria-label="الشعبة @(i + 1)" /></td>
+                <td><input name="Input.FollowUps[@i].Period" value="@row.Period" maxlength="1000" aria-label="الحصة @(i + 1)" /></td>
+                <td><input name="Input.FollowUps[@i].Achieved" value="@row.Achieved" maxlength="1000" aria-label="النتاجات المتحققة @(i + 1)" /></td>
+                <td><input name="Input.FollowUps[@i].Homework" value="@row.Homework" maxlength="1000" aria-label="الواجب البيتي @(i + 1)" /></td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+    <p>توقيع المعلم: __________ · منسق المبحث: __________ · مدير المدرسة: __________ · المشرف: __________</p>
+</section>

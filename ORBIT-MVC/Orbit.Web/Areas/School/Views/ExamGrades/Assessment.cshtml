@@ -1,0 +1,40 @@
+@model Orbit.Web.Areas.School.Controllers.ExamGradesController.AssessmentPage
+@{
+    Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    var exam = Model.Assessment;
+    var root = $"/schools/{exam.SchoolId}/exam-grades";
+}
+@section Head { <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>ORBIT · مراجعة الامتحان</title><link rel="stylesheet" href="/shared/tokens.css" /><link rel="stylesheet" href="/shared/recruitment.css" /> }
+<main class="wrap" dir="rtl"><p><a href="@root">الامتحانات والدرجات</a></p><h1>@exam.Title</h1>
+    <p>الفصل @exam.SemesterNumber · @exam.ScheduledAt.ToString("yyyy-MM-dd") · الدرجة القصوى @exam.MaximumScore · @exam.State</p>
+    @if (exam.State == "Draft")
+    {
+        <form method="post" action="@root/assessments/@exam.Id/open">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(exam.Version)" /><label><input type="checkbox" name="confirmed" value="true" required /> أؤكد فتح الامتحان للمعلم</label><button>فتح</button></form>
+    }
+    @if (exam.State == "Submitted")
+    {
+        <form method="post" action="@root/assessments/@exam.Id/publish">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(exam.Version)" /><label><input type="checkbox" name="confirmed" value="true" required /> راجعت الدرجات والحالات وأؤكد النشر</label><button>نشر النتائج</button></form>
+    }
+    <section class="card"><h2>الطلاب والدرجات</h2>
+        <table><thead><tr><th>الطالب</th><th>الحالة</th><th>الدرجة</th></tr></thead><tbody>
+        @foreach (var student in Model.Roster)
+        {
+            var mark = Model.Marks.FirstOrDefault(x => x.EnrollmentId == student.EnrollmentId);
+            <tr><td>@student.Name</td><td>@(mark?.State ?? "لم تُسجل")</td><td>@mark?.Score</td></tr>
+        }
+        </tbody></table>
+    </section>
+    @if (Model.Corrections.Count > 0)
+    {
+        <section class="card"><h2>تصحيحات بانتظار المراجعة</h2>
+        @foreach (var correction in Model.Corrections)
+        {
+            <form method="post" action="@root/corrections/@correction.Id/approve">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(correction.Version)" />
+                <p>@Model.Roster.FirstOrDefault(x => Model.Marks.Any(m => m.Id == correction.MarkId && m.EnrollmentId == x.EnrollmentId))?.Name · @correction.ProposedState @correction.ProposedScore · @correction.Reason</p>
+                <label><input type="checkbox" name="confirmed" value="true" required /> أوافق على التصحيح المدقق</label><button>اعتماد التصحيح</button>
+            </form>
+        }
+        </section>
+    }
+</main>

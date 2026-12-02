@@ -1,0 +1,10 @@
+@model string
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "تعذّر إكمال الترفيع";
+    var schoolId = ViewContext.RouteData.Values["schoolId"];
+}
+<h1>تعذّر إكمال الترفيع</h1>
+<p role="alert">@Model</p>
+<p><a href="/schools/@schoolId/promotions">العودة إلى الترفيع والتخرّج</a></p>
+

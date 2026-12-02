@@ -1,0 +1,23 @@
+@using Orbit.Web.Controllers
+@using Orbit.Web.Data
+@model (Guid ApplicationId, RecruitmentInterview? Interview)
+@{
+    var item = Model.Interview;
+    var action = $"/applications/{Model.ApplicationId}/interviews{(item is null ? "" : $"/{item.Id}")}";
+}
+<form class="card" method="post" action="@action">
+    @Html.AntiForgeryToken()
+    @if (item is not null) { <input type="hidden" name="Version" value="@Convert.ToHexString(item.Version)" /> }
+    <p><label>الموعد بتوقيت عمّان <input type="datetime-local" name="Start" required value="@(item is null ? null : EducationalAssignmentsController.LocalDeadline(item.StartAt))" /></label></p>
+    <p><label>المدة بالدقائق <input type="number" name="Duration" min="15" max="180" required value="@(item is null ? 30 : (int)(item.EndAt - item.StartAt).TotalMinutes)" /></label></p>
+    <p><label>نوع المقابلة <select name="Mode">
+        <option value="InPerson" selected="@(item?.Mode == "InPerson")">حضورية</option>
+        <option value="Online" selected="@(item?.Mode == "Online")">عن بُعد</option>
+    </select></label></p>
+    <p><label>الموقع للمقابلة الحضورية <input name="Location" maxlength="500" value="@item?.Location" /></label></p>
+    <p><label>رابط HTTPS للمقابلة عن بُعد <input name="ExternalUrl" type="url" maxlength="1000" value="@item?.ExternalUrl" dir="ltr" /></label></p>
+    <p><label>ملاحظات للمتقدّم <textarea name="Notes" maxlength="1500" rows="3">@item?.Notes</textarea></label></p>
+    @if (item is not null) { <p><label>سبب إعادة الجدولة <textarea name="Reason" maxlength="500" rows="3" required></textarea></label></p> }
+    <button class="btn" name="Operation" value="schedule">@(item is null ? "جدولة المقابلة" : "حفظ الموعد الجديد")</button>
+</form>
+

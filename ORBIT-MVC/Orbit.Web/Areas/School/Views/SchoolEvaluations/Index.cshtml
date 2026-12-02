@@ -1,0 +1,55 @@
+@using Orbit.Web.Controllers
+@model Orbit.Web.Areas.School.Models.SchoolEvaluations.Overview
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "تقييمات المدرسة";
+    var selectors = new[] {
+        ("YearId", "السنة الدراسية", Model.Filters.YearId, Model.Years),
+        ("SectionId", "الشعبة عند التسليم", Model.Filters.SectionId, Model.Sections),
+        ("TeacherId", "المعلّم المقيّم", Model.Filters.TeacherId, Model.Teachers),
+        ("AssignmentId", "الواجب", Model.Filters.AssignmentId, Model.Assignments)
+    };
+}
+<p><a href="/schools/@Model.SchoolId/academic-years">السنوات الدراسية</a></p>
+<h1>تقييمات المدرسة</h1>
+<form class="card" method="get">
+    @foreach (var (name, label, selected, options) in selectors)
+    {
+        <p><label>@label <select name="@name" style="max-width:100%">
+            <option value="">الكل</option>
+            @foreach (var option in options)
+            {
+                <option value="@option.Id" selected="@(selected == option.Id)">@option.Label</option>
+            }
+        </select></label></p>
+    }
+    <p><label>حالة التقييم <select name="State">
+        <option value="">الكل</option>
+        <option value="Draft" selected="@(Model.Filters.State == "Draft")">مسودة</option>
+        <option value="Published" selected="@(Model.Filters.State == "Published")">منشور</option>
+        <option value="Corrected" selected="@(Model.Filters.State == "Corrected")">تصحيح منشور</option>
+    </select></label></p>
+    <button class="btn">تصفية</button>
+</form>
+@if (Model.Items.Count == 0)
+{
+    <p>لا توجد تقييمات تطابق الاختيارات.</p>
+}
+@foreach (var item in Model.Items)
+{
+    <article class="card" style="overflow-wrap:anywhere">
+        <h2>@item.Student · @item.Assignment</h2>
+        <p>@item.Year · @item.Teacher · @EducationalAssignmentsController.EvaluationStatus(item.State, item.ReleasedAt, item.Corrected)</p>
+        <p>الدرجة <bdi>@item.Score.ToString("0.##") / @item.MaximumScore.ToString("0.##")</bdi></p>
+        <p style="white-space:pre-wrap">@item.Feedback</p>
+        @if (item.PreviousRelease is { } released)
+        {
+            <details>
+                <summary>النتيجة المنشورة للطالب · <bdi>@released.Score.ToString("0.##") / @item.MaximumScore.ToString("0.##")</bdi></summary>
+                <p style="white-space:pre-wrap">@released.Feedback</p>
+            </details>
+        }
+        <p>آخر تحديث <time datetime="@item.UpdatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.UpdatedAt).Replace('T',' ')</time> · توقيت عمّان</p>
+    </article>
+}
+

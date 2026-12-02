@@ -1,0 +1,130 @@
+@model Orbit.Web.Areas.School.Models.AcademicYears.RosterPage
+@{
+    Layout = "~/Views/Account/_AccountLayout.cshtml";
+    ViewData["Title"] = "سجل الطلبة";
+    var years = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
+    var save = $"{years}/{ViewContext.RouteData.Values["yearId"]}/roster/save";
+}
+<h1>سجل الطلبة · @Model.YearName</h1>
+<p><a href="@years">السنوات الدراسية</a></p>
+<form action="@years/@ViewContext.RouteData.Values["yearId"]/roster" method="get">
+    <label>بحث <input type="search" name="search" value="@Model.Search" maxlength="160" /></label>
+    <label>الحالة
+        <select name="status">
+            <option value="">جميع الحالات</option>
+            <option value="Enrolled" selected="@(Model.Status == "Enrolled")">مسجل</option>
+            <option value="Withdrawn" selected="@(Model.Status == "Withdrawn")">منسحب</option>
+            <option value="TransferredOut" selected="@(Model.Status == "TransferredOut")">منتقل</option>
+            <option value="Completed" selected="@(Model.Status == "Completed")">مكتمل</option>
+        </select>
+    </label>
+    <label>الشعبة
+        <select name="sectionId">
+            <option value="">جميع الشعب</option>
+            @foreach (var item in Model.FilterSections)
+            {
+                <option value="@item.Id" selected="@(Model.SectionId == item.Id)">@item.Name</option>
+            }
+        </select>
+    </label>
+    <button type="submit">عرض</button>
+</form>
+@if (Model.Destinations.Count > 0)
+{
+    <form action="@years/@ViewContext.RouteData.Values["yearId"]/roster/issue" method="post" data-placement>
+        @Html.AntiForgeryToken()
+        <h2>إضافة طالب وإصدار حساب</h2>
+        <label>اسم الطالب <input name="Name" maxlength="160" required /></label>
+        <label>البريد المدرسي <input name="Email" type="email" maxlength="256" required /></label>
+        @await Html.PartialAsync("_PlacementFields", Model.Destinations)
+        <label><input name="Confirmed" type="checkbox" value="true" required /> تأكيد إصدار الحساب وتسجيل الطالب</label>
+        <button type="submit">إصدار الحساب</button>
+    </form>
+}
+@if (Model.Students.Count > 0 && Model.Destinations.Count > 0)
+{
+    <form action="@save" method="post" data-placement>
+        @Html.AntiForgeryToken()
+        <h2>تسجيل طالب</h2>
+        <label>الطالب
+            <select name="SchoolStudentId" required>
+                <option value="">اختر الطالب</option>
+                @foreach (var student in Model.Students)
+                {
+                    <option value="@student.Id">@student.FullName · @student.StudentCode</option>
+                }
+            </select>
+        </label>
+        @await Html.PartialAsync("_PlacementFields", Model.Destinations)
+        <label><input name="Confirmed" type="checkbox" value="true" required /> تأكيد التسجيل والشعبة</label>
+        <button type="submit">حفظ التسجيل</button>
+    </form>
+}
+@if (Model.Rows.Count == 0)
+{
+    <p>لا توجد تسجيلات في هذه السنة الدراسية.</p>
+}
+@foreach (var row in Model.Rows)
+{
+    <section>
+        <h2>@row.FullName · @row.StudentCode</h2>
+        <p><a asp-action="StudentDetails" asp-route-schoolId="@ViewContext.RouteData.Values["schoolId"]" asp-route-yearId="@ViewContext.RouteData.Values["yearId"]" asp-route-enrollmentId="@row.Id">تفاصيل الطالب وسجل التسجيل</a></p>
+        <p>@(row.Status switch { "Enrolled" => "مسجل", "Withdrawn" => "منسحب", "TransferredOut" => "منتقل", "Completed" => "مكتمل", _ => row.Status }) · @(row.GradeNameSnapshot ?? "—") · @(row.SectionNameSnapshot ?? "—")</p>
+        @if (Model.Destinations.Count > 0 && row.Status == "Enrolled")
+        {
+            <details>
+                <summary>تحديث الشعبة</summary>
+                <form action="@save" method="post" data-placement>
+                    @Html.AntiForgeryToken()
+                    <input name="EnrollmentId" type="hidden" value="@row.Id" />
+                    <input name="Version" type="hidden" value="@Convert.ToHexString(row.Version)" />
+                    @await Html.PartialAsync("_PlacementFields", Model.Destinations)
+                    <label>سبب التحديث <input name="Reason" maxlength="500" required /></label>
+                    <label><input name="Confirmed" type="checkbox" value="true" required /> تأكيد تغيير الشعبة</label>
+                    <button type="submit">حفظ التحديث</button>
+                </form>
+            </details>
+        }
+        @if (Model.History.Contains(row.Id))
+        {
+            <details>
+                <summary>سجل الشعب</summary>
+                <ul>
+                    @foreach (var placement in Model.History[row.Id])
+                    {
+                        <li>@placement.GradeNameSnapshot · @placement.SectionNameSnapshot · <time dir="ltr">@placement.EffectiveFrom.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")</time>
+                            @if (placement.Reason is not null) { <span> · @placement.Reason</span> }
+                        </li>
+                    }
+                </ul>
+            </details>
+        }
+    </section>
+}
+@if (Model.Page > 1 || Model.HasNext)
+{
+    <nav aria-label="صفحات سجل الطلبة">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Roster" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sectionId="@Model.SectionId">السابق</a>
+        }
+        @if (Model.HasNext)
+        {
+            <a asp-action="Roster" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sectionId="@Model.SectionId">التالي</a>
+        }
+    </nav>
+}
+<script>
+    for (const form of document.querySelectorAll('form[data-placement]')) {
+        const grade = form.elements.GradeId;
+        const section = form.elements.SectionId;
+        const filter = () => {
+            for (const option of section.options) {
+                if (option.value) option.hidden = option.disabled = option.dataset.grade !== grade.value;
+            }
+            if (section.selectedOptions[0]?.disabled) section.value = '';
+        };
+        grade.addEventListener('change', filter);
+        filter();
+    }
+</script>

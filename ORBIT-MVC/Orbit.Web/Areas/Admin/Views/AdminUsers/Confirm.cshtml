@@ -1,0 +1,14 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminUsersController.Confirmation
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "تأكيد حالة الحساب"; ViewData["AdminPage"] = "Users"; }
+<nav class="admin-nav"><a href="/admin/users/@Model.Id">تفاصيل المستخدم</a><strong>تأكيد الإجراء</strong></nav>
+<section class="admin-card"><h1>@(Model.Action == "Suspend" ? "تعليق الحساب" : Model.Action == "Archive" ? "أرشفة أهلية الحساب" : "إعادة تفعيل الحساب")</h1><p>@Model.Name · @Model.Email</p>
+    <p>@(Model.Action == "Suspend" ? "سيُمنع تسجيل الدخول وتُرفض الجلسات الحالية عند التحقق التالي." : Model.Action == "Archive" ? "ستُحجب أهلية الدخول مع الاحتفاظ بالسجلات المرتبطة. لا يحذف هذا الإجراء البيانات." : "سيعود دخول الحساب، مع بقاء شروط اعتماد المدرسة والعضوية كما هي.")</p>
+    <form method="post" action="/admin/users/@Model.Id/status">@Html.AntiForgeryToken()
+        <input type="hidden" name="operation" value="@Model.Action" /><input type="hidden" name="version" value="@Model.Version" />
+        <label>السبب (اختياري) <textarea name="reason" maxlength="500"></textarea></label>
+        @if (Model.Action == "Archive") { <label>اكتب البريد الإلكتروني حرفيًا للتأكيد <input name="confirmationEmail" type="email" required autocomplete="off" /></label> }
+        <label><input type="checkbox" name="confirmed" value="true" required /> أؤكد هذا الإجراء</label>
+        <button class="@(Model.Action == "Suspend" ? "admin-danger" : "")" type="submit">تأكيد</button>
+        <a href="/admin/users/@Model.Id">إلغاء</a>
+    </form>
+</section>

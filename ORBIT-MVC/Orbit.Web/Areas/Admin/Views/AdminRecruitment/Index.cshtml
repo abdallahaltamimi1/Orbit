@@ -1,0 +1,10 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminRecruitmentController.Directory
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "متابعة التوظيف"; ViewData["AdminPage"] = "Recruitment"; }
+<h1>متابعة التوظيف</h1>
+<div class="platform-grid"><div class="platform-metric">الفرص <strong>@Model.Counts.Total</strong></div><div class="platform-metric">مسودة <strong>@Model.Counts.Draft</strong></div><div class="platform-metric">منشورة <strong>@Model.Counts.Published</strong></div><div class="platform-metric">مغلقة <strong>@Model.Counts.Closed</strong></div><div class="platform-metric">الطلبات <strong>@Model.Counts.Applications</strong></div></div>
+<form method="get" class="admin-filters"><label>بحث <input name="search" value="@Model.Search" maxlength="100" /></label><label>الحالة <select name="status"><option value="">الكل</option><option value="Draft" selected="@(Model.Status == "Draft")">مسودة</option><option value="Published" selected="@(Model.Status == "Published")">منشورة</option><option value="Closed" selected="@(Model.Status == "Closed")">مغلقة</option></select></label><button>تصفية</button></form>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الفرصة</th><th>المدرسة</th><th>الحالة</th><th>الطلبات</th></tr></thead><tbody>
+@foreach (var row in Model.Rows) { <tr><td>@row.Title</td><td>@row.School</td><td>@row.Status</td><td>@row.Applications</td></tr> }
+</tbody></table></div>
+@if (Model.Rows.Count == 0) { <p>لا توجد نتائج.</p> }
+<nav aria-label="صفحات النتائج">@if (Model.Page > 1) { <a href="?page=@(Model.Page - 1)&search=@Uri.EscapeDataString(Model.Search ?? "")&status=@Model.Status">السابق</a> } <span>@Model.Page</span> @if (Model.Page * 20 < Model.Total) { <a href="?page=@(Model.Page + 1)&search=@Uri.EscapeDataString(Model.Search ?? "")&status=@Model.Status">التالي</a> }</nav>

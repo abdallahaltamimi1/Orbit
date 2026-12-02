@@ -1,0 +1,22 @@
+@using Orbit.Web.Controllers
+@using Orbit.Web.Data
+@model (AssignmentSubmission Submission, List<EducationalAssignmentsController.AttachmentInfo> Attachments, string Path)
+@{
+    var submitted = EducationalAssignmentsController.LocalDeadline(Model.Submission.SubmittedAt).Replace('T', ' ');
+}
+<article class="card">
+    <h2>التسليم</h2>
+    <p>@(Model.Submission.Late ? "متأخر" : "في الموعد") · <time datetime="@Model.Submission.SubmittedAt.ToString("O")" dir="ltr">@submitted</time> · توقيت عمّان</p>
+    <p style="white-space:pre-wrap;overflow-wrap:anywhere">@Model.Submission.Text</p>
+    @if (Model.Attachments.Count > 0)
+    {
+        <h3>المرفقات</h3>
+        <ul>
+            @foreach (var file in Model.Attachments)
+            {
+                <li style="overflow-wrap:anywhere"><a href="@Model.Path/attachments/@file.Id"><bdi>@file.DisplayName</bdi></a> · @file.Size.ToString("N0") بايت</li>
+            }
+        </ul>
+    }
+</article>
+

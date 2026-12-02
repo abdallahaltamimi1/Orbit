@@ -1,0 +1,73 @@
+@using Orbit.Web.Data
+@{
+    Layout = "_OrbitLayout"; ViewData["Shell"] = "rail";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["BodyAttributes"] = "";
+    ViewData["AssetBase"] = "/pricing/pricing.html";
+    var plans = SubscriptionCatalog.All;
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT · الباقات</title>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <style>
+        body { margin: 0; font-family: system-ui, sans-serif; background: #f7f8fc; color: #18243d; }
+        .plans { max-width: 1100px; margin: auto; padding: 3rem 1.25rem 5rem; }
+        .plans a { color: inherit; }
+        .plans h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: 1rem 0 .5rem; }
+        .plans-intro { color: #56637a; line-height: 1.8; max-width: 65ch; }
+        .plans-group { margin-top: 3rem; }
+        .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+        .plan { background: white; border: 1px solid #dbe2ee; border-radius: 1.25rem; padding: 1.5rem; box-shadow: 0 8px 28px #17233c0a; }
+        .plan h3 { margin: 0 0 .4rem; font-size: 1.4rem; }
+        .plan-price { color: #475a79; margin: 0 0 1.25rem; }
+        .plan dl { margin: 0; }
+        .plan dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-top: 1px solid #edf0f5; }
+        .plan dt { color: #56637a; }
+        .plan dd { margin: 0; font-weight: 700; }
+        .plan-features { margin: 1.25rem 0 0; padding: 0 1.25rem 0 0; line-height: 2; }
+        .plan-features li::marker { color: #2f6b56; }
+        .plan-note { margin-top: 1.5rem; padding: 1rem 1.25rem; background: #eaf0fb; border-radius: .75rem; line-height: 1.7; }
+    </style>
+}
+<main class="plans">
+    <a href="/">الرئيسية</a>
+    <h1>باقات ORBIT</h1>
+    <p class="plans-intro">قارن حدود الباقات للمعلمين والمدارس. الأسعار والاشتراك المدفوع غير متاحين حاليًا.</p>
+    @foreach (var group in new[] { (Title: "للمعلمين", Kind: "Teacher"), (Title: "للمدارس", Kind: "School") })
+    {
+        <section class="plans-group" aria-label="@group.Title">
+            <h2>@group.Title</h2>
+            <div class="plans-grid">
+                @foreach (var plan in plans.Where(p => p.OwnerKind == group.Kind).OrderBy(p => p.Id))
+                {
+                    <article class="plan">
+                        <h3>@plan.Name</h3>
+                        <p class="plan-price">الأسعار قريبًا</p>
+                        <dl>
+                            @if (plan.Limits.Teachers is int teachers) { <div><dt>المعلمون</dt><dd>@teachers</dd></div> }
+                            @if (plan.Limits.Students is int students) { <div><dt>الطلاب</dt><dd>@students</dd></div> }
+                            <div><dt>الصفوف</dt><dd>@plan.Limits.Classes</dd></div>
+                            <div><dt>الطلاب في الصف</dt><dd>@plan.Limits.StudentsPerClass</dd></div>
+                            <div><dt>الدروس</dt><dd>@plan.Limits.Lessons</dd></div>
+                            <div><dt>المختبرات</dt><dd>@plan.Limits.Labs</dd></div>
+                            <div><dt>الواجبات</dt><dd>@plan.Limits.Assignments</dd></div>
+                            @if (plan.Limits.Jobs is int jobs) { <div><dt>الوظائف</dt><dd>@jobs</dd></div> }
+                        </dl>
+                        <ul class="plan-features" aria-label="مزايا الباقة">
+                            @if (plan.Features.Publishing) { <li>النشر</li> }
+                            @if (plan.Features.Planning) { <li>التخطيط</li> }
+                            @if (plan.Features.BasicReports) { <li>التقارير الأساسية</li> }
+                            @if (plan.Features.AdvancedReports) { <li>التقارير المتقدمة</li> }
+                            @if (plan.Features.Productivity) { <li>أدوات الإنتاجية</li> }
+                            @if (plan.Features.Recruitment) { <li>التوظيف</li> }
+                            @if (plan.Features.SchoolStats) { <li>إحصاءات المدرسة</li> }
+                        </ul>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+    <p class="plan-note">هذه الصفحة للمقارنة فقط. لا تجمع بيانات دفع ولا تفعّل اشتراكًا.</p>
+</main>

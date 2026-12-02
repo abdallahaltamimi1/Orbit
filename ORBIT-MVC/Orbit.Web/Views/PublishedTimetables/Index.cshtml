@@ -1,0 +1,88 @@
+@using Orbit.Web.Controllers
+@model PublishedTimetablesController.TimetablePage
+@{
+    Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["BodyAttributes"] = Model.Teacher ? " data-orbit-role=\"teacher\"" : " data-orbit-role=\"student\"";
+    var role = Model.Teacher ? "teacher" : "student";
+    var url = $"/{role}-dashboard/timetable";
+    ViewData["AssetBase"] = url;
+    var days = Orbit.Web.Areas.School.Controllers.AcademicYearsController.TimetableDays;
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT · الجدول المنشور</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/recruitment.css" />
+    <link rel="stylesheet" href="/shared/role-themes.css" />
+    <link rel="stylesheet" href="/timetables.css" />
+    <script src="/timetables.js" defer></script>
+}
+<div id="orbit-page" class="orbit-content" data-orbit-page="published-timetable">
+    <header class="bar"><a class="logo" href="/">◉ ORBIT</a><nav><a href="/@(role)-dashboard/@(role)-dashboard.html">لوحة التحكم</a></nav></header>
+    <main class="wrap sp-builder">
+        <h1>الجدول المنشور</h1>
+        @if (Model.Selected is not { } context)
+        {
+            <p>لا يوجد جدول مدرسي متاح لحسابك.</p>
+        }
+        else
+        {
+            @if (Model.Contexts.Count > 1)
+            {
+                <nav class="sp-years" aria-label="المدرسة والسنة الدراسية">
+                    @foreach (var item in Model.Contexts)
+                    {
+                        <a href="@url?schoolId=@item.SchoolId&amp;yearId=@item.YearId"
+                           aria-current="@(item.SchoolId == context.SchoolId && item.YearId == context.YearId ? "page" : null)">@item.SchoolName · @item.YearName</a>
+                    }
+                </nav>
+            }
+            <section class="card" aria-labelledby="published-context">
+                <h2 id="published-context">@context.SchoolName · @context.YearName</h2>
+                @if (context.YearStatus == "Archived") { <p>سنة مؤرشفة · للقراءة فقط</p> }
+                @if (!Model.Teacher) { <p>@context.GradeName · @context.SectionName</p> }
+                @if (!Model.Published) { <p>لم يُنشر جدول لهذا السياق بعد.</p> }
+                else
+                {
+                    <div class="sp-grid-wrap" data-visible-day="0">
+                        <label class="sp-mobile-day">اليوم
+                            <select data-mobile-day>
+                                @for (var day = 0; day < days.Length; day++) { <option value="@day">@days[day]</option> }
+                            </select>
+                        </label>
+                        <table class="sp-grid" aria-label="الفترات الدراسية المنشورة">
+                            <thead><tr><th scope="col">الفترة</th>
+                                @for (var day = 0; day < days.Length; day++) { <th scope="col" data-grid-day="@day">@days[day]</th> }
+                            </tr></thead>
+                            <tbody>
+                            @for (var period = 1; period <= 7; period++)
+                            {
+                                <tr><th scope="row">@period</th>
+                                    @for (var day = 0; day < days.Length; day++)
+                                    {
+                                        var entry = Model.Periods.FirstOrDefault(row => row.DayNumber == day && row.PeriodNumber == period);
+                                        <td data-grid-day="@day" data-period="@period">
+                                            @if (entry is null) { <div class="sp-cell sp-empty">فترة فارغة</div> }
+                                            else
+                                            {
+                                                <div class="sp-cell">
+                                                    <strong>@entry.SubjectName</strong><small>@entry.TeacherName</small>
+                                                    @if (Model.Teacher) { <small>@entry.GradeName · @entry.SectionName</small> }
+                                                </div>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+    </main>
+</div>
+

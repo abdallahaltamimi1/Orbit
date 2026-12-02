@@ -1,0 +1,37 @@
+@using Orbit.Web.Areas.School.Controllers
+@model Orbit.Web.Areas.School.Models.StudentPromotions.PreviewPage
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "معاينة دفعة الترفيع";
+    var root = $"/schools/{Model.SchoolId}/promotions";
+}
+<p><a href="@root?SourceYearId=@Model.Plan.Source.Id&TargetYearId=@Model.Plan.Target.Id">العودة إلى الاختيارات</a></p>
+<h1>معاينة دفعة الترفيع</h1>
+<p>@Model.Plan.Source.Name ← @Model.Plan.Target.Name</p>
+<ul class="grid">
+    @foreach (var entry in Model.Plan.Entries)
+    {
+        <li class="card" style="overflow-wrap:anywhere">
+            <h2>@(entry.Student?.Name ?? "طالب غير متاح")</h2>
+            <p>المصدر · @entry.Student?.Grade · @entry.Student?.Section</p>
+            <p>@StudentPromotionsController.Outcomes.GetValueOrDefault(entry.Choice.Outcome, "قرار غير صالح")</p>
+            @if (entry.Destination is { } target) { <p>الوجهة · @target.Grade · @target.Section</p> }
+            <p>@(entry.Error ?? "جاهز للتنفيذ")</p>
+        </li>
+    }
+</ul>
+@if (Model.Token is { } token)
+{
+    <form class="card" method="post" action="@root/execute">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Token" value="@token" />
+        <p>المعاينة صالحة لمدة ٢٠ دقيقة.</p>
+        <p><label><input type="checkbox" name="Confirmed" value="true" required /> أؤكد تنفيذ القرارات المعروضة للطلبة المحددين</label></p>
+        <button class="btn">تنفيذ الدفعة</button>
+    </form>
+}
+else
+{
+    <p role="alert">عالج أخطاء المعاينة قبل التنفيذ.</p>
+}
+

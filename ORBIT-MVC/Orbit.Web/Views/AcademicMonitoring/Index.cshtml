@@ -1,0 +1,75 @@
+@using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.WebUtilities
+@model AcademicMonitoringController.Overview
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "المتابعة الأكاديمية";
+    var root = $"/schools/{Model.SchoolId}/academic-monitoring";
+    var totals = Model.Totals;
+    string Rate(int numerator, int denominator) => denominator == 0 ? "—" : $"{100m * numerator / denominator:0.##}%";
+    var filters = Model.Selectors.Where(item => item.Selected.HasValue)
+        .ToDictionary(item => item.Field, item => (string?)item.Selected.GetValueOrDefault().ToString());
+    if (Model.Filter.Kind is string kind) filters["Kind"] = kind;
+    string PageUrl(int page) => QueryHelpers.AddQueryString(root, filters.Append(new("Page", page.ToString())));
+}
+<p><a href="@(User.IsInRole("School") ? $"/schools/{Model.SchoolId}/academic-years" : "/school-channels")">العودة</a></p>
+<h1>المتابعة الأكاديمية</h1>
+<p><a class="btn" href="@root/create">إضافة سجل</a></p>
+<form class="card" method="get" action="@root">
+    @foreach (var selector in Model.Selectors)
+    {
+        <p><label>@selector.Label <select name="@selector.Field" style="max-width:100%">
+            <option value="">الكل</option>
+            @foreach (var option in selector.Options)
+            {
+                <option value="@option.Id" selected="@(selector.Selected == option.Id)">@option.Name</option>
+            }
+        </select></label></p>
+    }
+    <p><label>نوع السجل <select name="Kind">
+        <option value="">الكل</option>
+        @foreach (var kindOption in AcademicMonitoringController.Kinds)
+        {
+            <option value="@kindOption.Key" selected="@(Model.Filter.Kind == kindOption.Key)">@kindOption.Value</option>
+        }
+    </select></label></p>
+    <button class="btn">تصفية</button>
+</form>
+<section class="card" aria-labelledby="monitoring-stats">
+    <h2 id="monitoring-stats">إحصاءات الواجبات</h2>
+    <dl>
+        <dt>نسبة التسليم</dt><dd id="submission-rate"><bdi>@Rate(totals.Submitted, totals.Opportunities)</bdi> (@totals.Submitted من @totals.Opportunities)</dd>
+        <dt>نسبة التسليم المتأخر</dt><dd id="late-rate"><bdi>@Rate(totals.Late, totals.Submitted)</bdi> (@totals.Late من @totals.Submitted)</dd>
+        <dt>متوسط التقييمات المنشورة</dt><dd id="evaluation-average"><bdi>@(totals.Average is decimal average ? $"{average:0.##}%" : "—")</bdi></dd>
+    </dl>
+    <p>يُحسب التسليم للطلبة المؤهلين عند نشر الواجب. ويُحسب التأخر من التسليمات الفعلية. تُحوّل الدرجات المنشورة إلى نسب مئوية قبل حساب المتوسط. تشير الشرطة إلى عدم توفر بيانات للحساب.</p>
+</section>
+<h2>السجلات</h2>
+@if (Model.Records.Count == 0)
+{
+    <p>لا توجد سجلات مطابقة.</p>
+}
+<ul class="grid">
+    @foreach (var row in Model.Records)
+    {
+        <li class="card" style="overflow-wrap:anywhere">
+            <h3><a href="@root/@row.Id">@row.Student · @AcademicMonitoringController.Kinds[row.Kind]</a></h3>
+            <p>@row.Year · @row.Section</p>
+            <time datetime="@row.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T', ' ')</time> · توقيت عمّان
+        </li>
+    }
+</ul>
+@if (Model.Filter.Page > 1 || Model.HasNext)
+{
+    <nav aria-label="صفحات سجلات المتابعة">
+        @if (Model.Filter.Page > 1)
+        {
+            <a href="@PageUrl(Model.Filter.Page - 1)">السابقة</a>
+        }
+        @if (Model.HasNext)
+        {
+            <a href="@PageUrl(Model.Filter.Page + 1)">التالية</a>
+        }
+    </nav>
+}
+

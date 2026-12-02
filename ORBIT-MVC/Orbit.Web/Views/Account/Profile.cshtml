@@ -1,0 +1,31 @@
+@model Orbit.Web.Controllers.AccountController.AccountSummary
+@{ Layout = "_AccountLayout"; ViewData["Title"] = "الحساب"; }
+<h1>الحساب</h1>
+<p>@Model.DisplayName</p>
+@if (User.IsInRole("Student")) { <p><a href="/student-dashboard/student-dashboard.html">لوحة الطالب</a> · <a href="/school-tour/school-tour.html">جولة المدرسة</a></p> }
+<p><a href="/account/edit">عرض وتعديل معلومات الملف الشخصي</a></p>
+@if (User.IsInRole("School")) { <p><a href="/school-dashboard/school-dashboard.html">لوحة المدرسة</a></p> }
+@if (User.IsInRole("Teacher")) { <p><a href="/teacher-dashboard/teacher-dashboard.html">لوحة المعلم</a> · <a href="/account/teacher-invitations">دعوات ربط الحساب</a> · <a href="/subscriptions/teacher">باقتي</a></p> }
+@if (User.IsInRole("Admin")) { <p><a href="/admin">إدارة المنصة</a></p> }
+@foreach (var school in Model.Schools)
+{
+    <section>
+        <h2>@school.Name</h2>
+        @if (school.Status == "Approved" && school.MembershipStatus == "Active")
+        {
+            <p><a href="/schools/@school.Id/academic-years">السنوات الدراسية</a> · <a href="/schools/@school.Id/subjects">المواد المعتمدة</a> · <a href="/schools/@school.Id/subscription">باقة المدرسة</a></p>
+        }
+        else
+        {
+            <p>@(school.Status == "Pending" ? "الطلب قيد المراجعة" : "الوصول إلى المدرسة غير متاح")</p>
+        }
+    </section>
+}
+<p><a href="/account/change-password">تغيير كلمة المرور</a></p>
+<form action="/logout" method="post">
+    @Html.AntiForgeryToken()
+    <button type="submit">تسجيل الخروج</button>
+</form>
+
+<p><a href="/account/change-email">تغيير البريد الإلكتروني</a> · <a href="/account/notification-preferences">تفضيلات الإشعارات</a></p>
+@if (User.IsInRole("Teacher")) { <p><a href="/account/teaching-profile">تعديل البيانات المهنية</a></p> }

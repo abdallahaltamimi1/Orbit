@@ -1,0 +1,48 @@
+@model Orbit.Web.Controllers.AccountController.RegisterInput
+@{
+    Layout = "_OrbitLayout";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["AssetBase"] = "/school-registration/school-registration.html";
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT Recruitment</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/title-orbit.css" />
+    <script src="/shared/title-orbit.js"></script>
+    <link rel="stylesheet" href="school-registration.css" />
+    <link rel="stylesheet" href="/shared/auth.css" />
+    <link rel="stylesheet" href="/shared/forms.css" />
+    <link rel="stylesheet" href="/shared/ui-improvements.css" />
+    <script src="/shared/ui-improvements.js" defer></script>
+    <link rel="stylesheet" href="/shared/final-polish.css" />
+    <link rel="stylesheet" href="/shared/role-themes.css" />
+}
+<div id="orbit-page" class="orbit-content" data-orbit-page="school-registration">
+    <div id="app">
+        <header class="bar"><a class="logo" href="/">◉ ORBIT</a><nav><a href="/">الرئيسية</a><a href="/school-login/school-login.html">دخول المدرسة</a></nav></header>
+        <main class="wrap">
+            <span class="eyebrow">ORBIT / استكشف · افهم</span>
+            <h1>تسجيل مدرستك</h1>
+            <div class="register-wrap">
+                <section class="hero"><h2>ابحث عن معلمك الملهم القادم.</h2><p>أنشئ حساب مدرسة ومساحة خاصة للتوظيف.</p></section>
+                <section class="card">
+                    <form id="school-register-form" action="/school-registration/school-registration.html" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Role" value="School" />
+                        <div class="form-grid">
+                            <label>اسم المدرسة<input asp-for="Name" required autocomplete="organization" /></label>
+                            <partial name="_RegistrationCredentials" model="Model" />
+                            <partial name="_RegistrationSchoolFields" model="Model" />
+                        </div>
+                        <div class="error" asp-validation-summary="All" role="status"></div>
+                        <button class="btn" type="submit">إنشاء حساب المدرسة</button>
+                    </form>
+                    <p>مسجلة مسبقًا؟ <a class="btn soft" href="/school-login/school-login.html">دخول المدرسة</a></p>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>

@@ -1,0 +1,38 @@
+@model Orbit.Web.Areas.Teacher.Controllers.TeacherExamsController.MarkPage
+@{
+    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
+    ViewData["Title"] = Model.Assessment.Title;
+    var exam = Model.Assessment;
+}
+<div class="lesson-planner-mvc" dir="rtl"><p><a href="/teacher/exams">امتحاناتي</a></p><h1>@exam.Title</h1>
+    <p>الفصل @exam.SemesterNumber · الدرجة القصوى @exam.MaximumScore · @exam.State</p>
+    @foreach (var student in Model.Roster)
+    {
+        var mark = Model.Marks.FirstOrDefault(x => x.EnrollmentId == student.EnrollmentId);
+        <section class="planner-card"><h2>@student.Name</h2><p>الحالة: @(mark?.State ?? "لم تُسجل") · الدرجة: @mark?.Score</p>
+            @if (exam.State == "Open")
+            {
+                <form method="post" action="/teacher/exams/@exam.Id/marks/@student.EnrollmentId">@Html.AntiForgeryToken()
+                    <input type="hidden" name="version" value="@(mark is null ? "" : Convert.ToHexString(mark.Version))" />
+                    <label>الحالة <select name="state"><option value="Recorded">درجة</option><option value="Missing">مفقود</option><option value="Absent">غائب</option></select></label>
+                    <label>الدرجة عند اختيار «درجة» <input name="score" type="number" min="0" max="@exam.MaximumScore" step="0.01" value="@mark?.Score" /></label>
+                    <button>حفظ الحالة</button>
+                </form>
+            }
+            @if (exam.State == "Published" && mark is not null)
+            {
+                <form method="post" action="/teacher/exams/@exam.Id/marks/@mark.Id/correction">@Html.AntiForgeryToken()
+                    <label>الحالة المصححة <select name="state"><option value="Recorded">درجة</option><option value="Missing">مفقود</option><option value="Absent">غائب</option></select></label>
+                    <label>الدرجة <input name="score" type="number" min="0" max="@exam.MaximumScore" step="0.01" /></label>
+                    <label>سبب التصحيح <textarea name="reason" required maxlength="500"></textarea></label><button>طلب تصحيح</button>
+                </form>
+            }
+        </section>
+    }
+    @if (exam.State == "Open")
+    {
+        <form method="post" action="/teacher/exams/@exam.Id/submit">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(exam.Version)" />
+            <label><input type="checkbox" name="confirmed" value="true" required /> أؤكد تسجيل حالة لكل طالب وتسليم الدرجات للمراجعة</label><button>تسليم للمراجعة</button>
+        </form>
+    }
+</div>

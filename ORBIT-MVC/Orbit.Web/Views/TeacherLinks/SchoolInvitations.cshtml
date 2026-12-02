@@ -1,0 +1,34 @@
+@model Orbit.Web.Controllers.TeacherLinksController.SchoolInvitationsPage
+@{
+    Layout = "~/Views/Account/_AccountLayout.cshtml";
+    ViewData["Title"] = "دعوات ربط المعلمين";
+    var teachers = $"/schools/{Model.SchoolId}/academic-years/{Model.YearId}/teachers";
+    var root = $"{teachers}/invitations";
+}
+<h1>دعوات ربط المعلمين · @Model.YearName</h1>
+<p><a href="@teachers">المعلمون</a></p>
+@if (!Model.Archived)
+{
+    <form action="@root" method="post">
+        @Html.AntiForgeryToken()
+        <label>البريد الإلكتروني لحساب المعلم <input name="Email" type="email" maxlength="256" required /></label>
+        <label><input name="Confirmed" type="checkbox" value="true" required /> تأكيد إرسال الدعوة</label>
+        <button type="submit">إرسال دعوة الربط</button>
+    </form>
+}
+@if (Model.Invitations.Count == 0) { <p>لا توجد دعوات.</p> }
+@foreach (var invitation in Model.Invitations)
+{
+    <section>
+        <h2><bdi>@invitation.Label</bdi></h2>
+        <p>@invitation.StatusLabel</p>
+        @if (invitation.Status == "Pending")
+        {
+            <form action="@root/@invitation.Id/cancel" method="post">
+                @Html.AntiForgeryToken()
+                <input name="version" type="hidden" value="@Convert.ToHexString(invitation.Version)" />
+                <button type="submit">إلغاء الدعوة</button>
+            </form>
+        }
+    </section>
+}

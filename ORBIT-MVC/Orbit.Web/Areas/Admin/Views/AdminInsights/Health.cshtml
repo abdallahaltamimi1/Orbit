@@ -1,0 +1,12 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminInsightsController.HealthPage
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; var en = Context.Request.Query["lang"] == "en"; ViewData["AdminLang"] = en ? "en" : "ar"; ViewData["Title"] = en ? "System health" : "حالة النظام"; ViewData["AdminPage"] = "Health"; }
+<h1>@(en ? "System health" : "حالة النظام")</h1><p>@(en ? "Checks run when this page loads. External services are not measured." : "فحوصات مباشرة وقت الطلب. لا تمثل مراقبة مستمرة أو حالة خدمات خارجية.")</p>
+<nav aria-label="Language"><a href="?lang=ar">العربية</a> · <a href="?lang=en">English</a></nav>
+<div class="platform-grid">
+    <div class="platform-metric"><strong>@Model.Application</strong><span>@(en ? "Application response" : "استجابة التطبيق")</span></div>
+    <div class="platform-metric"><strong>@Model.Database</strong><span>@(en ? "Database connection" : "اتصال قاعدة البيانات")</span></div>
+    <div class="platform-metric"><strong>@Model.Schema</strong><span>@(en ? "Required schema" : "الجدول والأعمدة المطلوبة")</span></div>
+    <div class="platform-metric"><strong>@(Model.QueryMilliseconds?.ToString() ?? "Unknown")</strong><span>@(en ? "Query time (ms)" : "مدة استعلام الفحص (مللي ثانية)")</span></div>
+    <div class="platform-metric"><strong>Unknown</strong><span>@(en ? "External services (not measured)" : "الخدمات الخارجية (غير مفحوصة)")</span></div>
+</div>
+<section class="platform-panel"><p>@(en ? "Last check" : "آخر فحص"): @Model.CheckedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss") UTC</p><a class="insights-export" href="/admin/insights/health?lang=@(en ? "en" : "ar")">@(en ? "Refresh now" : "تحديث الآن")</a></section>

@@ -1,0 +1,180 @@
+using System.Data;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Orbit.Web.Data;
+
+using Orbit.Web.Areas.School.Models.AcademicYears;
+
+namespace Orbit.Web.Areas.School.Controllers;
+
+public sealed partial class AcademicYearsController
+{
+    [HttpGet("{yearId:guid}/timetables")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> Timetables(Guid schoolId, Guid yearId, Guid? sectionId, CancellationToken ct)
+    {
+        if (!await Allowed(schoolId, ct)) return Forbid();
+        if (!ModelState.IsValid) return BadRequest();
+        var years = await ReadYears(schoolId, ct);
+        var year = years.SingleOrDefault(x => x.Id == yearId);
+        if (year is null) return NotFound();
+        var sections = await (
+            from section in db.Set<Section>()
+            join grade in db.Set<Grade>() on section.GradeId equals grade.Id
+            where section.SchoolId == schoolId && section.AcademicYearId == yearId
+            orderby grade.Name, section.Name, section.Id
+            select new TimetableSection(section.Id, grade.Name, section.Name,
+                section.Status == "Active" && grade.Status == "Active")).ToListAsync(ct);
+        var selected = sectionId.HasValue ? sections.SingleOrDefault(x => x.Id == sectionId) :
+            sections.FirstOrDefault(x => x.Writable) ?? sections.FirstOrDefault();
+        if (selected is null && sectionId.HasValue) return NotFound();
+        if (selected is null) return View(new TimetablePage(years, year, sections, null, null, null, [], [], [], []));
+
+        var current = await CurrentTimetables(schoolId, yearId)
+            .Where(x => x.SectionId == selected.Id).ToListAsync(ct);
+        var draft = current.SingleOrDefault(x => !x.Published);
+        var published = current.SingleOrDefault(x => x.Published);
+        var options = await ReadTimetableAssignments(schoolId, yearId, selected.Id, ct);
+        var sources = await CurrentTimetables(schoolId, yearId)
+            .Where(x => !x.Published && x.SectionId != selected.Id).ToListAsync(ct);
+        return View(new TimetablePage(years, year, sections, selected, draft, published,
+            await ReadTimetableCells(draft?.Id, ct), await ReadTimetableCells(published?.Id, ct), options, sources));
+    }
+
+    [HttpPost("{yearId:guid}/timetables/{sectionId:guid}")]
+    public async Task<IActionResult> SaveTimetable(Guid schoolId, Guid yearId, Guid sectionId,
+        TimetableInput input, CancellationToken ct)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
+        if (!ModelState.IsValid || input.Operation is not ("save" or "copy" or "publish"))
+            return BadRequest("بيانات الجدول غير صالحة.");
+        var year = (await ReadYears(schoolId, ct)).SingleOrDefault(x => x.Id == yearId);
+        var section = await db.Set<Section>().SingleOrDefaultAsync(
+            x => x.SchoolId == schoolId && x.AcademicYearId == yearId && x.Id == sectionId, ct);
+        if (year is null || section is null) return NotFound();
+        var gradeActive = await db.Set<Grade>().AnyAsync(
+            x => x.SchoolId == schoolId && x.Id == section.GradeId && x.Status == "Active", ct);
+        if (year.Status == "Archived" || section.Status != "Active" || !gradeActive)
+            return Conflict("الجدول المؤرشف للقراءة فقط.");
+
+        var publishing = input.Operation == "publish";
+        var current = await CurrentTimetables(schoolId, yearId)
+            .Where(x => x.SectionId == sectionId).ToListAsync(ct);
+        var draft = current.SingleOrDefault(x => !x.Published);
+        var publication = current.SingleOrDefault(x => x.Published);
+        if (input.DraftId != draft?.Id || (publishing && input.PublicationId != publication?.Id))
+            return Conflict("تغيّر الجدول منذ فتح الصفحة. أعد تحميله.");
+        if (publishing && (draft is null || !input.Confirmed || year.Status != "Active"))
+            return BadRequest("يتطلب النشر سنة نشطة ومسودة محفوظة وتأكيدًا صريحًا.");
+
+        var options = await ReadTimetableAssignments(schoolId, yearId, sectionId, ct);
+        var assignmentIds = input.Slots;
+        if (publishing)
+        {
+            assignmentIds = new Guid?[35];
+            foreach (var cell in await ReadTimetableCells(draft!.Id, ct))
+                assignmentIds[cell.DayNumber * 7 + cell.PeriodNumber - 1] = cell.AssignmentId;
+        }
+        if (input.Operation == "copy")
+        {
+            if (!input.Confirmed || !await CurrentTimetables(schoolId, yearId).AnyAsync(x =>
+                x.Id == input.SourceId && x.SectionId != sectionId && !x.Published, ct))
+                return BadRequest("اختر مسودة حالية من هذه السنة وأكّد استبدال المسودة.");
+            var destinationAssignments = options.ToDictionary(x => x.SubjectId);
+            assignmentIds = new Guid?[35];
+            foreach (var cell in await ReadTimetableCells(input.SourceId, ct))
+            {
+                if (!destinationAssignments.TryGetValue(cell.SubjectId, out var assignment))
+                    return Conflict("لا يوجد تكليف نشط لإحدى مواد المسودة في الشعبة المستهدفة.");
+                assignmentIds[cell.DayNumber * 7 + cell.PeriodNumber - 1] = assignment.Id;
+            }
+        }
+        if (assignmentIds.Length != 35) return BadRequest("يجب تحديد الفترات الخمس والثلاثين.");
+        var byId = options.ToDictionary(x => x.Id);
+        if (assignmentIds.Any(id => id.HasValue && !byId.ContainsKey(id.Value)))
+            return BadRequest("يوجد تكليف غير نشط أو لا ينتمي إلى الشعبة المحددة.");
+
+        var replacement = new TimetableRevision
+        {
+            Id = Guid.NewGuid(), SchoolId = schoolId, AcademicYearId = yearId, SectionId = sectionId,
+            Published = publishing, Current = true, SavedAt = DateTime.UtcNow, SavedById = Guid.Parse(users.GetUserId(User)!)
+        };
+        var cells = new List<TimetableCell>();
+        for (var slot = 0; slot < assignmentIds.Length; slot++)
+        {
+            if (assignmentIds[slot] is not Guid id) continue;
+            var assignment = byId[id];
+            cells.Add(new TimetableCell
+            {
+                Id = Guid.NewGuid(), SchoolId = schoolId, AcademicYearId = yearId, SectionId = sectionId,
+                RevisionId = replacement.Id, AssignmentId = id, SubjectId = assignment.SubjectId,
+                SchoolTeacherId = assignment.SchoolTeacherId, SubjectName = assignment.SubjectName,
+                TeacherName = assignment.TeacherName, DayNumber = (byte)(slot / 7), PeriodNumber = (byte)(slot % 7 + 1)
+            });
+        }
+
+        var teachers = cells.Select(x => x.SchoolTeacherId).Distinct().ToArray();
+        var otherSlots = await (
+            from revision in CurrentTimetables(schoolId, yearId)
+            join cell in db.Set<TimetableCell>() on revision.Id equals cell.RevisionId
+            where revision.SectionId != sectionId && teachers.Contains(cell.SchoolTeacherId)
+            select new { cell.SchoolTeacherId, cell.DayNumber, cell.PeriodNumber }).ToListAsync(ct);
+        var busy = otherSlots.Select(x => (x.SchoolTeacherId, x.DayNumber, x.PeriodNumber)).ToHashSet();
+        var conflict = cells.FirstOrDefault(x => busy.Contains((x.SchoolTeacherId, x.DayNumber, x.PeriodNumber)));
+        if (conflict is not null)
+            return Conflict($"المعلم {conflict.TeacherName} لديه حصة في شعبة أخرى يوم {TimetableDays[conflict.DayNumber]}، الفترة {conflict.PeriodNumber}.");
+
+        var superseded = publishing ? publication : draft;
+        if (superseded is not null)
+        {
+            superseded.Current = false;
+            await db.SaveChangesAsync(ct);
+        }
+        if (publishing)
+        {
+            await db.Set<PublishedTimetableOccupancy>().Where(x =>
+                x.SchoolId == schoolId && x.AcademicYearId == yearId && x.SectionId == sectionId).ExecuteDeleteAsync(ct);
+        }
+        db.Add(replacement);
+        db.AddRange(cells);
+        if (publishing)
+        {
+            db.AddRange(cells.Select(x => new PublishedTimetableOccupancy
+            {
+                SchoolId = schoolId, AcademicYearId = yearId, SectionId = sectionId, CellId = x.Id,
+                SchoolTeacherId = x.SchoolTeacherId, DayNumber = x.DayNumber, PeriodNumber = x.PeriodNumber
+            }));
+        }
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return RedirectToAction(nameof(Timetables), new { schoolId, yearId, sectionId });
+    }
+
+    private IQueryable<TimetableRevision> CurrentTimetables(Guid schoolId, Guid yearId) =>
+        db.Set<TimetableRevision>().Where(x => x.SchoolId == schoolId && x.AcademicYearId == yearId && x.Current);
+
+    private Task<List<TimetableCell>> ReadTimetableCells(Guid? revisionId, CancellationToken ct) =>
+        db.Set<TimetableCell>().AsNoTracking().Where(x => x.RevisionId == revisionId).ToListAsync(ct);
+
+    private Task<List<TimetableAssignment>> ReadTimetableAssignments(Guid schoolId, Guid yearId, Guid sectionId, CancellationToken ct) =>
+        db.Database.SqlQuery<TimetableAssignment>($"""
+            SELECT a.Id, a.SubjectId, a.SchoolTeacherId, subject.Name AS SubjectName, teacher.FullName AS TeacherName
+            FROM dbo.TeachingAssignments a
+            JOIN dbo.SchoolSubjects subject ON subject.SchoolId = a.SchoolId AND subject.Id = a.SubjectId
+            JOIN dbo.SchoolTeachers roster ON roster.SchoolId = a.SchoolId AND roster.Id = a.SchoolTeacherId
+            JOIN dbo.Teachers teacher ON teacher.Id = roster.TeacherId
+            WHERE a.SchoolId = {schoolId} AND a.AcademicYearId = {yearId} AND a.SectionId = {sectionId}
+              AND a.Status = 'Active' AND subject.Status = 'Active' AND roster.Status = 'Active'
+            ORDER BY subject.Name, teacher.FullName, a.Id
+            """).ToListAsync(ct);
+
+    public static readonly string[] TimetableDays = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"];
+
+
+
+
+
+
+}
+

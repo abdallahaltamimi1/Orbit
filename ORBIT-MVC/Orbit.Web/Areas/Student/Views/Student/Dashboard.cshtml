@@ -1,0 +1,105 @@
+@model Orbit.Web.Areas.Student.Models.StudentDashboard.DashboardModel
+@{
+    Layout = "_OrbitLayout";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["BodyAttributes"] = " class=\"premium-student student-workspace\"";
+    ViewData["Shell"] = "inline";
+    ViewData["AssetBase"] = "/student-dashboard/student-dashboard.html";
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT · لوحة الطالب</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="student-dashboard.css" />
+    <link rel="stylesheet" href="student-experience.css" />
+    <link rel="stylesheet" href="student-premium.css" />
+    <link rel="stylesheet" href="/shared/student-workspace.css" />
+}
+<div id="orbit-page" class="orbit-content" data-orbit-page="student-dashboard">
+    <div id="app" class="app-shell">
+        <div class="page-shell">
+            <header class="topbar">
+                <section class="student-discovery" aria-labelledby="student-search-title">
+                    <h2 id="student-search-title">شو حاب تتعلّم اليوم؟</h2>
+                    <form id="student-search-form" role="search" class="orbit-form" action="/lessons/lessons.html" method="get">
+                        <label class="student-search-field" for="student-search"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path>  <circle cx="11" cy="11" r="8"></circle></svg><span class="student-sr-only">ابحث في المحتوى التعليمي</span><input id="student-search" name="search" type="search" maxlength="150" autocomplete="off" placeholder="ابحث عن دروس، مواضيع أو أسئلة…" /></label>
+                        <button class="button primary" type="submit"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path>  <circle cx="11" cy="11" r="8"></circle></svg><span class="student-sr-only">بحث</span></button>
+                    </form>
+                </section>
+                @await Component.InvokeAsync("WorkspaceActions")
+            </header>
+            <main id="main-content" data-student-organized="true">
+                <a class="orbit-top-back" href="/hompage/hompage.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"></path></svg><span>العودة</span></a>
+                @* hero (unchanged) *@
+                <section class="futuristic-welcome" aria-labelledby="hero-title">
+                    <img class="orbit-hero-environment" src="/shared/assets/lunar-observatory.png" alt="" width="1536" height="1024" />
+                    <div class="orbit-mascot" id="orbit-mascot" aria-hidden="true">
+                        <img src="assets/orbit-robot.png" width="1024" height="1024" alt="" fetchpriority="high" />
+                    </div>
+                    <div class="orbit-welcome-copy">
+                        <h1 id="hero-title">مرحبًا، <bdi style="overflow-wrap:anywhere">@Model.DisplayName</bdi></h1>
+                        <p>جاهز لاكتشاف إشي جديد اليوم؟</p>
+                        <small>شويّة فضول بتفتحلك عالم من الاحتمالات.</small>
+                        <a class="button primary" href="#current-learning">ابدأ التعلّم الآن</a>
+                    </div>
+                    <p class="orbit-hero-quote">كل مفهوم جديد، خطوة أقرب لأحلامك.</p>
+                </section>
+                <nav class="orbit-statistics" id="orbit-real-stats" aria-label="إحصاءات تعلّمك"><a class="orbit-stat" href="#progress-section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path>  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg><span><strong>@Model.CompletedTopics</strong><small>مواضيع مكتملة</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path>  <path d="m12 5 7 7-7 7"></path></svg></a><a class="orbit-stat" href="/quiz/quiz.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg><span><strong>@Model.QuizAttempts</strong><small>محاولات الاختبار</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path>  <path d="m12 5 7 7-7 7"></path></svg></a><a class="orbit-stat" href="#premium-next-meeting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path>  <path d="M16 2v3"></path>  <rect x="3" y="3" width="18" height="18" rx="2"></rect>  <path d="M3 9h18"></path>  <path d="M8 13h.01"></path>  <path d="M12 13h.01"></path>  <path d="M16 13h.01"></path>  <path d="M8 17h.01"></path>  <path d="M12 17h.01"></path>  <path d="M16 17h.01"></path></svg><span><strong>@Model.Meetings.Count</strong><small>اجتماعات قادمة</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path>  <path d="m12 5 7 7-7 7"></path></svg></a></nav>
+                <div class="student-primary-grid"><section class="panel orbit-continue" id="current-learning"><header class="premium-section-head"><h2>متابعة التعلّم</h2><a href="/lessons/lessons.html">عرض الكل</a></header><div class="orbit-continue-body"><a class="orbit-lesson-thumbnail" href="/lesson/lesson.html?topic=forces&amp;subject=physics&amp;level=secondary"><img src="./assets/experiment-newton.png" width="640" height="360" alt="معاينة تجربة فيزيائية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg></a><div><h3>القوى وقوانين نيوتن</h3><p>الفيزياء · ثانوي</p><p class="orbit-progress-note">درسك التالي المتاح</p><a class="button primary" href="/lesson/lesson.html?topic=forces&amp;subject=physics&amp;level=secondary">متابعة الدرس<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg></a></div></div></section><section class="student-upcoming" aria-label="الاجتماعات القادمة"><section class="panel" id="premium-next-meeting"><header class="premium-section-head"><h2>اجتماعاتك</h2><a href="/notifications/notifications.html">عرض الكل</a></header><div id="premium-meeting-card">@if (Model.Meetings.Count == 0) { <p class="premium-empty">لا توجد اجتماعات قادمة.</p> } else { <ul>@foreach (var meeting in Model.Meetings) { <li><a href="/meetings/meeting.html?id=@meeting.Id">@meeting.Title</a> · <time datetime="@meeting.StartAt.ToString("O")">@meeting.StartAt.ToString("yyyy-MM-dd HH:mm")</time></li> }</ul> }</div></section></section></div>
+                <section id="student-explore" class="student-explore"><h2>استكشف ORBIT</h2><nav class="student-destination-list" aria-label="وجهات التعلّم"><a class="student-discovery-tile  discovery-lessons" href="/lessons/lessons.html"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"></path>  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg></span><span class="student-tile-copy"><strong>الدروس</strong><small>اختَر موضوعك وكمّل تعلّمك.</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a><a class="student-discovery-tile  discovery-lab" href="/lab/lab.html"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"></path>  <path d="M6.453 15h11.094"></path>  <path d="M8.5 2h7"></path></svg></span><span class="student-tile-copy"><strong>المختبرات</strong><small>غيّر متغيّر، واكتشف النتيجة.</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a><a class="student-discovery-tile  discovery-school-tour" href="/school-tour/school-tour.html"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path>  <path d="M18 4.933V21"></path>  <path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6"></path>  <path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11"></path>  <path d="M6 4.933V21"></path>  <circle cx="12" cy="9" r="2"></circle></svg></span><span class="student-tile-copy"><strong>المدرسة الافتراضية</strong><small>تجوّل بين الصفوف والمكتبة والمختبر.</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a><a class="student-discovery-tile student-discovery-shortcut discovery-channels" href="/channels/channels.html"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M5 6a9 9 0 0 0 0 12M19 6a9 9 0 0 1 0 12"></path></svg></span><span class="student-tile-copy"><strong>قنواتي</strong><small>تابع الدروس والتحديثات والنقاشات في قنواتك.</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>@if (Model.Enrollments.Count > 0) {<a class="student-discovery-tile student-discovery-shortcut discovery-exchange" href="/exchange/exchange.html"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"></path>  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg></span><span class="student-tile-copy"><strong>تبادل الكتب</strong><small>خلّي كتبك وأدواتك تفيد غيرك.</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>}</nav></section>
+                
+                    <div class="orbit-content-grid">
+<section class="panel orbit-weekly" aria-labelledby="enrollment-title">
+                        <h2 id="enrollment-title">صفوفي</h2>
+                        <p><a href="/student-dashboard/timetable">الجدول المنشور</a></p>
+                        <p><a href="/student/exam-results">نتائج الامتحانات</a></p>
+                        <p><a href="/school-channels">القنوات التعليمية</a></p>
+                        @if (Model.Enrollments.Count == 0)
+                        {
+                            <p>لا توجد تسجيلات مدرسية نشطة.</p>
+                        }
+                        @foreach (var enrollment in Model.Enrollments)
+                        {
+                            <article>
+                                <h3>@enrollment.School</h3>
+                                <p>@enrollment.AcademicYear</p>
+                                @if (enrollment.Section is not null)
+                                {
+                                    <p>@enrollment.Grade · @enrollment.Section</p>
+                                }
+                            </article>
+                        }
+                    </section>
+<section class="panel orbit-recent" id="progress-section" aria-labelledby="progress-title">
+                        <h2 id="progress-title">تقدّمك التعليمي</h2>
+                        <p>مواضيع مكتملة: @Model.CompletedTopics · محاولات الاختبار: @Model.QuizAttempts · @Model.Xp XP</p>
+                        <p><a href="/result/result.html">نتيجة الاختبار</a> · <a href="/achievements/achievements.html">الإنجازات</a></p>
+                        @if (Model.Achievements.Count == 0) { <p>لم تُكتسب إنجازات بعد.</p> }
+                        else { <ul>@foreach (var achievement in Model.Achievements) { <li>@achievement</li> }</ul> }
+                    </section>
+</div>
+<div class="orbit-support-grid">
+<section class="panel" id="student-plan" aria-labelledby="tasks-title">
+                        <h2 id="tasks-title">المهام والواجبات القادمة</h2>
+                        @if (Model.Assignments.Count == 0) { <p>لا توجد واجبات قادمة.</p> }
+                        else { <ul>@foreach (var assignment in Model.Assignments) { <li><a href="/school-channels/@assignment.ChannelId/assignments/@assignment.Id">@assignment.Title</a> · <time datetime="@assignment.DueAt.ToString("O")">@assignment.DueAt.ToLocalTime().ToString("g")</time></li> }</ul> }
+                    </section>
+<section class="panel" aria-labelledby="notifications-title">
+                        <h2 id="notifications-title">الإشعارات</h2>
+                        @if (Model.Notifications.Count == 0) { <p>لا توجد إشعارات جديدة.</p> }
+                        else { <ul>@foreach (var notification in Model.Notifications) { <li>@notification.Message</li> }</ul> }
+                        <a href="/notifications/notifications.html">كل الإشعارات</a>
+                    </section>
+</div>
+<section class="panel orbit-subjects" aria-labelledby="channels-title">
+                    <h2 id="channels-title">صفوفك وقنواتك</h2>
+                    @if (Model.Channels.Count == 0) { <p>لا توجد قنوات نشطة متاحة.</p> }
+                    else { <ul>@foreach (var channel in Model.Channels) { <li><a href="@(channel.School ? $"/school-channels/{channel.Id}" : $"/channel-workspace/{channel.Id}")">@channel.Name</a></li> }</ul> }
+                </section>
+                
+            </main>
+        </div>
+    </div>
+</div>

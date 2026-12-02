@@ -1,0 +1,32 @@
+@using Orbit.Web.Controllers
+@model EducationalAssignmentsController.SubmissionRoster
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "تسليمات الطلاب";
+    var assignment = Model.Assignment;
+    var root = $"/school-channels/{assignment.ChannelId}/assignments/{assignment.Id}";
+}
+<p><a href="@root">العودة إلى الواجب</a></p>
+<h1>تسليمات الطلاب</h1>
+<h2>@assignment.Title</h2>
+@if (Model.Items.Count == 0)
+{
+    <p>لا توجد تسليمات لهذا الواجب.</p>
+}
+<ul class="grid">
+    @foreach (var item in Model.Items)
+    {
+        <li class="card" style="overflow-wrap:anywhere">
+            <h3><a href="@root/submissions/@item.Id">@item.Name</a></h3>
+            <p>@(item.Late ? "متأخر" : "في الموعد") · <time datetime="@item.SubmittedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.SubmittedAt).Replace('T', ' ')</time> · توقيت عمّان</p>
+            <p>عدد المرفقات @item.AttachmentCount</p>
+            <p>@EducationalAssignmentsController.EvaluationStatus(item.State, item.ReleasedAt, item.Corrected)
+                @if (item.Score.HasValue)
+                {
+                    <bdi>@item.Score.Value.ToString("0.##") / @assignment.MaximumScore.ToString("0.##")</bdi>
+                }
+            </p>
+        </li>
+    }
+</ul>
+

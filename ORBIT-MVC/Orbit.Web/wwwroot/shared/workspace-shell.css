@@ -1,0 +1,158 @@
+/* ORBIT workspace shell: top-bar actions and the pieces around the sidebar (the sidebar itself is shared/portal-shell.css). */
+
+/* The logout control is a real POST form, so it must not add a box inside the rail footer. */
+#orbit-rail .orbit-logout-form {
+  display: contents;
+}
+/* The original shell hides a page's own client-built menu once the workspace rail is mounted. */
+body.orbit-shell-mounted #orbit-page .sidebar {
+  display: none;
+}
+
+.orbit-workspace-topbar {
+  position: relative;
+  z-index: 40;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 64px;
+  padding: 14px clamp(16px, 3vw, 38px) 0;
+}
+.orbit-workspace-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.orbit-workspace-actions > button,
+.orbit-workspace-actions summary {
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--orbit-border, #bfe3d3);
+  border-radius: 12px;
+  background: var(--orbit-surface, #fff);
+  color: var(--orbit-ink, #064e3b);
+  font: 600 13px/1 var(--orbit-font, inherit);
+  list-style: none;
+  cursor: pointer;
+}
+.orbit-workspace-actions summary::-webkit-details-marker {
+  display: none;
+}
+.orbit-workspace-actions > button:hover,
+.orbit-workspace-actions summary:hover {
+  background: var(--orbit-soft, #ecfdf5);
+}
+.orbit-workspace-actions :is(button, summary, a):focus-visible {
+  outline: 3px solid var(--orbit-focus, #34d399);
+  outline-offset: 2px;
+}
+.orbit-workspace-actions svg {
+  width: 18px;
+  height: 18px;
+}
+.orbit-workspace-actions details {
+  position: relative;
+}
+.orbit-workspace-actions .top-avatar {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border-color: transparent;
+  background: var(--orbit-action, #047857);
+  color: var(--orbit-on-action, #fff);
+  font-size: 12px;
+}
+.orbit-unread {
+  position: absolute;
+  top: -5px;
+  inset-inline-end: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #c42b62;
+  color: #fff;
+  font-size: 10px;
+}
+.orbit-notification-panel,
+.orbit-account-menu > div {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 10px);
+  z-index: 60;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid var(--orbit-border, #bfe3d3);
+  border-radius: 14px;
+  background: var(--orbit-surface, #fff);
+  color: var(--orbit-ink, #064e3b);
+  box-shadow: 0 18px 40px rgb(6 40 30 / 16%);
+  font: 500 13px/1.6 var(--orbit-font, inherit);
+}
+.orbit-notification-panel strong,
+.orbit-account-menu strong {
+  display: block;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.orbit-notification-panel ul {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.orbit-notification-panel form {
+  margin: 6px 0;
+}
+.orbit-notification-panel li button,
+.orbit-account-menu form button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.orbit-account-menu form button {
+  color: #b4234f;
+}
+.orbit-notification-panel small {
+  display: block;
+  color: var(--orbit-muted, #4b7a69);
+}
+.orbit-notification-panel a,
+.orbit-account-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--orbit-accent, #047857);
+  text-decoration: none;
+}
+.orbit-notification-panel a:hover,
+.orbit-account-menu a:hover {
+  text-decoration: underline;
+}
+html[data-theme="dark"] .orbit-account-menu form button {
+  color: #fda4af;
+}
+
+/* A page's own logo bar duplicates the shell once the sidebar and top bar are mounted. */
+body.orbit-shell-mounted #orbit-page header.bar,
+body.orbit-shell-mounted #orbit-page > .bar {
+  display: none;
+}

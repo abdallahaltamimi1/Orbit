@@ -1,0 +1,29 @@
+@model Orbit.Web.Controllers.ExchangeController.ExchangeFormPage
+@{ Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml"; ViewData["Title"] = Model.Id is null ? "إعلان جديد" : "تعديل الإعلان"; ViewData["Page"] = "exchange"; var x = Model.Input; }
+@section WorkspaceHead { <link rel="stylesheet" href="/exchange/exchange.css" /> }
+<p><a href="/exchange">التبادل</a></p>
+<form class="card" method="post" action="@(Model.Id is null ? "/exchange" : $"/exchange/{Model.Id}/edit")" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()<h1>@ViewData["Title"]</h1><input type="hidden" name="version" value="@x.Version" />
+    <label>المدرسة <select name="schoolId" required>@foreach (var school in Model.Schools) { <option value="@school.Id" selected="@(school.Id == x.SchoolId)">@school.Name</option> }</select></label>
+    <label>النوع <select name="type" id="listing-type"><option value="sale" selected="@(x.Type == "sale")">بيع</option><option value="lend" selected="@(x.Type == "lend")">إعارة</option></select></label>
+    <label>اسم الكتاب أو الأداة <input name="title" value="@x.Title" maxlength="150" required /></label>
+    <label>الفئة <select name="category"><option value="book" selected="@(x.Category == "book")">كتاب</option><option value="tool" selected="@(x.Category == "tool")">أداة تعليمية</option><option value="equipment" selected="@(x.Category == "equipment")">معدات</option></select></label>
+    <label>الحالة <select name="condition"><option value="new" selected="@(x.Condition == "new")">جديد</option><option value="good" selected="@(x.Condition == "good")">جيد</option><option value="used" selected="@(x.Condition == "used")">مستعمل</option></select></label>
+    <label>الوصف <textarea name="description" maxlength="2000" required>@x.Description</textarea></label>
+    <label>الموقع <input name="location" value="@x.Location" maxlength="200" required /></label>
+    <label>الكمية <input name="quantity" type="number" min="1" max="100" value="@x.Quantity" required /></label>
+    <div id="sale-fields"><label>سعر النسخة بالدينار <input name="price" type="number" min="0" max="10000" step="0.01" value="@x.Price" /></label></div>
+    <div id="lend-fields"><label>مدة الإعارة بالأيام <input name="loanDays" type="number" min="1" max="365" value="@(x.LoanDays ?? 7)" /></label><label>شروط الإرجاع <textarea name="returnTerms" maxlength="1000">@x.ReturnTerms</textarea></label></div>
+    <label>وسيلة التواصل (تظهر لطلاب المدرسة) <input name="contact" value="@x.Contact" maxlength="200" required /></label>
+    <label>حتى 3 صور، 5 MB للصورة <input type="file" name="images" accept="image/png,image/jpeg,image/webp" multiple /></label>
+    @if (Model.Id is not null) { <label><input type="checkbox" name="removeImages" value="true" /> حذف الصور السابقة</label> }
+    <button class="btn">احفظ الإعلان</button>
+</form>
+<script>
+(() => { const type=document.getElementById('listing-type'), sale=document.getElementById('sale-fields'), lend=document.getElementById('lend-fields');
+  const update=()=>{ const isSale=type.value==='sale'; sale.hidden=!isSale; lend.hidden=isSale;
+    sale.querySelectorAll('input,textarea').forEach(x=>x.disabled=!isSale);
+    lend.querySelectorAll('input,textarea').forEach(x=>x.disabled=isSale);
+    sale.querySelector('input').required=isSale; lend.querySelector('input').required=!isSale; lend.querySelector('textarea').required=!isSale; };
+  type.addEventListener('change',update); update(); })();
+</script>

@@ -1,0 +1,29 @@
+@using Orbit.Web.Controllers
+@model Orbit.Web.Data.MonitoringRecord
+@if (Model is null || Model.Kind is "Attendance" or "Behavior")
+{
+    <p><label>التصنيف <select name="Classification" required="@(Model is not null)">
+        <option value="">دون تصنيف للأداء والملاحظات العامة</option>
+        @if (Model is null || Model.Kind == "Attendance")
+        {
+            <optgroup label="الحضور">
+                @foreach (var value in new[] { "Present", "Absent", "Late" })
+                {
+                    <option value="@value" selected="@(Model?.Classification == value)">@AcademicMonitoringController.Classification(value)</option>
+                }
+            </optgroup>
+        }
+        @if (Model is null || Model.Kind == "Behavior")
+        {
+            <optgroup label="السلوك">
+                @foreach (var value in new[] { "Positive", "Concern", "Neutral" })
+                {
+                    <option value="@value" selected="@(Model?.Classification == value)">@AcademicMonitoringController.Classification(value)</option>
+                }
+            </optgroup>
+        }
+    </select></label></p>
+}
+<p><label for="monitoring-notes">الملاحظات</label></p>
+<p><textarea id="monitoring-notes" name="Notes" maxlength="2000" rows="5" required="@(Model?.Kind is "Performance" or "Note")">@Model?.Notes</textarea></p>
+

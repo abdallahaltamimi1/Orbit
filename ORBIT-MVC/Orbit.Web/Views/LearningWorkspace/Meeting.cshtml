@@ -1,0 +1,25 @@
+@model Orbit.Web.Controllers.LearningWorkspaceController.MeetingDetails
+@{
+    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
+    ViewData["Title"] = "الاجتماع";
+    ViewData["Page"] = "meeting";
+}
+@section WorkspaceHead {
+    <link rel="stylesheet" href="/shared/meetings.css" />
+}
+@if (Model is null)
+{
+    <h1>الاجتماع</h1>
+    <p role="status">خدمة اجتماعات التعلّم غير متاحة حاليًا.</p>
+    @if (User.IsInRole("Teacher") || User.IsInRole("School")) { <p><a href="/meetings">مقابلات التوظيف</a></p> }
+    <p><a href="/account">العودة إلى الحساب</a></p>
+    return;
+}
+<section class="meeting-room-wrap" id="meeting-room-page">
+    <header class="meeting-room-header">
+        <div><h1>@Model.Title</h1><p class="meeting-meta">@Model.Subject</p></div>
+    </header>
+    <p>@Model.Description</p>
+    <p dir="ltr">@Model.StartAt.ToString("yyyy-MM-dd HH:mm") – @Model.EndAt.ToString("yyyy-MM-dd HH:mm") UTC</p>
+    <p class="meeting-local-note" role="status">@(Model.Status == "Cancelled" ? "أُلغي الاجتماع." : "الدخول إلى غرفة الاجتماع غير متاح حاليًا.")</p>
+</section>

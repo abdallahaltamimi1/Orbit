@@ -1,0 +1,34 @@
+@model Orbit.Web.Areas.Teacher.Models.TeacherDashboard.DashboardModel
+@{
+    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
+    ViewData["Title"] = "لوحة المعلم";
+    ViewData["Page"] = "teacher-dashboard";
+}
+<section class="hero">
+    <h1>لوحة المعلم</h1>
+    <p><bdi>@Model.DisplayName</bdi></p>
+    <a class="btn" href="/teacher-profile/teacher-profile.html">الملف المهني</a>
+    <a class="btn soft" href="/teacher-studio/teacher-studio.html">استوديو المعلم</a>
+    <a class="btn soft" href="/school-channels">القنوات المدرسية</a>
+    <a class="btn soft" href="/teacher/exams">الامتحانات والدرجات</a>
+    <p>تحضير الدروس غير متاح حاليًا.</p>
+    <a class="btn soft" href="/applications/applications.html">طلباتي</a>
+    <a class="btn soft" href="/jobs/jobs.html">فرص التدريس</a>
+    <a class="btn soft" href="/meetings">مقابلات التوظيف</a>
+    <a class="btn soft" href="/notifications/notifications.html">الإشعارات</a>
+    <a class="btn soft" href="/teacher-dashboard/timetable">الجدول المنشور</a>
+</section>
+<section aria-labelledby="assignments">
+    <h2 id="assignments">التكليفات التدريسية</h2>
+    @if (Model.Assignments.Count == 0) { <p>لا توجد تكليفات تدريسية نشطة.</p> }
+    <div class="grid">
+        @foreach (var assignment in Model.Assignments)
+        {
+            <article class="card">
+                <h3>@assignment.Subject</h3>
+                <p>@assignment.School · @assignment.AcademicYear</p>
+                <p>@assignment.Grade · @assignment.Section</p>
+            </article>
+        }
+    </div>
+</section>

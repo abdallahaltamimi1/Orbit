@@ -1,0 +1,43 @@
+@model Orbit.Web.Controllers.AccountController.AccountSummary
+@{
+    Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["AssetBase"] = "/school-dashboard/school-dashboard.html";
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT · لوحة المدرسة</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/recruitment.css" />
+}
+<div id="orbit-page" class="orbit-content" data-orbit-page="school-dashboard">
+    <header class="bar"><a class="logo" href="/">◉ ORBIT</a><nav><a href="/account">الحساب</a><a href="/settings/settings.html">الإعدادات</a><a href="/notifications/notifications.html">الإشعارات</a></nav></header>
+    <main class="wrap">
+        <section class="hero">
+            <h1>لوحة المدرسة</h1>
+            <p><bdi>@Model.DisplayName</bdi></p>
+        </section>
+        <div class="grid">
+            @if (Model.Schools.Count == 0)
+            {
+                <p>لا توجد مدارس مرتبطة بحسابك.</p>
+            }
+            @foreach (var school in Model.Schools)
+            {
+                <article class="card">
+                    <h2>@school.Name</h2>
+                    @if (school.Status == "Approved" && school.MembershipStatus == "Active")
+                    {
+                        <a class="btn" href="/school-management/school-management.html?schoolId=@school.Id">إدارة المدرسة</a>
+                    }
+                    else
+                    {
+                        <p>@(school.Status == "Pending" ? "الطلب قيد المراجعة" : "الوصول إلى المدرسة غير متاح")</p>
+                    }
+                </article>
+            }
+        </div>
+    </main>
+</div>

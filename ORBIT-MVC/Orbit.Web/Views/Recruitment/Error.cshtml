@@ -1,0 +1,9 @@
+@model string
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "تعذّر حفظ الطلب";
+}
+<h1>تعذّر إكمال العملية</h1>
+<p role="alert">@Model</p>
+<p><a href="/jobs/jobs.html">فرص التدريس</a> · <a href="/meetings">المقابلات</a></p>
+

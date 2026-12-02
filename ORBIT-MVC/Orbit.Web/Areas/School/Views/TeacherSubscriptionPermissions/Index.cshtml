@@ -1,0 +1,28 @@
+@model Orbit.Web.Areas.School.Controllers.TeacherSubscriptionPermissionsController.PermissionForm
+@{
+    Layout = "~/Views/Account/_AccountLayout.cshtml";
+    ViewData["Title"] = "صلاحيات المعلم ضمن المدرسة";
+}
+<h1>صلاحيات المعلم ضمن المدرسة</h1>
+<p>@Model.TeacherName</p>
+<p>هذه الصلاحيات تحدد ما تسمح به المدرسة لهذا المعلم. حدود الباقة الحالية تظل سارية.</p>
+@if (Model.UpdatedAt is DateTimeOffset updated)
+{
+    <p>آخر تعديل: @updated.ToString("yyyy-MM-dd HH:mm") · بواسطة @Model.UpdatedByUserId</p>
+}
+<form method="post" action="/schools/@Model.SchoolId/teachers/@Model.TeacherId/subscription-permissions">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Version" value="@Model.Version" />
+    <label><input type="checkbox" name="Publishing" value="true" checked="@Model.Publishing" /> النشر</label>
+    <label><input type="checkbox" name="Assignments" value="true" checked="@Model.Assignments" /> الواجبات</label>
+    <label><input type="checkbox" name="LessonPublishing" value="true" checked="@Model.LessonPublishing" /> نشر الدروس</label>
+    <label><input type="checkbox" name="Planning" value="true" checked="@Model.Planning" /> التخطيط</label>
+    <label><input type="checkbox" name="Labs" value="true" checked="@Model.Labs" /> المختبرات</label>
+    <label><input type="checkbox" name="Classes" value="true" checked="@Model.Classes" /> الصفوف</label>
+    <label><input type="checkbox" name="BasicReports" value="true" checked="@Model.BasicReports" /> التقارير الأساسية</label>
+    <label><input type="checkbox" name="AdvancedReports" value="true" checked="@Model.AdvancedReports" /> التقارير المتقدمة</label>
+    <label><input type="checkbox" name="Productivity" value="true" checked="@Model.Productivity" /> أدوات الإنتاجية</label>
+    <p><label><input type="checkbox" name="Confirmed" value="true" required /> أؤكد تحديث صلاحيات هذا المعلم</label></p>
+    <button type="submit">حفظ الصلاحيات</button>
+    <a href="/account">إلغاء</a>
+</form>

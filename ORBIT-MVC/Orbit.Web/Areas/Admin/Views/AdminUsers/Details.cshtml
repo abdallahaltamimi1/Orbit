@@ -1,0 +1,19 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminUsersController.UserDetails
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "تفاصيل المستخدم"; ViewData["AdminPage"] = "Users"; }
+<nav class="admin-nav"><a href="/admin/users">المستخدمون</a><strong>التفاصيل</strong></nav>
+<section class="admin-card"><h1>@Model.Name</h1><p>@Model.Email</p><p><span class="status @(Model.Status == "Active" ? "active" : "inactive")">@Model.Status</span></p>
+    <dl><dt>الأدوار</dt><dd>@(Model.Roles.Count == 0 ? "—" : string.Join("، ", Model.Roles))</dd><dt>تاريخ التسجيل</dt><dd>@Model.CreatedAt.ToString("yyyy-MM-dd")</dd></dl>
+    @if (Model.Status == "Active") { <a class="admin-danger" href="/admin/users/@Model.Id/confirm?operation=Suspend">تعليق الحساب</a> }
+    else if (Model.Status == "Suspended") { <a href="/admin/users/@Model.Id/confirm?operation=Reactivate">إعادة تفعيل الحساب</a> }
+    @if (Model.Status != "Archived" && ViewData["CanArchive"] is true) { <a class="admin-danger" href="/admin/users/@Model.Id/confirm?operation=Archive">أرشفة أهلية الحساب</a> }
+    @if (Model.Status != "Archived" && ViewData["CanEditProfile"] is true) { <a href="/admin/users/@Model.Id/edit">تعديل ملف الحساب</a> }
+</section>
+<section class="admin-card"><h2>المدارس المرتبطة</h2>
+    @if (Model.Schools.Count == 0) { <p>لا توجد مدرسة مرتبطة.</p> }
+    @foreach (var school in Model.Schools) { <p>@school.Name · @school.Status</p> }
+    <p>إعادة تفعيل الحساب لا تغيّر حالة المدرسة أو العضوية.</p>
+</section>
+<section class="admin-card"><h2>آخر إجراءات الحساب</h2>
+    @if (Model.Audits.Count == 0) { <p>لا توجد إجراءات مسجلة.</p> }
+    @foreach (var entry in Model.Audits) { <p>@entry.At.ToString("yyyy-MM-dd HH:mm") UTC · المدير @entry.ActorId · @entry.Action · @if (entry.Action == "ProfileEdit") { <span>حقول معدلة: @entry.Reason</span> } else { <span>@entry.PreviousStatus → @entry.NewStatus @entry.Reason</span> }</p> }
+</section>

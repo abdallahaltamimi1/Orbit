@@ -1,0 +1,52 @@
+@using Orbit.Web.Controllers
+@model RecruitmentController.ApplicationPage
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "طلب توظيف";
+    var row = Model.Application;
+    var job = Model.Manager ? $"/schools/{row.SchoolId}/opportunities/{row.OpportunityId}" : $"/jobs/jobs.html?id={row.OpportunityId}";
+}
+<p><a href="@job">@Model.Job</a> · <a href="/meetings">المقابلات</a></p>
+<h1>طلب توظيف</h1>
+<article class="card" style="overflow-wrap:anywhere">
+    <h2>@row.TeacherName</h2>
+    <p>@Model.School · @RecruitmentController.Label(row.Status)</p>
+    <p>التخصص · @row.SubjectName</p>
+    <p>الخبرة بالسنوات · @row.ExperienceYears</p>
+    <p style="white-space:pre-wrap">المؤهلات · @row.Qualification</p>
+    @if (row.Message.Length > 0) { <p style="white-space:pre-wrap">@row.Message</p> }
+</article>
+@if (Model.Manager && !RecruitmentController.Terminal(row.Status))
+{
+    <form class="card" method="post" action="/applications/@row.Id/decision">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Version" value="@Convert.ToHexString(row.Version)" />
+        <p><label>الحالة <select name="Status" required>
+            <option value="">اختر الحالة</option>
+            @foreach (var status in new[] { "Review", "Shortlisted", "Accepted", "Rejected" })
+            {
+                if (status != row.Status && !(row.Status == "Shortlisted" && status == "Review"))
+                { <option value="@status">@RecruitmentController.Label(status)</option> }
+            }
+        </select></label></p>
+        <p><label>سبب القرار (اختياري) <textarea name="Reason" maxlength="500" rows="3"></textarea></label></p>
+        <p>القبول أو الرفض يلغي المقابلات المجدولة لهذا الطلب.</p>
+        <p><label><input type="checkbox" name="Confirmed" value="true" required /> أؤكد تحديث الحالة</label></p>
+        <button class="btn">حفظ القرار</button>
+    </form>
+    <details><summary>جدولة مقابلة</summary>
+        @await Html.PartialAsync("_InterviewForm", (row.Id, (Orbit.Web.Data.RecruitmentInterview?)null))
+    </details>
+}
+<h2>المقابلات</h2>
+@if (Model.Interviews.Count == 0) { <p>لا توجد مقابلات.</p> }
+<ul>
+    @foreach (var item in Model.Interviews)
+    {
+        <li><a href="/meetings/interviews/@item.Id"><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T',' ')</time></a>
+            · @RecruitmentController.Label(item.Status) · توقيت عمّان
+        </li>
+    }
+</ul>
+@await Html.PartialAsync("_Audit", Model.History)
+

@@ -1,0 +1,9 @@
+@model Orbit.Web.Controllers.AccountController.RegisterInput
+<label>موقع المدرسة<input asp-for="Location" name="location" required /></label>
+<label>التواصل العام<input asp-for="Contact" name="contact" required /></label>
+<label>نوع المدرسة
+    <select asp-for="SchoolType" required>
+        <option value="Private">خاصة</option><option value="Public">حكومية</option><option value="International">دولية</option>
+    </select>
+</label>
+<label>المراحل التعليمية<input asp-for="Levels" name="levels" required /></label>

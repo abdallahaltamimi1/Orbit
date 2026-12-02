@@ -1,0 +1,13 @@
+@model Orbit.Web.Controllers.AccountController.ProfileEdit
+@{ Layout = "_AccountLayout"; ViewData["Title"] = "الملف الشخصي"; }
+<h1>الملف الشخصي</h1>
+<form action="/account/edit" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" role="alert"></div>
+    <input asp-for="Version" type="hidden" />
+    <label asp-for="Address">العنوان</label><input asp-for="Address" maxlength="300" />
+    <label asp-for="Contact">معلومات التواصل</label><input asp-for="Contact" maxlength="200" />
+    <label asp-for="Location">الموقع</label><input asp-for="Location" maxlength="200" />
+    <button type="submit">حفظ التغييرات</button>
+</form>
+<p><a href="/account">العودة إلى الحساب</a></p>

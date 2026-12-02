@@ -1,0 +1,132 @@
+@model Orbit.Web.Areas.Teacher.Models.TeacherLearning.LessonPlanPreview
+@{
+    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
+    ViewData["Title"] = Model.Title;
+    ViewData["Page"] = "lesson-planner";
+}
+@section WorkspaceHead { <link rel="stylesheet" href="/lesson-planner/lesson-planner-mvc.css" /> }
+<div class="lesson-planner-mvc">
+    <header class="planner-head"><div><h1>@Model.Title</h1><p>@Model.Subject · @Model.Topic · @Model.GradeLevel · @Model.DurationMinutes دقيقة</p></div>
+        <div class="planner-actions no-print"><button class="btn soft" type="button" data-planner-print>طباعة / حفظ PDF</button>
+        @if (Model.IsOwner) { <a class="btn soft" href="/lesson-planner/@Model.Id/edit">تعديل</a><a class="btn soft" href="/lesson-planner/@Model.Id/export.json">تصدير JSON</a> }</div>
+    </header>
+    <article class="planner-card planner-preview">
+        <section><h2>الأهداف التعليمية</h2><p>@Model.Objectives</p></section>
+        <section><h2>استراتيجيات التدريس</h2><p>@Model.Strategies</p></section>
+        <section><h2>الأنشطة ومحتوى الحصة</h2><p>@Model.Activities</p></section>
+        @if (!string.IsNullOrWhiteSpace(Model.Materials)) { <section><h2>المواد والموارد</h2><p>@Model.Materials</p></section> }
+        @if (!string.IsNullOrWhiteSpace(Model.Assessment)) { <section><h2>طريقة التقييم</h2><p>@Model.Assessment</p></section> }
+        @if (!string.IsNullOrWhiteSpace(Model.Worksheet)) { <section><h2>ورقة عمل الطلاب</h2><p>@Model.Worksheet</p></section> }
+        @if (Model.IsOwner && !string.IsNullOrWhiteSpace(Model.AnswerKey)) { <section class="planner-answer-key"><h2>نموذج الإجابات · للمعلم فقط</h2><p>@Model.AnswerKey</p></section> }
+        @if (!string.IsNullOrWhiteSpace(Model.VideoLinks)) { <section><h2>روابط الفيديو التي أضافها المعلم</h2><p>@Model.VideoLinks</p></section> }
+    </article>
+    @if (Model.Manual is { } manual)
+    {
+        <section class="planner-card planner-preview">
+            <h2>المنهاج وسياق الصف</h2>
+            @if (!string.IsNullOrWhiteSpace(manual.UnitTitle)) { <p><strong>الوحدة:</strong> @manual.UnitTitle</p> }
+            @if (!string.IsNullOrWhiteSpace(manual.Curriculum)) { <p><strong>الدولة / المنهاج:</strong> @manual.Curriculum</p> }
+            @if (manual.FromDate.HasValue || manual.ToDate.HasValue) { <p><strong>الفترة:</strong> @manual.FromDate · @manual.ToDate</p> }
+            @if (!string.IsNullOrWhiteSpace(manual.Equipment)) { <p><strong>الأدوات:</strong> @manual.Equipment</p> }
+            @if (Model.IsOwner && !string.IsNullOrWhiteSpace(manual.StudentNeeds)) { <p><strong>احتياجات الطلاب:</strong> @manual.StudentNeeds</p> }
+            @if (!string.IsNullOrWhiteSpace(manual.PriorLearning)) { <p><strong>التعلم القبلي:</strong> @manual.PriorLearning</p> }
+            @if (!string.IsNullOrWhiteSpace(manual.VerticalIntegration)) { <p><strong>التكامل الرأسي:</strong> @manual.VerticalIntegration</p> }
+            @if (!string.IsNullOrWhiteSpace(manual.HorizontalIntegration)) { <p><strong>التكامل الأفقي:</strong> @manual.HorizontalIntegration</p> }
+        </section>
+        <section class="planner-card planner-manual">
+            <h2>توزيع وقت الحصص</h2>
+            <div class="planner-table-scroll"><table class="planner-table">
+                <thead><tr><th>الحصة / المرحلة</th><th>النتاجات الخاصة</th><th>المواد والمصادر</th><th>استراتيجية التدريس</th><th>استراتيجية التقويم</th><th>أداة التقويم</th><th>إجراءات التنفيذ</th><th>الدقائق</th></tr></thead>
+                <tbody>@foreach (var row in manual.StageRows)
+                {
+                    <tr><th>الحصة @row.Session · @Orbit.Web.Areas.Teacher.Models.TeacherLearning.LessonPlannerManual.StageLabels[Array.IndexOf(Orbit.Web.Areas.Teacher.Models.TeacherLearning.LessonPlannerManual.StageCodes, row.Stage)]</th>
+                        <td>@row.Outcomes</td><td>@row.Materials</td><td>@row.Strategy</td><td>@row.Assessment</td><td>@row.Tool</td><td>@row.Procedures</td><td>@row.Minutes</td></tr>
+                }</tbody>
+            </table></div>
+        </section>
+        @if (Model.IsOwner)
+        {
+            <section class="planner-card planner-preview"><h2>التأمل الذاتي</h2>
+                <p><strong>أشعر بالرضا عن:</strong> @manual.ReflectionSatisfied</p>
+                <p><strong>تحديات واجهتني:</strong> @manual.ReflectionChallenges</p>
+                <p><strong>اقتراحات للتحسين:</strong> @manual.ReflectionImprovements</p>
+            </section>
+            <section class="planner-card planner-manual"><h2>جدول المتابعة اليومي</h2>
+                <div class="planner-table-scroll"><table class="planner-table planner-follow-up">
+                    <thead><tr><th>اليوم والتاريخ</th><th>الشعبة</th><th>الحصة</th><th>النتاجات المتحققة</th><th>الواجب البيتي</th></tr></thead>
+                    <tbody>@foreach (var row in manual.FollowUps)
+                    { <tr><td>@row.Date</td><td>@row.Section</td><td>@row.Period</td><td>@row.Achieved</td><td>@row.Homework</td></tr> }</tbody>
+                </table></div>
+                <p>توقيع المعلم: __________ · منسق المبحث: __________ · مدير المدرسة: __________ · المشرف: __________</p>
+            </section>
+        }
+    }
+    @if (Model.Resources is { Count: > 0 })
+    {
+        <section class="planner-card"><h2>موارد الدرس</h2>
+        @foreach (var resource in Model.Resources)
+        {
+            var path = Model.IsOwner ? $"/lesson-planner/{Model.Id}/resources/{resource.Id}" : $"/lesson-planner/shared/{Model.ShareId}/resources/{resource.Id}";
+            <div class="planner-share"><span>@resource.DisplayName (@(resource.Size / 1024) KB)</span>
+                <div class="planner-actions"><a href="@(path)?inline=true" target="_blank" rel="noopener">عرض</a><a href="@path">تنزيل</a></div>
+                @if (Model.IsOwner)
+                {
+                    <form method="post" action="/lesson-planner/@Model.Id/resources/@resource.Id/delete">@Html.AntiForgeryToken()
+                        <label><input type="checkbox" name="confirmed" value="true" required /> تأكيد الحذف</label><button class="btn soft" type="submit">حذف</button></form>
+                }
+            </div>
+        }
+        </section>
+    }
+    @if (Model.IsOwner)
+    {
+        <section class="planner-card no-print"><h2>قالب وموارد</h2>
+            <form method="post" action="/lesson-planner/templates/from-plan/@Model.Id" class="planner-inline">@Html.AntiForgeryToken()
+                <label>اسم القالب <input name="name" required maxlength="160" /></label><button class="btn soft" type="submit">حفظ كقالب</button>
+            </form>
+            <form method="post" enctype="multipart/form-data" action="/lesson-planner/@Model.Id/resources" class="planner-inline">@Html.AntiForgeryToken()
+                <label>ملفات PDF أو صور <input name="files" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple required /></label>
+                <button class="btn soft" type="submit">رفع الموارد</button>
+            </form>
+        </section>
+        <section class="planner-card no-print" aria-label="مشاركة التحضير">
+            <h2>مشاركة مع قناة مدرسية</h2>
+            <p>تظهر المشاركة لطلاب القناة المؤهلين فقط. التحضير ليس واجبًا أو تقييمًا.</p>
+            @if (Model.Status == "Ready" && Model.Channels.Count > 0)
+            {
+                <form method="post" action="/lesson-planner/@Model.Id/shares" class="planner-inline">
+                    @Html.AntiForgeryToken()<input type="hidden" name="version" value="@Model.Version" />
+                    <label>القناة <select name="channelId" required><option value="">اختر قناة</option>@foreach (var channel in Model.Channels) { <option value="@channel.Id">@channel.Name</option> }</select></label>
+                    <label><input type="checkbox" name="confirmed" value="true" required /> أؤكد مشاركة هذا التحضير</label>
+                    <button class="btn" type="submit">مشاركة</button>
+                </form>
+            }
+            else { <p>اجعل التحضير جاهزًا، وتأكد من وجود قناة مدرسية مؤهلة.</p> }
+            @foreach (var share in Model.Shares)
+            {
+                <div class="planner-share"><span>@share.Name</span><form method="post" action="/lesson-planner/@Model.Id/shares/@share.Id/revoke">
+                    @Html.AntiForgeryToken()<input type="hidden" name="version" value="@share.Version" />
+                    <label><input type="checkbox" name="confirmed" value="true" required /> تأكيد</label><button class="btn soft" type="submit">إلغاء المشاركة</button>
+                </form></div>
+            }
+        </section>
+        @if (!string.IsNullOrWhiteSpace(Model.Worksheet) && Model.Channels.Count > 0)
+        {
+            <section class="planner-card no-print"><h2>تجهيز واجب من ورقة العمل</h2>
+                <p>اختر قناة لمراجعة الواجب وتحديد موعده وشعبه ثم حفظه كمسودة. لا يُنسخ نموذج الإجابات أو التأمل الخاص.</p>
+                @foreach (var channel in Model.Channels)
+                { <p><a class="btn soft" href="/school-channels/@channel.Id/assignments?worksheetPlanId=@Model.Id">@channel.Name</a></p> }
+            </section>
+        }
+        <form class="no-print planner-delete" method="post" action="/lesson-planner/@Model.Id/delete">
+            @Html.AntiForgeryToken()<input type="hidden" name="version" value="@Model.Version" />
+            <label><input type="checkbox" name="confirmed" value="true" required /> أؤكد حذف التحضير وإلغاء مشاركاته</label>
+            <button class="btn soft" type="submit">حذف التحضير</button>
+        </form>
+        <form class="no-print" method="post" action="/lesson-planner/@Model.Id/duplicate">
+            @Html.AntiForgeryToken()<input type="hidden" name="version" value="@Model.Version" />
+            <button class="btn soft" type="submit">نسخ التحضير · Pro</button>
+        </form>
+    }
+</div>
+<script src="/lesson-planner/lesson-planner-mvc.js" defer></script>

@@ -1,0 +1,59 @@
+@using Orbit.Web.Controllers
+@model EducationalAssignmentsController.AssignmentDetails
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    var assignment = Model.Assignment;
+    var channel = Model.Context;
+    ViewData["Title"] = assignment.Title;
+    var root = $"/school-channels/{channel.ChannelId}/assignments";
+    var action = $"{root}/{assignment.Id}";
+}
+<p><a href="@root">الواجبات</a></p>
+<article class="card">
+    <h1>@assignment.Title</h1>
+    <p>@channel.Channel · @channel.Subject · @channel.Year</p>
+    <p>@(assignment.Status == "Draft" ? "مسودة" : assignment.Status == "Published" ? "منشور" : "مغلق")</p>
+    <p>موعد التسليم <time datetime="@assignment.DueAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(assignment.DueAt).Replace('T', ' ')</time> · توقيت عمّان</p>
+    <h2>تعليمات الواجب</h2>
+    <p style="white-space: pre-wrap; overflow-wrap: anywhere">@assignment.Instructions</p>
+    @if (Model.SelectedSections.Count > 0)
+    {
+        <h2>الشعب المستهدفة</h2>
+        <ul>
+            @foreach (var target in Model.Targets.Where(target => Model.SelectedSections.Contains(target.Id)))
+            {
+                <li>@target.Name</li>
+            }
+        </ul>
+    }
+    @if (channel.Archived) { <p>سنة مؤرشفة · للقراءة فقط</p> }
+</article>
+@if (channel.Writable && assignment.Status == "Draft")
+{
+    <form class="card" method="post" action="@action">
+        @Html.AntiForgeryToken()
+        @await Html.PartialAsync("_DraftFields", new EducationalAssignmentsController.DraftFields(assignment, Model.Targets, Model.SelectedSections))
+        <button class="btn">حفظ التعديلات</button>
+    </form>
+}
+@if (channel.Writable && assignment.Status is "Draft" or "Published")
+{
+    <form class="card" method="post" action="@action">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Version" value="@Convert.ToHexString(assignment.Version)" />
+        <button class="btn" name="Operation" value="@(assignment.Status == "Draft" ? "publish" : "close")">
+            @(assignment.Status == "Draft" ? "نشر المسودة المحفوظة" : "إغلاق الواجب")
+        </button>
+    </form>
+}
+
+
+@if (User.IsInRole("Teacher"))
+{
+    <p><a class="btn soft" href="@action/submissions">تسليمات الطلاب</a></p>
+}
+else
+{
+    <p>حالة التسليم · @(Model.SubmittedLate switch { true => "متأخر", false => "في الموعد", null => "لم يُرسل" })</p>
+    <p><a class="btn soft" href="@action/submission">عرض أو إرسال التسليم</a></p>
+}

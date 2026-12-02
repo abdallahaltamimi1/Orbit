@@ -1,0 +1,27 @@
+@model Orbit.Web.Controllers.SharedLessonPlansController.SharedLessonPlanList
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "خطط الدروس";
+}
+<p><a href="/school-channels/@Model.ChannelId">@Model.ChannelName</a></p>
+<h1>خطط الدروس</h1>
+@if (!Model.Available)
+{
+    <section class="card"><p role="status">خطط الدروس غير متاحة حاليًا. حاول مرة أخرى لاحقًا.</p></section>
+}
+else if (Model.Plans.Count == 0)
+{
+    <section class="card"><p>لا توجد خطط دروس مشتركة في هذه القناة بعد.</p></section>
+}
+else
+{
+    <div class="grid">
+        @foreach (var plan in Model.Plans)
+        {
+            <article class="card">
+                <h2><a href="/lesson-planner/shared/@plan.ShareId">@plan.Title</a></h2>
+                <p>@plan.Subject · @plan.Topic</p>
+            </article>
+        }
+    </div>
+}

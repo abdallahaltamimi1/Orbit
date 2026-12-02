@@ -1,0 +1,37 @@
+@{
+    Layout = null;
+    // Signed-in Student, Teacher and School accounts get the ORBIT workspace shell (sidebar + top bar) around the account card.
+    // Anonymous visitors (sign-in, registration, password recovery) and Admin accounts keep the plain card.
+    var shell = ViewData["NoShell"] is not true && WorkspaceShell.Active(User, Context);
+}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · ORBIT</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/audit-foundations.css" />
+    <link rel="stylesheet" href="/account.css" />
+    @if (shell)
+    {
+        <link rel="stylesheet" href="/shared/portal-shell.css" />
+        <link rel="stylesheet" href="/shared/workspace-shell.css" />
+        <script src="/shared/workspace-shell.js"></script>
+    }
+    @if (User.Identity?.IsAuthenticated == true) { <link rel="stylesheet" href="/shared/account-notifications.css" /> }
+</head>
+<body class="@(shell ? "orbit-shell-mounted" : null)">
+    @if (shell)
+    {
+        @await Component.InvokeAsync("WorkspaceRail")
+        <header class="orbit-workspace-topbar">@await Component.InvokeAsync("WorkspaceActions")</header>
+    }
+    else if (User.Identity?.IsAuthenticated == true) { @await Component.InvokeAsync("NotificationBell") }
+    <main class="account">
+        @if (!shell) { <a href="/" class="brand" aria-label="ORBIT Home" dir="ltr">◉ ORBIT</a> }
+        @RenderBody()
+    </main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminSubscriptionActionsController.DowngradeForm
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "العودة إلى الباقة المجانية";
+    ViewData["AdminPage"] = "Subscriptions";
+}
+<section class="admin-card">
+    <h1>العودة إلى الباقة المجانية</h1>
+    <p>@Model.OwnerName · @Model.CurrentPlan</p>
+    @if (Model.CurrentExpiry is DateTimeOffset expiry)
+    {
+        <p>نهاية Pro المسجلة: @expiry.ToString("yyyy-MM-dd")</p>
+    }
+    <p>سيصبح الاشتراك المجاني فعّالًا فور التأكيد. يبقى سجل القرارات محفوظًا.</p>
+    <form method="post" action="/admin/subscriptions/@Model.Kind/@Model.OwnerId/downgrade">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="version" value="@Model.Version" />
+        <label>سبب العودة إلى المجاني <textarea name="reason" maxlength="500" required></textarea></label>
+        <label><input type="checkbox" name="confirmed" value="true" required /> أؤكد هذا الإجراء</label>
+        <button type="submit">تأكيد العودة إلى المجاني</button>
+        <a href="/admin/subscriptions">إلغاء</a>
+    </form>
+</section>

@@ -1,0 +1,52 @@
+@* Server-rendered ORBIT workspace sidebar. Markup and class names mirror the original shell (shared/portal-shell.js) so
+   shared/portal-shell.css styles it unchanged; labels carry both languages and shared/workspace-shell.js picks one. *@
+@model Orbit.Web.Models.WorkspaceRailModel
+@functions {
+    private static readonly Dictionary<string, string> Icons = new()
+    {
+        ["video"] = "<rect x=\"3\" y=\"5\" width=\"14\" height=\"14\" rx=\"3\"/><path d=\"m17 10 4-3v10l-4-3\"/>",
+        ["users"] = "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>",
+        ["home"] = "<path d=\"m3 10 9-7 9 7v10H3Z\"/>",
+        ["learn"] = "<path d=\"M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3ZM12 6v16\"/>",
+        ["lab"] = "<path d=\"M9 3h6M10 3v7l-6 10h16l-6-10V3M7 15h10\"/>",
+        ["channel"] = "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M5 6a9 9 0 0 0 0 12M19 6a9 9 0 0 1 0 12\"/>",
+        ["profile"] = "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21v-3a8 8 0 0 1 16 0v3\"/>",
+        ["award"] = "<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"m8 12-2 9 6-3 6 3-2-9\"/>",
+        ["exchange"] = "<path d=\"M3 7h18l-4-4M21 17H3l4 4\"/>",
+        ["settings"] = "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2\"/>",
+        ["planner"] = "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V2h6v2M9 10h6M9 15h6\"/>",
+        ["jobs"] = "<rect x=\"3\" y=\"7\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M9 7V3h6v4M3 13h18\"/>",
+        ["bell"] = "<path d=\"M5 17h14l-2-4V8a5 5 0 0 0-10 0v5ZM10 21h4\"/>",
+        ["logout"] = "<path d=\"m16 17 5-5-5-5M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>",
+        ["orbit"] = "<ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"5\" transform=\"rotate(-35 12 12)\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>"
+    };
+
+    private static Microsoft.AspNetCore.Html.IHtmlContent Icon(string key) =>
+        new Microsoft.AspNetCore.Html.HtmlString("<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">" +
+            (Icons.TryGetValue(key, out var paths) ? paths : Icons["home"]) + "</svg>");
+}
+<aside id="orbit-rail" class="orbit-rail" data-workspace="@Model.Role">
+    <a class="orbit-rail-brand" href="@Model.HomeHref"><span class="orbit-brand-mark">@Icon("orbit")</span><b>ORBIT</b></a>
+    <button id="orbit-rail-collapse" type="button" aria-expanded="true" aria-label="طي القائمة" data-label-ar="طي القائمة" data-label-en="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
+    <div class="orbit-identity"><span class="orbit-avatar">@Model.Initials</span><div><strong><bdi>@Model.DisplayName</bdi></strong><small data-ar="@Model.SubtitleAr" data-en="@Model.SubtitleEn">@Model.SubtitleAr</small></div></div>
+    <nav aria-label="التنقل الرئيسي" data-label-ar="التنقل الرئيسي" data-label-en="Main navigation">
+        @foreach (var group in Model.Groups)
+        {
+            @if (group.HeadingAr is not null)
+            {
+                <p class="orbit-nav-heading" data-ar="@group.HeadingAr" data-en="@group.HeadingEn">@group.HeadingAr</p>
+            }
+            @foreach (var item in group.Items)
+            {
+                var current = ReferenceEquals(item, Model.Current);
+                <a href="@item.Href" class="orbit-nav-link@(current ? " is-current" : "")" @(current ? Html.Raw("aria-current=\"page\"") : null) data-label-ar="@item.Ar" data-label-en="@item.En" aria-label="@item.Ar" title="@item.Ar">@Icon(item.Icon)<span data-ar="@item.Ar" data-en="@item.En">@item.Ar</span></a>
+            }
+        }
+    </nav>
+    <div class="orbit-rail-foot">
+        <form action="/logout" method="post" class="orbit-logout-form">
+            @Html.AntiForgeryToken()
+            <button type="submit" id="orbit-logout" data-label-ar="تسجيل الخروج" data-label-en="Log out" title="تسجيل الخروج" aria-label="تسجيل الخروج">@Icon("logout")<span data-ar="تسجيل الخروج" data-en="Log out">تسجيل الخروج</span></button>
+        </form>
+    </div>
+</aside>

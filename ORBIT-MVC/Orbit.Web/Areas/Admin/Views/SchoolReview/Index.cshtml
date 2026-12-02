@@ -1,0 +1,25 @@
+@model IReadOnlyList<Orbit.Web.Areas.Admin.Models.SchoolReview.PendingSchool>
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "طلبات المدارس"; ViewData["AdminPage"] = "Reviews"; }
+<h1>طلبات المدارس</h1>
+<p><a href="/admin">نظرة عامة</a> · <a href="/admin/schools">المدارس والسجل</a></p>
+@if (Model.Count == 0) { <p>لا توجد طلبات معلقة.</p> }
+@foreach (var school in Model)
+{
+    <section class="platform-panel">
+        <h2>@school.Name</h2>
+        <dl>
+            <dt>الموقع</dt><dd>@school.Location</dd>
+            <dt>نوع المدرسة</dt><dd>@school.Type</dd>
+            <dt>التواصل العام</dt><dd>@school.Contact</dd>
+            <dt>مقدم الطلب</dt><dd>@school.RequestedBy</dd>
+            <dt>تاريخ الطلب</dt><dd>@school.CreatedAt.ToString("yyyy-MM-dd")</dd>
+        </dl>
+        <form action="/admin/school-reviews/@school.Id/approve" method="post">
+            @Html.AntiForgeryToken()
+            <label for="reason-@school.Id">سبب القرار</label>
+            <textarea id="reason-@school.Id" name="reason" maxlength="500" required></textarea>
+            <button type="submit">الموافقة على الطلب</button>
+            <button type="submit" formaction="/admin/school-reviews/@school.Id/reject">رفض الطلب</button>
+        </form>
+    </section>
+}

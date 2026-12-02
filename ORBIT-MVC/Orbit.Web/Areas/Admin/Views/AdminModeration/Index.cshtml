@@ -1,0 +1,24 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminModerationController.Directory
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "مراجعة المحتوى"; ViewData["AdminPage"] = "Moderation"; }
+<h1>مراجعة المحتوى المبلّغ عنه</h1>
+<div class="platform-grid">
+    <div class="platform-metric">كل المنشورات المبلّغ عنها <strong>@Model.Counts.Total</strong></div>
+    <div class="platform-metric">قيد المراجعة <strong>@Model.Counts.Pending</strong></div>
+    <div class="platform-metric">مرفوضة البلاغات <strong>@Model.Counts.Dismissed</strong></div>
+    <div class="platform-metric">مخفية <strong>@Model.Counts.Hidden</strong></div>
+</div>
+<form method="get" class="admin-filters">
+    <label>بحث <input name="search" value="@Model.Search" maxlength="100" /></label>
+    <label>الحالة <select name="state"><option value="">الكل</option><option value="Pending" selected="@(Model.State == "Pending")">قيد المراجعة</option><option value="Dismissed" selected="@(Model.State == "Dismissed")">مرفوض</option><option value="Hidden" selected="@(Model.State == "Hidden")">مخفي</option></select></label>
+    <button>تصفية</button>
+</form>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المنشور</th><th>القناة</th><th>الحالة</th><th>البلاغات</th><th></th></tr></thead><tbody>
+@foreach (var row in Model.Rows)
+{ <tr><td>@row.Title</td><td>@row.Channel</td><td>@(row.Hidden ? "مخفي" : row.PendingReports > 0 && !row.Deleted ? "قيد المراجعة" : "مرفوض")</td><td>@row.Reports</td><td><a href="/admin/moderation/@row.Id">مراجعة</a></td></tr> }
+</tbody></table></div>
+@if (Model.Rows.Count == 0) { <p>لا توجد نتائج.</p> }
+<nav aria-label="صفحات النتائج">
+    @if (Model.Page > 1) { <a href="?page=@(Model.Page - 1)&search=@Uri.EscapeDataString(Model.Search ?? "")&state=@Model.State">السابق</a> }
+    <span>@Model.Page</span>
+    @if (Model.Page * 20 < Model.Total) { <a href="?page=@(Model.Page + 1)&search=@Uri.EscapeDataString(Model.Search ?? "")&state=@Model.State">التالي</a> }
+</nav>

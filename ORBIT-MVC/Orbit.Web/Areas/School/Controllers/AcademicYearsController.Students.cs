@@ -1,0 +1,126 @@
+using System.ComponentModel.DataAnnotations;
+using System.Data;
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Orbit.Web.Data;
+
+using Orbit.Web.Areas.School.Models.AcademicYears;
+
+namespace Orbit.Web.Areas.School.Controllers;
+
+public sealed partial class AcademicYearsController
+{
+    [HttpPost("{yearId:guid}/roster/issue")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> IssueStudent(Guid schoolId, Guid yearId, IssueStudentInput input,
+        [FromServices] RoleManager<IdentityRole<Guid>> roleManager, CancellationToken ct)
+    {
+        if (!Request.IsHttps) return BadRequest("استخدم اتصالًا آمنًا لإصدار الحساب.");
+        if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Forbid();
+
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
+        var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
+        if (year is null) return NotFound();
+        if (year.Status == "Archived") return Conflict("السنة المؤرشفة للقراءة فقط.");
+        if (!ModelState.IsValid || !input.Confirmed || string.IsNullOrWhiteSpace(input.Name))
+            return BadRequest("راجع بيانات الطالب وأكّد إصدار الحساب.");
+
+        var email = input.Email.Trim();
+        var name = input.Name.Trim();
+        if (string.Equals(email, OrbitAuthentication.DevelopmentAdminEmail, StringComparison.OrdinalIgnoreCase))
+            return Conflict("البريد الإلكتروني غير متاح لإصدار حساب جديد.");
+        var target = await ReadPlacementTarget(schoolId, yearId, input.GradeId, input.SectionId, ct);
+        if (target is null) return BadRequest("الصف والشعبة غير متاحين في هذه السنة الدراسية.");
+        if (!await entitlements.CanAddStudent(schoolId, yearId, input.SectionId, ct))
+            return Conflict("بلغت المدرسة حد الطلاب أو سعة الشعبة في باقتها.");
+        if (await users.FindByEmailAsync(email) is not null || await users.FindByNameAsync(email) is not null)
+            return Conflict("البريد الإلكتروني غير متاح لإصدار حساب جديد.");
+        if (await (from member in db.Set<SchoolStudent>()
+                   join record in db.Set<StudentRecord>() on member.StudentId equals record.Id
+                   where member.SchoolId == schoolId && record.FullName == name
+                   select member.Id).AnyAsync(ct))
+            return Conflict("يوجد سجل بهذا الاسم في المدرسة. راجع هوية الطالب قبل إصدار حساب آخر.");
+
+        var password = "Aa1!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
+        var user = new OrbitUser
+        {
+            Id = Guid.NewGuid(), UserName = email, Email = email, DisplayName = name,
+            MustChangePassword = true, ProvisionedById = actor, ProvisionedSchoolId = schoolId
+        };
+        var student = new StudentRecord { Id = Guid.NewGuid(), UserId = user.Id, FullName = name };
+        var code = "ST-" + Guid.NewGuid().ToString("N");
+        var memberRecord = new SchoolStudent
+        {
+            Id = Guid.NewGuid(), SchoolId = schoolId, StudentId = student.Id,
+            StudentCode = code, NormalizedCode = code.ToUpperInvariant()
+        };
+        var enrollment = new StudentEnrollment
+        {
+            Id = Guid.NewGuid(), SchoolId = schoolId, AcademicYearId = yearId,
+            SchoolStudentId = memberRecord.Id, StudentId = student.Id
+        };
+
+        try
+        {
+            if (!await roleManager.RoleExistsAsync("Student") &&
+                !(await roleManager.CreateAsync(new IdentityRole<Guid> { Id = Guid.NewGuid(), Name = "Student" })).Succeeded)
+                return Conflict("تعذر تجهيز دور الطالب. أعد المحاولة.");
+            var created = await users.CreateAsync(user, password);
+            if (!created.Succeeded) return Conflict("تعذر إصدار الحساب. راجع بيانات الطالب.");
+            if (!(await users.AddToRoleAsync(user, "Student")).Succeeded)
+                return Conflict("تعذر تعيين دور الطالب.");
+
+            var now = await db.Database.SqlQuery<DateTime>($"SELECT CAST(SYSUTCDATETIME() AS datetime2(3)) AS [Value]").SingleAsync(ct);
+            enrollment.EnrolledAt = now;
+            db.AddRange(student, memberRecord, enrollment, new UserProfile { UserId = user.Id },
+                new EnrollmentPlacement
+                {
+                    SchoolId = schoolId, AcademicYearId = yearId, EnrollmentId = enrollment.Id, SectionId = target.Id,
+                    EffectiveFrom = now, GradeNameSnapshot = target.GradeName, SectionNameSnapshot = target.SectionName, ActorId = actor
+                });
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+        catch (DbUpdateException error) when (error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 or 1205 })
+        {
+            return Conflict("تغيّرت بيانات التسجيل أثناء الحفظ. أعد تحميل الصفحة.");
+        }
+        catch (Microsoft.Data.SqlClient.SqlException error) when (error.Number == 1205)
+        {
+            return Conflict("تغيّرت بيانات التسجيل أثناء الحفظ. أعد تحميل الصفحة.");
+        }
+        return View("IssuedStudent", new IssuedStudent(email, password, schoolId, yearId));
+    }
+
+    [HttpGet("{yearId:guid}/roster/{enrollmentId:guid}")]
+    public async Task<IActionResult> StudentDetails(Guid schoolId, Guid yearId, Guid enrollmentId, CancellationToken ct)
+    {
+        if (!await Allowed(schoolId, ct)) return Forbid();
+        var student = await (
+            from enrollment in db.Set<StudentEnrollment>().AsNoTracking()
+            join record in db.Set<StudentRecord>().AsNoTracking() on enrollment.StudentId equals record.Id
+            join member in db.Set<SchoolStudent>().AsNoTracking() on enrollment.SchoolStudentId equals member.Id
+            where enrollment.SchoolId == schoolId && enrollment.AcademicYearId == yearId && enrollment.Id == enrollmentId
+            select new { enrollment.StudentId, record.FullName, member.StudentCode })
+            .SingleOrDefaultAsync(ct);
+        if (student is null) return NotFound();
+
+        var years = await (
+            from enrollment in db.Set<StudentEnrollment>().AsNoTracking()
+            join year in db.Set<AcademicYear>().AsNoTracking() on enrollment.AcademicYearId equals year.Id
+            where enrollment.SchoolId == schoolId && enrollment.StudentId == student.StudentId
+            orderby year.StartDate descending, enrollment.Id descending
+            select new StudentYear(year.Name, enrollment.Status, enrollment.EnrolledAt))
+            .ToListAsync(ct);
+        return View(new StudentDetailsPage(student.FullName, student.StudentCode, years, schoolId, yearId));
+    }
+
+
+
+
+
+
+}

@@ -1,0 +1,101 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Orbit.Web.Data;
+
+using Orbit.Web.Areas.Student.Models.StudentDashboard;
+
+namespace Orbit.Web.Areas.Student.Controllers;
+
+[Area("Student")]
+[Authorize(Roles = "Student")]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public sealed class StudentController(OrbitIdentityContext db, UserManager<OrbitUser> users,
+    SchoolChannelAccess channelAccess, NotificationReader notificationReader) : Controller
+{
+    [HttpGet("/student-dashboard/student-dashboard.html")]
+    public async Task<IActionResult> Dashboard(CancellationToken ct)
+    {
+        var user = await users.GetUserAsync(User);
+        if (user is null) return Challenge();
+
+        var now = DateTime.UtcNow;
+        var enrollments = await db.Database.SqlQuery<Enrollment>($"""
+            SELECT school.Name AS School, year.Name AS AcademicYear,
+                   placement.GradeNameSnapshot AS Grade, placement.SectionNameSnapshot AS Section
+            FROM dbo.Students student
+            JOIN dbo.StudentEnrollments enrollment ON enrollment.StudentId = student.Id
+            JOIN dbo.SchoolStudents member ON member.SchoolId = enrollment.SchoolId
+                AND member.Id = enrollment.SchoolStudentId AND member.StudentId = student.Id
+            JOIN dbo.Schools school ON school.Id = enrollment.SchoolId
+            JOIN dbo.AcademicYears year ON year.Id = enrollment.AcademicYearId AND year.SchoolId = enrollment.SchoolId
+            OUTER APPLY (
+                SELECT TOP (1) p.GradeNameSnapshot, p.SectionNameSnapshot
+                FROM dbo.EnrollmentPlacements p
+                WHERE p.SchoolId = enrollment.SchoolId AND p.AcademicYearId = enrollment.AcademicYearId
+                    AND p.EnrollmentId = enrollment.Id AND p.EffectiveFrom <= {now}
+                    AND (p.EffectiveTo IS NULL OR p.EffectiveTo > {now})
+                ORDER BY p.EffectiveFrom DESC, p.Id
+            ) placement
+            WHERE student.UserId = {user.Id} AND member.Status = 'Enrolled'
+                AND school.Status = 'Approved' AND year.Status = 'Active'
+                AND enrollment.Status = 'Enrolled' AND enrollment.EndedAt IS NULL
+                AND enrollment.EnrolledAt <= {now}
+            ORDER BY school.Name, year.Name, enrollment.Id
+            """).ToListAsync(ct);
+        var channelIds = channelAccess.StudentChannels(user.Id, now);
+        var schoolChannels = await db.Set<EducationalChannel>().AsNoTracking()
+            .Where(row => row.Status == "Active" && channelIds.Contains(row.Id))
+            .OrderBy(row => row.NameAr ?? row.NameEn).Take(8)
+            .Select(row => new DashboardChannel(row.Id, row.NameAr ?? row.NameEn, true)).ToListAsync(ct);
+        var independentChannels = await (from channel in db.Set<EducationalChannel>().AsNoTracking()
+                join member in db.Set<ChannelMembership>().AsNoTracking() on channel.Id equals member.ChannelId
+                where channel.Kind == "Independent" && channel.Status == "Active" && member.UserId == user.Id &&
+                      member.Status == "Active" && member.LeftAt == null && member.JoinedAt <= now
+                orderby channel.NameAr ?? channel.NameEn
+                select new DashboardChannel(channel.Id, channel.NameAr ?? channel.NameEn, false))
+            .Take(8).ToListAsync(ct);
+        var channels = schoolChannels.Concat(independentChannels).Take(8).ToList();
+        var sections = channelAccess.StudentChannelSections(user.Id, now);
+        var assignments = await db.Set<EducationalAssignment>().AsNoTracking()
+            .Where(row => row.Status == "Published" && row.DueAt >= DateTimeOffset.UtcNow &&
+                channelIds.Contains(row.ChannelId) &&
+                db.Set<AssignmentSection>().Any(target => target.AssignmentId == row.Id &&
+                    sections.Any(section => section.ChannelId == target.ChannelId && section.SectionId == target.SectionId)))
+            .OrderBy(row => row.DueAt).ThenBy(row => row.Id).Take(8)
+            .Select(row => new DashboardAssignment(row.Id, row.ChannelId, row.Title, row.DueAt)).ToListAsync(ct);
+        var notifications = await notificationReader.Owned(user.Id, false).Where(row => row.ReadAt == null)
+            .OrderByDescending(row => row.CreatedAt).Take(5)
+            .Select(row => new DashboardNotification(row.Message, row.Destination)).ToListAsync(ct);
+        var achievements = await db.StudentAchievements.AsNoTracking().Where(row => row.UserId == user.Id)
+            .OrderBy(row => row.AwardedAt).Select(row => new { row.Key, row.Xp }).ToListAsync(ct);
+        var completedTopics = await db.StudentLearningProgress.AsNoTracking()
+            .CountAsync(row => row.UserId == user.Id && row.Understood, ct);
+        var quizAttempts = await db.StudentQuizAttempts.AsNoTracking()
+            .CountAsync(row => row.UserId == user.Id, ct);
+        var meetings = new List<DashboardMeeting>();
+        if (await db.Database.SqlQuery<int>($"""SELECT 1 AS [Value] WHERE OBJECT_ID('dbo.LearningMeetings','U') IS NOT NULL AND OBJECT_ID('dbo.MeetingRecipients','U') IS NOT NULL""").AnyAsync(ct))
+        {
+            meetings = await db.Database.SqlQuery<DashboardMeeting>($"""
+                SELECT TOP (5) meeting.Id, meeting.Title, meeting.StartAt
+                FROM dbo.LearningMeetings meeting
+                JOIN dbo.MeetingRecipients recipient ON recipient.MeetingId = meeting.Id AND recipient.UserId = {user.Id}
+                JOIN dbo.Channels channel ON channel.Id = meeting.ChannelId
+                JOIN dbo.ChannelMemberships membership ON membership.ChannelId = channel.Id AND membership.UserId = {user.Id}
+                    AND membership.Status = 'Active' AND membership.LeftAt IS NULL AND membership.JoinedAt <= {now}
+                WHERE channel.Kind = 'Independent' AND channel.Status = 'Active' AND meeting.StartAt >= {now}
+                ORDER BY meeting.StartAt, meeting.Id
+                """).ToListAsync(ct);
+        }
+        return View(new DashboardModel(user.DisplayName, enrollments, assignments, channels, notifications,
+            meetings, completedTopics, quizAttempts, achievements.Sum(row => row.Xp),
+            achievements.Select(row => row.Key).ToList()));
+    }
+
+    [HttpGet("/student-profile/student-profile.html")]
+    public IActionResult Profile() => LocalRedirect("/account-profile/account-profile.html");
+
+
+
+}

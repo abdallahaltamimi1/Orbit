@@ -1,0 +1,8 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminOverviewController.AuditDirectory
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "سجل إجراءات الحسابات"; ViewData["AdminPage"] = "Audits"; var pages = Math.Max(1, (Model.Total + Model.PageSize - 1) / Model.PageSize); }
+<h1>سجل إجراءات الحسابات</h1><p>إجراءات تعليق وإعادة تفعيل الحسابات المسجلة على الخادم.</p><p role="status">@Model.Total إجراء · صفحة @Model.Page من @pages</p>
+@if (Model.Rows.Count == 0) { <p>لا توجد إجراءات مسجلة.</p> }
+else { <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الوقت UTC</th><th>المدير</th><th>الحساب</th><th>الإجراء</th><th>الحالة</th><th>السبب</th></tr></thead><tbody>
+    @foreach (var row in Model.Rows) { <tr><td>@row.At.ToString("yyyy-MM-dd HH:mm")</td><td><a href="/admin/users/@row.ActorId">@row.Actor</a></td><td><a href="/admin/users/@row.TargetId">@row.Target</a></td><td>@row.Action</td><td>@row.PreviousStatus → @row.NewStatus</td><td>@(row.Reason ?? "—")</td></tr> }
+</tbody></table></div> }
+<div class="admin-pages">@if (Model.Page > 1) { <a href="/admin/audit-logs?page=@(Model.Page - 1)">السابق</a> } @if (Model.Page < pages) { <a href="/admin/audit-logs?page=@(Model.Page + 1)">التالي</a> }</div>

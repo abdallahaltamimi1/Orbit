@@ -1,0 +1,12 @@
+@model Orbit.Web.Areas.School.Models.AcademicYears.StudentDetailsPage
+@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = "تفاصيل الطالب"; }
+<h1>@Model.FullName</h1>
+<p><bdi>@Model.StudentCode</bdi></p>
+<p><a href="/schools/@Model.SchoolId/academic-years/@Model.YearId/roster">العودة إلى سجل الطلبة</a></p>
+<h2>سجل التسجيل السنوي</h2>
+<ul>
+    @foreach (var year in Model.Years)
+    {
+        <li>@year.Name · @(year.Status switch { "Enrolled" => "مسجل", "Withdrawn" => "منسحب", "TransferredOut" => "منتقل", "Completed" => "مكتمل", _ => year.Status }) · @year.EnrolledAt.ToString("yyyy-MM-dd")</li>
+    }
+</ul>

@@ -1,0 +1,24 @@
+@model Orbit.Web.Controllers.TeacherWorkspaceController.DirectoryModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "بحث المدارس عن المعلمين";
+    ViewData["Page"] = "teacher-directory";
+}
+<h1>بحث المدارس عن المعلمين</h1>
+<form class="filters" method="get" action="/teacher-directory/teacher-directory.html">
+    <input type="hidden" name="schoolId" value="@Model.SchoolId" />
+    <label>الاسم أو التخصص<input type="search" name="query" maxlength="160" value="@Model.Query" /></label>
+    <button type="submit" class="btn soft">بحث</button>
+</form>
+<div class="grid">
+    @if (Model.Teachers.Count == 0) { <p class="empty">لا توجد ملفات متاحة مطابقة.</p> }
+    @foreach (var teacher in Model.Teachers)
+    {
+        <article class="card">
+            <h2><bdi>@teacher.FullName</bdi></h2>
+            <p>@teacher.Subject</p>
+            @if (teacher.ExperienceYears is not null) { <p>@teacher.ExperienceYears سنوات</p> }
+            <a class="btn soft" href="/teacher-profile/teacher-profile.html?id=@teacher.Id&amp;schoolId=@Model.SchoolId">استكشف الملف المهني</a>
+        </article>
+    }
+</div>

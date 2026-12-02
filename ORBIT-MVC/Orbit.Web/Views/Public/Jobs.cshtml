@@ -1,0 +1,35 @@
+@using Orbit.Web.Controllers
+@model RecruitmentController.JobsPage
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "فرص التدريس";
+    var root = Model.SchoolId is Guid school ? $"/schools/{school}/opportunities" : "/jobs/jobs.html";
+    string PageUrl(int page) => $"{root}?page={page}&search={Uri.EscapeDataString(Model.Search ?? "")}";
+}
+<h1>فرص التدريس</h1>
+@if (Model.SchoolId is Guid schoolId)
+{
+    <p><a href="/school-management/school-management.html?schoolId=@schoolId">إدارة المدرسة</a></p>
+    <p><a class="btn" href="@root/create">إنشاء فرصة</a> <a class="btn soft" href="/meetings?schoolId=@schoolId">المقابلات</a></p>
+}
+else
+{
+    <form method="get" action="@root">
+        <label>عنوان الفرصة <input name="Search" maxlength="150" value="@Model.Search" /></label>
+        <button class="btn soft">بحث</button>
+    </form>
+    @if (User.IsInRole("Teacher")) { <p><a href="/applications/applications.html">طلباتي</a> · <a href="/meetings">المقابلات</a></p> }
+}
+@if (Model.Items.Count == 0) { <p>لا توجد فرص مطابقة.</p> }
+<div class="grid">
+    @foreach (var job in Model.Items)
+    {
+        <article class="card" style="overflow-wrap:anywhere">
+            <h2><a href="@(Model.SchoolId.HasValue ? $"{root}/{job.Id}" : $"{root}?id={job.Id}")">@job.Title</a></h2>
+            <p>@job.School · @job.Subject · @job.Location</p>
+            <p>@RecruitmentController.Label(job.Employment) · @RecruitmentController.Label(job.Status)</p>
+        </article>
+    }
+</div>
+@await Html.PartialAsync("~/Views/Recruitment/_Pages.cshtml", (Model.Page > 1 ? PageUrl(Model.Page - 1) : null, Model.HasNext ? PageUrl(Model.Page + 1) : null))
+

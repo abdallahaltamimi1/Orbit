@@ -1,0 +1,16 @@
+@model Orbit.Web.Controllers.ActivityController.PreferenceInput
+@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = "تفضيلات الإشعارات"; }
+<h1>تفضيلات الإشعارات</h1>
+<form method="post" action="/account/notification-preferences">
+    @Html.AntiForgeryToken()
+    <input asp-for="Version" type="hidden" />
+    <fieldset>
+        <legend>الإشعارات الاختيارية</legend>
+        <p><label><input asp-for="Academic" /> الواجبات والتسليمات والتقييمات</label></p>
+        <p><label><input asp-for="Recruitment" /> فرص التدريس والطلبات</label></p>
+        <p><label><input asp-for="Interviews" /> المقابلات</label></p>
+    </fieldset>
+    <p>تبقى إشعارات أمان الحساب مفعّلة.</p>
+    <button type="submit">حفظ التفضيلات</button>
+</form>
+

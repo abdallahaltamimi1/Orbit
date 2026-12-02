@@ -1,0 +1,28 @@
+@model Orbit.Web.Controllers.TeacherWorkspaceController.ProfileModel
+@{
+    Layout = "_WorkspaceLayout";
+    ViewData["Title"] = "الملف المهني للتدريس";
+    ViewData["Page"] = "teacher-profile";
+}
+@section WorkspaceHead {
+    <link rel="stylesheet" href="/shared/recruitment-profile.css" />
+}
+<section id="recruit-profile" class="card professional-portfolio">
+    <header class="portfolio-person">
+        <span class="portfolio-photo" aria-hidden="true">@System.Globalization.StringInfo.GetNextTextElement(Model.FullName.Trim())</span>
+        <div class="portfolio-person-copy">
+            <span class="professional-kicker">الملف المهني للتدريس</span>
+            <h1><bdi>@Model.FullName</bdi></h1>
+            <p class="portfolio-specializations">@Model.Subject</p>
+        </div>
+    </header>
+    @if (Model.Bio is not null) { <p class="portfolio-introduction">@Model.Bio</p> }
+    <div class="portfolio-details">
+        <section class="portfolio-detail">
+            <h2>المؤهلات والخبرة</h2>
+            @if (Model.Qualification is not null) { <p>@Model.Qualification</p> }
+            @if (Model.ExperienceYears is not null) { <p>@Model.ExperienceYears سنوات</p> }
+        </section>
+    </div>
+    @if (User.IsInRole("Teacher")) { <p><a class="btn soft" href="/teacher-dashboard/teacher-dashboard.html">لوحة المعلم</a></p> }
+</section>

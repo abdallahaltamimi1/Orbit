@@ -1,0 +1,26 @@
+.lesson-planner-mvc{max-width:1100px;margin:0 auto;padding:1.5rem 0;direction:rtl}
+.lesson-planner-mvc .planner-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem}
+.lesson-planner-mvc h1{margin:.1rem 0 .4rem}.lesson-planner-mvc h2{font-size:1.2rem}
+.lesson-planner-mvc .planner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1rem}
+.lesson-planner-mvc .planner-card{background:var(--surface,#fff);color:inherit;border:1px solid var(--border,#ddd);border-radius:1rem;padding:1.25rem;margin-bottom:1rem;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.lesson-planner-mvc .planner-card p{overflow-wrap:anywhere}.lesson-planner-mvc .planner-status{font-weight:700}
+.lesson-planner-mvc .planner-actions,.lesson-planner-mvc .planner-inline,.lesson-planner-mvc .planner-share{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
+.lesson-planner-mvc .planner-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.lesson-planner-mvc .planner-form label{display:grid;gap:.35rem;font-weight:650;min-width:0}
+.lesson-planner-mvc .planner-form label:has(textarea),.lesson-planner-mvc .planner-form .planner-actions{grid-column:1/-1}
+.lesson-planner-mvc .planner-manual{grid-column:1/-1;min-width:0}
+.lesson-planner-mvc .planner-manual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.lesson-planner-mvc .planner-manual-grid label{display:grid;gap:.35rem}
+.lesson-planner-mvc .planner-table-scroll{max-width:100%;overflow-x:auto;margin:1rem 0}
+.lesson-planner-mvc .planner-table{width:100%;min-width:1050px;border-collapse:collapse}
+.lesson-planner-mvc .planner-table th,.lesson-planner-mvc .planner-table td{border:1px solid var(--border,#ddd);padding:.4rem;vertical-align:top;text-align:right}
+.lesson-planner-mvc .planner-table textarea{min-width:130px;min-height:5rem}
+.lesson-planner-mvc .planner-table input{min-width:100px}
+.lesson-planner-mvc input:not([type=checkbox]),.lesson-planner-mvc textarea,.lesson-planner-mvc select{width:100%;min-width:0;padding:.6rem;border:1px solid var(--border,#aaa);border-radius:.5rem;background:var(--surface,#fff);color:inherit;font:inherit}
+.lesson-planner-mvc textarea{resize:vertical}.lesson-planner-mvc .planner-preview p{white-space:pre-wrap;line-height:1.7}
+.lesson-planner-mvc .planner-preview section+section{border-top:1px solid var(--border,#ddd);margin-top:1.25rem;padding-top:1rem}
+.lesson-planner-mvc .planner-share{justify-content:space-between;border-top:1px solid var(--border,#ddd);padding-top:.7rem;margin-top:.7rem}
+.lesson-planner-mvc .planner-share form{display:flex;align-items:center;gap:.6rem}.lesson-planner-mvc .planner-delete{margin-top:1rem}
+@media(max-width:650px){.lesson-planner-mvc{padding:1rem 0}.lesson-planner-mvc .planner-form{grid-template-columns:1fr}.lesson-planner-mvc .planner-card{padding:1rem}}
+@media(max-width:650px){.lesson-planner-mvc .planner-manual-grid{grid-template-columns:1fr}}
+@media print{body{background:#fff!important;color:#000!important}.bar,.no-print,.orbit-notification-bell{display:none!important}.lesson-planner-mvc{max-width:none;padding:0}.lesson-planner-mvc .planner-card{border:0;box-shadow:none;padding:0}.lesson-planner-mvc .planner-preview section{break-inside:avoid}.lesson-planner-mvc .planner-answer-key{break-before:page}.lesson-planner-mvc .planner-preview p{color:#000}}

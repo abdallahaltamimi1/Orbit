@@ -1,0 +1,136 @@
+@model Orbit.Web.Controllers.AccountController.LoginInput
+@{ Layout = "_OrbitLayout"; ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\""; ViewData["BodyAttributes"] = ""; ViewData["AssetBase"] = "/login/login.html"; }
+@section Head {
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>تسجيل الدخول · ORBIT</title>
+<script src="/shared/public-appearance.js"></script>
+<link rel="stylesheet" href="/shared/tokens.css" />
+<link rel="stylesheet" href="/login/login.css" />
+<link rel="stylesheet" href="/shared/auth.css" />
+<link rel="stylesheet" href="/shared/forms.css" />
+<link rel="stylesheet" href="/shared/ui-improvements.css" />
+<link rel="stylesheet" href="/shared/final-polish.css" />
+<link rel="stylesheet" href="/shared/role-themes.css" />
+<link rel="stylesheet" href="/login/login-premium.css" />
+<script src="/account-login.js" defer></script>
+}
+<div id="orbit-page" class="orbit-content" data-orbit-page="login">
+      <main class="login-page">
+        <section class="login-visual">
+          <div class="stars"></div>
+
+          <div class="planet planet-one"></div>
+          <div class="planet planet-two"></div>
+
+          <a href="../hompage/hompage.html" class="login-logo">
+            <span class="logo-icon"
+              ><svg viewBox="0 0 32 32" fill="none">
+                <path class="logo-ring" d="M26.89 14.47A11 11 0 1 1 21.16 6.29" />
+                <path class="logo-trail" d="M10.3 21.6Q16.5 15.5 28 6.5" />
+                <circle class="logo-dot" cx="24.5" cy="9.3" r="2.3" /></svg
+            ></span>
+
+            <span>ORBIT</span>
+          </a>
+
+          <div class="visual-content">
+            <span class="visual-badge">✦ أكمل رحلتك</span>
+
+            <h1><span>اكتشافك</span> القادم بانتظارك.</h1>
+
+            <p>عُد إلى عالمك التعليمي وواصل الاستكشاف والتعلّم.</p>
+
+            <div class="learning-orbit">
+              <div class="orbit-ring">
+                <span class="orbit-dot"></span>
+                <div class="orbit-center">✦</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="visual-footer">تعلّم. علّم. اكتشف.</p>
+        </section>
+
+        <section class="login-area">
+          <div class="login-container">
+            <a href="../hompage/hompage.html" class="mobile-logo">ORBIT</a>
+
+            <div class="login-heading">
+              <span class="login-small-title">مرحبًا بعودتك</span>
+              <h2>تسجيل الدخول إلى حسابك</h2>
+              <p>تابع من حيث توقفت.</p>
+            </div>
+
+            <form class="login-form" id="loginForm" action="/login" method="post">
+ @Html.AntiForgeryToken()
+ <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+ @if (ViewData["StudentOnlyNotice"] is true) { <p class="login-student-note" role="note" style="margin:0 0 12px;padding:10px 12px;border:1px solid currentColor;border-radius:10px;font-size:14px;line-height:1.7">هذه الصفحة مخصّصة لحسابات الطلاب. سجّل الدخول بحساب طالب للمتابعة، وسنعيدك إليها مباشرة.</p> }
+              <div class="form-group">
+                <label for="email">البريد الإلكتروني</label>
+
+                <div class="input-box" id="emailBox">
+                  <input
+                    type="email"
+                    id="email" name="Email" value="@Model.Email" required
+                    placeholder="name@@example.com"
+                    autocomplete="email"
+                  /><span class="input-status" id="emailStatus"></span>
+                </div>
+
+                <small class="input-message" id="emailMessage"></small>
+              </div>
+
+              <div class="form-group">
+                <div class="password-label">
+                  <label for="password">Password</label
+                  ><span>استعادة كلمة المرور غير مفعلة</span>
+                </div>
+
+                <div class="input-box" id="passwordBox">
+                  <input
+                    type="password"
+                    id="password" name="Password" required
+                    placeholder="أدخل كلمة المرور"
+                    autocomplete="current-password"
+                  />
+
+                  <button
+                    type="button"
+                    class="password-toggle"
+                    id="passwordToggle"
+                    aria-label="إظهار كلمة المرور"
+                    aria-controls="password"
+                    aria-pressed="false"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+
+                <small class="input-message" id="passwordMessage"></small>
+              </div>
+
+              <div class="login-options">
+                <label class="remember"
+                  ><input type="checkbox" id="rememberMe" name="RememberMe" value="true" checked="@Model.RememberMe" /><span>تذكرني</span></label
+                >
+              </div>
+
+              <button type="submit" class="login-button" id="loginButton">
+                <span class="button-text">تسجيل الدخول</span><span class="button-loader"></span
+                ><span class="button-success">✓</span>
+              </button>
+
+              <div class="login-message" id="loginMessage" asp-validation-summary="All" aria-live="polite" tabindex="-1"></div>
+            </form>
+<p><a href="/account/forgot-password">نسيت كلمة المرور؟</a></p>
+
+            <p class="signup-text">
+              جديد في ORBIT؟ <a href="../registration/registration.html">أنشئ حسابًا</a>
+            </p>
+
+            
+</div></section></main></div>

@@ -1,0 +1,26 @@
+@model Orbit.Web.ViewComponents.NotificationBellViewComponent.Bell
+<nav class="account-notifications" aria-label="إشعارات الحساب" dir="rtl">
+    <details>
+        <summary aria-label="الإشعارات، @Model.Unread غير مقروءة">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            الإشعارات <bdi>@Model.Unread</bdi>
+        </summary>
+        <div class="account-notification-panel">
+            @if (Model.Recent.Count == 0) { <p>لا توجد إشعارات.</p> }
+            <ul>
+                @foreach (var item in Model.Recent)
+                {
+                    <li>
+                        <form action="/notifications/@item.Id/read" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" name="open" value="true">@item.Message</button>
+                            @if (item.ReadAt is null) { <small>غير مقروء</small> }
+                        </form>
+                    </li>
+                }
+            </ul>
+            <a href="/notifications/notifications.html">كل الإشعارات</a>
+        </div>
+    </details>
+</nav>
+

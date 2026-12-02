@@ -1,0 +1,43 @@
+@model Orbit.Web.Areas.School.Controllers.ExamGradesController.Overview
+@{
+    Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    var schoolId = ViewContext.RouteData.Values["schoolId"];
+    var root = $"/schools/{schoolId}/exam-grades";
+}
+@section Head { <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>ORBIT · الامتحانات والدرجات</title><link rel="stylesheet" href="/shared/tokens.css" /><link rel="stylesheet" href="/shared/recruitment.css" /> }
+<main class="wrap" dir="rtl"><h1>الامتحانات والدرجات</h1><p><a href="/schools/@schoolId/academic-years">السنوات الدراسية</a></p>
+    <section class="card"><h2>سياسات التقييم</h2>
+        <form method="post" action="@root/policies">@Html.AntiForgeryToken()
+            <label>السنة <select name="yearId" required>@foreach (var year in Model.Years.Where(x => x.Status != "Archived")) { <option value="@year.Id">@year.Name</option> }</select></label>
+            <label>الفصل <select name="semester"><option value="1">الأول</option><option value="2">الثاني</option></select></label>
+            <button type="submit">نسخة سياسة جديدة</button>
+        </form>
+        @foreach (var policy in Model.Policies)
+        {
+            <p><a href="@root/policies/@policy.Id">@Model.Years.First(x => x.Id == policy.AcademicYearId).Name · الفصل @policy.SemesterNumber · نسخة @policy.VersionNumber · @(policy.State == "Active" ? "مفعّلة" : "مسودة")</a></p>
+        }
+    </section>
+    <section class="card"><h2>تعريف امتحان</h2>
+        <form method="post" action="@root/assessments">@Html.AntiForgeryToken()
+            <label>السنة <select name="yearId" required>@foreach (var year in Model.Years.Where(x => x.Status == "Active")) { <option value="@year.Id">@year.Name</option> }</select></label>
+            <label>الفصل <select name="semester"><option value="1">الأول</option><option value="2">الثاني</option></select></label>
+            <label>التكليف التدريسي <select name="assignmentId" required>@foreach (var assignment in Model.Assignments) { <option value="@assignment.Id">@assignment.Name</option> }</select></label>
+            <label>الفئة <select name="categoryId" required>@foreach (var category in Model.Categories.Where(c => Model.Policies.Any(p => p.Id == c.PolicyId && p.State == "Active"))) { <option value="@category.Id">@category.Name</option> }</select></label>
+            <label>العنوان <input name="title" required maxlength="160" /></label>
+            <label>الدرجة القصوى <input name="maximumScore" type="number" min="0.01" max="10000" step="0.01" required /></label>
+            <label>التاريخ <input name="scheduledDate" type="date" required /></label>
+            <button type="submit">إنشاء مسودة الامتحان</button>
+        </form>
+    </section>
+    <section class="card"><h2>الامتحانات</h2>
+        @foreach (var exam in Model.Assessments)
+        { <p><a href="@root/assessments/@exam.Id">@exam.Title · الفصل @exam.SemesterNumber · @exam.State</a></p> }
+    </section>
+    <section class="card"><h2>بطاقات الفصل</h2><p>افتح معاينة الطالب قبل النشر.</p>
+        @foreach (var enrollment in Model.Enrollments)
+        {
+            <p>@enrollment.Name · <a href="@root/reports/@enrollment.YearId/1/@enrollment.Id">الفصل الأول</a> · <a href="@root/reports/@enrollment.YearId/2/@enrollment.Id">الفصل الثاني</a> · <a href="@root/annual-reports/@enrollment.YearId/@enrollment.Id">السنوي</a></p>
+        }
+    </section>
+</main>

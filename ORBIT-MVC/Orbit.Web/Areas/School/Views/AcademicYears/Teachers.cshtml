@@ -1,0 +1,32 @@
+@model Orbit.Web.Areas.School.Models.AcademicYears.TeacherList
+@{
+    Layout = "~/Views/Account/_AccountLayout.cshtml";
+    ViewData["Title"] = "المعلمون";
+    var years = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
+    var teachers = $"{years}/{Model.Year.Id}/teachers";
+}
+<h1>المعلمون · @Model.Year.Name</h1>
+<p><a href="@years">السنوات الدراسية</a> · <a href="@teachers/invitations">دعوات ربط المعلمين</a></p>
+<form action="@teachers" method="get">
+    <label>بحث <input type="search" name="search" maxlength="160" value="@Model.Search" /></label>
+    <button type="submit">عرض</button>
+</form>
+@if (Model.Year.Status != "Archived")
+{
+    <form action="@teachers/issue" method="post">
+        @Html.AntiForgeryToken()
+        <h2>إصدار حساب معلم</h2>
+        <label>اسم المعلم <input name="Name" maxlength="160" required /></label>
+        <label>البريد المدرسي <input name="Email" type="email" maxlength="256" required /></label>
+        <label><input name="Confirmed" type="checkbox" value="true" required /> تأكيد إصدار الحساب</label>
+        <button type="submit">إصدار الحساب</button>
+    </form>
+}
+else { <p>السنة مؤرشفة وللقراءة فقط.</p> }
+@if (Model.Teachers.Count == 0) { <p>لا يوجد معلمون في سجل المدرسة.</p> }
+<ul>
+@foreach (var teacher in Model.Teachers)
+{
+    <li><a href="@teachers/@teacher.Id">@teacher.Name</a> · @(teacher.Status != "Active" ? "غير نشط" : teacher.PendingFirstLogin ? "بانتظار أول دخول" : "نشط")</li>
+}
+</ul>

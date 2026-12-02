@@ -1,0 +1,26 @@
+@model Orbit.Web.Areas.School.Controllers.ExamGradesController.ReportPage
+@{
+    Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    var schoolId = Model.Enrollment.SchoolId;
+    var root = $"/schools/{schoolId}/exam-grades";
+    var url = $"{root}/reports/{Model.Year.Id}/{Model.Semester}/{Model.Enrollment.Id}";
+}
+@section Head { <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>ORBIT · بطاقة الفصل</title><link rel="stylesheet" href="/shared/tokens.css" /><link rel="stylesheet" href="/shared/recruitment.css" /> }
+<main class="wrap" dir="rtl"><p><a href="@root">الامتحانات والدرجات</a></p><h1>معاينة بطاقة الفصل @Model.Semester</h1><p>@Model.Year.Name</p>
+    @if (Model.Preview.Error is not null) { <section class="card"><p role="status">لا يمكن النشر: @Model.Preview.Error</p></section> }
+    else
+    {
+        <section class="card"><table><thead><tr><th>المادة</th><th>النسبة</th></tr></thead><tbody>
+        @foreach (var row in Model.Preview.Subjects) { <tr><td>@row.SubjectName</td><td>@row.Percentage%</td></tr> }
+        </tbody></table></section>
+        @if (Model.Year.Status == "Active")
+        {
+            <form method="post" action="@url/publish">@Html.AntiForgeryToken()<input type="hidden" name="previousId" value="@Model.History.FirstOrDefault()?.Id" />
+                @if (Model.History.Count > 0) { <label>سبب النسخة المصححة <textarea name="reason" required maxlength="500"></textarea></label> }
+                <label><input type="checkbox" name="confirmed" value="true" required /> راجعت الحسابات وأؤكد النشر</label><button>نشر بطاقة الفصل</button>
+            </form>
+        }
+    }
+    <section class="card"><h2>النسخ المنشورة</h2>@foreach (var card in Model.History) { <p>نسخة @card.VersionNumber · @card.PublishedAt.ToString("yyyy-MM-dd") · @card.CorrectionReason</p> }</section>
+</main>

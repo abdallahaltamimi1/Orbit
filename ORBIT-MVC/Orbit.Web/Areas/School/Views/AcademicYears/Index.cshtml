@@ -1,0 +1,46 @@
+@model IReadOnlyList<Orbit.Web.Areas.School.Models.AcademicYears.YearRow>
+@{
+    Layout = "~/Views/Account/_AccountLayout.cshtml";
+    ViewData["Title"] = "السنوات الدراسية";
+    var root = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
+}
+<h1>السنوات الدراسية</h1>
+<p><a href="/account">الحساب</a> · <a href="/schools/@(ViewContext.RouteData.Values["schoolId"])/evaluations">تقييمات المدرسة</a> · <a href="/schools/@(ViewContext.RouteData.Values["schoolId"])/academic-monitoring">المتابعة الأكاديمية</a> · <a href="/schools/@(ViewContext.RouteData.Values["schoolId"])/promotions">ترفيع الطلبة والتخرّج</a></p>
+<form action="@root/save" method="post">
+    @Html.AntiForgeryToken()
+    <h2>إضافة سنة دراسية</h2>
+    <label>الاسم <input name="Name" maxlength="100" required /></label>
+    <label>تاريخ البداية <input name="StartDate" type="date" required /></label>
+    <label>تاريخ النهاية <input name="EndDate" type="date" required /></label>
+    <button type="submit">إضافة</button>
+</form>
+@foreach (var year in Model)
+{
+    <section>
+        <h2>@year.Name</h2>
+        <p><a href="@root/@year.Id/sections">الصفوف والشعب</a> · <a href="@root/@year.Id/roster">سجل الطلبة</a> · <a href="@root/@year.Id/teachers">المعلمون</a> · <a href="@root/@year.Id/timetables">الجداول الدراسية</a></p>
+        <p>@(year.Status == "Active" ? "نشطة" : year.Status == "Archived" ? "مؤرشفة" : "قادمة") · @year.StartDate.ToString("yyyy-MM-dd") — @year.EndDate.ToString("yyyy-MM-dd")</p>
+        @if (year.Status != "Archived")
+        {
+            <form action="@root/save" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@year.Id" />
+                <input type="hidden" name="Version" value="@Convert.ToHexString(year.Version)" />
+                <label>الاسم <input name="Name" value="@year.Name" maxlength="100" readonly="@(year.Status == "Active")" required /></label>
+                <label>تاريخ البداية <input name="StartDate" type="date" value="@year.StartDate.ToString("yyyy-MM-dd")" required /></label>
+                <label>تاريخ النهاية <input name="EndDate" type="date" value="@year.EndDate.ToString("yyyy-MM-dd")" required /></label>
+                @if (year.Status == "Active") { <label><input type="checkbox" name="Confirmed" value="true" /> تأكيد تغيير تواريخ السنة النشطة</label> }
+                <button type="submit">حفظ</button>
+            </form>
+        }
+        @if (year.Status == "Upcoming")
+        {
+            <form action="@root/@year.Id/activate" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="version" value="@Convert.ToHexString(year.Version)" />
+                <label><input type="checkbox" name="confirmed" value="true" required /> تأكيد التفعيل وأرشفة السنة النشطة السابقة</label>
+                <button type="submit">تفعيل السنة</button>
+            </form>
+        }
+    </section>
+}

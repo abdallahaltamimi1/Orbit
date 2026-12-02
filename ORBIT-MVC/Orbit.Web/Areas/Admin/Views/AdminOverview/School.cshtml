@@ -1,0 +1,18 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminOverviewController.SchoolDetails
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "تفاصيل المدرسة"; ViewData["AdminPage"] = "Schools"; }
+<p><a href="/admin/schools">المدارس والسجل</a></p>
+<section class="platform-panel"><h1>@Model.Name</h1><p><span class="status @(Model.Status == "Approved" ? "active" : "inactive")">@Model.Status</span></p>
+    <dl class="platform-detail"><dt>النوع</dt><dd>@Model.Type</dd><dt>الموقع</dt><dd>@Model.Location</dd><dt>التواصل العام</dt><dd>@Model.Contact</dd><dt>العنوان</dt><dd>@(Model.Address ?? "—")</dd><dt>الهاتف</dt><dd>@(Model.Phone ?? "—")</dd><dt>تاريخ التسجيل</dt><dd>@Model.CreatedAt.ToString("yyyy-MM-dd")</dd><dt>المراحل</dt><dd>@(Model.Levels.Count == 0 ? "—" : string.Join("، ", Model.Levels))</dd></dl>
+    @if (Uri.TryCreate(Model.Website, UriKind.Absolute, out var site) && site.Scheme == Uri.UriSchemeHttps) { <p><a href="@site.AbsoluteUri" rel="noopener noreferrer" target="_blank">موقع المدرسة</a></p> }
+</section>
+<section class="platform-panel"><h2>حسابات إدارة المدرسة</h2><div class="platform-list">
+    @if (Model.Managers.Count == 0) { <p>لا توجد حسابات إدارة مسجلة.</p> }
+    @foreach (var manager in Model.Managers) { <article><a href="/admin/users/@manager.Id">@manager.Name</a> · @manager.Email · الحساب: @manager.AccountStatus · العضوية: @manager.MembershipStatus</article> }
+</div></section>
+<section class="platform-panel"><h2>تاريخ طلبات الاعتماد</h2><div class="platform-list">
+    @if (Model.Reviews.Count == 0) { <p>لا توجد مراجعة مسجلة لهذه المدرسة.</p> }
+    @foreach (var review in Model.Reviews) { <article><strong>@review.Status</strong> · قُدم في @review.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC بواسطة @review.RequestedBy
+        @if (review.DecidedAt.HasValue) { <p>القرار: @review.DecidedAt.Value.ToString("yyyy-MM-dd HH:mm") UTC · @(review.DecidedById.HasValue ? Model.ReviewerNames.GetValueOrDefault(review.DecidedById.Value) ?? "مدير سابق" : "—")</p> }
+        @if (!string.IsNullOrWhiteSpace(review.Reason)) { <p>السبب: @review.Reason</p> }
+    </article> }
+</div>@if (Model.Status == "Pending") { <a href="/admin/school-reviews">فتح طلبات المدارس المعلقة</a> }</section>

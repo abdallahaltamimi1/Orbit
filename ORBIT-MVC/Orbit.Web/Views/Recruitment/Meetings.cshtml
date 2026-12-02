@@ -1,0 +1,34 @@
+@using Orbit.Web.Controllers
+@model RecruitmentController.MeetingPage
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "الاجتماعات والمقابلات";
+    string PageUrl(int page) => $"/meetings?schoolId={Model.SchoolId}&status={Model.Status}&page={page}";
+}
+<h1>الاجتماعات والمقابلات</h1>
+<h2>مقابلات التوظيف</h2>
+<form method="get" action="/meetings">
+    @if (Model.SchoolId.HasValue) { <input name="SchoolId" type="hidden" value="@Model.SchoolId" /> }
+    <label>الحالة <select name="Status">
+        <option value="">الكل</option>
+        @foreach (var status in new[] { "Scheduled", "Completed", "Cancelled" })
+        {
+            <option value="@status" selected="@(Model.Status == status)">@RecruitmentController.Label(status)</option>
+        }
+    </select></label>
+    <button class="btn soft">تصفية</button>
+</form>
+@if (Model.Interviews.Count == 0) { <p>لا توجد مقابلات مطابقة.</p> }
+<div class="grid">
+    @foreach (var item in Model.Interviews)
+    {
+        <article class="card" style="overflow-wrap:anywhere">
+            <h3><a href="/meetings/interviews/@item.Id">مقابلة · @item.Job</a></h3>
+            <p>@item.Teacher · @item.School · @RecruitmentController.Label(item.Status)</p>
+            <time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T',' ')</time> · توقيت عمّان
+            <p><a href="/applications/@item.ApplicationId">الطلب</a> · <a href="/jobs/jobs.html?id=@item.OpportunityId">الفرصة</a></p>
+        </article>
+    }
+</div>
+@await Html.PartialAsync("_Pages", (Model.Page > 1 ? PageUrl(Model.Page - 1) : null, Model.HasNext ? PageUrl(Model.Page + 1) : null))
+

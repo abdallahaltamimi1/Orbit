@@ -1,0 +1,42 @@
+@using Orbit.Web.Controllers
+@model RecruitmentController.InterviewPage
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "مقابلة توظيف";
+    var row = Model.Interview;
+    var action = $"/applications/{row.ApplicationId}/interviews/{row.Id}";
+    var active = row.Status == "Scheduled" && !RecruitmentController.Terminal(Model.ApplicationStatus);
+}
+<p><a href="/meetings">الاجتماعات والمقابلات</a> · <a href="/applications/@row.ApplicationId">الطلب</a> · <a href="/jobs/jobs.html?id=@row.OpportunityId">الفرصة</a></p>
+<h1 style="overflow-wrap:anywhere">مقابلة · @Model.Job</h1>
+<article class="card" style="overflow-wrap:anywhere">
+    <p>@Model.Teacher · @Model.School</p>
+    <p>@RecruitmentController.Label(row.Status) · @RecruitmentController.Label(row.Mode)</p>
+    <p><time datetime="@row.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.StartAt).Replace('T',' ')</time> –
+       <time datetime="@row.EndAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.EndAt).Replace('T',' ')</time> · توقيت عمّان</p>
+    @if (row.Mode == "InPerson") { <p>@row.Location</p> }
+    @if (row.Mode == "Online" && active) { <p><a href="@row.ExternalUrl" rel="noopener noreferrer">رابط المقابلة</a></p> }
+    @if (row.Notes.Length > 0) { <p style="white-space:pre-wrap">@row.Notes</p> }
+</article>
+@if (Model.Manager && active)
+{
+    <details><summary>إعادة الجدولة</summary>
+        @await Html.PartialAsync("_InterviewForm", (row.ApplicationId, (Orbit.Web.Data.RecruitmentInterview?)row))
+    </details>
+    <form class="card" method="post" action="@action">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Version" value="@Convert.ToHexString(row.Version)" />
+        <p><label>سبب الإلغاء <textarea name="Reason" maxlength="500" rows="3" required></textarea></label></p>
+        <button class="btn soft" name="Operation" value="cancel">إلغاء المقابلة</button>
+    </form>
+    @if (row.EndAt <= DateTimeOffset.UtcNow)
+    {
+        <form method="post" action="@action">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Version" value="@Convert.ToHexString(row.Version)" />
+            <button class="btn" name="Operation" value="complete">تسجيل اكتمال المقابلة</button>
+        </form>
+    }
+}
+@await Html.PartialAsync("_Audit", Model.History)
+

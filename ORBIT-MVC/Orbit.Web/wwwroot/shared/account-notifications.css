@@ -1,0 +1,10 @@
+.account-notifications { position:relative; z-index:20; display:flex; justify-content:flex-end; padding:.35rem clamp(.75rem, 3vw, 2rem); color:var(--text, inherit); }
+.account-notifications details { position:relative; }
+.account-notifications summary { cursor:pointer; display:flex; align-items:center; gap:.4rem; padding:.35rem .65rem; }
+.account-notification-panel { position:absolute; inset-inline-end:0; width:min(20rem, calc(100vw - 2rem)); padding:.75rem; border:1px solid var(--line, #63836e); border-radius:.75rem; background:var(--surface, #fff); color:var(--text, #14251b); }
+body[data-theme="dark"] .account-notification-panel { background:var(--surface, #17231c); color:var(--text, #eef6ef); }
+.account-notification-panel ul { margin:0 0 .5rem; padding:0; list-style:none; }
+.account-notification-panel form { margin:.4rem 0; }
+.account-notification-panel button { border:0; background:transparent; color:inherit; text-align:start; font:inherit; cursor:pointer; overflow-wrap:anywhere; }
+.account-notification-panel small { display:block; }
+

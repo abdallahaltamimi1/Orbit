@@ -1,0 +1,103 @@
+@model Orbit.Web.Areas.School.Models.AcademicYears.SectionPage
+@{
+    Layout = "~/Views/Account/_AccountLayout.cshtml";
+    ViewData["Title"] = "الصفوف والشعب";
+    var years = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
+}
+<h1>الصفوف والشعب · @Model.Year.Name</h1>
+<p><a href="@years">السنوات الدراسية</a></p>
+<form action="@years/@Model.Year.Id/sections" method="get">
+    <label>بحث <input type="search" name="search" value="@Model.Search" maxlength="40" /></label>
+    <label>الصف
+        <select name="gradeId">
+            <option value="">جميع الصفوف</option>
+            @foreach (var grade in Model.Grades)
+            {
+                <option value="@grade.Id" selected="@(grade.Id == Model.GradeId)">@grade.Name</option>
+            }
+        </select>
+    </label>
+    <button type="submit">عرض</button>
+</form>
+@if (Model.EnrollmentCounts is null) { <p>أعداد التسجيل غير متاحة حاليًا.</p> }
+@foreach (var group in Model.Sections.GroupBy(row => row.GradeId))
+{
+    <h2>@group.First().GradeName</h2>
+    <ul>
+    @foreach (var row in group)
+    {
+    <li>
+        @row.Name · @(row.Status == "Archived" ? "مؤرشفة" : "نشطة")
+        @if (Model.EnrollmentCounts is not null) { <span> · التسجيلات: @Model.EnrollmentCounts.GetValueOrDefault(row.Id)</span> }
+        @if (Model.Year.Status != "Archived" && row.Status == "Active")
+        {
+            var action = $"{years}/{Model.Year.Id}/sections/{row.Id}/maintain";
+            var version = Convert.ToHexString(row.Version);
+            <details>
+                <summary>إدارة الشعبة</summary>
+                <form action="@action" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="version" value="@version" />
+                    <label>اسم الشعبة <input name="name" value="@row.Name" maxlength="40" required /></label>
+                    <button type="submit">حفظ الاسم</button>
+                </form>
+                <form action="@action" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="version" value="@version" />
+                    <input type="hidden" name="archive" value="true" />
+                    <label><input type="checkbox" name="confirmed" value="true" required /> تأكيد أرشفة الشعبة</label>
+                    <button type="submit">أرشفة الشعبة</button>
+                </form>
+                <form action="@years/@Model.Year.Id/sections/@row.Id/delete" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="version" value="@version" />
+                    <label><input type="checkbox" name="confirmed" value="true" required /> تأكيد حذف الشعبة غير المرتبطة</label>
+                    <button type="submit">حذف الشعبة</button>
+                </form>
+            </details>
+        }
+    </li>
+    }
+    </ul>
+}
+@if (Model.Year.Status != "Archived")
+{
+    <details>
+        <summary>إدارة الصفوف</summary>
+        <form action="@years/@Model.Year.Id/sections/grades/save" method="post">
+            @Html.AntiForgeryToken()
+            <label>اسم الصف <input name="name" maxlength="40" required /></label>
+            <button type="submit">إضافة صف</button>
+        </form>
+        @foreach (var grade in Model.Grades)
+        {
+            <form action="@years/@Model.Year.Id/sections/grades/save" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@grade.Id" />
+                <input type="hidden" name="version" value="@Convert.ToHexString(grade.Version)" />
+                <label>اسم الصف <input name="name" value="@grade.Name" maxlength="40" required /></label>
+                <button type="submit">حفظ الصف</button>
+            </form>
+            <form action="@years/@Model.Year.Id/sections/grades/@grade.Id/delete" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="version" value="@Convert.ToHexString(grade.Version)" />
+                <label><input type="checkbox" name="confirmed" value="true" required /> تأكيد حذف الصف @grade.Name غير المرتبط</label>
+                <button type="submit">حذف الصف</button>
+            </form>
+        }
+    </details>
+    <form action="@years/@Model.Year.Id/sections/create" method="post">
+        @Html.AntiForgeryToken()
+        <label>صف موجود
+            <select name="gradeId">
+                <option value="">اختر صفًا موجودًا أو رقم الصف أدناه</option>
+                @foreach (var grade in Model.Grades) { <option value="@grade.Id">@grade.Name</option> }
+            </select>
+        </label>
+        <label>رقم الصف <input name="gradeLevel" type="number" min="1" max="12" /></label>
+        <label>رموز الشعب A–Z مفصولة بفواصل <input name="codes" required /></label>
+        <label><input type="checkbox" name="confirmed" value="true" required /> تأكيد إنشاء الشعب</label>
+        <button type="submit">إنشاء الشعب</button>
+    </form>
+}
+else { <p>السنة مؤرشفة وللقراءة فقط.</p> }

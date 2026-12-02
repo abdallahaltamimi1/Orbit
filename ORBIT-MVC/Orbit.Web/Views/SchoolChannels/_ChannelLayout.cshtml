@@ -1,0 +1,23 @@
+@{
+    Layout = "_OrbitLayout";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["Shell"] = "full";
+    var shellOn = WorkspaceShell.Active(User, Context);
+    var role = User.IsInRole("School") ? "school" : User.IsInRole("Teacher") ? "teacher" : "student";
+    ViewData["BodyAttributes"] = $" data-orbit-role=\"{role}\"";
+    ViewData["AssetBase"] = "/school-channels";
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT · @ViewData["Title"]</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/recruitment.css" />
+    <link rel="stylesheet" href="/shared/role-themes.css" />
+}
+<div id="orbit-page" class="orbit-content" data-orbit-page="school-channels">
+    @if (!shellOn) { <header class="bar"><a class="logo" href="/">◉ ORBIT</a></header> }
+    <main class="wrap">@RenderBody()</main>
+</div>
+

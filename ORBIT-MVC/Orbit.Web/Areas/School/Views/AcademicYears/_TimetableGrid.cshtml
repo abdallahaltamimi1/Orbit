@@ -1,0 +1,50 @@
+@using Orbit.Web.Areas.School.Controllers
+@model (List<Orbit.Web.Data.TimetableCell> Cells, bool Editable, string Name)
+@{
+    var days = AcademicYearsController.TimetableDays;
+}
+<div class="sp-grid-wrap" data-visible-day="0" id="@Model.Name-grid">
+    <label class="sp-mobile-day">اليوم
+        <select data-mobile-day>
+            @for (var day = 0; day < days.Length; day++)
+            {
+                <option value="@day">@days[day]</option>
+            }
+        </select>
+    </label>
+    <table class="sp-grid" aria-label="الفترات الدراسية">
+        <thead><tr><th scope="col">الفترة</th>
+            @for (var day = 0; day < days.Length; day++)
+            {
+                <th scope="col" data-grid-day="@day">@days[day]</th>
+            }
+        </tr></thead>
+        <tbody>
+        @for (var period = 1; period <= 7; period++)
+        {
+            <tr><th scope="row">@period</th>
+                @for (var day = 0; day < days.Length; day++)
+                {
+                    var slot = day * 7 + period - 1;
+                    var cell = Model.Cells.SingleOrDefault(x => x.DayNumber == day && x.PeriodNumber == period);
+                    var classes = $"sp-cell{(cell is null ? " sp-empty" : "")}";
+                    <td data-grid-day="@day">
+                        @if (Model.Editable)
+                        {
+                            <button type="button" class="@classes" data-slot="@slot" draggable="@(cell is null ? "false" : "true")"
+                                    aria-label="@days[day]، الفترة @period، @(cell?.SubjectName ?? "فترة فارغة") @(cell?.TeacherName)">
+                                <strong>@(cell?.SubjectName ?? "فترة فارغة")</strong><small>@cell?.TeacherName</small>
+                            </button>
+                        }
+                        else
+                        {
+                            <div class="@classes" data-slot="@slot"><strong>@(cell?.SubjectName ?? "فترة فارغة")</strong><small>@cell?.TeacherName</small></div>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+

@@ -1,0 +1,19 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminUsersController.ProfileEditInput
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "تعديل ملف الحساب"; ViewData["AdminPage"] = "Users"; }
+<nav class="admin-nav"><a href="/admin/users/@Model.Id">تفاصيل المستخدم</a><strong>تعديل ملف الحساب</strong></nav>
+<h1>تعديل ملف الحساب</h1>
+<p>يغيّر هذا الإجراء بيانات الحساب فقط. لا يعيد تسمية المدرسة أو يغيّر السجل الأكاديمي.</p>
+<form class="admin-card" method="post" action="/admin/users/@Model.Id/edit">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <input type="hidden" name="Version" value="@Model.Version" />
+    <input type="hidden" name="ProfileVersion" value="@Model.ProfileVersion" />
+    <p><label>الاسم المعروض <input name="Name" value="@Model.Name" maxlength="100" required /></label></p>
+    @if (Model.Role != "ADMIN")
+    {
+        <p><label>التواصل <input name="Contact" value="@Model.Contact" maxlength="200" required="@(Model.Role == "SCHOOL")" /></label></p>
+        <p><label>@(Model.Role == "STUDENT" ? "العنوان" : "الموقع") <input name="Location" value="@Model.Location" maxlength="200" required="@(Model.Role == "SCHOOL")" /></label></p>
+    }
+    <button type="submit">حفظ ملف الحساب</button>
+    <a href="/admin/users/@Model.Id">إلغاء</a>
+</form>

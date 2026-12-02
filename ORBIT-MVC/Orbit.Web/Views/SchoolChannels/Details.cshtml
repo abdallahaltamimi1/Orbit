@@ -1,0 +1,48 @@
+@model Orbit.Web.Controllers.SchoolChannelsController.ChannelDetails
+@{
+    Layout = "_ChannelLayout";
+    ViewData["Title"] = Model.Channel.Name;
+    var card = Model.Channel;
+    var listing = Model.Manager ? $"/school-channels?schoolId={card.SchoolId}" : "/school-channels";
+}
+<p><a href="@listing">القنوات التعليمية</a></p>
+<article class="card">
+    <h1>@card.Name</h1>
+    <p>@card.School · @card.Year · @card.Subject</p>
+    <p>@card.Owner</p>
+    <p>@card.Description</p>
+    <p><a class="btn" href="/channel-workspace/@card.Id">المنشورات والتفاعل</a></p>
+    @if (!Model.Manager) { <p><a class="btn soft" href="/school-channels/@card.Id/assignments">الواجبات</a></p> }
+    @if (User.IsInRole("Student")) { <p><a class="btn soft" href="/school-channels/@card.Id/lesson-plans">خطط الدروس</a></p> }
+    @if (card.YearStatus == "Archived" || card.Status == "Archived") { <p>مؤرشفة · للقراءة فقط</p> }
+    @if (Model.Targets.Count > 0) { <ul>@foreach (var target in Model.Targets) { <li>@target</li> }</ul> }
+</article>
+@if (Model.CanEdit)
+{
+    <form class="card" method="post" action="/school-channels/@card.Id/manage">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Operation" value="edit" />
+        <input type="hidden" name="Version" value="@Convert.ToHexString(card.Version)" />
+        <p><label>اسم القناة <input name="Name" value="@card.Name" maxlength="160" required /></label></p>
+        <p><label>الوصف <textarea name="Description" maxlength="4000">@card.Description</textarea></label></p>
+        <button class="btn">حفظ</button>
+    </form>
+}
+@if (Model.CanTransfer && Model.Candidates.Count > 0)
+{
+    <form class="card" method="post" action="/school-channels/@card.Id/manage">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Operation" value="transfer" />
+        <input type="hidden" name="Version" value="@Convert.ToHexString(card.Version)" />
+        <p><label>المعلم الجديد
+            <select name="NewOwnerId" required>
+                <option value="">اختر معلمًا</option>
+                @foreach (var teacher in Model.Candidates) { <option value="@teacher.Id">@teacher.Name</option> }
+            </select>
+        </label></p>
+        <p><label>سبب النقل <textarea name="Reason" maxlength="500" required></textarea></label></p>
+        <p><label><input type="checkbox" name="Confirmed" value="true" required /> أؤكد نقل إدارة القناة</label></p>
+        <button class="btn">نقل إدارة القناة</button>
+    </form>
+}
+

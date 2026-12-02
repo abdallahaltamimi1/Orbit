@@ -1,0 +1,10 @@
+@model IReadOnlyList<Orbit.Web.Data.ExamAssessment>
+@{
+    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
+    ViewData["Title"] = "الامتحانات";
+}
+<div class="lesson-planner-mvc" dir="rtl"><h1>امتحاناتي</h1>
+    @if (Model.Count == 0) { <p>لا توجد امتحانات مسندة إليك.</p> }
+    @foreach (var exam in Model)
+    { <article class="planner-card"><h2><a href="/teacher/exams/@exam.Id">@exam.Title</a></h2><p>الفصل @exam.SemesterNumber · @exam.ScheduledAt.ToString("yyyy-MM-dd") · @exam.State</p></article> }
+</div>

@@ -1,0 +1,18 @@
+1440 light login PASS
+1440 light register PASS
+1440 dark login PASS
+1440 dark register PASS
+768 light login PASS
+768 light register PASS
+768 dark login PASS
+768 dark register PASS
+390 light login PASS
+390 light register PASS
+390 dark login PASS
+390 dark register PASS
+/school-tour/school-tour.html 302 http://127.0.0.1:5188/login?ReturnUrl=%2Fschool-tour%2Fschool-tour.html
+/account 302 http://127.0.0.1:5188/login?ReturnUrl=%2Faccount
+/admin/school-reviews 302 http://127.0.0.1:5188/login?ReturnUrl=%2Fadmin%2Fschool-reviews
+/schools/00000000-0000-0000-0000-000000000001/academic-years 302 http://127.0.0.1:5188/login?ReturnUrl=%2Fschools%2F00000000-0000-0000-0000-000000000001%2Facademic-years
+POST /login 503
+POST /register 503

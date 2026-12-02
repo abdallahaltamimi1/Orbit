@@ -1,0 +1,25 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminModerationController.Detail
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "تفاصيل البلاغ"; ViewData["AdminPage"] = "Moderation"; }
+<p><a href="/admin/moderation">العودة إلى البلاغات</a></p>
+<h1>@Model.Post.Title</h1>
+<p>القناة: @Model.Post.Channel · المدرسة: @(Model.School ?? "مستقلة") · الكاتب: @Model.Post.Author</p>
+<p>الحالة: @(Model.Post.Hidden ? "مخفي" : Model.Post.PendingReports > 0 ? "قيد المراجعة" : "مرفوض") · البلاغات: @Model.Post.Reports</p>
+@if (Model.Post.Deleted) { <p>حذف الكاتب هذا المنشور. لن تؤدي الاستعادة إلى نشره مجددًا.</p> }
+<article class="platform-panel"><p style="white-space:pre-wrap">@Model.Body</p>
+@foreach (var file in Model.Files) { <p><a href="/admin/moderation/@Model.Post.Id/files/@file.Id">@file.Name</a> (@(file.Size / 1024) KB)</p> }
+</article>
+<h2>البلاغات</h2>
+@foreach (var report in Model.Reports) { <div class="platform-panel"><strong>@report.Reporter</strong> · @report.At.UtcDateTime.ToString("u") UTC<p>@report.Reason</p><small>@(report.ResolvedAt is null ? "قيد المراجعة" : "تمت المراجعة")</small></div> }
+@if (!Model.Post.Deleted && (Model.Post.Hidden || Model.Post.PendingReports > 0))
+{
+    <h2>قرار المراجعة</h2>
+    @if (Model.Post.Hidden)
+    { <details class="platform-panel"><summary>استعادة المنشور</summary><form method="post" action="/admin/moderation/@Model.Post.Id/restore" onsubmit="return confirm('تأكيد استعادة المنشور؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Model.Version" /><label>السبب <textarea name="reason" maxlength="180" required></textarea></label><button>تأكيد الاستعادة</button></form></details> }
+    else
+    {
+        <details class="platform-panel"><summary>رفض البلاغات</summary><form method="post" action="/admin/moderation/@Model.Post.Id/dismiss" onsubmit="return confirm('تأكيد رفض البلاغات؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Model.Version" /><label>السبب <textarea name="reason" maxlength="180" required></textarea></label><button>تأكيد الرفض</button></form></details>
+        <details class="platform-panel"><summary>إخفاء المنشور</summary><form method="post" action="/admin/moderation/@Model.Post.Id/hide" onsubmit="return confirm('تأكيد إخفاء المنشور؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Model.Version" /><label>السبب <textarea name="reason" maxlength="180" required></textarea></label><button>تأكيد الإخفاء</button></form></details>
+    }
+}
+<h2>سجل المراجعة</h2>
+@foreach (var entry in Model.History) { <div class="platform-panel"><strong>@entry.Action</strong> · @entry.Admin · @entry.At.UtcDateTime.ToString("u") UTC<p>@entry.Before → @entry.After · @entry.Reason</p></div> }

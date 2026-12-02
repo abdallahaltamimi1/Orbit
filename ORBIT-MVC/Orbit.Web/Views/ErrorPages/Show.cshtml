@@ -1,0 +1,50 @@
+@model int
+@{
+    Layout = null;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var (title, message) = Model switch
+    {
+        403 => ("لا تملك صلاحية الوصول", "حسابك الحالي لا يملك صلاحية فتح هذه الصفحة. يمكنك العودة إلى حسابك أو إلى الصفحة الرئيسية."),
+        400 => ("طلب غير صالح", "تعذّر فهم الطلب أو انتهت صلاحية الصفحة. ارجع إلى الصفحة السابقة وحاول مرة أخرى."),
+        429 => ("طلبات كثيرة خلال وقت قصير", "من فضلك انتظر قليلًا ثم حاول مرة أخرى."),
+        >= 500 => ("حدث خطأ غير متوقع", "تعذّر إكمال طلبك الآن. حاول مرة أخرى بعد قليل، وإذا استمرت المشكلة تواصل معنا."),
+        404 => ("الصفحة غير موجودة", "الرابط الذي فتحته غير صحيح أو لم تعد الصفحة متاحة. يمكنك العودة إلى الصفحة الرئيسية."),
+        _ => ("تعذّر تنفيذ الطلب", "لا يمكن إكمال هذا الطلب الآن. يمكنك العودة إلى الصفحة الرئيسية والمحاولة من جديد.")
+    };
+}
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@Model · @title · ORBIT</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/audit-foundations.css" />
+    <link rel="stylesheet" href="/shared/error-pages.css" />
+</head>
+<body>
+    <main class="orbit-error" aria-labelledby="error-title">
+        <a href="/" class="orbit-error-brand" aria-label="ORBIT" dir="ltr">◉ ORBIT</a>
+        <p class="orbit-error-code" aria-hidden="true">@Model</p>
+        <h1 id="error-title">@title</h1>
+        <p class="orbit-error-message">@message</p>
+        <nav class="orbit-error-actions" aria-label="خيارات المتابعة">
+            <a class="orbit-error-primary" href="/">الصفحة الرئيسية</a>
+            @if (signedIn)
+            {
+                <a href="/account">حسابي</a>
+            }
+            else
+            {
+                <a href="/login">تسجيل الدخول</a>
+            }
+            @if (Model >= 500)
+            {
+                <a href="/contact/contact.html">تواصل معنا</a>
+            }
+        </nav>
+    </main>
+</body>
+</html>

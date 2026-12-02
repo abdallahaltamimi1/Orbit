@@ -1,0 +1,17 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminOverviewController.SchoolDirectory
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "المدارس والسجل"; ViewData["AdminPage"] = "Schools"; var pages = Math.Max(1, (Model.Total + Model.PageSize - 1) / Model.PageSize); }
+<h1>المدارس والسجل</h1><p>عرض المدارس المسجلة وحالة المراجعة. قرارات الاعتماد تبقى في صفحة طلبات المدارس.</p>
+<form class="admin-filters" method="get" action="/admin/schools">
+    <label>الاسم أو الموقع <input name="search" maxlength="100" value="@Model.Search" /></label>
+    <label>الحالة <select name="status"><option value="">كل الحالات</option>@foreach (var status in new[] { "Pending", "Approved", "Rejected", "Suspended", "Archived" }) { <option value="@status" selected="@(Model.Status == status)">@status</option> }</select></label>
+    <button type="submit">بحث</button>
+</form>
+<p role="status">@Model.Total مدرسة · صفحة @Model.Page من @pages</p>
+@if (Model.Schools.Count == 0) { <p>لا توجد مدارس مطابقة.</p> }
+else { <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المدرسة</th><th>الموقع</th><th>الحالة</th><th>تاريخ التسجيل</th><th></th></tr></thead><tbody>
+    @foreach (var school in Model.Schools) { <tr><td>@school.Name</td><td>@school.Location</td><td><span class="status @(school.Status == "Approved" ? "active" : "inactive")">@school.Status</span></td><td>@school.CreatedAt.ToString("yyyy-MM-dd")</td><td><a href="/admin/schools/@school.Id">التفاصيل</a></td></tr> }
+</tbody></table></div> }
+<div class="admin-pages">
+    @if (Model.Page > 1) { <a href="@Url.Action("Schools", "AdminOverview", new { area = "Admin", search = Model.Search, status = Model.Status, page = Model.Page - 1 })">السابق</a> }
+    @if (Model.Page < pages) { <a href="@Url.Action("Schools", "AdminOverview", new { area = "Admin", search = Model.Search, status = Model.Status, page = Model.Page + 1 })">التالي</a> }
+</div>

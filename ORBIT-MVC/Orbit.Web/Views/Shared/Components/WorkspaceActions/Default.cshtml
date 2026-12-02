@@ -1,0 +1,43 @@
+@* Top-bar actions: language, theme, notifications, account. Class names follow the original header-actions markup. *@
+@model Orbit.Web.ViewComponents.WorkspaceActionsModel
+<div class="header-actions orbit-workspace-actions">
+    <button id="orbit-language-button" type="button" aria-label="التبديل إلى الإنجليزية" data-label-ar="التبديل إلى الإنجليزية" data-label-en="Switch to Arabic">English</button>
+    <button type="button" data-orbit-theme-toggle aria-pressed="false" aria-label="تغيير المظهر النهاري أو الليلي" data-label-ar="تغيير المظهر النهاري أو الليلي" data-label-en="Switch light or dark appearance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" /></svg>
+    </button>
+    <details class="premium-notifications orbit-notifications">
+        <summary aria-label="الإشعارات، @Model.Unread غير مقروءة" data-label-ar="الإشعارات" data-label-en="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+            @if (Model.Unread > 0) { <span id="premium-unread" class="orbit-unread">@Model.Unread</span> }
+        </summary>
+        <div class="orbit-notification-panel">
+            <strong data-ar="إشعاراتك" data-en="Your notifications">إشعاراتك</strong>
+            @if (Model.Recent.Count == 0) { <p class="premium-empty" data-ar="لا توجد إشعارات." data-en="No notifications.">لا توجد إشعارات.</p> }
+            <ul>
+                @foreach (var item in Model.Recent)
+                {
+                    <li>
+                        <form action="/notifications/@item.Id/read" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" name="open" value="true">@item.Message</button>
+                            @if (item.ReadAt is null) { <small data-ar="غير مقروء" data-en="Unread">غير مقروء</small> }
+                        </form>
+                    </li>
+                }
+            </ul>
+            <a href="/notifications/notifications.html" data-ar="كل الإشعارات" data-en="All notifications">كل الإشعارات</a>
+        </div>
+    </details>
+    <details class="student-account-menu orbit-account-menu">
+        <summary class="top-avatar" aria-label="افتح قائمة الحساب" data-label-ar="افتح قائمة الحساب" data-label-en="Open account menu">@Model.Initials</summary>
+        <div>
+            <strong><bdi>@Model.DisplayName</bdi></strong>
+            <a href="/account-profile/account-profile.html" data-ar="ملفي وتعديل بياناتي" data-en="My profile and details">ملفي وتعديل بياناتي</a>
+            <a href="/settings/settings.html" data-ar="إعدادات الحساب" data-en="Account settings">إعدادات الحساب</a>
+            <form action="/logout" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" data-ar="تسجيل الخروج" data-en="Log out">تسجيل الخروج</button>
+            </form>
+        </div>
+    </details>
+</div>

@@ -1,0 +1,138 @@
+# ORBIT MVC migration progress
+
+## Phase 2 in progress
+
+Separate .NET 10 MVC workspace created. Original application, verified backup, SQL source and Figma files are read-only references. No Git commit or push. Local test database work is deferred until the Identity phase.
+
+### Phase 2 checkpoint
+
+Foundation verified. ORBIT.sln targets .NET 10; the PublicController serves Landing at the root and the legacy URL, with the imported Razor layout preserving the original document attributes and asset paths. Build passed with zero warnings/errors. Edge at 1440px and 390px loaded RTL and Three.js without page errors or failed local requests.
+
+### Phase 3 checkpoint
+
+Migrated public Landing, About, Contact, Plans, Lessons/lesson, Labs/car lab, Channels/channel and Jobs to Razor views. Clean aliases redirect to legacy URLs where original scripts require the folder path, retaining query parameters. The authenticated school tour remains a Phase 4 dependency. Other routes still depend on later modules.
+
+Edge passed all 11 routes at 1440px and 390px, RTL, theme switching, and no browser exceptions or failed local requests. A contact POST with an antiforgery token stored a synthetic submission in the private development inbox and returned 204. A POST without the token returned 400. Production contact delivery is unconfigured and returns 503. The first Phase 3 smoke test exposed an alias/session-path mismatch, now fixed and retested. One alternate-output build produced a solution-level output warning; use the standard solution build to resume.
+
+### Phase 4 in progress
+
+Next: verify ASP.NET Core Identity and EF Core against a separately named development database using the unchanged ORBIT schema. Do not run EnsureCreated, automatic migrations, or seed credentials against ORBIT. Preserve student, teacher and school registration semantics, and test server-side authorization before enabling protected pages.
+Isolated SQL Server database: ORBIT_MVC_Dev_7d4d79ac. Source script executed with the target database name changed; 80 tables and 246 foreign keys verified. Existing ORBIT database untouched.
+ 
+Identity persistence checkpoint: added EF Core SQL Server and ASP.NET Core Identity EF 10.0.14. Pinned System.Security.Cryptography.Pkcs 10.0.14 after NuGet reported vulnerable transitive 9.0.11; the final solution build had zero warnings/errors. Added OrbitIdentityContext with the existing Guid Identity entities, ORBIT account fields and rowversion. No automatic EF schema creation or migrations.
+
+The Orbit.IdentityCheck console project connected to the isolated database using Windows authentication and rolled back its synthetic transaction. Verified Identity user creation, password acceptance/rejection, role persistence, account status, rowversion and rollback. The MVC app itself is not yet connected to a database and browser-based auth is not used for server authorization. No existing browser credentials were imported.
+
+Resume from ORBIT.sln in Visual Studio Community 2026:
+1. Run dotnet build ORBIT.sln and dotnet run --project Orbit.IdentityCheck -- ORBIT_MVC_Dev_7d4d79ac.
+2. Wire the isolated connection via local development configuration. Add server-backed login/logout, registration and account-status policy, then school-scoped claims/authorization and forced password change. Verify roles, cross-school denials and cookie invalidation before enabling the student tour or protected dashboards.
+3. Continue phases 5–9 only after phase 4 is verified. No MVC academic, channel, recruitment or remaining workflow implementation has started.
+4. Figma Part B remains gated. Last user-reported design inventory was 19 wireframes and 38 mockups, with 298 actions before the Landing theme repair. No new Figma access, changes, or prototype verification occurred in this session.
+
+### Phase 4 implementation and verification
+
+The MVC app now connects to the isolated SQL Server catalog when Development and Orbit__DevelopmentDatabase are set. The catalog guard rejects other names and non-Development activation. No production SQL was used. Added Identity-backed registration, login/logout, forced password change, profile, secure host-only cookies, antiforgery, server-backed school authorization, and an Admin-only approval workflow. Login reuses the original visual shell and password reveal; registration and profile currently use simpler RTL Razor forms. Public registration cannot assign Admin. The smoke test provisions a synthetic Admin only inside the isolated catalog.
+
+Verified through HTTPS and SQL Server: Student/Teacher/School registration; Admin authorization; password rejection and change; secure cookie; missing antiforgery token rejection; external return URL rejection; pending school denial; school approval; two-school access isolation; logout; active-session suspension. Edge verified the reused login shell, RTL and password reveal at 1440px and 390px. Initial test fixture issues with sqlcmd QUOTED_IDENTIFIER and converting rowversion to hex were corrected and the suite reran successfully. Synthetic records are retained for audit and their test accounts suspended.
+
+Remaining Phase 4 parity: original registration role fields and richer profile workflows, administrator provisioning outside the smoke test, Google sign-in/recovery configuration, and the protected tour's private classroom mapping. No legacy password or browser account import occurred.
+
+### Phase 5 first verified slice
+
+Implemented tenant-scoped academic-year list, creation, edit and confirmed activation in AcademicYearsController and its RTL view. Account profile links approved managers to their own years. SchoolAccess is shared by the access probe and years controller. Serializable transactions, per-school locks, rowversion checks and the existing filtered index protect state. Smoke tests verified create, overlap rejection, explicit confirmation, stale writes, one active year, archived immutability and access denial between two real test schools. Remaining: grades, sections, roster, subjects, teaching assignments, enrollments, timetable, monitoring, promotions and full dashboards.
+
+### Resume
+
+1. Open ORBIT.sln. Set ASPNETCORE_ENVIRONMENT=Development and Orbit__DevelopmentDatabase=ORBIT_MVC_Dev_7d4d79ac for the web host. Run Orbit.Web on https://localhost:5199.
+2. Set the same database variable for tests and ORBIT_PLAYWRIGHT to the original project's node_modules/playwright path, or resolve Playwright from an installed dependency. Run node tests/account-smoke.cjs.
+3. Finish registration/profile parity and the tour, then migrate school grades and sections against the verified year/authorization foundation. Phases 6–9 and Figma remain pending.
+
+### Phase 5 grade/section checkpoint
+
+Added year-scoped grade and section list plus confirmed batch creation. Supports an existing school-owned grade or standard grades 1–12, and distinct A–Z section codes with Arabic alias duplicate detection. Archived years are read-only; repeat requests do not add duplicate sections. Added links from academic-year screens. Final smoke suite passed two-tenant denial, archived/duplicate/confirmation guards and persisted counts. Fixed a Razor keyword collision and a smoke fixture that attempted to read a form token from the intentionally read-only archived view.
+
+Next: finish registration/profile parity and authenticated tour; then add safe section rename/archive and roster/enrollment flows using the existing scoped keys. Preserve the current academic-year and section smoke checks. Later modules and Figma remain unstarted.
+
+### Teacher registration checkpoint
+Added role-specific qualification, experience, and city inputs mapped to Teachers and UserProfiles. Full HTTPS/SQL smoke suite passed with direct assertions for persisted values. Remaining Phase 4: teaching subject catalog selection, school level fields, account profile editing, recovery/external sign-in, and tour.
+
+### Registration and profile checkpoint
+Teacher registration selects an active SubjectCatalog record. School registration persists normalized, deduplicated education levels. Authenticated users can view and update address, contact and location with rowversion checks. Build and HTTPS/SQL smoke suite passed, including direct persistence and stale-profile assertions.
+
+### Protected tour checkpoint
+Imported the original tour markup and scene assets. MVC enforces the Student role, and browser storage controls display preferences only. HTTPS/Edge checks confirmed teacher denial and authenticated RTL simple-mode initialization. Private classroom deep linking waits for server-backed enrollment/channel membership. No Google or SMTP configuration was found in application settings or environment variable names. Google sign-in and recovery delivery remain unavailable; no fallback credential or token exposure was added.
+
+### Annual roster read checkpoint
+Added manager-scoped annual roster with effective placement snapshots and a link from academic years. Verified an empty roster, a persisted enrollment, and a cross-school denial over HTTPS against the isolated SQL database. Next: implement confirmed enrollment/placement writes, then section maintenance and teaching assignments. Recovery still needs secure mail delivery configuration; Google requires OAuth configuration. Phases 6–9 and Figma are not started.
+
+### Phase 5 enrollment and placement write checkpoint
+
+The RTL annual roster now creates annual enrollments for existing enrolled school-student records and changes their grade/section placement. Every write requires a school manager, confirmation, and an active grade and section that match the selected non-archived school year. The existing serializable school lock and SQL uniqueness constraints protect atomic writes and duplicates. Placement updates require the enrollment rowversion and a reason. The enrollment ID remains stable; a move closes the prior placement and appends a linked snapshot with actor and reason. The roster and placement history show newest records first.
+
+Changed AcademicYearsController.cs, Roster.cshtml, the shared _PlacementFields.cshtml partial, and tests/account-smoke.cjs. The .NET solution built with zero warnings and errors. The expanded HTTPS smoke suite passed against ORBIT_MVC_Dev_7d4d79ac. It verified creation, movement, duplicate and stale-write rejection, cross-school denial, mismatched grade/section and year, archived-year protection, exact history linkage and timestamps, and retention of an existing enrollment. An initial smoke assertion expected a direct 403 and was corrected to check the existing cookie-auth access-denied redirect.
+
+Enrollment status transitions and student onboarding are outside this slice. Next checkpoint: safe section maintenance (rename and archive), preserving historical placement snapshots and preventing changes that would invalidate dependent records. Phases 6–9 and Figma remain untouched.
+
+### Phase 5 safe section maintenance checkpoint
+
+School managers can rename and explicitly archive active sections through the existing Arabic RTL section list. Rows remain visible newest-first, including archived sections. The write path checks tenant, academic year, section rowversion, and grade/year name uniqueness (including Arabic section aliases). Archives are rejected while a placement is open or scheduled; no students are moved. Rename and archive keep section IDs, enrollment rows, and historical placement snapshots intact. Existing placement validation excludes archived sections.
+
+Changed AcademicYearsController.cs, Sections.cshtml, and tests/account-smoke.cjs. Build passed with zero warnings/errors. The full HTTPS suite against ORBIT_MVC_Dev_7d4d79ac passed rename, alias collision, stale write, cross-school denial, archived-year rejection, active-placement archive rejection, explicit archive confirmation, archived-target rejection for create and move, and SQL checks for unchanged enrollment and placement history counts. No database reset or schema changes.
+
+Next checkpoint: school-scoped teaching assignments and subject adoption, including roster eligibility and year/section ownership validation. Enrollment status transitions and onboarding remain separate. Phases 6–9 and Figma were untouched.
+
+### Phase 5 subject adoption and teaching assignment checkpoint
+
+Added a standalone school Subjects page for catalog adoption, archive and reactivation. Catalog and adoption IDs remain intact. Teacher list and details are scoped to a selected year and school; managers create, replace and retire primary teaching assignments from teacher details. Replacement retires the previous row and creates a linked replacement with a reason and actor in the same transaction. Assignments remain readable in archived years. Active assignments block section archive and block subject archive in writable years. Existing timetable cell references block assignment replacement/retirement here; timetable functionality was not changed.
+
+Changed AcademicYearsController.cs and AcademicYearsController.Teaching.cs, AcademicYears Index/Subjects/Teachers/TeacherDetails/_TeachingFields views, Account/Profile.cshtml, and tests/account-smoke.cjs. Final build passed with zero warnings/errors after stopping the previous development host and fixing Razor markup. Full HTTPS smoke suite passed against ORBIT_MVC_Dev_7d4d79ac. Verified adoption, duplicate adoption, assignment, invalid teacher/catalog/grade/section/year, tenant denial, duplicate and different-teacher primary conflicts, stale updates, linked replacement, retirement, archive/reactivation, and history preserved after year rollover. No schema changes or database reset.
+
+The UI uses existing school-teacher roster records; creating or linking roster records remains a separate workflow. Next checkpoint: school teacher roster and account-link lifecycle, using the existing school-scoped schema and approval rules. Timetables, channels, monitoring, Phases 6–9 and Figma were not advanced.
+
+Current Code First work targets ORBIT_Development. See CODE-FIRST-CONTINUATION.md for the partial creation state and recovery decision. Earlier catalog references are historical.
+
+### Phase 11 educational assignments
+
+Added teacher drafts, publication and closure within eligible school channels, with exact section targeting and an Amman deadline. Students see published work only when their verified placement matches the target. Archived reads follow Phase 10 history rules. Added two tables through the additive EducationalAssignmentsFoundation migration in ORBIT_Development. Release built with zero warnings and errors. Authenticated HTTPS and Edge passed for assignments. The Phase 10 channel suite and Phase 9 manager timetable suite also passed on the Phase 11 host. See CODE-FIRST-CONTINUATION.md for verification and the modified files.
+
+### Phase 12 student assignment submissions
+
+Students with verified placement can submit text and optional PDF, JPEG, PNG or WebP files while an assignment is published in an active year. The first submission may be late. Edits require a matching version and must arrive before the deadline. Eligible owners and currently authorized teachers can review submissions and download attachments privately. Closure and year archival block writes.
+
+Applied 20261111161313_StudentAssignmentSubmissions to verified local ORBIT_Development. Release built with zero warnings and errors. The Phase 12 HTTPS and Edge suite, targeted Phase 10 and 11 regressions, exact deadline comparison, and isolated fixture cleanup passed. See CODE-FIRST-CONTINUATION.md for limits and verification scope.
+
+### Phase 13 assignment grading and evaluation release
+
+Teachers set an assignment maximum while it is a draft, save private evaluations, and explicitly release grades and corrections. Students see only the latest release while eligible. Approved school managers have a read-only, filtered overview of their school. Every grade change appends an audit revision in the same transaction.
+
+Applied 20261111164400_AssignmentEvaluationRelease to verified local ORBIT_Development. All four existing assignments received the 100-point default. Release built with zero warnings and errors. Phase 13 HTTPS, Edge, authorization, release privacy and audit checks passed alongside targeted Phase 11 and 12 regressions and isolated fixture cleanup.
+
+### Phase 14 academic monitoring
+
+Approved school managers and currently assigned teachers can record attendance, behavior, descriptive academic performance and general notes against verified student placements. Records have private, append-only history and row-version concurrency. Archived contexts are read-only. The school- and teacher-scoped overview adds filters, pagination and live assignment submission, late submission and released evaluation statistics.
+
+Applied 20261111172341_AcademicMonitoring to verified local ORBIT_Development. Release built with zero warnings and errors. Phase 14 HTTPS and Edge, targeted Phase 11–13 regressions and isolated fixture cleanup passed.
+
+### Phase 15 student promotion and graduation
+
+Approved school managers can preview and execute Promote, Repeat, Exclude and Graduate decisions for an active-to-upcoming year transition. Grade 12 defaults to graduation. Promote and Repeat require explicit destination sections. Execution preserves source history. A reasoned correction can withdraw an untouched upcoming placement or revoke a graduation while retaining the original decision. Later dependencies and year activation block automatic corrections.
+
+Applied 20261111174254_StudentPromotionAndGraduation to verified local ORBIT_Development. Release built with zero warnings and errors. Phase 15 HTTPS and Edge, academic-year and enrollment workflows, targeted Phase 14 regression and isolated fixture cleanup passed.
+
+### Phase 16 recruitment, applications, interviews and meetings
+
+Approved school managers can create, edit, publish and close opportunities, review teacher applications, and manage interviews. Teachers apply with consent and can follow their own applications and interviews. Multiple scheduled interviews per application are allowed. A final decision requires no interview and cancels scheduled interviews transactionally with audit entries.
+
+Applied 20261111184457_RecruitmentAndInterviews to verified local ORBIT_Development. Release built with zero warnings and errors. Phase 16 HTTPS and Edge, account and navigation checks, targeted Phase 10–12 regressions and isolated fixture cleanup passed.
+
+### Phase 17 accounts, profiles and notifications
+
+Added role-scoped profile settings, Identity password recovery and confirmed email change. Credential changes revoke stale sessions and add essential security notifications. The shared bell and history support per-user read state, pagination and optional category preferences. Assignment, submission, release and recruitment events write scoped notifications in the same transaction as their domain changes.
+
+Applied 20261111192259_AccountSecurityAndNotifications to verified local ORBIT_Development. Release built with zero warnings and errors. HTTPS, Edge, pending-school registration, isolated mail pickup, disabled delivery and targeted Phase 10–13 and 16 regressions passed. Live SMTP remains unconfigured.
+
+### Phase 18 final audit and targeted fixes
+
+Replaced the browser-local Settings shell with authenticated account navigation and retained browser appearance and language preferences. Fixed learning-meeting lookups on the current schema to show a localized unavailable page. Updated teacher navigation to expose school channels and show planner availability. School review now checks the current Admin grant, including inside the decision transaction.
+
+Release passed with zero warnings and errors. The guarded Phase 18 HTTPS/Edge suite passed role and school isolation, settings, meeting fallback, RTL Light/Dark and fixture cleanup. No migration was needed. Production readiness remains gated by the deployment checks in CODE-FIRST-CONTINUATION.md.

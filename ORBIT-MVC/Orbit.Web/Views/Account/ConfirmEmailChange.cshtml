@@ -1,0 +1,10 @@
+@{ Layout = "_AccountLayout"; ViewData["Title"] = "تأكيد البريد الإلكتروني"; }
+<h1>تأكيد البريد الإلكتروني</h1>
+<form method="post" action="/account/confirm-email-change" data-security-link>
+    @Html.AntiForgeryToken()
+    <input name="Id" type="hidden" />
+    <input name="Token" type="hidden" />
+    <button type="submit">تأكيد البريد الجديد</button>
+</form>
+<script src="/shared/account-security-link.js" defer></script>
+

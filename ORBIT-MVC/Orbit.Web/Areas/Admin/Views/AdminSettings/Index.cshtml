@@ -1,0 +1,12 @@
+@model Orbit.Web.Data.AdminWorkspacePreferences
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "إعدادات مساحة الإدارة"; ViewData["AdminPage"] = "Settings"; }
+<h1>إعدادات مساحة الإدارة</h1>
+<p>تفضيلات العرض لهذا المتصفح فقط. لا تغيّر بيانات المنصة أو صلاحيات الحسابات.</p>
+<form class="admin-card" method="post" action="/admin/settings">
+    @Html.AntiForgeryToken()
+    <p><label>اسم مساحة الإدارة <input name="name" value="@Model.Name" maxlength="80" required /></label></p>
+    <p><label>حسابات في الصفحة <select name="pageSize">
+        @foreach (var count in new[] { 10, 20, 50 }) { <option value="@count" selected="@(Model.PageSize == count)">@count</option> }
+    </select></label></p>
+    <button type="submit">حفظ التفضيلات</button>
+</form>

@@ -1,0 +1,28 @@
+@model IReadOnlyList<Orbit.Web.Areas.Teacher.Models.TeacherLearning.LessonPlanListItem>
+@{
+    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
+    ViewData["Title"] = "تحضير الدروس";
+    ViewData["Page"] = "lesson-planner";
+}
+@section WorkspaceHead { <link rel="stylesheet" href="/lesson-planner/lesson-planner-mvc.css" /> }
+<div class="lesson-planner-mvc">
+    <header class="planner-head"><div><h1>تحضير الدروس</h1><p>مسوداتك الخاصة وخططك الجاهزة.</p></div><div class="planner-actions"><a class="btn soft" href="/lesson-planner/templates">قوالبي</a><a class="btn" href="/lesson-planner/new">تحضير جديد</a></div></header>
+    @if (Model.Count == 0)
+    {
+        <section class="planner-card"><p>لا توجد تحضيرات محفوظة بعد.</p><a href="/lesson-planner/new">ابدأ بتحضير درس</a></section>
+    }
+    else
+    {
+        <div class="planner-grid">
+        @foreach (var item in Model)
+        {
+            <article class="planner-card">
+                <h2><a href="/lesson-planner/@item.Id">@item.Title</a></h2>
+                <p>@item.Subject · @item.Topic</p>
+                <p><span class="planner-status">@(item.Status == "Ready" ? "جاهز" : "مسودة")</span> · <time datetime="@item.UpdatedAt.ToString("O")">@item.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd")</time></p>
+                <div class="planner-actions"><a class="btn soft" href="/lesson-planner/@item.Id/edit">تعديل</a><a class="btn soft" href="/lesson-planner/@item.Id">معاينة</a></div>
+            </article>
+        }
+        </div>
+    }
+</div>

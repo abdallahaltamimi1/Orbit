@@ -1,0 +1,30 @@
+@model Orbit.Web.Controllers.StudentExamResultsController.ResultsPage
+@{
+    Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+}
+@section Head { <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>ORBIT · نتائج الامتحانات</title><link rel="stylesheet" href="/shared/tokens.css" /><link rel="stylesheet" href="/shared/recruitment.css" /> }
+<main class="wrap" dir="rtl"><p><a href="/student-dashboard/student-dashboard.html">لوحة الطالب</a></p><h1>نتائج الامتحانات المنشورة</h1>
+    @if (Model.Results.Count == 0) { <p>لا توجد نتائج منشورة بعد.</p> }
+    @foreach (var row in Model.Results)
+    { <section class="card"><h2>@row.Title</h2><p>@row.Year · الفصل @row.Semester · @row.Subject</p><p>@(row.State == "Recorded" ? $"{row.Score} / {row.Maximum}" : row.State == "Absent" ? "غائب" : "مفقود")</p></section> }
+    <h2>بطاقات الفصول المنشورة</h2>
+    @foreach (var card in Model.Cards)
+    { <section class="card"><h3>@card.Year · الفصل @card.Semester · نسخة @card.Version</h3>
+        @foreach (var subject in Model.Subjects.Where(x => x.CardId == card.Id)) { <p>@subject.Subject: @subject.Percentage%</p> }
+    </section> }
+    <h2>البطاقات السنوية المنشورة</h2>
+    @foreach (var card in Model.AnnualCards)
+    {
+        var semester1 = Model.Cards.FirstOrDefault(x => x.Id == card.Semester1Id);
+        var semester2 = Model.Cards.FirstOrDefault(x => x.Id == card.Semester2Id);
+        var outdated = semester1 is null || semester2 is null;
+        <section class="card"><h3>@card.Year · نسخة @card.Version</h3>
+            @if (outdated) { <p role="status">هذه البطاقة السنوية قديمة بعد تحديث نتيجة أحد الفصلين.</p> }
+            <table><thead><tr><th>المادة</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>السنوي</th></tr></thead><tbody>
+            @foreach (var row in Model.AnnualSubjects.Where(x => x.CardId == card.Id))
+            { <tr><td>@row.Subject</td><td>@row.Semester1%</td><td>@row.Semester2%</td><td>@row.Annual%</td></tr> }
+            </tbody></table>
+        </section>
+    }
+</main>

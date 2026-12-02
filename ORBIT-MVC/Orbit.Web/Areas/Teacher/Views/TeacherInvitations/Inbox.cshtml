@@ -1,0 +1,21 @@
+@model IReadOnlyList<Orbit.Web.Controllers.TeacherLinksController.InvitationRow>
+@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = "دعوات ربط حساب المعلم"; }
+<h1>دعوات ربط حساب المعلم</h1>
+<p><a href="/account">الحساب</a></p>
+@if (Model.Count == 0) { <p>لا توجد دعوات.</p> }
+@foreach (var invitation in Model)
+{
+    <section>
+        <h2>@invitation.Label</h2>
+        <p>@invitation.StatusLabel</p>
+        @if (invitation.Status == "Pending")
+        {
+            <form action="/account/teacher-invitations/@invitation.Id/decide" method="post">
+                @Html.AntiForgeryToken()
+                <input name="version" type="hidden" value="@Convert.ToHexString(invitation.Version)" />
+                <button type="submit" name="decision" value="approve">الموافقة على ربط الحساب</button>
+                <button type="submit" name="decision" value="decline">رفض الدعوة</button>
+            </form>
+        }
+    </section>
+}

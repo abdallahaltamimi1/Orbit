@@ -1,0 +1,31 @@
+@model Orbit.Web.Areas.School.Models.AcademicYears.SubjectPage
+@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = "المواد المعتمدة"; var root = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/subjects"; }
+<h1>المواد المعتمدة</h1>
+<p><a href="/account">الحساب</a></p>
+@if (Model.Available.Count > 0)
+{
+    <form action="@root/adopt" method="post">
+        @Html.AntiForgeryToken()
+        <label>المادة من الدليل
+            <select name="catalogId" required>
+                <option value="">اختر مادة</option>
+                @foreach (var subject in Model.Available) { <option value="@subject.Id">@subject.Name</option> }
+            </select>
+        </label>
+        <button type="submit">اعتماد المادة</button>
+    </form>
+}
+else { <p>لا توجد مواد إضافية متاحة للاعتماد من الدليل.</p> }
+@foreach (var subject in Model.Adopted)
+{
+    <section>
+        <h2>@subject.Name · @(subject.Status == "Active" ? "نشطة" : "مؤرشفة")</h2>
+        <form action="@root/@subject.Id/status" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="version" value="@Convert.ToHexString(subject.Version)" />
+            <input type="hidden" name="archive" value="@(subject.Status == "Active" ? "true" : "false")" />
+            <label><input type="checkbox" name="confirmed" value="true" required /> تأكيد تغيير الحالة</label>
+            <button type="submit">@(subject.Status == "Active" ? "أرشفة المادة" : "إعادة تنشيط المادة")</button>
+        </form>
+    </section>
+}

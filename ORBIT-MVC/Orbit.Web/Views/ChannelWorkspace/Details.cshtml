@@ -1,0 +1,56 @@
+@model Orbit.Web.Controllers.ChannelWorkspaceController.ChannelPage
+@{ Layout = "../SchoolChannels/_ChannelLayout"; var channel = Model.Grant.Channel; ViewData["Title"] = channel.NameAr ?? channel.NameEn; }
+<p><a href="/channel-workspace">القنوات التعليمية</a></p>
+<article class="card"><h1>@(channel.NameAr ?? channel.NameEn)</h1><p>@channel.DescriptionAr</p>
+    @if (channel.Kind == "School") { <a class="btn soft" href="/school-channels/@channel.Id">تفاصيل قناة المدرسة</a> }
+    @if (channel.Kind == "Independent" && User.IsInRole("Student") && Model.Grant.CanInteract)
+    { <form method="post" action="/channel-workspace/@channel.Id/leave" onsubmit="return confirm('مغادرة القناة؟')">@Html.AntiForgeryToken()<input type="hidden" name="confirmed" value="true" /><button class="btn soft">مغادرة</button></form> }
+    @if (channel.Kind == "Independent" && channel.IsPrivate && Model.Grant.CanPost)
+    { <form method="post" action="/channel-workspace/@channel.Id/code" onsubmit="return confirm('إلغاء كود الدعوة السابق وإنشاء كود جديد؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(channel.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">تغيير كود الدعوة</button></form> }
+</article>
+@if (Model.Grant.CanPost && Model.Grant.Writable)
+{
+    <form class="card" method="post" action="/channel-workspace/@channel.Id/posts" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()<h2>منشور جديد</h2>
+        <p><label>النوع <select name="kind"><option value="Post">منشور</option><option value="Announcement">إعلان</option>@if (User.IsInRole("Teacher")) { <option value="Lesson">درس</option> }</select></label></p>
+        <p><label>العنوان <input name="title" maxlength="160" required /></label></p>
+        <p><label>المحتوى <textarea name="body" maxlength="10000" required></textarea></label></p>
+        <p><label>مرفقات PDF أو صور <input type="file" name="files" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple /></label></p>
+        <button class="btn">نشر</button>
+    </form>
+}
+@if (Model.Posts.Count == 0) { <p>لا توجد منشورات بعد.</p> }
+@foreach (var post in Model.Posts)
+{
+    var canEdit = Model.Grant.Writable && (post.AuthorId == Model.ActorId || Model.Grant.CanModerate);
+    var liked = Model.Likes.Any(x => x.PostId == post.Id && x.UserId == Model.ActorId);
+    <article class="card" id="post-@post.Id">
+        <h2>@post.Title</h2><p>@(post.Kind == "Announcement" ? "إعلان" : post.Kind == "Lesson" ? "درس" : "منشور") · @(Model.Authors.GetValueOrDefault(post.AuthorId) ?? "مستخدم") · @post.CreatedAt.LocalDateTime</p>
+        <p style="white-space:pre-wrap">@post.Body</p>
+        @if (User.IsInRole("Student") || User.IsInRole("Teacher"))
+        { <details><summary>الإبلاغ عن المنشور</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/report">@Html.AntiForgeryToken()<label>سبب البلاغ <textarea name="reason" maxlength="500" required></textarea></label><button class="btn soft">إرسال البلاغ</button></form></details> }
+        @foreach (var file in Model.Files.Where(x => x.PostId == post.Id))
+        { <p><a href="/channel-workspace/@channel.Id/posts/@post.Id/files/@file.Id">@file.Name</a> (@(file.Size / 1024) KB)</p> }
+        @if (canEdit)
+        {
+            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/files" enctype="multipart/form-data">@Html.AntiForgeryToken()<label>إضافة مرفقات <input type="file" name="files" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple required /></label><button class="btn soft">رفع</button></form>
+            <details><summary>تعديل المنشور</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/edit">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(post.Version)" /><p><select name="kind"><option value="Post" selected="@(post.Kind == "Post")">منشور</option><option value="Announcement" selected="@(post.Kind == "Announcement")">إعلان</option><option value="Lesson" selected="@(post.Kind == "Lesson")">درس</option></select></p><p><input name="title" value="@post.Title" maxlength="160" required /></p><p><textarea name="body" maxlength="10000" required>@post.Body</textarea></p><button class="btn">حفظ</button></form></details>
+            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/delete" onsubmit="return confirm('حذف المنشور؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(post.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">حذف</button></form>
+        }
+        <p>@Model.Likes.Count(x => x.PostId == post.Id) إعجاب</p>
+        @if (Model.Grant.Writable && (Model.Grant.CanInteract || Model.Grant.CanPost))
+        {
+            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/@(liked ? "unlike" : "like")">@Html.AntiForgeryToken()<button class="btn soft">@(liked ? "إلغاء الإعجاب" : "إعجاب")</button></form>
+            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments">@Html.AntiForgeryToken()<label>تعليق <textarea name="body" maxlength="2000" required></textarea></label><button class="btn">إرسال</button></form>
+        }
+        @foreach (var comment in Model.Comments.Where(x => x.PostId == post.Id))
+        {
+            <div class="card"><p><strong>@(Model.Authors.GetValueOrDefault(comment.AuthorId) ?? "مستخدم")</strong> · @comment.CreatedAt.LocalDateTime</p><p style="white-space:pre-wrap">@comment.Body</p>
+                @if (Model.Grant.Writable && (Model.Grant.CanInteract || Model.Grant.CanPost))
+                { <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments"><input type="hidden" name="parentId" value="@comment.Id" />@Html.AntiForgeryToken()<label>رد <input name="body" maxlength="2000" required /></label><button class="btn soft">رد</button></form> }
+                @if (Model.Grant.Writable && (comment.AuthorId == Model.ActorId || Model.Grant.CanModerate))
+                { <details><summary>تعديل التعليق</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments/@comment.Id/edit">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(comment.Version)" /><textarea name="body" maxlength="2000" required>@comment.Body</textarea><button class="btn">حفظ</button></form></details><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments/@comment.Id/delete" onsubmit="return confirm('حذف التعليق؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(comment.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">حذف</button></form> }
+            </div>
+        }
+    </article>
+}

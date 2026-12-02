@@ -1,0 +1,43 @@
+@using Orbit.Web.Controllers
+@model AcademicMonitoringController.CreatePage
+@{
+    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    ViewData["Title"] = "إضافة سجل متابعة";
+    var root = $"/schools/{Model.SchoolId}/academic-monitoring";
+}
+<p><a href="@root">المتابعة الأكاديمية</a></p>
+<h1>إضافة سجل متابعة</h1>
+@if (Model.Placements.Count == 0)
+{
+    <p>لا يوجد طلبة ضمن توزيع نشط ومتاح.</p>
+}
+else
+{
+    <form class="card" method="post" action="@root/create">
+        @Html.AntiForgeryToken()
+        <p><label>الطالب والشعبة <select name="PlacementId" required style="max-width:100%">
+            <option value="">اختر طالبًا</option>
+            @foreach (var placement in Model.Placements)
+            {
+                <option value="@placement.Id">@placement.Student · @placement.Context</option>
+            }
+        </select></label></p>
+        <p><label>التكليف التدريسي <select name="TeachingAssignmentId" required="@(!Model.Manager)" style="max-width:100%">
+            <option value="">@(Model.Manager ? "دون مادة محددة" : "اختر تكليفًا في الشعبة نفسها")</option>
+            @foreach (var assignment in Model.Assignments)
+            {
+                <option value="@assignment.Id">@assignment.Name</option>
+            }
+        </select></label></p>
+        <p><label>النوع <select name="Kind" required>
+            <option value="">اختر النوع</option>
+            @foreach (var kind in AcademicMonitoringController.Kinds)
+            {
+                <option value="@kind.Key">@kind.Value</option>
+            }
+        </select></label></p>
+        @await Html.PartialAsync("_Fields", (Orbit.Web.Data.MonitoringRecord?)null)
+        <button class="btn">حفظ السجل</button>
+    </form>
+}
+

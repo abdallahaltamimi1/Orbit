@@ -1,0 +1,542 @@
+@{
+    Layout = "_OrbitLayout";
+    ViewData["HtmlAttributes"] = "lang=\"en\"";
+    ViewData["BodyAttributes"] = " class=\"orbit-homepage\"";
+    ViewData["AssetBase"] = "/hompage/hompage.html";
+}
+@section Head {
+
+    <script src="../shared/account-access.js"></script>
+    <script>
+      (() => {
+        try {
+          const read = (key) => JSON.parse(localStorage.getItem(key) || "null"),
+            appearance = read("orbit.settings.appearance"),
+            prefs = read("orbit.student.v1") || {},
+            valid = (value) => ["light", "dark", "auto"].includes(value),
+            saved = valid(appearance)
+              ? appearance
+              : valid(prefs.theme)
+                ? prefs.theme
+                : localStorage.getItem("orbitTheme") || localStorage.getItem("theme") || "light",
+            resolved =
+              saved === "auto"
+                ? matchMedia("(prefers-color-scheme: dark)").matches
+                  ? "dark"
+                  : "light"
+                : saved;
+          document.documentElement.dataset.orbitAppearance = valid(saved) ? saved : "light";
+          document.documentElement.dataset.theme = resolved;
+        } catch {
+          document.documentElement.dataset.orbitAppearance = "light";
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../shared/tokens.css" />
+    <link rel="stylesheet" href="../shared/title-orbit.css" />
+    <script src="../shared/title-orbit.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>The Learning Orbit</title>
+
+    <meta
+      name="description"
+      content="A learning platform connecting teachers, students and schools."
+    />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@@500;600;700&family=Inter:wght@@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="hompage.css" />
+
+    <!-- Hero CSS -->
+
+    <script src="../shared/config.js"></script>
+    <script src="../shared/recruitment-service.js"></script>
+    <script src="../shared/profiles.js"></script>
+    <script src="../shared/auth.js"></script>
+    <script src="../shared/subscription-config.js"></script>
+    <script src="../shared/subscriptions.js"></script>
+    <link rel="stylesheet" href="../shared/subscriptions.css" />
+    <script src="../shared/subscription-ui.js" defer></script>
+    <link rel="stylesheet" href="../shared/forms.css" />
+    <script src="../shared/forms.js" defer></script>
+    <link rel="stylesheet" href="../shared/ui-improvements.css" />
+    <script src="../shared/ui-improvements.js" defer></script>
+    <link rel="stylesheet" href="../shared/final-polish.css" />
+    <script src="../shared/language-control.js" defer></script>
+  
+}
+
+    <script>
+      document.body.dataset.theme = document.documentElement.dataset.theme || "light";
+    </script>
+    <div id="orbit-page" class="orbit-content" data-orbit-page="hompage">
+      <!-- =========================================================
+     NAVBAR
+========================================================= -->
+
+      <header class="m-nav" id="siteNav">
+        <div class="m-container m-nav__inner">
+          <!-- Logo -->
+          <a class="m-nav__brand m-logo" href="#top" aria-label="The Learning Orbit home">
+            <span class="m-nav__mark m-logo__mark" aria-hidden="true">
+              <!-- Orbit Logo -->
+              <svg viewBox="0 0 32 32" fill="none">
+                <path class="m-logo__ring" d="M26.89 14.47A11 11 0 1 1 21.16 6.29" />
+
+                <path class="m-logo__trail" d="M10.3 21.6Q16.5 15.5 28 6.5" />
+
+                <circle class="m-logo__dot" cx="24.5" cy="9.3" r="2.3" />
+              </svg>
+            </span>
+
+            <span class="m-logo__word"> ORBIT </span>
+          </a>
+
+          <!-- Desktop navigation -->
+          <nav class="m-nav__links" aria-label="Primary navigation">
+            <a href="#top" class="is-active">Home</a>
+            <a href="#features">Features</a>
+            <a href="#services">Services</a>
+            <a href="../pricing/pricing.html">Plans</a>
+            <a href="#faq">FAQ</a>
+            <a href="../contact/contact.html">Contact</a>
+          </nav>
+
+          <!-- Actions -->
+          <div class="m-nav__actions">
+            <a class="m-nav__login" href="../login/login.html"> Log in </a>
+
+            <a class="m-btn m-btn--primary m-nav__cta" href="../registration/registration.html">
+              Sign Up
+            </a>
+
+            <button
+              class="m-nav__theme"
+              id="orbit-theme-toggle"
+              type="button"
+              aria-label="Switch to dark mode"
+              aria-pressed="false"
+              title="Switch to dark mode"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+            </button>
+
+            <button
+              class="m-nav__burger"
+              id="navBurger"
+              aria-expanded="false"
+              aria-controls="navPanel"
+              aria-label="Open menu"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile menu -->
+      </header>
+
+      <main id="top">
+        <!-- =========================================================
+     HERO SECTION
+     
+     IMPORTANT:
+     هذا المكان مخصص للـ Hero فقط.
+     
+     لا تضع أي CSS أو HTML خاص بالـ Features
+     أو Services أو Footer داخل Hero.
+========================================================= -->
+
+        <section id="hero" class="hero" data-hero-media="cinematic">
+          <div class="hero-film" aria-hidden="true">
+            <img
+              class="hero-film-poster"
+              src="../public/assets/hero/orbit-hero-poster.jpg"
+              alt=""
+              width="1920"
+              height="1080"
+              fetchpriority="high"
+            />
+            <video
+              id="hero-film-video"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="../public/assets/hero/orbit-hero-poster.jpg"
+              data-src="../public/assets/hero/ORBIT_Final_1080p.mp4"
+              width="1920"
+              height="1080"
+              tabindex="-1"
+              disablepictureinpicture
+            ></video>
+            <div class="hero-film-shade"></div>
+          </div>
+          <canvas id="sky"></canvas>
+
+          <div class="u-vig"></div>
+          <div class="u-scrim"></div>
+
+          <!-- Back button -->
+
+          <button class="u-back" id="back">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M19 12H5"></path>
+              <path d="M11 18l-6-6 6-6"></path>
+            </svg>
+
+            Back to the universe
+          </button>
+
+          <!-- Main shell -->
+
+          <div class="u-shell">
+            <!-- Main hero content -->
+
+            <div class="u-panel" id="panel">
+              <span class="u-tag">
+                <i></i>
+
+                The learning journey
+              </span>
+
+              <h1 class="u-h1">
+                Every question
+                <br />
+
+                opens a <em>new world.</em>
+              </h1>
+
+              <p class="u-lede">
+                One learning universe for students, teachers, and schools. Explore ideas, build
+                skills, and discover what comes next.
+              </p>
+
+              <div class="u-cta">
+                <button class="u-btn u-primary">Start exploring</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Focus mode -->
+
+          <div class="u-focus" id="focus">
+            <div class="u-inner">
+              <div class="u-qbig">
+                <span class="u-qstep" id="q-step"> Stage 1 of 5 </span>
+
+                <h2 id="q-title">WHY?</h2>
+
+                <p id="q-text"></p>
+
+                <div class="u-qmoon" id="q-moon"></div>
+
+                <div class="u-row" id="q-row">
+                  <button class="u-btn u-primary" id="q-enter">Enter this stage</button>
+
+                  <button class="u-btn u-second" id="q-next">Next question</button>
+                </div>
+
+                <div class="u-roles" id="q-roles">
+                  <span class="u-ask"> Who is travelling? </span>
+
+                  <button class="u-role">I am a student</button>
+
+                  <button class="u-role">I teach</button>
+
+                  <button class="u-role">I am a school</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scroll cue -->
+
+          <div class="u-cue" id="cue">
+            Scroll
+
+            <span></span>
+          </div>
+        </section>
+
+        <!-- =========================================================
+     HERO → MAIN TRANSITION
+========================================================= -->
+
+        <div class="m-transition" aria-hidden="true"></div>
+
+        <!-- =========================================================
+     FEATURES
+========================================================= -->
+
+        <section class="m-section m-features" id="features" aria-labelledby="features-title">
+          <div class="m-container">
+            <header class="m-head m-head--center m-platform-intro" data-reveal>
+              <p class="orbit-intro-eyebrow" data-locale-ar="ORBIT | منصة تعليمية متكاملة">ORBIT | An integrated educational platform</p><h2 id="features-title"><span id="discover-orbit-title" data-locale-ar="مساحة واحدة تجمع التعليم والفرص">One space for learning and opportunity</span></h2><p data-locale-ar="تجربة رقمية تربط الطلاب والمعلمين والمدارس، وتفتح آفاقاً جديدة للتعلّم والتطوّر المهني.">A digital experience connecting students, teachers, and schools, opening new possibilities for learning and professional growth.</p>
+            </header>
+<div class="orbit-intro-features"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14"/></svg><h3 data-locale-ar="تعلّم">Learn</h3><p data-locale-ar="دروس وقنوات تعليمية">Lessons and educational channels</p></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v12H4zM8 21l4-5 4 5M8 8h8M8 12h5"/></svg><h3 data-locale-ar="درّس">Teach</h3><p data-locale-ar="أنشئ قنواتك وأدر محتواك">Create your channels and manage your content</p></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h16v12H4zM8 8V4h8v4M4 12h16M10 12v3h4v-3"/></svg><h3 data-locale-ar="تقدّم">Advance</h3><p data-locale-ar="اكتشف فرص التدريس">Discover teaching opportunities</p></div></div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+     SERVICES
+========================================================= -->
+
+        <section class="m-section m-services" id="services">
+          <div class="m-container">
+            <header class="m-head m-head--center" data-reveal>
+              <span class="m-badge"> Our services </span>
+              <h2>One Platform, Endless Learning Opportunities</h2>
+              <p>Discover a connected educational environment bringing students, teachers, and schools together.</p>
+            </header>
+
+            <div class="m-services-grid">
+              <article class="m-card m-service-card" data-reveal>
+                <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14M12 7C9.7 5.2 6.5 4.5 3 5.5v13c3.5-1 6.7-.3 9 1.5M12 7c2.3-1.8 5.5-2.5 9-1.5v13c-3.5-1-6.7-.3-9 1.5"/><path d="M6.5 9.5c1.5-.2 2.8.1 4 .8M17.5 9.5c-1.5-.2-2.8.1-4 .8"/></svg></span>
+                <h3>Interactive Learning Channels</h3>
+                <p>Join teacher-led channels and explore lessons and learning activities in one place.</p>
+                <a class="m-service-card__link" href="../channels/channels.html">Explore →</a>
+              </article>
+
+              <article class="m-card m-service-card" data-reveal>
+                <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.4a5.5 5.5 0 0 1 11 0V20zM16 5.2a3.2 3.2 0 0 1 0 5.8M17 14a4.5 4.5 0 0 1 3.5 4.4V20h-3"/></svg></span>
+                <h3 data-locale-ar="مساحة متكاملة للمعلم">Teacher Workspace</h3>
+                <p>Create channels, share knowledge, and organize assignments and student engagement.</p>
+                <a class="m-service-card__link" href="../teacher-dashboard/teacher-dashboard.html">Explore →</a>
+              </article>
+
+              <article class="m-card m-service-card" data-reveal>
+                <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h18M5 20V8l7-4 7 4v12M9 20v-6h6v6M8 9.5h.01M12 9.5h.01M16 9.5h.01"/><path d="M9 12h.01M15 12h.01"/></svg></span>
+                <h3>Schools &amp; Teaching Opportunities</h3>
+                <p>Discover qualified teachers, publish teaching opportunities, and manage applications and interviews.</p>
+                <a class="m-service-card__link" href="../jobs/jobs.html">Explore →</a>
+              </article>
+
+              <article class="m-card m-service-card" data-reveal>
+                <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8l3 3v13H5V4h3Z"/><path d="M9 4v4h6V4M9 13h6M9 17h3"/><path d="m14.5 16 1.3 1.3 2.7-2.8"/></svg></span>
+                <h3 data-locale-ar="واجبات وتقييمات منظمة">Assignments &amp; Feedback</h3>
+                <p>Manage assignments and feedback directly within learning channels.</p>
+                <a class="m-service-card__link" href="../channels/channels.html">Explore →</a>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="m-section m-orbit-video" id="discover-orbit" aria-labelledby="discover-orbit-title">
+          <div class="m-container">
+            <video
+              class="m-orbit-introduction__video"
+              controls
+              playsinline
+              preload="metadata"
+              width="1920"
+              height="1080"
+              poster="../public/assets/introduction/ORBIT_Introduction_Poster.png"
+              aria-labelledby="discover-orbit-title"
+            >
+              <source src="../public/assets/introduction/ORBIT_Introduction_MSA_Corrected_Review_1080p.mp4" type="video/mp4" />
+              <a href="../public/assets/introduction/ORBIT_Introduction_MSA_Corrected_Review_1080p.mp4" data-locale-ar="شاهد فيديو ORBIT التعريفي">Watch the ORBIT introduction video</a>
+            </video>
+          </div>
+        </section>
+
+        <!-- =========================================================
+     FAQ
+========================================================= -->
+
+        <section class="m-section m-faq" id="faq">
+          <div class="m-container">
+            <header class="m-head" data-reveal>
+              <span class="m-badge"> FAQ </span>
+
+              <h2>Questions people ask</h2>
+
+              <p>Everything you need to know before joining the orbit.</p>
+            </header>
+
+            <div class="m-faq__body">
+              <div class="m-faq__list" id="faqList">
+                <div class="m-faq__item is-open" data-reveal>
+                  <button class="m-faq__q">
+                    Do I need an account to look around?
+
+                    <span class="m-faq__sign"></span>
+                  </button>
+
+                  <div class="m-faq__a">
+                    <div class="m-faq__a-inner">
+                      <p>You can explore the platform before creating an account.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="m-faq__item" data-reveal>
+                  <button class="m-faq__q">
+                    How do students join a class?
+
+                    <span class="m-faq__sign"></span>
+                  </button>
+
+                  <div class="m-faq__a">
+                    <div class="m-faq__a-inner">
+                      <p>Students join through a class channel.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="m-faq__item" data-reveal>
+                  <button class="m-faq__q">
+                    Does it work without internet?
+
+                    <span class="m-faq__sign"></span>
+                  </button>
+
+                  <div class="m-faq__a">
+                    <div class="m-faq__a-inner">
+                      <p>Selected learning materials can remain available offline.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="m-ask" id="contact" data-reveal>
+                <span class="m-icon"> ? </span>
+
+                <h3>Still have a question?</h3>
+
+                <p>Our team is here to help.</p>
+
+                <a class="m-btn m-btn--blue" href="#contact"> Talk to us </a>
+              </aside>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- =========================================================
+     FOOTER
+========================================================= -->
+
+      <footer class="m-footer">
+        <div class="m-container">
+          <div class="m-footer__top">
+            <div>
+              <div class="m-footer__brand m-logo">
+                <span class="m-nav__mark m-logo__mark">
+                  <svg viewBox="0 0 32 32" fill="none">
+                    <path class="m-logo__ring" d="M26.89 14.47A11 11 0 1 1 21.16 6.29" />
+
+                    <path class="m-logo__trail" d="M10.3 21.6Q16.5 15.5 28 6.5" />
+
+                    <circle class="m-logo__dot" cx="24.5" cy="9.3" r="2.3" />
+                  </svg>
+                </span>
+
+                <span class="m-logo__word"> ORBIT </span>
+              </div>
+
+              <p class="m-footer__tag">One place to teach, learn and stay connected.</p>
+            </div>
+
+            <div>
+              <h4>Platform</h4>
+
+              <ul>
+                <li>
+                  <a href="#features"> Features </a>
+                </li>
+
+                <li>
+                  <a href="#services"> Services </a>
+                </li>
+
+                <li>
+                  <a href="#faq"> FAQ </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4>Learning</h4>
+
+              <ul>
+                <li>
+                  <a href="#students"> Students </a>
+                </li>
+
+                <li>
+                  <a href="#teachers"> Teachers </a>
+                </li>
+
+                <li>
+                  <a href="#schools"> Schools </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4>Company</h4>
+
+              <ul>
+                <li>
+                  <a href="#about"> About </a>
+                </li>
+
+                <li>
+                  <a href="../contact/contact.html"> Contact </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="m-footer__bottom">
+            <span> © 2026 The Learning Orbit </span>
+
+            <span> Built for teachers and learners. </span>
+          </div>
+        </div>
+      </footer>
+
+      <!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+      <!-- three.js, required by the hero engine -->
+      <script src="three-local.bundle.js"></script>
+
+      <!-- Hero engine -->
+      <script src="home-locale.js"></script>
+      <script src="hompage.js"></script>
+      <script src="home-interactions.js"></script>
+      <link rel="stylesheet" href="home-interactions.css" />
+
+      <script src="landing-premium.js"></script>
+      <link rel="stylesheet" href="hero-video.css" />
+      <script src="hero-video.js"></script>
+      <script src="landing-route.js"></script>
+      <link rel="stylesheet" href="landing-premium.css" />
+      <link rel="stylesheet" href="night-sky.css" />
+      <link rel="stylesheet" href="introduction-video.css" />
+    </div>
+  

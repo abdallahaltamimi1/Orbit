@@ -1,0 +1,3 @@
+registration/registration.html native submission reached MVC with antiforgery and rendered an unavailable message (HTTP 503)
+school-registration/school-registration.html native submission reached MVC with antiforgery and rendered an unavailable message (HTTP 503)
+school-login/school-login.html native submission reached MVC with antiforgery and rendered an unavailable message (HTTP 503)

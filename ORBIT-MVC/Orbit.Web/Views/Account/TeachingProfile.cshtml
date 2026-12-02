@@ -1,0 +1,16 @@
+@model Orbit.Web.Controllers.AccountController.TeachingProfileInput
+@{ Layout = "_AccountLayout"; ViewData["Title"] = "تعديل البيانات المهنية"; }
+<h1>تعديل البيانات المهنية</h1>
+<form action="/account/teaching-profile" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" role="alert"></div>
+    <input asp-for="Version" type="hidden" />
+    <p><label asp-for="Bio">نبذة مهنية</label><textarea asp-for="Bio" rows="4" maxlength="3000"></textarea></p>
+    <p><label asp-for="Qualification">المؤهلات</label><textarea asp-for="Qualification" rows="3" maxlength="800"></textarea></p>
+    <p><label asp-for="ExperienceYears">سنوات الخبرة</label><input asp-for="ExperienceYears" type="number" min="0" max="60" /></p>
+    <p><label><input asp-for="Available" /> متاح للتوظيف</label></p>
+    <p><label><input asp-for="NotifyInterest" /> أعلمني بفرص التدريس في تخصصي</label></p>
+    <button type="submit">حفظ التغييرات</button>
+</form>
+<p><a href="/account">العودة إلى الحساب</a></p>
+

@@ -1,0 +1,43 @@
+@model IReadOnlyList<Orbit.Web.Controllers.AccountController.SchoolLink>
+@{
+    Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["BodyAttributes"] = " data-orbit-role=\"school\"";
+    ViewData["AssetBase"] = "/school-management/school-management.html";
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT · إدارة المدرسة</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/recruitment.css" />
+    <link rel="stylesheet" href="/shared/role-themes.css" />
+}
+<div id="orbit-page" class="orbit-content" data-orbit-page="school-management">
+    <header class="bar"><a class="logo" href="/">◉ ORBIT</a><nav><a href="/school-dashboard/school-dashboard.html">لوحة المدرسة</a></nav></header>
+    <main class="wrap">
+        <h1>إدارة المدرسة</h1>
+        @if (Model.Count == 0)
+        {
+            <p>لا توجد مدارس معتمدة متاحة لإدارتها.</p>
+        }
+        <div class="grid">
+            @foreach (var school in Model)
+            {
+                <section class="card">
+                    <h2>@school.Name</h2>
+                    <p><a class="btn" href="/schools/@school.Id/academic-years">السنوات الدراسية</a></p>
+                    <p><a class="btn soft" href="/schools/@school.Id/exam-grades">الامتحانات والدرجات</a></p>
+                    <p><a class="btn soft" href="/schools/@school.Id/subjects">المواد المعتمدة</a></p>
+                    <p><a class="btn soft" href="/school-channels?schoolId=@school.Id">القنوات التعليمية</a></p>
+                    <p><a class="btn soft" href="/schools/@school.Id/academic-monitoring">المتابعة الأكاديمية</a></p>
+                    <p><a class="btn soft" href="/schools/@school.Id/promotions">ترفيع الطلبة والتخرّج</a></p>
+                    <p><a class="btn soft" href="/schools/@school.Id/opportunities">فرص التدريس</a></p>
+                    <p><a class="btn soft" href="/meetings?schoolId=@school.Id">مقابلات التوظيف</a></p>
+                    <p><a class="btn soft" href="/teacher-directory/teacher-directory.html?schoolId=@school.Id">بحث المعلمين</a></p>
+                </section>
+            }
+        </div>
+    </main>
+</div>

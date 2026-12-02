@@ -1,0 +1,21 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminInsightsController.AuditPage
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; var en = Context.Request.Query["lang"] == "en"; ViewData["AdminLang"] = en ? "en" : "ar"; ViewData["Title"] = en ? "Audit history" : "سجل التدقيق الموحد"; ViewData["AdminPage"] = "AuditHistory"; }
+<h1>@(en ? "Audit history" : "سجل التدقيق الموحد")</h1><p>@(en ? "Account, school, moderation, and manual subscription decisions. The account audit page remains available." : "قرارات الحسابات والمدارس ومراجعة المحتوى والاشتراكات اليدوية. سجل إجراءات الحسابات متاح كما هو.")</p>
+<nav aria-label="Language"><a href="?lang=ar&search=@Uri.EscapeDataString(Model.Search ?? "")&category=@Model.Category&action=@Uri.EscapeDataString(Model.Action ?? "")&from=@Model.From.ToString("yyyy-MM-dd")&to=@Model.To.ToString("yyyy-MM-dd")&page=@Model.Page">العربية</a> · <a href="?lang=en&search=@Uri.EscapeDataString(Model.Search ?? "")&category=@Model.Category&action=@Uri.EscapeDataString(Model.Action ?? "")&from=@Model.From.ToString("yyyy-MM-dd")&to=@Model.To.ToString("yyyy-MM-dd")&page=@Model.Page">English</a></nav>
+<form class="admin-filters" method="get" action="/admin/insights/audit">
+    <input type="hidden" name="lang" value="@(en ? "en" : "ar")" />
+    <label>@(en ? "Search" : "بحث") <input name="search" value="@Model.Search" maxlength="100" /></label>
+    <label>@(en ? "Category" : "الفئة") <select name="category"><option value="all" selected="@(Model.Category == "all")">@(en ? "All" : "الكل")</option><option value="Account" selected="@(Model.Category == "Account")">@(en ? "Accounts" : "الحسابات")</option><option value="School" selected="@(Model.Category == "School")">@(en ? "Schools" : "المدارس")</option><option value="Moderation" selected="@(Model.Category == "Moderation")">@(en ? "Moderation" : "المحتوى")</option><option value="Subscription" selected="@(Model.Category == "Subscription")">@(en ? "Subscriptions" : "الاشتراكات")</option></select></label>
+    <label>@(en ? "Action" : "الإجراء") <input name="action" value="@Model.Action" maxlength="50" placeholder="Hide / Approved" /></label>
+    <label>@(en ? "From" : "من") <input name="from" type="date" value="@Model.From.ToString("yyyy-MM-dd")" required /></label>
+    <label>@(en ? "To" : "إلى") <input name="to" type="date" value="@Model.To.ToString("yyyy-MM-dd")" required /></label>
+    <button>@(en ? "Apply" : "تطبيق")</button>
+</form>
+<p>@(en ? "Results" : "النتائج"): @Model.Total</p>
+<p>@(en ? "Read markers are saved only in this browser; the audit records remain on the server." : "علامات القراءة محفوظة في هذا المتصفح فقط؛ سجلات التدقيق محفوظة على الخادم.")</p>
+<div class="admin-table-wrap" data-admin-event-list data-admin-reader="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value"><table class="admin-table"><thead><tr><th>@(en ? "Time UTC" : "التوقيت UTC")</th><th>@(en ? "Administrator" : "المسؤول")</th><th>@(en ? "Category" : "الفئة")</th><th>@(en ? "Action" : "الإجراء")</th><th>@(en ? "Entity" : "الكيان")</th><th>@(en ? "Reason" : "السبب")</th><th>@(en ? "Read" : "القراءة")</th></tr></thead><tbody>
+@foreach (var row in Model.Rows) { <tr><td>@row.At.UtcDateTime.ToString("yyyy-MM-dd HH:mm")</td><td>@row.Actor</td><td>@row.Category</td><td>@row.Action</td><td>@row.Entity</td><td>@row.Reason</td><td><button type="button" data-admin-event-id="@row.Id" data-read-label="@(en ? "Read" : "مقروء")">@(en ? "Mark read" : "تعليم كمقروء")</button></td></tr> }
+</tbody></table></div>
+@if (Model.Rows.Count == 0) { <p>@(en ? "No actions match these filters." : "لا توجد إجراءات ضمن هذه الفلاتر.")</p> }
+<nav aria-label="صفحات السجل">@if (Model.Page > 1) { <a href="?search=@Uri.EscapeDataString(Model.Search ?? "")&category=@Model.Category&action=@Uri.EscapeDataString(Model.Action ?? "")&from=@Model.From.ToString("yyyy-MM-dd")&to=@Model.To.ToString("yyyy-MM-dd")&lang=@(en ? "en" : "ar")&page=@(Model.Page - 1)">السابق</a> } <span>@Model.Page</span> @if (Model.Page * 20 < Model.Total) { <a href="?search=@Uri.EscapeDataString(Model.Search ?? "")&category=@Model.Category&action=@Uri.EscapeDataString(Model.Action ?? "")&from=@Model.From.ToString("yyyy-MM-dd")&to=@Model.To.ToString("yyyy-MM-dd")&lang=@(en ? "en" : "ar")&page=@(Model.Page + 1)">التالي</a> }</nav>
+<script src="/admin-events.js" defer></script>

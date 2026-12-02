@@ -1,0 +1,82 @@
+#orbit-page .orbit-feature-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+#orbit-page .orbit-feature-link:hover {
+  transform: translateY(-4px);
+  border-color: var(--orbit-accent);
+  box-shadow: 0 14px 40px color-mix(in srgb, var(--orbit-accent) 18%, transparent);
+}
+#orbit-page .orbit-feature-link:focus-visible,
+#orbit-page .orbit-journey-stages button:focus-visible {
+  outline: 3px solid var(--orbit-focus);
+  outline-offset: 5px;
+}
+#orbit-page #features {
+  scroll-margin-top: 100px;
+}
+#orbit-page .orbit-journey-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+#orbit-page .orbit-journey-stages button {
+  border: 1px solid var(--orbit-border);
+  background: var(--orbit-surface);
+  border-radius: 18px;
+  padding: 8px 12px;
+  color: var(--orbit-accent);
+  font: inherit;
+  cursor: pointer;
+}
+#orbit-page .orbit-journey-stages [aria-current="step"] {
+  background: var(--orbit-action);
+  color: var(--orbit-on-action);
+}
+#orbit-page .orbit-home-mobile {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  background: var(--orbit-surface);
+  color: var(--orbit-ink);
+  border: 1px solid var(--orbit-border);
+  border-radius: 16px;
+  margin: 8px 16px;
+}
+#orbit-page .orbit-home-mobile[hidden] {
+  display: none;
+}
+#orbit-page .orbit-home-mobile a {
+  padding: 8px;
+  color: var(--orbit-ink);
+  text-decoration: none;
+}
+#orbit-page .u-focus.on {
+  pointer-events: auto;
+}
+@media (max-width:700px) {
+  #orbit-page .orbit-journey-stages {
+    gap: 6px;
+  }
+  #orbit-page .orbit-journey-stages button {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #orbit-page .orbit-feature-link {
+    transition: none;
+  }
+  #orbit-page .orbit-feature-link:hover {
+    transform: none;
+  }
+}
+#orbit-page #hero .u-back {
+  top: 100px;
+  left: clamp(18px,4vw,60px);
+}
