@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Orbit.Web.Data;
+using Orbit.Web.Resources;
 
 namespace Orbit.Web.Controllers;
 
@@ -14,7 +16,8 @@ public sealed partial class AccountController(
     DbContextOptions<OrbitIdentityContext> databaseOptions,
     UserManager<OrbitUser> users,
     RoleManager<IdentityRole<Guid>> roles,
-    SignInManager<OrbitUser> signIn, ISecurityMail securityMail, NotificationWriter notifications) : Controller
+    SignInManager<OrbitUser> signIn, ISecurityMail securityMail, NotificationWriter notifications,
+    IStringLocalizer<PublicPagesResource> publicText) : Controller
 {
     private bool HasDatabaseProvider => databaseOptions.Extensions.Any(extension => extension.Info.IsDatabaseProvider);
 
@@ -60,10 +63,15 @@ public sealed partial class AccountController(
         {
             if (!IsSchoolLogin) return StatusCode(503);
             Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-            ModelState.AddModelError("", "تسجيل الدخول غير متاح حاليًا.");
+            ModelState.AddModelError("", publicText["Login.Unavailable"]);
             return View(LoginViewName, input);
         }
-        if (!ModelState.IsValid) return View(LoginViewName, input);
+        if (!ModelState.IsValid)
+        {
+            ModelState.Clear();
+            ModelState.AddModelError("", publicText["Login.InvalidInput"]);
+            return View(LoginViewName, input);
+        }
         var user = await users.FindByEmailAsync(input.Email.Trim());
         if (user is { AccountStatus: "Active" } && (!IsSchoolLogin || await users.IsInRoleAsync(user, "School")))
         {
@@ -73,7 +81,7 @@ public sealed partial class AccountController(
                     ? RedirectToAction(nameof(ChangePassword), new { returnUrl = LocalTarget(returnUrl) })
                     : LocalRedirect(LocalTarget(returnUrl));
         }
-        ModelState.AddModelError("", "تعذر تسجيل الدخول. تحقق من البيانات وحاول مرة أخرى.");
+        ModelState.AddModelError("", publicText["Login.InvalidCredentials"]);
         return View(LoginViewName, input);
     }
 

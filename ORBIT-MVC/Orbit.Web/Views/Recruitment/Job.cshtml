@@ -1,4 +1,7 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<PublicPagesResource> L
 @model RecruitmentController.JobPage
 @{
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
@@ -7,51 +10,51 @@
     var root = $"/schools/{job.SchoolId}/opportunities";
     var detail = $"{root}/{job.Id}";
 }
-<p><a href="@(Model.Editor is null ? "/jobs/jobs.html" : root)">فرص التدريس</a></p>
+<p><a href="@(Model.Editor is null ? "/jobs/jobs.html" : root)">@L["Jobs.Heading"]</a></p>
 <h1 style="overflow-wrap:anywhere">@job.Title</h1>
 <article class="card" style="overflow-wrap:anywhere">
     <p>@Model.Detail.School · @Model.Detail.Subject · @job.Location</p>
-    <p>@RecruitmentController.Label(job.Employment) · @RecruitmentController.Label(job.Status) · سنوات الخبرة المطلوبة @job.Experience</p>
-    @if (job.Grades.Length > 0) { <p>الصفوف · @job.Grades</p> }
-    @if (job.Skills.Length > 0) { <p>المهارات · @job.Skills</p> }
-    @if (job.Qualifications.Length > 0) { <p style="white-space:pre-wrap">المؤهلات · @job.Qualifications</p> }
+    <p>@L[job.Employment switch { "FullTime" => "Jobs.FullTime", "PartTime" => "Jobs.PartTime", _ => "Jobs.Contract" }] · @L[job.Status switch { "Published" => "Jobs.Published", "Draft" => "Jobs.Draft", _ => "Jobs.Closed" }] · @L["Jobs.RequiredExperience", job.Experience]</p>
+    @if (job.Grades.Length > 0) { <p>@L["Jobs.Grade"] · @job.Grades</p> }
+    @if (job.Skills.Length > 0) { <p>@L["Jobs.Skills"] · @job.Skills</p> }
+    @if (job.Qualifications.Length > 0) { <p style="white-space:pre-wrap">@L["Jobs.Qualifications"] · @job.Qualifications</p> }
     @if (job.Description.Length > 0) { <p style="white-space:pre-wrap">@job.Description</p> }
 </article>
 @if (Model.Editor is { } editor)
 {
     @if (job.Status != "Closed")
     {
-        <details><summary>تعديل الفرصة</summary>@await Html.PartialAsync("_JobForm", editor)</details>
+        <details><summary>@L["Jobs.Edit"]</summary>@await Html.PartialAsync("_JobForm", editor)</details>
         <form method="post" action="@detail">
             @Html.AntiForgeryToken()
             <input type="hidden" name="Version" value="@Convert.ToHexString(job.Version)" />
-            <button class="btn" name="Operation" value="@(job.Status == "Draft" ? "publish" : "close")">@(job.Status == "Draft" ? "نشر المسودة المحفوظة" : "إغلاق التقديم")</button>
+            <button class="btn" name="Operation" value="@(job.Status == "Draft" ? "publish" : "close")">@(job.Status == "Draft" ? L["Jobs.Publish"] : L["Jobs.Close"])</button>
         </form>
     }
-    <h2>طلبات التقديم</h2>
+    <h2>@L["Jobs.Applications"]</h2>
     @await Html.PartialAsync("_ApplicationCards", Model.Applications)
     @await Html.PartialAsync("_Pages", (Model.Page > 1 ? $"{detail}?page={Model.Page - 1}" : null, Model.HasNext ? $"{detail}?page={Model.Page + 1}" : null))
     @await Html.PartialAsync("_Audit", Model.History)
 }
 else if (Model.OwnApplication is Guid application)
 {
-    <p><a class="btn" href="/applications/@application">عرض طلبي</a></p>
+    <p><a class="btn" href="/applications/@application">@L["Jobs.ViewApplication"]</a></p>
 }
 else if (Model.CanApply)
 {
     <form class="card" method="post" action="/jobs/@job.Id/apply">
         @Html.AntiForgeryToken()
-        <p><label>رسالة التقديم (اختيارية) <textarea name="Message" maxlength="2000" rows="4"></textarea></label></p>
-        <p><label><input name="Consent" value="true" type="checkbox" required /> أوافق على مشاركة اسمي ومؤهلاتي وخبرتي وتخصصي مع هذه المدرسة لهذا الطلب.</label></p>
-        <button class="btn">إرسال الطلب</button>
+        <p><label>@L["Jobs.Message"] <textarea name="Message" maxlength="2000" rows="4"></textarea></label></p>
+        <p><label><input name="Consent" value="true" type="checkbox" required /> @L["Jobs.Consent"]</label></p>
+        <button class="btn">@L["Jobs.Apply"]</button>
     </form>
 }
 else if (job.Status == "Published" && User.IsInRole("Teacher"))
 {
-    <p><a href="/teacher-profile/teacher-profile.html">أكمل بيانات ملفك المهني للتقديم</a></p>
+    <p><a href="/teacher-profile/teacher-profile.html">@L["Jobs.CompleteProfile"]</a></p>
 }
 else if (job.Status == "Published" && User.Identity?.IsAuthenticated != true)
 {
-    <p><a href="/login">سجّل الدخول بحساب معلّم للتقديم</a></p>
+    <p><a href="/login">@L["Jobs.SignInTeacher"]</a></p>
 }
 

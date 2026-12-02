@@ -6,13 +6,15 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Orbit.Web.Data;
+using Orbit.Web.Resources;
 
 namespace Orbit.Web.Controllers;
 
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed partial class RecruitmentController(OrbitIdentityContext db, SchoolAccess schools, UserManager<OrbitUser> users, DbContextOptions<OrbitIdentityContext> options, NotificationWriter notifications, SubscriptionEntitlements entitlements) : Controller
+public sealed partial class RecruitmentController(OrbitIdentityContext db, SchoolAccess schools, UserManager<OrbitUser> users, DbContextOptions<OrbitIdentityContext> options, NotificationWriter notifications, SubscriptionEntitlements entitlements, IStringLocalizer<PublicPagesResource> publicText) : Controller
 {
     private const int PageSize = 20;
     private const string JobRoute = "/schools/{schoolId:guid}/opportunities";
@@ -21,11 +23,14 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
     private IQueryable<RecruitmentInterview> Interviews => db.Set<RecruitmentInterview>();
 
     [HttpGet("/jobs/jobs.html")]
-    public async Task<IActionResult> Jobs([FromQuery] Guid? id, [FromQuery] string? search, [FromQuery] int page, CancellationToken ct)
+    public async Task<IActionResult> Jobs([FromQuery] Guid? id, [FromQuery] string? search, [FromQuery] int page,
+        [FromQuery] string? subject, [FromQuery] string? location, [FromQuery] string? grade,
+        [FromQuery] int? maxExperience, CancellationToken ct)
     {
-        if (!ModelState.IsValid || !ValidPage(page) || search?.Length > 150) return BadRequest();
+        if (!ModelState.IsValid || !ValidPage(page) || search?.Length > 150 || subject?.Length > 100 ||
+            location?.Length > 100 || grade?.Length > 50 || maxExperience is < 0 or > 60) return BadRequest();
         if (!options.Extensions.Any(extension => extension.Info.IsDatabaseProvider))
-            return id.HasValue ? NotFound() : View("~/Views/Public/Jobs.cshtml", new JobsPage(null, [], search, 1, false));
+            return id.HasValue ? NotFound() : View("~/Views/Public/Jobs.cshtml", new JobsPage(null, [], search, 1, false, subject, location, grade, maxExperience));
         var teacher = await CurrentTeacher(ct);
         var manager = await CurrentActor("School", ct);
         var managed = schools.ManagedSchools(manager ?? Guid.Empty);
@@ -45,11 +50,19 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
             return View("Job", new JobPage(detail, null, [], [], 1, false, ownApplication,
                 teacher is not null && Complete(teacher) && await published.AnyAsync(job => job.Id == key, ct)));
         }
-        search = search?.Trim();
-        if (!string.IsNullOrEmpty(search)) published = published.Where(job => job.Title.Contains(search));
+        search = search?.Trim(); subject = subject?.Trim(); location = location?.Trim(); grade = grade?.Trim();
+        if (!string.IsNullOrEmpty(search)) published = published.Where(job => job.Title.Contains(search) ||
+            db.Set<School>().Any(school => school.Id == job.SchoolId && school.Name.Contains(search)));
+        if (!string.IsNullOrEmpty(subject)) published = published.Where(job =>
+            db.Set<SubjectCatalogEntry>().Any(item => item.Id == job.SubjectId &&
+                (item.NameEn.Contains(subject) || (item.NameAr != null && item.NameAr.Contains(subject)))));
+        if (!string.IsNullOrEmpty(location)) published = published.Where(job => job.Location.Contains(location));
+        if (!string.IsNullOrEmpty(grade)) published = published.Where(job => job.Grades.Contains(grade));
+        if (maxExperience is int years) published = published.Where(job => job.Experience <= years);
         var items = await JobCards(published)
             .Skip(Offset(page)).Take(PageSize + 1).ToListAsync(ct);
-        return View("~/Views/Public/Jobs.cshtml", new JobsPage(null, items.Take(PageSize).ToList(), search, Math.Max(page, 1), items.Count > PageSize));
+        return View("~/Views/Public/Jobs.cshtml", new JobsPage(null, items.Take(PageSize).ToList(), search, Math.Max(page, 1), items.Count > PageSize,
+            subject, location, grade, maxExperience));
     }
 
     [Authorize(Roles = "School")]
@@ -93,7 +106,7 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
     {
         if (await Manager(schoolId, ct) is null) return Forbid();
         if (!ModelState.IsValid || input.Operation is not ("save" or "publish" or "close") ||
-            (!id.HasValue && input.Operation != "save")) return Error(400, "بيانات الفرصة غير صالحة.");
+            (!id.HasValue && input.Operation != "save")) return Error(400, publicText["Jobs.InvalidOpportunity"]);
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockSchool(schoolId, ct) || await Manager(schoolId, ct) is not Guid actor) return Forbid();
         var now = DateTimeOffset.UtcNow;
@@ -114,7 +127,7 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
                 if (string.IsNullOrWhiteSpace(input.Title) || string.IsNullOrWhiteSpace(input.Location) ||
                     input.Employment is not ("FullTime" or "PartTime") || input.Experience is not (>= 0 and <= 60) ||
                     !await db.Set<SubjectCatalogEntry>().AnyAsync(s => s.Id == input.SubjectId && s.IsActive, ct))
-                    return Error(400, "تحقق من العنوان والتخصص والموقع ونوع التوظيف وسنوات الخبرة.");
+                    return Error(400, publicText["Jobs.InvalidFields"]);
                 job.SubjectId = input.SubjectId;
                 job.Title = input.Title.Trim();
                 job.Location = input.Location.Trim();
@@ -129,9 +142,9 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
                 break;
             case "publish":
                 if (job.Status != "Draft" || !await db.Set<SubjectCatalogEntry>().AnyAsync(s => s.Id == job.SubjectId && s.IsActive, ct))
-                    return Error(409, "يمكن نشر مسودة بتخصص نشط فقط.");
+                    return Error(409, publicText["Jobs.InactiveSubject"]);
                 if (!await entitlements.CanPublishJob(schoolId, now, ct))
-                    return Error(403, "لا تسمح باقة المدرسة بنشر فرصة جديدة.");
+                    return Error(403, publicText["Jobs.PlanLimit"]);
                 job.Status = "Published";
                 action = "JobPublished";
                 await entitlements.RecordPublication("School", schoolId, actor,
@@ -155,7 +168,7 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
         var profile = await CurrentTeacher(ct);
         if (profile is null) return Forbid();
         if (!ModelState.IsValid || !input.Consent || !Complete(profile))
-            return Error(400, "أكمل الاسم والمؤهلات في ملفك المهني وأكّد مشاركة بيانات الطلب.");
+            return Error(400, publicText["Jobs.InvalidApplication"]);
         var school = await Opportunities.Where(job => job.Id == id && job.Status != "Draft")
             .Select(job => (Guid?)job.SchoolId).SingleOrDefaultAsync(ct);
         if (!school.HasValue) return NotFound();
@@ -166,9 +179,9 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
         if (!await (from job in Opportunities
                     join owner in db.Set<School>() on job.SchoolId equals owner.Id
                     where job.Id == id && job.SchoolId == school && owner.Status == "Approved" && job.Status == "Published"
-                    select job.Id).AnyAsync(ct)) return Error(409, "الفرصة غير متاحة للتقديم.");
+                    select job.Id).AnyAsync(ct)) return Error(409, publicText["Jobs.NotAvailable"]);
         if (await Applications.AnyAsync(a => a.OpportunityId == id && a.TeacherId == profile.Id, ct))
-            return Error(409, "سبق تقديم طلب لهذه الفرصة.");
+            return Error(409, publicText["Jobs.AlreadyApplied"]);
         var now = DateTimeOffset.UtcNow;
         var application = new RecruitmentApplication { Id = Guid.NewGuid(), SchoolId = school.Value, OpportunityId = id,
             TeacherId = profile.Id, TeacherName = profile.FullName, Qualification = profile.Qualification!,
@@ -347,7 +360,7 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
         return View("Error", message);
     }
 
-    private IActionResult Stale() => Error(409, "تغيّر السجل أو لم تعد العملية متاحة. أعد تحميل الصفحة.");
+    private IActionResult Stale() => Error(409, publicText["Jobs.Stale"]);
     private static bool Complete(TeacherRecord teacher) => !string.IsNullOrWhiteSpace(teacher.FullName) && !string.IsNullOrWhiteSpace(teacher.Qualification);
     private static string Clean(string? value) => value?.Trim() ?? "";
     private static bool CurrentVersion(byte[] current, string? submitted) => Convert.ToHexString(current) == submitted;
@@ -400,7 +413,8 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
     }
 
     public sealed record JobCard(Guid Id, string Title, string School, string Subject, string Location, string Employment, string Status, DateTimeOffset CreatedAt);
-    public sealed record JobsPage(Guid? SchoolId, List<JobCard> Items, string? Search, int Page, bool HasNext);
+    public sealed record JobsPage(Guid? SchoolId, List<JobCard> Items, string? Search, int Page, bool HasNext,
+        string? Subject = null, string? Location = null, string? Grade = null, int? MaxExperience = null);
     public sealed record SubjectOption(Guid Id, string Name);
     public sealed record JobEditor(Guid SchoolId, RecruitmentOpportunity? Job, List<SubjectOption> Subjects);
     public sealed record JobDetail(RecruitmentOpportunity Job, string School, string Subject);

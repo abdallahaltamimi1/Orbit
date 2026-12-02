@@ -1,9 +1,12 @@
 @model (string? Previous, string? Next)
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<PublicPagesResource> L
 @if (Model.Previous is not null || Model.Next is not null)
 {
-    <nav aria-label="الصفحات">
-        @if (Model.Previous is not null) { <a href="@Model.Previous">السابقة</a> }
-        @if (Model.Next is not null) { <a href="@Model.Next">التالية</a> }
+    <nav aria-label="@L["Jobs.Pages"]">
+        @if (Model.Previous is not null) { <a href="@Model.Previous">@L["Jobs.Previous"]</a> }
+        @if (Model.Next is not null) { <a href="@Model.Next">@L["Jobs.Next"]</a> }
     </nav>
 }
 

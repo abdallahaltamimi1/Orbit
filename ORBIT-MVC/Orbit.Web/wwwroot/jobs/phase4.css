@@ -1,0 +1,9 @@
+#orbit-page[data-orbit-page="jobs"] .phase4-public-nav { padding-inline-end: 108px; }
+#orbit-page[data-orbit-page="jobs"] .phase4-public-nav nav { display: flex; gap: 20px; }
+#orbit-page[data-orbit-page="jobs"] .phase4-public-nav a:focus-visible { outline: 3px solid var(--orbit-focus); outline-offset: 3px; }
+body.orbit-shell-mounted #orbit-page[data-orbit-page="jobs"] .phase4-public-nav { display: none; }
+#orbit-page[data-orbit-page="jobs"] .jobs-filters-panel .filters button { align-self: end; min-height: 52px; }
+#orbit-page[data-orbit-page="jobs"] .phase4-manager-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+#orbit-page[data-orbit-page="jobs"] #job-results { display: grid; }
+@media (max-width: 780px) { #orbit-page[data-orbit-page="jobs"] .phase4-public-nav { padding-inline-end: 78px; } #orbit-page[data-orbit-page="jobs"] .phase4-public-nav nav { gap: 9px; flex-wrap: wrap; font-size: 12px; } }
+@media (max-width: 520px) { #orbit-page[data-orbit-page="jobs"] .phase4-public-nav nav { display: none; } }

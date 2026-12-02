@@ -1,0 +1,12 @@
+#orbit-page[data-orbit-page="pricing"] .phase4-plan-section { margin-block: 30px 38px; scroll-margin-top: 80px; }
+#orbit-page[data-orbit-page="pricing"] .phase4-plan-section > h2 { font-size: 21px; margin: 0 0 16px; }
+#orbit-page[data-orbit-page="pricing"] .orbit-plan-card li::before { content: "✓"; flex: none; color: var(--orbit-focus); font-weight: 700; }
+#orbit-page[data-orbit-page="pricing"] .phase4-plan-note { padding: 16px 20px; border: 1px solid var(--orbit-border); border-radius: 12px; background: var(--orbit-soft); line-height: 1.8; }
+#orbit-page[data-orbit-page="pricing"] .pricing-comparison-heading nav a { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 13px; border-radius: 8px; }
+#orbit-page[data-orbit-page="pricing"] .pricing-comparison-heading nav a:hover { background: var(--orbit-hover); }
+#orbit-page .phase4-public-nav { padding-inline-end: 108px; }
+#orbit-page .phase4-public-nav nav { display: flex; gap: 20px; }
+#orbit-page .phase4-public-nav a:focus-visible, #orbit-page .pricing-comparison-heading a:focus-visible { outline: 3px solid var(--orbit-focus); outline-offset: 3px; }
+body.orbit-shell-mounted #orbit-page .phase4-public-nav { display: none; }
+@media (max-width: 780px) { #orbit-page .phase4-public-nav { padding-inline-end: 78px; } #orbit-page .phase4-public-nav nav { gap: 9px; flex-wrap: wrap; font-size: 12px; } }
+@media (max-width: 520px) { #orbit-page .phase4-public-nav nav { display: none; } #orbit-page[data-orbit-page="pricing"] .wrap { padding-inline: 16px; } }

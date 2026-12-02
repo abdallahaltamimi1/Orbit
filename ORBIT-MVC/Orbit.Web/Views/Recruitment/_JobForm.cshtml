@@ -1,4 +1,7 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<PublicPagesResource> L
 @model RecruitmentController.JobEditor
 @{
     var job = Model.Job;
@@ -7,27 +10,27 @@
 <form class="card" method="post" action="@action">
     @Html.AntiForgeryToken()
     @if (job is not null) { <input type="hidden" name="Version" value="@Convert.ToHexString(job.Version)" /> }
-    <p><label>العنوان <input name="Title" required maxlength="150" value="@job?.Title" /></label></p>
-    <p><label>التخصص <select name="SubjectId" required style="max-width:100%">
-        <option value="">اختر التخصص</option>
+    <p><label>@L["Jobs.Form.Title"] <input name="Title" required maxlength="150" value="@job?.Title" /></label></p>
+    <p><label>@L["Jobs.Subject"] <select name="SubjectId" required style="max-width:100%">
+        <option value="">@L["Jobs.Form.SelectSubject"]</option>
         @foreach (var subject in Model.Subjects)
         {
             <option value="@subject.Id" selected="@(subject.Id == job?.SubjectId)">@subject.Name</option>
         }
     </select></label></p>
-    <p><label>الموقع <input name="Location" required maxlength="100" value="@job?.Location" /></label></p>
-    <p><label>نوع التوظيف <select name="Employment" required>
-        <option value="FullTime" selected="@(job?.Employment == "FullTime")">دوام كامل</option>
-        <option value="PartTime" selected="@(job?.Employment == "PartTime")">دوام جزئي</option>
+    <p><label>@L["Jobs.Location"] <input name="Location" required maxlength="100" value="@job?.Location" /></label></p>
+    <p><label>@L["Jobs.Employment"] <select name="Employment" required>
+        <option value="FullTime" selected="@(job?.Employment == "FullTime")">@L["Jobs.FullTime"]</option>
+        <option value="PartTime" selected="@(job?.Employment == "PartTime")">@L["Jobs.PartTime"]</option>
     </select></label></p>
-    <p><label>الحد الأدنى لسنوات الخبرة <input name="Experience" type="number" min="0" max="60" required value="@(job?.Experience ?? 0)" /></label></p>
-    <p><label>الصفوف <input name="Grades" maxlength="400" value="@job?.Grades" /></label></p>
-    <p><label>المهارات المطلوبة <input name="Skills" maxlength="800" value="@job?.Skills" /></label></p>
-    <p><label>المؤهلات المطلوبة <textarea name="Qualifications" maxlength="800" rows="3">@job?.Qualifications</textarea></label></p>
+    <p><label>@L["Jobs.Form.MinimumExperience"] <input name="Experience" type="number" min="0" max="60" required value="@(job?.Experience ?? 0)" /></label></p>
+    <p><label>@L["Jobs.Form.Grades"] <input name="Grades" maxlength="400" value="@job?.Grades" /></label></p>
+    <p><label>@L["Jobs.Form.RequiredSkills"] <input name="Skills" maxlength="800" value="@job?.Skills" /></label></p>
+    <p><label>@L["Jobs.Form.RequiredQualifications"] <textarea name="Qualifications" maxlength="800" rows="3">@job?.Qualifications</textarea></label></p>
     @if (job is not null)
     {
-        <p><label>المهام والمتطلبات الإضافية <textarea name="Description" maxlength="3000" rows="4">@job.Description</textarea></label></p>
+        <p><label>@L["Jobs.Form.Description"] <textarea name="Description" maxlength="3000" rows="4">@job.Description</textarea></label></p>
     }
-    <button class="btn" name="Operation" value="save">@(job is null ? "حفظ المسودة" : "حفظ التعديلات")</button>
+    <button class="btn" name="Operation" value="save">@(job is null ? L["Jobs.Form.SaveDraft"] : L["Jobs.Form.SaveChanges"])</button>
 </form>
 

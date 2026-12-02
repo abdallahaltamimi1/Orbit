@@ -1,9 +1,12 @@
 @model Orbit.Web.Controllers.AccountController.LoginInput
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<PublicPagesResource> L
 @{ Layout = "_OrbitLayout"; ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\""; ViewData["BodyAttributes"] = ""; ViewData["AssetBase"] = "/login/login.html"; }
 @section Head {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>تسجيل الدخول · ORBIT</title>
+<title>@L["Login.Title"]</title>
 <script src="/shared/public-appearance.js"></script>
 <link rel="stylesheet" href="/shared/tokens.css" />
 <link rel="stylesheet" href="/login/login.css" />
@@ -13,6 +16,7 @@
 <link rel="stylesheet" href="/shared/final-polish.css" />
 <link rel="stylesheet" href="/shared/role-themes.css" />
 <link rel="stylesheet" href="/login/login-premium.css" />
+<script src="/shared/language-control.js" defer></script>
 <script src="/account-login.js" defer></script>
 }
 <div id="orbit-page" class="orbit-content" data-orbit-page="login">
@@ -35,11 +39,11 @@
           </a>
 
           <div class="visual-content">
-            <span class="visual-badge">✦ أكمل رحلتك</span>
+            <span class="visual-badge">✦ @L["Login.Badge"]</span>
 
-            <h1><span>اكتشافك</span> القادم بانتظارك.</h1>
+            <h1><span>@L["Login.Discovery"]</span> @L["Login.Hero"]</h1>
 
-            <p>عُد إلى عالمك التعليمي وواصل الاستكشاف والتعلّم.</p>
+            <p>@L["Login.HeroBody"]</p>
 
             <div class="learning-orbit">
               <div class="orbit-ring">
@@ -49,25 +53,26 @@
             </div>
           </div>
 
-          <p class="visual-footer">تعلّم. علّم. اكتشف.</p>
+          <p class="visual-footer">@L["Login.Footer"]</p>
         </section>
 
         <section class="login-area">
           <div class="login-container">
+            <a class="orbit-top-back" href="/hompage/hompage.html">@L["Common.BackHome"]</a>
             <a href="../hompage/hompage.html" class="mobile-logo">ORBIT</a>
 
             <div class="login-heading">
-              <span class="login-small-title">مرحبًا بعودتك</span>
-              <h2>تسجيل الدخول إلى حسابك</h2>
-              <p>تابع من حيث توقفت.</p>
+              <span class="login-small-title">@L["Login.Welcome"]</span>
+              <h2>@L["Login.Heading"]</h2>
+              <p>@L["Login.Continue"]</p>
             </div>
 
             <form class="login-form" id="loginForm" action="/login" method="post">
  @Html.AntiForgeryToken()
  <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
- @if (ViewData["StudentOnlyNotice"] is true) { <p class="login-student-note" role="note" style="margin:0 0 12px;padding:10px 12px;border:1px solid currentColor;border-radius:10px;font-size:14px;line-height:1.7">هذه الصفحة مخصّصة لحسابات الطلاب. سجّل الدخول بحساب طالب للمتابعة، وسنعيدك إليها مباشرة.</p> }
+ @if (ViewData["StudentOnlyNotice"] is true) { <p class="login-student-note" role="note" style="margin:0 0 12px;padding:10px 12px;border:1px solid currentColor;border-radius:10px;font-size:14px;line-height:1.7">@L["Login.StudentOnly"]</p> }
               <div class="form-group">
-                <label for="email">البريد الإلكتروني</label>
+                <label for="email">@L["Login.Email"]</label>
 
                 <div class="input-box" id="emailBox">
                   <input
@@ -83,15 +88,14 @@
 
               <div class="form-group">
                 <div class="password-label">
-                  <label for="password">Password</label
-                  ><span>استعادة كلمة المرور غير مفعلة</span>
+                  <label for="password">@L["Login.Password"]</label>
                 </div>
 
                 <div class="input-box" id="passwordBox">
                   <input
                     type="password"
                     id="password" name="Password" required
-                    placeholder="أدخل كلمة المرور"
+                    placeholder="@L["Login.PasswordPlaceholder"]"
                     autocomplete="current-password"
                   />
 
@@ -99,7 +103,8 @@
                     type="button"
                     class="password-toggle"
                     id="passwordToggle"
-                    aria-label="إظهار كلمة المرور"
+                    aria-label="@L["Login.ShowPassword"]"
+                    data-hide-label="@L["Login.HidePassword"]"
                     aria-controls="password"
                     aria-pressed="false"
                   >
@@ -115,21 +120,21 @@
 
               <div class="login-options">
                 <label class="remember"
-                  ><input type="checkbox" id="rememberMe" name="RememberMe" value="true" checked="@Model.RememberMe" /><span>تذكرني</span></label
+                  ><input type="checkbox" id="rememberMe" name="RememberMe" value="true" checked="@Model.RememberMe" /><span>@L["Login.Remember"]</span></label
                 >
               </div>
 
               <button type="submit" class="login-button" id="loginButton">
-                <span class="button-text">تسجيل الدخول</span><span class="button-loader"></span
+                <span class="button-text">@L["Login.Submit"]</span><span class="button-loader"></span
                 ><span class="button-success">✓</span>
               </button>
 
               <div class="login-message" id="loginMessage" asp-validation-summary="All" aria-live="polite" tabindex="-1"></div>
             </form>
-<p><a href="/account/forgot-password">نسيت كلمة المرور؟</a></p>
+<p><a href="/account/forgot-password">@L["Login.Forgot"]</a></p>
 
             <p class="signup-text">
-              جديد في ORBIT؟ <a href="../registration/registration.html">أنشئ حسابًا</a>
+              @L["Login.NewTo"] <a href="../registration/registration.html">@L["Login.Create"]</a>
             </p>
 
             

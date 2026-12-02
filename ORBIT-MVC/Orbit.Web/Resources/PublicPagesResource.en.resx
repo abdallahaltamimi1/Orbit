@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Login.Title" xml:space="preserve"><value>Log in · ORBIT</value></data>
+  <data name="Login.Badge" xml:space="preserve"><value>Continue your journey</value></data>
+  <data name="Login.Discovery" xml:space="preserve"><value>Your next discovery</value></data>
+  <data name="Login.Hero" xml:space="preserve"><value>is waiting.</value></data>
+  <data name="Login.HeroBody" xml:space="preserve"><value>Return to your learning universe and continue exploring, teaching and growing.</value></data>
+  <data name="Login.Footer" xml:space="preserve"><value>Learn. Teach. Discover.</value></data>
+  <data name="Login.Welcome" xml:space="preserve"><value>Welcome back</value></data>
+  <data name="Login.Heading" xml:space="preserve"><value>Log in to your account</value></data>
+  <data name="Login.Continue" xml:space="preserve"><value>Continue where you left off.</value></data>
+  <data name="Login.StudentOnly" xml:space="preserve"><value>This page is for Student accounts. Sign in as a Student and we will bring you straight back.</value></data>
+  <data name="Login.Email" xml:space="preserve"><value>Email address</value></data>
+  <data name="Login.Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Login.PasswordPlaceholder" xml:space="preserve"><value>Enter your password</value></data>
+  <data name="Login.ShowPassword" xml:space="preserve"><value>Show password</value></data>
+  <data name="Login.HidePassword" xml:space="preserve"><value>Hide password</value></data>
+  <data name="Login.Remember" xml:space="preserve"><value>Remember me</value></data>
+  <data name="Login.Submit" xml:space="preserve"><value>Log in</value></data>
+  <data name="Login.Forgot" xml:space="preserve"><value>Forgot your password?</value></data>
+  <data name="Login.NewTo" xml:space="preserve"><value>New to ORBIT?</value></data>
+  <data name="Login.Create" xml:space="preserve"><value>Create an account</value></data>
+  <data name="Login.InvalidCredentials" xml:space="preserve"><value>Could not sign in. Check your details and try again.</value></data>
+  <data name="Login.Unavailable" xml:space="preserve"><value>Sign-in is currently unavailable.</value></data>
+  <data name="Login.InvalidInput" xml:space="preserve"><value>Enter a valid email address and password.</value></data>
+  <data name="Common.BackHome" xml:space="preserve"><value>← Back to home</value></data>
+  <data name="Common.Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Common.Login" xml:space="preserve"><value>Log in</value></data>
+  <data name="Common.Jobs" xml:space="preserve"><value>Teaching opportunities</value></data>
+  <data name="Common.Pricing" xml:space="preserve"><value>Plans</value></data>
+  <data name="Common.Navigation" xml:space="preserve"><value>Main navigation</value></data>
+  <data name="Pricing.Title" xml:space="preserve"><value>ORBIT · Plans</value></data>
+  <data name="Pricing.Heading" xml:space="preserve"><value>ORBIT plans</value></data>
+  <data name="Pricing.Hero" xml:space="preserve"><value>A plan for every next step</value></data>
+  <data name="Pricing.Intro" xml:space="preserve"><value>Compare real features and limits for teachers and schools. Prices and payment are not currently available.</value></data>
+  <data name="Pricing.Select" xml:space="preserve"><value>Choose the right plan</value></data>
+  <data name="Pricing.SelectBody" xml:space="preserve"><value>Limits and features come from the authoritative subscription catalog.</value></data>
+  <data name="Pricing.Teachers" xml:space="preserve"><value>Teacher plans</value></data>
+  <data name="Pricing.Schools" xml:space="preserve"><value>School plans</value></data>
+  <data name="Pricing.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Pricing.Pro" xml:space="preserve"><value>Pro</value></data>
+  <data name="Pricing.Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Pricing.TeacherFree" xml:space="preserve"><value>Teacher Free</value></data>
+  <data name="Pricing.TeacherPro" xml:space="preserve"><value>Teacher Pro</value></data>
+  <data name="Pricing.SchoolFree" xml:space="preserve"><value>Free School</value></data>
+  <data name="Pricing.SchoolPro" xml:space="preserve"><value>School Pro</value></data>
+  <data name="Pricing.PriceSoon" xml:space="preserve"><value>Pricing coming soon</value></data>
+  <data name="Pricing.TeachersLimit" xml:space="preserve"><value>{0} teachers</value></data>
+  <data name="Pricing.StudentsLimit" xml:space="preserve"><value>{0} students</value></data>
+  <data name="Pricing.ClassesLimit" xml:space="preserve"><value>{0} classes</value></data>
+  <data name="Pricing.StudentsPerClass" xml:space="preserve"><value>{0} students per class</value></data>
+  <data name="Pricing.LearningLimits" xml:space="preserve"><value>{0} lessons · {1} labs · {2} assignments</value></data>
+  <data name="Pricing.JobsLimit" xml:space="preserve"><value>{0} job opportunities per month</value></data>
+  <data name="Pricing.Publishing" xml:space="preserve"><value>Publishing</value></data>
+  <data name="Pricing.Planning" xml:space="preserve"><value>Planning</value></data>
+  <data name="Pricing.BasicReports" xml:space="preserve"><value>Basic reports</value></data>
+  <data name="Pricing.AdvancedReports" xml:space="preserve"><value>Advanced reports</value></data>
+  <data name="Pricing.Productivity" xml:space="preserve"><value>Productivity tools</value></data>
+  <data name="Pricing.Recruitment" xml:space="preserve"><value>Recruitment</value></data>
+  <data name="Pricing.SchoolStats" xml:space="preserve"><value>School statistics</value></data>
+  <data name="Pricing.Usage" xml:space="preserve"><value>Plan and usage details</value></data>
+  <data name="Pricing.Account" xml:space="preserve"><value>My account details</value></data>
+  <data name="Pricing.SignIn" xml:space="preserve"><value>Sign in for details</value></data>
+  <data name="Pricing.Note" xml:space="preserve"><value>This page is for comparison only. It collects no payment details and activates no subscription. Activation requires the appropriate account permission.</value></data>
+  <data name="Jobs.Title" xml:space="preserve"><value>ORBIT · Teaching opportunities</value></data>
+  <data name="Jobs.Heading" xml:space="preserve"><value>Teaching opportunities</value></data>
+  <data name="Jobs.Kicker" xml:space="preserve"><value>A thoughtful next step</value></data>
+  <data name="Jobs.Hero" xml:space="preserve"><value>Your next teaching opportunity starts here</value></data>
+  <data name="Jobs.HeroBody" xml:space="preserve"><value>Explore published teaching roles and apply directly to schools.</value></data>
+  <data name="Jobs.PublicNotice" xml:space="preserve"><value>These opportunities are published by approved schools. Eligible teachers can apply after signing in.</value></data>
+  <data name="Jobs.ManageNotice" xml:space="preserve"><value>These are your school’s opportunities, including drafts and closed roles. Manage publishing and applications on each opportunity page.</value></data>
+  <data name="Jobs.ManageSchool" xml:space="preserve"><value>Manage school</value></data>
+  <data name="Jobs.Create" xml:space="preserve"><value>Create opportunity</value></data>
+  <data name="Jobs.Meetings" xml:space="preserve"><value>Interviews</value></data>
+  <data name="Jobs.Browse" xml:space="preserve"><value>Browse open roles</value></data>
+  <data name="Jobs.Find" xml:space="preserve"><value>Find your next opportunity</value></data>
+  <data name="Jobs.Clear" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Jobs.SearchLabel" xml:space="preserve"><value>Job or school</value></data>
+  <data name="Jobs.SearchPlaceholder" xml:space="preserve"><value>Search jobs or schools</value></data>
+  <data name="Jobs.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Jobs.Location" xml:space="preserve"><value>Location</value></data>
+  <data name="Jobs.LocationPlaceholder" xml:space="preserve"><value>City or area</value></data>
+  <data name="Jobs.Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Jobs.MaxExperience" xml:space="preserve"><value>Maximum required experience</value></data>
+  <data name="Jobs.All" xml:space="preserve"><value>Any</value></data>
+  <data name="Jobs.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Jobs.Count" xml:space="preserve"><value>Opportunities on this page: {0}</value></data>
+  <data name="Jobs.MyApplications" xml:space="preserve"><value>My applications</value></data>
+  <data name="Jobs.Empty" xml:space="preserve"><value>No open opportunities match your search.</value></data>
+  <data name="Jobs.Employment" xml:space="preserve"><value>Employment</value></data>
+  <data name="Jobs.Details" xml:space="preserve"><value>View full job</value></data>
+  <data name="Jobs.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Jobs.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Jobs.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Jobs.FullTime" xml:space="preserve"><value>Full-time</value></data>
+  <data name="Jobs.PartTime" xml:space="preserve"><value>Part-time</value></data>
+  <data name="Jobs.Contract" xml:space="preserve"><value>Contract</value></data>
+  <data name="Jobs.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Jobs.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Jobs.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Jobs.RequiredExperience" xml:space="preserve"><value>Required experience: {0} years</value></data>
+  <data name="Jobs.Skills" xml:space="preserve"><value>Skills</value></data>
+  <data name="Jobs.Qualifications" xml:space="preserve"><value>Qualifications</value></data>
+  <data name="Jobs.Edit" xml:space="preserve"><value>Edit opportunity</value></data>
+  <data name="Jobs.Publish" xml:space="preserve"><value>Publish saved draft</value></data>
+  <data name="Jobs.Close" xml:space="preserve"><value>Close applications</value></data>
+  <data name="Jobs.Applications" xml:space="preserve"><value>Applications</value></data>
+  <data name="Jobs.ViewApplication" xml:space="preserve"><value>View my application</value></data>
+  <data name="Jobs.Message" xml:space="preserve"><value>Application message (optional)</value></data>
+  <data name="Jobs.Consent" xml:space="preserve"><value>I agree to share my name, qualifications, experience and subject with this school for this application.</value></data>
+  <data name="Jobs.Apply" xml:space="preserve"><value>Send application</value></data>
+  <data name="Jobs.CompleteProfile" xml:space="preserve"><value>Complete your professional profile to apply</value></data>
+  <data name="Jobs.SignInTeacher" xml:space="preserve"><value>Sign in as a Teacher to apply</value></data>
+  <data name="Jobs.InvalidApplication" xml:space="preserve"><value>Complete your name and qualifications in your professional profile and consent to share your application details.</value></data>
+  <data name="Jobs.Form.Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Jobs.Form.SelectSubject" xml:space="preserve"><value>Choose a subject</value></data>
+  <data name="Jobs.Form.MinimumExperience" xml:space="preserve"><value>Minimum years of experience</value></data>
+  <data name="Jobs.Form.Grades" xml:space="preserve"><value>Grades</value></data>
+  <data name="Jobs.Form.RequiredSkills" xml:space="preserve"><value>Required skills</value></data>
+  <data name="Jobs.Form.RequiredQualifications" xml:space="preserve"><value>Required qualifications</value></data>
+  <data name="Jobs.Form.Description" xml:space="preserve"><value>Responsibilities and other requirements</value></data>
+  <data name="Jobs.Form.SaveDraft" xml:space="preserve"><value>Save draft</value></data>
+  <data name="Jobs.Form.SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Jobs.NoApplications" xml:space="preserve"><value>No applications yet.</value></data>
+  <data name="Jobs.AmmanTime" xml:space="preserve"><value>Amman time</value></data>
+  <data name="Jobs.Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Jobs.Review" xml:space="preserve"><value>Under review</value></data>
+  <data name="Jobs.Shortlisted" xml:space="preserve"><value>Shortlisted</value></data>
+  <data name="Jobs.Accepted" xml:space="preserve"><value>Accepted</value></data>
+  <data name="Jobs.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Jobs.AuditHeading" xml:space="preserve"><value>Change history</value></data>
+  <data name="Jobs.Before" xml:space="preserve"><value>Before</value></data>
+  <data name="Jobs.After" xml:space="preserve"><value>After save</value></data>
+  <data name="Jobs.Audit.JobCreated" xml:space="preserve"><value>Opportunity created</value></data>
+  <data name="Jobs.Audit.JobEdited" xml:space="preserve"><value>Opportunity edited</value></data>
+  <data name="Jobs.Audit.JobPublished" xml:space="preserve"><value>Opportunity published</value></data>
+  <data name="Jobs.Audit.JobClosed" xml:space="preserve"><value>Opportunity closed</value></data>
+  <data name="Jobs.Audit.Applied" xml:space="preserve"><value>Application sent</value></data>
+  <data name="Jobs.Audit.ApplicationStatus" xml:space="preserve"><value>Application updated</value></data>
+  <data name="Jobs.Audit.InterviewScheduled" xml:space="preserve"><value>Interview scheduled</value></data>
+  <data name="Jobs.Audit.InterviewRescheduled" xml:space="preserve"><value>Interview rescheduled</value></data>
+  <data name="Jobs.Audit.InterviewCancelled" xml:space="preserve"><value>Interview cancelled</value></data>
+  <data name="Jobs.Audit.InterviewCompleted" xml:space="preserve"><value>Interview completed</value></data>
+  <data name="Jobs.Audit.DecisionCancelled" xml:space="preserve"><value>Cancelled by final decision</value></data>
+  <data name="Jobs.InvalidOpportunity" xml:space="preserve"><value>Opportunity details are invalid.</value></data>
+  <data name="Jobs.InvalidFields" xml:space="preserve"><value>Check the title, subject, location, employment type and years of experience.</value></data>
+  <data name="Jobs.InactiveSubject" xml:space="preserve"><value>A draft can be published only with an active subject.</value></data>
+  <data name="Jobs.PlanLimit" xml:space="preserve"><value>The school plan does not allow another opportunity to be published.</value></data>
+  <data name="Jobs.NotAvailable" xml:space="preserve"><value>This opportunity is no longer accepting applications.</value></data>
+  <data name="Jobs.AlreadyApplied" xml:space="preserve"><value>You have already applied to this opportunity.</value></data>
+  <data name="Jobs.Stale" xml:space="preserve"><value>The record changed or this action is no longer available. Reload the page.</value></data>
+</root>

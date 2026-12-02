@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Login.Title" xml:space="preserve"><value>تسجيل الدخول · ORBIT</value></data>
+  <data name="Login.Badge" xml:space="preserve"><value>أكمل رحلتك</value></data>
+  <data name="Login.Discovery" xml:space="preserve"><value>اكتشافك</value></data>
+  <data name="Login.Hero" xml:space="preserve"><value>القادم بانتظارك.</value></data>
+  <data name="Login.HeroBody" xml:space="preserve"><value>عُد إلى عالمك التعليمي وواصل الاستكشاف والتعلّم.</value></data>
+  <data name="Login.Footer" xml:space="preserve"><value>تعلّم. علّم. اكتشف.</value></data>
+  <data name="Login.Welcome" xml:space="preserve"><value>مرحبًا بعودتك</value></data>
+  <data name="Login.Heading" xml:space="preserve"><value>تسجيل الدخول إلى حسابك</value></data>
+  <data name="Login.Continue" xml:space="preserve"><value>تابع من حيث توقفت.</value></data>
+  <data name="Login.StudentOnly" xml:space="preserve"><value>هذه الصفحة مخصّصة لحسابات الطلاب. سجّل الدخول بحساب طالب للمتابعة، وسنعيدك إليها مباشرة.</value></data>
+  <data name="Login.Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Login.Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Login.PasswordPlaceholder" xml:space="preserve"><value>أدخل كلمة المرور</value></data>
+  <data name="Login.ShowPassword" xml:space="preserve"><value>إظهار كلمة المرور</value></data>
+  <data name="Login.HidePassword" xml:space="preserve"><value>إخفاء كلمة المرور</value></data>
+  <data name="Login.Remember" xml:space="preserve"><value>تذكرني</value></data>
+  <data name="Login.Submit" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Login.Forgot" xml:space="preserve"><value>نسيت كلمة المرور؟</value></data>
+  <data name="Login.NewTo" xml:space="preserve"><value>جديد في ORBIT؟</value></data>
+  <data name="Login.Create" xml:space="preserve"><value>أنشئ حسابًا</value></data>
+  <data name="Login.InvalidCredentials" xml:space="preserve"><value>تعذر تسجيل الدخول. تحقق من البيانات وحاول مرة أخرى.</value></data>
+  <data name="Login.Unavailable" xml:space="preserve"><value>تسجيل الدخول غير متاح حاليًا.</value></data>
+  <data name="Login.InvalidInput" xml:space="preserve"><value>أدخل بريدًا إلكترونيًا وكلمة مرور صالحين.</value></data>
+  <data name="Common.BackHome" xml:space="preserve"><value>← العودة إلى الرئيسية</value></data>
+  <data name="Common.Home" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="Common.Login" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Common.Jobs" xml:space="preserve"><value>فرص التدريس</value></data>
+  <data name="Common.Pricing" xml:space="preserve"><value>الباقات</value></data>
+  <data name="Common.Navigation" xml:space="preserve"><value>التنقل الرئيسي</value></data>
+  <data name="Pricing.Title" xml:space="preserve"><value>ORBIT · الباقات</value></data>
+  <data name="Pricing.Heading" xml:space="preserve"><value>باقات ORBIT</value></data>
+  <data name="Pricing.Hero" xml:space="preserve"><value>باقة تناسب خطوتك الجاية</value></data>
+  <data name="Pricing.Intro" xml:space="preserve"><value>قارن المزايا والحدود الفعلية للمعلمين والمدارس. الأسعار والدفع غير متاحين حاليًا.</value></data>
+  <data name="Pricing.Select" xml:space="preserve"><value>اختر الباقة المناسبة</value></data>
+  <data name="Pricing.SelectBody" xml:space="preserve"><value>تُعرض الحدود والمزايا من كتالوج الاشتراكات المعتمد.</value></data>
+  <data name="Pricing.Teachers" xml:space="preserve"><value>باقات المعلمين</value></data>
+  <data name="Pricing.Schools" xml:space="preserve"><value>باقات المدارس</value></data>
+  <data name="Pricing.Free" xml:space="preserve"><value>مجانية</value></data>
+  <data name="Pricing.Pro" xml:space="preserve"><value>احترافية</value></data>
+  <data name="Pricing.Recommended" xml:space="preserve"><value>مقترحة لك</value></data>
+  <data name="Pricing.TeacherFree" xml:space="preserve"><value>معلم مجاني</value></data>
+  <data name="Pricing.TeacherPro" xml:space="preserve"><value>معلم احترافي</value></data>
+  <data name="Pricing.SchoolFree" xml:space="preserve"><value>مدرسة مجانية</value></data>
+  <data name="Pricing.SchoolPro" xml:space="preserve"><value>مدرسة احترافية</value></data>
+  <data name="Pricing.PriceSoon" xml:space="preserve"><value>الأسعار قريبًا</value></data>
+  <data name="Pricing.TeachersLimit" xml:space="preserve"><value>{0} معلمًا</value></data>
+  <data name="Pricing.StudentsLimit" xml:space="preserve"><value>{0} طالبًا</value></data>
+  <data name="Pricing.ClassesLimit" xml:space="preserve"><value>{0} صفوف</value></data>
+  <data name="Pricing.StudentsPerClass" xml:space="preserve"><value>{0} طالبًا في الصف</value></data>
+  <data name="Pricing.LearningLimits" xml:space="preserve"><value>{0} دروس · {1} مختبرات · {2} واجبات</value></data>
+  <data name="Pricing.JobsLimit" xml:space="preserve"><value>{0} فرص تدريس شهريًا</value></data>
+  <data name="Pricing.Publishing" xml:space="preserve"><value>النشر</value></data>
+  <data name="Pricing.Planning" xml:space="preserve"><value>التخطيط</value></data>
+  <data name="Pricing.BasicReports" xml:space="preserve"><value>التقارير الأساسية</value></data>
+  <data name="Pricing.AdvancedReports" xml:space="preserve"><value>التقارير المتقدمة</value></data>
+  <data name="Pricing.Productivity" xml:space="preserve"><value>أدوات الإنتاجية</value></data>
+  <data name="Pricing.Recruitment" xml:space="preserve"><value>التوظيف</value></data>
+  <data name="Pricing.SchoolStats" xml:space="preserve"><value>إحصاءات المدرسة</value></data>
+  <data name="Pricing.Usage" xml:space="preserve"><value>تفاصيل الباقة والاستخدام</value></data>
+  <data name="Pricing.Account" xml:space="preserve"><value>تفاصيل حسابي</value></data>
+  <data name="Pricing.SignIn" xml:space="preserve"><value>تسجيل الدخول للتفاصيل</value></data>
+  <data name="Pricing.Note" xml:space="preserve"><value>هذه الصفحة للمقارنة فقط. لا تجمع بيانات دفع ولا تفعّل اشتراكًا. يتطلب التفعيل صلاحية الحساب المناسبة.</value></data>
+  <data name="Jobs.Title" xml:space="preserve"><value>ORBIT · فرص التدريس</value></data>
+  <data name="Jobs.Heading" xml:space="preserve"><value>فرص التدريس</value></data>
+  <data name="Jobs.Kicker" xml:space="preserve"><value>خطوتك التعليمية القادمة</value></data>
+  <data name="Jobs.Hero" xml:space="preserve"><value>فرصتك التعليمية تبدأ هنا</value></data>
+  <data name="Jobs.HeroBody" xml:space="preserve"><value>اكتشف فرص التدريس المنشورة وتقدّم مباشرة إلى المدارس.</value></data>
+  <data name="Jobs.PublicNotice" xml:space="preserve"><value>الفرص المعروضة منشورة من مدارس معتمدة. التقديم متاح للمعلمين المؤهلين بعد تسجيل الدخول.</value></data>
+  <data name="Jobs.ManageNotice" xml:space="preserve"><value>هذه فرص مدرستك، بما فيها المسودات والفرص المغلقة. تدير النشر والتقديم من صفحة كل فرصة.</value></data>
+  <data name="Jobs.ManageSchool" xml:space="preserve"><value>إدارة المدرسة</value></data>
+  <data name="Jobs.Create" xml:space="preserve"><value>إنشاء فرصة</value></data>
+  <data name="Jobs.Meetings" xml:space="preserve"><value>المقابلات</value></data>
+  <data name="Jobs.Browse" xml:space="preserve"><value>تصفّح الفرص المتاحة</value></data>
+  <data name="Jobs.Find" xml:space="preserve"><value>ابحث عن فرصتك القادمة</value></data>
+  <data name="Jobs.Clear" xml:space="preserve"><value>مسح الفلاتر</value></data>
+  <data name="Jobs.SearchLabel" xml:space="preserve"><value>الوظيفة أو المدرسة</value></data>
+  <data name="Jobs.SearchPlaceholder" xml:space="preserve"><value>ابحث عن وظيفة أو مدرسة</value></data>
+  <data name="Jobs.Subject" xml:space="preserve"><value>التخصص</value></data>
+  <data name="Jobs.Location" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Jobs.LocationPlaceholder" xml:space="preserve"><value>المدينة أو المنطقة</value></data>
+  <data name="Jobs.Grade" xml:space="preserve"><value>الصف</value></data>
+  <data name="Jobs.MaxExperience" xml:space="preserve"><value>أقصى خبرة مطلوبة</value></data>
+  <data name="Jobs.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Jobs.Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Jobs.Count" xml:space="preserve"><value>الفرص في هذه الصفحة: {0}</value></data>
+  <data name="Jobs.MyApplications" xml:space="preserve"><value>طلباتي</value></data>
+  <data name="Jobs.Empty" xml:space="preserve"><value>لا توجد فرص مفتوحة مطابقة للبحث.</value></data>
+  <data name="Jobs.Employment" xml:space="preserve"><value>نوع التوظيف</value></data>
+  <data name="Jobs.Details" xml:space="preserve"><value>تفاصيل الوظيفة</value></data>
+  <data name="Jobs.Published" xml:space="preserve"><value>منشورة</value></data>
+  <data name="Jobs.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Jobs.Closed" xml:space="preserve"><value>مغلقة</value></data>
+  <data name="Jobs.FullTime" xml:space="preserve"><value>دوام كامل</value></data>
+  <data name="Jobs.PartTime" xml:space="preserve"><value>دوام جزئي</value></data>
+  <data name="Jobs.Contract" xml:space="preserve"><value>عقد</value></data>
+  <data name="Jobs.Previous" xml:space="preserve"><value>السابقة</value></data>
+  <data name="Jobs.Next" xml:space="preserve"><value>التالية</value></data>
+  <data name="Jobs.Pages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Jobs.RequiredExperience" xml:space="preserve"><value>سنوات الخبرة المطلوبة {0}</value></data>
+  <data name="Jobs.Skills" xml:space="preserve"><value>المهارات</value></data>
+  <data name="Jobs.Qualifications" xml:space="preserve"><value>المؤهلات</value></data>
+  <data name="Jobs.Edit" xml:space="preserve"><value>تعديل الفرصة</value></data>
+  <data name="Jobs.Publish" xml:space="preserve"><value>نشر المسودة المحفوظة</value></data>
+  <data name="Jobs.Close" xml:space="preserve"><value>إغلاق التقديم</value></data>
+  <data name="Jobs.Applications" xml:space="preserve"><value>طلبات التقديم</value></data>
+  <data name="Jobs.ViewApplication" xml:space="preserve"><value>عرض طلبي</value></data>
+  <data name="Jobs.Message" xml:space="preserve"><value>رسالة التقديم (اختيارية)</value></data>
+  <data name="Jobs.Consent" xml:space="preserve"><value>أوافق على مشاركة اسمي ومؤهلاتي وخبرتي وتخصصي مع هذه المدرسة لهذا الطلب.</value></data>
+  <data name="Jobs.Apply" xml:space="preserve"><value>إرسال الطلب</value></data>
+  <data name="Jobs.CompleteProfile" xml:space="preserve"><value>أكمل بيانات ملفك المهني للتقديم</value></data>
+  <data name="Jobs.SignInTeacher" xml:space="preserve"><value>سجّل الدخول بحساب معلّم للتقديم</value></data>
+  <data name="Jobs.InvalidApplication" xml:space="preserve"><value>أكمل الاسم والمؤهلات في ملفك المهني وأكّد مشاركة بيانات الطلب.</value></data>
+  <data name="Jobs.Form.Title" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Jobs.Form.SelectSubject" xml:space="preserve"><value>اختر التخصص</value></data>
+  <data name="Jobs.Form.MinimumExperience" xml:space="preserve"><value>الحد الأدنى لسنوات الخبرة</value></data>
+  <data name="Jobs.Form.Grades" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="Jobs.Form.RequiredSkills" xml:space="preserve"><value>المهارات المطلوبة</value></data>
+  <data name="Jobs.Form.RequiredQualifications" xml:space="preserve"><value>المؤهلات المطلوبة</value></data>
+  <data name="Jobs.Form.Description" xml:space="preserve"><value>المهام والمتطلبات الإضافية</value></data>
+  <data name="Jobs.Form.SaveDraft" xml:space="preserve"><value>حفظ المسودة</value></data>
+  <data name="Jobs.Form.SaveChanges" xml:space="preserve"><value>حفظ التعديلات</value></data>
+  <data name="Jobs.NoApplications" xml:space="preserve"><value>لا توجد طلبات.</value></data>
+  <data name="Jobs.AmmanTime" xml:space="preserve"><value>توقيت عمّان</value></data>
+  <data name="Jobs.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Jobs.Review" xml:space="preserve"><value>قيد المراجعة</value></data>
+  <data name="Jobs.Shortlisted" xml:space="preserve"><value>القائمة المختصرة</value></data>
+  <data name="Jobs.Accepted" xml:space="preserve"><value>مقبول</value></data>
+  <data name="Jobs.Rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Jobs.AuditHeading" xml:space="preserve"><value>سجل التغييرات</value></data>
+  <data name="Jobs.Before" xml:space="preserve"><value>سابقًا</value></data>
+  <data name="Jobs.After" xml:space="preserve"><value>بعد الحفظ</value></data>
+  <data name="Jobs.Audit.JobCreated" xml:space="preserve"><value>إنشاء الفرصة</value></data>
+  <data name="Jobs.Audit.JobEdited" xml:space="preserve"><value>تعديل الفرصة</value></data>
+  <data name="Jobs.Audit.JobPublished" xml:space="preserve"><value>نشر الفرصة</value></data>
+  <data name="Jobs.Audit.JobClosed" xml:space="preserve"><value>إغلاق الفرصة</value></data>
+  <data name="Jobs.Audit.Applied" xml:space="preserve"><value>إرسال الطلب</value></data>
+  <data name="Jobs.Audit.ApplicationStatus" xml:space="preserve"><value>تحديث الطلب</value></data>
+  <data name="Jobs.Audit.InterviewScheduled" xml:space="preserve"><value>جدولة المقابلة</value></data>
+  <data name="Jobs.Audit.InterviewRescheduled" xml:space="preserve"><value>إعادة الجدولة</value></data>
+  <data name="Jobs.Audit.InterviewCancelled" xml:space="preserve"><value>إلغاء المقابلة</value></data>
+  <data name="Jobs.Audit.InterviewCompleted" xml:space="preserve"><value>إكمال المقابلة</value></data>
+  <data name="Jobs.Audit.DecisionCancelled" xml:space="preserve"><value>إلغاء بقرار نهائي</value></data>
+  <data name="Jobs.InvalidOpportunity" xml:space="preserve"><value>بيانات الفرصة غير صالحة.</value></data>
+  <data name="Jobs.InvalidFields" xml:space="preserve"><value>تحقق من العنوان والتخصص والموقع ونوع التوظيف وسنوات الخبرة.</value></data>
+  <data name="Jobs.InactiveSubject" xml:space="preserve"><value>يمكن نشر مسودة بتخصص نشط فقط.</value></data>
+  <data name="Jobs.PlanLimit" xml:space="preserve"><value>لا تسمح باقة المدرسة بنشر فرصة جديدة.</value></data>
+  <data name="Jobs.NotAvailable" xml:space="preserve"><value>الفرصة غير متاحة للتقديم.</value></data>
+  <data name="Jobs.AlreadyApplied" xml:space="preserve"><value>سبق تقديم طلب لهذه الفرصة.</value></data>
+  <data name="Jobs.Stale" xml:space="preserve"><value>تغيّر السجل أو لم تعد العملية متاحة. أعد تحميل الصفحة.</value></data>
+</root>
