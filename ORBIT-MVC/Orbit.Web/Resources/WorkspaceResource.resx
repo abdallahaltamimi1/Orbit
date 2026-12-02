@@ -68,4 +68,22 @@
   <data name="Student.Dashboard.StartLesson" xml:space="preserve"><value>ابدأ الدرس</value></data>
   <data name="Student.Dashboard.AllDoneTitle" xml:space="preserve"><value>أنهيت كل الدروس المتاحة</value></data>
   <data name="Student.Dashboard.AllDoneText" xml:space="preserve"><value>راجع أي موضوع من قائمة الدروس.</value></data>
+  <data name="Settings.Title" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>خصص ORBIT بالطريقة اللي بتناسبك.</value></data>
+  <data name="Settings.Appearance" xml:space="preserve"><value>المظهر</value></data>
+  <data name="Settings.AppearanceText" xml:space="preserve"><value>اختر المظهر اللي بناسبك في جميع صفحات ORBIT.</value></data>
+  <data name="Settings.Light" xml:space="preserve"><value>فاتح</value></data>
+  <data name="Settings.Dark" xml:space="preserve"><value>داكن</value></data>
+  <data name="Settings.Auto" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Settings.LanguageText" xml:space="preserve"><value>اختر اللغة اللي بتفضل تستخدمها في ORBIT.</value></data>
+  <data name="Settings.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
+  <data name="Settings.Cancel" xml:space="preserve"><value>إلغاء التغييرات</value></data>
+  <data name="Settings.AppliedAfterSave" xml:space="preserve"><value>التغييرات بتتطبق بعد الحفظ.</value></data>
+  <data name="Settings.Saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
+  <data name="Settings.AccountLinks" xml:space="preserve"><value>الحساب والأمان</value></data>
+  <data name="Settings.EditProfile" xml:space="preserve"><value>تعديل الملف الشخصي</value></data>
+  <data name="Settings.ChangePassword" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
+  <data name="Settings.ChangeEmail" xml:space="preserve"><value>تغيير البريد الإلكتروني</value></data>
+  <data name="Settings.NotificationPreferences" xml:space="preserve"><value>تفضيلات الإشعارات</value></data>
 </root>

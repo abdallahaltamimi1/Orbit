@@ -1,0 +1,20 @@
+{
+  "Settings.Title": ["الإعدادات", "Settings"],
+  "Settings.Subtitle": ["خصص ORBIT بالطريقة اللي بتناسبك.", "Make ORBIT work the way you like."],
+  "Settings.Appearance": ["المظهر", "Appearance"],
+  "Settings.AppearanceText": ["اختر المظهر اللي بناسبك في جميع صفحات ORBIT.", "Choose the look you prefer across ORBIT."],
+  "Settings.Light": ["فاتح", "Light"],
+  "Settings.Dark": ["داكن", "Dark"],
+  "Settings.Auto": ["تلقائي", "Automatic"],
+  "Settings.Language": ["اللغة", "Language"],
+  "Settings.LanguageText": ["اختر اللغة اللي بتفضل تستخدمها في ORBIT.", "Choose the language you want to use in ORBIT."],
+  "Settings.Save": ["حفظ الإعدادات", "Save settings"],
+  "Settings.Cancel": ["إلغاء التغييرات", "Discard changes"],
+  "Settings.AppliedAfterSave": ["التغييرات بتتطبق بعد الحفظ.", "Changes apply after you save."],
+  "Settings.Saved": ["تم حفظ الإعدادات.", "Settings saved."],
+  "Settings.AccountLinks": ["الحساب والأمان", "Account and security"],
+  "Settings.EditProfile": ["تعديل الملف الشخصي", "Edit profile"],
+  "Settings.ChangePassword": ["تغيير كلمة المرور", "Change password"],
+  "Settings.ChangeEmail": ["تغيير البريد الإلكتروني", "Change e-mail"],
+  "Settings.NotificationPreferences": ["تفضيلات الإشعارات", "Notification preferences"]
+}

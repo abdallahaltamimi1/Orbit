@@ -68,4 +68,22 @@
   <data name="Student.Dashboard.StartLesson" xml:space="preserve"><value>Start lesson</value></data>
   <data name="Student.Dashboard.AllDoneTitle" xml:space="preserve"><value>You finished every available lesson</value></data>
   <data name="Student.Dashboard.AllDoneText" xml:space="preserve"><value>Review any topic from the lesson list.</value></data>
+  <data name="Settings.Title" xml:space="preserve"><value>Settings</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>Make ORBIT work the way you like.</value></data>
+  <data name="Settings.Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Settings.AppearanceText" xml:space="preserve"><value>Choose the look you prefer across ORBIT.</value></data>
+  <data name="Settings.Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Settings.Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Settings.Auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings.LanguageText" xml:space="preserve"><value>Choose the language you want to use in ORBIT.</value></data>
+  <data name="Settings.Save" xml:space="preserve"><value>Save settings</value></data>
+  <data name="Settings.Cancel" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="Settings.AppliedAfterSave" xml:space="preserve"><value>Changes apply after you save.</value></data>
+  <data name="Settings.Saved" xml:space="preserve"><value>Settings saved.</value></data>
+  <data name="Settings.AccountLinks" xml:space="preserve"><value>Account and security</value></data>
+  <data name="Settings.EditProfile" xml:space="preserve"><value>Edit profile</value></data>
+  <data name="Settings.ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="Settings.ChangeEmail" xml:space="preserve"><value>Change e-mail</value></data>
+  <data name="Settings.NotificationPreferences" xml:space="preserve"><value>Notification preferences</value></data>
 </root>

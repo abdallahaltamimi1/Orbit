@@ -1,19 +1,74 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
 @{
-    Layout = "~/Views/Account/_AccountLayout.cshtml";
-    ViewData["Title"] = "الإعدادات";
+    Layout = "_OrbitLayout";
+    ViewData["Shell"] = "full";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["BodyAttributes"] = " class=\"unified-settings\"";
+    ViewData["AssetBase"] = "/settings/settings.html";
+    var current = OrbitCulture.Code;
+    const string svg = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">";
 }
-<h1>الإعدادات</h1>
-<p><a href="/account">الحساب</a> · <a href="/account/edit">الملف الشخصي</a> · <a href="/account/change-password">كلمة المرور</a></p>
-<p><a href="/account/change-email">البريد الإلكتروني</a> · <a href="/account/notification-preferences">تفضيلات الإشعارات</a></p>
-<form id="appearance-settings">
-    <p><label>المظهر <select name="appearance">
-        <option value="auto">تلقائي</option><option value="light">فاتح</option><option value="dark">داكن</option>
-    </select></label></p>
-    <p><label>اللغة <select name="language">
-        <option value="ar">العربية</option><option value="en" lang="en">English</option>
-    </select></label></p>
-    <button type="submit">حفظ تفضيلات المتصفح</button>
-    <p role="status" id="appearance-status"></p>
-</form>
-<script src="/settings/account-appearance.js" defer></script>
-
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT · @L["Settings.Title"]</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/forms.css" />
+    <link rel="stylesheet" href="/settings/settings.css" />
+    <link rel="stylesheet" href="/shared/workspace-pages.css" />
+    <script src="/settings/settings-page.js" defer></script>
+}
+<div id="orbit-page" class="orbit-content" data-orbit-page="settings">
+    <main class="wrap">
+        <h1>@L["Settings.Title"]</h1>
+        <section class="settings-world" data-preview="light">
+            <header class="settings-welcome">
+                <div class="settings-title">
+                    <span class="setting-icon">@Html.Raw(svg)<path d="m9 3 1-2h4l1 2 3 2 2 1v4l-2 2v3l-2 2h-3l-2 2H7l-1-3-3-1v-4l2-2V6l2-2Z" /><circle cx="11" cy="10" r="3" /></svg></span>
+                    <div>
+                        <h2>@L["Settings.Title"]</h2>
+                        <p>@L["Settings.Subtitle"]</p>
+                    </div>
+                </div>
+                <img class="settings-mascot" src="/student-dashboard/assets/orbit-robot.png" width="270" height="270" alt="" />
+            </header>
+            <form id="settings-form" class="settings-sheet orbit-form" data-saved="@L["Settings.Saved"]" data-culture="@current" data-return="/settings/settings.html">
+                <fieldset>
+                    <legend><span class="setting-icon">@Html.Raw(svg)<path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 0-4 2 2 0 0 1 0-4h3a4 4 0 0 0 4-4c0-4-5-6-9-6Z" /><path d="M7 9h.01M10 6h.01M15 7h.01M6 13h.01" /></svg></span>@L["Settings.Appearance"]</legend>
+                    <p>@L["Settings.AppearanceText"]</p>
+                    <div class="setting-options appearance-options">
+                        <label class="setting-choice orbit-check"><input type="radio" name="appearance" value="light" /><span class="choice-art">@Html.Raw(svg)<circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" /></svg></span><strong>@L["Settings.Light"]</strong><span class="choice-indicator" aria-hidden="true"></span></label>
+                        <label class="setting-choice orbit-check"><input type="radio" name="appearance" value="dark" /><span class="choice-art">@Html.Raw(svg)<path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" /></svg></span><strong>@L["Settings.Dark"]</strong><span class="choice-indicator" aria-hidden="true"></span></label>
+                        <label class="setting-choice orbit-check"><input type="radio" name="appearance" value="auto" /><span class="choice-art">@Html.Raw(svg)<rect x="3" y="3" width="18" height="14" rx="2" /><path d="M8 21h8m-4-4v4" /></svg></span><strong>@L["Settings.Auto"]</strong><span class="choice-indicator" aria-hidden="true"></span></label>
+                    </div>
+                </fieldset>
+                <fieldset>
+                    <legend><span class="setting-icon">@Html.Raw(svg)<circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a18 18 0 0 1 0 18 18 18 0 0 1 0-18" /></svg></span>@L["Settings.Language"]</legend>
+                    <p>@L["Settings.LanguageText"]</p>
+                    <div class="setting-options language-options">
+                        <label class="setting-choice orbit-check"><input type="radio" name="lang" value="ar" checked="@(current == "ar")" /><span class="choice-art"><span class="language-mark" lang="ar">ع</span></span><strong lang="ar">العربية</strong><span class="choice-indicator" aria-hidden="true"></span></label>
+                        <label class="setting-choice orbit-check"><input type="radio" name="lang" value="en" checked="@(current == "en")" /><span class="choice-art"><span class="language-mark" lang="en">En</span></span><strong lang="en">English</strong><span class="choice-indicator" aria-hidden="true"></span></label>
+                    </div>
+                </fieldset>
+                <div class="settings-save">
+                    <button class="btn" type="submit">@L["Settings.Save"]</button>
+                    <button class="btn soft" type="button" id="cancel-settings">@L["Settings.Cancel"]</button>
+                    <span>@L["Settings.AppliedAfterSave"]</span>
+                </div>
+                <p id="status" role="status" aria-live="polite"></p>
+            </form>
+            <nav class="settings-links" aria-label="@L["Settings.AccountLinks"]">
+                <h3>@L["Settings.AccountLinks"]</h3>
+                <ul>
+                    <li><a href="/account/edit">@L["Settings.EditProfile"]</a></li>
+                    <li><a href="/account/change-password">@L["Settings.ChangePassword"]</a></li>
+                    <li><a href="/account/change-email">@L["Settings.ChangeEmail"]</a></li>
+                    <li><a href="/account/notification-preferences">@L["Settings.NotificationPreferences"]</a></li>
+                </ul>
+            </nav>
+        </section>
+    </main>
+</div>
