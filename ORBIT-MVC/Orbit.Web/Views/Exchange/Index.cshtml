@@ -23,7 +23,7 @@
         @if (Model.Images.TryGetValue(item.Id, out var imageId)) { <img class="book-photo" src="/exchange/@item.Id/images/@imageId" alt="@L["Exchange.PhotoAlt", item.Title]" loading="lazy" /> }
         <span class="pill">@L[item.Type == "sale" ? "Exchange.Sale" : "Exchange.Lend"]</span><h2>@item.Title</h2>
         <p>@item.Location · @L["Exchange.Copies", item.Quantity]</p>
-        <strong>@(item.Type == "sale" ? L["Exchange.Price", $"{item.Price:0.00}"].Value : L["Exchange.Days", item.LoanDays].Value)</strong>
+        <strong>@(item.Type == "sale" ? L["Exchange.Price", $"{item.Price:0.00}"].Value : L["Exchange.Days", item.LoanDays ?? 0].Value)</strong>
         <p>@L[item.OwnerId == Model.ActorId ? "Exchange.Mine1" : "Exchange.Other"]</p>
         <a class="btn soft" href="/exchange/@item.Id">@L["Exchange.Details"]</a>
     </article>
