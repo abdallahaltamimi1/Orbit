@@ -255,4 +255,15 @@
   <data name="Planner.HeroTitle" xml:space="preserve"><value>حصتك، وقتها، واستراتيجيتها.</value></data>
   <data name="Planner.Unavailable" xml:space="preserve"><value>يتعذر التحقق من صلاحية استخدام أدوات التحضير حاليًا.</value></data>
   <data name="Planner.Back" xml:space="preserve"><value>العودة إلى لوحة المعلم</value></data>
+  <data name="Planner.ListTitle" xml:space="preserve"><value>تحضير الدروس</value></data>
+  <data name="Planner.ListText" xml:space="preserve"><value>مسوداتك الخاصة وخططك الجاهزة.</value></data>
+  <data name="Planner.Templates" xml:space="preserve"><value>قوالبي</value></data>
+  <data name="Planner.New" xml:space="preserve"><value>تحضير جديد</value></data>
+  <data name="Planner.Empty" xml:space="preserve"><value>لا توجد تحضيرات محفوظة بعد.</value></data>
+  <data name="Planner.Start" xml:space="preserve"><value>ابدأ بتحضير درس</value></data>
+  <data name="Planner.Ready" xml:space="preserve"><value>جاهز</value></data>
+  <data name="Planner.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Planner.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Planner.Preview" xml:space="preserve"><value>معاينة</value></data>
+  <data name="Planner.SchemaUnavailable" xml:space="preserve"><value>حفظ تحضيرات الدروس غير متاح حتى تجهز قاعدة بيانات هذه الميزة.</value></data>
 </root>

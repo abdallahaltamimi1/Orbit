@@ -1002,5 +1002,49 @@
   "Planner.Back": [
     "العودة إلى لوحة المعلم",
     "Back to teacher dashboard"
+  ],
+  "Planner.ListTitle": [
+    "تحضير الدروس",
+    "Lesson planning"
+  ],
+  "Planner.ListText": [
+    "مسوداتك الخاصة وخططك الجاهزة.",
+    "Your private drafts and ready plans."
+  ],
+  "Planner.Templates": [
+    "قوالبي",
+    "My templates"
+  ],
+  "Planner.New": [
+    "تحضير جديد",
+    "New lesson plan"
+  ],
+  "Planner.Empty": [
+    "لا توجد تحضيرات محفوظة بعد.",
+    "No saved lesson plans yet."
+  ],
+  "Planner.Start": [
+    "ابدأ بتحضير درس",
+    "Start a lesson plan"
+  ],
+  "Planner.Ready": [
+    "جاهز",
+    "Ready"
+  ],
+  "Planner.Draft": [
+    "مسودة",
+    "Draft"
+  ],
+  "Planner.Edit": [
+    "تعديل",
+    "Edit"
+  ],
+  "Planner.Preview": [
+    "معاينة",
+    "Preview"
+  ],
+  "Planner.SchemaUnavailable": [
+    "حفظ تحضيرات الدروس غير متاح حتى تجهز قاعدة بيانات هذه الميزة.",
+    "Saving lesson plans is unavailable until this feature's database is ready."
   ]
 }

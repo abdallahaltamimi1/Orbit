@@ -1,11 +1,14 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
 @{
     Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
-    ViewData["Title"] = "تحضير الدروس";
+    ViewData["Title"] = L["Planner.ListTitle"].Value;
     ViewData["Page"] = "lesson-planner";
 }
 @section WorkspaceHead { <link rel="stylesheet" href="/lesson-planner/lesson-planner.css" /> }
 <section class="hero planner-hero">
-    <h1>حصتك، وقتها، واستراتيجيتها.</h1>
-    <p role="status">حفظ تحضيرات الدروس غير متاح حتى تجهز قاعدة بيانات هذه الميزة.</p>
-    <a class="btn soft" href="/teacher-dashboard/teacher-dashboard.html">العودة إلى لوحة المعلم</a>
+    <h1>@L["Planner.HeroTitle"]</h1>
+    <p role="status">@L["Planner.SchemaUnavailable"]</p>
+    <a class="btn soft" href="/teacher-dashboard/teacher-dashboard.html">@L["Planner.Back"]</a>
 </section>

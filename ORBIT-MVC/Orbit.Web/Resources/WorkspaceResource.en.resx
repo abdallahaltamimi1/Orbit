@@ -255,4 +255,15 @@
   <data name="Planner.HeroTitle" xml:space="preserve"><value>Your lesson, its timing and its strategy.</value></data>
   <data name="Planner.Unavailable" xml:space="preserve"><value>Planning tools cannot be verified for your plan right now.</value></data>
   <data name="Planner.Back" xml:space="preserve"><value>Back to teacher dashboard</value></data>
+  <data name="Planner.ListTitle" xml:space="preserve"><value>Lesson planning</value></data>
+  <data name="Planner.ListText" xml:space="preserve"><value>Your private drafts and ready plans.</value></data>
+  <data name="Planner.Templates" xml:space="preserve"><value>My templates</value></data>
+  <data name="Planner.New" xml:space="preserve"><value>New lesson plan</value></data>
+  <data name="Planner.Empty" xml:space="preserve"><value>No saved lesson plans yet.</value></data>
+  <data name="Planner.Start" xml:space="preserve"><value>Start a lesson plan</value></data>
+  <data name="Planner.Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Planner.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Planner.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Planner.Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Planner.SchemaUnavailable" xml:space="preserve"><value>Saving lesson plans is unavailable until this feature's database is ready.</value></data>
 </root>
