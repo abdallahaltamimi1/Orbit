@@ -12,9 +12,11 @@ public static class OrbitAuthentication
     public const string DevelopmentAdminEmail = "orbit-dev-admin@example.test";
     public const string AreaMigrationTestDatabaseName = "ORBIT_AreaMigration_Test";
     public const string FinalVerificationDatabaseName = "ORBIT_FinalVerification_20261202";
+    public const string Phase5RegistrationDatabaseName = "ORBIT_Phase5_Registration_20261202";
     // Set only after the dedicated local instance and its restricted identity are verified.
     private const string ApprovedAreaMigrationTestSqlInstance = @"(localdb)\ORBIT_AreaMigration_Test";
     private const string DedicatedFinalVerificationSqlInstance = @"(localdb)\ORBIT_FunctionalVerification_20261202";
+    private const string DedicatedPhase5SqlInstance = @"(localdb)\ORBIT_Phase5_Registration_20261202";
 
     public static void AddOrbitAuthentication(this WebApplicationBuilder builder)
     {
@@ -31,13 +33,16 @@ public static class OrbitAuthentication
         {
             if (database is not null ||
                 !(string.Equals(testDatabase, AreaMigrationTestDatabaseName, StringComparison.Ordinal) ||
-                  string.Equals(testDatabase, FinalVerificationDatabaseName, StringComparison.Ordinal)) ||
+                  string.Equals(testDatabase, FinalVerificationDatabaseName, StringComparison.Ordinal) ||
+                  string.Equals(testDatabase, Phase5RegistrationDatabaseName, StringComparison.Ordinal)) ||
                 string.IsNullOrWhiteSpace(testInstance) ||
                 !testInstance.StartsWith(@"(localdb)\", StringComparison.OrdinalIgnoreCase) ||
                 !(string.Equals(testDatabase, AreaMigrationTestDatabaseName, StringComparison.Ordinal) &&
                   string.Equals(testInstance, ApprovedAreaMigrationTestSqlInstance, StringComparison.OrdinalIgnoreCase) ||
                   string.Equals(testDatabase, FinalVerificationDatabaseName, StringComparison.Ordinal) &&
-                  string.Equals(testInstance, DedicatedFinalVerificationSqlInstance, StringComparison.OrdinalIgnoreCase)))
+                  string.Equals(testInstance, DedicatedFinalVerificationSqlInstance, StringComparison.OrdinalIgnoreCase) ||
+                  string.Equals(testDatabase, Phase5RegistrationDatabaseName, StringComparison.Ordinal) &&
+                  string.Equals(testInstance, DedicatedPhase5SqlInstance, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidOperationException("An explicitly approved local AreaMigrationTest SQL instance and exact test database are required.");
         }
         else if (database is not null && (!builder.Environment.IsDevelopment() ||

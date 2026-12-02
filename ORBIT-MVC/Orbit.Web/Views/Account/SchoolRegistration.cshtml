@@ -1,4 +1,7 @@
 @model Orbit.Web.Controllers.AccountController.RegisterInput
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<RegistrationResource> L
 @{
     Layout = "_OrbitLayout";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
@@ -7,40 +10,68 @@
 @section Head {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ORBIT Recruitment</title>
+    <title>@L["SchoolRegistration.Title"]</title>
     <script src="/shared/public-appearance.js"></script>
     <link rel="stylesheet" href="/shared/tokens.css" />
     <link rel="stylesheet" href="/shared/title-orbit.css" />
-    <script src="/shared/title-orbit.js"></script>
-    <link rel="stylesheet" href="school-registration.css" />
+    <link rel="stylesheet" href="/school-registration/school-registration.css" />
     <link rel="stylesheet" href="/shared/auth.css" />
     <link rel="stylesheet" href="/shared/forms.css" />
     <link rel="stylesheet" href="/shared/ui-improvements.css" />
-    <script src="/shared/ui-improvements.js" defer></script>
     <link rel="stylesheet" href="/shared/final-polish.css" />
     <link rel="stylesheet" href="/shared/role-themes.css" />
+    <link rel="stylesheet" href="/school-registration/phase5.css" />
+    <script src="/shared/language-control.js" defer></script>
+    <script src="/school-registration/school-registration-mvc.js" defer></script>
 }
 <div id="orbit-page" class="orbit-content" data-orbit-page="school-registration">
     <div id="app">
-        <header class="bar"><a class="logo" href="/">◉ ORBIT</a><nav><a href="/">الرئيسية</a><a href="/school-login/school-login.html">دخول المدرسة</a></nav></header>
+        <header class="bar"><a class="logo" href="/hompage/hompage.html">◉ ORBIT</a><nav><a href="/hompage/hompage.html">@L["Registration.Home"]</a><a href="/school-login/school-login.html">@L["SchoolRegistration.Login"]</a></nav></header>
         <main class="wrap">
-            <span class="eyebrow">ORBIT / استكشف · افهم</span>
-            <h1>تسجيل مدرستك</h1>
+            <span class="eyebrow">@L["Registration.Eyebrow"]</span>
+            <h1>@L["SchoolRegistration.Heading"]</h1>
             <div class="register-wrap">
-                <section class="hero"><h2>ابحث عن معلمك الملهم القادم.</h2><p>أنشئ حساب مدرسة ومساحة خاصة للتوظيف.</p></section>
-                <section class="card">
-                    <form id="school-register-form" action="/school-registration/school-registration.html" method="post">
+                <section class="hero"><h2>@L["SchoolRegistration.Hero"]</h2><p>@L["SchoolRegistration.HeroBody"]</p></section>
+                <section class="card phase5-school-card" aria-labelledby="school-form-title">
+                    <h2 id="school-form-title">@L["SchoolRegistration.Heading"]</h2>
+                    <ol class="phase5-steps" aria-label="@L["SchoolRegistration.Heading"]">
+                        <li data-step-indicator="1" aria-current="step"><span>1</span>@L["SchoolRegistration.Step1"]</li>
+                        <li data-step-indicator="2"><span>2</span>@L["SchoolRegistration.Step2"]</li>
+                        <li data-step-indicator="3"><span>3</span>@L["SchoolRegistration.Step3"]</li>
+                        <li data-step-indicator="4"><span>4</span>@L["SchoolRegistration.Step4"]</li>
+                    </ol>
+                    <form id="school-register-form" action="/school-registration/school-registration.html" method="post" enctype="multipart/form-data" novalidate
+                          data-required="@L["SchoolRegistration.Required"]" data-password-mismatch="@L["SchoolRegistration.PasswordMismatch"]"
+                          data-logo-invalid="@L["SchoolRegistration.LogoClientInvalid"]" data-no-logo="@L["SchoolRegistration.NoLogo"]">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="Role" value="School" />
-                        <div class="form-grid">
-                            <label>اسم المدرسة<input asp-for="Name" required autocomplete="organization" /></label>
-                            <partial name="_RegistrationCredentials" model="Model" />
-                            <partial name="_RegistrationSchoolFields" model="Model" />
-                        </div>
-                        <div class="error" asp-validation-summary="All" role="status"></div>
-                        <button class="btn" type="submit">إنشاء حساب المدرسة</button>
+                        <div class="error" asp-validation-summary="All" role="alert"></div>
+                        <p id="wizard-error" class="error" role="alert" hidden></p>
+                        <fieldset class="wizard-step" data-step="1"><legend>@L["SchoolRegistration.Step1Title"]</legend><div class="form-grid">
+                            <label>@L["SchoolRegistration.SchoolName"]<input asp-for="Name" required autocomplete="organization" maxlength="160" /></label>
+                            <label>@L["Registration.SchoolType"]<select asp-for="SchoolType" required><option value="">@L["Registration.SchoolType"]</option><option value="Private">@L["Registration.Private"]</option><option value="Public">@L["Registration.Public"]</option><option value="International">@L["Registration.International"]</option></select></label>
+                            <label>@L["Registration.Location"]<input asp-for="Location" required maxlength="200" /></label>
+                        </div></fieldset>
+                        <fieldset class="wizard-step" data-step="2" hidden><legend>@L["SchoolRegistration.Step2Title"]</legend><div class="form-grid">
+                            <label>@L["Registration.Levels"]<input asp-for="Levels" required maxlength="1000" /></label>
+                            <label>@L["Registration.Contact"]<input asp-for="Contact" required maxlength="200" /></label>
+                            <label>@L["Registration.Website"]<input asp-for="Website" type="url" maxlength="2000" placeholder="https://" /></label>
+                            <label class="phase5-wide">@L["Registration.Description"]<textarea asp-for="Description" maxlength="4000" rows="3"></textarea></label>
+                            <label class="phase5-wide">@L["SchoolRegistration.Logo"]<input asp-for="Logo" type="file" accept="image/png,image/jpeg,image/webp" /><small>@L["SchoolRegistration.LogoHint"]</small></label>
+                        </div><div class="phase5-logo-preview"><img id="school-logo-preview" alt="@L["SchoolRegistration.Logo"]" hidden /><span id="school-logo-name">@L["SchoolRegistration.NoLogo"]</span></div></fieldset>
+                        <fieldset class="wizard-step" data-step="3" hidden><legend>@L["SchoolRegistration.Step3Title"]</legend><div class="form-grid"><partial name="_RegistrationCredentials" model="Model" /></div></fieldset>
+                        <fieldset class="wizard-step" data-step="4" hidden><legend>@L["SchoolRegistration.Step4Title"]</legend><dl class="phase5-review">
+                            <div><dt>@L["SchoolRegistration.ReviewName"]</dt><dd data-review="Name"></dd></div>
+                            <div><dt>@L["SchoolRegistration.ReviewType"]</dt><dd data-review="SchoolType"></dd></div>
+                            <div><dt>@L["SchoolRegistration.ReviewLocation"]</dt><dd data-review="Location"></dd></div>
+                            <div><dt>@L["SchoolRegistration.ReviewLevels"]</dt><dd data-review="Levels"></dd></div>
+                            <div><dt>@L["SchoolRegistration.ReviewContact"]</dt><dd data-review="Contact"></dd></div>
+                            <div><dt>@L["SchoolRegistration.ReviewEmail"]</dt><dd data-review="Email"></dd></div>
+                            <div><dt>@L["SchoolRegistration.ReviewLogo"]</dt><dd data-review="Logo"></dd></div>
+                        </dl></fieldset>
+                        <div class="phase5-wizard-actions"><button class="btn soft" id="wizard-back" type="button" hidden>@L["SchoolRegistration.Back"]</button><button class="btn" id="wizard-next" type="button">@L["SchoolRegistration.Next"]</button><button class="btn" id="wizard-submit" type="submit" hidden>@L["SchoolRegistration.Submit"]</button></div>
                     </form>
-                    <p>مسجلة مسبقًا؟ <a class="btn soft" href="/school-login/school-login.html">دخول المدرسة</a></p>
+                    <p>@L["SchoolRegistration.Already"] <a class="btn soft" href="/school-login/school-login.html">@L["SchoolRegistration.Login"]</a></p>
                 </section>
             </div>
         </main>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Registration.Title" xml:space="preserve"><value>أنشئ حسابك · ORBIT</value></data>
+  <data name="Registration.Eyebrow" xml:space="preserve"><value>ORBIT / استكشف · افهم</value></data>
+  <data name="Registration.Heading" xml:space="preserve"><value>أنشئ حسابك</value></data>
+  <data name="Registration.StoryHeading" xml:space="preserve"><value>مساحة لاكتشافك الجاي.</value></data>
+  <data name="Registration.StoryBody" xml:space="preserve"><value>تعلّم بفضول، علّم بهدف، ووصل للناس المناسبين.</value></data>
+  <data name="Registration.StoryStudent" xml:space="preserve"><value>طالب · رحلة تعلّم وتجارب</value></data>
+  <data name="Registration.StoryTeacher" xml:space="preserve"><value>معلم · دروسك وحضورك المهني</value></data>
+  <data name="Registration.StorySchool" xml:space="preserve"><value>مدرسة · فريقك التعليمي القادم</value></data>
+  <data name="Registration.EnterUniverse" xml:space="preserve"><value>ادخل عالمك التعليمي</value></data>
+  <data name="Registration.Role" xml:space="preserve"><value>نوع الحساب</value></data>
+  <data name="Registration.Student" xml:space="preserve"><value>طالب</value></data>
+  <data name="Registration.Teacher" xml:space="preserve"><value>معلم</value></data>
+  <data name="Registration.School" xml:space="preserve"><value>مدرسة</value></data>
+  <data name="Registration.Name" xml:space="preserve"><value>الاسم الكامل / اسم المدرسة</value></data>
+  <data name="Registration.Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Registration.Password" xml:space="preserve"><value>كلمة المرور · 10 أحرف على الأقل</value></data>
+  <data name="Registration.ConfirmPassword" xml:space="preserve"><value>تأكيد كلمة المرور</value></data>
+  <data name="Registration.Subject" xml:space="preserve"><value>تخصص التدريس</value></data>
+  <data name="Registration.ChooseSubject" xml:space="preserve"><value>اختر من التخصصات المتاحة</value></data>
+  <data name="Registration.Qualification" xml:space="preserve"><value>المؤهلات</value></data>
+  <data name="Registration.Experience" xml:space="preserve"><value>سنوات الخبرة</value></data>
+  <data name="Registration.City" xml:space="preserve"><value>المدينة</value></data>
+  <data name="Registration.SchoolType" xml:space="preserve"><value>نوع المدرسة</value></data>
+  <data name="Registration.Private" xml:space="preserve"><value>خاصة</value></data>
+  <data name="Registration.Public" xml:space="preserve"><value>حكومية</value></data>
+  <data name="Registration.International" xml:space="preserve"><value>دولية</value></data>
+  <data name="Registration.Location" xml:space="preserve"><value>موقع المدرسة</value></data>
+  <data name="Registration.Levels" xml:space="preserve"><value>المراحل التعليمية، مفصولة بفواصل</value></data>
+  <data name="Registration.Contact" xml:space="preserve"><value>معلومات التواصل العامة</value></data>
+  <data name="Registration.Website" xml:space="preserve"><value>الموقع الإلكتروني (HTTPS اختياري)</value></data>
+  <data name="Registration.Description" xml:space="preserve"><value>نبذة عن المدرسة</value></data>
+  <data name="Registration.Submit" xml:space="preserve"><value>إنشاء الحساب</value></data>
+  <data name="Registration.HaveAccount" xml:space="preserve"><value>عندك حساب؟</value></data>
+  <data name="Registration.SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Registration.Home" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="Registration.BackHome" xml:space="preserve"><value>← العودة إلى الرئيسية</value></data>
+  <data name="Registration.Unavailable" xml:space="preserve"><value>إنشاء الحساب غير متاح حاليًا.</value></data>
+  <data name="Registration.EmailUnavailable" xml:space="preserve"><value>هذا البريد الإلكتروني غير متاح للتسجيل.</value></data>
+  <data name="Registration.InvalidRole" xml:space="preserve"><value>نوع الحساب غير صالح.</value></data>
+  <data name="Registration.NameRequired" xml:space="preserve"><value>الاسم مطلوب.</value></data>
+  <data name="Registration.SchoolFieldsRequired" xml:space="preserve"><value>بيانات المدرسة مطلوبة.</value></data>
+  <data name="Registration.InvalidLevels" xml:space="preserve"><value>أدخل المراحل التعليمية مفصولة بفواصل.</value></data>
+  <data name="Registration.WebsiteInvalid" xml:space="preserve"><value>استخدم رابط HTTPS صالحًا للموقع الإلكتروني.</value></data>
+  <data name="Registration.InvalidInput" xml:space="preserve"><value>راجع الحقول المطلوبة وحاول مرة أخرى.</value></data>
+  <data name="Registration.SubjectUnavailable" xml:space="preserve"><value>اختر تخصصًا متاحًا.</value></data>
+  <data name="Registration.EmailExists" xml:space="preserve"><value>البريد الإلكتروني مسجل بالفعل.</value></data>
+  <data name="Registration.CouldNotCreate" xml:space="preserve"><value>تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.</value></data>
+  <data name="Registration.LogoInvalid" xml:space="preserve"><value>اختر شعار PNG أو JPEG أو WebP صالحًا بحجم لا يتجاوز 5 ميغابايت.</value></data>
+  <data name="SchoolRegistration.Title" xml:space="preserve"><value>تسجيل المدرسة · ORBIT</value></data>
+  <data name="SchoolRegistration.Heading" xml:space="preserve"><value>تسجيل مدرستك</value></data>
+  <data name="SchoolRegistration.Hero" xml:space="preserve"><value>ابحث عن معلمك الملهم القادم.</value></data>
+  <data name="SchoolRegistration.HeroBody" xml:space="preserve"><value>أنشئ حساب مدرسة ومساحة خاصة للتوظيف.</value></data>
+  <data name="SchoolRegistration.Step1" xml:space="preserve"><value>المدرسة</value></data>
+  <data name="SchoolRegistration.Step2" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="SchoolRegistration.Step3" xml:space="preserve"><value>الحساب</value></data>
+  <data name="SchoolRegistration.Step4" xml:space="preserve"><value>المراجعة</value></data>
+  <data name="SchoolRegistration.Step1Title" xml:space="preserve"><value>عرّفنا بمدرستك</value></data>
+  <data name="SchoolRegistration.Step2Title" xml:space="preserve"><value>التفاصيل والشعار</value></data>
+  <data name="SchoolRegistration.Step3Title" xml:space="preserve"><value>بيانات الحساب</value></data>
+  <data name="SchoolRegistration.Step4Title" xml:space="preserve"><value>راجع البيانات قبل الإرسال</value></data>
+  <data name="SchoolRegistration.SchoolName" xml:space="preserve"><value>اسم المدرسة</value></data>
+  <data name="SchoolRegistration.Logo" xml:space="preserve"><value>شعار المدرسة (اختياري)</value></data>
+  <data name="SchoolRegistration.LogoHint" xml:space="preserve"><value>PNG أو JPEG أو WebP، بحد أقصى 5 ميغابايت.</value></data>
+  <data name="SchoolRegistration.NoLogo" xml:space="preserve"><value>لم يُحدّد شعار</value></data>
+  <data name="SchoolRegistration.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="SchoolRegistration.Back" xml:space="preserve"><value>السابق</value></data>
+  <data name="SchoolRegistration.Review" xml:space="preserve"><value>راجع البيانات</value></data>
+  <data name="SchoolRegistration.Submit" xml:space="preserve"><value>إنشاء حساب المدرسة</value></data>
+  <data name="SchoolRegistration.Already" xml:space="preserve"><value>مسجلة مسبقًا؟</value></data>
+  <data name="SchoolRegistration.Login" xml:space="preserve"><value>دخول المدرسة</value></data>
+  <data name="SchoolRegistration.ReviewName" xml:space="preserve"><value>اسم المدرسة</value></data>
+  <data name="SchoolRegistration.ReviewType" xml:space="preserve"><value>نوع المدرسة</value></data>
+  <data name="SchoolRegistration.ReviewLocation" xml:space="preserve"><value>الموقع</value></data>
+  <data name="SchoolRegistration.ReviewLevels" xml:space="preserve"><value>المراحل التعليمية</value></data>
+  <data name="SchoolRegistration.ReviewContact" xml:space="preserve"><value>التواصل العام</value></data>
+  <data name="SchoolRegistration.ReviewEmail" xml:space="preserve"><value>بريد الحساب</value></data>
+  <data name="SchoolRegistration.ReviewLogo" xml:space="preserve"><value>الشعار</value></data>
+  <data name="SchoolRegistration.Required" xml:space="preserve"><value>أكمل الحقول المطلوبة قبل المتابعة.</value></data>
+  <data name="SchoolRegistration.PasswordMismatch" xml:space="preserve"><value>كلمتا المرور غير متطابقتين.</value></data>
+  <data name="SchoolRegistration.LogoClientInvalid" xml:space="preserve"><value>اختر شعار PNG أو JPEG أو WebP بحجم لا يتجاوز 5 ميغابايت.</value></data>
+  <data name="SchoolLogin.Title" xml:space="preserve"><value>دخول المدرسة · ORBIT</value></data>
+  <data name="SchoolLogin.Badge" xml:space="preserve"><value>أكمل رحلتك</value></data>
+  <data name="SchoolLogin.Discovery" xml:space="preserve"><value>اكتشافك</value></data>
+  <data name="SchoolLogin.Hero" xml:space="preserve"><value>القادم بانتظارك.</value></data>
+  <data name="SchoolLogin.HeroBody" xml:space="preserve"><value>عُد إلى عالمك التعليمي وواصل الاستكشاف والتدريس والتطور.</value></data>
+  <data name="SchoolLogin.Footer" xml:space="preserve"><value>تعلّم. علّم. اكتشف.</value></data>
+  <data name="SchoolLogin.Welcome" xml:space="preserve"><value>أهلًا بعودتك</value></data>
+  <data name="SchoolLogin.Heading" xml:space="preserve"><value>تسجيل دخول المدرسة</value></data>
+  <data name="SchoolLogin.Continue" xml:space="preserve"><value>تابع من حيث توقفت.</value></data>
+  <data name="SchoolLogin.NewSchool" xml:space="preserve"><value>مدرسة جديدة؟</value></data>
+  <data name="SchoolLogin.Register" xml:space="preserve"><value>سجّل مدرستك</value></data>
+</root>

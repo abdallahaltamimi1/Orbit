@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Orbit.Web.Data;
+using Orbit.Web.Models;
 using Orbit.Web.Resources;
 
 namespace Orbit.Web.Controllers;
@@ -17,7 +18,8 @@ public sealed partial class AccountController(
     UserManager<OrbitUser> users,
     RoleManager<IdentityRole<Guid>> roles,
     SignInManager<OrbitUser> signIn, ISecurityMail securityMail, NotificationWriter notifications,
-    IStringLocalizer<PublicPagesResource> publicText) : Controller
+    IStringLocalizer<PublicPagesResource> publicText, IStringLocalizer<RegistrationResource> registrationText,
+    IWebHostEnvironment environment) : Controller
 {
     private bool HasDatabaseProvider => databaseOptions.Extensions.Any(extension => extension.Info.IsDatabaseProvider);
 
@@ -94,6 +96,7 @@ public sealed partial class AccountController(
     });
 
     [HttpPost("/register"), HttpPost("/registration/registration.html"), HttpPost("/school-registration/school-registration.html")]
+    [RequestSizeLimit(6 * 1024 * 1024)]
     public async Task<IActionResult> Register(RegisterInput input, CancellationToken cancellationToken)
     {
         input.Role = input.Role switch
@@ -108,31 +111,52 @@ public sealed partial class AccountController(
         {
             if (Request.Path.Equals("/register")) return StatusCode(503);
             Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-            ModelState.AddModelError("", "إنشاء الحساب غير متاح حاليًا.");
+            ModelState.AddModelError("", registrationText["Registration.Unavailable"]);
             return await RegistrationView(input);
         }
         var email = input.Email?.Trim();
         if (string.Equals(email, OrbitAuthentication.DevelopmentAdminEmail, StringComparison.OrdinalIgnoreCase))
-            ModelState.AddModelError(nameof(input.Email), "هذا البريد الإلكتروني غير متاح للتسجيل.");
-        if (input.Role is not ("Student" or "Teacher" or "School")) ModelState.AddModelError(nameof(input.Role), "نوع الحساب غير صالح.");
-        if (string.IsNullOrWhiteSpace(input.Name)) ModelState.AddModelError(nameof(input.Name), "الاسم مطلوب.");
+            ModelState.AddModelError(nameof(input.Email), registrationText["Registration.EmailUnavailable"]);
+        if (input.Role is not ("Student" or "Teacher" or "School")) ModelState.AddModelError(nameof(input.Role), registrationText["Registration.InvalidRole"]);
+        if (string.IsNullOrWhiteSpace(input.Name)) ModelState.AddModelError(nameof(input.Name), registrationText["Registration.NameRequired"]);
         if (input.Role == "School" && (string.IsNullOrWhiteSpace(input.Location) || string.IsNullOrWhiteSpace(input.Contact) ||
             input.SchoolType is not ("Private" or "Public" or "International")))
-            ModelState.AddModelError("", "بيانات المدرسة مطلوبة.");
+            ModelState.AddModelError("", registrationText["Registration.SchoolFieldsRequired"]);
         var levels = (input.Levels ?? "").Split([',', '،'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Select(level => level.Normalize(System.Text.NormalizationForm.FormKC).ToLowerInvariant()).Distinct().ToArray();
         if (input.Role == "School" && (levels.Length == 0 || levels.Length > 20 || levels.Any(level => level.Length > 40)))
-            ModelState.AddModelError(nameof(input.Levels), "أدخل المراحل التعليمية مفصولة بفواصل.");
-        if (!ModelState.IsValid) return await RegistrationView(input);
+            ModelState.AddModelError(nameof(input.Levels), registrationText["Registration.InvalidLevels"]);
+        if (input.Role == "School" && !string.IsNullOrWhiteSpace(input.Website) &&
+            (!Uri.TryCreate(input.Website, UriKind.Absolute, out var website) || website.Scheme != Uri.UriSchemeHttps))
+            ModelState.AddModelError(nameof(input.Website), registrationText["Registration.WebsiteInvalid"]);
+        SubmissionAttachment? logo = null;
+        var invalidLogo = false;
+        if (input.Logo is { Length: > 0 })
+        {
+            logo = input.Role == "School"
+                ? await SubmissionUploads.Read(input.Logo, new SubmissionUploadLimits { FileBytes = 5 * 1024 * 1024 }, cancellationToken)
+                : null;
+            invalidLogo = logo is null || logo.ContentType is not ("image/png" or "image/jpeg" or "image/webp");
+            if (invalidLogo) ModelState.AddModelError(nameof(input.Logo), registrationText["Registration.LogoInvalid"]);
+        }
+        if (!ModelState.IsValid)
+        {
+            ModelState.Clear();
+            ModelState.AddModelError("", registrationText["Registration.InvalidInput"]);
+            if (invalidLogo) ModelState.AddModelError(nameof(input.Logo), registrationText["Registration.LogoInvalid"]);
+            return await RegistrationView(input);
+        }
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var user = new OrbitUser { Id = Guid.NewGuid(), Email = email, UserName = email, DisplayName = input.Name.Trim() };
+        string? logoPath = null;
+        var committed = false;
         try
         {
             if (input.Role == "Teacher" && input.SubjectId is Guid subjectId &&
                 !await db.Database.SqlQuery<int>($"SELECT 1 AS [Value] FROM dbo.SubjectCatalog WHERE Id = {subjectId} AND IsActive = 1").AnyAsync(cancellationToken))
             {
-                ModelState.AddModelError(nameof(input.SubjectId), "اختر تخصصًا متاحًا.");
+                ModelState.AddModelError(nameof(input.SubjectId), registrationText["Registration.SubjectUnavailable"]);
                 return await RegistrationView(input);
             }
             if (!await roles.RoleExistsAsync(input.Role))
@@ -160,25 +184,34 @@ public sealed partial class AccountController(
                     NormalizedName = user.DisplayName.ToUpperInvariant(),
                     Type = input.SchoolType!,
                     Location = input.Location!.Trim(),
-                    Contact = input.Contact!.Trim()
+                    Contact = input.Contact!.Trim(),
+                    Website = Clean(input.Website),
+                    Description = Clean(input.Description)
                 };
                 db.Add(school);
                 db.Add(new SchoolMembership { SchoolId = school.Id, UserId = user.Id, MembershipRole = "Manager" });
                 db.Add(new SchoolRegistrationReview { SchoolId = school.Id, RequestedById = user.Id });
                 db.AddRange(levels.Select(level => new SchoolLevel { SchoolId = school.Id, LevelCode = level }));
                 await db.SaveChangesAsync(cancellationToken);
+                if (logo is not null) logoPath = await SchoolLogoStorage.StoreAsync(environment, school.Id, logo, cancellationToken);
             }
             await transaction.CommitAsync(cancellationToken);
+            committed = true;
         }
         catch (IdentityRejectedException error)
         {
-            foreach (var item in error.Result.Errors) ModelState.AddModelError("", item.Description);
+            ModelState.AddModelError("", error.Result.Errors.Any(item => item.Code is "DuplicateEmail" or "DuplicateUserName")
+                ? registrationText["Registration.EmailExists"] : registrationText["Registration.CouldNotCreate"]);
             return await RegistrationView(input);
         }
-        catch (Exception error) when (error is DbUpdateException or Microsoft.Data.SqlClient.SqlException)
+        catch (Exception error) when (error is DbUpdateException or Microsoft.Data.SqlClient.SqlException or IOException or UnauthorizedAccessException)
         {
-            ModelState.AddModelError("", "تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.");
+            ModelState.AddModelError("", registrationText["Registration.CouldNotCreate"]);
             return await RegistrationView(input);
+        }
+        finally
+        {
+            if (!committed && logoPath is not null) System.IO.File.Delete(logoPath);
         }
         return RedirectToAction(nameof(Login));
     }
@@ -336,9 +369,7 @@ public sealed partial class AccountController(
                 SELECT Id, COALESCE(NameAr, NameEn) AS Name FROM dbo.SubjectCatalog WHERE IsActive = 1 ORDER BY NameEn
                 """).ToListAsync()
             : new List<SubjectOption>();
-        var view = Request.Path.StartsWithSegments("/school-registration") ? "SchoolRegistration"
-            : Request.Path.StartsWithSegments("/registration") ? "LegacyRegistration"
-            : "Register";
+        var view = Request.Path.StartsWithSegments("/school-registration") ? "SchoolRegistration" : "LegacyRegistration";
         return View(view, input);
     }
 
@@ -383,6 +414,9 @@ public sealed partial class AccountController(
         [StringLength(800)] public string? Qualification { get; set; }
         [Range(0, 60)] public byte? ExperienceYears { get; set; }
         [StringLength(200)] public string? TeacherLocation { get; set; }
+        [StringLength(2000)] public string? Website { get; set; }
+        [StringLength(4000)] public string? Description { get; set; }
+        public IFormFile? Logo { get; set; }
     }
 
     public sealed class PasswordInput

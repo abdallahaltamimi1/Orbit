@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Registration.Title" xml:space="preserve"><value>Create your account · ORBIT</value></data>
+  <data name="Registration.Eyebrow" xml:space="preserve"><value>ORBIT / Explore · Understand</value></data>
+  <data name="Registration.Heading" xml:space="preserve"><value>Create your account</value></data>
+  <data name="Registration.StoryHeading" xml:space="preserve"><value>A space for your next discovery.</value></data>
+  <data name="Registration.StoryBody" xml:space="preserve"><value>Learn with curiosity. Teach with purpose. Find the right people.</value></data>
+  <data name="Registration.StoryStudent" xml:space="preserve"><value>Student · a journey of learning and experiments</value></data>
+  <data name="Registration.StoryTeacher" xml:space="preserve"><value>Teacher · your lessons and professional presence</value></data>
+  <data name="Registration.StorySchool" xml:space="preserve"><value>School · your next teaching team</value></data>
+  <data name="Registration.EnterUniverse" xml:space="preserve"><value>Enter your learning universe</value></data>
+  <data name="Registration.Role" xml:space="preserve"><value>Account type</value></data>
+  <data name="Registration.Student" xml:space="preserve"><value>Student</value></data>
+  <data name="Registration.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="Registration.School" xml:space="preserve"><value>School</value></data>
+  <data name="Registration.Name" xml:space="preserve"><value>Full name / school name</value></data>
+  <data name="Registration.Email" xml:space="preserve"><value>Email address</value></data>
+  <data name="Registration.Password" xml:space="preserve"><value>Password · at least 10 characters</value></data>
+  <data name="Registration.ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="Registration.Subject" xml:space="preserve"><value>Teaching subject</value></data>
+  <data name="Registration.ChooseSubject" xml:space="preserve"><value>Choose an available subject</value></data>
+  <data name="Registration.Qualification" xml:space="preserve"><value>Qualifications</value></data>
+  <data name="Registration.Experience" xml:space="preserve"><value>Years of experience</value></data>
+  <data name="Registration.City" xml:space="preserve"><value>City</value></data>
+  <data name="Registration.SchoolType" xml:space="preserve"><value>School type</value></data>
+  <data name="Registration.Private" xml:space="preserve"><value>Private</value></data>
+  <data name="Registration.Public" xml:space="preserve"><value>Public</value></data>
+  <data name="Registration.International" xml:space="preserve"><value>International</value></data>
+  <data name="Registration.Location" xml:space="preserve"><value>School location</value></data>
+  <data name="Registration.Levels" xml:space="preserve"><value>Education levels, separated by commas</value></data>
+  <data name="Registration.Contact" xml:space="preserve"><value>Public contact information</value></data>
+  <data name="Registration.Website" xml:space="preserve"><value>Website (optional HTTPS)</value></data>
+  <data name="Registration.Description" xml:space="preserve"><value>About your school</value></data>
+  <data name="Registration.Submit" xml:space="preserve"><value>Create account</value></data>
+  <data name="Registration.HaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
+  <data name="Registration.SignIn" xml:space="preserve"><value>Log in</value></data>
+  <data name="Registration.Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Registration.BackHome" xml:space="preserve"><value>← Back to home</value></data>
+  <data name="Registration.Unavailable" xml:space="preserve"><value>Registration is currently unavailable.</value></data>
+  <data name="Registration.EmailUnavailable" xml:space="preserve"><value>This email address cannot be used for registration.</value></data>
+  <data name="Registration.InvalidRole" xml:space="preserve"><value>Choose a valid account type.</value></data>
+  <data name="Registration.NameRequired" xml:space="preserve"><value>A name is required.</value></data>
+  <data name="Registration.SchoolFieldsRequired" xml:space="preserve"><value>Complete the school details.</value></data>
+  <data name="Registration.InvalidLevels" xml:space="preserve"><value>Enter education levels separated by commas.</value></data>
+  <data name="Registration.WebsiteInvalid" xml:space="preserve"><value>Use a valid HTTPS website URL.</value></data>
+  <data name="Registration.InvalidInput" xml:space="preserve"><value>Check the required fields and try again.</value></data>
+  <data name="Registration.SubjectUnavailable" xml:space="preserve"><value>Choose an available subject.</value></data>
+  <data name="Registration.EmailExists" xml:space="preserve"><value>This email address is already registered.</value></data>
+  <data name="Registration.CouldNotCreate" xml:space="preserve"><value>Could not create the account. Check your details and try again.</value></data>
+  <data name="Registration.LogoInvalid" xml:space="preserve"><value>Choose a valid PNG, JPEG or WebP logo no larger than 5 MB.</value></data>
+  <data name="SchoolRegistration.Title" xml:space="preserve"><value>Register your school · ORBIT</value></data>
+  <data name="SchoolRegistration.Heading" xml:space="preserve"><value>Register your school</value></data>
+  <data name="SchoolRegistration.Hero" xml:space="preserve"><value>Find your next inspiring teacher.</value></data>
+  <data name="SchoolRegistration.HeroBody" xml:space="preserve"><value>Create a school account and a dedicated recruitment workspace.</value></data>
+  <data name="SchoolRegistration.Step1" xml:space="preserve"><value>School</value></data>
+  <data name="SchoolRegistration.Step2" xml:space="preserve"><value>Details</value></data>
+  <data name="SchoolRegistration.Step3" xml:space="preserve"><value>Account</value></data>
+  <data name="SchoolRegistration.Step4" xml:space="preserve"><value>Review</value></data>
+  <data name="SchoolRegistration.Step1Title" xml:space="preserve"><value>Tell us about your school</value></data>
+  <data name="SchoolRegistration.Step2Title" xml:space="preserve"><value>Details and logo</value></data>
+  <data name="SchoolRegistration.Step3Title" xml:space="preserve"><value>Account credentials</value></data>
+  <data name="SchoolRegistration.Step4Title" xml:space="preserve"><value>Review before submitting</value></data>
+  <data name="SchoolRegistration.SchoolName" xml:space="preserve"><value>School name</value></data>
+  <data name="SchoolRegistration.Logo" xml:space="preserve"><value>School logo (optional)</value></data>
+  <data name="SchoolRegistration.LogoHint" xml:space="preserve"><value>PNG, JPEG or WebP, up to 5 MB.</value></data>
+  <data name="SchoolRegistration.NoLogo" xml:space="preserve"><value>No logo selected</value></data>
+  <data name="SchoolRegistration.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="SchoolRegistration.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="SchoolRegistration.Review" xml:space="preserve"><value>Review details</value></data>
+  <data name="SchoolRegistration.Submit" xml:space="preserve"><value>Create school account</value></data>
+  <data name="SchoolRegistration.Already" xml:space="preserve"><value>Already registered?</value></data>
+  <data name="SchoolRegistration.Login" xml:space="preserve"><value>School login</value></data>
+  <data name="SchoolRegistration.ReviewName" xml:space="preserve"><value>School name</value></data>
+  <data name="SchoolRegistration.ReviewType" xml:space="preserve"><value>School type</value></data>
+  <data name="SchoolRegistration.ReviewLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="SchoolRegistration.ReviewLevels" xml:space="preserve"><value>Education levels</value></data>
+  <data name="SchoolRegistration.ReviewContact" xml:space="preserve"><value>Public contact</value></data>
+  <data name="SchoolRegistration.ReviewEmail" xml:space="preserve"><value>Account email</value></data>
+  <data name="SchoolRegistration.ReviewLogo" xml:space="preserve"><value>Logo</value></data>
+  <data name="SchoolRegistration.Required" xml:space="preserve"><value>Complete the required fields before continuing.</value></data>
+  <data name="SchoolRegistration.PasswordMismatch" xml:space="preserve"><value>The passwords do not match.</value></data>
+  <data name="SchoolRegistration.LogoClientInvalid" xml:space="preserve"><value>Choose a PNG, JPEG or WebP logo no larger than 5 MB.</value></data>
+  <data name="SchoolLogin.Title" xml:space="preserve"><value>School login · ORBIT</value></data>
+  <data name="SchoolLogin.Badge" xml:space="preserve"><value>Continue your journey</value></data>
+  <data name="SchoolLogin.Discovery" xml:space="preserve"><value>Your next discovery</value></data>
+  <data name="SchoolLogin.Hero" xml:space="preserve"><value>is waiting.</value></data>
+  <data name="SchoolLogin.HeroBody" xml:space="preserve"><value>Return to your learning universe and continue exploring, teaching and growing.</value></data>
+  <data name="SchoolLogin.Footer" xml:space="preserve"><value>Learn. Teach. Discover.</value></data>
+  <data name="SchoolLogin.Welcome" xml:space="preserve"><value>Welcome back</value></data>
+  <data name="SchoolLogin.Heading" xml:space="preserve"><value>School login</value></data>
+  <data name="SchoolLogin.Continue" xml:space="preserve"><value>Continue where you left off.</value></data>
+  <data name="SchoolLogin.NewSchool" xml:space="preserve"><value>New school?</value></data>
+  <data name="SchoolLogin.Register" xml:space="preserve"><value>Register your school</value></data>
+</root>
