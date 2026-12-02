@@ -6,7 +6,7 @@
 
 - Branch: `phase6-integration`, created from approved `5d2e541` in a separate worktree. Phase 5 commits `e767fbf` and `dfb81d5` were cherry-picked as `abe4ee8` and `c0771a1`. Phase 1–4 code remains in the ancestry.
 - Claude's newer `phase3-localization` finding document was reviewed. Only confirmed registration UX findings were incorporated; its branch was not merged. No schema migration was added.
-- Phase 6 implementation commit: recorded in the Git history after this report is committed.
+- Phase 6 implementation commit: `c5e29c5` (the report metadata is finalized in the following local documentation commit).
 
 ## Implementation and changed files
 
