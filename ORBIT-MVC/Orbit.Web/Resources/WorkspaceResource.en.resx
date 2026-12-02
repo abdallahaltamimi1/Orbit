@@ -86,4 +86,40 @@
   <data name="Settings.ChangePassword" xml:space="preserve"><value>Change password</value></data>
   <data name="Settings.ChangeEmail" xml:space="preserve"><value>Change e-mail</value></data>
   <data name="Settings.NotificationPreferences" xml:space="preserve"><value>Notification preferences</value></data>
+  <data name="Teacher.Dashboard.Title" xml:space="preserve"><value>Teacher dashboard</value></data>
+  <data name="Teacher.Dashboard.Eyebrow" xml:space="preserve"><value>Teacher workspace</value></data>
+  <data name="Teacher.Dashboard.Welcome" xml:space="preserve"><value>Welcome back,</value></data>
+  <data name="Teacher.Dashboard.HeroText" xml:space="preserve"><value>Your classes and ideas in one place: create a channel, plan your lesson and follow your learners.</value></data>
+  <data name="Teacher.Dashboard.CreateChannel" xml:space="preserve"><value>Create a channel</value></data>
+  <data name="Teacher.Dashboard.StatChannels" xml:space="preserve"><value>Teaching channels</value></data>
+  <data name="Teacher.Dashboard.StatLearners" xml:space="preserve"><value>Learners in your channels</value></data>
+  <data name="Teacher.Dashboard.StatAssignments" xml:space="preserve"><value>Teaching assignments</value></data>
+  <data name="Teacher.Dashboard.StatUnread" xml:space="preserve"><value>Unread notifications</value></data>
+  <data name="Teacher.Dashboard.Channels" xml:space="preserve"><value>Your teaching channels</value></data>
+  <data name="Teacher.Dashboard.NoChannels" xml:space="preserve"><value>No active independent channels yet. Create your first channel to start.</value></data>
+  <data name="Teacher.Dashboard.Private" xml:space="preserve"><value>Private channel</value></data>
+  <data name="Teacher.Dashboard.Public" xml:space="preserve"><value>Public channel</value></data>
+  <data name="Teacher.Dashboard.Members" xml:space="preserve"><value>{0} learners</value></data>
+  <data name="Teacher.Dashboard.ManageChannel" xml:space="preserve"><value>Manage channel</value></data>
+  <data name="Teacher.Dashboard.Meetings" xml:space="preserve"><value>Upcoming live meetings</value></data>
+  <data name="Teacher.Dashboard.NoMeetings" xml:space="preserve"><value>No upcoming meetings.</value></data>
+  <data name="Teacher.Dashboard.Assignments" xml:space="preserve"><value>Teaching assignments</value></data>
+  <data name="Teacher.Dashboard.NoAssignments" xml:space="preserve"><value>No active teaching assignments.</value></data>
+  <data name="Teacher.Dashboard.ProfileTitle" xml:space="preserve"><value>Your professional profile</value></data>
+  <data name="Teacher.Dashboard.ProfileComplete" xml:space="preserve"><value>Profile completeness: {0}%</value></data>
+  <data name="Teacher.Dashboard.EditTeachingProfile" xml:space="preserve"><value>Edit teaching profile</value></data>
+  <data name="Teacher.Dashboard.Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Teacher.Dashboard.Interviews" xml:space="preserve"><value>Recruitment interviews</value></data>
+  <data name="Teacher.Dashboard.PlanTitle" xml:space="preserve"><value>Your plan and usage</value></data>
+  <data name="Teacher.Dashboard.ViewPlans" xml:space="preserve"><value>View plans</value></data>
+  <data name="Teacher.Dashboard.UsageLessons" xml:space="preserve"><value>Lessons this month</value></data>
+  <data name="Teacher.Dashboard.UsageLabs" xml:space="preserve"><value>Labs this month</value></data>
+  <data name="Teacher.Dashboard.UsageClasses" xml:space="preserve"><value>Channels</value></data>
+  <data name="Nav.TeacherStudio" xml:space="preserve"><value>Teacher studio</value></data>
+  <data name="Nav.CreateLesson" xml:space="preserve"><value>Create lesson</value></data>
+  <data name="Nav.Portfolio" xml:space="preserve"><value>Professional portfolio</value></data>
+  <data name="Nav.Exams" xml:space="preserve"><value>Exams</value></data>
+  <data name="Nav.SchoolsChannels" xml:space="preserve"><value>School channels</value></data>
+  <data name="Nav.MyApplications" xml:space="preserve"><value>My applications</value></data>
+  <data name="Nav.TeachingOpportunities" xml:space="preserve"><value>Teaching opportunities</value></data>
 </root>

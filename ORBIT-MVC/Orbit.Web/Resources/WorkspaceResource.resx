@@ -86,4 +86,40 @@
   <data name="Settings.ChangePassword" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
   <data name="Settings.ChangeEmail" xml:space="preserve"><value>تغيير البريد الإلكتروني</value></data>
   <data name="Settings.NotificationPreferences" xml:space="preserve"><value>تفضيلات الإشعارات</value></data>
+  <data name="Teacher.Dashboard.Title" xml:space="preserve"><value>لوحة المعلم</value></data>
+  <data name="Teacher.Dashboard.Eyebrow" xml:space="preserve"><value>مساحة المعلم</value></data>
+  <data name="Teacher.Dashboard.Welcome" xml:space="preserve"><value>أهلًا بعودتك،</value></data>
+  <data name="Teacher.Dashboard.HeroText" xml:space="preserve"><value>صفوفك وأفكارك في مساحة واحدة: أنشئ قناة، حضّر درسك، وتابع طلابك.</value></data>
+  <data name="Teacher.Dashboard.CreateChannel" xml:space="preserve"><value>إنشاء قناة</value></data>
+  <data name="Teacher.Dashboard.StatChannels" xml:space="preserve"><value>قنوات تعليمية</value></data>
+  <data name="Teacher.Dashboard.StatLearners" xml:space="preserve"><value>طلاب في قنواتك</value></data>
+  <data name="Teacher.Dashboard.StatAssignments" xml:space="preserve"><value>تكليفات تدريسية</value></data>
+  <data name="Teacher.Dashboard.StatUnread" xml:space="preserve"><value>إشعارات غير مقروءة</value></data>
+  <data name="Teacher.Dashboard.Channels" xml:space="preserve"><value>قنواتك التعليمية</value></data>
+  <data name="Teacher.Dashboard.NoChannels" xml:space="preserve"><value>لا توجد قنوات مستقلة نشطة بعد. أنشئ أول قناة لتبدأ.</value></data>
+  <data name="Teacher.Dashboard.Private" xml:space="preserve"><value>قناة خاصة</value></data>
+  <data name="Teacher.Dashboard.Public" xml:space="preserve"><value>قناة عامة</value></data>
+  <data name="Teacher.Dashboard.Members" xml:space="preserve"><value>{0} طالب</value></data>
+  <data name="Teacher.Dashboard.ManageChannel" xml:space="preserve"><value>إدارة القناة</value></data>
+  <data name="Teacher.Dashboard.Meetings" xml:space="preserve"><value>الاجتماعات المباشرة</value></data>
+  <data name="Teacher.Dashboard.NoMeetings" xml:space="preserve"><value>لا توجد اجتماعات قادمة.</value></data>
+  <data name="Teacher.Dashboard.Assignments" xml:space="preserve"><value>التكليفات التدريسية</value></data>
+  <data name="Teacher.Dashboard.NoAssignments" xml:space="preserve"><value>لا توجد تكليفات تدريسية نشطة.</value></data>
+  <data name="Teacher.Dashboard.ProfileTitle" xml:space="preserve"><value>ملفك المهني</value></data>
+  <data name="Teacher.Dashboard.ProfileComplete" xml:space="preserve"><value>اكتمال الملف: {0}%</value></data>
+  <data name="Teacher.Dashboard.EditTeachingProfile" xml:space="preserve"><value>تعديل الملف التعليمي</value></data>
+  <data name="Teacher.Dashboard.Shortcuts" xml:space="preserve"><value>اختصارات</value></data>
+  <data name="Teacher.Dashboard.Interviews" xml:space="preserve"><value>مقابلات التوظيف</value></data>
+  <data name="Teacher.Dashboard.PlanTitle" xml:space="preserve"><value>اشتراكك واستخدامك</value></data>
+  <data name="Teacher.Dashboard.ViewPlans" xml:space="preserve"><value>عرض الخطط</value></data>
+  <data name="Teacher.Dashboard.UsageLessons" xml:space="preserve"><value>دروس هذا الشهر</value></data>
+  <data name="Teacher.Dashboard.UsageLabs" xml:space="preserve"><value>مختبرات هذا الشهر</value></data>
+  <data name="Teacher.Dashboard.UsageClasses" xml:space="preserve"><value>القنوات</value></data>
+  <data name="Nav.TeacherStudio" xml:space="preserve"><value>استوديو المعلم</value></data>
+  <data name="Nav.CreateLesson" xml:space="preserve"><value>إنشاء درس</value></data>
+  <data name="Nav.Portfolio" xml:space="preserve"><value>ملفي المهني</value></data>
+  <data name="Nav.Exams" xml:space="preserve"><value>الامتحانات</value></data>
+  <data name="Nav.SchoolsChannels" xml:space="preserve"><value>قنوات المدارس</value></data>
+  <data name="Nav.MyApplications" xml:space="preserve"><value>طلباتي</value></data>
+  <data name="Nav.TeachingOpportunities" xml:space="preserve"><value>فرص التدريس</value></data>
 </root>

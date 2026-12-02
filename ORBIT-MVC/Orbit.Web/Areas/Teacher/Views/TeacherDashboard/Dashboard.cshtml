@@ -1,34 +1,115 @@
 @model Orbit.Web.Areas.Teacher.Models.TeacherDashboard.DashboardModel
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
 @{
     Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
-    ViewData["Title"] = "لوحة المعلم";
+    ViewData["Title"] = L["Teacher.Dashboard.Title"].Value;
     ViewData["Page"] = "teacher-dashboard";
+    const string icon = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">";
 }
-<section class="hero">
-    <h1>لوحة المعلم</h1>
-    <p><bdi>@Model.DisplayName</bdi></p>
-    <a class="btn" href="/teacher-profile/teacher-profile.html">الملف المهني</a>
-    <a class="btn soft" href="/teacher-studio/teacher-studio.html">استوديو المعلم</a>
-    <a class="btn soft" href="/school-channels">القنوات المدرسية</a>
-    <a class="btn soft" href="/teacher/exams">الامتحانات والدرجات</a>
-    <p>تحضير الدروس غير متاح حاليًا.</p>
-    <a class="btn soft" href="/applications/applications.html">طلباتي</a>
-    <a class="btn soft" href="/jobs/jobs.html">فرص التدريس</a>
-    <a class="btn soft" href="/meetings">مقابلات التوظيف</a>
-    <a class="btn soft" href="/notifications/notifications.html">الإشعارات</a>
-    <a class="btn soft" href="/teacher-dashboard/timetable">الجدول المنشور</a>
-</section>
-<section aria-labelledby="assignments">
-    <h2 id="assignments">التكليفات التدريسية</h2>
-    @if (Model.Assignments.Count == 0) { <p>لا توجد تكليفات تدريسية نشطة.</p> }
-    <div class="grid">
-        @foreach (var assignment in Model.Assignments)
-        {
-            <article class="card">
-                <h3>@assignment.Subject</h3>
-                <p>@assignment.School · @assignment.AcademicYear</p>
-                <p>@assignment.Grade · @assignment.Section</p>
-            </article>
-        }
+@section WorkspaceHead {
+    <link rel="stylesheet" href="/shared/workspace-pages.css" />
+}
+<div class="wp-page">
+    <section class="wp-hero" aria-labelledby="teacher-hero">
+        <span class="wp-hero-eyebrow">@L["Teacher.Dashboard.Eyebrow"]</span>
+        <h1 id="teacher-hero">@L["Teacher.Dashboard.Welcome"] <bdi>@Model.DisplayName</bdi></h1>
+        <p>@L["Teacher.Dashboard.HeroText"]</p>
+        <div class="wp-actions">
+            <a class="wp-btn" href="/channel-workspace">@L["Teacher.Dashboard.CreateChannel"]</a>
+            <a class="wp-btn soft" href="/teacher-studio/teacher-studio.html">@L["Nav.TeacherStudio"]</a>
+            <a class="wp-btn soft" href="/lesson-planner/lesson-planner.html">@L["Nav.CreateLesson"]</a>
+        </div>
+    </section>
+
+    <div class="wp-stats">
+        <a class="wp-stat" href="/channel-workspace"><span class="wp-stat-icon">@Html.Raw(icon)<circle cx="12" cy="12" r="3" /><path d="M5 6a9 9 0 0 0 0 12M19 6a9 9 0 0 1 0 12" /></svg></span><span><strong>@Model.Channels.Count</strong><small>@L["Teacher.Dashboard.StatChannels"]</small></span></a>
+        <div class="wp-stat"><span class="wp-stat-icon">@Html.Raw(icon)<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg></span><span><strong>@Model.Learners</strong><small>@L["Teacher.Dashboard.StatLearners"]</small></span></div>
+        <a class="wp-stat" href="/teacher-dashboard/timetable"><span class="wp-stat-icon">@Html.Raw(icon)<rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M9 10h6M9 15h6" /></svg></span><span><strong>@Model.Assignments.Count</strong><small>@L["Teacher.Dashboard.StatAssignments"]</small></span></a>
+        <a class="wp-stat" href="/notifications/notifications.html"><span class="wp-stat-icon">@Html.Raw(icon)<path d="M5 17h14l-2-4V8a5 5 0 0 0-10 0v5ZM10 21h4" /></svg></span><span><strong>@Model.Unread</strong><small>@L["Teacher.Dashboard.StatUnread"]</small></span></a>
     </div>
-</section>
+
+    <div class="wp-columns">
+        <div>
+            <section class="wp-panel" aria-labelledby="teacher-channels">
+                <div class="wp-section-head"><h2 id="teacher-channels">@L["Teacher.Dashboard.Channels"]</h2><a href="/channel-workspace">@L["Common.ViewAll"]</a></div>
+                @if (Model.Channels.Count == 0) { <p class="wp-empty">@L["Teacher.Dashboard.NoChannels"]</p> }
+                <div class="wp-grid">
+                    @foreach (var channel in Model.Channels)
+                    {
+                        <article class="wp-card">
+                            <span class="wp-chip">@L[channel.IsPrivate ? "Teacher.Dashboard.Private" : "Teacher.Dashboard.Public"]</span>
+                            <h3>@channel.Name</h3>
+                            <p>@L["Teacher.Dashboard.Members", channel.Members]</p>
+                            <a href="/channel-workspace/@channel.Id">@L["Teacher.Dashboard.ManageChannel"]</a>
+                        </article>
+                    }
+                </div>
+            </section>
+
+            <section class="wp-panel" aria-labelledby="teacher-meetings">
+                <div class="wp-section-head"><h2 id="teacher-meetings">@L["Teacher.Dashboard.Meetings"]</h2><a href="/meetings">@L["Common.ViewAll"]</a></div>
+                @if (Model.Meetings.Count == 0) { <p class="wp-empty">@L["Teacher.Dashboard.NoMeetings"]</p> }
+                else
+                {
+                    <ul class="wp-list">
+                        @foreach (var meeting in Model.Meetings)
+                        {
+                            <li><a href="/meetings/meeting.html?id=@meeting.Id">@meeting.Title</a> · <time datetime="@meeting.StartAt.ToString("O")">@meeting.StartAt.ToString("yyyy-MM-dd HH:mm")</time></li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="wp-panel" aria-labelledby="assignments">
+                <div class="wp-section-head"><h2 id="assignments">@L["Teacher.Dashboard.Assignments"]</h2></div>
+                @if (Model.Assignments.Count == 0) { <p class="wp-empty">@L["Teacher.Dashboard.NoAssignments"]</p> }
+                <div class="wp-grid">
+                    @foreach (var assignment in Model.Assignments)
+                    {
+                        <article class="wp-card">
+                            <h3>@assignment.Subject</h3>
+                            <p>@assignment.School · @assignment.AcademicYear</p>
+                            <p>@assignment.Grade · @assignment.Section</p>
+                        </article>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <aside>
+            <section class="wp-panel" aria-labelledby="teacher-profile">
+                <div class="wp-section-head"><h2 id="teacher-profile">@L["Teacher.Dashboard.ProfileTitle"]</h2></div>
+                <p class="wp-muted">@L["Teacher.Dashboard.ProfileComplete", Model.ProfilePercent]</p>
+                <span class="wp-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Model.ProfilePercent"><span style="width:@(Model.ProfilePercent)%"></span></span>
+                <div class="wp-actions">
+                    <a class="wp-btn" href="/account/teaching-profile">@L["Teacher.Dashboard.EditTeachingProfile"]</a>
+                    <a class="wp-btn soft" href="/teacher-profile/teacher-profile.html">@L["Nav.Portfolio"]</a>
+                </div>
+            </section>
+
+            <section class="wp-panel" aria-labelledby="teacher-shortcuts">
+                <div class="wp-section-head"><h2 id="teacher-shortcuts">@L["Teacher.Dashboard.Shortcuts"]</h2></div>
+                <ul class="wp-list">
+                    <li><a href="/teacher/exams">@L["Nav.Exams"]</a></li>
+                    <li><a href="/school-channels">@L["Nav.SchoolsChannels"]</a></li>
+                    <li><a href="/applications/applications.html">@L["Nav.MyApplications"]</a></li>
+                    <li><a href="/jobs/jobs.html">@L["Nav.TeachingOpportunities"]</a></li>
+                    <li><a href="/meetings">@L["Teacher.Dashboard.Interviews"]</a></li>
+                </ul>
+            </section>
+
+            <section class="wp-panel" aria-labelledby="teacher-plan">
+                <div class="wp-section-head"><h2 id="teacher-plan">@L["Teacher.Dashboard.PlanTitle"]</h2><a href="/pricing/pricing.html">@L["Teacher.Dashboard.ViewPlans"]</a></div>
+                <p><span class="wp-chip">@Model.PlanName</span></p>
+                <ul class="wp-list">
+                    @foreach (var item in Model.Usage)
+                    {
+                        <li>@L[item.LabelKey] <strong dir="ltr">@item.Used / @item.Limit</strong></li>
+                    }
+                </ul>
+            </section>
+        </aside>
+    </div>
+</div>

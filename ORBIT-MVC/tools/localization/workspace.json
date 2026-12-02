@@ -326,5 +326,149 @@
   "Settings.NotificationPreferences": [
     "تفضيلات الإشعارات",
     "Notification preferences"
+  ],
+  "Teacher.Dashboard.Title": [
+    "لوحة المعلم",
+    "Teacher dashboard"
+  ],
+  "Teacher.Dashboard.Eyebrow": [
+    "مساحة المعلم",
+    "Teacher workspace"
+  ],
+  "Teacher.Dashboard.Welcome": [
+    "أهلًا بعودتك،",
+    "Welcome back,"
+  ],
+  "Teacher.Dashboard.HeroText": [
+    "صفوفك وأفكارك في مساحة واحدة: أنشئ قناة، حضّر درسك، وتابع طلابك.",
+    "Your classes and ideas in one place: create a channel, plan your lesson and follow your learners."
+  ],
+  "Teacher.Dashboard.CreateChannel": [
+    "إنشاء قناة",
+    "Create a channel"
+  ],
+  "Teacher.Dashboard.StatChannels": [
+    "قنوات تعليمية",
+    "Teaching channels"
+  ],
+  "Teacher.Dashboard.StatLearners": [
+    "طلاب في قنواتك",
+    "Learners in your channels"
+  ],
+  "Teacher.Dashboard.StatAssignments": [
+    "تكليفات تدريسية",
+    "Teaching assignments"
+  ],
+  "Teacher.Dashboard.StatUnread": [
+    "إشعارات غير مقروءة",
+    "Unread notifications"
+  ],
+  "Teacher.Dashboard.Channels": [
+    "قنواتك التعليمية",
+    "Your teaching channels"
+  ],
+  "Teacher.Dashboard.NoChannels": [
+    "لا توجد قنوات مستقلة نشطة بعد. أنشئ أول قناة لتبدأ.",
+    "No active independent channels yet. Create your first channel to start."
+  ],
+  "Teacher.Dashboard.Private": [
+    "قناة خاصة",
+    "Private channel"
+  ],
+  "Teacher.Dashboard.Public": [
+    "قناة عامة",
+    "Public channel"
+  ],
+  "Teacher.Dashboard.Members": [
+    "{0} طالب",
+    "{0} learners"
+  ],
+  "Teacher.Dashboard.ManageChannel": [
+    "إدارة القناة",
+    "Manage channel"
+  ],
+  "Teacher.Dashboard.Meetings": [
+    "الاجتماعات المباشرة",
+    "Upcoming live meetings"
+  ],
+  "Teacher.Dashboard.NoMeetings": [
+    "لا توجد اجتماعات قادمة.",
+    "No upcoming meetings."
+  ],
+  "Teacher.Dashboard.Assignments": [
+    "التكليفات التدريسية",
+    "Teaching assignments"
+  ],
+  "Teacher.Dashboard.NoAssignments": [
+    "لا توجد تكليفات تدريسية نشطة.",
+    "No active teaching assignments."
+  ],
+  "Teacher.Dashboard.ProfileTitle": [
+    "ملفك المهني",
+    "Your professional profile"
+  ],
+  "Teacher.Dashboard.ProfileComplete": [
+    "اكتمال الملف: {0}%",
+    "Profile completeness: {0}%"
+  ],
+  "Teacher.Dashboard.EditTeachingProfile": [
+    "تعديل الملف التعليمي",
+    "Edit teaching profile"
+  ],
+  "Teacher.Dashboard.Shortcuts": [
+    "اختصارات",
+    "Shortcuts"
+  ],
+  "Teacher.Dashboard.Interviews": [
+    "مقابلات التوظيف",
+    "Recruitment interviews"
+  ],
+  "Teacher.Dashboard.PlanTitle": [
+    "اشتراكك واستخدامك",
+    "Your plan and usage"
+  ],
+  "Teacher.Dashboard.ViewPlans": [
+    "عرض الخطط",
+    "View plans"
+  ],
+  "Teacher.Dashboard.UsageLessons": [
+    "دروس هذا الشهر",
+    "Lessons this month"
+  ],
+  "Teacher.Dashboard.UsageLabs": [
+    "مختبرات هذا الشهر",
+    "Labs this month"
+  ],
+  "Teacher.Dashboard.UsageClasses": [
+    "القنوات",
+    "Channels"
+  ],
+  "Nav.TeacherStudio": [
+    "استوديو المعلم",
+    "Teacher studio"
+  ],
+  "Nav.CreateLesson": [
+    "إنشاء درس",
+    "Create lesson"
+  ],
+  "Nav.Portfolio": [
+    "ملفي المهني",
+    "Professional portfolio"
+  ],
+  "Nav.Exams": [
+    "الامتحانات",
+    "Exams"
+  ],
+  "Nav.SchoolsChannels": [
+    "قنوات المدارس",
+    "School channels"
+  ],
+  "Nav.MyApplications": [
+    "طلباتي",
+    "My applications"
+  ],
+  "Nav.TeachingOpportunities": [
+    "فرص التدريس",
+    "Teaching opportunities"
   ]
 }

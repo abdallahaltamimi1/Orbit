@@ -181,3 +181,11 @@ a.wp-stat:hover { background: var(--orbit-soft, #ecfdf5); }
 .settings-links a { color: var(--orbit-accent, #047857); }
 
 @media (max-width: 900px) { .wp-columns { grid-template-columns: minmax(0, 1fr); } }
+
+/* Page-level link colours in the role layouts are scoped to #orbit-page; match that so button text stays readable. */
+#orbit-page .wp-btn { color: var(--orbit-on-action, #fff); text-decoration: none; }
+#orbit-page .wp-btn.soft { color: var(--orbit-accent, #047857); }
+#orbit-page .wp-hero .wp-btn { background: #fff; color: #047857; }
+#orbit-page .wp-hero .wp-btn.soft { background: rgb(255 255 255 / 16%); color: #fff; border-color: rgb(255 255 255 / 40%); }
+#orbit-page .wp-list a, #orbit-page .wp-section-head a, #orbit-page .wp-card a { color: var(--orbit-accent, #047857); }
+#orbit-page a.wp-stat { color: inherit; }
