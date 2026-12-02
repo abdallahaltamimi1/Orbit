@@ -4,7 +4,7 @@ using Orbit.Web.Areas.Teacher.Models.TeacherLearning;
 using System.ComponentModel.DataAnnotations;
 
 using var db = new OrbitIdentityContext(new DbContextOptionsBuilder<OrbitIdentityContext>()
-    .UseSqlServer("Server=localhost;Database=ORBIT_Development;Integrated Security=true;TrustServerCertificate=true")
+    .UseSqlServer(@"Server=(localdb)\ORBIT_Phase6_Integrated_20261203;Database=ORBIT_Phase6_Integrated_20261203;Integrated Security=true;TrustServerCertificate=true")
     .Options);
 
 var request = db.Model.FindEntityType(typeof(ExchangeRequest))!;

@@ -91,4 +91,15 @@
   <data name="SchoolLogin.Continue" xml:space="preserve"><value>Continue where you left off.</value></data>
   <data name="SchoolLogin.NewSchool" xml:space="preserve"><value>New school?</value></data>
   <data name="SchoolLogin.Register" xml:space="preserve"><value>Register your school</value></data>
+  <data name="Registration.FieldRequired" xml:space="preserve"><value>This field is required.</value></data>
+  <data name="Registration.FieldInvalid" xml:space="preserve"><value>Check this field and try again.</value></data>
+  <data name="Registration.EmailInvalid" xml:space="preserve"><value>Enter a valid email address (up to 256 characters).</value></data>
+  <data name="Registration.PasswordInvalid" xml:space="preserve"><value>Use a password of 10 to 256 characters.</value></data>
+  <data name="Registration.PasswordMismatch" xml:space="preserve"><value>The passwords do not match.</value></data>
+  <data name="Registration.ExperienceInvalid" xml:space="preserve"><value>Enter a whole number of years from 0 to 60.</value></data>
+  <data name="Registration.SchoolTypeInvalid" xml:space="preserve"><value>Select a valid school type.</value></data>
+  <data name="Registration.UnavailableTitle" xml:space="preserve"><value>Registration is temporarily unavailable · ORBIT</value></data>
+  <data name="Registration.UnavailableHeading" xml:space="preserve"><value>Registration is temporarily unavailable</value></data>
+  <data name="Registration.UnavailableBody" xml:space="preserve"><value>We cannot create accounts right now. Please try again later.</value></data>
+  <data name="Registration.UnavailableBack" xml:space="preserve"><value>Return home</value></data>
 </root>

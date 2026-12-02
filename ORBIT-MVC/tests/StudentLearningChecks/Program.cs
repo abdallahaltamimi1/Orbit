@@ -35,13 +35,13 @@ Check(dashboardActions.Count == 1 && dashboardActions[0].type == typeof(StudentC
 Check(typeof(StudentController).GetCustomAttributes(typeof(AuthorizeAttribute), true)
     .Cast<AuthorizeAttribute>().Any(attribute => attribute.Roles == "Student"),
     "dashboard requires Student role");
-var emptyDashboard = new DashboardModel("Student", [], [], [], [], [], 0, 0, 0, []);
+var emptyDashboard = new DashboardModel("Student", [], [], [], [], [], 0, 0, 0, [], null);
 Check(emptyDashboard.Assignments.Count == 0 && emptyDashboard.Notifications.Count == 0 &&
     emptyDashboard.Achievements.Count == 0 && emptyDashboard.Xp == 0,
     "dashboard empty state has no fabricated records");
 
 using var db = new OrbitIdentityContext(new DbContextOptionsBuilder<OrbitIdentityContext>()
-    .UseSqlServer("Server=localhost;Database=ORBIT_Development;Integrated Security=true;TrustServerCertificate=true")
+    .UseSqlServer(@"Server=(localdb)\ORBIT_Phase6_Integrated_20261203;Database=ORBIT_Phase6_Integrated_20261203;Integrated Security=true;TrustServerCertificate=true")
     .Options);
 var achievement = db.Model.FindEntityType(typeof(StudentAchievement))!;
 Check(achievement.FindPrimaryKey()!.Properties.Select(x => x.Name).SequenceEqual(["UserId", "Key"]),

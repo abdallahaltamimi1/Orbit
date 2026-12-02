@@ -16,7 +16,7 @@
         @Html.AntiForgeryToken()
         <input type="hidden" name="version" value="@Model.Version" />
         <label>سبب العودة إلى المجاني <textarea name="reason" maxlength="500" required></textarea></label>
-        <label><input type="checkbox" name="confirmed" value="true" required /> أؤكد هذا الإجراء</label>
+        <label class="admin-confirm-target"><input type="checkbox" name="confirmed" value="true" required /> أؤكد هذا الإجراء</label>
         <button type="submit">تأكيد العودة إلى المجاني</button>
         <a href="/admin/subscriptions">إلغاء</a>
     </form>

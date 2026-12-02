@@ -20,7 +20,7 @@
       button.textContent = lang === "ar" ? "English" : "العربية";
       button.setAttribute(
         "aria-label",
-        lang === "ar" ? "التبديل إلى الإنجليزية" : "Switch to Arabic",
+        lang === "ar" ? "English — التبديل إلى الإنجليزية" : "العربية — Switch to Arabic",
       );
       // The server decides the culture (cookie set by GET /culture, see LOCALIZATION-CONTRACT.md); the page reloads in it.
       button.onclick = () => {

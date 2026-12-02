@@ -82,7 +82,7 @@
             <section class="wp-panel" aria-labelledby="teacher-profile">
                 <div class="wp-section-head"><h2 id="teacher-profile">@L["Teacher.Dashboard.ProfileTitle"]</h2></div>
                 <p class="wp-muted">@L["Teacher.Dashboard.ProfileComplete", Model.ProfilePercent]</p>
-                <span class="wp-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Model.ProfilePercent"><span style="width:@(Model.ProfilePercent)%"></span></span>
+                <span class="wp-progress" role="progressbar" aria-label="@L["Teacher.Dashboard.ProfileTitle"]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Model.ProfilePercent"><span style="width:@(Model.ProfilePercent)%"></span></span>
                 <div class="wp-actions">
                     <a class="wp-btn" href="/account/teaching-profile">@L["Teacher.Dashboard.EditTeachingProfile"]</a>
                     <a class="wp-btn soft" href="/teacher-profile/teacher-profile.html">@L["Nav.Portfolio"]</a>

@@ -6,6 +6,8 @@
     Layout = "_OrbitLayout";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
     ViewData["AssetBase"] = "/school-registration/school-registration.html";
+    var initialStep = ViewData.ModelState.Any(item => item.Value?.Errors.Count > 0 && item.Key is "Email" or "Password" or "ConfirmPassword") ? 3 :
+        ViewData.ModelState.Any(item => item.Value?.Errors.Count > 0 && item.Key is "Levels" or "Contact" or "Website" or "Description" or "Logo") ? 2 : 1;
 }
 @section Head {
     <meta charset="utf-8" />
@@ -40,7 +42,7 @@
                         <li data-step-indicator="3"><span>3</span>@L["SchoolRegistration.Step3"]</li>
                         <li data-step-indicator="4"><span>4</span>@L["SchoolRegistration.Step4"]</li>
                     </ol>
-                    <form id="school-register-form" action="/school-registration/school-registration.html" method="post" enctype="multipart/form-data" novalidate
+                    <form id="school-register-form" action="/school-registration/school-registration.html" method="post" enctype="multipart/form-data" novalidate data-initial-step="@initialStep"
                           data-required="@L["SchoolRegistration.Required"]" data-password-mismatch="@L["SchoolRegistration.PasswordMismatch"]"
                           data-logo-invalid="@L["SchoolRegistration.LogoClientInvalid"]" data-no-logo="@L["SchoolRegistration.NoLogo"]">
                         @Html.AntiForgeryToken()
@@ -48,16 +50,16 @@
                         <div class="error" asp-validation-summary="All" role="alert"></div>
                         <p id="wizard-error" class="error" role="alert" hidden></p>
                         <fieldset class="wizard-step" data-step="1"><legend>@L["SchoolRegistration.Step1Title"]</legend><div class="form-grid">
-                            <label>@L["SchoolRegistration.SchoolName"]<input asp-for="Name" required autocomplete="organization" maxlength="160" /></label>
-                            <label>@L["Registration.SchoolType"]<select asp-for="SchoolType" required><option value="">@L["Registration.SchoolType"]</option><option value="Private">@L["Registration.Private"]</option><option value="Public">@L["Registration.Public"]</option><option value="International">@L["Registration.International"]</option></select></label>
-                            <label>@L["Registration.Location"]<input asp-for="Location" required maxlength="200" /></label>
+                            <label>@L["SchoolRegistration.SchoolName"]<input asp-for="Name" required autocomplete="organization" maxlength="160" /><span asp-validation-for="Name" class="field-error"></span></label>
+                            <label>@L["Registration.SchoolType"]<select asp-for="SchoolType" required><option value="">@L["Registration.SchoolType"]</option><option value="Private">@L["Registration.Private"]</option><option value="Public">@L["Registration.Public"]</option><option value="International">@L["Registration.International"]</option></select><span asp-validation-for="SchoolType" class="field-error"></span></label>
+                            <label>@L["Registration.Location"]<input asp-for="Location" required maxlength="200" /><span asp-validation-for="Location" class="field-error"></span></label>
                         </div></fieldset>
                         <fieldset class="wizard-step" data-step="2" hidden><legend>@L["SchoolRegistration.Step2Title"]</legend><div class="form-grid">
-                            <label>@L["Registration.Levels"]<input asp-for="Levels" required maxlength="1000" /></label>
-                            <label>@L["Registration.Contact"]<input asp-for="Contact" required maxlength="200" /></label>
-                            <label>@L["Registration.Website"]<input asp-for="Website" type="url" maxlength="2000" placeholder="https://" /></label>
-                            <label class="phase5-wide">@L["Registration.Description"]<textarea asp-for="Description" maxlength="4000" rows="3"></textarea></label>
-                            <label class="phase5-wide">@L["SchoolRegistration.Logo"]<input asp-for="Logo" type="file" accept="image/png,image/jpeg,image/webp" /><small>@L["SchoolRegistration.LogoHint"]</small></label>
+                            <label>@L["Registration.Levels"]<input asp-for="Levels" required maxlength="1000" /><span asp-validation-for="Levels" class="field-error"></span></label>
+                            <label>@L["Registration.Contact"]<input asp-for="Contact" required maxlength="200" /><span asp-validation-for="Contact" class="field-error"></span></label>
+                            <label>@L["Registration.Website"]<input asp-for="Website" type="url" maxlength="2000" placeholder="https://" /><span asp-validation-for="Website" class="field-error"></span></label>
+                            <label class="phase5-wide">@L["Registration.Description"]<textarea asp-for="Description" maxlength="4000" rows="3"></textarea><span asp-validation-for="Description" class="field-error"></span></label>
+                            <label class="phase5-wide">@L["SchoolRegistration.Logo"]<input asp-for="Logo" type="file" accept="image/png,image/jpeg,image/webp" /><small>@L["SchoolRegistration.LogoHint"]</small><span asp-validation-for="Logo" class="field-error"></span></label>
                         </div><div class="phase5-logo-preview"><img id="school-logo-preview" alt="@L["SchoolRegistration.Logo"]" hidden /><span id="school-logo-name">@L["SchoolRegistration.NoLogo"]</span></div></fieldset>
                         <fieldset class="wizard-step" data-step="3" hidden><legend>@L["SchoolRegistration.Step3Title"]</legend><div class="form-grid"><partial name="_RegistrationCredentials" model="Model" /></div></fieldset>
                         <fieldset class="wizard-step" data-step="4" hidden><legend>@L["SchoolRegistration.Step4Title"]</legend><dl class="phase5-review">
@@ -67,6 +69,8 @@
                             <div><dt>@L["SchoolRegistration.ReviewLevels"]</dt><dd data-review="Levels"></dd></div>
                             <div><dt>@L["SchoolRegistration.ReviewContact"]</dt><dd data-review="Contact"></dd></div>
                             <div><dt>@L["SchoolRegistration.ReviewEmail"]</dt><dd data-review="Email"></dd></div>
+                            <div><dt>@L["Registration.Website"]</dt><dd data-review="Website"></dd></div>
+                            <div><dt>@L["Registration.Description"]</dt><dd data-review="Description"></dd></div>
                             <div><dt>@L["SchoolRegistration.ReviewLogo"]</dt><dd data-review="Logo"></dd></div>
                         </dl></fieldset>
                         <div class="phase5-wizard-actions"><button class="btn soft" id="wizard-back" type="button" hidden>@L["SchoolRegistration.Back"]</button><button class="btn" id="wizard-next" type="button">@L["SchoolRegistration.Next"]</button><button class="btn" id="wizard-submit" type="submit" hidden>@L["SchoolRegistration.Submit"]</button></div>

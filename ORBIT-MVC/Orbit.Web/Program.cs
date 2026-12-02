@@ -19,6 +19,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Builder.RequestLocalizationOptio
 });
 builder.AddOrbitAuthentication();
 builder.Services.AddScoped<SchoolAccess>();
+builder.Services.AddSingleton<SchoolLogoStorage>();
 builder.Services.AddScoped<NotificationWriter>();
 builder.Services.AddScoped<NotificationReader>();
 builder.Services.AddScoped<SubscriptionEntitlements>();
@@ -49,6 +50,7 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+app.Services.GetRequiredService<SchoolLogoStorage>().ValidateAndImportLegacy();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/error/500");

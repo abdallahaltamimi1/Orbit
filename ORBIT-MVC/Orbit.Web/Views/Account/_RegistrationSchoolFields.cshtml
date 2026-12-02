@@ -2,13 +2,13 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<RegistrationResource> L
-<label>@L["Registration.Location"]<input asp-for="Location" name="location" required /></label>
-<label>@L["Registration.Contact"]<input asp-for="Contact" name="contact" required /></label>
+<label>@L["Registration.Location"]<input asp-for="Location" name="location" required /><span asp-validation-for="Location" class="field-error"></span></label>
+<label>@L["Registration.Contact"]<input asp-for="Contact" name="contact" required /><span asp-validation-for="Contact" class="field-error"></span></label>
 <label>@L["Registration.SchoolType"]
     <select asp-for="SchoolType" required>
         <option value="Private">@L["Registration.Private"]</option><option value="Public">@L["Registration.Public"]</option><option value="International">@L["Registration.International"]</option>
-    </select>
+    </select><span asp-validation-for="SchoolType" class="field-error"></span>
 </label>
-<label>@L["Registration.Levels"]<input asp-for="Levels" name="levels" required /></label>
-<label>@L["Registration.Website"]<input asp-for="Website" type="url" maxlength="2000" placeholder="https://" /></label>
-<label>@L["Registration.Description"]<textarea asp-for="Description" maxlength="4000" rows="3"></textarea></label>
+<label>@L["Registration.Levels"]<input asp-for="Levels" name="levels" required /><span asp-validation-for="Levels" class="field-error"></span></label>
+<label>@L["Registration.Website"]<input asp-for="Website" type="url" maxlength="2000" placeholder="https://" /><span asp-validation-for="Website" class="field-error"></span></label>
+<label>@L["Registration.Description"]<textarea asp-for="Description" maxlength="4000" rows="3"></textarea><span asp-validation-for="Description" class="field-error"></span></label>

@@ -28,6 +28,8 @@
 #orbit-page[data-orbit-page="school-registration"] .phase5-wizard-actions .btn { flex: 1 1 auto; min-height: 46px; }
 #orbit-page[data-orbit-page="school-registration"] .phase5-wizard-actions .soft { background: var(--orbit-soft); color: var(--orbit-accent); }
 #orbit-page[data-orbit-page="school-registration"] #wizard-error[hidden] { display: none; }
+#orbit-page[data-orbit-page="school-registration"] .field-error { display: block; margin-top: 4px; color: var(--orbit-error); font-size: .85rem; line-height: 1.5; }
+#orbit-page[data-orbit-page="school-registration"] .field-error:empty { display: none; }
 #orbit-page[data-orbit-page="school-registration"] :is(input,select,textarea,button,a):focus-visible { outline: 3px solid var(--orbit-focus); outline-offset: 2px; }
 @media (max-width: 850px) { #orbit-page[data-orbit-page="school-registration"] .register-wrap { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { #orbit-page[data-orbit-page="school-registration"] .wrap { padding: 18px 16px 40px; } #orbit-page[data-orbit-page="school-registration"] .phase5-school-card { padding: 18px; } #orbit-page[data-orbit-page="school-registration"] .form-grid { grid-template-columns: 1fr; } #orbit-page[data-orbit-page="school-registration"] .phase5-steps li { flex-direction: column; text-align: center; font-size: 11px; } }

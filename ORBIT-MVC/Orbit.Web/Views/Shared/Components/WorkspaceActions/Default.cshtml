@@ -8,7 +8,7 @@
     var returnUrl = Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString.Value);
 }
 <div class="header-actions orbit-workspace-actions">
-    <a id="orbit-language-button" class="orbit-language-link" href="/culture?culture=@OrbitCulture.Other&amp;returnUrl=@returnUrl" hreflang="@OrbitCulture.Other" lang="@OrbitCulture.Other" aria-label="@L["Shell.LanguageLabel"]" title="@L["Shell.LanguageLabel"]">@L["Shell.LanguageButton"]</a>
+    <a id="orbit-language-button" class="orbit-language-link" href="/culture?culture=@OrbitCulture.Other&amp;returnUrl=@returnUrl" hreflang="@OrbitCulture.Other" lang="@OrbitCulture.Other" aria-label="@L["Shell.LanguageButton"] — @L["Shell.LanguageLabel"]" title="@L["Shell.LanguageLabel"]">@L["Shell.LanguageButton"]</a>
     <button type="button" data-orbit-theme-toggle aria-pressed="false" aria-label="@L["Shell.ThemeToDark"]" data-label-to-dark="@L["Shell.ThemeToDark"]" data-label-to-light="@L["Shell.ThemeToLight"]">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" /></svg>
     </button>
@@ -36,7 +36,7 @@
         </div>
     </details>
     <details class="student-account-menu orbit-account-menu">
-        <summary class="top-avatar" aria-label="@L["Shell.OpenAccountMenu"]">@Model.Initials</summary>
+        <summary class="top-avatar" aria-label="@Model.Initials — @L["Shell.OpenAccountMenu"]">@Model.Initials</summary>
         <div>
             <strong><bdi>@Model.DisplayName</bdi></strong>
             <a href="/account-profile/account-profile.html">@L["Shell.ProfileAndDetails"]</a>

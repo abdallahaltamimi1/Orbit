@@ -1,0 +1,35 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<RegistrationResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["AssetBase"] = "/registration/registration.html";
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@L["Registration.UnavailableTitle"]</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/final-polish.css" />
+    <script src="/shared/language-control.js" defer></script>
+    <style>
+        .registration-unavailable { min-height: 100svh; display: grid; place-items: center; padding: 28px; background: var(--orbit-canvas); color: var(--orbit-ink); }
+        .registration-unavailable article { width: min(100%, 560px); padding: clamp(28px, 5vw, 52px); border: 1px solid var(--orbit-border); border-radius: 28px; background: var(--orbit-surface); box-shadow: 0 20px 65px rgba(0,0,0,.08); }
+        .registration-unavailable .brand { color: var(--orbit-accent); font-size: 24px; font-weight: 800; letter-spacing: -.03em; text-decoration: none; }
+        .registration-unavailable .symbol { display: grid; place-items: center; width: 72px; height: 72px; margin-block: 35px 22px; border: 1px solid var(--orbit-border); border-radius: 50%; color: var(--orbit-accent); font-size: 32px; }
+        .registration-unavailable h1 { margin: 0 0 14px; font-size: clamp(27px, 5vw, 40px); line-height: 1.2; }
+        .registration-unavailable p { margin: 0 0 28px; color: var(--orbit-muted); line-height: 1.7; }
+        .registration-unavailable .back { display: inline-flex; align-items: center; min-height: 46px; padding: 10px 20px; border-radius: 12px; background: var(--orbit-accent); color: #fff; font-weight: 700; text-decoration: none; }
+        .registration-unavailable :is(a,button):focus-visible { outline: 3px solid var(--orbit-focus); outline-offset: 3px; }
+    </style>
+}
+<main class="registration-unavailable" id="orbit-page" data-orbit-page="registration-unavailable">
+    <article>
+        <a class="brand" href="/hompage/hompage.html">◉ ORBIT</a>
+        <div class="symbol" aria-hidden="true">✦</div>
+        <h1>@L["Registration.UnavailableHeading"]</h1>
+        <p>@L["Registration.UnavailableBody"]</p>
+        <a class="back" href="/hompage/hompage.html">@L["Registration.UnavailableBack"]</a>
+    </article>
+</main>

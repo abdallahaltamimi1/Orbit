@@ -91,4 +91,15 @@
   <data name="SchoolLogin.Continue" xml:space="preserve"><value>تابع من حيث توقفت.</value></data>
   <data name="SchoolLogin.NewSchool" xml:space="preserve"><value>مدرسة جديدة؟</value></data>
   <data name="SchoolLogin.Register" xml:space="preserve"><value>سجّل مدرستك</value></data>
+  <data name="Registration.FieldRequired" xml:space="preserve"><value>هذا الحقل مطلوب.</value></data>
+  <data name="Registration.FieldInvalid" xml:space="preserve"><value>تحقق من هذا الحقل وحاول مرة أخرى.</value></data>
+  <data name="Registration.EmailInvalid" xml:space="preserve"><value>أدخل بريدًا إلكترونيًا صالحًا لا يتجاوز ٢٥٦ حرفًا.</value></data>
+  <data name="Registration.PasswordInvalid" xml:space="preserve"><value>استخدم كلمة مرور من ١٠ إلى ٢٥٦ حرفًا.</value></data>
+  <data name="Registration.PasswordMismatch" xml:space="preserve"><value>كلمتا المرور غير متطابقتين.</value></data>
+  <data name="Registration.ExperienceInvalid" xml:space="preserve"><value>أدخل عدد سنوات صحيحًا من ٠ إلى ٦٠.</value></data>
+  <data name="Registration.SchoolTypeInvalid" xml:space="preserve"><value>اختر نوع مدرسة صالحًا.</value></data>
+  <data name="Registration.UnavailableTitle" xml:space="preserve"><value>التسجيل غير متاح مؤقتًا · ORBIT</value></data>
+  <data name="Registration.UnavailableHeading" xml:space="preserve"><value>التسجيل غير متاح مؤقتًا</value></data>
+  <data name="Registration.UnavailableBody" xml:space="preserve"><value>لا يمكننا إنشاء الحسابات الآن. يرجى المحاولة لاحقًا.</value></data>
+  <data name="Registration.UnavailableBack" xml:space="preserve"><value>العودة للرئيسية</value></data>
 </root>

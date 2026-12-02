@@ -5,6 +5,7 @@
     var years = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
     var save = $"{years}/{ViewContext.RouteData.Values["yearId"]}/roster/save";
 }
+<style>.account section h2 { overflow-wrap: anywhere; }</style>
 <h1>سجل الطلبة · @Model.YearName</h1>
 <p><a href="@years">السنوات الدراسية</a></p>
 <form action="@years/@ViewContext.RouteData.Values["yearId"]/roster" method="get">

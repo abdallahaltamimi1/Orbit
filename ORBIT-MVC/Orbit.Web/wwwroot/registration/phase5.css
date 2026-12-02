@@ -7,4 +7,6 @@
 #orbit-page[data-orbit-page="registration"] .register-card { box-shadow: 0 15px 45px color-mix(in srgb, var(--orbit-space) 7%, transparent); }
 #orbit-page[data-orbit-page="registration"] .register-card :is(input, select, textarea) { max-width: 100%; }
 #orbit-page[data-orbit-page="registration"] .register-card :is(input, select, textarea):focus-visible, #orbit-page[data-orbit-page="registration"] a:focus-visible { outline: 3px solid var(--orbit-focus); outline-offset: 2px; }
+#orbit-page[data-orbit-page="registration"] .field-error { display: block; margin-top: 4px; color: var(--orbit-error); font-size: .85rem; line-height: 1.5; }
+#orbit-page[data-orbit-page="registration"] .field-error:empty { display: none; }
 @media (max-width: 760px) { #orbit-page[data-orbit-page="registration"] .mission-copy ul { display: none; } #orbit-page[data-orbit-page="registration"] .cosmic-space { height: 125px; } #orbit-page[data-orbit-page="registration"] .phase5-orbit-ring { width: 110px; } #orbit-page[data-orbit-page="registration"] .phase5-orbit-core { width: 62px; height: 62px; font-size: 30px; } }

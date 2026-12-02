@@ -51,9 +51,6 @@
     document.title = t("ORBIT | School Tour", "ORBIT | جولة المدرسة");
     $("tour-title").textContent = t("School Tour", "جولة المدرسة");
     document.querySelector(".tour-skip").textContent = t("Choose a location", "اختيار المواقع");
-    document
-      .querySelector(".tour-brand")
-      .setAttribute("aria-label", t("Return to student dashboard", "العودة للوحة الطالب"));
     $("tour-exit").querySelector("span").textContent = t("Back to dashboard", "العودة للوحة");
     $("tour-navigator").setAttribute("aria-label", t("School locations", "مواقع المدرسة"));
     $("tour-overview").innerHTML =

@@ -65,7 +65,9 @@
   function review() {
     for (const item of form.querySelectorAll("[data-review]")) {
       const name = item.dataset.review;
-      item.textContent = name === "Logo" ? (logo.files[0]?.name || form.dataset.noLogo) : (form.elements[name]?.value || "—");
+      item.textContent = name === "Logo" ? (logo.files[0]?.name || form.dataset.noLogo) :
+        name === "SchoolType" ? (form.elements.SchoolType.selectedOptions[0]?.textContent || "—") :
+        (form.elements[name]?.value || "—");
     }
   }
   next.addEventListener("click", () => { if (validate(current)) go(current + 1, true); });
@@ -88,5 +90,5 @@
     if (current !== 4) { event.preventDefault(); go(4, true); }
   });
   window.addEventListener("pagehide", () => { if (previewUrl) URL.revokeObjectURL(previewUrl); });
-  go(1);
+  go(Number(form.dataset.initialStep) || 1);
 })();

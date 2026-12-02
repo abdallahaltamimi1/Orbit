@@ -19,7 +19,7 @@ public sealed partial class AccountController(
     RoleManager<IdentityRole<Guid>> roles,
     SignInManager<OrbitUser> signIn, ISecurityMail securityMail, NotificationWriter notifications,
     IStringLocalizer<PublicPagesResource> publicText, IStringLocalizer<RegistrationResource> registrationText,
-    IWebHostEnvironment environment) : Controller
+    SchoolLogoStorage schoolLogos) : Controller
 {
     private bool HasDatabaseProvider => databaseOptions.Extensions.Any(extension => extension.Info.IsDatabaseProvider);
 
@@ -88,12 +88,22 @@ public sealed partial class AccountController(
     }
 
     [HttpGet("/register"), HttpGet("/registration/registration.html"), HttpGet("/school-registration/school-registration.html")]
-    public async Task<IActionResult> Register(string? role) => await RegistrationView(new RegisterInput
+    public async Task<IActionResult> Register(string? role)
     {
-        Role = Request.Path.StartsWithSegments("/school-registration") ? "School" :
-            string.Equals(role, "teacher", StringComparison.OrdinalIgnoreCase) ? "Teacher" :
-            string.Equals(role, "school", StringComparison.OrdinalIgnoreCase) ? "School" : "Student"
-    });
+        if (!HasDatabaseProvider) return RegistrationUnavailable();
+        return await RegistrationView(new RegisterInput
+        {
+            Role = Request.Path.StartsWithSegments("/school-registration") ? "School" :
+                string.Equals(role, "teacher", StringComparison.OrdinalIgnoreCase) ? "Teacher" :
+                string.Equals(role, "school", StringComparison.OrdinalIgnoreCase) ? "School" : "Student"
+        });
+    }
+
+    private IActionResult RegistrationUnavailable()
+    {
+        Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        return View("RegistrationUnavailable");
+    }
 
     [HttpPost("/register"), HttpPost("/registration/registration.html"), HttpPost("/school-registration/school-registration.html")]
     [RequestSizeLimit(6 * 1024 * 1024)]
@@ -108,20 +118,20 @@ public sealed partial class AccountController(
         };
         if (Request.Path.StartsWithSegments("/school-registration")) input.Role = "School";
         if (!HasDatabaseProvider)
-        {
-            if (Request.Path.Equals("/register")) return StatusCode(503);
-            Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-            ModelState.AddModelError("", registrationText["Registration.Unavailable"]);
-            return await RegistrationView(input);
-        }
+            return RegistrationUnavailable();
+        LocalizeRegistrationModelErrors();
         var email = input.Email?.Trim();
         if (string.Equals(email, OrbitAuthentication.DevelopmentAdminEmail, StringComparison.OrdinalIgnoreCase))
             ModelState.AddModelError(nameof(input.Email), registrationText["Registration.EmailUnavailable"]);
         if (input.Role is not ("Student" or "Teacher" or "School")) ModelState.AddModelError(nameof(input.Role), registrationText["Registration.InvalidRole"]);
         if (string.IsNullOrWhiteSpace(input.Name)) ModelState.AddModelError(nameof(input.Name), registrationText["Registration.NameRequired"]);
-        if (input.Role == "School" && (string.IsNullOrWhiteSpace(input.Location) || string.IsNullOrWhiteSpace(input.Contact) ||
-            input.SchoolType is not ("Private" or "Public" or "International")))
-            ModelState.AddModelError("", registrationText["Registration.SchoolFieldsRequired"]);
+        if (input.Role == "School")
+        {
+            if (string.IsNullOrWhiteSpace(input.Location)) ModelState.AddModelError(nameof(input.Location), registrationText["Registration.FieldRequired"]);
+            if (string.IsNullOrWhiteSpace(input.Contact)) ModelState.AddModelError(nameof(input.Contact), registrationText["Registration.FieldRequired"]);
+            if (input.SchoolType is not ("Private" or "Public" or "International"))
+                ModelState.AddModelError(nameof(input.SchoolType), registrationText["Registration.SchoolTypeInvalid"]);
+        }
         var levels = (input.Levels ?? "").Split([',', '،'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Select(level => level.Normalize(System.Text.NormalizationForm.FormKC).ToLowerInvariant()).Distinct().ToArray();
         if (input.Role == "School" && (levels.Length == 0 || levels.Length > 20 || levels.Any(level => level.Length > 40)))
@@ -140,12 +150,7 @@ public sealed partial class AccountController(
             if (invalidLogo) ModelState.AddModelError(nameof(input.Logo), registrationText["Registration.LogoInvalid"]);
         }
         if (!ModelState.IsValid)
-        {
-            ModelState.Clear();
-            ModelState.AddModelError("", registrationText["Registration.InvalidInput"]);
-            if (invalidLogo) ModelState.AddModelError(nameof(input.Logo), registrationText["Registration.LogoInvalid"]);
             return await RegistrationView(input);
-        }
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var user = new OrbitUser { Id = Guid.NewGuid(), Email = email, UserName = email, DisplayName = input.Name.Trim() };
@@ -193,15 +198,16 @@ public sealed partial class AccountController(
                 db.Add(new SchoolRegistrationReview { SchoolId = school.Id, RequestedById = user.Id });
                 db.AddRange(levels.Select(level => new SchoolLevel { SchoolId = school.Id, LevelCode = level }));
                 await db.SaveChangesAsync(cancellationToken);
-                if (logo is not null) logoPath = await SchoolLogoStorage.StoreAsync(environment, school.Id, logo, cancellationToken);
+                if (logo is not null) logoPath = await schoolLogos.StoreAsync(school.Id, logo, cancellationToken);
             }
             await transaction.CommitAsync(cancellationToken);
             committed = true;
         }
         catch (IdentityRejectedException error)
         {
-            ModelState.AddModelError("", error.Result.Errors.Any(item => item.Code is "DuplicateEmail" or "DuplicateUserName")
-                ? registrationText["Registration.EmailExists"] : registrationText["Registration.CouldNotCreate"]);
+            if (error.Result.Errors.Any(item => item.Code is "DuplicateEmail" or "DuplicateUserName"))
+                ModelState.AddModelError(nameof(input.Email), registrationText["Registration.EmailExists"]);
+            else ModelState.AddModelError("", registrationText["Registration.CouldNotCreate"]);
             return await RegistrationView(input);
         }
         catch (Exception error) when (error is DbUpdateException or Microsoft.Data.SqlClient.SqlException or IOException or UnauthorizedAccessException)
@@ -211,7 +217,7 @@ public sealed partial class AccountController(
         }
         finally
         {
-            if (!committed && logoPath is not null) System.IO.File.Delete(logoPath);
+            if (!committed && logoPath is not null) schoolLogos.RemoveFailedRegistration(logoPath);
         }
         return RedirectToAction(nameof(Login));
     }
@@ -376,6 +382,24 @@ public sealed partial class AccountController(
     public sealed record SubjectOption(Guid Id, string Name);
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private void LocalizeRegistrationModelErrors()
+    {
+        foreach (var (field, state) in ModelState)
+        {
+            if (state.Errors.Count == 0) continue;
+            var key = string.IsNullOrWhiteSpace(state.AttemptedValue) ? "Registration.FieldRequired" : field switch
+            {
+                nameof(RegisterInput.Email) => "Registration.EmailInvalid",
+                nameof(RegisterInput.Password) => "Registration.PasswordInvalid",
+                nameof(RegisterInput.ConfirmPassword) => "Registration.PasswordMismatch",
+                nameof(RegisterInput.ExperienceYears) => "Registration.ExperienceInvalid",
+                _ => "Registration.FieldInvalid"
+            };
+            state.Errors.Clear();
+            ModelState.AddModelError(field, registrationText[key]);
+        }
+    }
 
     private string LocalTarget(string? url) => Url.IsLocalUrl(url) ? url! : "/account";
 

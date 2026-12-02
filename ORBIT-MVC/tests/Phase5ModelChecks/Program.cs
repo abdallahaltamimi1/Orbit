@@ -19,7 +19,7 @@ Check(AdminCsvCell.Escape("=SUM(1,1)").StartsWith("\"'=") &&
     "account report cells escape formulas, quotes and newlines");
 
 using var db = new OrbitIdentityContext(new DbContextOptionsBuilder<OrbitIdentityContext>()
-    .UseSqlServer("Server=localhost;Database=ORBIT_Development;Integrated Security=true;TrustServerCertificate=true")
+    .UseSqlServer(@"Server=(localdb)\ORBIT_Phase6_Integrated_20261203;Database=ORBIT_Phase6_Integrated_20261203;Integrated Security=true;TrustServerCertificate=true")
     .Options);
 Check(db.Model.FindEntityType(typeof(ExamMark))!.FindProperty(nameof(ExamMark.Version))!.IsConcurrencyToken,
     "exam marks retain concurrency protection");

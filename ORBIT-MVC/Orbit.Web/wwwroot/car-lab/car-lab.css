@@ -706,8 +706,8 @@ body {
   display: flex;
   justify-content: space-between;
   margin-top: 10px;
-  font-size: 7px;
-  color: var(--orbit-green-300);
+  font-size: 10px;
+  color: var(--orbit-muted);
   align-items: center;
 }
 #orbit-page .variable-symbol {
@@ -805,7 +805,7 @@ body {
   color: var(--orbit-accent);
 }
 #orbit-page .resist {
-  color: #bc8548;
+  color: #805000;
 }
 #orbit-page .gravity {
   color: var(--orbit-accent);
@@ -970,6 +970,9 @@ body[data-theme="dark"] {
   --purple: var(--orbit-accent);
   --soft: var(--orbit-space);
   color-scheme: dark;
+}
+body[data-theme="dark"] #orbit-page .resist {
+  color: #e6bc83;
 }
 body[data-theme="dark"] #orbit-page .preferences button,
 body[data-theme="dark"] #orbit-page .preset-group button {

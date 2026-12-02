@@ -49,18 +49,18 @@
                                 <option value="school" selected="@(Model.Role == "School")">@L["Registration.School"]</option>
                             </select>
                         </label>
-                        <label>@L["Registration.Name"]<input asp-for="Name" name="name" required autocomplete="name" /></label>
+                        <label>@L["Registration.Name"]<input asp-for="Name" name="name" required autocomplete="name" /><span asp-validation-for="Name" class="field-error"></span></label>
                         <partial name="_RegistrationCredentials" model="Model" />
                         <div id="teacher-fields" hidden="@(Model.Role != "Teacher")">
                             <label>@L["Registration.Subject"]
                                 <select asp-for="SubjectId"><option value="">@L["Registration.ChooseSubject"]</option>
                                     @foreach (var subject in (IEnumerable<Orbit.Web.Controllers.AccountController.SubjectOption>)ViewData["Subjects"]!)
                                     { <option value="@subject.Id">@subject.Name</option> }
-                                </select>
+                                </select><span asp-validation-for="SubjectId" class="field-error"></span>
                             </label>
-                            <label>@L["Registration.Qualification"]<input asp-for="Qualification" maxlength="800" /></label>
-                            <label>@L["Registration.Experience"]<input asp-for="ExperienceYears" type="number" min="0" max="60" /></label>
-                            <label>@L["Registration.City"]<input asp-for="TeacherLocation" maxlength="200" /></label>
+                            <label>@L["Registration.Qualification"]<input asp-for="Qualification" maxlength="800" /><span asp-validation-for="Qualification" class="field-error"></span></label>
+                            <label>@L["Registration.Experience"]<input asp-for="ExperienceYears" type="number" min="0" max="60" /><span asp-validation-for="ExperienceYears" class="field-error"></span></label>
+                            <label>@L["Registration.City"]<input asp-for="TeacherLocation" maxlength="200" /><span asp-validation-for="TeacherLocation" class="field-error"></span></label>
                         </div>
                         <div id="school-fields" hidden="@(Model.Role != "School")"><partial name="_RegistrationSchoolFields" model="Model" /></div>
                         <div id="registration-status" asp-validation-summary="All" role="status"></div>
