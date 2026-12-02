@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Common.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Common.ViewAll" xml:space="preserve"><value>عرض الكل</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>العودة</value></data>
+  <data name="Common.Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Common.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Common.Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="Common.No" xml:space="preserve"><value>لا</value></data>
+  <data name="Role.Student" xml:space="preserve"><value>طالب</value></data>
+  <data name="Role.Teacher" xml:space="preserve"><value>معلم</value></data>
+  <data name="Role.SchoolWorkspace" xml:space="preserve"><value>مساحة المدرسة</value></data>
+  <data name="NavGroup.Learning" xml:space="preserve"><value>تعلّم</value></data>
+  <data name="NavGroup.Channels" xml:space="preserve"><value>قنوات</value></data>
+  <data name="NavGroup.MySchool" xml:space="preserve"><value>مدرستي</value></data>
+  <data name="NavGroup.General" xml:space="preserve"><value>عام</value></data>
+  <data name="NavGroup.Workspace" xml:space="preserve"><value>مساحة عملك</value></data>
+  <data name="NavGroup.Career" xml:space="preserve"><value>المسار المهني</value></data>
+  <data name="NavGroup.AcademicManagement" xml:space="preserve"><value>الإدارة الأكاديمية</value></data>
+  <data name="NavGroup.Recruitment" xml:space="preserve"><value>التوظيف</value></data>
+  <data name="Nav.Home" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="Nav.Learn" xml:space="preserve"><value>تعلّم</value></data>
+  <data name="Nav.Lab" xml:space="preserve"><value>المختبر</value></data>
+  <data name="Nav.MyChannels" xml:space="preserve"><value>قنواتي</value></data>
+  <data name="Nav.Exchange" xml:space="preserve"><value>التبادل</value></data>
+  <data name="Nav.Achievements" xml:space="preserve"><value>الإنجازات</value></data>
+  <data name="Nav.MyTimetable" xml:space="preserve"><value>جدولي الدراسي</value></data>
+  <data name="Nav.Timetable" xml:space="preserve"><value>جدولي</value></data>
+  <data name="Nav.ExamResults" xml:space="preserve"><value>نتائج الامتحانات</value></data>
+  <data name="Nav.SchoolChannels" xml:space="preserve"><value>قنوات المدرسة</value></data>
+  <data name="Nav.SchoolsChannels" xml:space="preserve"><value>قنوات المدارس</value></data>
+  <data name="Nav.Profile" xml:space="preserve"><value>ملفي</value></data>
+  <data name="Nav.SchoolProfile" xml:space="preserve"><value>ملف المدرسة</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Nav.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="Nav.CreateLesson" xml:space="preserve"><value>إنشاء درس</value></data>
+  <data name="Nav.TeacherStudio" xml:space="preserve"><value>استوديو المعلم</value></data>
+  <data name="Nav.Exams" xml:space="preserve"><value>الامتحانات</value></data>
+  <data name="Nav.Portfolio" xml:space="preserve"><value>ملفي المهني</value></data>
+  <data name="Nav.TeachingOpportunities" xml:space="preserve"><value>فرص التدريس</value></data>
+  <data name="Nav.MyApplications" xml:space="preserve"><value>طلباتي</value></data>
+  <data name="Nav.Meetings" xml:space="preserve"><value>الاجتماعات</value></data>
+  <data name="Nav.Invitations" xml:space="preserve"><value>دعوات المدارس</value></data>
+  <data name="Nav.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="Nav.Plans" xml:space="preserve"><value>الخطط والاستخدام</value></data>
+  <data name="Nav.SchoolDashboard" xml:space="preserve"><value>لوحة المدرسة</value></data>
+  <data name="Nav.AcademicDashboard" xml:space="preserve"><value>لوحة الإدارة الأكاديمية</value></data>
+  <data name="Nav.AcademicYears" xml:space="preserve"><value>السنوات الدراسية</value></data>
+  <data name="Nav.Subjects" xml:space="preserve"><value>المواد</value></data>
+  <data name="Nav.ExamsGrades" xml:space="preserve"><value>الامتحانات والدرجات</value></data>
+  <data name="Nav.Promotions" xml:space="preserve"><value>ترقية الطلاب</value></data>
+  <data name="Nav.Monitoring" xml:space="preserve"><value>المتابعة الأكاديمية</value></data>
+  <data name="Nav.Evaluations" xml:space="preserve"><value>التقييمات</value></data>
+  <data name="Nav.JobOpportunities" xml:space="preserve"><value>الفرص الوظيفية</value></data>
+  <data name="Nav.TeacherDiscovery" xml:space="preserve"><value>اكتشاف المعلمين</value></data>
+  <data name="Nav.Interviews" xml:space="preserve"><value>المقابلات</value></data>
+  <data name="Shell.MainNavigation" xml:space="preserve"><value>التنقل الرئيسي</value></data>
+  <data name="Shell.CollapseSidebar" xml:space="preserve"><value>طي القائمة</value></data>
+  <data name="Shell.ExpandSidebar" xml:space="preserve"><value>توسيع القائمة</value></data>
+  <data name="Shell.OpenNavigation" xml:space="preserve"><value>فتح القائمة</value></data>
+  <data name="Shell.CloseNavigation" xml:space="preserve"><value>إغلاق القائمة</value></data>
+  <data name="Shell.Logout" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Shell.LanguageButton" xml:space="preserve"><value>English</value></data>
+  <data name="Shell.LanguageLabel" xml:space="preserve"><value>التبديل إلى الإنجليزية</value></data>
+  <data name="Shell.ThemeToDark" xml:space="preserve"><value>التبديل إلى الوضع الداكن</value></data>
+  <data name="Shell.ThemeToLight" xml:space="preserve"><value>التبديل إلى الوضع الفاتح</value></data>
+  <data name="Shell.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="Shell.NotificationsUnread" xml:space="preserve"><value>الإشعارات، {0} غير مقروءة</value></data>
+  <data name="Shell.YourNotifications" xml:space="preserve"><value>إشعاراتك</value></data>
+  <data name="Shell.NoNotifications" xml:space="preserve"><value>لا توجد إشعارات.</value></data>
+  <data name="Shell.AllNotifications" xml:space="preserve"><value>كل الإشعارات</value></data>
+  <data name="Shell.Unread" xml:space="preserve"><value>غير مقروء</value></data>
+  <data name="Shell.OpenAccountMenu" xml:space="preserve"><value>افتح قائمة الحساب</value></data>
+  <data name="Shell.ProfileAndDetails" xml:space="preserve"><value>ملفي وتعديل بياناتي</value></data>
+  <data name="Shell.AccountSettings" xml:space="preserve"><value>إعدادات الحساب</value></data>
+  <data name="Error.403.Title" xml:space="preserve"><value>لا تملك صلاحية الوصول</value></data>
+  <data name="Error.403.Message" xml:space="preserve"><value>حسابك الحالي لا يملك صلاحية فتح هذه الصفحة. يمكنك العودة إلى حسابك أو إلى الصفحة الرئيسية.</value></data>
+  <data name="Error.400.Title" xml:space="preserve"><value>طلب غير صالح</value></data>
+  <data name="Error.400.Message" xml:space="preserve"><value>تعذّر فهم الطلب أو انتهت صلاحية الصفحة. ارجع إلى الصفحة السابقة وحاول مرة أخرى.</value></data>
+  <data name="Error.429.Title" xml:space="preserve"><value>طلبات كثيرة خلال وقت قصير</value></data>
+  <data name="Error.429.Message" xml:space="preserve"><value>من فضلك انتظر قليلًا ثم حاول مرة أخرى.</value></data>
+  <data name="Error.500.Title" xml:space="preserve"><value>حدث خطأ غير متوقع</value></data>
+  <data name="Error.500.Message" xml:space="preserve"><value>تعذّر إكمال طلبك الآن. حاول مرة أخرى بعد قليل، وإذا استمرت المشكلة تواصل معنا.</value></data>
+  <data name="Error.404.Title" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
+  <data name="Error.404.Message" xml:space="preserve"><value>الرابط الذي فتحته غير صحيح أو لم تعد الصفحة متاحة. يمكنك العودة إلى الصفحة الرئيسية.</value></data>
+  <data name="Error.Other.Title" xml:space="preserve"><value>تعذّر تنفيذ الطلب</value></data>
+  <data name="Error.Other.Message" xml:space="preserve"><value>لا يمكن إكمال هذا الطلب الآن. يمكنك العودة إلى الصفحة الرئيسية والمحاولة من جديد.</value></data>
+  <data name="Error.Home" xml:space="preserve"><value>الصفحة الرئيسية</value></data>
+  <data name="Error.MyAccount" xml:space="preserve"><value>حسابي</value></data>
+  <data name="Error.SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Error.Contact" xml:space="preserve"><value>تواصل معنا</value></data>
+  <data name="Error.ContinueOptions" xml:space="preserve"><value>خيارات المتابعة</value></data>
+</root>

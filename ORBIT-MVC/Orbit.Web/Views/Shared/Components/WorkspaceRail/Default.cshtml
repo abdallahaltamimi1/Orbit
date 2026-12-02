@@ -1,6 +1,9 @@
 @* Server-rendered ORBIT workspace sidebar. Markup and class names mirror the original shell (shared/portal-shell.js) so
-   shared/portal-shell.css styles it unchanged; labels carry both languages and shared/workspace-shell.js picks one. *@
+   shared/portal-shell.css styles it unchanged. Every visible string is a SharedResource key (Arabic neutral, English .en). *@
 @model Orbit.Web.Models.WorkspaceRailModel
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<SharedResource> L
 @functions {
     private static readonly Dictionary<string, string> Icons = new()
     {
@@ -27,26 +30,27 @@
 }
 <aside id="orbit-rail" class="orbit-rail" data-workspace="@Model.Role">
     <a class="orbit-rail-brand" href="@Model.HomeHref"><span class="orbit-brand-mark">@Icon("orbit")</span><b>ORBIT</b></a>
-    <button id="orbit-rail-collapse" type="button" aria-expanded="true" aria-label="طي القائمة" data-label-ar="طي القائمة" data-label-en="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
-    <div class="orbit-identity"><span class="orbit-avatar">@Model.Initials</span><div><strong><bdi>@Model.DisplayName</bdi></strong><small data-ar="@Model.SubtitleAr" data-en="@Model.SubtitleEn">@Model.SubtitleAr</small></div></div>
-    <nav aria-label="التنقل الرئيسي" data-label-ar="التنقل الرئيسي" data-label-en="Main navigation">
+    <button id="orbit-rail-collapse" type="button" aria-expanded="true" aria-label="@L["Shell.CollapseSidebar"]" data-label-collapse="@L["Shell.CollapseSidebar"]" data-label-expand="@L["Shell.ExpandSidebar"]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
+    <div class="orbit-identity"><span class="orbit-avatar">@Model.Initials</span><div><strong><bdi>@Model.DisplayName</bdi></strong><small>@L[Model.SubtitleKey]</small></div></div>
+    <nav aria-label="@L["Shell.MainNavigation"]" data-label-open="@L["Shell.OpenNavigation"]" data-label-close="@L["Shell.CloseNavigation"]">
         @foreach (var group in Model.Groups)
         {
-            @if (group.HeadingAr is not null)
+            @if (group.HeadingKey is not null)
             {
-                <p class="orbit-nav-heading" data-ar="@group.HeadingAr" data-en="@group.HeadingEn">@group.HeadingAr</p>
+                <p class="orbit-nav-heading">@L[group.HeadingKey]</p>
             }
             @foreach (var item in group.Items)
             {
                 var current = ReferenceEquals(item, Model.Current);
-                <a href="@item.Href" class="orbit-nav-link@(current ? " is-current" : "")" @(current ? Html.Raw("aria-current=\"page\"") : null) data-label-ar="@item.Ar" data-label-en="@item.En" aria-label="@item.Ar" title="@item.Ar">@Icon(item.Icon)<span data-ar="@item.Ar" data-en="@item.En">@item.Ar</span></a>
+                var label = L[item.Key].Value;
+                <a href="@item.Href" class="orbit-nav-link@(current ? " is-current" : "")" @(current ? Html.Raw("aria-current=\"page\"") : null) aria-label="@label" title="@label">@Icon(item.Icon)<span>@label</span></a>
             }
         }
     </nav>
     <div class="orbit-rail-foot">
         <form action="/logout" method="post" class="orbit-logout-form">
             @Html.AntiForgeryToken()
-            <button type="submit" id="orbit-logout" data-label-ar="تسجيل الخروج" data-label-en="Log out" title="تسجيل الخروج" aria-label="تسجيل الخروج">@Icon("logout")<span data-ar="تسجيل الخروج" data-en="Log out">تسجيل الخروج</span></button>
+            <button type="submit" id="orbit-logout" title="@L["Shell.Logout"]" aria-label="@L["Shell.Logout"]">@Icon("logout")<span>@L["Shell.Logout"]</span></button>
         </form>
     </div>
 </aside>

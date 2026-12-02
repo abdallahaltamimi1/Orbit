@@ -26,6 +26,7 @@ body.orbit-shell-mounted #orbit-page .sidebar {
   gap: 8px;
 }
 .orbit-workspace-actions > button,
+.orbit-workspace-actions > a.orbit-language-link,
 .orbit-workspace-actions summary {
   box-sizing: border-box;
   position: relative;
@@ -46,6 +47,7 @@ body.orbit-shell-mounted #orbit-page .sidebar {
   display: none;
 }
 .orbit-workspace-actions > button:hover,
+.orbit-workspace-actions > a.orbit-language-link:hover,
 .orbit-workspace-actions summary:hover {
   background: var(--orbit-soft, #ecfdf5);
 }
@@ -156,3 +158,4 @@ body.orbit-shell-mounted #orbit-page header.bar,
 body.orbit-shell-mounted #orbit-page > .bar {
   display: none;
 }
+.orbit-workspace-actions > a.orbit-language-link { text-decoration: none; }

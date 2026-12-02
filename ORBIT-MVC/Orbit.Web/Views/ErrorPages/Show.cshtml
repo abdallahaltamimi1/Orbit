@@ -1,24 +1,23 @@
 @model int
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<SharedResource> L
 @{
     Layout = null;
     var signedIn = User.Identity?.IsAuthenticated == true;
-    var (title, message) = Model switch
-    {
-        403 => ("لا تملك صلاحية الوصول", "حسابك الحالي لا يملك صلاحية فتح هذه الصفحة. يمكنك العودة إلى حسابك أو إلى الصفحة الرئيسية."),
-        400 => ("طلب غير صالح", "تعذّر فهم الطلب أو انتهت صلاحية الصفحة. ارجع إلى الصفحة السابقة وحاول مرة أخرى."),
-        429 => ("طلبات كثيرة خلال وقت قصير", "من فضلك انتظر قليلًا ثم حاول مرة أخرى."),
-        >= 500 => ("حدث خطأ غير متوقع", "تعذّر إكمال طلبك الآن. حاول مرة أخرى بعد قليل، وإذا استمرت المشكلة تواصل معنا."),
-        404 => ("الصفحة غير موجودة", "الرابط الذي فتحته غير صحيح أو لم تعد الصفحة متاحة. يمكنك العودة إلى الصفحة الرئيسية."),
-        _ => ("تعذّر تنفيذ الطلب", "لا يمكن إكمال هذا الطلب الآن. يمكنك العودة إلى الصفحة الرئيسية والمحاولة من جديد.")
-    };
+    var kind = Model switch { 403 => "403", 400 => "400", 429 => "429", >= 500 => "500", 404 => "404", _ => "Other" };
+    var title = L["Error." + kind + ".Title"].Value;
+    var message = L["Error." + kind + ".Message"].Value;
 }
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="@OrbitCulture.Code" dir="@OrbitCulture.Dir">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <meta name="orbit-culture" content="@OrbitCulture.Code" />
     <title>@Model · @title · ORBIT</title>
+    <script src="/shared/culture-sync.js"></script>
     <script src="/shared/public-appearance.js"></script>
     <link rel="stylesheet" href="/shared/tokens.css" />
     <link rel="stylesheet" href="/shared/audit-foundations.css" />
@@ -30,19 +29,19 @@
         <p class="orbit-error-code" aria-hidden="true">@Model</p>
         <h1 id="error-title">@title</h1>
         <p class="orbit-error-message">@message</p>
-        <nav class="orbit-error-actions" aria-label="خيارات المتابعة">
-            <a class="orbit-error-primary" href="/">الصفحة الرئيسية</a>
+        <nav class="orbit-error-actions" aria-label="@L["Error.ContinueOptions"]">
+            <a class="orbit-error-primary" href="/">@L["Error.Home"]</a>
             @if (signedIn)
             {
-                <a href="/account">حسابي</a>
+                <a href="/account">@L["Error.MyAccount"]</a>
             }
             else
             {
-                <a href="/login">تسجيل الدخول</a>
+                <a href="/login">@L["Error.SignIn"]</a>
             }
             @if (Model >= 500)
             {
-                <a href="/contact/contact.html">تواصل معنا</a>
+                <a href="/contact/contact.html">@L["Error.Contact"]</a>
             }
         </nav>
     </main>

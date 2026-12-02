@@ -3,7 +3,20 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddControllersWithViews();
+// Localization (LOCALIZATION-CONTRACT.md): .resx resources, Arabic (default) and English, culture chosen by cookie only.
+builder.Services.AddLocalization();
+builder.Services.AddControllersWithViews()
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(Orbit.Web.Resources.SharedResource)));
+builder.Services.Configure<Microsoft.AspNetCore.Builder.RequestLocalizationOptions>(options =>
+{
+    var cultures = Orbit.Web.Models.OrbitCulture.Supported.Select(code => new System.Globalization.CultureInfo(code)).ToList();
+    options.DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(Orbit.Web.Models.OrbitCulture.Default);
+    options.SupportedCultures = cultures;
+    options.SupportedUICultures = cultures;
+    options.RequestCultureProviders = [new Microsoft.AspNetCore.Localization.CookieRequestCultureProvider()];
+});
 builder.AddOrbitAuthentication();
 builder.Services.AddScoped<SchoolAccess>();
 builder.Services.AddScoped<NotificationWriter>();
@@ -43,6 +56,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStaticFiles();
+app.UseRequestLocalization();
 // Branded 403/404/429/500 pages for browser requests. The status code is preserved; API clients keep their bare status.
 app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
     branch => branch.UseStatusCodePagesWithReExecute("/error/{0}"));

@@ -8,9 +8,12 @@
     var bodyAttributes = shell ? WorkspaceShell.BodyAttributes(ViewData["BodyAttributes"] as string) : ViewData["BodyAttributes"] as string;
 }
 <!doctype html>
-@Html.Raw("<html " + ViewData["HtmlAttributes"] + ">")
+@* lang and dir always follow the request culture (LOCALIZATION-CONTRACT.md), whatever the view set. *@
+@Html.Raw("<html " + OrbitCulture.HtmlAttributes(ViewData["HtmlAttributes"] as string) + ">")
 <head>
     <base href="@ViewData["AssetBase"]" />
+    <meta name="orbit-culture" content="@OrbitCulture.Code" />
+    <script src="/shared/culture-sync.js"></script>
     @await RenderSectionAsync("Head", required: true)
     @if (shell)
     {

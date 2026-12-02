@@ -22,17 +22,10 @@
         "aria-label",
         lang === "ar" ? "التبديل إلى الإنجليزية" : "Switch to Arabic",
       );
+      // The server decides the culture (cookie set by GET /culture, see LOCALIZATION-CONTRACT.md); the page reloads in it.
       button.onclick = () => {
-        try {
-          const current = JSON.parse(localStorage.getItem(key) || "{}");
-          current.lang = lang === "ar" ? "en" : "ar";
-          localStorage.setItem(key, JSON.stringify(current));
-          localStorage.setItem("orbitLanguage", current.lang);
-          localStorage.setItem("language", current.lang);
-          location.reload();
-        } catch {
-          button.textContent = lang === "ar" ? "تعذر حفظ اللغة" : "Could not save language";
-        }
+        location.href = "/culture?culture=" + (lang === "ar" ? "en" : "ar") +
+          "&returnUrl=" + encodeURIComponent(location.pathname + location.search);
       };
       document.body.append(button);
     }

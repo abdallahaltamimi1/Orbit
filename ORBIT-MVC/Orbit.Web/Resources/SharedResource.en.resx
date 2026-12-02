@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Common.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Common.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common.ViewAll" xml:space="preserve"><value>View all</value></data>
+  <data name="Common.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Common.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Common.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Common.Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Common.No" xml:space="preserve"><value>No</value></data>
+  <data name="Role.Student" xml:space="preserve"><value>Student</value></data>
+  <data name="Role.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="Role.SchoolWorkspace" xml:space="preserve"><value>School workspace</value></data>
+  <data name="NavGroup.Learning" xml:space="preserve"><value>Learning</value></data>
+  <data name="NavGroup.Channels" xml:space="preserve"><value>Channels</value></data>
+  <data name="NavGroup.MySchool" xml:space="preserve"><value>My school</value></data>
+  <data name="NavGroup.General" xml:space="preserve"><value>General</value></data>
+  <data name="NavGroup.Workspace" xml:space="preserve"><value>Your workspace</value></data>
+  <data name="NavGroup.Career" xml:space="preserve"><value>Career</value></data>
+  <data name="NavGroup.AcademicManagement" xml:space="preserve"><value>Academic management</value></data>
+  <data name="NavGroup.Recruitment" xml:space="preserve"><value>Recruitment</value></data>
+  <data name="Nav.Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Nav.Learn" xml:space="preserve"><value>Learn</value></data>
+  <data name="Nav.Lab" xml:space="preserve"><value>Lab</value></data>
+  <data name="Nav.MyChannels" xml:space="preserve"><value>My channels</value></data>
+  <data name="Nav.Exchange" xml:space="preserve"><value>Exchange</value></data>
+  <data name="Nav.Achievements" xml:space="preserve"><value>Achievements</value></data>
+  <data name="Nav.MyTimetable" xml:space="preserve"><value>My timetable</value></data>
+  <data name="Nav.Timetable" xml:space="preserve"><value>My timetable</value></data>
+  <data name="Nav.ExamResults" xml:space="preserve"><value>Exam results</value></data>
+  <data name="Nav.SchoolChannels" xml:space="preserve"><value>School channels</value></data>
+  <data name="Nav.SchoolsChannels" xml:space="preserve"><value>School channels</value></data>
+  <data name="Nav.Profile" xml:space="preserve"><value>My profile</value></data>
+  <data name="Nav.SchoolProfile" xml:space="preserve"><value>School profile</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav.Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Nav.CreateLesson" xml:space="preserve"><value>Create lesson</value></data>
+  <data name="Nav.TeacherStudio" xml:space="preserve"><value>Teacher studio</value></data>
+  <data name="Nav.Exams" xml:space="preserve"><value>Exams</value></data>
+  <data name="Nav.Portfolio" xml:space="preserve"><value>Professional portfolio</value></data>
+  <data name="Nav.TeachingOpportunities" xml:space="preserve"><value>Teaching opportunities</value></data>
+  <data name="Nav.MyApplications" xml:space="preserve"><value>My applications</value></data>
+  <data name="Nav.Meetings" xml:space="preserve"><value>Meetings</value></data>
+  <data name="Nav.Invitations" xml:space="preserve"><value>School invitations</value></data>
+  <data name="Nav.Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Nav.Plans" xml:space="preserve"><value>Plans &amp; usage</value></data>
+  <data name="Nav.SchoolDashboard" xml:space="preserve"><value>School dashboard</value></data>
+  <data name="Nav.AcademicDashboard" xml:space="preserve"><value>Academic dashboard</value></data>
+  <data name="Nav.AcademicYears" xml:space="preserve"><value>Academic years</value></data>
+  <data name="Nav.Subjects" xml:space="preserve"><value>Subjects</value></data>
+  <data name="Nav.ExamsGrades" xml:space="preserve"><value>Exams &amp; grades</value></data>
+  <data name="Nav.Promotions" xml:space="preserve"><value>Student promotions</value></data>
+  <data name="Nav.Monitoring" xml:space="preserve"><value>Academic monitoring</value></data>
+  <data name="Nav.Evaluations" xml:space="preserve"><value>Evaluations</value></data>
+  <data name="Nav.JobOpportunities" xml:space="preserve"><value>Job opportunities</value></data>
+  <data name="Nav.TeacherDiscovery" xml:space="preserve"><value>Teacher discovery</value></data>
+  <data name="Nav.Interviews" xml:space="preserve"><value>Interviews</value></data>
+  <data name="Shell.MainNavigation" xml:space="preserve"><value>Main navigation</value></data>
+  <data name="Shell.CollapseSidebar" xml:space="preserve"><value>Collapse sidebar</value></data>
+  <data name="Shell.ExpandSidebar" xml:space="preserve"><value>Expand sidebar</value></data>
+  <data name="Shell.OpenNavigation" xml:space="preserve"><value>Open navigation</value></data>
+  <data name="Shell.CloseNavigation" xml:space="preserve"><value>Close navigation</value></data>
+  <data name="Shell.Logout" xml:space="preserve"><value>Log out</value></data>
+  <data name="Shell.LanguageButton" xml:space="preserve"><value>العربية</value></data>
+  <data name="Shell.LanguageLabel" xml:space="preserve"><value>Switch to Arabic</value></data>
+  <data name="Shell.ThemeToDark" xml:space="preserve"><value>Switch to dark mode</value></data>
+  <data name="Shell.ThemeToLight" xml:space="preserve"><value>Switch to light mode</value></data>
+  <data name="Shell.Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Shell.NotificationsUnread" xml:space="preserve"><value>Notifications, {0} unread</value></data>
+  <data name="Shell.YourNotifications" xml:space="preserve"><value>Your notifications</value></data>
+  <data name="Shell.NoNotifications" xml:space="preserve"><value>No notifications.</value></data>
+  <data name="Shell.AllNotifications" xml:space="preserve"><value>All notifications</value></data>
+  <data name="Shell.Unread" xml:space="preserve"><value>Unread</value></data>
+  <data name="Shell.OpenAccountMenu" xml:space="preserve"><value>Open account menu</value></data>
+  <data name="Shell.ProfileAndDetails" xml:space="preserve"><value>My profile and details</value></data>
+  <data name="Shell.AccountSettings" xml:space="preserve"><value>Account settings</value></data>
+  <data name="Error.403.Title" xml:space="preserve"><value>You do not have access</value></data>
+  <data name="Error.403.Message" xml:space="preserve"><value>Your current account cannot open this page. You can go back to your account or the home page.</value></data>
+  <data name="Error.400.Title" xml:space="preserve"><value>Invalid request</value></data>
+  <data name="Error.400.Message" xml:space="preserve"><value>The request could not be understood or the page expired. Go back and try again.</value></data>
+  <data name="Error.429.Title" xml:space="preserve"><value>Too many requests</value></data>
+  <data name="Error.429.Message" xml:space="preserve"><value>Please wait a moment and try again.</value></data>
+  <data name="Error.500.Title" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="Error.500.Message" xml:space="preserve"><value>We could not complete your request. Try again shortly, and contact us if it keeps happening.</value></data>
+  <data name="Error.404.Title" xml:space="preserve"><value>Page not found</value></data>
+  <data name="Error.404.Message" xml:space="preserve"><value>The link is wrong or the page is no longer available. You can go back to the home page.</value></data>
+  <data name="Error.Other.Title" xml:space="preserve"><value>Request could not be completed</value></data>
+  <data name="Error.Other.Message" xml:space="preserve"><value>This request cannot be completed now. Go back to the home page and try again.</value></data>
+  <data name="Error.Home" xml:space="preserve"><value>Home page</value></data>
+  <data name="Error.MyAccount" xml:space="preserve"><value>My account</value></data>
+  <data name="Error.SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Error.Contact" xml:space="preserve"><value>Contact us</value></data>
+  <data name="Error.ContinueOptions" xml:space="preserve"><value>Next steps</value></data>
+</root>

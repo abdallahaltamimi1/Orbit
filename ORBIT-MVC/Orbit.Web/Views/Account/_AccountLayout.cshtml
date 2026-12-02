@@ -5,9 +5,11 @@
     var shell = ViewData["NoShell"] is not true && WorkspaceShell.Active(User, Context);
 }
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="@OrbitCulture.Code" dir="@OrbitCulture.Dir">
 <head>
     <meta charset="utf-8" />
+    <meta name="orbit-culture" content="@OrbitCulture.Code" />
+    <script src="/shared/culture-sync.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] · ORBIT</title>
     <script src="/shared/public-appearance.js"></script>

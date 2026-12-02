@@ -25,8 +25,7 @@ public sealed class WorkspaceRailViewComponent(UserManager<OrbitUser> users, Orb
         var name = string.IsNullOrWhiteSpace(user.DisplayName) ? user.Email ?? "" : user.DisplayName;
         var enrolled = false;
         Guid? schoolId = null;
-        var subtitleAr = role == "teacher" ? "معلم" : "طالب";
-        var subtitleEn = role == "teacher" ? "Teacher" : "Student";
+        var subtitleKey = role == "teacher" ? "Role.Teacher" : "Role.Student";
 
         if (role == "student")
         {
@@ -47,8 +46,7 @@ public sealed class WorkspaceRailViewComponent(UserManager<OrbitUser> users, Orb
         }
         else if (role == "school")
         {
-            subtitleAr = "مساحة المدرسة";
-            subtitleEn = "School workspace";
+            subtitleKey = "Role.SchoolWorkspace";
             var managed = await schools.ManagedSchools(user.Id).ToListAsync(ct);
             managed.Sort();
             var requested = HttpContext.GetRouteValue("schoolId")?.ToString() ?? HttpContext.Request.Query["schoolId"].ToString();
@@ -64,7 +62,7 @@ public sealed class WorkspaceRailViewComponent(UserManager<OrbitUser> users, Orb
         var (home, groups) = WorkspaceNavigation.For(role, schoolId, enrolled);
         var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0]));
         var path = HttpContext.Request.Path.Value ?? "";
-        return View(new WorkspaceRailModel(role, name, initials, subtitleAr, subtitleEn, home, groups,
+        return View(new WorkspaceRailModel(role, name, initials, subtitleKey, home, groups,
             WorkspaceNavigation.Current(groups, path)));
     }
 }

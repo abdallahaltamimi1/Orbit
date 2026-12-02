@@ -1,59 +1,20 @@
 /* Behaviour for the server-rendered workspace shell (#orbit-rail and the top-bar actions).
-   Presentation preferences only: language, theme, sidebar collapse and the mobile menu. The role, name, links and
-   notifications are rendered by the server; nothing here reads or stores an account, role or session. */
+   Presentation preferences only: theme, sidebar collapse and the mobile menu. Language is decided by the server
+   (culture cookie, GET /culture) and every label is rendered localized, so nothing here translates or stores a language.
+   The role, name, links and notifications are rendered by the server; nothing here reads or stores an account, role or session. */
 (() => {
   "use strict";
-  const PREFS = "orbit.student.v1"; // same preference record the other ORBIT pages already use for language
-  const readJson = (key) => { try { return JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch { return {}; } };
-  const lang = readJson(PREFS).lang === "en" ? "en" : "ar";
-  // Applied while parsing so the page never flashes the wrong direction.
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-
   const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2m12-12-2 2"/>';
   const moon = '<path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>';
-
-  function localise() {
-    for (const el of document.querySelectorAll("[data-ar][data-en]")) el.textContent = el.dataset[lang];
-    for (const el of document.querySelectorAll("[data-label-ar][data-label-en]")) {
-      const label = el.dataset[lang === "en" ? "labelEn" : "labelAr"];
-      el.setAttribute("aria-label", label);
-      if (el.tagName !== "SUMMARY") el.title = label;
-    }
-    const unread = document.getElementById("premium-unread");
-    const bell = document.querySelector(".orbit-notifications summary");
-    if (bell) bell.setAttribute("aria-label", (lang === "en" ? "Notifications, " + (unread?.textContent || 0) + " unread" : "الإشعارات، " + (unread?.textContent || 0) + " غير مقروءة"));
-  }
-
-  function languageButton() {
-    const button = document.getElementById("orbit-language-button");
-    if (!button) return;
-    button.textContent = lang === "ar" ? "English" : "العربية";
-    const label = lang === "ar" ? "التبديل إلى الإنجليزية" : "Switch to Arabic";
-    button.setAttribute("aria-label", label);
-    button.title = label;
-    button.addEventListener("click", () => {
-      const next = lang === "ar" ? "en" : "ar";
-      try {
-        const current = readJson(PREFS);
-        current.lang = next;
-        localStorage.setItem(PREFS, JSON.stringify(current));
-        localStorage.setItem("orbitLanguage", next);
-        localStorage.setItem("language", next);
-      } catch { return; }
-      location.reload();
-    });
-  }
 
   function themeButton() {
     const button = document.querySelector("[data-orbit-theme-toggle]");
     if (!button) return;
     const paint = () => {
       const dark = document.documentElement.dataset.theme === "dark";
-      const label = lang === "en" ? (dark ? "Switch to light mode" : "Switch to dark mode") : (dark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن");
+      const label = dark ? button.dataset.labelToLight : button.dataset.labelToDark;
       button.setAttribute("aria-pressed", String(dark));
-      button.setAttribute("aria-label", label);
-      button.title = label;
+      if (label) { button.setAttribute("aria-label", label); button.title = label; }
       button.querySelector("svg").innerHTML = dark ? sun : moon;
     };
     button.addEventListener("click", () => {
@@ -78,16 +39,16 @@
     if (!railEl) return;
     const body = document.body;
     const collapse = document.getElementById("orbit-rail-collapse");
+    const nav = railEl.querySelector("nav");
     const page = document.getElementById("orbit-page");
     const collapsed = () => { try { return localStorage.getItem("orbit.sidebar.collapsed") === "true"; } catch { return false; } };
     const paintCollapse = () => {
       const isCollapsed = collapsed();
       body.classList.toggle("orbit-sidebar-collapsed", isCollapsed);
       if (!collapse) return;
-      const label = lang === "en" ? (isCollapsed ? "Expand sidebar" : "Collapse sidebar") : (isCollapsed ? "توسيع القائمة" : "طي القائمة");
+      const label = isCollapsed ? collapse.dataset.labelExpand : collapse.dataset.labelCollapse;
       collapse.setAttribute("aria-expanded", String(!isCollapsed));
-      collapse.setAttribute("aria-label", label);
-      collapse.title = label;
+      if (label) { collapse.setAttribute("aria-label", label); collapse.title = label; }
     };
     collapse?.addEventListener("click", () => {
       try { localStorage.setItem("orbit.sidebar.collapsed", String(!collapsed())); } catch { /* keep current state */ }
@@ -98,14 +59,14 @@
     const toggle = document.createElement("button");
     toggle.id = "orbit-mobile-toggle";
     toggle.type = "button";
-    toggle.setAttribute("aria-label", lang === "en" ? "Open navigation" : "فتح القائمة");
+    toggle.setAttribute("aria-label", nav?.dataset.labelOpen || "Menu");
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-controls", "orbit-rail");
     toggle.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
     const shade = document.createElement("button");
     shade.id = "orbit-mobile-shade";
     shade.type = "button";
-    shade.setAttribute("aria-label", lang === "en" ? "Close navigation" : "إغلاق القائمة");
+    shade.setAttribute("aria-label", nav?.dataset.labelClose || "Close");
     const setOpen = (open) => {
       body.classList.toggle("orbit-menu-open", open);
       toggle.setAttribute("aria-expanded", String(open));
@@ -120,7 +81,6 @@
     });
     body.append(toggle, shade);
     // Keep the active item visible when the list is longer than the sidebar.
-    const nav = railEl.querySelector("nav");
     const active = nav?.querySelector(".is-current");
     if (nav && active) {
       const offset = active.getBoundingClientRect().top - nav.getBoundingClientRect().top + nav.scrollTop;
@@ -146,9 +106,6 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    if (lang === "en") localise();
-    else for (const el of document.querySelectorAll("[data-label-ar]")) { /* Arabic labels are already server-rendered */ }
-    languageButton();
     themeButton();
     rail();
     menus();
