@@ -122,4 +122,31 @@
   <data name="Nav.SchoolsChannels" xml:space="preserve"><value>قنوات المدارس</value></data>
   <data name="Nav.MyApplications" xml:space="preserve"><value>طلباتي</value></data>
   <data name="Nav.TeachingOpportunities" xml:space="preserve"><value>فرص التدريس</value></data>
+  <data name="School.Dashboard.Title" xml:space="preserve"><value>لوحة المدرسة</value></data>
+  <data name="School.Dashboard.Eyebrow" xml:space="preserve"><value>الإدارة</value></data>
+  <data name="School.Dashboard.HeroText" xml:space="preserve"><value>تابع التوظيف والسنوات الدراسية والنتائج من مكان واحد.</value></data>
+  <data name="School.Dashboard.NoSchools" xml:space="preserve"><value>لا توجد مدارس مرتبطة بحسابك.</value></data>
+  <data name="School.Dashboard.Manage" xml:space="preserve"><value>إدارة المدرسة</value></data>
+  <data name="School.Dashboard.Pending" xml:space="preserve"><value>الطلب قيد المراجعة</value></data>
+  <data name="School.Dashboard.NoAccess" xml:space="preserve"><value>الوصول إلى المدرسة غير متاح</value></data>
+  <data name="School.Dashboard.Openings" xml:space="preserve"><value>فرص منشورة</value></data>
+  <data name="School.Dashboard.PendingApplications" xml:space="preserve"><value>طلبات بانتظار المراجعة</value></data>
+  <data name="School.Dashboard.Interviews" xml:space="preserve"><value>مقابلات قادمة</value></data>
+  <data name="School.Dashboard.TeachersStudents" xml:space="preserve"><value>معلمون / طلاب</value></data>
+  <data name="School.Dashboard.Recruitment" xml:space="preserve"><value>التوظيف</value></data>
+  <data name="School.Dashboard.YearsText" xml:space="preserve"><value>السنوات والصفوف والشعب والطلاب.</value></data>
+  <data name="School.Dashboard.SubjectsText" xml:space="preserve"><value>المواد المعتمدة وتكليف المعلمين.</value></data>
+  <data name="School.Dashboard.ExamsText" xml:space="preserve"><value>الامتحانات والدرجات والتقارير.</value></data>
+  <data name="School.Dashboard.MonitoringText" xml:space="preserve"><value>مؤشرات الأداء الأكاديمي.</value></data>
+  <data name="School.Dashboard.PromotionsText" xml:space="preserve"><value>ترفيع الطلبة والتخرّج.</value></data>
+  <data name="School.Dashboard.ChannelsText" xml:space="preserve"><value>قنوات الصفوف والمواد.</value></data>
+  <data name="Nav.JobOpportunities" xml:space="preserve"><value>الفرص الوظيفية</value></data>
+  <data name="Nav.TeacherDiscovery" xml:space="preserve"><value>اكتشاف المعلمين</value></data>
+  <data name="Nav.Interviews" xml:space="preserve"><value>المقابلات</value></data>
+  <data name="Nav.AcademicYears" xml:space="preserve"><value>السنوات الدراسية</value></data>
+  <data name="Nav.Subjects" xml:space="preserve"><value>المواد</value></data>
+  <data name="Nav.ExamsGrades" xml:space="preserve"><value>الامتحانات والدرجات</value></data>
+  <data name="Nav.Monitoring" xml:space="preserve"><value>المتابعة الأكاديمية</value></data>
+  <data name="Nav.Promotions" xml:space="preserve"><value>ترقية الطلاب</value></data>
+  <data name="Nav.SchoolChannels" xml:space="preserve"><value>قنوات المدرسة</value></data>
 </root>

@@ -122,4 +122,31 @@
   <data name="Nav.SchoolsChannels" xml:space="preserve"><value>School channels</value></data>
   <data name="Nav.MyApplications" xml:space="preserve"><value>My applications</value></data>
   <data name="Nav.TeachingOpportunities" xml:space="preserve"><value>Teaching opportunities</value></data>
+  <data name="School.Dashboard.Title" xml:space="preserve"><value>School dashboard</value></data>
+  <data name="School.Dashboard.Eyebrow" xml:space="preserve"><value>Administration</value></data>
+  <data name="School.Dashboard.HeroText" xml:space="preserve"><value>Follow recruitment, academic years and results from one place.</value></data>
+  <data name="School.Dashboard.NoSchools" xml:space="preserve"><value>No schools are linked to your account.</value></data>
+  <data name="School.Dashboard.Manage" xml:space="preserve"><value>Manage school</value></data>
+  <data name="School.Dashboard.Pending" xml:space="preserve"><value>Your request is under review</value></data>
+  <data name="School.Dashboard.NoAccess" xml:space="preserve"><value>Access to this school is not available</value></data>
+  <data name="School.Dashboard.Openings" xml:space="preserve"><value>Published openings</value></data>
+  <data name="School.Dashboard.PendingApplications" xml:space="preserve"><value>Applications to review</value></data>
+  <data name="School.Dashboard.Interviews" xml:space="preserve"><value>Upcoming interviews</value></data>
+  <data name="School.Dashboard.TeachersStudents" xml:space="preserve"><value>Teachers / students</value></data>
+  <data name="School.Dashboard.Recruitment" xml:space="preserve"><value>Recruitment</value></data>
+  <data name="School.Dashboard.YearsText" xml:space="preserve"><value>Years, grades, sections and students.</value></data>
+  <data name="School.Dashboard.SubjectsText" xml:space="preserve"><value>Adopted subjects and teaching assignments.</value></data>
+  <data name="School.Dashboard.ExamsText" xml:space="preserve"><value>Exams, grades and reports.</value></data>
+  <data name="School.Dashboard.MonitoringText" xml:space="preserve"><value>Academic performance indicators.</value></data>
+  <data name="School.Dashboard.PromotionsText" xml:space="preserve"><value>Promoting and graduating students.</value></data>
+  <data name="School.Dashboard.ChannelsText" xml:space="preserve"><value>Class and subject channels.</value></data>
+  <data name="Nav.JobOpportunities" xml:space="preserve"><value>Job opportunities</value></data>
+  <data name="Nav.TeacherDiscovery" xml:space="preserve"><value>Teacher discovery</value></data>
+  <data name="Nav.Interviews" xml:space="preserve"><value>Interviews</value></data>
+  <data name="Nav.AcademicYears" xml:space="preserve"><value>Academic years</value></data>
+  <data name="Nav.Subjects" xml:space="preserve"><value>Subjects</value></data>
+  <data name="Nav.ExamsGrades" xml:space="preserve"><value>Exams &amp; grades</value></data>
+  <data name="Nav.Monitoring" xml:space="preserve"><value>Academic monitoring</value></data>
+  <data name="Nav.Promotions" xml:space="preserve"><value>Student promotions</value></data>
+  <data name="Nav.SchoolChannels" xml:space="preserve"><value>School channels</value></data>
 </root>

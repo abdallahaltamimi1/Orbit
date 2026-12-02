@@ -237,8 +237,24 @@ public sealed partial class AccountController(
     {
         var user = await users.GetUserAsync(User);
         if (user is null) return Challenge();
-        return View(new AccountSummary(user.DisplayName, await ReadManagedSchools(user.Id, ct)));
+        var schools = await ReadManagedSchools(user.Id, ct);
+        // Real counts per approved school: published openings, applications waiting for review, upcoming interviews, roster sizes.
+        var stats = new Dictionary<Guid, SchoolStats>();
+        foreach (var school in schools.Where(row => row.Status == "Approved" && row.MembershipStatus == "Active"))
+        {
+            var now = DateTimeOffset.UtcNow;
+            stats[school.Id] = new SchoolStats(
+                await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.Opportunities WHERE SchoolId = {school.Id} AND Status = 'Published'").SingleAsync(ct),
+                await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.Applications WHERE SchoolId = {school.Id} AND Status = 'Pending'").SingleAsync(ct),
+                await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.RecruitmentInterviews WHERE SchoolId = {school.Id} AND Status = 'Scheduled' AND StartAt >= {now}").SingleAsync(ct),
+                await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.SchoolTeachers WHERE SchoolId = {school.Id} AND Status = 'Active'").SingleAsync(ct),
+                await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.SchoolStudents WHERE SchoolId = {school.Id} AND Status = 'Enrolled'").SingleAsync(ct));
+        }
+        ViewData["SchoolStats"] = stats;
+        return View(new AccountSummary(user.DisplayName, schools));
     }
+
+    public sealed record SchoolStats(int Openings, int PendingApplications, int UpcomingInterviews, int Teachers, int Students);
 
     [Authorize(Roles = "School")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
