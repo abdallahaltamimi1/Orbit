@@ -1,7 +1,10 @@
 @model Orbit.Web.Controllers.TeacherWorkspaceController.ProfileModel
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
 @{
     Layout = "_WorkspaceLayout";
-    ViewData["Title"] = "الملف المهني للتدريس";
+    ViewData["Title"] = L["TeacherProfile.Title"].Value;
     ViewData["Page"] = "teacher-profile";
 }
 @section WorkspaceHead {
@@ -11,7 +14,7 @@
     <header class="portfolio-person">
         <span class="portfolio-photo" aria-hidden="true">@System.Globalization.StringInfo.GetNextTextElement(Model.FullName.Trim())</span>
         <div class="portfolio-person-copy">
-            <span class="professional-kicker">الملف المهني للتدريس</span>
+            <span class="professional-kicker">@L["TeacherProfile.Title"]</span>
             <h1><bdi>@Model.FullName</bdi></h1>
             <p class="portfolio-specializations">@Model.Subject</p>
         </div>
@@ -19,10 +22,16 @@
     @if (Model.Bio is not null) { <p class="portfolio-introduction">@Model.Bio</p> }
     <div class="portfolio-details">
         <section class="portfolio-detail">
-            <h2>المؤهلات والخبرة</h2>
+            <h2>@L["TeacherProfile.Qualifications"]</h2>
             @if (Model.Qualification is not null) { <p>@Model.Qualification</p> }
-            @if (Model.ExperienceYears is not null) { <p>@Model.ExperienceYears سنوات</p> }
+            @if (Model.ExperienceYears is not null) { <p>@L["TeacherProfile.Years", Model.ExperienceYears]</p> }
         </section>
     </div>
-    @if (User.IsInRole("Teacher")) { <p><a class="btn soft" href="/teacher-dashboard/teacher-dashboard.html">لوحة المعلم</a></p> }
+    @if (User.IsInRole("Teacher"))
+    {
+        <p class="wp-actions">
+            <a class="wp-btn" href="/account/teaching-profile">@L["TeacherProfile.Edit"]</a>
+            <a class="wp-btn soft" href="/teacher-dashboard/teacher-dashboard.html">@L["TeacherProfile.Dashboard"]</a>
+        </p>
+    }
 </section>

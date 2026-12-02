@@ -1,30 +1,57 @@
 @model Orbit.Web.Controllers.ChannelWorkspaceController.ChannelList
-@{ Layout = "../SchoolChannels/_ChannelLayout"; ViewData["Title"] = "القنوات التعليمية"; }
-<h1>القنوات التعليمية</h1>
-<p><a class="btn soft" href="/school-channels">قنوات المدرسة</a></p>
-@if (User.IsInRole("Teacher"))
-{
-    <form class="card" method="post" action="/channel-workspace/independent">
-        @Html.AntiForgeryToken()
-        <h2>قناة مستقلة جديدة</h2>
-        <p><label>اسم القناة <input name="name" maxlength="160" required /></label></p>
-        <p><label>المادة <select name="subjectId" required><option value="">اختر المادة</option>@foreach (var subject in Model.Subjects) { <option value="@subject.Id">@subject.NameAr</option> }</select></label></p>
-        <p><label>الوصف <textarea name="description" maxlength="4000"></textarea></label></p>
-        <p><label><input type="checkbox" name="privateChannel" value="true" /> خاصة بكود دعوة</label></p>
-        <button class="btn">إنشاء القناة</button>
-    </form>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
+@{
+    Layout = "../SchoolChannels/_ChannelLayout";
+    ViewData["Title"] = L["Channels.Title"].Value;
 }
-@if (User.IsInRole("Student"))
-{
-    <form class="card" method="get" action="/channel-workspace/join"><h2>الانضمام إلى قناة خاصة</h2>
-        <p>أدخل معرّف القناة الذي أعطاك إياه المعلم، ثم كود الدعوة.</p>
-        <p><label>معرّف القناة <input name="id" required /></label></p><button class="btn">متابعة</button>
-    </form>
-}
-<h2>القنوات المستقلة</h2>
-@if (Model.Independent.Count == 0) { <p>لا توجد قنوات متاحة.</p> }
-@foreach (var channel in Model.Independent)
-{
-    <article class="card"><h3>@(channel.NameAr ?? channel.NameEn)</h3><p>@channel.DescriptionAr</p>
-        <p>@(channel.IsPrivate ? "خاصة" : "عامة")</p><a class="btn" href="/channel-workspace/@channel.Id">فتح القناة</a></article>
-}
+<div class="wp-page">
+    <section class="wp-hero" aria-labelledby="channels-title">
+        <span class="wp-hero-eyebrow">@L["Channels.Eyebrow"]</span>
+        <h1 id="channels-title">@L["Channels.Title"]</h1>
+        <p>@L["Channels.HeroText"]</p>
+        <div class="wp-actions"><a class="wp-btn soft" href="/school-channels">@L["Channels.SchoolChannels"]</a></div>
+    </section>
+
+    <div class="wp-columns" style="margin-block-start:18px">
+        <section aria-labelledby="channels-list">
+            <div class="wp-section-head"><h2 id="channels-list">@L["Channels.Independent"]</h2></div>
+            @if (Model.Independent.Count == 0) { <p class="wp-empty">@L["Channels.None"]</p> }
+            <div class="wp-grid">
+                @foreach (var channel in Model.Independent)
+                {
+                    <article class="wp-card">
+                        <span class="wp-chip">@L[channel.IsPrivate ? "Channels.Private" : "Channels.Public"]</span>
+                        <h3>@(channel.NameAr ?? channel.NameEn)</h3>
+                        <p>@channel.DescriptionAr</p>
+                        <a class="wp-btn" href="/channel-workspace/@channel.Id">@L["Channels.Open"]</a>
+                    </article>
+                }
+            </div>
+        </section>
+        <aside>
+            @if (User.IsInRole("Teacher"))
+            {
+                <form class="wp-panel wp-form" method="post" action="/channel-workspace/independent">
+                    @Html.AntiForgeryToken()
+                    <h2>@L["Channels.NewTitle"]</h2>
+                    <label>@L["Channels.Name"] <input name="name" maxlength="160" required /></label>
+                    <label>@L["Channels.Subject"] <select name="subjectId" required><option value="">@L["Channels.ChooseSubject"]</option>@foreach (var subject in Model.Subjects) { <option value="@subject.Id">@subject.NameAr</option> }</select></label>
+                    <label>@L["Channels.Description"] <textarea name="description" maxlength="4000"></textarea></label>
+                    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="privateChannel" value="true" /> @L["Channels.PrivateCode"]</label>
+                    <button class="wp-btn">@L["Channels.Create"]</button>
+                </form>
+            }
+            @if (User.IsInRole("Student"))
+            {
+                <form class="wp-panel wp-form" method="get" action="/channel-workspace/join">
+                    <h2>@L["Channels.JoinTitle"]</h2>
+                    <p class="wp-muted">@L["Channels.JoinHelp"]</p>
+                    <label>@L["Channels.ChannelId"] <input name="id" required /></label>
+                    <button class="wp-btn">@L["Channels.Continue"]</button>
+                </form>
+            }
+        </aside>
+    </div>
+</div>

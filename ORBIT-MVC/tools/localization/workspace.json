@@ -578,5 +578,429 @@
   "Nav.SchoolChannels": [
     "قنوات المدرسة",
     "School channels"
+  ],
+  "Profile.Title": [
+    "الحساب",
+    "Account"
+  ],
+  "Profile.Eyebrow": [
+    "حسابي",
+    "My account"
+  ],
+  "Profile.Role.Student": [
+    "طالب",
+    "Student"
+  ],
+  "Profile.Role.Teacher": [
+    "معلم",
+    "Teacher"
+  ],
+  "Profile.Role.School": [
+    "مدرسة",
+    "School"
+  ],
+  "Profile.Role.Admin": [
+    "مسؤول المنصة",
+    "Platform admin"
+  ],
+  "Profile.Shortcuts": [
+    "الوصول السريع",
+    "Quick access"
+  ],
+  "Profile.StudentDashboard": [
+    "لوحة الطالب",
+    "Student dashboard"
+  ],
+  "Profile.SchoolTour": [
+    "جولة المدرسة",
+    "School tour"
+  ],
+  "Profile.TeacherDashboard": [
+    "لوحة المعلم",
+    "Teacher dashboard"
+  ],
+  "Profile.SchoolDashboard": [
+    "لوحة المدرسة",
+    "School dashboard"
+  ],
+  "Profile.AdminConsole": [
+    "إدارة المنصة",
+    "Admin console"
+  ],
+  "Profile.TeacherInvitations": [
+    "دعوات ربط الحساب",
+    "Account link invitations"
+  ],
+  "Profile.MyPlan": [
+    "باقتي",
+    "My plan"
+  ],
+  "Profile.Schools": [
+    "مدارسي",
+    "My schools"
+  ],
+  "Profile.AcademicYears": [
+    "السنوات الدراسية",
+    "Academic years"
+  ],
+  "Profile.Subjects": [
+    "المواد المعتمدة",
+    "Adopted subjects"
+  ],
+  "Profile.SchoolPlan": [
+    "باقة المدرسة",
+    "School plan"
+  ],
+  "Profile.SchoolPending": [
+    "الطلب قيد المراجعة",
+    "Your request is under review"
+  ],
+  "Profile.SchoolNoAccess": [
+    "الوصول إلى المدرسة غير متاح",
+    "Access to this school is not available"
+  ],
+  "Profile.Settings": [
+    "إعدادات الحساب",
+    "Account settings"
+  ],
+  "Profile.EditProfile": [
+    "عرض وتعديل معلومات الملف الشخصي",
+    "View and edit profile details"
+  ],
+  "Profile.TeachingProfile": [
+    "تعديل البيانات المهنية",
+    "Edit professional details"
+  ],
+  "Profile.ChangePassword": [
+    "تغيير كلمة المرور",
+    "Change password"
+  ],
+  "Profile.ChangeEmail": [
+    "تغيير البريد الإلكتروني",
+    "Change email"
+  ],
+  "Profile.Notifications": [
+    "تفضيلات الإشعارات",
+    "Notification preferences"
+  ],
+  "Profile.AppSettings": [
+    "المظهر واللغة",
+    "Appearance and language"
+  ],
+  "Profile.Logout": [
+    "تسجيل الخروج",
+    "Log out"
+  ],
+  "TeacherProfile.Title": [
+    "الملف المهني للتدريس",
+    "Professional teaching profile"
+  ],
+  "TeacherProfile.Qualifications": [
+    "المؤهلات والخبرة",
+    "Qualifications and experience"
+  ],
+  "TeacherProfile.Years": [
+    "{0} سنوات",
+    "{0} years of experience"
+  ],
+  "TeacherProfile.Dashboard": [
+    "لوحة المعلم",
+    "Teacher dashboard"
+  ],
+  "TeacherProfile.Edit": [
+    "تعديل الملف التعليمي",
+    "Edit teaching profile"
+  ],
+  "Channels.Title": [
+    "القنوات التعليمية",
+    "Learning channels"
+  ],
+  "Channels.Eyebrow": [
+    "التعلم المشترك",
+    "Learning together"
+  ],
+  "Channels.HeroText": [
+    "قنوات المعلمين المستقلة: انضم لقناة، أو أنشئ قناتك وابدأ التدريس.",
+    "Independent teacher channels: join one, or create your own and start teaching."
+  ],
+  "Channels.SchoolChannels": [
+    "قنوات المدرسة",
+    "School channels"
+  ],
+  "Channels.NewTitle": [
+    "قناة مستقلة جديدة",
+    "New independent channel"
+  ],
+  "Channels.Name": [
+    "اسم القناة",
+    "Channel name"
+  ],
+  "Channels.Subject": [
+    "المادة",
+    "Subject"
+  ],
+  "Channels.ChooseSubject": [
+    "اختر المادة",
+    "Choose a subject"
+  ],
+  "Channels.Description": [
+    "الوصف",
+    "Description"
+  ],
+  "Channels.PrivateCode": [
+    "خاصة بكود دعوة",
+    "Private (invite code)"
+  ],
+  "Channels.Create": [
+    "إنشاء القناة",
+    "Create channel"
+  ],
+  "Channels.JoinTitle": [
+    "الانضمام إلى قناة خاصة",
+    "Join a private channel"
+  ],
+  "Channels.JoinHelp": [
+    "أدخل معرّف القناة الذي أعطاك إياه المعلم، ثم كود الدعوة.",
+    "Enter the channel ID your teacher gave you, then the invite code."
+  ],
+  "Channels.ChannelId": [
+    "معرّف القناة",
+    "Channel ID"
+  ],
+  "Channels.Continue": [
+    "متابعة",
+    "Continue"
+  ],
+  "Channels.Independent": [
+    "القنوات المستقلة",
+    "Independent channels"
+  ],
+  "Channels.None": [
+    "لا توجد قنوات متاحة.",
+    "No channels available."
+  ],
+  "Channels.Private": [
+    "خاصة",
+    "Private"
+  ],
+  "Channels.Public": [
+    "عامة",
+    "Public"
+  ],
+  "Channels.Open": [
+    "فتح القناة",
+    "Open channel"
+  ],
+  "Exchange.Title": [
+    "تبادل الكتب",
+    "Book exchange"
+  ],
+  "Exchange.HeroTitle": [
+    "كتبك إلها رحلة ثانية",
+    "Give your books a second journey"
+  ],
+  "Exchange.HeroText": [
+    "بيع كتاب، أو أعيره لحد يستفيد. تواصل مع الطلاب واتفقوا على الاستلام والإرجاع.",
+    "Sell a book or lend it to someone who needs it. Contact other students and agree on pickup and return."
+  ],
+  "Exchange.AddListing": [
+    "أضف إعلان",
+    "Add a listing"
+  ],
+  "Exchange.Search": [
+    "بحث",
+    "Search"
+  ],
+  "Exchange.SearchPlaceholder": [
+    "اسم الكتاب أو الوصف",
+    "Book name or description"
+  ],
+  "Exchange.Type": [
+    "نوع الإعلان",
+    "Listing type"
+  ],
+  "Exchange.All": [
+    "الكل",
+    "All"
+  ],
+  "Exchange.Sale": [
+    "للبيع",
+    "For sale"
+  ],
+  "Exchange.Lend": [
+    "للإعارة",
+    "To lend"
+  ],
+  "Exchange.Category": [
+    "الفئة",
+    "Category"
+  ],
+  "Exchange.Book": [
+    "كتاب",
+    "Book"
+  ],
+  "Exchange.Tool": [
+    "أداة تعليمية",
+    "Learning tool"
+  ],
+  "Exchange.Equipment": [
+    "معدات",
+    "Equipment"
+  ],
+  "Exchange.Mine": [
+    "إعلاناتي",
+    "My listings"
+  ],
+  "Exchange.Filter": [
+    "تصفية",
+    "Filter"
+  ],
+  "Exchange.PhotoAlt": [
+    "صورة {0}",
+    "Photo of {0}"
+  ],
+  "Exchange.Copies": [
+    "{0} نسخ",
+    "{0} copies"
+  ],
+  "Exchange.Price": [
+    "{0} دينار",
+    "{0} JOD"
+  ],
+  "Exchange.Days": [
+    "{0} يوم",
+    "{0} days"
+  ],
+  "Exchange.Mine1": [
+    "إعلاني",
+    "My listing"
+  ],
+  "Exchange.Other": [
+    "إعلان طالب",
+    "Student listing"
+  ],
+  "Exchange.Details": [
+    "شوف التفاصيل",
+    "See details"
+  ],
+  "Exchange.Empty": [
+    "لسه ما في إعلانات مطابقة، ضيف أول إعلان!",
+    "No matching listings yet. Add the first one!"
+  ],
+  "Exchange.Incoming": [
+    "طلبات على إعلاناتي",
+    "Requests on my listings"
+  ],
+  "Exchange.NoIncoming": [
+    "ما وصلك طلب لسه.",
+    "No requests yet."
+  ],
+  "Exchange.Student": [
+    "طالب",
+    "Student"
+  ],
+  "Exchange.Contact": [
+    "التواصل: {0}",
+    "Contact: {0}"
+  ],
+  "Exchange.Status": [
+    "الحالة: {0}",
+    "Status: {0}"
+  ],
+  "Exchange.Accept": [
+    "قبول",
+    "Accept"
+  ],
+  "Exchange.Reject": [
+    "رفض",
+    "Reject"
+  ],
+  "Exchange.Outgoing": [
+    "طلباتي",
+    "My requests"
+  ],
+  "Exchange.NoOutgoing": [
+    "لم ترسل طلبات بعد.",
+    "You have not sent any requests yet."
+  ],
+  "Status.Pending": [
+    "قيد الانتظار",
+    "Pending"
+  ],
+  "Status.Accepted": [
+    "مقبول",
+    "Accepted"
+  ],
+  "Status.Rejected": [
+    "مرفوض",
+    "Rejected"
+  ],
+  "Status.Cancelled": [
+    "ملغى",
+    "Cancelled"
+  ],
+  "Status.Completed": [
+    "مكتمل",
+    "Completed"
+  ],
+  "Studio.Title": [
+    "استوديو المعلم",
+    "Teacher studio"
+  ],
+  "Studio.Eyebrow": [
+    "مساحة الإنتاج",
+    "Creation space"
+  ],
+  "Studio.HeroText": [
+    "قنواتك المستقلة ودروسك في مكان واحد.",
+    "Your independent channels and lessons in one place."
+  ],
+  "Studio.SchoolChannels": [
+    "القنوات المدرسية",
+    "School channels"
+  ],
+  "Studio.CreateChannel": [
+    "إنشاء قناة",
+    "Create a channel"
+  ],
+  "Studio.PlanLesson": [
+    "تحضير درس",
+    "Plan a lesson"
+  ],
+  "Studio.Owned": [
+    "قنواتي المستقلة",
+    "My independent channels"
+  ],
+  "Studio.PublishingUnavailable": [
+    "إدارة النشر غير متاحة حاليًا.",
+    "Publishing management is not available yet."
+  ],
+  "Studio.None": [
+    "لا توجد قنوات مستقلة نشطة.",
+    "No active independent channels."
+  ],
+  "Studio.Private": [
+    "قناة خاصة",
+    "Private channel"
+  ],
+  "Studio.Public": [
+    "قناة عامة",
+    "Public channel"
+  ],
+  "Planner.Title": [
+    "إنشاء تحضير درس",
+    "Create a lesson plan"
+  ],
+  "Planner.HeroTitle": [
+    "حصتك، وقتها، واستراتيجيتها.",
+    "Your lesson, its timing and its strategy."
+  ],
+  "Planner.Unavailable": [
+    "يتعذر التحقق من صلاحية استخدام أدوات التحضير حاليًا.",
+    "Planning tools cannot be verified for your plan right now."
+  ],
+  "Planner.Back": [
+    "العودة إلى لوحة المعلم",
+    "Back to teacher dashboard"
   ]
 }

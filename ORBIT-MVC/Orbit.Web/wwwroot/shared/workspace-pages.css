@@ -189,3 +189,5 @@ a.wp-stat:hover { background: var(--orbit-soft, #ecfdf5); }
 #orbit-page .wp-hero .wp-btn.soft { background: rgb(255 255 255 / 16%); color: #fff; border-color: rgb(255 255 255 / 40%); }
 #orbit-page .wp-list a, #orbit-page .wp-section-head a, #orbit-page .wp-card a { color: var(--orbit-accent, #047857); }
 #orbit-page a.wp-stat { color: inherit; }
+#orbit-page .wp-btn:not(.soft) { background: #047857; color: #fff; }
+#orbit-page .wp-hero .wp-btn:not(.soft) { background: #fff; color: #047857; }

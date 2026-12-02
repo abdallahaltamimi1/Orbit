@@ -149,4 +149,110 @@
   <data name="Nav.Monitoring" xml:space="preserve"><value>المتابعة الأكاديمية</value></data>
   <data name="Nav.Promotions" xml:space="preserve"><value>ترقية الطلاب</value></data>
   <data name="Nav.SchoolChannels" xml:space="preserve"><value>قنوات المدرسة</value></data>
+  <data name="Profile.Title" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Profile.Eyebrow" xml:space="preserve"><value>حسابي</value></data>
+  <data name="Profile.Role.Student" xml:space="preserve"><value>طالب</value></data>
+  <data name="Profile.Role.Teacher" xml:space="preserve"><value>معلم</value></data>
+  <data name="Profile.Role.School" xml:space="preserve"><value>مدرسة</value></data>
+  <data name="Profile.Role.Admin" xml:space="preserve"><value>مسؤول المنصة</value></data>
+  <data name="Profile.Shortcuts" xml:space="preserve"><value>الوصول السريع</value></data>
+  <data name="Profile.StudentDashboard" xml:space="preserve"><value>لوحة الطالب</value></data>
+  <data name="Profile.SchoolTour" xml:space="preserve"><value>جولة المدرسة</value></data>
+  <data name="Profile.TeacherDashboard" xml:space="preserve"><value>لوحة المعلم</value></data>
+  <data name="Profile.SchoolDashboard" xml:space="preserve"><value>لوحة المدرسة</value></data>
+  <data name="Profile.AdminConsole" xml:space="preserve"><value>إدارة المنصة</value></data>
+  <data name="Profile.TeacherInvitations" xml:space="preserve"><value>دعوات ربط الحساب</value></data>
+  <data name="Profile.MyPlan" xml:space="preserve"><value>باقتي</value></data>
+  <data name="Profile.Schools" xml:space="preserve"><value>مدارسي</value></data>
+  <data name="Profile.AcademicYears" xml:space="preserve"><value>السنوات الدراسية</value></data>
+  <data name="Profile.Subjects" xml:space="preserve"><value>المواد المعتمدة</value></data>
+  <data name="Profile.SchoolPlan" xml:space="preserve"><value>باقة المدرسة</value></data>
+  <data name="Profile.SchoolPending" xml:space="preserve"><value>الطلب قيد المراجعة</value></data>
+  <data name="Profile.SchoolNoAccess" xml:space="preserve"><value>الوصول إلى المدرسة غير متاح</value></data>
+  <data name="Profile.Settings" xml:space="preserve"><value>إعدادات الحساب</value></data>
+  <data name="Profile.EditProfile" xml:space="preserve"><value>عرض وتعديل معلومات الملف الشخصي</value></data>
+  <data name="Profile.TeachingProfile" xml:space="preserve"><value>تعديل البيانات المهنية</value></data>
+  <data name="Profile.ChangePassword" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
+  <data name="Profile.ChangeEmail" xml:space="preserve"><value>تغيير البريد الإلكتروني</value></data>
+  <data name="Profile.Notifications" xml:space="preserve"><value>تفضيلات الإشعارات</value></data>
+  <data name="Profile.AppSettings" xml:space="preserve"><value>المظهر واللغة</value></data>
+  <data name="Profile.Logout" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="TeacherProfile.Title" xml:space="preserve"><value>الملف المهني للتدريس</value></data>
+  <data name="TeacherProfile.Qualifications" xml:space="preserve"><value>المؤهلات والخبرة</value></data>
+  <data name="TeacherProfile.Years" xml:space="preserve"><value>{0} سنوات</value></data>
+  <data name="TeacherProfile.Dashboard" xml:space="preserve"><value>لوحة المعلم</value></data>
+  <data name="TeacherProfile.Edit" xml:space="preserve"><value>تعديل الملف التعليمي</value></data>
+  <data name="Channels.Title" xml:space="preserve"><value>القنوات التعليمية</value></data>
+  <data name="Channels.Eyebrow" xml:space="preserve"><value>التعلم المشترك</value></data>
+  <data name="Channels.HeroText" xml:space="preserve"><value>قنوات المعلمين المستقلة: انضم لقناة، أو أنشئ قناتك وابدأ التدريس.</value></data>
+  <data name="Channels.SchoolChannels" xml:space="preserve"><value>قنوات المدرسة</value></data>
+  <data name="Channels.NewTitle" xml:space="preserve"><value>قناة مستقلة جديدة</value></data>
+  <data name="Channels.Name" xml:space="preserve"><value>اسم القناة</value></data>
+  <data name="Channels.Subject" xml:space="preserve"><value>المادة</value></data>
+  <data name="Channels.ChooseSubject" xml:space="preserve"><value>اختر المادة</value></data>
+  <data name="Channels.Description" xml:space="preserve"><value>الوصف</value></data>
+  <data name="Channels.PrivateCode" xml:space="preserve"><value>خاصة بكود دعوة</value></data>
+  <data name="Channels.Create" xml:space="preserve"><value>إنشاء القناة</value></data>
+  <data name="Channels.JoinTitle" xml:space="preserve"><value>الانضمام إلى قناة خاصة</value></data>
+  <data name="Channels.JoinHelp" xml:space="preserve"><value>أدخل معرّف القناة الذي أعطاك إياه المعلم، ثم كود الدعوة.</value></data>
+  <data name="Channels.ChannelId" xml:space="preserve"><value>معرّف القناة</value></data>
+  <data name="Channels.Continue" xml:space="preserve"><value>متابعة</value></data>
+  <data name="Channels.Independent" xml:space="preserve"><value>القنوات المستقلة</value></data>
+  <data name="Channels.None" xml:space="preserve"><value>لا توجد قنوات متاحة.</value></data>
+  <data name="Channels.Private" xml:space="preserve"><value>خاصة</value></data>
+  <data name="Channels.Public" xml:space="preserve"><value>عامة</value></data>
+  <data name="Channels.Open" xml:space="preserve"><value>فتح القناة</value></data>
+  <data name="Exchange.Title" xml:space="preserve"><value>تبادل الكتب</value></data>
+  <data name="Exchange.HeroTitle" xml:space="preserve"><value>كتبك إلها رحلة ثانية</value></data>
+  <data name="Exchange.HeroText" xml:space="preserve"><value>بيع كتاب، أو أعيره لحد يستفيد. تواصل مع الطلاب واتفقوا على الاستلام والإرجاع.</value></data>
+  <data name="Exchange.AddListing" xml:space="preserve"><value>أضف إعلان</value></data>
+  <data name="Exchange.Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Exchange.SearchPlaceholder" xml:space="preserve"><value>اسم الكتاب أو الوصف</value></data>
+  <data name="Exchange.Type" xml:space="preserve"><value>نوع الإعلان</value></data>
+  <data name="Exchange.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Exchange.Sale" xml:space="preserve"><value>للبيع</value></data>
+  <data name="Exchange.Lend" xml:space="preserve"><value>للإعارة</value></data>
+  <data name="Exchange.Category" xml:space="preserve"><value>الفئة</value></data>
+  <data name="Exchange.Book" xml:space="preserve"><value>كتاب</value></data>
+  <data name="Exchange.Tool" xml:space="preserve"><value>أداة تعليمية</value></data>
+  <data name="Exchange.Equipment" xml:space="preserve"><value>معدات</value></data>
+  <data name="Exchange.Mine" xml:space="preserve"><value>إعلاناتي</value></data>
+  <data name="Exchange.Filter" xml:space="preserve"><value>تصفية</value></data>
+  <data name="Exchange.PhotoAlt" xml:space="preserve"><value>صورة {0}</value></data>
+  <data name="Exchange.Copies" xml:space="preserve"><value>{0} نسخ</value></data>
+  <data name="Exchange.Price" xml:space="preserve"><value>{0} دينار</value></data>
+  <data name="Exchange.Days" xml:space="preserve"><value>{0} يوم</value></data>
+  <data name="Exchange.Mine1" xml:space="preserve"><value>إعلاني</value></data>
+  <data name="Exchange.Other" xml:space="preserve"><value>إعلان طالب</value></data>
+  <data name="Exchange.Details" xml:space="preserve"><value>شوف التفاصيل</value></data>
+  <data name="Exchange.Empty" xml:space="preserve"><value>لسه ما في إعلانات مطابقة، ضيف أول إعلان!</value></data>
+  <data name="Exchange.Incoming" xml:space="preserve"><value>طلبات على إعلاناتي</value></data>
+  <data name="Exchange.NoIncoming" xml:space="preserve"><value>ما وصلك طلب لسه.</value></data>
+  <data name="Exchange.Student" xml:space="preserve"><value>طالب</value></data>
+  <data name="Exchange.Contact" xml:space="preserve"><value>التواصل: {0}</value></data>
+  <data name="Exchange.Status" xml:space="preserve"><value>الحالة: {0}</value></data>
+  <data name="Exchange.Accept" xml:space="preserve"><value>قبول</value></data>
+  <data name="Exchange.Reject" xml:space="preserve"><value>رفض</value></data>
+  <data name="Exchange.Outgoing" xml:space="preserve"><value>طلباتي</value></data>
+  <data name="Exchange.NoOutgoing" xml:space="preserve"><value>لم ترسل طلبات بعد.</value></data>
+  <data name="Status.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Status.Accepted" xml:space="preserve"><value>مقبول</value></data>
+  <data name="Status.Rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Status.Cancelled" xml:space="preserve"><value>ملغى</value></data>
+  <data name="Status.Completed" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="Studio.Title" xml:space="preserve"><value>استوديو المعلم</value></data>
+  <data name="Studio.Eyebrow" xml:space="preserve"><value>مساحة الإنتاج</value></data>
+  <data name="Studio.HeroText" xml:space="preserve"><value>قنواتك المستقلة ودروسك في مكان واحد.</value></data>
+  <data name="Studio.SchoolChannels" xml:space="preserve"><value>القنوات المدرسية</value></data>
+  <data name="Studio.CreateChannel" xml:space="preserve"><value>إنشاء قناة</value></data>
+  <data name="Studio.PlanLesson" xml:space="preserve"><value>تحضير درس</value></data>
+  <data name="Studio.Owned" xml:space="preserve"><value>قنواتي المستقلة</value></data>
+  <data name="Studio.PublishingUnavailable" xml:space="preserve"><value>إدارة النشر غير متاحة حاليًا.</value></data>
+  <data name="Studio.None" xml:space="preserve"><value>لا توجد قنوات مستقلة نشطة.</value></data>
+  <data name="Studio.Private" xml:space="preserve"><value>قناة خاصة</value></data>
+  <data name="Studio.Public" xml:space="preserve"><value>قناة عامة</value></data>
+  <data name="Planner.Title" xml:space="preserve"><value>إنشاء تحضير درس</value></data>
+  <data name="Planner.HeroTitle" xml:space="preserve"><value>حصتك، وقتها، واستراتيجيتها.</value></data>
+  <data name="Planner.Unavailable" xml:space="preserve"><value>يتعذر التحقق من صلاحية استخدام أدوات التحضير حاليًا.</value></data>
+  <data name="Planner.Back" xml:space="preserve"><value>العودة إلى لوحة المعلم</value></data>
 </root>

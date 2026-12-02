@@ -149,4 +149,110 @@
   <data name="Nav.Monitoring" xml:space="preserve"><value>Academic monitoring</value></data>
   <data name="Nav.Promotions" xml:space="preserve"><value>Student promotions</value></data>
   <data name="Nav.SchoolChannels" xml:space="preserve"><value>School channels</value></data>
+  <data name="Profile.Title" xml:space="preserve"><value>Account</value></data>
+  <data name="Profile.Eyebrow" xml:space="preserve"><value>My account</value></data>
+  <data name="Profile.Role.Student" xml:space="preserve"><value>Student</value></data>
+  <data name="Profile.Role.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="Profile.Role.School" xml:space="preserve"><value>School</value></data>
+  <data name="Profile.Role.Admin" xml:space="preserve"><value>Platform admin</value></data>
+  <data name="Profile.Shortcuts" xml:space="preserve"><value>Quick access</value></data>
+  <data name="Profile.StudentDashboard" xml:space="preserve"><value>Student dashboard</value></data>
+  <data name="Profile.SchoolTour" xml:space="preserve"><value>School tour</value></data>
+  <data name="Profile.TeacherDashboard" xml:space="preserve"><value>Teacher dashboard</value></data>
+  <data name="Profile.SchoolDashboard" xml:space="preserve"><value>School dashboard</value></data>
+  <data name="Profile.AdminConsole" xml:space="preserve"><value>Admin console</value></data>
+  <data name="Profile.TeacherInvitations" xml:space="preserve"><value>Account link invitations</value></data>
+  <data name="Profile.MyPlan" xml:space="preserve"><value>My plan</value></data>
+  <data name="Profile.Schools" xml:space="preserve"><value>My schools</value></data>
+  <data name="Profile.AcademicYears" xml:space="preserve"><value>Academic years</value></data>
+  <data name="Profile.Subjects" xml:space="preserve"><value>Adopted subjects</value></data>
+  <data name="Profile.SchoolPlan" xml:space="preserve"><value>School plan</value></data>
+  <data name="Profile.SchoolPending" xml:space="preserve"><value>Your request is under review</value></data>
+  <data name="Profile.SchoolNoAccess" xml:space="preserve"><value>Access to this school is not available</value></data>
+  <data name="Profile.Settings" xml:space="preserve"><value>Account settings</value></data>
+  <data name="Profile.EditProfile" xml:space="preserve"><value>View and edit profile details</value></data>
+  <data name="Profile.TeachingProfile" xml:space="preserve"><value>Edit professional details</value></data>
+  <data name="Profile.ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="Profile.ChangeEmail" xml:space="preserve"><value>Change email</value></data>
+  <data name="Profile.Notifications" xml:space="preserve"><value>Notification preferences</value></data>
+  <data name="Profile.AppSettings" xml:space="preserve"><value>Appearance and language</value></data>
+  <data name="Profile.Logout" xml:space="preserve"><value>Log out</value></data>
+  <data name="TeacherProfile.Title" xml:space="preserve"><value>Professional teaching profile</value></data>
+  <data name="TeacherProfile.Qualifications" xml:space="preserve"><value>Qualifications and experience</value></data>
+  <data name="TeacherProfile.Years" xml:space="preserve"><value>{0} years of experience</value></data>
+  <data name="TeacherProfile.Dashboard" xml:space="preserve"><value>Teacher dashboard</value></data>
+  <data name="TeacherProfile.Edit" xml:space="preserve"><value>Edit teaching profile</value></data>
+  <data name="Channels.Title" xml:space="preserve"><value>Learning channels</value></data>
+  <data name="Channels.Eyebrow" xml:space="preserve"><value>Learning together</value></data>
+  <data name="Channels.HeroText" xml:space="preserve"><value>Independent teacher channels: join one, or create your own and start teaching.</value></data>
+  <data name="Channels.SchoolChannels" xml:space="preserve"><value>School channels</value></data>
+  <data name="Channels.NewTitle" xml:space="preserve"><value>New independent channel</value></data>
+  <data name="Channels.Name" xml:space="preserve"><value>Channel name</value></data>
+  <data name="Channels.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Channels.ChooseSubject" xml:space="preserve"><value>Choose a subject</value></data>
+  <data name="Channels.Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Channels.PrivateCode" xml:space="preserve"><value>Private (invite code)</value></data>
+  <data name="Channels.Create" xml:space="preserve"><value>Create channel</value></data>
+  <data name="Channels.JoinTitle" xml:space="preserve"><value>Join a private channel</value></data>
+  <data name="Channels.JoinHelp" xml:space="preserve"><value>Enter the channel ID your teacher gave you, then the invite code.</value></data>
+  <data name="Channels.ChannelId" xml:space="preserve"><value>Channel ID</value></data>
+  <data name="Channels.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Channels.Independent" xml:space="preserve"><value>Independent channels</value></data>
+  <data name="Channels.None" xml:space="preserve"><value>No channels available.</value></data>
+  <data name="Channels.Private" xml:space="preserve"><value>Private</value></data>
+  <data name="Channels.Public" xml:space="preserve"><value>Public</value></data>
+  <data name="Channels.Open" xml:space="preserve"><value>Open channel</value></data>
+  <data name="Exchange.Title" xml:space="preserve"><value>Book exchange</value></data>
+  <data name="Exchange.HeroTitle" xml:space="preserve"><value>Give your books a second journey</value></data>
+  <data name="Exchange.HeroText" xml:space="preserve"><value>Sell a book or lend it to someone who needs it. Contact other students and agree on pickup and return.</value></data>
+  <data name="Exchange.AddListing" xml:space="preserve"><value>Add a listing</value></data>
+  <data name="Exchange.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Exchange.SearchPlaceholder" xml:space="preserve"><value>Book name or description</value></data>
+  <data name="Exchange.Type" xml:space="preserve"><value>Listing type</value></data>
+  <data name="Exchange.All" xml:space="preserve"><value>All</value></data>
+  <data name="Exchange.Sale" xml:space="preserve"><value>For sale</value></data>
+  <data name="Exchange.Lend" xml:space="preserve"><value>To lend</value></data>
+  <data name="Exchange.Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Exchange.Book" xml:space="preserve"><value>Book</value></data>
+  <data name="Exchange.Tool" xml:space="preserve"><value>Learning tool</value></data>
+  <data name="Exchange.Equipment" xml:space="preserve"><value>Equipment</value></data>
+  <data name="Exchange.Mine" xml:space="preserve"><value>My listings</value></data>
+  <data name="Exchange.Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="Exchange.PhotoAlt" xml:space="preserve"><value>Photo of {0}</value></data>
+  <data name="Exchange.Copies" xml:space="preserve"><value>{0} copies</value></data>
+  <data name="Exchange.Price" xml:space="preserve"><value>{0} JOD</value></data>
+  <data name="Exchange.Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Exchange.Mine1" xml:space="preserve"><value>My listing</value></data>
+  <data name="Exchange.Other" xml:space="preserve"><value>Student listing</value></data>
+  <data name="Exchange.Details" xml:space="preserve"><value>See details</value></data>
+  <data name="Exchange.Empty" xml:space="preserve"><value>No matching listings yet. Add the first one!</value></data>
+  <data name="Exchange.Incoming" xml:space="preserve"><value>Requests on my listings</value></data>
+  <data name="Exchange.NoIncoming" xml:space="preserve"><value>No requests yet.</value></data>
+  <data name="Exchange.Student" xml:space="preserve"><value>Student</value></data>
+  <data name="Exchange.Contact" xml:space="preserve"><value>Contact: {0}</value></data>
+  <data name="Exchange.Status" xml:space="preserve"><value>Status: {0}</value></data>
+  <data name="Exchange.Accept" xml:space="preserve"><value>Accept</value></data>
+  <data name="Exchange.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Exchange.Outgoing" xml:space="preserve"><value>My requests</value></data>
+  <data name="Exchange.NoOutgoing" xml:space="preserve"><value>You have not sent any requests yet.</value></data>
+  <data name="Status.Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Status.Accepted" xml:space="preserve"><value>Accepted</value></data>
+  <data name="Status.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Status.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Status.Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Studio.Title" xml:space="preserve"><value>Teacher studio</value></data>
+  <data name="Studio.Eyebrow" xml:space="preserve"><value>Creation space</value></data>
+  <data name="Studio.HeroText" xml:space="preserve"><value>Your independent channels and lessons in one place.</value></data>
+  <data name="Studio.SchoolChannels" xml:space="preserve"><value>School channels</value></data>
+  <data name="Studio.CreateChannel" xml:space="preserve"><value>Create a channel</value></data>
+  <data name="Studio.PlanLesson" xml:space="preserve"><value>Plan a lesson</value></data>
+  <data name="Studio.Owned" xml:space="preserve"><value>My independent channels</value></data>
+  <data name="Studio.PublishingUnavailable" xml:space="preserve"><value>Publishing management is not available yet.</value></data>
+  <data name="Studio.None" xml:space="preserve"><value>No active independent channels.</value></data>
+  <data name="Studio.Private" xml:space="preserve"><value>Private channel</value></data>
+  <data name="Studio.Public" xml:space="preserve"><value>Public channel</value></data>
+  <data name="Planner.Title" xml:space="preserve"><value>Create a lesson plan</value></data>
+  <data name="Planner.HeroTitle" xml:space="preserve"><value>Your lesson, its timing and its strategy.</value></data>
+  <data name="Planner.Unavailable" xml:space="preserve"><value>Planning tools cannot be verified for your plan right now.</value></data>
+  <data name="Planner.Back" xml:space="preserve"><value>Back to teacher dashboard</value></data>
 </root>

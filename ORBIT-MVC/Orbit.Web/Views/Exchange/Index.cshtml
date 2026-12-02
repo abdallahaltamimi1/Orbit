@@ -1,43 +1,50 @@
 @model Orbit.Web.Controllers.ExchangeController.ExchangeIndex
-@{ Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml"; ViewData["Title"] = "تبادل الكتب"; ViewData["Page"] = "exchange"; }
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
+@functions {
+    // Request statuses are stored in English; show a translated label when one exists, otherwise the stored value.
+    string StatusLabel(string status) => L["Status." + status].IsResourceNotFound ? status : L["Status." + status].Value;
+}
+@{ Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml"; ViewData["Title"] = L["Exchange.Title"].Value; ViewData["Page"] = "exchange"; }
 @section WorkspaceHead { <link rel="stylesheet" href="/exchange/exchange.css" /> }
-<section class="hero"><h1>كتبك إلها رحلة ثانية</h1><p>بيع كتاب، أو أعيره لحد يستفيد. تواصل مع الطلاب واتفقوا على الاستلام والإرجاع.</p><a class="btn" href="/exchange/new">أضف إعلان</a></section>
+<section class="hero"><h1>@L["Exchange.HeroTitle"]</h1><p>@L["Exchange.HeroText"]</p><a class="btn" href="/exchange/new">@L["Exchange.AddListing"]</a></section>
 <form class="card" method="get" action="/exchange">
-    <label>بحث <input name="search" value="@Model.Search" maxlength="100" placeholder="اسم الكتاب أو الوصف" /></label>
-    <label>نوع الإعلان <select name="type"><option value="">الكل</option><option value="sale" selected="@(Model.Type == "sale")">للبيع</option><option value="lend" selected="@(Model.Type == "lend")">للإعارة</option></select></label>
-    <label>الفئة <select name="category"><option value="">الكل</option><option value="book" selected="@(Model.Category == "book")">كتاب</option><option value="tool" selected="@(Model.Category == "tool")">أداة تعليمية</option><option value="equipment" selected="@(Model.Category == "equipment")">معدات</option></select></label>
-    <label><input type="checkbox" name="mine" value="true" checked="@Model.Mine" /> إعلاناتي</label>
-    <button class="btn soft">تصفية</button>
+    <label>@L["Exchange.Search"] <input name="search" value="@Model.Search" maxlength="100" placeholder="@L["Exchange.SearchPlaceholder"]" /></label>
+    <label>@L["Exchange.Type"] <select name="type"><option value="">@L["Exchange.All"]</option><option value="sale" selected="@(Model.Type == "sale")">@L["Exchange.Sale"]</option><option value="lend" selected="@(Model.Type == "lend")">@L["Exchange.Lend"]</option></select></label>
+    <label>@L["Exchange.Category"] <select name="category"><option value="">@L["Exchange.All"]</option><option value="book" selected="@(Model.Category == "book")">@L["Exchange.Book"]</option><option value="tool" selected="@(Model.Category == "tool")">@L["Exchange.Tool"]</option><option value="equipment" selected="@(Model.Category == "equipment")">@L["Exchange.Equipment"]</option></select></label>
+    <label><input type="checkbox" name="mine" value="true" checked="@Model.Mine" /> @L["Exchange.Mine"]</label>
+    <button class="btn soft">@L["Exchange.Filter"]</button>
 </form>
 <div class="grid">
 @foreach (var item in Model.Listings)
 {
     <article class="card">
-        @if (Model.Images.TryGetValue(item.Id, out var imageId)) { <img class="book-photo" src="/exchange/@item.Id/images/@imageId" alt="صورة @item.Title" loading="lazy" /> }
-        <span class="pill">@(item.Type == "sale" ? "للبيع" : "للإعارة")</span><h2>@item.Title</h2>
-        <p>@item.Location · @item.Quantity نسخ</p>
-        <strong>@(item.Type == "sale" ? $"{item.Price:0.00} دينار" : $"{item.LoanDays} يوم")</strong>
-        <p>@(item.OwnerId == Model.ActorId ? "إعلاني" : "إعلان طالب")</p>
-        <a class="btn soft" href="/exchange/@item.Id">شوف التفاصيل</a>
+        @if (Model.Images.TryGetValue(item.Id, out var imageId)) { <img class="book-photo" src="/exchange/@item.Id/images/@imageId" alt="@L["Exchange.PhotoAlt", item.Title]" loading="lazy" /> }
+        <span class="pill">@L[item.Type == "sale" ? "Exchange.Sale" : "Exchange.Lend"]</span><h2>@item.Title</h2>
+        <p>@item.Location · @L["Exchange.Copies", item.Quantity]</p>
+        <strong>@(item.Type == "sale" ? L["Exchange.Price", $"{item.Price:0.00}"].Value : L["Exchange.Days", item.LoanDays].Value)</strong>
+        <p>@L[item.OwnerId == Model.ActorId ? "Exchange.Mine1" : "Exchange.Other"]</p>
+        <a class="btn soft" href="/exchange/@item.Id">@L["Exchange.Details"]</a>
     </article>
 }
 </div>
-@if (Model.Listings.Count == 0) { <p role="status">لسه ما في إعلانات مطابقة، ضيف أول إعلان!</p> }
-<section class="card"><h2>طلبات على إعلاناتي</h2>
-@if (Model.Incoming.Count == 0) { <p>ما وصلك طلب لسه.</p> }
+@if (Model.Listings.Count == 0) { <p role="status">@L["Exchange.Empty"]</p> }
+<section class="card"><h2>@L["Exchange.Incoming"]</h2>
+@if (Model.Incoming.Count == 0) { <p>@L["Exchange.NoIncoming"]</p> }
 @foreach (var item in Model.Incoming)
 {
-    <article><h3><a href="/exchange/@item.ListingId">@item.Title</a> · @(Model.Names.GetValueOrDefault(item.RequesterId) ?? "طالب")</h3>
-        <p>@item.Message</p><p>التواصل: @item.Contact</p><p>الحالة: @item.Status</p>
+    <article><h3><a href="/exchange/@item.ListingId">@item.Title</a> · @(Model.Names.GetValueOrDefault(item.RequesterId) ?? L["Exchange.Student"].Value)</h3>
+        <p>@item.Message</p><p>@L["Exchange.Contact", item.Contact]</p><p>@L["Exchange.Status", StatusLabel(item.Status)]</p>
         @if (item.Status == "Pending")
         {
-            <form method="post" action="/exchange/@item.ListingId/requests/@item.Id/decision">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(item.Version)" /><button class="btn" name="decision" value="Accepted">قبول</button> <button class="btn soft" name="decision" value="Rejected">رفض</button></form>
+            <form method="post" action="/exchange/@item.ListingId/requests/@item.Id/decision">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(item.Version)" /><button class="btn" name="decision" value="Accepted">@L["Exchange.Accept"]</button> <button class="btn soft" name="decision" value="Rejected">@L["Exchange.Reject"]</button></form>
         }
         <hr />
     </article>
 }
 </section>
-<section class="card"><h2>طلباتي</h2>
-@if (Model.Outgoing.Count == 0) { <p>لم ترسل طلبات بعد.</p> }
-@foreach (var item in Model.Outgoing) { <p><a href="/exchange/@item.ListingId">@item.Title</a> · @item.Status</p> }
+<section class="card"><h2>@L["Exchange.Outgoing"]</h2>
+@if (Model.Outgoing.Count == 0) { <p>@L["Exchange.NoOutgoing"]</p> }
+@foreach (var item in Model.Outgoing) { <p><a href="/exchange/@item.ListingId">@item.Title</a> · @StatusLabel(item.Status)</p> }
 </section>
