@@ -4,7 +4,7 @@
 
 ## Branch and scope
 
-- Dedicated branch `phase6.1-final-release-gate`, created from approved Phase 6 commit `75112ad` in a separate worktree. Final implementation commit is recorded in the subsequent local Git history entry.
+- Dedicated branch `phase6.1-final-release-gate`, created from approved Phase 6 commit `75112ad` in a separate worktree. Implementation commit: `1ed240f`; this metadata is finalized in a following local report commit. Working tree clean after the report commit.
 - Changed only the public Landing and Presentation Guide links, the Student learning shell, About CTA, shared footer accessible name, Admin account-menu/profile/fallback-header link visibility, and two dark-mode quiz colors. Files: `Views/Public/Landing.cshtml`, `Views/Public/PresentationGuide.cshtml`, `wwwroot/quiz/quiz.js`, `wwwroot/about/about.js`, `wwwroot/shared/ui-improvements.js`, `Views/Shared/Components/WorkspaceActions/Default.cshtml`, `Views/Account/Profile.cshtml`, `Views/TeacherWorkspace/_WorkspaceLayout.cshtml`, and `wwwroot/quiz/quiz.css`.
 - No authorization rule, subscription rule, data model, storage code, migration, or original ORBIT file changed.
 
