@@ -612,6 +612,12 @@ body[data-theme="dark"] {
   --tile: var(--orbit-green-900);
   background: var(--orbit-green-925);
 }
+body[data-theme="dark"] #orbit-page .cycle-nav a.active {
+  color: var(--orbit-green-950);
+}
+body[data-theme="dark"] #orbit-page .sim-block {
+  color: var(--orbit-green-950);
+}
 body[data-theme="dark"] #orbit-page .task.late {
   background: var(--orbit-space);
 }

@@ -309,7 +309,6 @@ function render() {
     ["♧", "Lab", "المختبر", "lab"],
     ["◉", "My classes", "صفوفي", "class-details"],
     ["♙", "Achievements", "الإنجازات", "achievements"],
-    ["▤", "Exchange", "التبادل", "exchange"],
   ];
   document.getElementById("app").innerHTML =
     `<div class="shell"><aside class="sidebar"><a class="brand" href="../student-dashboard/student-dashboard.html"><span class="logo">♧</span><div><strong>ORBIT</strong><small>${t("Learn and level up", "تعلم وارتقِ")}</small></div></a><div class="level"><div class="level-top">${icon("L7")}<div><b>${t("Level 7 · Explorer", "المستوى 7 · مستكشف")}</b><br><small>${t("Physics · Your orbit", "الفيزياء · مدارك")}</small></div></div><div class="bar"><span style="width:${Math.min(100, state.xp / 20)}%"></span></div><div class="level-foot"><span>${state.xp.toLocaleString()} XP</span><span>2,000 XP</span></div></div><nav aria-label="${t("Main navigation", "التنقل الرئيسي")}">${navs.map((n) => `<a href="${orbitRoute(n[3] + ".html")}" class="${page === n[3] ? "active" : ""}"><span aria-hidden="true">${n[0]}</span>${t(n[1], n[2])}</a>`).join("")}</nav><div class="sidebar-bottom"><div class="streak">${icon("♨")}<div><b>${t("5 day streak", "5 أيام متتالية")}</b><small>${t("Study today to keep it", "تعلم اليوم لتحافظ عليها")}</small></div></div><button class="settings" data-action="settings">⚙ ${t("Settings", "الإعدادات")}</button></div></aside><main class="main"><header class="topbar"><input class="search" id="search" aria-label="${t("Search lessons", "ابحث في الدروس")}" placeholder="⌕ ${t("Search lessons, classes, teachers", "ابحث عن دروس، صفوف، معلمين")}"><div class="top-right"><span class="pill gold">ϟ ${state.xp.toLocaleString()} XP</span><div class="controls"><button data-action="language" aria-label="${t("Switch to Arabic", "التبديل إلى الإنجليزية")}">${state.lang === "en" ? "عربي" : "EN"}</button><button data-action="theme" aria-label="${t("Toggle color theme", "تبديل المظهر")}">${state.theme === "dark" ? "☀" : "☾"}</button><button data-action="mood" aria-label="${t("Toggle fun or calm mood", "تبديل المرح والهدوء")}">${state.mood === "fun" ? "☺" : "◌"}</button><a class="btn outline" href="../channels/channels.html" aria-label="${t("Messages", "الرسائل")}">♧</a></div><a class="user" href="../login/login.html"><span class="avatar">${initials()}</span><div><strong>${esc(state.name)}</strong><small>${t("Grade 9A", "الصف 9A")}</small></div></a></div></header><div class="content">${page === "student-dashboard" || page === "index" ? dashboard() : contentPage()}<div class="footer">ORBIT · ${t("Small steps. Bigger possibilities.", "خطوات صغيرة. إمكانيات أكبر.")}</div></div></main></div><dialog id="settings-dialog"><h2>${t("Your preferences", "إعداداتك")}</h2>${[
@@ -772,7 +771,6 @@ render = () => {
         ]
       : [
           ["◎", t("My channels", "قنواتي"), "channels"],
-          ["✧", t("Teacher discovery", "اكتشف المعلمين"), "teachers"],
         ];
   items.reverse().forEach((n) => {
     const a = document.createElement("a"),

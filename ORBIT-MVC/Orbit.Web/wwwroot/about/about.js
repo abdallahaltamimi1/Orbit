@@ -46,8 +46,8 @@
         "Discover teacher specializations and portfolios, publish teaching opportunities and follow applications in the school workspace.",
         "اكتشف تخصصات المعلمين وملفاتهم المهنية، وانشر فرص التدريس وتابع الطلبات من لوحة المدرسة.",
       ),
-      href: "../teacher-directory/teacher-directory.html",
-      cta: t("Meet the teachers", "تعرّف على المعلمين"),
+      href: "../jobs/jobs.html",
+      cta: t("See teaching opportunities", "شاهد فرص التدريس"),
     },
   ];
   ORBIT.shell(

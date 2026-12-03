@@ -69,12 +69,12 @@
     <section class="wp-panel" aria-labelledby="profile-settings">
         <div class="wp-section-head"><h2 id="profile-settings">@L["Profile.Settings"]</h2></div>
         <ul class="wp-list">
-            <li><a href="/account/edit">@L["Profile.EditProfile"]</a></li>
+            @if (!User.IsInRole("Admin")) { <li><a href="/account/edit">@L["Profile.EditProfile"]</a></li> }
             @if (User.IsInRole("Teacher")) { <li><a href="/account/teaching-profile">@L["Profile.TeachingProfile"]</a></li> }
             <li><a href="/account/change-password">@L["Profile.ChangePassword"]</a></li>
             <li><a href="/account/change-email">@L["Profile.ChangeEmail"]</a></li>
             <li><a href="/account/notification-preferences">@L["Profile.Notifications"]</a></li>
-            <li><a href="/settings/settings.html">@L["Profile.AppSettings"]</a></li>
+            @if (!User.IsInRole("Admin")) { <li><a href="/settings/settings.html">@L["Profile.AppSettings"]</a></li> }
         </ul>
         <form action="/logout" method="post" style="margin-block-start:14px">
             @Html.AntiForgeryToken()

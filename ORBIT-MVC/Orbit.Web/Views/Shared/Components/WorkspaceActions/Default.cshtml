@@ -40,7 +40,7 @@
         <div>
             <strong><bdi>@Model.DisplayName</bdi></strong>
             <a href="/account-profile/account-profile.html">@L["Shell.ProfileAndDetails"]</a>
-            <a href="/settings/settings.html">@L["Shell.AccountSettings"]</a>
+            @if (!User.IsInRole("Admin")) { <a href="/settings/settings.html">@L["Shell.AccountSettings"]</a> }
             <form action="/logout" method="post">
                 @Html.AntiForgeryToken()
                 <button type="submit">@L["Shell.Logout"]</button>

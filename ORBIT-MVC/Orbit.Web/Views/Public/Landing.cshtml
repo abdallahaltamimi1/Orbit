@@ -323,7 +323,7 @@
                 <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.4a5.5 5.5 0 0 1 11 0V20zM16 5.2a3.2 3.2 0 0 1 0 5.8M17 14a4.5 4.5 0 0 1 3.5 4.4V20h-3"/></svg></span>
                 <h3 data-locale-ar="مساحة متكاملة للمعلم">Teacher Workspace</h3>
                 <p>Create channels, share knowledge, and organize assignments and student engagement.</p>
-                <a class="m-service-card__link" href="../teacher-dashboard/teacher-dashboard.html">Explore →</a>
+                <a class="m-service-card__link" href="@(User.IsInRole("Teacher") ? "/teacher-dashboard/teacher-dashboard.html" : "/about/about.html#our-worlds")">Explore →</a>
               </article>
 
               <article class="m-card m-service-card" data-reveal>

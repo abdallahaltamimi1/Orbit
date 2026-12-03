@@ -15,7 +15,7 @@
     @await RenderSectionAsync("WorkspaceHead", required: false)
 }
 <div id="orbit-page" class="orbit-content" data-orbit-page="@ViewData["Page"]">
-    @if (!shellOn) { <header class="bar"><a class="logo" href="/">◉ ORBIT</a><nav><a href="/account">الحساب</a><a href="/settings/settings.html">الإعدادات</a></nav></header> }
+    @if (!shellOn) { <header class="bar"><a class="logo" href="/">◉ ORBIT</a><nav><a href="/account">الحساب</a>@if (!User.IsInRole("Admin")) { <a href="/settings/settings.html">الإعدادات</a> }</nav></header> }
     <main class="wrap">
         @RenderBody()
     </main>
