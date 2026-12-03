@@ -1,14 +1,15 @@
 @model Orbit.Web.Areas.Admin.Controllers.AdminUsersController.Confirmation
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "تأكيد حالة الحساب"; ViewData["AdminPage"] = "Users"; }
-<nav class="admin-nav"><a href="/admin/users/@Model.Id">تفاصيل المستخدم</a><strong>تأكيد الإجراء</strong></nav>
-<section class="admin-card"><h1>@(Model.Action == "Suspend" ? "تعليق الحساب" : Model.Action == "Archive" ? "أرشفة أهلية الحساب" : "إعادة تفعيل الحساب")</h1><p>@Model.Name · @Model.Email</p>
-    <p>@(Model.Action == "Suspend" ? "سيُمنع تسجيل الدخول وتُرفض الجلسات الحالية عند التحقق التالي." : Model.Action == "Archive" ? "ستُحجب أهلية الدخول مع الاحتفاظ بالسجلات المرتبطة. لا يحذف هذا الإجراء البيانات." : "سيعود دخول الحساب، مع بقاء شروط اعتماد المدرسة والعضوية كما هي.")</p>
+@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; var requestedLanguage = Context.Request.Query["lang"].ToString(); var english = requestedLanguage == "en" || (requestedLanguage != "ar" && System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en"); ViewData["AdminLang"] = english ? "en" : "ar"; ViewData["Title"] = english ? "Confirm account status" : "تأكيد حالة الحساب"; ViewData["AdminPage"] = "Users"; }
+<nav class="admin-nav"><a href="/admin/users/@Model.Id">@(english ? "User details" : "تفاصيل المستخدم")</a><strong>@(english ? "Confirm action" : "تأكيد الإجراء")</strong></nav>
+<nav aria-label="@(english ? "Language" : "اللغة")"><a href="?operation=@Model.Action&amp;lang=ar" lang="ar">العربية</a> · <a href="?operation=@Model.Action&amp;lang=en" lang="en">English</a></nav>
+<section class="admin-card"><h1>@(Model.Action == "Suspend" ? (english ? "Suspend account" : "تعليق الحساب") : Model.Action == "Archive" ? (english ? "Archive account access" : "أرشفة أهلية الحساب") : (english ? "Reactivate account" : "إعادة تفعيل الحساب"))</h1><p>@Model.Name · @Model.Email</p>
+    <p>@(Model.Action == "Suspend" ? (english ? "Sign-in will be blocked and existing sessions denied at the next check." : "سيُمنع تسجيل الدخول وتُرفض الجلسات الحالية عند التحقق التالي.") : Model.Action == "Archive" ? (english ? "Account access will be blocked while linked records are retained. This action does not delete data." : "ستُحجب أهلية الدخول مع الاحتفاظ بالسجلات المرتبطة. لا يحذف هذا الإجراء البيانات.") : (english ? "Sign-in will be restored, subject to school approval and membership requirements." : "سيعود دخول الحساب، مع بقاء شروط اعتماد المدرسة والعضوية كما هي."))</p>
     <form method="post" action="/admin/users/@Model.Id/status">@Html.AntiForgeryToken()
         <input type="hidden" name="operation" value="@Model.Action" /><input type="hidden" name="version" value="@Model.Version" />
-        <label>السبب (اختياري) <textarea name="reason" maxlength="500"></textarea></label>
-        @if (Model.Action == "Archive") { <label>اكتب البريد الإلكتروني حرفيًا للتأكيد <input name="confirmationEmail" type="email" required autocomplete="off" /></label> }
-        <label class="admin-confirm-target"><input type="checkbox" name="confirmed" value="true" required /> أؤكد هذا الإجراء</label>
-        <button class="@(Model.Action == "Suspend" ? "admin-danger" : "")" type="submit">تأكيد</button>
-        <a href="/admin/users/@Model.Id">إلغاء</a>
+        <label>@(english ? "Reason (optional)" : "السبب (اختياري)") <textarea name="reason" maxlength="500"></textarea></label>
+        @if (Model.Action == "Archive") { <label>@(english ? "Type the exact email address to confirm" : "اكتب البريد الإلكتروني حرفيًا للتأكيد") <input name="confirmationEmail" type="email" required autocomplete="off" /></label> }
+        <label class="admin-confirm-target"><input type="checkbox" name="confirmed" value="true" required /> @(english ? "I confirm this action" : "أؤكد هذا الإجراء")</label>
+        <button class="@(Model.Action == "Suspend" ? "admin-danger" : "")" type="submit">@(english ? "Confirm" : "تأكيد")</button>
+        <a href="/admin/users/@Model.Id">@(english ? "Cancel" : "إلغاء")</a>
     </form>
 </section>
