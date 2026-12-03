@@ -16,6 +16,7 @@ var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Loca
 var manifestPath = Path.Combine(root, "manifest.json");
 var keyPath = Path.Combine(root, "manifest.key");
 var secretsPath = Path.Combine(root, "accounts.json");
+var guidePath = Path.Combine(root, "ACCOUNT-GUIDE.md");
 var cs = new SqlConnectionStringBuilder { DataSource = "localhost", InitialCatalog = Catalog, IntegratedSecurity = true, TrustServerCertificate = true, ApplicationName = "ORBIT DemoSeeder v1" }.ConnectionString;
 await using var db = new OrbitIdentityContext(new DbContextOptionsBuilder<OrbitIdentityContext>().UseSqlServer(cs).Options);
 await db.Database.OpenConnectionAsync();
@@ -147,6 +148,16 @@ var passwords = File.Exists(secretsPath)
     : names.ToDictionary(x => x, _ => Convert.ToBase64String(RandomNumberGenerator.GetBytes(24)));
 if (passwords.Count != names.Length || names.Any(x => !passwords.ContainsKey(x))) throw new InvalidOperationException("Credential guide mismatch.");
 if (!File.Exists(secretsPath)) await File.WriteAllTextAsync(secretsPath, JsonSerializer.Serialize(passwords, new JsonSerializerOptions { WriteIndented = true }));
+if (!File.Exists(guidePath))
+{
+    var guide = new StringBuilder("# ORBIT isolated demonstration accounts\n\nCatalog: `" + Catalog + "` on `" + Server + "`. Local verification only. Never copy this file into source control or send credentials by email.\n\n| Role | Name | Email | Password |\n|---|---|---|---|\n");
+    for (var i = 0; i < names.Length; i++)
+    {
+        var role = i == 0 ? "Admin" : i <= 4 ? "School" : i <= 9 ? "Teacher" : "Student";
+        guide.Append("| ").Append(role).Append(" | ").Append(displayNames[i]).Append(" | ").Append(names[i]).Append("@accounts.example.test | ").Append(passwords[names[i]]).Append(" |\n");
+    }
+    await File.WriteAllTextAsync(guidePath, guide.ToString());
+}
 if (!File.Exists(keyPath)) await File.WriteAllBytesAsync(keyPath, RandomNumberGenerator.GetBytes(32));
 var rows = new List<OwnedRow>();
 void Add<T>(T entity) where T : class
