@@ -7,7 +7,7 @@
         <input type="hidden" name="operation" value="@Model.Action" /><input type="hidden" name="version" value="@Model.Version" />
         <label>السبب (اختياري) <textarea name="reason" maxlength="500"></textarea></label>
         @if (Model.Action == "Archive") { <label>اكتب البريد الإلكتروني حرفيًا للتأكيد <input name="confirmationEmail" type="email" required autocomplete="off" /></label> }
-        <label><input type="checkbox" name="confirmed" value="true" required /> أؤكد هذا الإجراء</label>
+        <label class="admin-confirm-target"><input type="checkbox" name="confirmed" value="true" required /> أؤكد هذا الإجراء</label>
         <button class="@(Model.Action == "Suspend" ? "admin-danger" : "")" type="submit">تأكيد</button>
         <a href="/admin/users/@Model.Id">إلغاء</a>
     </form>

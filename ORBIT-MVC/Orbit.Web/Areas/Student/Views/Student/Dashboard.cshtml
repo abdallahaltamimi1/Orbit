@@ -60,7 +60,7 @@
                             @if (next.Percent > 0)
                             {
                                 <p class="orbit-progress-note">@L["Student.Dashboard.ProgressPercent", next.Percent]</p>
-                                <span class="orbit-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@next.Percent"><span style="width:@(next.Percent)%"></span></span>
+                                <span class="orbit-progress-track" role="progressbar" aria-label="@L["Student.Dashboard.ProgressPercent", next.Percent]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@next.Percent"><span style="width:@(next.Percent)%"></span></span>
                             }
                             else
                             {
