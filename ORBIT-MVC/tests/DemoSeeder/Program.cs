@@ -10,7 +10,12 @@ using Orbit.Web.Data;
 const string Catalog = "ORBIT_Phase81_Seed33_20261203";
 const string Server = "DESKTOP-2SGK0CA";
 const string Version = "orbit-demo/v1";
-var mode = args.SingleOrDefault() ?? "dry-run";
+var mode = args.FirstOrDefault() ?? "dry-run";
+var fault = args.Skip(1).SingleOrDefault();
+if (fault is not null && (Environment.GetEnvironmentVariable("ORBIT_DEMO_FAULTS") != "1" ||
+    fault is not ("before-insertion" or "during-transaction" or "before-commit" or "after-commit" or "during-manifest" or "during-cleanup")))
+    throw new ArgumentException("Fault injection requires ORBIT_DEMO_FAULTS=1 and an approved fault point.");
+void Crash(string point) { if (fault == point) Environment.Exit(97); }
 if (mode is not ("dry-run" or "apply" or "cleanup" or "compare-baseline" or "verify-accounts")) throw new ArgumentException("Use dry-run, apply, cleanup, compare-baseline, or verify-accounts.");
 var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ORBIT", "DemoSeeder", Catalog);
 var manifestPath = Path.Combine(root, "manifest.json");
@@ -29,6 +34,7 @@ await using (var cmd = db.Database.GetDbConnection().CreateCommand())
 }
 var m = File.Exists(manifestPath) ? JsonSerializer.Deserialize<Manifest>(await File.ReadAllTextAsync(manifestPath)) : null;
 if (m is not null && (m.Version != Version || m.Server != Server || m.Catalog != Catalog)) throw new InvalidOperationException("Manifest identity mismatch.");
+if (m is not null && !Guid.TryParseExact(m.RunMarker, "N", out _)) throw new InvalidOperationException("Manifest run marker missing.");
 if (m is not null)
 {
     if (!File.Exists(keyPath)) throw new InvalidOperationException("Manifest key missing.");
@@ -38,6 +44,10 @@ if (m is not null)
 }
 using var fixturePlan = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "fixture-plan.json")));
 if (fixturePlan.RootElement.GetProperty("Version").GetString() != Version) throw new InvalidOperationException("Fixture plan version mismatch.");
+var ownership = JsonSerializer.Deserialize<OwnershipPlan>(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "fixture-ownership.json")))!;
+if (ownership.Version != Version || ownership.Rows.Count != fixturePlan.RootElement.GetProperty("Rows").GetInt32()) throw new InvalidOperationException("Ownership plan mismatch.");
+bool SameKeys(IReadOnlyList<OwnedRow> actual) => actual.Count == ownership.Rows.Count && actual.Zip(ownership.Rows).All(pair => pair.First.Table == pair.Second.Table && pair.First.Keys.SequenceEqual(pair.Second.Keys));
+if (m is not null && !SameKeys(m.Rows)) throw new InvalidOperationException("Manifest ownership keys differ from versioned plan.");
 if (mode == "compare-baseline")
 {
     var baseline = new SqlConnectionStringBuilder(cs) { InitialCatalog = "ORBIT_Phase81_Baseline33_20261203" }.ConnectionString;
@@ -103,20 +113,33 @@ if (mode == "verify-accounts")
 Guid Id(string key) { var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(Version + "/" + key)); return new Guid(bytes.AsSpan(0, 16)); }
 var first = Id("user/admin");
 var seeded = await db.Users.AsNoTracking().AnyAsync(x => x.Id == first);
+var present = m is null ? 0 : await PresentCount(db, m.Rows);
+if (m is not null && present is > 0 && present != m.Rows.Count) throw new InvalidOperationException("Partial owned-row state; refusing ambiguous recovery.");
 if (mode == "dry-run")
 {
     var collisions = await db.Users.AsNoTracking().CountAsync(x => x.Email != null && x.Email.EndsWith("@accounts.example.test"));
-    Console.WriteLine(JsonSerializer.Serialize(new { mode, Server, Catalog, Version, planned = fixturePlan.RootElement, seeded, manifest = m is not null, unownedEmailCollisions = m is null ? collisions : 0, wouldInsert = !seeded && m is null && collisions == 0 }, new JsonSerializerOptions { WriteIndented = true }));
+    Console.WriteLine(JsonSerializer.Serialize(new { mode, Server, Catalog, Version, planned = fixturePlan.RootElement, seeded, journalState = m?.State ?? "none", ownedKeysPresent = present, unownedEmailCollisions = m is null ? collisions : 0, wouldInsert = !seeded && (m is null || m.State == "prepared" && present == 0) && collisions == 0 }, new JsonSerializerOptions { WriteIndented = true }));
     return;
 }
-if (mode == "apply" && seeded)
+if (mode == "apply" && m?.State == "prepared" && present == m.Rows.Count)
 {
-    if (m?.State != "complete" || !await ManifestRowsExist(db, m)) throw new InvalidOperationException("Existing fixture or manifest drift; refusing adoption.");
+    var anchor = await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == first);
+    if (anchor?.SecurityStamp != m.RunMarker || anchor.Email != "admin@accounts.example.test") throw new InvalidOperationException("Committed rows do not match the prewritten run marker.");
+    var completedRows = new List<OwnedRow>();
+    foreach (var row in m.Rows) completedRows.Add(row with { Hash = await OwnedHash(db, row) ?? throw new InvalidOperationException("Prepared row vanished.") });
+    m = await WriteManifest(manifestPath, m with { State = "complete", Rows = completedRows }, await File.ReadAllBytesAsync(keyPath), fault);
+    Console.WriteLine($"Recovered committed fixture and finalized {completedRows.Count} owned rows."); return;
+}
+if (mode == "apply" && m?.State == "complete")
+{
+    if (present != m.Rows.Count || !await ManifestRowsExist(db, m)) throw new InvalidOperationException("Existing fixture or manifest drift; refusing adoption.");
     Console.WriteLine("Idempotent no-op: all manifest-owned primary keys exist."); return;
 }
 if (mode == "cleanup")
 {
-    if (m?.State != "complete" || !await ManifestRowsExist(db, m)) throw new InvalidOperationException("Missing or drifted manifest; refusing cleanup.");
+    if (m?.State == "cleanup" && present == 0) { File.Delete(manifestPath); Console.WriteLine("Recovered completed cleanup."); return; }
+    if (m?.State is not ("complete" or "cleanup") || present != m.Rows.Count || !await ManifestRowsExist(db, m)) throw new InvalidOperationException("Missing or drifted manifest; refusing cleanup.");
+    if (m.State == "complete") m = await WriteManifest(manifestPath, m with { State = "cleanup" }, await File.ReadAllBytesAsync(keyPath), null);
     await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
     // Delete exact owned primary keys in reverse dependency order. FKs prevent deleting a seed parent with an unowned dependent.
     foreach (var row in m.Rows.AsEnumerable().Reverse())
@@ -128,13 +151,15 @@ if (mode == "cleanup")
         for (var i = 0; i < pk.Properties.Count; i++) { predicates.Add($"[{pk.Properties[i].GetColumnName()}] = @p{i}"); parameters.Add(pk.Properties[i].ClrType == typeof(Guid) ? Guid.Parse(row.Keys[i]) : row.Keys[i]); }
         var sql = $"DELETE FROM [dbo].[{row.Table}] WHERE {string.Join(" AND ", predicates)}";
         if (await db.Database.ExecuteSqlRawAsync(sql, parameters) != 1) throw new InvalidOperationException($"Owned row vanished: {row.Table}");
+        if (row == m.Rows.Last()) Crash("during-cleanup");
     }
     await tx.CommitAsync();
     File.Delete(manifestPath);
     Console.WriteLine($"Removed {m.Rows.Count} manifest-owned rows; baseline records preserved by exact-key deletion and FKs.");
     return;
 }
-if (m is not null) throw new InvalidOperationException("Incomplete manifest exists; investigate before applying.");
+if (m is not null && !(m.State == "prepared" && present == 0)) throw new InvalidOperationException("Journal state requires explicit recovery.");
+if (m is null && (seeded || await PresentCount(db, ownership.Rows.Select(x => new OwnedRow(x.Table, x.Keys, "")).ToList()) != 0)) throw new InvalidOperationException("Unowned fixture key collision.");
 if (await db.Users.AsNoTracking().AnyAsync(x => x.Email != null && x.Email.EndsWith("@accounts.example.test"))) throw new InvalidOperationException("Unowned demonstration email collision.");
 Directory.CreateDirectory(root);
 // Lock the directory before writing credentials or ownership keys.
@@ -172,6 +197,12 @@ var stamp = new DateTimeOffset(now, TimeSpan.Zero);
 var roleIds = await db.Roles.AsNoTracking().ToDictionaryAsync(x => x.Name!, x => x.Id);
 foreach (var role in new[] { "Admin", "School", "Teacher", "Student" }) if (!roleIds.ContainsKey(role)) throw new InvalidOperationException($"Missing role {role}");
 var hasher = new PasswordHasher<OrbitUser>();
+if (m is null)
+{
+    var plannedRows = ownership.Rows.Select(x => new OwnedRow(x.Table, x.Keys, "")).ToList();
+    m = await WriteManifest(manifestPath, new Manifest(Version, Server, Catalog, "prepared", plannedRows, "", Guid.NewGuid().ToString("N")), await File.ReadAllBytesAsync(keyPath), null);
+}
+Crash("before-insertion");
 await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
 try
 {
@@ -179,7 +210,7 @@ try
     {
         var key = names[i]; var email = key + "@accounts.example.test";
         var role = i == 0 ? "Admin" : i <= 4 ? "School" : i <= 9 ? "Teacher" : "Student";
-        var user = new OrbitUser { Id = Id("user/" + key), UserName = email, NormalizedUserName = email.ToUpperInvariant(), Email = email, NormalizedEmail = email.ToUpperInvariant(), EmailConfirmed = true, DisplayName = displayNames[i], SecurityStamp = Guid.NewGuid().ToString("N"), ConcurrencyStamp = Guid.NewGuid().ToString("N"), AccountStatus = "Active", CreatedAt = now, UpdatedAt = now };
+        var user = new OrbitUser { Id = Id("user/" + key), UserName = email, NormalizedUserName = email.ToUpperInvariant(), Email = email, NormalizedEmail = email.ToUpperInvariant(), EmailConfirmed = true, DisplayName = displayNames[i], SecurityStamp = i == 0 ? m!.RunMarker : Guid.NewGuid().ToString("N"), ConcurrencyStamp = Guid.NewGuid().ToString("N"), AccountStatus = "Active", CreatedAt = now, UpdatedAt = now };
         user.PasswordHash = hasher.HashPassword(user, passwords[key]); Add(user);
         // Identity junction table has composite GUID key and participates in owned cleanup.
         Add(new IdentityUserRole<Guid> { UserId = user.Id, RoleId = roleIds[role] });
@@ -188,6 +219,7 @@ try
         if (role == "Student") Add(new StudentRecord { Id = Id("student/" + key), UserId = user.Id, FullName = user.DisplayName, EducationLevel = "School", CreatedAt = now, UpdatedAt = now });
     }
     await db.SaveChangesAsync();
+    Crash("during-transaction");
     var schoolKeys = new[] { "cedar", "horizon", "olive", "stone" };
     var schoolNames = new[] { "Cedar Bridge Primary", "Horizon Science Academy", "Olive Grove Learning Center", "Stonebridge School" };
     for (var i = 0; i < 4; i++)
@@ -201,12 +233,20 @@ try
     }
     await db.SaveChangesAsync();
     var math = await db.Set<SubjectCatalogEntry>().AsNoTracking().SingleAsync(x => x.NormalizedCode == "MATH");
+    foreach (var key in names.Skip(5))
+    {
+        var schoolKey = key.StartsWith("cedar.", StringComparison.Ordinal) ? "cedar" : "horizon";
+        Add(new SchoolMembership { Id = Id("membership/" + key), SchoolId = Id("school/" + schoolKey), UserId = Id("user/" + key), MembershipRole = key.Contains(".teacher", StringComparison.Ordinal) ? "Teacher" : "Student", Status = "Active", JoinedAt = now, CreatedAt = now, UpdatedAt = now });
+    }
+    await db.SaveChangesAsync();
     foreach (var key in new[] { "cedar", "horizon" })
     {
         var school = Id("school/" + key); var manager = Id("user/" + key + ".manager");
         var year = new AcademicYear { Id = Id("year/" + key), SchoolId = school, Name = "2026/2027", NormalizedName = "2026/2027", StartDate = new DateOnly(2026, 9, 1), EndDate = new DateOnly(2027, 6, 30), Status = "Active", ActivatedAt = now, CreatedAt = now, UpdatedAt = now }; Add(year);
         var gradeLevel = key == "cedar" ? (byte)5 : (byte)7;
         var grade = new Grade { Id = Id("grade/" + key), SchoolId = school, Name = "Grade " + gradeLevel, NormalizedName = "GRADE " + gradeLevel, NumericLevel = gradeLevel, CreatedAt = now, UpdatedAt = now }; Add(grade);
+        foreach (var additionalLevel in key == "cedar" ? new byte[] { 6 } : new byte[] { 8, 9 })
+            Add(new Grade { Id = Id("grade/" + key + "/" + additionalLevel), SchoolId = school, Name = "Grade " + additionalLevel, NormalizedName = "GRADE " + additionalLevel, NumericLevel = additionalLevel, CreatedAt = now, UpdatedAt = now });
         var section = new Section { Id = Id("section/" + key), SchoolId = school, AcademicYearId = year.Id, GradeId = grade.Id, Name = "A", NormalizedName = "A", CreatedAt = now, UpdatedAt = now }; Add(section);
         var subject = new SchoolSubject { Id = Id("subject/" + key), SchoolId = school, CatalogSubjectId = math.Id, Name = "Mathematics / الرياضيات", NormalizedName = "MATHEMATICS / الرياضيات", CreatedAt = now, UpdatedAt = now }; Add(subject);
         var teacherCount = key == "cedar" ? 2 : 3;
@@ -215,7 +255,7 @@ try
             var teacherKey = key + ".teacher" + t;
             var link = new SchoolTeacher { Id = Id("link/" + teacherKey), SchoolId = school, TeacherId = Id("teacher/" + teacherKey), CreatedAt = now, UpdatedAt = now }; Add(link);
             var teachingSection = t == 1 ? section.Id : Id("section/" + key + "/" + t);
-            if (t > 1) Add(new Section { Id = teachingSection, SchoolId = school, AcademicYearId = year.Id, GradeId = grade.Id, Name = ((char)('A' + t - 1)).ToString(), NormalizedName = ((char)('A' + t - 1)).ToString(), CreatedAt = now, UpdatedAt = now });
+            if (t > 1) Add(new Section { Id = teachingSection, SchoolId = school, AcademicYearId = year.Id, GradeId = key == "cedar" ? Id("grade/cedar/6") : Id("grade/horizon/8"), Name = ((char)('A' + t - 1)).ToString(), NormalizedName = ((char)('A' + t - 1)).ToString(), CreatedAt = now, UpdatedAt = now });
             Add(new TeachingAssignment { Id = t == 1 ? Id("assignment/" + key) : Id("assignment/" + key + "/" + t), SchoolId = school, AcademicYearId = year.Id, SectionId = teachingSection, SubjectId = subject.Id, SchoolTeacherId = link.Id, CreatedAt = now, UpdatedAt = now });
         }
         for (var s = 1; s <= (key == "cedar" ? 7 : 6); s++)
@@ -224,17 +264,63 @@ try
             var link = new SchoolStudent { Id = Id("link/" + studentKey), SchoolId = school, StudentId = student, StudentCode = $"DEMO-{key.ToUpperInvariant()}-{s:00}", NormalizedCode = $"DEMO-{key.ToUpperInvariant()}-{s:00}", CreatedAt = now, UpdatedAt = now }; Add(link);
             var enrollment = new StudentEnrollment { Id = Id("enrollment/" + studentKey), SchoolId = school, AcademicYearId = year.Id, SchoolStudentId = link.Id, StudentId = student, EnrolledAt = now, CreatedAt = now, UpdatedAt = now }; Add(enrollment);
             var index = (s - 1) % teacherCount; var studentSection = index == 0 ? section.Id : Id("section/" + key + "/" + (index + 1));
-            Add(new EnrollmentPlacement { Id = Id("placement/" + studentKey), SchoolId = school, AcademicYearId = year.Id, EnrollmentId = enrollment.Id, SectionId = studentSection, EffectiveFrom = now, GradeNameSnapshot = grade.Name, SectionNameSnapshot = ((char)('A' + index)).ToString(), ActorId = manager, CreatedAt = now });
+            Add(new EnrollmentPlacement { Id = Id("placement/" + studentKey), SchoolId = school, AcademicYearId = year.Id, EnrollmentId = enrollment.Id, SectionId = studentSection, EffectiveFrom = now, GradeNameSnapshot = index == 0 ? grade.Name : key == "cedar" ? "Grade 6" : "Grade 8", SectionNameSnapshot = ((char)('A' + index)).ToString(), ActorId = manager, CreatedAt = now });
         }
     }
+    await db.SaveChangesAsync();
+    var catalogSubjects = await db.Set<SubjectCatalogEntry>().AsNoTracking().ToDictionaryAsync(x => x.NormalizedCode);
+    foreach (var (schoolKey, code, labelEn, labelAr) in new[] { ("cedar", "ARABIC", "Arabic language", "اللغة العربية"), ("cedar", "ENGLISH", "English language", "اللغة الإنجليزية"), ("horizon", "PHYSICS", "Physics", "الفيزياء"), ("horizon", "BIOLOGY", "Biology", "الأحياء"), ("horizon", "ARABIC", "Arabic language", "اللغة العربية") })
+        Add(new SchoolSubject { Id = Id("subject/" + schoolKey + "/" + code.ToLowerInvariant()), SchoolId = Id("school/" + schoolKey), CatalogSubjectId = catalogSubjects[code].Id, Name = labelEn + " / " + labelAr, NormalizedName = labelEn.ToUpperInvariant() + " / " + labelAr, CreatedAt = now, UpdatedAt = now });
+    Add(new Section { Id = Id("section/cedar/3"), SchoolId = Id("school/cedar"), AcademicYearId = Id("year/cedar"), GradeId = Id("grade/cedar/6"), Name = "C", NormalizedName = "C", CreatedAt = now, UpdatedAt = now });
+    for (var i = 4; i <= 6; i++)
+        Add(new Section { Id = Id("section/horizon/" + i), SchoolId = Id("school/horizon"), AcademicYearId = Id("year/horizon"), GradeId = Id("grade/horizon/" + (i == 6 ? 9 : 8)), Name = ((char)('A' + i - 1)).ToString(), NormalizedName = ((char)('A' + i - 1)).ToString(), CreatedAt = now, UpdatedAt = now });
+    Add(new AcademicYear { Id = Id("year/horizon/upcoming"), SchoolId = Id("school/horizon"), Name = "2027/2028", NormalizedName = "2027/2028", StartDate = new DateOnly(2027, 9, 1), EndDate = new DateOnly(2028, 6, 30), Status = "Upcoming", CreatedAt = now, UpdatedAt = now });
+    foreach (var (suffix, sectionId, subjectId) in new[] { ("4", Id("section/horizon/4"), Id("subject/horizon")), ("5", Id("section/horizon/5"), Id("subject/horizon")), ("6", Id("section/horizon/6"), Id("subject/horizon")), ("physics", Id("section/horizon"), Id("subject/horizon/physics")) })
+        Add(new TeachingAssignment { Id = Id("assignment/horizon/extra/" + suffix), SchoolId = Id("school/horizon"), AcademicYearId = Id("year/horizon"), SectionId = sectionId, SubjectId = subjectId, SchoolTeacherId = Id("link/horizon.teacher1"), CreatedAt = now, UpdatedAt = now });
     await db.SaveChangesAsync();
     // One coherent historical repetition into Horizon's current year.
     var priorYear = new AcademicYear { Id = Id("year/horizon/prior"), SchoolId = Id("school/horizon"), Name = "2025/2026", NormalizedName = "2025/2026", StartDate = new DateOnly(2025, 9, 1), EndDate = new DateOnly(2026, 6, 30), Status = "Archived", ActivatedAt = now.AddYears(-1), ArchivedAt = now.AddMonths(-3), CreatedAt = now.AddYears(-1), UpdatedAt = now.AddMonths(-3) }; Add(priorYear);
     var priorSection = new Section { Id = Id("section/horizon/prior"), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, GradeId = Id("grade/horizon"), Name = "A", NormalizedName = "A", Status = "Archived", CreatedAt = now.AddYears(-1), UpdatedAt = now.AddMonths(-3) }; Add(priorSection);
     var priorEnrollment = new StudentEnrollment { Id = Id("enrollment/horizon/prior"), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, SchoolStudentId = Id("link/horizon.student1"), StudentId = Id("student/horizon.student1"), Status = "Completed", EnrolledAt = now.AddYears(-1), EndedAt = now.AddMonths(-3), CreatedAt = now.AddYears(-1), UpdatedAt = now.AddMonths(-3) }; Add(priorEnrollment);
     var priorPlacement = new EnrollmentPlacement { Id = Id("placement/horizon/prior"), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, EnrollmentId = priorEnrollment.Id, SectionId = priorSection.Id, EffectiveFrom = now.AddYears(-1), EffectiveTo = now.AddMonths(-3), GradeNameSnapshot = "Grade 7", SectionNameSnapshot = "A", ActorId = Id("user/horizon.manager"), CreatedAt = now.AddYears(-1) }; Add(priorPlacement);
+    Add(new TeachingAssignment { Id = Id("assignment/horizon/prior"), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, SectionId = priorSection.Id, SubjectId = Id("subject/horizon"), SchoolTeacherId = Id("link/horizon.teacher1"), Status = "Retired", CreatedAt = now.AddYears(-1), UpdatedAt = now.AddMonths(-3) });
     var batch = new PromotionBatch { Id = Id("promotion/horizon"), SchoolId = Id("school/horizon"), SourceYearId = priorYear.Id, TargetYearId = Id("year/horizon"), ExecutedById = Id("user/horizon.manager"), ExecutedAt = stamp.AddMonths(-3) }; Add(batch);
     Add(new PromotionDecision { Id = Id("promotion/decision/horizon"), BatchId = batch.Id, SchoolId = batch.SchoolId, SourceYearId = priorYear.Id, TargetYearId = batch.TargetYearId, SourceEnrollmentId = priorEnrollment.Id, SourcePlacementId = priorPlacement.Id, TargetEnrollmentId = Id("enrollment/horizon.student1"), TargetPlacementId = Id("placement/horizon.student1"), Outcome = "Repeat" });
+    for (var studentNumber = 2; studentNumber <= 3; studentNumber++)
+    {
+        var suffix = "horizon.student" + studentNumber;
+        var previousEnrollment = new StudentEnrollment { Id = Id("enrollment/horizon/prior/" + studentNumber), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, SchoolStudentId = Id("link/" + suffix), StudentId = Id("student/" + suffix), Status = "Completed", EnrolledAt = now.AddYears(-1), EndedAt = now.AddMonths(-3), CreatedAt = now.AddYears(-1), UpdatedAt = now.AddMonths(-3) }; Add(previousEnrollment);
+        var previousPlacement = new EnrollmentPlacement { Id = Id("placement/horizon/prior/" + studentNumber), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, EnrollmentId = previousEnrollment.Id, SectionId = priorSection.Id, EffectiveFrom = now.AddYears(-1), EffectiveTo = now.AddMonths(-3), GradeNameSnapshot = "Grade 7", SectionNameSnapshot = "A", ActorId = Id("user/horizon.manager"), CreatedAt = now.AddYears(-1) }; Add(previousPlacement);
+        Add(new PromotionDecision { Id = Id("promotion/decision/horizon/" + studentNumber), BatchId = batch.Id, SchoolId = batch.SchoolId, SourceYearId = priorYear.Id, TargetYearId = batch.TargetYearId, SourceEnrollmentId = previousEnrollment.Id, SourcePlacementId = previousPlacement.Id, TargetEnrollmentId = Id("enrollment/" + suffix), TargetPlacementId = Id("placement/" + suffix), Outcome = "Promote" });
+    }
+    await db.SaveChangesAsync();
+    // Completed prior-year grading snapshots, published before the year was archived.
+    for (byte semester = 1; semester <= 2; semester++)
+    {
+        var policy = new GradingPolicy { Id = Id("policy/horizon/prior/" + semester), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, SemesterNumber = semester, VersionNumber = 1, State = "Active", CreatedById = Id("user/horizon.manager"), CreatedAt = stamp.AddMonths(semester == 1 ? -10 : -5), ActivatedAt = stamp.AddMonths(semester == 1 ? -10 : -5) }; Add(policy);
+        Add(new GradingCategory { Id = Id("category/horizon/prior/exam/" + semester), PolicyId = policy.Id, Name = "Exam", NormalizedName = "EXAM", WeightPercent = 40 });
+        Add(new GradingCategory { Id = Id("category/horizon/prior/project/" + semester), PolicyId = policy.Id, Name = "Project", NormalizedName = "PROJECT", WeightPercent = 60 });
+    }
+    await db.SaveChangesAsync();
+    for (byte semester = 1; semester <= 2; semester++)
+    {
+        var assessment = new ExamAssessment { Id = Id("exam/horizon/prior/" + semester), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, SemesterNumber = semester, SectionId = priorSection.Id, SubjectId = Id("subject/horizon"), AssignmentId = Id("assignment/horizon/prior"), SchoolTeacherId = Id("link/horizon.teacher1"), PolicyId = Id("policy/horizon/prior/" + semester), CategoryId = Id("category/horizon/prior/exam/" + semester), Title = semester == 1 ? "Patterns and fractions / الأنماط والكسور" : "Equations / المعادلات", MaximumScore = 100, ScheduledAt = now.AddMonths(semester == 1 ? -10 : -6), State = "Published", CreatedById = Id("user/horizon.teacher1"), CreatedAt = stamp.AddMonths(semester == 1 ? -10 : -6), UpdatedAt = stamp.AddMonths(semester == 1 ? -10 : -6), PublishedAt = stamp.AddMonths(semester == 1 ? -10 : -6) }; Add(assessment);
+        for (var studentNumber = 1; studentNumber <= 3; studentNumber++)
+        {
+            var enrollmentId = studentNumber == 1 ? priorEnrollment.Id : Id("enrollment/horizon/prior/" + studentNumber);
+            var placementId = studentNumber == 1 ? priorPlacement.Id : Id("placement/horizon/prior/" + studentNumber);
+            var mark = new ExamMark { Id = Id("mark/horizon/prior/" + semester + "/" + studentNumber), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, AssessmentId = assessment.Id, SectionId = priorSection.Id, EnrollmentId = enrollmentId, PlacementId = placementId, State = "Recorded", Score = 72 + studentNumber * 5 + semester, UpdatedById = Id("user/horizon.teacher1"), UpdatedAt = stamp.AddMonths(semester == 1 ? -10 : -6) }; Add(mark);
+            Add(new ExamMarkAudit { Id = Id("mark/audit/horizon/prior/" + semester + "/" + studentNumber), MarkId = mark.Id, Revision = 1, ActorId = Id("user/horizon.teacher1"), ChangedAt = mark.UpdatedAt, Action = "Recorded", NewState = "Recorded", NewScore = mark.Score });
+            var card = new SemesterReportCard { Id = Id("report/horizon/prior/" + semester + "/" + studentNumber), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, SemesterNumber = semester, EnrollmentId = enrollmentId, VersionNumber = 1, PublishedById = Id("user/horizon.manager"), PublishedAt = stamp.AddMonths(semester == 1 ? -9 : -5) }; Add(card);
+            Add(new SemesterReportSubject { Id = Id("report/subject/horizon/prior/" + semester + "/" + studentNumber), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, SemesterNumber = semester, ReportCardId = card.Id, SubjectId = Id("subject/horizon"), PolicyId = assessment.PolicyId, SubjectName = "Mathematics / الرياضيات", Percentage = mark.Score!.Value });
+        }
+    }
+    await db.SaveChangesAsync();
+    for (var studentNumber = 1; studentNumber <= 3; studentNumber++)
+    {
+        var card = new AnnualReportCard { Id = Id("annual/horizon/prior/" + studentNumber), SchoolId = Id("school/horizon"), AcademicYearId = priorYear.Id, EnrollmentId = studentNumber == 1 ? priorEnrollment.Id : Id("enrollment/horizon/prior/" + studentNumber), VersionNumber = 1, Semester1CardId = Id("report/horizon/prior/1/" + studentNumber), Semester2CardId = Id("report/horizon/prior/2/" + studentNumber), PublishedById = Id("user/horizon.manager"), PublishedAt = stamp.AddMonths(-4) }; Add(card);
+        Add(new AnnualReportSubject { Id = Id("annual/subject/horizon/prior/" + studentNumber), SchoolId = card.SchoolId, AcademicYearId = card.AcademicYearId, ReportCardId = card.Id, SubjectId = Id("subject/horizon"), SubjectName = "Mathematics / الرياضيات", Semester1Percentage = 72 + studentNumber * 5 + 1, Semester2Percentage = 72 + studentNumber * 5 + 2, AnnualPercentage = 72 + studentNumber * 5 + 1.5m });
+    }
     await db.SaveChangesAsync();
     foreach (var key in new[] { "cedar", "horizon" })
     {
@@ -246,14 +332,26 @@ try
         Add(new ChannelMembership { ChannelId = channel.Id, UserId = teacher, JoinedAt = now });
         for (var s = 1; s <= (key == "cedar" ? 7 : 6); s++) if ((s - 1) % (key == "cedar" ? 2 : 3) == 0) Add(new ChannelMembership { ChannelId = channel.Id, UserId = Id("user/" + key + ".student" + s), JoinedAt = now });
         Add(new ChannelPost { Id = Id("post/" + key), ChannelId = channel.Id, AuthorId = teacher, Kind = "Lesson", Title = "Patterns / الأنماط", Body = "Find the next term in 2, 4, 6. أوجد الحد التالي في النمط ٢، ٤، ٦ وفسّر إجابتك.", CreatedAt = stamp, UpdatedAt = stamp });
+        Add(new ChannelPost { Id = Id("post/notice/" + key), ChannelId = channel.Id, AuthorId = teacher, Kind = "Announcement", Title = "Math studio schedule / موعد مختبر الرياضيات", Body = "Bring your workbook on Monday. أحضر دفتر التمارين يوم الاثنين.", CreatedAt = stamp, UpdatedAt = stamp });
+        Add(new ChannelPost { Id = Id("post/question/" + key), ChannelId = channel.Id, AuthorId = teacher, Kind = "Post", Title = "Think and explain / فكّر واشرح", Body = "Which pattern grows faster and why? أي النمطين ينمو أسرع ولماذا؟", CreatedAt = stamp, UpdatedAt = stamp });
+        var pdf = SimplePdf("ORBIT demo: compare 1/2 and 2/3 using fraction strips.");
+        Add(new ChannelPostFile { Id = Id("post/file/" + key), PostId = Id("post/" + key), DisplayName = "fraction-strips.pdf", ContentType = "application/pdf", Size = pdf.Length, Content = pdf, UploadedAt = stamp });
         Add(new LessonPlan { Id = Id("plan/" + key), TeacherId = teacher, TeachingAssignmentId = Id("assignment/" + key), Title = "Patterns / الأنماط", Subject = "Mathematics", Topic = "Number patterns", GradeLevel = key == "cedar" ? "5" : "7", DurationMinutes = 45, Objectives = "Explain a number pattern. وصف نمط عددي.", Strategies = "Pair discussion", Activities = "Compare sequences and justify the rule. قارن المتتاليات واشرح القاعدة.", Status = "Ready", CreatedAt = stamp, UpdatedAt = stamp });
+        Add(new LessonPlanResource { Id = Id("plan/resource/" + key), LessonPlanId = Id("plan/" + key), DisplayName = "fraction-strips.pdf", ContentType = "application/pdf", Size = pdf.Length, Content = pdf, UploadedAt = stamp });
         Add(new LessonPlanTemplate { Id = Id("template/" + key), TeacherId = teacher, Name = "Bilingual inquiry / استقصاء ثنائي اللغة", Title = "Patterns / الأنماط", Subject = "Mathematics", Topic = "Number patterns", GradeLevel = key == "cedar" ? "5" : "7", DurationMinutes = 45, Objectives = "Explain a pattern / وصف نمط", Strategies = "Pair discussion", Activities = "Explore, explain and compare / استكشف واشرح وقارن", UpdatedAt = stamp });
         Add(new LessonPlanShare { Id = Id("share/" + key), LessonPlanId = Id("plan/" + key), ChannelId = channel.Id, SharedById = teacher, SharedAt = stamp });
         var task = new EducationalAssignment { Id = Id("education/" + key), SchoolId = school, AcademicYearId = year, ChannelId = channel.Id, SubjectId = subject, CreatedById = teacher, Title = "Pattern investigation / استقصاء الأنماط", Instructions = "Write a rule for 2, 4, 6, 8 and predict the next two values. اكتب قاعدة النمط ٢، ٤، ٦، ٨ وتنبأ بالحدّين التاليين مع التبرير.", Status = "Published", MaximumScore = 20, DueAt = stamp.AddDays(14), CreatedAt = stamp, UpdatedAt = stamp, PublishedAt = stamp }; Add(task);
         Add(new AssignmentSection { AssignmentId = task.Id, ChannelId = channel.Id, SectionId = section });
+        var draft = new EducationalAssignment { Id = Id("education/draft/" + key), SchoolId = school, AcademicYearId = year, ChannelId = channel.Id, SubjectId = subject, CreatedById = teacher, Title = "Pattern reflection / تأمل الأنماط", Instructions = "Describe two patterns and a question for classmates. صف نمطين واكتب سؤالًا لزملائك.", Status = "Draft", MaximumScore = 20, DueAt = stamp.AddDays(30), CreatedAt = stamp, UpdatedAt = stamp }; Add(draft);
+        Add(new AssignmentSection { AssignmentId = draft.Id, ChannelId = channel.Id, SectionId = section });
+        var closed = new EducationalAssignment { Id = Id("education/closed/" + key), SchoolId = school, AcademicYearId = year, ChannelId = channel.Id, SubjectId = subject, CreatedById = teacher, Title = "Completed number puzzle / لغز الأعداد المنجز", Instructions = "Explain how you found a missing number in a sequence. اشرح كيف وجدت العدد المفقود في متتالية.", Status = "Closed", MaximumScore = 20, DueAt = stamp.AddDays(-7), CreatedAt = stamp.AddDays(-21), UpdatedAt = stamp.AddDays(-1), PublishedAt = stamp.AddDays(-20), ClosedAt = stamp.AddDays(-1) }; Add(closed);
+        Add(new AssignmentSection { AssignmentId = closed.Id, ChannelId = channel.Id, SectionId = section });
         var studentId = Id("student/" + key + ".student1");
         var submission = new AssignmentSubmission { Id = Id("submission/" + key), AssignmentId = task.Id, SchoolId = school, AcademicYearId = year, StudentId = studentId, Text = "The rule adds 2 each time; next values are 10 and 12. القاعدة إضافة ٢؛ العددان التاليان ١٠ و١٢.", SubmittedAt = stamp, UpdatedAt = stamp }; Add(submission);
+        Add(new SubmissionAttachment { Id = Id("submission/file/" + key), SubmissionId = submission.Id, StudentId = studentId, DisplayName = "fraction-explanation.pdf", ContentType = "application/pdf", Size = pdf.Length, Content = pdf });
         Add(new AssignmentEvaluation { Id = Id("evaluation/" + key), SubmissionId = submission.Id, EvaluatorId = teacher, Score = 19, Feedback = "Clear reasoning / تفسير واضح", State = "Published", CreatedAt = stamp, UpdatedAt = stamp, ReleasedAt = stamp });
+        var closedSubmission = new AssignmentSubmission { Id = Id("submission/closed/" + key), AssignmentId = closed.Id, SchoolId = school, AcademicYearId = year, StudentId = studentId, Text = "I added three each step. أضفت ثلاثة في كل خطوة.", SubmittedAt = stamp.AddDays(-10), UpdatedAt = stamp.AddDays(-10) }; Add(closedSubmission);
+        Add(new AssignmentEvaluation { Id = Id("evaluation/closed/" + key), SubmissionId = closedSubmission.Id, EvaluatorId = teacher, Score = 17, Feedback = "A complete explanation / شرح مكتمل", State = "Published", CreatedAt = stamp.AddDays(-9), UpdatedAt = stamp.AddDays(-8), ReleasedAt = stamp.AddDays(-8) });
         Add(new OrbitNotification { Id = Id("notification/" + key), RecipientId = Id("user/" + key + ".student1"), SchoolId = school, Category = "Academic", EventKey = "demo-assignment-" + key, Message = "Your pattern assignment is ready / واجب الأنماط جاهز", CreatedAt = stamp });
     }
     await db.SaveChangesAsync();
@@ -278,8 +376,20 @@ try
         Add(new AssignmentEvaluation { Id = Id("evaluation/" + suffix), SubmissionId = submission.Id, EvaluatorId = teacher, Score = 18, Feedback = "Good visual evidence / تمثيل بصري جيد", State = "Published", CreatedAt = stamp, UpdatedAt = stamp, ReleasedAt = stamp });
     }
     await db.SaveChangesAsync();
+    var independent = new EducationalChannel { Id = Id("channel/independent"), OwnerUserId = Id("user/horizon.teacher1"), Kind = "Independent", NameEn = "Science questions across schools", NameAr = "أسئلة العلوم بين المدارس", DescriptionEn = "Public fictional inquiry examples for older learners.", DescriptionAr = "أمثلة استقصاء عامة وخيالية للمتعلمين الكبار.", StandaloneSubjectId = catalogSubjects["PHYSICS"].Id, IsPrivate = false, CreatedAt = now, UpdatedAt = now }; Add(independent);
+    await db.SaveChangesAsync();
+    foreach (var userId in new[] { Id("user/horizon.teacher1"), Id("user/horizon.student1"), Id("user/cedar.student1") }) Add(new ChannelMembership { ChannelId = independent.Id, UserId = userId, JoinedAt = now });
+    foreach (var (suffix, kind, title, body) in new[] { ("welcome", "Announcement", "Welcome / أهلاً", "Ask a scientific question and explain your evidence. اطرح سؤالًا علميًا واشرح دليلك."), ("motion", "Lesson", "Motion / الحركة", "A force can change motion. القوة قد تغير الحركة."), ("question", "Post", "Investigate / استقصِ", "What changes when a ball rolls on two surfaces? ماذا يتغير عند دحرجة كرة على سطحين؟") })
+        Add(new ChannelPost { Id = Id("post/independent/" + suffix), ChannelId = independent.Id, AuthorId = Id("user/horizon.teacher1"), Kind = kind, Title = title, Body = body, CreatedAt = stamp, UpdatedAt = stamp });
+    await db.SaveChangesAsync();
     foreach (var (key, plan, ownerKind, ownerId, active, expired) in new[] { ("cedar", "school-starter", "School", Id("school/cedar"), false, false), ("horizon", "school-pro", "School", Id("school/horizon"), true, false), ("teacher-pro", "teacher-pro", "Teacher", Id("user/horizon.teacher1"), true, false), ("teacher-expired", "teacher-pro", "Teacher", Id("user/horizon.teacher2"), false, true) })
         Add(new OrbitSubscription { Id = Id("subscription/" + key), OwnerKind = ownerKind, SchoolId = ownerKind == "School" ? ownerId : null, TeacherUserId = ownerKind == "Teacher" ? ownerId : null, PlanId = plan, ProActivatedAt = active || expired ? stamp.AddDays(-30) : null, ProExpiresAt = active ? stamp.AddDays(180) : expired ? stamp.AddDays(-1) : null, CreatedAt = stamp, UpdatedAt = stamp });
+    await db.SaveChangesAsync();
+    foreach (var (key, action, previous, current, previousExpiry, currentExpiry) in new[] { ("horizon", "Activate", "school-starter", "school-pro", (DateTimeOffset?)null, (DateTimeOffset?)stamp.AddDays(180)), ("teacher-pro", "Extend", "teacher-pro", "teacher-pro", (DateTimeOffset?)stamp.AddDays(30), (DateTimeOffset?)stamp.AddDays(180)), ("teacher-expired", "Activate", "teacher-free", "teacher-pro", (DateTimeOffset?)null, (DateTimeOffset?)stamp.AddDays(-1)) })
+        Add(new SubscriptionAdminAudit { Id = Id("subscription/audit/" + key), SubscriptionId = Id("subscription/" + key), AdminId = first, Action = action, Reason = "Fictional demonstration subscription history", PreviousPlanId = previous, NewPlanId = current, PreviousProExpiresAt = previousExpiry, NewProExpiresAt = currentExpiry, OccurredAt = stamp.AddDays(-30) });
+    foreach (var key in new[] { "cedar", "horizon" })
+        Add(new SubscriptionUsageEvent { Id = Id("subscription/usage/assignment/" + key), SubscriptionId = Id("subscription/" + key), ActorUserId = Id("user/" + key + ".teacher1"), ResourceKind = "Assignment", ResourceId = Id("education/" + key), PeriodStart = new DateOnly(2026, 12, 1), CountedAt = stamp });
+    Add(new SubscriptionUsageEvent { Id = Id("subscription/usage/lesson/independent"), SubscriptionId = Id("subscription/teacher-pro"), ActorUserId = Id("user/horizon.teacher1"), ResourceKind = "Lesson", ResourceId = Id("post/independent/motion"), PeriodStart = new DateOnly(2026, 12, 1), CountedAt = stamp });
     await db.SaveChangesAsync();
     foreach (var key in new[] { "cedar", "horizon" })
     {
@@ -312,22 +422,27 @@ try
         var applicant = Id("teacher/" + (key == "cedar" ? "horizon.teacher3" : "cedar.teacher2"));
         var application = new RecruitmentApplication { Id = Id("job/application/" + key), SchoolId = school, OpportunityId = opportunity.Id, TeacherId = applicant, TeacherName = "Demo candidate", Qualification = "B.Ed.", ExperienceYears = 6, SubjectName = "Mathematics", Message = "I would like to discuss bilingual mathematics teaching.", Status = "Shortlisted", CreatedAt = stamp, UpdatedAt = stamp }; Add(application);
         Add(new RecruitmentInterview { Id = Id("job/interview/" + key), SchoolId = school, OpportunityId = opportunity.Id, ApplicationId = application.Id, Status = "Scheduled", Mode = "InPerson", Location = "School office", StartAt = stamp.AddDays(10), EndAt = stamp.AddDays(10).AddMinutes(30), UpdatedAt = stamp });
-        Add(new ExchangeRequest { Id = Id("request/" + key), ListingId = listing.Id, RequesterId = Id("user/" + key + ".student2"), Contact = "demo-only@exchange.example.test", Message = "Is this workbook still available? هل الكتاب متاح؟", Status = "Pending", CreatedAt = stamp });
+        Add(new ExchangeRequest { Id = Id("request/" + key), ListingId = listing.Id, RequesterId = Id("user/" + key + ".student2"), Contact = "demo-only@exchange.example.test", Message = "Is this workbook still available? هل الكتاب متاح؟", Status = key == "cedar" ? "Accepted" : "Pending", CreatedAt = stamp, DecidedAt = key == "cedar" ? stamp.AddDays(1) : null });
     }
     await db.SaveChangesAsync();
-    if (rows.Count != fixturePlan.RootElement.GetProperty("Rows").GetInt32()) throw new InvalidOperationException("Fixture plan row count drift.");
+    var thirdLearner = Id("user/horizon.student2");
+    Add(new StudentLearningProgress { UserId = thirdLearner, TopicKey = "energy-secondary", Understood = true, CorrectQuestions = "0,1", UpdatedAt = stamp });
+    Add(new StudentQuizAttempt { Id = Id("quiz/horizon/student2"), UserId = thirdLearner, Answers = "0,1,1", Correct = 2, Score = 67, SubmittedAt = stamp });
+    Add(new StudentAchievement { UserId = thirdLearner, Key = "lab-explorer", Xp = 20, AwardedAt = stamp });
+    await db.SaveChangesAsync();
     var actualTables = rows.GroupBy(x => x.Table).ToDictionary(x => x.Key, x => x.Count());
     var expectedTables = fixturePlan.RootElement.GetProperty("Tables").EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetInt32());
-    if (actualTables.Count != expectedTables.Count || expectedTables.Any(x => !actualTables.TryGetValue(x.Key, out var count) || count != x.Value))
-        throw new InvalidOperationException("Fixture plan per-table count drift.");
+    if (rows.Count != fixturePlan.RootElement.GetProperty("Rows").GetInt32() || actualTables.Count != expectedTables.Count || expectedTables.Any(x => !actualTables.TryGetValue(x.Key, out var count) || count != x.Value))
+        throw new InvalidOperationException("Fixture plan count drift: " + JsonSerializer.Serialize(new { Rows = rows.Count, Tables = actualTables }));
+    if (!SameKeys(rows)) throw new InvalidOperationException("Added row keys differ from the prewritten ownership plan.");
+    Crash("before-commit");
     await transaction.CommitAsync();
+    Crash("after-commit");
     for (var i = 0; i < rows.Count; i++) rows[i] = rows[i] with { Hash = await OwnedHash(db, rows[i]) ?? throw new InvalidOperationException("Inserted row missing") };
-    var manifest = new Manifest(Version, Server, Catalog, "complete", rows, "");
-    manifest = manifest with { Signature = Sign(manifest, await File.ReadAllBytesAsync(keyPath)) };
-    await File.WriteAllTextAsync(manifestPath, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
+    var manifest = await WriteManifest(manifestPath, m with { State = "complete", Rows = rows }, await File.ReadAllBytesAsync(keyPath), fault);
     Console.WriteLine($"Inserted {rows.Count} owned rows, {names.Length} accounts, four school states. Manifest: {manifestPath}");
 }
-catch { await transaction.RollbackAsync(); throw; }
+catch { try { await transaction.RollbackAsync(); } catch { /* Commit may already have completed; the signed journal remains recoverable. */ } throw; }
 
 static async Task<bool> ManifestRowsExist(OrbitIdentityContext db, Manifest manifest)
 {
@@ -337,6 +452,27 @@ static async Task<bool> ManifestRowsExist(OrbitIdentityContext db, Manifest mani
         if (hash is null || hash != row.Hash) return false;
     }
     return true;
+}
+
+static async Task<int> PresentCount(OrbitIdentityContext db, IReadOnlyList<OwnedRow> rows)
+{
+    var present = 0;
+    foreach (var row in rows) if (await OwnedHash(db, row) is not null) present++;
+    return present;
+}
+
+static async Task<Manifest> WriteManifest(string path, Manifest manifest, byte[] key, string? fault)
+{
+    var signed = manifest with { Signature = Sign(manifest, key) };
+    var next = path + ".next";
+    await using (var output = new FileStream(next, FileMode.Create, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+    {
+        await JsonSerializer.SerializeAsync(output, signed, new JsonSerializerOptions { WriteIndented = true });
+        output.Flush(flushToDisk: true);
+    }
+    if (fault == "during-manifest") Environment.Exit(97);
+    File.Move(next, path, overwrite: true);
+    return signed;
 }
 
 static async Task<string?> OwnedHash(OrbitIdentityContext db, OwnedRow row)
@@ -359,5 +495,19 @@ static async Task<string?> OwnedHash(OrbitIdentityContext db, OwnedRow row)
 }
 
 static string Sign(Manifest manifest, byte[] key) => Convert.ToHexString(HMACSHA256.HashData(key, JsonSerializer.SerializeToUtf8Bytes(manifest with { Signature = "" })));
+static byte[] SimplePdf(string line)
+{
+    var text = line.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("(", "\\(", StringComparison.Ordinal).Replace(")", "\\)", StringComparison.Ordinal);
+    var stream = $"BT /F1 12 Tf 50 750 Td ({text}) Tj ET";
+    var objects = new[] { "<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>", "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>", $"<< /Length {Encoding.ASCII.GetByteCount(stream)} >>\nstream\n{stream}\nendstream", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>" };
+    var pdf = new StringBuilder("%PDF-1.4\n"); var offsets = new List<int> { 0 };
+    for (var i = 0; i < objects.Length; i++) { offsets.Add(Encoding.ASCII.GetByteCount(pdf.ToString())); pdf.Append(i + 1).Append(" 0 obj\n").Append(objects[i]).Append("\nendobj\n"); }
+    var xref = Encoding.ASCII.GetByteCount(pdf.ToString()); pdf.Append("xref\n0 6\n0000000000 65535 f \n");
+    foreach (var offset in offsets.Skip(1)) pdf.Append(offset.ToString("D10")).Append(" 00000 n \n");
+    pdf.Append("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n").Append(xref).Append("\n%%EOF\n");
+    return Encoding.ASCII.GetBytes(pdf.ToString());
+}
 sealed record OwnedRow(string Table, string[] Keys, string Hash);
-sealed record Manifest(string Version, string Server, string Catalog, string State, List<OwnedRow> Rows, string Signature);
+sealed record Manifest(string Version, string Server, string Catalog, string State, List<OwnedRow> Rows, string Signature, string RunMarker);
+sealed record OwnershipKey(string Table, string[] Keys);
+sealed record OwnershipPlan(string Version, List<OwnershipKey> Rows);
