@@ -305,6 +305,10 @@ try
     }
     await db.SaveChangesAsync();
     if (rows.Count != fixturePlan.RootElement.GetProperty("Rows").GetInt32()) throw new InvalidOperationException("Fixture plan row count drift.");
+    var actualTables = rows.GroupBy(x => x.Table).ToDictionary(x => x.Key, x => x.Count());
+    var expectedTables = fixturePlan.RootElement.GetProperty("Tables").EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetInt32());
+    if (actualTables.Count != expectedTables.Count || expectedTables.Any(x => !actualTables.TryGetValue(x.Key, out var count) || count != x.Value))
+        throw new InvalidOperationException("Fixture plan per-table count drift.");
     await transaction.CommitAsync();
     for (var i = 0; i < rows.Count; i++) rows[i] = rows[i] with { Hash = await OwnedHash(db, rows[i]) ?? throw new InvalidOperationException("Inserted row missing") };
     var manifest = new Manifest(Version, Server, Catalog, "complete", rows, "");
