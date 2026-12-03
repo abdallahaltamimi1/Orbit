@@ -7,16 +7,49 @@ using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
 
 // Explicit, isolated-only fixture runner. This project is not referenced by Orbit.Web.
-const string Catalog = "ORBIT_Phase81_Seed33_20261203";
 const string Server = "DESKTOP-2SGK0CA";
 const string Version = "orbit-demo/v1";
 var mode = args.FirstOrDefault() ?? "dry-run";
-var fault = args.Skip(1).SingleOrDefault();
+var options = new Dictionary<string, string>(StringComparer.Ordinal);
+string? fault = null;
+for (var i = 1; i < args.Length; i++)
+{
+    if (args[i].StartsWith("--", StringComparison.Ordinal))
+    {
+        if (i + 1 >= args.Length || args[i + 1].StartsWith("--", StringComparison.Ordinal) ||
+            !options.TryAdd(args[i], args[++i]))
+            throw new ArgumentException("Invalid or duplicate option.");
+    }
+    else if (fault is null) fault = args[i];
+    else throw new ArgumentException("Unexpected argument.");
+}
+if (options.Keys.Except(new[] { "--target", "--baseline", "--confirm", "--backup", "--backup-sha256", "--recovery-catalog" }).Any())
+    throw new ArgumentException("Unknown option.");
+var target = options.GetValueOrDefault("--target") ?? "isolated";
+var Catalog = target switch
+{
+    "isolated" => "ORBIT_Phase81_Seed33_20261203",
+    "rehearsal" => "ORBIT_Phase82_DevRestore_20261203",
+    "development" => "ORBIT_Development",
+    _ => throw new ArgumentException("Unknown exact database target.")
+};
+if (target != "isolated" &&
+    Environment.GetEnvironmentVariable("ORBIT_DEMO_ENVIRONMENT") != (target == "development" ? "DevelopmentSeed" : "Rehearsal"))
+    throw new InvalidOperationException("Exact seeder environment guard failed.");
+if ((mode is "apply" or "cleanup") && target != "isolated" &&
+    options.GetValueOrDefault("--confirm") !=
+    (mode == "apply" ? $"SEED {Catalog} ON {Server}" : $"CLEANUP {Catalog} ON {Server}"))
+    throw new InvalidOperationException("Exact write confirmation required.");
+if (target != "isolated" && mode != "baseline-sha256" && (options.GetValueOrDefault("--baseline") is not { Length: 64 } baselineSha ||
+    !baselineSha.All(Uri.IsHexDigit))) throw new InvalidOperationException("Expected baseline SHA-256 is required.");
+if (target != "isolated" && mode == "apply" &&
+    (options.GetValueOrDefault("--backup") is null || options.GetValueOrDefault("--backup-sha256") is not { Length: 64 }))
+    throw new InvalidOperationException("Verified backup path and SHA-256 are required before insertion.");
 if (fault is not null && (Environment.GetEnvironmentVariable("ORBIT_DEMO_FAULTS") != "1" ||
     fault is not ("before-insertion" or "during-transaction" or "before-commit" or "after-commit" or "during-manifest" or "during-cleanup")))
     throw new ArgumentException("Fault injection requires ORBIT_DEMO_FAULTS=1 and an approved fault point.");
 void Crash(string point) { if (fault == point) Environment.Exit(97); }
-if (mode is not ("dry-run" or "apply" or "cleanup" or "compare-baseline" or "verify-accounts")) throw new ArgumentException("Use dry-run, apply, cleanup, compare-baseline, or verify-accounts.");
+if (mode is not ("dry-run" or "apply" or "cleanup" or "compare-baseline" or "verify-accounts" or "baseline-sha256")) throw new ArgumentException("Unknown seeder mode.");
 var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ORBIT", "DemoSeeder", Catalog);
 var manifestPath = Path.Combine(root, "manifest.json");
 var keyPath = Path.Combine(root, "manifest.key");
@@ -48,6 +81,47 @@ var ownership = JsonSerializer.Deserialize<OwnershipPlan>(await File.ReadAllText
 if (ownership.Version != Version || ownership.Rows.Count != fixturePlan.RootElement.GetProperty("Rows").GetInt32()) throw new InvalidOperationException("Ownership plan mismatch.");
 bool SameKeys(IReadOnlyList<OwnedRow> actual) => actual.Count == ownership.Rows.Count && actual.Zip(ownership.Rows).All(pair => pair.First.Table == pair.Second.Table && pair.First.Keys.SequenceEqual(pair.Second.Keys));
 if (m is not null && !SameKeys(m.Rows)) throw new InvalidOperationException("Manifest ownership keys differ from versioned plan.");
+if (mode == "baseline-sha256")
+{
+    Console.WriteLine(await DatabaseFingerprint(db));
+    return;
+}
+if (target != "isolated" && (mode is "dry-run" or "apply") && (m is null || m.State == "prepared") &&
+    await DatabaseFingerprint(db) != options["--baseline"])
+    throw new InvalidOperationException("Database baseline differs from the approved backup; refusing insertion.");
+if (target != "isolated" && mode == "apply")
+{
+    var backupPath = Path.GetFullPath(options["--backup"]);
+    if (!File.Exists(backupPath) || options["--backup-sha256"].Length != 64 ||
+        !CryptographicOperations.FixedTimeEquals(
+            Convert.FromHexString(await FileHash(backupPath)),
+            Convert.FromHexString(options["--backup-sha256"])))
+        throw new InvalidOperationException("Backup SHA-256 verification failed.");
+    await using var verify = db.Database.GetDbConnection().CreateCommand();
+    verify.CommandText = "RESTORE VERIFYONLY FROM DISK=@backup WITH CHECKSUM";
+    var parameter = verify.CreateParameter(); parameter.ParameterName = "@backup"; parameter.Value = backupPath;
+    verify.Parameters.Add(parameter);
+    await verify.ExecuteNonQueryAsync();
+    await using var header = db.Database.GetDbConnection().CreateCommand();
+    header.CommandText = "RESTORE HEADERONLY FROM DISK=@backup";
+    var headerParameter = header.CreateParameter(); headerParameter.ParameterName = "@backup"; headerParameter.Value = backupPath;
+    header.Parameters.Add(headerParameter);
+    await using var metadata = await header.ExecuteReaderAsync();
+    if (!await metadata.ReadAsync() || metadata["DatabaseName"] as string != "ORBIT_Development" ||
+        Convert.ToInt32(metadata["BackupType"]) != 1 || !Convert.ToBoolean(metadata["IsCopyOnly"]) ||
+        !Convert.ToBoolean(metadata["HasBackupChecksums"]))
+        throw new InvalidOperationException("Backup is not the checked COPY_ONLY full backup of ORBIT_Development.");
+    if (target == "development")
+    {
+        if (options.GetValueOrDefault("--recovery-catalog") != "ORBIT_Phase82_DevRestore_20261203")
+            throw new InvalidOperationException("Exact recovery catalog evidence required.");
+        var recoveryCs = new SqlConnectionStringBuilder(cs) { InitialCatalog = options["--recovery-catalog"] }.ConnectionString;
+        await using var recovery = new OrbitIdentityContext(new DbContextOptionsBuilder<OrbitIdentityContext>().UseSqlServer(recoveryCs).Options);
+        await recovery.Database.OpenConnectionAsync();
+        if (await DatabaseFingerprint(recovery) != options["--baseline"])
+            throw new InvalidOperationException("Recovery catalog differs from the approved baseline.");
+    }
+}
 if (mode == "compare-baseline")
 {
     var baseline = new SqlConnectionStringBuilder(cs) { InitialCatalog = "ORBIT_Phase81_Baseline33_20261203" }.ConnectionString;
@@ -495,6 +569,30 @@ static async Task<string?> OwnedHash(OrbitIdentityContext db, OwnedRow row)
 }
 
 static string Sign(Manifest manifest, byte[] key) => Convert.ToHexString(HMACSHA256.HashData(key, JsonSerializer.SerializeToUtf8Bytes(manifest with { Signature = "" })));
+static async Task<string> FileHash(string path)
+{
+    await using var input = File.OpenRead(path);
+    return Convert.ToHexString(await SHA256.HashDataAsync(input));
+}
+
+static async Task<string> DatabaseFingerprint(OrbitIdentityContext db)
+{
+    var names = await db.Database.SqlQueryRaw<string>("SELECT [name] AS [Value] FROM sys.tables WHERE is_ms_shipped=0 ORDER BY [name]").ToListAsync();
+    using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+    foreach (var table in names)
+    {
+        var keys = await db.Database.SqlQuery<string>($"SELECT c.[name] AS [Value] FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id=i.object_id AND ic.index_id=i.index_id JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id WHERE i.object_id=OBJECT_ID({"dbo." + table}) AND i.is_primary_key=1 AND ic.key_ordinal>0 ORDER BY ic.key_ordinal").ToListAsync();
+        if (keys.Count == 0) throw new InvalidOperationException("Missing primary key: " + table);
+        var quoted = "[" + table.Replace("]", "]]", StringComparison.Ordinal) + "]";
+        var query = $"SELECT * FROM [dbo].{quoted} ORDER BY {string.Join(",", keys.Select(x => "[" + x.Replace("]", "]]", StringComparison.Ordinal) + "]"))} FOR JSON PATH";
+        digest.AppendData(Encoding.UTF8.GetBytes(table + "\n"));
+        await using var command = db.Database.GetDbConnection().CreateCommand(); command.CommandText = query;
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync()) digest.AppendData(Encoding.UTF8.GetBytes(reader.GetString(0)));
+        digest.AppendData(new byte[] { 0 });
+    }
+    return Convert.ToHexString(digest.GetHashAndReset());
+}
 static byte[] SimplePdf(string line)
 {
     var text = line.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("(", "\\(", StringComparison.Ordinal).Replace(")", "\\)", StringComparison.Ordinal);
