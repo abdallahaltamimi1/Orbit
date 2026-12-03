@@ -40,7 +40,7 @@ if ((mode is "apply" or "cleanup") && target != "isolated" &&
     options.GetValueOrDefault("--confirm") !=
     (mode == "apply" ? $"SEED {Catalog} ON {Server}" : $"CLEANUP {Catalog} ON {Server}"))
     throw new InvalidOperationException("Exact write confirmation required.");
-if (target != "isolated" && mode != "baseline-sha256" && (options.GetValueOrDefault("--baseline") is not { Length: 64 } baselineSha ||
+if (target != "isolated" && mode is not ("baseline-sha256" or "model-check") && (options.GetValueOrDefault("--baseline") is not { Length: 64 } baselineSha ||
     !baselineSha.All(Uri.IsHexDigit))) throw new InvalidOperationException("Expected baseline SHA-256 is required.");
 if (target != "isolated" && mode == "apply" &&
     (options.GetValueOrDefault("--backup") is null || options.GetValueOrDefault("--backup-sha256") is not { Length: 64 }))
@@ -49,7 +49,7 @@ if (fault is not null && (Environment.GetEnvironmentVariable("ORBIT_DEMO_FAULTS"
     fault is not ("before-insertion" or "during-transaction" or "before-commit" or "after-commit" or "during-manifest" or "during-cleanup")))
     throw new ArgumentException("Fault injection requires ORBIT_DEMO_FAULTS=1 and an approved fault point.");
 void Crash(string point) { if (fault == point) Environment.Exit(97); }
-if (mode is not ("dry-run" or "apply" or "cleanup" or "compare-baseline" or "verify-accounts" or "baseline-sha256")) throw new ArgumentException("Unknown seeder mode.");
+if (mode is not ("dry-run" or "apply" or "cleanup" or "compare-baseline" or "verify-accounts" or "baseline-sha256" or "model-check")) throw new ArgumentException("Unknown seeder mode.");
 var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ORBIT", "DemoSeeder", Catalog);
 var manifestPath = Path.Combine(root, "manifest.json");
 var keyPath = Path.Combine(root, "manifest.key");
@@ -81,6 +81,12 @@ var ownership = JsonSerializer.Deserialize<OwnershipPlan>(await File.ReadAllText
 if (ownership.Version != Version || ownership.Rows.Count != fixturePlan.RootElement.GetProperty("Rows").GetInt32()) throw new InvalidOperationException("Ownership plan mismatch.");
 bool SameKeys(IReadOnlyList<OwnedRow> actual) => actual.Count == ownership.Rows.Count && actual.Zip(ownership.Rows).All(pair => pair.First.Table == pair.Second.Table && pair.First.Keys.SequenceEqual(pair.Second.Keys));
 if (m is not null && !SameKeys(m.Rows)) throw new InvalidOperationException("Manifest ownership keys differ from versioned plan.");
+if (mode == "model-check")
+{
+    if (db.Database.HasPendingModelChanges()) throw new InvalidOperationException("EF Core model differs from the last migration snapshot.");
+    Console.WriteLine("EF Core model matches the last migration snapshot.");
+    return;
+}
 if (mode == "baseline-sha256")
 {
     Console.WriteLine(await DatabaseFingerprint(db));
