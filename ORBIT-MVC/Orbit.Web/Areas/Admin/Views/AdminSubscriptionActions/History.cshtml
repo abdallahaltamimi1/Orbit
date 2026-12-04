@@ -1,26 +1,45 @@
+@* Subscription decision history (read-only). *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminSubscriptionActionsController.SubscriptionHistory
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
 @{
-    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
-    ViewData["Title"] = "سجل الاشتراك";
-    ViewData["AdminPage"] = "Subscriptions";
+    ViewData["Title"] = L["Subs.HistoryTitle"].Value;
+    var back = $"/admin/subscriptions?kind={(Model.Kind == "teacher" ? "Teacher" : "School")}";
+    var storedKey = AdminUi.PlanKey(Model.StoredPlan);
+    string Plan(string id) => AdminUi.PlanKey(id) is { } key ? L[key].Value : id;
 }
-<h1>سجل الاشتراك</h1>
-<p>@Model.OwnerName · الباقة المسجلة: @Model.StoredPlan</p>
-<p><a href="/admin/subscriptions?kind=@(Model.Kind == "teacher" ? "Teacher" : "School")">العودة إلى الاشتراكات</a></p>
-@if (Model.Audits.Count == 0) { <p>لا توجد إجراءات مسجلة.</p> }
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="@back">@S["Nav.AdminSubscriptions"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page">@L["Subs.HistoryTitle"]</span></nav>
+<div class="o-pagehead compact o-canvas-text">
+    <div><span class="o-eyebrow">@L["Subs.StoredPlan", storedKey is null ? Model.StoredPlan : L[storedKey].Value]</span><h1><bdi>@Model.OwnerName</bdi></h1></div>
+    <a class="o-btn secondary" href="@back">@L["Subs.Back"]</a>
+</div>
+@if (Model.Audits.Count == 0)
+{
+    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("list")</span><h3>@L["Audit.EmptyTitle"]</h3><p>@L["Subs.NoHistory"]</p></div>
+}
 else
 {
-    <div class="admin-table-wrap"><table class="admin-table">
-        <thead><tr><th>الوقت UTC</th><th>الإجراء</th><th>من</th><th>إلى</th><th>النهاية السابقة</th><th>النهاية الجديدة</th><th>السبب</th><th>المدير</th></tr></thead>
-        <tbody>
-        @foreach (var audit in Model.Audits)
-        {
-            <tr><td>@audit.At.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")</td>
-                <td>@audit.Action</td><td>@audit.PreviousPlan</td><td>@audit.NewPlan</td>
-                <td>@(audit.PreviousExpiry?.ToString("yyyy-MM-dd") ?? "—")</td>
-                <td>@(audit.NewExpiry?.ToString("yyyy-MM-dd") ?? "—")</td>
-                <td>@audit.Reason</td><td>@audit.AdminId</td></tr>
-        }
-        </tbody>
-    </table></div>
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <caption class="o-sr-only">@L["Subs.HistoryTitle"]</caption>
+            <thead><tr><th scope="col">@L["Audit.ColTime"]</th><th scope="col">@L["Audit.ColAction"]</th><th scope="col">@L["Subs.ColChange"]</th><th scope="col">@L["Subs.ColPrevEnd"]</th><th scope="col">@L["Subs.ColNewEnd"]</th><th scope="col">@L["Audit.ColReason"]</th><th scope="col">@L["Audit.ColActor"]</th></tr></thead>
+            <tbody>
+                @foreach (var audit in Model.Audits)
+                {
+                    var actionKey = AdminUi.ActionKey(audit.Action);
+                    <tr>
+                        <td class="o-num o-nowrap">@audit.At.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        <td><span class="o-badge brand">@(actionKey is null ? audit.Action : L[actionKey])</span></td>
+                        <td class="o-nowrap">@Plan(audit.PreviousPlan) <span class="a-arrow" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span class="o-sr-only">→</span> @Plan(audit.NewPlan)</td>
+                        <td class="o-num o-nowrap">@(audit.PreviousExpiry?.ToString("yyyy-MM-dd") ?? "—")</td>
+                        <td class="o-num o-nowrap">@(audit.NewExpiry?.ToString("yyyy-MM-dd") ?? "—")</td>
+                        <td><bdi>@audit.Reason</bdi></td>
+                        <td><a class="o-link" href="/admin/users/@audit.AdminId"><bdi>@audit.Admin</bdi></a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }

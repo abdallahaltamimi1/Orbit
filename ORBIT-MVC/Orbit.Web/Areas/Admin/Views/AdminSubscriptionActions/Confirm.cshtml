@@ -1,28 +1,30 @@
+@* Fallback page for activating Pro; the same fields open as a dialog on the subscriptions list. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminSubscriptionActionsController.ActivationForm
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
 @{
-    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
-    ViewData["Title"] = "تفعيل باقة Pro";
-    ViewData["AdminPage"] = "Subscriptions";
+    ViewData["Title"] = L["Subs.ActivateTitle"].Value;
+    ViewData["PageClass"] = "narrow";
+    var planKey = AdminUi.PlanKey(Model.CurrentPlan);
+    var back = $"/admin/subscriptions?kind={(Model.Kind == "teacher" ? "Teacher" : "School")}";
 }
-<section class="admin-card">
-    <h1>تفعيل باقة Pro</h1>
-    <p>@Model.OwnerName · @Model.CurrentPlan</p>
-    @if (Model.CurrentExpiry is DateTimeOffset expiry)
-    {
-        <p>النهاية الحالية: @expiry.ToString("yyyy-MM-dd")</p>
-    }
-    <p>إذا كانت باقة Pro فعالة، تُضاف المدة إلى نهايتها الحالية. وإلا تبدأ من وقت التأكيد.</p>
-    <form method="post" action="/admin/subscriptions/@Model.Kind/@Model.OwnerId/activate">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="version" value="@Model.Version" />
-        <label>المدة <select name="duration" required>
-            <option value="ThirtyDays">30 يومًا</option>
-            <option value="NinetyDays">90 يومًا</option>
-            <option value="OneYear">سنة واحدة</option>
-        </select></label>
-        <label>سبب التفعيل <textarea name="reason" maxlength="500" required></textarea></label>
-        <label class="admin-confirm-target"><input type="checkbox" name="confirmed" value="true" required /> أؤكد تفعيل باقة Pro لهذا الحساب</label>
-        <button type="submit">تأكيد التفعيل</button>
-        <a href="/admin/subscriptions">إلغاء</a>
-    </form>
-</section>
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="@back">@S["Nav.AdminSubscriptions"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page">@L["Subs.ActivateTitle"]</span></nav>
+<div class="o-pagehead compact o-canvas-text"><div><h1>@L["Subs.ActivateTitle"]</h1><p class="o-lead"><bdi>@Model.OwnerName</bdi> · @(planKey is null ? Model.CurrentPlan : L[planKey])@if (Model.CurrentExpiry is DateTimeOffset expiry) { <text> · @L["Subs.EndsOn", new Microsoft.AspNetCore.Html.HtmlString("<bdi>" + expiry.ToString("yyyy-MM-dd") + "</bdi>")]</text> }</p></div></div>
+<form class="o-card o-stack-lg" method="post" action="/admin/subscriptions/@Model.Kind/@Model.OwnerId/activate">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="version" value="@Model.Version" />
+    <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["Subs.ActivateNote"]</span></div>
+    <div class="o-field">
+        <label class="o-label" for="duration">@L["Subs.Duration"]</label>
+        <select id="duration" class="o-select" name="duration" required>
+            <option value="ThirtyDays">@L["Subs.D30"]</option>
+            <option value="NinetyDays">@L["Subs.D90"]</option>
+            <option value="OneYear">@L["Subs.D365"]</option>
+        </select>
+    </div>
+    <div class="o-field"><label class="o-label" for="reason">@L["Subs.ReasonActivate"]</label><textarea id="reason" class="o-textarea" name="reason" maxlength="500" required></textarea></div>
+    <label class="o-check"><input type="checkbox" name="confirmed" value="true" required />@L["Subs.ConfirmActivateCheck"]</label>
+    <div class="o-row"><button class="o-btn" type="submit">@L["Subs.ActivateConfirm"]</button><a class="o-btn ghost" href="@back">@S["Ui.Cancel"]</a></div>
+</form>

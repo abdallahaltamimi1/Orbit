@@ -69,13 +69,15 @@ public sealed class AdminSubscriptionsController(OrbitIdentityContext db, UserMa
         var rows = owners.Select(x => new SubscriptionRow(x.Id, x.Name,
             SubscriptionCatalog.Effective(x.Subscription, kind, now).Name,
             x.Subscription?.ProExpiresAt, x.Subscription is not null,
-            x.Subscription?.PlanId is SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId)).ToList();
+            x.Subscription?.PlanId is SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId,
+            SubscriptionCatalog.Effective(x.Subscription, kind, now).Id,
+            x.Subscription is null ? "none" : Convert.ToHexString(x.Subscription.Version))).ToList();
         return View(new SubscriptionDirectory(kind, term, page, size, total, rows));
     }
 
     private sealed record OwnerRecord(Guid Id, string Name, OrbitSubscription? Subscription);
     public sealed record SubscriptionRow(Guid Id, string Name, string EffectivePlan,
-        DateTimeOffset? ProExpiresAt, bool HasRecord, bool HasProRecord);
+        DateTimeOffset? ProExpiresAt, bool HasRecord, bool HasProRecord, string EffectivePlanId, string Version);
     public sealed record SubscriptionDirectory(string Kind, string? Search, int Page, int PageSize,
         int Total, IReadOnlyList<SubscriptionRow> Rows);
 }
