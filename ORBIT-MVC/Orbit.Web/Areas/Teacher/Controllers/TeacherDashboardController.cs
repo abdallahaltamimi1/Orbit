@@ -14,7 +14,8 @@ public sealed record ProfileRow(string? Bio, string? Qualification, byte? Experi
 [Authorize]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class TeacherDashboardController(OrbitIdentityContext db, UserManager<OrbitUser> users,
-    NotificationReader notifications, SubscriptionEntitlements entitlements) : Controller
+    NotificationReader notifications, SubscriptionEntitlements entitlements,
+    DbContextOptions<OrbitIdentityContext> dbOptions) : Controller
 {
     [Authorize(Roles = "Teacher")]
     [HttpGet("/teacher-index.html")]
@@ -92,10 +93,33 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
                 await entitlements.MonthlyUsage("Teacher", user.Id, SubscriptionResourceKind.Lab, now, ct), limits.Labs));
             usage.Add(new("Teacher.Dashboard.UsageClasses", channels.Count, limits.Classes));
         }
+        var resources = await LessonPlannerAvailability.IsReady(db, dbOptions, ct) &&
+            await LessonPlannerPhaseTwoAvailability.IsReady(db, ct)
+            ? await OwnedResources(user.Id).Take(4).ToListAsync(ct)
+            : [];
         return View(new DashboardModel(user.DisplayName, assignments, channels, meetings, learners, filled * 20, unread,
-            entitlement?.Plan.Name ?? "Teacher Free", usage));
+            entitlement?.Plan.Name ?? "Teacher Free", usage, resources));
     }
 
+    [Authorize(Roles = "Teacher")]
+    [HttpGet("/teacher/resources")]
+    public async Task<IActionResult> Resources(CancellationToken ct)
+    {
+        var user = await users.GetUserAsync(User);
+        if (user is null) return Challenge();
+        if (!await LessonPlannerAvailability.IsReady(db, dbOptions, ct) ||
+            !await LessonPlannerPhaseTwoAvailability.IsReady(db, ct))
+            return StatusCode(StatusCodes.Status503ServiceUnavailable);
+        var items = await OwnedResources(user.Id).ToListAsync(ct);
+        return View(items);
+    }
+
+    private IQueryable<RecentResource> OwnedResources(Guid userId) =>
+        from plan in db.Set<LessonPlan>().AsNoTracking()
+        join file in db.Set<LessonPlanResource>().AsNoTracking() on plan.Id equals file.LessonPlanId
+        where plan.TeacherId == userId && plan.DeletedAt == null
+        orderby file.UploadedAt descending, file.Id
+        select new RecentResource(plan.Id, file.Id, file.DisplayName, file.UploadedAt);
 
 
 }

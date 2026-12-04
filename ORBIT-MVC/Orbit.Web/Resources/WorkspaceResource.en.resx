@@ -115,8 +115,8 @@
   <data name="Teacher.Dashboard.UsageLessons" xml:space="preserve"><value>Lessons this month</value></data>
   <data name="Teacher.Dashboard.UsageLabs" xml:space="preserve"><value>Labs this month</value></data>
   <data name="Teacher.Dashboard.UsageClasses" xml:space="preserve"><value>Channels</value></data>
-  <data name="Nav.TeacherStudio" xml:space="preserve"><value>Teacher studio</value></data>
-  <data name="Nav.CreateLesson" xml:space="preserve"><value>Create lesson</value></data>
+  <data name="Nav.TeacherStudio" xml:space="preserve"><value>Channel studio</value></data>
+  <data name="Nav.CreateLesson" xml:space="preserve"><value>Lesson Planner</value></data>
   <data name="Nav.Portfolio" xml:space="preserve"><value>Professional portfolio</value></data>
   <data name="Nav.Exams" xml:space="preserve"><value>Exams</value></data>
   <data name="Nav.SchoolsChannels" xml:space="preserve"><value>School channels</value></data>
@@ -266,4 +266,24 @@
   <data name="Planner.Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Planner.Preview" xml:space="preserve"><value>Preview</value></data>
   <data name="Planner.SchemaUnavailable" xml:space="preserve"><value>Saving lesson plans is unavailable until this feature's database is ready.</value></data>
+  <data name="Teacher.Dashboard.Intro" xml:space="preserve"><value>Your teaching, planning and opportunities in one place.</value></data>
+  <data name="Teacher.Dashboard.StudioTitle" xml:space="preserve"><value>AI Lesson Studio</value></data>
+  <data name="Teacher.Dashboard.StudioPending" xml:space="preserve"><value>Curriculum-grounded lesson generation is coming with the Grade 9 Physics AI pilot.</value></data>
+  <data name="Teacher.Dashboard.PilotPending" xml:space="preserve"><value>AI pilot pending</value></data>
+  <data name="Teacher.Dashboard.PlannerTitle" xml:space="preserve"><value>Lesson Planner (manual)</value></data>
+  <data name="Teacher.Dashboard.PlannerText" xml:space="preserve"><value>Prepare your lesson privately with the existing template.</value></data>
+  <data name="Teacher.Dashboard.CareerTitle" xml:space="preserve"><value>Opportunities and applications</value></data>
+  <data name="Teacher.Resources.Title" xml:space="preserve"><value>My Resources</value></data>
+  <data name="Teacher.Resources.Recent" xml:space="preserve"><value>Recent resources</value></data>
+  <data name="Teacher.Resources.Description" xml:space="preserve"><value>Files attached to your private lesson plans.</value></data>
+  <data name="Teacher.Resources.EmptyTitle" xml:space="preserve"><value>No resources yet</value></data>
+  <data name="Teacher.Resources.EmptyText" xml:space="preserve"><value>Attach a file to a lesson plan to find it here.</value></data>
+  <data name="Teacher.Resources.Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Teacher.Dashboard.ReviewTitle" xml:space="preserve"><value>Assignments and submissions</value></data>
+  <data name="Teacher.Dashboard.ReviewText" xml:space="preserve"><value>Open a school channel to review submitted work and give feedback.</value></data>
+  <data name="Teacher.Dashboard.ReviewAction" xml:space="preserve"><value>Open school channels</value></data>
+  <data name="Nav.Timetable" xml:space="preserve"><value>Timetable</value></data>
+  <data name="NavGroup.General" xml:space="preserve"><value>General</value></data>
+  <data name="Nav.Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
 </root>

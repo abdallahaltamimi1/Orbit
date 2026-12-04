@@ -115,8 +115,8 @@
   <data name="Teacher.Dashboard.UsageLessons" xml:space="preserve"><value>دروس هذا الشهر</value></data>
   <data name="Teacher.Dashboard.UsageLabs" xml:space="preserve"><value>مختبرات هذا الشهر</value></data>
   <data name="Teacher.Dashboard.UsageClasses" xml:space="preserve"><value>القنوات</value></data>
-  <data name="Nav.TeacherStudio" xml:space="preserve"><value>استوديو المعلم</value></data>
-  <data name="Nav.CreateLesson" xml:space="preserve"><value>إنشاء درس</value></data>
+  <data name="Nav.TeacherStudio" xml:space="preserve"><value>استوديو القنوات</value></data>
+  <data name="Nav.CreateLesson" xml:space="preserve"><value>مخطط الدروس</value></data>
   <data name="Nav.Portfolio" xml:space="preserve"><value>ملفي المهني</value></data>
   <data name="Nav.Exams" xml:space="preserve"><value>الامتحانات</value></data>
   <data name="Nav.SchoolsChannels" xml:space="preserve"><value>قنوات المدارس</value></data>
@@ -266,4 +266,24 @@
   <data name="Planner.Edit" xml:space="preserve"><value>تعديل</value></data>
   <data name="Planner.Preview" xml:space="preserve"><value>معاينة</value></data>
   <data name="Planner.SchemaUnavailable" xml:space="preserve"><value>حفظ تحضيرات الدروس غير متاح حتى تجهز قاعدة بيانات هذه الميزة.</value></data>
+  <data name="Teacher.Dashboard.Intro" xml:space="preserve"><value>تدريسك وتخطيطك وفرصك في مكان واحد.</value></data>
+  <data name="Teacher.Dashboard.StudioTitle" xml:space="preserve"><value>مُحضّر الدروس الذكي</value></data>
+  <data name="Teacher.Dashboard.StudioPending" xml:space="preserve"><value>سيصل توليد الدروس المعتمد على المنهاج مع التجربة الأولى للذكاء الاصطناعي في فيزياء الصف التاسع.</value></data>
+  <data name="Teacher.Dashboard.PilotPending" xml:space="preserve"><value>التجربة الأولى قيد الإعداد</value></data>
+  <data name="Teacher.Dashboard.PlannerTitle" xml:space="preserve"><value>مخطط الدروس (يدوي)</value></data>
+  <data name="Teacher.Dashboard.PlannerText" xml:space="preserve"><value>حضّر درسك بصورة خاصة باستخدام النموذج الموجود.</value></data>
+  <data name="Teacher.Dashboard.CareerTitle" xml:space="preserve"><value>الفرص وطلباتي</value></data>
+  <data name="Teacher.Resources.Title" xml:space="preserve"><value>مواردي</value></data>
+  <data name="Teacher.Resources.Recent" xml:space="preserve"><value>مواردي الأخيرة</value></data>
+  <data name="Teacher.Resources.Description" xml:space="preserve"><value>ملفات مرفقة بمخططات دروسك الخاصة.</value></data>
+  <data name="Teacher.Resources.EmptyTitle" xml:space="preserve"><value>لا توجد موارد بعد</value></data>
+  <data name="Teacher.Resources.EmptyText" xml:space="preserve"><value>أرفق ملفًا بمخطط درس لتجده هنا.</value></data>
+  <data name="Teacher.Resources.Download" xml:space="preserve"><value>تنزيل</value></data>
+  <data name="Teacher.Dashboard.ReviewTitle" xml:space="preserve"><value>الواجبات والتسليمات</value></data>
+  <data name="Teacher.Dashboard.ReviewText" xml:space="preserve"><value>افتح قناة مدرسية لمراجعة التسليمات وتقديم الملاحظات.</value></data>
+  <data name="Teacher.Dashboard.ReviewAction" xml:space="preserve"><value>افتح قنوات المدرسة</value></data>
+  <data name="Nav.Timetable" xml:space="preserve"><value>الجدول الأسبوعي</value></data>
+  <data name="NavGroup.General" xml:space="preserve"><value>عام</value></data>
+  <data name="Nav.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
+  <data name="Nav.Settings" xml:space="preserve"><value>الإعدادات</value></data>
 </root>

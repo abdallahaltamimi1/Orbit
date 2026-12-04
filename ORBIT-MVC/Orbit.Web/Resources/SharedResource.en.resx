@@ -38,8 +38,8 @@
   <data name="Nav.SchoolProfile" xml:space="preserve"><value>School profile</value></data>
   <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Nav.Overview" xml:space="preserve"><value>Overview</value></data>
-  <data name="Nav.CreateLesson" xml:space="preserve"><value>Create lesson</value></data>
-  <data name="Nav.TeacherStudio" xml:space="preserve"><value>Teacher studio</value></data>
+  <data name="Nav.CreateLesson" xml:space="preserve"><value>Lesson Planner</value></data>
+  <data name="Nav.TeacherStudio" xml:space="preserve"><value>Channel studio</value></data>
   <data name="Nav.Exams" xml:space="preserve"><value>Exams</value></data>
   <data name="Nav.Portfolio" xml:space="preserve"><value>Professional portfolio</value></data>
   <data name="Nav.TeachingOpportunities" xml:space="preserve"><value>Teaching opportunities</value></data>
