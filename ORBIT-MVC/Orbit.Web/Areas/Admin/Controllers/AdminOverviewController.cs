@@ -45,16 +45,55 @@ public sealed class AdminOverviewController(OrbitIdentityContext db, UserManager
             .OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id).Take(6)
             .Select(x => new SchoolRow(x.Id, x.Name, x.Location, x.Status, x.CreatedAt))
             .ToListAsync(ct);
-        var recentActions = await (from audit in db.Set<AdminAccountAudit>().AsNoTracking()
-            join actor in db.Users.AsNoTracking() on audit.ActorId equals actor.Id
-            join target in db.Users.AsNoTracking() on audit.TargetId equals target.Id
-            orderby audit.OccurredAt descending, audit.Id descending
-            select new AuditRow(audit.Id, audit.ActorId, actor.DisplayName, audit.TargetId,
-                target.DisplayName, audit.Action, audit.PreviousStatus, audit.NewStatus,
-                audit.OccurredAt, audit.Reason)).Take(6).ToListAsync(ct);
+        var recentActions = await AdminInsightsController.AuditEvents(db)
+            .OrderByDescending(x => x.At).ThenByDescending(x => x.Id).Take(6).ToListAsync(ct);
+        var pendingReports = await db.Set<ChannelPost>().AsNoTracking().CountAsync(post => !post.IsHidden && post.DeletedAt == null &&
+            db.Set<ChannelPostReport>().Any(report => report.PostId == post.Id && report.ResolvedAt == null), ct);
+
+        // Subscription figures exist only after the subscription foundation migration; otherwise they are shown as unavailable.
+        int? activeSubscriptions = null, expiringSubscriptions = null;
+        var subscriptionsReady = await db.Database.SqlQueryRaw<int>("""
+            SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.__EFMigrationsHistory
+                WHERE MigrationId=N'20261125065402_SubscriptionFoundation')
+                AND OBJECT_ID(N'dbo.Subscriptions',N'U') IS NOT NULL THEN 1 ELSE 0 END AS [Value]
+            """).SingleAsync(ct) == 1;
+        if (subscriptionsReady)
+        {
+            var now = DateTimeOffset.UtcNow;
+            var soon = now.AddDays(7);
+            var active = db.Set<OrbitSubscription>().AsNoTracking().Where(x =>
+                (x.PlanId == SubscriptionCatalog.TeacherProId || x.PlanId == SubscriptionCatalog.SchoolProId) &&
+                x.ProActivatedAt != null && x.ProActivatedAt <= now && (x.ProExpiresAt == null || x.ProExpiresAt > now));
+            activeSubscriptions = await active.CountAsync(ct);
+            expiringSubscriptions = await active.CountAsync(x => x.ProExpiresAt != null && x.ProExpiresAt <= soon, ct);
+        }
+
+        var recentUserRows = await db.Users.AsNoTracking().OrderByDescending(x => x.CreatedAt).ThenBy(x => x.Id).Take(5)
+            .Select(x => new { x.Id, x.DisplayName, x.AccountStatus, x.CreatedAt }).ToListAsync(ct);
+        var recentIds = recentUserRows.Select(x => x.Id).ToArray();
+        var recentRoles = await (from member in db.UserRoles.AsNoTracking()
+            join role in db.Roles.AsNoTracking() on member.RoleId equals role.Id
+            where recentIds.Contains(member.UserId)
+            select new { member.UserId, Role = role.Name ?? "" }).ToListAsync(ct);
+        var recentUsers = recentUserRows.Select(x => new RecentUser(x.Id, x.DisplayName, x.AccountStatus,
+            recentRoles.FirstOrDefault(r => r.UserId == x.Id)?.Role ?? "", x.CreatedAt)).ToList();
+
+        var today = DateTime.UtcNow;
+        var firstMonth = new DateTime(today.Year, today.Month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(-5);
+        var perMonth = await db.Users.AsNoTracking().Where(x => x.CreatedAt >= firstMonth)
+            .GroupBy(x => new { x.CreatedAt.Year, x.CreatedAt.Month })
+            .Select(x => new { x.Key.Year, x.Key.Month, Count = x.Count() }).ToListAsync(ct);
+        var months = Enumerable.Range(0, 6).Select(index => firstMonth.AddMonths(index))
+            .Select(month => new MonthCount(month, perMonth.FirstOrDefault(x => x.Year == month.Year && x.Month == month.Month)?.Count ?? 0))
+            .ToList();
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(3));
+        var health = await AdminInsightsController.Probe(db, timeout.Token, ct);
         return View(new Dashboard(usersCount, schoolCounts.Sum(x => x.Count), pendingReviews,
             countByStatus.GetValueOrDefault("Approved"), countByStatus.GetValueOrDefault("Rejected"),
-            roles, recentSchools, recentActions));
+            roles, recentSchools, recentActions, pendingReports, activeSubscriptions, expiringSubscriptions,
+            recentUsers, months, health));
     }
 
     [HttpGet("schools")]
@@ -130,9 +169,13 @@ public sealed class AdminOverviewController(OrbitIdentityContext db, UserManager
     public sealed record SchoolRow(Guid Id, string Name, string Location, string Status, DateTime CreatedAt);
     public sealed record AuditRow(Guid Id, Guid ActorId, string Actor, Guid TargetId, string Target,
         string Action, string PreviousStatus, string NewStatus, DateTimeOffset At, string? Reason);
+    public sealed record RecentUser(Guid Id, string Name, string Status, string Role, DateTime CreatedAt);
+    public sealed record MonthCount(DateTime Month, int Count);
     public sealed record Dashboard(int Users, int Schools, int PendingReviews, int ApprovedSchools,
         int RejectedSchools, IReadOnlyList<RoleCount> Roles, IReadOnlyList<SchoolRow> RecentSchools,
-        IReadOnlyList<AuditRow> RecentActions);
+        IReadOnlyList<AdminInsightsController.AuditEvent> RecentActions, int PendingReports, int? ActiveSubscriptions,
+        int? ExpiringSubscriptions, IReadOnlyList<RecentUser> RecentUsers, IReadOnlyList<MonthCount> Months,
+        AdminInsightsController.HealthPage Health);
     public sealed record SchoolDirectory(IReadOnlyList<SchoolRow> Schools, string? Search, string? Status,
         int Page, int PageSize, int Total);
     public sealed record ReviewRow(Guid Id, string Status, string? Reason, DateTime CreatedAt,

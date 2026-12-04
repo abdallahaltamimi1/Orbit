@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Orbit.Web.Data;
+using Orbit.Web.Resources;
 
 using Orbit.Web.Areas.Admin.Models.SchoolReview;
 
@@ -13,7 +15,8 @@ namespace Orbit.Web.Areas.Admin.Controllers;
 [Authorize(Roles = "Admin")]
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class SchoolReviewController(OrbitIdentityContext db, UserManager<OrbitUser> users) : Controller
+public sealed class SchoolReviewController(OrbitIdentityContext db, UserManager<OrbitUser> users,
+    IStringLocalizer<AdminPagesResource> err) : Controller
 {
     [HttpGet("/admin/school-reviews"), HttpGet("/admin/admin.html")]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -45,7 +48,7 @@ public sealed class SchoolReviewController(OrbitIdentityContext db, UserManager<
         if (!Guid.TryParse(users.GetUserId(User), out var reviewer)) return Forbid();
         reason = reason?.Trim();
         if (string.IsNullOrEmpty(reason) || reason.Length > 500)
-            return BadRequest("أدخل سبب القرار من حرف واحد إلى ٥٠٠ حرف.");
+            return BadRequest(err["Err.ReviewReason"].Value);
 
         var decision = approved ? "Approved" : "Rejected";
         var membershipStatus = approved ? "Active" : "Removed";
@@ -91,7 +94,7 @@ public sealed class SchoolReviewController(OrbitIdentityContext db, UserManager<
         }
         catch (SqlException error) when (error.Number == 51001)
         {
-            return Conflict("تغيّر الطلب أو العضوية. أعد تحميل الصفحة.");
+            return Conflict(err["Err.ReviewChanged"].Value);
         }
         await transaction.CommitAsync(cancellationToken);
         return RedirectToAction(nameof(Index));

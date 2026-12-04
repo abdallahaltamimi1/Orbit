@@ -1,0 +1,67 @@
+/* Platform Admin workspace: only what the shared design system (shared/orbit-ui.css, orbit-components.css) does not already provide.
+   --ds-* tokens and logical properties only; no !important, no hard-coded colours. Loaded by the Admin views through @section Head. */
+
+/* Page-level spacing helper. Specificity matches `.o-page p` so it also works on paragraphs. */
+.o-page .o-top { margin-block-start: var(--ds-s-4); }
+
+/* KPI cards: the card padding must not override the KPI padding (same rule the shared stylesheet uses from Phase 3.5). */
+.o-card.o-kpi { display: flex; align-items: center; gap: var(--ds-s-4); padding: var(--ds-s-4) var(--ds-s-5); }
+a.o-card.o-kpi, a.o-card.o-kpi:hover { text-decoration: none; }
+
+/* Kind switch (schools / teachers) rendered as links with aria-current. */
+.a-tabs { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
+.a-tabs a { display: inline-flex; align-items: center; gap: var(--ds-s-2); box-sizing: border-box; height: 36px; padding: 0 var(--ds-s-4); border: 1px solid var(--ds-border); border-radius: var(--ds-r-full); background: var(--ds-surface); color: var(--ds-ink); font: 600 var(--ds-fs-sm) / 1 var(--ds-font-body); text-decoration: none; }
+.a-tabs a:hover { border-color: var(--ds-primary); }
+.a-tabs a:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.a-tabs a[aria-current="page"] { border-color: var(--ds-primary); background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+
+/* Direction-aware arrows: the shared "arrow" icon points to the inline end in LTR, so mirror it for RTL and for "previous". */
+.a-sep, .a-arrow { display: inline-flex; align-items: center; color: var(--ds-faint); }
+.a-arrow { vertical-align: middle; margin-inline: 2px; }
+.a-prev .o-i { transform: scaleX(-1); }
+html[dir="rtl"] .a-prev .o-i { transform: none; }
+html[dir="rtl"] .a-next .o-i, html[dir="rtl"] .a-sep .o-i, html[dir="rtl"] .a-arrow .o-i { transform: scaleX(-1); }
+.o-pages { flex-wrap: wrap; }
+.o-pages .a-gap { padding: 0 2px; color: var(--ds-muted); }
+
+/* Identity, danger and detail helpers. */
+.a-ico-lg { width: 56px; height: 56px; }
+.a-avatar-lg { width: 56px; height: 56px; font-size: var(--ds-fs-xl); }
+.a-ico-danger { background: var(--ds-danger-soft); color: var(--ds-danger); }
+.a-prewrap { padding: var(--ds-s-4); border-radius: var(--ds-r-md); background: var(--ds-surface-2); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.a-timeline > li { align-items: flex-start; }
+.o-page .a-reason { margin-block-start: 4px; padding-inline-start: var(--ds-s-3); border-inline-start: 2px solid var(--ds-border-strong); overflow-wrap: anywhere; }
+
+/* Registrations chart: one column per day that has data. */
+.a-chart { display: flex; align-items: flex-end; gap: 2px; height: 160px; padding-block-start: var(--ds-s-3); }
+.a-chart > i { display: block; flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: var(--ds-primary); opacity: .85; }
+.a-chart-axis { display: flex; justify-content: space-between; margin-block-start: var(--ds-s-2); }
+.a-fold { margin-block-start: var(--ds-s-4); box-shadow: none; }
+
+/* Audit read markers (cosmetic, kept per browser). */
+.o-btn.a-read { opacity: 1; color: var(--ds-success); }
+
+@media (max-width: 640px) {
+  .o-toolbar .o-field { flex: 1 1 100%; }
+  .o-toolbar .o-end { margin-inline-start: 0; width: 100%; }
+  .o-toolbar .o-end > .o-btn { flex: 1; }
+  .o-pagehead > .o-chipbar, .o-pagehead > .o-btn { width: 100%; }
+}
+
+/* A card that stretches to its grid row and lets its chart take the free height. */
+.a-fill { display: flex; flex-direction: column; }
+.a-fill > .o-bars { flex: 1; min-height: 180px; }
+
+/* Screen-reader-only text inside a scrolling table must be clipped by the table wrapper, or it widens the page on narrow screens. */
+.o-tablewrap { position: relative; }
+
+.o-tablewrap:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+@media (max-width: 720px) { .o-tablewrap > .o-table { min-width: 640px; } }
+
+/* The error box of a dialog stays hidden until the script marks it: .o-alert (components stylesheet) is declared after .o-modal-error and would otherwise win. */
+.o-alert.o-modal-error { display: none; }
+.o-alert.o-modal-error.on { display: flex; }
+
+/* Drawer forms fill the drawer so the footer sits at the bottom (the shared rule only covers .o-modal). */
+.o-drawer > form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.o-table td .o-cell-main { min-width: 180px; }

@@ -1,8 +1,47 @@
+@* Account audit: suspension, reactivation and archive decisions recorded on the server (read-only). *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminOverviewController.AuditDirectory
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "سجل إجراءات الحسابات"; ViewData["AdminPage"] = "Audits"; var pages = Math.Max(1, (Model.Total + Model.PageSize - 1) / Model.PageSize); }
-<h1>سجل إجراءات الحسابات</h1><p>إجراءات تعليق وإعادة تفعيل الحسابات المسجلة على الخادم.</p><p role="status">@Model.Total إجراء · صفحة @Model.Page من @pages</p>
-@if (Model.Rows.Count == 0) { <p>لا توجد إجراءات مسجلة.</p> }
-else { <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>الوقت UTC</th><th>المدير</th><th>الحساب</th><th>الإجراء</th><th>الحالة</th><th>السبب</th></tr></thead><tbody>
-    @foreach (var row in Model.Rows) { <tr><td>@row.At.ToString("yyyy-MM-dd HH:mm")</td><td><a href="/admin/users/@row.ActorId">@row.Actor</a></td><td><a href="/admin/users/@row.TargetId">@row.Target</a></td><td>@row.Action</td><td>@row.PreviousStatus → @row.NewStatus</td><td>@(row.Reason ?? "—")</td></tr> }
-</tbody></table></div> }
-<div class="admin-pages">@if (Model.Page > 1) { <a href="/admin/audit-logs?page=@(Model.Page - 1)">السابق</a> } @if (Model.Page < pages) { <a href="/admin/audit-logs?page=@(Model.Page + 1)">التالي</a> }</div>
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = S["Nav.AdminAccountAudit"].Value;
+    string PageUrl(int page) => $"/admin/audit-logs?page={page}";
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Audit.Eyebrow"]</span>
+        <h1>@S["Nav.AdminAccountAudit"]</h1>
+        <p class="o-lead">@L["AccountAudit.Lead"]</p>
+    </div>
+    <a class="o-btn secondary" href="/admin/insights/audit">@OrbitIcons.Svg("list", "sm")@S["Nav.AdminAuditHistory"]</a>
+</div>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("list")</span><h3>@L["Audit.EmptyTitle"]</h3><p>@L["AccountAudit.Empty"]</p></div>
+}
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <caption class="o-sr-only">@S["Nav.AdminAccountAudit"]</caption>
+            <thead><tr><th scope="col">@L["Audit.ColTime"]</th><th scope="col">@L["Audit.ColActor"]</th><th scope="col">@L["AccountAudit.ColAccount"]</th><th scope="col">@L["Audit.ColAction"]</th><th scope="col">@L["AccountAudit.ColTransition"]</th><th scope="col">@L["Audit.ColReason"]</th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    var actionKey = AdminUi.ActionKey(row.Action);
+                    <tr>
+                        <td class="o-num o-nowrap">@row.At.UtcDateTime.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td><a class="o-link" href="/admin/users/@row.ActorId"><bdi>@row.Actor</bdi></a></td>
+                        <td><a class="o-link" href="/admin/users/@row.TargetId"><bdi>@row.Target</bdi></a></td>
+                        <td><span class="o-badge brand">@(actionKey is null ? row.Action : L[actionKey])</span></td>
+                        <td class="o-nowrap">@{ var from = AdminUi.StatusKey("Account", row.PreviousStatus); var to = AdminUi.StatusKey("Account", row.NewStatus); }@(from is null ? row.PreviousStatus : L[from]) <span class="a-arrow" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span class="o-sr-only">→</span> @(to is null ? row.NewStatus : L[to])</td>
+                        <td>@(string.IsNullOrWhiteSpace(row.Reason) ? "—" : row.Reason)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+@await Html.PartialAsync("_Pager", new AdminPager(Model.Page, Model.PageSize, Model.Total, PageUrl))

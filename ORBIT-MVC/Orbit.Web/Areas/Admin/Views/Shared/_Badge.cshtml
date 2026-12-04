@@ -1,0 +1,7 @@
+@model AdminStatus
+@inject IHtmlLocalizer<AdminPagesResource> L
+@{
+    var key = AdminUi.StatusKey(Model.Kind, Model.Value);
+    var tone = AdminUi.Tone(Model.Value);
+}
+<span class="o-badge dot@(tone.Length > 0 ? " " + tone : "")">@(key is null ? Model.Value : L[key])</span>

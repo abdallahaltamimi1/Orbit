@@ -1,19 +1,132 @@
+@* Account detail: status actions and profile editing open as dialogs; the confirmation and edit pages remain as the no-JavaScript fallback. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminUsersController.UserDetails
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "تفاصيل المستخدم"; ViewData["AdminPage"] = "Users"; }
-<nav class="admin-nav"><a href="/admin/users">المستخدمون</a><strong>التفاصيل</strong></nav>
-<section class="admin-card"><h1>@Model.Name</h1><p>@Model.Email</p><p><span class="status @(Model.Status == "Active" ? "active" : "inactive")">@Model.Status</span></p>
-    <dl><dt>الأدوار</dt><dd>@(Model.Roles.Count == 0 ? "—" : string.Join("، ", Model.Roles))</dd><dt>تاريخ التسجيل</dt><dd>@Model.CreatedAt.ToString("yyyy-MM-dd")</dd></dl>
-    @if (Model.Status == "Active") { <a class="admin-danger" href="/admin/users/@Model.Id/confirm?operation=Suspend">تعليق الحساب</a> }
-    else if (Model.Status == "Suspended") { <a href="/admin/users/@Model.Id/confirm?operation=Reactivate">إعادة تفعيل الحساب</a> }
-    @if (Model.Status != "Archived" && ViewData["CanArchive"] is true) { <a class="admin-danger" href="/admin/users/@Model.Id/confirm?operation=Archive">أرشفة أهلية الحساب</a> }
-    @if (Model.Status != "Archived" && ViewData["CanEditProfile"] is true) { <a href="/admin/users/@Model.Id/edit">تعديل ملف الحساب</a> }
-</section>
-<section class="admin-card"><h2>المدارس المرتبطة</h2>
-    @if (Model.Schools.Count == 0) { <p>لا توجد مدرسة مرتبطة.</p> }
-    @foreach (var school in Model.Schools) { <p>@school.Name · @school.Status</p> }
-    <p>إعادة تفعيل الحساب لا تغيّر حالة المدرسة أو العضوية.</p>
-</section>
-<section class="admin-card"><h2>آخر إجراءات الحساب</h2>
-    @if (Model.Audits.Count == 0) { <p>لا توجد إجراءات مسجلة.</p> }
-    @foreach (var entry in Model.Audits) { <p>@entry.At.ToString("yyyy-MM-dd HH:mm") UTC · المدير @entry.ActorId · @entry.Action · @if (entry.Action == "ProfileEdit") { <span>حقول معدلة: @entry.Reason</span> } else { <span>@entry.PreviousStatus → @entry.NewStatus @entry.Reason</span> }</p> }
-</section>
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = Model.Name;
+    var self = string.Equals(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, Model.Id.ToString(), StringComparison.OrdinalIgnoreCase);
+    var version = Convert.ToHexString(Model.Version);
+    var canArchive = ViewData["CanArchive"] is true;
+    var edit = Model.Edit;
+    string FieldLabel(string token) => token switch { "Name" => L["Users.FieldName"].Value, "Contact" => L["Users.FieldContact"].Value, "Location" => L["Users.FieldLocation"].Value, _ => token };
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="/admin/users">@S["Nav.AdminUsers"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page"><bdi>@Model.Name</bdi></span></nav>
+<div class="o-pagehead compact o-canvas-text">
+    <div class="o-row">
+        <span class="o-avatar a-avatar-lg" aria-hidden="true">@AdminUi.Initials(Model.Name)</span>
+        <div><span class="o-eyebrow"><bdi>@Model.Email</bdi></span><h1><bdi>@Model.Name</bdi></h1></div>
+        @await Html.PartialAsync("_Badge", new AdminStatus("Account", Model.Status))
+    </div>
+    <div class="o-chipbar">
+        @if (edit is not null && Model.Status != "Archived")
+        {
+            <a class="o-btn secondary" href="/admin/users/@Model.Id/edit" data-o-open="#user-edit">@OrbitIcons.Svg("edit", "sm")@L["Users.EditProfile"]</a>
+        }
+        @if (!self && Model.Status == "Active")
+        {
+            <a class="o-btn secondary" href="/admin/users/@Model.Id/confirm?operation=Suspend" data-o-open="#user-suspend" data-o-set-id="@Model.Id" data-o-set-version="@version" data-o-set-name="@Model.Name" data-o-set-email="@Model.Email">@OrbitIcons.Svg("alert", "sm")@L["Users.Suspend"]</a>
+        }
+        else if (!self && Model.Status == "Suspended")
+        {
+            <a class="o-btn" href="/admin/users/@Model.Id/confirm?operation=Reactivate" data-o-open="#user-reactivate" data-o-set-id="@Model.Id" data-o-set-version="@version" data-o-set-name="@Model.Name" data-o-set-email="@Model.Email">@OrbitIcons.Svg("check", "sm")@L["Users.Reactivate"]</a>
+        }
+        @if (!self && Model.Status != "Archived" && canArchive)
+        {
+            <a class="o-btn danger" href="/admin/users/@Model.Id/confirm?operation=Archive" data-o-open="#user-archive" data-o-set-id="@Model.Id" data-o-set-version="@version" data-o-set-name="@Model.Name" data-o-set-email="@Model.Email">@OrbitIcons.Svg("lock", "sm")@L["Users.Archive"]</a>
+        }
+    </div>
+</div>
+
+<div class="o-grid">
+    <section class="o-card o-c-8" aria-labelledby="acc-h">
+        <div class="o-card-h"><h2 id="acc-h">@L["Users.Account"]</h2></div>
+        <dl class="o-def">
+            <dt>@L["Users.ColUser"]</dt><dd><bdi>@Model.Name</bdi></dd>
+            <dt>@L["Users.Email"]</dt><dd><bdi>@Model.Email</bdi></dd>
+            <dt>@L["Users.Role"]</dt><dd>@if (Model.Roles.Count == 0) { <text>—</text> } else { <span class="o-chipbar">@foreach (var role in Model.Roles) { var key = AdminUi.RoleKey(role); <span class="o-badge brand">@(key is null ? role : L[key])</span> }</span> }</dd>
+            <dt>@L["Common.Status"]</dt><dd>@await Html.PartialAsync("_Badge", new AdminStatus("Account", Model.Status))</dd>
+            <dt>@L["Common.Registered"]</dt><dd>@Model.CreatedAt.ToString("yyyy-MM-dd")</dd>
+        </dl>
+        @if (self) { <p class="o-muted o-small o-top">@L["Users.SelfNote"]</p> }
+    </section>
+
+    <section class="o-card o-c-4" aria-labelledby="sch-h">
+        <div class="o-card-h"><h2 id="sch-h">@L["Users.Schools"]</h2></div>
+        @if (Model.Schools.Count == 0)
+        {
+            <p class="o-muted o-small">@L["Users.NoSchools"]</p>
+        }
+        else
+        {
+            <ul class="o-list">
+                @foreach (var school in Model.Schools)
+                {
+                    <li><span class="o-grow"><bdi>@school.Name</bdi></span>@await Html.PartialAsync("_Badge", new AdminStatus("School", school.Status))</li>
+                }
+            </ul>
+        }
+        <p class="o-muted o-xs o-top">@L["Users.SchoolsNote"]</p>
+    </section>
+
+    <section class="o-card o-c-12" aria-labelledby="act-h">
+        <div class="o-card-h"><h2 id="act-h">@L["Users.Activity"]</h2></div>
+        @if (Model.Audits.Count == 0)
+        {
+            <p class="o-muted o-small">@L["Users.NoActivity"]</p>
+        }
+        else
+        {
+            <div class="o-tablewrap">
+                <table class="o-table">
+                    <caption class="o-sr-only">@L["Users.Activity"]</caption>
+                    <thead><tr><th scope="col">@L["Audit.ColTime"]</th><th scope="col">@L["Audit.ColActor"]</th><th scope="col">@L["Audit.ColAction"]</th><th scope="col">@L["Audit.ColDetails"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var entry in Model.Audits)
+                        {
+                            var actionKey = AdminUi.ActionKey(entry.Action);
+                            var from = AdminUi.StatusKey("Account", entry.PreviousStatus);
+                            var to = AdminUi.StatusKey("Account", entry.NewStatus);
+                            <tr>
+                                <td class="o-num o-nowrap">@entry.At.UtcDateTime.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td><a class="o-link" href="/admin/users/@entry.ActorId"><bdi>@entry.Actor</bdi></a></td>
+                                <td><span class="o-badge brand">@(actionKey is null ? entry.Action : L[actionKey])</span></td>
+                                <td>
+                                    @if (entry.Action == "ProfileEdit") { <span>@L["Users.ChangedFields", string.Join(", ", (entry.Reason ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(FieldLabel))]</span> }
+                                    else { <span class="o-nowrap">@(from is null ? entry.PreviousStatus : L[from]) <span class="a-arrow" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span class="o-sr-only">→</span> @(to is null ? entry.NewStatus : L[to])</span>@if (!string.IsNullOrWhiteSpace(entry.Reason)) { <span class="o-muted"> · <bdi>@entry.Reason</bdi></span> } }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+@if (edit is not null && Model.Status != "Archived")
+{
+    <dialog id="user-edit" class="o-drawer" aria-labelledby="user-edit-t">
+        <form method="post" action="/admin/users/@Model.Id/edit" data-o-async data-o-success="@L["Users.DoneEdit"].Value">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@Model.Id" />
+            <input type="hidden" name="Role" value="@edit.Role" />
+            <input type="hidden" name="Version" value="@edit.Version" />
+            <input type="hidden" name="ProfileVersion" value="@edit.ProfileVersion" />
+            <div class="o-modal-h"><h2 id="user-edit-t">@L["Users.EditTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <p class="o-modal-msg">@L["Users.EditNote"]</p>
+                <div class="o-field"><label class="o-label" for="edit-name">@L["Users.FieldName"]</label><input id="edit-name" class="o-input" name="Name" value="@edit.Name" maxlength="100" required /></div>
+                @if (edit.Role != "ADMIN")
+                {
+                    <div class="o-field"><label class="o-label" for="edit-contact">@L["Users.FieldContact"]</label><input id="edit-contact" class="o-input" name="Contact" value="@edit.Contact" maxlength="200" required="@(edit.Role == "SCHOOL")" /></div>
+                    <div class="o-field"><label class="o-label" for="edit-location">@(edit.Role == "STUDENT" ? L["Users.FieldAddress"] : L["Users.FieldLocation"])</label><input id="edit-location" class="o-input" name="Location" value="@edit.Location" maxlength="200" required="@(edit.Role == "SCHOOL")" /></div>
+                }
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Users.SaveProfile"]</button></div>
+        </form>
+    </dialog>
+}
+@await Html.PartialAsync("_UserDialogs")

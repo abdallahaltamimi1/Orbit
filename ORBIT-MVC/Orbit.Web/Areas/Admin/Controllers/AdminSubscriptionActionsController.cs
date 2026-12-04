@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Orbit.Web.Data;
+using Orbit.Web.Resources;
 
 namespace Orbit.Web.Areas.Admin.Controllers;
 
@@ -12,7 +14,8 @@ namespace Orbit.Web.Areas.Admin.Controllers;
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("admin/subscriptions")]
-public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, UserManager<OrbitUser> users) : Controller
+public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, UserManager<OrbitUser> users,
+    IStringLocalizer<AdminPagesResource> err) : Controller
 {
     private static string? OwnerKind(string kind) => kind switch
     {
@@ -99,7 +102,7 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
         var row = await Subscription(ownerKind, ownerId).SingleOrDefaultAsync(ct);
         if (row is null && version != "none" || row is not null &&
             !string.Equals(Convert.ToHexString(row.Version), version, StringComparison.OrdinalIgnoreCase))
-            return Conflict("تغير الاشتراك. أعد تحميل الصفحة.");
+            return Conflict(err["Err.SubChanged"].Value);
 
         var now = DateTimeOffset.UtcNow;
         var previousPlan = row?.PlanId ?? SubscriptionCatalog.FreeId(ownerKind);
@@ -130,8 +133,8 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
         }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغير الاشتراك. أعد تحميل الصفحة."); }
-        catch (DbUpdateException) { return Conflict("تعذر حفظ الاشتراك. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(err["Err.SubChanged"].Value); }
+        catch (DbUpdateException) { return Conflict(err["Err.SubSave"].Value); }
         return Redirect($"/admin/subscriptions?kind={ownerKind}");
     }
 
@@ -147,7 +150,7 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
         if (name is null) return NotFound();
         var row = await Subscription(ownerKind, ownerId).AsNoTracking().SingleOrDefaultAsync(ct);
         if (row is null || row.PlanId is not (SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId))
-            return Conflict("لا توجد باقة Pro مسجلة.");
+            return Conflict(err["Err.NoPro"].Value);
         return View(new DowngradeForm(kind, ownerId, name, row.PlanId, row.ProExpiresAt,
             Convert.ToHexString(row.Version)));
     }
@@ -174,7 +177,7 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
         if (row is null || !string.Equals(Convert.ToHexString(row.Version), version,
             StringComparison.OrdinalIgnoreCase) ||
             row.PlanId is not (SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId))
-            return Conflict("تغير الاشتراك. أعد تحميل الصفحة.");
+            return Conflict(err["Err.SubChanged"].Value);
 
         var now = DateTimeOffset.UtcNow;
         var previousPlan = row.PlanId;
@@ -192,8 +195,8 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
         }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغير الاشتراك. أعد تحميل الصفحة."); }
-        catch (DbUpdateException) { return Conflict("تعذر حفظ الاشتراك. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(err["Err.SubChanged"].Value); }
+        catch (DbUpdateException) { return Conflict(err["Err.SubSave"].Value); }
         return Redirect($"/admin/subscriptions/{kind}/{ownerId}/history");
     }
 
@@ -209,12 +212,13 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
         if (name is null) return NotFound();
         var row = await Subscription(ownerKind, ownerId).AsNoTracking().SingleOrDefaultAsync(ct);
         if (row is null) return NotFound();
-        var audits = await db.Set<SubscriptionAdminAudit>().AsNoTracking()
-            .Where(x => x.SubscriptionId == row.Id)
-            .OrderByDescending(x => x.OccurredAt).ThenByDescending(x => x.Id).Take(50)
-            .Select(x => new AuditRow(x.OccurredAt, x.Action, x.PreviousPlanId,
-                x.NewPlanId, x.PreviousProExpiresAt, x.NewProExpiresAt, x.Reason, x.AdminId))
-            .ToListAsync(ct);
+        var audits = await (from x in db.Set<SubscriptionAdminAudit>().AsNoTracking()
+                join admin in db.Users.AsNoTracking() on x.AdminId equals admin.Id
+                where x.SubscriptionId == row.Id
+                orderby x.OccurredAt descending, x.Id descending
+                select new AuditRow(x.OccurredAt, x.Action, x.PreviousPlanId,
+                    x.NewPlanId, x.PreviousProExpiresAt, x.NewProExpiresAt, x.Reason, x.AdminId, admin.DisplayName))
+            .Take(50).ToListAsync(ct);
         return View(new SubscriptionHistory(kind, ownerId, name, row.PlanId, audits));
     }
 
@@ -224,7 +228,7 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
         string CurrentPlan, DateTimeOffset? CurrentExpiry, string Version);
     public sealed record AuditRow(DateTimeOffset At, string Action, string PreviousPlan,
         string NewPlan, DateTimeOffset? PreviousExpiry, DateTimeOffset? NewExpiry,
-        string Reason, Guid AdminId);
+        string Reason, Guid AdminId, string Admin);
     public sealed record SubscriptionHistory(string Kind, Guid OwnerId, string OwnerName,
         string StoredPlan, IReadOnlyList<AuditRow> Audits);
 }

@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Orbit.Web.Data;
+using Orbit.Web.Resources;
 
 namespace Orbit.Web.Areas.Admin.Controllers;
 
@@ -14,7 +16,8 @@ namespace Orbit.Web.Areas.Admin.Controllers;
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("admin/users")]
-public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<OrbitUser> users) : Controller
+public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<OrbitUser> users,
+    IStringLocalizer<AdminPagesResource> err) : Controller
 {
     private async Task<Guid?> Actor(CancellationToken ct)
     {
@@ -70,7 +73,10 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
                            where ids.Contains(member.UserId)
                            select new { member.UserId, Role = r.Name ?? "" }).ToListAsync(ct);
         var roleNames = roles.GroupBy(x => x.UserId).ToDictionary(x => x.Key, x => string.Join(", ", x.Select(y => y.Role)));
-        return View(new UserDirectory(rows, roleNames, search, role, status, page, size, count));
+        // Row actions post the account version the page was rendered with (the same optimistic check as the confirmation page).
+        var versions = (await db.Users.AsNoTracking().Where(x => ids.Contains(x.Id)).Select(x => new { x.Id, x.Version }).ToListAsync(ct))
+            .ToDictionary(x => x.Id, x => Convert.ToHexString(x.Version));
+        return View(new UserDirectory(rows, roleNames, search, role, status, page, size, count, versions));
     }
 
     [HttpGet("{id:guid}")]
@@ -95,12 +101,15 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
                 where teacher.UserId == id select roster.SchoolId).Distinct().ToListAsync(ct);
         var schools = await db.Set<Orbit.Web.Data.School>().AsNoTracking().Where(x => schoolIds.Contains(x.Id))
             .Select(x => new SchoolInfo(x.Name, x.Status)).ToListAsync(ct);
-        var audits = await db.Set<AdminAccountAudit>().AsNoTracking().Where(x => x.TargetId == id)
-            .OrderByDescending(x => x.OccurredAt).Take(20)
-            .Select(x => new AuditInfo(x.ActorId, x.Action, x.PreviousStatus, x.NewStatus, x.OccurredAt, x.Reason))
-            .ToListAsync(ct);
+        var audits = await (from audit in db.Set<AdminAccountAudit>().AsNoTracking()
+                            join actor in db.Users.AsNoTracking() on audit.ActorId equals actor.Id
+                            where audit.TargetId == id
+                            orderby audit.OccurredAt descending
+                            select new AuditInfo(audit.ActorId, actor.DisplayName, audit.Action, audit.PreviousStatus,
+                                audit.NewStatus, audit.OccurredAt, audit.Reason)).Take(20).ToListAsync(ct);
+        var edit = ViewData["CanEditProfile"] is true ? await LoadProfileEdit(id, ct) : null;
         return View(new UserDetails(account.Id, account.DisplayName, account.Email ?? "", account.AccountStatus,
-            account.CreatedAt, account.Version, roles, schools, audits));
+            account.CreatedAt, account.Version, roles, schools, audits, edit));
     }
 
     [HttpGet("export.csv")]
@@ -131,7 +140,7 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
         if (!await Ready(ct)) return StatusCode(503);
         if (id == actor || operation is not ("Suspend" or "Reactivate" or "Archive")) return BadRequest();
         if (operation == "Archive" && !await ArchiveAuditReady(ct))
-            return StatusCode(503, "أرشفة الحساب غير متاحة حتى تكتمل ترقية القاعدة.");
+            return StatusCode(503, err["Err.ArchiveNotReady"].Value);
         var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
         if (user is null) return NotFound();
         if (operation == "Archive" ? user.AccountStatus is not ("Active" or "Suspended") :
@@ -144,16 +153,23 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
     {
         if (await Actor(ct) is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
-        if (!await ProfileAuditReady(ct)) return StatusCode(503, "تعديل الملف غير متاح حتى تكتمل ترقية القاعدة.");
+        if (!await ProfileAuditReady(ct)) return StatusCode(503, err["Err.EditNotReady"].Value);
+        var input = await LoadProfileEdit(id, ct);
+        return input is null ? NotFound() : View(input);
+    }
+
+    /// <summary>The editable profile fields and concurrency versions, or null when the account has no editable profile.</summary>
+    private async Task<ProfileEditInput?> LoadProfileEdit(Guid id, CancellationToken ct)
+    {
         var account = await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
         var profile = await db.Set<UserProfile>().AsNoTracking().SingleOrDefaultAsync(x => x.UserId == id, ct);
-        if (account is null || profile is null || account.AccountStatus == "Archived") return NotFound();
+        if (account is null || profile is null || account.AccountStatus == "Archived") return null;
         var role = await db.UserRoles.AsNoTracking().Where(x => x.UserId == id)
             .Join(db.Roles.AsNoTracking(), link => link.RoleId, role => role.Id,
                 (link, role) => role.NormalizedName ?? "").FirstOrDefaultAsync(ct) ?? "";
-        return View(new ProfileEditInput { Id = id, Name = account.DisplayName, Role = role,
+        return new ProfileEditInput { Id = id, Name = account.DisplayName, Role = role,
             Contact = profile.Contact, Location = role == "STUDENT" ? profile.Address : profile.Location,
-            Version = Convert.ToHexString(account.Version), ProfileVersion = Convert.ToHexString(profile.Version) });
+            Version = Convert.ToHexString(account.Version), ProfileVersion = Convert.ToHexString(profile.Version) };
     }
 
     [HttpPost("{id:guid}/edit")]
@@ -162,7 +178,7 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
         var actor = await Actor(ct);
         if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
-        if (!await ProfileAuditReady(ct)) return StatusCode(503, "تعديل الملف غير متاح حتى تكتمل ترقية القاعدة.");
+        if (!await ProfileAuditReady(ct)) return StatusCode(503, err["Err.EditNotReady"].Value);
         if (!ModelState.IsValid || input.Id != id || string.IsNullOrWhiteSpace(input.Name) ||
             !ValidVersion(input.Version) || !ValidVersion(input.ProfileVersion)) return BadRequest();
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
@@ -173,7 +189,7 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
         var profile = await db.Set<UserProfile>().SingleOrDefaultAsync(x => x.UserId == id, ct);
         if (account is null || profile is null || account.AccountStatus == "Archived") return NotFound();
         if (Convert.ToHexString(account.Version) != input.Version ||
-            Convert.ToHexString(profile.Version) != input.ProfileVersion) return Conflict("تغيّر الملف. أعد تحميل الصفحة.");
+            Convert.ToHexString(profile.Version) != input.ProfileVersion) return Conflict(err["Err.ProfileChanged"].Value);
         var role = await db.UserRoles.Where(x => x.UserId == id)
             .Join(db.Roles, link => link.RoleId, identityRole => identityRole.Id,
                 (link, identityRole) => identityRole.NormalizedName ?? "").FirstOrDefaultAsync(ct) ?? "";
@@ -181,7 +197,7 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
         var contact = Clean(input.Contact);
         var location = Clean(input.Location);
         if (role == "SCHOOL" && (contact is null || location is null))
-            return BadRequest("التواصل والموقع مطلوبان لحساب المدرسة.");
+            return BadRequest(err["Err.SchoolContact"].Value);
         var beforeLocation = role == "STUDENT" ? profile.Address : profile.Location;
         var changed = new List<string>();
         if (account.DisplayName != name) { account.DisplayName = name; changed.Add("Name"); }
@@ -203,7 +219,7 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
             Action = "ProfileEdit", PreviousStatus = account.AccountStatus, NewStatus = account.AccountStatus,
             OccurredAt = DateTimeOffset.UtcNow, Reason = string.Join(",", changed) });
         try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّر الملف. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(err["Err.ProfileChanged"].Value); }
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -230,7 +246,7 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
         if (!Guid.TryParse(users.GetUserId(User), out var actorId) || actorId == id) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
         if (operation == "Archive" && !await ArchiveAuditReady(ct))
-            return StatusCode(503, "أرشفة الحساب غير متاحة حتى تكتمل ترقية القاعدة.");
+            return StatusCode(503, err["Err.ArchiveNotReady"].Value);
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         // Serialize all Admin status decisions, including last-admin checks.
         if (!await db.Database.SqlQuery<int>(
@@ -244,10 +260,10 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
         var previous = target.AccountStatus;
         var next = operation switch { "Suspend" => "Suspended", "Reactivate" => "Active", _ => "Archived" };
         if (operation == "Archive" ? previous is not ("Active" or "Suspended") :
-            previous != (operation == "Suspend" ? "Active" : "Suspended")) return Conflict("تغير الحساب. أعد تحميل الصفحة.");
-        if (Convert.ToHexString(target.Version) != version) return Conflict("تغير الحساب. أعد تحميل الصفحة.");
+            previous != (operation == "Suspend" ? "Active" : "Suspended")) return Conflict(err["Err.AccountChanged"].Value);
+        if (Convert.ToHexString(target.Version) != version) return Conflict(err["Err.AccountChanged"].Value);
         if (operation == "Archive" && !string.Equals(confirmationEmail, target.Email, StringComparison.Ordinal))
-            return BadRequest("اكتب البريد الإلكتروني للحساب حرفيًا للتأكيد.");
+            return BadRequest(err["Err.ArchiveEmail"].Value);
         if ((operation is "Suspend" or "Archive") && previous == "Active" && await (from member in db.UserRoles
             join role in db.Roles on member.RoleId equals role.Id
             where member.UserId == id && role.NormalizedName == "ADMIN"
@@ -258,7 +274,7 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
                 join role in db.Roles on member.RoleId equals role.Id
                 where user.AccountStatus == "Active" && role.NormalizedName == "ADMIN"
                 select user.Id).Distinct().CountAsync(ct);
-            if (activeAdmins <= 1) return Conflict("لا يمكن تعليق آخر مدير نشط.");
+            if (activeAdmins <= 1) return Conflict(err["Err.LastAdmin"].Value);
         }
         target.AccountStatus = next;
         target.SecurityStamp = Guid.NewGuid().ToString("N");
@@ -267,16 +283,18 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
             Action = operation, PreviousStatus = previous, NewStatus = next,
             OccurredAt = DateTimeOffset.UtcNow, Reason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim() });
         try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغير الحساب. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(err["Err.AccountChanged"].Value); }
         return RedirectToAction(nameof(Details), new { id });
     }
 
     public sealed record UserRow(Guid Id, string Name, string Email, string Status, DateTime CreatedAt);
     public sealed record UserDirectory(IReadOnlyList<UserRow> Users, IReadOnlyDictionary<Guid, string> Roles,
-        string? Search, string? Role, string? Status, int Page, int PageSize, int Total);
+        string? Search, string? Role, string? Status, int Page, int PageSize, int Total,
+        IReadOnlyDictionary<Guid, string> Versions);
     public sealed record SchoolInfo(string Name, string Status);
-    public sealed record AuditInfo(Guid ActorId, string Action, string PreviousStatus, string NewStatus, DateTimeOffset At, string? Reason);
+    public sealed record AuditInfo(Guid ActorId, string Actor, string Action, string PreviousStatus, string NewStatus, DateTimeOffset At, string? Reason);
     public sealed record UserDetails(Guid Id, string Name, string Email, string Status, DateTime CreatedAt,
-        byte[] Version, IReadOnlyList<string> Roles, IReadOnlyList<SchoolInfo> Schools, IReadOnlyList<AuditInfo> Audits);
+        byte[] Version, IReadOnlyList<string> Roles, IReadOnlyList<SchoolInfo> Schools, IReadOnlyList<AuditInfo> Audits,
+        ProfileEditInput? Edit);
     public sealed record Confirmation(Guid Id, string Name, string Email, string Action, string Version);
 }

@@ -1,12 +1,45 @@
+@* Workspace preferences (stored in a cookie for this browser only). Editing opens a dialog that posts to the existing save route. *@
 @model Orbit.Web.Data.AdminWorkspacePreferences
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "إعدادات مساحة الإدارة"; ViewData["AdminPage"] = "Settings"; }
-<h1>إعدادات مساحة الإدارة</h1>
-<p>تفضيلات العرض لهذا المتصفح فقط. لا تغيّر بيانات المنصة أو صلاحيات الحسابات.</p>
-<form class="admin-card" method="post" action="/admin/settings">
-    @Html.AntiForgeryToken()
-    <p><label>اسم مساحة الإدارة <input name="name" value="@Model.Name" maxlength="80" required /></label></p>
-    <p><label>حسابات في الصفحة <select name="pageSize">
-        @foreach (var count in new[] { 10, 20, 50 }) { <option value="@count" selected="@(Model.PageSize == count)">@count</option> }
-    </select></label></p>
-    <button type="submit">حفظ التفضيلات</button>
-</form>
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = S["Nav.AdminSettings"].Value;
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Settings.Eyebrow"]</span>
+        <h1>@S["Nav.AdminSettings"]</h1>
+        <p class="o-lead">@L["Settings.Lead"]</p>
+    </div>
+    <button class="o-btn" type="button" data-o-open="#settings-dialog">@OrbitIcons.Svg("edit", "sm")@L["Settings.Edit"]</button>
+</div>
+
+<section class="o-card" aria-labelledby="prefs-h">
+    <div class="o-card-h"><h2 id="prefs-h">@L["Settings.Preferences"]</h2></div>
+    <dl class="o-def">
+        <dt>@L["Settings.Name"]</dt><dd><bdi>@Model.Name</bdi></dd>
+        <dt>@L["Settings.PageSize"]</dt><dd class="o-num">@Model.PageSize</dd>
+    </dl>
+    <p class="o-muted o-small o-top">@L["Settings.BrowserNote"]</p>
+</section>
+
+<dialog id="settings-dialog" class="o-modal" aria-labelledby="settings-dialog-t">
+    <form method="post" action="/admin/settings" data-o-async data-o-success="@L["Settings.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="settings-dialog-t">@L["Settings.EditTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <div class="o-field"><label class="o-label" for="settings-name">@L["Settings.Name"]</label><input id="settings-name" class="o-input" name="name" value="@Model.Name" maxlength="80" required /></div>
+            <div class="o-field">
+                <label class="o-label" for="settings-size">@L["Settings.PageSize"]</label>
+                <select id="settings-size" class="o-select" name="pageSize">
+                    @foreach (var count in new[] { 10, 20, 50 }) { <option value="@count" selected="@(Model.PageSize == count)">@count</option> }
+                </select>
+                <span class="o-hint">@L["Settings.PageSizeHint"]</span>
+            </div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Settings.Save"]</button></div>
+    </form>
+</dialog>

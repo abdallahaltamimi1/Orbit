@@ -1,25 +1,126 @@
+@* Reported post: content, reports and the review history. Dismiss, hide and restore are decisions made in dialogs that post the same fields as before. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminModerationController.Detail
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "تفاصيل البلاغ"; ViewData["AdminPage"] = "Moderation"; }
-<p><a href="/admin/moderation">العودة إلى البلاغات</a></p>
-<h1>@Model.Post.Title</h1>
-<p>القناة: @Model.Post.Channel · المدرسة: @(Model.School ?? "مستقلة") · الكاتب: @Model.Post.Author</p>
-<p>الحالة: @(Model.Post.Hidden ? "مخفي" : Model.Post.PendingReports > 0 ? "قيد المراجعة" : "مرفوض") · البلاغات: @Model.Post.Reports</p>
-@if (Model.Post.Deleted) { <p>حذف الكاتب هذا المنشور. لن تؤدي الاستعادة إلى نشره مجددًا.</p> }
-<article class="platform-panel"><p style="white-space:pre-wrap">@Model.Body</p>
-@foreach (var file in Model.Files) { <p><a href="/admin/moderation/@Model.Post.Id/files/@file.Id">@file.Name</a> (@(file.Size / 1024) KB)</p> }
-</article>
-<h2>البلاغات</h2>
-@foreach (var report in Model.Reports) { <div class="platform-panel"><strong>@report.Reporter</strong> · @report.At.UtcDateTime.ToString("u") UTC<p>@report.Reason</p><small>@(report.ResolvedAt is null ? "قيد المراجعة" : "تمت المراجعة")</small></div> }
-@if (!Model.Post.Deleted && (Model.Post.Hidden || Model.Post.PendingReports > 0))
-{
-    <h2>قرار المراجعة</h2>
-    @if (Model.Post.Hidden)
-    { <details class="platform-panel"><summary>استعادة المنشور</summary><form method="post" action="/admin/moderation/@Model.Post.Id/restore" onsubmit="return confirm('تأكيد استعادة المنشور؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Model.Version" /><label>السبب <textarea name="reason" maxlength="180" required></textarea></label><button>تأكيد الاستعادة</button></form></details> }
-    else
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = Model.Post.Title;
+    var post = Model.Post;
+    var state = post.Hidden ? "Hidden" : post.PendingReports > 0 && !post.Deleted ? "Pending" : "Dismissed";
+    var canDecide = !post.Deleted && (post.Hidden || post.PendingReports > 0);
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="/admin/moderation">@S["Nav.AdminModeration"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page"><bdi>@post.Title</bdi></span></nav>
+<div class="o-pagehead compact o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Mod.DetailEyebrow"]</span>
+        <div class="o-row wrap"><h1><bdi>@post.Title</bdi></h1>@await Html.PartialAsync("_Badge", new AdminStatus("Post", state))</div>
+    </div>
+    @if (canDecide)
     {
-        <details class="platform-panel"><summary>رفض البلاغات</summary><form method="post" action="/admin/moderation/@Model.Post.Id/dismiss" onsubmit="return confirm('تأكيد رفض البلاغات؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Model.Version" /><label>السبب <textarea name="reason" maxlength="180" required></textarea></label><button>تأكيد الرفض</button></form></details>
-        <details class="platform-panel"><summary>إخفاء المنشور</summary><form method="post" action="/admin/moderation/@Model.Post.Id/hide" onsubmit="return confirm('تأكيد إخفاء المنشور؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Model.Version" /><label>السبب <textarea name="reason" maxlength="180" required></textarea></label><button>تأكيد الإخفاء</button></form></details>
+        <div class="o-chipbar">
+            @if (post.Hidden)
+            {
+                <button class="o-btn" type="button" data-o-open="#mod-restore">@OrbitIcons.Svg("eye", "sm")@L["Mod.Restore"]</button>
+            }
+            else
+            {
+                <button class="o-btn secondary" type="button" data-o-open="#mod-dismiss">@OrbitIcons.Svg("check", "sm")@L["Mod.Dismiss"]</button>
+                <button class="o-btn danger" type="button" data-o-open="#mod-hide">@OrbitIcons.Svg("eyeoff", "sm")@L["Mod.Hide"]</button>
+            }
+        </div>
+    }
+</div>
+
+@if (post.Deleted) { <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["Mod.DeletedNote"]</span></div> }
+
+<div class="o-grid">
+    <div class="o-c-8 o-stack-lg">
+        <section class="o-card" aria-labelledby="post-h">
+            <div class="o-card-h"><h2 id="post-h">@L["Mod.Content"]</h2></div>
+            <dl class="o-def">
+                <dt>@L["Mod.Channel"]</dt><dd><bdi>@post.Channel</bdi></dd>
+                <dt>@L["Mod.School"]</dt><dd>@if (Model.School is null) { <text>@L["Mod.Independent"]</text> } else { <bdi>@Model.School</bdi> }</dd>
+                <dt>@L["Mod.ColAuthor"]</dt><dd><bdi>@post.Author</bdi></dd>
+                <dt>@L["Common.Created"]</dt><dd>@post.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</dd>
+                <dt>@L["Mod.ColReports"]</dt><dd class="o-num">@post.Reports</dd>
+            </dl>
+            <div class="a-prewrap o-top"><bdi>@Model.Body</bdi></div>
+            @if (Model.Files.Count > 0)
+            {
+                <ul class="o-list o-top">
+                    @foreach (var file in Model.Files)
+                    {
+                        <li><span class="o-ico neutral">@OrbitIcons.Svg("file")</span><a class="o-link o-grow" href="/admin/moderation/@post.Id/files/@file.Id"><bdi>@file.Name</bdi></a><span class="o-xs o-muted">@L["Mod.FileSize", file.Size / 1024]</span></li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="o-card" aria-labelledby="rep-h">
+            <div class="o-card-h"><h2 id="rep-h">@L["Mod.Reports"]</h2></div>
+            <ul class="o-list">
+                @foreach (var report in Model.Reports)
+                {
+                    <li>
+                        <span class="o-ico neutral">@OrbitIcons.Svg("flag")</span>
+                        <div class="o-grow o-cell-main"><span><b><bdi>@report.Reporter</bdi></b> · <bdi>@report.Reason</bdi></span><small><bdi>@report.At.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</bdi></small></div>
+                        <span class="o-badge dot @(report.ResolvedAt is null ? "warning" : "success")">@(report.ResolvedAt is null ? L["Mod.ReportOpen"] : L["Mod.ReportDone"])</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    </div>
+
+    <section class="o-card o-c-4" aria-labelledby="hist-h">
+        <div class="o-card-h"><h2 id="hist-h">@L["Mod.History"]</h2></div>
+        @if (Model.History.Count == 0)
+        {
+            <p class="o-muted o-small">@L["Mod.NoHistory"]</p>
+        }
+        else
+        {
+            <ul class="o-list a-timeline">
+                @foreach (var entry in Model.History)
+                {
+                    var actionKey = AdminUi.ActionKey(entry.Action);
+                    var fromKey = AdminUi.StatusKey("Post", entry.Before);
+                    var toKey = AdminUi.StatusKey("Post", entry.After);
+                    <li>
+                        <div class="o-grow o-cell-main">
+                            <span><span class="o-badge brand">@(actionKey is null ? entry.Action : L[actionKey])</span></span>
+                            <small>@(fromKey is null ? entry.Before : L[fromKey]) <span class="a-arrow" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span class="o-sr-only">→</span> @(toKey is null ? entry.After : L[toKey])</small>
+                            <small><bdi>@entry.Admin</bdi> · <bdi>@entry.At.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</bdi></small>
+                            <p class="o-small a-reason"><bdi>@entry.Reason</bdi></p>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
+
+@if (canDecide)
+{
+    foreach (var (id, action, danger) in new[] { ("mod-dismiss", "dismiss", false), ("mod-hide", "hide", true), ("mod-restore", "restore", false) })
+    {
+        if (post.Hidden != (action == "restore")) { continue; }
+        <dialog id="@id" class="o-modal" aria-labelledby="@(id)-t">
+            <form method="post" action="/admin/moderation/@post.Id/@action" data-o-async data-o-success="@(action == "dismiss" ? L["Mod.DoneDismiss"].Value : action == "hide" ? L["Mod.DoneHide"].Value : L["Mod.DoneRestore"].Value)">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="version" value="@Model.Version" />
+                <div class="o-modal-h">
+                    <span class="o-ico@(danger ? " a-ico-danger" : "")">@OrbitIcons.Svg(action == "hide" ? "eyeoff" : action == "restore" ? "eye" : "check")</span>
+                    <h2 id="@(id)-t">@(action == "dismiss" ? L["Mod.DismissTitle"] : action == "hide" ? L["Mod.HideTitle"] : L["Mod.RestoreTitle"])</h2>
+                    <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+                </div>
+                <div class="o-modal-b">
+                    <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                    <p class="o-modal-msg">@(action == "dismiss" ? L["Mod.DismissText"] : action == "hide" ? L["Mod.HideText"] : L["Mod.RestoreText"])</p>
+                    <div class="o-field"><label class="o-label" for="@(id)-reason">@L["Mod.Reason"]</label><textarea id="@(id)-reason" class="o-textarea" name="reason" maxlength="180" required></textarea><span class="o-hint">@L["Mod.ReasonHint"]</span></div>
+                </div>
+                <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn@(danger ? " danger" : "")" type="submit">@(action == "dismiss" ? L["Mod.DismissConfirm"] : action == "hide" ? L["Mod.HideConfirm"] : L["Mod.RestoreConfirm"])</button></div>
+            </form>
+        </dialog>
     }
 }
-<h2>سجل المراجعة</h2>
-@foreach (var entry in Model.History) { <div class="platform-panel"><strong>@entry.Action</strong> · @entry.Admin · @entry.At.UtcDateTime.ToString("u") UTC<p>@entry.Before → @entry.After · @entry.Reason</p></div> }

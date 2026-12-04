@@ -1,18 +1,95 @@
+@* School detail: registration data, manager accounts and the approval history (read-only). *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminOverviewController.SchoolDetails
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "تفاصيل المدرسة"; ViewData["AdminPage"] = "Schools"; }
-<p><a href="/admin/schools">المدارس والسجل</a></p>
-<section class="platform-panel"><h1>@Model.Name</h1><p><span class="status @(Model.Status == "Approved" ? "active" : "inactive")">@Model.Status</span></p>
-    <dl class="platform-detail"><dt>النوع</dt><dd>@Model.Type</dd><dt>الموقع</dt><dd>@Model.Location</dd><dt>التواصل العام</dt><dd>@Model.Contact</dd><dt>العنوان</dt><dd>@(Model.Address ?? "—")</dd><dt>الهاتف</dt><dd>@(Model.Phone ?? "—")</dd><dt>تاريخ التسجيل</dt><dd>@Model.CreatedAt.ToString("yyyy-MM-dd")</dd><dt>المراحل</dt><dd>@(Model.Levels.Count == 0 ? "—" : string.Join("، ", Model.Levels))</dd></dl>
-    @if (Uri.TryCreate(Model.Website, UriKind.Absolute, out var site) && site.Scheme == Uri.UriSchemeHttps) { <p><a href="@site.AbsoluteUri" rel="noopener noreferrer" target="_blank">موقع المدرسة</a></p> }
-</section>
-<section class="platform-panel"><h2>حسابات إدارة المدرسة</h2><div class="platform-list">
-    @if (Model.Managers.Count == 0) { <p>لا توجد حسابات إدارة مسجلة.</p> }
-    @foreach (var manager in Model.Managers) { <article><a href="/admin/users/@manager.Id">@manager.Name</a> · @manager.Email · الحساب: @manager.AccountStatus · العضوية: @manager.MembershipStatus</article> }
-</div></section>
-<section class="platform-panel"><h2>تاريخ طلبات الاعتماد</h2><div class="platform-list">
-    @if (Model.Reviews.Count == 0) { <p>لا توجد مراجعة مسجلة لهذه المدرسة.</p> }
-    @foreach (var review in Model.Reviews) { <article><strong>@review.Status</strong> · قُدم في @review.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC بواسطة @review.RequestedBy
-        @if (review.DecidedAt.HasValue) { <p>القرار: @review.DecidedAt.Value.ToString("yyyy-MM-dd HH:mm") UTC · @(review.DecidedById.HasValue ? Model.ReviewerNames.GetValueOrDefault(review.DecidedById.Value) ?? "مدير سابق" : "—")</p> }
-        @if (!string.IsNullOrWhiteSpace(review.Reason)) { <p>السبب: @review.Reason</p> }
-    </article> }
-</div>@if (Model.Status == "Pending") { <a href="/admin/school-reviews">فتح طلبات المدارس المعلقة</a> }</section>
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = Model.Name;
+    var typeKey = Model.Type switch { "Private" => "School.Type.Private", "Public" => "School.Type.Public", "International" => "School.Type.International", _ => null };
+    var hasSite = Uri.TryCreate(Model.Website, UriKind.Absolute, out var site) && site.Scheme == Uri.UriSchemeHttps;
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="/admin/schools">@S["Nav.AdminSchools"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page"><bdi>@Model.Name</bdi></span></nav>
+<div class="o-pagehead compact o-canvas-text">
+    <div class="o-row">
+        <span class="o-ico a-ico-lg">@OrbitIcons.Svg("school", "lg")</span>
+        <div><span class="o-eyebrow">@L["School.Eyebrow"]</span><h1><bdi>@Model.Name</bdi></h1></div>
+        @await Html.PartialAsync("_Badge", new AdminStatus("School", Model.Status))
+    </div>
+    <div class="o-chipbar">
+        @if (Model.Status == "Pending") { <a class="o-btn" href="/admin/school-reviews">@OrbitIcons.Svg("clock", "sm")@L["School.OpenReviews"]</a> }
+        @if (Model.Status == "Approved") { <a class="o-btn secondary" href="/admin/subscriptions?kind=School&amp;search=@Uri.EscapeDataString(Model.Name)">@OrbitIcons.Svg("card", "sm")@L["School.Subscription"]</a> }
+        @if (hasSite) { <a class="o-btn secondary" href="@site!.AbsoluteUri" rel="noopener noreferrer" target="_blank">@OrbitIcons.Svg("link", "sm")@L["School.Website"]</a> }
+    </div>
+</div>
+
+<div class="o-grid">
+    <div class="o-c-8 o-stack-lg">
+        <section class="o-card" aria-labelledby="info-h">
+            <div class="o-card-h"><h2 id="info-h">@L["School.Info"]</h2></div>
+            <dl class="o-def">
+                <dt>@L["School.Type"]</dt><dd>@(typeKey is null ? Model.Type : L[typeKey])</dd>
+                <dt>@L["Schools.ColLocation"]</dt><dd><bdi>@Model.Location</bdi></dd>
+                <dt>@L["School.Contact"]</dt><dd><bdi>@Model.Contact</bdi></dd>
+                <dt>@L["School.Address"]</dt><dd>@(string.IsNullOrWhiteSpace(Model.Address) ? "—" : Model.Address)</dd>
+                <dt>@L["School.Phone"]</dt><dd><bdi>@(string.IsNullOrWhiteSpace(Model.Phone) ? "—" : Model.Phone)</bdi></dd>
+                <dt>@L["Common.Registered"]</dt><dd>@Model.CreatedAt.ToString("yyyy-MM-dd")</dd>
+                <dt>@L["School.Levels"]</dt><dd>@if (Model.Levels.Count == 0) { <text>—</text> } else { <span class="o-chipbar">@foreach (var level in Model.Levels) { <span class="o-badge brand">@level</span> }</span> }</dd>
+            </dl>
+        </section>
+
+        <section class="o-card" aria-labelledby="mgr-h">
+            <div class="o-card-h"><h2 id="mgr-h">@L["School.Managers"]</h2></div>
+            @if (Model.Managers.Count == 0)
+            {
+                <p class="o-muted o-small">@L["School.NoManagers"]</p>
+            }
+            else
+            {
+                <div class="o-tablewrap">
+                    <table class="o-table">
+                        <caption class="o-sr-only">@L["School.Managers"]</caption>
+                        <thead><tr><th scope="col">@L["Users.ColUser"]</th><th scope="col">@L["School.ColAccount"]</th><th scope="col">@L["School.ColMembership"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var manager in Model.Managers)
+                            {
+                                <tr>
+                                    <td><span class="o-cell-main"><a class="o-link" href="/admin/users/@manager.Id"><bdi>@manager.Name</bdi></a><small><bdi>@manager.Email</bdi></small></span></td>
+                                    <td>@await Html.PartialAsync("_Badge", new AdminStatus("Account", manager.AccountStatus))</td>
+                                    <td>@await Html.PartialAsync("_Badge", new AdminStatus("Member", manager.MembershipStatus))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    <section class="o-card o-c-4" aria-labelledby="hist-h">
+        <div class="o-card-h"><h2 id="hist-h">@L["School.History"]</h2></div>
+        @if (Model.Reviews.Count == 0)
+        {
+            <p class="o-muted o-small">@L["School.NoHistory"]</p>
+        }
+        else
+        {
+            <ul class="o-list a-timeline">
+                @foreach (var review in Model.Reviews)
+                {
+                    <li>
+                        <div class="o-grow o-cell-main">
+                            <span>@await Html.PartialAsync("_Badge", new AdminStatus("Review", review.Status))</span>
+                            <small>@L["School.SubmittedBy", review.RequestedBy] · <bdi>@review.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</bdi></small>
+                            @if (review.DecidedAt.HasValue)
+                            {
+                                <small>@L["School.DecidedBy", review.DecidedById.HasValue ? Model.ReviewerNames.GetValueOrDefault(review.DecidedById.Value) ?? L["School.FormerAdmin"].Value : "—"] · <bdi>@review.DecidedAt.Value.ToString("yyyy-MM-dd HH:mm") UTC</bdi></small>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(review.Reason)) { <p class="o-small a-reason"><bdi>@review.Reason</bdi></p> }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>

@@ -1,23 +1,22 @@
+@* Fallback page for returning to the free plan; the same fields open as a dialog on the subscriptions list. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminSubscriptionActionsController.DowngradeForm
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
 @{
-    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
-    ViewData["Title"] = "العودة إلى الباقة المجانية";
-    ViewData["AdminPage"] = "Subscriptions";
+    ViewData["Title"] = L["Subs.DowngradeTitle"].Value;
+    ViewData["PageClass"] = "narrow";
+    var planKey = AdminUi.PlanKey(Model.CurrentPlan);
+    var back = $"/admin/subscriptions?kind={(Model.Kind == "teacher" ? "Teacher" : "School")}";
 }
-<section class="admin-card">
-    <h1>العودة إلى الباقة المجانية</h1>
-    <p>@Model.OwnerName · @Model.CurrentPlan</p>
-    @if (Model.CurrentExpiry is DateTimeOffset expiry)
-    {
-        <p>نهاية Pro المسجلة: @expiry.ToString("yyyy-MM-dd")</p>
-    }
-    <p>سيصبح الاشتراك المجاني فعّالًا فور التأكيد. يبقى سجل القرارات محفوظًا.</p>
-    <form method="post" action="/admin/subscriptions/@Model.Kind/@Model.OwnerId/downgrade">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="version" value="@Model.Version" />
-        <label>سبب العودة إلى المجاني <textarea name="reason" maxlength="500" required></textarea></label>
-        <label class="admin-confirm-target"><input type="checkbox" name="confirmed" value="true" required /> أؤكد هذا الإجراء</label>
-        <button type="submit">تأكيد العودة إلى المجاني</button>
-        <a href="/admin/subscriptions">إلغاء</a>
-    </form>
-</section>
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="@back">@S["Nav.AdminSubscriptions"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page">@L["Subs.DowngradeTitle"]</span></nav>
+<div class="o-pagehead compact o-canvas-text"><div><h1>@L["Subs.DowngradeTitle"]</h1><p class="o-lead"><bdi>@Model.OwnerName</bdi> · @(planKey is null ? Model.CurrentPlan : L[planKey])@if (Model.CurrentExpiry is DateTimeOffset expiry) { <text> · @L["Subs.EndsOn", new Microsoft.AspNetCore.Html.HtmlString("<bdi>" + expiry.ToString("yyyy-MM-dd") + "</bdi>")]</text> }</p></div></div>
+<form class="o-card o-stack-lg" method="post" action="/admin/subscriptions/@Model.Kind/@Model.OwnerId/downgrade">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="version" value="@Model.Version" />
+    <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["Subs.DowngradeNote"]</span></div>
+    <div class="o-field"><label class="o-label" for="reason">@L["Subs.ReasonDowngrade"]</label><textarea id="reason" class="o-textarea" name="reason" maxlength="500" required></textarea></div>
+    <label class="o-check"><input type="checkbox" name="confirmed" value="true" required />@L["Subs.ConfirmDowngradeCheck"]</label>
+    <div class="o-row"><button class="o-btn danger" type="submit">@L["Subs.DowngradeConfirm"]</button><a class="o-btn ghost" href="@back">@S["Ui.Cancel"]</a></div>
+</form>
