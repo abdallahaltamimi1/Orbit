@@ -527,4 +527,45 @@
   <data name="School.Plan.TitleTeacher" xml:space="preserve"><value>My teacher plan</value></data>
   <data name="School.Plan.TitleSchool" xml:space="preserve"><value>School plan</value></data>
   <data name="School.Plan.TitleSchoolTeacher" xml:space="preserve"><value>My plan in {0}</value></data>
+  <data name="Announcements.Title" xml:space="preserve"><value>School announcements</value></data>
+  <data name="Announcements.Intro" xml:space="preserve"><value>Read the announcements your school has shared with you.</value></data>
+  <data name="Announcements.Create" xml:space="preserve"><value>New announcement</value></data>
+  <data name="Announcements.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Announcements.Heading" xml:space="preserve"><value>Title</value></data>
+  <data name="Announcements.Content" xml:space="preserve"><value>Content</value></data>
+  <data name="Announcements.Audience" xml:space="preserve"><value>Audience</value></data>
+  <data name="Announcements.Teachers" xml:space="preserve"><value>Teachers</value></data>
+  <data name="Announcements.Students" xml:space="preserve"><value>Students</value></data>
+  <data name="Announcements.Grades" xml:space="preserve"><value>Grades</value></data>
+  <data name="Announcements.Sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="Announcements.Individuals" xml:space="preserve"><value>Individual recipients</value></data>
+  <data name="Announcements.Schedule" xml:space="preserve"><value>Publish at (optional)</value></data>
+  <data name="Announcements.Pin" xml:space="preserve"><value>Pin announcement</value></data>
+  <data name="Announcements.Attachments" xml:space="preserve"><value>Attachments (PDF or images, 5 MB each)</value></data>
+  <data name="Announcements.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Announcements.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Announcements.Empty" xml:space="preserve"><value>No announcements are available yet.</value></data>
+  <data name="Announcements.Status.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Announcements.Status.Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="Announcements.Status.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Announcements.Status.Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="Announcements.Pinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="Announcements.Open" xml:space="preserve"><value>Open announcement</value></data>
+  <data name="Announcements.Back" xml:space="preserve"><value>Back to announcements</value></data>
+  <data name="Announcements.Bytes" xml:space="preserve"><value>bytes</value></data>
+  <data name="Announcements.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Announcements.Publish" xml:space="preserve"><value>Publish now</value></data>
+  <data name="Announcements.ConfirmPublish" xml:space="preserve"><value>Publish this announcement now?</value></data>
+  <data name="Announcements.ConfirmArchive" xml:space="preserve"><value>Archive this announcement?</value></data>
+  <data name="Announcements.Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Announcements.InvalidContent" xml:space="preserve"><value>Enter a valid title and content.</value></data>
+  <data name="Announcements.InvalidAudience" xml:space="preserve"><value>Select at least one audience from this school.</value></data>
+  <data name="Announcements.InvalidSchedule" xml:space="preserve"><value>Choose a valid future publication time.</value></data>
+  <data name="Announcements.InvalidAttachment" xml:space="preserve"><value>Invalid attachment. Use a PDF or image within the size limit.</value></data>
+  <data name="Announcements.Archived" xml:space="preserve"><value>An archived announcement cannot be edited.</value></data>
+  <data name="Announcements.Changed" xml:space="preserve"><value>The announcement changed. Reload the page.</value></data>
+  <data name="Announcements.PublishedAudience" xml:space="preserve"><value>The audience cannot change after publication.</value></data>
+  <data name="Announcements.PublishConflict" xml:space="preserve"><value>This announcement cannot be published in its current state.</value></data>
+  <data name="Announcements.RemoveAttachment" xml:space="preserve"><value>Remove attachment</value></data>
+  <data name="Announcements.ConfirmRemoveAttachment" xml:space="preserve"><value>Remove this attachment?</value></data>
 </root>

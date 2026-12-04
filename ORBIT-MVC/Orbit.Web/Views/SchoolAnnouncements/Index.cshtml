@@ -1,0 +1,79 @@
+@using Orbit.Web.Controllers
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SchoolPagesResource> T
+@model SchoolAnnouncementsController.AnnouncementIndex
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = T["Announcements.Title"].Value;
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas\"";
+    ViewData["AssetBase"] = "/school-announcements";
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT · @T["Announcements.Title"]</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/orbit-components.css" />
+    <link rel="stylesheet" href="/shared/orbit-ui.css" />
+    <link rel="stylesheet" href="/school-announcements/announcements.css" />
+    <script src="/shared/orbit-ui.js" defer></script>
+}
+<div id="orbit-page" class="orbit-content">
+    <main id="main-content" class="o-page o-announcements-page">
+        <header class="o-page-head"><div><h1>@T["Announcements.Title"]</h1><p>@T["Announcements.Intro"]</p></div></header>
+        @foreach (var school in Model.Schools)
+        {
+            var dialogId = $"announcement-new-{school.School.Id:N}";
+            <section class="o-panel">
+                <div class="o-toolbar"><h2>@school.School.Name</h2>
+                    <button class="o-btn" type="button" data-o-open="#@dialogId">@T["Announcements.Create"]</button>
+                </div>
+            </section>
+            <dialog id="@dialogId" class="o-modal lg" aria-labelledby="title-@dialogId">
+                <form method="post" action="/schools/@school.School.Id/announcements" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div class="o-modal-h"><h2 id="title-@dialogId">@T["Announcements.Create"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["Announcements.Close"]">×</button></div>
+                    <div class="o-modal-b">
+                        <div class="o-formgrid">
+                            <label>@T["Announcements.Heading"] <input name="Title" maxlength="160" required /></label>
+                            <label>@T["Announcements.Content"] <textarea name="Content" maxlength="10000" required></textarea></label>
+                        </div>
+                        <fieldset class="o-announcements-audience"><legend>@T["Announcements.Audience"]</legend>
+                            <label><input type="checkbox" name="TargetKinds" value="Teacher" /> @T["Announcements.Teachers"]</label>
+                            <label><input type="checkbox" name="TargetKinds" value="Student" /> @T["Announcements.Students"]</label>
+                            @if (school.Grades.Count > 0) { <details><summary>@T["Announcements.Grades"]</summary>
+                                @foreach (var grade in school.Grades) { <label><input type="checkbox" name="GradeIds" value="@grade.Id" /> @grade.Name</label> }
+                            </details> }
+                            @if (school.Sections.Count > 0) { <details><summary>@T["Announcements.Sections"]</summary>
+                                @foreach (var sectionOption in school.Sections) { <label><input type="checkbox" name="SectionIds" value="@sectionOption.Id" /> @sectionOption.Name</label> }
+                            </details> }
+                            @if (school.People.Count > 0) { <details><summary>@T["Announcements.Individuals"]</summary>
+                                @foreach (var person in school.People) { <label><input type="checkbox" name="PersonIds" value="@person.Id" /> @person.Name</label> }
+                            </details> }
+                        </fieldset>
+                        <div class="o-formgrid">
+                            <label>@T["Announcements.Schedule"] <input type="datetime-local" name="Schedule" /></label>
+                            <label><input type="checkbox" name="Pinned" value="true" /> @T["Announcements.Pin"]</label>
+                            <label>@T["Announcements.Attachments"] <input type="file" name="Files" multiple accept="application/pdf,image/png,image/jpeg,image/webp" /></label>
+                        </div>
+                    </div>
+                    <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@T["Announcements.Cancel"]</button><button class="o-btn" type="submit">@T["Announcements.Save"]</button></div>
+                </form>
+            </dialog>
+        }
+        @if (Model.Items.Count == 0) { <p class="o-empty">@T["Announcements.Empty"]</p> }
+        <div class="o-gridcards">
+            @foreach (var item in Model.Items)
+            {
+                <article class="o-panel">
+                    <p class="o-small">@item.School · @T[$"Announcements.Status.{item.Status}"] @if (item.Pinned) { <span>· @T["Announcements.Pinned"]</span> }</p>
+                    <h2><a href="/school-announcements/@item.Id">@item.Title</a></h2>
+                    <p>@(item.Content.Length > 240 ? item.Content[..240] + "…" : item.Content)</p>
+                    <a href="/school-announcements/@item.Id">@T["Announcements.Open"]</a>
+                </article>
+            }
+        </div>
+    </main>
+</div>

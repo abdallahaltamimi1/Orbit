@@ -93,6 +93,7 @@ public sealed class OrbitIdentityContext(DbContextOptions<OrbitIdentityContext> 
         LessonPlannerPhaseTwoConfiguration.Configure(builder);
         ExamGradesConfiguration.Configure(builder);
         StudentLearningConfiguration.Configure(builder);
+        SchoolAnnouncementConfiguration.Configure(builder);
         builder.Entity<OrbitUser>(user =>
         {
             user.Property(x => x.DisplayName).HasMaxLength(160).IsRequired();

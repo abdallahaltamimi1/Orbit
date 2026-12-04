@@ -21,6 +21,10 @@ builder.AddOrbitAuthentication();
 builder.Services.AddScoped<SchoolAccess>();
 builder.Services.AddSingleton<SchoolLogoStorage>();
 builder.Services.AddScoped<NotificationWriter>();
+builder.Services.AddScoped<SchoolAnnouncementService>();
+if (builder.Configuration["Orbit:DevelopmentDatabase"] is not null ||
+    builder.Configuration["Orbit:AreaMigrationTest:Database"] is not null)
+    builder.Services.AddHostedService<SchoolAnnouncementPublisher>();
 builder.Services.AddScoped<NotificationReader>();
 builder.Services.AddScoped<SubscriptionEntitlements>();
 builder.Services.AddHttpContextAccessor();

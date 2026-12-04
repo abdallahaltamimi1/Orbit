@@ -527,4 +527,45 @@
   <data name="School.Plan.TitleTeacher" xml:space="preserve"><value>باقتي الشخصية كمعلم</value></data>
   <data name="School.Plan.TitleSchool" xml:space="preserve"><value>باقة المدرسة</value></data>
   <data name="School.Plan.TitleSchoolTeacher" xml:space="preserve"><value>باقتي ضمن {0}</value></data>
+  <data name="Announcements.Title" xml:space="preserve"><value>إعلانات المدرسة</value></data>
+  <data name="Announcements.Intro" xml:space="preserve"><value>اطّلع على الإعلانات الموجهة إليك من مدرستك.</value></data>
+  <data name="Announcements.Create" xml:space="preserve"><value>إعلان جديد</value></data>
+  <data name="Announcements.Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Announcements.Heading" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Announcements.Content" xml:space="preserve"><value>المحتوى</value></data>
+  <data name="Announcements.Audience" xml:space="preserve"><value>المستهدفون</value></data>
+  <data name="Announcements.Teachers" xml:space="preserve"><value>المعلمون</value></data>
+  <data name="Announcements.Students" xml:space="preserve"><value>الطلاب</value></data>
+  <data name="Announcements.Grades" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="Announcements.Sections" xml:space="preserve"><value>الشعب</value></data>
+  <data name="Announcements.Individuals" xml:space="preserve"><value>أفراد محددون</value></data>
+  <data name="Announcements.Schedule" xml:space="preserve"><value>موعد النشر (اختياري)</value></data>
+  <data name="Announcements.Pin" xml:space="preserve"><value>تثبيت الإعلان</value></data>
+  <data name="Announcements.Attachments" xml:space="preserve"><value>المرفقات (PDF أو صور، 5 ميغابايت لكل ملف)</value></data>
+  <data name="Announcements.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Announcements.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Announcements.Empty" xml:space="preserve"><value>لا توجد إعلانات متاحة بعد.</value></data>
+  <data name="Announcements.Status.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Announcements.Status.Scheduled" xml:space="preserve"><value>مجدول</value></data>
+  <data name="Announcements.Status.Published" xml:space="preserve"><value>منشور</value></data>
+  <data name="Announcements.Status.Archived" xml:space="preserve"><value>مؤرشف</value></data>
+  <data name="Announcements.Pinned" xml:space="preserve"><value>مثبت</value></data>
+  <data name="Announcements.Open" xml:space="preserve"><value>فتح الإعلان</value></data>
+  <data name="Announcements.Back" xml:space="preserve"><value>العودة إلى الإعلانات</value></data>
+  <data name="Announcements.Bytes" xml:space="preserve"><value>بايت</value></data>
+  <data name="Announcements.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Announcements.Publish" xml:space="preserve"><value>نشر الآن</value></data>
+  <data name="Announcements.ConfirmPublish" xml:space="preserve"><value>هل تريد نشر هذا الإعلان الآن؟</value></data>
+  <data name="Announcements.ConfirmArchive" xml:space="preserve"><value>هل تريد أرشفة هذا الإعلان؟</value></data>
+  <data name="Announcements.Archive" xml:space="preserve"><value>أرشفة</value></data>
+  <data name="Announcements.InvalidContent" xml:space="preserve"><value>أدخل عنوانًا ومحتوى صالحين.</value></data>
+  <data name="Announcements.InvalidAudience" xml:space="preserve"><value>اختر مستهدفًا واحدًا على الأقل من هذه المدرسة.</value></data>
+  <data name="Announcements.InvalidSchedule" xml:space="preserve"><value>اختر موعد نشر مستقبليًا صالحًا.</value></data>
+  <data name="Announcements.InvalidAttachment" xml:space="preserve"><value>المرفق غير صالح. استخدم PDF أو صورة ضمن الحجم المسموح.</value></data>
+  <data name="Announcements.Archived" xml:space="preserve"><value>لا يمكن تعديل إعلان مؤرشف.</value></data>
+  <data name="Announcements.Changed" xml:space="preserve"><value>تغيّر الإعلان. أعد تحميل الصفحة.</value></data>
+  <data name="Announcements.PublishedAudience" xml:space="preserve"><value>لا يمكن تغيير المستهدفين بعد النشر.</value></data>
+  <data name="Announcements.PublishConflict" xml:space="preserve"><value>لا يمكن نشر هذا الإعلان في حالته الحالية.</value></data>
+  <data name="Announcements.RemoveAttachment" xml:space="preserve"><value>إزالة المرفق</value></data>
+  <data name="Announcements.ConfirmRemoveAttachment" xml:space="preserve"><value>هل تريد إزالة هذا المرفق؟</value></data>
 </root>

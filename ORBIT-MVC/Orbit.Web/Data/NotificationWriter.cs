@@ -18,6 +18,10 @@ public sealed class NotificationWriter(OrbitIdentityContext db, SchoolChannelAcc
         Write(EligibleStudents(assignment), "STUDENT", "Academic", assignment.SchoolId, $"assignment:{assignment.Id:N}:published",
             "نُشر واجب دراسي متاح لك.", AssignmentPath(assignment), ct);
 
+    public Task SchoolAnnouncement(Guid schoolId, Guid announcementId, IQueryable<Guid> recipients, string role, CancellationToken ct) =>
+        Write(recipients, role, "Academic", schoolId, $"school-announcement:{announcementId:N}",
+            "نُشر إعلان جديد من مدرستك.", $"/school-announcements/{announcementId:D}", ct);
+
     public async Task Submission(EducationalAssignment assignment, AssignmentSubmission submission, CancellationToken ct)
     {
         var owner = await db.Set<EducationalChannel>().Where(channel => channel.Id == assignment.ChannelId)

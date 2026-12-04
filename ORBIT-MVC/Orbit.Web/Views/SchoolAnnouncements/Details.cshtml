@@ -1,0 +1,108 @@
+@using Orbit.Web.Controllers
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SchoolPagesResource> T
+@model SchoolAnnouncementsController.AnnouncementDetails
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = Model.Announcement.Title;
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas\"";
+    ViewData["AssetBase"] = "/school-announcements";
+    var item = Model.Announcement;
+    var version = Convert.ToHexString(item.Version);
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT · @item.Title</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/orbit-components.css" />
+    <link rel="stylesheet" href="/shared/orbit-ui.css" />
+    <link rel="stylesheet" href="/school-announcements/announcements.css" />
+    <script src="/shared/orbit-ui.js" defer></script>
+}
+<div id="orbit-page" class="orbit-content">
+    <main id="main-content" class="o-page o-announcements-page o-announcements-page--detail">
+        <p><a href="/school-announcements">← @T["Announcements.Back"]</a></p>
+        <article class="o-panel">
+            <p class="o-small">@Model.School · @T[$"Announcements.Status.{item.Status}"]</p>
+            <h1>@item.Title</h1>
+            <p class="o-announcements-body">@item.Content</p>
+            @if (Model.Attachments.Count > 0)
+            {
+                <h2>@T["Announcements.Attachments"]</h2>
+                <ul>@foreach (var file in Model.Attachments)
+                    { <li><a href="/school-announcements/@item.Id/attachments/@file.Id">@file.Name</a> (@file.Size @T["Announcements.Bytes"])
+                        @if (Model.CanManage && item.Status != "Archived")
+                        {
+                            <form method="post" action="/schools/@item.SchoolId/announcements/@item.Id/attachments/@file.Id/delete">
+                                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
+                                <button class="o-btn ghost" type="submit" data-o-confirm="@T["Announcements.ConfirmRemoveAttachment"]">@T["Announcements.RemoveAttachment"]</button>
+                            </form>
+                        }
+                    </li> }
+                </ul>
+            }
+        </article>
+        @if (Model.CanManage && item.Status != "Archived")
+        {
+            <div class="o-toolbar">
+                <button class="o-btn secondary" type="button" data-o-open="#announcement-edit">@T["Announcements.Edit"]</button>
+                @if (item.Status is "Draft" or "Scheduled")
+                {
+                    <form method="post" action="/schools/@item.SchoolId/announcements/@item.Id/publish">
+                        @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
+                        <button class="o-btn" type="submit" data-o-confirm="@T["Announcements.ConfirmPublish"]">@T["Announcements.Publish"]</button>
+                    </form>
+                }
+                <form method="post" action="/schools/@item.SchoolId/announcements/@item.Id/archive">
+                    @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
+                    <button class="o-btn danger" type="submit" data-o-confirm="@T["Announcements.ConfirmArchive"]">@T["Announcements.Archive"]</button>
+                </form>
+            </div>
+            <dialog id="announcement-edit" class="o-modal lg" aria-labelledby="announcement-edit-title">
+                <form method="post" action="/schools/@item.SchoolId/announcements" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Id" value="@item.Id" />
+                    <input type="hidden" name="Version" value="@version" />
+                    @if (item.Status == "Published")
+                    {
+                        @foreach (var target in Model.Targets)
+                        {
+                            if (target.Kind is "Teacher" or "Student") { <input type="hidden" name="TargetKinds" value="@target.Kind" /> }
+                            else if (target.Kind == "Grade") { <input type="hidden" name="GradeIds" value="@target.TargetId" /> }
+                            else if (target.Kind == "Section") { <input type="hidden" name="SectionIds" value="@target.TargetId" /> }
+                            else if (target.Kind == "Person") { <input type="hidden" name="PersonIds" value="@target.TargetId" /> }
+                        }
+                    }
+                    <div class="o-modal-h"><h2 id="announcement-edit-title">@T["Announcements.Edit"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@T["Announcements.Close"]">×</button></div>
+                    <div class="o-modal-b">
+                        <label>@T["Announcements.Heading"] <input name="Title" maxlength="160" value="@item.Title" required /></label>
+                        <label>@T["Announcements.Content"] <textarea name="Content" maxlength="10000" required>@item.Content</textarea></label>
+                        @if (Model.Choices is { } choices)
+                        {
+                            <fieldset class="o-announcements-audience"><legend>@T["Announcements.Audience"]</legend>
+                                <label><input type="checkbox" name="TargetKinds" value="Teacher" checked="@Model.Targets.Any(target => target.Kind == "Teacher")" /> @T["Announcements.Teachers"]</label>
+                                <label><input type="checkbox" name="TargetKinds" value="Student" checked="@Model.Targets.Any(target => target.Kind == "Student")" /> @T["Announcements.Students"]</label>
+                                @if (choices.Grades.Count > 0) { <details><summary>@T["Announcements.Grades"]</summary>
+                                    @foreach (var grade in choices.Grades) { <label><input type="checkbox" name="GradeIds" value="@grade.Id" checked="@Model.Targets.Any(target => target.Kind == "Grade" && target.TargetId == grade.Id)" /> @grade.Name</label> }
+                                </details> }
+                                @if (choices.Sections.Count > 0) { <details><summary>@T["Announcements.Sections"]</summary>
+                                    @foreach (var sectionOption in choices.Sections) { <label><input type="checkbox" name="SectionIds" value="@sectionOption.Id" checked="@Model.Targets.Any(target => target.Kind == "Section" && target.TargetId == sectionOption.Id)" /> @sectionOption.Name</label> }
+                                </details> }
+                                @if (choices.People.Count > 0) { <details><summary>@T["Announcements.Individuals"]</summary>
+                                    @foreach (var person in choices.People) { <label><input type="checkbox" name="PersonIds" value="@person.Id" checked="@Model.Targets.Any(target => target.Kind == "Person" && target.TargetId == person.Id)" /> @person.Name</label> }
+                                </details> }
+                            </fieldset>
+                        }
+                        @if (item.Status != "Published") { <label>@T["Announcements.Schedule"] <input type="datetime-local" name="Schedule" value="@(item.ScheduledAt?.ToOffset(TimeSpan.FromHours(3)).ToString("yyyy-MM-dd'T'HH:mm"))" /></label> }
+                        <label><input type="checkbox" name="Pinned" value="true" checked="@item.Pinned" /> @T["Announcements.Pin"]</label>
+                        <label>@T["Announcements.Attachments"] <input type="file" name="Files" multiple accept="application/pdf,image/png,image/jpeg,image/webp" /></label>
+                    </div>
+                    <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@T["Announcements.Cancel"]</button><button class="o-btn" type="submit">@T["Announcements.Save"]</button></div>
+                </form>
+            </dialog>
+        }
+    </main>
+</div>

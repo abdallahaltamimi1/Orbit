@@ -83,6 +83,7 @@ public static class WorkspaceNavigation
             groups.Add(new("NavGroup.MySchool",
             [
                 new("/student-dashboard/timetable", "Nav.MyTimetable", "planner", "^/student-dashboard/timetable"),
+                new("/school-announcements", "Nav.SchoolAnnouncements", "bell", "^/school-announcements"),
                 new("/student/exam-results", "Nav.ExamResults", "learn", "^/student/exam-results"),
                 new("/school-channels", "Nav.SchoolChannels", "channel", "^/school-channels")
             ]));
@@ -103,6 +104,7 @@ public static class WorkspaceNavigation
             new("/teacher/resources", "Nav.MyResources", "learn", "^/teacher/resources"),
             new("/channels/channels.html", "Nav.MyChannels", "channel", "^/channel-workspace", "^/channels?/"),
             new("/school-channels", "Nav.SchoolsChannels", "channel", "^/school-channels"),
+            new("/school-announcements", "Nav.SchoolAnnouncements", "bell", "^/school-announcements"),
             new("/teacher-studio/teacher-studio.html", "Nav.TeacherStudio", "video", "^/teacher-studio/"),
             new("/lab/lab.html", "Nav.Lab", "lab", "^/(lab|car-lab)/"),
             new("/teacher/exams", "Nav.Exams", "award", "^/teacher/exams"),
@@ -178,7 +180,8 @@ public static class WorkspaceNavigation
                 new($"{s}/promotions", "Nav.Promotions", "profile", "^/schools/[^/]+/promotions"),
                 new($"{s}/academic-monitoring", "Nav.Monitoring", "learn", "^/schools/[^/]+/academic-monitoring"),
                 new($"{s}/evaluations", "Nav.Evaluations", "award", "^/schools/[^/]+/evaluations"),
-                new($"/school-channels?schoolId={id}", "Nav.SchoolChannels", "channel", "^/school-channels", "^/channel-workspace")
+                new($"/school-channels?schoolId={id}", "Nav.SchoolChannels", "channel", "^/school-channels", "^/channel-workspace"),
+                new("/school-announcements", "Nav.SchoolAnnouncements", "bell", "^/school-announcements")
             ]),
             new("NavGroup.Recruitment",
             [

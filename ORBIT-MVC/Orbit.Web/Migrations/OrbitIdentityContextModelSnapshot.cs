@@ -1042,7 +1042,7 @@ namespace Orbit.Web.Migrations
                         {
                             t.HasCheckConstraint("CK_EducationalAssignments_MaximumScore", "[MaximumScore] BETWEEN 0.01 AND 10000");
 
-                            t.HasCheckConstraint("CK_EducationalAssignments_State", "([Status] = 'Draft' AND [PublishedAt] IS NULL AND [ClosedAt] IS NULL)\nOR ([Status] = 'Published' AND [PublishedAt] IS NOT NULL AND [ClosedAt] IS NULL)\nOR ([Status] = 'Closed' AND [PublishedAt] IS NOT NULL AND [ClosedAt] >= [PublishedAt])");
+                            t.HasCheckConstraint("CK_EducationalAssignments_State", "([Status] = 'Draft' AND [PublishedAt] IS NULL AND [ClosedAt] IS NULL)\r\nOR ([Status] = 'Published' AND [PublishedAt] IS NOT NULL AND [ClosedAt] IS NULL)\r\nOR ([Status] = 'Closed' AND [PublishedAt] IS NOT NULL AND [ClosedAt] >= [PublishedAt])");
 
                             t.HasCheckConstraint("CK_EducationalAssignments_Text", "LEN(LTRIM(RTRIM([Title]))) > 0 AND LEN(LTRIM(RTRIM([Instructions]))) > 0");
                         });
@@ -1147,7 +1147,7 @@ namespace Orbit.Web.Migrations
                         {
                             t.HasCheckConstraint("CK_Channels_Name", "LEN(LTRIM(RTRIM([NameEn]))) > 0");
 
-                            t.HasCheckConstraint("CK_Channels_Scope", "([Kind] = 'School' AND [SchoolId] IS NOT NULL AND [AcademicYearId] IS NOT NULL AND [SubjectId] IS NOT NULL\n    AND [IsPrivate] = 1 AND [StandaloneSubjectId] IS NULL AND [SchoolTargetKey] IS NOT NULL)\nOR ([Kind] = 'Independent' AND [SchoolId] IS NULL AND [AcademicYearId] IS NULL\n    AND [SubjectId] IS NULL AND [SchoolTargetKey] IS NULL)");
+                            t.HasCheckConstraint("CK_Channels_Scope", "([Kind] = 'School' AND [SchoolId] IS NOT NULL AND [AcademicYearId] IS NOT NULL AND [SubjectId] IS NOT NULL\r\n    AND [IsPrivate] = 1 AND [StandaloneSubjectId] IS NULL AND [SchoolTargetKey] IS NOT NULL)\r\nOR ([Kind] = 'Independent' AND [SchoolId] IS NULL AND [AcademicYearId] IS NULL\r\n    AND [SubjectId] IS NULL AND [SchoolTargetKey] IS NULL)");
 
                             t.HasCheckConstraint("CK_Channels_Status", "[Status] IN ('Active','Archived')");
                         });
@@ -2407,7 +2407,7 @@ namespace Orbit.Web.Migrations
 
                     b.ToTable("MonitoringRecords", "dbo", t =>
                         {
-                            t.HasCheckConstraint("CK_MonitoringRecords_Classification", "([Kind] = 'Attendance' AND [Classification] IS NOT NULL AND [Classification] IN ('Present','Absent','Late'))\nOR ([Kind] = 'Behavior' AND [Classification] IS NOT NULL AND [Classification] IN ('Positive','Concern','Neutral'))\nOR ([Kind] IN ('Performance','Note') AND [Classification] IS NULL AND LEN(LTRIM(RTRIM([Notes]))) > 0)");
+                            t.HasCheckConstraint("CK_MonitoringRecords_Classification", "([Kind] = 'Attendance' AND [Classification] IS NOT NULL AND [Classification] IN ('Present','Absent','Late'))\r\nOR ([Kind] = 'Behavior' AND [Classification] IS NOT NULL AND [Classification] IN ('Positive','Concern','Neutral'))\r\nOR ([Kind] IN ('Performance','Note') AND [Classification] IS NULL AND LEN(LTRIM(RTRIM([Notes]))) > 0)");
 
                             t.HasCheckConstraint("CK_MonitoringRecords_Timestamps", "[UpdatedAt] >= [CreatedAt]");
                         });
@@ -2821,7 +2821,7 @@ namespace Orbit.Web.Migrations
 
                     b.ToTable("PromotionDecisions", "dbo", t =>
                         {
-                            t.HasCheckConstraint("CK_PromotionDecisions_Outcome", "([Outcome] IN ('Promote','Repeat') AND [TargetEnrollmentId] IS NOT NULL AND [TargetPlacementId] IS NOT NULL)\nOR ([Outcome] IN ('Graduate','Exclude') AND [TargetEnrollmentId] IS NULL AND [TargetPlacementId] IS NULL)");
+                            t.HasCheckConstraint("CK_PromotionDecisions_Outcome", "([Outcome] IN ('Promote','Repeat') AND [TargetEnrollmentId] IS NOT NULL AND [TargetPlacementId] IS NOT NULL)\r\nOR ([Outcome] IN ('Graduate','Exclude') AND [TargetEnrollmentId] IS NULL AND [TargetPlacementId] IS NULL)");
                         });
                 });
 
@@ -3051,7 +3051,7 @@ namespace Orbit.Web.Migrations
 
                     b.ToTable("RecruitmentInterviews", "dbo", t =>
                         {
-                            t.HasCheckConstraint("CK_RecruitmentInterviews_Mode", "([Mode]='Online' AND LEN([ExternalUrl])>0 AND [Location]='')\nOR ([Mode]='InPerson' AND LEN([Location])>0 AND [ExternalUrl]='')");
+                            t.HasCheckConstraint("CK_RecruitmentInterviews_Mode", "([Mode]='Online' AND LEN([ExternalUrl])>0 AND [Location]='')\r\nOR ([Mode]='InPerson' AND LEN([Location])>0 AND [ExternalUrl]='')");
 
                             t.HasCheckConstraint("CK_RecruitmentInterviews_Status", "[Status] IN ('Scheduled','Completed','Cancelled')");
 
@@ -3257,6 +3257,153 @@ namespace Orbit.Web.Migrations
                             t.HasCheckConstraint("CK_Schools_Type_Values", "[Type] IN ('Private', 'Public', 'International')");
 
                             t.HasCheckConstraint("CK_Schools_Website_Nonblank", "[Website] IS NULL OR LEN(LTRIM(RTRIM([Website]))) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.SchoolAnnouncement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(10000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreatedById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Pinned")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ScheduledAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("SchoolId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("SchoolId", "Pinned", "PublishedAt");
+
+                    b.HasIndex("SchoolId", "Status", "ScheduledAt");
+
+                    b.ToTable("SchoolAnnouncements", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_SchoolAnnouncements_Status", "[Status] IN ('Draft','Scheduled','Published','Archived')");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.SchoolAnnouncementAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AnnouncementId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<int>("Size")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnnouncementId");
+
+                    b.ToTable("SchoolAnnouncementAttachments", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_SchoolAnnouncementAttachments_Size", "[Size] > 0 AND [Size] <= 5242880");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.SchoolAnnouncementRecipient", b =>
+                {
+                    b.Property<Guid>("AnnouncementId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("AnnouncementId", "UserId");
+
+                    b.HasIndex("UserId", "AnnouncementId");
+
+                    b.ToTable("SchoolAnnouncementRecipients", "dbo");
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.SchoolAnnouncementTarget", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AnnouncementId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid?>("TargetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnnouncementId", "Kind", "TargetId")
+                        .IsUnique()
+                        .HasFilter("[TargetId] IS NOT NULL");
+
+                    b.ToTable("SchoolAnnouncementTargets", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_SchoolAnnouncementTargets_Kind", "([Kind] IN ('Teacher','Student') AND [TargetId] IS NULL) OR ([Kind] IN ('Grade','Section','Person') AND [TargetId] IS NOT NULL)");
                         });
                 });
 
@@ -5624,6 +5771,54 @@ namespace Orbit.Web.Migrations
                     b.HasOne("Orbit.Web.Data.SubjectCatalogEntry", null)
                         .WithMany()
                         .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.SchoolAnnouncement", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.School", null)
+                        .WithMany()
+                        .HasForeignKey("SchoolId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.SchoolAnnouncementAttachment", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.SchoolAnnouncement", null)
+                        .WithMany()
+                        .HasForeignKey("AnnouncementId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.SchoolAnnouncementRecipient", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.SchoolAnnouncement", null)
+                        .WithMany()
+                        .HasForeignKey("AnnouncementId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.SchoolAnnouncementTarget", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.SchoolAnnouncement", null)
+                        .WithMany()
+                        .HasForeignKey("AnnouncementId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });

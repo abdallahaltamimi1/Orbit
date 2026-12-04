@@ -1,0 +1,13 @@
+.o-announcements-page {
+  box-sizing: border-box;
+  width: min(1100px, 100%);
+  margin-inline: auto;
+  padding: var(--ds-s-6);
+}
+.o-announcements-page--detail { max-width: 900px; }
+.o-announcements-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.o-announcements-audience label { display: block; margin-block: var(--ds-s-2); }
+.o-announcements-audience details { margin-block: var(--ds-s-3); }
+@media (max-width: 600px) {
+  .o-announcements-page { padding: var(--ds-s-4); }
+}

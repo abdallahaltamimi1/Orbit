@@ -134,4 +134,5 @@
   <data name="Nav.AdminSettings" xml:space="preserve"><value>إعدادات الإدارة</value></data>
   <data name="Nav.AdminProfile" xml:space="preserve"><value>الحساب</value></data>
   <data name="Assignment.InvalidDecimal" xml:space="preserve"><value>أدخل درجة رقمية صالحة.</value></data>
+  <data name="Nav.SchoolAnnouncements" xml:space="preserve"><value>إعلانات المدرسة</value></data>
 </root>
