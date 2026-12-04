@@ -180,12 +180,20 @@ public sealed partial class AcademicYearsController
                 return Conflict("يوجد بالفعل معلم أساسي لهذه المادة والشعبة.");
         }
         if (old is not null)
+        {
             await db.Database.ExecuteSqlInterpolatedAsync($"""
                 UPDATE dbo.TeachingAssignments SET Status = 'Retired', UpdatedAt = SYSUTCDATETIME()
                 WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId} AND Id = {old.Id} AND Version = {old.Version};
                 INSERT dbo.TeachingAssignmentHistory (SchoolId,AcademicYearId,AssignmentId,Action,Reason,ActorId)
                 VALUES ({schoolId},{yearId},{old.Id},'Retired',{reason},{actor});
                 """, ct);
+            var oldTarget = old.Id.ToString("N");
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                UPDATE dbo.Channels SET Status = 'Archived', UpdatedAt = SYSUTCDATETIME()
+                WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId} AND Kind = 'School'
+                    AND SchoolTargetKey = {oldTarget} AND Status = 'Active';
+                """, ct);
+        }
         if (!input.Retire)
         {
             var assignment = Guid.NewGuid();
@@ -194,6 +202,26 @@ public sealed partial class AcademicYearsController
                 VALUES ({assignment},{schoolId},{yearId},{input.SectionId},{input.SubjectId},{teacherId});
                 INSERT dbo.TeachingAssignmentHistory (SchoolId,AcademicYearId,AssignmentId,ReplacesAssignmentId,Action,Reason,ActorId)
                 VALUES ({schoolId},{yearId},{assignment},{(old == null ? (Guid?)null : old.Id)},'Created',{(string.IsNullOrEmpty(reason) ? null : reason)},{actor});
+                """, ct);
+            var channel = Guid.NewGuid();
+            var target = assignment.ToString("N");
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                INSERT dbo.Channels (Id,SchoolId,AcademicYearId,SubjectId,OwnerUserId,Kind,NameEn,NameAr,
+                    SchoolTargetKey,IsPrivate,Status,CreatedAt,UpdatedAt)
+                SELECT {channel},a.SchoolId,a.AcademicYearId,a.SubjectId,t.UserId,'School',
+                    LEFT(CONCAT(subject.Name,N' · ',grade.Name,N' / ',section.Name),160),
+                    LEFT(CONCAT(subject.Name,N' · ',grade.Name,N' / ',section.Name),160),
+                    {target},1,'Active',SYSUTCDATETIME(),SYSUTCDATETIME()
+                FROM dbo.TeachingAssignments a
+                JOIN dbo.SchoolTeachers roster ON roster.Id=a.SchoolTeacherId AND roster.SchoolId=a.SchoolId AND roster.Status='Active'
+                JOIN dbo.Teachers t ON t.Id=roster.TeacherId AND t.UserId IS NOT NULL
+                JOIN dbo.SchoolSubjects subject ON subject.Id=a.SubjectId AND subject.SchoolId=a.SchoolId AND subject.Status='Active'
+                JOIN dbo.Sections section ON section.Id=a.SectionId AND section.SchoolId=a.SchoolId AND section.AcademicYearId=a.AcademicYearId AND section.Status='Active'
+                JOIN dbo.Grades grade ON grade.Id=section.GradeId AND grade.SchoolId=a.SchoolId AND grade.Status='Active'
+                WHERE a.Id={assignment} AND a.SchoolId={schoolId} AND a.AcademicYearId={yearId} AND a.Status='Active';
+                IF @@ROWCOUNT <> 1 THROW 51003, 'Channel target changed during assignment.', 1;
+                INSERT dbo.ChannelSections (ChannelId,SchoolId,AcademicYearId,SectionId,SubjectId)
+                VALUES ({channel},{schoolId},{yearId},{input.SectionId},{input.SubjectId});
                 """, ct);
         }
         await transaction.CommitAsync(ct);
