@@ -114,7 +114,6 @@ dialog.o-drawer[open] { display: flex; flex-direction: column; animation: o-draw
 dialog.o-drawer.lg { width: min(680px, 100vw); }
 dialog.o-drawer::backdrop { background: var(--ds-overlay); }
 dialog.o-drawer .o-modal-b { flex: 1; }
-html[dir="rtl"] dialog.o-drawer { margin-inline-start: 0; margin-inline-end: auto; }
 @keyframes o-drawer-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 html[dir="rtl"] dialog.o-drawer[open] { animation-name: o-drawer-in-rtl; }
 @keyframes o-drawer-in-rtl { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
@@ -189,3 +188,8 @@ body.orbit-shell-mounted.ds-canvas { overflow-x: clip; }
   .o-kpi .o-ico { width: 40px; height: 40px; }
   .o-kpi-v { font-size: var(--ds-fs-2xl); }
 }
+/* Specificity fixes found while building the Admin workspace. */
+.o-alert.o-modal-error { display: none; }
+.o-alert.o-modal-error.on { display: flex; }
+.o-drawer > form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.o-page .o-top { margin-block-start: var(--ds-s-4); }
