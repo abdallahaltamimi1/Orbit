@@ -36,13 +36,13 @@ public sealed class AdminRecruitmentController(OrbitIdentityContext db, UserMana
         var rows = await (from job in jobs
             join school in db.Set<Orbit.Web.Data.School>().AsNoTracking() on job.SchoolId equals school.Id
             orderby job.CreatedAt descending, job.Id descending
-            select new VacancyRow(job.Id, job.Title, school.Name, job.Status,
+            select new VacancyRow(job.Id, job.Title, job.SchoolId, school.Name, job.Status,
                 db.Set<RecruitmentApplication>().Count(a => a.OpportunityId == job.Id), job.CreatedAt))
             .Skip((page - 1) * 20).Take(20).ToListAsync(ct);
         return View(new Directory(rows, counts, search, status, page, total));
     }
 
     public sealed record Summary(int Total, int Draft, int Published, int Closed, int Applications);
-    public sealed record VacancyRow(Guid Id, string Title, string School, string Status, int Applications, DateTimeOffset CreatedAt);
+    public sealed record VacancyRow(Guid Id, string Title, Guid SchoolId, string School, string Status, int Applications, DateTimeOffset CreatedAt);
     public sealed record Directory(IReadOnlyList<VacancyRow> Rows, Summary Counts, string? Search, string? Status, int Page, int Total);
 }

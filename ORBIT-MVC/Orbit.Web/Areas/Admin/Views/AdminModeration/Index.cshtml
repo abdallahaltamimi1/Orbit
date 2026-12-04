@@ -1,24 +1,72 @@
+@* Reported posts: counts, filters and a review queue (read-only list; decisions are made on the detail page). *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminModerationController.Directory
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "مراجعة المحتوى"; ViewData["AdminPage"] = "Moderation"; }
-<h1>مراجعة المحتوى المبلّغ عنه</h1>
-<div class="platform-grid">
-    <div class="platform-metric">كل المنشورات المبلّغ عنها <strong>@Model.Counts.Total</strong></div>
-    <div class="platform-metric">قيد المراجعة <strong>@Model.Counts.Pending</strong></div>
-    <div class="platform-metric">مرفوضة البلاغات <strong>@Model.Counts.Dismissed</strong></div>
-    <div class="platform-metric">مخفية <strong>@Model.Counts.Hidden</strong></div>
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = S["Nav.AdminModeration"].Value;
+    var filtered = !string.IsNullOrWhiteSpace(Model.Search) || Model.State is not null;
+    string PageUrl(int page) => Url.Action("Index", "AdminModeration", new { area = "Admin", search = Model.Search, state = Model.State, page })!;
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Mod.Eyebrow"]</span>
+        <h1>@S["Nav.AdminModeration"]</h1>
+        <p class="o-lead">@L["Mod.Lead"]</p>
+    </div>
 </div>
-<form method="get" class="admin-filters">
-    <label>بحث <input name="search" value="@Model.Search" maxlength="100" /></label>
-    <label>الحالة <select name="state"><option value="">الكل</option><option value="Pending" selected="@(Model.State == "Pending")">قيد المراجعة</option><option value="Dismissed" selected="@(Model.State == "Dismissed")">مرفوض</option><option value="Hidden" selected="@(Model.State == "Hidden")">مخفي</option></select></label>
-    <button>تصفية</button>
+
+<section class="o-card" aria-label="@L["Mod.Summary"].Value">
+    <div class="o-pipe">
+        <div><b>@Model.Counts.Total</b><span>@L["Mod.CountTotal"]</span></div>
+        <div><b>@Model.Counts.Pending</b><span>@L["Mod.CountPending"]</span></div>
+        <div><b>@Model.Counts.Dismissed</b><span>@L["Mod.CountDismissed"]</span></div>
+        <div><b>@Model.Counts.Hidden</b><span>@L["Mod.CountHidden"]</span></div>
+    </div>
+</section>
+
+<form class="o-toolbar" method="get" action="/admin/moderation" role="search">
+    <div class="o-search">
+        <label class="o-sr-only" for="mod-search">@L["Mod.SearchLabel"]</label>
+        @OrbitIcons.Svg("search", "sm")
+        <input id="mod-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="100" placeholder="@L["Mod.SearchPlaceholder"].Value" />
+    </div>
+    <div class="o-field">
+        <label class="o-label" for="mod-state">@L["Common.Status"]</label>
+        <select id="mod-state" class="o-select" name="state" data-o-autosubmit>
+            <option value="">@L["Common.AllStatuses"]</option>
+            @foreach (var state in new[] { "Pending", "Dismissed", "Hidden" }) { <option value="@state" selected="@(Model.State == state)">@L[AdminUi.StatusKey("Post", state)!]</option> }
+        </select>
+    </div>
+    <div class="o-end"><button class="o-btn" type="submit">@L["Common.Search"]</button>@if (filtered) { <a class="o-btn ghost" href="/admin/moderation">@L["Common.Reset"]</a> }</div>
 </form>
-<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المنشور</th><th>القناة</th><th>الحالة</th><th>البلاغات</th><th></th></tr></thead><tbody>
-@foreach (var row in Model.Rows)
-{ <tr><td>@row.Title</td><td>@row.Channel</td><td>@(row.Hidden ? "مخفي" : row.PendingReports > 0 && !row.Deleted ? "قيد المراجعة" : "مرفوض")</td><td>@row.Reports</td><td><a href="/admin/moderation/@row.Id">مراجعة</a></td></tr> }
-</tbody></table></div>
-@if (Model.Rows.Count == 0) { <p>لا توجد نتائج.</p> }
-<nav aria-label="صفحات النتائج">
-    @if (Model.Page > 1) { <a href="?page=@(Model.Page - 1)&search=@Uri.EscapeDataString(Model.Search ?? "")&state=@Model.State">السابق</a> }
-    <span>@Model.Page</span>
-    @if (Model.Page * 20 < Model.Total) { <a href="?page=@(Model.Page + 1)&search=@Uri.EscapeDataString(Model.Search ?? "")&state=@Model.State">التالي</a> }
-</nav>
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("shield")</span><h3>@L["Mod.EmptyTitle"]</h3><p>@(filtered ? L["Mod.EmptyFiltered"] : L["Mod.EmptyAll"])</p></div>
+}
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <caption class="o-sr-only">@S["Nav.AdminModeration"]</caption>
+            <thead><tr><th scope="col">@L["Mod.ColPost"]</th><th scope="col">@L["Mod.ColAuthor"]</th><th scope="col">@L["Common.Status"]</th><th scope="col">@L["Mod.ColReports"]</th><th scope="col">@L["Common.Created"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    var state = row.Hidden ? "Hidden" : row.PendingReports > 0 && !row.Deleted ? "Pending" : "Dismissed";
+                    <tr>
+                        <td><span class="o-cell-main"><a class="o-link" href="/admin/moderation/@row.Id"><bdi>@row.Title</bdi></a><small><bdi>@row.Channel</bdi></small></span></td>
+                        <td><bdi>@row.Author</bdi></td>
+                        <td>@await Html.PartialAsync("_Badge", new AdminStatus("Post", state))</td>
+                        <td class="o-num">@row.Reports</td>
+                        <td class="o-num o-nowrap">@row.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd")</td>
+                        <td class="actions"><a class="o-btn @(state == "Pending" ? "soft" : "secondary") sm" href="/admin/moderation/@row.Id">@L["Mod.Review"]</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+@await Html.PartialAsync("_Pager", new AdminPager(Model.Page, 20, Model.Total, PageUrl))
