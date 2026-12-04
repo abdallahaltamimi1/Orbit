@@ -3,7 +3,7 @@
 Modular, source-grounded AI for ORBIT using **Ollama** (local) and **Retrieval-Augmented Generation**. It is subject-neutral; the first pilot is Jordanian **Grade 9 Physics**.
 
 * Branch: `phase5-ai-foundation` (from integrated baseline `e12b59d`).
-* **Not integrated**: no reference from `Orbit.Web`, no EF migration, no navigation, no shared layout/controller changes.
+* **Integration status (Phase 5.2.1 + 5.2.2):** `Orbit.Web` references this library, registers it through dependency injection and stores documents in SQL Server (schema `ai`, one additive migration). There is still **no UI, controller or navigation entry**; the feature is off (`Orbit:Ai:Enabled=false`). See [Phase 5.2 integration notes](../docs/AI-INTEGRATION-5.2.md). The library itself still has no reference to `Orbit.Web`.
 * Documents: [Architecture](docs/ARCHITECTURE.md) · [Integration plan](docs/INTEGRATION-PLAN.md) · [Benchmarks](docs/BENCHMARKS.md) · [Demo results](docs/DEMO-RESULTS.md)
 
 ## Run it

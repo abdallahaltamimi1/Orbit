@@ -1,0 +1,163 @@
+using System.Security.Claims;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Orbit.Ai.Security;
+using Orbit.Web.Ai;
+using Orbit.Web.Data;
+
+/// <summary>
+/// Everything the checks share: the safety guard for the isolated database, the dependency-injection container built with
+/// the REAL production registration (AddOrbitAiIntegration), and a small fictional school world to test against.
+/// </summary>
+internal sealed class TestWorld
+{
+    // The ONLY database these checks may touch. The values are constants on purpose: they cannot be redirected to
+    // ORBIT_Development (or any other database) through arguments or environment variables.
+    public const string SqlInstance = @"(localdb)\ORBIT_Phase52_Ai_20261204";
+    public const string DatabaseName = "ORBIT_Phase52_Ai_20261204";
+    private static readonly string ConnectionString =
+        $"Server={SqlInstance};Database={DatabaseName};Integrated Security=true;TrustServerCertificate=true";
+
+    // Fictional people. Ids are fixed so failures are easy to read.
+    public readonly Guid SchoolA = Guid.NewGuid(), SchoolB = Guid.NewGuid(), SchoolPending = Guid.NewGuid();
+    public readonly Guid StudentA = Guid.NewGuid(), StudentB = Guid.NewGuid(), StudentInTwoSchools = Guid.NewGuid();
+    public readonly Guid TeacherA = Guid.NewGuid(), TeacherA2 = Guid.NewGuid(), TeacherInTwoSchools = Guid.NewGuid(), TeacherInactive = Guid.NewGuid();
+    public readonly Guid SchoolAdminA = Guid.NewGuid(), SchoolAdminPending = Guid.NewGuid(), PlatformAdmin = Guid.NewGuid();
+
+    public ServiceProvider Services { get; private set; } = null!;
+
+    /// <summary>Builds the container exactly like Program.cs does (AddOrbitAiIntegration) on top of the isolated database.</summary>
+    public static ServiceProvider BuildServices(bool? aiEnabled, Dictionary<string, string?>? extraSettings = null)
+    {
+        var settings = new Dictionary<string, string?>();
+        if (aiEnabled is not null) settings["Orbit:Ai:Enabled"] = aiEnabled.Value ? "true" : "false";
+        foreach (var (key, value) in extraSettings ?? []) settings[key] = value;
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IConfiguration>(configuration);   // the real web host registers this automatically
+        services.AddDbContext<OrbitIdentityContext>(options => options.UseSqlServer(ConnectionString));
+        services.AddOrbitAiIntegration(configuration);
+        // validateScopes catches the classic mistake of a long-lived (singleton) service holding a per-request one.
+        return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+    }
+
+    /// <summary>Verifies we are connected to the isolated database, recreates it from the real migration chain, and seeds the people.</summary>
+    public async Task PrepareAsync()
+    {
+        await using (var probe = new SqlConnection(ConnectionString.Replace("Database=" + DatabaseName, "Database=master")))
+        {
+            await probe.OpenAsync();
+            await using var command = probe.CreateCommand();
+            // LocalDB reports a generated instance name, so identity is checked by content instead: this dedicated instance
+            // may hold NO database except (possibly) our own. Any other user database means "wrong server": stop.
+            command.CommandText = "SELECT name FROM sys.databases WHERE database_id > 4 AND name <> @own";
+            command.Parameters.AddWithValue("@own", DatabaseName);
+            var strangers = new List<string>();
+            await using (var reader = await command.ExecuteReaderAsync())
+                while (await reader.ReadAsync()) strangers.Add(reader.GetString(0));
+            if (strangers.Count > 0)
+                throw new InvalidOperationException($"Refusing to run: the SQL instance also holds other databases ({string.Join(", ", strangers)}).");
+        }
+
+        Services = BuildServices(aiEnabled: true);
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
+        if (db.Database.GetDbConnection().Database != DatabaseName)
+            throw new InvalidOperationException("Refusing to run: the DbContext does not point at the isolated database.");
+
+        await db.Database.EnsureDeletedAsync();   // safe: instance and database name were verified just above
+        await db.Database.MigrateAsync();          // applies the complete migration chain, including Phase52AiStorage
+        await SeedPeopleAsync(db);
+    }
+
+    private async Task SeedPeopleAsync(OrbitIdentityContext db)
+    {
+        db.Set<School>().AddRange(School("School A", SchoolA, "Approved"), School("School B", SchoolB, "Approved"),
+            School("School Pending", SchoolPending, "Pending"));
+        foreach (var id in new[] { StudentA, StudentB, StudentInTwoSchools, TeacherA, TeacherA2, TeacherInTwoSchools, TeacherInactive,
+                     SchoolAdminA, SchoolAdminPending, PlatformAdmin })
+            db.Users.Add(new OrbitUser
+            {
+                Id = id, UserName = $"u{id:N}", NormalizedUserName = $"U{id:N}", Email = $"{id:N}@example.test",
+                NormalizedEmail = $"{id:N}@EXAMPLE.TEST", DisplayName = "Test user", SecurityStamp = Guid.NewGuid().ToString("N"),
+                ConcurrencyStamp = Guid.NewGuid().ToString("N")
+            });
+        await db.SaveChangesAsync();
+
+        // Students: StudentA in school A, StudentB in school B, one student enrolled in both schools (ambiguous).
+        await AddStudentAsync(db, StudentA, SchoolA);
+        await AddStudentAsync(db, StudentB, SchoolB);
+        await AddStudentAsync(db, StudentInTwoSchools, SchoolA, SchoolB);
+        // Teachers: two in school A, one in both schools, one whose roster entry is inactive.
+        await AddTeacherAsync(db, TeacherA, "Active", SchoolA);
+        await AddTeacherAsync(db, TeacherA2, "Active", SchoolA);
+        await AddTeacherAsync(db, TeacherInTwoSchools, "Active", SchoolA, SchoolB);
+        await AddTeacherAsync(db, TeacherInactive, "Inactive", SchoolA);
+        // School managers: one for approved school A, one for a school that is still pending approval.
+        db.Set<SchoolMembership>().AddRange(Manager(SchoolAdminA, SchoolA), Manager(SchoolAdminPending, SchoolPending));
+        await db.SaveChangesAsync();
+    }
+
+    private static School School(string name, Guid id, string status) => new()
+    {
+        Id = id, Name = name, NormalizedName = name.ToUpperInvariant(), Type = "Public", Location = "Amman", Contact = "contact", Status = status
+    };
+
+    private static SchoolMembership Manager(Guid userId, Guid schoolId) => new()
+    {
+        SchoolId = schoolId, UserId = userId, MembershipRole = "Manager", Status = "Active", JoinedAt = DateTime.UtcNow
+    };
+
+    private static async Task AddStudentAsync(OrbitIdentityContext db, Guid userId, params Guid[] schools)
+    {
+        var record = new StudentRecord { Id = Guid.NewGuid(), UserId = userId, FullName = "Student" };
+        db.Set<StudentRecord>().Add(record);
+        foreach (var schoolId in schools)
+            db.Set<SchoolStudent>().Add(new SchoolStudent
+            {
+                SchoolId = schoolId, StudentId = record.Id, StudentCode = "S" + userId.ToString("N")[..6],
+                NormalizedCode = "S" + userId.ToString("N")[..6], Status = "Enrolled"
+            });
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task AddTeacherAsync(OrbitIdentityContext db, Guid userId, string status, params Guid[] schools)
+    {
+        var record = new TeacherRecord { Id = Guid.NewGuid(), UserId = userId, FullName = "Teacher" };
+        db.Set<TeacherRecord>().Add(record);
+        foreach (var schoolId in schools)
+            db.Set<SchoolTeacher>().Add(new SchoolTeacher { SchoolId = schoolId, TeacherId = record.Id, Status = status });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Empties the AI tables so every check starts from a clean slate. Only ever runs on the verified isolated database.</summary>
+    public async Task ResetAiTablesAsync()
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
+        await db.Database.ExecuteSqlRawAsync("""
+            DELETE FROM ai.KnowledgeChunks; DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;
+            DELETE FROM ai.UsageLog; UPDATE ai.StoreRevision SET Revision = 0;
+            """);
+    }
+
+    // ---- principals exactly as the resolver produces them (lower-case Guid text) ------------------------------------
+    public AiPrincipal Student => new(StudentA.ToString(), AiRole.Student, SchoolA.ToString());
+    public AiPrincipal OtherSchoolStudent => new(StudentB.ToString(), AiRole.Student, SchoolB.ToString());
+    public AiPrincipal Teacher => new(TeacherA.ToString(), AiRole.Teacher, SchoolA.ToString());
+    public AiPrincipal OtherTeacher => new(TeacherA2.ToString(), AiRole.Teacher, SchoolA.ToString());
+    public AiPrincipal SchoolManager => new(SchoolAdminA.ToString(), AiRole.SchoolAdmin, SchoolA.ToString());
+    public AiPrincipal Admin => new(PlatformAdmin.ToString(), AiRole.PlatformAdmin);
+
+    /// <summary>A signed-in user as the web layer sees it: an id claim plus role claims.</summary>
+    public static ClaimsPrincipal SignedIn(Guid userId, params string[] roles)
+    {
+        var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, userId.ToString()) };
+        claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
+        return new ClaimsPrincipal(new ClaimsIdentity(claims, authenticationType: "Test"));
+    }
+}
