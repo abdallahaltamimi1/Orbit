@@ -4,6 +4,7 @@
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @inject IHtmlLocalizer<SchoolPagesResource> SP
+@inject IHtmlLocalizer<SharedResource> SR
 @model RecruitmentController.MeetingPage
 @{
     var school = User.IsInRole("School");
@@ -15,6 +16,7 @@
 {
     <div class="o-pagehead o-canvas-text">
         <div><h1>@T["Career.Meetings"]</h1><p class="o-lead">@SP["School.Recruit.MeetingsHint"]</p></div>
+        <a class="o-btn secondary" href="/meetings/learning">@SR["Meetings.Title"]</a>
         @if (Model.SchoolId.HasValue) { <a class="o-btn secondary" href="/schools/@Model.SchoolId/opportunities">@SP["School.Recruit.BackToVacancies"]</a> }
     </div>
     <form class="o-card o-toolbar" method="get" action="/meetings">
@@ -58,6 +60,7 @@
 else
 {
     <h1>@T["Career.Meetings"]</h1>
+    <p><a href="/meetings/learning">@SR["Meetings.Title"]</a></p>
     <h2>@T["Career.RecruitmentInterviews"]</h2>
     <form method="get" action="/meetings">
         @if (Model.SchoolId.HasValue) { <input name="SchoolId" type="hidden" value="@Model.SchoolId" /> }

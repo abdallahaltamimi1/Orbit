@@ -33,6 +33,7 @@ builder.Services.AddSingleton<SecurityMail>();
 builder.Services.AddSingleton<ISecurityMail>(services => services.GetRequiredService<SecurityMail>());
 builder.Services.AddHostedService<SecurityMail>(services => services.GetRequiredService<SecurityMail>());
 builder.Services.AddScoped<SchoolChannelAccess>();
+builder.Services.AddScoped<LearningMeetingAccess>();
 builder.Services.AddScoped<ExamGradeQueries>();
 builder.Services.AddScoped<AcademicMonitoringQueries>();
 builder.Services.AddScoped<StudentPromotionPlan>();

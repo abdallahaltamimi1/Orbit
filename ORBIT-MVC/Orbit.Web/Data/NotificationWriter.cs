@@ -22,6 +22,12 @@ public sealed class NotificationWriter(OrbitIdentityContext db, SchoolChannelAcc
         Write(recipients, role, "Academic", schoolId, $"school-announcement:{announcementId:N}",
             "نُشر إعلان جديد من مدرستك.", $"/school-announcements/{announcementId:D}", ct);
 
+    public Task LearningMeeting(LearningMeeting meeting, IQueryable<Guid> recipients, string role, CancellationToken ct) =>
+        Write(recipients, role, "Academic", meeting.SchoolId,
+            $"meeting:{meeting.Id:N}:{Convert.ToHexString(meeting.Version)}",
+            meeting.Status == "Cancelled" ? "أُلغي اجتماع تعليمي يخصّك." : "يوجد تحديث لاجتماع تعليمي يخصّك.",
+            $"/meetings/learning/{meeting.Id:D}", ct);
+
     public async Task Submission(EducationalAssignment assignment, AssignmentSubmission submission, CancellationToken ct)
     {
         var owner = await db.Set<EducationalChannel>().Where(channel => channel.Id == assignment.ChannelId)
@@ -79,7 +85,7 @@ public sealed class NotificationWriter(OrbitIdentityContext db, SchoolChannelAcc
     private static string AssignmentPath(EducationalAssignment assignment) =>
         $"/school-channels/{assignment.ChannelId:D}/assignments/{assignment.Id:D}";
 
-    private async Task Write(IQueryable<Guid> recipients, string role, string category, Guid school, string key,
+    private async Task Write(IQueryable<Guid> recipients, string role, string category, Guid? school, string key,
         string message, string destination, CancellationToken ct)
     {
         var transaction = db.Database.CurrentTransaction ?? throw new InvalidOperationException("Notifications require the domain transaction.");
@@ -104,7 +110,7 @@ public sealed class NotificationWriter(OrbitIdentityContext db, SchoolChannelAcc
             FROM Recipients r
             WHERE NOT EXISTS (SELECT 1 FROM dbo.Notifications n WHERE n.RecipientId=r.Id AND n.EventKey=@orbitKey)
             """;
-        Add(command, "@orbitSchool", school);
+        Add(command, "@orbitSchool", school is Guid id ? id : DBNull.Value);
         Add(command, "@orbitCategory", category);
         Add(command, "@orbitKey", key);
         Add(command, "@orbitMessage", message);

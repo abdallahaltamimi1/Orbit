@@ -68,7 +68,7 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
                 SELECT TOP (4) meeting.Id, meeting.Title, meeting.StartAt
                 FROM dbo.LearningMeetings meeting
                 JOIN dbo.Channels channel ON channel.Id = meeting.ChannelId AND channel.Status = 'Active'
-                WHERE meeting.OrganizerId = {user.Id} AND meeting.StartAt >= {now.UtcDateTime}
+                WHERE meeting.OrganizerId = {user.Id} AND meeting.Status = 'Scheduled' AND meeting.StartAt >= {now.UtcDateTime}
                 ORDER BY meeting.StartAt, meeting.Id
                 """).ToListAsync(ct);
         // Profile completeness from the stored teaching profile: bio, qualification, experience, subject and availability.

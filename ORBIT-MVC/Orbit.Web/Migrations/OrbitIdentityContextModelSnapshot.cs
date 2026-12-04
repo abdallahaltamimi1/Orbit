@@ -1876,6 +1876,92 @@ namespace Orbit.Web.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.LearningMeeting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("ChannelId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(3000)
+                        .HasColumnType("nvarchar(3000)");
+
+                    b.Property<DateTime>("EndAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExternalUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("OrganizerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("SchoolId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChannelId", "StartAt");
+
+                    b.HasIndex("OrganizerId", "StartAt");
+
+                    b.HasIndex("SchoolId", "StartAt");
+
+                    b.ToTable("LearningMeetings", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_LearningMeetings_Kind", "([Kind]='TeacherStudent' AND [ChannelId] IS NOT NULL) OR ([Kind]='Classroom' AND [SchoolId] IS NOT NULL AND [ChannelId] IS NOT NULL) OR ([Kind]='Staff' AND [SchoolId] IS NOT NULL AND [ChannelId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_LearningMeetings_Status", "[Status] IN ('Scheduled','Cancelled')");
+
+                            t.HasCheckConstraint("CK_LearningMeetings_Time", "[EndAt] > [StartAt] AND [EndAt] <= DATEADD(hour,24,[StartAt])");
+                        });
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.LessonPlan", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2285,6 +2371,21 @@ namespace Orbit.Web.Migrations
 
                             t.HasCheckConstraint("CK_LessonPlanTemplates_SessionCount", "[SessionCount] BETWEEN 1 AND 4");
                         });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.MeetingRecipient", b =>
+                {
+                    b.Property<Guid>("MeetingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("MeetingId", "UserId");
+
+                    b.HasIndex("UserId", "MeetingId");
+
+                    b.ToTable("MeetingRecipients", "dbo");
                 });
 
             modelBuilder.Entity("Orbit.Web.Data.MonitoringAudit", b =>
@@ -5500,6 +5601,25 @@ namespace Orbit.Web.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.LearningMeeting", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.EducationalChannel", null)
+                        .WithMany()
+                        .HasForeignKey("ChannelId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.School", null)
+                        .WithMany()
+                        .HasForeignKey("SchoolId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.LessonPlan", b =>
                 {
                     b.HasOne("Orbit.Web.Data.OrbitUser", null)
@@ -5549,6 +5669,21 @@ namespace Orbit.Web.Migrations
                     b.HasOne("Orbit.Web.Data.OrbitUser", null)
                         .WithMany()
                         .HasForeignKey("TeacherId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.MeetingRecipient", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.LearningMeeting", null)
+                        .WithMany()
+                        .HasForeignKey("MeetingId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });

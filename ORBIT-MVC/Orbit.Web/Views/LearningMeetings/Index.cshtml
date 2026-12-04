@@ -1,0 +1,40 @@
+@using Orbit.Web.Controllers
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> T
+@model LearningMeetingsController.MeetingIndex
+@{
+    Layout = "_OrbitWorkspaceLayout";
+    ViewData["Title"] = T["Meetings.Title"].Value;
+}
+<div class="o-pagehead"><div><h1>@T["Meetings.Title"]</h1><p class="o-lead">@T["Meetings.Intro"]</p></div>
+    @if (User.IsInRole("School") || User.IsInRole("Teacher")) { <a class="o-btn secondary" href="/meetings">@T["Meetings.Interviews"]</a> }
+</div>
+@if (Model.Options.Count > 0)
+{
+    <section class="o-card"><div class="o-toolbar"><h2>@T["Meetings.Schedule"]</h2><button type="button" class="o-btn" data-o-open="#meeting-create">@T["Meetings.Create"]</button></div></section>
+    <dialog id="meeting-create" class="o-modal lg" aria-labelledby="meeting-create-title"><form method="post" action="/meetings/learning">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="meeting-create-title">@T["Meetings.Create"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["Meetings.Close"]">×</button></div>
+        <div class="o-modal-b o-formgrid">
+            <label>@T["Meetings.Audience"] <select name="scope" id="meeting-scope" required>
+                @foreach (var option in Model.Options) { <option value="@option.Kind|@option.SchoolId|@option.ChannelId">@option.Name · @T[$"Meetings.Kind.{option.Kind}"]</option> }
+            </select></label>
+            <input type="hidden" name="Kind" id="meeting-kind" /><input type="hidden" name="SchoolId" id="meeting-school" /><input type="hidden" name="ChannelId" id="meeting-channel" />
+            <label>@T["Meetings.Name"] <input name="Title" maxlength="150" required /></label>
+            <label>@T["Meetings.Subject"] <input name="Subject" maxlength="100" required /></label>
+            <label>@T["Meetings.Description"] <textarea name="Description" maxlength="3000" required></textarea></label>
+            <label>@T["Meetings.Start"] <input type="datetime-local" name="Start" required /></label>
+            <label>@T["Meetings.Duration"] <input type="number" name="DurationMinutes" min="15" max="1440" value="60" required /></label>
+            <label>@T["Meetings.Link"] <input type="url" name="ExternalUrl" maxlength="1000" pattern="https://(meet\.google\.com|([a-zA-Z0-9-]+\.)?zoom\.us)/.*" required /></label>
+        </div><div class="o-modal-f"><button type="button" class="o-btn secondary" data-o-close>@T["Meetings.Close"]</button><button class="o-btn" type="submit">@T["Meetings.Save"]</button></div>
+    </form></dialog>
+}
+<section class="o-card"><h2>@T["Meetings.All"]</h2>
+    @if (Model.Items.Count == 0) { <p>@T["Meetings.Empty"]</p> }
+    else { <div class="o-tablewrap"><table class="o-table"><thead><tr><th>@T["Meetings.Name"]</th><th>@T["Meetings.Audience"]</th><th>@T["Meetings.Start"]</th><th>@T["Meetings.Status"]</th><th></th></tr></thead><tbody>
+    @foreach (var item in Model.Items) { var state = item.Status == "Cancelled" ? "Cancelled" : item.StartAt > DateTime.UtcNow ? "Upcoming" : item.EndAt > DateTime.UtcNow ? "Live" : "Past";
+        <tr><td><bdi>@item.Title</bdi></td><td>@T[$"Meetings.Kind.{item.Kind}"]</td><td><time datetime="@item.StartAt.ToString("O")" dir="ltr">@TimeZoneInfo.ConvertTimeFromUtc(item.StartAt, TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")).ToString("yyyy-MM-dd HH:mm")</time></td><td>@T[$"Meetings.State.{state}"]</td><td><a class="o-btn soft sm" href="/meetings/learning/@item.Id">@T["Meetings.Open"]</a></td></tr>
+    }</tbody></table></div> }
+</section>
+<script src="/shared/orbit-ui.js" defer></script>
+<script>document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementById('meeting-scope');if(!s)return;const sync=()=>{const p=s.value.split('|');document.getElementById('meeting-kind').value=p[0]||'';document.getElementById('meeting-school').value=p[1]||'';document.getElementById('meeting-channel').value=p[2]||''};s.addEventListener('change',sync);sync()})</script>

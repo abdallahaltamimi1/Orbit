@@ -96,7 +96,7 @@ public sealed class StudentController(OrbitIdentityContext db, UserManager<Orbit
                 JOIN dbo.Channels channel ON channel.Id = meeting.ChannelId
                 JOIN dbo.ChannelMemberships membership ON membership.ChannelId = channel.Id AND membership.UserId = {user.Id}
                     AND membership.Status = 'Active' AND membership.LeftAt IS NULL AND membership.JoinedAt <= {now}
-                WHERE channel.Kind = 'Independent' AND channel.Status = 'Active' AND meeting.StartAt >= {now}
+                WHERE channel.Kind = 'Independent' AND channel.Status = 'Active' AND meeting.Status = 'Scheduled' AND meeting.StartAt >= {now}
                 ORDER BY meeting.StartAt, meeting.Id
                 """).ToListAsync(ct);
         }

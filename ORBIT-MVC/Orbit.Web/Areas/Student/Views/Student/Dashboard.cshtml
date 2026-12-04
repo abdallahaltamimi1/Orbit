@@ -103,7 +103,7 @@
                 <span>@L["Student.Dashboard.QuizAttemptsInline"] @Model.QuizAttempts</span>
                 @if (nextMeeting is not null)
                 {
-                    <span>@L["Student.Home.NextMeeting"]: <a href="/meetings/meeting.html?id=@nextMeeting.Id">@nextMeeting.Title</a> · <time datetime="@nextMeeting.StartAt.ToString("O")">@nextMeeting.StartAt.ToString("yyyy-MM-dd HH:mm")</time></span>
+                    <span>@L["Student.Home.NextMeeting"]: <a href="/meetings/learning/@nextMeeting.Id">@nextMeeting.Title</a> · <time datetime="@nextMeeting.StartAt.ToString("O")">@nextMeeting.StartAt.ToString("yyyy-MM-dd HH:mm")</time></span>
                 }
             </div>
 

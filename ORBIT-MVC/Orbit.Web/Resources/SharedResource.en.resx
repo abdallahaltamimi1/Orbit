@@ -135,4 +135,39 @@
   <data name="Nav.AdminProfile" xml:space="preserve"><value>Account</value></data>
   <data name="Assignment.InvalidDecimal" xml:space="preserve"><value>Enter a valid numeric score.</value></data>
   <data name="Nav.SchoolAnnouncements" xml:space="preserve"><value>School announcements</value></data>
+  <data name="Meetings.Title" xml:space="preserve"><value>Learning meetings</value></data>
+  <data name="Meetings.Intro" xml:space="preserve"><value>Authorized teacher, student, and school meetings.</value></data>
+  <data name="Meetings.Interviews" xml:space="preserve"><value>Recruitment interviews</value></data>
+  <data name="Meetings.Schedule" xml:space="preserve"><value>Schedule a meeting</value></data>
+  <data name="Meetings.Create" xml:space="preserve"><value>New meeting</value></data>
+  <data name="Meetings.Edit" xml:space="preserve"><value>Edit meeting</value></data>
+  <data name="Meetings.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Meetings.Audience" xml:space="preserve"><value>Participants</value></data>
+  <data name="Meetings.Kind.TeacherStudent" xml:space="preserve"><value>Teacher and students</value></data>
+  <data name="Meetings.Kind.Classroom" xml:space="preserve"><value>Classroom</value></data>
+  <data name="Meetings.Kind.Staff" xml:space="preserve"><value>School staff</value></data>
+  <data name="Meetings.Name" xml:space="preserve"><value>Title</value></data>
+  <data name="Meetings.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Meetings.Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Meetings.Start" xml:space="preserve"><value>Start time, Amman</value></data>
+  <data name="Meetings.Duration" xml:space="preserve"><value>Duration in minutes</value></data>
+  <data name="Meetings.Link" xml:space="preserve"><value>Google Meet or Zoom link</value></data>
+  <data name="Meetings.Save" xml:space="preserve"><value>Save meeting</value></data>
+  <data name="Meetings.All" xml:space="preserve"><value>My meetings</value></data>
+  <data name="Meetings.Empty" xml:space="preserve"><value>No meetings yet.</value></data>
+  <data name="Meetings.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Meetings.State.Upcoming" xml:space="preserve"><value>Upcoming</value></data>
+  <data name="Meetings.State.Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Meetings.State.Past" xml:space="preserve"><value>Past</value></data>
+  <data name="Meetings.State.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Meetings.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Meetings.Back" xml:space="preserve"><value>Back to meetings</value></data>
+  <data name="Meetings.Join" xml:space="preserve"><value>Join meeting</value></data>
+  <data name="Meetings.Manage" xml:space="preserve"><value>Manage meeting</value></data>
+  <data name="Meetings.ConfirmCancel" xml:space="preserve"><value>Cancel this meeting?</value></data>
+  <data name="Meetings.Cancel" xml:space="preserve"><value>Cancel meeting</value></data>
+  <data name="Meetings.InvalidInput" xml:space="preserve"><value>Check the meeting details, link, and time.</value></data>
+  <data name="Meetings.AudienceLimit" xml:space="preserve"><value>The audience exceeds the allowed limit.</value></data>
+  <data name="Meetings.InvalidAudience" xml:space="preserve"><value>Invalid meeting participants.</value></data>
+  <data name="Meetings.Changed" xml:space="preserve"><value>Meeting changed; reload the page.</value></data>
 </root>
