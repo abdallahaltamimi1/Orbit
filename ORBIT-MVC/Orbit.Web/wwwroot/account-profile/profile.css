@@ -1,0 +1,120 @@
+/* Account and profile page — design-system layout (orbit-tokens.css / orbit-components.css); no !important. */
+.pf-page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-s-5);
+  max-width: 880px;
+  margin-inline: auto;
+  padding: var(--ds-s-4) clamp(16px, 3vw, 32px) var(--ds-s-12);
+  font-family: var(--ds-font-body);
+  color: var(--ds-ink);
+}
+.pf-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-s-4);
+}
+.pf-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
+  font: 600 var(--ds-fs-2xl) / 1 var(--ds-font-body);
+}
+.pf-head h1 {
+  margin: 0 0 var(--ds-s-1);
+  font: 600 var(--ds-fs-2xl) / 1.35 var(--ds-font-display);
+  color: var(--ds-ink);
+}
+.pf-eyebrow {
+  display: block;
+  color: var(--ds-muted);
+  font-size: var(--ds-fs-xs);
+}
+.pf-page h2 {
+  margin: 0 0 var(--ds-s-3);
+  font: 600 var(--ds-fs-md) / 1.4 var(--ds-font-body);
+  color: var(--ds-ink);
+}
+.pf-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--ds-s-3);
+}
+.pf-link {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: var(--ds-s-3) var(--ds-s-4);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-md);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.pf-link:hover {
+  background: var(--ds-surface-2);
+  border-color: var(--ds-border-strong);
+}
+.pf-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-s-2) var(--ds-s-4);
+}
+.pf-page a {
+  color: var(--ds-primary-soft-ink);
+}
+.pf-page a.pf-link {
+  color: var(--ds-ink);
+}
+.pf-school + .pf-school {
+  margin-block-start: var(--ds-s-4);
+  padding-block-start: var(--ds-s-4);
+  border-block-start: 1px solid var(--ds-border);
+}
+.pf-school strong {
+  display: block;
+  margin-block-end: var(--ds-s-2);
+}
+.pf-settings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-settings li {
+  border-block-end: 1px solid var(--ds-border);
+}
+.pf-settings li:last-child {
+  border-block-end: 0;
+}
+.pf-settings a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.pf-settings a:hover {
+  text-decoration: underline;
+}
+.pf-page :is(a, button):focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+.pf-fallback {
+  display: flex;
+  align-items: center;
+  padding: var(--ds-s-4) clamp(16px, 3vw, 32px);
+  border-block-end: 1px solid var(--ds-border);
+  background: var(--ds-surface);
+}
+.pf-fallback a {
+  color: var(--ds-ink);
+  font-weight: 600;
+  text-decoration: none;
+}

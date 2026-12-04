@@ -3,82 +3,77 @@
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<WorkspaceResource> L
 @{
-    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
+    Layout = "~/Views/Account/_ProfileLayout.cshtml";
     ViewData["Title"] = L["Profile.Title"].Value;
-    ViewData["Page"] = "account-profile";
     var roleKey = User.IsInRole("Admin") ? "Admin" : User.IsInRole("School") ? "School" : User.IsInRole("Teacher") ? "Teacher" : "Student";
     var name = Model.DisplayName.Trim();
     var initial = name.Length == 0 ? "O" : System.Globalization.StringInfo.GetNextTextElement(name);
 }
-<div class="wp-page">
-    <section class="wp-hero" aria-labelledby="profile-name">
-        <span class="wp-hero-eyebrow">@L["Profile.Eyebrow"]</span>
-        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-            <span class="wp-avatar" aria-hidden="true" style="background:#fff;color:#047857">@initial</span>
-            <div>
-                <h1 id="profile-name"><bdi>@Model.DisplayName</bdi></h1>
-                <span class="wp-chip" style="background:rgb(255 255 255 / 20%);color:#fff">@L["Profile.Role." + roleKey]</span>
+<section class="o-card pf-head o-canvas-text" aria-labelledby="profile-name">
+    <span class="pf-avatar" aria-hidden="true">@initial</span>
+    <div>
+        <span class="pf-eyebrow">@L["Profile.Eyebrow"]</span>
+        <h1 id="profile-name"><bdi>@Model.DisplayName</bdi></h1>
+        <span class="o-badge brand">@L["Profile.Role." + roleKey]</span>
+    </div>
+</section>
+
+<section class="o-card" aria-labelledby="profile-shortcuts">
+    <h2 id="profile-shortcuts">@L["Profile.Shortcuts"]</h2>
+    <div class="pf-shortcuts">
+        @if (User.IsInRole("Student"))
+        {
+            <a class="pf-link" href="/student-dashboard/student-dashboard.html">@L["Profile.StudentDashboard"]</a>
+            <a class="pf-link" href="/school-tour/school-tour.html">@L["Profile.SchoolTour"]</a>
+        }
+        @if (User.IsInRole("Teacher"))
+        {
+            <a class="pf-link" href="/teacher-dashboard/teacher-dashboard.html">@L["Profile.TeacherDashboard"]</a>
+            <a class="pf-link" href="/account/teacher-invitations">@L["Profile.TeacherInvitations"]</a>
+            <a class="pf-link" href="/subscriptions/teacher">@L["Profile.MyPlan"]</a>
+        }
+        @if (User.IsInRole("School")) { <a class="pf-link" href="/school-dashboard/school-dashboard.html">@L["Profile.SchoolDashboard"]</a> }
+        @if (User.IsInRole("Admin")) { <a class="pf-link" href="/admin">@L["Profile.AdminConsole"]</a> }
+    </div>
+</section>
+
+@if (Model.Schools.Count > 0)
+{
+    <section class="o-card" aria-labelledby="profile-schools">
+        <h2 id="profile-schools">@L["Profile.Schools"]</h2>
+        @foreach (var school in Model.Schools)
+        {
+            <div class="pf-school">
+                <strong><bdi>@school.Name</bdi></strong>
+                @if (school.Status == "Approved" && school.MembershipStatus == "Active")
+                {
+                    <div class="pf-links">
+                        <a href="/schools/@school.Id/academic-years">@L["Profile.AcademicYears"]</a>
+                        <a href="/schools/@school.Id/subjects">@L["Profile.Subjects"]</a>
+                        <a href="/schools/@school.Id/subscription">@L["Profile.SchoolPlan"]</a>
+                    </div>
+                }
+                else
+                {
+                    <p class="o-small o-muted" style="margin:0">@L[school.Status == "Pending" ? "Profile.SchoolPending" : "Profile.SchoolNoAccess"]</p>
+                }
             </div>
-        </div>
+        }
     </section>
+}
 
-    <section class="wp-panel" style="margin-block-start:18px" aria-labelledby="profile-shortcuts">
-        <div class="wp-section-head"><h2 id="profile-shortcuts">@L["Profile.Shortcuts"]</h2></div>
-        <div class="wp-grid">
-            @if (User.IsInRole("Student"))
-            {
-                <a class="wp-card" href="/student-dashboard/student-dashboard.html"><h3>@L["Profile.StudentDashboard"]</h3></a>
-                <a class="wp-card" href="/school-tour/school-tour.html"><h3>@L["Profile.SchoolTour"]</h3></a>
-            }
-            @if (User.IsInRole("Teacher"))
-            {
-                <a class="wp-card" href="/teacher-dashboard/teacher-dashboard.html"><h3>@L["Profile.TeacherDashboard"]</h3></a>
-                <a class="wp-card" href="/account/teacher-invitations"><h3>@L["Profile.TeacherInvitations"]</h3></a>
-                <a class="wp-card" href="/subscriptions/teacher"><h3>@L["Profile.MyPlan"]</h3></a>
-            }
-            @if (User.IsInRole("School")) { <a class="wp-card" href="/school-dashboard/school-dashboard.html"><h3>@L["Profile.SchoolDashboard"]</h3></a> }
-            @if (User.IsInRole("Admin")) { <a class="wp-card" href="/admin"><h3>@L["Profile.AdminConsole"]</h3></a> }
-        </div>
-    </section>
-
-    @if (Model.Schools.Count > 0)
-    {
-        <section class="wp-panel" aria-labelledby="profile-schools">
-            <div class="wp-section-head"><h2 id="profile-schools">@L["Profile.Schools"]</h2></div>
-            @foreach (var school in Model.Schools)
-            {
-                <dl class="wp-field" style="margin:0">
-                    <dt><bdi>@school.Name</bdi></dt>
-                    @if (school.Status == "Approved" && school.MembershipStatus == "Active")
-                    {
-                        <dd class="wp-tabs" style="margin:0">
-                            <a href="/schools/@school.Id/academic-years">@L["Profile.AcademicYears"]</a>
-                            <a href="/schools/@school.Id/subjects">@L["Profile.Subjects"]</a>
-                            <a href="/schools/@school.Id/subscription">@L["Profile.SchoolPlan"]</a>
-                        </dd>
-                    }
-                    else
-                    {
-                        <dd>@L[school.Status == "Pending" ? "Profile.SchoolPending" : "Profile.SchoolNoAccess"]</dd>
-                    }
-                </dl>
-            }
-        </section>
-    }
-
-    <section class="wp-panel" aria-labelledby="profile-settings">
-        <div class="wp-section-head"><h2 id="profile-settings">@L["Profile.Settings"]</h2></div>
-        <ul class="wp-list">
-            @if (!User.IsInRole("Admin")) { <li><a href="/account/edit">@L["Profile.EditProfile"]</a></li> }
-            @if (User.IsInRole("Teacher")) { <li><a href="/account/teaching-profile">@L["Profile.TeachingProfile"]</a></li> }
-            <li><a href="/account/change-password">@L["Profile.ChangePassword"]</a></li>
-            <li><a href="/account/change-email">@L["Profile.ChangeEmail"]</a></li>
-            <li><a href="/account/notification-preferences">@L["Profile.Notifications"]</a></li>
-            @if (!User.IsInRole("Admin")) { <li><a href="/settings/settings.html">@L["Profile.AppSettings"]</a></li> }
-        </ul>
-        <form action="/logout" method="post" style="margin-block-start:14px">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="wp-btn soft">@L["Profile.Logout"]</button>
-        </form>
-    </section>
-</div>
+<section class="o-card" aria-labelledby="profile-settings">
+    <h2 id="profile-settings">@L["Profile.Settings"]</h2>
+    <ul class="pf-settings">
+        @if (!User.IsInRole("Admin")) { <li><a href="/account/edit">@L["Profile.EditProfile"]</a></li> }
+        @if (User.IsInRole("Teacher")) { <li><a href="/account/teaching-profile">@L["Profile.TeachingProfile"]</a></li> }
+        <li><a href="/account/change-password">@L["Profile.ChangePassword"]</a></li>
+        <li><a href="/account/change-email">@L["Profile.ChangeEmail"]</a></li>
+        <li><a href="/account/notification-preferences">@L["Profile.Notifications"]</a></li>
+        @if (!User.IsInRole("Admin")) { <li><a href="/settings/settings.html">@L["Profile.AppSettings"]</a></li> }
+    </ul>
+    <form action="/logout" method="post" style="margin-block-start:var(--ds-s-4)">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="o-btn secondary">@L["Profile.Logout"]</button>
+    </form>
+</section>

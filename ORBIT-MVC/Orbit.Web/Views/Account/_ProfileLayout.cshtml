@@ -1,0 +1,27 @@
+@* Account and profile page frame: the shared workspace shell and design system (all signed-in roles). *@
+@{
+    Layout = "_OrbitLayout";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas\"";
+    ViewData["Shell"] = "full";
+    ViewData["AssetBase"] = "/account-profile/account-profile.html";
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT · @ViewData["Title"]</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/orbit-components.css" />
+    <link rel="stylesheet" href="/account-profile/profile.css" />
+}
+<div id="orbit-page" class="orbit-content">
+    @* Accounts without the workspace shell (the platform Admin) get a plain header with the way back to their console. *@
+    @if (!WorkspaceShell.Active(User, Context))
+    {
+        <header class="pf-fallback"><a href="@(User.IsInRole("Admin") ? "/admin" : "/")" dir="ltr">◉ ORBIT</a></header>
+    }
+    <main id="main-content" class="pf-page">
+        @RenderBody()
+    </main>
+</div>
