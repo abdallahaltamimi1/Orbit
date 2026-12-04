@@ -1,3 +1,4 @@
+using Orbit.Web.Ai;
 using Orbit.Web.Data;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
@@ -42,6 +43,8 @@ builder.Services.AddOptions<SubmissionUploadLimits>().BindConfiguration("Orbit:S
     .Validate(limits => limits.FileCount is >= 1 and <= 10 && limits.FileBytes > 0 &&
         limits.FileBytes <= limits.TotalBytes && limits.TotalBytes < limits.RequestBytes && limits.RequestBytes <= SubmissionUploadLimits.MaxRequestBytes)
     .ValidateOnStart();
+// AI engine (Phase 5.2.1/5.2.2). Registration only: nothing is exposed until "Orbit:Ai:Enabled" is true AND a workflow uses it.
+builder.Services.AddOrbitAiIntegration(builder.Configuration);
 builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
 builder.Services.AddRateLimiter(options =>
 {

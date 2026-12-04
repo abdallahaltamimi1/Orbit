@@ -47,6 +47,8 @@ public sealed class OrbitIdentityContext(DbContextOptions<OrbitIdentityContext> 
             throw new InvalidOperationException("Audit history is append-only.");
         if (ChangeTracker.Entries<AdminAccountAudit>().Any(row => row.State is EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("Admin account audit history is append-only.");
+        if (ChangeTracker.Entries<AiUsageRecord>().Any(row => row.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("AI usage history is append-only.");
         if (ChangeTracker.Entries<AdminModerationAudit>().Any(row => row.State is EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("Admin moderation audit history is append-only.");
         if (ChangeTracker.Entries<SubscriptionAdminAudit>().Any(row => row.State is EntityState.Modified or EntityState.Deleted) ||
@@ -97,6 +99,7 @@ public sealed class OrbitIdentityContext(DbContextOptions<OrbitIdentityContext> 
         StudentLearningConfiguration.Configure(builder);
         SchoolAnnouncementConfiguration.Configure(builder);
         LearningMeetingConfiguration.Configure(builder);
+        AiStorageConfiguration.Configure(builder);
         builder.Entity<OrbitUser>(user =>
         {
             user.Property(x => x.DisplayName).HasMaxLength(160).IsRequired();
