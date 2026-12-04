@@ -28,3 +28,30 @@
 ## Approval gates
 
 - Obtain approval for the unified design before implementation; for each focused integration; for migrations or live database changes; for the AI source/model/capacity choices; and for release. Preserve existing checkouts and Git history.
+
+## Mandatory code quality: beginner-friendly development
+
+ORBIT is both a real educational product and a learning project for its owner, who is developing his software engineering skills. These rules apply permanently to all developers and AI coding agents (Codex and Claude).
+
+- Write clean, simple, readable and maintainable code.
+- Prefer straightforward solutions over unnecessary complexity.
+- Use meaningful variable, method, class and file names.
+- Keep methods small and focused on a single responsibility.
+- Add clear English comments explaining important business logic and why decisions were made.
+- Avoid unnecessary abstractions, advanced syntax, nested conditions and overengineering.
+- Apply OOP, SOLID and Design Patterns only where they provide genuine value.
+- Reuse existing services and components instead of duplicating code.
+- Explain complex logic using simple examples when necessary.
+- Document important architectural decisions and how components communicate.
+- Never sacrifice security, performance, data integrity or correctness for simplicity.
+- Do not perform unrelated refactoring of existing code during integration.
+
+### Beginner-friendly explanation after each phase
+
+After completing each phase, provide an explanation written for a beginner that covers:
+
+1. What was implemented?
+2. Why was it implemented this way?
+3. Which files should the project owner study?
+4. How does the request flow from the frontend to the backend and database?
+5. Which programming concepts and design patterns were used, and why?
