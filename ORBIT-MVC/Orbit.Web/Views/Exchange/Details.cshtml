@@ -1,30 +1,51 @@
 @model Orbit.Web.Controllers.ExchangeController.ExchangeDetail
-@{ Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml"; ViewData["Title"] = Model.Listing.Title; ViewData["Page"] = "exchange"; var x = Model.Listing; var mine = x.OwnerId == Model.ActorId; }
-@section WorkspaceHead { <link rel="stylesheet" href="/exchange/exchange.css" /> }
-<p><a href="/exchange">التبادل</a></p>
-<article class="card"><span class="pill">@(x.Type == "sale" ? "للبيع" : "للإعارة")</span><h1>@x.Title</h1>
-    @foreach (var image in Model.Images) { <img class="book-photo" src="/exchange/@x.Id/images/@image.Id" alt="صورة @x.Title" /> }
-    <p>@x.Category · @x.Condition</p><p>@x.Description</p><p>@x.Location · @x.Quantity نسخ</p>
-    <p><strong>@(x.Type == "sale" ? $"{x.Price:0.00} دينار للنسخة" : $"{x.LoanDays} يوم · {x.ReturnTerms}")</strong></p>
-    <p>المتاح: @Math.Max(0, x.Quantity - Model.Accepted)</p><h2>@Model.Owner</h2><p>وسيلة التواصل: @x.Contact</p>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
+@functions {
+    string StatusLabel(string status) => L["Status." + status].IsResourceNotFound ? status : L["Status." + status].Value;
+    string Category(string value) => value switch { "book" => L["Exchange.Book"].Value, "tool" => L["Exchange.Tool"].Value, "equipment" => L["Exchange.Equipment"].Value, _ => value };
+    string Condition(string value) => value switch { "new" => L["Exchange.CondNew"].Value, "good" => L["Exchange.CondGood"].Value, "used" => L["Exchange.CondUsed"].Value, _ => value };
+}
+@{
+    Layout = "~/Views/Exchange/_ExchangeLayout.cshtml";
+    ViewData["Title"] = Model.Listing.Title;
+    var x = Model.Listing; var mine = x.OwnerId == Model.ActorId;
+}
+<p class="o-small"><a href="/exchange">← @L["Exchange.Title"]</a></p>
+<article class="o-card ex-detail">
+    <div class="o-row"><span class="o-badge @(x.Type == "sale" ? "gold" : "brand")">@L[x.Type == "sale" ? "Exchange.Sale" : "Exchange.Lend"]</span></div>
+    <h1>@x.Title</h1>
+    @foreach (var image in Model.Images) { <img class="book-photo" src="/exchange/@x.Id/images/@image.Id" alt="@L["Exchange.PhotoAlt", x.Title]" /> }
+    <p class="o-muted">@Category(x.Category) · @Condition(x.Condition)</p>
+    <p>@x.Description</p>
+    <p class="o-small o-muted">@x.Location · @L["Exchange.Copies", x.Quantity]</p>
+    <p><strong>@if (x.Type == "sale") { @L["Exchange.PricePerCopy", $"{x.Price:0.00}"] } else { @L["Exchange.LoanTerms", x.LoanDays ?? 0, x.ReturnTerms ?? ""] }</strong></p>
+    <p class="o-small">@L["Exchange.Available", Math.Max(0, x.Quantity - Model.Accepted)]</p>
+    <h2 class="ex-h2">@Model.Owner</h2>
+    <p class="o-small">@L["Exchange.ContactMethod", x.Contact]</p>
     @if (mine)
     {
-        <a class="btn" href="/exchange/@x.Id/edit">تعديل</a>
-        <form method="post" action="/exchange/@x.Id/delete" onsubmit="return confirm('تحذف الإعلان؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(x.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">حذف</button></form>
+        <div class="o-row">
+            <a class="o-btn" href="/exchange/@x.Id/edit">@L["Exchange.Edit"]</a>
+            <form method="post" action="/exchange/@x.Id/delete" onsubmit="return confirm('@L["Exchange.DeleteConfirm"]')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(x.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="o-btn danger">@L["Exchange.Delete"]</button></form>
+        </div>
     }
 </article>
-@if (TempData["ExchangeSuccess"] is string success) { <p role="status">@success</p> }
+@if (TempData["ExchangeSuccess"] is string success) { <div class="o-alert success" role="status">@success</div> }
 @if (!mine)
 {
-    @if (Model.RequestStatus is not null) { <p class="card" role="status">طلبك محفوظ. الحالة: @Model.RequestStatus</p> }
-    else if (Model.Accepted >= x.Quantity) { <p class="card" role="status">لم يعد الإعلان متاحًا.</p> }
+    @if (Model.RequestStatus is not null) { <div class="o-alert info" role="status">@L["Exchange.RequestSaved", StatusLabel(Model.RequestStatus)]</div> }
+    else if (Model.Accepted >= x.Quantity) { <div class="o-alert warning" role="status">@L["Exchange.NoLongerAvailable"]</div> }
     else
     {
-        <form class="card" method="post" action="/exchange/@x.Id/requests">@Html.AntiForgeryToken()<h2>@(x.Type == "sale" ? "طلب شراء" : "طلب استعارة")</h2>
-            <label>وسيلة التواصل معك <input name="contact" maxlength="200" required /></label>
-            <label>رسالتك <textarea name="message" maxlength="1000" required></textarea></label>
-            <label><input type="checkbox" name="consent" value="true" required /> أوافق على مشاركة اسمي وتواصلي مع صاحب الإعلان</label>
-            <button class="btn">إرسال الطلب</button><p>تواصل مع صاحب الإعلان للاتفاق على الاستلام. لا تُرسل رسالة خارجية.</p>
+        <form class="o-card o-stack" method="post" action="/exchange/@x.Id/requests">@Html.AntiForgeryToken()
+            <h2 class="ex-h2">@L[x.Type == "sale" ? "Exchange.RequestBuy" : "Exchange.RequestBorrow"]</h2>
+            <div class="o-field"><label class="o-label" for="ex-contact">@L["Exchange.YourContact"]</label><input class="o-input" id="ex-contact" name="contact" maxlength="200" required /></div>
+            <div class="o-field"><label class="o-label" for="ex-message">@L["Exchange.YourMessage"]</label><textarea class="o-textarea" id="ex-message" name="message" maxlength="1000" required></textarea></div>
+            <label class="o-check"><input type="checkbox" name="consent" value="true" required /> @L["Exchange.Consent"]</label>
+            <div><button class="o-btn">@L["Exchange.SendRequest"]</button></div>
+            <p class="o-small o-muted">@L["Exchange.RequestHint"]</p>
         </form>
     }
 }

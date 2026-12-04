@@ -1,0 +1,22 @@
+@* Book Exchange page frame: the shared student shell and design system. Student-owned, independent of the Teacher workspace layout. *@
+@{
+    Layout = "_OrbitLayout";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas\"";
+    ViewData["Shell"] = "full";
+    ViewData["AssetBase"] = "/exchange";
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ORBIT · @ViewData["Title"]</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/orbit-components.css" />
+    <link rel="stylesheet" href="/exchange/exchange.css" />
+}
+<div id="orbit-page" class="orbit-content">
+    <main id="main-content" class="ex-page">
+        @RenderBody()
+    </main>
+</div>

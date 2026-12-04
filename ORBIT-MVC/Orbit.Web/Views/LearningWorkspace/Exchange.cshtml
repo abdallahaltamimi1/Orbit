@@ -1,13 +1,13 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
 @{
-    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
-    ViewData["Title"] = "تبادل الكتب";
-    ViewData["Page"] = "exchange";
+    // Shown when the Book Exchange service is not available (its tables are not ready).
+    Layout = "~/Views/Exchange/_ExchangeLayout.cshtml";
+    ViewData["Title"] = L["Exchange.Title"].Value;
 }
-@section WorkspaceHead {
-    <link rel="stylesheet" href="/exchange/exchange.css" />
-}
-<section class="hero">
-    <h1>كتبك إلها رحلة ثانية</h1>
-    <p role="status">خدمة تبادل الكتب غير متاحة حاليًا.</p>
-    <a class="btn soft" href="/student-dashboard/student-dashboard.html">العودة إلى لوحة الطالب</a>
-</section>
+<div class="o-state">
+    <h1>@L["Exchange.HeroTitle"]</h1>
+    <p class="o-muted" role="status">@L["Exchange.Unavailable"]</p>
+    <a class="o-btn secondary" href="/student-dashboard/student-dashboard.html">@L["Exchange.BackToDashboard"]</a>
+</div>

@@ -1,23 +1,29 @@
 @model Orbit.Web.Controllers.ExchangeController.ExchangeFormPage
-@{ Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml"; ViewData["Title"] = Model.Id is null ? "إعلان جديد" : "تعديل الإعلان"; ViewData["Page"] = "exchange"; var x = Model.Input; }
-@section WorkspaceHead { <link rel="stylesheet" href="/exchange/exchange.css" /> }
-<p><a href="/exchange">التبادل</a></p>
-<form class="card" method="post" action="@(Model.Id is null ? "/exchange" : $"/exchange/{Model.Id}/edit")" enctype="multipart/form-data">
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
+@{
+    Layout = "~/Views/Exchange/_ExchangeLayout.cshtml";
+    ViewData["Title"] = L[Model.Id is null ? "Exchange.NewListing" : "Exchange.EditListing"].Value;
+    var x = Model.Input;
+}
+<p class="o-small"><a href="/exchange">← @L["Exchange.Title"]</a></p>
+<form class="o-card o-stack ex-form" method="post" action="@(Model.Id is null ? "/exchange" : $"/exchange/{Model.Id}/edit")" enctype="multipart/form-data">
     @Html.AntiForgeryToken()<h1>@ViewData["Title"]</h1><input type="hidden" name="version" value="@x.Version" />
-    <label>المدرسة <select name="schoolId" required>@foreach (var school in Model.Schools) { <option value="@school.Id" selected="@(school.Id == x.SchoolId)">@school.Name</option> }</select></label>
-    <label>النوع <select name="type" id="listing-type"><option value="sale" selected="@(x.Type == "sale")">بيع</option><option value="lend" selected="@(x.Type == "lend")">إعارة</option></select></label>
-    <label>اسم الكتاب أو الأداة <input name="title" value="@x.Title" maxlength="150" required /></label>
-    <label>الفئة <select name="category"><option value="book" selected="@(x.Category == "book")">كتاب</option><option value="tool" selected="@(x.Category == "tool")">أداة تعليمية</option><option value="equipment" selected="@(x.Category == "equipment")">معدات</option></select></label>
-    <label>الحالة <select name="condition"><option value="new" selected="@(x.Condition == "new")">جديد</option><option value="good" selected="@(x.Condition == "good")">جيد</option><option value="used" selected="@(x.Condition == "used")">مستعمل</option></select></label>
-    <label>الوصف <textarea name="description" maxlength="2000" required>@x.Description</textarea></label>
-    <label>الموقع <input name="location" value="@x.Location" maxlength="200" required /></label>
-    <label>الكمية <input name="quantity" type="number" min="1" max="100" value="@x.Quantity" required /></label>
-    <div id="sale-fields"><label>سعر النسخة بالدينار <input name="price" type="number" min="0" max="10000" step="0.01" value="@x.Price" /></label></div>
-    <div id="lend-fields"><label>مدة الإعارة بالأيام <input name="loanDays" type="number" min="1" max="365" value="@(x.LoanDays ?? 7)" /></label><label>شروط الإرجاع <textarea name="returnTerms" maxlength="1000">@x.ReturnTerms</textarea></label></div>
-    <label>وسيلة التواصل (تظهر لطلاب المدرسة) <input name="contact" value="@x.Contact" maxlength="200" required /></label>
-    <label>حتى 3 صور، 5 MB للصورة <input type="file" name="images" accept="image/png,image/jpeg,image/webp" multiple /></label>
-    @if (Model.Id is not null) { <label><input type="checkbox" name="removeImages" value="true" /> حذف الصور السابقة</label> }
-    <button class="btn">احفظ الإعلان</button>
+    <div class="o-field"><label class="o-label" for="ex-school">@L["Exchange.School"]</label><select class="o-select" id="ex-school" name="schoolId" required>@foreach (var school in Model.Schools) { <option value="@school.Id" selected="@(school.Id == x.SchoolId)">@school.Name</option> }</select></div>
+    <div class="o-field"><label class="o-label" for="listing-type">@L["Exchange.Type"]</label><select class="o-select" name="type" id="listing-type"><option value="sale" selected="@(x.Type == "sale")">@L["Exchange.Sale"]</option><option value="lend" selected="@(x.Type == "lend")">@L["Exchange.Lend"]</option></select></div>
+    <div class="o-field"><label class="o-label" for="ex-title">@L["Exchange.ItemName"]</label><input class="o-input" id="ex-title" name="title" value="@x.Title" maxlength="150" required /></div>
+    <div class="o-field"><label class="o-label" for="ex-cat">@L["Exchange.Category"]</label><select class="o-select" id="ex-cat" name="category"><option value="book" selected="@(x.Category == "book")">@L["Exchange.Book"]</option><option value="tool" selected="@(x.Category == "tool")">@L["Exchange.Tool"]</option><option value="equipment" selected="@(x.Category == "equipment")">@L["Exchange.Equipment"]</option></select></div>
+    <div class="o-field"><label class="o-label" for="ex-cond">@L["Exchange.Condition"]</label><select class="o-select" id="ex-cond" name="condition"><option value="new" selected="@(x.Condition == "new")">@L["Exchange.CondNew"]</option><option value="good" selected="@(x.Condition == "good")">@L["Exchange.CondGood"]</option><option value="used" selected="@(x.Condition == "used")">@L["Exchange.CondUsed"]</option></select></div>
+    <div class="o-field"><label class="o-label" for="ex-desc">@L["Exchange.Description"]</label><textarea class="o-textarea" id="ex-desc" name="description" maxlength="2000" required>@x.Description</textarea></div>
+    <div class="o-field"><label class="o-label" for="ex-loc">@L["Exchange.Location"]</label><input class="o-input" id="ex-loc" name="location" value="@x.Location" maxlength="200" required /></div>
+    <div class="o-field"><label class="o-label" for="ex-qty">@L["Exchange.Quantity"]</label><input class="o-input" id="ex-qty" name="quantity" type="number" min="1" max="100" value="@x.Quantity" required /></div>
+    <div id="sale-fields"><div class="o-field"><label class="o-label" for="ex-price">@L["Exchange.PriceJod"]</label><input class="o-input" id="ex-price" name="price" type="number" min="0" max="10000" step="0.01" value="@x.Price" /></div></div>
+    <div id="lend-fields" class="o-stack"><div class="o-field"><label class="o-label" for="ex-days">@L["Exchange.LoanDays"]</label><input class="o-input" id="ex-days" name="loanDays" type="number" min="1" max="365" value="@(x.LoanDays ?? 7)" /></div><div class="o-field"><label class="o-label" for="ex-terms">@L["Exchange.ReturnTerms"]</label><textarea class="o-textarea" id="ex-terms" name="returnTerms" maxlength="1000">@x.ReturnTerms</textarea></div></div>
+    <div class="o-field"><label class="o-label" for="ex-contact">@L["Exchange.ContactVisible"]</label><input class="o-input" id="ex-contact" name="contact" value="@x.Contact" maxlength="200" required /></div>
+    <div class="o-field"><label class="o-label" for="ex-images">@L["Exchange.ImagesHelp"]</label><input class="o-input" id="ex-images" type="file" name="images" accept="image/png,image/jpeg,image/webp" multiple /></div>
+    @if (Model.Id is not null) { <label class="o-check"><input type="checkbox" name="removeImages" value="true" /> @L["Exchange.RemoveImages"]</label> }
+    <div><button class="o-btn">@L["Exchange.Save"]</button></div>
 </form>
 <script>
 (() => { const type=document.getElementById('listing-type'), sale=document.getElementById('sale-fields'), lend=document.getElementById('lend-fields');
