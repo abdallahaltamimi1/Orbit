@@ -20,15 +20,31 @@ public sealed class TeacherWorkspaceController(OrbitIdentityContext db, SchoolAc
         if (!owner && (id is null || schoolId is null || !await schools.IsManagerAsync(schoolId.Value, userId, ct)))
             return Forbid();
 
-        var profile = await db.Database.SqlQuery<ProfileModel>($"""
-            SELECT teacher.FullName, subject.NameAr AS Subject, teacher.Qualification, teacher.ExperienceYears, teacher.Bio
+        var profile = await db.Database.SqlQuery<ProfileRow>($"""
+            SELECT teacher.UserId, teacher.FullName, subject.NameAr AS SubjectAr, subject.NameEn AS SubjectEn, teacher.Qualification, teacher.ExperienceYears, teacher.Bio
             FROM dbo.Teachers teacher
             JOIN dbo.AspNetUsers account ON account.Id = teacher.UserId AND account.AccountStatus = 'Active'
             LEFT JOIN dbo.SubjectCatalog subject ON subject.Id = teacher.PrimarySubjectId
             WHERE ({owner} = 1 AND teacher.UserId = {userId} AND ({id} IS NULL OR teacher.Id = {id}))
                OR ({owner} = 0 AND teacher.Id = {id} AND teacher.Available = 1 AND teacher.ShareWithSchools = 1)
             """).SingleOrDefaultAsync(ct);
-        return profile is null ? NotFound() : View(profile);
+        if (profile is null) return NotFound();
+        var channels = await db.Set<EducationalChannel>().AsNoTracking()
+            .Where(row => row.OwnerUserId == profile.UserId && row.Kind == "Independent" &&
+                !row.IsPrivate && row.Status == "Active")
+            .OrderByDescending(row => row.CreatedAt).Take(6)
+            .Select(row => new PublicChannel(row.Id, row.NameEn, row.NameAr, row.DescriptionEn, row.DescriptionAr))
+            .ToListAsync(ct);
+        var posts = await (from post in db.Set<ChannelPost>().AsNoTracking()
+                           join channel in db.Set<EducationalChannel>().AsNoTracking() on post.ChannelId equals channel.Id
+                           where post.AuthorId == profile.UserId && post.DeletedAt == null && !post.IsHidden &&
+                               channel.OwnerUserId == profile.UserId && channel.Kind == "Independent" &&
+                               !channel.IsPrivate && channel.Status == "Active"
+                           orderby post.CreatedAt descending
+                           select new PublicContribution(channel.Id, post.Id, post.Title, post.Kind, post.CreatedAt))
+            .Take(6).ToListAsync(ct);
+        return View(new ProfileModel(profile.FullName, profile.SubjectAr, profile.SubjectEn, profile.Qualification,
+            profile.ExperienceYears, profile.Bio, channels, posts));
     }
 
     [Authorize(Roles = "School")]
@@ -42,7 +58,7 @@ public sealed class TeacherWorkspaceController(OrbitIdentityContext db, SchoolAc
         if (query?.Length > 160) return BadRequest();
 
         var teachers = await db.Database.SqlQuery<DirectoryEntry>($"""
-            SELECT teacher.Id, teacher.FullName, subject.NameAr AS Subject, teacher.ExperienceYears
+            SELECT teacher.Id, teacher.FullName, subject.NameAr AS SubjectAr, subject.NameEn AS SubjectEn, teacher.ExperienceYears
             FROM dbo.Teachers teacher
             JOIN dbo.AspNetUsers account ON account.Id = teacher.UserId AND account.AccountStatus = 'Active'
             LEFT JOIN dbo.SubjectCatalog subject ON subject.Id = teacher.PrimarySubjectId
@@ -54,7 +70,12 @@ public sealed class TeacherWorkspaceController(OrbitIdentityContext db, SchoolAc
         return View(new DirectoryModel(schoolId, query, teachers));
     }
 
-    public sealed record ProfileModel(string FullName, string? Subject, string? Qualification, byte? ExperienceYears, string? Bio);
-    public sealed record DirectoryEntry(Guid Id, string FullName, string? Subject, byte? ExperienceYears);
+    public sealed record ProfileRow(Guid UserId, string FullName, string? SubjectAr, string? SubjectEn,
+        string? Qualification, byte? ExperienceYears, string? Bio);
+    public sealed record PublicChannel(Guid Id, string NameEn, string? NameAr, string? DescriptionEn, string? DescriptionAr);
+    public sealed record PublicContribution(Guid ChannelId, Guid Id, string Title, string Kind, DateTimeOffset CreatedAt);
+    public sealed record ProfileModel(string FullName, string? SubjectAr, string? SubjectEn, string? Qualification, byte? ExperienceYears,
+        string? Bio, IReadOnlyList<PublicChannel> PublicChannels, IReadOnlyList<PublicContribution> Contributions);
+    public sealed record DirectoryEntry(Guid Id, string FullName, string? SubjectAr, string? SubjectEn, byte? ExperienceYears);
     public sealed record DirectoryModel(Guid SchoolId, string? Query, IReadOnlyList<DirectoryEntry> Teachers);
 }

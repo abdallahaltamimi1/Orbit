@@ -2,36 +2,38 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<WorkspaceResource> L
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @{
     Layout = "_WorkspaceLayout";
     ViewData["Title"] = L["TeacherProfile.Title"].Value;
     ViewData["Page"] = "teacher-profile";
 }
-@section WorkspaceHead {
-    <link rel="stylesheet" href="/shared/recruitment-profile.css" />
-    <link rel="stylesheet" href="/teacher-dashboard/teacher-workspace.css" />
-}
-<section id="recruit-profile" class="card professional-portfolio tw-profile">
-    <header class="portfolio-person">
-        <span class="portfolio-photo" aria-hidden="true">@System.Globalization.StringInfo.GetNextTextElement(Model.FullName.Trim())</span>
-        <div class="portfolio-person-copy">
-            <h1><bdi>@Model.FullName</bdi></h1>
-            <p class="portfolio-specializations">@Model.Subject</p>
-        </div>
+@section WorkspaceHead { <link rel="stylesheet" href="/teacher-dashboard/teacher-workspace.css" /> }
+<div class="tw-page tw-profile-page">
+    <header class="tw-profile-header">
+        <span class="tw-profile-avatar" aria-hidden="true">@System.Globalization.StringInfo.GetNextTextElement(Model.FullName.Trim())</span>
+        <div><h1><bdi>@Model.FullName</bdi></h1>@if (!string.IsNullOrWhiteSpace(Model.SubjectAr) || !string.IsNullOrWhiteSpace(Model.SubjectEn)) { <p>@(OrbitCulture.Code == "ar" ? Model.SubjectAr ?? Model.SubjectEn : Model.SubjectEn ?? Model.SubjectAr)</p> }</div>
     </header>
-    @if (Model.Bio is not null) { <p class="portfolio-introduction">@Model.Bio</p> }
-    <div class="portfolio-details">
-        <section class="portfolio-detail">
-            <h2>@L["TeacherProfile.Qualifications"]</h2>
-            @if (Model.Qualification is not null) { <p>@Model.Qualification</p> }
-            @if (Model.ExperienceYears is not null) { <p>@L["TeacherProfile.Years", Model.ExperienceYears]</p> }
-        </section>
-    </div>
     @if (User.IsInRole("Teacher"))
     {
-        <p class="wp-actions">
-            <a class="wp-btn" href="/account/teaching-profile">@L["TeacherProfile.Edit"]</a>
-            <a class="wp-btn soft" href="/teacher-dashboard/teacher-dashboard.html">@L["TeacherProfile.Dashboard"]</a>
-        </p>
+        <div class="tw-row tw-profile-actions"><a class="tw-button" href="/account/teaching-profile">@T["Profile.Edit"]</a><a href="/teacher-dashboard/teacher-dashboard.html">@T["Profile.Dashboard"]</a></div>
     }
-</section>
+    <div class="tw-profile-grid">
+        <div>
+            @if (!string.IsNullOrWhiteSpace(Model.Bio)) { <section class="tw-panel"><h2>@T["Profile.About"]</h2><p class="tw-profile-prose">@Model.Bio</p></section> }
+            <section class="tw-panel" aria-labelledby="public-channels"><h2 id="public-channels">@T["Profile.PublicChannels"]</h2>
+                @if (Model.PublicChannels.Count == 0) { <p class="tw-muted">@T["Profile.NoneChannels"]</p> }
+                else { <ul class="tw-profile-list">@foreach (var channel in Model.PublicChannels) { var name = OrbitCulture.Code == "ar" ? channel.NameAr ?? channel.NameEn : channel.NameEn; var description = OrbitCulture.Code == "ar" ? channel.DescriptionAr ?? channel.DescriptionEn : channel.DescriptionEn ?? channel.DescriptionAr; <li><div><h3><a href="/channel-workspace/@channel.Id">@name</a></h3>@if (!string.IsNullOrWhiteSpace(description)) { <p>@description</p> }</div><a href="/channel-workspace/@channel.Id">@T["Profile.ViewChannel"]</a></li> }</ul> }
+            </section>
+            <section class="tw-panel" aria-labelledby="public-posts"><h2 id="public-posts">@T["Profile.PublicPosts"]</h2>
+                @if (Model.Contributions.Count == 0) { <p class="tw-muted">@T["Profile.NonePosts"]</p> }
+                else { <ul class="tw-profile-list">@foreach (var post in Model.Contributions) { <li><div><h3><a href="/channel-workspace/@post.ChannelId#post-@post.Id">@post.Title</a></h3><small>@T[$"Profile.PostType.{post.Kind}"] · <time datetime="@post.CreatedAt.ToString("O")">@post.CreatedAt.ToLocalTime().ToString("d")</time></small></div></li> }</ul> }
+            </section>
+        </div>
+        <aside><section class="tw-panel"><h2>@T["Profile.Qualifications"]</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.Qualification)) { <p>@Model.Qualification</p> }
+            @if (Model.ExperienceYears is not null) { <p>@T["Profile.Experience", Model.ExperienceYears]</p> }
+            <p class="tw-muted">@T["Profile.PrivateNote"]</p>
+        </section></aside>
+    </div>
+</div>

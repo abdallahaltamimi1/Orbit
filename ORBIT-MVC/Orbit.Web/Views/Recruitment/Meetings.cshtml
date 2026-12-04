@@ -1,32 +1,35 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @model RecruitmentController.MeetingPage
 @{
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "الاجتماعات والمقابلات";
+    ViewData["Title"] = T["Career.Meetings"].Value;
     string PageUrl(int page) => $"/meetings?schoolId={Model.SchoolId}&status={Model.Status}&page={page}";
 }
-<h1>الاجتماعات والمقابلات</h1>
-<h2>مقابلات التوظيف</h2>
+<h1>@T["Career.Meetings"]</h1>
+<h2>@T["Career.RecruitmentInterviews"]</h2>
 <form method="get" action="/meetings">
     @if (Model.SchoolId.HasValue) { <input name="SchoolId" type="hidden" value="@Model.SchoolId" /> }
-    <label>الحالة <select name="Status">
-        <option value="">الكل</option>
+    <label>@T["Career.Status"] <select name="Status">
+        <option value="">@T["Career.All"]</option>
         @foreach (var status in new[] { "Scheduled", "Completed", "Cancelled" })
         {
-            <option value="@status" selected="@(Model.Status == status)">@RecruitmentController.Label(status)</option>
+            <option value="@status" selected="@(Model.Status == status)">@T[$"Career.Status.{status}"]</option>
         }
     </select></label>
-    <button class="btn soft">تصفية</button>
+    <button class="btn soft">@T["Career.Filter"]</button>
 </form>
-@if (Model.Interviews.Count == 0) { <p>لا توجد مقابلات مطابقة.</p> }
+@if (Model.Interviews.Count == 0) { <p>@T["Career.None"]</p> }
 <div class="grid">
     @foreach (var item in Model.Interviews)
     {
         <article class="card" style="overflow-wrap:anywhere">
-            <h3><a href="/meetings/interviews/@item.Id">مقابلة · @item.Job</a></h3>
-            <p>@item.Teacher · @item.School · @RecruitmentController.Label(item.Status)</p>
-            <time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T',' ')</time> · توقيت عمّان
-            <p><a href="/applications/@item.ApplicationId">الطلب</a> · <a href="/jobs/jobs.html?id=@item.OpportunityId">الفرصة</a></p>
+            <h3><a href="/meetings/interviews/@item.Id">@T["Career.Interview"] · @item.Job</a></h3>
+            <p>@item.Teacher · @item.School · @T[$"Career.Status.{item.Status}"]</p>
+            <time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T',' ')</time> · @T["Review.Amman"]
+            <p><a href="/applications/@item.ApplicationId">@T["Career.Application"]</a> · <a href="/jobs/jobs.html?id=@item.OpportunityId">@T["Career.Opportunity"]</a></p>
         </article>
     }
 </div>

@@ -1,12 +1,15 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @model RecruitmentController.ApplicationList
 @{
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "طلباتي";
+    ViewData["Title"] = T["Career.MyApplications"].Value;
     const string root = "/applications/applications.html";
 }
-<h1>طلباتي</h1>
-<p><a href="/jobs/jobs.html">فرص التدريس</a> · <a href="/meetings">المقابلات</a></p>
+<h1>@T["Career.MyApplications"]</h1>
+<p><a href="/jobs/jobs.html">@T["Career.Opportunities"]</a> · <a href="/meetings">@T["Career.Interviews"]</a></p>
 @await Html.PartialAsync("~/Views/Recruitment/_ApplicationCards.cshtml", Model.Items)
 @await Html.PartialAsync("~/Views/Recruitment/_Pages.cshtml", (Model.Page > 1 ? $"{root}?page={Model.Page - 1}" : null, Model.HasNext ? $"{root}?page={Model.Page + 1}" : null))
 
