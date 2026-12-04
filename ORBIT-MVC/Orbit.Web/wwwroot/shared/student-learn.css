@@ -374,3 +374,9 @@ body.student-learn-space #orbit-page .learn-level {
   color: var(--orbit-muted);
   margin: 0 0 16px;
 }
+/* AI helper: not available until the AI Pilot ships (approved decision), so the placeholder panel is hidden
+   instead of showing a question box and file picker that do nothing. The markup stays for the future AI service. */
+body #orbit-page .ai-box,
+body.student-learn-space #orbit-page .learn-ai-support {
+  display: none;
+}
