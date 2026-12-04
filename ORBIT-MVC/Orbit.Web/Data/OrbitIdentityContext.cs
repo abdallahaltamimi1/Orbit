@@ -76,6 +76,7 @@ public sealed class OrbitIdentityContext(DbContextOptions<OrbitIdentityContext> 
         TeachingModelConfiguration.Configure(builder);
         TeacherLinkInvitationConfiguration.Configure(builder);
         StudentLinkInvitationConfiguration.Configure(builder);
+        TeacherCvConfiguration.Configure(builder);
         TimetableModelConfiguration.Configure(builder);
         ChannelModelConfiguration.Configure(builder);
         ChannelContentConfiguration.Configure(builder);

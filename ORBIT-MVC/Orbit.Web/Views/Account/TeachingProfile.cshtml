@@ -1,16 +1,29 @@
 @model Orbit.Web.Controllers.AccountController.TeachingProfileInput
-@{ Layout = "_AccountLayout"; ViewData["Title"] = "تعديل البيانات المهنية"; }
-<h1>تعديل البيانات المهنية</h1>
-<form action="/account/teaching-profile" method="post">
+@using Orbit.Web.Data
+@using Orbit.Web.Resources
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<TeacherPagesResource> T
+@{ Layout = "_AccountLayout"; ViewData["Title"] = T["Profile.Edit"].Value; }
+<h1>@T["Profile.Edit"]</h1>
+<form action="/account/teaching-profile" method="post" enctype="multipart/form-data">
     @Html.AntiForgeryToken()
     <div asp-validation-summary="All" role="alert"></div>
     <input asp-for="Version" type="hidden" />
-    <p><label asp-for="Bio">نبذة مهنية</label><textarea asp-for="Bio" rows="4" maxlength="3000"></textarea></p>
-    <p><label asp-for="Qualification">المؤهلات</label><textarea asp-for="Qualification" rows="3" maxlength="800"></textarea></p>
-    <p><label asp-for="ExperienceYears">سنوات الخبرة</label><input asp-for="ExperienceYears" type="number" min="0" max="60" /></p>
-    <p><label><input asp-for="Available" /> متاح للتوظيف</label></p>
-    <p><label><input asp-for="NotifyInterest" /> أعلمني بفرص التدريس في تخصصي</label></p>
-    <button type="submit">حفظ التغييرات</button>
+    <p><label asp-for="Bio">@T["Profile.About"]</label><textarea asp-for="Bio" rows="4" maxlength="3000"></textarea></p>
+    <p><label asp-for="PrimarySubjectId">@T["Profile.Specialization"]</label><select asp-for="PrimarySubjectId"><option value="">@T["Profile.SelectSubject"]</option>@foreach (var subject in (IEnumerable<SubjectCatalogEntry>)ViewBag.Subjects) { <option value="@subject.Id">@(OrbitCulture.Code == "ar" ? subject.NameAr : subject.NameEn)</option> }</select></p>
+    <p><label asp-for="Qualification">@T["Profile.Qualifications"]</label><textarea asp-for="Qualification" rows="3" maxlength="800"></textarea></p>
+    <p><label asp-for="Education">@T["Profile.Education"]</label><textarea asp-for="Education" rows="3" maxlength="1000"></textarea></p>
+    <p><label asp-for="ExperienceYears">@T["Profile.ExperienceYears"]</label><input asp-for="ExperienceYears" type="number" min="0" max="60" /></p>
+    <p><label asp-for="Positions">@T["Profile.Positions"]</label><textarea asp-for="Positions" rows="3" maxlength="1000"></textarea></p>
+    <p><label asp-for="Certifications">@T["Profile.Certifications"]</label><textarea asp-for="Certifications" rows="3" maxlength="2000"></textarea></p>
+    <p><label asp-for="Skills">@T["Profile.Skills"]</label><textarea asp-for="Skills" rows="3" maxlength="1000"></textarea></p>
+    <p><label for="cv">@T["Profile.CvUpload"]</label><input id="cv" name="cv" type="file" accept="application/pdf,.pdf" /></p>
+    @if (Model.HasCv) { <p><a href="/teacher-profile/cv">@T["Profile.CvDownload"]</a> <label><input type="checkbox" name="removeCv" value="true" /> @T["Profile.CvRemove"]</label></p> }
+    <p><label><input asp-for="Available" /> @T["Profile.Available"]</label></p>
+    <p><label><input asp-for="ShareWithSchools" /> @T["Profile.ShareSchools"]</label></p>
+    <p><label><input asp-for="ShareCV" /> @T["Profile.ShareCv"]</label></p>
+    <p><label><input asp-for="NotifyInterest" /> @T["Profile.NotifyInterest"]</label></p>
+    <button type="submit">@T["Profile.Save"]</button>
 </form>
-<p><a href="/account">العودة إلى الحساب</a></p>
+<p><a href="/teacher-profile/teacher-profile.html">@T["Profile.Back"]</a></p>
 

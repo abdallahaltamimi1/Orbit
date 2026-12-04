@@ -42,6 +42,9 @@ public sealed class TeacherRecord
     public byte? ExperienceYears { get; set; }
     public string? Bio { get; set; }
     public string? Positions { get; set; }
+    public string? Education { get; set; }
+    public string? Certifications { get; set; }
+    public string? Skills { get; set; }
     public bool Available { get; set; }
     public bool ShareWithSchools { get; set; }
     public bool ShareCV { get; set; }

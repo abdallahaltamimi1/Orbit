@@ -2,7 +2,9 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Orbit.Web.Data;
+using Orbit.Web.Resources;
 
 namespace Orbit.Web.Controllers;
 
@@ -14,40 +16,92 @@ public sealed partial class AccountController
     {
         if (!Guid.TryParse(users.GetUserId(User), out var id)) return Challenge();
         var row = await db.Set<TeacherRecord>().AsNoTracking().SingleOrDefaultAsync(teacher => teacher.UserId == id, ct);
-        return row is null ? NotFound() : View(new TeachingProfileInput
+        if (row is null) return NotFound();
+        ViewBag.Subjects = await db.Set<SubjectCatalogEntry>().AsNoTracking().Where(item => item.IsActive)
+            .OrderBy(item => item.NameEn).ToListAsync(ct);
+        return View(new TeachingProfileInput
         {
             Bio = row.Bio, Qualification = row.Qualification, ExperienceYears = row.ExperienceYears,
-            Available = row.Available, NotifyInterest = row.NotifyInterest, Version = Convert.ToHexString(row.Version)
+            Education = row.Education, Positions = row.Positions, Certifications = row.Certifications,
+            Skills = row.Skills, PrimarySubjectId = row.PrimarySubjectId,
+            Available = row.Available, ShareWithSchools = row.ShareWithSchools, ShareCV = row.ShareCV,
+            NotifyInterest = row.NotifyInterest, Version = Convert.ToHexString(row.Version),
+            HasCv = await db.Set<TeacherCv>().AnyAsync(item => item.TeacherId == row.Id, ct)
         });
     }
 
     [Authorize(Roles = "Teacher"), HttpPost("/account/teaching-profile")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public async Task<IActionResult> TeachingProfile(TeachingProfileInput input, CancellationToken ct)
+    public async Task<IActionResult> TeachingProfile(TeachingProfileInput input, IFormFile? cv, bool removeCv,
+        [FromServices] IStringLocalizer<TeacherPagesResource> text, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var id)) return Challenge();
-        if (!ModelState.IsValid) return View(input);
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Subjects = await db.Set<SubjectCatalogEntry>().AsNoTracking().Where(item => item.IsActive)
+                .OrderBy(item => item.NameEn).ToListAsync(ct);
+            return View(input);
+        }
         if (input.Version is not { Length: 16 } || !input.Version.All(Uri.IsHexDigit)) return BadRequest();
-        var version = Convert.FromHexString(input.Version);
-        var updated = await db.Database.ExecuteSqlInterpolatedAsync($"""
-            UPDATE dbo.Teachers SET Bio={Clean(input.Bio)}, Qualification={Clean(input.Qualification)},
-                ExperienceYears={input.ExperienceYears}, Available={input.Available}, NotifyInterest={input.NotifyInterest},
-                UpdatedAt=SYSUTCDATETIME()
-            WHERE UserId={id} AND Version={version}
-                AND EXISTS (SELECT 1 FROM dbo.AspNetUsers u JOIN dbo.AspNetUserRoles ur ON ur.UserId=u.Id
-                    JOIN dbo.AspNetRoles r ON r.Id=ur.RoleId AND r.NormalizedName='TEACHER'
-                    WHERE u.Id={id} AND u.AccountStatus='Active' AND u.MustChangePassword=0)
-            """, ct);
-        return updated == 1 ? RedirectToAction(nameof(Profile)) : Conflict("تغيّر الملف المهني. أعد تحميل الصفحة.");
+        if (cv is not null && (cv.Length is < 1 or > 5_242_880 ||
+            !cv.FileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ||
+            cv.ContentType != "application/pdf")) return BadRequest(text["Profile.CvInvalid"].Value);
+        byte[]? document = null;
+        if (cv is not null)
+        {
+            await using var stream = new MemoryStream();
+            await cv.CopyToAsync(stream, ct);
+            document = stream.ToArray();
+            if (document.Length < 5 || !document.AsSpan(0, 5).SequenceEqual("%PDF-"u8))
+                return BadRequest(text["Profile.CvInvalid"].Value);
+        }
+        if (input.PrimarySubjectId is Guid subject &&
+            !await db.Set<SubjectCatalogEntry>().AnyAsync(item => item.Id == subject && item.IsActive, ct))
+            return BadRequest(text["Profile.SubjectInvalid"].Value);
+        await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
+        var account = await users.GetUserAsync(User);
+        if (account is not { AccountStatus: "Active", MustChangePassword: false }) return Forbid();
+        var row = await db.Set<TeacherRecord>().SingleOrDefaultAsync(item => item.UserId == id, ct);
+        if (row is null) return NotFound();
+        if (Convert.ToHexString(row.Version) != input.Version) return Conflict(text["Profile.Changed"].Value);
+        row.Bio = Clean(input.Bio); row.Qualification = Clean(input.Qualification);
+        row.Education = Clean(input.Education); row.Positions = Clean(input.Positions);
+        row.Certifications = Clean(input.Certifications); row.Skills = Clean(input.Skills);
+        row.ExperienceYears = input.ExperienceYears; row.PrimarySubjectId = input.PrimarySubjectId;
+        row.Available = input.Available; row.ShareWithSchools = input.ShareWithSchools;
+        row.ShareCV = input.ShareCV; row.NotifyInterest = input.NotifyInterest;
+        row.UpdatedAt = DateTime.UtcNow;
+        var existing = await db.Set<TeacherCv>().SingleOrDefaultAsync(item => item.TeacherId == row.Id, ct);
+        if (document is not null)
+        {
+            if (existing is not null)
+            {
+                existing.Content = document; existing.Size = document.Length; existing.UploadedAt = DateTime.UtcNow;
+            }
+            else db.Add(new TeacherCv { TeacherId = row.Id, Content = document,
+                Size = document.Length, UploadedAt = DateTime.UtcNow });
+        }
+        else if (removeCv && existing is not null) db.Remove(existing);
+        try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); }
+        catch (DbUpdateConcurrencyException) { return Conflict(text["Profile.Changed"].Value); }
+        return RedirectToAction(nameof(Profile));
     }
 
     public sealed class TeachingProfileInput
     {
         [StringLength(3000)] public string? Bio { get; set; }
         [StringLength(800)] public string? Qualification { get; set; }
+        [StringLength(1000)] public string? Education { get; set; }
+        [StringLength(1000)] public string? Positions { get; set; }
+        [StringLength(2000)] public string? Certifications { get; set; }
+        [StringLength(1000)] public string? Skills { get; set; }
+        public Guid? PrimarySubjectId { get; set; }
         [Range(0, 60)] public byte? ExperienceYears { get; set; }
         public bool Available { get; set; }
+        public bool ShareWithSchools { get; set; }
+        public bool ShareCV { get; set; }
         public bool NotifyInterest { get; set; }
+        public bool HasCv { get; set; }
         [Required] public string? Version { get; set; }
     }
 }

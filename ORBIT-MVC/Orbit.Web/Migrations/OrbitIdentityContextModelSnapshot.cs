@@ -4699,6 +4699,29 @@ namespace Orbit.Web.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.TeacherCv", b =>
+                {
+                    b.Property<Guid>("TeacherId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<int>("Size")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("TeacherId");
+
+                    b.ToTable("TeacherCvs", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_TeacherCvs_Size", "[Size] BETWEEN 1 AND 5242880");
+                        });
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.TeacherLinkInvitation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4789,10 +4812,18 @@ namespace Orbit.Web.Migrations
                         .HasMaxLength(3000)
                         .HasColumnType("nvarchar(3000)");
 
+                    b.Property<string>("Certifications")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
                         .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Education")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<byte?>("ExperienceYears")
                         .HasColumnType("tinyint");
@@ -4827,6 +4858,10 @@ namespace Orbit.Web.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
+
+                    b.Property<string>("Skills")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
@@ -6451,6 +6486,15 @@ namespace Orbit.Web.Migrations
                         .HasForeignKey("LabSessionId", "SubscriptionId", "ActorUserId")
                         .HasPrincipalKey("Id", "SubscriptionId", "ActorUserId")
                         .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.TeacherCv", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.TeacherRecord", null)
+                        .WithOne()
+                        .HasForeignKey("Orbit.Web.Data.TeacherCv", "TeacherId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Orbit.Web.Data.TeacherLinkInvitation", b =>

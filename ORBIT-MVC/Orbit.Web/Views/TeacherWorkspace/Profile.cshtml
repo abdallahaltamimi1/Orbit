@@ -33,6 +33,11 @@
         <aside><section class="tw-panel"><h2>@T["Profile.Qualifications"]</h2>
             @if (!string.IsNullOrWhiteSpace(Model.Qualification)) { <p>@Model.Qualification</p> }
             @if (Model.ExperienceYears is not null) { <p>@T["Profile.Experience", Model.ExperienceYears]</p> }
+            @if (!string.IsNullOrWhiteSpace(Model.Education)) { <h3>@T["Profile.Education"]</h3><p>@Model.Education</p> }
+            @if (!string.IsNullOrWhiteSpace(Model.Positions)) { <h3>@T["Profile.Positions"]</h3><p>@Model.Positions</p> }
+            @if (!string.IsNullOrWhiteSpace(Model.Certifications)) { <h3>@T["Profile.Certifications"]</h3><p>@Model.Certifications</p> }
+            @if (!string.IsNullOrWhiteSpace(Model.Skills)) { <h3>@T["Profile.Skills"]</h3><p>@Model.Skills</p> }
+            @if (Model.HasCv) { <p><a href="/teacher-profile/cv@(User.IsInRole("School") ? $"?id={Model.Id}&schoolId={Model.SchoolId}" : "")">@T["Profile.CvDownload"]</a></p> }
             <p class="tw-muted">@T["Profile.PrivateNote"]</p>
         </section></aside>
     </div>

@@ -78,6 +78,9 @@ internal static class RegistrationModelConfiguration
             teacher.Property(x => x.Qualification).HasMaxLength(800);
             teacher.Property(x => x.Bio).HasMaxLength(3000);
             teacher.Property(x => x.Positions).HasMaxLength(1000);
+            teacher.Property(x => x.Education).HasMaxLength(1000);
+            teacher.Property(x => x.Certifications).HasMaxLength(2000);
+            teacher.Property(x => x.Skills).HasMaxLength(1000);
             teacher.Property(x => x.Available).HasDefaultValue(false);
             teacher.Property(x => x.ShareWithSchools).HasDefaultValue(false);
             teacher.Property(x => x.ShareCV).HasDefaultValue(false);

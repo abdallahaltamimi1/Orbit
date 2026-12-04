@@ -882,4 +882,23 @@
   <data name="Assignment.Error.EvaluationChanged" xml:space="preserve"><value>The evaluation changed. Reload the page before trying again.</value></data>
   <data name="Assignment.Success.EvaluationPublished" xml:space="preserve"><value>Evaluation published.</value></data>
   <data name="Assignment.Success.EvaluationSaved" xml:space="preserve"><value>Evaluation draft saved.</value></data>
+  <data name="Profile.Specialization" xml:space="preserve"><value>Specialization</value></data>
+  <data name="Profile.SelectSubject" xml:space="preserve"><value>Select a subject</value></data>
+  <data name="Profile.Education" xml:space="preserve"><value>Education</value></data>
+  <data name="Profile.ExperienceYears" xml:space="preserve"><value>Years of experience</value></data>
+  <data name="Profile.Positions" xml:space="preserve"><value>Professional experience</value></data>
+  <data name="Profile.Certifications" xml:space="preserve"><value>Certifications</value></data>
+  <data name="Profile.Skills" xml:space="preserve"><value>Skills</value></data>
+  <data name="Profile.CvUpload" xml:space="preserve"><value>CV (PDF, up to 5 MB)</value></data>
+  <data name="Profile.CvDownload" xml:space="preserve"><value>Download CV</value></data>
+  <data name="Profile.CvRemove" xml:space="preserve"><value>Remove CV</value></data>
+  <data name="Profile.Available" xml:space="preserve"><value>Available for opportunities</value></data>
+  <data name="Profile.ShareSchools" xml:space="preserve"><value>Show my profile to schools</value></data>
+  <data name="Profile.ShareCv" xml:space="preserve"><value>Share my CV with schools</value></data>
+  <data name="Profile.NotifyInterest" xml:space="preserve"><value>Notify me of school interest</value></data>
+  <data name="Profile.Save" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Profile.Back" xml:space="preserve"><value>Back to professional profile</value></data>
+  <data name="Profile.CvInvalid" xml:space="preserve"><value>Choose a valid PDF up to 5 MB</value></data>
+  <data name="Profile.SubjectInvalid" xml:space="preserve"><value>The selected subject is invalid</value></data>
+  <data name="Profile.Changed" xml:space="preserve"><value>The profile changed; reload the page</value></data>
 </root>

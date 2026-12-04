@@ -882,4 +882,23 @@
   <data name="Assignment.Error.EvaluationChanged" xml:space="preserve"><value>تغيّر التقييم. أعد تحميل الصفحة قبل المحاولة مجددًا.</value></data>
   <data name="Assignment.Success.EvaluationPublished" xml:space="preserve"><value>تم نشر التقييم.</value></data>
   <data name="Assignment.Success.EvaluationSaved" xml:space="preserve"><value>تم حفظ مسودة التقييم.</value></data>
+  <data name="Profile.Specialization" xml:space="preserve"><value>التخصص</value></data>
+  <data name="Profile.SelectSubject" xml:space="preserve"><value>اختر التخصص</value></data>
+  <data name="Profile.Education" xml:space="preserve"><value>التعليم</value></data>
+  <data name="Profile.ExperienceYears" xml:space="preserve"><value>سنوات الخبرة</value></data>
+  <data name="Profile.Positions" xml:space="preserve"><value>الخبرات العملية</value></data>
+  <data name="Profile.Certifications" xml:space="preserve"><value>الشهادات</value></data>
+  <data name="Profile.Skills" xml:space="preserve"><value>المهارات</value></data>
+  <data name="Profile.CvUpload" xml:space="preserve"><value>السيرة الذاتية (PDF، حتى 5 ميجابايت)</value></data>
+  <data name="Profile.CvDownload" xml:space="preserve"><value>تحميل السيرة الذاتية</value></data>
+  <data name="Profile.CvRemove" xml:space="preserve"><value>حذف السيرة الذاتية</value></data>
+  <data name="Profile.Available" xml:space="preserve"><value>متاح لفرص العمل</value></data>
+  <data name="Profile.ShareSchools" xml:space="preserve"><value>إظهار ملفي للمدارس</value></data>
+  <data name="Profile.ShareCv" xml:space="preserve"><value>مشاركة سيرتي الذاتية مع المدارس</value></data>
+  <data name="Profile.NotifyInterest" xml:space="preserve"><value>أعلمني باهتمام المدارس</value></data>
+  <data name="Profile.Save" xml:space="preserve"><value>حفظ التغييرات</value></data>
+  <data name="Profile.Back" xml:space="preserve"><value>العودة إلى الملف المهني</value></data>
+  <data name="Profile.CvInvalid" xml:space="preserve"><value>يرجى اختيار ملف PDF صالح لا يتجاوز 5 ميجابايت</value></data>
+  <data name="Profile.SubjectInvalid" xml:space="preserve"><value>التخصص غير صالح</value></data>
+  <data name="Profile.Changed" xml:space="preserve"><value>تغير الملف؛ أعد تحميل الصفحة</value></data>
 </root>
