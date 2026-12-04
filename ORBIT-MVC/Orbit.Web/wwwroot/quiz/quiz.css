@@ -602,15 +602,15 @@ body {
   text-align: center;
 }
 body[data-theme="dark"] {
-  --bg: var(--orbit-green-925);
-  --panel: var(--orbit-green-900);
-  --side: var(--orbit-space);
-  --text: var(--orbit-green-50);
-  --muted: var(--orbit-green-300);
-  --line: var(--orbit-green-800);
+  --bg: var(--ds-bg);
+  --panel: var(--ds-surface);
+  --side: var(--ds-surface);
+  --text: var(--ds-ink);
+  --muted: var(--ds-muted);
+  --line: var(--ds-border);
   --soft: var(--orbit-accent);
   --tile: var(--ds-surface-2);
-  background: var(--orbit-green-925);
+  background: var(--ds-bg);
 }
 body[data-theme="dark"] #orbit-page .cycle-nav a.active {
   color: var(--orbit-green-950);
@@ -1890,13 +1890,12 @@ body[data-mood="fun"] #orbit-page .note-b {
 body[data-mood="fun"] #orbit-page .wave {
   animation: twinkle 4s ease-in-out infinite;
 }
+/* Transform only: fading content in from opacity 0 makes text momentarily low-contrast (it was the cause of a flaky axe reading). */
 @keyframes rise {
   from {
-    opacity: 0;
     transform: translateY(15px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -2190,4 +2189,9 @@ body[data-mood="calm"] #orbit-page *:after {
     animation: none !important;
     transition: none !important;
   }
+}
+/* The shared workspace shell provides the sidebar and the top bar (language, theme, notifications, account).
+   This page template's own demo bar (search, XP pill, language/theme/mood buttons, class chip) is not shown inside it. */
+body.orbit-shell-mounted #orbit-page .topbar {
+  display: none;
 }

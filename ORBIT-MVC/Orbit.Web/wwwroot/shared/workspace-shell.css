@@ -154,6 +154,29 @@ body.orbit-shell-mounted #orbit-page > .bar {
 .orbit-account-menu a:hover {
   text-decoration: underline;
 }
+/* Legacy pages load final-polish.css, which floats every #orbit-language-button as a fixed corner button.
+   Inside the shell it is a normal top-bar item, so the shell rules are restated with the id to win. */
+.orbit-workspace-actions > a.orbit-language-link#orbit-language-button {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0 var(--ds-s-3);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-md);
+  background: var(--ds-surface);
+  box-shadow: none;
+  color: var(--ds-ink);
+  font: 600 var(--ds-fs-sm) / 1 var(--ds-font-body);
+}
+.orbit-workspace-actions > a.orbit-language-link#orbit-language-button:hover {
+  background: var(--ds-surface-2);
+  border-color: var(--ds-border-strong);
+}
 @media (prefers-reduced-motion: reduce) {
   .orbit-workspace-actions > button,
   .orbit-workspace-actions > a.orbit-language-link,
