@@ -178,3 +178,14 @@ a.o-tab { display: inline-block; text-decoration: none; }
 .o-prewrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 .o-limit { display: flex; flex-direction: column; gap: 2px; }
 .o-page h2.o-h2-sm { font-size: var(--ds-fs-md); }
+.o-page > * { min-width: 0; max-width: 100%; }
+.o-tablewrap { max-width: 100%; }
+/* The off-canvas mobile navigation must never create a horizontal scroll on pages built with the workspace layout. */
+body.orbit-shell-mounted.ds-canvas { overflow-x: clip; }
+/* Visually hidden labels inside a scrolling table must not escape the wrapper and widen the page. */
+.o-tablewrap { position: relative; }
+@media (max-width: 900px) {
+  .o-card.o-kpi.o-c-3, .o-card.o-kpi.o-c-4 { grid-column: span 6; flex-direction: column; align-items: flex-start; gap: var(--ds-s-2); padding: var(--ds-s-3) var(--ds-s-4); }
+  .o-kpi .o-ico { width: 40px; height: 40px; }
+  .o-kpi-v { font-size: var(--ds-fs-2xl); }
+}
