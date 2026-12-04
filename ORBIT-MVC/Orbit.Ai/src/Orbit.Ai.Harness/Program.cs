@@ -43,6 +43,7 @@ try
         "search" => await Commands.Search(ctx),
         "demo" => await Demo.Run(ctx),
         "bench" => await Bench.Run(ctx),
+        "tasks" => await TaskChecks.Run(ctx),
         _ => Cli.Usage()
     };
 }

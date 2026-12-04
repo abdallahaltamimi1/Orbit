@@ -30,7 +30,8 @@ public sealed record AiAnswer(
     TimeSpan Elapsed,
     string RetrievalMode,
     double TermCoverage,
-    IReadOnlyList<string> Warnings)
+    IReadOnlyList<string> Warnings,
+    double? GroundingScore = null)
 {
     public bool IsSuccess => Status == AnswerStatus.Grounded;
 }

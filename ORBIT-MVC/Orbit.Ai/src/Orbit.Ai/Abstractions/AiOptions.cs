@@ -23,7 +23,11 @@ public sealed class OllamaOptions
     public string KeepAlive { get; set; } = "5m";
     /// <summary>GPU layers to offload. 0 forces CPU (needed on the dev laptop: the MX330 triggers a CUDA PTX error). Null lets Ollama decide.</summary>
     public int? NumGpu { get; set; }
+    /// <summary>Reasoning ("thinking") mode for models that support it. Off by default: gemma4:12b spent its whole token budget thinking and returned empty answers (measured), and thinking triples latency on CPU.</summary>
+    public bool Think { get; set; } = false;
     public int ContextTokens { get; set; } = 4096;
+    /// <summary>Simultaneous generations per Ollama endpoint. 1 on CPU-only hosts; raise only with a GPU. Waiting time counts against the request timeout.</summary>
+    public int MaxConcurrentRequests { get; set; } = 1;
     public int MaxOutputTokens { get; set; } = 700;
     /// <summary>Retries for transient failures (connection refused during model load). Not applied to timeouts or cancellation.</summary>
     public int MaxRetries { get; set; } = 1;
@@ -43,6 +47,8 @@ public sealed class RagOptions
     /// <summary>Cosine similarity above which a vector hit is accepted even with weak lexical overlap (needed for cross-lingual questions). Model-specific: calibrate per embedding model.</summary>
     public double MinVectorSimilarity { get; set; } = 0.6;
     public int MaxContextChars { get; set; } = 5500;
+    /// <summary>Answers whose cited sentences share less than this fraction of their content words with the cited chunks are discarded as unsupported (0 disables).</summary>
+    public double MinGroundingScore { get; set; } = 0.35;
     /// <summary>Per-embedding-model cosine thresholds (key = model name without tag). Cosine scales differ per model, so one global value is wrong; values come from the Phase 5.1 benchmark.</summary>
     public Dictionary<string, double> VectorThresholds { get; set; } = new(StringComparer.OrdinalIgnoreCase) { ["bge-m3"] = 0.45, ["embeddinggemma"] = 0.30 };
 }

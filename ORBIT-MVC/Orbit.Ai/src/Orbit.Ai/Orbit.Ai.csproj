@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Orbit.Ai.Tests" />
+    <InternalsVisibleTo Include="Orbit.Ai.Harness" />
   </ItemGroup>
 
   <ItemGroup>

@@ -49,7 +49,7 @@ public class RetrievalAndRagTests
     [Fact] public async Task Uncited_answer_is_flagged_and_sources_are_listed_as_related()
     {
         var (_, r, _) = await T.SeedAsync();
-        var chat = new FakeChat { Reply = _ => "إجابة بدون مراجع." };
+        var chat = new FakeChat { Reply = _ => "الأرقام المعنوية هي الأرقام التي تنتج من عملية القياس وتشمل رقما مقدرا واحدا." };
         var ans = await Rag(r, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟"));
         Assert.Contains(ans.Warnings, w => w.Contains("did not cite"));
         Assert.NotEmpty(ans.Citations); Assert.All(ans.Citations, c => Assert.False(c.Cited));
@@ -199,5 +199,46 @@ public class RefusalTests
     {
         var msgs = PromptBuilder.Build(Ask("س"), "ar", Array.Empty<Orbit.Ai.Knowledge.RetrievedChunk>(), 1000);
         Assert.Contains("NO_ANSWER_IN_SOURCES", msgs[0].Content);
+    }
+}
+
+public class CitationFormatTests
+{
+    [Fact] public void Grouped_markers_are_split_and_validated()
+    {
+        var (text, cited) = RagService.ValidateCitations("أ [S1, S2] ب [S2،S9] ج [S3]", 2);
+        Assert.Equal("أ [S1][S2] ب [S2] ج ", text);
+        Assert.Equal(new[] { 1, 2 }, cited.OrderBy(x => x));
+    }
+}
+
+public class GroundingTests
+{
+    private static RagService Rag(Orbit.Ai.Retrieval.HybridRetriever r, IChatModelProvider chat) => new(r, chat, T.Opts(), NullLogger<RagService>.Instance);
+    private static AiRequest Ask() => new(T.Student, EducationalTask.AnswerQuestion, "ما هي الأرقام المعنوية؟", "Physics", "9");
+
+    [Fact] public async Task Answer_written_from_outside_knowledge_with_a_decorative_citation_is_discarded()
+    {
+        var (_, r, _) = await T.SeedAsync();
+        var chat = new FakeChat { Reply = _ => "قانون أوم ينص على علاقة بين الجهد والتيار الكهربائي والمقاومة في الدائرة الكهربائية [S1]. صيغته هي التيار يساوي الجهد مقسوما على المقاومة [S1]." };
+        var ans = await Rag(r, chat).AskAsync(Ask());
+        Assert.Equal(AnswerStatus.NoRelevantSources, ans.Status); Assert.Empty(ans.Citations);
+        Assert.Contains(ans.Warnings, w => w.Contains("discarded"));
+    }
+
+    [Fact] public async Task Answer_built_from_the_cited_text_keeps_a_high_grounding_score()
+    {
+        var (_, r, _) = await T.SeedAsync();
+        var chat = new FakeChat { Reply = _ => "الأرقام المعنوية هي الأرقام التي تنتج من عملية القياس وتشمل رقما مقدرا واحدا [S1]." };
+        var ans = await Rag(r, chat).AskAsync(Ask());
+        Assert.Equal(AnswerStatus.Grounded, ans.Status); Assert.True(ans.GroundingScore > 0.7);
+    }
+
+    [Fact] public async Task Cross_language_answers_are_not_scored_because_a_lexical_comparison_would_be_meaningless()
+    {
+        var (_, r, _) = await T.SeedAsync();
+        var chat = new FakeChat { Reply = _ => "Significant figures come from the measurement process [S1]." };
+        var ans = await Rag(r, chat).AskAsync(new AiRequest(T.Student, EducationalTask.AnswerQuestion, "ما هي الأرقام المعنوية؟", ResponseLanguage: "en"));
+        Assert.Equal(AnswerStatus.Grounded, ans.Status); Assert.Null(ans.GroundingScore);
     }
 }

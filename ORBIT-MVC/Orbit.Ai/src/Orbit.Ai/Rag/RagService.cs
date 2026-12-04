@@ -24,7 +24,9 @@ public sealed partial class RagService
     public RagService(HybridRetriever retriever, IChatModelProvider chat, IOptions<AiOptions> options, ILogger<RagService> log)
     { _retriever = retriever; _chat = chat; _opt = options.Value; _log = log; }
 
-    [GeneratedRegex(@"\[S(\d+)\]")] private static partial Regex MarkerRx();
+    // accepts [S1], [S1, S2], [S1,S2] and Arabic comma; grouped markers are rewritten to [S1][S2]
+    [GeneratedRegex(@"\[(S\d+(?:\s*[,\u060C;]\s*S?\d+)*)\]")] private static partial Regex MarkerRx();
+    [GeneratedRegex(@"\d+")] private static partial Regex Digits();
 
     public async Task<AiAnswer> AskAsync(AiRequest request, CancellationToken ct = default)
     {
@@ -56,12 +58,19 @@ public sealed partial class RagService
                 return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage, new[] { "The model judged the retrieved sources insufficient." });
 
             var (text, cited) = ValidateCitations(reply.Text, found.Chunks.Count);
+            // Lexical grounding check: every sentence must be mostly made of words found in the chunks it cites (or in all retrieved chunks if it cites none).
+            // Catches answers written from the model's own knowledge with decorative citations (observed with gemma3:4b on a question outside the book).
+            var grounding = GroundingScore(text, found.Chunks, lang);
+            if (grounding is { } g && g < _opt.Rag.MinGroundingScore)
+                return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage,
+                    new[] { $"The generated answer was discarded: only {g:0.00} of its content is supported by the retrieved sources." }, g);
             var warnings = new List<string>();
             if (reply.Truncated) warnings.Add("The answer reached the length limit and may be cut off.");
             if (cited.Count == 0) warnings.Add("The model did not cite any source; sources are listed as related reading only.");
             var citations = found.Chunks.Select((c, i) => new Citation($"S{i + 1}", c.Source.Id, c.Source.Title, c.Chunk.Version, c.Chunk.PageStart, c.Chunk.PageEnd, c.Chunk.Heading, Excerpt(c.Chunk.Text), cited.Contains(i + 1)))
                 .Where(c => cited.Count == 0 || c.Cited).ToList();
-            return new AiAnswer(AnswerStatus.Grounded, text, citations, lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage, warnings);
+            if (grounding is { } g2 && g2 < 0.55) warnings.Add($"Weak grounding ({g2:0.00}): verify against the cited pages.");
+            return new AiAnswer(AnswerStatus.Grounded, text, citations, lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage, warnings, grounding);
         }
         catch (AiProviderException ex)
         {
@@ -78,15 +87,39 @@ public sealed partial class RagService
         }
     }
 
+    [GeneratedRegex(@"(?<=[\.\!\?؟\n])\s+")] private static partial Regex SentenceRx();
+    [GeneratedRegex(@"\[S\d+\]")] private static partial Regex CleanMarkerRx();
+
+    /// <summary>
+    /// Average share of each sentence's content words (stemmed, ≥3 chars) that occur in the chunks it cites. Null when it cannot be judged
+    /// (answer language differs from the source language, or no sentence has enough words). A heuristic: it detects unsupported content, it cannot prove correctness.
+    /// </summary>
+    internal static double? GroundingScore(string text, IReadOnlyList<RetrievedChunk> chunks, string lang)
+    {
+        if (chunks.Count == 0 || chunks.Any(c => c.Source.Language != lang)) return null;
+        var tokens = chunks.Select(c => new HashSet<string>(ArabicText.Tokenize(c.Chunk.Text, dropStopWords: false))).ToList();
+        var all = new HashSet<string>(tokens.SelectMany(t => t));
+        var scores = new List<double>();
+        foreach (var sentence in SentenceRx().Split(text))
+        {
+            var markers = MarkerRx().Matches(sentence).SelectMany(m => Digits().Matches(m.Groups[1].Value)).Select(d => int.Parse(d.Value)).Where(n => n >= 1 && n <= chunks.Count).Distinct().ToList();
+            var pool = markers.Count > 0 ? new HashSet<string>(markers.SelectMany(n => tokens[n - 1])) : all;
+            var toks = ArabicText.Tokenize(CleanMarkerRx().Replace(sentence, " ")).Where(t => t.Length >= 3).ToList();
+            if (toks.Count < 3) continue;
+            scores.Add(toks.Count(t => pool.Contains(t)) / (double)toks.Count);
+        }
+        return scores.Count == 0 ? null : scores.Average();
+    }
+
     /// <summary>Keeps only markers that map to real retrieved sources; invented markers are removed from the text.</summary>
     internal static (string Text, HashSet<int> Cited) ValidateCitations(string text, int sourceCount)
     {
         var cited = new HashSet<int>();
         var clean = MarkerRx().Replace(text, m =>
         {
-            var n = int.Parse(m.Groups[1].Value);
-            if (n >= 1 && n <= sourceCount) { cited.Add(n); return m.Value; }
-            return "";
+            var valid = Digits().Matches(m.Groups[1].Value).Select(d => int.Parse(d.Value)).Where(n => n >= 1 && n <= sourceCount).Distinct().ToList();
+            foreach (var n in valid) cited.Add(n);
+            return string.Concat(valid.Select(n => $"[S{n}]"));
         });
         return (clean, cited);
     }
@@ -109,6 +142,8 @@ public sealed partial class RagService
     /// </summary>
     private async Task<string> MaybeTranslateQueryAsync(AiRequest r, string lang, RetrievalFilter filter, CancellationToken ct)
     {
+        // A multilingual embedding model bridges languages itself (measured: English questions hit the Arabic textbook 11/11), so skip the extra model call.
+        if (!string.IsNullOrWhiteSpace(_opt.Ollama.EmbeddingModel)) return r.Input;
         var inputLang = ArabicText.ArabicRatio(r.Input) >= 0.4 ? "ar" : "en";
         var sources = await _retriever.SourceLanguagesAsync(filter, ct);
         if (sources.Count == 0 || sources.Contains(inputLang)) return r.Input;

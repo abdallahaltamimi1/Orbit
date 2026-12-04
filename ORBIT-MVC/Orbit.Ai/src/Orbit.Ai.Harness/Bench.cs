@@ -51,7 +51,7 @@ public static class Bench
     public static async Task<int> Run(HarnessContext c)
     {
         var mode = c.Cli.Positional.FirstOrDefault() ?? "models";
-        return mode switch { "retrieval" => await Retrieval(c), "models" => await Models(c), _ => Cli.Usage() };
+        return mode switch { "retrieval" => await Retrieval(c), "models" => await Models(c), "rescore" => await Rescore.Run(c), _ => Cli.Usage() };
     }
 
     // ───────────────────────────── retrieval (embedding models) ─────────────────────────────

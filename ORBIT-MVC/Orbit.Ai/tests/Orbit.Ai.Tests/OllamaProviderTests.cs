@@ -104,3 +104,25 @@ public class OllamaProviderTests
         Assert.Equal("مرحبا", string.Concat(parts));
     }
 }
+
+public class OllamaConcurrencyTests
+{
+    [Fact] public async Task Second_request_waits_for_a_slot_and_times_out_in_the_queue_when_the_first_is_slow()
+    {
+        var release = new TaskCompletionSource();
+        var h = new FakeHandler(async (_, ct) => { await release.Task.WaitAsync(ct); return FakeHandler.Json("{\"message\":{\"content\":\"ok\"},\"done\":true}"); });
+        var http = new HttpClient(h) { BaseAddress = new Uri("http://queue-test:11434/") };
+        var opts = T.Opts(o => { o.Ollama.BaseUrl = "http://queue-test:11434"; o.Ollama.MaxConcurrentRequests = 1; });
+        var p = new OllamaProvider(http, opts, NullLogger<OllamaProvider>.Instance);
+        var req = new ChatRequest(new[] { new ChatMessage(ChatRole.User, "hi") });
+        var first = p.ChatAsync(req with { Timeout = TimeSpan.FromSeconds(10) });
+        await Task.Delay(100);
+        var ex = await Assert.ThrowsAsync<AiProviderException>(() => p.ChatAsync(req with { Timeout = TimeSpan.FromMilliseconds(150) }));
+        Assert.Equal(AiErrorKind.Timeout, ex.Kind); Assert.Contains("queue", ex.Message);
+        Assert.Equal(1, h.Calls);                       // the queued request never reached Ollama
+        release.SetResult();
+        Assert.Equal("ok", (await first).Text);
+        // slot is free again
+        Assert.Equal("ok", (await p.ChatAsync(req)).Text);
+    }
+}

@@ -52,7 +52,8 @@ public static class PromptBuilder
             sys.AppendLine(text);
             sys.AppendLine("</source>");
         }
-        return new[] { new ChatMessage(ChatRole.System, sys.ToString()), new ChatMessage(ChatRole.User, r.Input.Trim()) };
+        var reminder = lang == "ar" ? "(أجب بالعربية فقط، واذكر المصدر [S#] بعد كل معلومة.)" : "(Answer in English only, and add the source marker [S#] after each fact.)";
+        return new[] { new ChatMessage(ChatRole.System, sys.ToString()), new ChatMessage(ChatRole.User, r.Input.Trim() + "\n\n" + reminder) };
     }
 
     private static string TaskInstruction(AiRequest r) => r.Task switch
@@ -61,8 +62,8 @@ public static class PromptBuilder
         EducationalTask.Explain => "TASK: Explain the requested lesson topic step by step in simple language, with a short worked example only if the sources contain one.",
         EducationalTask.PracticeQuestions => $"TASK: Write exactly {Math.Clamp(r.Count, 1, 8)} practice questions about the requested topic, numbered, then a short answer key. Every question and answer must be supported by the sources.",
         EducationalTask.Hint => "TASK: The student is stuck. Give 2-3 progressive hints that guide them toward the answer. Do NOT state the final answer or the final number.",
-        EducationalTask.Summarize => "TASK: Summarise the requested lesson as 4-7 short bullet points covering the key ideas and definitions.",
-        EducationalTask.TeacherLessonPlan => "TASK: Draft a lesson plan for the teacher: learning objectives, key concepts, a short activity, and 2-3 formative check questions, all grounded in the sources.",
+        EducationalTask.Summarize => "TASK: Summarise the requested lesson as a bulleted list (use \"* \" bullets) of AT MOST 7 short points covering the key ideas and definitions. No sub-bullets.",
+        EducationalTask.TeacherLessonPlan => "TASK: Draft a lesson plan for the teacher. Use EXACTLY these four numbered sections, each with its own heading line: 1) Learning objectives (2-3 measurable objectives)  2) Key concepts  3) Classroom activity (what the teacher and students do)  4) Check questions (2-3 formative questions). Ground every section in the sources; write the headings in the answer language.",
         _ => ""
     };
 

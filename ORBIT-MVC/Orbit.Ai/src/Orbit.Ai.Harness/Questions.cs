@@ -44,6 +44,7 @@ public static class Questions
     public static bool LooksLikeRefusal(string a)
     {
         var n = ArabicText.Normalize(a);
+        if (a.Contains("NO_ANSWER_IN_SOURCES")) return true;
         return new[] { "لم اجد", "لا توجد", "لا تحتوي", "لا يوجد", "غير متوفر", "لا استطيع", "لا تتضمن", "not contain", "cannot find", "could not find", "not provide", "no information", "not mention", "not available", "do not have" }
             .Any(p => n.Contains(ArabicText.Normalize(p)));
     }

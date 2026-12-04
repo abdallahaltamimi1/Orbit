@@ -23,7 +23,7 @@ public static class Services
         private void Sample()
         {
             long ws = 0;
-            foreach (var p in Process.GetProcesses()) { try { if (p.ProcessName.StartsWith("ollama", StringComparison.OrdinalIgnoreCase)) ws += p.WorkingSet64; } catch { } finally { p.Dispose(); } }
+            foreach (var p in Process.GetProcesses()) { try { if ((p.ProcessName.StartsWith("ollama", StringComparison.OrdinalIgnoreCase) || p.ProcessName.StartsWith("llama-server", StringComparison.OrdinalIgnoreCase))) ws += p.WorkingSet64; } catch { } finally { p.Dispose(); } }
             _peak = Math.Max(_peak, ws); _sum += ws; _n++;
         }
         public double PeakGb => _peak / 1073741824.0;
