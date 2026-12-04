@@ -12,7 +12,8 @@ const keys = (f) => {
 let failures = 0;
 const fail = (msg) => { failures++; console.error('FAIL ' + msg); };
 const res = {};
-for (const name of ['SharedResource', 'WorkspaceResource', 'PublicPagesResource', 'RegistrationResource']) {
+const resourceNames = fs.readdirSync(path.join(root, 'Resources')).filter((f) => /Resource\.resx$/.test(f)).map((f) => f.replace('.resx', ''));
+for (const name of resourceNames) {
   const ar = keys(path.join(root, 'Resources', name + '.resx'));
   const en = keys(path.join(root, 'Resources', name + '.en.resx'));
   res[name] = ar;
@@ -32,7 +33,7 @@ const walk = (dir, out = []) => {
 let used = 0;
 for (const file of walk(root)) {
   const text = read(file);
-  const injected = /@inject\s+(?:IHtmlLocalizer|IStringLocalizer)<(SharedResource|WorkspaceResource|PublicPagesResource|RegistrationResource)>\s+(\w+)/g;
+  const injected = /@inject\s+(?:IHtmlLocalizer|IStringLocalizer)<(\w+Resource)>\s+(\w+)/g;
   let m;
   while ((m = injected.exec(text))) {
     const [, resource, variable] = m;

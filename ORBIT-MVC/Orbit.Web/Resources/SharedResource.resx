@@ -96,4 +96,41 @@
   <data name="Error.SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
   <data name="Error.Contact" xml:space="preserve"><value>تواصل معنا</value></data>
   <data name="Error.ContinueOptions" xml:space="preserve"><value>خيارات المتابعة</value></data>
+  <data name="Ui.Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Ui.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Ui.Confirm" xml:space="preserve"><value>تأكيد</value></data>
+  <data name="Ui.ConfirmTitle" xml:space="preserve"><value>هل أنت متأكد؟</value></data>
+  <data name="Ui.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Ui.Back" xml:space="preserve"><value>رجوع</value></data>
+  <data name="Ui.Working" xml:space="preserve"><value>جارٍ التنفيذ…</value></data>
+  <data name="Ui.Saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="Ui.StepOf" xml:space="preserve"><value>الخطوة {0} من {1}</value></data>
+  <data name="Ui.Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="Ui.No" xml:space="preserve"><value>لا</value></data>
+  <data name="Ui.Err400" xml:space="preserve"><value>بعض القيم المدخلة غير صالحة. راجعها وحاول مرة أخرى.</value></data>
+  <data name="Ui.Err401" xml:space="preserve"><value>انتهت جلستك. سجّل الدخول من جديد.</value></data>
+  <data name="Ui.Err403" xml:space="preserve"><value>ليست لديك صلاحية لتنفيذ هذا الإجراء.</value></data>
+  <data name="Ui.Err404" xml:space="preserve"><value>هذا العنصر لم يعد موجودًا.</value></data>
+  <data name="Ui.Err409" xml:space="preserve"><value>يتعارض هذا مع بيانات موجودة أو أن البيانات تغيّرت. أعد تحميل الصفحة وحاول مرة أخرى.</value></data>
+  <data name="Ui.Err429" xml:space="preserve"><value>محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.</value></data>
+  <data name="Ui.Err500" xml:space="preserve"><value>حدث خطأ في الخادم ولم يتغيّر شيء. حاول مرة أخرى.</value></data>
+  <data name="Ui.ErrNet" xml:space="preserve"><value>تعذّر الاتصال. تحقق من الشبكة وحاول مرة أخرى.</value></data>
+  <data name="Ui.SkipToContent" xml:space="preserve"><value>تخطَّ إلى المحتوى</value></data>
+  <data name="Role.PlatformAdmin" xml:space="preserve"><value>مشرف المنصة</value></data>
+  <data name="NavGroup.Operations" xml:space="preserve"><value>العمليات</value></data>
+  <data name="NavGroup.TrustSafety" xml:space="preserve"><value>الثقة والأمان</value></data>
+  <data name="NavGroup.Insights" xml:space="preserve"><value>التحليلات والنظام</value></data>
+  <data name="Nav.AdminOverview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="Nav.AdminSchoolReviews" xml:space="preserve"><value>طلبات المدارس</value></data>
+  <data name="Nav.AdminSchools" xml:space="preserve"><value>المدارس والسجل</value></data>
+  <data name="Nav.AdminUsers" xml:space="preserve"><value>المستخدمون</value></data>
+  <data name="Nav.AdminSubscriptions" xml:space="preserve"><value>الاشتراكات</value></data>
+  <data name="Nav.AdminModeration" xml:space="preserve"><value>مراجعة المحتوى</value></data>
+  <data name="Nav.AdminRecruitment" xml:space="preserve"><value>متابعة التوظيف</value></data>
+  <data name="Nav.AdminAccountAudit" xml:space="preserve"><value>سجل إجراءات الحسابات</value></data>
+  <data name="Nav.AdminAuditHistory" xml:space="preserve"><value>سجل التدقيق الموحد</value></data>
+  <data name="Nav.AdminReports" xml:space="preserve"><value>التحليلات والتقارير</value></data>
+  <data name="Nav.AdminHealth" xml:space="preserve"><value>حالة النظام</value></data>
+  <data name="Nav.AdminSettings" xml:space="preserve"><value>إعدادات الإدارة</value></data>
+  <data name="Nav.AdminProfile" xml:space="preserve"><value>الحساب</value></data>
 </root>

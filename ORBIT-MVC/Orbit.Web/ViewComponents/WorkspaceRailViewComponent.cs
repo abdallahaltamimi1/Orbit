@@ -25,7 +25,7 @@ public sealed class WorkspaceRailViewComponent(UserManager<OrbitUser> users, Orb
         var name = string.IsNullOrWhiteSpace(user.DisplayName) ? user.Email ?? "" : user.DisplayName;
         var enrolled = false;
         Guid? schoolId = null;
-        var subtitleKey = role == "teacher" ? "Role.Teacher" : "Role.Student";
+        var subtitleKey = role == "teacher" ? "Role.Teacher" : role == "admin" ? "Role.PlatformAdmin" : "Role.Student";
 
         if (role == "student")
         {

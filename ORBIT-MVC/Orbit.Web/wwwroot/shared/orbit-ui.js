@@ -1,0 +1,375 @@
+/* ORBIT interaction components — modal-first standard (Phase 3.4 / 3.5). Markup contract: docs/ORBIT-UI.md.
+   Progressive enhancement: every form and link keeps working without this script (plain post / plain navigation).
+   Nothing here reads or stores an account, role or session; it only drives dialogs, drawers, popovers, confirmations,
+   toasts and wizards that the server already rendered. User-visible strings come from #o-ui-i18n (localized by the server). */
+(() => {
+  "use strict";
+  const doc = document;
+  let strings = {};
+  try { strings = JSON.parse(doc.getElementById("o-ui-i18n")?.textContent || "{}"); } catch { strings = {}; }
+  const t = (key, fallback) => strings[key] || fallback;
+  const fmt = (template, ...args) => template.replace(/\{(\d+)\}/g, (_, i) => args[+i] ?? "");
+  const FLASH = "orbit.ui.flash";
+
+  const ICONS = {
+    success: '<path d="M20 6 9 17l-5-5"/>',
+    danger: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/>',
+    warning: '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4m0 3h.01"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>'
+  };
+  const icon = (name) => `<svg class="o-i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.info}</svg>`;
+
+  /* ---------- Toasts ---------- */
+  function toastHost() {
+    let host = doc.getElementById("o-toasts");
+    if (!host) {
+      host = doc.createElement("div");
+      host.id = "o-toasts"; host.className = "o-toasts";
+      host.setAttribute("role", "status"); host.setAttribute("aria-live", "polite");
+      doc.body.appendChild(host);
+    }
+    return host;
+  }
+  function toast(message, options = {}) {
+    const tone = options.tone || "info";
+    const node = doc.createElement("div");
+    node.className = `o-toast ${tone}`;
+    if (tone === "danger") node.setAttribute("role", "alert");
+    node.innerHTML = icon(tone);
+    const text = doc.createElement("div");
+    text.className = "o-toast-text";
+    text.textContent = message;
+    if (options.detail) { const small = doc.createElement("small"); small.dir = "auto"; small.textContent = options.detail; text.appendChild(small); }
+    node.appendChild(text);
+    const close = doc.createElement("button");
+    close.type = "button"; close.className = "o-iconbtn";
+    close.setAttribute("aria-label", t("close", "Close"));
+    close.innerHTML = '<svg class="o-i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    close.addEventListener("click", () => node.remove());
+    node.appendChild(close);
+    toastHost().appendChild(node);
+    const ms = options.timeout ?? (tone === "danger" ? 9000 : 5000);
+    if (ms > 0) setTimeout(() => node.remove(), ms);
+    return node;
+  }
+  function flash(message, tone = "success") {
+    try { sessionStorage.setItem(FLASH, JSON.stringify({ message, tone })); } catch { /* the toast is optional */ }
+  }
+  function showFlash() {
+    try {
+      const raw = sessionStorage.getItem(FLASH);
+      if (!raw) return;
+      sessionStorage.removeItem(FLASH);
+      const { message, tone } = JSON.parse(raw);
+      if (message) toast(message, { tone });
+    } catch { /* ignore */ }
+    doc.querySelectorAll("[data-o-toast]").forEach((el) => {
+      toast(el.textContent.trim(), { tone: el.dataset.tone || "info" });
+      el.remove();
+    });
+  }
+
+  /* ---------- Modal, drawer ---------- */
+  const lastTrigger = new WeakMap();
+
+  function applyBindings(dialog, trigger) {
+    if (!trigger) return;
+    for (const attr of trigger.attributes) {
+      if (!attr.name.startsWith("data-o-set-")) continue;
+      const name = attr.name.slice("data-o-set-".length);
+      dialog.querySelectorAll(`[data-o-bind="${name}"]`).forEach((el) => { el.textContent = attr.value; });
+      dialog.querySelectorAll(`[data-o-field="${name}"]`).forEach((el) => {
+        if (el.type === "checkbox") el.checked = attr.value === "true" || attr.value === "1";
+        else el.value = attr.value;
+      });
+    }
+    dialog.querySelectorAll("form[data-o-action]").forEach((form) => {
+      form.action = form.dataset.oAction.replace(/\{([\w-]+)\}/g, (_, name) => encodeURIComponent(trigger.getAttribute(`data-o-set-${name}`) ?? ""));
+    });
+  }
+
+  function open(dialog, trigger) {
+    if (!dialog || dialog.open) return;
+    const form = dialog.querySelector("form");
+    if (trigger && form && dialog.dataset.oKeep === undefined && trigger.dataset.oKeep === undefined) form.reset();
+    dialog.querySelectorAll(".o-modal-error").forEach((el) => el.classList.remove("on"));
+    if (dialog.hasAttribute("data-o-wizard")) wizardGo(dialog, 1);
+    applyBindings(dialog, trigger);
+    if (trigger) lastTrigger.set(dialog, trigger);
+    dialog.showModal();
+    dialog.dispatchEvent(new CustomEvent("orbit:open", { bubbles: true }));
+  }
+  function close(dialog) {
+    if (!dialog?.open) return;
+    dialog.close();
+    const trigger = lastTrigger.get(dialog);
+    if (trigger?.isConnected) trigger.focus();
+  }
+
+  doc.addEventListener("click", (event) => {
+    const opener = event.target.closest("[data-o-open]");
+    if (opener) {
+      const dialog = doc.querySelector(opener.dataset.oOpen);
+      if (dialog) { event.preventDefault(); closeAllPopovers(); open(dialog, opener); }
+      return;
+    }
+    const closer = event.target.closest("[data-o-close]");
+    if (closer) { event.preventDefault(); close(closer.closest("dialog")); }
+  });
+  // A press that starts and ends on the backdrop closes the dialog; text selection that drifts outside does not.
+  let pressedBackdrop = null;
+  doc.addEventListener("mousedown", (event) => { pressedBackdrop = event.target instanceof HTMLDialogElement ? event.target : null; });
+  doc.addEventListener("click", (event) => {
+    if (event.target instanceof HTMLDialogElement && event.target === pressedBackdrop && !event.target.hasAttribute("data-o-modal-static")) close(event.target);
+    pressedBackdrop = null;
+  });
+
+  /* ---------- Confirmation dialog ---------- */
+  let confirmDialog = null;
+  function confirmBox() {
+    if (confirmDialog) return confirmDialog;
+    confirmDialog = doc.createElement("dialog");
+    confirmDialog.className = "o-modal sm";
+    confirmDialog.setAttribute("aria-labelledby", "o-confirm-title");
+    confirmDialog.innerHTML = `<div class="o-modal-h"><span class="o-ico" id="o-confirm-ico"></span><h2 id="o-confirm-title"></h2></div>
+      <div class="o-modal-b"><p class="o-modal-msg" id="o-confirm-msg"></p></div>
+      <div class="o-modal-f"><button type="button" class="o-btn secondary" data-act="cancel"></button><button type="button" class="o-btn" data-act="ok"></button></div>`;
+    doc.body.appendChild(confirmDialog);
+    return confirmDialog;
+  }
+  function confirmAction({ title, message, ok, tone } = {}) {
+    return new Promise((resolve) => {
+      const dialog = confirmBox();
+      dialog.querySelector("#o-confirm-title").textContent = title || t("confirmTitle", "Are you sure?");
+      dialog.querySelector("#o-confirm-msg").textContent = message || "";
+      const danger = tone === "danger";
+      const ico = dialog.querySelector("#o-confirm-ico");
+      ico.className = `o-ico${danger ? "" : " neutral"}`;
+      ico.style.cssText = danger ? "background:var(--ds-danger-soft);color:var(--ds-danger)" : "";
+      ico.innerHTML = icon(danger ? "warning" : "info");
+      const okButton = dialog.querySelector('[data-act="ok"]');
+      const cancelButton = dialog.querySelector('[data-act="cancel"]');
+      okButton.textContent = ok || t("confirm", "Confirm");
+      okButton.className = `o-btn${danger ? " danger" : ""}`;
+      cancelButton.textContent = t("cancel", "Cancel");
+      let answered = false;
+      const done = (value) => {
+        if (answered) return;
+        answered = true;
+        okButton.removeEventListener("click", onOk);
+        cancelButton.removeEventListener("click", onCancel);
+        dialog.removeEventListener("close", onCancel);
+        if (dialog.open) dialog.close();
+        resolve(value);
+      };
+      const onOk = () => done(true);
+      const onCancel = () => done(false);
+      okButton.addEventListener("click", onOk);
+      cancelButton.addEventListener("click", onCancel);
+      dialog.addEventListener("close", onCancel);
+      dialog.showModal();
+      (danger ? cancelButton : okButton).focus();
+    });
+  }
+  const confirmOptions = (el) => ({
+    title: el.dataset.oConfirmTitle, message: el.dataset.oConfirm, ok: el.dataset.oConfirmOk, tone: el.dataset.oConfirmTone
+  });
+
+  doc.addEventListener("click", async (event) => {
+    const link = event.target.closest("a[data-o-confirm]");
+    if (!link) return;
+    event.preventDefault();
+    if (await confirmAction(confirmOptions(link))) location.assign(link.href);
+  });
+
+  /* ---------- Forms: confirm, then optional async submit ---------- */
+  const confirmed = new WeakSet();
+  doc.addEventListener("submit", async (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const submitter = event.submitter;
+    const source = submitter?.dataset.oConfirm ? submitter : form.dataset.oConfirm ? form : null;
+    if (source && !confirmed.has(form)) {
+      event.preventDefault();
+      if (await confirmAction(confirmOptions(source))) { confirmed.add(form); form.requestSubmit(submitter ?? undefined); }
+      return;
+    }
+    confirmed.delete(form);
+    if (form.hasAttribute("data-o-async") && !event.defaultPrevented) {
+      event.preventDefault();
+      await submitAsync(form, submitter);
+    }
+  });
+
+  function statusMessage(status) {
+    if (status === 400 || status === 422) return t("err400", "Some of the entered values are not valid. Check them and try again.");
+    if (status === 401) return t("err401", "Your session has ended. Sign in again.");
+    if (status === 403) return t("err403", "You do not have permission to do this.");
+    if (status === 404) return t("err404", "This item no longer exists.");
+    if (status === 409) return t("err409", "This conflicts with existing data or the data has changed. Reload the page and try again.");
+    if (status === 429) return t("err429", "Too many attempts. Wait a moment and try again.");
+    return t("err500", "Something went wrong on the server. Nothing was changed. Try again.");
+  }
+  async function readDetail(response) {
+    try {
+      const type = response.headers.get("content-type") || "";
+      if (type.includes("json")) {
+        const data = await response.json();
+        if (data?.errors) return Object.values(data.errors).flat().slice(0, 3).join(" ");
+        return data?.title || data?.detail || "";
+      }
+      if (type.includes("text/plain")) return (await response.text()).slice(0, 300);
+    } catch { /* no detail */ }
+    return "";
+  }
+  function showFormError(form, message, detail) {
+    const target = form.closest("dialog")?.querySelector(".o-modal-error");
+    if (target) {
+      const text = target.querySelector(".o-modal-error-text");
+      if (text) { text.textContent = message; if (detail) { const small = doc.createElement("small"); small.dir = "auto"; small.style.display = "block"; small.textContent = detail; text.appendChild(small); } }
+      target.classList.add("on");
+    } else toast(message, { tone: "danger", detail });
+  }
+  async function submitAsync(form, submitter) {
+    const buttons = [...form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]')];
+    const labels = buttons.map((b) => b.textContent);
+    buttons.forEach((b) => { b.disabled = true; });
+    if (submitter && submitter.tagName === "BUTTON") submitter.textContent = t("working", "Working…");
+    form.closest("dialog")?.querySelectorAll(".o-modal-error").forEach((el) => el.classList.remove("on"));
+    const body = new FormData(form);
+    if (submitter?.name) body.append(submitter.name, submitter.value);
+    const restore = () => buttons.forEach((b, i) => { b.disabled = false; b.textContent = labels[i]; });
+    try {
+      const method = (form.getAttribute("method") || "post").toUpperCase();
+      const response = await fetch(form.action, { method, body: method === "GET" ? undefined : body, credentials: "same-origin", redirect: "follow", headers: { "X-Requested-With": "XMLHttpRequest" } });
+      if (response.ok) {
+        const message = form.dataset.oSuccess || t("saved", "Saved.");
+        if (response.redirected) { flash(message); location.assign(response.url); return; }
+        const type = response.headers.get("content-type") || "";
+        if (type.includes("text/html")) {
+          // The server answered with a page (for example a validation view): show it instead of discarding the answer.
+          const html = await response.text();
+          doc.open(); doc.write(html); doc.close();
+          return;
+        }
+        flash(message); location.reload();
+        return;
+      }
+      restore();
+      showFormError(form, statusMessage(response.status), await readDetail(response));
+    } catch {
+      restore();
+      showFormError(form, t("errNet", "The connection failed. Check your network and try again."));
+    }
+  }
+
+  /* ---------- Wizard ---------- */
+  function wizardGo(dialog, step) {
+    const panes = [...dialog.querySelectorAll(".o-step")];
+    if (panes.length === 0) return;
+    const current = Math.max(1, Math.min(panes.length, step));
+    dialog.dataset.oStep = String(current);
+    panes.forEach((pane, index) => pane.classList.toggle("on", index + 1 === current));
+    let bar = dialog.querySelector(".o-steps");
+    if (!bar) {
+      bar = doc.createElement("div"); bar.className = "o-steps"; bar.setAttribute("aria-hidden", "true");
+      panes.forEach(() => bar.appendChild(doc.createElement("i")));
+      dialog.querySelector(".o-modal-h")?.after(bar);
+    }
+    [...bar.children].forEach((mark, index) => mark.classList.toggle("on", index < current));
+    const label = dialog.querySelector("[data-o-step-label]");
+    if (label) label.textContent = fmt(t("stepOf", "Step {0} of {1}"), current, panes.length);
+    const last = current === panes.length;
+    const back = dialog.querySelector("[data-o-back]");
+    const next = dialog.querySelector("[data-o-next]");
+    const submit = dialog.querySelector("[data-o-submit]");
+    if (back) back.style.visibility = current === 1 ? "hidden" : "visible";
+    if (next) next.hidden = last;
+    if (submit) submit.hidden = !last;
+    if (last) wizardReview(dialog);
+    panes[current - 1].querySelector("input:not([type=hidden]), select, textarea")?.focus({ preventScroll: true });
+  }
+  function wizardReview(dialog) {
+    const form = dialog.querySelector("form");
+    dialog.querySelectorAll("[data-o-review]").forEach((el) => {
+      const field = form.elements[el.dataset.oReview];
+      if (!field) return;
+      let value = "";
+      if (field instanceof RadioNodeList) value = field.value;
+      else if (field.type === "checkbox") value = field.checked ? t("yes", "Yes") : t("no", "No");
+      else if (field.tagName === "SELECT") value = field.selectedOptions[0]?.textContent.trim() ?? "";
+      else value = field.value;
+      el.textContent = value || "—";
+    });
+  }
+  function wizardStepValid(dialog) {
+    const pane = dialog.querySelector(".o-step.on");
+    if (!pane) return true;
+    for (const field of pane.querySelectorAll("input, select, textarea")) if (!field.checkValidity()) { field.reportValidity(); return false; }
+    return true;
+  }
+  doc.addEventListener("click", (event) => {
+    const next = event.target.closest("[data-o-next]");
+    const back = event.target.closest("[data-o-back]");
+    if (!next && !back) return;
+    const dialog = (next || back).closest("dialog[data-o-wizard]");
+    if (!dialog) return;
+    event.preventDefault();
+    const step = Number(dialog.dataset.oStep || 1);
+    if (next) { if (wizardStepValid(dialog)) wizardGo(dialog, step + 1); } else wizardGo(dialog, step - 1);
+  });
+  doc.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.target.tagName === "TEXTAREA" || event.target.tagName === "BUTTON") return;
+    const dialog = event.target.closest?.("dialog[data-o-wizard]");
+    if (!dialog) return;
+    const panes = dialog.querySelectorAll(".o-step").length;
+    if (Number(dialog.dataset.oStep || 1) < panes) { event.preventDefault(); dialog.querySelector("[data-o-next]")?.click(); }
+  });
+
+  /* ---------- Popover ---------- */
+  function closeAllPopovers(except) {
+    doc.querySelectorAll(".o-pop.open").forEach((pop) => {
+      if (pop === except) return;
+      pop.classList.remove("open");
+      pop.querySelector("[data-o-pop-toggle]")?.setAttribute("aria-expanded", "false");
+    });
+  }
+  doc.addEventListener("click", (event) => {
+    const toggle = event.target.closest("[data-o-pop-toggle]");
+    const pop = toggle?.closest(".o-pop");
+    if (!pop) { if (!event.target.closest(".o-pop")) closeAllPopovers(); return; }
+    const willOpen = !pop.classList.contains("open");
+    closeAllPopovers(pop);
+    pop.classList.toggle("open", willOpen);
+    toggle.setAttribute("aria-expanded", String(willOpen));
+    if (willOpen) pop.querySelector(".o-menu a, .o-menu button")?.focus();
+  });
+  doc.addEventListener("keydown", (event) => {
+    const pop = event.target.closest?.(".o-pop.open");
+    if (event.key === "Escape" && pop) { const toggle = pop.querySelector("[data-o-pop-toggle]"); closeAllPopovers(); toggle?.focus(); return; }
+    if (!pop || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
+    const items = [...pop.querySelectorAll(".o-menu a, .o-menu button")];
+    const at = items.indexOf(doc.activeElement);
+    event.preventDefault();
+    items[(at + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+  });
+
+  /* ---------- Small helpers ---------- */
+  doc.addEventListener("change", (event) => {
+    const el = event.target;
+    if (el instanceof HTMLElement && el.hasAttribute("data-o-autosubmit")) el.closest("form")?.requestSubmit();
+  });
+
+  function init() {
+    showFlash();
+    doc.querySelectorAll("dialog[data-o-open-on-load]").forEach((dialog) => { if (!dialog.open) dialog.showModal(); });
+    const wanted = new URLSearchParams(location.search).get("dialog");
+    if (wanted) {
+      const dialog = doc.getElementById(wanted);
+      if (dialog instanceof HTMLDialogElement && !dialog.open) open(dialog, null);
+    }
+  }
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init); else init();
+
+  window.OrbitUI = { toast, flash, open, close, confirm: confirmAction, wizardGo };
+})();

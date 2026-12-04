@@ -1,0 +1,35 @@
+@* Page frame for the School and Admin workspaces: the shared shell (sidebar + top bar), the design system and the
+   interaction components (modal, drawer, popover, confirmation, toast, wizard — shared/orbit-ui.js, docs/ORBIT-UI.md).
+   Views choose it with Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml" and set ViewData["Title"].
+   Optional: ViewData["PageClass"] = "narrow" for form-like pages; section Head for page styles; section Scripts for page scripts. *@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<SharedResource> UiL
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Shell"] = "full";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas\"";
+    ViewData["AssetBase"] = Context.Request.Path.Value + Context.Request.QueryString.Value;
+    var pageClass = ViewData["PageClass"] as string;
+    string[] uiKeys = ["Close", "Cancel", "Confirm", "ConfirmTitle", "Next", "Back", "Working", "Saved", "StepOf", "Yes", "No", "Err400", "Err401", "Err403", "Err404", "Err409", "Err429", "Err500", "ErrNet"];
+    var ui = uiKeys.ToDictionary(key => char.ToLowerInvariant(key[0]) + key[1..], key => UiL["Ui." + key].Value);
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@ViewData["Title"] · ORBIT</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/orbit-components.css" />
+    @await RenderSectionAsync("Head", required: false)
+}
+<div id="orbit-page" class="orbit-content">
+    <a class="o-skip" href="#main-content">@UiL["Ui.SkipToContent"]</a>
+    <main id="main-content" class="o-page@(string.IsNullOrEmpty(pageClass) ? "" : " " + pageClass)">
+        @RenderBody()
+    </main>
+</div>
+<script id="o-ui-i18n" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(ui, new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace("<", "\\u003c"))</script>
+<script src="/shared/orbit-ui.js"></script>
+@await RenderSectionAsync("Scripts", required: false)

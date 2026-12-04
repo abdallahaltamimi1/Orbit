@@ -96,4 +96,41 @@
   <data name="Error.SignIn" xml:space="preserve"><value>Sign in</value></data>
   <data name="Error.Contact" xml:space="preserve"><value>Contact us</value></data>
   <data name="Error.ContinueOptions" xml:space="preserve"><value>Next steps</value></data>
+  <data name="Ui.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Ui.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Ui.Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Ui.ConfirmTitle" xml:space="preserve"><value>Are you sure?</value></data>
+  <data name="Ui.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Ui.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Ui.Working" xml:space="preserve"><value>Working…</value></data>
+  <data name="Ui.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Ui.StepOf" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Ui.Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Ui.No" xml:space="preserve"><value>No</value></data>
+  <data name="Ui.Err400" xml:space="preserve"><value>Some of the entered values are not valid. Check them and try again.</value></data>
+  <data name="Ui.Err401" xml:space="preserve"><value>Your session has ended. Sign in again.</value></data>
+  <data name="Ui.Err403" xml:space="preserve"><value>You do not have permission to do this.</value></data>
+  <data name="Ui.Err404" xml:space="preserve"><value>This item no longer exists.</value></data>
+  <data name="Ui.Err409" xml:space="preserve"><value>This conflicts with existing data or the data has changed. Reload the page and try again.</value></data>
+  <data name="Ui.Err429" xml:space="preserve"><value>Too many attempts. Wait a moment and try again.</value></data>
+  <data name="Ui.Err500" xml:space="preserve"><value>Something went wrong on the server. Nothing was changed. Try again.</value></data>
+  <data name="Ui.ErrNet" xml:space="preserve"><value>The connection failed. Check your network and try again.</value></data>
+  <data name="Ui.SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="Role.PlatformAdmin" xml:space="preserve"><value>Platform admin</value></data>
+  <data name="NavGroup.Operations" xml:space="preserve"><value>Operations</value></data>
+  <data name="NavGroup.TrustSafety" xml:space="preserve"><value>Trust &amp; safety</value></data>
+  <data name="NavGroup.Insights" xml:space="preserve"><value>Insights &amp; system</value></data>
+  <data name="Nav.AdminOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Nav.AdminSchoolReviews" xml:space="preserve"><value>School reviews</value></data>
+  <data name="Nav.AdminSchools" xml:space="preserve"><value>Schools</value></data>
+  <data name="Nav.AdminUsers" xml:space="preserve"><value>Users</value></data>
+  <data name="Nav.AdminSubscriptions" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="Nav.AdminModeration" xml:space="preserve"><value>Moderation</value></data>
+  <data name="Nav.AdminRecruitment" xml:space="preserve"><value>Recruitment oversight</value></data>
+  <data name="Nav.AdminAccountAudit" xml:space="preserve"><value>Account audit</value></data>
+  <data name="Nav.AdminAuditHistory" xml:space="preserve"><value>Audit history</value></data>
+  <data name="Nav.AdminReports" xml:space="preserve"><value>Analytics &amp; reports</value></data>
+  <data name="Nav.AdminHealth" xml:space="preserve"><value>System health</value></data>
+  <data name="Nav.AdminSettings" xml:space="preserve"><value>Admin settings</value></data>
+  <data name="Nav.AdminProfile" xml:space="preserve"><value>Account</value></data>
 </root>

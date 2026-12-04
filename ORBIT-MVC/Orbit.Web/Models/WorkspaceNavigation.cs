@@ -15,11 +15,11 @@ public sealed record WorkspaceRailModel(string Role, string DisplayName, string 
 /// <summary>Decides whether the workspace shell applies to the caller. Never reads anything from the browser.</summary>
 public static class WorkspaceShell
 {
-    /// <summary>"student", "teacher" or "school" for an authenticated, ready-to-use account; otherwise null (including Admin, which has its own console).</summary>
+    /// <summary>"admin", "school", "teacher" or "student" for an authenticated, ready-to-use account; otherwise null.</summary>
     public static string? RoleOf(ClaimsPrincipal user, HttpContext http)
     {
         if (user.Identity?.IsAuthenticated != true || http.Items.ContainsKey(typeof(OrbitUser))) return null;
-        return user.IsInRole("School") ? "school" : user.IsInRole("Teacher") ? "teacher" : user.IsInRole("Student") ? "student" : null;
+        return user.IsInRole("Admin") ? "admin" : user.IsInRole("School") ? "school" : user.IsInRole("Teacher") ? "teacher" : user.IsInRole("Student") ? "student" : null;
     }
 
     public static bool Active(ClaimsPrincipal user, HttpContext http) => RoleOf(user, http) is not null;
@@ -49,6 +49,7 @@ public static class WorkspaceNavigation
         {
             "teacher" => ("/teacher-dashboard/teacher-dashboard.html", Teacher()),
             "school" => ("/school-dashboard/school-dashboard.html", School(schoolId)),
+            "admin" => ("/admin", Admin()),
             _ => ("/student-dashboard/student-dashboard.html", Student(enrolled))
         };
         return (home, HideDeferred(groups));
@@ -121,6 +122,36 @@ public static class WorkspaceNavigation
             new("/notifications/notifications.html", "Nav.Notifications", "bell", "^/notifications"),
             new("/settings/settings.html", "Nav.Settings", "settings", "^/settings/"),
             new("/pricing/pricing.html", "Nav.Plans", "orbit", "^/pricing")
+        ])
+    ];
+
+    /// <summary>Platform Admin console. Every href is an existing /admin route.</summary>
+    private static IReadOnlyList<NavGroup> Admin() =>
+    [
+        new("NavGroup.Operations",
+        [
+            new("/admin", "Nav.AdminOverview", "home", "^/admin/?$"),
+            new("/admin/school-reviews", "Nav.AdminSchoolReviews", "school", "^/admin/school-reviews"),
+            new("/admin/schools", "Nav.AdminSchools", "school", "^/admin/schools"),
+            new("/admin/users", "Nav.AdminUsers", "users", "^/admin/users"),
+            new("/admin/subscriptions", "Nav.AdminSubscriptions", "card", "^/admin/subscriptions", "^/admin/subscription-actions")
+        ]),
+        new("NavGroup.TrustSafety",
+        [
+            new("/admin/moderation", "Nav.AdminModeration", "shield", "^/admin/moderation"),
+            new("/admin/recruitment", "Nav.AdminRecruitment", "jobs", "^/admin/recruitment"),
+            new("/admin/audit-logs", "Nav.AdminAccountAudit", "list", "^/admin/audit-logs"),
+            new("/admin/insights/audit", "Nav.AdminAuditHistory", "list", "^/admin/insights/audit")
+        ]),
+        new("NavGroup.Insights",
+        [
+            new("/admin/insights/reports", "Nav.AdminReports", "chart", "^/admin/insights/reports"),
+            new("/admin/insights/health", "Nav.AdminHealth", "chart", "^/admin/insights/health")
+        ]),
+        new("NavGroup.General",
+        [
+            new("/admin/settings", "Nav.AdminSettings", "settings", "^/admin/settings"),
+            new("/account-profile/account-profile.html", "Nav.AdminProfile", "profile", "^/account")
         ])
     ];
 
