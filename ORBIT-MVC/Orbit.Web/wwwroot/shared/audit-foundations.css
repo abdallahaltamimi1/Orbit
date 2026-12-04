@@ -121,29 +121,6 @@ body #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]) {
   overflow: auto;
   overscroll-behavior: contain;
 }
-body:has(#orbit-page:not([data-orbit-page="hompage"])) #orbit-rail.orbit-rail .orbit-nav-link {
-  font-size: 15px !important;
-  min-height: 44px;
-  line-height: 1.65;
-}
-body:has(#orbit-page:not([data-orbit-page="hompage"]))
-  #orbit-rail.orbit-rail
-  .orbit-identity
-  strong {
-  font-size: 14px;
-}
-body:has(#orbit-page:not([data-orbit-page="hompage"]))
-  #orbit-rail.orbit-rail
-  .orbit-identity
-  small {
-  font-size: 13px;
-}
-body:has(#orbit-page:not([data-orbit-page="hompage"])) #orbit-rail.orbit-rail #orbit-logout {
-  font-size: 15px;
-}
-body:has(#orbit-page:not([data-orbit-page="hompage"])) #orbit-language-button {
-  font-size: 14px;
-}
 @media (max-width:600px) {
   #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]) h1 {
     font-size: 26px;
@@ -215,17 +192,9 @@ body:has(#orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]))
   :is(.btn.soft, .hub-link, .link) {
   color: var(--orbit-accent);
 }
-body:has(#orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]))
-  #orbit-rail.orbit-rail
-  .orbit-nav-link.is-current {
-  color: var(--orbit-accent);
-}
 body[data-theme="dark"]:has(#orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]))
   #orbit-page
-  :is(.btn.soft, .hub-link, .link),
-body[data-theme="dark"]:has(#orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]))
-  #orbit-rail.orbit-rail
-  .orbit-nav-link.is-current {
+  :is(.btn.soft, .hub-link, .link) {
   color: var(--orbit-accent);
 }
 body.recruitment-hub[data-orbit-role="school"] #app main .btn:not(.soft) {

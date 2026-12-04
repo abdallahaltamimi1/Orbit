@@ -53,23 +53,6 @@ body
   font-size: 14px !important;
   line-height: 1.75;
 }
-body.orbit-shell-mounted #orbit-rail.orbit-rail .orbit-nav-link {
-  font-size: 15px !important;
-  line-height: 1.65;
-}
-body.orbit-shell-mounted #orbit-rail.orbit-rail .orbit-identity strong {
-  font-size: 15px;
-}
-body.orbit-shell-mounted #orbit-rail.orbit-rail :is(.orbit-identity small, .orbit-nav-heading) {
-  font-size: 13px;
-}
-body.orbit-shell-mounted #orbit-rail.orbit-rail #orbit-logout {
-  font-size: 15px !important;
-  line-height: 1.65;
-}
-body #orbit-language-button {
-  font-size: 15px;
-}
 /* Readable supporting copy; numerical KPIs and diagram labels retain their scale. */
 body
   #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"])

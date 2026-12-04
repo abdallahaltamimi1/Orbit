@@ -609,7 +609,7 @@ body[data-theme="dark"] {
   --muted: var(--orbit-green-300);
   --line: var(--orbit-green-800);
   --soft: var(--orbit-accent);
-  --tile: var(--orbit-green-900);
+  --tile: var(--ds-surface-2);
   background: var(--orbit-green-925);
 }
 body[data-theme="dark"] #orbit-page .cycle-nav a.active {

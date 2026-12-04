@@ -14,6 +14,15 @@ body {
   --ease-in-out: cubic-bezier(.77,0,.175,1);
   min-height: 100dvh;
 }
+/* The tour canvas is always light (html and #tour-scene), so its text keeps the light-theme ink in every theme.
+   Same specificity as the role-themes.css rule and loaded after it. */
+#orbit-page[data-orbit-page="school-tour"][data-orbit-page] {
+  color: var(--orbit-green-900);
+}
+/* The bell trigger floats over that canvas; its panel keeps its own themed surface. */
+#orbit-page[data-orbit-page="school-tour"] .account-notifications > details > summary {
+  color: var(--orbit-green-900);
+}
 button,
 a {
   font: inherit;

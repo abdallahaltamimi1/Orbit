@@ -32,18 +32,22 @@
   --identity-action-hover: #6EE7B7;
 }
 body[data-theme="dark"] {
-  --identity-canvas: #111B30;
-  --identity-surface: #19263E;
-  --identity-elevated: #22314B;
-  --identity-ink: #EAF1FC;
-  --identity-muted: #B8C8E0;
-  --identity-border: #465C7A;
-  --identity-input-border: #8399B8;
+  /* Deep Space (approved Phase 2): legacy identity tokens now alias the design tokens in orbit-tokens.css. */
+  --identity-deep: #03150F;
+  --identity-fresh: #10B981;
+  --identity-canvas: var(--ds-bg);
+  --identity-surface: var(--ds-surface);
+  --identity-elevated: var(--ds-surface-2);
+  --identity-ink: var(--ds-ink);
+  --identity-muted: var(--ds-muted);
+  --identity-border: var(--ds-border);
+  --identity-input-border: var(--ds-border-strong);
   --identity-accent: var(--identity-fresh);
-  --identity-focus: var(--identity-fresh);
-  --identity-hover: #263C59;
-  --identity-active: #2A4862;
-  --identity-soft-surface: #20354C;
+  --identity-focus: var(--ds-focus);
+  --identity-hover: var(--ds-surface-2);
+  --identity-active: color-mix(in srgb, var(--ds-primary) 18%, var(--ds-surface));
+  --identity-soft-surface: var(--ds-primary-soft);
+  --identity-action-hover: var(--ds-primary-hover);
 }
 /* Legacy pages also set these tokens locally. The boundary makes the approved
    semantic contract authoritative, independent of role or stylesheet order. */
@@ -148,7 +152,6 @@ body[data-theme="dark"] #orbit-page[data-orbit-page="student-dashboard"] :is(.st
 #orbit-page[data-orbit-page] .google-g { color:var(--orbit-accent); }
 
 #orbit-page[data-orbit-page] .google-unconfigured { background:var(--orbit-surface); color:var(--orbit-ink); border-color:var(--orbit-input-border); }
-#orbit-rail .orbit-avatar { color:var(--identity-deep) !important; }
 #orbit-page[data-orbit-page="teacher-dashboard"] .code-copy :is(span,b) { color:var(--orbit-ink) !important; }
 
 #orbit-page[data-orbit-page="jobs"] .jobs-hero { background:var(--orbit-space); color:var(--orbit-on-dark); }

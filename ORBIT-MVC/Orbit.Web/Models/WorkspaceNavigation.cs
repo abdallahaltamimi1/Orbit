@@ -39,12 +39,24 @@ public static class WorkspaceShell
 /// <summary>Role navigation. Every href is an existing MVC route; school links always carry the school the user manages.</summary>
 public static class WorkspaceNavigation
 {
-    public static (string Home, IReadOnlyList<NavGroup> Groups) For(string role, Guid? schoolId, bool enrolled) => role switch
+    /// <summary>Navigation items hidden from the MVP (approved decision): official exams, grades, grade-based reports and attendance.
+    /// Only the sidebar entries are hidden; their routes, controllers, views and data stay and keep working.</summary>
+    private static readonly HashSet<string> DeferredInMvp = new(["Nav.ExamResults", "Nav.Exams", "Nav.ExamsGrades", "Nav.Monitoring"]);
+
+    public static (string Home, IReadOnlyList<NavGroup> Groups) For(string role, Guid? schoolId, bool enrolled)
     {
-        "teacher" => ("/teacher-dashboard/teacher-dashboard.html", Teacher()),
-        "school" => ("/school-dashboard/school-dashboard.html", School(schoolId)),
-        _ => ("/student-dashboard/student-dashboard.html", Student(enrolled))
-    };
+        var (home, groups) = role switch
+        {
+            "teacher" => ("/teacher-dashboard/teacher-dashboard.html", Teacher()),
+            "school" => ("/school-dashboard/school-dashboard.html", School(schoolId)),
+            _ => ("/student-dashboard/student-dashboard.html", Student(enrolled))
+        };
+        return (home, HideDeferred(groups));
+    }
+
+    private static IReadOnlyList<NavGroup> HideDeferred(IEnumerable<NavGroup> groups) =>
+        groups.Select(group => group with { Items = group.Items.Where(item => !DeferredInMvp.Contains(item.Key)).ToList() })
+              .Where(group => group.Items.Count > 0).ToList();
 
     public static NavItem? Current(IEnumerable<NavGroup> groups, string path) =>
         groups.SelectMany(group => group.Items).FirstOrDefault(item =>

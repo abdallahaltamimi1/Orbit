@@ -1,0 +1,109 @@
+/* ORBIT design tokens — the single source of truth for the approved design system (Phase 2 reference: C:\Projects\ORBIT-Design\phase2).
+   Light theme keeps the existing emerald identity; dark theme is "Deep Space" (near-black space, charcoal surfaces,
+   emerald brand accent, cyan reserved for AI). Names are namespaced --ds-* so they never collide with legacy variables.
+   Legacy --orbit-* / --identity-* variables are aliases of these tokens (see green-identity.css), so unmigrated pages
+   re-theme without edits. Contrast: every text pair >= 4.5:1 and input borders >= 3:1 in both themes (checked in Phase 2). */
+
+:root {
+  /* ---- Light ---- */
+  --ds-bg: #F5F8F6;
+  --ds-surface: #FFFFFF;
+  --ds-surface-2: #EDF3F0;
+  --ds-border: #D7E3DD;
+  --ds-border-strong: #6F8C7F;
+  --ds-ink: #0B2B21;
+  --ds-muted: #46605A;
+  --ds-faint: #52695F;
+  --ds-primary: #047857;
+  --ds-primary-hover: #065F46;
+  --ds-on-primary: #FFFFFF;
+  --ds-primary-soft: #E3F6EE;
+  --ds-primary-soft-ink: #065F46;
+  --ds-ai: #0E7490;
+  --ds-ai-soft: #E0F5FA;
+  --ds-ai-ink: #0E7490;
+  --ds-gold-soft: #FFF1CC;
+  --ds-gold-ink: #7A4B00;
+  --ds-success: #047857;
+  --ds-success-soft: #E3F6EE;
+  --ds-warning: #8A4B00;
+  --ds-warning-soft: #FFF1CC;
+  --ds-danger: #B4233B;
+  --ds-danger-soft: #FDE8EB;
+  --ds-info: #0E7490;
+  --ds-info-soft: #E0F5FA;
+  --ds-focus: #047857;
+  --ds-overlay: rgb(6 37 29 / 55%);
+  /* Sidebar / "space" surfaces */
+  --ds-space: #06251D;
+  --ds-space-2: #0C3027;
+  --ds-space-ink: #D6EBE2;
+  --ds-space-muted: #9CC2B2;
+  --ds-space-line: rgb(214 235 226 / 12%);
+  --ds-fresh: #34D399;
+  --ds-fresh-ink: #03150F;
+  /* Elevation */
+  --ds-shadow-1: 0 1px 2px rgb(6 37 29 / 6%);
+  --ds-shadow-2: 0 4px 14px rgb(6 37 29 / 8%);
+  --ds-shadow-3: 0 16px 40px rgb(6 37 29 / 18%);
+  /* Spacing (4px base) */
+  --ds-s-1: 4px; --ds-s-2: 8px; --ds-s-3: 12px; --ds-s-4: 16px; --ds-s-5: 20px; --ds-s-6: 24px; --ds-s-8: 32px; --ds-s-10: 40px; --ds-s-12: 48px; --ds-s-16: 64px;
+  /* Radius */
+  --ds-r-sm: 6px; --ds-r-md: 10px; --ds-r-lg: 14px; --ds-r-xl: 20px; --ds-r-full: 999px;
+  /* Type scale */
+  --ds-fs-xs: 12px; --ds-fs-sm: 14px; --ds-fs-md: 16px; --ds-fs-lg: 18px; --ds-fs-xl: 20px; --ds-fs-2xl: 24px; --ds-fs-3xl: 30px; --ds-fs-4xl: 38px;
+  /* Fonts: files already shipped (audit-foundations.css): IBM Plex Sans Arabic, Inter, Alexandria. Weights 400/600 only for Plex. */
+  --ds-font-body: OrbitAuditArabic, "Segoe UI", Tahoma, sans-serif;
+  --ds-font-display: OrbitAuditHeading, OrbitAuditArabic, sans-serif;
+  /* Layout */
+  --ds-sidebar-w: 248px;
+  --ds-sidebar-w-collapsed: 76px;
+  --ds-topbar-h: 64px;
+}
+
+html[lang="en"] {
+  --ds-font-body: OrbitAuditEnglish, "Segoe UI", system-ui, sans-serif;
+  --ds-font-display: OrbitAuditHeading, OrbitAuditEnglish, sans-serif;
+}
+
+/* ---- Dark: Deep Space ---- */
+:root[data-theme="dark"],
+body[data-theme="dark"] {
+  --ds-bg: #050507;
+  --ds-surface: #0D1117;
+  --ds-surface-2: #161B22;
+  --ds-border: #232C38;
+  --ds-border-strong: #5F6E82;
+  --ds-ink: #F1F5F9;
+  --ds-muted: #94A3B8;
+  --ds-faint: #7F8FA6;
+  --ds-primary: #10B981;
+  --ds-primary-hover: #34D399;
+  --ds-on-primary: #03150F;
+  --ds-primary-soft: #0B2A22;
+  --ds-primary-soft-ink: #6EE7B7;
+  --ds-ai: #22D3EE;
+  --ds-ai-soft: #0A2530;
+  --ds-ai-ink: #67E8F9;
+  --ds-gold-soft: #2A2110;
+  --ds-gold-ink: #FBD38D;
+  --ds-success: #34D399;
+  --ds-success-soft: #0B2A22;
+  --ds-warning: #F9D282;
+  --ds-warning-soft: #2A2110;
+  --ds-danger: #FDA4AF;
+  --ds-danger-soft: #2D1319;
+  --ds-info: #67E8F9;
+  --ds-info-soft: #0A2530;
+  --ds-focus: #34D399;
+  --ds-overlay: rgb(0 0 0 / 72%);
+  --ds-space: #090C10;
+  --ds-space-2: #0D1117;
+  --ds-space-ink: #E2E8F0;
+  --ds-space-muted: #94A3B8;
+  --ds-space-line: rgb(148 163 184 / 14%);
+  --ds-fresh: #10B981;
+  --ds-shadow-1: 0 1px 2px rgb(0 0 0 / 50%);
+  --ds-shadow-2: 0 4px 14px rgb(0 0 0 / 45%);
+  --ds-shadow-3: 0 16px 40px rgb(0 0 0 / 65%);
+}

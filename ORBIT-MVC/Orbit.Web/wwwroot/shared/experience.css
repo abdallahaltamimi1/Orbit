@@ -18,7 +18,7 @@ body {
 body[data-theme="dark"] {
   --bg: var(--orbit-space);
   --panel: var(--orbit-space);
-  --text: var(--orbit-canvas);
+  --text: var(--orbit-ink);
   --muted: var(--orbit-green-300);
   --line: var(--orbit-accent);
   --soft: var(--orbit-space);

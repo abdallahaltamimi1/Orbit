@@ -1,11 +1,12 @@
-/* ORBIT workspace shell: top-bar actions and the pieces around the sidebar (the sidebar itself is shared/portal-shell.css). */
+@import url("./orbit-tokens.css");
 
-/* The logout control is a real POST form, so it must not add a box inside the rail footer. */
-#orbit-rail .orbit-logout-form {
-  display: contents;
-}
-/* The original shell hides a page's own client-built menu once the workspace rail is mounted. */
-body.orbit-shell-mounted #orbit-page .sidebar {
+/* ORBIT workspace top bar — approved Phase 2 design: language, theme, notifications and account actions.
+   The sidebar itself is shared/portal-shell.css. Colours come only from --ds-* tokens (light and Deep Space dark). */
+
+/* A page's own logo bar and client-built menu duplicate the shell once the sidebar and top bar are mounted. */
+body.orbit-shell-mounted #orbit-page .sidebar,
+body.orbit-shell-mounted #orbit-page header.bar,
+body.orbit-shell-mounted #orbit-page > .bar {
   display: none;
 }
 
@@ -16,14 +17,14 @@ body.orbit-shell-mounted #orbit-page .sidebar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
-  min-height: 64px;
-  padding: 14px clamp(16px, 3vw, 38px) 0;
+  gap: var(--ds-s-3);
+  min-height: var(--ds-topbar-h);
+  padding: var(--ds-s-3) clamp(16px, 3vw, 38px) 0;
 }
 .orbit-workspace-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ds-s-2);
 }
 .orbit-workspace-actions > button,
 .orbit-workspace-actions > a.orbit-language-link,
@@ -34,14 +35,16 @@ body.orbit-shell-mounted #orbit-page .sidebar {
   place-items: center;
   min-width: 42px;
   min-height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--orbit-border, #bfe3d3);
-  border-radius: 12px;
-  background: var(--orbit-surface, #fff);
-  color: var(--orbit-ink, #064e3b);
-  font: 600 13px/1 var(--orbit-font, inherit);
+  padding: 0 var(--ds-s-3);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-md);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: 600 var(--ds-fs-sm) / 1 var(--ds-font-body);
   list-style: none;
+  text-decoration: none;
   cursor: pointer;
+  transition: background-color .15s, border-color .15s;
 }
 .orbit-workspace-actions summary::-webkit-details-marker {
   display: none;
@@ -49,10 +52,11 @@ body.orbit-shell-mounted #orbit-page .sidebar {
 .orbit-workspace-actions > button:hover,
 .orbit-workspace-actions > a.orbit-language-link:hover,
 .orbit-workspace-actions summary:hover {
-  background: var(--orbit-soft, #ecfdf5);
+  background: var(--ds-surface-2);
+  border-color: var(--ds-border-strong);
 }
 .orbit-workspace-actions :is(button, summary, a):focus-visible {
-  outline: 3px solid var(--orbit-focus, #34d399);
+  outline: 3px solid var(--ds-focus);
   outline-offset: 2px;
 }
 .orbit-workspace-actions svg {
@@ -66,11 +70,11 @@ body.orbit-shell-mounted #orbit-page .sidebar {
   width: 42px;
   height: 42px;
   padding: 0;
-  border-radius: 50%;
   border-color: transparent;
-  background: var(--orbit-action, #047857);
-  color: var(--orbit-on-action, #fff);
-  font-size: 12px;
+  border-radius: 50%;
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
+  font-size: var(--ds-fs-xs);
 }
 .orbit-unread {
   position: absolute;
@@ -82,9 +86,10 @@ body.orbit-shell-mounted #orbit-page .sidebar {
   height: 18px;
   padding: 0 4px;
   border-radius: 9px;
-  background: #c42b62;
-  color: #fff;
+  background: var(--ds-danger);
+  color: var(--ds-surface);
   font-size: 10px;
+  font-weight: 600;
 }
 .orbit-notification-panel,
 .orbit-account-menu > div {
@@ -94,22 +99,22 @@ body.orbit-shell-mounted #orbit-page .sidebar {
   z-index: 60;
   box-sizing: border-box;
   width: min(300px, calc(100vw - 32px));
-  padding: 14px;
-  border: 1px solid var(--orbit-border, #bfe3d3);
-  border-radius: 14px;
-  background: var(--orbit-surface, #fff);
-  color: var(--orbit-ink, #064e3b);
-  box-shadow: 0 18px 40px rgb(6 40 30 / 16%);
-  font: 500 13px/1.6 var(--orbit-font, inherit);
+  padding: var(--ds-s-3);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-lg);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  box-shadow: var(--ds-shadow-3);
+  font: 400 var(--ds-fs-sm) / 1.6 var(--ds-font-body);
 }
 .orbit-notification-panel strong,
 .orbit-account-menu strong {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: var(--ds-s-2);
   overflow-wrap: anywhere;
 }
 .orbit-notification-panel ul {
-  margin: 0 0 8px;
+  margin: 0 0 var(--ds-s-2);
   padding: 0;
   list-style: none;
 }
@@ -121,7 +126,7 @@ body.orbit-shell-mounted #orbit-page .sidebar {
   box-sizing: border-box;
   width: 100%;
   min-height: 44px;
-  padding: 8px 4px;
+  padding: var(--ds-s-2) var(--ds-s-1);
   border: 0;
   background: transparent;
   color: inherit;
@@ -131,31 +136,28 @@ body.orbit-shell-mounted #orbit-page .sidebar {
   cursor: pointer;
 }
 .orbit-account-menu form button {
-  color: #b4234f;
+  color: var(--ds-danger);
 }
 .orbit-notification-panel small {
   display: block;
-  color: var(--orbit-muted, #4b7a69);
+  color: var(--ds-muted);
 }
 .orbit-notification-panel a,
 .orbit-account-menu a {
   display: flex;
   align-items: center;
   min-height: 44px;
-  color: var(--orbit-accent, #047857);
+  color: var(--ds-primary);
   text-decoration: none;
 }
 .orbit-notification-panel a:hover,
 .orbit-account-menu a:hover {
   text-decoration: underline;
 }
-html[data-theme="dark"] .orbit-account-menu form button {
-  color: #fda4af;
+@media (prefers-reduced-motion: reduce) {
+  .orbit-workspace-actions > button,
+  .orbit-workspace-actions > a.orbit-language-link,
+  .orbit-workspace-actions summary {
+    transition: none;
+  }
 }
-
-/* A page's own logo bar duplicates the shell once the sidebar and top bar are mounted. */
-body.orbit-shell-mounted #orbit-page header.bar,
-body.orbit-shell-mounted #orbit-page > .bar {
-  display: none;
-}
-.orbit-workspace-actions > a.orbit-language-link { text-decoration: none; }
