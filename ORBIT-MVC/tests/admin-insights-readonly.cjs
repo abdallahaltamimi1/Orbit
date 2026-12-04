@@ -26,8 +26,8 @@ async function main(){
   const reports=await (await admin.get('/admin/insights/reports')).text();
   const schoolCount=Number(sql('SELECT COUNT(*) FROM dbo.Schools;'));
   const approved=Number(sql("SELECT COUNT(*) FROM dbo.Schools WHERE Status='Approved';"));
-  assert.ok(reports.includes(`<strong>${schoolCount}</strong>`),'school total');
-  assert.ok(reports.includes(`<strong>${approved}</strong>`),'approved schools');
+  assert.ok(reports.includes(`<span class="o-kpi-v">${schoolCount}</span>`),'school total');
+  assert.ok(reports.includes(`<span class="o-kpi-v">${approved}</span>`),'approved schools');
   const schoolRows=Number(sql('SELECT COUNT(*) FROM dbo.Schools;'));
   const schoolDataRows=html=>[...(html.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1]??'').matchAll(/<tr>\s*<td>[\s\S]*?<\/tr>/g)].map(match=>match[0]);
   const firstPage=await (await admin.get('/admin/insights/reports?category=schools&page=1')).text();
@@ -41,13 +41,13 @@ async function main(){
   assert.equal(schoolDataRows(thirdHtml).length,Math.min(20,Math.max(0,schoolRows-40)),'school final page size');
   const firstSchool=sql('SELECT TOP 1 CONVERT(varchar(36),Id) FROM dbo.Schools ORDER BY Name,Id;');
   const comparison=await (await admin.get('/admin/insights/reports?category=schools&schoolId='+firstSchool)).text();
-  const shown=[...comparison.match(/<tbody>\s*<tr>(.*?)<\/tr>/s)?.[1].matchAll(/<td>(.*?)<\/td>/gs)??[]].map(x=>x[1].replace(/<[^>]+>/g,''));
+  const shown=[...comparison.match(/<tbody>\s*<tr>(.*?)<\/tr>/s)?.[1].matchAll(/<td[^>]*>(.*?)<\/td>/gs)??[]].map(x=>x[1].replace(/<[^>]+>/g,''));
   const expected=sql(`SELECT CONCAT((SELECT COUNT(*) FROM dbo.SchoolStudents WHERE SchoolId='${firstSchool}' AND Status='Enrolled'),'|',(SELECT COUNT(*) FROM dbo.SchoolTeachers WHERE SchoolId='${firstSchool}' AND Status='Active'),'|',(SELECT COUNT(*) FROM dbo.Opportunities WHERE SchoolId='${firstSchool}'),'|',(SELECT COUNT(*) FROM dbo.Applications WHERE SchoolId='${firstSchool}' AND CreatedAt>=DATEADD(day,-29,CONVERT(date,SYSUTCDATETIME())) AND CreatedAt<DATEADD(day,1,CONVERT(date,SYSUTCDATETIME()))));`).split('|');
   assert.deepEqual(shown.slice(2),expected,'school comparison aggregates');
   const filter=await admin.get('/admin/insights/reports?category=moderation&from=2026-11-01&to=2026-11-24');assert.equal(filter.status(),200);
   assert.ok(!(await filter.text()).includes('مقارنة المدارس'),'category filter');
   const ranged=await (await admin.get('/admin/insights/reports?category=users&from=2026-01-01&to=2026-11-24')).text();
-  const trendShown=[...ranged.matchAll(/class="insights-bar"[^>]*>[\s\S]*?<strong>(\d+)<\/strong>/g)].reduce((sum,x)=>sum+Number(x[1]),0);
+  const trendShown=[...ranged.matchAll(/<tr><td class="o-num">\d{4}-\d{2}-\d{2}<\/td><td class="o-num">(\d+)<\/td><\/tr>/g)].reduce((sum,x)=>sum+Number(x[1]),0);
   const trendActual=Number(sql("SELECT COUNT(*) FROM dbo.AspNetUsers WHERE CreatedAt>='2026-01-01' AND CreatedAt<'2026-11-25';"));
   assert.equal(trendShown,trendActual,'registration trend dates');
   for(const path of ['/admin/insights/reports?from=2020-01-01&to=2026-11-24','/admin/insights/reports?schoolId=bad','/admin/insights/reports.csv?category=bad','/admin/insights/audit?page=-1'])assert.equal((await admin.get(path)).status(),400,'invalid filters');
@@ -55,7 +55,7 @@ async function main(){
   const bytes=await csv.body();assert.deepEqual([...bytes.subarray(0,3)],[0xEF,0xBB,0xBF],'UTF-8 BOM');
   const content=bytes.toString('utf8');assert.ok(content.includes('schools_total')&&content.includes(`,${schoolCount},`),'CSV same total');
   assert.ok(!content.includes('TeacherName')&&!content.includes('PasswordHash'),'CSV privacy');
-  const audit=await admin.get('/admin/insights/audit?from=2026-01-01&to=2026-11-24&category=School&lang=en');assert.equal(audit.status(),200);const auditHtml=await audit.text();
+  await admin.get('/culture?culture=en&returnUrl=/');const audit=await admin.get('/admin/insights/audit?from=2026-01-01&to=2026-11-24&category=School&lang=en');assert.equal(audit.status(),200);const auditHtml=await audit.text();
   const schoolDecisions=Number(sql('SELECT COUNT(*) FROM dbo.SchoolRegistrationReviews WHERE DecidedAt>=\'2026-01-01\' AND DecidedAt<\'2026-11-25\' AND DecidedById IS NOT NULL;'));
   assert.ok(auditHtml.includes(`Results: ${schoolDecisions}`),`school audit count: expected ${schoolDecisions}`);
   if(schoolDecisions>20)assert.equal((await admin.get('/admin/insights/audit?from=2026-01-01&to=2026-11-24&category=School&page=2')).status(),200,'audit page 2');
@@ -64,13 +64,13 @@ async function main(){
   const approvedPage=await (await admin.get('/admin/insights/audit?category=School&action=Approved&lang=en')).text();assert.ok(approvedPage.includes(`Results: ${approvedAudits}`),'audit action filter');
   const noMatch=await (await admin.get('/admin/insights/audit?search=Phase4NoMatch&lang=en')).text();assert.ok(noMatch.includes('Results: 0'),'audit search');
   const health=await (await admin.get('/admin/insights/health')).text();assert.ok(health.includes('Healthy')&&!health.includes('connection string'),'live health');
-  assert.ok((health.match(/<strong>Healthy<\/strong>/g)||[]).length>=1,'app health indicator');
+  assert.ok((health.match(/>Healthy<\/span>/g)||[]).length>=1,'app health indicator');
   assert.ok(health.includes('Unhealthy')&&health.includes('Unknown'),
     'health endpoint intentionally reports non-development database as unrecognized');
   const browser=await chromium.launch({channel:'msedge',headless:true});try{for(const path of ['/admin/insights/reports','/admin/insights/audit','/admin/insights/health'])for(const lang of ['ar','en'])for(const theme of ['light','dark']){
-    const ctx=await browser.newContext({baseURL,ignoreHTTPSErrors:true,viewport:{width:390,height:844},storageState:await admin.storageState()});try{const page=await ctx.newPage();await page.goto(path+'?lang='+lang);await page.evaluate(t=>{localStorage.setItem('orbitTheme',t);window.dispatchEvent(new StorageEvent('storage',{key:'orbitTheme'}))},theme);
+    const ctx=await browser.newContext({baseURL,ignoreHTTPSErrors:true,viewport:{width:390,height:844},storageState:await admin.storageState()});try{const page=await ctx.newPage();await page.goto('/culture?culture='+lang+'&returnUrl='+path);await page.evaluate(t=>{localStorage.setItem('orbitTheme',t);window.dispatchEvent(new StorageEvent('storage',{key:'orbitTheme'}))},theme);
       assert.equal(await page.locator('html').getAttribute('dir'),lang==='ar'?'rtl':'ltr');assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
-      assert.ok(await page.locator('.platform-mobile-menu').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'mobile overflow');
+      assert.ok(await page.locator('#orbit-mobile-toggle').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'mobile overflow');
     }finally{await ctx.close()}
   }}finally{await browser.close()}
   console.log('PASS: Admin analytics, filters, CSV, audit, health, privacy, mobile RTL/LTR light/dark, existing Admin pages');

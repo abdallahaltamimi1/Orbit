@@ -176,7 +176,7 @@ assert.ok(!recruitment.includes('Private Applicant '+run)&&!recruitment.includes
 assert.equal((await admin.get('/admin/recruitment?search=Phase3%20vacancy%20'+run+'&page=2')).status(),200,'recruitment pagination');
 recruitment=await (await admin.get('/admin/recruitment?status=Published&search=Phase3%20vacancy%20'+run)).text();assert.ok(recruitment.includes('Phase3 vacancy '+run+' 0')&&!recruitment.includes('Phase3 vacancy '+run+' 2'),'recruitment status filter');
 const totals=['SELECT COUNT(*) FROM dbo.Opportunities;','SELECT COUNT(*) FROM dbo.Opportunities WHERE Status=\'Draft\';','SELECT COUNT(*) FROM dbo.Opportunities WHERE Status=\'Published\';','SELECT COUNT(*) FROM dbo.Opportunities WHERE Status=\'Closed\';','SELECT COUNT(*) FROM dbo.Applications;'].map(sql).map(Number);
-const summaryHtml=await (await admin.get('/admin/recruitment')).text();const shown=[...summaryHtml.matchAll(/<strong>(\d+)<\/strong>/g)].slice(0,5).map(x=>Number(x[1]));assert.deepEqual(shown,totals,'all recruitment totals match database');
+const summaryHtml=await (await admin.get('/admin/recruitment')).text();const shown=[...summaryHtml.matchAll(/<div><b>(\d+)<\/b><span>/g)].slice(0,5).map(x=>Number(x[1]));assert.deepEqual(shown,totals,'all recruitment totals match database');
 const browser=await chromium.launch({channel:'msedge',headless:true});
 try{const visual=await browser.newContext({baseURL,ignoreHTTPSErrors:true,viewport:{width:390,height:844},storageState:await admin.storageState()});
 try{const page=await visual.newPage();for(const path of ['/admin/moderation','/admin/recruitment']){
@@ -184,8 +184,8 @@ try{const page=await visual.newPage();for(const path of ['/admin/moderation','/a
     await page.goto(path);await page.evaluate(value=>{localStorage.setItem('orbitTheme',value);window.dispatchEvent(new StorageEvent('storage',{key:'orbitTheme'}));},theme);
     assert.equal(await page.locator('html').getAttribute('dir'),'rtl','RTL '+path);
     assert.equal(await page.locator('body').getAttribute('data-theme'),theme,'theme '+path);
-    assert.ok(await page.locator('.platform-mobile-menu').isVisible(),'mobile navigation '+path);
-    assert.ok(await page.locator('.admin-table-wrap').isVisible(),'responsive table '+path);
+    assert.ok(await page.locator('#orbit-mobile-toggle').isVisible(),'mobile navigation '+path);
+    assert.ok(await page.locator('.o-tablewrap').isVisible(),'responsive table '+path);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no page overflow '+path);
   }
 }}finally{await visual.close()}}finally{await browser.close()}

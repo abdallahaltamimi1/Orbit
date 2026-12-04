@@ -410,8 +410,8 @@ async function verifyStudentEnrollment(a, b, session) {
 
   const sectionPage=classes(a,active);
   const initialCounts=await (await a.context.get(sectionPage)).text();
-  assert.match(initialCounts,/التسجيلات: 1/);
-  assert.match(initialCounts,/التسجيلات: 0/);
+  assert.match(initialCounts,/الطلبة: 1/);
+  assert.match(initialCounts,/الطلبة: 0/);
   const sectionVersion=sql("SELECT CONVERT(varchar(16),CONVERT(binary(8),Version),2) FROM dbo.Sections WHERE Id='"+first.SectionId+"';");
   assert.equal((await post(a.context,sectionPage+"/"+first.SectionId+"/delete",{version:sectionVersion,confirmed:true},sectionPage)).status(),409);
   assert.equal((await post(a.context,sectionPage+"/"+first.SectionId+"/maintain",{version:sectionVersion,archive:true,confirmed:true},sectionPage)).status(),409);
@@ -491,7 +491,7 @@ async function verifyTeaching(a,b,session) {
   const temporary=(await result.text()).match(/id="issued-password"[^>]*value="([^"]+)"/)?.[1];
   assert.ok(Boolean(temporary && temporary.length>=16),"Teacher password not issued");
   assert.equal((await a.context.get(root+"/issue",{maxRedirects:0})).status(),405);
-  assert.ok((await (await a.context.get(root)).text()).includes("&#x628;&#x627;&#x646;&#x62A;&#x638;&#x627;&#x631;"), "Pending First Login status missing");
+  assert.ok((await (await a.context.get(root)).text()).includes("بانتظار أول دخول"), "Pending First Login status missing");
   assert.equal((await issue({...teacherData,Name:"Attempted existing-account link"})).status(),409);
   assert.equal((await post(a.context,oldRoot+"/issue",{...teacherData,Email:email("archived")},root)).status(),409);
   const otherData={Name:"Teaching "+tag+" other",Email:email("teacher-other"),Confirmed:true};
@@ -881,7 +881,7 @@ async function preparePublishedMembers(a,b,session,teacher,anonymous,active,arch
       const html = await response.text();
       assert.doesNotMatch(html,/Unrelated fixture teacher/);
       if (expectedPeriod === null) {
-        assert.doesNotMatch(html,/Timetable teacher|data-period="/);
+        assert.doesNotMatch((html.match(/<main[\s\S]*<\/main>/)||[html])[0],/Timetable teacher|data-period="/);
       } else {
         const cell = html.match(/data-grid-day="0" data-period="(\d+)">\s*<div class="sp-cell">\s*<strong>[^<]+<\/strong><small>Timetable teacher /);
         assert.equal(cell?.[1],String(expectedPeriod));
@@ -903,7 +903,7 @@ async function preparePublishedMembers(a,b,session,teacher,anonymous,active,arch
           page.on("response",response=>{if(response.url().startsWith(baseURL)&&response.status()>=400)errors.push(response.url());});
           const dashboard = path.replace("/timetable",path.startsWith("/teacher")?"/teacher-dashboard.html":"/student-dashboard.html");
           assert.equal((await page.goto(baseURL+dashboard)).status(),200);
-          await page.locator(`a[href="${path}"]`).click();
+          await page.locator(`a[href="${path}"]`).last().click();
           await page.waitForURL(baseURL+path);
           assert.equal(await page.locator("html").getAttribute("dir"),"rtl");
           assert.equal(await page.locator("body").getAttribute("data-theme"),theme);
