@@ -275,4 +275,21 @@
   <data name="Student.Home.NoRecent" xml:space="preserve"><value>Lessons you open will appear here.</value></data>
   <data name="Student.Home.Done" xml:space="preserve"><value>Done</value></data>
   <data name="Student.Home.NextMeeting" xml:space="preserve"><value>Next meeting</value></data>
+  <data name="Notifications.Title" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Notifications.Preferences" xml:space="preserve"><value>Notification preferences</value></data>
+  <data name="Notifications.ReadAll" xml:space="preserve"><value>Mark all as read</value></data>
+  <data name="Notifications.Empty" xml:space="preserve"><value>No notifications on this page.</value></data>
+  <data name="Notifications.TimeZone" xml:space="preserve"><value>Amman time</value></data>
+  <data name="Notifications.MarkRead" xml:space="preserve"><value>Mark as read</value></data>
+  <data name="Notifications.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Notifications.Pages" xml:space="preserve"><value>Notification pages</value></data>
+  <data name="Notifications.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Notifications.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Notifications.Unread" xml:space="preserve"><value>Unread</value></data>
+  <data name="Notifications.PrefOptional" xml:space="preserve"><value>Optional notifications</value></data>
+  <data name="Notifications.PrefAcademic" xml:space="preserve"><value>Assignments, submissions and evaluations</value></data>
+  <data name="Notifications.PrefRecruitment" xml:space="preserve"><value>Teaching opportunities and applications</value></data>
+  <data name="Notifications.PrefInterviews" xml:space="preserve"><value>Interviews</value></data>
+  <data name="Notifications.PrefSecurity" xml:space="preserve"><value>Account security notifications always stay on.</value></data>
+  <data name="Notifications.PrefSave" xml:space="preserve"><value>Save preferences</value></data>
 </root>
