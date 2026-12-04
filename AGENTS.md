@@ -28,3 +28,42 @@
 ## Approval gates
 
 - Obtain approval for the unified design before implementation; for each focused integration; for migrations or live database changes; for the AI source/model/capacity choices; and for release. Preserve existing checkouts and Git history.
+
+## Mandatory code quality: beginner-friendly development
+
+ORBIT is both a real educational product and a learning project for its owner, who is developing his software engineering skills. These rules apply permanently to all developers and AI coding agents (Codex and Claude).
+
+- Write clean, simple, readable and maintainable code.
+- Prefer straightforward solutions over unnecessary complexity.
+- Use meaningful variable, method, class and file names.
+- Keep methods small and focused on a single responsibility.
+- Add clear English comments explaining important business logic and why decisions were made.
+- Avoid unnecessary abstractions, advanced syntax, nested conditions and overengineering.
+- Prefer straightforward C# syntax: plain `if`/`foreach` and clear LINQ over clever one-liners, deep nesting or obscure language features.
+- Apply OOP, SOLID and Design Patterns only where they provide genuine value, and name the pattern or principle in a comment where it is actually used (for example "Adapter: translates ORBIT's database shape into the AI engine's shape").
+- Reuse existing services and components instead of duplicating code.
+- Explain complex logic using simple examples when necessary.
+- Document important architectural decisions and how components communicate.
+- Never sacrifice security, performance, data integrity or correctness for simplicity.
+- Do not perform unrelated refactoring of existing code during integration.
+
+### Beginner-friendly explanation after each phase
+
+After completing each phase or step, provide an explanation written for a beginner that covers:
+
+1. What was implemented?
+2. Why was it implemented this way?
+3. Which files should the project owner study, and what is each file's responsibility?
+4. How does the request flow from the frontend to the backend and database (the request lifecycle)?
+5. Which programming concepts and design patterns were used, and why?
+
+## AI integration rules (permanent)
+
+- One shared AI engine (`ORBIT-MVC/Orbit.Ai`) serves every role and surface. Do not build separate engines per role, and do not reference Ollama, SQLite or EF Core from the engine.
+- AI features stay disabled and unexposed (`Orbit:Ai:Enabled` is `false` by default) until their workflow is built and approved. Every AI page, menu entry or widget must check `AiFeatureGate` first and behave as if it does not exist while the gate is closed.
+- The user's role and school come only from `IAiPrincipalResolver` (the authenticated identity), never from form fields, query strings or request bodies. Doubtful identity fails closed: less access, never more.
+- Source permissions live in one place (`AccessPolicy`). Stores narrow queries for speed but must let `AccessPolicy` make the final decision. Unverified sources are never served.
+- AI storage uses additive migrations only, in the `ai` schema. Never store prompts or answers in the usage log.
+- Resource limits (concurrency, timeouts, prompt size, quotas) are enforced from the first step of any AI feature, not added at the end. Until real quotas exist, `ClosedAiQuotaPolicy` refuses every request.
+- Do not download AI models or add textbook content without explicit approval. Keep credentials out of configuration and Git.
+- Database-backed AI tests run only against an explicitly named isolated database and verify the server and catalog before writing (see `tests/AiIntegrationChecks`).
