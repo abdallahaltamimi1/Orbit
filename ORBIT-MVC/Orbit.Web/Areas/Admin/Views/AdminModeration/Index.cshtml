@@ -2,6 +2,7 @@
 @model Orbit.Web.Areas.Admin.Controllers.AdminModerationController.Directory
 @inject IHtmlLocalizer<AdminPagesResource> L
 @inject IStringLocalizer<SharedResource> S
+@inject IStringLocalizer<WorkspaceResource> W
 @{
     ViewData["Title"] = S["Nav.AdminModeration"].Value;
     var filtered = !string.IsNullOrWhiteSpace(Model.Search) || Model.State is not null;
@@ -16,6 +17,7 @@
         <p class="o-lead">@L["Mod.Lead"]</p>
     </div>
 </div>
+<p><a class="o-btn secondary" href="/admin/moderation/exchange">@W["Exchange.Reports"]</a></p>
 
 <section class="o-card" aria-label="@L["Mod.Summary"].Value">
     <div class="o-pipe">

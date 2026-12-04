@@ -204,7 +204,7 @@
   <data name="Channels.Open" xml:space="preserve"><value>Open channel</value></data>
   <data name="Exchange.Title" xml:space="preserve"><value>Book exchange</value></data>
   <data name="Exchange.HeroTitle" xml:space="preserve"><value>Give your books a second journey</value></data>
-  <data name="Exchange.HeroText" xml:space="preserve"><value>Sell a book or lend it to someone who needs it. Contact other students and agree on pickup and return.</value></data>
+  <data name="Exchange.HeroText" xml:space="preserve"><value>Donate or exchange books with other students. Contact details stay private until a request is accepted.</value></data>
   <data name="Exchange.AddListing" xml:space="preserve"><value>Add a listing</value></data>
   <data name="Exchange.Search" xml:space="preserve"><value>Search</value></data>
   <data name="Exchange.SearchPlaceholder" xml:space="preserve"><value>Book name or description</value></data>
@@ -331,11 +331,11 @@
   <data name="Exchange.RequestBorrow" xml:space="preserve"><value>Request to borrow</value></data>
   <data name="Exchange.YourContact" xml:space="preserve"><value>Your contact method</value></data>
   <data name="Exchange.YourMessage" xml:space="preserve"><value>Your message</value></data>
-  <data name="Exchange.Consent" xml:space="preserve"><value>I agree to share my name and contact details with the listing owner</value></data>
+  <data name="Exchange.Consent" xml:space="preserve"><value>I understand that contact details are shared only after the owner accepts my request.</value></data>
   <data name="Exchange.SendRequest" xml:space="preserve"><value>Send request</value></data>
-  <data name="Exchange.RequestHint" xml:space="preserve"><value>Contact the owner to agree on pickup. Do not send an outside message.</value></data>
+  <data name="Exchange.RequestHint" xml:space="preserve"><value>Agree on a safe handover after the owner accepts your request.</value></data>
   <data name="Exchange.School" xml:space="preserve"><value>School</value></data>
-  <data name="Exchange.ItemName" xml:space="preserve"><value>Book or tool name</value></data>
+  <data name="Exchange.ItemName" xml:space="preserve"><value>Book title</value></data>
   <data name="Exchange.Description" xml:space="preserve"><value>Description</value></data>
   <data name="Exchange.Location" xml:space="preserve"><value>Location</value></data>
   <data name="Exchange.Quantity" xml:space="preserve"><value>Quantity</value></data>
@@ -348,4 +348,49 @@
   <data name="Exchange.Save" xml:space="preserve"><value>Save listing</value></data>
   <data name="Exchange.Unavailable" xml:space="preserve"><value>Book exchange is not available right now.</value></data>
   <data name="Exchange.BackToDashboard" xml:space="preserve"><value>Back to the student dashboard</value></data>
+  <data name="Exchange.Scope" xml:space="preserve"><value>Listing scope</value></data>
+  <data name="Exchange.Independent" xml:space="preserve"><value>Public student listing</value></data>
+  <data name="Exchange.Donate" xml:space="preserve"><value>Donation</value></data>
+  <data name="Exchange.Trade" xml:space="preserve"><value>Exchange</value></data>
+  <data name="Exchange.Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Exchange.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Exchange.Governorate" xml:space="preserve"><value>Governorate</value></data>
+  <data name="Exchange.Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="Exchange.PrivateContact" xml:space="preserve"><value>Contact number (optional; guardian number preferred for minors)</value></data>
+  <data name="Exchange.PrivateContactHint" xml:space="preserve"><value>Do not put phone numbers or addresses in the description.</value></data>
+  <data name="Exchange.ContactPermission" xml:space="preserve"><value>I have permission to share this number after a request is accepted.</value></data>
+  <data name="Exchange.LegacyLocation" xml:space="preserve"><value>Location withheld</value></data>
+  <data name="Exchange.CloseListing" xml:space="preserve"><value>Close listing</value></data>
+  <data name="Exchange.RequestDonation" xml:space="preserve"><value>Request donation</value></data>
+  <data name="Exchange.RequestTrade" xml:space="preserve"><value>Request exchange</value></data>
+  <data name="Exchange.Gov.Amman" xml:space="preserve"><value>Amman</value></data>
+  <data name="Exchange.Gov.Irbid" xml:space="preserve"><value>Irbid</value></data>
+  <data name="Exchange.Gov.Zarqa" xml:space="preserve"><value>Zarqa</value></data>
+  <data name="Exchange.Gov.Balqa" xml:space="preserve"><value>Balqa</value></data>
+  <data name="Exchange.Gov.Madaba" xml:space="preserve"><value>Madaba</value></data>
+  <data name="Exchange.Gov.Karak" xml:space="preserve"><value>Karak</value></data>
+  <data name="Exchange.Gov.Tafileh" xml:space="preserve"><value>Tafileh</value></data>
+  <data name="Exchange.Gov.Maan" xml:space="preserve"><value>Ma’an</value></data>
+  <data name="Exchange.Gov.Aqaba" xml:space="preserve"><value>Aqaba</value></data>
+  <data name="Exchange.Gov.Jerash" xml:space="preserve"><value>Jerash</value></data>
+  <data name="Exchange.Gov.Ajloun" xml:space="preserve"><value>Ajloun</value></data>
+  <data name="Exchange.Gov.Mafraq" xml:space="preserve"><value>Mafraq</value></data>
+  <data name="Exchange.Report" xml:space="preserve"><value>Report this listing</value></data>
+  <data name="Exchange.SendReport" xml:space="preserve"><value>Send report</value></data>
+  <data name="Exchange.Reports" xml:space="preserve"><value>Book Exchange reports</value></data>
+  <data name="Exchange.ReportsIntro" xml:space="preserve"><value>Review reported book listings and record a decision.</value></data>
+  <data name="Exchange.BackModeration" xml:space="preserve"><value>Back to moderation</value></data>
+  <data name="Exchange.NoReports" xml:space="preserve"><value>No book reports yet.</value></data>
+  <data name="Exchange.Reporter" xml:space="preserve"><value>Reporter</value></data>
+  <data name="Exchange.Reason" xml:space="preserve"><value>Report reason</value></data>
+  <data name="Exchange.ModerationReason" xml:space="preserve"><value>Decision reason</value></data>
+  <data name="Exchange.Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Exchange.Resolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="Exchange.InvalidListing" xml:space="preserve"><value>Check the book listing details.</value></data>
+  <data name="Exchange.InvalidImages" xml:space="preserve"><value>Check the uploaded book images.</value></data>
+  <data name="Exchange.Changed" xml:space="preserve"><value>This listing or request changed. Reload the page.</value></data>
+  <data name="Exchange.QuantityConflict" xml:space="preserve"><value>Quantity cannot be lower than accepted requests.</value></data>
+  <data name="Exchange.DuplicateRequest" xml:space="preserve"><value>Your request is already saved.</value></data>
+  <data name="Exchange.RequestSubmitted" xml:space="preserve"><value>Your request was sent. Contact details are shared after acceptance.</value></data>
+  <data name="Exchange.RequesterIneligible" xml:space="preserve"><value>This student is no longer eligible for the school listing.</value></data>
 </root>

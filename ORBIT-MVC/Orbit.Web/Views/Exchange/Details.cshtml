@@ -14,35 +14,40 @@
 }
 <p class="o-small"><a href="/exchange">← @L["Exchange.Title"]</a></p>
 <article class="o-card ex-detail">
-    <div class="o-row"><span class="o-badge @(x.Type == "sale" ? "gold" : "brand")">@L[x.Type == "sale" ? "Exchange.Sale" : "Exchange.Lend"]</span></div>
+    <div class="o-row"><span class="o-badge @(x.Type == "sale" ? "gold" : "brand")">@L[x.Type switch { "donate" => "Exchange.Donate", "exchange" => "Exchange.Trade", "sale" => "Exchange.Sale", _ => "Exchange.Lend" }]</span></div>
     <h1>@x.Title</h1>
     @foreach (var image in Model.Images) { <img class="book-photo" src="/exchange/@x.Id/images/@image.Id" alt="@L["Exchange.PhotoAlt", x.Title]" /> }
     <p class="o-muted">@Category(x.Category) · @Condition(x.Condition)</p>
     <p>@x.Description</p>
-    <p class="o-small o-muted">@x.Location · @L["Exchange.Copies", x.Quantity]</p>
-    <p><strong>@if (x.Type == "sale") { @L["Exchange.PricePerCopy", $"{x.Price:0.00}"] } else { @L["Exchange.LoanTerms", x.LoanDays ?? 0, x.ReturnTerms ?? ""] }</strong></p>
+    <p class="o-small o-muted">@(x.Governorate is null ? L["Exchange.LegacyLocation"].Value : L["Exchange.Gov." + x.Governorate].Value) · @L["Exchange.Copies", x.Quantity]</p>
+    @if (x.GradeLevel.HasValue) { <p>@L["Exchange.Grade"] @x.GradeLevel</p> }
     <p class="o-small">@L["Exchange.Available", Math.Max(0, x.Quantity - Model.Accepted)]</p>
     <h2 class="ex-h2">@Model.Owner</h2>
-    <p class="o-small">@L["Exchange.ContactMethod", x.Contact]</p>
+    @if (mine && !string.IsNullOrEmpty(x.Contact)) { <p class="o-small">@L["Exchange.ContactMethod", x.Contact]</p> }
+    @if (!mine && !string.IsNullOrEmpty(Model.OwnerContact)) { <p class="o-small">@L["Exchange.ContactMethod", Model.OwnerContact]</p> }
     @if (mine)
     {
         <div class="o-row">
             <a class="o-btn" href="/exchange/@x.Id/edit">@L["Exchange.Edit"]</a>
-            <form method="post" action="/exchange/@x.Id/delete" onsubmit="return confirm('@L["Exchange.DeleteConfirm"]')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(x.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="o-btn danger">@L["Exchange.Delete"]</button></form>
+            <form method="post" action="/exchange/@x.Id/delete" onsubmit="return confirm('@L["Exchange.DeleteConfirm"]')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(x.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="o-btn danger">@L["Exchange.CloseListing"]</button></form>
         </div>
     }
 </article>
 @if (TempData["ExchangeSuccess"] is string success) { <div class="o-alert success" role="status">@success</div> }
 @if (!mine)
 {
+    <form class="o-card o-stack" method="post" action="/exchange/@x.Id/report">@Html.AntiForgeryToken()
+        <label class="o-label" for="ex-report">@L["Exchange.Report"]</label><textarea class="o-textarea" id="ex-report" name="reason" maxlength="500" required></textarea>
+        <button class="o-btn secondary" type="submit">@L["Exchange.SendReport"]</button>
+    </form>
     @if (Model.RequestStatus is not null) { <div class="o-alert info" role="status">@L["Exchange.RequestSaved", StatusLabel(Model.RequestStatus)]</div> }
     else if (Model.Accepted >= x.Quantity) { <div class="o-alert warning" role="status">@L["Exchange.NoLongerAvailable"]</div> }
     else
     {
         <form class="o-card o-stack" method="post" action="/exchange/@x.Id/requests">@Html.AntiForgeryToken()
-            <h2 class="ex-h2">@L[x.Type == "sale" ? "Exchange.RequestBuy" : "Exchange.RequestBorrow"]</h2>
-            <div class="o-field"><label class="o-label" for="ex-contact">@L["Exchange.YourContact"]</label><input class="o-input" id="ex-contact" name="contact" maxlength="200" required /></div>
-            <div class="o-field"><label class="o-label" for="ex-message">@L["Exchange.YourMessage"]</label><textarea class="o-textarea" id="ex-message" name="message" maxlength="1000" required></textarea></div>
+            <h2 class="ex-h2">@L[x.Type == "donate" ? "Exchange.RequestDonation" : "Exchange.RequestTrade"]</h2>
+            <div class="o-field"><label class="o-label" for="ex-contact">@L["Exchange.PrivateContact"]</label><input class="o-input" id="ex-contact" name="contact" maxlength="30" type="tel" /></div>
+            <div class="o-field"><label class="o-label" for="ex-message">@L["Exchange.YourMessage"]</label><textarea class="o-textarea" id="ex-message" name="message" maxlength="1000"></textarea></div>
             <label class="o-check"><input type="checkbox" name="consent" value="true" required /> @L["Exchange.Consent"]</label>
             <div><button class="o-btn">@L["Exchange.SendRequest"]</button></div>
             <p class="o-small o-muted">@L["Exchange.RequestHint"]</p>

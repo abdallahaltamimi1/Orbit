@@ -1565,6 +1565,9 @@ namespace Orbit.Web.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("CatalogSubjectId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasMaxLength(12)
@@ -1593,6 +1596,13 @@ namespace Orbit.Web.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<string>("Governorate")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<byte?>("GradeLevel")
+                        .HasColumnType("tinyint");
+
                     b.Property<int?>("LoanDays")
                         .HasColumnType("int");
 
@@ -1615,7 +1625,7 @@ namespace Orbit.Web.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
-                    b.Property<Guid>("SchoolId")
+                    b.Property<Guid?>("SchoolId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Title")
@@ -1640,7 +1650,11 @@ namespace Orbit.Web.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CatalogSubjectId");
+
                     b.HasIndex("OwnerId", "DeletedAt");
+
+                    b.HasIndex("Governorate", "GradeLevel", "CatalogSubjectId");
 
                     b.HasIndex("SchoolId", "DeletedAt", "CreatedAt");
 
@@ -1650,11 +1664,60 @@ namespace Orbit.Web.Migrations
 
                             t.HasCheckConstraint("CK_ExchangeListings_Condition", "[Condition] IN ('new','good','used')");
 
+                            t.HasCheckConstraint("CK_ExchangeListings_GradeLevel", "[GradeLevel] IS NULL OR [GradeLevel] BETWEEN 1 AND 12");
+
                             t.HasCheckConstraint("CK_ExchangeListings_Quantity", "[Quantity] BETWEEN 1 AND 100");
 
-                            t.HasCheckConstraint("CK_ExchangeListings_Terms", "([Type]='sale' AND [Price] IS NOT NULL AND [Price] BETWEEN 0 AND 10000 AND [LoanDays] IS NULL AND [ReturnTerms] IS NULL) OR ([Type]='lend' AND [Price] IS NULL AND [LoanDays] IS NOT NULL AND [LoanDays] BETWEEN 1 AND 365 AND [ReturnTerms] IS NOT NULL AND LEN(LTRIM(RTRIM([ReturnTerms])))>0)");
+                            t.HasCheckConstraint("CK_ExchangeListings_Terms", "([Type]='sale' AND [Price] IS NOT NULL AND [Price] BETWEEN 0 AND 10000 AND [LoanDays] IS NULL AND [ReturnTerms] IS NULL) OR ([Type]='lend' AND [Price] IS NULL AND [LoanDays] IS NOT NULL AND [LoanDays] BETWEEN 1 AND 365 AND [ReturnTerms] IS NOT NULL AND LEN(LTRIM(RTRIM([ReturnTerms])))>0) OR ([Type] IN ('donate','exchange') AND [Price] IS NULL AND [LoanDays] IS NULL AND [ReturnTerms] IS NULL)");
 
-                            t.HasCheckConstraint("CK_ExchangeListings_Type", "[Type] IN ('sale','lend')");
+                            t.HasCheckConstraint("CK_ExchangeListings_Type", "[Type] IN ('sale','lend','donate','exchange')");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.ExchangeReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("ListingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("ReporterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Resolution")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("ResolvedById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReporterId");
+
+                    b.HasIndex("ResolvedById");
+
+                    b.HasIndex("ListingId", "ReporterId")
+                        .IsUnique();
+
+                    b.HasIndex("ResolvedAt", "CreatedAt");
+
+                    b.ToTable("ExchangeReports", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExchangeReports_Reason", "LEN(LTRIM(RTRIM([Reason]))) > 0");
                         });
                 });
 
@@ -5539,6 +5602,11 @@ namespace Orbit.Web.Migrations
 
             modelBuilder.Entity("Orbit.Web.Data.ExchangeListing", b =>
                 {
+                    b.HasOne("Orbit.Web.Data.SubjectCatalogEntry", null)
+                        .WithMany()
+                        .HasForeignKey("CatalogSubjectId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Orbit.Web.Data.OrbitUser", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")
@@ -5548,8 +5616,27 @@ namespace Orbit.Web.Migrations
                     b.HasOne("Orbit.Web.Data.School", null)
                         .WithMany()
                         .HasForeignKey("SchoolId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.ExchangeReport", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.ExchangeListing", null)
+                        .WithMany()
+                        .HasForeignKey("ListingId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedById")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("Orbit.Web.Data.ExchangeRequest", b =>

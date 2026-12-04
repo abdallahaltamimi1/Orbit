@@ -204,7 +204,7 @@
   <data name="Channels.Open" xml:space="preserve"><value>فتح القناة</value></data>
   <data name="Exchange.Title" xml:space="preserve"><value>تبادل الكتب</value></data>
   <data name="Exchange.HeroTitle" xml:space="preserve"><value>كتبك إلها رحلة ثانية</value></data>
-  <data name="Exchange.HeroText" xml:space="preserve"><value>بيع كتاب، أو أعيره لحد يستفيد. تواصل مع الطلاب واتفقوا على الاستلام والإرجاع.</value></data>
+  <data name="Exchange.HeroText" xml:space="preserve"><value>تبرّع بالكتب أو تبادلها مع الطلبة. تبقى بيانات التواصل خاصة حتى قبول الطلب.</value></data>
   <data name="Exchange.AddListing" xml:space="preserve"><value>أضف إعلان</value></data>
   <data name="Exchange.Search" xml:space="preserve"><value>بحث</value></data>
   <data name="Exchange.SearchPlaceholder" xml:space="preserve"><value>اسم الكتاب أو الوصف</value></data>
@@ -331,11 +331,11 @@
   <data name="Exchange.RequestBorrow" xml:space="preserve"><value>طلب استعارة</value></data>
   <data name="Exchange.YourContact" xml:space="preserve"><value>وسيلة التواصل معك</value></data>
   <data name="Exchange.YourMessage" xml:space="preserve"><value>رسالتك</value></data>
-  <data name="Exchange.Consent" xml:space="preserve"><value>أوافق على مشاركة اسمي وتواصلي مع صاحب الإعلان</value></data>
+  <data name="Exchange.Consent" xml:space="preserve"><value>أفهم أن بيانات التواصل تُشارك بعد قبول صاحب الإعلان لطلبي فقط.</value></data>
   <data name="Exchange.SendRequest" xml:space="preserve"><value>إرسال الطلب</value></data>
-  <data name="Exchange.RequestHint" xml:space="preserve"><value>تواصل مع صاحب الإعلان للاتفاق على الاستلام. لا تُرسل رسالة خارجية.</value></data>
+  <data name="Exchange.RequestHint" xml:space="preserve"><value>اتفقوا على تسليم آمن بعد قبول صاحب الإعلان للطلب.</value></data>
   <data name="Exchange.School" xml:space="preserve"><value>المدرسة</value></data>
-  <data name="Exchange.ItemName" xml:space="preserve"><value>اسم الكتاب أو الأداة</value></data>
+  <data name="Exchange.ItemName" xml:space="preserve"><value>عنوان الكتاب</value></data>
   <data name="Exchange.Description" xml:space="preserve"><value>الوصف</value></data>
   <data name="Exchange.Location" xml:space="preserve"><value>الموقع</value></data>
   <data name="Exchange.Quantity" xml:space="preserve"><value>الكمية</value></data>
@@ -348,4 +348,49 @@
   <data name="Exchange.Save" xml:space="preserve"><value>احفظ الإعلان</value></data>
   <data name="Exchange.Unavailable" xml:space="preserve"><value>خدمة تبادل الكتب غير متاحة حاليًا.</value></data>
   <data name="Exchange.BackToDashboard" xml:space="preserve"><value>العودة إلى لوحة الطالب</value></data>
+  <data name="Exchange.Scope" xml:space="preserve"><value>نطاق الإعلان</value></data>
+  <data name="Exchange.Independent" xml:space="preserve"><value>إعلان عام للطلبة</value></data>
+  <data name="Exchange.Donate" xml:space="preserve"><value>تبرع</value></data>
+  <data name="Exchange.Trade" xml:space="preserve"><value>تبادل</value></data>
+  <data name="Exchange.Grade" xml:space="preserve"><value>الصف</value></data>
+  <data name="Exchange.Subject" xml:space="preserve"><value>المادة</value></data>
+  <data name="Exchange.Governorate" xml:space="preserve"><value>المحافظة</value></data>
+  <data name="Exchange.Choose" xml:space="preserve"><value>اختر</value></data>
+  <data name="Exchange.PrivateContact" xml:space="preserve"><value>رقم التواصل (اختياري؛ يُفضّل رقم ولي الأمر للقاصرين)</value></data>
+  <data name="Exchange.PrivateContactHint" xml:space="preserve"><value>لا تضع رقم هاتف أو عنوانًا في الوصف.</value></data>
+  <data name="Exchange.ContactPermission" xml:space="preserve"><value>لدي إذن بمشاركة هذا الرقم بعد قبول الطلب.</value></data>
+  <data name="Exchange.LegacyLocation" xml:space="preserve"><value>الموقع محجوب</value></data>
+  <data name="Exchange.CloseListing" xml:space="preserve"><value>إغلاق الإعلان</value></data>
+  <data name="Exchange.RequestDonation" xml:space="preserve"><value>طلب التبرع</value></data>
+  <data name="Exchange.RequestTrade" xml:space="preserve"><value>طلب التبادل</value></data>
+  <data name="Exchange.Gov.Amman" xml:space="preserve"><value>عمّان</value></data>
+  <data name="Exchange.Gov.Irbid" xml:space="preserve"><value>إربد</value></data>
+  <data name="Exchange.Gov.Zarqa" xml:space="preserve"><value>الزرقاء</value></data>
+  <data name="Exchange.Gov.Balqa" xml:space="preserve"><value>البلقاء</value></data>
+  <data name="Exchange.Gov.Madaba" xml:space="preserve"><value>مادبا</value></data>
+  <data name="Exchange.Gov.Karak" xml:space="preserve"><value>الكرك</value></data>
+  <data name="Exchange.Gov.Tafileh" xml:space="preserve"><value>الطفيلة</value></data>
+  <data name="Exchange.Gov.Maan" xml:space="preserve"><value>معان</value></data>
+  <data name="Exchange.Gov.Aqaba" xml:space="preserve"><value>العقبة</value></data>
+  <data name="Exchange.Gov.Jerash" xml:space="preserve"><value>جرش</value></data>
+  <data name="Exchange.Gov.Ajloun" xml:space="preserve"><value>عجلون</value></data>
+  <data name="Exchange.Gov.Mafraq" xml:space="preserve"><value>المفرق</value></data>
+  <data name="Exchange.Report" xml:space="preserve"><value>الإبلاغ عن الإعلان</value></data>
+  <data name="Exchange.SendReport" xml:space="preserve"><value>إرسال البلاغ</value></data>
+  <data name="Exchange.Reports" xml:space="preserve"><value>بلاغات تبادل الكتب</value></data>
+  <data name="Exchange.ReportsIntro" xml:space="preserve"><value>راجع بلاغات الكتب وسجّل قرار المراجعة.</value></data>
+  <data name="Exchange.BackModeration" xml:space="preserve"><value>العودة إلى المراجعة</value></data>
+  <data name="Exchange.NoReports" xml:space="preserve"><value>لا توجد بلاغات كتب بعد.</value></data>
+  <data name="Exchange.Reporter" xml:space="preserve"><value>المبلّغ</value></data>
+  <data name="Exchange.Reason" xml:space="preserve"><value>سبب البلاغ</value></data>
+  <data name="Exchange.ModerationReason" xml:space="preserve"><value>سبب القرار</value></data>
+  <data name="Exchange.Dismiss" xml:space="preserve"><value>رفض البلاغ</value></data>
+  <data name="Exchange.Resolved" xml:space="preserve"><value>تمت المراجعة</value></data>
+  <data name="Exchange.InvalidListing" xml:space="preserve"><value>راجع بيانات إعلان الكتاب.</value></data>
+  <data name="Exchange.InvalidImages" xml:space="preserve"><value>راجع صور الكتاب المرفوعة.</value></data>
+  <data name="Exchange.Changed" xml:space="preserve"><value>تغيّر الإعلان أو الطلب. أعد تحميل الصفحة.</value></data>
+  <data name="Exchange.QuantityConflict" xml:space="preserve"><value>لا يمكن تقليل الكمية عن عدد الطلبات المقبولة.</value></data>
+  <data name="Exchange.DuplicateRequest" xml:space="preserve"><value>طلبك محفوظ مسبقًا.</value></data>
+  <data name="Exchange.RequestSubmitted" xml:space="preserve"><value>أُرسل طلبك. تُشارك بيانات التواصل بعد القبول.</value></data>
+  <data name="Exchange.RequesterIneligible" xml:space="preserve"><value>لم يعد هذا الطالب مؤهلًا لإعلان المدرسة.</value></data>
 </root>

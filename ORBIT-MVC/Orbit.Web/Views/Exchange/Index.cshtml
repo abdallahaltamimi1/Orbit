@@ -17,8 +17,10 @@
 
 <form class="o-card ex-filter" method="get" action="/exchange" role="search">
     <div class="o-field ex-grow"><label class="o-label" for="ex-search">@L["Exchange.Search"]</label><input class="o-input" id="ex-search" name="search" value="@Model.Search" maxlength="100" placeholder="@L["Exchange.SearchPlaceholder"]" /></div>
-    <div class="o-field"><label class="o-label" for="ex-type">@L["Exchange.Type"]</label><select class="o-select" id="ex-type" name="type"><option value="">@L["Exchange.All"]</option><option value="sale" selected="@(Model.Type == "sale")">@L["Exchange.Sale"]</option><option value="lend" selected="@(Model.Type == "lend")">@L["Exchange.Lend"]</option></select></div>
-    <div class="o-field"><label class="o-label" for="ex-category">@L["Exchange.Category"]</label><select class="o-select" id="ex-category" name="category"><option value="">@L["Exchange.All"]</option><option value="book" selected="@(Model.Category == "book")">@L["Exchange.Book"]</option><option value="tool" selected="@(Model.Category == "tool")">@L["Exchange.Tool"]</option><option value="equipment" selected="@(Model.Category == "equipment")">@L["Exchange.Equipment"]</option></select></div>
+    <div class="o-field"><label class="o-label" for="ex-type">@L["Exchange.Type"]</label><select class="o-select" id="ex-type" name="type"><option value="">@L["Exchange.All"]</option><option value="donate" selected="@(Model.Type == "donate")">@L["Exchange.Donate"]</option><option value="exchange" selected="@(Model.Type == "exchange")">@L["Exchange.Trade"]</option></select></div>
+    <div class="o-field"><label class="o-label" for="ex-grade">@L["Exchange.Grade"]</label><select class="o-select" id="ex-grade" name="grade"><option value="">@L["Exchange.All"]</option>@for (var grade = 1; grade <= 12; grade++) { <option value="@grade" selected="@(Model.Grade == grade)">@grade</option> }</select></div>
+    <div class="o-field"><label class="o-label" for="ex-subject">@L["Exchange.Subject"]</label><select class="o-select" id="ex-subject" name="subjectId"><option value="">@L["Exchange.All"]</option>@foreach (var subject in Model.Subjects) { <option value="@subject.Id" selected="@(Model.SubjectId == subject.Id)">@subject.Name</option> }</select></div>
+    <div class="o-field"><label class="o-label" for="ex-governorate">@L["Exchange.Governorate"]</label><select class="o-select" id="ex-governorate" name="governorate"><option value="">@L["Exchange.All"]</option>@foreach (var gov in new[] { "Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Karak", "Tafileh", "Maan", "Aqaba", "Jerash", "Ajloun", "Mafraq" }) { <option value="@gov" selected="@(Model.Governorate == gov)">@L["Exchange.Gov." + gov]</option> }</select></div>
     <label class="o-check"><input type="checkbox" name="mine" value="true" checked="@Model.Mine" /> @L["Exchange.Mine"]</label>
     <button class="o-btn secondary">@L["Exchange.Filter"]</button>
 </form>
@@ -28,10 +30,10 @@
 {
     <article class="o-card ex-card">
         @if (Model.Images.TryGetValue(item.Id, out var imageId)) { <img class="book-photo" src="/exchange/@item.Id/images/@imageId" alt="@L["Exchange.PhotoAlt", item.Title]" loading="lazy" /> }
-        <div class="o-row"><span class="o-badge @(item.Type == "sale" ? "gold" : "brand")">@L[item.Type == "sale" ? "Exchange.Sale" : "Exchange.Lend"]</span><span class="o-badge">@L[item.OwnerId == Model.ActorId ? "Exchange.Mine1" : "Exchange.Other"]</span></div>
+        <div class="o-row"><span class="o-badge @(item.Type == "sale" ? "gold" : "brand")">@L[item.Type switch { "donate" => "Exchange.Donate", "exchange" => "Exchange.Trade", "sale" => "Exchange.Sale", _ => "Exchange.Lend" }]</span><span class="o-badge">@L[item.OwnerId == Model.ActorId ? "Exchange.Mine1" : "Exchange.Other"]</span></div>
         <h2>@item.Title</h2>
-        <p class="o-small o-muted">@item.Location · @L["Exchange.Copies", item.Quantity]</p>
-        <strong>@if (item.Type == "sale") { @L["Exchange.Price", $"{item.Price:0.00}"] } else { @L["Exchange.Days", item.LoanDays ?? 0] }</strong>
+        <p class="o-small o-muted">@(item.Governorate is null ? L["Exchange.LegacyLocation"].Value : L["Exchange.Gov." + item.Governorate].Value) · @L["Exchange.Copies", item.Quantity]</p>
+        @if (item.GradeLevel.HasValue) { <p class="o-small">@L["Exchange.Grade"] @item.GradeLevel</p> }
         <a class="o-btn secondary sm" href="/exchange/@item.Id">@L["Exchange.Details"]</a>
     </article>
 }
@@ -47,8 +49,9 @@
     <li class="ex-request">
         <div class="o-grow">
             <strong><a href="/exchange/@item.ListingId">@item.Title</a></strong> · @(Model.Names.GetValueOrDefault(item.RequesterId) ?? L["Exchange.Student"].Value)
-            <p class="o-small">@item.Message</p>
-            <p class="o-xs o-muted">@L["Exchange.Contact", item.Contact] · @L["Exchange.Status", StatusLabel(item.Status)]</p>
+            @if (item.Status == "Accepted") { <p class="o-small">@item.Message</p> }
+            <p class="o-xs o-muted">@L["Exchange.Status", StatusLabel(item.Status)]</p>
+            @if (item.Status == "Accepted" && !string.IsNullOrEmpty(item.Contact)) { <p class="o-xs">@L["Exchange.Contact", item.Contact]</p> }
             @if (item.Status == "Pending")
             {
                 <form class="o-row" method="post" action="/exchange/@item.ListingId/requests/@item.Id/decision">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(item.Version)" /><button class="o-btn sm" name="decision" value="Accepted">@L["Exchange.Accept"]</button><button class="o-btn secondary sm" name="decision" value="Rejected">@L["Exchange.Reject"]</button></form>
