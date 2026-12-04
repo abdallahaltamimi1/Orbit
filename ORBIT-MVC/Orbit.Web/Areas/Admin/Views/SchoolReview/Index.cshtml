@@ -1,25 +1,70 @@
+@* Pending school registrations. A decision needs a reason and is taken in a dialog that posts to the existing approve / reject routes. *@
 @model IReadOnlyList<Orbit.Web.Areas.Admin.Models.SchoolReview.PendingSchool>
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "طلبات المدارس"; ViewData["AdminPage"] = "Reviews"; }
-<h1>طلبات المدارس</h1>
-<p><a href="/admin">نظرة عامة</a> · <a href="/admin/schools">المدارس والسجل</a></p>
-@if (Model.Count == 0) { <p>لا توجد طلبات معلقة.</p> }
-@foreach (var school in Model)
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = S["Nav.AdminSchoolReviews"].Value;
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Reviews.Eyebrow"]</span>
+        <h1>@S["Nav.AdminSchoolReviews"]</h1>
+        <p class="o-lead">@L["Reviews.Lead"]</p>
+    </div>
+    <a class="o-btn secondary" href="/admin/schools">@OrbitIcons.Svg("school", "sm")@S["Nav.AdminSchools"]</a>
+</div>
+
+@if (Model.Count == 0)
 {
-    <section class="platform-panel">
-        <h2>@school.Name</h2>
-        <dl>
-            <dt>الموقع</dt><dd>@school.Location</dd>
-            <dt>نوع المدرسة</dt><dd>@school.Type</dd>
-            <dt>التواصل العام</dt><dd>@school.Contact</dd>
-            <dt>مقدم الطلب</dt><dd>@school.RequestedBy</dd>
-            <dt>تاريخ الطلب</dt><dd>@school.CreatedAt.ToString("yyyy-MM-dd")</dd>
-        </dl>
-        <form action="/admin/school-reviews/@school.Id/approve" method="post">
+    <div class="o-card o-state success"><span class="o-ico">@OrbitIcons.Svg("check")</span><h3>@L["Reviews.EmptyTitle"]</h3><p>@L["Reviews.EmptyText"]</p></div>
+}
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <caption class="o-sr-only">@S["Nav.AdminSchoolReviews"]</caption>
+            <thead><tr><th scope="col">@L["Reviews.ColSchool"]</th><th scope="col">@L["Reviews.ColType"]</th><th scope="col">@L["Reviews.ColRequester"]</th><th scope="col">@L["Reviews.ColContact"]</th><th scope="col">@L["Reviews.ColDate"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var school in Model)
+                {
+                    var typeKey = school.Type switch { "Private" => "School.Type.Private", "Public" => "School.Type.Public", "International" => "School.Type.International", _ => null };
+                    <tr>
+                        <td><span class="o-cell-main"><b><bdi>@school.Name</bdi></b><small><bdi>@school.Location</bdi></small></span></td>
+                        <td>@(typeKey is null ? school.Type : L[typeKey])</td>
+                        <td><bdi>@school.RequestedBy</bdi></td>
+                        <td><bdi>@school.Contact</bdi></td>
+                        <td class="o-num o-nowrap">@school.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td class="actions"><span class="o-rowactions">
+                            <button class="o-btn sm" type="button" data-o-open="#review-approve" data-o-set-id="@school.Id" data-o-set-name="@school.Name">@L["Reviews.Approve"]</button>
+                            <button class="o-btn secondary sm" type="button" data-o-open="#review-reject" data-o-set-id="@school.Id" data-o-set-name="@school.Name">@L["Reviews.Reject"]</button>
+                        </span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="o-muted o-small o-canvas-text" role="status">@L["Pager.Results", Model.Count]</p>
+}
+
+@foreach (var (id, action, danger) in new[] { ("review-approve", "approve", false), ("review-reject", "reject", true) })
+{
+    <dialog id="@id" class="o-modal" aria-labelledby="@(id)-t">
+        <form method="post" action="/admin/school-reviews" data-o-action="/admin/school-reviews/{id}/@action" data-o-async data-o-success="@(danger ? L["Reviews.DoneReject"].Value : L["Reviews.DoneApprove"].Value)">
             @Html.AntiForgeryToken()
-            <label for="reason-@school.Id">سبب القرار</label>
-            <textarea id="reason-@school.Id" name="reason" maxlength="500" required></textarea>
-            <button type="submit">الموافقة على الطلب</button>
-            <button type="submit" formaction="/admin/school-reviews/@school.Id/reject">رفض الطلب</button>
+            <div class="o-modal-h">
+                <span class="o-ico@(danger ? " a-ico-danger" : "")">@OrbitIcons.Svg(danger ? "x" : "check")</span>
+                <h2 id="@(id)-t">@(danger ? L["Reviews.RejectTitle"] : L["Reviews.ApproveTitle"])</h2>
+                <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <p class="o-modal-msg"><b><bdi data-o-bind="name"></bdi></b></p>
+                <p class="o-modal-msg">@(danger ? L["Reviews.RejectText"] : L["Reviews.ApproveText"])</p>
+                <div class="o-field"><label class="o-label" for="@(id)-reason">@L["Reviews.Reason"]</label><textarea id="@(id)-reason" class="o-textarea" name="reason" maxlength="500" required></textarea><span class="o-hint">@L["Reviews.ReasonHint"]</span></div>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn@(danger ? " danger" : "")" type="submit">@(danger ? L["Reviews.RejectConfirm"] : L["Reviews.ApproveConfirm"])</button></div>
         </form>
-    </section>
+    </dialog>
 }

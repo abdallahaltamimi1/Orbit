@@ -1,17 +1,67 @@
+@* School directory: search, status filter, paging. Approval decisions stay on the school reviews page. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminOverviewController.SchoolDirectory
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "المدارس والسجل"; ViewData["AdminPage"] = "Schools"; var pages = Math.Max(1, (Model.Total + Model.PageSize - 1) / Model.PageSize); }
-<h1>المدارس والسجل</h1><p>عرض المدارس المسجلة وحالة المراجعة. قرارات الاعتماد تبقى في صفحة طلبات المدارس.</p>
-<form class="admin-filters" method="get" action="/admin/schools">
-    <label>الاسم أو الموقع <input name="search" maxlength="100" value="@Model.Search" /></label>
-    <label>الحالة <select name="status"><option value="">كل الحالات</option>@foreach (var status in new[] { "Pending", "Approved", "Rejected", "Suspended", "Archived" }) { <option value="@status" selected="@(Model.Status == status)">@status</option> }</select></label>
-    <button type="submit">بحث</button>
-</form>
-<p role="status">@Model.Total مدرسة · صفحة @Model.Page من @pages</p>
-@if (Model.Schools.Count == 0) { <p>لا توجد مدارس مطابقة.</p> }
-else { <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>المدرسة</th><th>الموقع</th><th>الحالة</th><th>تاريخ التسجيل</th><th></th></tr></thead><tbody>
-    @foreach (var school in Model.Schools) { <tr><td>@school.Name</td><td>@school.Location</td><td><span class="status @(school.Status == "Approved" ? "active" : "inactive")">@school.Status</span></td><td>@school.CreatedAt.ToString("yyyy-MM-dd")</td><td><a href="/admin/schools/@school.Id">التفاصيل</a></td></tr> }
-</tbody></table></div> }
-<div class="admin-pages">
-    @if (Model.Page > 1) { <a href="@Url.Action("Schools", "AdminOverview", new { area = "Admin", search = Model.Search, status = Model.Status, page = Model.Page - 1 })">السابق</a> }
-    @if (Model.Page < pages) { <a href="@Url.Action("Schools", "AdminOverview", new { area = "Admin", search = Model.Search, status = Model.Status, page = Model.Page + 1 })">التالي</a> }
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = S["Nav.AdminSchools"].Value;
+    var filtered = !string.IsNullOrWhiteSpace(Model.Search) || Model.Status is not null;
+    string PageUrl(int page) => Url.Action("Schools", "AdminOverview", new { area = "Admin", search = Model.Search, status = Model.Status, page })!;
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Schools.Eyebrow"]</span>
+        <h1>@S["Nav.AdminSchools"]</h1>
+    </div>
+    <a class="o-btn secondary" href="/admin/school-reviews">@OrbitIcons.Svg("clock", "sm")@S["Nav.AdminSchoolReviews"]</a>
 </div>
+
+<form class="o-toolbar" method="get" action="/admin/schools" role="search">
+    <div class="o-search">
+        <label class="o-sr-only" for="school-search">@L["Schools.SearchLabel"]</label>
+        @OrbitIcons.Svg("search", "sm")
+        <input id="school-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="100" placeholder="@L["Schools.SearchPlaceholder"].Value" />
+    </div>
+    <div class="o-field">
+        <label class="o-label" for="school-status">@L["Common.Status"]</label>
+        <select id="school-status" class="o-select" name="status" data-o-autosubmit>
+            <option value="">@L["Common.AllStatuses"]</option>
+            @foreach (var status in new[] { "Pending", "Approved", "Rejected", "Suspended", "Archived" })
+            {
+                <option value="@status" selected="@(Model.Status == status)">@L[AdminUi.StatusKey("School", status)!]</option>
+            }
+        </select>
+    </div>
+    <div class="o-end"><button class="o-btn" type="submit">@L["Common.Search"]</button>@if (filtered) { <a class="o-btn ghost" href="/admin/schools">@L["Common.Reset"]</a> }</div>
+</form>
+
+@if (Model.Schools.Count == 0)
+{
+    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("school")</span><h3>@L["Schools.EmptyTitle"]</h3><p>@(filtered ? L["Schools.EmptyFiltered"] : L["Schools.EmptyAll"])</p></div>
+}
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <caption class="o-sr-only">@S["Nav.AdminSchools"]</caption>
+            <thead><tr><th scope="col">@L["Schools.ColSchool"]</th><th scope="col">@L["Schools.ColLocation"]</th><th scope="col">@L["Common.Status"]</th><th scope="col">@L["Common.Registered"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var school in Model.Schools)
+                {
+                    <tr>
+                        <td><a class="o-link" href="/admin/schools/@school.Id"><bdi>@school.Name</bdi></a></td>
+                        <td><bdi>@school.Location</bdi></td>
+                        <td>@await Html.PartialAsync("_Badge", new AdminStatus("School", school.Status))</td>
+                        <td class="o-num o-nowrap">@school.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td class="actions"><span class="o-rowactions">
+                            @if (school.Status == "Pending") { <a class="o-btn soft sm" href="/admin/school-reviews">@L["Schools.Review"]</a> }
+                            <a class="o-btn secondary sm" href="/admin/schools/@school.Id">@L["Common.Details"]</a>
+                        </span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+@await Html.PartialAsync("_Pager", new AdminPager(Model.Page, Model.PageSize, Model.Total, PageUrl))
