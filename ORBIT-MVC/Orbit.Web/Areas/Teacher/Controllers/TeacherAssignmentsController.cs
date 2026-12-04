@@ -6,8 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Localization;
 using Orbit.Web.Controllers;
 using Orbit.Web.Data;
+using Orbit.Web.Resources;
 using static Orbit.Web.Controllers.EducationalAssignmentsController;
 
 namespace Orbit.Web.Areas.Teacher.Controllers;
@@ -19,7 +21,7 @@ namespace Orbit.Web.Areas.Teacher.Controllers;
 [Route("school-channels/{channelId:guid}/assignments")]
 public sealed class TeacherAssignmentsController(OrbitIdentityContext db, SchoolChannelAccess access,
     UserManager<OrbitUser> users, NotificationWriter notifications, SubscriptionEntitlements entitlements,
-    PublicationClock publicationClock) : Controller
+    PublicationClock publicationClock, IStringLocalizer<TeacherPagesResource> text) : Controller
 {
     private const string DeadlineZoneId = "Asia/Amman";
     private static readonly TimeZoneInfo DeadlineZone = TimeZoneInfo.FindSystemTimeZoneById(DeadlineZoneId);
@@ -31,7 +33,7 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
         if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Challenge();
         if (!ModelState.IsValid || input.Operation is not ("draft" or "publish" or "close") ||
             (!id.HasValue && input.Operation != "draft"))
-            return BadRequest("بيانات الواجب غير صالحة.");
+            return BadRequest(text["Assignment.Error.InvalidInput"].Value);
 
         var schoolId = await AllowedChannels(actor, true, DateTime.UtcNow).Where(row => row.Id == channelId)
             .Select(row => row.SchoolId).SingleOrDefaultAsync(ct);
@@ -44,7 +46,7 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
             """).AnyAsync(ct)) return NotFound();
         var channel = await Context(channelId, actor, true, DateTime.UtcNow, ct);
         if (channel is null) return NotFound();
-        if (!channel.Writable) return Conflict("القناة أو السنة الدراسية للقراءة فقط.");
+        if (!channel.Writable) return Conflict(text["Assignment.Error.ReadOnly"].Value);
 
         var now = publicationClock.UtcNow;
         var assignment = new EducationalAssignment
@@ -57,27 +59,27 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
             var existing = await db.Set<EducationalAssignment>().SingleOrDefaultAsync(row => row.Id == id && row.ChannelId == channelId, ct);
             if (existing is null) return NotFound();
             if (Convert.ToHexString(existing.Version) != input.Version)
-                return Conflict("تغيّر الواجب. أعد تحميل الصفحة.");
+                return Conflict(text["Assignment.Error.Changed"].Value);
             assignment = existing;
         }
 
         switch (input.Operation)
         {
             case "draft":
-                if (assignment.Status != "Draft") return Conflict("يمكن تعديل المسودة فقط.");
+                if (assignment.Status != "Draft") return Conflict(text["Assignment.Error.EditDraftOnly"].Value);
                 var maximum = input.MaximumScore ?? assignment.MaximumScore;
-                if (!ValidScore(maximum, 0.01m, 10000m)) return BadRequest("الدرجة القصوى غير صالحة.");
+                if (!ValidScore(maximum, 0.01m, 10000m)) return BadRequest(text["Assignment.Error.MaximumScore"].Value);
                 var title = input.Title?.Trim();
                 var instructions = input.Instructions?.Trim();
                 if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(instructions) ||
                     !TryDeadline(input.Deadline, out var dueAt) ||
                     input.SectionIds.Length is < 1 or > 100 ||
                     input.SectionIds.Distinct().Count() != input.SectionIds.Length)
-                    return BadRequest("أدخل العنوان والتعليمات والموعد واختر شعبًا مختلفة.");
+                    return BadRequest(text["Assignment.Error.RequiredFields"].Value);
 
                 var allowed = await Targets(channelId, ct);
                 if (input.SectionIds.Any(id => !allowed.Any(target => target.Id == id)))
-                    return BadRequest("اختر شعبًا مرتبطة بهذه القناة.");
+                    return BadRequest(text["Assignment.Error.ChannelSections"].Value);
                 assignment.MaximumScore = maximum;
                 assignment.Title = title;
                 assignment.Instructions = instructions;
@@ -92,12 +94,12 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
                 break;
 
             case "publish":
-                if (assignment.Status != "Draft") return Conflict("يمكن نشر المسودة فقط.");
+                if (assignment.Status != "Draft") return Conflict(text["Assignment.Error.PublishDraftOnly"].Value);
                 if (!await entitlements.CanPublishAssignment(actor, schoolId.Value, now, ct))
-                    return StatusCode(403, "لا تسمح الباقة أو صلاحيات المدرسة بنشر واجب جديد.");
-                if (assignment.DueAt <= now) return BadRequest("يجب أن يكون موعد التسليم بعد وقت النشر.");
+                    return StatusCode(403, text["Assignment.Error.PublishPermission"].Value);
+                if (assignment.DueAt <= now) return BadRequest(text["Assignment.Error.Deadline"].Value);
                 if (!await db.Set<AssignmentSection>().AnyAsync(row => row.AssignmentId == assignment.Id, ct))
-                    return BadRequest("اختر شعبة واحدة على الأقل.");
+                    return BadRequest(text["Assignment.Error.SectionRequired"].Value);
                 assignment.Status = "Published";
                 assignment.PublishedAt = now;
                 await entitlements.RecordPublication("School", schoolId.Value, actor,
@@ -105,7 +107,7 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
                 break;
 
             case "close":
-                if (assignment.Status != "Published") return Conflict("يمكن إغلاق الواجب المنشور فقط.");
+                if (assignment.Status != "Published") return Conflict(text["Assignment.Error.ClosePublishedOnly"].Value);
                 assignment.Status = "Closed";
                 assignment.ClosedAt = now;
                 break;
@@ -122,7 +124,7 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Conflict("تغيّر الواجب. أعد تحميل الصفحة.");
+            return Conflict(text["Assignment.Error.Changed"].Value);
         }
         return RedirectToAction(nameof(EducationalAssignmentsController.Details), "EducationalAssignments", new { area = "", channelId, id = assignment.Id });
     }
@@ -195,13 +197,13 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
             .SingleAsync(row => row.Id == id, ct);
         var context = await Context(channelId, actor, true, now.UtcDateTime, ct);
         if (context is not { Writable: true } || assignment.Status == "Draft")
-            return EvaluationError(409, "التقييم متاح للقراءة فقط.");
+            return EvaluationError(409, text["Assignment.Error.EvaluationReadOnly"].Value);
 
         var evaluation = await db.Set<AssignmentEvaluation>().SingleOrDefaultAsync(row => row.SubmissionId == submissionId, ct);
         var version = evaluation is null ? "" : Convert.ToHexString(evaluation.Version);
         if (version != (input.Version ?? "")) return EvaluationConflict();
         if (!ModelState.IsValid || input.Operation is not ("save" or "release"))
-            return EvaluationError(400, "بيانات التقييم غير صالحة.");
+            return EvaluationError(400, text["Assignment.Error.EvaluationInput"].Value);
 
         var audit = new AssignmentEvaluationAudit
         {
@@ -211,7 +213,7 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
         if (input.Operation == "release")
         {
             if (evaluation is not { State: "Draft" }) return EvaluationConflict();
-            if (!input.Confirmed) return EvaluationError(400, "أكّد نشر التقييم المحفوظ.");
+            if (!input.Confirmed) return EvaluationError(400, text["Assignment.Error.ConfirmRelease"].Value);
             audit.Action = evaluation.ReleasedAt.HasValue ? "Corrected" : "Published";
             evaluation.ReleasedAt = now;
             evaluation.State = "Published";
@@ -221,7 +223,7 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
             var feedback = input.Feedback?.Trim();
             if (input.Score is not decimal score || !ValidScore(score, 0m, assignment.MaximumScore) ||
                 string.IsNullOrWhiteSpace(feedback) || feedback.Length > 4000)
-                return EvaluationError(400, "أدخل درجة ضمن الحد المسموح (منزلتان عشريتان) وملاحظات التقييم.");
+                return EvaluationError(400, text["Assignment.Error.ScoreAndFeedback"].Value);
             audit.Action = evaluation is null ? "Created" : "Edited";
             if (evaluation is null)
             {
@@ -257,7 +259,8 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
         {
             return EvaluationConflict();
         }
-        TempData["EvaluationMessage"] = input.Operation == "release" ? "تم نشر التقييم." : "تم حفظ مسودة التقييم.";
+        TempData["EvaluationMessage"] = input.Operation == "release"
+            ? text["Assignment.Success.EvaluationPublished"].Value : text["Assignment.Success.EvaluationSaved"].Value;
         return RedirectToAction(nameof(SubmissionReview), "TeacherAssignments", new { area = "Teacher", channelId, id, submissionId });
     }
 

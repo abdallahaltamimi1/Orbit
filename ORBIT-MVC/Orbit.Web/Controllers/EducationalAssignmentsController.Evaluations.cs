@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
+using Orbit.Web.Models;
 
 namespace Orbit.Web.Controllers;
 
@@ -28,7 +29,7 @@ public sealed partial class EducationalAssignmentsController
         score >= minimum && score <= maximum && decimal.Round(score, 2) == score;
 
     private IActionResult EvaluationConflict() =>
-        EvaluationError(409, "تغيّر التقييم. أعد تحميل الصفحة قبل المحاولة مجددًا.");
+        EvaluationError(409, text["Assignment.Error.EvaluationChanged"].Value);
 
     private IActionResult EvaluationError(int status, string message)
     {
@@ -47,6 +48,7 @@ public sealed partial class EducationalAssignmentsController
 
     public sealed class EvaluationInput
     {
+        [ModelBinder(BinderType = typeof(AssignmentDecimalBinder))]
         public decimal? Score { get; set; }
         public string? Feedback { get; set; }
         public string? Operation { get; set; }

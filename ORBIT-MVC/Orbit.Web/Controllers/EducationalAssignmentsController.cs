@@ -5,7 +5,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Orbit.Web.Data;
+using Orbit.Web.Models;
+using Orbit.Web.Resources;
 
 namespace Orbit.Web.Controllers;
 
@@ -14,7 +17,8 @@ namespace Orbit.Web.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("school-channels/{channelId:guid}/assignments")]
 public sealed partial class EducationalAssignmentsController(OrbitIdentityContext db, SchoolChannelAccess access,
-    UserManager<OrbitUser> users, NotificationWriter notifications) : Controller
+    UserManager<OrbitUser> users, NotificationWriter notifications,
+    IStringLocalizer<TeacherPagesResource> text) : Controller
 {
     private const string DeadlineZoneId = "Asia/Amman";
     private static readonly TimeZoneInfo DeadlineZone = TimeZoneInfo.FindSystemTimeZoneById(DeadlineZoneId);
@@ -121,6 +125,7 @@ public sealed partial class EducationalAssignmentsController(OrbitIdentityContex
     {
         [StringLength(160)] public string? Title { get; set; }
         [StringLength(8000)] public string? Instructions { get; set; }
+        [ModelBinder(BinderType = typeof(AssignmentDecimalBinder))]
         public decimal? MaximumScore { get; set; }
         public string? Deadline { get; set; }
         public string? Operation { get; set; }

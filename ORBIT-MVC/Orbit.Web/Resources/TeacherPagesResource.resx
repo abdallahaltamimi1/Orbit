@@ -863,4 +863,23 @@
   <data name="Directory.None" xml:space="preserve"><value>لا توجد ملفات متاحة مطابقة.</value></data>
   <data name="Directory.Search" xml:space="preserve"><value>بحث</value></data>
   <data name="Directory.Title" xml:space="preserve"><value>بحث المدارس عن المعلمين</value></data>
+  <data name="Assignment.Error.InvalidInput" xml:space="preserve"><value>بيانات الواجب غير صالحة.</value></data>
+  <data name="Assignment.Error.ReadOnly" xml:space="preserve"><value>القناة أو السنة الدراسية للقراءة فقط.</value></data>
+  <data name="Assignment.Error.Changed" xml:space="preserve"><value>تغيّر الواجب. أعد تحميل الصفحة.</value></data>
+  <data name="Assignment.Error.EditDraftOnly" xml:space="preserve"><value>يمكن تعديل المسودة فقط.</value></data>
+  <data name="Assignment.Error.MaximumScore" xml:space="preserve"><value>الدرجة القصوى غير صالحة.</value></data>
+  <data name="Assignment.Error.RequiredFields" xml:space="preserve"><value>أدخل العنوان والتعليمات والموعد واختر شعبًا مختلفة.</value></data>
+  <data name="Assignment.Error.ChannelSections" xml:space="preserve"><value>اختر شعبًا مرتبطة بهذه القناة.</value></data>
+  <data name="Assignment.Error.PublishDraftOnly" xml:space="preserve"><value>يمكن نشر المسودة فقط.</value></data>
+  <data name="Assignment.Error.PublishPermission" xml:space="preserve"><value>لا تسمح الباقة أو صلاحيات المدرسة بنشر واجب جديد.</value></data>
+  <data name="Assignment.Error.Deadline" xml:space="preserve"><value>يجب أن يكون موعد التسليم بعد وقت النشر.</value></data>
+  <data name="Assignment.Error.SectionRequired" xml:space="preserve"><value>اختر شعبة واحدة على الأقل.</value></data>
+  <data name="Assignment.Error.ClosePublishedOnly" xml:space="preserve"><value>يمكن إغلاق الواجب المنشور فقط.</value></data>
+  <data name="Assignment.Error.EvaluationReadOnly" xml:space="preserve"><value>التقييم متاح للقراءة فقط.</value></data>
+  <data name="Assignment.Error.EvaluationInput" xml:space="preserve"><value>بيانات التقييم غير صالحة.</value></data>
+  <data name="Assignment.Error.ConfirmRelease" xml:space="preserve"><value>أكّد نشر التقييم المحفوظ.</value></data>
+  <data name="Assignment.Error.ScoreAndFeedback" xml:space="preserve"><value>أدخل درجة ضمن الحد المسموح (منزلتان عشريتان) وملاحظات التقييم.</value></data>
+  <data name="Assignment.Error.EvaluationChanged" xml:space="preserve"><value>تغيّر التقييم. أعد تحميل الصفحة قبل المحاولة مجددًا.</value></data>
+  <data name="Assignment.Success.EvaluationPublished" xml:space="preserve"><value>تم نشر التقييم.</value></data>
+  <data name="Assignment.Success.EvaluationSaved" xml:space="preserve"><value>تم حفظ مسودة التقييم.</value></data>
 </root>

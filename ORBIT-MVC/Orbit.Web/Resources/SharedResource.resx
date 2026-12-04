@@ -133,4 +133,5 @@
   <data name="Nav.AdminHealth" xml:space="preserve"><value>حالة النظام</value></data>
   <data name="Nav.AdminSettings" xml:space="preserve"><value>إعدادات الإدارة</value></data>
   <data name="Nav.AdminProfile" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Assignment.InvalidDecimal" xml:space="preserve"><value>أدخل درجة رقمية صالحة.</value></data>
 </root>

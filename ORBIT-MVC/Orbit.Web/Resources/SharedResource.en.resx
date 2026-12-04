@@ -133,4 +133,5 @@
   <data name="Nav.AdminHealth" xml:space="preserve"><value>System health</value></data>
   <data name="Nav.AdminSettings" xml:space="preserve"><value>Admin settings</value></data>
   <data name="Nav.AdminProfile" xml:space="preserve"><value>Account</value></data>
+  <data name="Assignment.InvalidDecimal" xml:space="preserve"><value>Enter a valid numeric score.</value></data>
 </root>
