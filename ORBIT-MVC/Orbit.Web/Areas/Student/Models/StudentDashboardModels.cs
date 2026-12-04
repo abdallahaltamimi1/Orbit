@@ -15,7 +15,11 @@ Orbit.Web.Areas.Student.Models.StudentDashboard
     public sealed record DashboardModel(string DisplayName, IReadOnlyList<Enrollment> Enrollments,
         IReadOnlyList<DashboardAssignment> Assignments, IReadOnlyList<DashboardChannel> Channels,
         IReadOnlyList<DashboardNotification> Notifications, IReadOnlyList<DashboardMeeting> Meetings,
-        int CompletedTopics, int QuizAttempts, int Xp, IReadOnlyList<string> Achievements, ContinueTopic? Continue);
+        int CompletedTopics, int QuizAttempts, int Xp, IReadOnlyList<string> Achievements, ContinueTopic? Continue,
+        IReadOnlyList<LessonProgress>? Lessons = null);
+
+    /// <summary>One catalog lesson with the student's stored progress (0 and no activity when never opened).</summary>
+    public sealed record LessonProgress(LearningTopic Topic, int Percent, DateTimeOffset? LastActivity);
 
     /// <summary>The lesson the student should continue with, computed from the stored learning progress (StudentLearningProgress).</summary>
     public sealed record ContinueTopic(string Key, string Url, string TitleKey, string SubjectKey, string LevelKey, string Image, int Percent);

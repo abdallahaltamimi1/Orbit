@@ -266,4 +266,13 @@
   <data name="Planner.Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Planner.Preview" xml:space="preserve"><value>Preview</value></data>
   <data name="Planner.SchemaUnavailable" xml:space="preserve"><value>Saving lesson plans is unavailable until this feature's database is ready.</value></data>
+  <data name="Student.Home.Recent" xml:space="preserve"><value>Recent lessons</value></data>
+  <data name="Student.Home.Browse" xml:space="preserve"><value>Browse the curriculum</value></data>
+  <data name="Student.Home.SearchHint" xml:space="preserve"><value>Searches the lessons in the curriculum.</value></data>
+  <data name="Student.Home.Xp" xml:space="preserve"><value>{0} XP</value></data>
+  <data name="Student.Home.Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Student.Home.AtSchool" xml:space="preserve"><value>At school</value></data>
+  <data name="Student.Home.NoRecent" xml:space="preserve"><value>Lessons you open will appear here.</value></data>
+  <data name="Student.Home.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Student.Home.NextMeeting" xml:space="preserve"><value>Next meeting</value></data>
 </root>

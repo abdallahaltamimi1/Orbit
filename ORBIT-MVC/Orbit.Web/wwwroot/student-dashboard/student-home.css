@@ -1,0 +1,164 @@
+/* Student home — approved Phase 2 design (ChatGPT-style): centred prompt + curriculum search, compact continue/recent, school cards below.
+   Built from the shared design system only (orbit-tokens.css / orbit-components.css); no !important, no ids for styling. */
+.sh-page {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-s-8);
+  max-width: 880px;
+  margin-inline: auto;
+  padding: var(--ds-s-2) clamp(16px, 3vw, 32px) var(--ds-s-12);
+  font-family: var(--ds-font-body);
+  color: var(--ds-ink);
+}
+.sh-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-s-4);
+  padding: var(--ds-s-8) 0 var(--ds-s-2);
+  text-align: center;
+}
+.sh-mascot {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.sh-hero h1 {
+  margin: 0;
+  font: 600 var(--ds-fs-3xl) / 1.3 var(--ds-font-display);
+  color: var(--ds-ink);
+}
+.sh-sub {
+  margin: 0;
+  color: var(--ds-muted);
+  font-size: var(--ds-fs-sm);
+}
+.sh-form {
+  width: 100%;
+}
+.sh-form .o-composer textarea {
+  max-height: 260px;
+}
+.sh-hint {
+  margin: var(--ds-s-2) 0 0;
+  color: var(--ds-muted);
+  font-size: var(--ds-fs-xs);
+}
+.sh-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ds-s-2);
+}
+.sh-shortcuts .o-chip {
+  text-decoration: none;
+}
+.sh-shortcuts .o-chip:hover {
+  background: var(--ds-surface-2);
+}
+.sh-shortcuts .o-chip:focus-visible,
+.sh-page a:focus-visible,
+.sh-fold summary:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.sh-lower {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-s-5);
+}
+.sh-continue {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-s-4);
+}
+.sh-ring {
+  --p: 0;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ds-primary) calc(var(--p) * 1%), var(--ds-surface-2) 0);
+}
+.sh-ring span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-size: var(--ds-fs-xs);
+  font-weight: 600;
+}
+.sh-recent h2,
+.sh-card-title {
+  margin: 0 0 var(--ds-s-3);
+  font: 600 var(--ds-fs-md) / 1.4 var(--ds-font-body);
+  color: var(--ds-ink);
+}
+.sh-recent .o-row h2 {
+  margin: 0;
+  color: var(--ds-muted);
+  font-size: var(--ds-fs-sm);
+}
+.sh-recent .o-row {
+  margin-block-end: var(--ds-s-2);
+}
+.sh-recent a,
+.sh-school a,
+.sh-fold a {
+  color: var(--ds-ink);
+  text-decoration: none;
+}
+.sh-recent a:hover,
+.sh-school a:hover,
+.sh-fold a:hover,
+.sh-foot a:hover {
+  text-decoration: underline;
+}
+.sh-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-s-2) var(--ds-s-5);
+}
+.sh-foot a {
+  color: var(--ds-primary-soft-ink);
+}
+.sh-fold {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-lg);
+  background: var(--ds-surface);
+}
+.sh-fold summary {
+  padding: var(--ds-s-3) var(--ds-s-4);
+  font: 600 var(--ds-fs-sm) / 1.5 var(--ds-font-body);
+  cursor: pointer;
+}
+.sh-fold-body {
+  padding: 0 var(--ds-s-4) var(--ds-s-4);
+}
+.sh-fold-body h3 {
+  margin: var(--ds-s-4) 0 var(--ds-s-2);
+  color: var(--ds-muted);
+  font: 600 var(--ds-fs-xs) / 1.5 var(--ds-font-body);
+}
+.sh-school .o-card {
+  background: var(--ds-surface);
+}
+.sh-school time {
+  white-space: nowrap;
+}
+
+@media (max-width: 780px) {
+  .sh-hero h1 {
+    font-size: var(--ds-fs-2xl);
+  }
+  .sh-continue {
+    flex-wrap: wrap;
+  }
+}

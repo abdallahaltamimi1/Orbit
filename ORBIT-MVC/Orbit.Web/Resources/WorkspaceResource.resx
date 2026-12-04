@@ -266,4 +266,13 @@
   <data name="Planner.Edit" xml:space="preserve"><value>تعديل</value></data>
   <data name="Planner.Preview" xml:space="preserve"><value>معاينة</value></data>
   <data name="Planner.SchemaUnavailable" xml:space="preserve"><value>حفظ تحضيرات الدروس غير متاح حتى تجهز قاعدة بيانات هذه الميزة.</value></data>
+  <data name="Student.Home.Recent" xml:space="preserve"><value>دروس حديثة</value></data>
+  <data name="Student.Home.Browse" xml:space="preserve"><value>تصفّح المنهاج</value></data>
+  <data name="Student.Home.SearchHint" xml:space="preserve"><value>يبحث في دروس المنهاج.</value></data>
+  <data name="Student.Home.Xp" xml:space="preserve"><value>{0} نقطة خبرة</value></data>
+  <data name="Student.Home.Shortcuts" xml:space="preserve"><value>اختصارات</value></data>
+  <data name="Student.Home.AtSchool" xml:space="preserve"><value>في المدرسة</value></data>
+  <data name="Student.Home.NoRecent" xml:space="preserve"><value>ستظهر هنا الدروس التي تفتحها.</value></data>
+  <data name="Student.Home.Done" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="Student.Home.NextMeeting" xml:space="preserve"><value>الاجتماع القادم</value></data>
 </root>

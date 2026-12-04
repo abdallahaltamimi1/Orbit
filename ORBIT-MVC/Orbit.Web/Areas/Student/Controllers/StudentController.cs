@@ -77,6 +77,13 @@ public sealed class StudentController(OrbitIdentityContext db, UserManager<Orbit
             .Select(row => new { row.TopicKey, row.Understood, row.CorrectQuestions, row.UpdatedAt }).ToListAsync(ct);
         var continueTopic = LearningCatalog.Next(progressRows
             .Select(row => (row.TopicKey, row.Understood, Orbit.Web.Controllers.StudentLearningRules.ParseCorrect(row.CorrectQuestions).Length, row.UpdatedAt)).ToList());
+        var lessonProgress = LearningCatalog.All.Select(topic =>
+        {
+            var row = progressRows.FirstOrDefault(item => item.TopicKey == topic.Key);
+            return row is null ? new LessonProgress(topic, 0, null)
+                : new LessonProgress(topic, LearningCatalog.Percent(topic, row.Understood,
+                    Orbit.Web.Controllers.StudentLearningRules.ParseCorrect(row.CorrectQuestions).Length), row.UpdatedAt);
+        }).ToList();
         var quizAttempts = await db.StudentQuizAttempts.AsNoTracking()
             .CountAsync(row => row.UserId == user.Id, ct);
         var meetings = new List<DashboardMeeting>();
@@ -95,7 +102,7 @@ public sealed class StudentController(OrbitIdentityContext db, UserManager<Orbit
         }
         return View(new DashboardModel(user.DisplayName, enrollments, assignments, channels, notifications,
             meetings, completedTopics, quizAttempts, achievements.Sum(row => row.Xp),
-            achievements.Select(row => row.Key).ToList(), continueTopic));
+            achievements.Select(row => row.Key).ToList(), continueTopic, lessonProgress));
     }
 
     [HttpGet("/student-profile/student-profile.html")]

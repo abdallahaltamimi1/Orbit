@@ -5,9 +5,15 @@
 @{
     Layout = "_OrbitLayout";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
-    ViewData["BodyAttributes"] = " class=\"premium-student student-workspace\"";
-    ViewData["Shell"] = "inline";
+    ViewData["BodyAttributes"] = " class=\"student-workspace ds-canvas\"";
+    ViewData["Shell"] = "full";
     ViewData["AssetBase"] = "/student-dashboard/student-dashboard.html";
+    // Eligibility mirrors the shared navigation: school items appear only for a student with an active enrollment.
+    var enrolled = Model.Enrollments.Count > 0;
+    var lessons = Model.Lessons ?? [];
+    var recent = lessons.Where(lesson => lesson.LastActivity is not null)
+        .OrderByDescending(lesson => lesson.LastActivity).Take(3).ToList();
+    var nextMeeting = Model.Meetings.FirstOrDefault();
 }
 @section Head {
     <meta charset="utf-8" />
@@ -15,121 +21,157 @@
     <title>ORBIT · @L["Student.Dashboard.Title"]</title>
     <script src="/shared/public-appearance.js"></script>
     <link rel="stylesheet" href="/shared/tokens.css" />
-    <link rel="stylesheet" href="student-dashboard.css" />
-    <link rel="stylesheet" href="student-experience.css" />
-    <link rel="stylesheet" href="student-premium.css" />
-    <link rel="stylesheet" href="/shared/student-workspace.css" />
+    <link rel="stylesheet" href="/shared/orbit-components.css" />
+    <link rel="stylesheet" href="student-home.css" />
+    <script src="student-home.js" defer></script>
 }
-<div id="orbit-page" class="orbit-content" data-orbit-page="student-dashboard">
-    <div id="app" class="app-shell">
-        <div class="page-shell">
-            <header class="topbar">
-                <section class="student-discovery" aria-labelledby="student-search-title">
-                    <h2 id="student-search-title">@L["Student.Dashboard.SearchHeading"]</h2>
-                    <form id="student-search-form" role="search" class="orbit-form" action="/lessons/lessons.html" method="get">
-                        <label class="student-search-field" for="student-search"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path>  <circle cx="11" cy="11" r="8"></circle></svg><span class="student-sr-only">@L["Student.Dashboard.SearchLabel"]</span><input id="student-search" name="search" type="search" maxlength="150" autocomplete="off" placeholder="@L["Student.Dashboard.SearchPlaceholder"]…" /></label>
-                        <button class="button primary" type="submit"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path>  <circle cx="11" cy="11" r="8"></circle></svg><span class="student-sr-only">@L["Common.Search"]</span></button>
-                    </form>
-                </section>
-                @await Component.InvokeAsync("WorkspaceActions")
-            </header>
-            <main id="main-content" data-student-organized="true">
-                <a class="orbit-top-back" href="/hompage/hompage.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"></path></svg><span>@L["Common.Back"]</span></a>
-                @* hero (unchanged) *@
-                <section class="futuristic-welcome" aria-labelledby="hero-title">
-                    <img class="orbit-hero-environment" src="/shared/assets/lunar-observatory.png" alt="" width="1536" height="1024" />
-                    <div class="orbit-mascot" id="orbit-mascot" aria-hidden="true">
-                        <img src="assets/orbit-robot.png" width="1024" height="1024" alt="" fetchpriority="high" />
+<div id="orbit-page" class="orbit-content">
+    <main id="main-content" class="sh-page">
+        <section class="sh-hero o-canvas-text" aria-labelledby="hero-title">
+            <img class="sh-mascot" src="assets/orbit-robot.png" width="64" height="64" alt="" fetchpriority="high" />
+            <h1 id="hero-title">@L["Student.Dashboard.SearchHeading"]</h1>
+            <p class="sh-sub">@L["Student.Dashboard.Welcome"] <bdi>@Model.DisplayName</bdi>@if (enrolled && Model.Enrollments[0].Grade is { } grade) { <text> · <bdi>@grade</bdi></text> }</p>
+            @* Curriculum search: sends the typed text to the lesson library, which filters real lessons. No AI is involved. *@
+            <form id="student-search-form" class="sh-form" role="search" action="/lessons/lessons.html" method="get">
+                <div class="o-composer">
+                    <label class="o-sr-only" for="student-search">@L["Student.Dashboard.SearchLabel"]</label>
+                    <textarea id="student-search" name="search" rows="1" maxlength="150" autocomplete="off" placeholder="@L["Student.Dashboard.SearchPlaceholder"]…"></textarea>
+                    <button class="o-btn icon" type="submit" aria-label="@L["Common.Search"]"><svg class="o-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></button>
+                </div>
+                <p class="sh-hint">@L["Student.Home.SearchHint"]</p>
+            </form>
+            <nav class="sh-shortcuts" aria-label="@L["Student.Home.Shortcuts"]">
+                <a class="o-chip" href="/lab/lab.html">@L["Student.Dashboard.TileLabs"]</a>
+                <a class="o-chip" href="/channels/channels.html">@L["Nav.MyChannels"]</a>
+                @if (enrolled)
+                {
+                    <a class="o-chip" href="/exchange/exchange.html">@L["Student.Dashboard.TileExchange"]</a>
+                    <a class="o-chip" href="/school-channels">@L["Nav.SchoolChannels"]</a>
+                }
+            </nav>
+        </section>
+
+        <section class="sh-lower o-canvas-text" aria-label="@L["Student.Dashboard.ContinueLearning"]">
+            <div class="o-card tight sh-continue" id="current-learning">
+                @if (Model.Continue is { } next)
+                {
+                    <div class="sh-ring" style="--p:@next.Percent" role="img" aria-label="@L["Student.Dashboard.ProgressPercent", next.Percent]"><span>@(next.Percent)%</span></div>
+                    <div class="o-grow">
+                        <div class="o-xs o-muted">@L["Student.Dashboard.ContinueLearning"]</div>
+                        <strong>@L[next.TitleKey]</strong>
+                        <div class="o-xs o-muted">@L[next.SubjectKey] · @L[next.LevelKey]</div>
                     </div>
-                    <div class="orbit-welcome-copy">
-                        <h1 id="hero-title">@L["Student.Dashboard.Welcome"] <bdi style="overflow-wrap:anywhere">@Model.DisplayName</bdi></h1>
-                        <p>@L["Student.Dashboard.Ready"]</p>
-                        <small>@L["Student.Dashboard.Curiosity"]</small>
-                        <a class="button primary" href="#current-learning">@L["Student.Dashboard.StartLearning"]</a>
+                    <a class="o-btn sm" href="@next.Url">@L[next.Percent > 0 ? "Student.Dashboard.ContinueLesson" : "Student.Dashboard.StartLesson"]</a>
+                }
+                else
+                {
+                    <div class="o-grow">
+                        <strong>@L["Student.Dashboard.AllDoneTitle"]</strong>
+                        <div class="o-xs o-muted">@L["Student.Dashboard.AllDoneText"]</div>
                     </div>
-                    <p class="orbit-hero-quote">@L["Student.Dashboard.Quote"]</p>
-                </section>
-                <nav class="orbit-statistics" id="orbit-real-stats" aria-label="@L["Student.Dashboard.StatsLabel"]"><a class="orbit-stat" href="#progress-section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"></path>  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg><span><strong>@Model.CompletedTopics</strong><small>@L["Student.Dashboard.CompletedTopics"]</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path>  <path d="m12 5 7 7-7 7"></path></svg></a><a class="orbit-stat" href="/quiz/quiz.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg><span><strong>@Model.QuizAttempts</strong><small>@L["Student.Dashboard.QuizAttempts"]</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path>  <path d="m12 5 7 7-7 7"></path></svg></a><a class="orbit-stat" href="#premium-next-meeting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3"></path>  <path d="M16 2v3"></path>  <rect x="3" y="3" width="18" height="18" rx="2"></rect>  <path d="M3 9h18"></path>  <path d="M8 13h.01"></path>  <path d="M12 13h.01"></path>  <path d="M16 13h.01"></path>  <path d="M8 17h.01"></path>  <path d="M12 17h.01"></path>  <path d="M16 17h.01"></path></svg><span><strong>@Model.Meetings.Count</strong><small>@L["Student.Dashboard.UpcomingMeetingsStat"]</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path>  <path d="m12 5 7 7-7 7"></path></svg></a></nav>
-                <div class="student-primary-grid"><section class="panel orbit-continue" id="current-learning"><header class="premium-section-head"><h2>@L["Student.Dashboard.ContinueLearning"]</h2><a href="/lessons/lessons.html">@L["Common.ViewAll"]</a></header><div class="orbit-continue-body">
-                    @if (Model.Continue is { } next)
-                    {
-                        <a class="orbit-lesson-thumbnail" href="@next.Url"><img src="./assets/@next.Image" width="640" height="360" alt="@L[next.TitleKey]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg></a>
-                        <div>
-                            <h3>@L[next.TitleKey]</h3>
-                            <p>@L[next.SubjectKey] · @L[next.LevelKey]</p>
-                            @if (next.Percent > 0)
-                            {
-                                <p class="orbit-progress-note">@L["Student.Dashboard.ProgressPercent", next.Percent]</p>
-                                <span class="orbit-progress-track" role="progressbar" aria-label="@L["Student.Dashboard.ProgressPercent", next.Percent]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@next.Percent"><span style="width:@(next.Percent)%"></span></span>
-                            }
-                            else
-                            {
-                                <p class="orbit-progress-note">@L["Student.Dashboard.NextAvailable"]</p>
-                            }
-                            <a class="button primary" href="@next.Url">@L[next.Percent > 0 ? "Student.Dashboard.ContinueLesson" : "Student.Dashboard.StartLesson"]<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg></a>
-                        </div>
-                    }
-                    else
-                    {
-                        <div>
-                            <h3>@L["Student.Dashboard.AllDoneTitle"]</h3>
-                            <p>@L["Student.Dashboard.AllDoneText"]</p>
-                            <a class="button primary" href="/lessons/lessons.html">@L["Student.Dashboard.TileLessons"]</a>
-                        </div>
-                    }
-                </div></section><section class="student-upcoming" aria-label="@L["Student.Dashboard.UpcomingMeetingsLabel"]"><section class="panel" id="premium-next-meeting"><header class="premium-section-head"><h2>@L["Student.Dashboard.YourMeetings"]</h2><a href="/notifications/notifications.html">@L["Common.ViewAll"]</a></header><div id="premium-meeting-card">@if (Model.Meetings.Count == 0) { <p class="premium-empty">@L["Student.Dashboard.NoMeetings"]</p> } else { <ul>@foreach (var meeting in Model.Meetings) { <li><a href="/meetings/meeting.html?id=@meeting.Id">@meeting.Title</a> · <time datetime="@meeting.StartAt.ToString("O")">@meeting.StartAt.ToString("yyyy-MM-dd HH:mm")</time></li> }</ul> }</div></section></section></div>
-                <section id="student-explore" class="student-explore"><h2>@L["Student.Dashboard.Explore"] ORBIT</h2><nav class="student-destination-list" aria-label="@L["Student.Dashboard.Destinations"]"><a class="student-discovery-tile  discovery-lessons" href="/lessons/lessons.html"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"></path>  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg></span><span class="student-tile-copy"><strong>@L["Student.Dashboard.TileLessons"]</strong><small>@L["Student.Dashboard.TileLessonsText"]</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a><a class="student-discovery-tile  discovery-lab" href="/lab/lab.html"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"></path>  <path d="M6.453 15h11.094"></path>  <path d="M8.5 2h7"></path></svg></span><span class="student-tile-copy"><strong>@L["Student.Dashboard.TileLabs"]</strong><small>@L["Student.Dashboard.TileLabsText"]</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a><a class="student-discovery-tile  discovery-school-tour" href="/school-tour/school-tour.html"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path>  <path d="M18 4.933V21"></path>  <path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6"></path>  <path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11"></path>  <path d="M6 4.933V21"></path>  <circle cx="12" cy="9" r="2"></circle></svg></span><span class="student-tile-copy"><strong>@L["Student.Dashboard.TileTour"]</strong><small>@L["Student.Dashboard.TileTourText"]</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a><a class="student-discovery-tile student-discovery-shortcut discovery-channels" href="/channels/channels.html"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M5 6a9 9 0 0 0 0 12M19 6a9 9 0 0 1 0 12"></path></svg></span><span class="student-tile-copy"><strong>@L["Nav.MyChannels"]</strong><small>@L["Student.Dashboard.TileChannelsText"]</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>@if (Model.Enrollments.Count > 0) {<a class="student-discovery-tile student-discovery-shortcut discovery-exchange" href="/exchange/exchange.html"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"></path>  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"></path></svg></span><span class="student-tile-copy"><strong>@L["Student.Dashboard.TileExchange"]</strong><small>@L["Student.Dashboard.TileExchangeText"]</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>}</nav></section>
-                
-                    <div class="orbit-content-grid">
-<section class="panel orbit-weekly" aria-labelledby="enrollment-title">
-                        <h2 id="enrollment-title">@L["Student.Dashboard.MyClasses"]</h2>
-                        <p><a href="/student-dashboard/timetable">@L["Student.Dashboard.PublishedTimetable"]</a></p>
-                        <p><a href="/student/exam-results">@L["Nav.ExamResults"]</a></p>
-                        <p><a href="/school-channels">@L["Student.Dashboard.EducationalChannels"]</a></p>
-                        @if (Model.Enrollments.Count == 0)
+                    <a class="o-btn sm" href="/lessons/lessons.html">@L["Student.Dashboard.TileLessons"]</a>
+                }
+            </div>
+
+            <div class="sh-recent">
+                <div class="o-row between">
+                    <h2>@L["Student.Home.Recent"]</h2>
+                    <a class="o-xs" href="/lessons/lessons.html">@L["Common.ViewAll"]</a>
+                </div>
+                @if (recent.Count == 0)
+                {
+                    <p class="o-small o-muted">@L["Student.Home.NoRecent"]</p>
+                }
+                else
+                {
+                    <ul class="o-list">
+                        @foreach (var item in recent)
                         {
-                            <p>@L["Student.Dashboard.NoEnrollments"]</p>
+                            <li>
+                                <a class="o-grow" href="@item.Topic.Url"><strong>@L[item.Topic.TitleKey]</strong> <span class="o-muted o-xs">· @L[item.Topic.LevelKey]</span></a>
+                                @if (item.Percent >= 100) { <span class="o-badge success">@L["Student.Home.Done"]</span> }
+                                else { <span class="o-badge">@(item.Percent)%</span> }
+                            </li>
                         }
-                        @foreach (var enrollment in Model.Enrollments)
+                    </ul>
+                }
+            </div>
+
+            <div class="sh-foot o-small o-muted">
+                <a href="/achievements/achievements.html">@L["Student.Home.Xp", Model.Xp]</a>
+                <span>@L["Student.Dashboard.CompletedTopicsInline"] @Model.CompletedTopics</span>
+                <span>@L["Student.Dashboard.QuizAttemptsInline"] @Model.QuizAttempts</span>
+                @if (nextMeeting is not null)
+                {
+                    <span>@L["Student.Home.NextMeeting"]: <a href="/meetings/meeting.html?id=@nextMeeting.Id">@nextMeeting.Title</a> · <time datetime="@nextMeeting.StartAt.ToString("O")">@nextMeeting.StartAt.ToString("yyyy-MM-dd HH:mm")</time></span>
+                }
+            </div>
+
+            <details class="sh-fold">
+                <summary>@L["Student.Home.Browse"]</summary>
+                <div class="sh-fold-body">
+                    @foreach (var level in lessons.GroupBy(lesson => lesson.Topic.Level))
+                    {
+                        <h3>@L["Student.Subject.physics"] · @L[level.First().Topic.LevelKey]</h3>
+                        <ul class="o-list">
+                            @foreach (var item in level)
+                            {
+                                <li>
+                                    <a class="o-grow" href="@item.Topic.Url">@L[item.Topic.TitleKey]</a>
+                                    @if (item.Percent >= 100) { <span class="o-badge success">@L["Student.Home.Done"]</span> }
+                                    else if (item.Percent > 0) { <span class="o-badge">@(item.Percent)%</span> }
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </details>
+        </section>
+
+        @if (enrolled || Model.Assignments.Count > 0 || Model.Notifications.Count > 0 || Model.Channels.Count > 0)
+        {
+            <section class="sh-school o-canvas-text" aria-label="@L["Student.Home.AtSchool"]">
+                <div class="o-grid">
+                    <div class="o-card o-c-6" id="student-plan">
+                        <h2 class="sh-card-title">@L["Student.Dashboard.UpcomingTasks"]</h2>
+                        @if (Model.Assignments.Count == 0) { <p class="o-small o-muted">@L["Student.Dashboard.NoTasks"]</p> }
+                        else
                         {
-                            <article>
-                                <h3>@enrollment.School</h3>
-                                <p>@enrollment.AcademicYear</p>
-                                @if (enrollment.Section is not null)
+                            <ul class="o-list">
+                                @foreach (var assignment in Model.Assignments)
                                 {
-                                    <p>@enrollment.Grade · @enrollment.Section</p>
+                                    <li><a class="o-grow" href="/school-channels/@assignment.ChannelId/assignments/@assignment.Id">@assignment.Title</a> <time class="o-xs o-muted" datetime="@assignment.DueAt.ToString("O")">@assignment.DueAt.ToLocalTime().ToString("g")</time></li>
                                 }
-                            </article>
+                            </ul>
                         }
-                    </section>
-<section class="panel orbit-recent" id="progress-section" aria-labelledby="progress-title">
-                        <h2 id="progress-title">@L["Student.Dashboard.YourProgress"]</h2>
-                        <p>@L["Student.Dashboard.CompletedTopicsInline"] @Model.CompletedTopics · @L["Student.Dashboard.QuizAttemptsInline"] @Model.QuizAttempts · @Model.Xp XP</p>
-                        <p><a href="/result/result.html">@L["Student.Dashboard.QuizResult"]</a> · <a href="/achievements/achievements.html">@L["Nav.Achievements"]</a></p>
-                        @if (Model.Achievements.Count == 0) { <p>@L["Student.Dashboard.NoAchievements"]</p> }
-                        else { <ul>@foreach (var achievement in Model.Achievements) { <li>@achievement</li> }</ul> }
-                    </section>
-</div>
-<div class="orbit-support-grid">
-<section class="panel" id="student-plan" aria-labelledby="tasks-title">
-                        <h2 id="tasks-title">@L["Student.Dashboard.UpcomingTasks"]</h2>
-                        @if (Model.Assignments.Count == 0) { <p>@L["Student.Dashboard.NoTasks"]</p> }
-                        else { <ul>@foreach (var assignment in Model.Assignments) { <li><a href="/school-channels/@assignment.ChannelId/assignments/@assignment.Id">@assignment.Title</a> · <time datetime="@assignment.DueAt.ToString("O")">@assignment.DueAt.ToLocalTime().ToString("g")</time></li> }</ul> }
-                    </section>
-<section class="panel" aria-labelledby="notifications-title">
-                        <h2 id="notifications-title">@L["Shell.Notifications"]</h2>
-                        @if (Model.Notifications.Count == 0) { <p>@L["Student.Dashboard.NoNotifications"]</p> }
-                        else { <ul>@foreach (var notification in Model.Notifications) { <li>@notification.Message</li> }</ul> }
-                        <a href="/notifications/notifications.html">@L["Shell.AllNotifications"]</a>
-                    </section>
-</div>
-<section class="panel orbit-subjects" aria-labelledby="channels-title">
-                    <h2 id="channels-title">@L["Student.Dashboard.ClassesAndChannels"]</h2>
-                    @if (Model.Channels.Count == 0) { <p>@L["Student.Dashboard.NoChannels"]</p> }
-                    else { <ul>@foreach (var channel in Model.Channels) { <li><a href="@(channel.School ? $"/school-channels/{channel.Id}" : $"/channel-workspace/{channel.Id}")">@channel.Name</a></li> }</ul> }
-                </section>
-                
-            </main>
-        </div>
-    </div>
+                    </div>
+                    <div class="o-card o-c-6">
+                        <h2 class="sh-card-title">@L["Shell.Notifications"]</h2>
+                        @if (Model.Notifications.Count == 0) { <p class="o-small o-muted">@L["Student.Dashboard.NoNotifications"]</p> }
+                        else { <ul class="o-list">@foreach (var notification in Model.Notifications) { <li>@notification.Message</li> }</ul> }
+                        <p class="o-small"><a href="/notifications/notifications.html">@L["Shell.AllNotifications"]</a></p>
+                    </div>
+                    <div class="o-card o-c-6">
+                        <h2 class="sh-card-title">@L["Student.Dashboard.MyClasses"]</h2>
+                        @if (!enrolled) { <p class="o-small o-muted">@L["Student.Dashboard.NoEnrollments"]</p> }
+                        else
+                        {
+                            <ul class="o-list">
+                                @foreach (var enrollment in Model.Enrollments)
+                                {
+                                    <li><div class="o-grow"><strong>@enrollment.School</strong><div class="o-xs o-muted">@enrollment.AcademicYear@if (enrollment.Section is not null) { <text> · @enrollment.Grade · @enrollment.Section</text> }</div></div></li>
+                                }
+                            </ul>
+                            <p class="o-small"><a href="/student-dashboard/timetable">@L["Student.Dashboard.PublishedTimetable"]</a></p>
+                        }
+                    </div>
+                    <div class="o-card o-c-6">
+                        <h2 class="sh-card-title">@L["Student.Dashboard.ClassesAndChannels"]</h2>
+                        @if (Model.Channels.Count == 0) { <p class="o-small o-muted">@L["Student.Dashboard.NoChannels"]</p> }
+                        else { <ul class="o-list">@foreach (var channel in Model.Channels) { <li><a class="o-grow" href="@(channel.School ? $"/school-channels/{channel.Id}" : $"/channel-workspace/{channel.Id}")">@channel.Name</a></li> }</ul> }
+                    </div>
+                </div>
+            </section>
+        }
+    </main>
 </div>
