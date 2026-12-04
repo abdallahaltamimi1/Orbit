@@ -1,16 +1,18 @@
 @model Orbit.Web.Controllers.ActivityController.PreferenceInput
-@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = "تفضيلات الإشعارات"; }
-<h1>تفضيلات الإشعارات</h1>
-<form method="post" action="/account/notification-preferences">
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
+@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = L["Notifications.Preferences"].Value; }
+<div class="o-pagehead"><h1>@L["Notifications.Preferences"]</h1></div>
+<form method="post" action="/account/notification-preferences" class="o-stack">
     @Html.AntiForgeryToken()
     <input asp-for="Version" type="hidden" />
-    <fieldset>
-        <legend>الإشعارات الاختيارية</legend>
-        <p><label><input asp-for="Academic" /> الواجبات والتسليمات والتقييمات</label></p>
-        <p><label><input asp-for="Recruitment" /> فرص التدريس والطلبات</label></p>
-        <p><label><input asp-for="Interviews" /> المقابلات</label></p>
+    <fieldset class="o-stack" style="border:0;margin:0;padding:0">
+        <legend class="o-label">@L["Notifications.PrefOptional"]</legend>
+        <label class="o-check"><input asp-for="Academic" /> @L["Notifications.PrefAcademic"]</label>
+        <label class="o-check"><input asp-for="Recruitment" /> @L["Notifications.PrefRecruitment"]</label>
+        <label class="o-check"><input asp-for="Interviews" /> @L["Notifications.PrefInterviews"]</label>
     </fieldset>
-    <p>تبقى إشعارات أمان الحساب مفعّلة.</p>
-    <button type="submit">حفظ التفضيلات</button>
+    <p class="o-small o-muted">@L["Notifications.PrefSecurity"]</p>
+    <button type="submit" class="o-btn">@L["Notifications.PrefSave"]</button>
 </form>
-

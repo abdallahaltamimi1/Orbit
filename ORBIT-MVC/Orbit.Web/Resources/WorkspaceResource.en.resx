@@ -286,4 +286,66 @@
   <data name="NavGroup.General" xml:space="preserve"><value>General</value></data>
   <data name="Nav.Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Nav.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Student.Home.Recent" xml:space="preserve"><value>Recent lessons</value></data>
+  <data name="Student.Home.Browse" xml:space="preserve"><value>Browse the curriculum</value></data>
+  <data name="Student.Home.SearchHint" xml:space="preserve"><value>Searches the lessons in the curriculum.</value></data>
+  <data name="Student.Home.Xp" xml:space="preserve"><value>{0} XP</value></data>
+  <data name="Student.Home.Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Student.Home.AtSchool" xml:space="preserve"><value>At school</value></data>
+  <data name="Student.Home.NoRecent" xml:space="preserve"><value>Lessons you open will appear here.</value></data>
+  <data name="Student.Home.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Student.Home.NextMeeting" xml:space="preserve"><value>Next meeting</value></data>
+  <data name="Notifications.Title" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Notifications.Preferences" xml:space="preserve"><value>Notification preferences</value></data>
+  <data name="Notifications.ReadAll" xml:space="preserve"><value>Mark all as read</value></data>
+  <data name="Notifications.Empty" xml:space="preserve"><value>No notifications on this page.</value></data>
+  <data name="Notifications.TimeZone" xml:space="preserve"><value>Amman time</value></data>
+  <data name="Notifications.MarkRead" xml:space="preserve"><value>Mark as read</value></data>
+  <data name="Notifications.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Notifications.Pages" xml:space="preserve"><value>Notification pages</value></data>
+  <data name="Notifications.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Notifications.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Notifications.Unread" xml:space="preserve"><value>Unread</value></data>
+  <data name="Notifications.PrefOptional" xml:space="preserve"><value>Optional notifications</value></data>
+  <data name="Notifications.PrefAcademic" xml:space="preserve"><value>Assignments, submissions and evaluations</value></data>
+  <data name="Notifications.PrefRecruitment" xml:space="preserve"><value>Teaching opportunities and applications</value></data>
+  <data name="Notifications.PrefInterviews" xml:space="preserve"><value>Interviews</value></data>
+  <data name="Notifications.PrefSecurity" xml:space="preserve"><value>Account security notifications always stay on.</value></data>
+  <data name="Notifications.PrefSave" xml:space="preserve"><value>Save preferences</value></data>
+  <data name="Exchange.NewListing" xml:space="preserve"><value>New listing</value></data>
+  <data name="Exchange.EditListing" xml:space="preserve"><value>Edit listing</value></data>
+  <data name="Exchange.CondNew" xml:space="preserve"><value>New</value></data>
+  <data name="Exchange.CondGood" xml:space="preserve"><value>Good</value></data>
+  <data name="Exchange.CondUsed" xml:space="preserve"><value>Used</value></data>
+  <data name="Exchange.Condition" xml:space="preserve"><value>Condition</value></data>
+  <data name="Exchange.PricePerCopy" xml:space="preserve"><value>{0} JOD per copy</value></data>
+  <data name="Exchange.LoanTerms" xml:space="preserve"><value>{0} days · {1}</value></data>
+  <data name="Exchange.Available" xml:space="preserve"><value>Available: {0}</value></data>
+  <data name="Exchange.ContactMethod" xml:space="preserve"><value>Contact method: {0}</value></data>
+  <data name="Exchange.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Exchange.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Exchange.DeleteConfirm" xml:space="preserve"><value>Delete this listing?</value></data>
+  <data name="Exchange.RequestSaved" xml:space="preserve"><value>Your request was saved. Status: {0}</value></data>
+  <data name="Exchange.NoLongerAvailable" xml:space="preserve"><value>This listing is no longer available.</value></data>
+  <data name="Exchange.RequestBuy" xml:space="preserve"><value>Request to buy</value></data>
+  <data name="Exchange.RequestBorrow" xml:space="preserve"><value>Request to borrow</value></data>
+  <data name="Exchange.YourContact" xml:space="preserve"><value>Your contact method</value></data>
+  <data name="Exchange.YourMessage" xml:space="preserve"><value>Your message</value></data>
+  <data name="Exchange.Consent" xml:space="preserve"><value>I agree to share my name and contact details with the listing owner</value></data>
+  <data name="Exchange.SendRequest" xml:space="preserve"><value>Send request</value></data>
+  <data name="Exchange.RequestHint" xml:space="preserve"><value>Contact the owner to agree on pickup. Do not send an outside message.</value></data>
+  <data name="Exchange.School" xml:space="preserve"><value>School</value></data>
+  <data name="Exchange.ItemName" xml:space="preserve"><value>Book or tool name</value></data>
+  <data name="Exchange.Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Exchange.Location" xml:space="preserve"><value>Location</value></data>
+  <data name="Exchange.Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Exchange.PriceJod" xml:space="preserve"><value>Price per copy (JOD)</value></data>
+  <data name="Exchange.LoanDays" xml:space="preserve"><value>Loan period (days)</value></data>
+  <data name="Exchange.ReturnTerms" xml:space="preserve"><value>Return terms</value></data>
+  <data name="Exchange.ContactVisible" xml:space="preserve"><value>Contact method (shown to school students)</value></data>
+  <data name="Exchange.ImagesHelp" xml:space="preserve"><value>Up to 3 photos, 5 MB each</value></data>
+  <data name="Exchange.RemoveImages" xml:space="preserve"><value>Remove previous photos</value></data>
+  <data name="Exchange.Save" xml:space="preserve"><value>Save listing</value></data>
+  <data name="Exchange.Unavailable" xml:space="preserve"><value>Book exchange is not available right now.</value></data>
+  <data name="Exchange.BackToDashboard" xml:space="preserve"><value>Back to the student dashboard</value></data>
 </root>

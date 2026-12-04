@@ -1,36 +1,45 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
 @model ActivityController.NotificationPage
+@inject IHtmlLocalizer<WorkspaceResource> L
 @{
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "الإشعارات";
+    ViewData["Title"] = L["Notifications.Title"].Value;
     const string root = "/notifications/notifications.html";
 }
-<h1>الإشعارات</h1>
-<p><a href="/account/notification-preferences">تفضيلات الإشعارات</a></p>
-<form method="post" action="/notifications/read-all">
-    @Html.AntiForgeryToken()
-    <button class="btn soft">تحديد الكل كمقروء</button>
-</form>
-@if (Model.Items.Count == 0) { <p>لا توجد إشعارات في هذه الصفحة.</p> }
-<ul class="grid">
+<div class="o-pagehead">
+    <div>
+        <h1>@L["Notifications.Title"]</h1>
+        <p class="o-small"><a href="/account/notification-preferences">@L["Notifications.Preferences"]</a></p>
+    </div>
+    <form method="post" action="/notifications/read-all">
+        @Html.AntiForgeryToken()
+        <button class="o-btn secondary">@L["Notifications.ReadAll"]</button>
+    </form>
+</div>
+@if (Model.Items.Count == 0) { <p class="o-muted" role="status">@L["Notifications.Empty"]</p> }
+<ul class="o-stack" style="padding:0;list-style:none;max-width:760px">
     @foreach (var item in Model.Items)
     {
-        <li class="card">
-            <p>@item.Message</p>
-            <time datetime="@item.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.CreatedAt).Replace('T',' ')</time> · توقيت عمّان
+        <li class="o-card tight">
+            <div class="o-row" style="align-items:flex-start">
+                <p class="o-grow" style="margin:0">@item.Message</p>
+                @if (item.ReadAt is null) { <span class="o-badge brand">@L["Notifications.Unread"]</span> }
+            </div>
+            <p class="o-xs o-muted" style="margin:var(--ds-s-2) 0 0"><time datetime="@item.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.CreatedAt).Replace('T',' ')</time> · @L["Notifications.TimeZone"]</p>
             @if (item.ReadAt is null || item.Destination is not null)
             {
-                <form action="/notifications/@item.Id/read" method="post">
+                <form action="/notifications/@item.Id/read" method="post" class="o-row" style="margin-top:var(--ds-s-3)">
                     @Html.AntiForgeryToken()
-                    @if (item.ReadAt is null) { <button class="btn soft">تحديد كمقروء</button> }
-                    @if (item.Destination is not null) { <button class="btn" name="open" value="true">فتح</button> }
+                    @if (item.ReadAt is null) { <button class="o-btn secondary sm">@L["Notifications.MarkRead"]</button> }
+                    @if (item.Destination is not null) { <button class="o-btn sm" name="open" value="true">@L["Notifications.Open"]</button> }
                 </form>
             }
         </li>
     }
 </ul>
-<nav aria-label="صفحات الإشعارات">
-    @if (Model.Page > 1) { <a href="@root?page=@(Model.Page - 1)">السابقة</a> }
-    @if (Model.HasNext) { <a href="@root?page=@(Model.Page + 1)">التالية</a> }
+<nav class="o-row" style="margin-top:var(--ds-s-5)" aria-label="@L["Notifications.Pages"]">
+    @if (Model.Page > 1) { <a class="o-btn secondary sm" href="@root?page=@(Model.Page - 1)">@L["Notifications.Previous"]</a> }
+    @if (Model.HasNext) { <a class="o-btn secondary sm" href="@root?page=@(Model.Page + 1)">@L["Notifications.Next"]</a> }
 </nav>
-
