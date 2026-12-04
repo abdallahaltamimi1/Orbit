@@ -39,6 +39,7 @@
   <data name="Nav.Settings" xml:space="preserve"><value>الإعدادات</value></data>
   <data name="Nav.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Nav.CreateLesson" xml:space="preserve"><value>مخطط الدروس</value></data>
+  <data name="Nav.MyResources" xml:space="preserve"><value>مواردي</value></data>
   <data name="Nav.TeacherStudio" xml:space="preserve"><value>استوديو القنوات</value></data>
   <data name="Nav.Exams" xml:space="preserve"><value>الامتحانات</value></data>
   <data name="Nav.Portfolio" xml:space="preserve"><value>ملفي المهني</value></data>

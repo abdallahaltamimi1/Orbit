@@ -99,6 +99,7 @@ public static class WorkspaceNavigation
         [
             new("/teacher-dashboard/teacher-dashboard.html", "Nav.Overview", "home", @"^/teacher-dashboard/teacher-dashboard\.html$", "^/teacher-index"),
             new("/lesson-planner/lesson-planner.html", "Nav.CreateLesson", "planner", "^/lesson-planner", "^/teacher/lesson"),
+            new("/teacher/resources", "Nav.MyResources", "learn", "^/teacher/resources"),
             new("/channels/channels.html", "Nav.MyChannels", "channel", "^/channel-workspace", "^/channels?/"),
             new("/school-channels", "Nav.SchoolsChannels", "channel", "^/school-channels"),
             new("/teacher-studio/teacher-studio.html", "Nav.TeacherStudio", "video", "^/teacher-studio/"),
