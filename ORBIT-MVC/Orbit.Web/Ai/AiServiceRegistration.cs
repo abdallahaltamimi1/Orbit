@@ -1,3 +1,4 @@
+using Orbit.Web.Ai.Admin;
 using Microsoft.Extensions.Options;
 using Orbit.Ai;
 using Orbit.Ai.Abstractions;
@@ -62,6 +63,31 @@ public sealed class AiOptionsValidator(IOptions<AiFeatureOptions> feature) : IVa
 
 public static class AiServiceRegistration
 {
+    /// <summary>The services behind the Admin AI Management pages (Phase 5.2.3). They are only reachable from /admin/ai/*.</summary>
+    private static void AddAdminManagement(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<AiIngestionOptions>().BindConfiguration(AiIngestionOptions.SectionName)
+            .Validate(o => o.MaxFileBytes is >= 1024 * 1024 and <= 100L * 1024 * 1024 && o.MaxOpenJobs is >= 1 and <= 50 &&
+                           o.MaxJobDuration >= TimeSpan.FromMinutes(1) && o.MaxJobDuration <= TimeSpan.FromHours(2),
+                "Orbit:Ai:Ingestion limits are out of range (file 1-100 MB, open jobs 1-50, job duration 1 minute-2 hours).")
+            .ValidateOnStart();
+
+        services.AddScoped<AiAdminAccess>();
+        services.AddScoped<AiFeatureService>();
+        services.AddScoped<AiCurriculumService>();
+        services.AddScoped<AiSourceAdminService>();
+        services.AddScoped<AiQuotaService>();
+        services.AddScoped<AiUsageReportService>();
+        services.AddScoped<AiHealthService>();
+        services.AddSingleton<AiUploadStorage>();
+        services.AddSingleton<AiIngestionQueue>();
+        services.AddScoped<AiIngestionRunner>();
+
+        // The worker needs a database, so it starts only where one is configured (the same rule as the other background services).
+        if (configuration["Orbit:DevelopmentDatabase"] is not null || configuration["Orbit:AreaMigrationTest:Database"] is not null)
+            services.AddHostedService<AiIngestionWorker>();
+    }
+
     /// <summary>
     /// Plugs the AI engine into ORBIT. Registering services does NOT expose anything: there are no controllers, pages or
     /// menu items for AI yet, and nothing here contacts Ollama until a request asks for it.
@@ -88,6 +114,8 @@ public static class AiServiceRegistration
         services.AddScoped<IAiPrincipalResolver, AiPrincipalResolver>();
         services.AddScoped<IAiUsageLog, SqlServerAiUsageLog>();
         services.AddSingleton<IAiQuotaPolicy, ClosedAiQuotaPolicy>();
+
+        AddAdminManagement(services, configuration);
         return services;
     }
 }

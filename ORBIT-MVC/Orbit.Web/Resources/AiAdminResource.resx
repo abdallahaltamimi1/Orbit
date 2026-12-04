@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tabs.Label" xml:space="preserve"><value>أقسام إدارة الذكاء الاصطناعي</value></data>
+  <data name="Tabs.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="Tabs.Curriculum" xml:space="preserve"><value>المنهاج</value></data>
+  <data name="Tabs.Sources" xml:space="preserve"><value>مصادر المعرفة</value></data>
+  <data name="Tabs.Quotas" xml:space="preserve"><value>الحصص</value></data>
+  <data name="Overview.Eyebrow" xml:space="preserve"><value>الذكاء الاصطناعي</value></data>
+  <data name="Overview.Lead" xml:space="preserve"><value>إعدادات الخدمة ومفاتيح الميزات والمنهاج العام ومصادر المعرفة والاستخدام. هذه الصفحات للمشرف فقط، ولا تعرض أي ميزة ذكاء اصطناعي للمستخدمين.</value></data>
+  <data name="Overview.MasterOff" xml:space="preserve"><value>الذكاء الاصطناعي متوقف على مستوى النشر (Orbit:Ai:Enabled = false). يمكنك تجهيز المحتوى والإعدادات هنا، لكن لا يستطيع أي مستخدم الوصول إلى الذكاء الاصطناعي.</value></data>
+  <data name="Common.On" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Common.Off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Common.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Common.Inactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="Common.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Common.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Common.Confirm" xml:space="preserve"><value>تأكيد</value></data>
+  <data name="Common.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Table.Actions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Config.Title" xml:space="preserve"><value>إعدادات الخدمة</value></data>
+  <data name="Config.Master" xml:space="preserve"><value>المفتاح الرئيسي للنشر</value></data>
+  <data name="Config.Endpoint" xml:space="preserve"><value>عنوان خدمة النماذج</value></data>
+  <data name="Config.ChatModel" xml:space="preserve"><value>نموذج المحادثة</value></data>
+  <data name="Config.EmbeddingModel" xml:space="preserve"><value>نموذج التضمين</value></data>
+  <data name="Config.Concurrency" xml:space="preserve"><value>الطلبات المتزامنة</value></data>
+  <data name="Config.Timeout" xml:space="preserve"><value>مهلة التوليد (ثوانٍ)</value></data>
+  <data name="Config.MaxOutput" xml:space="preserve"><value>أقصى طول للإجابة (رموز)</value></data>
+  <data name="Config.MaxUpload" xml:space="preserve"><value>أكبر ملف مرفوع</value></data>
+  <data name="Config.MaxJobs" xml:space="preserve"><value>أقصى مهام رفع مفتوحة</value></data>
+  <data name="Config.Note" xml:space="preserve"><value>هذه القيم للقراءة فقط. تُغيَّر في إعدادات النشر على الخادم (لا في المتصفح)، ولا تحتوي على كلمات مرور أو مفاتيح.</value></data>
+  <data name="Health.Title" xml:space="preserve"><value>صحة خدمة النماذج</value></data>
+  <data name="Health.Check" xml:space="preserve"><value>فحص الآن</value></data>
+  <data name="Health.NotChecked" xml:space="preserve"><value>لم يُجرَ فحص بعد. اضغط «فحص الآن» لاختبار الاتصال والنماذج المثبتة.</value></data>
+  <data name="Health.Service" xml:space="preserve"><value>الخدمة</value></data>
+  <data name="Health.Reachable" xml:space="preserve"><value>متاحة</value></data>
+  <data name="Health.Unreachable" xml:space="preserve"><value>غير متاحة</value></data>
+  <data name="Health.Version" xml:space="preserve"><value>الإصدار</value></data>
+  <data name="Health.Installed" xml:space="preserve"><value>مثبّت</value></data>
+  <data name="Health.Missing" xml:space="preserve"><value>غير مثبّت</value></data>
+  <data name="Health.ModelCount" xml:space="preserve"><value>عدد النماذج المثبتة</value></data>
+  <data name="Health.CheckedAt" xml:space="preserve"><value>وقت الفحص</value></data>
+  <data name="Features.Title" xml:space="preserve"><value>مفاتيح الميزات</value></data>
+  <data name="Features.Lead" xml:space="preserve"><value>تبدأ كل الميزات متوقفة. لا تعمل الميزة إلا إذا كان المفتاح الرئيسي للنشر مفعّلاً ومفتاحها هنا مفعّلاً أيضاً.</value></data>
+  <data name="Features.Col" xml:space="preserve"><value>الميزة</value></data>
+  <data name="Features.Switch" xml:space="preserve"><value>المفتاح</value></data>
+  <data name="Features.Effective" xml:space="preserve"><value>الحالة الفعلية</value></data>
+  <data name="Features.Available" xml:space="preserve"><value>متاحة</value></data>
+  <data name="Features.Unavailable" xml:space="preserve"><value>غير متاحة</value></data>
+  <data name="Features.TurnOn" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="Features.TurnOff" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Features.DialogTitle" xml:space="preserve"><value>تغيير مفتاح ميزة</value></data>
+  <data name="Features.DialogNote" xml:space="preserve"><value>يُسجَّل هذا التغيير في سجل التدقيق. لا تظهر الميزة للمستخدمين قبل بناء واجهتها.</value></data>
+  <data name="Features.Confirm" xml:space="preserve"><value>تأكيد</value></data>
+  <data name="Features.Saved" xml:space="preserve"><value>تم حفظ المفتاح.</value></data>
+  <data name="Feature.Chatbot" xml:space="preserve"><value>المساعد العائم</value></data>
+  <data name="Feature.Chatbot.Hint" xml:space="preserve"><value>نافذة محادثة صغيرة في كل صفحة للمستخدمين المسجلين.</value></data>
+  <data name="Feature.StudentLearning" xml:space="preserve"><value>التعلّم بالذكاء الاصطناعي للطالب</value></data>
+  <data name="Feature.StudentLearning.Hint" xml:space="preserve"><value>شرح الدروس والتدريب والتلميحات والملخصات.</value></data>
+  <data name="Feature.TeacherLessonStudio" xml:space="preserve"><value>استوديو الدروس للمعلم</value></data>
+  <data name="Feature.TeacherLessonStudio.Hint" xml:space="preserve"><value>تحضير الدروس واستراتيجيات التدريس بمحتوى قابل للتعديل.</value></data>
+  <data name="Feature.SchoolWorkspace" xml:space="preserve"><value>مساحة المدرسة</value></data>
+  <data name="Feature.SchoolWorkspace.Hint" xml:space="preserve"><value>ذكاء اصطناعي مبني على مصادر المدرسة الخاصة.</value></data>
+  <data name="Usage.Title" xml:space="preserve"><value>الاستخدام</value></data>
+  <data name="Usage.Lead" xml:space="preserve"><value>آخر {0} يوماً. تُعرض الأعداد فقط، ولا تُخزَّن نصوص الأسئلة أو الإجابات.</value></data>
+  <data name="Usage.Total" xml:space="preserve"><value>إجمالي الطلبات</value></data>
+  <data name="Usage.Failures" xml:space="preserve"><value>طلبات فاشلة</value></data>
+  <data name="Usage.Average" xml:space="preserve"><value>متوسط الزمن (مللي ثانية)</value></data>
+  <data name="Usage.Empty" xml:space="preserve"><value>لا استخدام مسجّل بعد.</value></data>
+  <data name="Usage.ByRole" xml:space="preserve"><value>حسب الدور</value></data>
+  <data name="Usage.ByTask" xml:space="preserve"><value>حسب المهمة</value></data>
+  <data name="Usage.ByStatus" xml:space="preserve"><value>حسب الحالة</value></data>
+  <data name="Audit.Title" xml:space="preserve"><value>آخر تغييرات الإدارة</value></data>
+  <data name="Audit.Empty" xml:space="preserve"><value>لا تغييرات مسجّلة بعد.</value></data>
+  <data name="Audit.Time" xml:space="preserve"><value>الوقت</value></data>
+  <data name="Audit.Admin" xml:space="preserve"><value>المشرف</value></data>
+  <data name="Audit.Action" xml:space="preserve"><value>الإجراء</value></data>
+  <data name="Audit.Detail" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="Role.Student" xml:space="preserve"><value>طالب</value></data>
+  <data name="Role.Teacher" xml:space="preserve"><value>معلم</value></data>
+  <data name="Role.SchoolAdmin" xml:space="preserve"><value>مدير مدرسة</value></data>
+  <data name="Role.PlatformAdmin" xml:space="preserve"><value>مشرف المنصة</value></data>
+  <data name="Plan.Any" xml:space="preserve"><value>أي باقة</value></data>
+  <data name="Plan.Free" xml:space="preserve"><value>مجانية</value></data>
+  <data name="Plan.Pro" xml:space="preserve"><value>Pro</value></data>
+  <data name="Period.Day" xml:space="preserve"><value>يومياً</value></data>
+  <data name="Period.Month" xml:space="preserve"><value>شهرياً</value></data>
+  <data name="Quotas.Title" xml:space="preserve"><value>حصص الاستخدام</value></data>
+  <data name="Quotas.Lead" xml:space="preserve"><value>حدّد عدد الطلبات المسموح لكل دور وباقة وميزة. تحدد الإدارة كل الأرقام؛ لا يضع ORBIT أرقاماً افتراضية.</value></data>
+  <data name="Quotas.SafeDefault" xml:space="preserve"><value>الوضع الآمن: إذا لم توجد قاعدة فلا وصول. تُحفظ القواعد هنا الآن، ويبدأ تطبيقها في خطوة الصلاحيات والحصص اللاحقة؛ وإلى ذلك الحين تُرفض كل الطلبات.</value></data>
+  <data name="Quotas.EmptyTitle" xml:space="preserve"><value>لا توجد قواعد حصص</value></data>
+  <data name="Quotas.EmptyText" xml:space="preserve"><value>أضف قاعدة لتحديد ما يُسمح به لدور وباقة وميزة.</value></data>
+  <data name="Quotas.Add" xml:space="preserve"><value>إضافة قاعدة</value></data>
+  <data name="Quotas.Edit" xml:space="preserve"><value>تعديل القاعدة</value></data>
+  <data name="Quotas.Feature" xml:space="preserve"><value>الميزة</value></data>
+  <data name="Quotas.Role" xml:space="preserve"><value>الدور</value></data>
+  <data name="Quotas.Plan" xml:space="preserve"><value>الباقة</value></data>
+  <data name="Quotas.Period" xml:space="preserve"><value>الفترة</value></data>
+  <data name="Quotas.Max" xml:space="preserve"><value>أقصى عدد طلبات</value></data>
+  <data name="Quotas.MaxHint" xml:space="preserve"><value>من 0 إلى 1,000,000. الصفر يعني المنع الصريح.</value></data>
+  <data name="Quotas.Saved" xml:space="preserve"><value>تم حفظ القاعدة.</value></data>
+  <data name="Quotas.Deleted" xml:space="preserve"><value>تم حذف القاعدة.</value></data>
+  <data name="Quotas.DeleteTitle" xml:space="preserve"><value>حذف قاعدة حصة</value></data>
+  <data name="Quotas.DeleteNote" xml:space="preserve"><value>بعد الحذف لا يملك هذا الدور وصولاً لهذه الميزة إلى أن تُضاف قاعدة جديدة.</value></data>
+  <data name="Curriculum.Title" xml:space="preserve"><value>المنهاج العام</value></data>
+  <data name="Curriculum.Lead" xml:space="preserve"><value>الصف ثم المادة ثم الوحدة ثم الدرس. تُربط المصادر بعقدة من المنهاج، وتصبح رموز الصف والمادة مرشّحات الذكاء الاصطناعي.</value></data>
+  <data name="Curriculum.EmptyTitle" xml:space="preserve"><value>لا توجد عناصر في المنهاج</value></data>
+  <data name="Curriculum.EmptyText" xml:space="preserve"><value>ابدأ بإضافة صف دراسي.</value></data>
+  <data name="Curriculum.AddGrade" xml:space="preserve"><value>إضافة صف</value></data>
+  <data name="Curriculum.AddSubject" xml:space="preserve"><value>إضافة مادة</value></data>
+  <data name="Curriculum.AddUnit" xml:space="preserve"><value>إضافة وحدة</value></data>
+  <data name="Curriculum.AddLesson" xml:space="preserve"><value>إضافة درس</value></data>
+  <data name="Curriculum.AddTitle" xml:space="preserve"><value>إضافة عنصر منهاج</value></data>
+  <data name="Curriculum.EditTitle" xml:space="preserve"><value>تعديل عنصر منهاج</value></data>
+  <data name="Curriculum.Under" xml:space="preserve"><value>ضمن</value></data>
+  <data name="Curriculum.Root" xml:space="preserve"><value>الجذر</value></data>
+  <data name="Curriculum.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Curriculum.NameAr" xml:space="preserve"><value>الاسم بالعربية</value></data>
+  <data name="Curriculum.NameEn" xml:space="preserve"><value>الاسم بالإنجليزية</value></data>
+  <data name="Curriculum.Kind" xml:space="preserve"><value>النوع</value></data>
+  <data name="Curriculum.Code" xml:space="preserve"><value>الرمز</value></data>
+  <data name="Curriculum.Order" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="Curriculum.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Curriculum.CodeHint" xml:space="preserve"><value>حروف إنجليزية وأرقام فقط، مثل 9 أو Physics. يُستخدم كمرشّح ولا يتغير لاحقاً.</value></data>
+  <data name="Curriculum.CodeFixed" xml:space="preserve"><value>لا يمكن تغيير الرمز لأن المصادر تحمل نسخة منه.</value></data>
+  <data name="Curriculum.Saved" xml:space="preserve"><value>تم حفظ التغيير.</value></data>
+  <data name="Curriculum.Activate" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="Curriculum.Deactivate" xml:space="preserve"><value>تعطيل</value></data>
+  <data name="Curriculum.ActiveTitle" xml:space="preserve"><value>تفعيل أو تعطيل عنصر</value></data>
+  <data name="Curriculum.ActiveNote" xml:space="preserve"><value>لا يُحذف أي عنصر. العناصر المعطّلة تختفي من القوائم فقط.</value></data>
+  <data name="Kind.Grade" xml:space="preserve"><value>صف</value></data>
+  <data name="Kind.Subject" xml:space="preserve"><value>مادة</value></data>
+  <data name="Kind.Unit" xml:space="preserve"><value>وحدة</value></data>
+  <data name="Kind.Lesson" xml:space="preserve"><value>درس</value></data>
+  <data name="Sources.Title" xml:space="preserve"><value>مصادر المعرفة العامة</value></data>
+  <data name="Sources.Lead" xml:space="preserve"><value>الكتب والمواد التي يستند إليها الذكاء الاصطناعي. لا يُستخدم أي مصدر قبل أن يعتمد المشرف نسخته برسالة ترخيص.</value></data>
+  <data name="Sources.NeedCurriculum" xml:space="preserve"><value>أضف أولاً صفاً ومادة في</value></data>
+  <data name="Sources.EmptyTitle" xml:space="preserve"><value>لا توجد مصادر</value></data>
+  <data name="Sources.EmptyText" xml:space="preserve"><value>ارفع كتاباً لبدء المعالجة. سيبقى غير مفعّل حتى تعتمده.</value></data>
+  <data name="Sources.Add" xml:space="preserve"><value>إضافة مصدر</value></data>
+  <data name="Sources.Upload" xml:space="preserve"><value>رفع</value></data>
+  <data name="Sources.Created" xml:space="preserve"><value>تم إنشاء المصدر وبدأت المعالجة.</value></data>
+  <data name="Sources.Name" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Sources.Scope" xml:space="preserve"><value>النطاق</value></data>
+  <data name="Sources.Curriculum" xml:space="preserve"><value>موضع المنهاج</value></data>
+  <data name="Sources.Authorization" xml:space="preserve"><value>الترخيص</value></data>
+  <data name="Sources.ActiveVersion" xml:space="preserve"><value>النسخة الفعّالة</value></data>
+  <data name="Sources.Pending" xml:space="preserve"><value>بانتظار الاعتماد</value></data>
+  <data name="Sources.Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Sources.Publisher" xml:space="preserve"><value>الناشر</value></data>
+  <data name="Sources.Edition" xml:space="preserve"><value>الطبعة</value></data>
+  <data name="Sources.ScopeHint" xml:space="preserve"><value>منهاج: يقرؤه الجميع. للمعلمين فقط: أدلة المعلم وإجاباتها، ولا يراها الطلاب. لا يمكن تغيير النطاق لاحقاً.</value></data>
+  <data name="Sources.File" xml:space="preserve"><value>الملف</value></data>
+  <data name="Sources.FileHint" xml:space="preserve"><value>PDF أو نص (.txt)، حتى {0} ميغابايت. لا ترفع إلا محتوى مرخّصاً.</value></data>
+  <data name="Sources.PendingNote" xml:space="preserve"><value>بعد المعالجة تظهر النسخة «بانتظار الاعتماد» ولا يستخدمها الذكاء الاصطناعي حتى تعتمدها.</value></data>
+  <data name="Scope.Curriculum" xml:space="preserve"><value>منهاج</value></data>
+  <data name="Scope.TeacherOnly" xml:space="preserve"><value>للمعلمين فقط</value></data>
+  <data name="Auth.Authorized" xml:space="preserve"><value>مرخّص</value></data>
+  <data name="Auth.Unverified" xml:space="preserve"><value>غير مُوثّق</value></data>
+  <data name="Lang.ar" xml:space="preserve"><value>العربية</value></data>
+  <data name="Lang.en" xml:space="preserve"><value>الإنجليزية</value></data>
+  <data name="Jobs.Title" xml:space="preserve"><value>مهام المعالجة</value></data>
+  <data name="Jobs.Refresh" xml:space="preserve"><value>تحديث</value></data>
+  <data name="Jobs.Empty" xml:space="preserve"><value>لا توجد مهام.</value></data>
+  <data name="Jobs.File" xml:space="preserve"><value>الملف</value></data>
+  <data name="Jobs.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Jobs.Result" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Jobs.When" xml:space="preserve"><value>الوقت</value></data>
+  <data name="Jobs.Done" xml:space="preserve"><value>أُنشئت النسخة {0} بعدد {1} مقطعاً.</value></data>
+  <data name="Jobs.Status.Queued" xml:space="preserve"><value>في الانتظار</value></data>
+  <data name="Jobs.Status.Running" xml:space="preserve"><value>قيد المعالجة</value></data>
+  <data name="Jobs.Status.Succeeded" xml:space="preserve"><value>اكتملت</value></data>
+  <data name="Jobs.Status.Failed" xml:space="preserve"><value>فشلت</value></data>
+  <data name="Details.Info" xml:space="preserve"><value>معلومات المصدر</value></data>
+  <data name="Details.Filters" xml:space="preserve"><value>مرشّحات الذكاء الاصطناعي (صف / مادة)</value></data>
+  <data name="Details.Licence" xml:space="preserve"><value>ملاحظة الترخيص</value></data>
+  <data name="Details.NotServed" xml:space="preserve"><value>هذا المصدر غير مرخّص حالياً، لذلك لا يستخدمه الذكاء الاصطناعي.</value></data>
+  <data name="Details.AddVersion" xml:space="preserve"><value>رفع نسخة جديدة</value></data>
+  <data name="Details.EditTitle" xml:space="preserve"><value>تعديل المصدر</value></data>
+  <data name="Details.Saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="Details.Queued" xml:space="preserve"><value>بدأت معالجة النسخة الجديدة.</value></data>
+  <data name="Details.Versions" xml:space="preserve"><value>النسخ</value></data>
+  <data name="Details.NoVersions" xml:space="preserve"><value>لا توجد نسخ بعد. إذا فشلت المعالجة فراجع مهام المعالجة أدناه.</value></data>
+  <data name="Details.Version" xml:space="preserve"><value>النسخة</value></data>
+  <data name="Details.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Details.Pages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Details.Uploaded" xml:space="preserve"><value>وقت الرفع</value></data>
+  <data name="Details.Review" xml:space="preserve"><value>ملاحظة المراجعة</value></data>
+  <data name="Details.Active" xml:space="preserve"><value>فعّالة</value></data>
+  <data name="Version.Pending" xml:space="preserve"><value>بانتظار الاعتماد</value></data>
+  <data name="Version.Approved" xml:space="preserve"><value>معتمدة</value></data>
+  <data name="Version.Rejected" xml:space="preserve"><value>مرفوضة</value></data>
+  <data name="Details.Approve" xml:space="preserve"><value>اعتماد</value></data>
+  <data name="Details.ApproveTitle" xml:space="preserve"><value>اعتماد نسخة</value></data>
+  <data name="Details.ApproveText" xml:space="preserve"><value>ستصبح هذه النسخة هي المستخدمة من الذكاء الاصطناعي بدل النسخة الحالية:</value></data>
+  <data name="Details.Approved" xml:space="preserve"><value>تم اعتماد النسخة.</value></data>
+  <data name="Details.LicenceNote" xml:space="preserve"><value>ملاحظة الترخيص</value></data>
+  <data name="Details.LicenceHint" xml:space="preserve"><value>سجّل مصدر الإذن، مثل رقم كتاب وزارة التربية أو اتفاقية الناشر.</value></data>
+  <data name="Details.Reject" xml:space="preserve"><value>رفض</value></data>
+  <data name="Details.RejectTitle" xml:space="preserve"><value>رفض نسخة</value></data>
+  <data name="Details.RejectText" xml:space="preserve"><value>لن تُستخدم هذه النسخة أبداً وتبقى محفوظة للتدقيق:</value></data>
+  <data name="Details.Rejected" xml:space="preserve"><value>تم رفض النسخة.</value></data>
+  <data name="Details.Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="Details.Revoke" xml:space="preserve"><value>سحب الترخيص</value></data>
+  <data name="Details.RevokeTitle" xml:space="preserve"><value>سحب ترخيص المصدر</value></data>
+  <data name="Details.RevokeText" xml:space="preserve"><value>يتوقف استخدام الذكاء الاصطناعي لهذا المصدر فوراً. لا يُحذف شيء.</value></data>
+  <data name="Details.Restore" xml:space="preserve"><value>إعادة الترخيص</value></data>
+  <data name="Details.RestoreTitle" xml:space="preserve"><value>إعادة ترخيص المصدر</value></data>
+  <data name="Details.Retire" xml:space="preserve"><value>إيقاف المصدر</value></data>
+  <data name="Details.RetireTitle" xml:space="preserve"><value>إيقاف المصدر</value></data>
+  <data name="Details.RetireText" xml:space="preserve"><value>يختفي المصدر من المستخدمين ومن هذه القائمة. تبقى نسخه محفوظة.</value></data>
+  <data name="Details.Retired" xml:space="preserve"><value>تم إيقاف المصدر.</value></data>
+  <data name="Error.Generic" xml:space="preserve"><value>تعذّر إتمام الإجراء. لم يتغير شيء.</value></data>
+  <data name="Error.NotFound" xml:space="preserve"><value>العنصر غير موجود أو لا يمكنك إدارته.</value></data>
+  <data name="Error.Feature" xml:space="preserve"><value>ميزة غير معروفة.</value></data>
+  <data name="Error.Curriculum.Kind" xml:space="preserve"><value>نوع العنصر غير صحيح.</value></data>
+  <data name="Error.Curriculum.Parent" xml:space="preserve"><value>الأصل غير مناسب: المادة تحت صف، والوحدة تحت مادة، والدرس تحت وحدة، والصف بلا أصل.</value></data>
+  <data name="Error.Curriculum.ParentInactive" xml:space="preserve"><value>الأصل معطّل. فعّله أولاً.</value></data>
+  <data name="Error.Curriculum.HasActiveChildren" xml:space="preserve"><value>لديه عناصر نشطة تحته. عطّلها أولاً.</value></data>
+  <data name="Error.Curriculum.DuplicateCode" xml:space="preserve"><value>الرمز مستخدم لدى الأصل نفسه.</value></data>
+  <data name="Error.Curriculum.Code" xml:space="preserve"><value>الرمز: حروف إنجليزية وأرقام و . _ - فقط (حتى 40).</value></data>
+  <data name="Error.Curriculum.Names" xml:space="preserve"><value>الاسمان بالعربية والإنجليزية مطلوبان (حتى 160 حرفاً).</value></data>
+  <data name="Error.Curriculum.Order" xml:space="preserve"><value>الترتيب رقم من 0 إلى 9999.</value></data>
+  <data name="Error.Source.Title" xml:space="preserve"><value>العنوان مطلوب (حتى 300 حرف).</value></data>
+  <data name="Error.Source.Scope" xml:space="preserve"><value>النطاق يجب أن يكون منهاجاً أو للمعلمين فقط.</value></data>
+  <data name="Error.Source.ScopeFixed" xml:space="preserve"><value>لا يمكن تغيير نطاق المصدر.</value></data>
+  <data name="Error.Source.Language" xml:space="preserve"><value>اللغة يجب أن تكون العربية أو الإنجليزية.</value></data>
+  <data name="Error.Source.Text" xml:space="preserve"><value>الناشر أو الطبعة أطول من المسموح.</value></data>
+  <data name="Error.Source.Node" xml:space="preserve"><value>اختر عنصراً نشطاً من المنهاج (مادة أو وحدة أو درس).</value></data>
+  <data name="Error.Source.LicenseNote" xml:space="preserve"><value>ملاحظة الترخيص مطلوبة (حتى 1000 حرف).</value></data>
+  <data name="Error.Source.Reason" xml:space="preserve"><value>السبب مطلوب.</value></data>
+  <data name="Error.Source.NotPending" xml:space="preserve"><value>هذه النسخة ليست بانتظار الاعتماد.</value></data>
+  <data name="Error.Upload.Type" xml:space="preserve"><value>يُقبل PDF أو txt فقط.</value></data>
+  <data name="Error.Upload.Size" xml:space="preserve"><value>الملف فارغ أو أكبر من الحد المسموح.</value></data>
+  <data name="Error.Upload.NotPdf" xml:space="preserve"><value>الملف ليس PDF صحيحاً.</value></data>
+  <data name="Error.Upload.Busy" xml:space="preserve"><value>هناك مهام رفع كثيرة قيد التنفيذ. انتظر اكتمال بعضها ثم أعد المحاولة.</value></data>
+  <data name="Error.Quota.Values" xml:space="preserve"><value>قيم القاعدة غير صحيحة.</value></data>
+  <data name="Error.Quota.Limit" xml:space="preserve"><value>العدد يجب أن يكون بين 0 و 1,000,000.</value></data>
+  <data name="Error.Quota.Duplicate" xml:space="preserve"><value>توجد قاعدة بالقيم نفسها. عدّلها بدلاً من إضافة جديدة.</value></data>
+  <data name="Error.Ingestion.Failed" xml:space="preserve"><value>تعذّرت معالجة الملف. تأكد أنه سليم وليس صورة ممسوحة بلا نص.</value></data>
+  <data name="Error.Ingestion.TooLong" xml:space="preserve"><value>استغرقت المعالجة وقتاً أطول من المسموح فأُوقفت.</value></data>
+  <data name="Error.Ingestion.Interrupted" xml:space="preserve"><value>توقف التطبيق أثناء المعالجة. أعد رفع الملف.</value></data>
+  <data name="Error.Ingestion.FileMissing" xml:space="preserve"><value>الملف المرفوع لم يعد موجوداً. أعد رفعه.</value></data>
+  <data name="Error.Ingestion.NotAdmin" xml:space="preserve"><value>لم يعد صاحب الرفع مشرفاً نشطاً، فلم تُنفَّذ المهمة.</value></data>
+</root>

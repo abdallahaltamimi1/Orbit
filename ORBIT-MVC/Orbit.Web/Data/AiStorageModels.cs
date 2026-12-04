@@ -32,11 +32,16 @@ public sealed class AiKnowledgeSource
     public string? LicenseNote { get; set; }
     /// <summary>Retired sources are hidden but never deleted, so history and citations stay explainable.</summary>
     public bool IsRetired { get; set; }
+    /// <summary>Where this source sits in the global curriculum tree (Phase 5.2.3). Null for sources that predate the tree.</summary>
+    public Guid? CurriculumNodeId { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
-/// <summary>One ingested edition of a source. Exactly one version per source is active.</summary>
+/// <summary>
+/// One ingested edition of a source. Exactly one version per source is active, and a version only becomes active after
+/// an administrator has approved it (<see cref="ApprovalStatus"/>), so new uploads never reach users unreviewed.
+/// </summary>
 public sealed class AiSourceVersion
 {
     public string SourceId { get; set; } = "";
@@ -47,6 +52,13 @@ public sealed class AiSourceVersion
     public int PageCount { get; set; }
     public string? EmbeddingModel { get; set; }
     public string? Notes { get; set; }
+    /// <summary>Pending (just uploaded), Approved (may be active) or Rejected (kept for audit, never served).</summary>
+    public string ApprovalStatus { get; set; } = "Pending";
+    public Guid? UploadedByUserId { get; set; }
+    public Guid? ReviewedByUserId { get; set; }
+    public DateTimeOffset? ReviewedAt { get; set; }
+    /// <summary>The reviewer's reason when rejecting.</summary>
+    public string? ReviewNote { get; set; }
 }
 
 /// <summary>A searchable piece of text (about a paragraph) with its page range and optional embedding vector.</summary>
@@ -139,6 +151,7 @@ internal static class AiStorageConfiguration
             row.Property(x => x.UpdatedAt).HasColumnType("datetimeoffset(3)");
             row.HasOne<School>().WithMany().HasForeignKey(x => x.OwnerSchoolId).OnDelete(DeleteBehavior.NoAction);
             row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.OwnerUserId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<AiCurriculumNode>().WithMany().HasForeignKey(x => x.CurriculumNodeId).OnDelete(DeleteBehavior.NoAction);
         });
 
         builder.Entity<AiSourceVersion>(row =>
@@ -147,6 +160,10 @@ internal static class AiStorageConfiguration
             {
                 table.HasCheckConstraint("CK_SourceVersions_Number", "[Number] >= 1");
                 table.HasCheckConstraint("CK_SourceVersions_PageCount", "[PageCount] >= 0");
+                table.HasCheckConstraint("CK_SourceVersions_ApprovalStatus", "[ApprovalStatus] IN ('Pending', 'Approved', 'Rejected')");
+                // Fresh authorization for every version: only an approved version may be the one served to users.
+                table.HasCheckConstraint("CK_SourceVersions_ActiveIsApproved", "[IsActive] = 0 OR [ApprovalStatus] = 'Approved'");
+                table.HasCheckConstraint("CK_SourceVersions_ReviewedAt", "[ApprovalStatus] = 'Pending' OR [ReviewedAt] IS NOT NULL");
             });
             row.HasKey(x => new { x.SourceId, x.Number });
             // The database itself guarantees "exactly one active version per source" (at most one here; the store
@@ -157,7 +174,12 @@ internal static class AiStorageConfiguration
             row.Property(x => x.IngestedAt).HasColumnType("datetimeoffset(3)");
             row.Property(x => x.EmbeddingModel).HasMaxLength(100).IsUnicode(false);
             row.Property(x => x.Notes).HasMaxLength(1000);
+            row.Property(x => x.ApprovalStatus).HasMaxLength(10).IsUnicode(false).UseCollation(codeCollation);
+            row.Property(x => x.ReviewedAt).HasColumnType("datetimeoffset(3)");
+            row.Property(x => x.ReviewNote).HasMaxLength(1000);
             row.HasOne<AiKnowledgeSource>().WithMany().HasForeignKey(x => x.SourceId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.UploadedByUserId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.ReviewedByUserId).OnDelete(DeleteBehavior.NoAction);
         });
 
         builder.Entity<AiKnowledgeChunk>(row =>

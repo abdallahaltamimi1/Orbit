@@ -1,0 +1,40 @@
+@* Ingestion jobs table: status, size, result and a safe error message. *@
+@model IReadOnlyList<Orbit.Web.Data.AiIngestionJob>
+@inject IHtmlLocalizer<AiAdminResource> L
+@if (Model.Count == 0)
+{
+    <p class="o-muted">@L["Jobs.Empty"]</p>
+}
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <caption class="o-sr-only">@L["Jobs.Title"]</caption>
+            <thead><tr><th scope="col">@L["Jobs.File"]</th><th scope="col">@L["Jobs.Status"]</th><th scope="col">@L["Jobs.Result"]</th><th scope="col">@L["Jobs.When"]</th></tr></thead>
+            <tbody>
+                @foreach (var job in Model)
+                {
+                    var tone = job.Status switch { "Succeeded" => "success", "Failed" => "danger", "Running" => "info", _ => "warning" };
+                    <tr>
+                        <td dir="auto"><bdi>@job.FileName</bdi><br /><span class="o-muted o-small o-num">@(Math.Max(1, job.FileSizeBytes / 1024)) KB</span></td>
+                        <td><span class="o-badge dot @tone">@L[$"Jobs.Status.{job.Status}"]</span></td>
+                        <td>
+                            @if (job.Status == "Succeeded")
+                            {
+                                <span>@string.Format(L["Jobs.Done"].Value, job.VersionNumber, job.ChunkCount)</span>
+                                @if (!string.IsNullOrEmpty(job.Warnings)) { <br /><span class="o-muted o-small" dir="auto"><bdi>@job.Warnings</bdi></span> }
+                            }
+                            else if (job.Status == "Failed")
+                            {
+                                // Error messages are resource keys ("Error.…") or a short safe sentence from the AI library.
+                                <span dir="auto">@(job.ErrorMessage is { } m && m.StartsWith("Error.") ? L[m].Value : job.ErrorMessage)</span>
+                            }
+                            else { <span class="o-muted">—</span> }
+                        </td>
+                        <td class="o-num o-nowrap"><time datetime="@job.CreatedAt.UtcDateTime.ToString("O")">@job.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,110 @@
+@* Quota rules: role + plan + feature + period = at most N requests. Stored only; the safe default is "no rule = no access". *@
+@model Orbit.Web.Areas.Admin.Models.AiQuotaPage
+@using Orbit.Web.Ai.Admin
+@inject IHtmlLocalizer<AiAdminResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = L["Quotas.Title"].Value;
+    var roles = new[] { "Student", "Teacher", "SchoolAdmin", "PlatformAdmin" };
+    var plans = new[] { "Any", "Free", "Pro" };
+    var periods = new[] { "Day", "Month" };
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Overview.Eyebrow"]</span>
+        <h1>@L["Quotas.Title"]</h1>
+        <p class="o-lead">@L["Quotas.Lead"]</p>
+    </div>
+    <button class="o-btn" type="button" data-o-open="#quota-add">@OrbitIcons.Svg("plus", "sm")@L["Quotas.Add"]</button>
+</div>
+<partial name="_AiTabs" model="@("quotas")" />
+<div class="o-alert info" role="note">@OrbitIcons.Svg("info", "sm")<span>@L["Quotas.SafeDefault"]</span></div>
+
+@if (Model.Rules.Count == 0)
+{
+    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("settings")</span><h3>@L["Quotas.EmptyTitle"]</h3><p>@L["Quotas.EmptyText"]</p></div>
+}
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <caption class="o-sr-only">@L["Quotas.Title"]</caption>
+            <thead><tr><th scope="col">@L["Quotas.Feature"]</th><th scope="col">@L["Quotas.Role"]</th><th scope="col">@L["Quotas.Plan"]</th><th scope="col">@L["Quotas.Period"]</th><th scope="col">@L["Quotas.Max"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var rule in Model.Rules)
+                {
+                    <tr>
+                        <td>@L[$"Feature.{rule.Feature}"]</td>
+                        <td>@L[$"Role.{rule.Role}"]</td>
+                        <td>@L[$"Plan.{rule.Plan}"]</td>
+                        <td>@L[$"Period.{rule.Period}"]</td>
+                        <td class="o-num">@rule.MaxRequests</td>
+                        <td class="actions"><span class="o-rowactions">
+                            <button class="o-btn soft sm" type="button" data-o-open="#quota-edit" data-o-set-id="@rule.Id" data-o-set-role="@rule.Role" data-o-set-plan="@rule.Plan"
+                                data-o-set-feature="@rule.Feature" data-o-set-period="@rule.Period" data-o-set-max="@rule.MaxRequests"
+                                data-o-set-summary="@($"{L[$"Feature.{rule.Feature}"].Value} · {L[$"Role.{rule.Role}"].Value} · {L[$"Plan.{rule.Plan}"].Value} · {L[$"Period.{rule.Period}"].Value}")">@L["Common.Edit"]</button>
+                            <button class="o-btn soft sm" type="button" data-o-open="#quota-delete" data-o-set-id="@rule.Id"
+                                data-o-set-summary="@($"{L[$"Feature.{rule.Feature}"].Value} · {L[$"Role.{rule.Role}"].Value} · {L[$"Plan.{rule.Plan}"].Value} · {L[$"Period.{rule.Period}"].Value}")">@L["Common.Delete"]</button>
+                        </span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<dialog id="quota-add" class="o-modal" aria-labelledby="quota-add-t">
+    <form method="post" action="/admin/ai/quotas" data-o-async data-o-success="@L["Quotas.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="quota-add-t">@L["Quotas.Add"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <div class="o-field"><label class="o-label" for="quota-add-feature">@L["Quotas.Feature"]</label>
+                <select id="quota-add-feature" class="o-select" name="feature" required>@foreach (var f in Enum.GetValues<AiFeature>()) { <option value="@f">@L[$"Feature.{f}"]</option> }</select></div>
+            <div class="o-field"><label class="o-label" for="quota-add-role">@L["Quotas.Role"]</label>
+                <select id="quota-add-role" class="o-select" name="role" required>@foreach (var r in roles) { <option value="@r">@L[$"Role.{r}"]</option> }</select></div>
+            <div class="o-field"><label class="o-label" for="quota-add-plan">@L["Quotas.Plan"]</label>
+                <select id="quota-add-plan" class="o-select" name="plan" required>@foreach (var p in plans) { <option value="@p">@L[$"Plan.{p}"]</option> }</select></div>
+            <div class="o-field"><label class="o-label" for="quota-add-period">@L["Quotas.Period"]</label>
+                <select id="quota-add-period" class="o-select" name="period" required>@foreach (var p in periods) { <option value="@p">@L[$"Period.{p}"]</option> }</select></div>
+            <div class="o-field"><label class="o-label" for="quota-add-max">@L["Quotas.Max"]</label>
+                <input id="quota-add-max" class="o-input" type="number" name="maxRequests" min="0" max="1000000" required />
+                <span class="o-hint">@L["Quotas.MaxHint"]</span></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Common.Save"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="quota-edit" class="o-modal" aria-labelledby="quota-edit-t">
+    <form method="post" action="/admin/ai/quotas" data-o-async data-o-success="@L["Quotas.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="" data-o-field="id" />
+        <input type="hidden" name="role" value="" data-o-field="role" />
+        <input type="hidden" name="plan" value="" data-o-field="plan" />
+        <input type="hidden" name="feature" value="" data-o-field="feature" />
+        <input type="hidden" name="period" value="" data-o-field="period" />
+        <div class="o-modal-h"><h2 id="quota-edit-t">@L["Quotas.Edit"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg"><b><bdi data-o-bind="summary"></bdi></b></p>
+            <div class="o-field"><label class="o-label" for="quota-edit-max">@L["Quotas.Max"]</label>
+                <input id="quota-edit-max" class="o-input" type="number" name="maxRequests" min="0" max="1000000" required data-o-field="max" /></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Common.Save"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="quota-delete" class="o-modal" aria-labelledby="quota-delete-t">
+    <form method="post" data-o-action="/admin/ai/quotas/{id}/delete" action="/admin/ai/quotas" data-o-async data-o-success="@L["Quotas.Deleted"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="quota-delete-t">@L["Quotas.DeleteTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg"><b><bdi data-o-bind="summary"></bdi></b></p>
+            <p class="o-muted o-small">@L["Quotas.DeleteNote"]</p>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn danger" type="submit">@L["Common.Delete"]</button></div>
+    </form>
+</dialog>

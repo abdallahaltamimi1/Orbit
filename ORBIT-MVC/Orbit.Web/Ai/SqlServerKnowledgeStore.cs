@@ -54,8 +54,9 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
     }
 
     /// <summary>
-    /// Saves a new version of a source and makes it the only active one. Everything happens in ONE transaction:
-    /// either the whole new version is stored, or nothing changes and the old active version keeps being served.
+    /// Saves a new version of a source as a PENDING version. Everything happens in ONE transaction: either the whole new
+    /// version is stored, or nothing changes. (IKnowledgeStore's general contract says "then make it active"; ORBIT's
+    /// decision is stricter: a version becomes active only when an administrator approves it, see Phase 5.2.3.)
     /// </summary>
     public async Task<SourceVersion> AddVersionAsync(KnowledgeSource source, SourceVersion version,
         IReadOnlyList<Chunk> chunks, CancellationToken ct = default)
@@ -102,19 +103,19 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
         row.IsRetired = false;
         row.UpdatedAt = now;
 
-        // Step 3: the next version number, and retire the previous active version BEFORE inserting the new active one
-        // (the database allows only one active version per source).
+        // Step 3: the next version number. The new version is stored as PENDING and is NOT active: every version needs a
+        // fresh authorization by an administrator (AiSourceAdminService.ApproveVersionAsync) before AI may use it. Until
+        // then the previously approved version, if any, keeps being served.
         var lastNumber = await db.Set<AiSourceVersion>().Where(x => x.SourceId == source.Id)
             .MaxAsync(x => (int?)x.Number, ct) ?? 0;
         version.Number = lastNumber + 1;
-        version.IsActive = true;
-        await db.Set<AiSourceVersion>().Where(x => x.SourceId == source.Id && x.IsActive)
-            .ExecuteUpdateAsync(set => set.SetProperty(x => x.IsActive, false), ct);
+        version.IsActive = false;
 
         db.Add(new AiSourceVersion
         {
             SourceId = source.Id, Number = version.Number, ContentHash = version.ContentHash, IngestedAt = version.IngestedAt,
-            IsActive = true, PageCount = version.PageCount, EmbeddingModel = version.EmbeddingModel, Notes = version.Notes
+            IsActive = false, PageCount = version.PageCount, EmbeddingModel = version.EmbeddingModel, Notes = version.Notes,
+            ApprovalStatus = "Pending"
         });
 
         // Step 4: the chunks. Their ids follow the same "sourceId:version:ordinal" pattern as the SQLite store.
@@ -230,7 +231,8 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
             .ToList();
     }
 
-    private static async Task BumpRevisionAsync(OrbitIdentityContext db, CancellationToken ct)
+    /// <summary>Also used by the admin service, so every change to readable AI content goes through one place.</summary>
+    internal static async Task BumpRevisionAsync(OrbitIdentityContext db, CancellationToken ct)
     {
         var changed = await db.Database.ExecuteSqlRawAsync("UPDATE [ai].[StoreRevision] SET [Revision] = [Revision] + 1 WHERE [Id] = 1", ct);
         if (changed != 1) throw new InvalidOperationException("The AI storage revision row is missing. Apply the AI storage migration.");

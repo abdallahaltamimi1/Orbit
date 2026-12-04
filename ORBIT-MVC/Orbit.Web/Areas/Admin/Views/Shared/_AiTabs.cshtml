@@ -1,0 +1,9 @@
+@* The four Admin AI pages as tabs. The model is the key of the current page: overview, curriculum, sources or quotas. *@
+@model string
+@inject IHtmlLocalizer<AiAdminResource> L
+<nav class="a-tabs o-canvas-text" aria-label="@L["Tabs.Label"].Value">
+    <a href="/admin/ai" aria-current="@(Model == "overview" ? "page" : null)">@OrbitIcons.Svg("chart", "sm")@L["Tabs.Overview"]</a>
+    <a href="/admin/ai/curriculum" aria-current="@(Model == "curriculum" ? "page" : null)">@OrbitIcons.Svg("layers", "sm")@L["Tabs.Curriculum"]</a>
+    <a href="/admin/ai/sources" aria-current="@(Model == "sources" ? "page" : null)">@OrbitIcons.Svg("book", "sm")@L["Tabs.Sources"]</a>
+    <a href="/admin/ai/quotas" aria-current="@(Model == "quotas" ? "page" : null)">@OrbitIcons.Svg("settings", "sm")@L["Tabs.Quotas"]</a>
+</nav>

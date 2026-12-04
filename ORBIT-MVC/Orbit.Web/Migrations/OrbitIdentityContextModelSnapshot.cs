@@ -356,6 +356,241 @@ namespace Orbit.Web.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.AiAdminAuditEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<Guid>("AdminUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("TargetId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("TargetKind")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdminUserId");
+
+                    b.HasIndex("At");
+
+                    b.ToTable("AdminAudit", "ai");
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiCurriculumNode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("NameAr")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentId", "Code")
+                        .IsUnique()
+                        .HasFilter("[ParentId] IS NOT NULL");
+
+                    b.ToTable("CurriculumNodes", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_CurriculumNodes_Code_Nonblank", "LEN(LTRIM(RTRIM([Code]))) > 0");
+
+                            t.HasCheckConstraint("CK_CurriculumNodes_Kind", "[Kind] IN ('Grade', 'Subject', 'Unit', 'Lesson')");
+
+                            t.HasCheckConstraint("CK_CurriculumNodes_Names_Nonblank", "LEN(LTRIM(RTRIM([NameAr]))) > 0 AND LEN(LTRIM(RTRIM([NameEn]))) > 0");
+
+                            t.HasCheckConstraint("CK_CurriculumNodes_Parent", "([Kind] = 'Grade' AND [ParentId] IS NULL) OR ([Kind] <> 'Grade' AND [ParentId] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiFeatureSwitch", b =>
+                {
+                    b.Property<string>("Feature")
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Feature");
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.ToTable("FeatureSwitches", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_FeatureSwitches_Feature", "[Feature] IN ('Chatbot', 'StudentLearning', 'TeacherLessonStudio', 'SchoolWorkspace')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Feature = "Chatbot",
+                            IsEnabled = false,
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 12, 4, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Feature = "StudentLearning",
+                            IsEnabled = false,
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 12, 4, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Feature = "TeacherLessonStudio",
+                            IsEnabled = false,
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 12, 4, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Feature = "SchoolWorkspace",
+                            IsEnabled = false,
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 12, 4, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiIngestionJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("ChunkCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<int?>("EmbeddedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("FinishedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SourceId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int?>("VersionNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Warnings")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestedByUserId");
+
+                    b.HasIndex("SourceId", "CreatedAt");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("IngestionJobs", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_IngestionJobs_FileSize", "[FileSizeBytes] >= 0");
+
+                            t.HasCheckConstraint("CK_IngestionJobs_Status", "[Status] IN ('Queued', 'Running', 'Succeeded', 'Failed')");
+                        });
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.AiKnowledgeChunk", b =>
                 {
                     b.Property<string>("Id")
@@ -429,6 +664,9 @@ namespace Orbit.Web.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset(3)");
 
+                    b.Property<Guid?>("CurriculumNodeId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Edition")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -485,6 +723,8 @@ namespace Orbit.Web.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CurriculumNodeId");
+
                     b.HasIndex("OwnerSchoolId");
 
                     b.HasIndex("OwnerUserId");
@@ -505,6 +745,71 @@ namespace Orbit.Web.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.AiQuotaRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<string>("Feature")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("MaxRequests")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Period")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Plan")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid>("UpdatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.HasIndex("Role", "Plan", "Feature", "Period")
+                        .IsUnique();
+
+                    b.ToTable("QuotaRules", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_QuotaRules_Feature", "[Feature] IN ('Chatbot', 'StudentLearning', 'TeacherLessonStudio', 'SchoolWorkspace')");
+
+                            t.HasCheckConstraint("CK_QuotaRules_MaxRequests", "[MaxRequests] BETWEEN 0 AND 1000000");
+
+                            t.HasCheckConstraint("CK_QuotaRules_Period", "[Period] IN ('Day', 'Month')");
+
+                            t.HasCheckConstraint("CK_QuotaRules_Plan", "[Plan] IN ('Any', 'Free', 'Pro')");
+
+                            t.HasCheckConstraint("CK_QuotaRules_Role", "[Role] IN ('Student', 'Teacher', 'SchoolAdmin', 'PlatformAdmin')");
+                        });
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.AiSourceVersion", b =>
                 {
                     b.Property<string>("SourceId")
@@ -515,6 +820,13 @@ namespace Orbit.Web.Migrations
 
                     b.Property<int>("Number")
                         .HasColumnType("int");
+
+                    b.Property<string>("ApprovalStatus")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .UseCollation("Latin1_General_100_BIN2");
 
                     b.Property<string>("ContentHash")
                         .IsRequired()
@@ -540,18 +852,41 @@ namespace Orbit.Web.Migrations
                     b.Property<int>("PageCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid?>("ReviewedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UploadedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("SourceId", "Number");
+
+                    b.HasIndex("ReviewedByUserId");
 
                     b.HasIndex("SourceId")
                         .IsUnique()
                         .HasDatabaseName("UX_SourceVersions_OneActive")
                         .HasFilter("[IsActive] = 1");
 
+                    b.HasIndex("UploadedByUserId");
+
                     b.ToTable("SourceVersions", "ai", t =>
                         {
+                            t.HasCheckConstraint("CK_SourceVersions_ActiveIsApproved", "[IsActive] = 0 OR [ApprovalStatus] = 'Approved'");
+
+                            t.HasCheckConstraint("CK_SourceVersions_ApprovalStatus", "[ApprovalStatus] IN ('Pending', 'Approved', 'Rejected')");
+
                             t.HasCheckConstraint("CK_SourceVersions_Number", "[Number] >= 1");
 
                             t.HasCheckConstraint("CK_SourceVersions_PageCount", "[PageCount] >= 0");
+
+                            t.HasCheckConstraint("CK_SourceVersions_ReviewedAt", "[ApprovalStatus] = 'Pending' OR [ReviewedAt] IS NOT NULL");
                         });
                 });
 
@@ -5570,6 +5905,46 @@ namespace Orbit.Web.Migrations
                         .OnDelete(DeleteBehavior.NoAction);
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.AiAdminAuditEntry", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("AdminUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiCurriculumNode", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.AiCurriculumNode", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiFeatureSwitch", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiIngestionJob", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.AiKnowledgeSource", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.AiKnowledgeChunk", b =>
                 {
                     b.HasOne("Orbit.Web.Data.AiSourceVersion", null)
@@ -5581,6 +5956,11 @@ namespace Orbit.Web.Migrations
 
             modelBuilder.Entity("Orbit.Web.Data.AiKnowledgeSource", b =>
                 {
+                    b.HasOne("Orbit.Web.Data.AiCurriculumNode", null)
+                        .WithMany()
+                        .HasForeignKey("CurriculumNodeId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Orbit.Web.Data.School", null)
                         .WithMany()
                         .HasForeignKey("OwnerSchoolId")
@@ -5592,13 +5972,32 @@ namespace Orbit.Web.Migrations
                         .OnDelete(DeleteBehavior.NoAction);
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.AiQuotaRule", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.AiSourceVersion", b =>
                 {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Orbit.Web.Data.AiKnowledgeSource", null)
                         .WithMany()
                         .HasForeignKey("SourceId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("Orbit.Web.Data.AiUsageRecord", b =>

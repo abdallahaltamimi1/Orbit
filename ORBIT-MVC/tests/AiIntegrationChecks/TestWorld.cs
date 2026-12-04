@@ -1,8 +1,11 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.FileProviders;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai;
 using Orbit.Web.Data;
@@ -25,19 +28,24 @@ internal sealed class TestWorld
     public readonly Guid StudentA = Guid.NewGuid(), StudentB = Guid.NewGuid(), StudentInTwoSchools = Guid.NewGuid();
     public readonly Guid TeacherA = Guid.NewGuid(), TeacherA2 = Guid.NewGuid(), TeacherInTwoSchools = Guid.NewGuid(), TeacherInactive = Guid.NewGuid();
     public readonly Guid SchoolAdminA = Guid.NewGuid(), SchoolAdminPending = Guid.NewGuid(), PlatformAdmin = Guid.NewGuid();
+    public readonly Guid SuspendedAdmin = Guid.NewGuid();
+
+    // Uploads are written here while a job waits (a throw-away folder, never inside the repository).
+    public static readonly string UploadFolder = Path.Combine(Path.GetTempPath(), "orbit-ai-checks-uploads");
 
     public ServiceProvider Services { get; private set; } = null!;
 
     /// <summary>Builds the container exactly like Program.cs does (AddOrbitAiIntegration) on top of the isolated database.</summary>
     public static ServiceProvider BuildServices(bool? aiEnabled, Dictionary<string, string?>? extraSettings = null)
     {
-        var settings = new Dictionary<string, string?>();
+        var settings = new Dictionary<string, string?> { ["Orbit:Ai:Ingestion:UploadDirectory"] = UploadFolder };
         if (aiEnabled is not null) settings["Orbit:Ai:Enabled"] = aiEnabled.Value ? "true" : "false";
         foreach (var (key, value) in extraSettings ?? []) settings[key] = value;
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
 
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddSingleton<IWebHostEnvironment>(new TestEnvironment());   // the real web host provides this
         services.AddSingleton<IConfiguration>(configuration);   // the real web host registers this automatically
         services.AddDbContext<OrbitIdentityContext>(options => options.UseSqlServer(ConnectionString));
         services.AddOrbitAiIntegration(configuration);
@@ -79,13 +87,21 @@ internal sealed class TestWorld
         db.Set<School>().AddRange(School("School A", SchoolA, "Approved"), School("School B", SchoolB, "Approved"),
             School("School Pending", SchoolPending, "Pending"));
         foreach (var id in new[] { StudentA, StudentB, StudentInTwoSchools, TeacherA, TeacherA2, TeacherInTwoSchools, TeacherInactive,
-                     SchoolAdminA, SchoolAdminPending, PlatformAdmin })
+                     SchoolAdminA, SchoolAdminPending, PlatformAdmin, SuspendedAdmin })
             db.Users.Add(new OrbitUser
             {
                 Id = id, UserName = $"u{id:N}", NormalizedUserName = $"U{id:N}", Email = $"{id:N}@example.test",
                 NormalizedEmail = $"{id:N}@EXAMPLE.TEST", DisplayName = "Test user", SecurityStamp = Guid.NewGuid().ToString("N"),
                 ConcurrencyStamp = Guid.NewGuid().ToString("N")
             });
+        await db.SaveChangesAsync();
+
+        // Only the Admin role matters for the AI admin checks (the other roles are claims in these tests).
+        var adminRole = new IdentityRole<Guid>("Admin") { Id = Guid.NewGuid(), NormalizedName = "ADMIN", ConcurrencyStamp = Guid.NewGuid().ToString("N") };
+        db.Roles.Add(adminRole);
+        db.UserRoles.AddRange(new IdentityUserRole<Guid> { UserId = PlatformAdmin, RoleId = adminRole.Id },
+            new IdentityUserRole<Guid> { UserId = SuspendedAdmin, RoleId = adminRole.Id });
+        (await db.Users.SingleAsync(x => x.Id == SuspendedAdmin)).AccountStatus = "Suspended";
         await db.SaveChangesAsync();
 
         // Students: StudentA in school A, StudentB in school B, one student enrolled in both schools (ambiguous).
@@ -140,9 +156,12 @@ internal sealed class TestWorld
         await using var scope = Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
         await db.Database.ExecuteSqlRawAsync("""
-            DELETE FROM ai.KnowledgeChunks; DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;
+            DELETE FROM ai.KnowledgeChunks; DELETE FROM ai.IngestionJobs; DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;
+            DELETE FROM ai.CurriculumNodes; DELETE FROM ai.QuotaRules; DELETE FROM ai.AdminAudit;
             DELETE FROM ai.UsageLog; UPDATE ai.StoreRevision SET Revision = 0;
+            UPDATE ai.FeatureSwitches SET IsEnabled = 0, UpdatedByUserId = NULL;
             """);
+        if (Directory.Exists(UploadFolder)) Directory.Delete(UploadFolder, recursive: true);
     }
 
     // ---- principals exactly as the resolver produces them (lower-case Guid text) ------------------------------------
@@ -160,4 +179,15 @@ internal sealed class TestWorld
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
         return new ClaimsPrincipal(new ClaimsIdentity(claims, authenticationType: "Test"));
     }
+}
+
+/// <summary>The smallest possible web host environment, so services that need IWebHostEnvironment can be built in a console test.</summary>
+internal sealed class TestEnvironment : IWebHostEnvironment
+{
+    public string ApplicationName { get; set; } = "AiIntegrationChecks";
+    public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
+    public string WebRootPath { get; set; } = Path.GetTempPath();
+    public string EnvironmentName { get; set; } = "Development";
+    public string ContentRootPath { get; set; } = Path.GetTempPath();
+    public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
 }

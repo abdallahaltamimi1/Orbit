@@ -85,3 +85,86 @@ Browser (signed-in user)
    not stored here.
 5. **Production capacity.** Ollama concurrency is 1 by default; classroom load needs a GPU host or a smaller model.
 6. **Usage-log retention** and who may read it (admin screen arrives in 5.2.3).
+
+---
+
+# Step 5.2.3 — Admin AI Management
+
+Status: **admin-only.** The pages live under `/admin/ai` and are linked only from the Admin sidebar. No student, teacher or
+school page, controller or menu entry can reach the AI engine (a check in `tests/AiIntegrationChecks` enforces this).
+
+## What was built
+
+| Area | Page / route | Main files |
+|---|---|---|
+| Overview: read-only service settings, health check, feature switches, usage, recent changes | `/admin/ai` | `AdminAiController`, `AiFeatureService`, `AiHealthService`, `AiUsageReportService` |
+| Global curriculum tree (Grade › Subject › Unit › Lesson) | `/admin/ai/curriculum` | `AdminAiCurriculumController`, `AiCurriculumService` |
+| Knowledge sources: upload, ingestion status, details, versions, authorization | `/admin/ai/sources` | `AdminAiSourcesController`, `AiSourceAdminService`, `AiIngestion.cs` (queue, runner, worker) |
+| Quota rules (stored, no numbers shipped, safe default = no access) | `/admin/ai/quotas` | `AiQuotaService` |
+| Audit of every change | shown on the overview | `AiAdminAudit`, table `ai.AdminAudit` |
+
+New tables (migration `Phase523AdminAiManagement`, additive): `ai.CurriculumNodes`, `ai.IngestionJobs`, `ai.FeatureSwitches`,
+`ai.QuotaRules`, `ai.AdminAudit`, plus approval columns on `ai.SourceVersions` and a curriculum link on `ai.KnowledgeSources`.
+
+## How the owner's decisions are applied
+
+1. **Global sources are authorized by an ORBIT Admin.** Only platform admins can create, approve, reject, revoke or retire
+   global (Curriculum / TeacherOnly) sources. The shared `AccessPolicy.CanManage` rule decides, so it is the same rule the
+   AI engine uses. School and teacher-private sources are deliberately **not** managed here (Step 5.2.4 onward).
+2. **New versions need fresh authorization.** `SqlServerKnowledgeStore.AddVersionAsync` now always stores a *pending*,
+   inactive version. A database rule (`CK_SourceVersions_ActiveIsApproved`) makes it impossible for a pending version to be
+   served. The previous approved version keeps being served until an admin approves the new one with a licence note.
+3. **Quotas are configurable, never invented.** Admins enter every number. With no rule, nothing is allowed. Enforcement is
+   Step 5.2.8; until then `ClosedAiQuotaPolicy` still refuses everything.
+4. **Multi-school users stay fail-closed** (unchanged from 5.2.2).
+5. **SQL Server only.** No new database technology.
+
+## Request lifecycle: uploading a book
+
+```
+Admin browser (modal form, multipart)
+  -> AdminAiSourcesController.Create         [Authorize(Roles = "Admin")] + anti-forgery + ActiveAdminAsync (database check)
+  -> AiSourceAdminService.CreateAsync        validates title, scope, curriculum node, file type/size/%PDF- marker, open-job limit
+        saves the file under a random name (AiUploadStorage), inserts source (Unverified) + job (Queued) + audit row, queues the job id
+  <- redirect to the source page ("processing started")
+Background: AiIngestionWorker (one job at a time)
+  -> AiIngestionRunner                       re-checks the requester is still an admin, runs IngestionService (extract, chunk, embed)
+        stores a PENDING version via SqlServerKnowledgeStore, records chunks/warnings/safe error on the job, deletes the file
+Admin opens the source page, sees "Succeeded", presses Approve + writes the licence note
+  -> AiSourceAdminService.ApproveVersionAsync   one transaction: old version off, new version on, source Authorized, revision +1, audit
+  Now (and only now) the AI engine can retrieve that text.
+```
+
+## Files to study, in this order
+
+1. `Orbit.Web/Ai/Admin/AiSourceAdminService.cs` — the authorization workflow and every rule around it.
+2. `Orbit.Web/Ai/Admin/AiIngestion.cs` — queue, runner and worker (how slow work leaves the web request safely).
+3. `Orbit.Web/Areas/Admin/Controllers/AdminAiControllerBase.cs` and `AdminAiSourcesController.cs` — how a controller stays thin.
+4. `Orbit.Web/Data/AiAdminModels.cs` and the migration — the tables and their database-level rules.
+5. `Orbit.Web/Areas/Admin/Views/AdminAiSources/Details.cshtml` — the modal-first pattern (`data-o-open`, `data-o-async`).
+6. `tests/AiIntegrationChecks/AdminChecks.cs` and `AdminSecurityChecks.cs` — what is proven.
+
+## Concepts and patterns used
+
+| Concept | Where | Why |
+|---|---|---|
+| Thin controller / service layer | controllers vs `Ai/Admin/*Service` | Controllers only check identity and translate results; rules live in services that are easy to test. |
+| Result object instead of exceptions | `AiAdminResult` | An expected failure ("licence note required") is a normal return value carrying a resource key, so the message is localized in one place. |
+| Producer / consumer queue | `AiIngestionQueue` (Channel) + `AiIngestionWorker` | The web request stays fast; one worker gives a natural resource limit. The job row, not the queue, is the source of truth, so a restart loses nothing. |
+| State machine | version `Pending → Approved / Rejected`, job `Queued → Running → Succeeded / Failed` | Each state has one meaning and the database refuses impossible combinations. |
+| Template method (small) | `AdminAiControllerBase` | Every admin AI controller gets the same four protections without repeating them. |
+| Append-only audit | `AiAdminAudit`, `ai.AdminAudit` | History of who changed what cannot be rewritten. |
+| Defence in depth | attribute + database admin check + `CanManage` + DB constraints | A mistake in one layer does not open the door. |
+
+## Remaining limitations and open decisions
+
+* The live application was not booted in this environment (the sandbox refused to start a server); view rendering is covered
+  by successful Razor compilation, but pages have not been looked at in a browser. See the integration report.
+* Service settings (model, endpoint, limits) are displayed, not edited. Changing them stays a deployment decision.
+* Quota rules are stored and audited but not enforced until Step 5.2.8, and they do not yet read the subscription plan.
+* The original upload is deleted after ingestion, so changing the embedding model later means uploading the file again.
+* A PDF is parsed in-process (`PdfPig`). Size, time and queue limits bound the cost, but a hostile PDF is a residual risk;
+  uploads are admin-only for this reason. Scanned PDFs without a text layer fail with a clear message (no OCR).
+* Re-uploading the same content while an older identical *pending* version exists creates another pending version.
+* Whether a new version of an authorized source may ever skip review (for example a typo fix) remains a product decision;
+  today it never does.

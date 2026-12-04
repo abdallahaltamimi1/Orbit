@@ -107,6 +107,7 @@ internal static class CompositionChecks
             Id = "school-a-physics", Title = "Physics notes of school A", Subject = "Physics", GradeLevel = "9", Language = "ar",
             Scope = SourceScope.School, OwnerSchoolId = w.SchoolA.ToString(), Authorization = AuthorizationStatus.Authorized, LicenseNote = "Test licence note"
         }, new MemoryStream(Encoding.UTF8.GetBytes(text)), "notes.txt");
+        await StoreChecks.ActivateAsync(w, "school-a-physics", 1);   // stands in for the approval step
 
         var chat = new FakeChat("الأرقام المعنوية هي الأرقام التي تنتج من عملية القياس وتشمل رقما مقدرا واحدا [S1].");
         var rag = new RagService(w.Services.GetRequiredService<HybridRetriever>(), chat,

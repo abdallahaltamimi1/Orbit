@@ -1,0 +1,174 @@
+@* One source: details, versions (with the approval workflow) and its recent ingestion jobs. *@
+@model Orbit.Web.Areas.Admin.Models.AiSourceDetailsPage
+@inject IHtmlLocalizer<AiAdminResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    var source = Model.Details.Source;
+    var id = source.Id;
+    var authorized = source.Authorization == "Authorized";
+    ViewData["Title"] = source.Title;
+    var hasActive = Model.Details.Versions.Any(v => v.IsActive);
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow"><a class="o-link" href="/admin/ai/sources">@L["Sources.Title"]</a></span>
+        <h1><bdi>@source.Title</bdi></h1>
+        <p class="o-lead"><span class="o-badge dot @(authorized ? "success" : "warning")">@(authorized ? L["Auth.Authorized"] : L["Auth.Unverified"])</span>
+            <span class="o-badge">@L[$"Scope.{source.Scope}"]</span></p>
+    </div>
+    <div class="o-rowactions">
+        <button class="o-btn secondary" type="button" data-o-open="#source-edit">@OrbitIcons.Svg("edit", "sm")@L["Common.Edit"]</button>
+        <button class="o-btn" type="button" data-o-open="#version-add">@OrbitIcons.Svg("upload", "sm")@L["Details.AddVersion"]</button>
+    </div>
+</div>
+
+<section class="o-card" aria-labelledby="meta-h">
+    <div class="o-card-h"><h2 id="meta-h">@L["Details.Info"]</h2></div>
+    <dl class="o-def">
+        <dt>@L["Sources.Curriculum"]</dt><dd><bdi>@Model.Details.CurriculumPath</bdi></dd>
+        <dt>@L["Details.Filters"]</dt><dd dir="ltr"><bdi>@source.GradeLevel / @source.Subject</bdi></dd>
+        <dt>@L["Sources.Language"]</dt><dd>@L[$"Lang.{source.Language}"]</dd>
+        <dt>@L["Sources.Publisher"]</dt><dd><bdi>@(string.IsNullOrEmpty(source.Publisher) ? "—" : source.Publisher)</bdi></dd>
+        <dt>@L["Sources.Edition"]</dt><dd><bdi>@(string.IsNullOrEmpty(source.Edition) ? "—" : source.Edition)</bdi></dd>
+        <dt>@L["Details.Licence"]</dt><dd dir="auto"><bdi>@(string.IsNullOrEmpty(source.LicenseNote) ? "—" : source.LicenseNote)</bdi></dd>
+    </dl>
+    <div class="o-rowactions o-top">
+        @if (authorized) { <button class="o-btn soft sm" type="button" data-o-open="#source-revoke">@L["Details.Revoke"]</button> }
+        else if (hasActive) { <button class="o-btn soft sm" type="button" data-o-open="#source-restore">@L["Details.Restore"]</button> }
+        <button class="o-btn soft sm" type="button" data-o-open="#source-retire">@L["Details.Retire"]</button>
+    </div>
+    @if (!authorized) { <p class="o-muted o-small o-top">@L["Details.NotServed"]</p> }
+</section>
+
+<section class="o-card" aria-labelledby="versions-h">
+    <div class="o-card-h"><h2 id="versions-h">@L["Details.Versions"]</h2></div>
+    @if (Model.Details.Versions.Count == 0)
+    {
+        <p class="o-muted">@L["Details.NoVersions"]</p>
+    }
+    else
+    {
+        <div class="o-tablewrap">
+            <table class="o-table">
+                <caption class="o-sr-only">@L["Details.Versions"]</caption>
+                <thead><tr><th scope="col">@L["Details.Version"]</th><th scope="col">@L["Details.Status"]</th><th scope="col">@L["Details.Pages"]</th><th scope="col">@L["Details.Uploaded"]</th><th scope="col">@L["Details.Review"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
+                <tbody>
+                    @foreach (var version in Model.Details.Versions)
+                    {
+                        var tone = version.ApprovalStatus switch { "Approved" => "success", "Rejected" => "danger", _ => "warning" };
+                        <tr>
+                            <td class="o-num">v@(version.Number)@if (version.IsActive) { <span class="o-badge success"> @L["Details.Active"]</span> }</td>
+                            <td><span class="o-badge dot @tone">@L[$"Version.{version.ApprovalStatus}"]</span></td>
+                            <td class="o-num">@version.PageCount</td>
+                            <td class="o-num o-nowrap"><time datetime="@version.IngestedAt.UtcDateTime.ToString("O")">@version.IngestedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time></td>
+                            <td dir="auto"><bdi>@version.ReviewNote</bdi></td>
+                            <td class="actions"><span class="o-rowactions">
+                                @if (version.ApprovalStatus == "Pending")
+                                {
+                                    <button class="o-btn soft sm" type="button" data-o-open="#version-approve" data-o-set-number="@version.Number">@L["Details.Approve"]</button>
+                                    <button class="o-btn soft sm" type="button" data-o-open="#version-reject" data-o-set-number="@version.Number">@L["Details.Reject"]</button>
+                                }
+                            </span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="o-card" aria-labelledby="jobs-h">
+    <div class="o-card-h"><h2 id="jobs-h">@L["Jobs.Title"]</h2><a class="o-btn soft sm" href="/admin/ai/sources/@id">@OrbitIcons.Svg("refresh", "sm")@L["Jobs.Refresh"]</a></div>
+    <partial name="_Jobs" model="Model.Details.Jobs" />
+</section>
+
+<dialog id="source-edit" class="o-modal" aria-labelledby="source-edit-t">
+    <form method="post" action="/admin/ai/sources/@id/edit" data-o-async data-o-success="@L["Details.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="source-edit-t">@L["Details.EditTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <partial name="_SourceFields" model="@(new Orbit.Web.Areas.Admin.Models.SourceFormFields("source-edit", Model.Choices, source))" />
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Common.Save"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="version-add" class="o-modal" aria-labelledby="version-add-t">
+    <form method="post" action="/admin/ai/sources/@id/versions" enctype="multipart/form-data" data-o-async data-o-success="@L["Details.Queued"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="version-add-t">@L["Details.AddVersion"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <div class="o-field"><label class="o-label" for="version-add-file">@L["Sources.File"]</label><input id="version-add-file" class="o-input" type="file" name="file" accept=".pdf,.txt" required />
+                <span class="o-hint">@string.Format(L["Sources.FileHint"].Value, Model.MaxUploadBytes / (1024 * 1024))</span></div>
+            <p class="o-muted o-small">@L["Sources.PendingNote"]</p>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Sources.Upload"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="version-approve" class="o-modal" aria-labelledby="version-approve-t">
+    <form method="post" data-o-action="/admin/ai/sources/@id/versions/{number}/approve" action="/admin/ai/sources/@id" data-o-async data-o-success="@L["Details.Approved"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="version-approve-t">@L["Details.ApproveTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg">@L["Details.ApproveText"] <b>v<bdi data-o-bind="number"></bdi></b></p>
+            <div class="o-field"><label class="o-label" for="version-approve-note">@L["Details.LicenceNote"]</label><textarea id="version-approve-note" class="o-textarea" name="licenseNote" maxlength="1000" required>@source.LicenseNote</textarea><span class="o-hint">@L["Details.LicenceHint"]</span></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Details.Approve"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="version-reject" class="o-modal" aria-labelledby="version-reject-t">
+    <form method="post" data-o-action="/admin/ai/sources/@id/versions/{number}/reject" action="/admin/ai/sources/@id" data-o-async data-o-success="@L["Details.Rejected"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="version-reject-t">@L["Details.RejectTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg">@L["Details.RejectText"] <b>v<bdi data-o-bind="number"></bdi></b></p>
+            <div class="o-field"><label class="o-label" for="version-reject-reason">@L["Details.Reason"]</label><textarea id="version-reject-reason" class="o-textarea" name="reason" maxlength="1000" required></textarea></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn danger" type="submit">@L["Details.Reject"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="source-revoke" class="o-modal" aria-labelledby="source-revoke-t">
+    <form method="post" action="/admin/ai/sources/@id/revoke" data-o-async data-o-success="@L["Details.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="source-revoke-t">@L["Details.RevokeTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg">@L["Details.RevokeText"]</p>
+            <div class="o-field"><label class="o-label" for="source-revoke-reason">@L["Details.Reason"]</label><textarea id="source-revoke-reason" class="o-textarea" name="reason" maxlength="400" required></textarea></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn danger" type="submit">@L["Details.Revoke"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="source-restore" class="o-modal" aria-labelledby="source-restore-t">
+    <form method="post" action="/admin/ai/sources/@id/restore" data-o-async data-o-success="@L["Details.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="source-restore-t">@L["Details.RestoreTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <div class="o-field"><label class="o-label" for="source-restore-note">@L["Details.LicenceNote"]</label><textarea id="source-restore-note" class="o-textarea" name="licenseNote" maxlength="1000" required></textarea><span class="o-hint">@L["Details.LicenceHint"]</span></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Details.Restore"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="source-retire" class="o-modal" aria-labelledby="source-retire-t">
+    <form method="post" action="/admin/ai/sources/@id/retire" data-o-async data-o-success="@L["Details.Retired"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="source-retire-t">@L["Details.RetireTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg">@L["Details.RetireText"]</p>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn danger" type="submit">@L["Details.Retire"]</button></div>
+    </form>
+</dialog>

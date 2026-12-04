@@ -1,0 +1,191 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace Orbit.Web.Data;
+
+// ------------------------------------------------------------------------------------------------------------------
+// Phase 5.2.3 - tables behind the Admin AI Management pages. Same "ai" schema as the knowledge store (AiStorageModels).
+// ------------------------------------------------------------------------------------------------------------------
+
+/// <summary>One node of the global curriculum tree: Grade > Subject > Unit > Lesson.</summary>
+public sealed class AiCurriculumNode
+{
+    public Guid Id { get; set; }
+    public Guid? ParentId { get; set; }
+    /// <summary>Grade, Subject, Unit or Lesson.</summary>
+    public string Kind { get; set; } = "";
+    /// <summary>Short ASCII code. For Grade and Subject nodes it is the value the AI engine filters by (for example "9" or "Physics").</summary>
+    public string Code { get; set; } = "";
+    public string NameAr { get; set; } = "";
+    public string NameEn { get; set; } = "";
+    public int SortOrder { get; set; }
+    /// <summary>Inactive nodes are hidden from pickers but never deleted, because sources may point at them.</summary>
+    public bool IsActive { get; set; } = true;
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>One file upload waiting to be (or already) turned into a source version. Gives the admin a status and an error message.</summary>
+public sealed class AiIngestionJob
+{
+    public Guid Id { get; set; }
+    public string SourceId { get; set; } = "";
+    public string FileName { get; set; } = "";
+    public long FileSizeBytes { get; set; }
+    /// <summary>Queued, Running, Succeeded or Failed.</summary>
+    public string Status { get; set; } = "Queued";
+    public int? VersionNumber { get; set; }
+    public int? ChunkCount { get; set; }
+    public int? EmbeddedCount { get; set; }
+    public string? Warnings { get; set; }
+    /// <summary>A short, safe message (never a stack trace or a file path).</summary>
+    public string? ErrorMessage { get; set; }
+    public Guid RequestedByUserId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? StartedAt { get; set; }
+    public DateTimeOffset? FinishedAt { get; set; }
+}
+
+/// <summary>The admin's on/off switch for one AI feature. Everything starts switched off.</summary>
+public sealed class AiFeatureSwitch
+{
+    public string Feature { get; set; } = "";
+    public bool IsEnabled { get; set; }
+    public Guid? UpdatedByUserId { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// "This role, on this plan, may use this feature this many times per period." No rule means no access (safe default).
+/// Rules are only stored here; enforcing them is Step 5.2.8.
+/// </summary>
+public sealed class AiQuotaRule
+{
+    public Guid Id { get; set; }
+    public string Role { get; set; } = "";
+    /// <summary>Any, Free or Pro.</summary>
+    public string Plan { get; set; } = "Any";
+    public string Feature { get; set; } = "";
+    /// <summary>Day or Month.</summary>
+    public string Period { get; set; } = "Day";
+    public int MaxRequests { get; set; }
+    public Guid UpdatedByUserId { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+}
+
+/// <summary>Who changed what in AI administration. Append-only (see OrbitIdentityContext). Never holds file contents or secrets.</summary>
+public sealed class AiAdminAuditEntry
+{
+    public Guid Id { get; set; }
+    public Guid AdminUserId { get; set; }
+    public string Action { get; set; } = "";
+    public string TargetKind { get; set; } = "";
+    public string TargetId { get; set; } = "";
+    public string? Detail { get; set; }
+    public DateTimeOffset At { get; set; }
+}
+
+internal static class AiAdminConfiguration
+{
+    private const string Schema = AiStorageConfiguration.Schema;
+    private const string CodeCollation = "Latin1_General_100_BIN2";
+
+    public static void Configure(ModelBuilder builder)
+    {
+        builder.Entity<AiCurriculumNode>(row =>
+        {
+            row.ToTable("CurriculumNodes", Schema, table =>
+            {
+                table.HasCheckConstraint("CK_CurriculumNodes_Kind", "[Kind] IN ('Grade', 'Subject', 'Unit', 'Lesson')");
+                // Only grades are roots; everything else hangs below another node. (Which kind may hang below which is checked by the service.)
+                table.HasCheckConstraint("CK_CurriculumNodes_Parent", "([Kind] = 'Grade' AND [ParentId] IS NULL) OR ([Kind] <> 'Grade' AND [ParentId] IS NOT NULL)");
+                table.HasCheckConstraint("CK_CurriculumNodes_Code_Nonblank", "LEN(LTRIM(RTRIM([Code]))) > 0");
+                table.HasCheckConstraint("CK_CurriculumNodes_Names_Nonblank", "LEN(LTRIM(RTRIM([NameAr]))) > 0 AND LEN(LTRIM(RTRIM([NameEn]))) > 0");
+            });
+            row.HasKey(x => x.Id);
+            row.Property(x => x.Id).HasDefaultValueSql("NEWSEQUENTIALID()");
+            row.HasIndex(x => new { x.ParentId, x.Code }).IsUnique();
+            row.Property(x => x.Kind).HasMaxLength(10).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.Code).HasMaxLength(40).IsUnicode(false);
+            row.Property(x => x.NameAr).HasMaxLength(160);
+            row.Property(x => x.NameEn).HasMaxLength(160);
+            row.Property(x => x.IsActive).HasDefaultValue(true);
+            row.Property(x => x.CreatedAt).HasColumnType("datetimeoffset(3)");
+            row.Property(x => x.UpdatedAt).HasColumnType("datetimeoffset(3)");
+            row.HasOne<AiCurriculumNode>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<AiIngestionJob>(row =>
+        {
+            row.ToTable("IngestionJobs", Schema, table =>
+            {
+                table.HasCheckConstraint("CK_IngestionJobs_Status", "[Status] IN ('Queued', 'Running', 'Succeeded', 'Failed')");
+                table.HasCheckConstraint("CK_IngestionJobs_FileSize", "[FileSizeBytes] >= 0");
+            });
+            row.HasKey(x => x.Id);
+            row.HasIndex(x => new { x.Status, x.CreatedAt });
+            row.HasIndex(x => new { x.SourceId, x.CreatedAt });
+            row.Property(x => x.SourceId).HasMaxLength(64).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.FileName).HasMaxLength(260);
+            row.Property(x => x.Status).HasMaxLength(10).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.Warnings).HasMaxLength(2000);
+            row.Property(x => x.ErrorMessage).HasMaxLength(1000);
+            row.Property(x => x.CreatedAt).HasColumnType("datetimeoffset(3)");
+            row.Property(x => x.StartedAt).HasColumnType("datetimeoffset(3)");
+            row.Property(x => x.FinishedAt).HasColumnType("datetimeoffset(3)");
+            row.HasOne<AiKnowledgeSource>().WithMany().HasForeignKey(x => x.SourceId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.RequestedByUserId).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<AiFeatureSwitch>(row =>
+        {
+            row.ToTable("FeatureSwitches", Schema, table => table.HasCheckConstraint("CK_FeatureSwitches_Feature",
+                "[Feature] IN ('Chatbot', 'StudentLearning', 'TeacherLessonStudio', 'SchoolWorkspace')"));
+            row.HasKey(x => x.Feature);
+            row.Property(x => x.Feature).HasMaxLength(24).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.UpdatedAt).HasColumnType("datetimeoffset(3)");
+            row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.UpdatedByUserId).OnDelete(DeleteBehavior.NoAction);
+            // Every feature exists from the start and starts switched OFF.
+            var created = new DateTimeOffset(2026, 12, 4, 0, 0, 0, TimeSpan.Zero);
+            row.HasData(
+                new AiFeatureSwitch { Feature = "Chatbot", IsEnabled = false, UpdatedAt = created },
+                new AiFeatureSwitch { Feature = "StudentLearning", IsEnabled = false, UpdatedAt = created },
+                new AiFeatureSwitch { Feature = "TeacherLessonStudio", IsEnabled = false, UpdatedAt = created },
+                new AiFeatureSwitch { Feature = "SchoolWorkspace", IsEnabled = false, UpdatedAt = created });
+        });
+
+        builder.Entity<AiQuotaRule>(row =>
+        {
+            row.ToTable("QuotaRules", Schema, table =>
+            {
+                table.HasCheckConstraint("CK_QuotaRules_Role", "[Role] IN ('Student', 'Teacher', 'SchoolAdmin', 'PlatformAdmin')");
+                table.HasCheckConstraint("CK_QuotaRules_Plan", "[Plan] IN ('Any', 'Free', 'Pro')");
+                table.HasCheckConstraint("CK_QuotaRules_Feature", "[Feature] IN ('Chatbot', 'StudentLearning', 'TeacherLessonStudio', 'SchoolWorkspace')");
+                table.HasCheckConstraint("CK_QuotaRules_Period", "[Period] IN ('Day', 'Month')");
+                table.HasCheckConstraint("CK_QuotaRules_MaxRequests", "[MaxRequests] BETWEEN 0 AND 1000000");
+            });
+            row.HasKey(x => x.Id);
+            row.Property(x => x.Id).HasDefaultValueSql("NEWSEQUENTIALID()");
+            row.HasIndex(x => new { x.Role, x.Plan, x.Feature, x.Period }).IsUnique();
+            row.Property(x => x.Role).HasMaxLength(16).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.Plan).HasMaxLength(8).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.Feature).HasMaxLength(24).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.Period).HasMaxLength(8).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.UpdatedAt).HasColumnType("datetimeoffset(3)");
+            row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.UpdatedByUserId).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<AiAdminAuditEntry>(row =>
+        {
+            row.ToTable("AdminAudit", Schema);
+            row.HasKey(x => x.Id);
+            row.Property(x => x.Id).HasDefaultValueSql("NEWSEQUENTIALID()");
+            row.HasIndex(x => x.At);
+            row.Property(x => x.Action).HasMaxLength(40).IsUnicode(false);
+            row.Property(x => x.TargetKind).HasMaxLength(24).IsUnicode(false);
+            row.Property(x => x.TargetId).HasMaxLength(64).IsUnicode(false);
+            row.Property(x => x.Detail).HasMaxLength(500);
+            row.Property(x => x.At).HasColumnType("datetimeoffset(3)");
+            row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.AdminUserId).OnDelete(DeleteBehavior.NoAction);
+        });
+    }
+}

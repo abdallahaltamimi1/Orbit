@@ -131,6 +131,7 @@
   <data name="Nav.AdminAuditHistory" xml:space="preserve"><value>سجل التدقيق الموحد</value></data>
   <data name="Nav.AdminReports" xml:space="preserve"><value>التحليلات والتقارير</value></data>
   <data name="Nav.AdminHealth" xml:space="preserve"><value>حالة النظام</value></data>
+  <data name="Nav.AdminAi" xml:space="preserve"><value>إدارة الذكاء الاصطناعي</value></data>
   <data name="Nav.AdminSettings" xml:space="preserve"><value>إعدادات الإدارة</value></data>
   <data name="Nav.AdminProfile" xml:space="preserve"><value>الحساب</value></data>
   <data name="Assignment.InvalidDecimal" xml:space="preserve"><value>أدخل درجة رقمية صالحة.</value></data>

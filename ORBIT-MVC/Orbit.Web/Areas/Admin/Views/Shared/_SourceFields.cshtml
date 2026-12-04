@@ -1,0 +1,23 @@
+@* The fields shared by "add source" and "edit source". The model gives the id prefix, the curriculum choices and (when editing) the source. *@
+@model Orbit.Web.Areas.Admin.Models.SourceFormFields
+@inject IHtmlLocalizer<AiAdminResource> L
+@{
+    var source = Model.Source;
+}
+<div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-title">@L["Sources.Name"]</label><input id="@(Model.IdPrefix)-title" class="o-input" name="title" maxlength="300" value="@source?.Title" required /></div>
+<div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-scope">@L["Sources.Scope"]</label>
+    <select id="@(Model.IdPrefix)-scope" class="o-select" name="scope" required disabled="@(source is not null)">
+        @foreach (var scope in new[] { "Curriculum", "TeacherOnly" }) { <option value="@scope" selected="@(source?.Scope == scope)">@L[$"Scope.{scope}"]</option> }
+    </select>
+    @if (source is not null) { <input type="hidden" name="scope" value="@source.Scope" /> }
+    <span class="o-hint">@L["Sources.ScopeHint"]</span></div>
+<div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-node">@L["Sources.Curriculum"]</label>
+    <select id="@(Model.IdPrefix)-node" class="o-select" name="curriculumNodeId" required>
+        @foreach (var choice in Model.Choices) { <option value="@choice.Id" selected="@(source?.CurriculumNodeId == choice.Id)">@choice.Path</option> }
+    </select></div>
+<div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-language">@L["Sources.Language"]</label>
+    <select id="@(Model.IdPrefix)-language" class="o-select" name="language" required>
+        <option value="ar" selected="@(source?.Language == "ar")">@L["Lang.ar"]</option><option value="en" selected="@(source?.Language == "en")">@L["Lang.en"]</option>
+    </select></div>
+<div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-publisher">@L["Sources.Publisher"]</label><input id="@(Model.IdPrefix)-publisher" class="o-input" name="publisher" maxlength="200" value="@source?.Publisher" /></div>
+<div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-edition">@L["Sources.Edition"]</label><input id="@(Model.IdPrefix)-edition" class="o-input" name="edition" maxlength="100" value="@source?.Edition" /></div>

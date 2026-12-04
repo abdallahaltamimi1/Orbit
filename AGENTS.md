@@ -67,3 +67,11 @@ After completing each phase or step, provide an explanation written for a beginn
 - Resource limits (concurrency, timeouts, prompt size, quotas) are enforced from the first step of any AI feature, not added at the end. Until real quotas exist, `ClosedAiQuotaPolicy` refuses every request.
 - Do not download AI models or add textbook content without explicit approval. Keep credentials out of configuration and Git.
 - Database-backed AI tests run only against an explicitly named isolated database and verify the server and catalog before writing (see `tests/AiIntegrationChecks`).
+
+### AI product decisions (owner direction, applied from Step 5.2.3)
+
+- Global curriculum and global knowledge sources are authorized by an ORBIT Admin. School administrators will manage and authorize their own school sources within granted permissions. Teachers manage private personal sources; publishing one into global knowledge needs admin authorization.
+- Every new document version needs fresh authorization before AI can use it. A version is stored as pending and becomes active only when an authorized person approves it with a licence note.
+- AI quotas are configurable by role, subscription and feature. Never invent final numerical limits; no rule means no access.
+- Users who belong to several schools will later choose an active school validated by the backend. Until that exists, ambiguity fails closed (no school-scoped sources).
+- The MVP keeps SQL Server for AI storage. Do not introduce another database technology without approval. Production hardware and capacity are release decisions.

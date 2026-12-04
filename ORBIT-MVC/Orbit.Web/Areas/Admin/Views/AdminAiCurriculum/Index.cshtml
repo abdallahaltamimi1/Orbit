@@ -1,0 +1,106 @@
+@* The global curriculum tree. Nodes are added and renamed in dialogs; they are deactivated, never deleted. *@
+@model Orbit.Web.Areas.Admin.Models.AiCurriculumPage
+@inject IHtmlLocalizer<AiAdminResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = L["Curriculum.Title"].Value;
+    var kinds = new[] { "Grade", "Subject", "Unit", "Lesson" };
+    // The kind a child needs: a Subject goes under a Grade, a Unit under a Subject, a Lesson under a Unit.
+    string? ChildKind(string kind) => kind switch { "Grade" => "Subject", "Subject" => "Unit", "Unit" => "Lesson", _ => null };
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Overview.Eyebrow"]</span>
+        <h1>@L["Curriculum.Title"]</h1>
+        <p class="o-lead">@L["Curriculum.Lead"]</p>
+    </div>
+    <button class="o-btn" type="button" data-o-open="#node-add" data-o-set-kind="Grade" data-o-set-parent="" data-o-set-parentname="@L["Curriculum.Root"].Value">@OrbitIcons.Svg("plus", "sm")@L["Curriculum.AddGrade"]</button>
+</div>
+<partial name="_AiTabs" model="@("curriculum")" />
+
+@if (Model.Rows.Count == 0)
+{
+    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("layers")</span><h3>@L["Curriculum.EmptyTitle"]</h3><p>@L["Curriculum.EmptyText"]</p></div>
+}
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <caption class="o-sr-only">@L["Curriculum.Title"]</caption>
+            <thead><tr><th scope="col">@L["Curriculum.Name"]</th><th scope="col">@L["Curriculum.Kind"]</th><th scope="col">@L["Curriculum.Code"]</th><th scope="col">@L["Curriculum.Order"]</th><th scope="col">@L["Curriculum.Status"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    var node = row.Node;
+                    var child = ChildKind(node.Kind);
+                    <tr>
+                        <td><span style="padding-inline-start:@(row.Depth * 1.5)rem"><bdi>@node.NameAr</bdi> <span class="o-muted">/</span> <bdi>@node.NameEn</bdi></span></td>
+                        <td>@L[$"Kind.{node.Kind}"]</td>
+                        <td dir="ltr"><bdi>@node.Code</bdi></td>
+                        <td class="o-num">@node.SortOrder</td>
+                        <td><span class="o-badge dot @(node.IsActive ? "success" : "")">@(node.IsActive ? L["Common.Active"] : L["Common.Inactive"])</span></td>
+                        <td class="actions"><span class="o-rowactions">
+                            @if (child is not null && node.IsActive)
+                            {
+                                <button class="o-btn soft sm" type="button" data-o-open="#node-add" data-o-set-kind="@child" data-o-set-parent="@node.Id" data-o-set-parentname="@row.PathEn">@L[$"Curriculum.Add{child}"]</button>
+                            }
+                            <button class="o-btn soft sm" type="button" data-o-open="#node-edit" data-o-set-id="@node.Id" data-o-set-namear="@node.NameAr" data-o-set-nameen="@node.NameEn" data-o-set-order="@node.SortOrder" data-o-set-path="@row.PathEn">@L["Common.Edit"]</button>
+                            <button class="o-btn soft sm" type="button" data-o-open="#node-active" data-o-set-id="@node.Id" data-o-set-active="@(node.IsActive ? "false" : "true")" data-o-set-path="@row.PathEn"
+                                data-o-set-action="@(node.IsActive ? L["Curriculum.Deactivate"].Value : L["Curriculum.Activate"].Value)">@(node.IsActive ? L["Curriculum.Deactivate"] : L["Curriculum.Activate"])</button>
+                        </span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<dialog id="node-add" class="o-modal" aria-labelledby="node-add-t">
+    <form method="post" action="/admin/ai/curriculum" data-o-async data-o-success="@L["Curriculum.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="kind" value="" data-o-field="kind" />
+        <input type="hidden" name="parentId" value="" data-o-field="parent" />
+        <div class="o-modal-h"><h2 id="node-add-t">@L["Curriculum.AddTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg">@L["Curriculum.Under"]: <b><bdi data-o-bind="parentname"></bdi></b></p>
+            <div class="o-field"><label class="o-label" for="node-add-code">@L["Curriculum.Code"]</label><input id="node-add-code" class="o-input" name="code" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" dir="ltr" required /><span class="o-hint">@L["Curriculum.CodeHint"]</span></div>
+            <div class="o-field"><label class="o-label" for="node-add-ar">@L["Curriculum.NameAr"]</label><input id="node-add-ar" class="o-input" name="nameAr" maxlength="160" dir="rtl" required /></div>
+            <div class="o-field"><label class="o-label" for="node-add-en">@L["Curriculum.NameEn"]</label><input id="node-add-en" class="o-input" name="nameEn" maxlength="160" dir="ltr" required /></div>
+            <div class="o-field"><label class="o-label" for="node-add-order">@L["Curriculum.Order"]</label><input id="node-add-order" class="o-input" type="number" name="sortOrder" min="0" max="9999" value="0" required /></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Common.Save"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="node-edit" class="o-modal" aria-labelledby="node-edit-t">
+    <form method="post" data-o-action="/admin/ai/curriculum/{id}" action="/admin/ai/curriculum" data-o-async data-o-success="@L["Curriculum.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="node-edit-t">@L["Curriculum.EditTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg"><b><bdi data-o-bind="path"></bdi></b></p>
+            <div class="o-field"><label class="o-label" for="node-edit-ar">@L["Curriculum.NameAr"]</label><input id="node-edit-ar" class="o-input" name="nameAr" maxlength="160" dir="rtl" required data-o-field="namear" /></div>
+            <div class="o-field"><label class="o-label" for="node-edit-en">@L["Curriculum.NameEn"]</label><input id="node-edit-en" class="o-input" name="nameEn" maxlength="160" dir="ltr" required data-o-field="nameen" /></div>
+            <div class="o-field"><label class="o-label" for="node-edit-order">@L["Curriculum.Order"]</label><input id="node-edit-order" class="o-input" type="number" name="sortOrder" min="0" max="9999" required data-o-field="order" /></div>
+            <p class="o-muted o-small">@L["Curriculum.CodeFixed"]</p>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Common.Save"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="node-active" class="o-modal" aria-labelledby="node-active-t">
+    <form method="post" data-o-action="/admin/ai/curriculum/{id}/active" action="/admin/ai/curriculum" data-o-async data-o-success="@L["Curriculum.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="active" value="" data-o-field="active" />
+        <div class="o-modal-h"><h2 id="node-active-t">@L["Curriculum.ActiveTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg"><b><bdi data-o-bind="path"></bdi></b>: <span data-o-bind="action"></span></p>
+            <p class="o-muted o-small">@L["Curriculum.ActiveNote"]</p>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Common.Confirm"]</button></div>
+    </form>
+</dialog>

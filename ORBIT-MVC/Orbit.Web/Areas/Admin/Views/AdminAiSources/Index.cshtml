@@ -1,0 +1,75 @@
+@* Global knowledge sources and the ingestion queue. A new source starts Unverified: AI cannot use it until a version is approved. *@
+@model Orbit.Web.Areas.Admin.Models.AiSourcesPage
+@inject IHtmlLocalizer<AiAdminResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = L["Sources.Title"].Value;
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Overview.Eyebrow"]</span>
+        <h1>@L["Sources.Title"]</h1>
+        <p class="o-lead">@L["Sources.Lead"]</p>
+    </div>
+    @if (Model.Choices.Count > 0) { <button class="o-btn" type="button" data-o-open="#source-add">@OrbitIcons.Svg("upload", "sm")@L["Sources.Add"]</button> }
+</div>
+<partial name="_AiTabs" model="@("sources")" />
+
+@if (Model.Choices.Count == 0)
+{
+    <div class="o-alert warning" role="status">@OrbitIcons.Svg("info", "sm")<span>@L["Sources.NeedCurriculum"] <a class="o-link" href="/admin/ai/curriculum">@L["Tabs.Curriculum"]</a></span></div>
+}
+
+@if (Model.Sources.Count == 0)
+{
+    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("book")</span><h3>@L["Sources.EmptyTitle"]</h3><p>@L["Sources.EmptyText"]</p></div>
+}
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <caption class="o-sr-only">@L["Sources.Title"]</caption>
+            <thead><tr><th scope="col">@L["Sources.Name"]</th><th scope="col">@L["Sources.Scope"]</th><th scope="col">@L["Sources.Curriculum"]</th><th scope="col">@L["Sources.Authorization"]</th><th scope="col">@L["Sources.ActiveVersion"]</th><th scope="col">@L["Sources.Pending"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Sources)
+                {
+                    var authorized = row.Source.Authorization == "Authorized";
+                    <tr>
+                        <td><a class="o-link" href="/admin/ai/sources/@row.Source.Id"><bdi>@row.Source.Title</bdi></a></td>
+                        <td>@L[$"Scope.{row.Source.Scope}"]</td>
+                        <td><bdi>@row.CurriculumPath</bdi></td>
+                        <td><span class="o-badge dot @(authorized ? "success" : "warning")">@(authorized ? L["Auth.Authorized"] : L["Auth.Unverified"])</span></td>
+                        <td class="o-num">@(row.ActiveVersion is { } v ? $"v{v}" : "—")</td>
+                        <td>@if (row.PendingVersions > 0) { <span class="o-badge warning">@row.PendingVersions</span> } else { <span class="o-muted">—</span> }</td>
+                        <td class="actions"><a class="o-btn soft sm" href="/admin/ai/sources/@row.Source.Id">@L["Common.Open"]</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<section class="o-card" aria-labelledby="jobs-h">
+    <div class="o-card-h"><h2 id="jobs-h">@L["Jobs.Title"]</h2><a class="o-btn soft sm" href="/admin/ai/sources">@OrbitIcons.Svg("refresh", "sm")@L["Jobs.Refresh"]</a></div>
+    <partial name="_Jobs" model="Model.Jobs" />
+</section>
+
+@if (Model.Choices.Count > 0)
+{
+    <dialog id="source-add" class="o-modal" aria-labelledby="source-add-t">
+        <form method="post" action="/admin/ai/sources" enctype="multipart/form-data" data-o-async data-o-success="@L["Sources.Created"].Value">
+            @Html.AntiForgeryToken()
+            <div class="o-modal-h"><h2 id="source-add-t">@L["Sources.Add"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <partial name="_SourceFields" model="@(new Orbit.Web.Areas.Admin.Models.SourceFormFields("source-add", Model.Choices, null))" />
+                <div class="o-field"><label class="o-label" for="source-add-file">@L["Sources.File"]</label><input id="source-add-file" class="o-input" type="file" name="file" accept=".pdf,.txt" required />
+                    <span class="o-hint">@string.Format(L["Sources.FileHint"].Value, Model.MaxUploadBytes / (1024 * 1024))</span></div>
+                <p class="o-muted o-small">@L["Sources.PendingNote"]</p>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Sources.Upload"]</button></div>
+        </form>
+    </dialog>
+}

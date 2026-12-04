@@ -1,0 +1,157 @@
+@* Admin AI overview: deployment settings (read-only), feature switches, model-service health, usage and recent changes. *@
+@model Orbit.Web.Areas.Admin.Models.AiOverviewPage
+@using Orbit.Web.Ai.Admin
+@inject IHtmlLocalizer<AiAdminResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = S["Nav.AdminAi"].Value;
+    var config = Model.Config;
+    var usage = Model.Usage;
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Overview.Eyebrow"]</span>
+        <h1>@S["Nav.AdminAi"]</h1>
+        <p class="o-lead">@L["Overview.Lead"]</p>
+    </div>
+</div>
+<partial name="_AiTabs" model="@("overview")" />
+
+@if (!config.MasterEnabled)
+{
+    <div class="o-alert warning" role="status">@OrbitIcons.Svg("info", "sm")<span>@L["Overview.MasterOff"]</span></div>
+}
+
+<div class="o-grid">
+    <section class="o-card o-c-6" aria-labelledby="cfg-h">
+        <div class="o-card-h"><h2 id="cfg-h">@L["Config.Title"]</h2></div>
+        <dl class="o-def">
+            <dt>@L["Config.Master"]</dt><dd><span class="o-badge dot @(config.MasterEnabled ? "success" : "")">@(config.MasterEnabled ? L["Common.On"] : L["Common.Off"])</span></dd>
+            <dt>@L["Config.Endpoint"]</dt><dd dir="ltr"><bdi>@config.Endpoint</bdi></dd>
+            <dt>@L["Config.ChatModel"]</dt><dd dir="ltr"><bdi>@config.ChatModel</bdi></dd>
+            <dt>@L["Config.EmbeddingModel"]</dt><dd dir="ltr"><bdi>@(string.IsNullOrEmpty(config.EmbeddingModel) ? "—" : config.EmbeddingModel)</bdi></dd>
+            <dt>@L["Config.Concurrency"]</dt><dd class="o-num">@config.MaxConcurrentRequests</dd>
+            <dt>@L["Config.Timeout"]</dt><dd class="o-num">@config.ChatTimeoutSeconds</dd>
+            <dt>@L["Config.MaxOutput"]</dt><dd class="o-num">@config.MaxOutputTokens</dd>
+            <dt>@L["Config.MaxUpload"]</dt><dd class="o-num">@(config.MaxUploadBytes / (1024 * 1024)) MB</dd>
+            <dt>@L["Config.MaxJobs"]</dt><dd class="o-num">@config.MaxOpenJobs</dd>
+        </dl>
+        <p class="o-muted o-small o-top">@L["Config.Note"]</p>
+    </section>
+
+    <section class="o-card o-c-6" aria-labelledby="health-h">
+        <div class="o-card-h"><h2 id="health-h">@L["Health.Title"]</h2>
+            <a class="o-btn soft sm" href="/admin/ai?check=true">@OrbitIcons.Svg("refresh", "sm")@L["Health.Check"]</a></div>
+        @if (Model.Health is null)
+        {
+            <p class="o-muted">@L["Health.NotChecked"]</p>
+        }
+        else
+        {
+            var h = Model.Health;
+            <dl class="o-def">
+                <dt>@L["Health.Service"]</dt><dd><span class="o-badge dot @(h.Reachable ? "success" : "danger")">@(h.Reachable ? L["Health.Reachable"] : L["Health.Unreachable"])</span></dd>
+                @if (h.Version is not null) { <dt>@L["Health.Version"]</dt><dd dir="ltr"><bdi>@h.Version</bdi></dd> }
+                <dt>@L["Config.ChatModel"]</dt><dd><span class="o-badge dot @(h.ChatModelInstalled ? "success" : "danger")">@(h.ChatModelInstalled ? L["Health.Installed"] : L["Health.Missing"])</span></dd>
+                @if (h.EmbeddingModelInstalled is { } embedding) { <dt>@L["Config.EmbeddingModel"]</dt><dd><span class="o-badge dot @(embedding ? "success" : "danger")">@(embedding ? L["Health.Installed"] : L["Health.Missing"])</span></dd> }
+                <dt>@L["Health.ModelCount"]</dt><dd class="o-num">@h.InstalledModelCount</dd>
+            </dl>
+            @if (!string.IsNullOrEmpty(h.Error)) { <p class="o-muted o-small o-top" dir="auto"><bdi>@h.Error</bdi></p> }
+            <p class="o-muted o-small o-top">@L["Health.CheckedAt"]: <time datetime="@h.CheckedAt.UtcDateTime.ToString("O")">@h.CheckedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss") UTC</time></p>
+        }
+    </section>
+</div>
+
+<section class="o-card" aria-labelledby="features-h">
+    <div class="o-card-h"><h2 id="features-h">@L["Features.Title"]</h2></div>
+    <p class="o-muted o-small">@L["Features.Lead"]</p>
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <caption class="o-sr-only">@L["Features.Title"]</caption>
+            <thead><tr><th scope="col">@L["Features.Col"]</th><th scope="col">@L["Features.Switch"]</th><th scope="col">@L["Features.Effective"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Features)
+                {
+                    var name = L[$"Feature.{row.Feature}"].Value;
+                    <tr>
+                        <td><b>@name</b><br /><span class="o-muted o-small">@L[$"Feature.{row.Feature}.Hint"]</span></td>
+                        <td><span class="o-badge dot @(row.IsEnabled ? "success" : "")">@(row.IsEnabled ? L["Common.On"] : L["Common.Off"])</span></td>
+                        <td><span class="o-badge dot @(row.IsEffectivelyOn ? "success" : "")">@(row.IsEffectivelyOn ? L["Features.Available"] : L["Features.Unavailable"])</span></td>
+                        <td class="actions"><button class="o-btn soft sm" type="button" data-o-open="#feature-dialog" data-o-set-feature="@row.Feature"
+                            data-o-set-name="@name" data-o-set-enabled="@(row.IsEnabled ? "false" : "true")" data-o-set-action="@(row.IsEnabled ? L["Features.TurnOff"].Value : L["Features.TurnOn"].Value)">@(row.IsEnabled ? L["Features.TurnOff"] : L["Features.TurnOn"])</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="o-card" aria-labelledby="usage-h">
+    <div class="o-card-h"><h2 id="usage-h">@L["Usage.Title"]</h2></div>
+    <p class="o-muted o-small">@string.Format(L["Usage.Lead"].Value, usage.Days)</p>
+    <div class="o-grid">
+        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.Total</span><span class="o-kpi-l">@L["Usage.Total"]</span></span></div>
+        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.Failures</span><span class="o-kpi-l">@L["Usage.Failures"]</span></span></div>
+        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.AverageMilliseconds</span><span class="o-kpi-l">@L["Usage.Average"]</span></span></div>
+    </div>
+    @if (usage.Total == 0)
+    {
+        <p class="o-muted o-top">@L["Usage.Empty"]</p>
+    }
+    else
+    {
+        <div class="o-grid o-top">
+            @foreach (var (title, rows) in new[] { (L["Usage.ByRole"].Value, usage.ByRole), (L["Usage.ByTask"].Value, usage.ByTask), (L["Usage.ByStatus"].Value, usage.ByStatus) })
+            {
+                <div class="o-c-4">
+                    <h3>@title</h3>
+                    <ul class="o-list">@foreach (var row in rows) { <li><bdi>@row.Name</bdi> <span class="o-num">@row.Count</span></li> }</ul>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<section class="o-card" aria-labelledby="audit-h">
+    <div class="o-card-h"><h2 id="audit-h">@L["Audit.Title"]</h2></div>
+    @if (Model.Audit.Count == 0)
+    {
+        <p class="o-muted">@L["Audit.Empty"]</p>
+    }
+    else
+    {
+        <div class="o-tablewrap">
+            <table class="o-table">
+                <caption class="o-sr-only">@L["Audit.Title"]</caption>
+                <thead><tr><th scope="col">@L["Audit.Time"]</th><th scope="col">@L["Audit.Admin"]</th><th scope="col">@L["Audit.Action"]</th><th scope="col">@L["Audit.Detail"]</th></tr></thead>
+                <tbody>
+                    @foreach (var row in Model.Audit)
+                    {
+                        <tr>
+                            <td class="o-num o-nowrap"><time datetime="@row.At.UtcDateTime.ToString("O")">@row.At.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time></td>
+                            <td><bdi>@row.AdminName</bdi></td>
+                            <td>@row.Action <span class="o-muted o-small">(@row.TargetKind)</span></td>
+                            <td dir="auto"><bdi>@row.Detail</bdi></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<dialog id="feature-dialog" class="o-modal" aria-labelledby="feature-dialog-t">
+    <form method="post" data-o-action="/admin/ai/features/{feature}" action="/admin/ai" data-o-async data-o-success="@L["Features.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="enabled" value="" data-o-field="enabled" />
+        <div class="o-modal-h"><h2 id="feature-dialog-t">@L["Features.DialogTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg"><b><bdi data-o-bind="name"></bdi></b>: <span data-o-bind="action"></span></p>
+            <p class="o-muted o-small">@L["Features.DialogNote"]</p>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Features.Confirm"]</button></div>
+    </form>
+</dialog>

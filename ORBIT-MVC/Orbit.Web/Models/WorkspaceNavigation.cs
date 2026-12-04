@@ -139,7 +139,8 @@ public static class WorkspaceNavigation
             new("/admin/school-reviews", "Nav.AdminSchoolReviews", "school", "^/admin/school-reviews"),
             new("/admin/schools", "Nav.AdminSchools", "school", "^/admin/schools"),
             new("/admin/users", "Nav.AdminUsers", "users", "^/admin/users"),
-            new("/admin/subscriptions", "Nav.AdminSubscriptions", "card", "^/admin/subscriptions", "^/admin/subscription-actions")
+            new("/admin/subscriptions", "Nav.AdminSubscriptions", "card", "^/admin/subscriptions", "^/admin/subscription-actions"),
+            new("/admin/ai", "Nav.AdminAi", "layers", "^/admin/ai")
         ]),
         new("NavGroup.TrustSafety",
         [

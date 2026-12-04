@@ -90,6 +90,16 @@ internal static class StoreChecks
         Verify.That((await store.ListVersionsAsync("physics")).Count == 2, "retiring deletes nothing: the versions remain for audit");
         Verify.That(await store.GetRevisionAsync() > revisionBeforeRetire, "retiring moves the revision counter");
 
+        Verify.Section("Store: a new version is pending and needs fresh authorization");
+        await w.ResetAiTablesAsync();
+        await IngestAsync(w, w.Admin, Source("fresh-auth"), "نص أول عن القياس والوحدات الدولية والكميات الأساسية في الفيزياء.");
+        await store.AddVersionAsync(Source("fresh-auth"), new SourceVersion { ContentHash = "second" }, [Chunk(0, "نص ثان مختلف تماما عن الضوء والمرايا")]);
+        var freshVersions = await ReadVersionsAsync(w, "fresh-auth");
+        Verify.That(freshVersions[1] is { Number: 2, IsActive: false, ApprovalStatus: "Pending" }, "the new version is stored as Pending and inactive");
+        var stillServed = await store.GetReadableChunksAsync(new RetrievalFilter(w.Student), false);
+        Verify.That(stillServed.Count > 0 && stillServed.All(c => c.Chunk.Version == 1),
+            "until it is approved, users keep getting the previously approved version");
+
         Verify.Section("Store: tenant isolation and source authorization cannot be changed through a new version");
         await w.ResetAiTablesAsync();
         await IngestAsync(w, w.SchoolManager, Source("school-a-doc", SourceScope.School, ownerSchool: w.SchoolA), PhysicsText);
@@ -112,6 +122,7 @@ internal static class StoreChecks
         await w.ResetAiTablesAsync();
         float[] vector = [0.25f, -1.5f, 3.125f, 0f];
         await store.AddVersionAsync(Source("vectors"), new SourceVersion { ContentHash = "v" }, [Chunk(0, "نص مع متجه", vector)]);
+        await ActivateAsync(w, "vectors", 1);
         var withVectors = await store.GetReadableChunksAsync(new RetrievalFilter(w.Student), includeEmbeddings: true);
         var withoutVectors = await store.GetReadableChunksAsync(new RetrievalFilter(w.Student), includeEmbeddings: false);
         Verify.That(withVectors.Single().Chunk.Embedding!.SequenceEqual(vector), "an embedding survives the round trip unchanged");
@@ -127,32 +138,37 @@ internal static class StoreChecks
 
         Verify.Section("Database rules that hold even if application code is wrong");
         await w.ResetAiTablesAsync();
-        await Verify.ThrowsAsync<SqlException>(() => ExecuteAsync(w, """
-            INSERT ai.KnowledgeSources (Id, Title, Subject, GradeLevel, Language, Scope, Authorization, IsRetired, CreatedAt, UpdatedAt)
+        await RefusedByRuleAsync(w, """
+            INSERT ai.KnowledgeSources (Id, Title, Subject, GradeLevel, Language, Scope, [Authorization], IsRetired, CreatedAt, UpdatedAt)
             VALUES ('no-licence', 'T', 'S', '9', 'ar', 'Curriculum', 'Authorized', 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET())
-            """), "'Authorized' without a licence note is refused");
-        await Verify.ThrowsAsync<SqlException>(() => ExecuteAsync(w, """
-            INSERT ai.KnowledgeSources (Id, Title, Subject, GradeLevel, Language, Scope, Authorization, IsRetired, CreatedAt, UpdatedAt)
+            """, "'Authorized' without a licence note is refused");
+        await RefusedByRuleAsync(w, """
+            INSERT ai.KnowledgeSources (Id, Title, Subject, GradeLevel, Language, Scope, [Authorization], IsRetired, CreatedAt, UpdatedAt)
             VALUES ('no-owner', 'T', 'S', '9', 'ar', 'School', 'Unverified', 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET())
-            """), "a School-scope source without an owner school is refused");
-        await Verify.ThrowsAsync<SqlException>(() => ExecuteAsync(w, $"""
-            INSERT ai.KnowledgeSources (Id, Title, Subject, GradeLevel, Language, Scope, OwnerSchoolId, Authorization, IsRetired, CreatedAt, UpdatedAt)
+            """, "a School-scope source without an owner school is refused");
+        await RefusedByRuleAsync(w, $"""
+            INSERT ai.KnowledgeSources (Id, Title, Subject, GradeLevel, Language, Scope, OwnerSchoolId, [Authorization], IsRetired, CreatedAt, UpdatedAt)
             VALUES ('ghost-school', 'T', 'S', '9', 'ar', 'School', '{Guid.NewGuid()}', 'Unverified', 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET())
-            """), "a source owned by a school that does not exist is refused");
-        await Verify.ThrowsAsync<SqlException>(() => ExecuteAsync(w, """
-            INSERT ai.KnowledgeSources (Id, Title, Subject, GradeLevel, Language, Scope, Authorization, IsRetired, CreatedAt, UpdatedAt)
+            """, "a source owned by a school that does not exist is refused");
+        await RefusedByRuleAsync(w, """
+            INSERT ai.KnowledgeSources (Id, Title, Subject, GradeLevel, Language, Scope, [Authorization], IsRetired, CreatedAt, UpdatedAt)
             VALUES ('bad-scope', 'T', 'S', '9', 'ar', 'Everyone', 'Unverified', 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET())
-            """), "an unknown scope value is refused");
+            """, "an unknown scope value is refused");
         await store.AddVersionAsync(Source("two-active"), new SourceVersion { ContentHash = "a" }, [Chunk(0, "نص")]);
-        await Verify.ThrowsAsync<SqlException>(() => ExecuteAsync(w, """
-            INSERT ai.SourceVersions (SourceId, Number, ContentHash, IngestedAt, IsActive, PageCount)
-            VALUES ('two-active', 2, 'b', SYSDATETIMEOFFSET(), 1, 1)
-            """), "a second active version of the same source is refused");
-        await Verify.ThrowsAsync<SqlException>(() => ExecuteAsync(w, """
+        await ActivateAsync(w, "two-active", 1);
+        await RefusedByRuleAsync(w, """
+            INSERT ai.SourceVersions (SourceId, Number, ContentHash, IngestedAt, IsActive, PageCount, ApprovalStatus, ReviewedAt)
+            VALUES ('two-active', 2, 'b', SYSDATETIMEOFFSET(), 1, 1, 'Approved', SYSDATETIMEOFFSET())
+            """, "a second active version of the same source is refused");
+        await RefusedByRuleAsync(w, """
+            INSERT ai.SourceVersions (SourceId, Number, ContentHash, IngestedAt, IsActive, PageCount, ApprovalStatus)
+            VALUES ('two-active', 3, 'c', SYSDATETIMEOFFSET(), 1, 1, 'Pending')
+            """, "a version that is still pending can never be active");
+        await RefusedByRuleAsync(w, """
             INSERT ai.KnowledgeChunks (Id, SourceId, Version, Ordinal, PageStart, PageEnd, Text)
             VALUES ('orphan', 'two-active', 99, 0, 1, 1, N'text')
-            """), "a chunk of a version that does not exist is refused");
-        await Verify.ThrowsAsync<SqlException>(() => ExecuteAsync(w, "INSERT ai.StoreRevision (Id, Revision) VALUES (2, 0)"),
+            """, "a chunk of a version that does not exist is refused");
+        await RefusedByRuleAsync(w, "INSERT ai.StoreRevision (Id, Revision) VALUES (2, 0)",
             "the revision table can only ever hold its single row");
         await Verify.ThrowsAsync<ArgumentException>(
             () => store.AddVersionAsync(Source("long-" + new string('x', 70)), new SourceVersion { ContentHash = "x" }, [Chunk(0, "نص")]),
@@ -196,14 +212,58 @@ internal static class StoreChecks
     private static Chunk Chunk(int ordinal, string text, float[]? embedding = null) =>
         new() { Ordinal = ordinal, PageStart = 1, PageEnd = 1, Text = text, Embedding = embedding };
 
-    private static Task<IngestionResult> IngestAsync(TestWorld w, AiPrincipal actor, KnowledgeSource source, string text) =>
-        w.Services.GetRequiredService<IngestionService>()
+    /// <summary>
+    /// Ingests text and then plays the role of the approval step (the admin service does this in production, for global
+    /// sources). The store alone always leaves a new version Pending; these checks need it served, so they approve it here.
+    /// </summary>
+    private static async Task<IngestionResult> IngestAsync(TestWorld w, AiPrincipal actor, KnowledgeSource source, string text)
+    {
+        var result = await w.Services.GetRequiredService<IngestionService>()
             .IngestAsync(actor, source, new MemoryStream(Encoding.UTF8.GetBytes(text)), source.Id + ".txt");
+        if (!result.Unchanged) await ActivateAsync(w, source.Id, result.Version.Number);
+        return result;
+    }
+
+    /// <summary>Test shortcut for "an administrator approved this version": switches the old active version off and this one on.</summary>
+    internal static async Task ActivateAsync(TestWorld w, string sourceId, int versionNumber)
+    {
+        await ExecuteAsync(w, $"""
+            UPDATE ai.SourceVersions SET IsActive = 0 WHERE SourceId = '{sourceId}';
+            UPDATE ai.SourceVersions SET IsActive = 1, ApprovalStatus = 'Approved', ReviewedAt = SYSDATETIMEOFFSET()
+            WHERE SourceId = '{sourceId}' AND Number = {versionNumber};
+            """);
+    }
+
+    private static async Task<List<AiSourceVersion>> ReadVersionsAsync(TestWorld w, string sourceId)
+    {
+        await using var scope = w.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
+        return await db.Set<AiSourceVersion>().AsNoTracking().Where(x => x.SourceId == sourceId).OrderBy(x => x.Number).ToListAsync();
+    }
 
     private static async Task<int> CountAsync(IKnowledgeStore store, AiPrincipal who) =>
         (await store.GetReadableChunksAsync(new RetrievalFilter(who), false)).Count;
 
-    private static async Task ExecuteAsync(TestWorld w, string sql)
+    /// <summary>
+    /// Passes only when SQL Server refuses the statement because of a database RULE (constraint, unique index, foreign key).
+    /// A typing mistake in the SQL ("Incorrect syntax ...") must not count as a pass, so the message is checked too.
+    /// </summary>
+    private static async Task RefusedByRuleAsync(TestWorld w, string sql, string description)
+    {
+        try
+        {
+            await ExecuteAsync(w, sql);
+            Verify.That(false, description + " (the statement was accepted!)");
+        }
+        catch (SqlException ex)
+        {
+            var isRule = ex.Message.Contains("constraint", StringComparison.OrdinalIgnoreCase) ||
+                         ex.Message.Contains("unique index", StringComparison.OrdinalIgnoreCase);
+            Verify.That(isRule, isRule ? description : description + " (not a database rule: " + ex.Message + ")");
+        }
+    }
+
+    internal static async Task ExecuteAsync(TestWorld w, string sql)
     {
         await using var scope = w.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
