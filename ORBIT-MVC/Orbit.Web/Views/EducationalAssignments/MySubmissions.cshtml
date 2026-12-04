@@ -1,22 +1,25 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @model List<EducationalAssignmentsController.MySubmission>
 @{
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "تسليماتي";
+    ViewData["Title"] = T["Assignment.MySubmissions"].Value;
     var root = $"/school-channels/{ViewData["ChannelId"]}/assignments";
 }
-<p><a href="@root">الواجبات</a></p>
-<h1>تسليماتي</h1>
+<p><a href="@root">@T["Assignment.Title"]</a></p>
+<h1>@T["Assignment.MySubmissions"]</h1>
 @if (Model.Count == 0)
 {
-    <p>لا توجد تسليمات متاحة في هذه القناة.</p>
+    <p>@T["Assignment.NoneMine"]</p>
 }
 <ul class="grid">
     @foreach (var item in Model)
     {
         <li class="card" style="overflow-wrap:anywhere">
             <h2><a href="@root/@item.AssignmentId/submission">@item.Title</a></h2>
-            <p>@(item.Late ? "متأخر" : "في الموعد") · <time datetime="@item.SubmittedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.SubmittedAt).Replace('T', ' ')</time> · توقيت عمّان</p>
+            <p>@T[item.Late ? "Review.Late" : "Review.OnTime"] · <time datetime="@item.SubmittedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.SubmittedAt).Replace('T', ' ')</time> · @T["Review.Amman"]</p>
         </li>
     }
 </ul>

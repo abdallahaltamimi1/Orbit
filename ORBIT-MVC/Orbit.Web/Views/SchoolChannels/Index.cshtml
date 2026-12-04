@@ -1,56 +1,51 @@
 @model Orbit.Web.Controllers.SchoolChannelsController.ChannelList
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @{
     Layout = "_ChannelLayout";
-    ViewData["Title"] = "القنوات التعليمية";
+    ViewData["Title"] = T["Channel.Title"].Value;
     var dashboard = Model.Manager ? "/school-management/school-management.html" :
         Model.Teacher ? "/teacher-dashboard/teacher-dashboard.html" : "/student-dashboard/student-dashboard.html";
 }
-<p><a href="@dashboard">العودة إلى لوحة التحكم</a></p>
-<h1>القنوات التعليمية</h1>
-<p><a class="btn soft" href="/channel-workspace">القنوات المستقلة والانضمام برمز</a></p>
-@if (Model.Teacher)
-{
-    @foreach (var school in Model.Assignments.Select(item => (item.SchoolId, item.School))
-        .Concat(Model.Scopes.Select(item => (item.SchoolId, item.School))).Distinct())
-    {
-        <p><a href="/schools/@school.SchoolId/academic-monitoring">المتابعة الأكاديمية · @school.School</a></p>
-    }
-}
+<p><a href="@dashboard">@T["Channel.Back"]</a></p>
+<h1>@T["Channel.Title"]</h1>
+<p><a class="btn soft" href="/channel-workspace">@T["Channel.Independent"]</a></p>
 <form method="get" action="/school-channels">
     @if (Model.SchoolId.HasValue) { <input type="hidden" name="schoolId" value="@Model.SchoolId" /> }
-    <label>السنة الدراسية
+    <label>@T["Channel.Year"]
         <select name="yearId">
-            <option value="">جميع السنوات</option>
+            <option value="">@T["Channel.AllYears"]</option>
             @foreach (var scope in Model.Scopes.Where(scope => !Model.SchoolId.HasValue || scope.SchoolId == Model.SchoolId))
             {
                 <option value="@scope.YearId" selected="@(scope.YearId == Model.YearId)">@scope.School · @scope.Year</option>
             }
         </select>
     </label>
-    <label>البحث <input name="search" maxlength="160" value="@Model.Search" /></label>
-    <button class="btn soft">تصفية</button>
+    <label>@T["Channel.Search"] <input name="search" maxlength="160" value="@Model.Search" /></label>
+    <button class="btn soft">@T["Channel.Filter"]</button>
 </form>
 @if (Model.Teacher && Model.Assignments.Count > 0)
 {
     <details class="card">
-        <summary>إنشاء قناة مدرسية</summary>
+        <summary>@T["Channel.Create"]</summary>
         <form method="post" action="/school-channels/create">
             @Html.AntiForgeryToken()
-            <p><label>اسم القناة <input name="Name" maxlength="160" required /></label></p>
-            <p><label>الوصف <textarea name="Description" maxlength="4000"></textarea></label></p>
+            <p><label>@T["Channel.Name"] <input name="Name" maxlength="160" required /></label></p>
+            <p><label>@T["Channel.Description"] <textarea name="Description" maxlength="4000"></textarea></label></p>
             <fieldset>
-                <legend>اختر الشعب لمادة واحدة في المدرسة والسنة نفسها</legend>
+                <legend>@T["Channel.Targets"]</legend>
                 @foreach (var assignment in Model.Assignments)
                 {
                     <p><label><input name="assignmentIds" type="checkbox" value="@assignment.Id" />
                         @assignment.School · @assignment.AcademicYear · @assignment.Subject · @assignment.Grade · @assignment.Section</label></p>
                 }
             </fieldset>
-            <button class="btn">إنشاء القناة</button>
+            <button class="btn">@T["Channel.CreateAction"]</button>
         </form>
     </details>
 }
-@if (Model.Channels.Count == 0) { <p>لا توجد قنوات مطابقة.</p> }
+@if (Model.Channels.Count == 0) { <p>@T["Channel.None"]</p> }
 <div class="grid">
     @foreach (var channel in Model.Channels)
     {
@@ -58,7 +53,7 @@
             <h2><a href="/school-channels/@channel.Id">@channel.Name</a></h2>
             <p>@channel.School · @channel.Year · @channel.Subject</p>
             <p>@channel.Owner</p>
-            @if (channel.YearStatus == "Archived" || channel.Status == "Archived") { <small>مؤرشفة · للقراءة فقط</small> }
+            @if (channel.YearStatus == "Archived" || channel.Status == "Archived") { <small>@T["Channel.Archived"]</small> }
         </article>
     }
 </div>

@@ -1,11 +1,14 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @model EducationalAssignmentsController.SubmissionReviewPage
 @{
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "عرض تسليم الطالب";
+    ViewData["Title"] = T["Review.Student"].Value;
     var root = $"/school-channels/{Model.ChannelId}/assignments/{Model.Submission.AssignmentId}/submissions";
 }
-<p><a href="@root">تسليمات الطلاب</a></p>
+<p><a href="@root">@T["Review.Submissions"]</a></p>
 <h1 style="overflow-wrap:anywhere">@Model.Name</h1>
 @await Html.PartialAsync("~/Views/EducationalAssignments/_SubmissionReceipt.cshtml", (Model.Submission, Model.Attachments, $"{root}/{Model.Submission.Id}"))
 

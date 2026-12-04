@@ -1,8 +1,11 @@
 @model Orbit.Web.Controllers.ChannelWorkspaceController.JoinPageModel
-@{ Layout = "../SchoolChannels/_ChannelLayout"; ViewData["Title"] = "الانضمام إلى قناة"; }
-<p><a href="/channel-workspace">القنوات التعليمية</a></p>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{ Layout = "../SchoolChannels/_ChannelLayout"; ViewData["Title"] = T["Channel.Join"].Value; }
+<p><a href="/channel-workspace">@T["Channel.Title"]</a></p>
 <form class="card" method="post" action="/channel-workspace/@Model.Id/join">
-    @Html.AntiForgeryToken()<h1>الانضمام إلى @Model.Name</h1>
-    @if (Model.Private) { <p><label>كود الدعوة <input name="code" maxlength="19" autocomplete="off" required /></label></p> }
-    <button class="btn">انضمام</button>
+    @Html.AntiForgeryToken()<h1>@T["Channel.JoinNamed", Model.Name]</h1>
+    @if (Model.Private) { <p><label>@T["Channel.JoinCode"] <input name="code" maxlength="19" autocomplete="off" required /></label></p> }
+    <button class="btn">@T["Channel.Join"]</button>
 </form>

@@ -1,25 +1,28 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @model EducationalAssignmentsController.SubmissionRoster
 @{
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "تسليمات الطلاب";
+    ViewData["Title"] = T["Review.Submissions"].Value;
     var assignment = Model.Assignment;
     var root = $"/school-channels/{assignment.ChannelId}/assignments/{assignment.Id}";
 }
-<p><a href="@root">العودة إلى الواجب</a></p>
-<h1>تسليمات الطلاب</h1>
+<p><a href="@root">@T["Review.Back"]</a></p>
+<h1>@T["Review.Submissions"]</h1>
 <h2>@assignment.Title</h2>
 @if (Model.Items.Count == 0)
 {
-    <p>لا توجد تسليمات لهذا الواجب.</p>
+    <p>@T["Review.None"]</p>
 }
 <ul class="grid">
     @foreach (var item in Model.Items)
     {
         <li class="card" style="overflow-wrap:anywhere">
             <h3><a href="@root/submissions/@item.Id">@item.Name</a></h3>
-            <p>@(item.Late ? "متأخر" : "في الموعد") · <time datetime="@item.SubmittedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.SubmittedAt).Replace('T', ' ')</time> · توقيت عمّان</p>
-            <p>عدد المرفقات @item.AttachmentCount</p>
+            <p>@T[item.Late ? "Review.Late" : "Review.OnTime"] · <time datetime="@item.SubmittedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.SubmittedAt).Replace('T', ' ')</time> · @T["Review.Amman"]</p>
+            <p>@T["Review.Attachments", item.AttachmentCount]</p>
             <p>@EducationalAssignmentsController.EvaluationStatus(item.State, item.ReleasedAt, item.Corrected)
                 @if (item.Score.HasValue)
                 {

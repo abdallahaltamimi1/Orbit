@@ -1,6 +1,9 @@
 @model Orbit.Web.Controllers.ChannelWorkspaceController.JoinCodePage
-@{ Layout = "../SchoolChannels/_ChannelLayout"; ViewData["Title"] = "كود الدعوة"; }
-<article class="card"><h1>كود الدعوة الجديد</h1><p>انسخ الكود الآن وشاركه مع الطلاب المقصودين. لن يظهر مرة أخرى.</p>
-    <p><strong>@Model.Code</strong></p><p>معرّف القناة: <code>@Model.ChannelId</code></p>
-    <a class="btn" href="/channel-workspace/@Model.ChannelId">فتح القناة</a>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{ Layout = "../SchoolChannels/_ChannelLayout"; ViewData["Title"] = T["Channel.JoinCode"].Value; }
+<article class="card"><h1>@T["Channel.JoinCodeNew"]</h1><p>@T["Channel.JoinCodeNote"]</p>
+    <p><strong>@Model.Code</strong></p><p>@T["Channel.Identifier"] <code>@Model.ChannelId</code></p>
+    <a class="btn" href="/channel-workspace/@Model.ChannelId">@T["Channel.Open"]</a>
 </article>

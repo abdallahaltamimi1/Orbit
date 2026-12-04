@@ -18,7 +18,7 @@ document.querySelectorAll('[data-planner-manual]').forEach(section => {
         for (let session = 1; session <= count; session++) {
             const total = rows.filter(row => Number(row.dataset.plannerSession) === session)
                 .reduce((sum, row) => sum + Number(row.querySelector('[data-planner-minutes]').value || 0), 0);
-            totals.push(`الحصة ${session}: ${total} / ${length} دقيقة`);
+            totals.push(`${section.dataset.sessionLabel} ${session}: ${total} / ${length} ${section.dataset.minutesLabel}`);
         }
         const valid = Number.isInteger(count) && count >= 1 && count <= 4 &&
             Number.isInteger(length) && length >= 10 && length <= 240 &&

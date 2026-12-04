@@ -1,0 +1,35 @@
+/* Shared channel, assignment and recruitment pages. The workspace shell remains owned by Phase 3.1. */
+#orbit-page[data-orbit-page="school-channels"]{background:var(--orbit-canvas);color:var(--orbit-ink);font-family:var(--orbit-font)}
+#orbit-page[data-orbit-page="school-channels"] main.wrap{box-sizing:border-box;width:min(100% - 48px,1160px);max-width:1160px;margin:0 auto;padding:28px 0 64px;min-width:0}
+#orbit-page[data-orbit-page="school-channels"] :is(h1,h2,h3){color:var(--orbit-ink);line-height:1.35}
+#orbit-page[data-orbit-page="school-channels"] h1{font-size:clamp(1.65rem,2.5vw,2rem);margin:8px 0 18px}
+#orbit-page[data-orbit-page="school-channels"] h2{font-size:1.2rem;margin:0 0 12px}
+#orbit-page[data-orbit-page="school-channels"] h3{font-size:1.02rem;margin:0 0 8px}
+#orbit-page[data-orbit-page="school-channels"] :is(p,li){line-height:1.65;overflow-wrap:anywhere}
+#orbit-page[data-orbit-page="school-channels"] a{color:var(--orbit-accent);text-underline-offset:3px}
+#orbit-page[data-orbit-page="school-channels"] :is(a,button,input,textarea,select,summary):focus-visible{outline:3px solid var(--orbit-focus);outline-offset:2px}
+#orbit-page[data-orbit-page="school-channels"] main.wrap>.card,#orbit-page[data-orbit-page="school-channels"] main.wrap>.grid>.card,#orbit-page[data-orbit-page="school-channels"] main.wrap>.grid>li.card,#orbit-page[data-orbit-page="school-channels"] main.wrap>ul.grid>li.card{box-sizing:border-box;background:var(--orbit-surface);border:1px solid var(--orbit-border);border-radius:14px;padding:22px;box-shadow:var(--ds-shadow-1);margin-block:16px}
+#orbit-page[data-orbit-page="school-channels"] .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;padding:0;list-style:none}
+#orbit-page[data-orbit-page="school-channels"] .grid>.card,#orbit-page[data-orbit-page="school-channels"] ul.grid>li.card{margin:0;min-width:0}
+#orbit-page[data-orbit-page="school-channels"] .channel-comment{border-inline-start:2px solid var(--orbit-border);padding:12px 16px;margin-block:12px;background:var(--orbit-soft);border-radius:8px}
+#orbit-page[data-orbit-page="school-channels"] .channel-comment :is(h2,h3){margin:0}
+#orbit-page[data-orbit-page="school-channels"] .card p{margin:8px 0}
+#orbit-page[data-orbit-page="school-channels"] :is(form,details){min-width:0}
+#orbit-page[data-orbit-page="school-channels"] main.wrap>form:not(.wp-form),#orbit-page[data-orbit-page="school-channels"] main.wrap>details.card{background:var(--orbit-surface);border:1px solid var(--orbit-border);border-radius:14px;padding:20px;margin-block:16px}
+#orbit-page[data-orbit-page="school-channels"] details>summary{cursor:pointer;font-weight:700;padding:6px 0}
+#orbit-page[data-orbit-page="school-channels"] :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select){box-sizing:border-box;max-width:100%;min-height:42px;border:1px solid var(--orbit-input-border);border-radius:9px;padding:9px 11px;background:var(--orbit-input);color:var(--orbit-input-ink);font:inherit}
+#orbit-page[data-orbit-page="school-channels"] textarea{display:block;width:min(100%,720px);resize:vertical}
+#orbit-page[data-orbit-page="school-channels"] label{display:inline-grid;gap:6px;max-width:100%;font-size:.9rem;font-weight:600}
+#orbit-page[data-orbit-page="school-channels"] label:has(input[type=checkbox]){display:inline-flex;align-items:center}
+#orbit-page[data-orbit-page="school-channels"] fieldset{border:1px solid var(--orbit-border);border-radius:10px;margin-block:14px}
+#orbit-page[data-orbit-page="school-channels"] fieldset legend{font-weight:700}
+#orbit-page[data-orbit-page="school-channels"] .btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;padding:9px 15px;background:var(--orbit-action);color:var(--orbit-on-action);font:700 .9rem var(--orbit-font);text-decoration:none;border:1px solid transparent;cursor:pointer}
+#orbit-page[data-orbit-page="school-channels"] .btn.soft{background:var(--orbit-surface);color:var(--orbit-accent);border-color:var(--orbit-border)}
+body[data-theme="dark"] #orbit-page[data-orbit-page="school-channels"] .btn{background:#10b981;color:#04100d}
+body[data-theme="dark"] #orbit-page[data-orbit-page="school-channels"] .btn.soft{background:var(--orbit-surface);color:#34d399;border-color:var(--orbit-border)}
+#orbit-page[data-orbit-page="school-channels"] .btn:hover{filter:brightness(1.06)}
+#orbit-page[data-orbit-page="school-channels"] :is(time,bdi){unicode-bidi:isolate}
+#orbit-page[data-orbit-page="school-channels"] .wp-hero{border-radius:14px;background:var(--ds-space);color:var(--ds-space-ink)}
+#orbit-page[data-orbit-page="school-channels"] .wp-hero h1{color:inherit}
+#orbit-page[data-orbit-page="school-channels"] .wp-hero-eyebrow{display:none}
+@media(max-width:650px){#orbit-page[data-orbit-page="school-channels"] main.wrap{width:calc(100% - 32px);padding:18px 0 48px}#orbit-page[data-orbit-page="school-channels"] main.wrap>.card,#orbit-page[data-orbit-page="school-channels"] main.wrap>form,#orbit-page[data-orbit-page="school-channels"] main.wrap>details.card{padding:16px}#orbit-page[data-orbit-page="school-channels"] .grid{grid-template-columns:minmax(0,1fr)}#orbit-page[data-orbit-page="school-channels"] :is(input,textarea,select){width:100%}}

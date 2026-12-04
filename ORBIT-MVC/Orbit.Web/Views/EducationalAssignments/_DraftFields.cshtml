@@ -1,17 +1,20 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @model EducationalAssignmentsController.DraftFields
 <input type="hidden" name="Operation" value="draft" />
 @if (Model.Assignment is { } saved)
 {
     <input type="hidden" name="Version" value="@Convert.ToHexString(saved.Version)" />
 }
-<p><label>عنوان الواجب <input name="Title" maxlength="160" value="@(Model.Assignment?.Title ?? Model.Worksheet?.Title)" required /></label></p>
-<p><label>الوصف والتعليمات <textarea name="Instructions" maxlength="8000" rows="4" required>@(Model.Assignment?.Instructions ?? Model.Worksheet?.Instructions)</textarea></label></p>
-<p><label>موعد التسليم بتوقيت عمّان
+<p><label>@T["Assignment.Name"] <input name="Title" maxlength="160" value="@(Model.Assignment?.Title ?? Model.Worksheet?.Title)" required /></label></p>
+<p><label>@T["Assignment.Description"] <textarea name="Instructions" maxlength="8000" rows="4" required>@(Model.Assignment?.Instructions ?? Model.Worksheet?.Instructions)</textarea></label></p>
+<p><label>@T["Assignment.Deadline"]
     <input type="datetime-local" name="Deadline" value="@(Model.Assignment is { } draft ? EducationalAssignmentsController.LocalDeadline(draft.DueAt) : null)" required />
 </label></p>
 <fieldset>
-    <legend>الشعب المستهدفة</legend>
+    <legend>@T["Assignment.Targets"]</legend>
     @foreach (var target in Model.Targets)
     {
         <p><label><input type="checkbox" name="SectionIds" value="@target.Id" checked="@Model.SelectedSections.Contains(target.Id)" /> @target.Name</label></p>
@@ -19,5 +22,5 @@
 </fieldset>
 
 
-<p><label>الدرجة القصوى <input type="number" name="MaximumScore" min="0.01" max="10000" step="0.01"
+<p><label>@T["Assignment.MaximumScore"] <input type="number" name="MaximumScore" min="0.01" max="10000" step="0.01"
     value="@((Model.Assignment?.MaximumScore ?? 100m).ToString(System.Globalization.CultureInfo.InvariantCulture))" required /></label></p>

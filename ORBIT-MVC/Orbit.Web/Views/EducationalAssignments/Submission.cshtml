@@ -1,38 +1,41 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @model EducationalAssignmentsController.SubmissionPage
 @{
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "تسليم الواجب";
+    ViewData["Title"] = T["Assignment.Submission"].Value;
     var assignment = Model.Assignment;
     var submission = Model.Submission;
     var root = $"/school-channels/{assignment.ChannelId}/assignments";
     var review = $"{root}/{assignment.Id}/submissions/{submission?.Id}";
     var deadline = EducationalAssignmentsController.LocalDeadline(assignment.DueAt).Replace('T', ' ');
 }
-<p><a href="@root/submissions/mine">تسليماتي</a> · <a href="@root">الواجبات</a></p>
-<h1>تسليم الواجب</h1>
+<p><a href="@root/submissions/mine">@T["Assignment.MySubmissions"]</a> · <a href="@root">@T["Assignment.Title"]</a></p>
+<h1>@T["Assignment.Submission"]</h1>
 <h2>@assignment.Title</h2>
-<p>موعد التسليم <time datetime="@assignment.DueAt.ToString("O")" dir="ltr">@deadline</time> · توقيت عمّان</p>
+<p>@T["Assignment.Due"] <time datetime="@assignment.DueAt.ToString("O")" dir="ltr">@deadline</time> · @T["Review.Amman"]</p>
 @if (submission is not null)
 {
     @await Html.PartialAsync("_SubmissionReceipt", (submission, Model.Attachments, review))
     <section class="card" aria-labelledby="result-title">
-        <h2 id="result-title">تقييم الواجب</h2>
+        <h2 id="result-title">@T["Assignment.Result"]</h2>
         @if (Model.Result is { } result)
         {
-            <p>الدرجة <bdi>@result.Score.ToString("0.##") / @assignment.MaximumScore.ToString("0.##")</bdi></p>
+            <p>@T["Assignment.Score"] <bdi>@result.Score.ToString("0.##") / @assignment.MaximumScore.ToString("0.##")</bdi></p>
             <p style="white-space:pre-wrap;overflow-wrap:anywhere">@result.Feedback</p>
-            <p>تاريخ النشر <time datetime="@result.ReleasedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(result.ReleasedAt).Replace('T',' ')</time> · توقيت عمّان</p>
+            <p>@T["Assignment.Released"] <time datetime="@result.ReleasedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(result.ReleasedAt).Replace('T',' ')</time> · @T["Review.Amman"]</p>
         }
         else
         {
-            <p>بانتظار التقييم</p>
+            <p>@T["Assignment.Waiting"]</p>
         }
     </section>
 }
 else
 {
-    <p>لم ترسل تسليمًا بعد.</p>
+    <p>@T["Assignment.NotSubmitted"]</p>
 }
 @if (Model.Writable)
 {
@@ -42,27 +45,27 @@ else
         {
             <input type="hidden" name="Version" value="@Convert.ToHexString(submission.Version)" />
         }
-        <p id="submission-deadline">يمكن تعديل التسليم قبل الموعد فقط. يُسجَّل التسليم الأول بعد الموعد على أنه متأخر ما دام الواجب منشورًا.</p>
-        <p><label for="submission-text">نص التسليم</label></p>
+        <p id="submission-deadline">@T["Assignment.EditDeadline"]</p>
+        <p><label for="submission-text">@T["Assignment.Text"]</label></p>
         <textarea id="submission-text" name="Text" maxlength="8000" rows="6" aria-describedby="submission-deadline" required>@submission?.Text</textarea>
         @if (Model.Attachments.Count > 0)
         {
             <fieldset>
-                <legend>إزالة مرفقات من التسليم</legend>
+                <legend>@T["Assignment.RemoveFiles"]</legend>
                 @foreach (var file in Model.Attachments)
                 {
                     <p style="overflow-wrap:anywhere"><label><input name="Remove" type="checkbox" value="@file.Id" /> <bdi>@file.DisplayName</bdi></label></p>
                 }
             </fieldset>
         }
-        <p><label for="submission-files">إضافة مرفقات (اختياري)</label></p>
-        <p id="submission-limits">PDF، JPEG، PNG، WebP. الحد الأقصى @Model.Limits.FileCount ملفات، @Model.Limits.FileBytes.ToString("N0") بايت لكل ملف، و@Model.Limits.TotalBytes.ToString("N0") بايت لجميع المرفقات.</p>
+        <p><label for="submission-files">@T["Assignment.AddFiles"]</label></p>
+        <p id="submission-limits">@T["Assignment.FileLimits", Model.Limits.FileCount, Model.Limits.FileBytes.ToString("N0"), Model.Limits.TotalBytes.ToString("N0")]</p>
         <p><input id="submission-files" name="Files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" aria-describedby="submission-limits" style="max-width:100%" /></p>
-        <button class="btn">@(submission is null ? "إرسال التسليم" : "حفظ التعديلات")</button>
+        <button class="btn">@T[submission is null ? "Assignment.Submit" : "Assignment.SaveChanges"]</button>
     </form>
 }
 else
 {
-    <p>التسليم والتعديل غير متاحين الآن.</p>
+    <p>@T["Assignment.Unavailable"]</p>
 }
 

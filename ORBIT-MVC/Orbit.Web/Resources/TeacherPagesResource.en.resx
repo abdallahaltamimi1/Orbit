@@ -1,0 +1,866 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Planner.NewTitle" xml:space="preserve">
+    <value>New lesson plan</value>
+  </data>
+  <data name="Planner.EditTitle" xml:space="preserve">
+    <value>Edit lesson plan</value>
+  </data>
+  <data name="Planner.EditorHelp" xml:space="preserve">
+    <value>Save a private draft or mark it ready to share later.</value>
+  </data>
+  <data name="Planner.MyPlans" xml:space="preserve">
+    <value>My plans</value>
+  </data>
+  <data name="Planner.Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Planner.Subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="Planner.Topic" xml:space="preserve">
+    <value>Topic</value>
+  </data>
+  <data name="Planner.Grade" xml:space="preserve">
+    <value>Grade</value>
+  </data>
+  <data name="Planner.Duration" xml:space="preserve">
+    <value>Duration in minutes</value>
+  </data>
+  <data name="Planner.Assignment" xml:space="preserve">
+    <value>Teaching assignment (optional)</value>
+  </data>
+  <data name="Planner.Personal" xml:space="preserve">
+    <value>Personal plan</value>
+  </data>
+  <data name="Planner.PastAssignment" xml:space="preserve">
+    <value>Saved past assignment</value>
+  </data>
+  <data name="Planner.Objectives" xml:space="preserve">
+    <value>Learning objectives</value>
+  </data>
+  <data name="Planner.Strategies" xml:space="preserve">
+    <value>Teaching strategies</value>
+  </data>
+  <data name="Planner.Activities" xml:space="preserve">
+    <value>Activities and lesson content</value>
+  </data>
+  <data name="Planner.Materials" xml:space="preserve">
+    <value>Materials and resources</value>
+  </data>
+  <data name="Planner.Assessment" xml:space="preserve">
+    <value>Assessment method</value>
+  </data>
+  <data name="Planner.Worksheet" xml:space="preserve">
+    <value>Student worksheet</value>
+  </data>
+  <data name="Planner.AnswerKey" xml:space="preserve">
+    <value>Answer key (teacher only)</value>
+  </data>
+  <data name="Planner.VideoLinks" xml:space="preserve">
+    <value>Teacher video links</value>
+  </data>
+  <data name="Planner.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Planner.Draft" xml:space="preserve">
+    <value>Private draft</value>
+  </data>
+  <data name="Planner.Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Planner.Save" xml:space="preserve">
+    <value>Save plan</value>
+  </data>
+  <data name="Planner.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Planner.Pdf" xml:space="preserve">
+    <value>Print / Save PDF</value>
+  </data>
+  <data name="Planner.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Planner.Json" xml:space="preserve">
+    <value>Export JSON</value>
+  </data>
+  <data name="Planner.Minutes" xml:space="preserve">
+    <value>minutes</value>
+  </data>
+  <data name="Planner.Resources" xml:space="preserve">
+    <value>Lesson resources</value>
+  </data>
+  <data name="Planner.View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Planner.Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Planner.Upload" xml:space="preserve">
+    <value>Upload resources</value>
+  </data>
+  <data name="Planner.Files" xml:space="preserve">
+    <value>PDF files or images</value>
+  </data>
+  <data name="Planner.Template" xml:space="preserve">
+    <value>Template and resources</value>
+  </data>
+  <data name="Planner.TemplateName" xml:space="preserve">
+    <value>Template name</value>
+  </data>
+  <data name="Planner.SaveTemplate" xml:space="preserve">
+    <value>Save as template</value>
+  </data>
+  <data name="Planner.Share" xml:space="preserve">
+    <value>Share with a school channel</value>
+  </data>
+  <data name="Planner.ShareHelp" xml:space="preserve">
+    <value>Only eligible students in the channel can view this plan. It is not an assignment or assessment.</value>
+  </data>
+  <data name="Planner.Channel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="Planner.ChooseChannel" xml:space="preserve">
+    <value>Choose a channel</value>
+  </data>
+  <data name="Planner.ConfirmShare" xml:space="preserve">
+    <value>I confirm sharing this plan</value>
+  </data>
+  <data name="Planner.ShareAction" xml:space="preserve">
+    <value>Share</value>
+  </data>
+  <data name="Planner.NoShare" xml:space="preserve">
+    <value>Mark the plan ready and ensure an eligible school channel exists.</value>
+  </data>
+  <data name="Planner.Revoke" xml:space="preserve">
+    <value>Revoke sharing</value>
+  </data>
+  <data name="Planner.Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="Planner.Delete" xml:space="preserve">
+    <value>Delete plan</value>
+  </data>
+  <data name="Planner.ConfirmDelete" xml:space="preserve">
+    <value>I confirm deleting this plan and revoking its shares</value>
+  </data>
+  <data name="Planner.Duplicate" xml:space="preserve">
+    <value>Duplicate plan · Pro</value>
+  </data>
+  <data name="Planner.Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Planner.Curriculum" xml:space="preserve">
+    <value>Country / curriculum</value>
+  </data>
+  <data name="Planner.Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="Planner.Equipment" xml:space="preserve">
+    <value>Equipment</value>
+  </data>
+  <data name="Planner.StudentNeeds" xml:space="preserve">
+    <value>Student needs</value>
+  </data>
+  <data name="Planner.Prior" xml:space="preserve">
+    <value>Prior learning</value>
+  </data>
+  <data name="Planner.Vertical" xml:space="preserve">
+    <value>Vertical integration</value>
+  </data>
+  <data name="Planner.Horizontal" xml:space="preserve">
+    <value>Horizontal integration</value>
+  </data>
+  <data name="Planner.Timing" xml:space="preserve">
+    <value>Lesson timing</value>
+  </data>
+  <data name="Planner.Reflection" xml:space="preserve">
+    <value>Private reflection</value>
+  </data>
+  <data name="Planner.FollowUp" xml:space="preserve">
+    <value>Daily follow-up</value>
+  </data>
+  <data name="Planner.ReadOnly" xml:space="preserve">
+    <value>Read only</value>
+  </data>
+  <data name="Channel.Title" xml:space="preserve">
+    <value>Educational channels</value>
+  </data>
+  <data name="Channel.Back" xml:space="preserve">
+    <value>Back to dashboard</value>
+  </data>
+  <data name="Channel.Independent" xml:space="preserve">
+    <value>Independent channels and join code</value>
+  </data>
+  <data name="Channel.Year" xml:space="preserve">
+    <value>Academic year</value>
+  </data>
+  <data name="Channel.AllYears" xml:space="preserve">
+    <value>All years</value>
+  </data>
+  <data name="Channel.Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Channel.Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Channel.Create" xml:space="preserve">
+    <value>Create school channel</value>
+  </data>
+  <data name="Channel.Name" xml:space="preserve">
+    <value>Channel name</value>
+  </data>
+  <data name="Channel.Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Channel.Targets" xml:space="preserve">
+    <value>Choose sections for one subject in the same school and year</value>
+  </data>
+  <data name="Channel.CreateAction" xml:space="preserve">
+    <value>Create channel</value>
+  </data>
+  <data name="Channel.None" xml:space="preserve">
+    <value>No matching channels.</value>
+  </data>
+  <data name="Channel.Archived" xml:space="preserve">
+    <value>Archived · read only</value>
+  </data>
+  <data name="Channel.Posts" xml:space="preserve">
+    <value>Posts and discussion</value>
+  </data>
+  <data name="Channel.Assignments" xml:space="preserve">
+    <value>Assignments</value>
+  </data>
+  <data name="Channel.Plans" xml:space="preserve">
+    <value>Lesson plans</value>
+  </data>
+  <data name="Channel.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Channel.NewOwner" xml:space="preserve">
+    <value>New teacher</value>
+  </data>
+  <data name="Channel.ChooseTeacher" xml:space="preserve">
+    <value>Choose a teacher</value>
+  </data>
+  <data name="Channel.TransferReason" xml:space="preserve">
+    <value>Transfer reason</value>
+  </data>
+  <data name="Channel.TransferConfirm" xml:space="preserve">
+    <value>I confirm transferring channel management</value>
+  </data>
+  <data name="Channel.Transfer" xml:space="preserve">
+    <value>Transfer channel management</value>
+  </data>
+  <data name="Channel.NewPost" xml:space="preserve">
+    <value>New post</value>
+  </data>
+  <data name="Channel.Post" xml:space="preserve">
+    <value>Post</value>
+  </data>
+  <data name="Channel.Announcement" xml:space="preserve">
+    <value>Announcement</value>
+  </data>
+  <data name="Channel.Lesson" xml:space="preserve">
+    <value>Lesson</value>
+  </data>
+  <data name="Channel.Content" xml:space="preserve">
+    <value>Content</value>
+  </data>
+  <data name="Channel.Attachments" xml:space="preserve">
+    <value>PDF or image attachments</value>
+  </data>
+  <data name="Channel.Publish" xml:space="preserve">
+    <value>Publish</value>
+  </data>
+  <data name="Channel.NoPosts" xml:space="preserve">
+    <value>No posts yet.</value>
+  </data>
+  <data name="Channel.Report" xml:space="preserve">
+    <value>Report post</value>
+  </data>
+  <data name="Channel.ReportReason" xml:space="preserve">
+    <value>Reason for report</value>
+  </data>
+  <data name="Channel.SendReport" xml:space="preserve">
+    <value>Send report</value>
+  </data>
+  <data name="Channel.Comment" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="Channel.Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Channel.Reply" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="Channel.Like" xml:space="preserve">
+    <value>Like</value>
+  </data>
+  <data name="Channel.Unlike" xml:space="preserve">
+    <value>Unlike</value>
+  </data>
+  <data name="Channel.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Channel.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Channel.Upload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="Channel.AddFiles" xml:space="preserve">
+    <value>Add attachments</value>
+  </data>
+  <data name="Channel.ChangeCode" xml:space="preserve">
+    <value>Change join code</value>
+  </data>
+  <data name="Channel.Leave" xml:space="preserve">
+    <value>Leave channel</value>
+  </data>
+  <data name="Channel.User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Channel.Likes" xml:space="preserve">
+    <value>{0} likes</value>
+  </data>
+  <data name="Review.Submissions" xml:space="preserve">
+    <value>Student submissions</value>
+  </data>
+  <data name="Review.Back" xml:space="preserve">
+    <value>Back to assignment</value>
+  </data>
+  <data name="Review.None" xml:space="preserve">
+    <value>No submissions for this assignment.</value>
+  </data>
+  <data name="Review.Late" xml:space="preserve">
+    <value>Late</value>
+  </data>
+  <data name="Review.OnTime" xml:space="preserve">
+    <value>On time</value>
+  </data>
+  <data name="Review.Attachments" xml:space="preserve">
+    <value>{0} attachments</value>
+  </data>
+  <data name="Review.Student" xml:space="preserve">
+    <value>Student submission</value>
+  </data>
+  <data name="Review.Amman" xml:space="preserve">
+    <value>Amman time</value>
+  </data>
+  <data name="Career.MyApplications" xml:space="preserve">
+    <value>My applications</value>
+  </data>
+  <data name="Career.Opportunities" xml:space="preserve">
+    <value>Teaching opportunities</value>
+  </data>
+  <data name="Career.Interviews" xml:space="preserve">
+    <value>Interviews</value>
+  </data>
+  <data name="Career.Meetings" xml:space="preserve">
+    <value>Meetings and interviews</value>
+  </data>
+  <data name="Career.RecruitmentInterviews" xml:space="preserve">
+    <value>Recruitment interviews</value>
+  </data>
+  <data name="Career.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Career.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Career.Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Career.None" xml:space="preserve">
+    <value>No matching interviews.</value>
+  </data>
+  <data name="Career.Interview" xml:space="preserve">
+    <value>Interview</value>
+  </data>
+  <data name="Career.Application" xml:space="preserve">
+    <value>Application</value>
+  </data>
+  <data name="Career.Opportunity" xml:space="preserve">
+    <value>Opportunity</value>
+  </data>
+  <data name="Career.InterviewLink" xml:space="preserve">
+    <value>Interview link</value>
+  </data>
+  <data name="Career.Reschedule" xml:space="preserve">
+    <value>Reschedule</value>
+  </data>
+  <data name="Career.CancelReason" xml:space="preserve">
+    <value>Cancellation reason</value>
+  </data>
+  <data name="Career.Cancel" xml:space="preserve">
+    <value>Cancel interview</value>
+  </data>
+  <data name="Career.Complete" xml:space="preserve">
+    <value>Mark interview complete</value>
+  </data>
+  <data name="Planner.Context" xml:space="preserve">
+    <value>Curriculum and classroom context</value>
+  </data>
+  <data name="Planner.From" xml:space="preserve">
+    <value>From date</value>
+  </data>
+  <data name="Planner.To" xml:space="preserve">
+    <value>To date</value>
+  </data>
+  <data name="Planner.Strategy" xml:space="preserve">
+    <value>Teaching strategy</value>
+  </data>
+  <data name="Planner.ChooseStrategy" xml:space="preserve">
+    <value>Choose a strategy</value>
+  </data>
+  <data name="Planner.Strategy.cooperative" xml:space="preserve">
+    <value>Cooperative learning</value>
+  </data>
+  <data name="Planner.Strategy.inquiry" xml:space="preserve">
+    <value>Inquiry learning</value>
+  </data>
+  <data name="Planner.Strategy.problems" xml:space="preserve">
+    <value>Problem solving</value>
+  </data>
+  <data name="Planner.Strategy.direct" xml:space="preserve">
+    <value>Direct instruction</value>
+  </data>
+  <data name="Planner.Strategy.flipped" xml:space="preserve">
+    <value>Flipped classroom</value>
+  </data>
+  <data name="Planner.Sessions" xml:space="preserve">
+    <value>Number of sessions</value>
+  </data>
+  <data name="Planner.TimingHelp" xml:space="preserve">
+    <value>For each session, allocate time to preparation, explanation, student activity, assessment and closure. The total must equal the session duration.</value>
+  </data>
+  <data name="Planner.Stage" xml:space="preserve">
+    <value>Session / stage</value>
+  </data>
+  <data name="Planner.Outcomes" xml:space="preserve">
+    <value>Outcomes</value>
+  </data>
+  <data name="Planner.Tool" xml:space="preserve">
+    <value>Assessment tool</value>
+  </data>
+  <data name="Planner.Procedures" xml:space="preserve">
+    <value>Procedures</value>
+  </data>
+  <data name="Planner.MinutesLabel" xml:space="preserve">
+    <value>Minutes</value>
+  </data>
+  <data name="Planner.Session" xml:space="preserve">
+    <value>Session</value>
+  </data>
+  <data name="Planner.Stage.Preparation" xml:space="preserve">
+    <value>Preparation</value>
+  </data>
+  <data name="Planner.Stage.Explanation" xml:space="preserve">
+    <value>Explanation</value>
+  </data>
+  <data name="Planner.Stage.StudentActivity" xml:space="preserve">
+    <value>Student activity</value>
+  </data>
+  <data name="Planner.Stage.Assessment" xml:space="preserve">
+    <value>Assessment</value>
+  </data>
+  <data name="Planner.Stage.Closure" xml:space="preserve">
+    <value>Closure</value>
+  </data>
+  <data name="Planner.Satisfied" xml:space="preserve">
+    <value>What worked well</value>
+  </data>
+  <data name="Planner.Challenges" xml:space="preserve">
+    <value>Challenges</value>
+  </data>
+  <data name="Planner.Improvements" xml:space="preserve">
+    <value>Improvements</value>
+  </data>
+  <data name="Planner.ReflectionHelp" xml:space="preserve">
+    <value>Private teacher reflection is not shown in shared plans.</value>
+  </data>
+  <data name="Planner.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Planner.Section" xml:space="preserve">
+    <value>Section</value>
+  </data>
+  <data name="Planner.Achieved" xml:space="preserve">
+    <value>Achieved outcomes</value>
+  </data>
+  <data name="Planner.Homework" xml:space="preserve">
+    <value>Homework</value>
+  </data>
+  <data name="Planner.Signatures" xml:space="preserve">
+    <value>Teacher: __________ · Subject coordinator: __________ · Director: __________ · Supervisor: __________</value>
+  </data>
+  <data name="Planner.ConfirmDeleteResource" xml:space="preserve">
+    <value>Confirm resource deletion</value>
+  </data>
+  <data name="Planner.MakeAssignment" xml:space="preserve">
+    <value>Create an assignment from this worksheet</value>
+  </data>
+  <data name="Planner.MakeAssignmentHelp" xml:space="preserve">
+    <value>Choose a channel to review the assignment, set its due date and sections, then save it as a draft. The answer key and private reflection are not copied.</value>
+  </data>
+  <data name="Channel.SchoolDetails" xml:space="preserve">
+    <value>School channel details</value>
+  </data>
+  <data name="Channel.ConfirmLeave" xml:space="preserve">
+    <value>Leave this channel?</value>
+  </data>
+  <data name="Channel.ConfirmCode" xml:space="preserve">
+    <value>Replace the previous join code with a new one?</value>
+  </data>
+  <data name="Channel.Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Channel.EditPost" xml:space="preserve">
+    <value>Edit post</value>
+  </data>
+  <data name="Channel.ConfirmDeletePost" xml:space="preserve">
+    <value>Delete this post?</value>
+  </data>
+  <data name="Channel.EditComment" xml:space="preserve">
+    <value>Edit comment</value>
+  </data>
+  <data name="Channel.ConfirmDeleteComment" xml:space="preserve">
+    <value>Delete this comment?</value>
+  </data>
+  <data name="Assignment.Title" xml:space="preserve">
+    <value>Assignments</value>
+  </data>
+  <data name="Assignment.Archived" xml:space="preserve">
+    <value>Archived year · read only</value>
+  </data>
+  <data name="Assignment.NewDraft" xml:space="preserve">
+    <value>New assignment draft</value>
+  </data>
+  <data name="Assignment.SaveDraft" xml:space="preserve">
+    <value>Save draft</value>
+  </data>
+  <data name="Assignment.None" xml:space="preserve">
+    <value>No available assignments.</value>
+  </data>
+  <data name="Assignment.Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="Assignment.Published" xml:space="preserve">
+    <value>Published</value>
+  </data>
+  <data name="Assignment.Closed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="Assignment.Due" xml:space="preserve">
+    <value>Due</value>
+  </data>
+  <data name="Assignment.MySubmissions" xml:space="preserve">
+    <value>My submissions</value>
+  </data>
+  <data name="Assignment.Instructions" xml:space="preserve">
+    <value>Assignment instructions</value>
+  </data>
+  <data name="Assignment.Targets" xml:space="preserve">
+    <value>Target sections</value>
+  </data>
+  <data name="Assignment.SaveChanges" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="Assignment.Publish" xml:space="preserve">
+    <value>Publish saved draft</value>
+  </data>
+  <data name="Assignment.Close" xml:space="preserve">
+    <value>Close assignment</value>
+  </data>
+  <data name="Assignment.SubmissionStatus" xml:space="preserve">
+    <value>Submission status</value>
+  </data>
+  <data name="Assignment.NotSent" xml:space="preserve">
+    <value>Not submitted</value>
+  </data>
+  <data name="Assignment.OpenSubmission" xml:space="preserve">
+    <value>View or submit work</value>
+  </data>
+  <data name="Assignment.Name" xml:space="preserve">
+    <value>Assignment title</value>
+  </data>
+  <data name="Assignment.Description" xml:space="preserve">
+    <value>Description and instructions</value>
+  </data>
+  <data name="Assignment.Deadline" xml:space="preserve">
+    <value>Deadline (Amman time)</value>
+  </data>
+  <data name="Assignment.MaximumScore" xml:space="preserve">
+    <value>Maximum score</value>
+  </data>
+  <data name="Assignment.Submission" xml:space="preserve">
+    <value>Submit assignment</value>
+  </data>
+  <data name="Assignment.Result" xml:space="preserve">
+    <value>Assignment feedback</value>
+  </data>
+  <data name="Assignment.Score" xml:space="preserve">
+    <value>Score</value>
+  </data>
+  <data name="Assignment.Released" xml:space="preserve">
+    <value>Released</value>
+  </data>
+  <data name="Assignment.Waiting" xml:space="preserve">
+    <value>Awaiting feedback</value>
+  </data>
+  <data name="Assignment.NotSubmitted" xml:space="preserve">
+    <value>You have not submitted work yet.</value>
+  </data>
+  <data name="Assignment.EditDeadline" xml:space="preserve">
+    <value>You can edit a submission only before the deadline. A first submission after the deadline is marked late while the assignment remains published.</value>
+  </data>
+  <data name="Assignment.Text" xml:space="preserve">
+    <value>Submission text</value>
+  </data>
+  <data name="Assignment.RemoveFiles" xml:space="preserve">
+    <value>Remove attachments</value>
+  </data>
+  <data name="Assignment.AddFiles" xml:space="preserve">
+    <value>Add attachments (optional)</value>
+  </data>
+  <data name="Assignment.FileLimits" xml:space="preserve">
+    <value>PDF, JPEG, PNG or WebP. Up to {0} files, {1} bytes each and {2} bytes total.</value>
+  </data>
+  <data name="Assignment.Submit" xml:space="preserve">
+    <value>Submit work</value>
+  </data>
+  <data name="Assignment.Unavailable" xml:space="preserve">
+    <value>Submission and editing are unavailable now.</value>
+  </data>
+  <data name="Assignment.Receipt" xml:space="preserve">
+    <value>Submission</value>
+  </data>
+  <data name="Assignment.Bytes" xml:space="preserve">
+    <value>bytes</value>
+  </data>
+  <data name="Assignment.NoneMine" xml:space="preserve">
+    <value>No submissions in this channel.</value>
+  </data>
+  <data name="Profile.About" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Profile.Qualifications" xml:space="preserve">
+    <value>Qualifications</value>
+  </data>
+  <data name="Profile.Experience" xml:space="preserve">
+    <value>{0} years of experience</value>
+  </data>
+  <data name="Profile.PublicChannels" xml:space="preserve">
+    <value>Public educational channels</value>
+  </data>
+  <data name="Profile.PublicPosts" xml:space="preserve">
+    <value>Public teaching contributions</value>
+  </data>
+  <data name="Profile.NoneChannels" xml:space="preserve">
+    <value>No public channels yet.</value>
+  </data>
+  <data name="Profile.NonePosts" xml:space="preserve">
+    <value>No public contributions yet.</value>
+  </data>
+  <data name="Profile.Edit" xml:space="preserve">
+    <value>Edit professional profile</value>
+  </data>
+  <data name="Profile.Dashboard" xml:space="preserve">
+    <value>Teacher dashboard</value>
+  </data>
+  <data name="Profile.ViewChannel" xml:space="preserve">
+    <value>View channel</value>
+  </data>
+  <data name="Profile.PostType.Post" xml:space="preserve">
+    <value>Post</value>
+  </data>
+  <data name="Profile.PostType.Lesson" xml:space="preserve">
+    <value>Lesson</value>
+  </data>
+  <data name="Profile.PostType.Announcement" xml:space="preserve">
+    <value>Announcement</value>
+  </data>
+  <data name="Profile.PrivateNote" xml:space="preserve">
+    <value>Private school and student information is not shown here.</value>
+  </data>
+  <data name="Career.TeacherApplication" xml:space="preserve">
+    <value>Job application</value>
+  </data>
+  <data name="Career.Specialization" xml:space="preserve">
+    <value>Specialization</value>
+  </data>
+  <data name="Career.Years" xml:space="preserve">
+    <value>Years of experience</value>
+  </data>
+  <data name="Career.Qualifications" xml:space="preserve">
+    <value>Qualifications</value>
+  </data>
+  <data name="Career.ChooseStatus" xml:space="preserve">
+    <value>Choose status</value>
+  </data>
+  <data name="Career.DecisionReason" xml:space="preserve">
+    <value>Decision reason (optional)</value>
+  </data>
+  <data name="Career.DecisionNote" xml:space="preserve">
+    <value>Accepting or rejecting cancels scheduled interviews for this application.</value>
+  </data>
+  <data name="Career.DecisionConfirm" xml:space="preserve">
+    <value>I confirm updating the status</value>
+  </data>
+  <data name="Career.SaveDecision" xml:space="preserve">
+    <value>Save decision</value>
+  </data>
+  <data name="Career.Schedule" xml:space="preserve">
+    <value>Schedule interview</value>
+  </data>
+  <data name="Career.NoInterviews" xml:space="preserve">
+    <value>No interviews.</value>
+  </data>
+  <data name="Career.Start" xml:space="preserve">
+    <value>Start (Amman time)</value>
+  </data>
+  <data name="Career.Duration" xml:space="preserve">
+    <value>Duration in minutes</value>
+  </data>
+  <data name="Career.Mode" xml:space="preserve">
+    <value>Interview type</value>
+  </data>
+  <data name="Career.InPerson" xml:space="preserve">
+    <value>In person</value>
+  </data>
+  <data name="Career.Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Career.Location" xml:space="preserve">
+    <value>In-person location</value>
+  </data>
+  <data name="Career.ExternalUrl" xml:space="preserve">
+    <value>HTTPS link for online interview</value>
+  </data>
+  <data name="Career.Notes" xml:space="preserve">
+    <value>Notes for applicant</value>
+  </data>
+  <data name="Career.RescheduleReason" xml:space="preserve">
+    <value>Reschedule reason</value>
+  </data>
+  <data name="Career.SaveTime" xml:space="preserve">
+    <value>Save new time</value>
+  </data>
+  <data name="Career.Status.Scheduled" xml:space="preserve">
+    <value>Scheduled</value>
+  </data>
+  <data name="Career.Status.Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Career.Status.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Career.Status.Pending" xml:space="preserve">
+    <value>Submitted</value>
+  </data>
+  <data name="Career.Status.Review" xml:space="preserve">
+    <value>Under review</value>
+  </data>
+  <data name="Career.Status.Shortlisted" xml:space="preserve">
+    <value>Shortlisted</value>
+  </data>
+  <data name="Career.Status.Accepted" xml:space="preserve">
+    <value>Accepted</value>
+  </data>
+  <data name="Career.Status.Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="Career.Mode.InPerson" xml:space="preserve">
+    <value>In person</value>
+  </data>
+  <data name="Career.Mode.Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Review.Created" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="Review.ReadOnly" xml:space="preserve">
+    <value>Evaluation is read only.</value>
+  </data>
+  <data name="Review.Before" xml:space="preserve">
+    <value>Before</value>
+  </data>
+  <data name="Channel.JoinNamed" xml:space="preserve">
+    <value>Join {0}</value>
+  </data>
+  <data name="Channel.JoinCodeNew" xml:space="preserve">
+    <value>New invitation code</value>
+  </data>
+  <data name="Review.Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="Review.Published" xml:space="preserve">
+    <value>Published</value>
+  </data>
+  <data name="Review.Edited" xml:space="preserve">
+    <value>Draft edited</value>
+  </data>
+  <data name="Review.Evaluation" xml:space="preserve">
+    <value>Assignment evaluation</value>
+  </data>
+  <data name="Review.Feedback" xml:space="preserve">
+    <value>Feedback</value>
+  </data>
+  <data name="Review.Release" xml:space="preserve">
+    <value>Publish evaluation</value>
+  </data>
+  <data name="Review.NotEvaluated" xml:space="preserve">
+    <value>Not evaluated</value>
+  </data>
+  <data name="Review.SaveDraft" xml:space="preserve">
+    <value>Save evaluation draft</value>
+  </data>
+  <data name="Channel.Join" xml:space="preserve">
+    <value>Join channel</value>
+  </data>
+  <data name="Channel.Open" xml:space="preserve">
+    <value>Open channel</value>
+  </data>
+  <data name="Channel.JoinCodeNote" xml:space="preserve">
+    <value>Copy this code now and share it with the intended students. It will not be shown again.</value>
+  </data>
+  <data name="Review.ReleaseCorrection" xml:space="preserve">
+    <value>Publish correction</value>
+  </data>
+  <data name="Channel.JoinCode" xml:space="preserve">
+    <value>Invitation code</value>
+  </data>
+  <data name="Review.SaveError" xml:space="preserve">
+    <value>Could not save evaluation</value>
+  </data>
+  <data name="Review.BackEvaluation" xml:space="preserve">
+    <value>Back to evaluation</value>
+  </data>
+  <data name="Assignment.SaveError" xml:space="preserve">
+    <value>Could not save submission</value>
+  </data>
+  <data name="Review.After" xml:space="preserve">
+    <value>After</value>
+  </data>
+  <data name="Assignment.BackSubmission" xml:space="preserve">
+    <value>Back to submission</value>
+  </data>
+  <data name="Review.History" xml:space="preserve">
+    <value>Evaluation history</value>
+  </data>
+  <data name="Channel.Identifier" xml:space="preserve">
+    <value>Channel ID:</value>
+  </data>
+  <data name="Review.Corrected" xml:space="preserve">
+    <value>Correction published</value>
+  </data>
+  <data name="Review.ConfirmRelease" xml:space="preserve">
+    <value>I confirm this evaluation will be visible to the student</value>
+  </data>
+  <data name="Directory.View" xml:space="preserve"><value>View professional profile</value></data>
+  <data name="Directory.Query" xml:space="preserve"><value>Name or specialization</value></data>
+  <data name="Directory.None" xml:space="preserve"><value>No matching available profiles.</value></data>
+  <data name="Directory.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Directory.Title" xml:space="preserve"><value>Find teachers</value></data>
+</root>

@@ -1,55 +1,58 @@
 @model Orbit.Web.Controllers.ChannelWorkspaceController.ChannelPage
-@{ Layout = "../SchoolChannels/_ChannelLayout"; var channel = Model.Grant.Channel; ViewData["Title"] = channel.NameAr ?? channel.NameEn; }
-<p><a href="/channel-workspace">القنوات التعليمية</a></p>
-<article class="card"><h1>@(channel.NameAr ?? channel.NameEn)</h1><p>@channel.DescriptionAr</p>
-    @if (channel.Kind == "School") { <a class="btn soft" href="/school-channels/@channel.Id">تفاصيل قناة المدرسة</a> }
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{ Layout = "../SchoolChannels/_ChannelLayout"; var channel = Model.Grant.Channel; ViewData["Title"] = OrbitCulture.Code == "ar" ? channel.NameAr ?? channel.NameEn : channel.NameEn; }
+<p><a href="/channel-workspace">@T["Channel.Title"]</a></p>
+<article class="card"><h1>@(OrbitCulture.Code == "ar" ? channel.NameAr ?? channel.NameEn : channel.NameEn)</h1><p>@(OrbitCulture.Code == "ar" ? channel.DescriptionAr : channel.DescriptionEn ?? channel.DescriptionAr)</p>
+    @if (channel.Kind == "School") { <a class="btn soft" href="/school-channels/@channel.Id">@T["Channel.SchoolDetails"]</a> }
     @if (channel.Kind == "Independent" && User.IsInRole("Student") && Model.Grant.CanInteract)
-    { <form method="post" action="/channel-workspace/@channel.Id/leave" onsubmit="return confirm('مغادرة القناة؟')">@Html.AntiForgeryToken()<input type="hidden" name="confirmed" value="true" /><button class="btn soft">مغادرة</button></form> }
+    { <form method="post" action="/channel-workspace/@channel.Id/leave" onsubmit="return confirm('@T["Channel.ConfirmLeave"]')">@Html.AntiForgeryToken()<input type="hidden" name="confirmed" value="true" /><button class="btn soft">@T["Channel.Leave"]</button></form> }
     @if (channel.Kind == "Independent" && channel.IsPrivate && Model.Grant.CanPost)
-    { <form method="post" action="/channel-workspace/@channel.Id/code" onsubmit="return confirm('إلغاء كود الدعوة السابق وإنشاء كود جديد؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(channel.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">تغيير كود الدعوة</button></form> }
+    { <form method="post" action="/channel-workspace/@channel.Id/code" onsubmit="return confirm('@T["Channel.ConfirmCode"]')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(channel.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">@T["Channel.ChangeCode"]</button></form> }
 </article>
 @if (Model.Grant.CanPost && Model.Grant.Writable)
 {
     <form class="card" method="post" action="/channel-workspace/@channel.Id/posts" enctype="multipart/form-data">
-        @Html.AntiForgeryToken()<h2>منشور جديد</h2>
-        <p><label>النوع <select name="kind"><option value="Post">منشور</option><option value="Announcement">إعلان</option>@if (User.IsInRole("Teacher")) { <option value="Lesson">درس</option> }</select></label></p>
-        <p><label>العنوان <input name="title" maxlength="160" required /></label></p>
-        <p><label>المحتوى <textarea name="body" maxlength="10000" required></textarea></label></p>
-        <p><label>مرفقات PDF أو صور <input type="file" name="files" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple /></label></p>
-        <button class="btn">نشر</button>
+        @Html.AntiForgeryToken()<h2>@T["Channel.NewPost"]</h2>
+        <p><label>@T["Channel.Kind"] <select name="kind"><option value="Post">@T["Channel.Post"]</option><option value="Announcement">@T["Channel.Announcement"]</option>@if (User.IsInRole("Teacher")) { <option value="Lesson">@T["Channel.Lesson"]</option> }</select></label></p>
+        <p><label>@T["Planner.Title"] <input name="title" maxlength="160" required /></label></p>
+        <p><label>@T["Channel.Content"] <textarea name="body" maxlength="10000" required></textarea></label></p>
+        <p><label>@T["Channel.Attachments"] <input type="file" name="files" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple /></label></p>
+        <button class="btn">@T["Channel.Publish"]</button>
     </form>
 }
-@if (Model.Posts.Count == 0) { <p>لا توجد منشورات بعد.</p> }
+@if (Model.Posts.Count == 0) { <p>@T["Channel.NoPosts"]</p> }
 @foreach (var post in Model.Posts)
 {
     var canEdit = Model.Grant.Writable && (post.AuthorId == Model.ActorId || Model.Grant.CanModerate);
     var liked = Model.Likes.Any(x => x.PostId == post.Id && x.UserId == Model.ActorId);
     <article class="card" id="post-@post.Id">
-        <h2>@post.Title</h2><p>@(post.Kind == "Announcement" ? "إعلان" : post.Kind == "Lesson" ? "درس" : "منشور") · @(Model.Authors.GetValueOrDefault(post.AuthorId) ?? "مستخدم") · @post.CreatedAt.LocalDateTime</p>
+        <h2 id="post-@post.Id">@post.Title</h2><p>@T[post.Kind == "Announcement" ? "Channel.Announcement" : post.Kind == "Lesson" ? "Channel.Lesson" : "Channel.Post"] · @(Model.Authors.GetValueOrDefault(post.AuthorId) ?? T["Channel.User"].Value) · <time datetime="@post.CreatedAt.ToString("O")">@post.CreatedAt.LocalDateTime</time></p>
         <p style="white-space:pre-wrap">@post.Body</p>
         @if (User.IsInRole("Student") || User.IsInRole("Teacher"))
-        { <details><summary>الإبلاغ عن المنشور</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/report">@Html.AntiForgeryToken()<label>سبب البلاغ <textarea name="reason" maxlength="500" required></textarea></label><button class="btn soft">إرسال البلاغ</button></form></details> }
+        { <details><summary>@T["Channel.Report"]</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/report">@Html.AntiForgeryToken()<label>@T["Channel.ReportReason"] <textarea name="reason" maxlength="500" required></textarea></label><button class="btn soft">@T["Channel.SendReport"]</button></form></details> }
         @foreach (var file in Model.Files.Where(x => x.PostId == post.Id))
         { <p><a href="/channel-workspace/@channel.Id/posts/@post.Id/files/@file.Id">@file.Name</a> (@(file.Size / 1024) KB)</p> }
         @if (canEdit)
         {
-            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/files" enctype="multipart/form-data">@Html.AntiForgeryToken()<label>إضافة مرفقات <input type="file" name="files" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple required /></label><button class="btn soft">رفع</button></form>
-            <details><summary>تعديل المنشور</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/edit">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(post.Version)" /><p><select name="kind"><option value="Post" selected="@(post.Kind == "Post")">منشور</option><option value="Announcement" selected="@(post.Kind == "Announcement")">إعلان</option><option value="Lesson" selected="@(post.Kind == "Lesson")">درس</option></select></p><p><input name="title" value="@post.Title" maxlength="160" required /></p><p><textarea name="body" maxlength="10000" required>@post.Body</textarea></p><button class="btn">حفظ</button></form></details>
-            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/delete" onsubmit="return confirm('حذف المنشور؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(post.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">حذف</button></form>
+            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/files" enctype="multipart/form-data">@Html.AntiForgeryToken()<label>@T["Channel.AddFiles"] <input type="file" name="files" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple required /></label><button class="btn soft">@T["Channel.Upload"]</button></form>
+            <details><summary>@T["Channel.EditPost"]</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/edit">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(post.Version)" /><p><select name="kind"><option value="Post" selected="@(post.Kind == "Post")">@T["Channel.Post"]</option><option value="Announcement" selected="@(post.Kind == "Announcement")">@T["Channel.Announcement"]</option><option value="Lesson" selected="@(post.Kind == "Lesson")">@T["Channel.Lesson"]</option></select></p><p><input name="title" value="@post.Title" maxlength="160" required aria-label="@T["Planner.Title"]" /></p><p><textarea name="body" maxlength="10000" required aria-label="@T["Channel.Content"]">@post.Body</textarea></p><button class="btn">@T["Channel.Save"]</button></form></details>
+            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/delete" onsubmit="return confirm('@T["Channel.ConfirmDeletePost"]')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(post.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">@T["Channel.Delete"]</button></form>
         }
-        <p>@Model.Likes.Count(x => x.PostId == post.Id) إعجاب</p>
+        <p>@T["Channel.Likes", Model.Likes.Count(x => x.PostId == post.Id)]</p>
         @if (Model.Grant.Writable && (Model.Grant.CanInteract || Model.Grant.CanPost))
         {
-            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/@(liked ? "unlike" : "like")">@Html.AntiForgeryToken()<button class="btn soft">@(liked ? "إلغاء الإعجاب" : "إعجاب")</button></form>
-            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments">@Html.AntiForgeryToken()<label>تعليق <textarea name="body" maxlength="2000" required></textarea></label><button class="btn">إرسال</button></form>
+            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/@(liked ? "unlike" : "like")">@Html.AntiForgeryToken()<button class="btn soft">@T[liked ? "Channel.Unlike" : "Channel.Like"]</button></form>
+            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments">@Html.AntiForgeryToken()<label>@T["Channel.Comment"] <textarea name="body" maxlength="2000" required></textarea></label><button class="btn">@T["Channel.Send"]</button></form>
         }
         @foreach (var comment in Model.Comments.Where(x => x.PostId == post.Id))
         {
-            <div class="card"><p><strong>@(Model.Authors.GetValueOrDefault(comment.AuthorId) ?? "مستخدم")</strong> · @comment.CreatedAt.LocalDateTime</p><p style="white-space:pre-wrap">@comment.Body</p>
+            <div class="card channel-comment"><p><strong>@(Model.Authors.GetValueOrDefault(comment.AuthorId) ?? T["Channel.User"].Value)</strong> · <time datetime="@comment.CreatedAt.ToString("O")">@comment.CreatedAt.LocalDateTime</time></p><p style="white-space:pre-wrap">@comment.Body</p>
                 @if (Model.Grant.Writable && (Model.Grant.CanInteract || Model.Grant.CanPost))
-                { <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments"><input type="hidden" name="parentId" value="@comment.Id" />@Html.AntiForgeryToken()<label>رد <input name="body" maxlength="2000" required /></label><button class="btn soft">رد</button></form> }
+                { <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments"><input type="hidden" name="parentId" value="@comment.Id" />@Html.AntiForgeryToken()<label>@T["Channel.Reply"] <input name="body" maxlength="2000" required /></label><button class="btn soft">@T["Channel.Reply"]</button></form> }
                 @if (Model.Grant.Writable && (comment.AuthorId == Model.ActorId || Model.Grant.CanModerate))
-                { <details><summary>تعديل التعليق</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments/@comment.Id/edit">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(comment.Version)" /><textarea name="body" maxlength="2000" required>@comment.Body</textarea><button class="btn">حفظ</button></form></details><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments/@comment.Id/delete" onsubmit="return confirm('حذف التعليق؟')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(comment.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">حذف</button></form> }
+                { <details><summary>@T["Channel.EditComment"]</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments/@comment.Id/edit">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(comment.Version)" /><textarea name="body" maxlength="2000" required aria-label="@T["Channel.Comment"]">@comment.Body</textarea><button class="btn">@T["Channel.Save"]</button></form></details><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments/@comment.Id/delete" onsubmit="return confirm('@T["Channel.ConfirmDeleteComment"]')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(comment.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">@T["Channel.Delete"]</button></form> }
             </div>
         }
     </article>

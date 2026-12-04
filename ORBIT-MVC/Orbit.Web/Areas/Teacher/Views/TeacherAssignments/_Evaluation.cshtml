@@ -1,5 +1,8 @@
 @using Orbit.Web.Controllers
 @using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @model EducationalAssignmentsController.SubmissionReviewPage
 @{
     var evaluation = Model.Evaluation;
@@ -8,56 +11,56 @@
     var corrected = Model.History.Any(row => row.Audit.Action == "Corrected");
 }
 <section class="card" aria-labelledby="evaluation-title">
-    <h2 id="evaluation-title">تقييم الواجب</h2>
+    <h2 id="evaluation-title">@T["Review.Evaluation"]</h2>
     @if (TempData["EvaluationMessage"] is string message)
     {
         <p role="status">@message</p>
     }
-    <p>@EducationalAssignmentsController.EvaluationStatus(evaluation?.State, evaluation?.ReleasedAt, corrected)</p>
-    <p>الدرجة القصوى <bdi>@Model.MaximumScore.ToString("0.##")</bdi></p>
+    <p>@T[evaluation?.State == "Draft" ? "Review.Draft" : corrected ? "Review.Corrected" : evaluation?.State == "Published" ? "Review.Published" : "Review.NotEvaluated"]</p>
+    <p>@T["Assignment.MaximumScore"] <bdi>@Model.MaximumScore.ToString("0.##")</bdi></p>
     @if (Model.CanEvaluate)
     {
         <form method="post" action="@url">
             @Html.AntiForgeryToken()
             <input type="hidden" name="Version" value="@version" />
-            <p><label>الدرجة <input type="number" name="Score" min="0" max="@Model.MaximumScore.ToString(CultureInfo.InvariantCulture)" step="0.01"
+            <p><label>@T["Assignment.Score"] <input type="number" name="Score" min="0" max="@Model.MaximumScore.ToString(CultureInfo.InvariantCulture)" step="0.01"
                 value="@evaluation?.Score.ToString(CultureInfo.InvariantCulture)" required /></label></p>
-            <p><label for="evaluation-feedback">الملاحظات</label></p>
+            <p><label for="evaluation-feedback">@T["Review.Feedback"]</label></p>
             <p><textarea id="evaluation-feedback" name="Feedback" rows="5" maxlength="4000" required>@evaluation?.Feedback</textarea></p>
-            <button class="btn" name="Operation" value="save">حفظ مسودة التقييم</button>
+            <button class="btn" name="Operation" value="save">@T["Review.SaveDraft"]</button>
         </form>
         @if (evaluation is { State: "Draft" })
         {
             <form method="post" action="@url">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="Version" value="@version" />
-                <p><label><input type="checkbox" name="Confirmed" value="true" required /> أؤكد عرض المسودة المحفوظة للطالب</label></p>
-                <button class="btn" name="Operation" value="release">@(evaluation.ReleasedAt.HasValue ? "نشر التصحيح" : "نشر التقييم")</button>
+                <p><label><input type="checkbox" name="Confirmed" value="true" required /> @T["Review.ConfirmRelease"]</label></p>
+                <button class="btn" name="Operation" value="release">@T[evaluation.ReleasedAt.HasValue ? "Review.ReleaseCorrection" : "Review.Release"]</button>
             </form>
         }
     }
     else
     {
-        <p>التقييم للقراءة فقط.</p>
+        <p>@T["Review.ReadOnly"]</p>
     }
 </section>
 @if (Model.History.Count > 0)
 {
     <section class="card" aria-labelledby="history-title">
-        <h2 id="history-title">سجل التقييم</h2>
+        <h2 id="history-title">@T["Review.History"]</h2>
         @foreach (var revision in Model.History)
         {
             var change = revision.Audit;
             <details style="overflow-wrap:anywhere">
-                <summary>@(change.Action switch { "Created" => "إنشاء", "Edited" => "تعديل المسودة", "Published" => "نشر", _ => "نشر تصحيح" })
-                    · @revision.Actor · <time datetime="@change.OccurredAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(change.OccurredAt).Replace('T',' ')</time> · توقيت عمّان
+                <summary>@T[change.Action switch { "Created" => "Review.Created", "Edited" => "Review.Edited", "Published" => "Review.Published", _ => "Review.Corrected" }]
+                    · @revision.Actor · <time datetime="@change.OccurredAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(change.OccurredAt).Replace('T',' ')</time> · @T["Review.Amman"]
                 </summary>
                 @if (change.OldState is not null)
                 {
-                    <p>سابقًا · @(change.OldState == "Draft" ? "مسودة" : "منشور") · <bdi>@change.OldScore?.ToString("0.##")</bdi></p>
+                    <p>@T["Review.Before"] · @T[change.OldState == "Draft" ? "Review.Draft" : "Review.Published"] · <bdi>@change.OldScore?.ToString("0.##")</bdi></p>
                     <p style="white-space:pre-wrap">@change.OldFeedback</p>
                 }
-                <p>بعد التغيير · @(change.NewState == "Draft" ? "مسودة" : "منشور") · <bdi>@change.NewScore.ToString("0.##")</bdi></p>
+                <p>@T["Review.After"] · @T[change.NewState == "Draft" ? "Review.Draft" : "Review.Published"] · <bdi>@change.NewScore.ToString("0.##")</bdi></p>
                 <p style="white-space:pre-wrap">@change.NewFeedback</p>
             </details>
         }

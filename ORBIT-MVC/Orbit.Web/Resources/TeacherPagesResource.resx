@@ -1,0 +1,866 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="Planner.NewTitle" xml:space="preserve">
+    <value>تحضير جديد</value>
+  </data>
+  <data name="Planner.EditTitle" xml:space="preserve">
+    <value>تعديل تحضير</value>
+  </data>
+  <data name="Planner.EditorHelp" xml:space="preserve">
+    <value>احفظ مسودة خاصة أو ضع علامة جاهز للمشاركة لاحقًا.</value>
+  </data>
+  <data name="Planner.MyPlans" xml:space="preserve">
+    <value>تحضيراتي</value>
+  </data>
+  <data name="Planner.Title" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="Planner.Subject" xml:space="preserve">
+    <value>المبحث</value>
+  </data>
+  <data name="Planner.Topic" xml:space="preserve">
+    <value>الموضوع</value>
+  </data>
+  <data name="Planner.Grade" xml:space="preserve">
+    <value>الصف</value>
+  </data>
+  <data name="Planner.Duration" xml:space="preserve">
+    <value>مدة الحصة بالدقائق</value>
+  </data>
+  <data name="Planner.Assignment" xml:space="preserve">
+    <value>التكليف التدريسي (اختياري)</value>
+  </data>
+  <data name="Planner.Personal" xml:space="preserve">
+    <value>تحضير شخصي</value>
+  </data>
+  <data name="Planner.PastAssignment" xml:space="preserve">
+    <value>تكليف سابق محفوظ</value>
+  </data>
+  <data name="Planner.Objectives" xml:space="preserve">
+    <value>الأهداف التعليمية</value>
+  </data>
+  <data name="Planner.Strategies" xml:space="preserve">
+    <value>استراتيجيات التدريس</value>
+  </data>
+  <data name="Planner.Activities" xml:space="preserve">
+    <value>الأنشطة ومحتوى الحصة</value>
+  </data>
+  <data name="Planner.Materials" xml:space="preserve">
+    <value>المواد والموارد</value>
+  </data>
+  <data name="Planner.Assessment" xml:space="preserve">
+    <value>طريقة التقييم</value>
+  </data>
+  <data name="Planner.Worksheet" xml:space="preserve">
+    <value>ورقة عمل الطلاب</value>
+  </data>
+  <data name="Planner.AnswerKey" xml:space="preserve">
+    <value>نموذج الإجابات · للمعلم فقط</value>
+  </data>
+  <data name="Planner.VideoLinks" xml:space="preserve">
+    <value>روابط الفيديو التي أضافها المعلم</value>
+  </data>
+  <data name="Planner.Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Planner.Draft" xml:space="preserve">
+    <value>مسودة خاصة</value>
+  </data>
+  <data name="Planner.Ready" xml:space="preserve">
+    <value>جاهز</value>
+  </data>
+  <data name="Planner.Save" xml:space="preserve">
+    <value>حفظ التحضير</value>
+  </data>
+  <data name="Planner.Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Planner.Pdf" xml:space="preserve">
+    <value>طباعة / حفظ PDF</value>
+  </data>
+  <data name="Planner.Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Planner.Json" xml:space="preserve">
+    <value>تصدير JSON</value>
+  </data>
+  <data name="Planner.Minutes" xml:space="preserve">
+    <value>دقيقة</value>
+  </data>
+  <data name="Planner.Resources" xml:space="preserve">
+    <value>موارد الدرس</value>
+  </data>
+  <data name="Planner.View" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="Planner.Download" xml:space="preserve">
+    <value>تنزيل</value>
+  </data>
+  <data name="Planner.Upload" xml:space="preserve">
+    <value>رفع الموارد</value>
+  </data>
+  <data name="Planner.Files" xml:space="preserve">
+    <value>ملفات PDF أو صور</value>
+  </data>
+  <data name="Planner.Template" xml:space="preserve">
+    <value>قالب وموارد</value>
+  </data>
+  <data name="Planner.TemplateName" xml:space="preserve">
+    <value>اسم القالب</value>
+  </data>
+  <data name="Planner.SaveTemplate" xml:space="preserve">
+    <value>حفظ كقالب</value>
+  </data>
+  <data name="Planner.Share" xml:space="preserve">
+    <value>مشاركة مع قناة مدرسية</value>
+  </data>
+  <data name="Planner.ShareHelp" xml:space="preserve">
+    <value>تظهر المشاركة لطلاب القناة المؤهلين فقط. التحضير ليس واجبًا أو تقييمًا.</value>
+  </data>
+  <data name="Planner.Channel" xml:space="preserve">
+    <value>القناة</value>
+  </data>
+  <data name="Planner.ChooseChannel" xml:space="preserve">
+    <value>اختر قناة</value>
+  </data>
+  <data name="Planner.ConfirmShare" xml:space="preserve">
+    <value>أؤكد مشاركة هذا التحضير</value>
+  </data>
+  <data name="Planner.ShareAction" xml:space="preserve">
+    <value>مشاركة</value>
+  </data>
+  <data name="Planner.NoShare" xml:space="preserve">
+    <value>اجعل التحضير جاهزًا، وتأكد من وجود قناة مدرسية مؤهلة.</value>
+  </data>
+  <data name="Planner.Revoke" xml:space="preserve">
+    <value>إلغاء المشاركة</value>
+  </data>
+  <data name="Planner.Confirm" xml:space="preserve">
+    <value>تأكيد</value>
+  </data>
+  <data name="Planner.Delete" xml:space="preserve">
+    <value>حذف التحضير</value>
+  </data>
+  <data name="Planner.ConfirmDelete" xml:space="preserve">
+    <value>أؤكد حذف التحضير وإلغاء مشاركاته</value>
+  </data>
+  <data name="Planner.Duplicate" xml:space="preserve">
+    <value>نسخ التحضير · Pro</value>
+  </data>
+  <data name="Planner.Unit" xml:space="preserve">
+    <value>الوحدة</value>
+  </data>
+  <data name="Planner.Curriculum" xml:space="preserve">
+    <value>الدولة / المنهاج</value>
+  </data>
+  <data name="Planner.Period" xml:space="preserve">
+    <value>الفترة</value>
+  </data>
+  <data name="Planner.Equipment" xml:space="preserve">
+    <value>الأدوات</value>
+  </data>
+  <data name="Planner.StudentNeeds" xml:space="preserve">
+    <value>احتياجات الطلاب</value>
+  </data>
+  <data name="Planner.Prior" xml:space="preserve">
+    <value>التعلم القبلي</value>
+  </data>
+  <data name="Planner.Vertical" xml:space="preserve">
+    <value>التكامل الرأسي</value>
+  </data>
+  <data name="Planner.Horizontal" xml:space="preserve">
+    <value>التكامل الأفقي</value>
+  </data>
+  <data name="Planner.Timing" xml:space="preserve">
+    <value>توزيع وقت الحصص</value>
+  </data>
+  <data name="Planner.Reflection" xml:space="preserve">
+    <value>التأمل الذاتي</value>
+  </data>
+  <data name="Planner.FollowUp" xml:space="preserve">
+    <value>جدول المتابعة اليومي</value>
+  </data>
+  <data name="Planner.ReadOnly" xml:space="preserve">
+    <value>للقراءة فقط</value>
+  </data>
+  <data name="Channel.Title" xml:space="preserve">
+    <value>القنوات التعليمية</value>
+  </data>
+  <data name="Channel.Back" xml:space="preserve">
+    <value>العودة إلى لوحة التحكم</value>
+  </data>
+  <data name="Channel.Independent" xml:space="preserve">
+    <value>القنوات المستقلة والانضمام برمز</value>
+  </data>
+  <data name="Channel.Year" xml:space="preserve">
+    <value>السنة الدراسية</value>
+  </data>
+  <data name="Channel.AllYears" xml:space="preserve">
+    <value>جميع السنوات</value>
+  </data>
+  <data name="Channel.Search" xml:space="preserve">
+    <value>البحث</value>
+  </data>
+  <data name="Channel.Filter" xml:space="preserve">
+    <value>تصفية</value>
+  </data>
+  <data name="Channel.Create" xml:space="preserve">
+    <value>إنشاء قناة مدرسية</value>
+  </data>
+  <data name="Channel.Name" xml:space="preserve">
+    <value>اسم القناة</value>
+  </data>
+  <data name="Channel.Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Channel.Targets" xml:space="preserve">
+    <value>اختر الشعب لمادة واحدة في المدرسة والسنة نفسها</value>
+  </data>
+  <data name="Channel.CreateAction" xml:space="preserve">
+    <value>إنشاء القناة</value>
+  </data>
+  <data name="Channel.None" xml:space="preserve">
+    <value>لا توجد قنوات مطابقة.</value>
+  </data>
+  <data name="Channel.Archived" xml:space="preserve">
+    <value>مؤرشفة · للقراءة فقط</value>
+  </data>
+  <data name="Channel.Posts" xml:space="preserve">
+    <value>المنشورات والتفاعل</value>
+  </data>
+  <data name="Channel.Assignments" xml:space="preserve">
+    <value>الواجبات</value>
+  </data>
+  <data name="Channel.Plans" xml:space="preserve">
+    <value>خطط الدروس</value>
+  </data>
+  <data name="Channel.Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Channel.NewOwner" xml:space="preserve">
+    <value>المعلم الجديد</value>
+  </data>
+  <data name="Channel.ChooseTeacher" xml:space="preserve">
+    <value>اختر معلمًا</value>
+  </data>
+  <data name="Channel.TransferReason" xml:space="preserve">
+    <value>سبب النقل</value>
+  </data>
+  <data name="Channel.TransferConfirm" xml:space="preserve">
+    <value>أؤكد نقل إدارة القناة</value>
+  </data>
+  <data name="Channel.Transfer" xml:space="preserve">
+    <value>نقل إدارة القناة</value>
+  </data>
+  <data name="Channel.NewPost" xml:space="preserve">
+    <value>منشور جديد</value>
+  </data>
+  <data name="Channel.Post" xml:space="preserve">
+    <value>منشور</value>
+  </data>
+  <data name="Channel.Announcement" xml:space="preserve">
+    <value>إعلان</value>
+  </data>
+  <data name="Channel.Lesson" xml:space="preserve">
+    <value>درس</value>
+  </data>
+  <data name="Channel.Content" xml:space="preserve">
+    <value>المحتوى</value>
+  </data>
+  <data name="Channel.Attachments" xml:space="preserve">
+    <value>مرفقات PDF أو صور</value>
+  </data>
+  <data name="Channel.Publish" xml:space="preserve">
+    <value>نشر</value>
+  </data>
+  <data name="Channel.NoPosts" xml:space="preserve">
+    <value>لا توجد منشورات بعد.</value>
+  </data>
+  <data name="Channel.Report" xml:space="preserve">
+    <value>الإبلاغ عن المنشور</value>
+  </data>
+  <data name="Channel.ReportReason" xml:space="preserve">
+    <value>سبب البلاغ</value>
+  </data>
+  <data name="Channel.SendReport" xml:space="preserve">
+    <value>إرسال البلاغ</value>
+  </data>
+  <data name="Channel.Comment" xml:space="preserve">
+    <value>تعليق</value>
+  </data>
+  <data name="Channel.Send" xml:space="preserve">
+    <value>إرسال</value>
+  </data>
+  <data name="Channel.Reply" xml:space="preserve">
+    <value>رد</value>
+  </data>
+  <data name="Channel.Like" xml:space="preserve">
+    <value>إعجاب</value>
+  </data>
+  <data name="Channel.Unlike" xml:space="preserve">
+    <value>إلغاء الإعجاب</value>
+  </data>
+  <data name="Channel.Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Channel.Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Channel.Upload" xml:space="preserve">
+    <value>رفع</value>
+  </data>
+  <data name="Channel.AddFiles" xml:space="preserve">
+    <value>إضافة مرفقات</value>
+  </data>
+  <data name="Channel.ChangeCode" xml:space="preserve">
+    <value>تغيير كود الدعوة</value>
+  </data>
+  <data name="Channel.Leave" xml:space="preserve">
+    <value>مغادرة القناة</value>
+  </data>
+  <data name="Channel.User" xml:space="preserve">
+    <value>مستخدم</value>
+  </data>
+  <data name="Channel.Likes" xml:space="preserve">
+    <value>{0} إعجاب</value>
+  </data>
+  <data name="Review.Submissions" xml:space="preserve">
+    <value>تسليمات الطلاب</value>
+  </data>
+  <data name="Review.Back" xml:space="preserve">
+    <value>العودة إلى الواجب</value>
+  </data>
+  <data name="Review.None" xml:space="preserve">
+    <value>لا توجد تسليمات لهذا الواجب.</value>
+  </data>
+  <data name="Review.Late" xml:space="preserve">
+    <value>متأخر</value>
+  </data>
+  <data name="Review.OnTime" xml:space="preserve">
+    <value>في الموعد</value>
+  </data>
+  <data name="Review.Attachments" xml:space="preserve">
+    <value>{0} مرفقات</value>
+  </data>
+  <data name="Review.Student" xml:space="preserve">
+    <value>عرض تسليم الطالب</value>
+  </data>
+  <data name="Review.Amman" xml:space="preserve">
+    <value>توقيت عمّان</value>
+  </data>
+  <data name="Career.MyApplications" xml:space="preserve">
+    <value>طلباتي</value>
+  </data>
+  <data name="Career.Opportunities" xml:space="preserve">
+    <value>فرص التدريس</value>
+  </data>
+  <data name="Career.Interviews" xml:space="preserve">
+    <value>المقابلات</value>
+  </data>
+  <data name="Career.Meetings" xml:space="preserve">
+    <value>الاجتماعات والمقابلات</value>
+  </data>
+  <data name="Career.RecruitmentInterviews" xml:space="preserve">
+    <value>مقابلات التوظيف</value>
+  </data>
+  <data name="Career.Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Career.All" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="Career.Filter" xml:space="preserve">
+    <value>تصفية</value>
+  </data>
+  <data name="Career.None" xml:space="preserve">
+    <value>لا توجد مقابلات مطابقة.</value>
+  </data>
+  <data name="Career.Interview" xml:space="preserve">
+    <value>مقابلة</value>
+  </data>
+  <data name="Career.Application" xml:space="preserve">
+    <value>الطلب</value>
+  </data>
+  <data name="Career.Opportunity" xml:space="preserve">
+    <value>الفرصة</value>
+  </data>
+  <data name="Career.InterviewLink" xml:space="preserve">
+    <value>رابط المقابلة</value>
+  </data>
+  <data name="Career.Reschedule" xml:space="preserve">
+    <value>إعادة الجدولة</value>
+  </data>
+  <data name="Career.CancelReason" xml:space="preserve">
+    <value>سبب الإلغاء</value>
+  </data>
+  <data name="Career.Cancel" xml:space="preserve">
+    <value>إلغاء المقابلة</value>
+  </data>
+  <data name="Career.Complete" xml:space="preserve">
+    <value>تسجيل اكتمال المقابلة</value>
+  </data>
+  <data name="Planner.Context" xml:space="preserve">
+    <value>المنهاج وسياق الصف</value>
+  </data>
+  <data name="Planner.From" xml:space="preserve">
+    <value>من تاريخ</value>
+  </data>
+  <data name="Planner.To" xml:space="preserve">
+    <value>إلى تاريخ</value>
+  </data>
+  <data name="Planner.Strategy" xml:space="preserve">
+    <value>استراتيجية التدريس</value>
+  </data>
+  <data name="Planner.ChooseStrategy" xml:space="preserve">
+    <value>اختر استراتيجية</value>
+  </data>
+  <data name="Planner.Strategy.cooperative" xml:space="preserve">
+    <value>التعلم التعاوني</value>
+  </data>
+  <data name="Planner.Strategy.inquiry" xml:space="preserve">
+    <value>التعلم بالاستقصاء</value>
+  </data>
+  <data name="Planner.Strategy.problems" xml:space="preserve">
+    <value>حل المشكلات</value>
+  </data>
+  <data name="Planner.Strategy.direct" xml:space="preserve">
+    <value>الشرح المباشر</value>
+  </data>
+  <data name="Planner.Strategy.flipped" xml:space="preserve">
+    <value>الصف المقلوب</value>
+  </data>
+  <data name="Planner.Sessions" xml:space="preserve">
+    <value>عدد الحصص</value>
+  </data>
+  <data name="Planner.TimingHelp" xml:space="preserve">
+    <value>لكل حصة: التهيئة، الشرح، نشاط الطلاب، التقويم، الختام. يجب أن يساوي مجموع الدقائق مدة الحصة.</value>
+  </data>
+  <data name="Planner.Stage" xml:space="preserve">
+    <value>الحصة / المرحلة</value>
+  </data>
+  <data name="Planner.Outcomes" xml:space="preserve">
+    <value>النتاجات الخاصة</value>
+  </data>
+  <data name="Planner.Tool" xml:space="preserve">
+    <value>أداة التقويم</value>
+  </data>
+  <data name="Planner.Procedures" xml:space="preserve">
+    <value>إجراءات التنفيذ</value>
+  </data>
+  <data name="Planner.MinutesLabel" xml:space="preserve">
+    <value>الدقائق</value>
+  </data>
+  <data name="Planner.Session" xml:space="preserve">
+    <value>الحصة</value>
+  </data>
+  <data name="Planner.Stage.Preparation" xml:space="preserve">
+    <value>التهيئة</value>
+  </data>
+  <data name="Planner.Stage.Explanation" xml:space="preserve">
+    <value>الشرح</value>
+  </data>
+  <data name="Planner.Stage.StudentActivity" xml:space="preserve">
+    <value>نشاط الطلاب</value>
+  </data>
+  <data name="Planner.Stage.Assessment" xml:space="preserve">
+    <value>التقويم</value>
+  </data>
+  <data name="Planner.Stage.Closure" xml:space="preserve">
+    <value>الختام</value>
+  </data>
+  <data name="Planner.Satisfied" xml:space="preserve">
+    <value>أشعر بالرضا عن</value>
+  </data>
+  <data name="Planner.Challenges" xml:space="preserve">
+    <value>تحديات واجهتني</value>
+  </data>
+  <data name="Planner.Improvements" xml:space="preserve">
+    <value>اقتراحات للتحسين</value>
+  </data>
+  <data name="Planner.ReflectionHelp" xml:space="preserve">
+    <value>التأمل الذاتي خاص بالمعلم ولا يظهر في التحضير المشترك.</value>
+  </data>
+  <data name="Planner.Date" xml:space="preserve">
+    <value>اليوم والتاريخ</value>
+  </data>
+  <data name="Planner.Section" xml:space="preserve">
+    <value>الشعبة</value>
+  </data>
+  <data name="Planner.Achieved" xml:space="preserve">
+    <value>النتاجات المتحققة</value>
+  </data>
+  <data name="Planner.Homework" xml:space="preserve">
+    <value>الواجب البيتي</value>
+  </data>
+  <data name="Planner.Signatures" xml:space="preserve">
+    <value>توقيع المعلم: __________ · منسق المبحث: __________ · مدير المدرسة: __________ · المشرف: __________</value>
+  </data>
+  <data name="Planner.ConfirmDeleteResource" xml:space="preserve">
+    <value>تأكيد حذف المورد</value>
+  </data>
+  <data name="Planner.MakeAssignment" xml:space="preserve">
+    <value>تجهيز واجب من ورقة العمل</value>
+  </data>
+  <data name="Planner.MakeAssignmentHelp" xml:space="preserve">
+    <value>اختر قناة لمراجعة الواجب وتحديد موعده وشعبه ثم حفظه كمسودة. لا يُنسخ نموذج الإجابات أو التأمل الخاص.</value>
+  </data>
+  <data name="Channel.SchoolDetails" xml:space="preserve">
+    <value>تفاصيل قناة المدرسة</value>
+  </data>
+  <data name="Channel.ConfirmLeave" xml:space="preserve">
+    <value>مغادرة القناة؟</value>
+  </data>
+  <data name="Channel.ConfirmCode" xml:space="preserve">
+    <value>إلغاء كود الدعوة السابق وإنشاء كود جديد؟</value>
+  </data>
+  <data name="Channel.Kind" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Channel.EditPost" xml:space="preserve">
+    <value>تعديل المنشور</value>
+  </data>
+  <data name="Channel.ConfirmDeletePost" xml:space="preserve">
+    <value>حذف المنشور؟</value>
+  </data>
+  <data name="Channel.EditComment" xml:space="preserve">
+    <value>تعديل التعليق</value>
+  </data>
+  <data name="Channel.ConfirmDeleteComment" xml:space="preserve">
+    <value>حذف التعليق؟</value>
+  </data>
+  <data name="Assignment.Title" xml:space="preserve">
+    <value>الواجبات</value>
+  </data>
+  <data name="Assignment.Archived" xml:space="preserve">
+    <value>سنة مؤرشفة · للقراءة فقط</value>
+  </data>
+  <data name="Assignment.NewDraft" xml:space="preserve">
+    <value>إنشاء مسودة واجب</value>
+  </data>
+  <data name="Assignment.SaveDraft" xml:space="preserve">
+    <value>حفظ المسودة</value>
+  </data>
+  <data name="Assignment.None" xml:space="preserve">
+    <value>لا توجد واجبات متاحة.</value>
+  </data>
+  <data name="Assignment.Draft" xml:space="preserve">
+    <value>مسودة</value>
+  </data>
+  <data name="Assignment.Published" xml:space="preserve">
+    <value>منشور</value>
+  </data>
+  <data name="Assignment.Closed" xml:space="preserve">
+    <value>مغلق</value>
+  </data>
+  <data name="Assignment.Due" xml:space="preserve">
+    <value>موعد التسليم</value>
+  </data>
+  <data name="Assignment.MySubmissions" xml:space="preserve">
+    <value>تسليماتي</value>
+  </data>
+  <data name="Assignment.Instructions" xml:space="preserve">
+    <value>تعليمات الواجب</value>
+  </data>
+  <data name="Assignment.Targets" xml:space="preserve">
+    <value>الشعب المستهدفة</value>
+  </data>
+  <data name="Assignment.SaveChanges" xml:space="preserve">
+    <value>حفظ التعديلات</value>
+  </data>
+  <data name="Assignment.Publish" xml:space="preserve">
+    <value>نشر المسودة المحفوظة</value>
+  </data>
+  <data name="Assignment.Close" xml:space="preserve">
+    <value>إغلاق الواجب</value>
+  </data>
+  <data name="Assignment.SubmissionStatus" xml:space="preserve">
+    <value>حالة التسليم</value>
+  </data>
+  <data name="Assignment.NotSent" xml:space="preserve">
+    <value>لم يُرسل</value>
+  </data>
+  <data name="Assignment.OpenSubmission" xml:space="preserve">
+    <value>عرض أو إرسال التسليم</value>
+  </data>
+  <data name="Assignment.Name" xml:space="preserve">
+    <value>عنوان الواجب</value>
+  </data>
+  <data name="Assignment.Description" xml:space="preserve">
+    <value>الوصف والتعليمات</value>
+  </data>
+  <data name="Assignment.Deadline" xml:space="preserve">
+    <value>موعد التسليم بتوقيت عمّان</value>
+  </data>
+  <data name="Assignment.MaximumScore" xml:space="preserve">
+    <value>الدرجة القصوى</value>
+  </data>
+  <data name="Assignment.Submission" xml:space="preserve">
+    <value>تسليم الواجب</value>
+  </data>
+  <data name="Assignment.Result" xml:space="preserve">
+    <value>تقييم الواجب</value>
+  </data>
+  <data name="Assignment.Score" xml:space="preserve">
+    <value>الدرجة</value>
+  </data>
+  <data name="Assignment.Released" xml:space="preserve">
+    <value>تاريخ النشر</value>
+  </data>
+  <data name="Assignment.Waiting" xml:space="preserve">
+    <value>بانتظار التقييم</value>
+  </data>
+  <data name="Assignment.NotSubmitted" xml:space="preserve">
+    <value>لم ترسل تسليمًا بعد.</value>
+  </data>
+  <data name="Assignment.EditDeadline" xml:space="preserve">
+    <value>يمكن تعديل التسليم قبل الموعد فقط. يُسجَّل التسليم الأول بعد الموعد على أنه متأخر ما دام الواجب منشورًا.</value>
+  </data>
+  <data name="Assignment.Text" xml:space="preserve">
+    <value>نص التسليم</value>
+  </data>
+  <data name="Assignment.RemoveFiles" xml:space="preserve">
+    <value>إزالة مرفقات من التسليم</value>
+  </data>
+  <data name="Assignment.AddFiles" xml:space="preserve">
+    <value>إضافة مرفقات (اختياري)</value>
+  </data>
+  <data name="Assignment.FileLimits" xml:space="preserve">
+    <value>PDF، JPEG، PNG، WebP. الحد الأقصى {0} ملفات، {1} بايت لكل ملف، و{2} بايت لجميع المرفقات.</value>
+  </data>
+  <data name="Assignment.Submit" xml:space="preserve">
+    <value>إرسال التسليم</value>
+  </data>
+  <data name="Assignment.Unavailable" xml:space="preserve">
+    <value>التسليم والتعديل غير متاحين الآن.</value>
+  </data>
+  <data name="Assignment.Receipt" xml:space="preserve">
+    <value>التسليم</value>
+  </data>
+  <data name="Assignment.Bytes" xml:space="preserve">
+    <value>بايت</value>
+  </data>
+  <data name="Assignment.NoneMine" xml:space="preserve">
+    <value>لا توجد تسليمات متاحة في هذه القناة.</value>
+  </data>
+  <data name="Profile.About" xml:space="preserve">
+    <value>نبذة</value>
+  </data>
+  <data name="Profile.Qualifications" xml:space="preserve">
+    <value>المؤهلات</value>
+  </data>
+  <data name="Profile.Experience" xml:space="preserve">
+    <value>{0} سنوات خبرة</value>
+  </data>
+  <data name="Profile.PublicChannels" xml:space="preserve">
+    <value>القنوات التعليمية العامة</value>
+  </data>
+  <data name="Profile.PublicPosts" xml:space="preserve">
+    <value>المساهمات التعليمية العامة</value>
+  </data>
+  <data name="Profile.NoneChannels" xml:space="preserve">
+    <value>لا توجد قنوات عامة بعد.</value>
+  </data>
+  <data name="Profile.NonePosts" xml:space="preserve">
+    <value>لا توجد مساهمات عامة بعد.</value>
+  </data>
+  <data name="Profile.Edit" xml:space="preserve">
+    <value>تعديل الملف المهني</value>
+  </data>
+  <data name="Profile.Dashboard" xml:space="preserve">
+    <value>لوحة المعلم</value>
+  </data>
+  <data name="Profile.ViewChannel" xml:space="preserve">
+    <value>عرض القناة</value>
+  </data>
+  <data name="Profile.PostType.Post" xml:space="preserve">
+    <value>منشور</value>
+  </data>
+  <data name="Profile.PostType.Lesson" xml:space="preserve">
+    <value>درس</value>
+  </data>
+  <data name="Profile.PostType.Announcement" xml:space="preserve">
+    <value>إعلان</value>
+  </data>
+  <data name="Profile.PrivateNote" xml:space="preserve">
+    <value>لا تظهر هنا معلومات المدرسة والطلاب الخاصة.</value>
+  </data>
+  <data name="Career.TeacherApplication" xml:space="preserve">
+    <value>طلب توظيف</value>
+  </data>
+  <data name="Career.Specialization" xml:space="preserve">
+    <value>التخصص</value>
+  </data>
+  <data name="Career.Years" xml:space="preserve">
+    <value>الخبرة بالسنوات</value>
+  </data>
+  <data name="Career.Qualifications" xml:space="preserve">
+    <value>المؤهلات</value>
+  </data>
+  <data name="Career.ChooseStatus" xml:space="preserve">
+    <value>اختر الحالة</value>
+  </data>
+  <data name="Career.DecisionReason" xml:space="preserve">
+    <value>سبب القرار (اختياري)</value>
+  </data>
+  <data name="Career.DecisionNote" xml:space="preserve">
+    <value>القبول أو الرفض يلغي المقابلات المجدولة لهذا الطلب.</value>
+  </data>
+  <data name="Career.DecisionConfirm" xml:space="preserve">
+    <value>أؤكد تحديث الحالة</value>
+  </data>
+  <data name="Career.SaveDecision" xml:space="preserve">
+    <value>حفظ القرار</value>
+  </data>
+  <data name="Career.Schedule" xml:space="preserve">
+    <value>جدولة مقابلة</value>
+  </data>
+  <data name="Career.NoInterviews" xml:space="preserve">
+    <value>لا توجد مقابلات.</value>
+  </data>
+  <data name="Career.Start" xml:space="preserve">
+    <value>الموعد بتوقيت عمّان</value>
+  </data>
+  <data name="Career.Duration" xml:space="preserve">
+    <value>المدة بالدقائق</value>
+  </data>
+  <data name="Career.Mode" xml:space="preserve">
+    <value>نوع المقابلة</value>
+  </data>
+  <data name="Career.InPerson" xml:space="preserve">
+    <value>حضورية</value>
+  </data>
+  <data name="Career.Online" xml:space="preserve">
+    <value>عن بُعد</value>
+  </data>
+  <data name="Career.Location" xml:space="preserve">
+    <value>الموقع للمقابلة الحضورية</value>
+  </data>
+  <data name="Career.ExternalUrl" xml:space="preserve">
+    <value>رابط HTTPS للمقابلة عن بُعد</value>
+  </data>
+  <data name="Career.Notes" xml:space="preserve">
+    <value>ملاحظات للمتقدّم</value>
+  </data>
+  <data name="Career.RescheduleReason" xml:space="preserve">
+    <value>سبب إعادة الجدولة</value>
+  </data>
+  <data name="Career.SaveTime" xml:space="preserve">
+    <value>حفظ الموعد الجديد</value>
+  </data>
+  <data name="Career.Status.Scheduled" xml:space="preserve">
+    <value>مجدولة</value>
+  </data>
+  <data name="Career.Status.Completed" xml:space="preserve">
+    <value>مكتملة</value>
+  </data>
+  <data name="Career.Status.Cancelled" xml:space="preserve">
+    <value>ملغاة</value>
+  </data>
+  <data name="Career.Status.Pending" xml:space="preserve">
+    <value>مقدّم</value>
+  </data>
+  <data name="Career.Status.Review" xml:space="preserve">
+    <value>قيد المراجعة</value>
+  </data>
+  <data name="Career.Status.Shortlisted" xml:space="preserve">
+    <value>في القائمة المختصرة</value>
+  </data>
+  <data name="Career.Status.Accepted" xml:space="preserve">
+    <value>مقبول</value>
+  </data>
+  <data name="Career.Status.Rejected" xml:space="preserve">
+    <value>مرفوض</value>
+  </data>
+  <data name="Career.Mode.InPerson" xml:space="preserve">
+    <value>حضورية</value>
+  </data>
+  <data name="Career.Mode.Online" xml:space="preserve">
+    <value>عن بُعد</value>
+  </data>
+  <data name="Review.Created" xml:space="preserve">
+    <value>إنشاء</value>
+  </data>
+  <data name="Review.ReadOnly" xml:space="preserve">
+    <value>التقييم للقراءة فقط.</value>
+  </data>
+  <data name="Review.Before" xml:space="preserve">
+    <value>سابقًا</value>
+  </data>
+  <data name="Channel.JoinNamed" xml:space="preserve">
+    <value>الانضمام إلى {0}</value>
+  </data>
+  <data name="Channel.JoinCodeNew" xml:space="preserve">
+    <value>كود الدعوة الجديد</value>
+  </data>
+  <data name="Review.Draft" xml:space="preserve">
+    <value>مسودة</value>
+  </data>
+  <data name="Review.Published" xml:space="preserve">
+    <value>منشور</value>
+  </data>
+  <data name="Review.Edited" xml:space="preserve">
+    <value>تعديل المسودة</value>
+  </data>
+  <data name="Review.Evaluation" xml:space="preserve">
+    <value>تقييم الواجب</value>
+  </data>
+  <data name="Review.Feedback" xml:space="preserve">
+    <value>الملاحظات</value>
+  </data>
+  <data name="Review.Release" xml:space="preserve">
+    <value>نشر التقييم</value>
+  </data>
+  <data name="Review.NotEvaluated" xml:space="preserve">
+    <value>لم يُقيّم</value>
+  </data>
+  <data name="Review.SaveDraft" xml:space="preserve">
+    <value>حفظ مسودة التقييم</value>
+  </data>
+  <data name="Channel.Join" xml:space="preserve">
+    <value>الانضمام إلى قناة</value>
+  </data>
+  <data name="Channel.Open" xml:space="preserve">
+    <value>فتح القناة</value>
+  </data>
+  <data name="Channel.JoinCodeNote" xml:space="preserve">
+    <value>انسخ الكود الآن وشاركه مع الطلاب المقصودين. لن يظهر مرة أخرى.</value>
+  </data>
+  <data name="Review.ReleaseCorrection" xml:space="preserve">
+    <value>نشر التصحيح</value>
+  </data>
+  <data name="Channel.JoinCode" xml:space="preserve">
+    <value>كود الدعوة</value>
+  </data>
+  <data name="Review.SaveError" xml:space="preserve">
+    <value>تعذّر حفظ التقييم</value>
+  </data>
+  <data name="Review.BackEvaluation" xml:space="preserve">
+    <value>العودة إلى التقييم</value>
+  </data>
+  <data name="Assignment.SaveError" xml:space="preserve">
+    <value>تعذّر حفظ التسليم</value>
+  </data>
+  <data name="Review.After" xml:space="preserve">
+    <value>بعد التغيير</value>
+  </data>
+  <data name="Assignment.BackSubmission" xml:space="preserve">
+    <value>العودة إلى التسليم</value>
+  </data>
+  <data name="Review.History" xml:space="preserve">
+    <value>سجل التقييم</value>
+  </data>
+  <data name="Channel.Identifier" xml:space="preserve">
+    <value>معرّف القناة:</value>
+  </data>
+  <data name="Review.Corrected" xml:space="preserve">
+    <value>نُشر التصحيح</value>
+  </data>
+  <data name="Review.ConfirmRelease" xml:space="preserve">
+    <value>أؤكد عرض التقييم للطالب</value>
+  </data>
+  <data name="Directory.View" xml:space="preserve"><value>استكشف الملف المهني</value></data>
+  <data name="Directory.Query" xml:space="preserve"><value>الاسم أو التخصص</value></data>
+  <data name="Directory.None" xml:space="preserve"><value>لا توجد ملفات متاحة مطابقة.</value></data>
+  <data name="Directory.Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Directory.Title" xml:space="preserve"><value>بحث المدارس عن المعلمين</value></data>
+</root>
