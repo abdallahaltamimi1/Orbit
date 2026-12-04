@@ -1,23 +1,173 @@
+@* Platform dashboard: every figure is counted from real rows (AdminOverviewController.Index); nothing is simulated. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminOverviewController.Dashboard
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "نظرة عامة"; ViewData["AdminPage"] = "Dashboard"; }
-<h1>نظرة عامة</h1><p>أرقام من سجلات المنصة الحالية.</p>
-<div class="platform-grid">
-    <div class="platform-metric"><strong>@Model.Users</strong><span>المستخدمون المسجلون</span></div>
-    <div class="platform-metric"><strong>@Model.Schools</strong><span>كل المدارس</span></div>
-    <div class="platform-metric"><strong>@Model.PendingReviews</strong><span>طلبات موافقة معلقة</span></div>
-    <div class="platform-metric"><strong>@Model.ApprovedSchools</strong><span>مدارس معتمدة</span></div>
-    <div class="platform-metric"><strong>@Model.RejectedSchools</strong><span>مدارس مرفوضة</span></div>
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = S["Nav.AdminOverview"].Value;
+    var workspace = Orbit.Web.Data.AdminWorkspacePreferences.Read(Context.Request.Cookies[Orbit.Web.Data.AdminWorkspacePreferences.NameCookie],
+        Context.Request.Cookies[Orbit.Web.Data.AdminWorkspacePreferences.PageSizeCookie]).Name;
+    var thisMonth = Model.Months.Count > 0 ? Model.Months[^1].Count : 0;
+    var chartMax = Math.Max(1, Model.Months.Count == 0 ? 1 : Model.Months.Max(month => month.Count));
+    var attention = Model.PendingReviews > 0 || Model.PendingReports > 0 || Model.ExpiringSubscriptions is > 0;
+    var health = Model.Health;
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Dash.Eyebrow"] · <bdi>@workspace</bdi></span>
+        <h1>@S["Nav.AdminOverview"]</h1>
+    </div>
+    <div class="o-chipbar">
+        <a class="o-action" href="/admin/school-reviews">@OrbitIcons.Svg("school", "sm")@L["Dash.ActionReviews"]</a>
+        <a class="o-action" href="/admin/users/export.csv">@OrbitIcons.Svg("download", "sm")@L["Dash.ActionExport"]</a>
+    </div>
 </div>
-<section class="platform-panel"><h2>إجراءات سريعة</h2><div class="platform-actions"><a href="/admin/school-reviews">مراجعة الطلبات المعلقة</a><a href="/admin/users">إدارة المستخدمين</a><a href="/admin/schools">كل المدارس</a></div></section>
-<section class="platform-panel"><h2>المستخدمون حسب الدور</h2><p>الأعداد تمثل ارتباطات الأدوار؛ قد يظهر الحساب في أكثر من دور.</p>
-    @if (Model.Roles.Count == 0) { <p>لا توجد أدوار مسجلة.</p> }
-    <div class="platform-grid">@foreach (var role in Model.Roles) { <div class="platform-metric"><strong>@role.Count</strong><span>@role.Role</span></div> }</div>
+
+<section class="o-grid" aria-label="@L["Dash.Eyebrow"].Value">
+    <a class="o-card o-kpi o-c-3" href="/admin/users"><span class="o-ico">@OrbitIcons.Svg("users", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.Users</span><span class="o-kpi-l">@L["Dash.Users"]</span><span class="o-kpi-d">@L["Dash.UsersHint", thisMonth]</span></span></a>
+    <a class="o-card o-kpi o-c-3" href="/admin/schools"><span class="o-ico">@OrbitIcons.Svg("school", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.Schools</span><span class="o-kpi-l">@L["Dash.Schools"]</span><span class="o-kpi-d">@L["Dash.SchoolsHint", Model.ApprovedSchools]</span></span></a>
+    <a class="o-card o-kpi o-c-3" href="/admin/school-reviews"><span class="o-ico@(Model.PendingReviews > 0 ? " gold" : "")">@OrbitIcons.Svg("clock", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.PendingReviews</span><span class="o-kpi-l">@L["Dash.PendingReviews"]</span><span class="o-kpi-d">@L["Dash.PendingReviewsHint"]</span></span></a>
+    <a class="o-card o-kpi o-c-3" href="/admin/subscriptions"><span class="o-ico">@OrbitIcons.Svg("card", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@(Model.ActiveSubscriptions?.ToString() ?? "—")</span><span class="o-kpi-l">@L["Dash.Subscriptions"]</span><span class="o-kpi-d">@L["Dash.SubscriptionsHint"]</span></span></a>
+
+    <section class="o-card tight o-c-12" aria-labelledby="health-h">
+        <div class="o-row wrap between">
+            <div class="o-row wrap">
+                <h2 id="health-h">@L["Dash.Health"]</h2>
+                <span class="o-badge dot @AdminUi.Tone(health.Application)">@L["Health.Application"] · @L[AdminUi.StatusKey("Health", health.Application)!]</span>
+                <span class="o-badge dot @AdminUi.Tone(health.Database)">@L["Health.Database"] · @L[AdminUi.StatusKey("Health", health.Database)!]</span>
+                <span class="o-badge dot @AdminUi.Tone(health.Schema)">@L["Health.Schema"] · @L[AdminUi.StatusKey("Health", health.Schema)!]</span>
+                @if (health.QueryMilliseconds is { } ms) { <span class="o-xs o-muted">@L["Health.QueryTime", ms]</span> }
+            </div>
+            <a class="o-link o-small" href="/admin/insights/health">@L["Dash.HealthDetails"]</a>
+        </div>
+    </section>
+
+    <section class="o-card@(attention ? " o-attn" : "") o-c-8" aria-labelledby="attn-h">
+        <div class="o-card-h"><h2 id="attn-h" class="o-row">@OrbitIcons.Svg("alert", "sm")<span>@L["Dash.Attention"]</span></h2></div>
+        @if (!attention) { <p class="o-muted o-small">@L["Dash.AllClear"]</p> }
+        <div class="o-tablewrap">
+            <table class="o-table">
+                <caption class="o-sr-only">@L["Dash.Attention"]</caption>
+                <thead><tr><th scope="col">@L["Dash.ColType"]</th><th scope="col">@L["Dash.ColDetails"]</th><th scope="col">@L["Dash.ColCount"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
+                <tbody>
+                    <tr><td><span class="o-badge @(Model.PendingReviews > 0 ? "warning" : "") dot">@L["Dash.TagReviews"]</span></td><td>@L["Dash.MsgReviews"]</td><td class="o-num"><b>@Model.PendingReviews</b></td><td class="actions"><a class="o-btn @(Model.PendingReviews > 0 ? "soft" : "ghost") sm" href="/admin/school-reviews">@L["Dash.Open"]</a></td></tr>
+                    <tr><td><span class="o-badge @(Model.PendingReports > 0 ? "danger" : "") dot">@L["Dash.TagReports"]</span></td><td>@L["Dash.MsgReports"]</td><td class="o-num"><b>@Model.PendingReports</b></td><td class="actions"><a class="o-btn @(Model.PendingReports > 0 ? "soft" : "ghost") sm" href="/admin/moderation?state=Pending">@L["Dash.Open"]</a></td></tr>
+                    @if (Model.ExpiringSubscriptions is { } expiring)
+                    {
+                        <tr><td><span class="o-badge @(expiring > 0 ? "info" : "") dot">@L["Dash.TagSubscriptions"]</span></td><td>@L["Dash.MsgExpiring"]</td><td class="o-num"><b>@expiring</b></td><td class="actions"><a class="o-btn @(expiring > 0 ? "soft" : "ghost") sm" href="/admin/subscriptions">@L["Dash.Open"]</a></td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="o-card o-c-4" aria-labelledby="roles-h">
+            <div class="o-card-h"><h2 id="roles-h">@L["Dash.Roles"]</h2></div>
+            @if (Model.Roles.Count == 0)
+            {
+                <p class="o-muted o-small">@L["Dash.NoRoles"]</p>
+            }
+            else
+            {
+                <div class="o-pipe">
+                    @foreach (var role in Model.Roles)
+                    {
+                        var key = AdminUi.RoleKey(role.Role);
+                        <div><b>@role.Count</b><span>@(key is null ? role.Role : L[key])</span></div>
+                    }
+                </div>
+                <p class="o-muted o-xs o-top">@L["Dash.RolesNote"]</p>
+            }
+    </section>
+
+    <section class="o-card o-c-6" aria-labelledby="regs-h">
+        <div class="o-card-h"><h2 id="regs-h">@L["Dash.RecentUsers"]</h2><a class="o-link o-small" href="/admin/users">@L["Dash.ViewAll"]</a></div>
+        @if (Model.RecentUsers.Count == 0)
+        {
+            <p class="o-muted o-small">@L["Dash.NoUsers"]</p>
+        }
+        else
+        {
+            <ul class="o-list">
+                @foreach (var user in Model.RecentUsers)
+                {
+                    var roleKey = AdminUi.RoleKey(user.Role);
+                    <li>
+                        <span class="o-avatar" aria-hidden="true">@AdminUi.Initials(user.Name)</span>
+                        <div class="o-grow o-cell-main"><a class="o-link" href="/admin/users/@user.Id"><bdi>@user.Name</bdi></a><small>@(roleKey is null ? user.Role : L[roleKey]) · <bdi>@user.CreatedAt.ToString("yyyy-MM-dd")</bdi></small></div>
+                        @await Html.PartialAsync("_Badge", new AdminStatus("Account", user.Status))
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="o-card o-c-6" aria-labelledby="audit-h">
+        <div class="o-card-h"><h2 id="audit-h">@L["Dash.Audit"]</h2><a class="o-link o-small" href="/admin/insights/audit">@L["Dash.ViewAll"]</a></div>
+        @if (Model.RecentActions.Count == 0)
+        {
+            <p class="o-muted o-small">@L["Dash.NoAudit"]</p>
+        }
+        else
+        {
+            <ul class="o-list">
+                @foreach (var entry in Model.RecentActions)
+                {
+                    var actionKey = AdminUi.ActionKey(entry.Action);
+                    var categoryKey = AdminUi.CategoryKey(entry.Category);
+                    <li>
+                        <span class="o-ico neutral">@OrbitIcons.Svg(entry.Category switch { "Account" => "user", "School" => "school", "Moderation" => "shield", _ => "card" })</span>
+                        <div class="o-grow o-cell-main">
+                            <span><b>@(actionKey is null ? entry.Action : L[actionKey])</b>@if (entry.Category != "Moderation") { <text> · <bdi>@entry.Entity</bdi></text> }</span>
+                            <small><bdi>@entry.Actor</bdi> · @(categoryKey is null ? entry.Category : L[categoryKey]) · <bdi>@entry.At.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</bdi></small>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="o-card a-fill o-c-8" aria-labelledby="growth-h">
+        <div class="o-card-h"><h2 id="growth-h">@L["Dash.Growth"]</h2><a class="o-link o-small" href="/admin/insights/reports">@L["Dash.OpenReports"]</a></div>
+        <div class="o-bars">
+            @foreach (var month in Model.Months)
+            {
+                <div><span class="o-num">@month.Count</span><i style="height:@(month.Count * 62 / chartMax)%"></i><span>@month.Month.ToString("MMM", System.Globalization.CultureInfo.CurrentUICulture)</span></div>
+            }
+        </div>
+        <p class="o-muted o-xs">@L["Dash.GrowthNote"]</p>
+    </section>
+
+    <section class="o-card o-c-4" aria-labelledby="sch-h">
+        <div class="o-card-h"><h2 id="sch-h">@L["Dash.RecentSchools"]</h2><a class="o-link o-small" href="/admin/schools">@L["Dash.ViewAll"]</a></div>
+        @if (Model.RecentSchools.Count == 0)
+        {
+            <p class="o-muted o-small">@L["Dash.NoSchools"]</p>
+        }
+        else
+        {
+            <ul class="o-list">
+                @foreach (var school in Model.RecentSchools)
+                {
+                    <li>
+                        <div class="o-grow o-cell-main"><a class="o-link" href="/admin/schools/@school.Id"><bdi>@school.Name</bdi></a><small><bdi>@school.CreatedAt.ToString("yyyy-MM-dd")</bdi></small></div>
+                        @await Html.PartialAsync("_Badge", new AdminStatus("School", school.Status))
+                    </li>
+                }
+            </ul>
+        }
+    </section>
 </section>
-<section class="platform-panel"><h2>أحدث المدارس المسجلة</h2><div class="platform-list">
-    @if (Model.RecentSchools.Count == 0) { <p>لا توجد مدارس مسجلة.</p> }
-    @foreach (var school in Model.RecentSchools) { <article><a href="/admin/schools/@school.Id">@school.Name</a> · @school.Status · @school.CreatedAt.ToString("yyyy-MM-dd")</article> }
-</div></section>
-<section class="platform-panel"><h2>أحدث إجراءات إدارة الحسابات</h2><div class="platform-list">
-    @if (Model.RecentActions.Count == 0) { <p>لا توجد إجراءات مسجلة.</p> }
-    @foreach (var action in Model.RecentActions) { <article>@action.At.ToString("yyyy-MM-dd HH:mm") UTC · @action.Actor: @action.Action لحساب <a href="/admin/users/@action.TargetId">@action.Target</a></article> }
-</div><a href="/admin/audit-logs">عرض السجل</a></section>
+
+<section aria-labelledby="explore-h" class="o-stack">
+    <h2 id="explore-h" class="o-canvas-text">@L["Dash.Explore"]</h2>
+    <div class="o-gridcards">
+        <a class="o-card tight o-link-card" href="/admin/users"><span class="o-ico">@OrbitIcons.Svg("users")</span><div class="o-grow"><b>@S["Nav.AdminUsers"]</b><span>@L["Dash.LinkUsers"]</span></div></a>
+        <a class="o-card tight o-link-card" href="/admin/schools"><span class="o-ico">@OrbitIcons.Svg("school")</span><div class="o-grow"><b>@S["Nav.AdminSchools"]</b><span>@L["Dash.LinkSchools"]</span></div></a>
+        <a class="o-card tight o-link-card" href="/admin/subscriptions"><span class="o-ico">@OrbitIcons.Svg("card")</span><div class="o-grow"><b>@S["Nav.AdminSubscriptions"]</b><span>@L["Dash.LinkSubscriptions"]</span></div></a>
+        <a class="o-card tight o-link-card" href="/admin/moderation"><span class="o-ico">@OrbitIcons.Svg("shield")</span><div class="o-grow"><b>@S["Nav.AdminModeration"]</b><span>@L["Dash.LinkModeration"]</span></div></a>
+        <a class="o-card tight o-link-card" href="/admin/recruitment"><span class="o-ico">@OrbitIcons.Svg("briefcase")</span><div class="o-grow"><b>@S["Nav.AdminRecruitment"]</b><span>@L["Dash.LinkRecruitment"]</span></div></a>
+        <a class="o-card tight o-link-card" href="/admin/insights/reports"><span class="o-ico">@OrbitIcons.Svg("chart")</span><div class="o-grow"><b>@S["Nav.AdminReports"]</b><span>@L["Dash.LinkReports"]</span></div></a>
+    </div>
+</section>

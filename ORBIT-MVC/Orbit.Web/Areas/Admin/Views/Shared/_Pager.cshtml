@@ -1,0 +1,30 @@
+@* Table footer: result count and numbered pagination. Page links are plain links, so filters and pages work without JavaScript. *@
+@model AdminPager
+@inject IHtmlLocalizer<AdminPagesResource> L
+@{
+    var pages = Model.Pages;
+    var current = Math.Min(Model.Page, pages);
+    var shown = new SortedSet<int> { 1, pages, current, current - 1, current + 1 };
+    shown.RemoveWhere(number => number < 1 || number > pages);
+}
+<div class="o-table-foot">
+    <span role="status">@L["Pager.Results", Model.Total]</span>
+    @if (pages > 1)
+    {
+        <nav aria-label="@L["Pager.Label"]">
+            <div class="o-pages">
+                @if (current > 1) { <a class="a-prev" href="@Model.Href(current - 1)" aria-label="@L["Pager.Previous"].Value">@OrbitIcons.Svg("arrow", "sm")</a> }
+                else { <a class="a-prev" aria-disabled="true" aria-label="@L["Pager.Previous"].Value">@OrbitIcons.Svg("arrow", "sm")</a> }
+                @{ var last = 0; }
+                @foreach (var number in shown)
+                {
+                    if (number - last > 1) { <span class="a-gap" aria-hidden="true">…</span> }
+                    <a href="@Model.Href(number)" aria-label="@L["Pager.Page", number].Value" aria-current="@(number == current ? "page" : null)">@number</a>
+                    last = number;
+                }
+                @if (current < pages) { <a class="a-next" href="@Model.Href(current + 1)" aria-label="@L["Pager.Next"].Value">@OrbitIcons.Svg("arrow", "sm")</a> }
+                else { <a class="a-next" aria-disabled="true" aria-label="@L["Pager.Next"].Value">@OrbitIcons.Svg("arrow", "sm")</a> }
+            </div>
+        </nav>
+    }
+</div>

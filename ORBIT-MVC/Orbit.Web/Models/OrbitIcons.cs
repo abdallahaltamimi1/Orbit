@@ -1,0 +1,56 @@
+using Microsoft.AspNetCore.Html;
+
+namespace Orbit.Web.Models;
+
+/// <summary>Inline SVG icons for the design-system components (<c>o-i</c>). Names are fixed; unknown names fall back to a dot.</summary>
+public static class OrbitIcons
+{
+    private static readonly Dictionary<string, string> Paths = new()
+    {
+        ["plus"] = "<path d=\"M12 5v14M5 12h14\"/>",
+        ["check"] = "<path d=\"M20 6 9 17l-5-5\"/>",
+        ["x"] = "<path d=\"M18 6 6 18M6 6l12 12\"/>",
+        ["alert"] = "<path d=\"M12 3 2 20h20L12 3Z\"/><path d=\"M12 10v4m0 3h.01\"/>",
+        ["info"] = "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5m0-8h.01\"/>",
+        ["users"] = "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>",
+        ["user"] = "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21v-3a8 8 0 0 1 16 0v3\"/>",
+        ["grad"] = "<path d=\"m2 9 10-5 10 5-10 5Z\"/><path d=\"M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5\"/>",
+        ["layers"] = "<path d=\"m12 3 9 5-9 5-9-5Z\"/><path d=\"m3 13 9 5 9-5\"/>",
+        ["clock"] = "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
+        ["calendar"] = "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4m8-4v4\"/>",
+        ["book"] = "<path d=\"M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2Z\"/><path d=\"M4 19V5\"/>",
+        ["search"] = "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m21 21-4.3-4.3\"/>",
+        ["megaphone"] = "<path d=\"M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1Z\"/><path d=\"M19 9a4 4 0 0 1 0 6\"/>",
+        ["video"] = "<rect x=\"3\" y=\"5\" width=\"14\" height=\"14\" rx=\"3\"/><path d=\"m17 10 4-3v10l-4-3\"/>",
+        ["briefcase"] = "<rect x=\"3\" y=\"7\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M9 7V3h6v4M3 13h18\"/>",
+        ["down"] = "<path d=\"m6 9 6 6 6-6\"/>",
+        ["edit"] = "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z\"/>",
+        ["trash"] = "<path d=\"M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5m4-5v5\"/>",
+        ["more"] = "<circle cx=\"5\" cy=\"12\" r=\"1.2\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\"/><circle cx=\"19\" cy=\"12\" r=\"1.2\"/>",
+        ["shield"] = "<path d=\"M12 3 4 6v6c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V6Z\"/><path d=\"m9 12 2 2 4-4\"/>",
+        ["eye"] = "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+        ["eyeoff"] = "<path d=\"M3 3l18 18M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.6 9.6 0 0 0 4-.9\"/>",
+        ["card"] = "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M3 10h18M7 15h3\"/>",
+        ["school"] = "<path d=\"M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5\"/>",
+        ["mail"] = "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"m3 8 9 6 9-6\"/>",
+        ["download"] = "<path d=\"M12 3v12m-4-4 4 4 4-4M4 21h16\"/>",
+        ["upload"] = "<path d=\"M12 17V5m-4 4 4-4 4 4M4 21h16\"/>",
+        ["filter"] = "<path d=\"M3 5h18l-7 8v6l-4-2v-4Z\"/>",
+        ["arrow"] = "<path d=\"M5 12h14m-6-6 6 6-6 6\"/>",
+        ["settings"] = "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2\"/>",
+        ["lock"] = "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>",
+        ["list"] = "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>",
+        ["chart"] = "<path d=\"M4 20V10m6 10V4m6 16v-7m4 7H2\"/>",
+        ["file"] = "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z\"/><path d=\"M14 3v5h5\"/>",
+        ["refresh"] = "<path d=\"M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M18 2v4h-4M6 22v-4h4\"/>",
+        ["flag"] = "<path d=\"M5 21V4m0 0h12l-2 4 2 4H5\"/>",
+        ["pin"] = "<path d=\"m15 3 6 6-3 1-4 4v5l-2 2-3-6-6-3 2-2h5l4-4Z\"/>",
+        ["home"] = "<path d=\"m3 10 9-7 9 7v10H3Z\"/>",
+        ["link"] = "<path d=\"M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1\"/>"
+    };
+
+    /// <summary>The icon as an <c>&lt;svg class="o-i"&gt;</c>. <paramref name="size"/> is "", "sm" or "lg".</summary>
+    public static IHtmlContent Svg(string name, string size = "") =>
+        new HtmlString("<svg class=\"o-i" + (size.Length > 0 ? " " + size : "") + "\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">" +
+            (Paths.TryGetValue(name, out var path) ? path : "<circle cx=\"12\" cy=\"12\" r=\"2\"/>") + "</svg>");
+}

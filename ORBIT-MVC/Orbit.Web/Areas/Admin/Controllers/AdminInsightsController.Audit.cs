@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Orbit.Web.Data;
 
 namespace Orbit.Web.Areas.Admin.Controllers;
 
 public sealed partial class AdminInsightsController
 {
-    private IQueryable<AuditEvent> AuditEvents() => db.Database.SqlQueryRaw<AuditEvent>("""
+    /// <summary>The unified, read-only audit feed (accounts, moderation, school reviews, subscriptions). Also feeds the dashboard.</summary>
+    internal static IQueryable<AuditEvent> AuditEvents(OrbitIdentityContext db) => db.Database.SqlQueryRaw<AuditEvent>("""
         SELECT audit.Id, actor.DisplayName COLLATE DATABASE_DEFAULT AS Actor,
                N'Account' COLLATE DATABASE_DEFAULT AS Category,
                CAST(audit.Action AS nvarchar(50)) COLLATE DATABASE_DEFAULT AS Action,
@@ -56,7 +58,7 @@ public sealed partial class AdminInsightsController
             return BadRequest();
         var startOffset = new DateTimeOffset(start);
         var endOffset = new DateTimeOffset(end);
-        var query = AuditEvents().Where(x => x.At >= startOffset && x.At < endOffset);
+        var query = AuditEvents(db).Where(x => x.At >= startOffset && x.At < endOffset);
         if (category != "all") query = query.Where(x => x.Category == category);
         if (!string.IsNullOrWhiteSpace(actionFilter)) { var term = actionFilter.Trim(); query = query.Where(x => x.Action == term); }
         if (!string.IsNullOrWhiteSpace(search))
