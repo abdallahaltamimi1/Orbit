@@ -44,7 +44,9 @@
     @if (canWrite)
     {
         <div class="o-end">
+            <a class="o-btn secondary" href="@roster/invitations">@L["School.Roster.Invitations"]</a>
             @if (Model.Students.Count > 0) { <button class="o-btn secondary" type="button" data-o-open="#roster-enroll">@L["School.Roster.EnrollExisting"]</button> }
+            <button class="o-btn secondary" type="button" data-o-open="#roster-import">@L["School.Roster.Import"]</button>
             <button class="o-btn" type="button" data-o-open="#roster-issue">@OrbitIcons.Svg("plus", "sm")@L["School.Roster.AddStudent"]</button>
         </div>
     }
@@ -112,6 +114,16 @@ else
 
 @if (canWrite)
 {
+    <dialog id="roster-import" class="o-modal" aria-labelledby="roster-import-title">
+        <form method="post" action="@roster/import" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()<input type="hidden" name="confirmed" value="true" />
+            <div class="o-modal-h"><h2 id="roster-import-title">@L["School.Roster.Import"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b"><p>@L["School.Roster.ImportHelp"]</p>
+                <label class="o-field"><span class="o-label">@L["School.Roster.ImportFile"]</span><input class="o-input" type="file" name="workbook" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required /></label>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Roster.ImportSubmit"]</button></div>
+        </form>
+    </dialog>
     <dialog id="roster-issue" class="o-modal" aria-labelledby="roster-issue-t">
         <form method="post" action="@roster/issue" data-o-async data-o-placement>
             @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />

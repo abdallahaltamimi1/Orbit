@@ -90,6 +90,7 @@ public static class WorkspaceNavigation
             ]));
         groups.Add(new("NavGroup.General",
         [
+            new("/account/student-invitations", "Nav.Invitations", "users", "^/account/student-invitations"),
             new("/account-profile/account-profile.html", "Nav.Profile", "profile", "^/account", "^/student-profile/"),
             new("/settings/settings.html", "Nav.Settings", "settings", "^/settings/")
         ]));

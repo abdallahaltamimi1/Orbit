@@ -568,4 +568,37 @@
   <data name="Announcements.PublishConflict" xml:space="preserve"><value>This announcement cannot be published in its current state.</value></data>
   <data name="Announcements.RemoveAttachment" xml:space="preserve"><value>Remove attachment</value></data>
   <data name="Announcements.ConfirmRemoveAttachment" xml:space="preserve"><value>Remove this attachment?</value></data>
+  <data name="School.Roster.Import" xml:space="preserve"><value>Import from Excel</value></data>
+  <data name="School.Roster.ImportHelp" xml:space="preserve"><value>Upload one .xlsx sheet with columns Name, Email, Grade, Section, in that order. Use grade 1–12 and section letter A–Z. Up to 100 new students; existing accounts require an invitation. The download contains one-time passwords and must be stored securely.</value></data>
+  <data name="School.Roster.ImportFile" xml:space="preserve"><value>Excel workbook</value></data>
+  <data name="School.Roster.ImportSubmit" xml:space="preserve"><value>Create students and download credentials</value></data>
+  <data name="School.Roster.ImportInvalid" xml:space="preserve"><value>Check the workbook format and confirmation.</value></data>
+  <data name="School.Roster.ImportDuplicate" xml:space="preserve"><value>The workbook contains duplicate students or email addresses.</value></data>
+  <data name="School.Roster.ImportClosed" xml:space="preserve"><value>Archived years are read only.</value></data>
+  <data name="School.Roster.ImportFailed" xml:space="preserve"><value>Student registration could not be completed.</value></data>
+  <data name="School.Roster.ImportRow" xml:space="preserve"><value>Row {0} cannot be registered. Check the account and school roster.</value></data>
+  <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>Row {0} exceeds the student or section capacity.</value></data>
+  <data name="School.Roster.Invitations" xml:space="preserve"><value>Invite existing students</value></data>
+  <data name="School.Roster.InviteHelp" xml:space="preserve"><value>Invite an existing student account into this school and year. The student must accept before enrollment. Accepting a transfer ends their prior active enrollment while preserving its records.</value></data>
+  <data name="School.Roster.Back" xml:space="preserve"><value>Back to roster</value></data>
+  <data name="School.Roster.InviteEmail" xml:space="preserve"><value>Student email</value></data>
+  <data name="School.Roster.InviteSection" xml:space="preserve"><value>Section</value></data>
+  <data name="School.Roster.InviteChoose" xml:space="preserve"><value>Choose a section</value></data>
+  <data name="School.Roster.InviteConfirm" xml:space="preserve"><value>I confirm this invitation is for the correct student.</value></data>
+  <data name="School.Roster.InviteSend" xml:space="preserve"><value>Send invitation</value></data>
+  <data name="School.Roster.InvitationHistory" xml:space="preserve"><value>Invitation history</value></data>
+  <data name="School.Roster.InviteNone" xml:space="preserve"><value>No invitations yet.</value></data>
+  <data name="School.Roster.InviteStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="School.Roster.InviteCancel" xml:space="preserve"><value>Cancel invitation</value></data>
+  <data name="School.Roster.StudentInvitations" xml:space="preserve"><value>School invitations</value></data>
+  <data name="School.Roster.StudentInviteHelp" xml:space="preserve"><value>Accepting an invitation may transfer your current school enrollment. Your prior school records remain with that school.</value></data>
+  <data name="School.Roster.InviteApprove" xml:space="preserve"><value>Accept</value></data>
+  <data name="School.Roster.InviteDecline" xml:space="preserve"><value>Decline</value></data>
+  <data name="School.Roster.Status.Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="School.Roster.Status.Approved" xml:space="preserve"><value>Accepted</value></data>
+  <data name="School.Roster.Status.Declined" xml:space="preserve"><value>Declined</value></data>
+  <data name="School.Roster.Status.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="School.Roster.InviteInvalid" xml:space="preserve"><value>Check the email, section, and confirmation.</value></data>
+  <data name="School.Roster.InviteUnavailable" xml:space="preserve"><value>This student invitation is unavailable or no longer eligible.</value></data>
+  <data name="School.Roster.InviteChanged" xml:space="preserve"><value>The invitation changed. Reload the page.</value></data>
 </root>

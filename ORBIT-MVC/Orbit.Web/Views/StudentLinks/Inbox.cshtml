@@ -1,0 +1,15 @@
+@model IReadOnlyList<Orbit.Web.Controllers.StudentLinksController.InboxRow>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.SchoolPagesResource> L
+@{
+    Layout = "_OrbitWorkspaceLayout";
+    ViewData["Title"] = L["School.Roster.StudentInvitations"].Value;
+}
+<div class="o-pagehead"><div><h1>@L["School.Roster.StudentInvitations"]</h1><p class="o-lead">@L["School.Roster.StudentInviteHelp"]</p></div></div>
+@if (Model.Count == 0) { <div class="o-card"><p>@L["School.Roster.InviteNone"]</p></div> }
+@foreach (var item in Model)
+{
+    <article class="o-card o-stack"><h2><bdi>@item.School</bdi></h2><p>@L["School.Roster.InviteSection"]: <bdi>@item.Section</bdi></p><p>@L["School.Roster.Status." + item.Status]</p>
+        @if (item.Status == "Pending") { <form class="o-row" method="post" action="/account/student-invitations/@item.Id/decide">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(item.Version)" />
+            <button class="o-btn" name="decision" value="approve">@L["School.Roster.InviteApprove"]</button><button class="o-btn secondary" name="decision" value="decline">@L["School.Roster.InviteDecline"]</button></form> }
+    </article>
+}

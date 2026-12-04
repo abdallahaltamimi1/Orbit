@@ -4303,6 +4303,78 @@ namespace Orbit.Web.Migrations
                     b.ToTable("StudentLearningProgress", "dbo");
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.StudentLinkInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AcademicYearId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("DecidedById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RequestedById")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SchoolId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("SectionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TargetUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DecidedById");
+
+                    b.HasIndex("RequestedById");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("SchoolId", "TargetUserId")
+                        .IsUnique()
+                        .HasFilter("[Status]='Pending'");
+
+                    b.HasIndex("TargetUserId", "CreatedAt");
+
+                    b.HasIndex("SchoolId", "AcademicYearId", "SectionId");
+
+                    b.ToTable("StudentLinkInvitations", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_StudentLinkInvitations_Consent", "[Status] NOT IN ('Approved','Declined') OR [DecidedById]=[TargetUserId]");
+
+                            t.HasCheckConstraint("CK_StudentLinkInvitations_Decision", "([Status]='Pending' AND [DecidedById] IS NULL AND [DecidedAt] IS NULL) OR ([Status]<>'Pending' AND [DecidedById] IS NOT NULL AND [DecidedAt] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_StudentLinkInvitations_Status", "[Status] IN ('Pending','Approved','Declined','Cancelled')");
+                        });
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.StudentQuizAttempt", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6253,6 +6325,52 @@ namespace Orbit.Web.Migrations
                     b.HasOne("Orbit.Web.Data.OrbitUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.StudentLinkInvitation", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("DecidedById")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedById")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.School", null)
+                        .WithMany()
+                        .HasForeignKey("SchoolId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.StudentRecord", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("TargetUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.AcademicYear", null)
+                        .WithMany()
+                        .HasForeignKey("SchoolId", "AcademicYearId")
+                        .HasPrincipalKey("SchoolId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.Section", null)
+                        .WithMany()
+                        .HasForeignKey("SchoolId", "AcademicYearId", "SectionId")
+                        .HasPrincipalKey("SchoolId", "AcademicYearId", "Id")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });

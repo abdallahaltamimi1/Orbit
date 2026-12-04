@@ -1,0 +1,23 @@
+@model Orbit.Web.Controllers.StudentLinksController.SchoolInvitationPage
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.SchoolPagesResource> L
+@{
+    Layout = "_OrbitWorkspaceLayout";
+    ViewData["Title"] = L["School.Roster.Invitations"].Value;
+    var root = $"/schools/{Model.SchoolId}/academic-years/{Model.YearId}/roster/invitations";
+}
+<div class="o-pagehead"><div><h1>@L["School.Roster.Invitations"]</h1><p class="o-lead">@L["School.Roster.InviteHelp"]</p></div><a class="o-btn secondary" href="/schools/@Model.SchoolId/academic-years/@Model.YearId/roster">@L["School.Roster.Back"]</a></div>
+@if (!Model.Archived)
+{
+    <form class="o-card o-formgrid" method="post" action="@root">@Html.AntiForgeryToken()
+        <label>@L["School.Roster.InviteEmail"] <input class="o-input" name="Email" type="email" maxlength="256" required /></label>
+        <label>@L["School.Roster.InviteSection"] <select class="o-select" name="SectionId" required><option value="">@L["School.Roster.InviteChoose"]</option>@foreach (var destination in Model.Destinations) { <option value="@destination.Id">@destination.Name</option> }</select></label>
+        <label class="o-check"><input type="checkbox" name="Confirmed" value="true" required /> @L["School.Roster.InviteConfirm"]</label>
+        <button class="o-btn" type="submit">@L["School.Roster.InviteSend"]</button>
+    </form>
+}
+<section class="o-card"><h2>@L["School.Roster.InvitationHistory"]</h2>
+    @if (Model.Invitations.Count == 0) { <p>@L["School.Roster.InviteNone"]</p> }
+    else { <div class="o-tablewrap"><table class="o-table"><thead><tr><th>@L["School.Roster.InviteEmail"]</th><th>@L["School.Roster.InviteSection"]</th><th>@L["School.Roster.InviteStatus"]</th><th></th></tr></thead><tbody>
+        @foreach (var item in Model.Invitations) { <tr><td><bdi>@item.Email</bdi></td><td>@item.Section</td><td>@L["School.Roster.Status." + item.Status]</td><td>@if (item.Status == "Pending") { <form method="post" action="@root/@item.Id/cancel">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(item.Version)" /><button class="o-btn secondary sm" type="submit">@L["School.Roster.InviteCancel"]</button></form> }</td></tr> }
+    </tbody></table></div> }
+</section>

@@ -568,4 +568,37 @@
   <data name="Announcements.PublishConflict" xml:space="preserve"><value>لا يمكن نشر هذا الإعلان في حالته الحالية.</value></data>
   <data name="Announcements.RemoveAttachment" xml:space="preserve"><value>إزالة المرفق</value></data>
   <data name="Announcements.ConfirmRemoveAttachment" xml:space="preserve"><value>هل تريد إزالة هذا المرفق؟</value></data>
+  <data name="School.Roster.Import" xml:space="preserve"><value>استيراد من Excel</value></data>
+  <data name="School.Roster.ImportHelp" xml:space="preserve"><value>ارفع ورقة ‎.xlsx‎ واحدة بأعمدة Name وEmail وGrade وSection بهذا الترتيب. أدخل الصف من 1 إلى 12 وحرف الشعبة من A إلى Z. الحد 100 طالب جديد؛ الحسابات الموجودة تحتاج دعوة. يحتوي الملف الناتج على كلمات مرور مؤقتة ويجب حفظه بأمان.</value></data>
+  <data name="School.Roster.ImportFile" xml:space="preserve"><value>ملف Excel</value></data>
+  <data name="School.Roster.ImportSubmit" xml:space="preserve"><value>إنشاء الطلبة وتنزيل بيانات الدخول</value></data>
+  <data name="School.Roster.ImportInvalid" xml:space="preserve"><value>راجع تنسيق الملف وتأكيد العملية.</value></data>
+  <data name="School.Roster.ImportDuplicate" xml:space="preserve"><value>يحتوي الملف على طلبة أو عناوين بريد مكررة.</value></data>
+  <data name="School.Roster.ImportClosed" xml:space="preserve"><value>السنة المؤرشفة للقراءة فقط.</value></data>
+  <data name="School.Roster.ImportFailed" xml:space="preserve"><value>تعذر إكمال تسجيل الطلبة.</value></data>
+  <data name="School.Roster.ImportRow" xml:space="preserve"><value>تعذر تسجيل الصف {0}. راجع الحساب وسجل المدرسة.</value></data>
+  <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>يتجاوز الصف {0} سعة الطلبة أو الشعبة.</value></data>
+  <data name="School.Roster.Invitations" xml:space="preserve"><value>دعوة الطلبة الحاليين</value></data>
+  <data name="School.Roster.InviteHelp" xml:space="preserve"><value>ادعُ حساب طالب موجودًا إلى هذه المدرسة والسنة. لا يبدأ التسجيل حتى يقبل الطالب. ينهي قبول النقل تسجيله النشط السابق مع حفظ سجلاته.</value></data>
+  <data name="School.Roster.Back" xml:space="preserve"><value>العودة إلى السجل</value></data>
+  <data name="School.Roster.InviteEmail" xml:space="preserve"><value>بريد الطالب</value></data>
+  <data name="School.Roster.InviteSection" xml:space="preserve"><value>الشعبة</value></data>
+  <data name="School.Roster.InviteChoose" xml:space="preserve"><value>اختر شعبة</value></data>
+  <data name="School.Roster.InviteConfirm" xml:space="preserve"><value>أؤكد أن الدعوة موجهة للطالب الصحيح.</value></data>
+  <data name="School.Roster.InviteSend" xml:space="preserve"><value>إرسال الدعوة</value></data>
+  <data name="School.Roster.InvitationHistory" xml:space="preserve"><value>سجل الدعوات</value></data>
+  <data name="School.Roster.InviteNone" xml:space="preserve"><value>لا توجد دعوات بعد.</value></data>
+  <data name="School.Roster.InviteStatus" xml:space="preserve"><value>الحالة</value></data>
+  <data name="School.Roster.InviteCancel" xml:space="preserve"><value>إلغاء الدعوة</value></data>
+  <data name="School.Roster.StudentInvitations" xml:space="preserve"><value>دعوات المدارس</value></data>
+  <data name="School.Roster.StudentInviteHelp" xml:space="preserve"><value>قد ينقل قبول الدعوة تسجيلك المدرسي الحالي. تبقى سجلاتك السابقة محفوظة لدى المدرسة السابقة.</value></data>
+  <data name="School.Roster.InviteApprove" xml:space="preserve"><value>قبول</value></data>
+  <data name="School.Roster.InviteDecline" xml:space="preserve"><value>رفض</value></data>
+  <data name="School.Roster.Status.Pending" xml:space="preserve"><value>معلقة</value></data>
+  <data name="School.Roster.Status.Approved" xml:space="preserve"><value>مقبولة</value></data>
+  <data name="School.Roster.Status.Declined" xml:space="preserve"><value>مرفوضة</value></data>
+  <data name="School.Roster.Status.Cancelled" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="School.Roster.InviteInvalid" xml:space="preserve"><value>راجع البريد والشعبة وتأكيد العملية.</value></data>
+  <data name="School.Roster.InviteUnavailable" xml:space="preserve"><value>هذه الدعوة غير متاحة أو لم يعد الطالب مؤهلًا لها.</value></data>
+  <data name="School.Roster.InviteChanged" xml:space="preserve"><value>تغيّرت الدعوة. أعد تحميل الصفحة.</value></data>
 </root>
