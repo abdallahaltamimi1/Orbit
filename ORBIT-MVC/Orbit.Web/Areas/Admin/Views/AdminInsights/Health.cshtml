@@ -1,12 +1,31 @@
+@* System health: live checks taken when the page loads (the same probe as the dashboard). External services are not measured. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminInsightsController.HealthPage
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; var en = Context.Request.Query["lang"] == "en"; ViewData["AdminLang"] = en ? "en" : "ar"; ViewData["Title"] = en ? "System health" : "حالة النظام"; ViewData["AdminPage"] = "Health"; }
-<h1>@(en ? "System health" : "حالة النظام")</h1><p>@(en ? "Checks run when this page loads. External services are not measured." : "فحوصات مباشرة وقت الطلب. لا تمثل مراقبة مستمرة أو حالة خدمات خارجية.")</p>
-<nav aria-label="Language"><a href="?lang=ar">العربية</a> · <a href="?lang=en">English</a></nav>
-<div class="platform-grid">
-    <div class="platform-metric"><strong>@Model.Application</strong><span>@(en ? "Application response" : "استجابة التطبيق")</span></div>
-    <div class="platform-metric"><strong>@Model.Database</strong><span>@(en ? "Database connection" : "اتصال قاعدة البيانات")</span></div>
-    <div class="platform-metric"><strong>@Model.Schema</strong><span>@(en ? "Required schema" : "الجدول والأعمدة المطلوبة")</span></div>
-    <div class="platform-metric"><strong>@(Model.QueryMilliseconds?.ToString() ?? "Unknown")</strong><span>@(en ? "Query time (ms)" : "مدة استعلام الفحص (مللي ثانية)")</span></div>
-    <div class="platform-metric"><strong>Unknown</strong><span>@(en ? "External services (not measured)" : "الخدمات الخارجية (غير مفحوصة)")</span></div>
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = S["Nav.AdminHealth"].Value;
+    (string Label, string Value)[] checks = [(L["Health.Application"].Value, Model.Application), (L["Health.Database"].Value, Model.Database), (L["Health.Schema"].Value, Model.Schema)];
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Health.Eyebrow"]</span>
+        <h1>@S["Nav.AdminHealth"]</h1>
+        <p class="o-lead">@L["Health.Lead"]</p>
+    </div>
+    <a class="o-btn secondary" href="/admin/insights/health">@OrbitIcons.Svg("refresh", "sm")@L["Health.Refresh"]</a>
 </div>
-<section class="platform-panel"><p>@(en ? "Last check" : "آخر فحص"): @Model.CheckedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss") UTC</p><a class="insights-export" href="/admin/insights/health?lang=@(en ? "en" : "ar")">@(en ? "Refresh now" : "تحديث الآن")</a></section>
+
+<div class="o-grid">
+    @foreach (var check in checks)
+    {
+        <section class="o-card o-kpi o-c-4" aria-label="@check.Label">
+            <span class="o-ico@(AdminUi.Tone(check.Value) == "danger" ? " a-ico-danger" : "")">@OrbitIcons.Svg(check.Value == "Healthy" ? "check" : "alert", "lg")</span>
+            <span class="o-kpi-body"><span class="o-kpi-l">@check.Label</span><span><span class="o-badge dot @AdminUi.Tone(check.Value)">@L[AdminUi.StatusKey("Health", check.Value)!]</span></span></span>
+        </section>
+    }
+    <section class="o-card o-kpi o-c-6" aria-label="@L["Health.QueryTimeLabel"].Value"><span class="o-ico neutral">@OrbitIcons.Svg("clock", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@(Model.QueryMilliseconds?.ToString() ?? "—")</span><span class="o-kpi-l">@L["Health.QueryTimeLabel"]</span></span></section>
+    <section class="o-card o-kpi o-c-6" aria-label="@L["Health.External"].Value"><span class="o-ico neutral">@OrbitIcons.Svg("link", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">—</span><span class="o-kpi-l">@L["Health.External"]</span><span class="o-kpi-d">@L["Health.ExternalNote"]</span></span></section>
+</div>
+<p class="o-muted o-small o-canvas-text">@L["Health.LastCheck"]: <time datetime="@Model.CheckedAt.UtcDateTime.ToString("O")">@Model.CheckedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss") UTC</time></p>

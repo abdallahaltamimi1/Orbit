@@ -1,39 +1,151 @@
+@* Analytics and reports: aggregate counts from real rows. Current totals are separate from activity inside the selected UTC range. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminInsightsController.ReportPage
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; var en = Context.Request.Query["lang"] == "en"; ViewData["AdminLang"] = en ? "en" : "ar"; ViewData["Title"] = en ? "Analytics & Reports" : "التحليلات والتقارير"; ViewData["AdminPage"] = "Reports"; var max = Math.Max(1, Model.Registrations.Count == 0 ? 1 : Model.Registrations.Max(x => x.Count)); }
-<h1>@(en ? "Analytics & Reports" : "التحليلات والتقارير")</h1>
-<p>@(en ? "Current totals are separate from activity during" : "الأرقام الحالية منفصلة عن النشاط بين") @Model.From – @Model.To (UTC). @(en ? "Inactive includes every school status other than Approved." : "المدارس غير النشطة تشمل كل حالة غير معتمدة.")</p>
-<nav aria-label="Language"><a href="?lang=ar&schoolId=@Model.SchoolId&from=@Model.From.ToString("yyyy-MM-dd")&to=@Model.To.ToString("yyyy-MM-dd")&category=@Model.Category&page=@Model.Page">العربية</a> · <a href="?lang=en&schoolId=@Model.SchoolId&from=@Model.From.ToString("yyyy-MM-dd")&to=@Model.To.ToString("yyyy-MM-dd")&category=@Model.Category&page=@Model.Page">English</a></nav>
-<form class="admin-filters" method="get" action="/admin/insights/reports">
-    <input type="hidden" name="lang" value="@(en ? "en" : "ar")" />
-    <label>@(en ? "School" : "المدرسة") <input name="schoolId" list="report-schools" value="@Model.SchoolId" placeholder="@(en ? "All schools or school ID" : "كل المدارس أو معرّف المدرسة")" /><datalist id="report-schools">@foreach (var school in Model.SchoolOptions) { <option value="@school.Id" label="@school.Name"></option> }</datalist></label>
-    <label>@(en ? "From" : "من") <input name="from" type="date" value="@Model.From.ToString("yyyy-MM-dd")" required /></label>
-    <label>@(en ? "To" : "إلى") <input name="to" type="date" value="@Model.To.ToString("yyyy-MM-dd")" required /></label>
-    <label>@(en ? "Category" : "الفئة") <select name="category"><option value="all" selected="@(Model.Category == "all")">@(en ? "All" : "الكل")</option><option value="schools" selected="@(Model.Category == "schools")">@(en ? "Schools" : "المدارس")</option><option value="users" selected="@(Model.Category == "users")">@(en ? "Users" : "المستخدمون")</option><option value="recruitment" selected="@(Model.Category == "recruitment")">@(en ? "Recruitment" : "التوظيف")</option><option value="moderation" selected="@(Model.Category == "moderation")">@(en ? "Moderation" : "مراجعة المحتوى")</option></select></label>
-    <button>@(en ? "Apply" : "تطبيق")</button>
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = S["Nav.AdminReports"].Value;
+    var from = Model.From.ToString("yyyy-MM-dd");
+    var to = Model.To.ToString("yyyy-MM-dd");
+    var school = Model.SchoolId?.ToString() ?? "";
+    var query = $"schoolId={school}&from={from}&to={to}&category={Model.Category}";
+    string PageUrl(int page) => $"/admin/insights/reports?{query}&page={page}";
+    var max = Math.Max(1, Model.Registrations.Count == 0 ? 1 : Model.Registrations.Max(x => x.Count));
+    var perDay = Model.Registrations.ToDictionary(x => DateOnly.FromDateTime(x.Day), x => x.Count);
+    var days = Enumerable.Range(0, Math.Max(1, Model.To.DayNumber - Model.From.DayNumber + 1)).Select(offset => Model.From.AddDays(offset)).ToList();
+    var filtered = Model.SchoolId is not null || Model.Category != "all";
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@L["Reports.Eyebrow"]</span>
+        <h1>@S["Nav.AdminReports"]</h1>
+        <p class="o-lead">@L["Reports.Lead", new Microsoft.AspNetCore.Html.HtmlString("<bdi>" + from + "</bdi>"), new Microsoft.AspNetCore.Html.HtmlString("<bdi>" + to + "</bdi>")]</p>
+    </div>
+    <a class="o-btn secondary" href="/admin/insights/reports.csv?@query&amp;page=@Model.Page">@OrbitIcons.Svg("download", "sm")@L["Reports.Export"]</a>
+</div>
+
+<form class="o-toolbar" method="get" action="/admin/insights/reports">
+    <div class="o-field">
+        <label class="o-label" for="rep-school">@L["Reports.School"]</label>
+        <select id="rep-school" class="o-select" name="schoolId">
+            <option value="">@L["Reports.AllSchools"]</option>
+            @foreach (var option in Model.SchoolOptions) { <option value="@option.Id" selected="@(Model.SchoolId == option.Id)">@option.Name</option> }
+        </select>
+    </div>
+    <div class="o-field">
+        <label class="o-label" for="rep-category">@L["Reports.Category"]</label>
+        <select id="rep-category" class="o-select" name="category">
+            <option value="all" selected="@(Model.Category == "all")">@L["Reports.CatAll"]</option>
+            <option value="schools" selected="@(Model.Category == "schools")">@L["Reports.CatSchools"]</option>
+            <option value="users" selected="@(Model.Category == "users")">@L["Reports.CatUsers"]</option>
+            <option value="recruitment" selected="@(Model.Category == "recruitment")">@L["Reports.CatRecruitment"]</option>
+            <option value="moderation" selected="@(Model.Category == "moderation")">@L["Reports.CatModeration"]</option>
+        </select>
+    </div>
+    <div class="o-field"><label class="o-label" for="rep-from">@L["Audit.From"]</label><input id="rep-from" class="o-input" type="date" name="from" value="@from" required /></div>
+    <div class="o-field"><label class="o-label" for="rep-to">@L["Audit.To"]</label><input id="rep-to" class="o-input" type="date" name="to" value="@to" required /></div>
+    <div class="o-end"><button class="o-btn" type="submit">@L["Common.Apply"]</button>@if (filtered) { <a class="o-btn ghost" href="/admin/insights/reports">@L["Common.Reset"]</a> }</div>
 </form>
-<p><a class="insights-export" href="/admin/insights/reports.csv?schoolId=@Model.SchoolId&from=@Model.From.ToString("yyyy-MM-dd")&to=@Model.To.ToString("yyyy-MM-dd")&category=@Model.Category&page=@Model.Page&lang=@(en ? "en" : "ar")">@(en ? "Download displayed aggregates (CSV)" : "تنزيل CSV للإحصاءات المعروضة")</a></p>
+
 @if (Model.Category is "all" or "schools")
 {
-    <h2>@(en ? "Schools · current totals" : "المدارس · الوضع الحالي")</h2>
-    <div class="platform-grid"><div class="platform-metric"><strong>@Model.CurrentSchools</strong><span>@(en ? "All schools" : "إجمالي المدارس")</span></div><div class="platform-metric"><strong>@Model.ActiveSchools</strong><span>@(en ? "Approved" : "معتمدة")</span></div><div class="platform-metric"><strong>@Model.InactiveSchools</strong><span>@(en ? "Other statuses" : "غير معتمدة")</span></div><div class="platform-metric"><strong>@Model.SchoolsRegistered</strong><span>@(en ? "Registered in range" : "سُجلت خلال الفترة")</span></div></div>
-    <section class="platform-panel"><h3>@(en ? "School comparison" : "مقارنة المدارس")</h3><p>@(en ? "Students, teachers, and vacancies are current counts; applications are for the selected range. Up to 20 schools per page." : "الطلاب والمعلمون والفرص: أعداد حالية. الطلبات: خلال الفترة المحددة. تعرض الصفحة 20 مدرسة كحد أقصى.")</p>
-    <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>@(en ? "School" : "المدرسة")</th><th>@(en ? "Status" : "الحالة")</th><th>@(en ? "Students" : "الطلاب")</th><th>@(en ? "Teachers" : "المعلمون")</th><th>@(en ? "Vacancies" : "الفرص")</th><th>@(en ? "Applications in range" : "طلبات الفترة")</th></tr></thead><tbody>
-    @foreach (var row in Model.Schools) { <tr><td>@row.Name</td><td>@row.Status</td><td>@row.Students</td><td>@row.Teachers</td><td>@row.Vacancies</td><td>@row.ApplicationsInRange</td></tr> }
-    </tbody></table></div>
-    @if (Model.Schools.Count == 0) { <p>@(en ? "No schools match these filters." : "لا توجد مدارس ضمن هذا الاختيار.")</p> }
-    <nav aria-label="School pages">@if (Model.Page > 1) { <a href="?schoolId=@Model.SchoolId&from=@Model.From.ToString("yyyy-MM-dd")&to=@Model.To.ToString("yyyy-MM-dd")&category=@Model.Category&page=@(Model.Page - 1)&lang=@(en ? "en" : "ar")">@(en ? "Previous" : "السابق")</a> } <span>@Model.Page</span> @if (Model.Page * 20 < Model.CurrentSchools) { <a href="?schoolId=@Model.SchoolId&from=@Model.From.ToString("yyyy-MM-dd")&to=@Model.To.ToString("yyyy-MM-dd")&category=@Model.Category&page=@(Model.Page + 1)&lang=@(en ? "en" : "ar")">@(en ? "Next" : "التالي")</a> }</nav></section>
-}
-@if (Model.Category is "all" or "users")
-{
-    <h2>@(en ? "Users · current totals" : "المستخدمون · الوضع الحالي")</h2><p>@(Model.SchoolId is null ? en ? "Account counts by platform role." : "أعداد الحسابات بحسب الدور على المنصة." : en ? "Current school links; active school managers only." : "أعداد الروابط المدرسية الحالية؛ مديرو المدارس النشطون فقط.")</p>
-    <div class="platform-grid"><div class="platform-metric"><strong>@Model.Students</strong><span>@(en ? "Students" : "طلاب")</span></div><div class="platform-metric"><strong>@Model.Teachers</strong><span>@(en ? "Teachers" : "معلمون")</span></div><div class="platform-metric"><strong>@Model.SchoolAdmins</strong><span>@(en ? "School admins" : "إدارة المدارس")</span></div></div>
-    <section class="platform-panel"><h3>@(en ? "New account registrations in range" : "تسجيل حسابات جديدة خلال الفترة")</h3>
-    @if (Model.SchoolId is not null) { <p>@(en ? "School affiliation at registration is not recorded, so this chart is available only for all schools." : "لا يوجد تاريخ موثوق لربط الحساب بالمدرسة وقت التسجيل، لذلك يظهر هذا الرسم عند اختيار كل المدارس فقط.")</p> }
-    else if (Model.Registrations.Count == 0) { <p>@(en ? "No registrations in this range." : "لا توجد تسجيلات خلال الفترة.")</p> }
-    else { <div class="insights-chart" role="list">@foreach (var day in Model.Registrations) { <div class="insights-bar" role="listitem"><span>@day.Day.ToString("yyyy-MM-dd")</span><div class="insights-track" aria-hidden="true"><i style="width:@(100 * day.Count / max)%"></i></div><strong>@day.Count</strong></div> }</div> }
+    <h2 class="o-canvas-text">@L["Reports.SchoolsTitle"]</h2>
+    <div class="o-grid">
+        <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("school", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.CurrentSchools</span><span class="o-kpi-l">@L["Reports.AllSchoolsCount"]</span></span></div>
+        <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("check", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.ActiveSchools</span><span class="o-kpi-l">@L["Reports.Approved"]</span></span></div>
+        <div class="o-card o-kpi o-c-3"><span class="o-ico neutral">@OrbitIcons.Svg("clock", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.InactiveSchools</span><span class="o-kpi-l">@L["Reports.OtherStatuses"]</span></span></div>
+        <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("plus", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.SchoolsRegistered</span><span class="o-kpi-l">@L["Reports.RegisteredInRange"]</span></span></div>
+    </div>
+    <section class="o-card" aria-labelledby="cmp-h">
+        <div class="o-card-h"><h3 id="cmp-h">@L["Reports.Comparison"]</h3></div>
+        <p class="o-muted o-small">@L["Reports.ComparisonNote"]</p>
+        @if (Model.Schools.Count == 0)
+        {
+            <div class="o-state"><p>@L["Reports.NoSchools"]</p></div>
+        }
+        else
+        {
+            <div class="o-tablewrap o-top">
+                <table class="o-table">
+                    <caption class="o-sr-only">@L["Reports.Comparison"]</caption>
+                    <thead><tr><th scope="col">@L["Schools.ColSchool"]</th><th scope="col">@L["Common.Status"]</th><th scope="col">@L["Reports.ColStudents"]</th><th scope="col">@L["Reports.ColTeachers"]</th><th scope="col">@L["Reports.ColVacancies"]</th><th scope="col">@L["Reports.ColApplications"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in Model.Schools)
+                        {
+                            <tr>
+                                <td><a class="o-link" href="/admin/schools/@row.Id"><bdi>@row.Name</bdi></a></td>
+                                <td>@await Html.PartialAsync("_Badge", new AdminStatus("School", row.Status))</td>
+                                <td class="o-num">@row.Students</td><td class="o-num">@row.Teachers</td><td class="o-num">@row.Vacancies</td><td class="o-num">@row.ApplicationsInRange</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @await Html.PartialAsync("_Pager", new AdminPager(Model.Page, 20, Model.CurrentSchools, PageUrl))
+        }
     </section>
 }
+
+@if (Model.Category is "all" or "users")
+{
+    <h2 class="o-canvas-text">@L["Reports.UsersTitle"]</h2>
+    <p class="o-muted o-small o-canvas-text">@(Model.SchoolId is null ? L["Reports.UsersNoteAll"] : L["Reports.UsersNoteSchool"])</p>
+    <div class="o-grid">
+        <div class="o-card o-kpi o-c-4"><span class="o-ico">@OrbitIcons.Svg("grad", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.Students</span><span class="o-kpi-l">@L["Reports.Students"]</span></span></div>
+        <div class="o-card o-kpi o-c-4"><span class="o-ico">@OrbitIcons.Svg("users", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.Teachers</span><span class="o-kpi-l">@L["Reports.Teachers"]</span></span></div>
+        <div class="o-card o-kpi o-c-4"><span class="o-ico">@OrbitIcons.Svg("school", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.SchoolAdmins</span><span class="o-kpi-l">@L["Reports.SchoolAdmins"]</span></span></div>
+    </div>
+    <section class="o-card" aria-labelledby="reg-h">
+        <div class="o-card-h"><h3 id="reg-h">@L["Reports.Registrations"]</h3></div>
+        @if (Model.SchoolId is not null)
+        {
+            <p class="o-muted o-small">@L["Reports.RegistrationsSchoolNote"]</p>
+        }
+        else if (Model.Registrations.Count == 0)
+        {
+            <p class="o-muted o-small">@L["Reports.NoRegistrations"]</p>
+        }
+        else
+        {
+            <div class="a-chart" role="img" aria-label="@L["Reports.ChartLabel", Model.Registrations.Sum(x => x.Count)].Value">
+                @foreach (var day in days) { var count = perDay.GetValueOrDefault(day); <i style="height:@(count == 0 ? 2 : Math.Max(6, 100 * count / max))%" title="@day.ToString("yyyy-MM-dd"): @count"></i> }
+            </div>
+            <div class="a-chart-axis o-xs o-muted"><span>@Model.From.ToString("yyyy-MM-dd")</span><span>@Model.To.ToString("yyyy-MM-dd")</span></div>
+            <details class="o-fold a-fold">
+                <summary>@L["Reports.ShowTable"]<span class="o-chev">@OrbitIcons.Svg("down", "sm")</span></summary>
+                <div class="o-fold-b">
+                    <div class="o-tablewrap">
+                        <table class="o-table">
+                            <caption class="o-sr-only">@L["Reports.Registrations"]</caption>
+                            <thead><tr><th scope="col">@L["Reports.ColDay"]</th><th scope="col">@L["Reports.ColCount"]</th></tr></thead>
+                            <tbody>@foreach (var day in Model.Registrations) { <tr><td class="o-num">@day.Day.ToString("yyyy-MM-dd")</td><td class="o-num">@day.Count</td></tr> }</tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+        }
+    </section>
+}
+
 @if (Model.Category is "all" or "recruitment")
-{ <h2>@(en ? "Recruitment" : "التوظيف")</h2><div class="platform-grid"><div class="platform-metric"><strong>@Model.Vacancies</strong><span>@(en ? "Current vacancies" : "الفرص الحالية")</span></div><div class="platform-metric"><strong>@Model.Applications</strong><span>@(en ? "All applications" : "كل الطلبات")</span></div><div class="platform-metric"><strong>@Model.VacanciesCreated</strong><span>@(en ? "Vacancies created in range" : "فرص أُنشئت خلال الفترة")</span></div><div class="platform-metric"><strong>@Model.ApplicationsCreated</strong><span>@(en ? "Applications in range" : "طلبات خلال الفترة")</span></div></div> }
+{
+    <h2 class="o-canvas-text">@L["Reports.RecruitmentTitle"]</h2>
+    <div class="o-grid">
+        <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("briefcase", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.Vacancies</span><span class="o-kpi-l">@L["Reports.Vacancies"]</span></span></div>
+        <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("file", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.Applications</span><span class="o-kpi-l">@L["Reports.Applications"]</span></span></div>
+        <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("plus", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.VacanciesCreated</span><span class="o-kpi-l">@L["Reports.VacanciesInRange"]</span></span></div>
+        <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("plus", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.ApplicationsCreated</span><span class="o-kpi-l">@L["Reports.ApplicationsInRange"]</span></span></div>
+    </div>
+}
+
 @if (Model.Category is "all" or "moderation")
-{ <h2>@(en ? "Content moderation" : "مراجعة المحتوى")</h2><div class="platform-grid"><div class="platform-metric"><strong>@Model.PostReports</strong><span>@(en ? "All reports" : "كل البلاغات")</span></div><div class="platform-metric"><strong>@Model.PendingReports</strong><span>@(en ? "Pending reports" : "بلاغات معلّقة")</span></div><div class="platform-metric"><strong>@Model.HiddenPosts</strong><span>@(en ? "Hidden posts now" : "منشورات مخفية الآن")</span></div><div class="platform-metric"><strong>@Model.ModerationActions</strong><span>@(en ? "Actions in range" : "قرارات خلال الفترة")</span></div></div> }
+{
+    <h2 class="o-canvas-text">@L["Reports.ModerationTitle"]</h2>
+    <div class="o-grid">
+        <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("flag", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.PostReports</span><span class="o-kpi-l">@L["Reports.AllReports"]</span></span></div>
+        <div class="o-card o-kpi o-c-3"><span class="o-ico gold">@OrbitIcons.Svg("clock", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.PendingReports</span><span class="o-kpi-l">@L["Reports.PendingReports"]</span></span></div>
+        <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("eyeoff", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.HiddenPosts</span><span class="o-kpi-l">@L["Reports.HiddenPosts"]</span></span></div>
+        <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("shield", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.ModerationActions</span><span class="o-kpi-l">@L["Reports.ActionsInRange"]</span></span></div>
+    </div>
+}
