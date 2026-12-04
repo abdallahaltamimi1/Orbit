@@ -1,55 +1,89 @@
 @using Orbit.Web.Controllers
 @model Orbit.Web.Areas.School.Models.SchoolEvaluations.Overview
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "تقييمات المدرسة";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Eval.Title"].Value;
     var selectors = new[] {
-        ("YearId", "السنة الدراسية", Model.Filters.YearId, Model.Years),
-        ("SectionId", "الشعبة عند التسليم", Model.Filters.SectionId, Model.Sections),
-        ("TeacherId", "المعلّم المقيّم", Model.Filters.TeacherId, Model.Teachers),
-        ("AssignmentId", "الواجب", Model.Filters.AssignmentId, Model.Assignments)
+        ("YearId", L["School.Eval.Year"].Value, Model.Filters.YearId, Model.Years),
+        ("SectionId", L["School.Eval.Section"].Value, Model.Filters.SectionId, Model.Sections),
+        ("TeacherId", L["School.Eval.Teacher"].Value, Model.Filters.TeacherId, Model.Teachers),
+        ("AssignmentId", L["School.Eval.Assignment"].Value, Model.Filters.AssignmentId, Model.Assignments)
     };
+    var filtered = selectors.Any(s => s.Item3 is not null) || !string.IsNullOrEmpty(Model.Filters.State);
 }
-<p><a href="/schools/@Model.SchoolId/academic-years">السنوات الدراسية</a></p>
-<h1>تقييمات المدرسة</h1>
-<form class="card" method="get">
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <nav class="o-crumbs" aria-label="@L["School.Common.AcademicYears"]"><a href="/schools/@Model.SchoolId/academic-years">@L["School.Common.AcademicYears"]</a><span aria-hidden="true">/</span><span aria-current="page">@L["School.Eval.Title"]</span></nav>
+        <h1>@L["School.Eval.Title"]</h1><p class="o-lead">@L["School.Eval.Subtitle"]</p>
+    </div>
+</div>
+<form class="o-card o-toolbar" method="get" role="search">
     @foreach (var (name, label, selected, options) in selectors)
     {
-        <p><label>@label <select name="@name" style="max-width:100%">
-            <option value="">الكل</option>
-            @foreach (var option in options)
-            {
-                <option value="@option.Id" selected="@(selected == option.Id)">@option.Label</option>
-            }
-        </select></label></p>
+        <div class="o-field"><label class="o-label" for="ev-@name">@label</label>
+            <select id="ev-@name" name="@name" class="o-select" data-o-autosubmit>
+                <option value="">@L["School.Eval.All"]</option>
+                @foreach (var option in options) { <option value="@option.Id" selected="@(selected == option.Id)">@option.Label</option> }
+            </select></div>
     }
-    <p><label>حالة التقييم <select name="State">
-        <option value="">الكل</option>
-        <option value="Draft" selected="@(Model.Filters.State == "Draft")">مسودة</option>
-        <option value="Published" selected="@(Model.Filters.State == "Published")">منشور</option>
-        <option value="Corrected" selected="@(Model.Filters.State == "Corrected")">تصحيح منشور</option>
-    </select></label></p>
-    <button class="btn">تصفية</button>
+    <div class="o-field"><label class="o-label" for="ev-state">@L["School.Eval.State"]</label>
+        <select id="ev-state" name="State" class="o-select" data-o-autosubmit>
+            <option value="">@L["School.Eval.All"]</option>
+            <option value="Draft" selected="@(Model.Filters.State == "Draft")">@L["School.Eval.Draft"]</option>
+            <option value="Published" selected="@(Model.Filters.State == "Published")">@L["School.Eval.Published"]</option>
+            <option value="Corrected" selected="@(Model.Filters.State == "Corrected")">@L["School.Eval.CorrectedState"]</option>
+        </select></div>
+    <div class="o-end"><button class="o-btn secondary" type="submit">@L["School.Eval.Filter"]</button>@if (filtered) { <a class="o-btn ghost" href="/schools/@Model.SchoolId/evaluations">@L["School.Eval.Reset"]</a> }</div>
 </form>
+
 @if (Model.Items.Count == 0)
 {
-    <p>لا توجد تقييمات تطابق الاختيارات.</p>
+    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("shield")</span><h3>@L["School.Eval.Empty"]</h3><p>@L["School.Eval.EmptyText"]</p></div></div>
 }
-@foreach (var item in Model.Items)
+else
 {
-    <article class="card" style="overflow-wrap:anywhere">
-        <h2>@item.Student · @item.Assignment</h2>
-        <p>@item.Year · @item.Teacher · @EducationalAssignmentsController.EvaluationStatus(item.State, item.ReleasedAt, item.Corrected)</p>
-        <p>الدرجة <bdi>@item.Score.ToString("0.##") / @item.MaximumScore.ToString("0.##")</bdi></p>
-        <p style="white-space:pre-wrap">@item.Feedback</p>
-        @if (item.PreviousRelease is { } released)
-        {
-            <details>
-                <summary>النتيجة المنشورة للطالب · <bdi>@released.Score.ToString("0.##") / @item.MaximumScore.ToString("0.##")</bdi></summary>
-                <p style="white-space:pre-wrap">@released.Feedback</p>
-            </details>
-        }
-        <p>آخر تحديث <time datetime="@item.UpdatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.UpdatedAt).Replace('T',' ')</time> · توقيت عمّان</p>
-    </article>
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <thead><tr><th>@L["School.Eval.Student"]</th><th>@L["School.Eval.Assignment"]</th><th>@L["School.Eval.Teacher"]</th><th>@L["School.Eval.Score"]</th><th>@L["School.Eval.Status"]</th><th class="actions"><span class="o-sr-only">@L["School.Eval.Details"]</span></th></tr></thead>
+            <tbody>
+                @{ var n = 0; }
+                @foreach (var item in Model.Items)
+                {
+                    n++;
+                    <tr>
+                        <td><span class="o-cell-main"><b><bdi>@item.Student</bdi></b><small><bdi>@item.Year</bdi></small></span></td>
+                        <td>@item.Assignment</td>
+                        <td>@item.Teacher</td>
+                        <td class="o-num"><bdi>@item.Score.ToString("0.##") / @item.MaximumScore.ToString("0.##")</bdi></td>
+                        <td><span class="o-badge @(item.State == "Published" ? "success" : item.State == "Draft" ? "" : "info")">@EducationalAssignmentsController.EvaluationStatus(item.State, item.ReleasedAt, item.Corrected)</span></td>
+                        <td class="actions"><button class="o-btn ghost sm" type="button" data-o-open="#eval-@n">@L["School.Eval.Details"]</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    var m = 0;
+    @foreach (var item in Model.Items)
+    {
+        m++;
+        <dialog id="eval-@m" class="o-drawer" aria-labelledby="eval-t-@m">
+            <div class="o-modal-h"><h2 id="eval-t-@m"><bdi>@item.Student</bdi></h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <dl class="o-def">
+                    <dt>@L["School.Eval.Assignment"]</dt><dd>@item.Assignment</dd>
+                    <dt>@L["School.Eval.Teacher"]</dt><dd>@item.Teacher</dd>
+                    <dt>@L["School.Eval.Year"]</dt><dd>@item.Year</dd>
+                    <dt>@L["School.Eval.Score"]</dt><dd class="o-num"><bdi>@item.Score.ToString("0.##") / @item.MaximumScore.ToString("0.##")</bdi></dd>
+                    <dt>@L["School.Eval.Status"]</dt><dd>@EducationalAssignmentsController.EvaluationStatus(item.State, item.ReleasedAt, item.Corrected)</dd>
+                    <dt>@L["School.Eval.Updated"]</dt><dd><time datetime="@item.UpdatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.UpdatedAt).Replace('T', ' ')</time> · @L["School.Promo.AmmanTime"]</dd>
+                </dl>
+                <div><h3>@L["School.Eval.Feedback"]</h3><p class="o-prewrap o-small">@item.Feedback</p></div>
+                @if (item.PreviousRelease is { } released)
+                {
+                    <div class="o-card flat tight"><h3>@L["School.Eval.PublishedResult"]</h3><p class="o-num"><bdi>@released.Score.ToString("0.##") / @item.MaximumScore.ToString("0.##")</bdi></p><p class="o-prewrap o-small">@released.Feedback</p></div>
+                }
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Close"]</button></div>
+        </dialog>
+    }
 }
-

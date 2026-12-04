@@ -1,37 +1,41 @@
 @using Orbit.Web.Areas.School.Controllers
 @model Orbit.Web.Areas.School.Models.StudentPromotions.PreviewPage
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "معاينة دفعة الترفيع";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Promo.PreviewTitle"].Value;
     var root = $"/schools/{Model.SchoolId}/promotions";
+    string Outcome(string key) => StudentPromotionsController.Outcomes.ContainsKey(key) ? L["School.Promo.Outcome." + key].Value : L["School.Promo.InvalidOutcome"].Value;
 }
-<p><a href="@root?SourceYearId=@Model.Plan.Source.Id&TargetYearId=@Model.Plan.Target.Id">العودة إلى الاختيارات</a></p>
-<h1>معاينة دفعة الترفيع</h1>
-<p>@Model.Plan.Source.Name ← @Model.Plan.Target.Name</p>
-<ul class="grid">
-    @foreach (var entry in Model.Plan.Entries)
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <nav class="o-crumbs" aria-label="@L["School.Promo.Title"]"><a href="@root?SourceYearId=@Model.Plan.Source.Id&TargetYearId=@Model.Plan.Target.Id">@L["School.Promo.BackToSelection"]</a></nav>
+        <h1>@L["School.Promo.PreviewTitle"]</h1>
+        <p class="o-sub o-top"><span class="o-badge brand"><bdi>@Model.Plan.Source.Name</bdi> → <bdi>@Model.Plan.Target.Name</bdi></span></p>
+    </div>
+    @if (Model.Token is { } token)
     {
-        <li class="card" style="overflow-wrap:anywhere">
-            <h2>@(entry.Student?.Name ?? "طالب غير متاح")</h2>
-            <p>المصدر · @entry.Student?.Grade · @entry.Student?.Section</p>
-            <p>@StudentPromotionsController.Outcomes.GetValueOrDefault(entry.Choice.Outcome, "قرار غير صالح")</p>
-            @if (entry.Destination is { } target) { <p>الوجهة · @target.Grade · @target.Section</p> }
-            <p>@(entry.Error ?? "جاهز للتنفيذ")</p>
-        </li>
+        <form method="post" action="@root/execute" data-o-async data-o-confirm="@L["School.Promo.ExecuteText"].Value" data-o-confirm-title="@L["School.Promo.ExecuteTitle"].Value" data-o-confirm-ok="@L["School.Promo.Execute"].Value">
+            @Html.AntiForgeryToken()<input type="hidden" name="Token" value="@token" /><input type="hidden" name="Confirmed" value="true" />
+            <button class="o-btn" type="submit">@OrbitIcons.Svg("check", "sm")@L["School.Promo.Execute"]</button>
+        </form>
     }
-</ul>
-@if (Model.Token is { } token)
-{
-    <form class="card" method="post" action="@root/execute">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="Token" value="@token" />
-        <p>المعاينة صالحة لمدة ٢٠ دقيقة.</p>
-        <p><label><input type="checkbox" name="Confirmed" value="true" required /> أؤكد تنفيذ القرارات المعروضة للطلبة المحددين</label></p>
-        <button class="btn">تنفيذ الدفعة</button>
-    </form>
-}
-else
-{
-    <p role="alert">عالج أخطاء المعاينة قبل التنفيذ.</p>
-}
-
+</div>
+@if (Model.Token is null) { <div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Promo.FixErrors"]</span></div> }
+else { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Promo.Valid20"]</span></div> }
+<div class="o-tablewrap">
+    <table class="o-table">
+        <thead><tr><th>@L["School.Promo.Student"]</th><th>@L["School.Promo.SourceCol"]</th><th>@L["School.Promo.Decision"]</th><th>@L["School.Promo.Destination"]</th><th>@L["School.Promo.Result"]</th></tr></thead>
+        <tbody>
+            @foreach (var entry in Model.Plan.Entries)
+            {
+                <tr>
+                    <td><b><bdi>@(entry.Student?.Name ?? L["School.Promo.Unavailable"].Value)</bdi></b></td>
+                    <td>@entry.Student?.Grade · @entry.Student?.Section</td>
+                    <td><span class="o-badge brand">@Outcome(entry.Choice.Outcome)</span></td>
+                    <td>@(entry.Destination is { } target ? $"{target.Grade} · {target.Section}" : "—")</td>
+                    <td>@if (entry.Error is null) { <span class="o-badge success dot">@L["School.Promo.Ready"]</span> } else { <span class="o-badge danger dot">@entry.Error</span> }</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

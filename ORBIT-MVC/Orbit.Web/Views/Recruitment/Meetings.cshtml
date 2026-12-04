@@ -1,37 +1,83 @@
 @using Orbit.Web.Controllers
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherPagesResource> T
+@inject IHtmlLocalizer<SchoolPagesResource> SP
 @model RecruitmentController.MeetingPage
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    var school = User.IsInRole("School");
+    Layout = school ? "~/Views/Shared/_OrbitWorkspaceLayout.cshtml" : "~/Views/SchoolChannels/_ChannelLayout.cshtml";
     ViewData["Title"] = T["Career.Meetings"].Value;
     string PageUrl(int page) => $"/meetings?schoolId={Model.SchoolId}&status={Model.Status}&page={page}";
 }
-<h1>@T["Career.Meetings"]</h1>
-<h2>@T["Career.RecruitmentInterviews"]</h2>
-<form method="get" action="/meetings">
-    @if (Model.SchoolId.HasValue) { <input name="SchoolId" type="hidden" value="@Model.SchoolId" /> }
-    <label>@T["Career.Status"] <select name="Status">
-        <option value="">@T["Career.All"]</option>
-        @foreach (var status in new[] { "Scheduled", "Completed", "Cancelled" })
-        {
-            <option value="@status" selected="@(Model.Status == status)">@T[$"Career.Status.{status}"]</option>
-        }
-    </select></label>
-    <button class="btn soft">@T["Career.Filter"]</button>
-</form>
-@if (Model.Interviews.Count == 0) { <p>@T["Career.None"]</p> }
-<div class="grid">
-    @foreach (var item in Model.Interviews)
+@if (school)
+{
+    <div class="o-pagehead o-canvas-text">
+        <div><h1>@T["Career.Meetings"]</h1><p class="o-lead">@SP["School.Recruit.MeetingsHint"]</p></div>
+        @if (Model.SchoolId.HasValue) { <a class="o-btn secondary" href="/schools/@Model.SchoolId/opportunities">@SP["School.Recruit.BackToVacancies"]</a> }
+    </div>
+    <form class="o-card o-toolbar" method="get" action="/meetings">
+        @if (Model.SchoolId.HasValue) { <input name="SchoolId" type="hidden" value="@Model.SchoolId" /> }
+        <div class="o-field"><label class="o-label" for="mt-status">@T["Career.Status"]</label>
+            <select id="mt-status" name="Status" class="o-select" data-o-autosubmit>
+                <option value="">@T["Career.All"]</option>
+                @foreach (var status in new[] { "Scheduled", "Completed", "Cancelled" }) { <option value="@status" selected="@(Model.Status == status)">@T[$"Career.Status.{status}"]</option> }
+            </select></div>
+        <div class="o-end"><button class="o-btn secondary" type="submit">@T["Career.Filter"]</button></div>
+    </form>
+    @if (Model.Interviews.Count == 0)
     {
-        <article class="card" style="overflow-wrap:anywhere">
-            <h3><a href="/meetings/interviews/@item.Id">@T["Career.Interview"] · @item.Job</a></h3>
-            <p>@item.Teacher · @item.School · @T[$"Career.Status.{item.Status}"]</p>
-            <time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T',' ')</time> · @T["Review.Amman"]
-            <p><a href="/applications/@item.ApplicationId">@T["Career.Application"]</a> · <a href="/jobs/jobs.html?id=@item.OpportunityId">@T["Career.Opportunity"]</a></p>
-        </article>
+        <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("video")</span><h3>@SP["School.Recruit.NoMeetings"]</h3><p>@SP["School.Recruit.NoMeetingsText"]</p></div></div>
     }
-</div>
-@await Html.PartialAsync("_Pages", (Model.Page > 1 ? PageUrl(Model.Page - 1) : null, Model.HasNext ? PageUrl(Model.Page + 1) : null))
-
+    else
+    {
+        <div class="o-tablewrap">
+            <table class="o-table">
+                <thead><tr><th>@SP["School.Recruit.ColInterview"]</th><th>@SP["School.Recruit.ColTeacher"]</th><th>@SP["School.Recruit.ColWhen"]</th><th>@SP["School.Recruit.ColStatus"]</th><th class="actions"><span class="o-sr-only">@SP["School.Common.Actions"]</span></th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Interviews)
+                    {
+                        <tr>
+                            <td><b><bdi>@item.Job</bdi></b></td><td><bdi>@item.Teacher</bdi></td>
+                            <td class="o-num"><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T', ' ')</time> · @T["Review.Amman"]</td>
+                            <td><span class="o-badge @(item.Status == "Scheduled" ? "info dot" : item.Status == "Completed" ? "success" : "")">@T[$"Career.Status.{item.Status}"]</span></td>
+                            <td class="actions"><a class="o-btn soft sm" href="/meetings/interviews/@item.Id">@SP["School.Common.Open"]</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Page > 1 || Model.HasNext)
+        {
+            <nav class="o-table-foot" aria-label="@SP["School.Common.Pages"]"><span>@SP["School.Common.Page", Model.Page]</span>
+                <span class="o-pages"><a href="@PageUrl(Model.Page - 1)" aria-disabled="@(Model.Page > 1 ? null : "true")">@SP["School.Common.Previous"]</a><a href="@PageUrl(Model.Page + 1)" aria-disabled="@(Model.HasNext ? null : "true")">@SP["School.Common.Next"]</a></span></nav>
+        }
+    }
+}
+else
+{
+    <h1>@T["Career.Meetings"]</h1>
+    <h2>@T["Career.RecruitmentInterviews"]</h2>
+    <form method="get" action="/meetings">
+        @if (Model.SchoolId.HasValue) { <input name="SchoolId" type="hidden" value="@Model.SchoolId" /> }
+        <label>@T["Career.Status"] <select name="Status">
+            <option value="">@T["Career.All"]</option>
+            @foreach (var status in new[] { "Scheduled", "Completed", "Cancelled" }) { <option value="@status" selected="@(Model.Status == status)">@T[$"Career.Status.{status}"]</option> }
+        </select></label>
+        <button class="btn soft">@T["Career.Filter"]</button>
+    </form>
+    @if (Model.Interviews.Count == 0) { <p>@T["Career.None"]</p> }
+    <div class="grid">
+        @foreach (var item in Model.Interviews)
+        {
+            <article class="card" style="overflow-wrap:anywhere">
+                <h3><a href="/meetings/interviews/@item.Id">@T["Career.Interview"] · @item.Job</a></h3>
+                <p>@item.Teacher · @item.School · @T[$"Career.Status.{item.Status}"]</p>
+                <time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T',' ')</time> · @T["Review.Amman"]
+                <p><a href="/applications/@item.ApplicationId">@T["Career.Application"]</a> · <a href="/jobs/jobs.html?id=@item.OpportunityId">@T["Career.Opportunity"]</a></p>
+            </article>
+        }
+    </div>
+    @await Html.PartialAsync("_Pages", (Model.Page > 1 ? PageUrl(Model.Page - 1) : null, Model.HasNext ? PageUrl(Model.Page + 1) : null))
+}

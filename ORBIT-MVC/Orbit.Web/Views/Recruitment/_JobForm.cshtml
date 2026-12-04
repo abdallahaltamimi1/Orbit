@@ -1,3 +1,4 @@
+@* Vacancy fields (no <form>): the caller wraps them in a page form or a modal form. Model: JobEditor. ViewData["Prefix"] keeps ids unique. *@
 @using Orbit.Web.Controllers
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
@@ -5,32 +6,29 @@
 @model RecruitmentController.JobEditor
 @{
     var job = Model.Job;
-    var action = $"/schools/{Model.SchoolId}/opportunities/{(job?.Id.ToString() ?? "create")}";
+    var p = ViewData["Prefix"] as string ?? "job";
 }
-<form class="card" method="post" action="@action">
-    @Html.AntiForgeryToken()
-    @if (job is not null) { <input type="hidden" name="Version" value="@Convert.ToHexString(job.Version)" /> }
-    <p><label>@L["Jobs.Form.Title"] <input name="Title" required maxlength="150" value="@job?.Title" /></label></p>
-    <p><label>@L["Jobs.Subject"] <select name="SubjectId" required style="max-width:100%">
-        <option value="">@L["Jobs.Form.SelectSubject"]</option>
-        @foreach (var subject in Model.Subjects)
-        {
-            <option value="@subject.Id" selected="@(subject.Id == job?.SubjectId)">@subject.Name</option>
-        }
-    </select></label></p>
-    <p><label>@L["Jobs.Location"] <input name="Location" required maxlength="100" value="@job?.Location" /></label></p>
-    <p><label>@L["Jobs.Employment"] <select name="Employment" required>
-        <option value="FullTime" selected="@(job?.Employment == "FullTime")">@L["Jobs.FullTime"]</option>
-        <option value="PartTime" selected="@(job?.Employment == "PartTime")">@L["Jobs.PartTime"]</option>
-    </select></label></p>
-    <p><label>@L["Jobs.Form.MinimumExperience"] <input name="Experience" type="number" min="0" max="60" required value="@(job?.Experience ?? 0)" /></label></p>
-    <p><label>@L["Jobs.Form.Grades"] <input name="Grades" maxlength="400" value="@job?.Grades" /></label></p>
-    <p><label>@L["Jobs.Form.RequiredSkills"] <input name="Skills" maxlength="800" value="@job?.Skills" /></label></p>
-    <p><label>@L["Jobs.Form.RequiredQualifications"] <textarea name="Qualifications" maxlength="800" rows="3">@job?.Qualifications</textarea></label></p>
-    @if (job is not null)
-    {
-        <p><label>@L["Jobs.Form.Description"] <textarea name="Description" maxlength="3000" rows="4">@job.Description</textarea></label></p>
-    }
-    <button class="btn" name="Operation" value="save">@(job is null ? L["Jobs.Form.SaveDraft"] : L["Jobs.Form.SaveChanges"])</button>
-</form>
-
+@if (job is not null) { <input type="hidden" name="Version" value="@Convert.ToHexString(job.Version)" /> }
+<input type="hidden" name="Operation" value="save" />
+<div class="o-field"><label class="o-label" for="@p-title">@L["Jobs.Form.Title"]</label><input id="@p-title" class="o-input" name="Title" required maxlength="150" value="@job?.Title" /></div>
+<div class="o-formgrid">
+    <div class="o-field"><label class="o-label" for="@p-subject">@L["Jobs.Subject"]</label>
+        <select id="@p-subject" class="o-select" name="SubjectId" required>
+            <option value="">@L["Jobs.Form.SelectSubject"]</option>
+            @foreach (var subject in Model.Subjects) { <option value="@subject.Id" selected="@(subject.Id == job?.SubjectId)">@subject.Name</option> }
+        </select></div>
+    <div class="o-field"><label class="o-label" for="@p-location">@L["Jobs.Location"]</label><input id="@p-location" class="o-input" name="Location" required maxlength="100" value="@job?.Location" /></div>
+    <div class="o-field"><label class="o-label" for="@p-employment">@L["Jobs.Employment"]</label>
+        <select id="@p-employment" class="o-select" name="Employment" required>
+            <option value="FullTime" selected="@(job?.Employment == "FullTime")">@L["Jobs.FullTime"]</option>
+            <option value="PartTime" selected="@(job?.Employment == "PartTime")">@L["Jobs.PartTime"]</option>
+        </select></div>
+    <div class="o-field"><label class="o-label" for="@p-exp">@L["Jobs.Form.MinimumExperience"]</label><input id="@p-exp" class="o-input" name="Experience" type="number" min="0" max="60" required value="@(job?.Experience ?? 0)" /></div>
+    <div class="o-field"><label class="o-label" for="@p-grades">@L["Jobs.Form.Grades"]</label><input id="@p-grades" class="o-input" name="Grades" maxlength="400" value="@job?.Grades" /></div>
+    <div class="o-field"><label class="o-label" for="@p-skills">@L["Jobs.Form.RequiredSkills"]</label><input id="@p-skills" class="o-input" name="Skills" maxlength="800" value="@job?.Skills" /></div>
+</div>
+<div class="o-field"><label class="o-label" for="@p-quals">@L["Jobs.Form.RequiredQualifications"]</label><textarea id="@p-quals" class="o-textarea" name="Qualifications" maxlength="800" rows="3">@job?.Qualifications</textarea></div>
+@if (job is not null)
+{
+    <div class="o-field"><label class="o-label" for="@p-desc">@L["Jobs.Form.Description"]</label><textarea id="@p-desc" class="o-textarea" name="Description" maxlength="3000" rows="4">@job.Description</textarea></div>
+}

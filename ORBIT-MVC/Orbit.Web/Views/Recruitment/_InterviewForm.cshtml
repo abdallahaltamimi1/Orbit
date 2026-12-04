@@ -1,3 +1,4 @@
+@* Interview fields (no <form>): the caller wraps them in a modal form. Model: (application id, interview or null). ViewData["Prefix"] keeps ids unique. *@
 @using Orbit.Web.Controllers
 @using Orbit.Web.Data
 @using Microsoft.AspNetCore.Mvc.Localization
@@ -6,21 +7,23 @@
 @model (Guid ApplicationId, RecruitmentInterview? Interview)
 @{
     var item = Model.Interview;
-    var action = $"/applications/{Model.ApplicationId}/interviews{(item is null ? "" : $"/{item.Id}")}";
+    var p = ViewData["Prefix"] as string ?? "iv";
 }
-<form class="card" method="post" action="@action">
-    @Html.AntiForgeryToken()
-    @if (item is not null) { <input type="hidden" name="Version" value="@Convert.ToHexString(item.Version)" /> }
-    <p><label>@T["Career.Start"] <input type="datetime-local" name="Start" required value="@(item is null ? null : EducationalAssignmentsController.LocalDeadline(item.StartAt))" /></label></p>
-    <p><label>@T["Career.Duration"] <input type="number" name="Duration" min="15" max="180" required value="@(item is null ? 30 : (int)(item.EndAt - item.StartAt).TotalMinutes)" /></label></p>
-    <p><label>@T["Career.Mode"] <select name="Mode">
-        <option value="InPerson" selected="@(item?.Mode == "InPerson")">@T["Career.InPerson"]</option>
-        <option value="Online" selected="@(item?.Mode == "Online")">@T["Career.Online"]</option>
-    </select></label></p>
-    <p><label>@T["Career.Location"] <input name="Location" maxlength="500" value="@item?.Location" /></label></p>
-    <p><label>@T["Career.ExternalUrl"] <input name="ExternalUrl" type="url" maxlength="1000" value="@item?.ExternalUrl" dir="ltr" /></label></p>
-    <p><label>@T["Career.Notes"] <textarea name="Notes" maxlength="1500" rows="3">@item?.Notes</textarea></label></p>
-    @if (item is not null) { <p><label>@T["Career.RescheduleReason"] <textarea name="Reason" maxlength="500" rows="3" required></textarea></label></p> }
-    <button class="btn" name="Operation" value="schedule">@T[item is null ? "Career.Schedule" : "Career.SaveTime"]</button>
-</form>
-
+@if (item is not null) { <input type="hidden" name="Version" value="@Convert.ToHexString(item.Version)" /> }
+<input type="hidden" name="Operation" value="schedule" />
+<div class="o-formgrid">
+    <div class="o-field"><label class="o-label" for="@p-start">@T["Career.Start"]</label><input id="@p-start" class="o-input" type="datetime-local" name="Start" required value="@(item is null ? null : EducationalAssignmentsController.LocalDeadline(item.StartAt))" /></div>
+    <div class="o-field"><label class="o-label" for="@p-duration">@T["Career.Duration"]</label><input id="@p-duration" class="o-input" type="number" name="Duration" min="15" max="180" required value="@(item is null ? 30 : (int)(item.EndAt - item.StartAt).TotalMinutes)" /></div>
+    <div class="o-field"><label class="o-label" for="@p-mode">@T["Career.Mode"]</label>
+        <select id="@p-mode" class="o-select" name="Mode">
+            <option value="InPerson" selected="@(item?.Mode == "InPerson")">@T["Career.InPerson"]</option>
+            <option value="Online" selected="@(item?.Mode == "Online")">@T["Career.Online"]</option>
+        </select></div>
+    <div class="o-field"><label class="o-label" for="@p-location">@T["Career.Location"]</label><input id="@p-location" class="o-input" name="Location" maxlength="500" value="@item?.Location" /></div>
+</div>
+<div class="o-field"><label class="o-label" for="@p-url">@T["Career.ExternalUrl"]</label><input id="@p-url" class="o-input" name="ExternalUrl" type="url" maxlength="1000" value="@item?.ExternalUrl" dir="ltr" /></div>
+<div class="o-field"><label class="o-label" for="@p-notes">@T["Career.Notes"]</label><textarea id="@p-notes" class="o-textarea" name="Notes" maxlength="1500" rows="3">@item?.Notes</textarea></div>
+@if (item is not null)
+{
+    <div class="o-field"><label class="o-label" for="@p-reason">@T["Career.RescheduleReason"]</label><textarea id="@p-reason" class="o-textarea" name="Reason" maxlength="500" rows="3" required></textarea></div>
+}

@@ -1,28 +1,30 @@
 @model Orbit.Web.Areas.School.Controllers.TeacherSubscriptionPermissionsController.PermissionForm
 @{
-    Layout = "~/Views/Account/_AccountLayout.cshtml";
-    ViewData["Title"] = "صلاحيات المعلم ضمن المدرسة";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Perm.Title"].Value;
+    ViewData["PageClass"] = "narrow";
+    (string Name, string Label, bool Value)[] items =
+    [
+        ("Publishing", L["School.Perm.Publishing"].Value, Model.Publishing), ("Assignments", L["School.Perm.Assignments"].Value, Model.Assignments),
+        ("LessonPublishing", L["School.Perm.LessonPublishing"].Value, Model.LessonPublishing), ("Planning", L["School.Perm.Planning"].Value, Model.Planning),
+        ("Labs", L["School.Perm.Labs"].Value, Model.Labs), ("Classes", L["School.Perm.Classes"].Value, Model.Classes),
+        ("BasicReports", L["School.Perm.BasicReports"].Value, Model.BasicReports), ("AdvancedReports", L["School.Perm.AdvancedReports"].Value, Model.AdvancedReports),
+        ("Productivity", L["School.Perm.Productivity"].Value, Model.Productivity)
+    ];
 }
-<h1>صلاحيات المعلم ضمن المدرسة</h1>
-<p>@Model.TeacherName</p>
-<p>هذه الصلاحيات تحدد ما تسمح به المدرسة لهذا المعلم. حدود الباقة الحالية تظل سارية.</p>
-@if (Model.UpdatedAt is DateTimeOffset updated)
-{
-    <p>آخر تعديل: @updated.ToString("yyyy-MM-dd HH:mm") · بواسطة @Model.UpdatedByUserId</p>
-}
-<form method="post" action="/schools/@Model.SchoolId/teachers/@Model.TeacherId/subscription-permissions">
+<div class="o-pagehead o-canvas-text">
+    <div><h1><bdi>@Model.TeacherName</bdi></h1><p class="o-lead">@L["School.Perm.Text"]</p>
+        @if (Model.UpdatedAt is DateTimeOffset updated) { <p class="o-sub o-top">@L["School.Perm.LastUpdate", updated.ToString("yyyy-MM-dd HH:mm")]</p> }</div>
+</div>
+<form method="post" class="o-card o-stack" action="/schools/@Model.SchoolId/teachers/@Model.TeacherId/subscription-permissions" data-o-async data-o-success="@L["School.Perm.Saved"].Value"
+      data-o-confirm="@L["School.Perm.SaveText"].Value" data-o-confirm-title="@L["School.Perm.SaveTitle"].Value" data-o-confirm-ok="@L["School.Perm.Save"].Value">
     @Html.AntiForgeryToken()
-    <input type="hidden" name="Version" value="@Model.Version" />
-    <label><input type="checkbox" name="Publishing" value="true" checked="@Model.Publishing" /> النشر</label>
-    <label><input type="checkbox" name="Assignments" value="true" checked="@Model.Assignments" /> الواجبات</label>
-    <label><input type="checkbox" name="LessonPublishing" value="true" checked="@Model.LessonPublishing" /> نشر الدروس</label>
-    <label><input type="checkbox" name="Planning" value="true" checked="@Model.Planning" /> التخطيط</label>
-    <label><input type="checkbox" name="Labs" value="true" checked="@Model.Labs" /> المختبرات</label>
-    <label><input type="checkbox" name="Classes" value="true" checked="@Model.Classes" /> الصفوف</label>
-    <label><input type="checkbox" name="BasicReports" value="true" checked="@Model.BasicReports" /> التقارير الأساسية</label>
-    <label><input type="checkbox" name="AdvancedReports" value="true" checked="@Model.AdvancedReports" /> التقارير المتقدمة</label>
-    <label><input type="checkbox" name="Productivity" value="true" checked="@Model.Productivity" /> أدوات الإنتاجية</label>
-    <p><label><input type="checkbox" name="Confirmed" value="true" required /> أؤكد تحديث صلاحيات هذا المعلم</label></p>
-    <button type="submit">حفظ الصلاحيات</button>
-    <a href="/account">إلغاء</a>
+    <input type="hidden" name="Version" value="@Model.Version" /><input type="hidden" name="Confirmed" value="true" />
+    <ul class="o-list">
+        @foreach (var item in items)
+        {
+            <li><label class="o-row o-grow" for="perm-@item.Name"><span class="o-grow">@item.Label</span><span class="o-switch"><input id="perm-@item.Name" type="checkbox" name="@item.Name" value="true" checked="@item.Value" /><i></i></span></label></li>
+        }
+    </ul>
+    <div class="o-row"><button class="o-btn" type="submit">@L["School.Perm.Save"]</button><a class="o-btn ghost" href="/school-management/school-management.html?schoolId=@Model.SchoolId">@S["Ui.Cancel"]</a></div>
 </form>

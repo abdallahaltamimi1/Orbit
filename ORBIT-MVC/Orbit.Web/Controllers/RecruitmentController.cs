@@ -73,7 +73,8 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
         if (!ValidPage(page)) return BadRequest();
         var items = await JobCards(Opportunities.Where(job => job.SchoolId == schoolId))
             .Skip(Offset(page)).Take(PageSize + 1).ToListAsync(ct);
-        return View("~/Views/Public/Jobs.cshtml", new JobsPage(schoolId, items.Take(PageSize).ToList(), null, Math.Max(page, 1), items.Count > PageSize));
+        ViewData["Subjects"] = await Subjects(null, ct);
+        return View("SchoolOpportunities", new JobsPage(schoolId, items.Take(PageSize).ToList(), null, Math.Max(page, 1), items.Count > PageSize));
     }
 
     [Authorize(Roles = "School")]

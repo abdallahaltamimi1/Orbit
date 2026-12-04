@@ -175,3 +175,6 @@ a.o-tab { display: inline-block; text-decoration: none; }
 .o-def-stats dd { text-align: end; }
 .o-grade-row { gap: var(--ds-s-2); }
 .o-years-foot { margin-block-start: auto; }
+.o-prewrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.o-limit { display: flex; flex-direction: column; gap: 2px; }
+.o-page h2.o-h2-sm { font-size: var(--ds-fs-md); }

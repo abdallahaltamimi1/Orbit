@@ -1,10 +1,8 @@
 @model string
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "تعذّر إكمال الترفيع";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Promo.ErrorTitle"].Value;
+    ViewData["PageClass"] = "narrow";
     var schoolId = ViewContext.RouteData.Values["schoolId"];
 }
-<h1>تعذّر إكمال الترفيع</h1>
-<p role="alert">@Model</p>
-<p><a href="/schools/@schoolId/promotions">العودة إلى الترفيع والتخرّج</a></p>
-
+<div class="o-card"><div class="o-state error"><span class="o-ico">@OrbitIcons.Svg("alert")</span><h1 class="o-h1-sm">@L["School.Promo.ErrorTitle"]</h1><p role="alert">@Model</p><a class="o-btn secondary" href="/schools/@schoolId/promotions">@L["School.Promo.BackToPromotions"]</a></div></div>

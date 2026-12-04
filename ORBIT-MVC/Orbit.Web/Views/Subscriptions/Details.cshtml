@@ -1,65 +1,89 @@
 @using Orbit.Web.Data
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SchoolPagesResource> L
 @model Orbit.Web.Controllers.SubscriptionsController.SubscriptionDetails
 @{
-    Layout = "~/Views/Account/_AccountLayout.cshtml";
-    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    // The controller supplies the title as text; map its three known forms to localized titles.
+    const string schoolTeacherPrefix = "باقتي ضمن ";
+    var title = Model.Title.StartsWith(schoolTeacherPrefix, StringComparison.Ordinal) ? L["School.Plan.TitleSchoolTeacher", Model.Title[schoolTeacherPrefix.Length..]].Value
+        : Model.Title == "باقة المدرسة" ? L["School.Plan.TitleSchool"].Value : Model.Title == "باقتي الشخصية كمعلم" ? L["School.Plan.TitleTeacher"].Value : Model.Title;
+    ViewData["Title"] = title;
+    ViewData["PageClass"] = "narrow";
     var plan = Model.Entitlement.Plan;
-}
-<h1>@Model.Title</h1>
-<p>الباقة الحالية: <strong>@plan.Name</strong></p>
-@if (Model.IsSchoolTeacher)
-{
-    <p>تُطبّق باقة المدرسة وصلاحيات المعلم التي يحددها مدير المدرسة على عملك ضمن هذه المدرسة.</p>
-}
-@if (Model.Entitlement.ProExpiresAt is DateTimeOffset expires)
-{
-    <p>نهاية الاشتراك المدفوع: <time datetime="@expires.ToString("O")">@expires.ToString("yyyy-MM-dd")</time></p>
-}
-<p>تُعرض الباقة المجانية تلقائيًا إذا انتهى الاشتراك المدفوع.</p>
-<h2>حدود الباقة</h2>
-<dl>
-    @if (plan.Limits.Teachers is int teachers) { <dt>المعلمون</dt><dd>@teachers</dd> }
-    @if (plan.Limits.Students is int students) { <dt>الطلاب</dt><dd>@students</dd> }
-    <dt>الصفوف</dt><dd>@plan.Limits.Classes</dd>
-    <dt>الطلاب في الصف</dt><dd>@plan.Limits.StudentsPerClass</dd>
-    <dt>الدروس</dt><dd>@plan.Limits.Lessons</dd>
-    <dt>المختبرات</dt><dd>@plan.Limits.Labs</dd>
-    <dt>الواجبات</dt><dd>@plan.Limits.Assignments</dd>
-    @if (plan.Limits.Jobs is int jobs) { <dt>الوظائف</dt><dd>@jobs</dd> }
-</dl>
-<h2>المزايا</h2>
-<ul>
-    @if (Model.IsSchoolTeacher)
+    var limits = new List<(string Label, object Value)>();
+    if (plan.Limits.Teachers is int teachers) limits.Add((L["School.Plan.LimitTeachers"].Value, teachers));
+    if (plan.Limits.Students is int students) limits.Add((L["School.Plan.LimitStudents"].Value, students));
+    limits.Add((L["School.Plan.LimitClasses"].Value, plan.Limits.Classes));
+    limits.Add((L["School.Plan.LimitPerClass"].Value, plan.Limits.StudentsPerClass));
+    limits.Add((L["School.Plan.LimitLessons"].Value, plan.Limits.Lessons));
+    limits.Add((L["School.Plan.LimitLabs"].Value, plan.Limits.Labs));
+    limits.Add((L["School.Plan.LimitAssignments"].Value, plan.Limits.Assignments));
+    if (plan.Limits.Jobs is int jobs) limits.Add((L["School.Plan.LimitJobs"].Value, jobs));
+    var features = new List<(string Label, bool On)>();
+    if (Model.IsSchoolTeacher)
     {
-        <li>النشر: @(Model.Entitlement.Allows(SubscriptionFeature.Publishing) ? "متاح" : "غير متاح")</li>
-        <li>الواجبات: @(Model.Entitlement.Allows(SubscriptionFeature.Assignments) ? "متاحة" : "غير متاحة")</li>
-        <li>نشر الدروس: @(Model.Entitlement.Allows(SubscriptionFeature.LessonPublishing) ? "متاح" : "غير متاح")</li>
-        <li>التخطيط: @(Model.Entitlement.Allows(SubscriptionFeature.Planning) ? "متاح" : "غير متاح")</li>
-        <li>المختبرات: @(Model.Entitlement.Allows(SubscriptionFeature.Labs) ? "متاحة" : "غير متاحة")</li>
-        <li>الصفوف: @(Model.Entitlement.Allows(SubscriptionFeature.Classes) ? "متاحة" : "غير متاحة")</li>
-        <li>التقارير الأساسية: @(Model.Entitlement.Allows(SubscriptionFeature.BasicReports) ? "متاحة" : "غير متاحة")</li>
-        <li>التقارير المتقدمة: @(Model.Entitlement.Allows(SubscriptionFeature.AdvancedReports) ? "متاحة" : "غير متاحة")</li>
-        <li>أدوات الإنتاجية: @(Model.Entitlement.Allows(SubscriptionFeature.Productivity) ? "متاحة" : "غير متاحة")</li>
+        features.Add((L["School.Perm.Publishing"].Value, Model.Entitlement.Allows(SubscriptionFeature.Publishing)));
+        features.Add((L["School.Perm.Assignments"].Value, Model.Entitlement.Allows(SubscriptionFeature.Assignments)));
+        features.Add((L["School.Perm.LessonPublishing"].Value, Model.Entitlement.Allows(SubscriptionFeature.LessonPublishing)));
+        features.Add((L["School.Perm.Planning"].Value, Model.Entitlement.Allows(SubscriptionFeature.Planning)));
+        features.Add((L["School.Perm.Labs"].Value, Model.Entitlement.Allows(SubscriptionFeature.Labs)));
+        features.Add((L["School.Perm.Classes"].Value, Model.Entitlement.Allows(SubscriptionFeature.Classes)));
+        features.Add((L["School.Perm.BasicReports"].Value, Model.Entitlement.Allows(SubscriptionFeature.BasicReports)));
+        features.Add((L["School.Perm.AdvancedReports"].Value, Model.Entitlement.Allows(SubscriptionFeature.AdvancedReports)));
+        features.Add((L["School.Perm.Productivity"].Value, Model.Entitlement.Allows(SubscriptionFeature.Productivity)));
     }
     else
     {
-        @if (plan.Features.Publishing) { <li>النشر</li> }
-        @if (plan.Features.Planning) { <li>التخطيط</li> }
-        @if (plan.Features.BasicReports) { <li>التقارير الأساسية</li> }
-        @if (plan.Features.AdvancedReports) { <li>التقارير المتقدمة</li> }
-        @if (plan.Features.Productivity) { <li>أدوات الإنتاجية</li> }
-        @if (plan.Features.Recruitment) { <li>التوظيف</li> }
-        @if (plan.Features.SchoolStats) { <li>إحصاءات المدرسة</li> }
+        if (plan.Features.Publishing) features.Add((L["School.Perm.Publishing"].Value, true));
+        if (plan.Features.Planning) features.Add((L["School.Perm.Planning"].Value, true));
+        if (plan.Features.BasicReports) features.Add((L["School.Perm.BasicReports"].Value, true));
+        if (plan.Features.AdvancedReports) features.Add((L["School.Perm.AdvancedReports"].Value, true));
+        if (plan.Features.Productivity) features.Add((L["School.Perm.Productivity"].Value, true));
+        if (plan.Features.Recruitment) features.Add((L["School.Plan.FeatureRecruitment"].Value, true));
+        if (plan.Features.SchoolStats) features.Add((L["School.Plan.FeatureSchoolStats"].Value, true));
     }
-</ul>
-@if (Model.Schools.Count > 0)
-{
-    <h2>المدارس المرتبط بها</h2>
-    <ul>
-        @foreach (var school in Model.Schools)
+}
+<div class="o-pagehead o-canvas-text">
+    <div><h1>@title</h1>
+        <div class="o-row wrap o-top"><span class="o-sub">@L["School.Plan.Current"]</span><span class="o-badge brand"><bdi>@plan.Name</bdi></span>
+            @if (Model.Entitlement.ProExpiresAt is DateTimeOffset expires) { <span class="o-sub">@L["School.Plan.ExpiresOn", expires.ToString("yyyy-MM-dd")]</span> }</div>
+    </div>
+    <a class="o-btn secondary" href="/pricing/pricing.html">@L["School.Plan.Compare"]</a>
+</div>
+@if (Model.IsSchoolTeacher) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Plan.SchoolTeacherNote"]</span></div> }
+<p class="o-sub o-canvas-text">@L["School.Plan.FreeFallback"]</p>
+
+<section class="o-stack" aria-labelledby="pl-l">
+    <h2 id="pl-l" class="o-canvas-text">@L["School.Plan.Limits"]</h2>
+    <div class="o-gridcards">
+        @foreach (var item in limits)
         {
-            <li><a href="/schools/@school.SchoolId/teacher-subscription">@school.SchoolName — عرض الباقة والصلاحيات</a></li>
+            <div class="o-card tight o-limit"><span class="o-kpi-v o-num">@item.Value</span><span class="o-kpi-l">@item.Label</span></div>
+        }
+    </div>
+</section>
+
+<section class="o-card" aria-labelledby="pl-f">
+    <div class="o-card-h"><h2 id="pl-f">@L["School.Plan.Features"]</h2></div>
+    <ul class="o-list">
+        @foreach (var feature in features)
+        {
+            <li><span class="o-ico @(feature.On ? "" : "neutral")">@OrbitIcons.Svg(feature.On ? "check" : "x", "sm")</span><span class="o-grow">@feature.Label</span><span class="o-badge @(feature.On ? "success" : "")">@(feature.On ? L["School.Plan.Available"] : L["School.Plan.Unavailable"])</span></li>
         }
     </ul>
+</section>
+
+@if (Model.Schools.Count > 0)
+{
+    <section class="o-card" aria-labelledby="pl-s">
+        <div class="o-card-h"><h2 id="pl-s">@L["School.Plan.Schools"]</h2></div>
+        <ul class="o-list">
+            @foreach (var school in Model.Schools)
+            {
+                <li><span class="o-ico">@OrbitIcons.Svg("school", "sm")</span><span class="o-grow"><bdi>@school.SchoolName</bdi></span><a class="o-btn soft sm" href="/schools/@school.SchoolId/teacher-subscription">@L["School.Plan.ViewPlan"]</a></li>
+            }
+        </ul>
+    </section>
 }
-<p><a href="/pricing/pricing.html">مقارنة جميع الباقات</a> · <a href="/account">العودة إلى الحساب</a></p>

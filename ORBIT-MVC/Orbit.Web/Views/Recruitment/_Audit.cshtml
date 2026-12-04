@@ -16,21 +16,22 @@
         return $"{status} · {EducationalAssignmentsController.LocalDeadline(start.GetDateTimeOffset()).Replace('T',' ')} – {EducationalAssignmentsController.LocalDeadline(end).Replace('T',' ')}";
     }
 }
+@* Audit trail of a vacancy, application or interview. The School pages show it inside a drawer. *@
 @if (Model.Count > 0)
 {
-    <section class="card" aria-labelledby="recruitment-audit">
-        <h2 id="recruitment-audit">@L["Jobs.AuditHeading"]</h2>
+    <ul class="o-list o-audit">
         @foreach (var audit in Model)
         {
-            <details style="overflow-wrap:anywhere">
-                <summary>@L["Jobs.Audit." + audit.Action] · @audit.Actor ·
-                    <time datetime="@audit.At.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(audit.At).Replace('T',' ')</time> · @L["Jobs.AmmanTime"]
-                </summary>
-                @if (audit.Before is not null) { <p>@L["Jobs.Before"] · <bdi>@Summary(audit.Before)</bdi></p> }
-                <p>@L["Jobs.After"] · <bdi>@Summary(audit.After)</bdi></p>
-                @if (audit.Reason is not null) { <p style="white-space:pre-wrap">@audit.Reason</p> }
-            </details>
+            <li>
+                <span class="o-ico neutral">@OrbitIcons.Svg("clock", "sm")</span>
+                <div class="o-grow">
+                    <b>@L["Jobs.Audit." + audit.Action]</b>
+                    <div class="o-xs o-muted">@audit.Actor · <time datetime="@audit.At.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(audit.At).Replace('T',' ')</time> · @L["Jobs.AmmanTime"]</div>
+                    @if (audit.Before is not null) { <div class="o-small">@L["Jobs.Before"] · <bdi>@Summary(audit.Before)</bdi></div> }
+                    <div class="o-small">@L["Jobs.After"] · <bdi>@Summary(audit.After)</bdi></div>
+                    @if (audit.Reason is not null) { <div class="o-small o-prewrap o-muted">@audit.Reason</div> }
+                </div>
+            </li>
         }
-    </section>
+    </ul>
 }
-

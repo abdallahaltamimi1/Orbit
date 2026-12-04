@@ -2,42 +2,74 @@
 @using Orbit.Web.Controllers
 @model Orbit.Web.Areas.School.Models.StudentPromotions.BatchPage
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "سجل دفعة الترفيع";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Promo.BatchTitle"].Value;
     var root = $"/schools/{Model.SchoolId}/promotions";
+    string Outcome(string key) => StudentPromotionsController.Outcomes.ContainsKey(key) ? L["School.Promo.Outcome." + key].Value : key;
+    string Hint(string outcome) => outcome is "Promote" or "Repeat" ? L["School.Promo.CorrectPromote"].Value : outcome == "Graduate" ? L["School.Promo.CorrectGraduate"].Value : L["School.Promo.CorrectExclude"].Value;
 }
-<p><a href="@root">العودة إلى الترفيع والتخرّج</a></p>
-<h1>سجل دفعة الترفيع</h1>
-<p>@Model.Source ← @Model.Target</p>
-<p>@Model.Executor · <time datetime="@Model.ExecutedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(Model.ExecutedAt).Replace('T',' ')</time> · توقيت عمّان</p>
-<p role="status">تم تنفيذ الدفعة لـ @Model.Decisions.Count طالبًا.</p>
-<ul class="grid">
-    @foreach (var row in Model.Decisions)
-    {
-        <li class="card" style="overflow-wrap:anywhere">
-            <h2>@row.Student</h2>
-            <p>@StudentPromotionsController.Outcomes[row.Outcome] · @row.SourceGrade · @row.SourceSection</p>
-            @if (row.TargetGrade is not null) { <p>الوجهة · @row.TargetGrade · @row.TargetSection</p> }
-            @if (row.CorrectedAt is { } corrected)
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <nav class="o-crumbs" aria-label="@L["School.Promo.Title"]"><a href="@root">@L["School.Promo.BackToPromotions"]</a></nav>
+        <h1>@L["School.Promo.BatchTitle"]</h1>
+        <div class="o-row wrap o-top">
+            <span class="o-badge brand"><bdi>@Model.Source</bdi> → <bdi>@Model.Target</bdi></span>
+            <span class="o-sub">@L["School.Promo.ExecutedBy", Model.Executor] · <time datetime="@Model.ExecutedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(Model.ExecutedAt).Replace('T', ' ')</time> · @L["School.Promo.AmmanTime"]</span>
+            <span class="o-badge">@L["School.Promo.BatchCount", Model.Decisions.Count]</span>
+        </div>
+    </div>
+</div>
+<div class="o-tablewrap">
+    <table class="o-table">
+        <thead><tr><th>@L["School.Promo.Student"]</th><th>@L["School.Promo.Decision"]</th><th>@L["School.Promo.SourceCol"]</th><th>@L["School.Promo.Destination"]</th><th class="actions"><span class="o-sr-only">@L["School.Common.Actions"]</span></th></tr></thead>
+        <tbody>
+            @foreach (var row in Model.Decisions)
             {
-                <p>صُحّح القرار · @row.CorrectedBy · <time datetime="@corrected.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(corrected).Replace('T',' ')</time> · توقيت عمّان</p>
-                <p style="white-space:pre-wrap">@row.CorrectionReason</p>
+                <tr>
+                    <td><b><bdi>@row.Student</bdi></b></td>
+                    <td><span class="o-badge brand">@Outcome(row.Outcome)</span>@if (row.CorrectedAt is not null) { <span class="o-badge warning">@L["School.Promo.Corrected"]</span> }</td>
+                    <td>@row.SourceGrade · @row.SourceSection</td>
+                    <td>@(row.TargetGrade is not null ? $"{row.TargetGrade} · {row.TargetSection}" : "—")</td>
+                    <td class="actions">
+                        @if (row.CorrectedAt is { } corrected)
+                        {
+                            <button class="o-btn ghost sm" type="button" data-o-open="#correction-@row.Id">@L["School.Common.Details"]</button>
+                        }
+                        else if (Model.CorrectionWindow)
+                        {
+                            <button class="o-btn secondary sm" type="button" data-o-open="#correct-dialog" data-o-set-did="@row.Id" data-o-set-dname="@row.Student" data-o-set-dhint="@Hint(row.Outcome)">@L["School.Promo.Correct"]</button>
+                        }
+                    </td>
+                </tr>
             }
-            else if (Model.CorrectionWindow)
-            {
-                <details>
-                    <summary>تصحيح القرار</summary>
-                    <form method="post" action="@root/@Model.Id/decisions/@row.Id/correct">
-                        @Html.AntiForgeryToken()
-                        <p>@(row.Outcome is "Promote" or "Repeat" ? "سحب التسجيل المستهدف مع حفظ سجل التوزيع." :
-                            row.Outcome == "Graduate" ? "إلغاء حالة التخرّج مع حفظ القرار الأصلي." : "تسجيل إلغاء قرار الاستبعاد.")</p>
-                        <p><label>سبب التصحيح <textarea name="Reason" maxlength="500" rows="3" required></textarea></label></p>
-                        <p><label><input type="checkbox" name="Confirmed" value="true" required /> أؤكد تسجيل التصحيح</label></p>
-                        <button class="btn soft">حفظ التصحيح</button>
-                    </form>
-                </details>
-            }
-        </li>
-    }
-</ul>
+        </tbody>
+    </table>
+</div>
 
+@if (Model.CorrectionWindow)
+{
+    <dialog id="correct-dialog" class="o-modal" aria-labelledby="correct-t">
+        <form method="post" data-o-action="@root/@Model.Id/decisions/{did}/correct" action="@root/@Model.Id" data-o-async data-o-success="@L["School.Promo.CorrectionSaved"].Value">
+            @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />
+            <div class="o-modal-h"><div class="o-grow"><h2 id="correct-t">@L["School.Promo.CorrectTitle"]</h2><span class="o-sub" data-o-bind="dname"></span></div><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <p class="o-modal-msg" data-o-bind="dhint"></p>
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <div class="o-field"><label class="o-label" for="correct-reason">@L["School.Promo.CorrectReason"]</label><textarea id="correct-reason" name="Reason" class="o-textarea" maxlength="500" rows="3" required></textarea></div>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Promo.CorrectOk"]</button></div>
+        </form>
+    </dialog>
+}
+@foreach (var row in Model.Decisions.Where(item => item.CorrectedAt is not null))
+{
+    <dialog id="correction-@row.Id" class="o-modal sm" aria-labelledby="correction-t-@row.Id">
+        <div class="o-modal-h"><h2 id="correction-t-@row.Id">@L["School.Promo.Corrected"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <p class="o-sub"><bdi>@row.Student</bdi></p>
+            <p class="o-sub">@L["School.Promo.CorrectedBy", row.CorrectedBy ?? ""] · <time datetime="@row.CorrectedAt!.Value.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CorrectedAt!.Value).Replace('T', ' ')</time> · @L["School.Promo.AmmanTime"]</p>
+            <p class="o-prewrap">@row.CorrectionReason</p>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Close"]</button></div>
+    </dialog>
+}

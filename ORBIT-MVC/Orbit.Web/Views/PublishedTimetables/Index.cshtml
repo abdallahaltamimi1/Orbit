@@ -1,88 +1,75 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SchoolPagesResource> L
 @model PublishedTimetablesController.TimetablePage
 @{
-    Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
-    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
-    ViewData["BodyAttributes"] = Model.Teacher ? " data-orbit-role=\"teacher\"" : " data-orbit-role=\"student\"";
+    // The published timetable of a student or a teacher (read-only), on the design system.
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Published.Title"].Value;
     var role = Model.Teacher ? "teacher" : "student";
     var url = $"/{role}-dashboard/timetable";
-    ViewData["AssetBase"] = url;
-    var days = Orbit.Web.Areas.School.Controllers.AcademicYearsController.TimetableDays;
+    string[] days = [L["School.Timetable.Day0"].Value, L["School.Timetable.Day1"].Value, L["School.Timetable.Day2"].Value, L["School.Timetable.Day3"].Value, L["School.Timetable.Day4"].Value];
+    var empty = L["School.Timetable.EmptyPeriod"].Value;
 }
 @section Head {
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ORBIT · الجدول المنشور</title>
-    <script src="/shared/public-appearance.js"></script>
-    <link rel="stylesheet" href="/shared/tokens.css" />
-    <link rel="stylesheet" href="/shared/recruitment.css" />
-    <link rel="stylesheet" href="/shared/role-themes.css" />
     <link rel="stylesheet" href="/timetables.css" />
     <script src="/timetables.js" defer></script>
 }
-<div id="orbit-page" class="orbit-content" data-orbit-page="published-timetable">
-    <header class="bar"><a class="logo" href="/">◉ ORBIT</a><nav><a href="/@(role)-dashboard/@(role)-dashboard.html">لوحة التحكم</a></nav></header>
-    <main class="wrap sp-builder">
-        <h1>الجدول المنشور</h1>
-        @if (Model.Selected is not { } context)
+<div class="o-pagehead o-canvas-text"><h1>@L["School.Published.Title"]</h1></div>
+@if (Model.Selected is not { } context)
+{
+    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("clock")</span><h3>@L["School.Published.None"]</h3><p>@L["School.Published.NoneText"]</p></div></div>
+}
+else
+{
+    @if (Model.Contexts.Count > 1)
+    {
+        <nav class="o-tabs nav" aria-label="@L["School.Published.Context"]">
+            @foreach (var item in Model.Contexts)
+            {
+                <a class="o-tab" href="@url?schoolId=@item.SchoolId&amp;yearId=@item.YearId" aria-current="@(item.SchoolId == context.SchoolId && item.YearId == context.YearId ? "page" : null)"><bdi>@item.SchoolName</bdi> · <bdi>@item.YearName</bdi></a>
+            }
+        </nav>
+    }
+    <section class="o-card o-stack" aria-labelledby="published-context">
+        <div class="o-card-h"><h2 id="published-context"><bdi>@context.SchoolName</bdi> · <bdi>@context.YearName</bdi></h2>
+            <div class="o-row">
+                @if (context.YearStatus == "Archived") { <span class="o-badge">@L["School.Published.Archived"]</span> }
+                @if (!Model.Teacher) { <span class="o-badge brand">@context.GradeName · @context.SectionName</span> }
+            </div></div>
+        @if (!Model.Published)
         {
-            <p>لا يوجد جدول مدرسي متاح لحسابك.</p>
+            <div class="o-state"><span class="o-ico">@OrbitIcons.Svg("clock")</span><p>@L["School.Published.NotPublished"]</p></div>
         }
         else
         {
-            @if (Model.Contexts.Count > 1)
-            {
-                <nav class="sp-years" aria-label="المدرسة والسنة الدراسية">
-                    @foreach (var item in Model.Contexts)
+            <div class="sp-grid-wrap" data-visible-day="0">
+                <label class="sp-mobile-day o-field"><span class="o-label">@L["School.Timetable.Day"]</span>
+                    <select class="o-select" data-mobile-day>@for (var day = 0; day < days.Length; day++) { <option value="@day">@days[day]</option> }</select>
+                </label>
+                <table class="sp-grid" aria-label="@L["School.Published.Grid"]">
+                    <thead><tr><th scope="col">@L["School.Timetable.Period"]</th>@for (var day = 0; day < days.Length; day++) { <th scope="col" data-grid-day="@day">@days[day]</th> }</tr></thead>
+                    <tbody>
+                    @for (var period = 1; period <= 7; period++)
                     {
-                        <a href="@url?schoolId=@item.SchoolId&amp;yearId=@item.YearId"
-                           aria-current="@(item.SchoolId == context.SchoolId && item.YearId == context.YearId ? "page" : null)">@item.SchoolName · @item.YearName</a>
-                    }
-                </nav>
-            }
-            <section class="card" aria-labelledby="published-context">
-                <h2 id="published-context">@context.SchoolName · @context.YearName</h2>
-                @if (context.YearStatus == "Archived") { <p>سنة مؤرشفة · للقراءة فقط</p> }
-                @if (!Model.Teacher) { <p>@context.GradeName · @context.SectionName</p> }
-                @if (!Model.Published) { <p>لم يُنشر جدول لهذا السياق بعد.</p> }
-                else
-                {
-                    <div class="sp-grid-wrap" data-visible-day="0">
-                        <label class="sp-mobile-day">اليوم
-                            <select data-mobile-day>
-                                @for (var day = 0; day < days.Length; day++) { <option value="@day">@days[day]</option> }
-                            </select>
-                        </label>
-                        <table class="sp-grid" aria-label="الفترات الدراسية المنشورة">
-                            <thead><tr><th scope="col">الفترة</th>
-                                @for (var day = 0; day < days.Length; day++) { <th scope="col" data-grid-day="@day">@days[day]</th> }
-                            </tr></thead>
-                            <tbody>
-                            @for (var period = 1; period <= 7; period++)
+                        <tr><th scope="row">@period</th>
+                            @for (var day = 0; day < days.Length; day++)
                             {
-                                <tr><th scope="row">@period</th>
-                                    @for (var day = 0; day < days.Length; day++)
+                                var entry = Model.Periods.FirstOrDefault(row => row.DayNumber == day && row.PeriodNumber == period);
+                                <td data-grid-day="@day" data-period="@period">
+                                    @if (entry is null) { <div class="sp-cell sp-empty"><strong>@empty</strong></div> }
+                                    else
                                     {
-                                        var entry = Model.Periods.FirstOrDefault(row => row.DayNumber == day && row.PeriodNumber == period);
-                                        <td data-grid-day="@day" data-period="@period">
-                                            @if (entry is null) { <div class="sp-cell sp-empty">فترة فارغة</div> }
-                                            else
-                                            {
-                                                <div class="sp-cell">
-                                                    <strong>@entry.SubjectName</strong><small>@entry.TeacherName</small>
-                                                    @if (Model.Teacher) { <small>@entry.GradeName · @entry.SectionName</small> }
-                                                </div>
-                                            }
-                                        </td>
+                                        <div class="sp-cell"><strong>@entry.SubjectName</strong><small>@entry.TeacherName</small>@if (Model.Teacher) { <small>@entry.GradeName · @entry.SectionName</small> }</div>
                                     }
-                                </tr>
+                                </td>
                             }
-                            </tbody>
-                        </table>
-                    </div>
-                }
-            </section>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
         }
-    </main>
-</div>
-
+    </section>
+}

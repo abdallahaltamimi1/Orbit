@@ -3,101 +3,119 @@
 @using Orbit.Web.Data
 @model Orbit.Web.Areas.School.Models.StudentPromotions.Overview
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "ترفيع الطلبة والتخرّج";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Promo.Title"].Value;
     var root = $"/schools/{Model.SchoolId}/promotions";
     string RosterPage(int page) => $"{root}?SourceYearId={Model.Source?.Id}&TargetYearId={Model.Target?.Id}&Page={page}";
     string HistoryPage(int page) => $"{root}?HistoryPage={page}#promotion-history";
+    string Outcome(string key) => L["School.Promo.Outcome." + key].Value;
 }
-<p><a href="/schools/@Model.SchoolId/academic-years">السنوات الدراسية</a></p>
-<h1>ترفيع الطلبة والتخرّج</h1>
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <nav class="o-crumbs" aria-label="@L["School.Common.AcademicYears"]"><a href="/schools/@Model.SchoolId/academic-years">@L["School.Common.AcademicYears"]</a><span aria-hidden="true">/</span><span aria-current="page">@L["School.Promo.Title"]</span></nav>
+        <h1>@L["School.Promo.Title"]</h1><p class="o-lead">@L["School.Promo.Subtitle"]</p>
+    </div>
+</div>
+
 @if (Model.Source is { } source)
 {
-    <form class="card" method="get" action="@root">
-        <p><label>سنة المصدر <select name="SourceYearId"><option value="@source.Id">@source.Name</option></select></label></p>
-        <p><label>السنة المستهدفة <select name="TargetYearId" required>
-            <option value="">اختر سنة قادمة</option>
-            @foreach (var year in Model.Destinations)
-            {
-                <option value="@year.Id" selected="@(year.Id == Model.Target?.Id)">@year.Name</option>
-            }
-        </select></label></p>
-        <button class="btn">عرض الطلبة</button>
+    <form class="o-card o-toolbar" method="get" action="@root">
+        <div class="o-field"><label class="o-label" for="promo-source">@L["School.Promo.Source"]</label><select id="promo-source" name="SourceYearId" class="o-select"><option value="@source.Id">@source.Name</option></select></div>
+        <div class="o-field"><label class="o-label" for="promo-target">@L["School.Promo.Target"]</label>
+            <select id="promo-target" name="TargetYearId" class="o-select" required>
+                <option value="">@L["School.Promo.PickTarget"]</option>
+                @foreach (var year in Model.Destinations) { <option value="@year.Id" selected="@(year.Id == Model.Target?.Id)">@year.Name</option> }
+            </select></div>
+        <button class="o-btn" type="submit">@L["School.Promo.ShowStudents"]</button>
     </form>
 }
 else
 {
-    <p>لا توجد سنة مصدر نشطة.</p>
+    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("calendar")</span><h3>@L["School.Promo.NoSource"]</h3><p>@L["School.Promo.NoSourceText"]</p></div></div>
 }
+
 @if (Model.Source is not null && Model.Target is not null)
 {
-    <h2>اختيار الطلبة والقرارات</h2>
-    @if (Model.Students.Count == 0)
+    <section class="o-stack" aria-labelledby="sel-h">
+        <div><h2 id="sel-h" class="o-canvas-text">@L["School.Promo.SelectTitle"]</h2><p class="o-sub o-canvas-text">@L["School.Promo.SelectHint"]</p></div>
+        @if (Model.Students.Count == 0)
+        {
+            <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("grad")</span><h3>@L["School.Promo.NoStudents"]</h3></div></div>
+        }
+        else
+        {
+            <form method="post" action="@root/preview" class="o-stack">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="SourceYearId" value="@Model.Source.Id" />
+                <input type="hidden" name="TargetYearId" value="@Model.Target.Id" />
+                <div class="o-tablewrap">
+                    <table class="o-table">
+                        <thead><tr><th>@L["School.Promo.Include"]</th><th>@L["School.Promo.Student"]</th><th>@L["School.Promo.Current"]</th><th>@L["School.Promo.Decision"]</th><th>@L["School.Promo.TargetSection"]</th></tr></thead>
+                        <tbody>
+                            @for (var index = 0; index < Model.Students.Count; index++)
+                            {
+                                var student = Model.Students[index];
+                                var final = student.NumericLevel == StudentPromotionPlan.FinalGrade;
+                                var prefix = $"Choices[{index}]";
+                                <tr>
+                                    <td><input type="hidden" name="@(prefix).EnrollmentId" value="@student.Id" /><label class="o-check"><input type="checkbox" name="@(prefix).Selected" value="true" checked aria-label="@L["School.Promo.IncludeStudent", student.Name]" /></label></td>
+                                    <td><span class="o-cell-main"><b><bdi>@student.Name</bdi></b><small dir="ltr">@student.StudentCode</small></span></td>
+                                    <td>@student.Grade · @student.Section</td>
+                                    <td><label class="o-sr-only" for="outcome-@index">@L["School.Promo.Decision"]</label>
+                                        <select id="outcome-@index" name="@(prefix).Outcome" class="o-select o-select-auto">
+                                            @foreach (var outcome in StudentPromotionsController.Outcomes) { <option value="@outcome.Key" selected="@(outcome.Key == (final ? "Graduate" : "Promote"))">@Outcome(outcome.Key)</option> }
+                                        </select></td>
+                                    <td><label class="o-sr-only" for="section-@index">@L["School.Promo.TargetSection"]</label>
+                                        <select id="section-@index" name="@(prefix).SectionId" class="o-select o-select-auto">
+                                            <option value="">@L["School.Promo.NoSection"]</option>
+                                            @foreach (var destination in Model.Sections.Where(item => item.GradeId == student.GradeId || (student.NumericLevel.HasValue && item.NumericLevel == student.NumericLevel.Value + 1)))
+                                            {
+                                                <option value="@destination.Id">@destination.Grade · @destination.Section</option>
+                                            }
+                                        </select></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="o-row"><button class="o-btn" type="submit">@L["School.Promo.PreviewBatch"]</button></div>
+            </form>
+        }
+        @if (Model.Page > 1 || Model.HasNext)
+        {
+            <nav class="o-table-foot" aria-label="@L["School.Promo.StudentsPagination"]"><span>@L["School.Common.Page", Model.Page]</span>
+                <span class="o-pages">
+                    <a href="@RosterPage(Model.Page - 1)" aria-disabled="@(Model.Page > 1 ? null : "true")">@L["School.Promo.PrevStudents"]</a>
+                    <a href="@RosterPage(Model.Page + 1)" aria-disabled="@(Model.HasNext ? null : "true")">@L["School.Promo.NextStudents"]</a>
+                </span></nav>
+        }
+    </section>
+}
+
+<section class="o-card o-stack" id="promotion-history" aria-labelledby="hist-h">
+    <div class="o-card-h"><h2 id="hist-h">@L["School.Promo.History"]</h2></div>
+    @if (Model.History.Count == 0)
     {
-        <p>لا يوجد طلبة متاحون في هذه الصفحة.</p>
+        <p class="o-muted o-small">@L["School.Promo.NoHistory"]</p>
     }
     else
     {
-        <p>اختر الشعبة المستهدفة للترفيع وإعادة الصف. اتركها فارغة للاستبعاد أو التخرّج.</p>
-        <form method="post" action="@root/preview">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="SourceYearId" value="@Model.Source.Id" />
-            <input type="hidden" name="TargetYearId" value="@Model.Target.Id" />
-            @for (var index = 0; index < Model.Students.Count; index++)
+        <ul class="o-list">
+            @foreach (var batch in Model.History)
             {
-                var student = Model.Students[index];
-                var final = student.NumericLevel == StudentPromotionPlan.FinalGrade;
-                var prefix = $"Choices[{index}]";
-                <fieldset class="card" style="min-width:0;overflow-wrap:anywhere">
-                    <legend>@student.Name · <bdi>@student.StudentCode</bdi></legend>
-                    <p>@student.Grade · @student.Section</p>
-                    <input type="hidden" name="@(prefix).EnrollmentId" value="@student.Id" />
-                    <p><label><input type="checkbox" name="@(prefix).Selected" value="true" checked /> إدراج الطالب في الدفعة</label></p>
-                    <p><label>القرار <select name="@(prefix).Outcome">
-                        @foreach (var outcome in StudentPromotionsController.Outcomes)
-                        {
-                            <option value="@outcome.Key" selected="@(outcome.Key == (final ? "Graduate" : "Promote"))">@outcome.Value</option>
-                        }
-                    </select></label></p>
-                    <p><label>الشعبة المستهدفة <select name="@(prefix).SectionId" style="max-width:100%">
-                        <option value="">دون شعبة محددة</option>
-                        @foreach (var destination in Model.Sections.Where(item => item.GradeId == student.GradeId ||
-                            (student.NumericLevel.HasValue && item.NumericLevel == student.NumericLevel.Value + 1)))
-                        {
-                            <option value="@destination.Id">@destination.Grade · @destination.Section</option>
-                        }
-                    </select></label></p>
-                </fieldset>
+                <li><span class="o-ico">@OrbitIcons.Svg("grad", "sm")</span>
+                    <div class="o-grow"><b><bdi>@batch.Source</bdi> → <bdi>@batch.Target</bdi></b>
+                        <div class="o-xs o-muted"><time datetime="@batch.ExecutedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(batch.ExecutedAt).Replace('T', ' ')</time> · @L["School.Promo.AmmanTime"]</div></div>
+                    <a class="o-btn soft sm" href="@root/@batch.Id">@L["School.Common.Details"]</a></li>
             }
-            <button class="btn">معاينة الدفعة</button>
-        </form>
+        </ul>
     }
-    @if (Model.Page > 1 || Model.HasNext)
+    @if (Model.HistoryPage > 1 || Model.HasMoreHistory)
     {
-        <nav aria-label="صفحات الطلبة">
-            @if (Model.Page > 1) { <a href="@RosterPage(Model.Page - 1)">الطلبة السابقون</a> }
-            @if (Model.HasNext) { <a href="@RosterPage(Model.Page + 1)">الطلبة التاليون</a> }
-        </nav>
+        <nav class="o-table-foot" aria-label="@L["School.Promo.HistoryPagination"]"><span>@L["School.Common.Page", Model.HistoryPage]</span>
+            <span class="o-pages">
+                <a href="@HistoryPage(Model.HistoryPage - 1)" aria-disabled="@(Model.HistoryPage > 1 ? null : "true")">@L["School.Promo.PrevBatches"]</a>
+                <a href="@HistoryPage(Model.HistoryPage + 1)" aria-disabled="@(Model.HasMoreHistory ? null : "true")">@L["School.Promo.OlderBatches"]</a>
+            </span></nav>
     }
-}
-<h2 id="promotion-history">الدفعات المنفّذة</h2>
-@if (Model.History.Count == 0)
-{
-    <p>لا توجد دفعات في هذه الصفحة.</p>
-}
-<ul>
-    @foreach (var batch in Model.History)
-    {
-        <li><a href="@root/@batch.Id">@batch.Source ← @batch.Target</a> ·
-            <time datetime="@batch.ExecutedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(batch.ExecutedAt).Replace('T',' ')</time> · توقيت عمّان
-        </li>
-    }
-</ul>
-@if (Model.HistoryPage > 1 || Model.HasMoreHistory)
-{
-    <nav aria-label="صفحات الدفعات">
-        @if (Model.HistoryPage > 1) { <a href="@HistoryPage(Model.HistoryPage - 1)">الدفعات السابقة</a> }
-        @if (Model.HasMoreHistory) { <a href="@HistoryPage(Model.HistoryPage + 1)">دفعات أقدم</a> }
-    </nav>
-}
-
+</section>

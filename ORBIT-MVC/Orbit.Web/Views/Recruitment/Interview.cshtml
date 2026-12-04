@@ -1,45 +1,97 @@
 @using Orbit.Web.Controllers
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherPagesResource> T
+@inject IHtmlLocalizer<SchoolPagesResource> SP
+@inject IStringLocalizer<SharedResource> S
 @model RecruitmentController.InterviewPage
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    Layout = Model.Manager ? "~/Views/Shared/_OrbitWorkspaceLayout.cshtml" : "~/Views/SchoolChannels/_ChannelLayout.cshtml";
     ViewData["Title"] = T["Career.Interview"].Value;
     var row = Model.Interview;
     var action = $"/applications/{row.ApplicationId}/interviews/{row.Id}";
     var active = row.Status == "Scheduled" && !RecruitmentController.Terminal(Model.ApplicationStatus);
 }
-<p><a href="/meetings">@T["Career.Meetings"]</a> · <a href="/applications/@row.ApplicationId">@T["Career.Application"]</a> · <a href="/jobs/jobs.html?id=@row.OpportunityId">@T["Career.Opportunity"]</a></p>
-<h1 style="overflow-wrap:anywhere">@T["Career.Interview"] · @Model.Job</h1>
-<article class="card" style="overflow-wrap:anywhere">
-    <p>@Model.Teacher · @Model.School</p>
-    <p>@T[$"Career.Status.{row.Status}"] · @T[$"Career.Mode.{row.Mode}"]</p>
-    <p><time datetime="@row.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.StartAt).Replace('T',' ')</time> –
-       <time datetime="@row.EndAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.EndAt).Replace('T',' ')</time> · @T["Review.Amman"]</p>
-    @if (row.Mode == "InPerson") { <p>@row.Location</p> }
-    @if (row.Mode == "Online" && active) { <p><a href="@row.ExternalUrl" rel="noopener noreferrer">@T["Career.InterviewLink"]</a></p> }
-    @if (row.Notes.Length > 0) { <p style="white-space:pre-wrap">@row.Notes</p> }
-</article>
-@if (Model.Manager && active)
+@if (Model.Manager)
 {
-    <details><summary>@T["Career.Reschedule"]</summary>
-        @await Html.PartialAsync("_InterviewForm", (row.ApplicationId, (Orbit.Web.Data.RecruitmentInterview?)row))
-    </details>
-    <form class="card" method="post" action="@action">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="Version" value="@Convert.ToHexString(row.Version)" />
-        <p><label>@T["Career.CancelReason"] <textarea name="Reason" maxlength="500" rows="3" required></textarea></label></p>
-        <button class="btn soft" name="Operation" value="cancel">@T["Career.Cancel"]</button>
-    </form>
-    @if (row.EndAt <= DateTimeOffset.UtcNow)
+    <div class="o-pagehead o-canvas-text">
+        <div>
+            <nav class="o-crumbs" aria-label="@T["Career.Meetings"]"><a href="/meetings?schoolId=@row.SchoolId">@T["Career.Meetings"]</a><span aria-hidden="true">/</span><span aria-current="page">@T["Career.Interview"]</span></nav>
+            <h1><bdi>@Model.Job</bdi></h1>
+            <div class="o-row wrap o-top"><span class="o-badge @(row.Status == "Scheduled" ? "info dot" : row.Status == "Completed" ? "success" : "")">@T[$"Career.Status.{row.Status}"]</span><span class="o-badge">@T[$"Career.Mode.{row.Mode}"]</span></div>
+        </div>
+        <div class="o-row wrap">
+            @if (Model.History.Count > 0) { <button class="o-btn ghost" type="button" data-o-open="#iv-history">@OrbitIcons.Svg("clock", "sm")@SP["School.Recruit.History"]</button> }
+            @if (active)
+            {
+                <button class="o-btn secondary" type="button" data-o-open="#iv-reschedule">@OrbitIcons.Svg("clock", "sm")@T["Career.Reschedule"]</button>
+                <button class="o-btn secondary" type="button" data-o-open="#iv-cancel">@T["Career.Cancel"]</button>
+                @if (row.EndAt <= DateTimeOffset.UtcNow)
+                {
+                    <form method="post" action="@action" data-o-async data-o-success="@SP["School.Recruit.CompleteDone"].Value" data-o-confirm="@SP["School.Recruit.CompleteText"].Value" data-o-confirm-title="@SP["School.Recruit.CompleteTitle"].Value" data-o-confirm-ok="@T["Career.Complete"].Value">
+                        @Html.AntiForgeryToken()<input type="hidden" name="Version" value="@Convert.ToHexString(row.Version)" />
+                        <button class="o-btn" type="submit" name="Operation" value="complete">@OrbitIcons.Svg("check", "sm")@T["Career.Complete"]</button>
+                    </form>
+                }
+            }
+        </div>
+    </div>
+    <section class="o-card" aria-labelledby="iv-d">
+        <div class="o-card-h"><h2 id="iv-d">@T["Career.Interview"]</h2><div class="o-row"><a class="o-link o-small" href="/applications/@row.ApplicationId">@T["Career.Application"]</a><a class="o-link o-small" href="/schools/@row.SchoolId/opportunities/@row.OpportunityId">@T["Career.Opportunity"]</a></div></div>
+        <dl class="o-def">
+            <dt>@SP["School.Recruit.ColTeacher"]</dt><dd><bdi>@Model.Teacher</bdi></dd>
+            <dt>@SP["School.Recruit.ColWhen"]</dt><dd><time datetime="@row.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.StartAt).Replace('T', ' ')</time> – <time datetime="@row.EndAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.EndAt).Replace('T', ' ')</time> · @T["Review.Amman"]</dd>
+            @if (row.Mode == "InPerson") { <dt>@T["Career.Location"]</dt><dd>@row.Location</dd> }
+            @if (row.Mode == "Online" && active) { <dt>@T["Career.ExternalUrl"]</dt><dd><a class="o-link" href="@row.ExternalUrl" rel="noopener noreferrer" dir="ltr">@T["Career.InterviewLink"]</a></dd> }
+            @if (row.Notes.Length > 0) { <dt>@T["Career.Notes"]</dt><dd class="o-prewrap">@row.Notes</dd> }
+        </dl>
+    </section>
+    @if (active)
     {
-        <form method="post" action="@action">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="Version" value="@Convert.ToHexString(row.Version)" />
-            <button class="btn" name="Operation" value="complete">@T["Career.Complete"]</button>
-        </form>
+        <dialog id="iv-reschedule" class="o-modal lg" aria-labelledby="iv-reschedule-t">
+            <form method="post" action="@action" data-o-async data-o-success="@SP["School.Recruit.InterviewSaved"].Value">
+                @Html.AntiForgeryToken()
+                <div class="o-modal-h"><h2 id="iv-reschedule-t">@SP["School.Recruit.RescheduleTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+                <div class="o-modal-b">
+                    <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                    <partial name="_InterviewForm" model="(row.ApplicationId, (Orbit.Web.Data.RecruitmentInterview?)row)" view-data="@(new ViewDataDictionary(ViewData) { ["Prefix"] = "re" })" />
+                </div>
+                <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@T["Career.SaveTime"]</button></div>
+            </form>
+        </dialog>
+        <dialog id="iv-cancel" class="o-modal sm" aria-labelledby="iv-cancel-t">
+            <form method="post" action="@action" data-o-async data-o-success="@SP["School.Recruit.CancelDone"].Value">
+                @Html.AntiForgeryToken()<input type="hidden" name="Version" value="@Convert.ToHexString(row.Version)" /><input type="hidden" name="Operation" value="cancel" />
+                <div class="o-modal-h"><h2 id="iv-cancel-t">@SP["School.Recruit.CancelTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+                <div class="o-modal-b">
+                    <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                    <div class="o-field"><label class="o-label" for="iv-cancel-reason">@T["Career.CancelReason"]</label><textarea id="iv-cancel-reason" name="Reason" class="o-textarea" maxlength="500" rows="3" required></textarea></div>
+                </div>
+                <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn danger" type="submit">@SP["School.Recruit.CancelOk"]</button></div>
+            </form>
+        </dialog>
+    }
+    @if (Model.History.Count > 0)
+    {
+        <dialog id="iv-history" class="o-drawer lg" aria-labelledby="iv-history-t">
+            <div class="o-modal-h"><h2 id="iv-history-t">@SP["School.Recruit.History"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b"><partial name="_Audit" model="Model.History" /></div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Close"]</button></div>
+        </dialog>
     }
 }
-@await Html.PartialAsync("_Audit", Model.History)
-
+else
+{
+    <p><a href="/meetings">@T["Career.Meetings"]</a> · <a href="/applications/@row.ApplicationId">@T["Career.Application"]</a> · <a href="/jobs/jobs.html?id=@row.OpportunityId">@T["Career.Opportunity"]</a></p>
+    <h1 style="overflow-wrap:anywhere">@T["Career.Interview"] · @Model.Job</h1>
+    <article class="card" style="overflow-wrap:anywhere">
+        <p>@Model.Teacher · @Model.School</p>
+        <p>@T[$"Career.Status.{row.Status}"] · @T[$"Career.Mode.{row.Mode}"]</p>
+        <p><time datetime="@row.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.StartAt).Replace('T',' ')</time> –
+           <time datetime="@row.EndAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.EndAt).Replace('T',' ')</time> · @T["Review.Amman"]</p>
+        @if (row.Mode == "InPerson") { <p>@row.Location</p> }
+        @if (row.Mode == "Online" && active) { <p><a href="@row.ExternalUrl" rel="noopener noreferrer">@T["Career.InterviewLink"]</a></p> }
+        @if (row.Notes.Length > 0) { <p style="white-space:pre-wrap">@row.Notes</p> }
+    </article>
+}

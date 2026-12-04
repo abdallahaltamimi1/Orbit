@@ -1,34 +1,64 @@
 @model Orbit.Web.Controllers.TeacherLinksController.SchoolInvitationsPage
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SchoolPagesResource> L
+@inject IStringLocalizer<SharedResource> S
 @{
-    Layout = "~/Views/Account/_AccountLayout.cshtml";
-    ViewData["Title"] = "دعوات ربط المعلمين";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Invite.Title"].Value;
     var teachers = $"/schools/{Model.SchoolId}/academic-years/{Model.YearId}/teachers";
     var root = $"{teachers}/invitations";
 }
-<h1>دعوات ربط المعلمين · @Model.YearName</h1>
-<p><a href="@teachers">المعلمون</a></p>
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <nav class="o-crumbs" aria-label="@L["School.Teachers.Title"]"><a href="@teachers">@L["School.Teachers.Title"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@Model.YearName</bdi></span></nav>
+        <h1>@L["School.Invite.Title"]</h1><p class="o-lead">@L["School.Invite.Subtitle"]</p>
+    </div>
+    @if (!Model.Archived) { <button class="o-btn" type="button" data-o-open="#invite-new">@OrbitIcons.Svg("plus", "sm")@L["School.Invite.New"]</button> }
+</div>
+@if (Model.Archived) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Common.ReadOnlyYear"]</span></div> }
+@if (Model.Invitations.Count == 0)
+{
+    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("mail")</span><h3>@L["School.Invite.Empty"]</h3><p>@L["School.Invite.EmptyText"]</p></div></div>
+}
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <thead><tr><th>@L["School.Invite.Teacher"]</th><th>@L["School.Common.Status"]</th><th class="actions"><span class="o-sr-only">@L["School.Common.Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var invitation in Model.Invitations)
+                {
+                    <tr>
+                        <td><b><bdi>@invitation.Label</bdi></b></td>
+                        <td><span class="o-badge @(invitation.Status == "Pending" ? "warning dot" : "")">@invitation.StatusLabel</span></td>
+                        <td class="actions">
+                            @if (invitation.Status == "Pending")
+                            {
+                                <form action="@root/@invitation.Id/cancel" method="post" data-o-async data-o-success="@L["School.Invite.Cancelled"].Value" data-o-confirm="@L["School.Invite.CancelText"].Value" data-o-confirm-title="@L["School.Invite.CancelTitle"].Value" data-o-confirm-ok="@L["School.Invite.Cancel"].Value" data-o-confirm-tone="danger">
+                                    @Html.AntiForgeryToken()<input name="version" type="hidden" value="@Convert.ToHexString(invitation.Version)" />
+                                    <button class="o-btn ghost sm" type="submit">@L["School.Invite.Cancel"]</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
 @if (!Model.Archived)
 {
-    <form action="@root" method="post">
-        @Html.AntiForgeryToken()
-        <label>البريد الإلكتروني لحساب المعلم <input name="Email" type="email" maxlength="256" required /></label>
-        <label><input name="Confirmed" type="checkbox" value="true" required /> تأكيد إرسال الدعوة</label>
-        <button type="submit">إرسال دعوة الربط</button>
-    </form>
-}
-@if (Model.Invitations.Count == 0) { <p>لا توجد دعوات.</p> }
-@foreach (var invitation in Model.Invitations)
-{
-    <section>
-        <h2><bdi>@invitation.Label</bdi></h2>
-        <p>@invitation.StatusLabel</p>
-        @if (invitation.Status == "Pending")
-        {
-            <form action="@root/@invitation.Id/cancel" method="post">
-                @Html.AntiForgeryToken()
-                <input name="version" type="hidden" value="@Convert.ToHexString(invitation.Version)" />
-                <button type="submit">إلغاء الدعوة</button>
-            </form>
-        }
-    </section>
+    <dialog id="invite-new" class="o-modal sm" aria-labelledby="invite-new-t">
+        <form action="@root" method="post" data-o-async data-o-success="@L["School.Invite.Sent"].Value">
+            @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />
+            <div class="o-modal-h"><h2 id="invite-new-t">@L["School.Invite.New"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <div class="o-field"><label class="o-label" for="invite-email">@L["School.Invite.Email"]</label><input id="invite-email" name="Email" type="email" class="o-input" maxlength="256" required dir="ltr" /></div>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Invite.Send"]</button></div>
+        </form>
+    </dialog>
 }

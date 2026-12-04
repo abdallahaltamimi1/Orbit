@@ -1,10 +1,20 @@
 @using Orbit.Web.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SchoolPagesResource> SP
+@inject IHtmlLocalizer<PublicPagesResource> L
 @model RecruitmentController.JobEditor
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "إنشاء فرصة تدريس";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = SP["School.Recruit.NewTitle"].Value;
+    ViewData["PageClass"] = "narrow";
 }
-<p><a href="/schools/@Model.SchoolId/opportunities">فرص المدرسة</a></p>
-<h1>إنشاء فرصة تدريس</h1>
-@await Html.PartialAsync("_JobForm", Model)
-
+<div class="o-pagehead o-canvas-text">
+    <div><nav class="o-crumbs" aria-label="@SP["School.Recruit.Title"]"><a href="/schools/@Model.SchoolId/opportunities">@SP["School.Recruit.BackToVacancies"]</a></nav><h1>@SP["School.Recruit.NewTitle"]</h1><p class="o-lead">@SP["School.Recruit.NewHint"]</p></div>
+</div>
+<form class="o-card o-stack" method="post" action="/schools/@Model.SchoolId/opportunities/create">
+    @Html.AntiForgeryToken()
+    <partial name="_JobForm" model="Model" view-data="@(new ViewDataDictionary(ViewData) { ["Prefix"] = "create" })" />
+    <div class="o-row"><button class="o-btn" type="submit">@L["Jobs.Form.SaveDraft"]</button><a class="o-btn ghost" href="/schools/@Model.SchoolId/opportunities">@SP["School.Common.Back"]</a></div>
+</form>

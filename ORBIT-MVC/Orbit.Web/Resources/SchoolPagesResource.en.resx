@@ -337,4 +337,194 @@
   <data name="School.List.PendingApplications" xml:space="preserve"><value>Applications to review</value></data>
   <data name="School.List.Interviews" xml:space="preserve"><value>Upcoming interviews</value></data>
   <data name="School.List.People" xml:space="preserve"><value>Teachers / students</value></data>
+  <data name="School.Promo.Title" xml:space="preserve"><value>Promotions and graduation</value></data>
+  <data name="School.Promo.Subtitle" xml:space="preserve"><value>Move students of the active year to an upcoming year or graduate them, after previewing the decisions.</value></data>
+  <data name="School.Promo.Source" xml:space="preserve"><value>Source year</value></data>
+  <data name="School.Promo.Target" xml:space="preserve"><value>Target year</value></data>
+  <data name="School.Promo.PickTarget" xml:space="preserve"><value>Pick an upcoming year</value></data>
+  <data name="School.Promo.ShowStudents" xml:space="preserve"><value>Show students</value></data>
+  <data name="School.Promo.NoSource" xml:space="preserve"><value>No active source year</value></data>
+  <data name="School.Promo.NoSourceText" xml:space="preserve"><value>Activate an academic year first to promote its students.</value></data>
+  <data name="School.Promo.SelectTitle" xml:space="preserve"><value>Students and decisions</value></data>
+  <data name="School.Promo.SelectHint" xml:space="preserve"><value>Pick the target section for promotion and repeating. Leave it empty for excluding or graduating.</value></data>
+  <data name="School.Promo.NoStudents" xml:space="preserve"><value>No students on this page</value></data>
+  <data name="School.Promo.Include" xml:space="preserve"><value>Include</value></data>
+  <data name="School.Promo.IncludeStudent" xml:space="preserve"><value>Include {0} in the batch</value></data>
+  <data name="School.Promo.Student" xml:space="preserve"><value>Student</value></data>
+  <data name="School.Promo.Current" xml:space="preserve"><value>Current grade and section</value></data>
+  <data name="School.Promo.Decision" xml:space="preserve"><value>Decision</value></data>
+  <data name="School.Promo.TargetSection" xml:space="preserve"><value>Target section</value></data>
+  <data name="School.Promo.NoSection" xml:space="preserve"><value>No specific section</value></data>
+  <data name="School.Promo.PreviewBatch" xml:space="preserve"><value>Preview batch</value></data>
+  <data name="School.Promo.PrevStudents" xml:space="preserve"><value>Previous students</value></data>
+  <data name="School.Promo.NextStudents" xml:space="preserve"><value>Next students</value></data>
+  <data name="School.Promo.History" xml:space="preserve"><value>Executed batches</value></data>
+  <data name="School.Promo.NoHistory" xml:space="preserve"><value>No batches executed yet</value></data>
+  <data name="School.Promo.HistoryPagination" xml:space="preserve"><value>Batch pages</value></data>
+  <data name="School.Promo.StudentsPagination" xml:space="preserve"><value>Student pages</value></data>
+  <data name="School.Promo.PrevBatches" xml:space="preserve"><value>Previous batches</value></data>
+  <data name="School.Promo.OlderBatches" xml:space="preserve"><value>Older batches</value></data>
+  <data name="School.Promo.AmmanTime" xml:space="preserve"><value>Amman time</value></data>
+  <data name="School.Promo.Outcome.Promote" xml:space="preserve"><value>Promote</value></data>
+  <data name="School.Promo.Outcome.Repeat" xml:space="preserve"><value>Repeat grade</value></data>
+  <data name="School.Promo.Outcome.Exclude" xml:space="preserve"><value>Exclude</value></data>
+  <data name="School.Promo.Outcome.Graduate" xml:space="preserve"><value>Graduate</value></data>
+  <data name="School.Promo.PreviewTitle" xml:space="preserve"><value>Promotion batch preview</value></data>
+  <data name="School.Promo.BackToSelection" xml:space="preserve"><value>Back to the selection</value></data>
+  <data name="School.Promo.SourceCol" xml:space="preserve"><value>From</value></data>
+  <data name="School.Promo.Destination" xml:space="preserve"><value>To</value></data>
+  <data name="School.Promo.Result" xml:space="preserve"><value>Result</value></data>
+  <data name="School.Promo.Ready" xml:space="preserve"><value>Ready to execute</value></data>
+  <data name="School.Promo.Unavailable" xml:space="preserve"><value>Student unavailable</value></data>
+  <data name="School.Promo.InvalidOutcome" xml:space="preserve"><value>Invalid decision</value></data>
+  <data name="School.Promo.Valid20" xml:space="preserve"><value>The preview is valid for 20 minutes.</value></data>
+  <data name="School.Promo.Execute" xml:space="preserve"><value>Execute batch</value></data>
+  <data name="School.Promo.ExecuteTitle" xml:space="preserve"><value>Execute the promotion batch?</value></data>
+  <data name="School.Promo.ExecuteText" xml:space="preserve"><value>The decisions shown will be applied to the selected students. They can be corrected during the correction window.</value></data>
+  <data name="School.Promo.FixErrors" xml:space="preserve"><value>Fix the preview errors before executing.</value></data>
+  <data name="School.Promo.BatchTitle" xml:space="preserve"><value>Promotion batch record</value></data>
+  <data name="School.Promo.BackToPromotions" xml:space="preserve"><value>Back to promotions</value></data>
+  <data name="School.Promo.ExecutedBy" xml:space="preserve"><value>Executed by: {0}</value></data>
+  <data name="School.Promo.BatchCount" xml:space="preserve"><value>Students in the batch: {0}</value></data>
+  <data name="School.Promo.Correct" xml:space="preserve"><value>Correct</value></data>
+  <data name="School.Promo.CorrectTitle" xml:space="preserve"><value>Correct the decision</value></data>
+  <data name="School.Promo.CorrectPromote" xml:space="preserve"><value>Withdraws the target enrollment and keeps the placement history.</value></data>
+  <data name="School.Promo.CorrectGraduate" xml:space="preserve"><value>Cancels the graduation and keeps the original decision.</value></data>
+  <data name="School.Promo.CorrectExclude" xml:space="preserve"><value>Records the cancellation of the exclusion.</value></data>
+  <data name="School.Promo.CorrectReason" xml:space="preserve"><value>Reason for the correction</value></data>
+  <data name="School.Promo.CorrectOk" xml:space="preserve"><value>Save correction</value></data>
+  <data name="School.Promo.Corrected" xml:space="preserve"><value>Decision corrected</value></data>
+  <data name="School.Promo.CorrectedBy" xml:space="preserve"><value>Corrected by {0}</value></data>
+  <data name="School.Promo.CorrectionSaved" xml:space="preserve"><value>The correction was saved.</value></data>
+  <data name="School.Promo.ErrorTitle" xml:space="preserve"><value>The promotion could not be completed</value></data>
+  <data name="School.Eval.Title" xml:space="preserve"><value>School evaluations</value></data>
+  <data name="School.Eval.Subtitle" xml:space="preserve"><value>Teachers' evaluations of student assignments, filtered by year, section, teacher and assignment.</value></data>
+  <data name="School.Eval.Year" xml:space="preserve"><value>Academic year</value></data>
+  <data name="School.Eval.Section" xml:space="preserve"><value>Section at submission</value></data>
+  <data name="School.Eval.Teacher" xml:space="preserve"><value>Evaluating teacher</value></data>
+  <data name="School.Eval.Assignment" xml:space="preserve"><value>Assignment</value></data>
+  <data name="School.Eval.State" xml:space="preserve"><value>Evaluation status</value></data>
+  <data name="School.Eval.All" xml:space="preserve"><value>All</value></data>
+  <data name="School.Eval.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="School.Eval.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="School.Eval.CorrectedState" xml:space="preserve"><value>Published correction</value></data>
+  <data name="School.Eval.Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="School.Eval.Reset" xml:space="preserve"><value>Clear</value></data>
+  <data name="School.Eval.Empty" xml:space="preserve"><value>No evaluations</value></data>
+  <data name="School.Eval.EmptyText" xml:space="preserve"><value>No evaluations match the selection.</value></data>
+  <data name="School.Eval.Student" xml:space="preserve"><value>Student</value></data>
+  <data name="School.Eval.Score" xml:space="preserve"><value>Score</value></data>
+  <data name="School.Eval.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="School.Eval.Updated" xml:space="preserve"><value>Last updated</value></data>
+  <data name="School.Eval.PublishedResult" xml:space="preserve"><value>Result published to the student</value></data>
+  <data name="School.Eval.Feedback" xml:space="preserve"><value>Feedback</value></data>
+  <data name="School.Eval.Details" xml:space="preserve"><value>Details</value></data>
+  <data name="School.Perm.Title" xml:space="preserve"><value>Teacher permissions in the school</value></data>
+  <data name="School.Perm.Text" xml:space="preserve"><value>These permissions set what the school allows this teacher. The current plan limits still apply.</value></data>
+  <data name="School.Perm.LastUpdate" xml:space="preserve"><value>Last updated: {0}</value></data>
+  <data name="School.Perm.Publishing" xml:space="preserve"><value>Publishing</value></data>
+  <data name="School.Perm.Assignments" xml:space="preserve"><value>Assignments</value></data>
+  <data name="School.Perm.LessonPublishing" xml:space="preserve"><value>Lesson publishing</value></data>
+  <data name="School.Perm.Planning" xml:space="preserve"><value>Planning</value></data>
+  <data name="School.Perm.Labs" xml:space="preserve"><value>Labs</value></data>
+  <data name="School.Perm.Classes" xml:space="preserve"><value>Classes</value></data>
+  <data name="School.Perm.BasicReports" xml:space="preserve"><value>Basic reports</value></data>
+  <data name="School.Perm.AdvancedReports" xml:space="preserve"><value>Advanced reports</value></data>
+  <data name="School.Perm.Productivity" xml:space="preserve"><value>Productivity tools</value></data>
+  <data name="School.Perm.Save" xml:space="preserve"><value>Save permissions</value></data>
+  <data name="School.Perm.SaveTitle" xml:space="preserve"><value>Update the teacher's permissions?</value></data>
+  <data name="School.Perm.SaveText" xml:space="preserve"><value>The new permissions apply to this teacher within the school.</value></data>
+  <data name="School.Perm.Saved" xml:space="preserve"><value>The permissions were saved.</value></data>
+  <data name="School.Perm.Back" xml:space="preserve"><value>Back to teachers</value></data>
+  <data name="School.Recruit.Title" xml:space="preserve"><value>Teaching vacancies</value></data>
+  <data name="School.Recruit.Subtitle" xml:space="preserve"><value>Publish teaching vacancies, review teachers' applications and schedule interviews. The final decision always rests with the school.</value></data>
+  <data name="School.Recruit.New" xml:space="preserve"><value>New vacancy</value></data>
+  <data name="School.Recruit.NewTitle" xml:space="preserve"><value>Create a teaching vacancy</value></data>
+  <data name="School.Recruit.NewHint" xml:space="preserve"><value>The vacancy is saved as a draft first; publish it after reviewing.</value></data>
+  <data name="School.Recruit.ColTitle" xml:space="preserve"><value>Vacancy</value></data>
+  <data name="School.Recruit.ColSubject" xml:space="preserve"><value>Subject</value></data>
+  <data name="School.Recruit.ColLocation" xml:space="preserve"><value>Location</value></data>
+  <data name="School.Recruit.ColEmployment" xml:space="preserve"><value>Employment</value></data>
+  <data name="School.Recruit.ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="School.Recruit.Empty" xml:space="preserve"><value>No vacancies yet</value></data>
+  <data name="School.Recruit.EmptyText" xml:space="preserve"><value>Create a vacancy to start receiving teachers' applications.</value></data>
+  <data name="School.Recruit.Pagination" xml:space="preserve"><value>Vacancy pages</value></data>
+  <data name="School.Recruit.Saved" xml:space="preserve"><value>The vacancy was saved.</value></data>
+  <data name="School.Recruit.Published" xml:space="preserve"><value>The vacancy was published.</value></data>
+  <data name="School.Recruit.Closed" xml:space="preserve"><value>The vacancy was closed.</value></data>
+  <data name="School.Recruit.PublishTitle" xml:space="preserve"><value>Publish the vacancy?</value></data>
+  <data name="School.Recruit.PublishText" xml:space="preserve"><value>The vacancy becomes visible to teachers and they can apply.</value></data>
+  <data name="School.Recruit.CloseTitle" xml:space="preserve"><value>Close the vacancy?</value></data>
+  <data name="School.Recruit.CloseText" xml:space="preserve"><value>Teachers can no longer apply after closing, and it cannot be reopened.</value></data>
+  <data name="School.Recruit.EditTitle" xml:space="preserve"><value>Edit the vacancy</value></data>
+  <data name="School.Recruit.History" xml:space="preserve"><value>History</value></data>
+  <data name="School.Recruit.Applicants" xml:space="preserve"><value>Applications</value></data>
+  <data name="School.Recruit.ColTeacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="School.Recruit.ColDate" xml:space="preserve"><value>Applied on</value></data>
+  <data name="School.Recruit.Decision" xml:space="preserve"><value>Make a decision</value></data>
+  <data name="School.Recruit.DecisionTitle" xml:space="preserve"><value>Decision on the application</value></data>
+  <data name="School.Recruit.DecisionSaved" xml:space="preserve"><value>The decision was saved.</value></data>
+  <data name="School.Recruit.ScheduleTitle" xml:space="preserve"><value>Schedule an interview</value></data>
+  <data name="School.Recruit.InterviewSaved" xml:space="preserve"><value>The interview was saved.</value></data>
+  <data name="School.Recruit.RescheduleTitle" xml:space="preserve"><value>Reschedule the interview</value></data>
+  <data name="School.Recruit.CancelTitle" xml:space="preserve"><value>Cancel the interview</value></data>
+  <data name="School.Recruit.CancelOk" xml:space="preserve"><value>Cancel interview</value></data>
+  <data name="School.Recruit.CancelDone" xml:space="preserve"><value>The interview was cancelled.</value></data>
+  <data name="School.Recruit.CompleteTitle" xml:space="preserve"><value>Mark the interview as completed?</value></data>
+  <data name="School.Recruit.CompleteText" xml:space="preserve"><value>The interview will be recorded as completed.</value></data>
+  <data name="School.Recruit.CompleteDone" xml:space="preserve"><value>The interview was marked as completed.</value></data>
+  <data name="School.Recruit.BackToVacancies" xml:space="preserve"><value>Teaching vacancies</value></data>
+  <data name="School.Recruit.MeetingsHint" xml:space="preserve"><value>Hiring interviews scheduled with applicant teachers.</value></data>
+  <data name="School.Recruit.ColInterview" xml:space="preserve"><value>Interview</value></data>
+  <data name="School.Recruit.ColWhen" xml:space="preserve"><value>When</value></data>
+  <data name="School.Recruit.NoMeetings" xml:space="preserve"><value>No interviews</value></data>
+  <data name="School.Recruit.NoMeetingsText" xml:space="preserve"><value>No interviews match the current filter.</value></data>
+  <data name="School.Recruit.Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="School.Recruit.Message" xml:space="preserve"><value>Applicant's message</value></data>
+  <data name="School.Plan.Title" xml:space="preserve"><value>Plan and subscription</value></data>
+  <data name="School.Plan.Current" xml:space="preserve"><value>Current plan</value></data>
+  <data name="School.Plan.SchoolTeacherNote" xml:space="preserve"><value>The school's plan and the teacher permissions set by the school manager apply to your work in this school.</value></data>
+  <data name="School.Plan.ExpiresOn" xml:space="preserve"><value>Paid subscription ends: {0}</value></data>
+  <data name="School.Plan.FreeFallback" xml:space="preserve"><value>The free plan applies automatically when the paid subscription ends.</value></data>
+  <data name="School.Plan.Limits" xml:space="preserve"><value>Plan limits</value></data>
+  <data name="School.Plan.LimitTeachers" xml:space="preserve"><value>Teachers</value></data>
+  <data name="School.Plan.LimitStudents" xml:space="preserve"><value>Students</value></data>
+  <data name="School.Plan.LimitClasses" xml:space="preserve"><value>Classes</value></data>
+  <data name="School.Plan.LimitPerClass" xml:space="preserve"><value>Students per class</value></data>
+  <data name="School.Plan.LimitLessons" xml:space="preserve"><value>Lessons</value></data>
+  <data name="School.Plan.LimitLabs" xml:space="preserve"><value>Labs</value></data>
+  <data name="School.Plan.LimitAssignments" xml:space="preserve"><value>Assignments</value></data>
+  <data name="School.Plan.LimitJobs" xml:space="preserve"><value>Vacancies</value></data>
+  <data name="School.Plan.Features" xml:space="preserve"><value>Features</value></data>
+  <data name="School.Plan.Available" xml:space="preserve"><value>Available</value></data>
+  <data name="School.Plan.Unavailable" xml:space="preserve"><value>Not available</value></data>
+  <data name="School.Plan.FeatureRecruitment" xml:space="preserve"><value>Recruitment</value></data>
+  <data name="School.Plan.FeatureSchoolStats" xml:space="preserve"><value>School statistics</value></data>
+  <data name="School.Plan.Schools" xml:space="preserve"><value>Linked schools</value></data>
+  <data name="School.Plan.ViewPlan" xml:space="preserve"><value>View plan and permissions</value></data>
+  <data name="School.Plan.Compare" xml:space="preserve"><value>Compare all plans</value></data>
+  <data name="School.Plan.Back" xml:space="preserve"><value>Back to the account</value></data>
+  <data name="School.Invite.Title" xml:space="preserve"><value>Teacher link invitations</value></data>
+  <data name="School.Invite.Subtitle" xml:space="preserve"><value>Invite an existing teacher account to join the school. The teacher accepts from their own account.</value></data>
+  <data name="School.Invite.New" xml:space="preserve"><value>New invitation</value></data>
+  <data name="School.Invite.Email" xml:space="preserve"><value>Teacher account email</value></data>
+  <data name="School.Invite.Send" xml:space="preserve"><value>Send link invitation</value></data>
+  <data name="School.Invite.Sent" xml:space="preserve"><value>The invitation was sent.</value></data>
+  <data name="School.Invite.Cancel" xml:space="preserve"><value>Cancel invitation</value></data>
+  <data name="School.Invite.CancelTitle" xml:space="preserve"><value>Cancel this invitation?</value></data>
+  <data name="School.Invite.CancelText" xml:space="preserve"><value>The teacher can no longer accept the invitation once it is cancelled.</value></data>
+  <data name="School.Invite.Cancelled" xml:space="preserve"><value>The invitation was cancelled.</value></data>
+  <data name="School.Invite.Empty" xml:space="preserve"><value>No invitations</value></data>
+  <data name="School.Invite.EmptyText" xml:space="preserve"><value>You have not sent any link invitation yet.</value></data>
+  <data name="School.Invite.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="School.Published.Title" xml:space="preserve"><value>Published timetable</value></data>
+  <data name="School.Published.None" xml:space="preserve"><value>No school timetable is available for your account</value></data>
+  <data name="School.Published.NoneText" xml:space="preserve"><value>Your timetable appears here once the school publishes the weekly timetable.</value></data>
+  <data name="School.Published.Context" xml:space="preserve"><value>School and academic year</value></data>
+  <data name="School.Published.Archived" xml:space="preserve"><value>Archived year · read-only</value></data>
+  <data name="School.Published.NotPublished" xml:space="preserve"><value>No timetable has been published for this context yet</value></data>
+  <data name="School.Published.Grid" xml:space="preserve"><value>Published school periods</value></data>
+  <data name="School.Plan.TitleTeacher" xml:space="preserve"><value>My teacher plan</value></data>
+  <data name="School.Plan.TitleSchool" xml:space="preserve"><value>School plan</value></data>
+  <data name="School.Plan.TitleSchoolTeacher" xml:space="preserve"><value>My plan in {0}</value></data>
 </root>

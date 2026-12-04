@@ -3,25 +3,31 @@
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @{
-    Layout = "_WorkspaceLayout";
+    // School teacher discovery: available teachers who opted in to school visibility.
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = T["Directory.Title"].Value;
-    ViewData["Page"] = "teacher-directory";
 }
-<h1>@T["Directory.Title"]</h1>
-<form class="filters" method="get" action="/teacher-directory/teacher-directory.html">
+<div class="o-pagehead o-canvas-text"><h1>@T["Directory.Title"]</h1></div>
+<form class="o-toolbar" method="get" action="/teacher-directory/teacher-directory.html" role="search">
     <input type="hidden" name="schoolId" value="@Model.SchoolId" />
-    <label>@T["Directory.Query"]<input type="search" name="query" maxlength="160" value="@Model.Query" /></label>
-    <button type="submit" class="btn soft">@T["Directory.Search"]</button>
+    <div class="o-search"><label class="o-sr-only" for="dir-q">@T["Directory.Query"]</label>@OrbitIcons.Svg("search", "sm")<input id="dir-q" class="o-input" type="search" name="query" maxlength="160" value="@Model.Query" placeholder="@T["Directory.Query"]" /></div>
+    <button type="submit" class="o-btn secondary">@T["Directory.Search"]</button>
 </form>
-<div class="grid">
-    @if (Model.Teachers.Count == 0) { <p class="empty">@T["Directory.None"]</p> }
-    @foreach (var teacher in Model.Teachers)
-    {
-        <article class="card">
-            <h2><bdi>@teacher.FullName</bdi></h2>
-            <p>@(OrbitCulture.Code == "ar" ? teacher.SubjectAr ?? teacher.SubjectEn : teacher.SubjectEn ?? teacher.SubjectAr)</p>
-            @if (teacher.ExperienceYears is not null) { <p>@T["Profile.Experience", teacher.ExperienceYears]</p> }
-            <a class="btn soft" href="/teacher-profile/teacher-profile.html?id=@teacher.Id&amp;schoolId=@Model.SchoolId">@T["Directory.View"]</a>
-        </article>
-    }
-</div>
+@if (Model.Teachers.Count == 0)
+{
+    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("search")</span><p>@T["Directory.None"]</p></div></div>
+}
+else
+{
+    <div class="o-gridcards">
+        @foreach (var teacher in Model.Teachers)
+        {
+            <article class="o-card o-stack">
+                <div class="o-row"><span class="o-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(teacher.FullName) ? "?" : teacher.FullName.Trim()[..1])</span>
+                    <div class="o-grow"><h2 class="o-h2-sm"><bdi>@teacher.FullName</bdi></h2><span class="o-sub">@(OrbitCulture.Code == "ar" ? teacher.SubjectAr ?? teacher.SubjectEn : teacher.SubjectEn ?? teacher.SubjectAr)</span></div></div>
+                @if (teacher.ExperienceYears is not null) { <span class="o-badge">@T["Profile.Experience", teacher.ExperienceYears]</span> }
+                <a class="o-btn soft sm" href="/teacher-profile/teacher-profile.html?id=@teacher.Id&amp;schoolId=@Model.SchoolId">@T["Directory.View"]</a>
+            </article>
+        }
+    </div>
+}
