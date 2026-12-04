@@ -1,23 +1,32 @@
 @model Orbit.Web.Areas.School.Models.AcademicYears.IssuedStudent
-@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = Model.IsTeacher ? "حساب المعلم" : "حساب الطالب"; }
-<h1>@(Model.IsTeacher ? "تم إصدار حساب المعلم" : "تم إصدار حساب الطالب")</h1>
-<p dir="ltr">@Model.Email</p>
-<p>تظهر كلمة المرور المؤقتة هنا فقط. يجب تغييرها عند تسجيل الدخول لأول مرة.</p>
-<label>كلمة المرور المؤقتة <input id="issued-password" type="text" readonly autocomplete="off" dir="ltr" value="@Model.Password" /></label>
-<button id="copy-issued-password" type="button">نسخ كلمة المرور</button>
-<p id="copy-issued-status" role="status"></p>
-<p><a href="/schools/@Model.SchoolId/academic-years/@Model.YearId/@(Model.IsTeacher ? "teachers" : "roster")">@(Model.IsTeacher ? "العودة إلى سجل المعلمين" : "العودة إلى سجل الطلبة")</a></p>
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = Model.IsTeacher ? L["School.Issued.TeacherTitle"].Value : L["School.Issued.StudentTitle"].Value;
+    ViewData["PageClass"] = "narrow";
+    var back = $"/schools/{Model.SchoolId}/academic-years/{Model.YearId}/{(Model.IsTeacher ? "teachers" : "roster")}";
+}
+<div class="o-card o-stack">
+    <div class="o-row"><span class="o-ico" style="background:var(--ds-success-soft);color:var(--ds-success)">@OrbitIcons.Svg("check")</span><h1 class="o-h1-sm">@ViewData["Title"]</h1></div>
+    <div class="o-alert warning" role="note">@OrbitIcons.Svg("lock", "sm")<span>@L["School.Issued.Text"]</span></div>
+    <dl class="o-def">
+        <dt>@L["School.Issued.Email"]</dt><dd dir="ltr">@Model.Email</dd>
+    </dl>
+    <div class="o-field"><label class="o-label" for="issued-password">@L["School.Issued.Password"]</label>
+        <div class="o-row"><input id="issued-password" class="o-input" type="text" readonly autocomplete="off" dir="ltr" value="@Model.Password" />
+            <button id="copy-issued-password" class="o-btn secondary" type="button" data-copied="@L["School.Issued.Copied"].Value" data-manual="@L["School.Issued.CopyManual"].Value">@L["School.Issued.Copy"]</button></div></div>
+    <div class="o-row"><a class="o-btn" href="@back">@(Model.IsTeacher ? L["School.Issued.BackTeachers"] : L["School.Issued.BackStudents"])</a></div>
+</div>
+@section Scripts {
 <script>
-    const password = document.getElementById('issued-password');
-    document.getElementById('copy-issued-password').addEventListener('click', async () => {
-        if (!password.value) return;
-        try {
-            await navigator.clipboard.writeText(password.value);
-            document.getElementById('copy-issued-status').textContent = 'تم النسخ.';
-        } catch {
-            password.select();
-            document.getElementById('copy-issued-status').textContent = 'حدّد النص لنسخه يدويًا.';
-        }
-    });
-    window.addEventListener('pagehide', () => { password.value = ''; password.removeAttribute('value'); });
+    (() => {
+        const password = document.getElementById('issued-password');
+        const button = document.getElementById('copy-issued-password');
+        button.addEventListener('click', async () => {
+            if (!password.value) return;
+            try { await navigator.clipboard.writeText(password.value); OrbitUI.toast(button.dataset.copied, { tone: 'success' }); }
+            catch { password.select(); OrbitUI.toast(button.dataset.manual, { tone: 'warning' }); }
+        });
+        window.addEventListener('pagehide', () => { password.value = ''; password.removeAttribute('value'); });
+    })();
 </script>
+}

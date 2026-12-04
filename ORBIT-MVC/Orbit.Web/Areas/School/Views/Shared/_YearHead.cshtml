@@ -1,0 +1,32 @@
+@* Page head and section tabs for one academic year. Model: (current tab, the year, page title). *@
+@model (string Current, Orbit.Web.Areas.School.Models.AcademicYears.YearRow Year, string Title)
+@{
+    var schoolId = ViewContext.RouteData.Values["schoolId"];
+    var root = $"/schools/{schoolId}/academic-years";
+    var year = Model.Year;
+    var statusTone = year.Status == "Active" ? "success" : year.Status == "Archived" ? "" : "info";
+    var statusLabel = year.Status == "Active" ? L["School.Common.Active"] : year.Status == "Archived" ? L["School.Common.Archived"] : L["School.Common.Upcoming"];
+    (string Key, string Label)[] tabs =
+    [
+        ("sections", L["School.Years.Sections"].Value),
+        ("roster", L["School.Years.Roster"].Value),
+        ("teachers", L["School.Years.Teachers"].Value),
+        ("timetables", L["School.Years.Timetables"].Value)
+    ];
+}
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <nav class="o-crumbs" aria-label="@L["School.Common.AcademicYears"]"><a href="@root">@L["School.Common.AcademicYears"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@year.Name</bdi></span></nav>
+        <h1>@Model.Title</h1>
+    </div>
+    <div class="o-row wrap">
+        <span class="o-badge @statusTone dot">@statusLabel</span>
+        <span class="o-sub o-num" dir="ltr">@year.StartDate.ToString("yyyy-MM-dd") — @year.EndDate.ToString("yyyy-MM-dd")</span>
+    </div>
+</div>
+<nav class="o-tabs nav" aria-label="@L["School.Common.YearNav"]">
+    @foreach (var tab in tabs)
+    {
+        <a class="o-tab" href="@root/@year.Id/@tab.Key" aria-current="@(tab.Key == Model.Current ? "page" : null)">@tab.Label</a>
+    }
+</nav>

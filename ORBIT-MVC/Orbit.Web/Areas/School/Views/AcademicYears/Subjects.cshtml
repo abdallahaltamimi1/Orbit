@@ -1,31 +1,54 @@
 @model Orbit.Web.Areas.School.Models.AcademicYears.SubjectPage
-@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = "المواد المعتمدة"; var root = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/subjects"; }
-<h1>المواد المعتمدة</h1>
-<p><a href="/account">الحساب</a></p>
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Subjects.Title"].Value;
+    var root = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/subjects";
+}
+<div class="o-pagehead o-canvas-text">
+    <div><h1>@L["School.Subjects.Title"]</h1><p class="o-lead">@L["School.Subjects.Subtitle"]</p></div>
+    @if (Model.Available.Count > 0) { <button class="o-btn" type="button" data-o-open="#subject-adopt">@OrbitIcons.Svg("plus", "sm")@L["School.Subjects.Adopt"]</button> }
+</div>
+@if (Model.Available.Count == 0) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Subjects.NoneAvailable"]</span></div> }
+
+@if (Model.Adopted.Count == 0)
+{
+    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("book")</span><h3>@L["School.Subjects.Empty"]</h3><p>@L["School.Subjects.EmptyText"]</p></div></div>
+}
+else
+{
+    <div class="o-gridcards">
+        @foreach (var subject in Model.Adopted)
+        {
+            var active = subject.Status == "Active";
+            <article class="o-card o-stack">
+                <div class="o-card-h"><span class="o-row"><span class="o-ico">@OrbitIcons.Svg("book")</span><h2><bdi>@subject.Name</bdi></h2></span><span class="o-badge @(active ? "success dot" : "")">@(active ? L["School.Common.Active"] : L["School.Common.Archived"])</span></div>
+                <form method="post" action="@root/@subject.Id/status" data-o-async data-o-success="@L["School.Subjects.StatusChanged"].Value"
+                      data-o-confirm="@(active ? L["School.Subjects.ArchiveText"].Value : L["School.Subjects.ReactivateText"].Value)"
+                      data-o-confirm-title="@(active ? L["School.Subjects.ArchiveTitle", subject.Name].Value : L["School.Subjects.ReactivateTitle", subject.Name].Value)"
+                      data-o-confirm-ok="@(active ? L["School.Subjects.ArchiveOk"].Value : L["School.Subjects.ReactivateOk"].Value)">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="version" value="@Convert.ToHexString(subject.Version)" />
+                    <input type="hidden" name="archive" value="@(active ? "true" : "false")" />
+                    <input type="hidden" name="confirmed" value="true" />
+                    <button class="o-btn secondary sm" type="submit">@(active ? L["School.Subjects.ArchiveOk"] : L["School.Subjects.ReactivateOk"])</button>
+                </form>
+            </article>
+        }
+    </div>
+}
+
 @if (Model.Available.Count > 0)
 {
-    <form action="@root/adopt" method="post">
-        @Html.AntiForgeryToken()
-        <label>المادة من الدليل
-            <select name="catalogId" required>
-                <option value="">اختر مادة</option>
-                @foreach (var subject in Model.Available) { <option value="@subject.Id">@subject.Name</option> }
-            </select>
-        </label>
-        <button type="submit">اعتماد المادة</button>
-    </form>
-}
-else { <p>لا توجد مواد إضافية متاحة للاعتماد من الدليل.</p> }
-@foreach (var subject in Model.Adopted)
-{
-    <section>
-        <h2>@subject.Name · @(subject.Status == "Active" ? "نشطة" : "مؤرشفة")</h2>
-        <form action="@root/@subject.Id/status" method="post">
+    <dialog id="subject-adopt" class="o-modal sm" aria-labelledby="subject-adopt-t">
+        <form method="post" action="@root/adopt" data-o-async data-o-success="@L["School.Subjects.Adopted"].Value">
             @Html.AntiForgeryToken()
-            <input type="hidden" name="version" value="@Convert.ToHexString(subject.Version)" />
-            <input type="hidden" name="archive" value="@(subject.Status == "Active" ? "true" : "false")" />
-            <label><input type="checkbox" name="confirmed" value="true" required /> تأكيد تغيير الحالة</label>
-            <button type="submit">@(subject.Status == "Active" ? "أرشفة المادة" : "إعادة تنشيط المادة")</button>
+            <div class="o-modal-h"><h2 id="subject-adopt-t">@L["School.Subjects.AdoptTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <div class="o-field"><label class="o-label" for="adopt-subject">@L["School.Subjects.CatalogSubject"]</label>
+                    <select id="adopt-subject" name="catalogId" class="o-select" required><option value="">@L["School.Subjects.Pick"]</option>@foreach (var subject in Model.Available) { <option value="@subject.Id">@subject.Name</option> }</select></div>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Subjects.AdoptOk"]</button></div>
         </form>
-    </section>
+    </dialog>
 }

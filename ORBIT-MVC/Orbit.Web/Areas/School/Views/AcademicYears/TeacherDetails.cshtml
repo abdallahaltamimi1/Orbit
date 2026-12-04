@@ -1,86 +1,118 @@
 @model Orbit.Web.Areas.School.Models.AcademicYears.TeacherDetail
 @{
-    Layout = "~/Views/Account/_AccountLayout.cshtml";
-    ViewData["Title"] = "تكليفات التدريس";
-    var teachers = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{Model.Year.Id}/teachers";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Teacher.Title"].Value;
     var schoolId = ViewContext.RouteData.Values["schoolId"];
+    var years = $"/schools/{schoolId}/academic-years";
+    var teachers = $"{years}/{Model.Year.Id}/teachers";
     var save = $"{teachers}/{Model.Teacher.Id}/assignments";
+    var editable = Model.Year.Status != "Archived" && Model.Teacher.Status == "Active";
     var canAssign = Model.Subjects.Count > 0 && Model.Sections.Count > 0;
 }
-<h1>@Model.Teacher.Name</h1>
-<p>@Model.Year.Name · <a href="@teachers">المعلمون</a></p>
-@if (Model.Teacher.Status == "Active")
-{
-    <p><a href="/schools/@schoolId/teachers/@Model.Teacher.Id/subscription-permissions">صلاحيات الباقة لهذا المعلم</a></p>
-}
-@if (Model.Teacher.PendingFirstLogin) { <p>بانتظار أول دخول</p> }
-@if (Model.Year.Status != "Archived" && Model.Teacher.Status == "Active")
-{
-    <form action="@teachers/@Model.Teacher.Id/remove" method="post">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="version" value="@Convert.ToHexString(Model.Teacher.Version)" />
-        <label><input name="confirmed" type="checkbox" value="true" required /> تأكيد إزالة المعلم من السجل النشط</label>
-        <button type="submit">إزالة المعلم</button>
-    </form>
-}
-<h2>تكليفات التدريس</h2>
-@if (Model.Year.Status == "Archived") { <p>السنة مؤرشفة وللقراءة فقط.</p> }
-else if (!canAssign) { <p>يتطلب إنشاء تكليف معلمًا نشطًا ومادة معتمدة وشعبة نشطة.</p> }
-@if (canAssign)
-{
-    <form action="@save" method="post" data-placement>
-        @Html.AntiForgeryToken()
-        <h3>إضافة تكليف</h3>
-        @await Html.PartialAsync("_TeachingFields", Model)
-        <label><input type="checkbox" name="Confirmed" value="true" required /> تأكيد التكليف</label>
-        <button type="submit">إضافة</button>
-    </form>
-}
-@foreach (var assignment in Model.Assignments)
-{
-    <section>
-        <h3>@assignment.SubjectName · @assignment.GradeName · @assignment.SectionName</h3>
-        <p>@(assignment.Status == "Active" ? "نشط" : "منتهٍ")</p>
-        @if (assignment.Status == "Active" && Model.Year.Status != "Archived")
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <nav class="o-crumbs" aria-label="@L["School.Teachers.Title"]"><a href="@teachers">@L["School.Teacher.Back"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@Model.Teacher.Name</bdi></span></nav>
+        <h1><bdi>@Model.Teacher.Name</bdi></h1>
+        <div class="o-row wrap o-top">
+            <span class="o-badge brand"><bdi>@Model.Year.Name</bdi></span>
+            @if (Model.Teacher.Status != "Active") { <span class="o-badge">@L["School.Teachers.StatusInactive"]</span> }
+            else if (Model.Teacher.PendingFirstLogin) { <span class="o-badge warning dot">@L["School.Teachers.StatusPending"]</span> }
+            else { <span class="o-badge success dot">@L["School.Teachers.StatusActive"]</span> }
+        </div>
+    </div>
+    <div class="o-row wrap">
+        @if (Model.Teacher.Status == "Active") { <a class="o-btn secondary" href="/schools/@schoolId/teachers/@Model.Teacher.Id/subscription-permissions">@OrbitIcons.Svg("card", "sm")@L["School.Teacher.Permissions"]</a> }
+        @if (editable)
         {
-            <details>
-                <summary>إدارة التكليف</summary>
-                @if (canAssign)
-                {
-                    <form action="@save" method="post" data-placement>
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="AssignmentId" value="@assignment.Id" />
-                        <input type="hidden" name="Version" value="@Convert.ToHexString(assignment.Version)" />
-                        @await Html.PartialAsync("_TeachingFields", Model)
-                        <label>سبب الاستبدال <input name="Reason" maxlength="500" required /></label>
-                        <label><input type="checkbox" name="Confirmed" value="true" required /> تأكيد إنهاء التكليف السابق وإنشاء بديل</label>
-                        <button type="submit">استبدال التكليف</button>
-                    </form>
-                }
-                <form action="@save" method="post">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="AssignmentId" value="@assignment.Id" />
-                    <input type="hidden" name="Version" value="@Convert.ToHexString(assignment.Version)" />
-                    <input type="hidden" name="Retire" value="true" />
-                    <label>سبب الإنهاء <input name="Reason" maxlength="500" required /></label>
-                    <label><input type="checkbox" name="Confirmed" value="true" required /> تأكيد إنهاء التكليف</label>
-                    <button type="submit">إنهاء التكليف</button>
-                </form>
-            </details>
+            <form method="post" action="@teachers/@Model.Teacher.Id/remove" data-o-async data-o-success="@L["School.Teacher.Removed"].Value" data-o-confirm="@L["School.Teacher.RemoveText"].Value" data-o-confirm-title="@L["School.Teacher.RemoveTitle", Model.Teacher.Name].Value" data-o-confirm-ok="@L["School.Teacher.Remove"].Value" data-o-confirm-tone="danger">
+                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(Model.Teacher.Version)" /><input type="hidden" name="confirmed" value="true" />
+                <button class="o-btn secondary" type="submit">@OrbitIcons.Svg("trash", "sm")@L["School.Teacher.Remove"]</button>
+            </form>
         }
-    </section>
-}
-<script>
-    for (const form of document.querySelectorAll('form[data-placement]')) {
-        const grade = form.elements.GradeId;
-        const section = form.elements.SectionId;
-        const filter = () => {
-            for (const option of section.options) {
-                if (option.value) option.hidden = option.disabled = option.dataset.grade !== grade.value;
-            }
-            if (section.selectedOptions[0]?.disabled) section.value = '';
-        };
-        grade.addEventListener('change', filter);
-        filter();
+    </div>
+</div>
+
+<section class="o-card" aria-labelledby="as-h">
+    <div class="o-card-h"><h2 id="as-h">@L["School.Teacher.Assignments"]</h2>
+        @if (editable && canAssign) { <button class="o-btn" type="button" data-o-open="#assign-add">@OrbitIcons.Svg("plus", "sm")@L["School.Teacher.AddAssignment"]</button> }</div>
+    @if (Model.Year.Status == "Archived") { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Common.ReadOnlyYear"]</span></div> }
+    else if (!canAssign) { <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Teacher.NeedsSetup"]</span></div> }
+    @if (Model.Assignments.Count == 0)
+    {
+        <div class="o-state"><span class="o-ico">@OrbitIcons.Svg("book")</span><h3>@L["School.Teacher.NoAssignments"]</h3><p>@L["School.Teacher.NoAssignmentsText"]</p></div>
     }
-</script>
+    else
+    {
+        <div class="o-tablewrap">
+            <table class="o-table">
+                <thead><tr><th>@L["School.Teacher.Subject"]</th><th>@L["School.Roster.Grade"]</th><th>@L["School.Roster.Section"]</th><th>@L["School.Common.Status"]</th><th class="actions"><span class="o-sr-only">@L["School.Common.Actions"]</span></th></tr></thead>
+                <tbody>
+                    @foreach (var assignment in Model.Assignments)
+                    {
+                        var live = assignment.Status == "Active" && editable;
+                        <tr>
+                            <td><b>@assignment.SubjectName</b></td><td>@assignment.GradeName</td><td>@assignment.SectionName</td>
+                            <td><span class="o-badge @(assignment.Status == "Active" ? "success dot" : "")">@(assignment.Status == "Active" ? L["School.Teacher.AssignActive"] : L["School.Teacher.AssignEnded"])</span></td>
+                            <td class="actions">
+                                @if (live)
+                                {
+                                    <span class="o-rowactions">
+                                        @if (canAssign) { <button class="o-btn ghost sm" type="button" data-o-open="#assign-replace" data-o-set-aid="@assignment.Id" data-o-set-aversion="@Convert.ToHexString(assignment.Version)" data-o-set-alabel="@assignment.SubjectName · @assignment.GradeName · @assignment.SectionName">@L["School.Teacher.Replace"]</button> }
+                                        <button class="o-btn ghost sm" type="button" data-o-open="#assign-end" data-o-set-aid="@assignment.Id" data-o-set-aversion="@Convert.ToHexString(assignment.Version)" data-o-set-alabel="@assignment.SubjectName · @assignment.GradeName · @assignment.SectionName">@L["School.Teacher.End"]</button>
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (editable)
+{
+    @if (canAssign)
+    {
+        <dialog id="assign-add" class="o-modal" aria-labelledby="assign-add-t">
+            <form method="post" action="@save" data-o-async data-o-placement data-o-success="@L["School.Teacher.AssignmentSaved"].Value">
+                @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />
+                <div class="o-modal-h"><h2 id="assign-add-t">@L["School.Teacher.AssignTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+                <div class="o-modal-b">
+                    <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                    <partial name="_TeachingFields" model="Model" />
+                </div>
+                <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Teacher.AssignOk"]</button></div>
+            </form>
+        </dialog>
+
+        <dialog id="assign-replace" class="o-modal" aria-labelledby="assign-replace-t">
+            <form method="post" action="@save" data-o-async data-o-placement data-o-success="@L["School.Teacher.AssignmentSaved"].Value">
+                @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />
+                <input type="hidden" name="AssignmentId" data-o-field="aid" /><input type="hidden" name="Version" data-o-field="aversion" />
+                <div class="o-modal-h"><div class="o-grow"><h2 id="assign-replace-t">@L["School.Teacher.ReplaceTitle"]</h2><span class="o-sub" data-o-bind="alabel"></span></div><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+                <div class="o-modal-b">
+                    <p class="o-modal-msg">@L["School.Teacher.ReplaceText"]</p>
+                    <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                    <partial name="_TeachingFields" model="Model" />
+                    <div class="o-field"><label class="o-label" for="replace-reason">@L["School.Teacher.ReplaceReason"]</label><input id="replace-reason" name="Reason" class="o-input" maxlength="500" required /></div>
+                </div>
+                <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Teacher.ReplaceOk"]</button></div>
+            </form>
+        </dialog>
+    }
+
+    <dialog id="assign-end" class="o-modal sm" aria-labelledby="assign-end-t">
+        <form method="post" action="@save" data-o-async data-o-success="@L["School.Teacher.AssignmentSaved"].Value">
+            @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" /><input type="hidden" name="Retire" value="true" />
+            <input type="hidden" name="AssignmentId" data-o-field="aid" /><input type="hidden" name="Version" data-o-field="aversion" />
+            <div class="o-modal-h"><div class="o-grow"><h2 id="assign-end-t">@L["School.Teacher.EndTitle"]</h2><span class="o-sub" data-o-bind="alabel"></span></div><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <p class="o-modal-msg">@L["School.Teacher.EndText"]</p>
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <div class="o-field"><label class="o-label" for="end-reason">@L["School.Teacher.EndReason"]</label><input id="end-reason" name="Reason" class="o-input" maxlength="500" required /></div>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn danger" type="submit">@L["School.Teacher.EndOk"]</button></div>
+        </form>
+    </dialog>
+}

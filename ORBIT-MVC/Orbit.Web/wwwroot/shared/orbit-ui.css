@@ -33,13 +33,13 @@
 .o-action.danger .o-i { color: var(--ds-danger); }
 
 /* ---- KPI card, attention card, readiness checklist, pipeline, bars ---- */
-.o-kpi { display: flex; align-items: center; gap: var(--ds-s-4); padding: var(--ds-s-4) var(--ds-s-5); }
+.o-card.o-kpi { display: flex; align-items: center; gap: var(--ds-s-4); padding: var(--ds-s-4) var(--ds-s-5); }
 .o-kpi .o-ico { width: 48px; height: 48px; }
 .o-kpi-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .o-kpi-v { color: var(--ds-primary); font: 600 var(--ds-fs-3xl) / 1.15 var(--ds-font-display); font-variant-numeric: tabular-nums; }
 .o-kpi-l { color: var(--ds-ink); font-size: var(--ds-fs-sm); }
 .o-kpi-d { color: var(--ds-muted); font-size: var(--ds-fs-xs); }
-a.o-kpi, a.o-kpi:hover { text-decoration: none; }
+a.o-card.o-kpi, a.o-card.o-kpi:hover { text-decoration: none; }
 .o-attn { border-color: color-mix(in srgb, var(--ds-warning) 45%, var(--ds-border)); background: color-mix(in srgb, var(--ds-warning-soft) 45%, var(--ds-surface)); }
 .o-todo { display: flex; align-items: center; gap: var(--ds-s-3); padding: 10px var(--ds-s-3); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface); font-size: var(--ds-fs-sm); }
 .o-todo .o-tick { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border: 2px solid var(--ds-border-strong); border-radius: 50%; }
@@ -146,3 +146,32 @@ html[dir="rtl"] dialog.o-drawer[open] { animation-name: o-drawer-in-rtl; }
   dialog.o-modal[open], dialog.o-drawer[open], .o-toast { animation: none; }
   .o-fold > summary .o-chev { transition: none; }
 }
+
+/* ---- School identity mark, figures and small helpers ---- */
+.o-logo { position: relative; display: inline-grid; place-items: center; flex: none; box-sizing: border-box; width: 56px; height: 56px; overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); font: 600 var(--ds-fs-2xl) / 1 var(--ds-font-display); }
+.o-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--ds-surface); }
+.o-big { font: 600 var(--ds-fs-2xl) / 1.1 var(--ds-font-display); }
+.o-ok { color: var(--ds-success); }
+.o-warn { color: var(--ds-warning); }
+.o-top { margin-block-start: var(--ds-s-4); }
+.o-tt-total { flex-wrap: wrap; gap: var(--ds-s-5); margin-block-end: var(--ds-s-4); }
+.o-grade-name { min-width: 92px; }
+.o-progress-lg { height: 10px; }
+.o-kpi-of { font-size: var(--ds-fs-lg); font-weight: 400; }
+.o-select-auto { width: auto; min-width: 200px; height: 40px; }
+
+/* ---- Link tabs (section navigation inside a workspace area) ---- */
+a.o-tab { display: inline-block; text-decoration: none; }
+.o-tab[aria-current="page"] { color: var(--ds-primary); border-block-end-color: var(--ds-primary); }
+.o-tabs.nav { margin-block-end: var(--ds-s-2); }
+.o-sub { color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.o-struct { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
+.o-secchip { display: inline-flex; align-items: center; gap: var(--ds-s-2); padding: 4px 4px 4px var(--ds-s-3); padding-inline: var(--ds-s-3) 4px; border: 1px solid var(--ds-border); border-radius: var(--ds-r-full); background: var(--ds-surface-2); color: var(--ds-ink); font-size: var(--ds-fs-sm); }
+.o-secchip.archived { opacity: .7; }
+.o-secchip .o-xs { color: var(--ds-muted); }
+.o-page h1.o-h1-sm { font-size: var(--ds-fs-xl); }
+.o-logo.o-logo-sm { width: 40px; height: 40px; font-size: var(--ds-fs-lg); border-radius: var(--ds-r-md); }
+.o-def-stats { grid-template-columns: 1fr auto; }
+.o-def-stats dd { text-align: end; }
+.o-grade-row { gap: var(--ds-s-2); }
+.o-years-foot { margin-block-start: auto; }

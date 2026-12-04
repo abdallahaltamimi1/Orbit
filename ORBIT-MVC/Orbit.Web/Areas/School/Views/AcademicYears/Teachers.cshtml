@@ -1,32 +1,62 @@
 @model Orbit.Web.Areas.School.Models.AcademicYears.TeacherList
 @{
-    Layout = "~/Views/Account/_AccountLayout.cshtml";
-    ViewData["Title"] = "المعلمون";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Teachers.Title"].Value;
     var years = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
     var teachers = $"{years}/{Model.Year.Id}/teachers";
+    var editable = Model.Year.Status != "Archived";
+    var head = ("teachers", Model.Year, L["School.Teachers.Title"].Value);
 }
-<h1>المعلمون · @Model.Year.Name</h1>
-<p><a href="@years">السنوات الدراسية</a> · <a href="@teachers/invitations">دعوات ربط المعلمين</a></p>
-<form action="@teachers" method="get">
-    <label>بحث <input type="search" name="search" maxlength="160" value="@Model.Search" /></label>
-    <button type="submit">عرض</button>
-</form>
-@if (Model.Year.Status != "Archived")
-{
-    <form action="@teachers/issue" method="post">
-        @Html.AntiForgeryToken()
-        <h2>إصدار حساب معلم</h2>
-        <label>اسم المعلم <input name="Name" maxlength="160" required /></label>
-        <label>البريد المدرسي <input name="Email" type="email" maxlength="256" required /></label>
-        <label><input name="Confirmed" type="checkbox" value="true" required /> تأكيد إصدار الحساب</label>
-        <button type="submit">إصدار الحساب</button>
+<partial name="_YearHead" model="head" />
+
+<div class="o-toolbar">
+    <form method="get" action="@teachers" class="o-toolbar o-grow" role="search">
+        <div class="o-search"><label class="o-sr-only" for="te-search">@L["School.Teachers.SearchLabel"]</label>@OrbitIcons.Svg("search", "sm")<input id="te-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="160" placeholder="@L["School.Teachers.SearchLabel"]" /></div>
+        <button class="o-btn secondary" type="submit">@L["School.Common.Show"]</button>
     </form>
-}
-else { <p>السنة مؤرشفة وللقراءة فقط.</p> }
-@if (Model.Teachers.Count == 0) { <p>لا يوجد معلمون في سجل المدرسة.</p> }
-<ul>
-@foreach (var teacher in Model.Teachers)
+    <div class="o-end">
+        <a class="o-btn secondary" href="@teachers/invitations">@L["School.Teachers.Invitations"]</a>
+        @if (editable) { <button class="o-btn" type="button" data-o-open="#teacher-issue">@OrbitIcons.Svg("plus", "sm")@L["School.Teachers.Issue"]</button> }
+    </div>
+</div>
+@if (!editable) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Common.ReadOnlyYear"]</span></div> }
+
+@if (Model.Teachers.Count == 0)
 {
-    <li><a href="@teachers/@teacher.Id">@teacher.Name</a> · @(teacher.Status != "Active" ? "غير نشط" : teacher.PendingFirstLogin ? "بانتظار أول دخول" : "نشط")</li>
+    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("users")</span><h3>@L["School.Teachers.Empty"]</h3><p>@L["School.Teachers.EmptyText"]</p></div></div>
 }
-</ul>
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <thead><tr><th>@L["School.Common.Name"]</th><th>@L["School.Common.Status"]</th><th class="actions"><span class="o-sr-only">@L["School.Common.Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var teacher in Model.Teachers)
+                {
+                    <tr>
+                        <td><span class="o-row"><span class="o-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(teacher.Name) ? "?" : teacher.Name.Trim()[..1])</span><b><bdi>@teacher.Name</bdi></b></span></td>
+                        <td>@if (teacher.Status != "Active") { <span class="o-badge">@L["School.Teachers.StatusInactive"]</span> } else if (teacher.PendingFirstLogin) { <span class="o-badge warning dot">@L["School.Teachers.StatusPending"]</span> } else { <span class="o-badge success dot">@L["School.Teachers.StatusActive"]</span> }</td>
+                        <td class="actions"><a class="o-btn soft sm" href="@teachers/@teacher.Id">@L["School.Teachers.Manage"]</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (editable)
+{
+    <dialog id="teacher-issue" class="o-modal" aria-labelledby="teacher-issue-t">
+        <form method="post" action="@teachers/issue" data-o-async>
+            @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />
+            <div class="o-modal-h"><h2 id="teacher-issue-t">@L["School.Teachers.IssueTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <p class="o-modal-msg">@L["School.Teachers.IssueText"]</p>
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <div class="o-field"><label class="o-label" for="tissue-name">@L["School.Teachers.TeacherName"]</label><input id="tissue-name" name="Name" class="o-input" maxlength="160" required /></div>
+                <div class="o-field"><label class="o-label" for="tissue-email">@L["School.Teachers.SchoolEmail"]</label><input id="tissue-email" name="Email" type="email" class="o-input" maxlength="256" required dir="ltr" /></div>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Teachers.IssueOk"]</button></div>
+        </form>
+    </dialog>
+}

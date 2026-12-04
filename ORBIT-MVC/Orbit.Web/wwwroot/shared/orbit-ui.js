@@ -360,7 +360,22 @@
     if (el instanceof HTMLElement && el.hasAttribute("data-o-autosubmit")) el.closest("form")?.requestSubmit();
   });
 
+  // Optional images (for example a school logo) disappear when they fail to load, leaving the text fallback behind them.
+  doc.addEventListener("error", (event) => { if (event.target instanceof HTMLImageElement && event.target.hasAttribute("data-o-hide-on-error")) event.target.remove(); }, true);
+
+  /* Dependent selects: <form data-o-placement> with select[name=GradeId] and select[name=SectionId] whose options carry data-grade. */
+  function filterPlacement(form) {
+    const grade = form.elements.GradeId, section = form.elements.SectionId;
+    if (!grade || !section) return;
+    for (const option of section.options) if (option.value) option.hidden = option.disabled = option.dataset.grade !== grade.value;
+    if (section.selectedOptions[0]?.disabled) section.value = "";
+  }
+  doc.addEventListener("change", (event) => { const form = event.target.closest?.("form[data-o-placement]"); if (form && event.target.name === "GradeId") filterPlacement(form); });
+  doc.addEventListener("orbit:open", (event) => event.target.querySelectorAll?.("form[data-o-placement]").forEach(filterPlacement));
+
   function init() {
+    doc.querySelectorAll("form[data-o-placement]").forEach(filterPlacement);
+    doc.querySelectorAll("img[data-o-hide-on-error]").forEach((img) => { if (img.complete && img.naturalWidth === 0) img.remove(); });
     showFlash();
     doc.querySelectorAll("dialog[data-o-open-on-load]").forEach((dialog) => { if (!dialog.open) dialog.showModal(); });
     const wanted = new URLSearchParams(location.search).get("dialog");

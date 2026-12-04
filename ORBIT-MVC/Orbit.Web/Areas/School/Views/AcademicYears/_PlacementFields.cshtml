@@ -1,19 +1,13 @@
 @model IReadOnlyList<Orbit.Web.Areas.School.Models.AcademicYears.PlacementTarget>
-<label>الصف
-    <select name="GradeId" required>
-        <option value="">اختر الصف</option>
-        @foreach (var grade in Model.DistinctBy(item => item.GradeId))
-        {
-            <option value="@grade.GradeId">@grade.GradeName</option>
-        }
-    </select>
-</label>
-<label>الشعبة
-    <select name="SectionId" required>
-        <option value="">اختر الشعبة</option>
-        @foreach (var target in Model)
-        {
-            <option value="@target.Id" data-grade="@target.GradeId">@target.GradeName · @target.SectionName</option>
-        }
-    </select>
-</label>
+<div class="o-formgrid">
+    <label class="o-field"><span class="o-label">@L["School.Roster.Grade"]</span>
+        <select name="GradeId" class="o-select" required>
+            <option value="">@L["School.Roster.PickGrade"]</option>
+            @foreach (var grade in Model.DistinctBy(item => item.GradeId)) { <option value="@grade.GradeId">@grade.GradeName</option> }
+        </select></label>
+    <label class="o-field"><span class="o-label">@L["School.Roster.Section"]</span>
+        <select name="SectionId" class="o-select" required>
+            <option value="">@L["School.Roster.PickSection"]</option>
+            @foreach (var target in Model) { <option value="@target.Id" data-grade="@target.GradeId">@target.GradeName · @target.SectionName</option> }
+        </select></label>
+</div>

@@ -1,73 +1,48 @@
+@* "My schools": the schools the caller manages with their real counts (AccountController.SchoolDashboard). *@
 @model Orbit.Web.Controllers.AccountController.AccountSummary
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
 @using Orbit.Web.Resources
-@inject IHtmlLocalizer<WorkspaceResource> L
+@using Orbit.Web.Models
+@inject IHtmlLocalizer<SchoolPagesResource> L
+@inject IStringLocalizer<SharedResource> S
 @{
-    Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
-    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
-    ViewData["AssetBase"] = "/school-dashboard/school-dashboard.html";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.List.Title"].Value;
     var stats = ViewData["SchoolStats"] as Dictionary<Guid, Orbit.Web.Controllers.AccountController.SchoolStats> ?? [];
-    string Svg(string inner) => "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + inner + "</svg>";
 }
-@section Head {
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ORBIT · @L["School.Dashboard.Title"]</title>
-    <script src="/shared/public-appearance.js"></script>
-    <link rel="stylesheet" href="/shared/tokens.css" />
-    <link rel="stylesheet" href="/shared/recruitment.css" />
-    <link rel="stylesheet" href="/shared/workspace-pages.css" />
-}
-<div id="orbit-page" class="orbit-content" data-orbit-page="school-dashboard">
-    <main class="wrap">
-        <div class="wp-page">
-            <section class="wp-hero" aria-labelledby="school-hero">
-                <span class="wp-hero-eyebrow">@L["School.Dashboard.Eyebrow"]</span>
-                <h1 id="school-hero">@L["School.Dashboard.Title"]</h1>
-                <p>@L["School.Dashboard.HeroText"] <bdi>@Model.DisplayName</bdi></p>
-            </section>
+<div class="o-pagehead o-canvas-text">
+    <div><span class="o-eyebrow">@L["School.Home.Eyebrow"]</span><h1>@L["School.List.Title"]</h1><p class="o-lead">@L["School.List.Subtitle"]</p></div>
+</div>
 
-            @if (Model.Schools.Count == 0)
+@if (Model.Schools.Count == 0)
+{
+    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("school")</span><h3>@L["School.List.Empty"]</h3><p>@L["School.List.EmptyText"]</p></div></div>
+}
+<div class="o-gridcards o-schools">
+    @foreach (var school in Model.Schools)
+    {
+        var open = school.Status == "Approved" && school.MembershipStatus == "Active";
+        var s = stats.GetValueOrDefault(school.Id);
+        <article class="o-card o-stack" aria-labelledby="school-@school.Id">
+            <div class="o-card-h">
+                <span class="o-row"><span class="o-logo o-logo-sm" aria-hidden="true">@(string.IsNullOrWhiteSpace(school.Name) ? "S" : school.Name.Trim()[..1])</span><h2 id="school-@school.Id"><bdi>@school.Name</bdi></h2></span>
+                <span class="o-badge @(open ? "success dot" : "warning dot")">@(open ? L["School.Common.ActiveM"] : school.Status)</span>
+            </div>
+            @if (!open)
             {
-                <p class="wp-empty">@L["School.Dashboard.NoSchools"]</p>
+                <div class="o-alert @(school.Status == "Pending" ? "info" : "warning")">@OrbitIcons.Svg(school.Status == "Pending" ? "info" : "alert", "sm")<span>@L[school.Status == "Pending" ? "School.List.Pending" : "School.List.NoAccess"]</span></div>
             }
-            @foreach (var school in Model.Schools)
+            else
             {
-                var open = school.Status == "Approved" && school.MembershipStatus == "Active";
-                <section class="wp-panel" aria-labelledby="school-@school.Id">
-                    <div class="wp-section-head">
-                        <h2 id="school-@school.Id">@school.Name</h2>
-                        @if (open) { <a href="/school-management/school-management.html?schoolId=@school.Id">@L["School.Dashboard.Manage"]</a> }
-                    </div>
-                    @if (!open)
-                    {
-                        <p class="wp-empty">@L[school.Status == "Pending" ? "School.Dashboard.Pending" : "School.Dashboard.NoAccess"]</p>
-                    }
-                    else
-                    {
-                        var s = stats.GetValueOrDefault(school.Id);
-                        <div class="wp-stats">
-                            <a class="wp-stat" href="/schools/@school.Id/opportunities"><span class="wp-stat-icon">@Html.Raw(Svg("<rect x='3' y='7' width='18' height='14' rx='3'/><path d='M9 7V3h6v4M3 13h18'/>"))</span><span><strong>@(s?.Openings ?? 0)</strong><small>@L["School.Dashboard.Openings"]</small></span></a>
-                            <a class="wp-stat" href="/schools/@school.Id/opportunities"><span class="wp-stat-icon">@Html.Raw(Svg("<circle cx='12' cy='8' r='4'/><path d='M4 21v-3a8 8 0 0 1 16 0v3'/>"))</span><span><strong>@(s?.PendingApplications ?? 0)</strong><small>@L["School.Dashboard.PendingApplications"]</small></span></a>
-                            <a class="wp-stat" href="/meetings?schoolId=@school.Id"><span class="wp-stat-icon">@Html.Raw(Svg("<rect x='3' y='5' width='14' height='14' rx='3'/><path d='m17 10 4-3v10l-4-3'/>"))</span><span><strong>@(s?.UpcomingInterviews ?? 0)</strong><small>@L["School.Dashboard.Interviews"]</small></span></a>
-                            <a class="wp-stat" href="/schools/@school.Id/academic-years"><span class="wp-stat-icon">@Html.Raw(Svg("<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87'/><circle cx='9' cy='7' r='4'/>"))</span><span><strong>@(s?.Teachers ?? 0) / @(s?.Students ?? 0)</strong><small>@L["School.Dashboard.TeachersStudents"]</small></span></a>
-                        </div>
-                        <nav class="wp-tabs" aria-label="@L["School.Dashboard.Recruitment"]">
-                            <a href="/schools/@school.Id/opportunities">@L["Nav.JobOpportunities"]</a>
-                            <a href="/teacher-directory/teacher-directory.html?schoolId=@school.Id">@L["Nav.TeacherDiscovery"]</a>
-                            <a href="/meetings?schoolId=@school.Id">@L["Nav.Interviews"]</a>
-                        </nav>
-                        <div class="wp-grid">
-                            <a class="wp-card" href="/schools/@school.Id/academic-years"><h3>@L["Nav.AcademicYears"]</h3><p>@L["School.Dashboard.YearsText"]</p></a>
-                            <a class="wp-card" href="/schools/@school.Id/subjects"><h3>@L["Nav.Subjects"]</h3><p>@L["School.Dashboard.SubjectsText"]</p></a>
-                            <a class="wp-card" href="/schools/@school.Id/exam-grades"><h3>@L["Nav.ExamsGrades"]</h3><p>@L["School.Dashboard.ExamsText"]</p></a>
-                            <a class="wp-card" href="/schools/@school.Id/academic-monitoring"><h3>@L["Nav.Monitoring"]</h3><p>@L["School.Dashboard.MonitoringText"]</p></a>
-                            <a class="wp-card" href="/schools/@school.Id/promotions"><h3>@L["Nav.Promotions"]</h3><p>@L["School.Dashboard.PromotionsText"]</p></a>
-                            <a class="wp-card" href="/school-channels?schoolId=@school.Id"><h3>@L["Nav.SchoolChannels"]</h3><p>@L["School.Dashboard.ChannelsText"]</p></a>
-                        </div>
-                    }
-                </section>
+                <dl class="o-def o-def-stats">
+                    <dt>@L["School.List.People"]</dt><dd class="o-num"><b>@(s?.Teachers ?? 0)</b> / <b>@(s?.Students ?? 0)</b></dd>
+                    <dt>@L["School.List.Openings"]</dt><dd class="o-num"><b>@(s?.Openings ?? 0)</b></dd>
+                    <dt>@L["School.List.PendingApplications"]</dt><dd class="o-num"><b>@(s?.PendingApplications ?? 0)</b></dd>
+                    <dt>@L["School.List.Interviews"]</dt><dd class="o-num"><b>@(s?.UpcomingInterviews ?? 0)</b></dd>
+                </dl>
+                <a class="o-btn" href="/school-management/school-management.html?schoolId=@school.Id">@L["School.List.Manage"]</a>
             }
-        </div>
-    </main>
+        </article>
+    }
 </div>

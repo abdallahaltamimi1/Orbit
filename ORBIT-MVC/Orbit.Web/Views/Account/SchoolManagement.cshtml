@@ -1,43 +1,186 @@
+@* School home: real counts for the school the caller manages (AccountController.SchoolHome); creating a year opens a modal. *@
 @model IReadOnlyList<Orbit.Web.Controllers.AccountController.SchoolLink>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@using Orbit.Web.Models
+@inject IHtmlLocalizer<SchoolPagesResource> L
+@inject IStringLocalizer<SharedResource> S
 @{
-    Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
-    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
-    ViewData["BodyAttributes"] = " data-orbit-role=\"school\"";
-    ViewData["AssetBase"] = "/school-management/school-management.html";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = S["Nav.AcademicDashboard"].Value;
+    var home = ViewData["Home"] as Orbit.Web.Controllers.AccountController.SchoolHome;
 }
-@section Head {
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ORBIT · إدارة المدرسة</title>
-    <script src="/shared/public-appearance.js"></script>
-    <link rel="stylesheet" href="/shared/tokens.css" />
-    <link rel="stylesheet" href="/shared/recruitment.css" />
-    <link rel="stylesheet" href="/shared/role-themes.css" />
+@if (home is null)
+{
+    <div class="o-state"><span class="o-ico">@OrbitIcons.Svg("school")</span><h3>@S["Nav.AcademicDashboard"]</h3><p>@L["School.Home.NoSchools"]</p></div>
+    return;
 }
-<div id="orbit-page" class="orbit-content" data-orbit-page="school-management">
-    <header class="bar"><a class="logo" href="/">◉ ORBIT</a><nav><a href="/school-dashboard/school-dashboard.html">لوحة المدرسة</a></nav></header>
-    <main class="wrap">
-        <h1>إدارة المدرسة</h1>
-        @if (Model.Count == 0)
+@{
+    var school = home.School;
+    var totalSections = home.Timetables.Sum(row => row.Sections);
+    var unpublished = Math.Max(0, totalSections - home.PublishedSections);
+    var root = $"/schools/{school.Id}";
+    var yearRoot = home.Year is null ? $"{root}/academic-years" : $"{root}/academic-years/{home.Year.Id}";
+    var initial = string.IsNullOrWhiteSpace(school.Name) ? "S" : school.Name.Trim()[..1];
+    var readyYear = home.Year is not null;
+    var readySections = home.Sections > 0;
+    var readyTeachers = home.Teachers > 0 && home.TeachersWithoutAssignments == 0;
+    var readyTimetables = totalSections > 0 && unpublished == 0;
+    var readyCount = new[] { readyYear, readySections, readyTeachers, readyTimetables }.Count(done => done);
+    var needsAttention = unpublished > 0 || home.TeachersWithoutAssignments > 0 || home.NewApplications > 0 || home.UpcomingInterviews > 0;
+}
+
+<div class="o-pagehead o-canvas-text">
+    <div class="o-row">
+        <span class="o-logo" aria-hidden="true">@initial@if (home.HasLogo) { <img src="/schools/@school.Id/logo" alt="" data-o-hide-on-error /> }</span>
+        <div><span class="o-eyebrow">@L["School.Home.Eyebrow"]</span><h1><bdi>@school.Name</bdi></h1></div>
+    </div>
+    <div class="o-row wrap">
+        @if (Model.Count > 1)
         {
-            <p>لا توجد مدارس معتمدة متاحة لإدارتها.</p>
+            <form method="get" action="/school-management/school-management.html" class="o-row">
+                <label class="o-sr-only" for="school-switch">@L["School.Home.SwitchSchool"]</label>
+                <select id="school-switch" name="schoolId" class="o-select o-select-auto" data-o-autosubmit>
+                    @foreach (var option in Model) { <option value="@option.Id" selected="@(option.Id == school.Id)">@option.Name</option> }
+                </select>
+            </form>
         }
-        <div class="grid">
-            @foreach (var school in Model)
-            {
-                <section class="card">
-                    <h2>@school.Name</h2>
-                    <p><a class="btn" href="/schools/@school.Id/academic-years">السنوات الدراسية</a></p>
-                    <p><a class="btn soft" href="/schools/@school.Id/exam-grades">الامتحانات والدرجات</a></p>
-                    <p><a class="btn soft" href="/schools/@school.Id/subjects">المواد المعتمدة</a></p>
-                    <p><a class="btn soft" href="/school-channels?schoolId=@school.Id">القنوات التعليمية</a></p>
-                    <p><a class="btn soft" href="/schools/@school.Id/academic-monitoring">المتابعة الأكاديمية</a></p>
-                    <p><a class="btn soft" href="/schools/@school.Id/promotions">ترفيع الطلبة والتخرّج</a></p>
-                    <p><a class="btn soft" href="/schools/@school.Id/opportunities">فرص التدريس</a></p>
-                    <p><a class="btn soft" href="/meetings?schoolId=@school.Id">مقابلات التوظيف</a></p>
-                    <p><a class="btn soft" href="/teacher-directory/teacher-directory.html?schoolId=@school.Id">بحث المعلمين</a></p>
-                </section>
-            }
-        </div>
-    </main>
+        <span class="o-badge @(readyYear ? "brand" : "warning")">@(readyYear ? L["School.Home.ActiveYear", home.Year!.Name] : L["School.Home.NoYear"])</span>
+    </div>
 </div>
+
+<section class="o-grid" aria-label="@L["School.Home.Eyebrow"]">
+    <a class="o-card o-kpi o-c-3" href="@yearRoot/roster"><span class="o-ico">@OrbitIcons.Svg("grad", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@home.Students</span><span class="o-kpi-l">@L["School.Home.Students"]</span><span class="o-kpi-d">@L["School.Home.StudentsHint"]</span></span></a>
+    <a class="o-card o-kpi o-c-3" href="@yearRoot/teachers"><span class="o-ico">@OrbitIcons.Svg("users", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@home.Teachers</span><span class="o-kpi-l">@L["School.Home.Teachers"]</span><span class="o-kpi-d">@(home.TeachersWithoutAssignments > 0 ? L["School.Home.TeachersHint", home.TeachersWithoutAssignments] : L["School.Home.TeachersAllAssigned"])</span></span></a>
+    <a class="o-card o-kpi o-c-3" href="@yearRoot/sections"><span class="o-ico">@OrbitIcons.Svg("layers", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@home.Sections</span><span class="o-kpi-l">@L["School.Home.Sections"]</span><span class="o-kpi-d">@L["School.Home.SectionsHint", home.Grades]</span></span></a>
+    <a class="o-card o-kpi o-c-3" href="@yearRoot/timetables"><span class="o-ico">@OrbitIcons.Svg("clock", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@home.PublishedSections<span class="o-muted o-kpi-of"> / @totalSections</span></span><span class="o-kpi-l">@L["School.Home.Timetables"]</span><span class="o-kpi-d">@(unpublished > 0 ? L["School.Home.TimetablesHint", unpublished] : L["School.Home.TimetablesDone"])</span></span></a>
+
+    <div class="o-c-8 o-stack-lg">
+        <section class="o-card@(needsAttention ? " o-attn" : "")" aria-labelledby="attn-h">
+            <div class="o-card-h"><h2 id="attn-h" class="o-row">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Home.Attention"]</span></h2></div>
+            @if (!needsAttention)
+            {
+                <p class="o-muted o-small">@L["School.Home.AllClear"]</p>
+            }
+            else
+            {
+                <ul class="o-list o-small">
+                    @if (unpublished > 0)
+                    {
+                        <li><span class="o-badge warning dot">@L["School.Home.TagTimetable"]</span><span class="o-grow">@L["School.Home.MsgTimetable", unpublished]</span><a class="o-btn soft sm" href="@yearRoot/timetables">@L["School.Home.Open"]</a></li>
+                    }
+                    @if (home.TeachersWithoutAssignments > 0)
+                    {
+                        <li><span class="o-badge warning dot">@L["School.Home.TagTeachers"]</span><span class="o-grow">@L["School.Home.MsgTeachers", home.TeachersWithoutAssignments]</span><a class="o-btn soft sm" href="@yearRoot/teachers">@L["School.Home.Assign"]</a></li>
+                    }
+                    @if (home.NewApplications > 0)
+                    {
+                        <li><span class="o-badge info dot">@L["School.Home.TagHiring"]</span><span class="o-grow">@L["School.Home.MsgApplications", home.NewApplications]</span><a class="o-btn soft sm" href="@root/opportunities">@L["School.Home.Review"]</a></li>
+                    }
+                    @if (home.UpcomingInterviews > 0)
+                    {
+                        <li><span class="o-badge info dot">@L["School.Home.TagHiring"]</span><span class="o-grow">@L["School.Home.MsgInterviews", home.UpcomingInterviews]</span><a class="o-btn soft sm" href="/meetings?schoolId=@school.Id">@L["School.Home.Open"]</a></li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="o-card" aria-labelledby="tt-h">
+            <div class="o-card-h"><h2 id="tt-h">@L["School.Home.TimetablesTitle"]</h2><a class="o-link o-small" href="@yearRoot/timetables">@L["School.Home.Open"]</a></div>
+            @if (home.Timetables.Count == 0)
+            {
+                <div class="o-state"><p>@L["School.Home.NoSections"]</p><a class="o-btn secondary sm" href="@yearRoot/sections">@L["School.Home.CreateSections"]</a></div>
+            }
+            else
+            {
+                <div class="o-row o-tt-total">
+                    <div><span class="o-num o-big o-ok">@home.PublishedSections</span> <span class="o-small o-muted">@L["School.Home.Published"]</span></div>
+                    <div><span class="o-num o-big o-warn">@unpublished</span> <span class="o-small o-muted">@L["School.Home.Unpublished"]</span></div>
+                    <div class="o-grow"><div class="o-progress o-progress-lg" role="img" aria-label="@L["School.Home.GradeProgress", home.PublishedSections, totalSections]"><i style="width:@(totalSections == 0 ? 0 : home.PublishedSections * 100 / totalSections)%"></i></div></div>
+                </div>
+                <ul class="o-list o-small">
+                    @foreach (var grade in home.Timetables)
+                    {
+                        <li><b class="o-grade-name">@grade.GradeName</b><div class="o-grow"><div class="o-progress"><i style="width:@(grade.Sections == 0 ? 0 : grade.Published * 100 / grade.Sections)%"></i></div></div><span class="o-badge @(grade.Published == grade.Sections ? "success" : "warning")">@L["School.Home.GradeProgress", grade.Published, grade.Sections]</span></li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+
+    <div class="o-c-4 o-stack-lg">
+        <section class="o-card" aria-labelledby="qa-h">
+            <div class="o-card-h"><h2 id="qa-h">@L["School.Home.QuickActions"]</h2></div>
+            <div class="o-chipbar">
+                <a class="o-action" href="@root/academic-years" data-o-open="#year-dialog">@OrbitIcons.Svg("plus", "sm")@L["School.Home.ActionYear"]</a>
+                <a class="o-action" href="@yearRoot/roster">@OrbitIcons.Svg("grad", "sm")@L["School.Home.ActionStudents"]</a>
+                <a class="o-action" href="@yearRoot/teachers">@OrbitIcons.Svg("users", "sm")@L["School.Home.ActionTeachers"]</a>
+                <a class="o-action" href="@yearRoot/timetables">@OrbitIcons.Svg("clock", "sm")@L["School.Home.ActionTimetables"]</a>
+                <a class="o-action" href="@root/opportunities">@OrbitIcons.Svg("briefcase", "sm")@L["School.Home.ActionVacancy"]</a>
+                <a class="o-action" href="/meetings?schoolId=@school.Id">@OrbitIcons.Svg("video", "sm")@L["School.Home.ActionInterviews"]</a>
+            </div>
+        </section>
+        <details class="o-fold" open>
+            <summary>@OrbitIcons.Svg("check", "sm")<span>@L["School.Home.Readiness"]</span><span class="o-badge @(readyCount == 4 ? "success" : "warning")">@readyCount / 4</span><span class="o-chev">@OrbitIcons.Svg("down", "sm")</span></summary>
+            <div class="o-fold-b">
+                <div class="o-todo@(readyYear ? " done" : "")"><span class="o-tick">@if (readyYear) { @OrbitIcons.Svg("check") }</span><span class="o-grow">@L["School.Home.ReadyYear"]</span></div>
+                <div class="o-todo@(readySections ? " done" : "")"><span class="o-tick">@if (readySections) { @OrbitIcons.Svg("check") }</span><span class="o-grow">@L["School.Home.ReadySections", home.Grades, home.Sections]</span></div>
+                <div class="o-todo@(readyTeachers ? " done" : "")"><span class="o-tick">@if (readyTeachers) { @OrbitIcons.Svg("check") }</span><span class="o-grow">@L["School.Home.ReadyTeachers"]</span></div>
+                <div class="o-todo@(readyTimetables ? " done" : "")"><span class="o-tick">@if (readyTimetables) { @OrbitIcons.Svg("check") }</span><span class="o-grow">@(unpublished > 0 ? L["School.Home.ReadyTimetablesLeft", unpublished] : L["School.Home.ReadyTimetables"])</span></div>
+            </div>
+        </details>
+    </div>
+
+    <section class="o-card o-c-12" aria-labelledby="rec-h">
+        <div class="o-card-h"><h2 id="rec-h">@L["School.Home.Recruitment"]</h2><a class="o-link o-small" href="@root/opportunities">@L["School.Home.ManageVacancies"]</a></div>
+        <div class="o-pipe">
+            <div><b>@home.NewApplications</b><span>@L["School.Home.PipeNew"]</span></div>
+            <div><b>@home.Shortlisted</b><span>@L["School.Home.PipeShortlisted"]</span></div>
+            <div><b>@home.UpcomingInterviews</b><span>@L["School.Home.PipeInterview"]</span></div>
+            <div><b>@home.Vacancies.Count</b><span>@L["School.Home.OpenVacancies"]</span></div>
+        </div>
+        @if (home.Vacancies.Count == 0)
+        {
+            <p class="o-muted o-small o-top">@L["School.Home.NoVacancies"]</p>
+        }
+        else
+        {
+            <ul class="o-list o-small o-top">
+                @foreach (var vacancy in home.Vacancies)
+                {
+                    <li><div class="o-grow"><b>@vacancy.Title</b><div class="o-xs o-muted">@L["School.Home.Applicants", vacancy.Applicants]</div></div><a class="o-btn soft sm" href="@root/opportunities/@vacancy.Id">@L["School.Home.Open"]</a></li>
+                }
+            </ul>
+        }
+    </section>
+</section>
+
+<section aria-labelledby="explore-h" class="o-stack">
+    <h2 id="explore-h" class="o-canvas-text">@L["School.Home.Explore"]</h2>
+    <div class="o-gridcards">
+        <a class="o-card tight o-link-card" href="@root/academic-years"><span class="o-ico">@OrbitIcons.Svg("calendar")</span><div class="o-grow"><b>@L["School.Home.LinkYears"]</b><span>@L["School.Home.LinkYearsText"]</span></div></a>
+        <a class="o-card tight o-link-card" href="@root/subjects"><span class="o-ico">@OrbitIcons.Svg("book")</span><div class="o-grow"><b>@L["School.Home.LinkSubjects"]</b><span>@L["School.Home.LinkSubjectsText"]</span></div></a>
+        <a class="o-card tight o-link-card" href="@root/promotions"><span class="o-ico">@OrbitIcons.Svg("grad")</span><div class="o-grow"><b>@L["School.Home.LinkPromotions"]</b><span>@L["School.Home.LinkPromotionsText"]</span></div></a>
+        <a class="o-card tight o-link-card" href="/school-channels?schoolId=@school.Id"><span class="o-ico">@OrbitIcons.Svg("megaphone")</span><div class="o-grow"><b>@L["School.Home.LinkChannels"]</b><span>@L["School.Home.LinkChannelsText"]</span></div></a>
+        <a class="o-card tight o-link-card" href="@root/evaluations"><span class="o-ico">@OrbitIcons.Svg("shield")</span><div class="o-grow"><b>@L["School.Home.LinkEvaluations"]</b><span>@L["School.Home.LinkEvaluationsText"]</span></div></a>
+        <a class="o-card tight o-link-card" href="/teacher-directory/teacher-directory.html?schoolId=@school.Id"><span class="o-ico">@OrbitIcons.Svg("search")</span><div class="o-grow"><b>@L["School.Home.LinkDirectory"]</b><span>@L["School.Home.LinkDirectoryText"]</span></div></a>
+        <a class="o-card tight o-link-card" href="@root/subscription"><span class="o-ico">@OrbitIcons.Svg("card")</span><div class="o-grow"><b>@L["School.Home.LinkPlan"]</b><span>@L["School.Home.LinkPlanText"]</span></div></a>
+    </div>
+</section>
+
+<dialog id="year-dialog" class="o-modal" aria-labelledby="year-dialog-t">
+    <form method="post" action="@root/academic-years/save" data-o-async data-o-success="@L["School.Year.Added"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="year-dialog-t">@L["School.Year.NewTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <div class="o-field"><label class="o-label" for="year-name">@L["School.Year.Name"]</label><input id="year-name" name="Name" class="o-input" maxlength="100" required placeholder="@L["School.Year.NameHint"]" /></div>
+            <div class="o-formgrid">
+                <div class="o-field"><label class="o-label" for="year-start">@L["School.Year.Start"]</label><input id="year-start" name="StartDate" type="date" class="o-input" required /></div>
+                <div class="o-field"><label class="o-label" for="year-end">@L["School.Year.End"]</label><input id="year-end" name="EndDate" type="date" class="o-input" required /></div>
+            </div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Year.Add"]</button></div>
+    </form>
+</dialog>

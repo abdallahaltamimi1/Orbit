@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="School.Home.Eyebrow" xml:space="preserve"><value>مساحة المدرسة</value></data>
+  <data name="School.Home.ActiveYear" xml:space="preserve"><value>السنة النشطة: {0}</value></data>
+  <data name="School.Home.NoYear" xml:space="preserve"><value>لا توجد سنة دراسية نشطة</value></data>
+  <data name="School.Home.NoSchools" xml:space="preserve"><value>لا توجد مدارس معتمدة متاحة لإدارتها.</value></data>
+  <data name="School.Home.SwitchSchool" xml:space="preserve"><value>المدرسة</value></data>
+  <data name="School.Home.Students" xml:space="preserve"><value>طلاب</value></data>
+  <data name="School.Home.StudentsHint" xml:space="preserve"><value>مسجَّلون حاليًا</value></data>
+  <data name="School.Home.Teachers" xml:space="preserve"><value>معلمون</value></data>
+  <data name="School.Home.TeachersHint" xml:space="preserve"><value>دون تعيين: {0}</value></data>
+  <data name="School.Home.TeachersAllAssigned" xml:space="preserve"><value>جميعهم معيَّنون</value></data>
+  <data name="School.Home.Sections" xml:space="preserve"><value>شعب</value></data>
+  <data name="School.Home.SectionsHint" xml:space="preserve"><value>الصفوف: {0}</value></data>
+  <data name="School.Home.Timetables" xml:space="preserve"><value>جداول منشورة</value></data>
+  <data name="School.Home.TimetablesHint" xml:space="preserve"><value>غير منشورة: {0}</value></data>
+  <data name="School.Home.TimetablesDone" xml:space="preserve"><value>كل الجداول منشورة</value></data>
+  <data name="School.Home.Attention" xml:space="preserve"><value>يحتاج انتباهك</value></data>
+  <data name="School.Home.AllClear" xml:space="preserve"><value>كل شيء جاهز. لا شيء يحتاج انتباهك الآن.</value></data>
+  <data name="School.Home.TagTimetable" xml:space="preserve"><value>الجداول</value></data>
+  <data name="School.Home.TagTeachers" xml:space="preserve"><value>المعلمون</value></data>
+  <data name="School.Home.TagHiring" xml:space="preserve"><value>التوظيف</value></data>
+  <data name="School.Home.MsgTimetable" xml:space="preserve"><value>شعب بجدول غير منشور: {0}</value></data>
+  <data name="School.Home.MsgTeachers" xml:space="preserve"><value>معلمون بلا مواد أو شعب مُعيَّنة: {0}</value></data>
+  <data name="School.Home.MsgApplications" xml:space="preserve"><value>طلبات توظيف بانتظار المراجعة: {0}</value></data>
+  <data name="School.Home.MsgInterviews" xml:space="preserve"><value>مقابلات توظيف قادمة: {0}</value></data>
+  <data name="School.Home.Open" xml:space="preserve"><value>افتح</value></data>
+  <data name="School.Home.Assign" xml:space="preserve"><value>عيّن</value></data>
+  <data name="School.Home.Review" xml:space="preserve"><value>راجع</value></data>
+  <data name="School.Home.TimetablesTitle" xml:space="preserve"><value>الجداول الأسبوعية: منشورة وغير منشورة</value></data>
+  <data name="School.Home.Published" xml:space="preserve"><value>منشورة</value></data>
+  <data name="School.Home.Unpublished" xml:space="preserve"><value>غير منشورة</value></data>
+  <data name="School.Home.GradeProgress" xml:space="preserve"><value>{0} من {1} منشور</value></data>
+  <data name="School.Home.NoSections" xml:space="preserve"><value>لا توجد شعب في السنة النشطة بعد.</value></data>
+  <data name="School.Home.CreateSections" xml:space="preserve"><value>أنشئ الصفوف والشعب</value></data>
+  <data name="School.Home.QuickActions" xml:space="preserve"><value>إجراءات سريعة</value></data>
+  <data name="School.Home.ActionYear" xml:space="preserve"><value>سنة دراسية</value></data>
+  <data name="School.Home.ActionStudents" xml:space="preserve"><value>سجل الطلبة</value></data>
+  <data name="School.Home.ActionTeachers" xml:space="preserve"><value>تعيين المعلمين</value></data>
+  <data name="School.Home.ActionTimetables" xml:space="preserve"><value>الجداول</value></data>
+  <data name="School.Home.ActionVacancy" xml:space="preserve"><value>وظيفة</value></data>
+  <data name="School.Home.ActionInterviews" xml:space="preserve"><value>المقابلات</value></data>
+  <data name="School.Home.Readiness" xml:space="preserve"><value>جاهزية العام الدراسي</value></data>
+  <data name="School.Home.ReadyYear" xml:space="preserve"><value>سنة دراسية نشطة</value></data>
+  <data name="School.Home.ReadySections" xml:space="preserve"><value>الصفوف: {0} · الشعب: {1}</value></data>
+  <data name="School.Home.ReadyTeachers" xml:space="preserve"><value>تعيين المعلمين للمواد</value></data>
+  <data name="School.Home.ReadyTimetables" xml:space="preserve"><value>نشر الجداول</value></data>
+  <data name="School.Home.ReadyTimetablesLeft" xml:space="preserve"><value>جداول بانتظار النشر: {0}</value></data>
+  <data name="School.Home.Recruitment" xml:space="preserve"><value>التوظيف</value></data>
+  <data name="School.Home.PipeNew" xml:space="preserve"><value>جديدة</value></data>
+  <data name="School.Home.PipeShortlisted" xml:space="preserve"><value>قائمة مختصرة</value></data>
+  <data name="School.Home.PipeInterview" xml:space="preserve"><value>مقابلة</value></data>
+  <data name="School.Home.OpenVacancies" xml:space="preserve"><value>الوظائف المفتوحة</value></data>
+  <data name="School.Home.Applicants" xml:space="preserve"><value>المتقدمون: {0}</value></data>
+  <data name="School.Home.NoVacancies" xml:space="preserve"><value>لا توجد وظائف منشورة حاليًا.</value></data>
+  <data name="School.Home.ManageVacancies" xml:space="preserve"><value>إدارة الوظائف</value></data>
+  <data name="School.Home.Explore" xml:space="preserve"><value>أقسام المدرسة</value></data>
+  <data name="School.Home.LinkYears" xml:space="preserve"><value>السنوات الدراسية</value></data>
+  <data name="School.Home.LinkYearsText" xml:space="preserve"><value>الصفوف والشعب وسجل الطلبة والجداول.</value></data>
+  <data name="School.Home.LinkSubjects" xml:space="preserve"><value>المواد المعتمدة</value></data>
+  <data name="School.Home.LinkSubjectsText" xml:space="preserve"><value>مواد المدرسة من الكتالوج.</value></data>
+  <data name="School.Home.LinkPromotions" xml:space="preserve"><value>الترفيع والتخرّج</value></data>
+  <data name="School.Home.LinkPromotionsText" xml:space="preserve"><value>انقل الطلبة إلى الصف التالي.</value></data>
+  <data name="School.Home.LinkChannels" xml:space="preserve"><value>قنوات المدرسة</value></data>
+  <data name="School.Home.LinkChannelsText" xml:space="preserve"><value>قنوات التواصل التعليمي.</value></data>
+  <data name="School.Home.LinkEvaluations" xml:space="preserve"><value>تقييمات المدرسة</value></data>
+  <data name="School.Home.LinkEvaluationsText" xml:space="preserve"><value>تقييمات المعلمين والمدرسة.</value></data>
+  <data name="School.Home.LinkDirectory" xml:space="preserve"><value>اكتشاف المعلمين</value></data>
+  <data name="School.Home.LinkDirectoryText" xml:space="preserve"><value>معلمون وافقوا على الظهور للمدارس.</value></data>
+  <data name="School.Home.LinkPlan" xml:space="preserve"><value>الخطة والاشتراك</value></data>
+  <data name="School.Home.LinkPlanText" xml:space="preserve"><value>حدود الخطة والاستخدام الحالي.</value></data>
+  <data name="School.Year.NewTitle" xml:space="preserve"><value>سنة دراسية جديدة</value></data>
+  <data name="School.Year.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="School.Year.NameHint" xml:space="preserve"><value>مثال: 2026/2027</value></data>
+  <data name="School.Year.Start" xml:space="preserve"><value>تاريخ البداية</value></data>
+  <data name="School.Year.End" xml:space="preserve"><value>تاريخ النهاية</value></data>
+  <data name="School.Year.Add" xml:space="preserve"><value>إضافة السنة</value></data>
+  <data name="School.Year.Added" xml:space="preserve"><value>تمت إضافة السنة الدراسية.</value></data>
+  <data name="School.Common.Back" xml:space="preserve"><value>رجوع</value></data>
+  <data name="School.Common.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="School.Common.Add" xml:space="preserve"><value>إضافة</value></data>
+  <data name="School.Common.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="School.Common.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="School.Common.Archive" xml:space="preserve"><value>أرشفة</value></data>
+  <data name="School.Common.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="School.Common.Details" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="School.Common.Actions" xml:space="preserve"><value>إجراءات</value></data>
+  <data name="School.Common.MoreActions" xml:space="preserve"><value>مزيد من الإجراءات</value></data>
+  <data name="School.Common.Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="School.Common.Show" xml:space="preserve"><value>عرض</value></data>
+  <data name="School.Common.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="School.Common.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="School.Common.Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="School.Common.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="School.Common.Pages" xml:space="preserve"><value>التنقل بين الصفحات</value></data>
+  <data name="School.Common.Page" xml:space="preserve"><value>صفحة {0}</value></data>
+  <data name="School.Common.Active" xml:space="preserve"><value>نشطة</value></data>
+  <data name="School.Common.ActiveM" xml:space="preserve"><value>نشط</value></data>
+  <data name="School.Common.Archived" xml:space="preserve"><value>مؤرشفة</value></data>
+  <data name="School.Common.ArchivedM" xml:space="preserve"><value>مؤرشف</value></data>
+  <data name="School.Common.Upcoming" xml:space="preserve"><value>قادمة</value></data>
+  <data name="School.Common.Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="School.Common.ReadOnlyYear" xml:space="preserve"><value>هذه السنة مؤرشفة وللقراءة فقط.</value></data>
+  <data name="School.Common.Year" xml:space="preserve"><value>السنة الدراسية</value></data>
+  <data name="School.Common.AcademicYears" xml:space="preserve"><value>السنوات الدراسية</value></data>
+  <data name="School.Common.YearNav" xml:space="preserve"><value>أقسام السنة الدراسية</value></data>
+  <data name="School.Common.Dates" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="School.Years.Title" xml:space="preserve"><value>السنوات الدراسية</value></data>
+  <data name="School.Years.Subtitle" xml:space="preserve"><value>أنشئ سنة دراسية وفعّلها، ثم أدر صفوفها وشعبها وسجل الطلبة والمعلمين والجداول.</value></data>
+  <data name="School.Years.New" xml:space="preserve"><value>سنة جديدة</value></data>
+  <data name="School.Years.Empty" xml:space="preserve"><value>لا توجد سنوات دراسية بعد</value></data>
+  <data name="School.Years.EmptyText" xml:space="preserve"><value>أنشئ أول سنة دراسية لبدء إعداد المدرسة.</value></data>
+  <data name="School.Years.EditTitle" xml:space="preserve"><value>تعديل السنة الدراسية</value></data>
+  <data name="School.Years.ActiveNameLocked" xml:space="preserve"><value>اسم السنة النشطة غير قابل للتعديل.</value></data>
+  <data name="School.Years.ConfirmDates" xml:space="preserve"><value>تعديل السنة النشطة</value></data>
+  <data name="School.Years.Activate" xml:space="preserve"><value>تفعيل السنة</value></data>
+  <data name="School.Years.ActivateTitle" xml:space="preserve"><value>تفعيل السنة {0}؟</value></data>
+  <data name="School.Years.ActivateText" xml:space="preserve"><value>ستُؤرشف السنة النشطة الحالية وتصبح هذه السنة هي النشطة.</value></data>
+  <data name="School.Years.ActivateOk" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="School.Years.Saved" xml:space="preserve"><value>تم حفظ السنة الدراسية.</value></data>
+  <data name="School.Years.Activated" xml:space="preserve"><value>تم تفعيل السنة الدراسية.</value></data>
+  <data name="School.Years.Sections" xml:space="preserve"><value>الصفوف والشعب</value></data>
+  <data name="School.Years.Roster" xml:space="preserve"><value>سجل الطلبة</value></data>
+  <data name="School.Years.Teachers" xml:space="preserve"><value>المعلمون</value></data>
+  <data name="School.Years.Timetables" xml:space="preserve"><value>الجداول</value></data>
+  <data name="School.Years.Promotions" xml:space="preserve"><value>الترفيع</value></data>
+  <data name="School.Sections.Title" xml:space="preserve"><value>الصفوف والشعب</value></data>
+  <data name="School.Sections.ManageGrades" xml:space="preserve"><value>إدارة الصفوف</value></data>
+  <data name="School.Sections.Create" xml:space="preserve"><value>إنشاء شعب</value></data>
+  <data name="School.Sections.SearchLabel" xml:space="preserve"><value>اسم الشعبة</value></data>
+  <data name="School.Sections.AllGrades" xml:space="preserve"><value>كل الصفوف</value></data>
+  <data name="School.Sections.Grade" xml:space="preserve"><value>الصف</value></data>
+  <data name="School.Sections.Enrollments" xml:space="preserve"><value>الطلبة: {0}</value></data>
+  <data name="School.Sections.CountsUnavailable" xml:space="preserve"><value>أعداد التسجيل غير متاحة حاليًا.</value></data>
+  <data name="School.Sections.Empty" xml:space="preserve"><value>لا توجد شعب مطابقة</value></data>
+  <data name="School.Sections.EmptyText" xml:space="preserve"><value>أنشئ شعبًا لهذه السنة أو عدّل البحث.</value></data>
+  <data name="School.Sections.Rename" xml:space="preserve"><value>إعادة تسمية</value></data>
+  <data name="School.Sections.RenameTitle" xml:space="preserve"><value>إعادة تسمية الشعبة</value></data>
+  <data name="School.Sections.SectionName" xml:space="preserve"><value>اسم الشعبة</value></data>
+  <data name="School.Sections.Archive" xml:space="preserve"><value>أرشفة الشعبة</value></data>
+  <data name="School.Sections.ArchiveTitle" xml:space="preserve"><value>أرشفة الشعبة {0}؟</value></data>
+  <data name="School.Sections.ArchiveText" xml:space="preserve"><value>لن تظهر الشعبة بين الشعب النشطة وتبقى بياناتها محفوظة.</value></data>
+  <data name="School.Sections.Delete" xml:space="preserve"><value>حذف الشعبة</value></data>
+  <data name="School.Sections.DeleteTitle" xml:space="preserve"><value>حذف الشعبة {0}؟</value></data>
+  <data name="School.Sections.DeleteText" xml:space="preserve"><value>يُسمح بالحذف فقط للشعبة غير المرتبطة بتسجيلات أو جداول، ولا يمكن التراجع عنه.</value></data>
+  <data name="School.Sections.CreateTitle" xml:space="preserve"><value>إنشاء شعب</value></data>
+  <data name="School.Sections.CreateText" xml:space="preserve"><value>اختر صفًا موجودًا أو أدخل رقم صف جديد، ثم اكتب رموز الشعب.</value></data>
+  <data name="School.Sections.ExistingGrade" xml:space="preserve"><value>صف موجود</value></data>
+  <data name="School.Sections.PickGrade" xml:space="preserve"><value>اختر صفًا</value></data>
+  <data name="School.Sections.GradeLevel" xml:space="preserve"><value>أو رقم صف جديد (1–12)</value></data>
+  <data name="School.Sections.Codes" xml:space="preserve"><value>رموز الشعب</value></data>
+  <data name="School.Sections.CodesHint" xml:space="preserve"><value>حروف A–Z مفصولة بفواصل، مثال: A,B,C</value></data>
+  <data name="School.Sections.CreateOk" xml:space="preserve"><value>إنشاء الشعب</value></data>
+  <data name="School.Sections.GradesTitle" xml:space="preserve"><value>إدارة الصفوف</value></data>
+  <data name="School.Sections.AddGrade" xml:space="preserve"><value>إضافة صف</value></data>
+  <data name="School.Sections.GradeName" xml:space="preserve"><value>اسم الصف</value></data>
+  <data name="School.Sections.SaveGrade" xml:space="preserve"><value>حفظ الصف</value></data>
+  <data name="School.Sections.DeleteGrade" xml:space="preserve"><value>حذف الصف</value></data>
+  <data name="School.Sections.DeleteGradeTitle" xml:space="preserve"><value>حذف الصف {0}؟</value></data>
+  <data name="School.Sections.DeleteGradeText" xml:space="preserve"><value>يُسمح بحذف الصف غير المرتبط بشعب فقط.</value></data>
+  <data name="School.Sections.NoGrades" xml:space="preserve"><value>لا توجد صفوف بعد.</value></data>
+  <data name="School.Sections.SavedSection" xml:space="preserve"><value>تم حفظ الشعبة.</value></data>
+  <data name="School.Sections.ArchivedSection" xml:space="preserve"><value>تمت أرشفة الشعبة.</value></data>
+  <data name="School.Sections.DeletedSection" xml:space="preserve"><value>تم حذف الشعبة.</value></data>
+  <data name="School.Sections.CreatedSections" xml:space="preserve"><value>تم إنشاء الشعب.</value></data>
+  <data name="School.Sections.SavedGrade" xml:space="preserve"><value>تم حفظ الصف.</value></data>
+  <data name="School.Sections.DeletedGrade" xml:space="preserve"><value>تم حذف الصف.</value></data>
+  <data name="School.Roster.Title" xml:space="preserve"><value>سجل الطلبة</value></data>
+  <data name="School.Roster.AddStudent" xml:space="preserve"><value>إضافة طالب</value></data>
+  <data name="School.Roster.IssueTitle" xml:space="preserve"><value>إصدار حساب طالب</value></data>
+  <data name="School.Roster.IssueText" xml:space="preserve"><value>ينشئ حسابًا جديدًا ويسجّل الطالب في الشعبة. تظهر كلمة المرور المؤقتة مرة واحدة فقط.</value></data>
+  <data name="School.Roster.StudentName" xml:space="preserve"><value>اسم الطالب</value></data>
+  <data name="School.Roster.SchoolEmail" xml:space="preserve"><value>البريد المدرسي</value></data>
+  <data name="School.Roster.Issue" xml:space="preserve"><value>إصدار الحساب</value></data>
+  <data name="School.Roster.EnrollTitle" xml:space="preserve"><value>تسجيل طالب موجود</value></data>
+  <data name="School.Roster.EnrollText" xml:space="preserve"><value>سجّل طالبًا من سجل المدرسة في شعبة هذه السنة.</value></data>
+  <data name="School.Roster.EnrollExisting" xml:space="preserve"><value>تسجيل طالب موجود</value></data>
+  <data name="School.Roster.PickStudent" xml:space="preserve"><value>اختر الطالب</value></data>
+  <data name="School.Roster.Student" xml:space="preserve"><value>الطالب</value></data>
+  <data name="School.Roster.Enroll" xml:space="preserve"><value>حفظ التسجيل</value></data>
+  <data name="School.Roster.Code" xml:space="preserve"><value>الرمز</value></data>
+  <data name="School.Roster.Placement" xml:space="preserve"><value>الصف والشعبة</value></data>
+  <data name="School.Roster.Grade" xml:space="preserve"><value>الصف</value></data>
+  <data name="School.Roster.Section" xml:space="preserve"><value>الشعبة</value></data>
+  <data name="School.Roster.PickGrade" xml:space="preserve"><value>اختر الصف</value></data>
+  <data name="School.Roster.PickSection" xml:space="preserve"><value>اختر الشعبة</value></data>
+  <data name="School.Roster.ChangeSection" xml:space="preserve"><value>تغيير الشعبة</value></data>
+  <data name="School.Roster.ChangeTitle" xml:space="preserve"><value>تغيير شعبة الطالب</value></data>
+  <data name="School.Roster.ChangeReason" xml:space="preserve"><value>سبب التغيير</value></data>
+  <data name="School.Roster.ChangeOk" xml:space="preserve"><value>حفظ التغيير</value></data>
+  <data name="School.Roster.History" xml:space="preserve"><value>سجل الشعب</value></data>
+  <data name="School.Roster.HistoryTitle" xml:space="preserve"><value>سجل شعب {0}</value></data>
+  <data name="School.Roster.Empty" xml:space="preserve"><value>لا توجد تسجيلات</value></data>
+  <data name="School.Roster.EmptyText" xml:space="preserve"><value>لا توجد تسجيلات مطابقة في هذه السنة الدراسية.</value></data>
+  <data name="School.Roster.StatusEnrolled" xml:space="preserve"><value>مسجل</value></data>
+  <data name="School.Roster.StatusWithdrawn" xml:space="preserve"><value>منسحب</value></data>
+  <data name="School.Roster.StatusTransferredOut" xml:space="preserve"><value>منتقل</value></data>
+  <data name="School.Roster.StatusCompleted" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="School.Roster.AllStatuses" xml:space="preserve"><value>كل الحالات</value></data>
+  <data name="School.Roster.AllSections" xml:space="preserve"><value>كل الشعب</value></data>
+  <data name="School.Roster.SearchLabel" xml:space="preserve"><value>الاسم أو الرمز</value></data>
+  <data name="School.Roster.NoDestinations" xml:space="preserve"><value>أنشئ صفًا وشعبة نشطة أولًا لتتمكن من تسجيل الطلبة.</value></data>
+  <data name="School.Roster.CreateSections" xml:space="preserve"><value>إنشاء الصفوف والشعب</value></data>
+  <data name="School.Roster.ChangedSection" xml:space="preserve"><value>تم تحديث شعبة الطالب.</value></data>
+  <data name="School.Roster.Enrolled" xml:space="preserve"><value>تم تسجيل الطالب.</value></data>
+  <data name="School.Roster.StudentDetails" xml:space="preserve"><value>تفاصيل الطالب</value></data>
+  <data name="School.Roster.EnrollmentHistory" xml:space="preserve"><value>سجل التسجيل السنوي</value></data>
+  <data name="School.Roster.BackToRoster" xml:space="preserve"><value>العودة إلى سجل الطلبة</value></data>
+  <data name="School.Roster.NoHistory" xml:space="preserve"><value>لا يوجد سجل شعب لهذا الطالب.</value></data>
+  <data name="School.Issued.StudentTitle" xml:space="preserve"><value>تم إصدار حساب الطالب</value></data>
+  <data name="School.Issued.TeacherTitle" xml:space="preserve"><value>تم إصدار حساب المعلم</value></data>
+  <data name="School.Issued.Text" xml:space="preserve"><value>تظهر كلمة المرور المؤقتة هنا فقط، ولا يمكن عرضها مرة أخرى. يجب تغييرها عند أول تسجيل دخول.</value></data>
+  <data name="School.Issued.Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="School.Issued.Password" xml:space="preserve"><value>كلمة المرور المؤقتة</value></data>
+  <data name="School.Issued.Copy" xml:space="preserve"><value>نسخ كلمة المرور</value></data>
+  <data name="School.Issued.Copied" xml:space="preserve"><value>تم النسخ.</value></data>
+  <data name="School.Issued.CopyManual" xml:space="preserve"><value>حدّد النص لنسخه يدويًا.</value></data>
+  <data name="School.Issued.BackStudents" xml:space="preserve"><value>العودة إلى سجل الطلبة</value></data>
+  <data name="School.Issued.BackTeachers" xml:space="preserve"><value>العودة إلى المعلمين</value></data>
+  <data name="School.Teachers.Title" xml:space="preserve"><value>المعلمون</value></data>
+  <data name="School.Teachers.Invitations" xml:space="preserve"><value>دعوات الربط</value></data>
+  <data name="School.Teachers.Issue" xml:space="preserve"><value>إصدار حساب معلم</value></data>
+  <data name="School.Teachers.IssueTitle" xml:space="preserve"><value>إصدار حساب معلم</value></data>
+  <data name="School.Teachers.IssueText" xml:space="preserve"><value>ينشئ حسابًا جديدًا للمعلم ويربطه بالمدرسة. تظهر كلمة المرور المؤقتة مرة واحدة فقط.</value></data>
+  <data name="School.Teachers.TeacherName" xml:space="preserve"><value>اسم المعلم</value></data>
+  <data name="School.Teachers.SchoolEmail" xml:space="preserve"><value>البريد المدرسي</value></data>
+  <data name="School.Teachers.IssueOk" xml:space="preserve"><value>إصدار الحساب</value></data>
+  <data name="School.Teachers.SearchLabel" xml:space="preserve"><value>اسم المعلم</value></data>
+  <data name="School.Teachers.Empty" xml:space="preserve"><value>لا يوجد معلمون</value></data>
+  <data name="School.Teachers.EmptyText" xml:space="preserve"><value>لا يوجد معلمون في سجل المدرسة بحسب البحث الحالي.</value></data>
+  <data name="School.Teachers.StatusActive" xml:space="preserve"><value>نشط</value></data>
+  <data name="School.Teachers.StatusInactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="School.Teachers.StatusPending" xml:space="preserve"><value>بانتظار أول دخول</value></data>
+  <data name="School.Teachers.Manage" xml:space="preserve"><value>التكليفات</value></data>
+  <data name="School.Teacher.Title" xml:space="preserve"><value>تكليفات التدريس</value></data>
+  <data name="School.Teacher.Permissions" xml:space="preserve"><value>صلاحيات الباقة</value></data>
+  <data name="School.Teacher.Remove" xml:space="preserve"><value>إزالة من السجل</value></data>
+  <data name="School.Teacher.RemoveTitle" xml:space="preserve"><value>إزالة {0} من السجل النشط؟</value></data>
+  <data name="School.Teacher.RemoveText" xml:space="preserve"><value>لن يظهر المعلم ضمن المعلمين النشطين في المدرسة.</value></data>
+  <data name="School.Teacher.Removed" xml:space="preserve"><value>تمت إزالة المعلم من السجل.</value></data>
+  <data name="School.Teacher.Assignments" xml:space="preserve"><value>تكليفات التدريس</value></data>
+  <data name="School.Teacher.AddAssignment" xml:space="preserve"><value>إضافة تكليف</value></data>
+  <data name="School.Teacher.NeedsSetup" xml:space="preserve"><value>يتطلب إنشاء تكليف معلمًا نشطًا ومادة معتمدة وشعبة نشطة.</value></data>
+  <data name="School.Teacher.Subject" xml:space="preserve"><value>المادة المعتمدة</value></data>
+  <data name="School.Teacher.PickSubject" xml:space="preserve"><value>اختر المادة</value></data>
+  <data name="School.Teacher.AssignTitle" xml:space="preserve"><value>إضافة تكليف تدريس</value></data>
+  <data name="School.Teacher.AssignOk" xml:space="preserve"><value>إضافة التكليف</value></data>
+  <data name="School.Teacher.Replace" xml:space="preserve"><value>استبدال</value></data>
+  <data name="School.Teacher.ReplaceTitle" xml:space="preserve"><value>استبدال التكليف</value></data>
+  <data name="School.Teacher.ReplaceText" xml:space="preserve"><value>ينهي التكليف الحالي وينشئ بديلًا عنه.</value></data>
+  <data name="School.Teacher.ReplaceReason" xml:space="preserve"><value>سبب الاستبدال</value></data>
+  <data name="School.Teacher.ReplaceOk" xml:space="preserve"><value>استبدال التكليف</value></data>
+  <data name="School.Teacher.End" xml:space="preserve"><value>إنهاء</value></data>
+  <data name="School.Teacher.EndTitle" xml:space="preserve"><value>إنهاء التكليف</value></data>
+  <data name="School.Teacher.EndText" xml:space="preserve"><value>سيتوقف هذا التكليف عن كونه نشطًا.</value></data>
+  <data name="School.Teacher.EndReason" xml:space="preserve"><value>سبب الإنهاء</value></data>
+  <data name="School.Teacher.EndOk" xml:space="preserve"><value>إنهاء التكليف</value></data>
+  <data name="School.Teacher.AssignActive" xml:space="preserve"><value>نشط</value></data>
+  <data name="School.Teacher.AssignEnded" xml:space="preserve"><value>منتهٍ</value></data>
+  <data name="School.Teacher.NoAssignments" xml:space="preserve"><value>لا توجد تكليفات</value></data>
+  <data name="School.Teacher.NoAssignmentsText" xml:space="preserve"><value>لم يُكلَّف هذا المعلم بأي مادة أو شعبة في هذه السنة.</value></data>
+  <data name="School.Teacher.AssignmentSaved" xml:space="preserve"><value>تم حفظ التكليف.</value></data>
+  <data name="School.Teacher.Back" xml:space="preserve"><value>المعلمون</value></data>
+  <data name="School.Subjects.Title" xml:space="preserve"><value>المواد المعتمدة</value></data>
+  <data name="School.Subjects.Subtitle" xml:space="preserve"><value>المواد التي تدرّسها المدرسة، مأخوذة من دليل المواد.</value></data>
+  <data name="School.Subjects.Adopt" xml:space="preserve"><value>اعتماد مادة</value></data>
+  <data name="School.Subjects.AdoptTitle" xml:space="preserve"><value>اعتماد مادة من الدليل</value></data>
+  <data name="School.Subjects.CatalogSubject" xml:space="preserve"><value>المادة من الدليل</value></data>
+  <data name="School.Subjects.Pick" xml:space="preserve"><value>اختر مادة</value></data>
+  <data name="School.Subjects.AdoptOk" xml:space="preserve"><value>اعتماد المادة</value></data>
+  <data name="School.Subjects.NoneAvailable" xml:space="preserve"><value>لا توجد مواد إضافية متاحة للاعتماد من الدليل.</value></data>
+  <data name="School.Subjects.Empty" xml:space="preserve"><value>لا توجد مواد معتمدة</value></data>
+  <data name="School.Subjects.EmptyText" xml:space="preserve"><value>اعتمد مواد من الدليل لتتمكن من إسناد التدريس.</value></data>
+  <data name="School.Subjects.ArchiveTitle" xml:space="preserve"><value>أرشفة المادة {0}؟</value></data>
+  <data name="School.Subjects.ArchiveText" xml:space="preserve"><value>لن تتوفر المادة لتكليفات جديدة.</value></data>
+  <data name="School.Subjects.ArchiveOk" xml:space="preserve"><value>أرشفة المادة</value></data>
+  <data name="School.Subjects.ReactivateTitle" xml:space="preserve"><value>إعادة تنشيط المادة {0}؟</value></data>
+  <data name="School.Subjects.ReactivateText" xml:space="preserve"><value>ستتوفر المادة من جديد لتكليفات التدريس.</value></data>
+  <data name="School.Subjects.ReactivateOk" xml:space="preserve"><value>إعادة التنشيط</value></data>
+  <data name="School.Subjects.Adopted" xml:space="preserve"><value>تم اعتماد المادة.</value></data>
+  <data name="School.Subjects.StatusChanged" xml:space="preserve"><value>تم تغيير حالة المادة.</value></data>
+  <data name="School.Timetable.Title" xml:space="preserve"><value>الجداول الدراسية</value></data>
+  <data name="School.Timetable.Section" xml:space="preserve"><value>الشعبة</value></data>
+  <data name="School.Timetable.NoSections" xml:space="preserve"><value>لا توجد شعب في السنة المحددة</value></data>
+  <data name="School.Timetable.NoSectionsText" xml:space="preserve"><value>أنشئ صفوفًا وشعبًا أولًا لإعداد الجداول.</value></data>
+  <data name="School.Timetable.ReadOnly" xml:space="preserve"><value>للقراءة فقط</value></data>
+  <data name="School.Timetable.UpcomingDraft" xml:space="preserve"><value>سنة قادمة · إعداد المسودة فقط</value></data>
+  <data name="School.Timetable.ActiveYear" xml:space="preserve"><value>سنة نشطة</value></data>
+  <data name="School.Timetable.Draft" xml:space="preserve"><value>مسودة الجدول</value></data>
+  <data name="School.Timetable.DraftHint" xml:space="preserve"><value>اضغط على فترة لتعديلها أو اسحبها لتبديلها، ثم احفظ المسودة.</value></data>
+  <data name="School.Timetable.SaveDraft" xml:space="preserve"><value>حفظ المسودة</value></data>
+  <data name="School.Timetable.Preview" xml:space="preserve"><value>معاينة</value></data>
+  <data name="School.Timetable.PreviewTitle" xml:space="preserve"><value>معاينة المسودة</value></data>
+  <data name="School.Timetable.Edited" xml:space="preserve"><value>تم تعديل المسودة على الصفحة. احفظها قبل النشر.</value></data>
+  <data name="School.Timetable.Published" xml:space="preserve"><value>الجدول المنشور</value></data>
+  <data name="School.Timetable.NotPublished" xml:space="preserve"><value>لم يُنشر جدول لهذه الشعبة بعد</value></data>
+  <data name="School.Timetable.PublishedOn" xml:space="preserve"><value>نُشر في {0}</value></data>
+  <data name="School.Timetable.Publish" xml:space="preserve"><value>نشر الجدول</value></data>
+  <data name="School.Timetable.PublishTitle" xml:space="preserve"><value>نشر الجدول؟</value></data>
+  <data name="School.Timetable.PublishText" xml:space="preserve"><value>ستصبح المسودة المحفوظة هي الجدول المنشور لهذه الشعبة ويراها المعلمون والطلبة.</value></data>
+  <data name="School.Timetable.CopyFrom" xml:space="preserve"><value>نسخ مسودة من شعبة أخرى</value></data>
+  <data name="School.Timetable.CopyTitle" xml:space="preserve"><value>نسخ مسودة من شعبة أخرى</value></data>
+  <data name="School.Timetable.CopyText" xml:space="preserve"><value>ستُستبدل مسودة هذه الشعبة بالمسودة المنسوخة.</value></data>
+  <data name="School.Timetable.CopyOk" xml:space="preserve"><value>نسخ المسودة</value></data>
+  <data name="School.Timetable.PickSection" xml:space="preserve"><value>اختر الشعبة</value></data>
+  <data name="School.Timetable.EditPeriod" xml:space="preserve"><value>تعديل الفترة</value></data>
+  <data name="School.Timetable.SubjectTeacher" xml:space="preserve"><value>المادة والمعلم</value></data>
+  <data name="School.Timetable.EmptyPeriod" xml:space="preserve"><value>فترة فارغة</value></data>
+  <data name="School.Timetable.SwapWith" xml:space="preserve"><value>تبديل مع فترة أخرى</value></data>
+  <data name="School.Timetable.NoSwap" xml:space="preserve"><value>بدون تبديل</value></data>
+  <data name="School.Timetable.Apply" xml:space="preserve"><value>تطبيق على المسودة</value></data>
+  <data name="School.Timetable.Period" xml:space="preserve"><value>الفترة</value></data>
+  <data name="School.Timetable.Day" xml:space="preserve"><value>اليوم</value></data>
+  <data name="School.Timetable.Grid" xml:space="preserve"><value>الفترات الدراسية</value></data>
+  <data name="School.Timetable.Day0" xml:space="preserve"><value>الأحد</value></data>
+  <data name="School.Timetable.Day1" xml:space="preserve"><value>الاثنين</value></data>
+  <data name="School.Timetable.Day2" xml:space="preserve"><value>الثلاثاء</value></data>
+  <data name="School.Timetable.Day3" xml:space="preserve"><value>الأربعاء</value></data>
+  <data name="School.Timetable.Day4" xml:space="preserve"><value>الخميس</value></data>
+  <data name="School.Timetable.DraftSaved" xml:space="preserve"><value>تم حفظ المسودة.</value></data>
+  <data name="School.Timetable.DraftCopied" xml:space="preserve"><value>تم نسخ المسودة.</value></data>
+  <data name="School.Timetable.TimetablePublished" xml:space="preserve"><value>تم نشر الجدول.</value></data>
+  <data name="School.Timetable.NoTeachingHint" xml:space="preserve"><value>لا توجد تكليفات تدريس لهذه الشعبة بعد. أضفها من صفحة المعلمين.</value></data>
+  <data name="School.Years.ConfirmDatesText" xml:space="preserve"><value>تغيير تواريخ السنة النشطة قد يؤثر على التسجيلات والجداول. هل تريد المتابعة؟</value></data>
+  <data name="School.List.Title" xml:space="preserve"><value>مدارسي</value></data>
+  <data name="School.List.Subtitle" xml:space="preserve"><value>المدارس التي تديرها، مع أبرز الأرقام. افتح مدرسة لإدارتها.</value></data>
+  <data name="School.List.Manage" xml:space="preserve"><value>إدارة المدرسة</value></data>
+  <data name="School.List.Pending" xml:space="preserve"><value>طلب تسجيل المدرسة قيد المراجعة من إدارة المنصة. ستتمكن من إدارتها بعد الموافقة.</value></data>
+  <data name="School.List.NoAccess" xml:space="preserve"><value>لا تملك صلاحية إدارة هذه المدرسة حاليًا.</value></data>
+  <data name="School.List.Empty" xml:space="preserve"><value>لا توجد مدارس مرتبطة بحسابك</value></data>
+  <data name="School.List.EmptyText" xml:space="preserve"><value>عند اعتماد مدرستك ستظهر هنا.</value></data>
+  <data name="School.List.Openings" xml:space="preserve"><value>وظائف منشورة</value></data>
+  <data name="School.List.PendingApplications" xml:space="preserve"><value>طلبات بانتظار المراجعة</value></data>
+  <data name="School.List.Interviews" xml:space="preserve"><value>مقابلات قادمة</value></data>
+  <data name="School.List.People" xml:space="preserve"><value>المعلمون / الطلبة</value></data>
+</root>

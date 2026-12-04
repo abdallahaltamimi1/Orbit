@@ -1,131 +1,182 @@
 @model Orbit.Web.Areas.School.Models.AcademicYears.RosterPage
 @{
-    Layout = "~/Views/Account/_AccountLayout.cshtml";
-    ViewData["Title"] = "سجل الطلبة";
-    var years = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
-    var save = $"{years}/{ViewContext.RouteData.Values["yearId"]}/roster/save";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Roster.Title"].Value;
+    var schoolId = ViewContext.RouteData.Values["schoolId"];
+    var yearId = ViewContext.RouteData.Values["yearId"];
+    var years = $"/schools/{schoolId}/academic-years";
+    var roster = $"{years}/{yearId}/roster";
+    string StatusLabel(string status) => status switch
+    {
+        "Enrolled" => L["School.Roster.StatusEnrolled"].Value, "Withdrawn" => L["School.Roster.StatusWithdrawn"].Value,
+        "TransferredOut" => L["School.Roster.StatusTransferredOut"].Value, "Completed" => L["School.Roster.StatusCompleted"].Value, _ => status
+    };
+    var canWrite = Model.Destinations.Count > 0;
 }
-<style>.account section h2 { overflow-wrap: anywhere; }</style>
-<h1>سجل الطلبة · @Model.YearName</h1>
-<p><a href="@years">السنوات الدراسية</a></p>
-<form action="@years/@ViewContext.RouteData.Values["yearId"]/roster" method="get">
-    <label>بحث <input type="search" name="search" value="@Model.Search" maxlength="160" /></label>
-    <label>الحالة
-        <select name="status">
-            <option value="">جميع الحالات</option>
-            <option value="Enrolled" selected="@(Model.Status == "Enrolled")">مسجل</option>
-            <option value="Withdrawn" selected="@(Model.Status == "Withdrawn")">منسحب</option>
-            <option value="TransferredOut" selected="@(Model.Status == "TransferredOut")">منتقل</option>
-            <option value="Completed" selected="@(Model.Status == "Completed")">مكتمل</option>
-        </select>
-    </label>
-    <label>الشعبة
-        <select name="sectionId">
-            <option value="">جميع الشعب</option>
-            @foreach (var item in Model.FilterSections)
-            {
-                <option value="@item.Id" selected="@(Model.SectionId == item.Id)">@item.Name</option>
-            }
-        </select>
-    </label>
-    <button type="submit">عرض</button>
-</form>
-@if (Model.Destinations.Count > 0)
-{
-    <form action="@years/@ViewContext.RouteData.Values["yearId"]/roster/issue" method="post" data-placement>
-        @Html.AntiForgeryToken()
-        <h2>إضافة طالب وإصدار حساب</h2>
-        <label>اسم الطالب <input name="Name" maxlength="160" required /></label>
-        <label>البريد المدرسي <input name="Email" type="email" maxlength="256" required /></label>
-        @await Html.PartialAsync("_PlacementFields", Model.Destinations)
-        <label><input name="Confirmed" type="checkbox" value="true" required /> تأكيد إصدار الحساب وتسجيل الطالب</label>
-        <button type="submit">إصدار الحساب</button>
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <nav class="o-crumbs" aria-label="@L["School.Common.AcademicYears"]"><a href="@years">@L["School.Common.AcademicYears"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@Model.YearName</bdi></span></nav>
+        <h1>@L["School.Roster.Title"]</h1>
+    </div>
+</div>
+<nav class="o-tabs nav" aria-label="@L["School.Common.YearNav"]">
+    <a class="o-tab" href="@years/@yearId/sections">@L["School.Years.Sections"]</a>
+    <a class="o-tab" href="@years/@yearId/roster" aria-current="page">@L["School.Years.Roster"]</a>
+    <a class="o-tab" href="@years/@yearId/teachers">@L["School.Years.Teachers"]</a>
+    <a class="o-tab" href="@years/@yearId/timetables">@L["School.Years.Timetables"]</a>
+</nav>
+
+<div class="o-toolbar">
+    <form method="get" action="@roster" class="o-toolbar o-grow" role="search">
+        <div class="o-search"><label class="o-sr-only" for="ro-search">@L["School.Roster.SearchLabel"]</label>@OrbitIcons.Svg("search", "sm")<input id="ro-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="160" placeholder="@L["School.Roster.SearchLabel"]" /></div>
+        <div class="o-field"><label class="o-sr-only" for="ro-status">@L["School.Common.Status"]</label>
+            <select id="ro-status" name="status" class="o-select" data-o-autosubmit>
+                <option value="">@L["School.Roster.AllStatuses"]</option>
+                @foreach (var status in new[] { "Enrolled", "Withdrawn", "TransferredOut", "Completed" }) { <option value="@status" selected="@(Model.Status == status)">@StatusLabel(status)</option> }
+            </select></div>
+        <div class="o-field"><label class="o-sr-only" for="ro-section">@L["School.Roster.Section"]</label>
+            <select id="ro-section" name="sectionId" class="o-select" data-o-autosubmit>
+                <option value="">@L["School.Roster.AllSections"]</option>
+                @foreach (var item in Model.FilterSections) { <option value="@item.Id" selected="@(Model.SectionId == item.Id)">@item.Name</option> }
+            </select></div>
+        <button class="o-btn secondary" type="submit">@L["School.Common.Show"]</button>
     </form>
-}
-@if (Model.Students.Count > 0 && Model.Destinations.Count > 0)
+    @if (canWrite)
+    {
+        <div class="o-end">
+            @if (Model.Students.Count > 0) { <button class="o-btn secondary" type="button" data-o-open="#roster-enroll">@L["School.Roster.EnrollExisting"]</button> }
+            <button class="o-btn" type="button" data-o-open="#roster-issue">@OrbitIcons.Svg("plus", "sm")@L["School.Roster.AddStudent"]</button>
+        </div>
+    }
+</div>
+@if (!canWrite)
 {
-    <form action="@save" method="post" data-placement>
-        @Html.AntiForgeryToken()
-        <h2>تسجيل طالب</h2>
-        <label>الطالب
-            <select name="SchoolStudentId" required>
-                <option value="">اختر الطالب</option>
-                @foreach (var student in Model.Students)
-                {
-                    <option value="@student.Id">@student.FullName · @student.StudentCode</option>
-                }
-            </select>
-        </label>
-        @await Html.PartialAsync("_PlacementFields", Model.Destinations)
-        <label><input name="Confirmed" type="checkbox" value="true" required /> تأكيد التسجيل والشعبة</label>
-        <button type="submit">حفظ التسجيل</button>
-    </form>
+    <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Roster.NoDestinations"] <a class="o-link" href="@years/@yearId/sections">@L["School.Roster.CreateSections"]</a></span></div>
 }
+
 @if (Model.Rows.Count == 0)
 {
-    <p>لا توجد تسجيلات في هذه السنة الدراسية.</p>
+    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("grad")</span><h3>@L["School.Roster.Empty"]</h3><p>@L["School.Roster.EmptyText"]</p></div></div>
 }
-@foreach (var row in Model.Rows)
+else
 {
-    <section>
-        <h2>@row.FullName · @row.StudentCode</h2>
-        <p><a asp-action="StudentDetails" asp-route-schoolId="@ViewContext.RouteData.Values["schoolId"]" asp-route-yearId="@ViewContext.RouteData.Values["yearId"]" asp-route-enrollmentId="@row.Id">تفاصيل الطالب وسجل التسجيل</a></p>
-        <p>@(row.Status switch { "Enrolled" => "مسجل", "Withdrawn" => "منسحب", "TransferredOut" => "منتقل", "Completed" => "مكتمل", _ => row.Status }) · @(row.GradeNameSnapshot ?? "—") · @(row.SectionNameSnapshot ?? "—")</p>
-        @if (Model.Destinations.Count > 0 && row.Status == "Enrolled")
-        {
-            <details>
-                <summary>تحديث الشعبة</summary>
-                <form action="@save" method="post" data-placement>
-                    @Html.AntiForgeryToken()
-                    <input name="EnrollmentId" type="hidden" value="@row.Id" />
-                    <input name="Version" type="hidden" value="@Convert.ToHexString(row.Version)" />
-                    @await Html.PartialAsync("_PlacementFields", Model.Destinations)
-                    <label>سبب التحديث <input name="Reason" maxlength="500" required /></label>
-                    <label><input name="Confirmed" type="checkbox" value="true" required /> تأكيد تغيير الشعبة</label>
-                    <button type="submit">حفظ التحديث</button>
-                </form>
-            </details>
-        }
-        @if (Model.History.Contains(row.Id))
-        {
-            <details>
-                <summary>سجل الشعب</summary>
-                <ul>
-                    @foreach (var placement in Model.History[row.Id])
-                    {
-                        <li>@placement.GradeNameSnapshot · @placement.SectionNameSnapshot · <time dir="ltr">@placement.EffectiveFrom.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")</time>
-                            @if (placement.Reason is not null) { <span> · @placement.Reason</span> }
-                        </li>
-                    }
-                </ul>
-            </details>
-        }
-    </section>
-}
-@if (Model.Page > 1 || Model.HasNext)
-{
-    <nav aria-label="صفحات سجل الطلبة">
-        @if (Model.Page > 1)
-        {
-            <a asp-action="Roster" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sectionId="@Model.SectionId">السابق</a>
-        }
-        @if (Model.HasNext)
-        {
-            <a asp-action="Roster" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sectionId="@Model.SectionId">التالي</a>
-        }
-    </nav>
-}
-<script>
-    for (const form of document.querySelectorAll('form[data-placement]')) {
-        const grade = form.elements.GradeId;
-        const section = form.elements.SectionId;
-        const filter = () => {
-            for (const option of section.options) {
-                if (option.value) option.hidden = option.disabled = option.dataset.grade !== grade.value;
-            }
-            if (section.selectedOptions[0]?.disabled) section.value = '';
-        };
-        grade.addEventListener('change', filter);
-        filter();
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <thead><tr><th>@L["School.Roster.Student"]</th><th>@L["School.Common.Status"]</th><th>@L["School.Roster.Grade"]</th><th>@L["School.Roster.Section"]</th><th class="actions"><span class="o-sr-only">@L["School.Common.Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    var hasHistory = Model.History.Contains(row.Id);
+                    <tr>
+                        <td><span class="o-cell-main"><b><bdi>@row.FullName</bdi></b><small dir="ltr">@row.StudentCode</small></span></td>
+                        <td><span class="o-badge @(row.Status == "Enrolled" ? "success" : "")">@StatusLabel(row.Status)</span></td>
+                        <td>@(row.GradeNameSnapshot ?? "—")</td>
+                        <td>@(row.SectionNameSnapshot ?? "—")</td>
+                        <td class="actions">
+                            <span class="o-rowactions">
+                                <a class="o-btn ghost sm" asp-action="StudentDetails" asp-route-schoolId="@schoolId" asp-route-yearId="@yearId" asp-route-enrollmentId="@row.Id">@L["School.Common.Details"]</a>
+                                @if ((canWrite && row.Status == "Enrolled") || hasHistory)
+                                {
+                                    <span class="o-pop">
+                                        <button class="o-iconbtn" type="button" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["School.Common.MoreActions"] — @row.FullName">@OrbitIcons.Svg("more", "sm")</button>
+                                        <div class="o-menu" role="menu">
+                                            @if (canWrite && row.Status == "Enrolled")
+                                            {
+                                                <button type="button" role="menuitem" data-o-open="#roster-change" data-o-set-eid="@row.Id" data-o-set-eversion="@Convert.ToHexString(row.Version)" data-o-set-ename="@row.FullName">@OrbitIcons.Svg("refresh", "sm")@L["School.Roster.ChangeSection"]</button>
+                                            }
+                                            @if (hasHistory)
+                                            {
+                                                <button type="button" role="menuitem" data-o-open="#history-@row.Id">@OrbitIcons.Svg("clock", "sm")@L["School.Roster.History"]</button>
+                                            }
+                                        </div>
+                                    </span>
+                                }
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Page > 1 || Model.HasNext)
+    {
+        <nav class="o-table-foot" aria-label="@L["School.Common.Pages"]">
+            <span>@L["School.Common.Page", Model.Page]</span>
+            <span class="o-pages">
+                <a asp-action="Roster" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sectionId="@Model.SectionId" aria-disabled="@(Model.Page > 1 ? null : "true")">@L["School.Common.Previous"]</a>
+                <a asp-action="Roster" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sectionId="@Model.SectionId" aria-disabled="@(Model.HasNext ? null : "true")">@L["School.Common.Next"]</a>
+            </span>
+        </nav>
     }
-</script>
+}
+
+@if (canWrite)
+{
+    <dialog id="roster-issue" class="o-modal" aria-labelledby="roster-issue-t">
+        <form method="post" action="@roster/issue" data-o-async data-o-placement>
+            @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />
+            <div class="o-modal-h"><h2 id="roster-issue-t">@L["School.Roster.IssueTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <p class="o-modal-msg">@L["School.Roster.IssueText"]</p>
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <div class="o-formgrid">
+                    <div class="o-field"><label class="o-label" for="issue-name">@L["School.Roster.StudentName"]</label><input id="issue-name" name="Name" class="o-input" maxlength="160" required /></div>
+                    <div class="o-field"><label class="o-label" for="issue-email">@L["School.Roster.SchoolEmail"]</label><input id="issue-email" name="Email" type="email" class="o-input" maxlength="256" required dir="ltr" /></div>
+                </div>
+                <partial name="_PlacementFields" model="Model.Destinations" />
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Roster.Issue"]</button></div>
+        </form>
+    </dialog>
+
+    @if (Model.Students.Count > 0)
+    {
+        <dialog id="roster-enroll" class="o-modal" aria-labelledby="roster-enroll-t">
+            <form method="post" action="@roster/save" data-o-async data-o-placement data-o-success="@L["School.Roster.Enrolled"].Value">
+                @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />
+                <div class="o-modal-h"><h2 id="roster-enroll-t">@L["School.Roster.EnrollTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+                <div class="o-modal-b">
+                    <p class="o-modal-msg">@L["School.Roster.EnrollText"]</p>
+                    <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                    <label class="o-field"><span class="o-label">@L["School.Roster.Student"]</span>
+                        <select name="SchoolStudentId" class="o-select" required>
+                            <option value="">@L["School.Roster.PickStudent"]</option>
+                            @foreach (var student in Model.Students) { <option value="@student.Id">@student.FullName · @student.StudentCode</option> }
+                        </select></label>
+                    <partial name="_PlacementFields" model="Model.Destinations" />
+                </div>
+                <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Roster.Enroll"]</button></div>
+            </form>
+        </dialog>
+    }
+
+    <dialog id="roster-change" class="o-modal" aria-labelledby="roster-change-t">
+        <form method="post" action="@roster/save" data-o-async data-o-placement data-o-success="@L["School.Roster.ChangedSection"].Value">
+            @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />
+            <input type="hidden" name="EnrollmentId" data-o-field="eid" /><input type="hidden" name="Version" data-o-field="eversion" />
+            <div class="o-modal-h"><div class="o-grow"><h2 id="roster-change-t">@L["School.Roster.ChangeTitle"]</h2><span class="o-sub" data-o-bind="ename"></span></div><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <partial name="_PlacementFields" model="Model.Destinations" />
+                <div class="o-field"><label class="o-label" for="change-reason">@L["School.Roster.ChangeReason"]</label><input id="change-reason" name="Reason" class="o-input" maxlength="500" required /></div>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Roster.ChangeOk"]</button></div>
+        </form>
+    </dialog>
+}
+
+@foreach (var row in Model.Rows.Where(row => Model.History.Contains(row.Id)))
+{
+    <dialog id="history-@row.Id" class="o-drawer" aria-labelledby="history-t-@row.Id">
+        <div class="o-modal-h"><h2 id="history-t-@row.Id">@L["School.Roster.HistoryTitle", row.FullName]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <ul class="o-list">
+                @foreach (var placement in Model.History[row.Id])
+                {
+                    <li><span class="o-ico neutral">@OrbitIcons.Svg("clock", "sm")</span><div class="o-grow"><b>@placement.GradeNameSnapshot · @placement.SectionNameSnapshot</b><div class="o-xs o-muted"><time dir="ltr">@placement.EffectiveFrom.ToString("yyyy-MM-dd HH:mm") UTC</time>@if (placement.Reason is not null) { <span> · @placement.Reason</span> }</div></div></li>
+                }
+            </ul>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Close"]</button></div>
+    </dialog>
+}

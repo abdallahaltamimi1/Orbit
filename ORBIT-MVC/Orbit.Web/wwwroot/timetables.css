@@ -1,30 +1,30 @@
-[data-period-editor] { border-block-start:1px solid var(--orbit-border); margin-block-start:24px; padding-block-start:24px; min-width:0; }
-.sp-grid-wrap { width:100%; min-width:0; }
-.sp-grid { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:5px; }
-.sp-grid caption { text-align:start; color:var(--orbit-muted); line-height:1.6; padding-block:12px; }
-.sp-grid th { font-size:.85rem; overflow-wrap:anywhere; padding:8px 4px; color:var(--orbit-ink); }
-.sp-grid th:first-child { width:64px; }
-.sp-grid td { padding:0; vertical-align:top; min-width:0; position:relative; }
-#orbit-page .sp-cell { width:100%; min-height:104px; height:100%; box-sizing:border-box; padding:12px 8px; border:1px solid var(--orbit-border); border-radius:10px; background:var(--orbit-surface); color:var(--orbit-ink); text-align:start; font:inherit; cursor:pointer; overflow-wrap:anywhere; }
-#orbit-page .sp-cell strong { display:block; font-size:.95rem; line-height:1.5; font-weight:700; }
-#orbit-page .sp-cell small { display:block; color:var(--orbit-muted); font-size:.8rem; line-height:1.5; margin-block-start:8px; }
-#orbit-page .sp-empty { background:var(--orbit-soft); color:var(--orbit-muted); border-style:dashed; font-size:.85rem; }
-#orbit-page .sp-cell:focus-visible { outline:3px solid var(--orbit-focus); outline-offset:2px; }
-#orbit-page .sp-cell:disabled { cursor:default; opacity:1; }
-#orbit-page .sp-cell[draggable="true"] { cursor:grab; }
-#orbit-page .sp-mobile-day { display:none; }
+/* Weekly timetable grid and period editor (school timetables and the published timetable view). Design-system tokens only. */
+.sp-grid-wrap { width: 100%; min-width: 0; overflow-x: auto; }
+.sp-grid { width: 100%; min-width: 640px; table-layout: fixed; border-collapse: separate; border-spacing: 6px; }
+.sp-grid th { padding: 8px 4px; color: var(--ds-muted); font-size: var(--ds-fs-xs); font-weight: 600; overflow-wrap: anywhere; text-align: center; }
+.sp-grid th:first-child { width: 56px; }
+.sp-grid td { position: relative; min-width: 0; padding: 0; vertical-align: top; }
+.sp-cell { box-sizing: border-box; width: 100%; height: 100%; min-height: 84px; padding: 10px 8px; border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-primary-soft); color: var(--ds-ink); font: inherit; text-align: start; overflow-wrap: anywhere; }
+button.sp-cell { cursor: pointer; transition: border-color .15s, background-color .15s; }
+button.sp-cell:hover { border-color: var(--ds-primary); }
+button.sp-cell:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+button.sp-cell[draggable="true"] { cursor: grab; }
+.sp-cell strong { display: block; font-size: var(--ds-fs-sm); font-weight: 600; line-height: 1.4; }
+.sp-cell small { display: block; margin-block-start: 6px; color: var(--ds-muted); font-size: var(--ds-fs-xs); line-height: 1.4; }
+.sp-cell.sp-empty { border-style: dashed; background: var(--ds-surface); color: var(--ds-muted); }
+.sp-cell.sp-empty strong { font-weight: 400; color: var(--ds-muted); }
 
-.sp-dialog fieldset { border:1px solid var(--orbit-border); border-radius:10px; margin-block:16px; padding:12px; }
-.sp-dialog :is(ul,ol) { padding-inline-start:22px; overflow-wrap:anywhere; }
-.sp-dialog li { margin-block:10px; line-height:1.6; }
-@media(max-width:650px) {
-  #orbit-page .sp-mobile-day { display:grid; gap:8px; margin-block:16px; }
-  .sp-mobile-day select { padding:12px; color:var(--orbit-ink); background:var(--orbit-input-bg); border:1px solid var(--orbit-input-border); border-radius:10px; font:inherit; font-size:16px; }
-  .sp-grid-wrap[data-visible-day="0"] [data-grid-day]:not([data-grid-day="0"]),.sp-grid-wrap[data-visible-day="1"] [data-grid-day]:not([data-grid-day="1"]),.sp-grid-wrap[data-visible-day="2"] [data-grid-day]:not([data-grid-day="2"]),.sp-grid-wrap[data-visible-day="3"] [data-grid-day]:not([data-grid-day="3"]),.sp-grid-wrap[data-visible-day="4"] [data-grid-day]:not([data-grid-day="4"]) { display:none; }
+.sp-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
+.sp-feedback { margin: 0; color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.sp-dialog-body { display: grid; gap: var(--ds-s-4); }
+@media (max-width: 650px) {
+  .sp-mobile-day { display: grid; gap: 8px; margin-block-end: var(--ds-s-3); }
+  .sp-grid { min-width: 0; }
+  .sp-grid-wrap[data-visible-day="0"] [data-grid-day]:not([data-grid-day="0"]),
+  .sp-grid-wrap[data-visible-day="1"] [data-grid-day]:not([data-grid-day="1"]),
+  .sp-grid-wrap[data-visible-day="2"] [data-grid-day]:not([data-grid-day="2"]),
+  .sp-grid-wrap[data-visible-day="3"] [data-grid-day]:not([data-grid-day="3"]),
+  .sp-grid-wrap[data-visible-day="4"] [data-grid-day]:not([data-grid-day="4"]) { display: none; }
 }
-.sp-years, .sp-controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-block:16px; }
-.sp-builder select { max-width:100%; padding:8px; border-radius:8px; border:1px solid var(--orbit-input-border); background:var(--orbit-input-bg); color:var(--orbit-ink); font:inherit; }
-.sp-dialog { width:min(940px,calc(100% - 32px)); box-sizing:border-box; border:1px solid var(--orbit-border); border-radius:12px; background:var(--orbit-surface); color:var(--orbit-ink); padding:20px; }
-.sp-dialog::backdrop { background:#0008; }
-.sp-dialog-form { display:grid; gap:8px; }
-.sp-grid-wrap .sp-cell:not(button) { cursor:default; }
+.sp-grid-wrap .sp-mobile-day { display: none; }
+@media (max-width: 650px) { .sp-grid-wrap .sp-mobile-day { display: grid; } }

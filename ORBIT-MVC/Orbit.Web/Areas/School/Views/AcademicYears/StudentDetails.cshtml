@@ -1,12 +1,31 @@
 @model Orbit.Web.Areas.School.Models.AcademicYears.StudentDetailsPage
-@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = "تفاصيل الطالب"; }
-<h1>@Model.FullName</h1>
-<p><bdi>@Model.StudentCode</bdi></p>
-<p><a href="/schools/@Model.SchoolId/academic-years/@Model.YearId/roster">العودة إلى سجل الطلبة</a></p>
-<h2>سجل التسجيل السنوي</h2>
-<ul>
-    @foreach (var year in Model.Years)
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Roster.StudentDetails"].Value;
+    ViewData["PageClass"] = "narrow";
+    string StatusLabel(string status) => status switch
     {
-        <li>@year.Name · @(year.Status switch { "Enrolled" => "مسجل", "Withdrawn" => "منسحب", "TransferredOut" => "منتقل", "Completed" => "مكتمل", _ => year.Status }) · @year.EnrolledAt.ToString("yyyy-MM-dd")</li>
+        "Enrolled" => L["School.Roster.StatusEnrolled"].Value, "Withdrawn" => L["School.Roster.StatusWithdrawn"].Value,
+        "TransferredOut" => L["School.Roster.StatusTransferredOut"].Value, "Completed" => L["School.Roster.StatusCompleted"].Value, _ => status
+    };
+}
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <nav class="o-crumbs" aria-label="@L["School.Roster.Title"]"><a href="/schools/@Model.SchoolId/academic-years/@Model.YearId/roster">@L["School.Roster.BackToRoster"]</a></nav>
+        <h1><bdi>@Model.FullName</bdi></h1>
+        <p class="o-sub o-top"><span class="o-badge" dir="ltr">@Model.StudentCode</span></p>
+    </div>
+</div>
+<section class="o-card" aria-labelledby="hist-h">
+    <div class="o-card-h"><h2 id="hist-h">@L["School.Roster.EnrollmentHistory"]</h2></div>
+    @if (Model.Years.Count == 0) { <p class="o-muted o-small">@L["School.Roster.NoHistory"]</p> }
+    else
+    {
+        <ul class="o-list">
+            @foreach (var year in Model.Years)
+            {
+                <li><span class="o-ico">@OrbitIcons.Svg("calendar", "sm")</span><div class="o-grow"><b><bdi>@year.Name</bdi></b><div class="o-xs o-muted o-num" dir="ltr">@year.EnrolledAt.ToString("yyyy-MM-dd")</div></div><span class="o-badge @(year.Status == "Enrolled" ? "success dot" : "")">@StatusLabel(year.Status)</span></li>
+            }
+        </ul>
     }
-</ul>
+</section>

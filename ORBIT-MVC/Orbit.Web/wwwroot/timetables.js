@@ -19,7 +19,7 @@ if (draft && editor) {
     function paint(cell) {
         const index = Number(cell.dataset.slot);
         const option = [...assignment.options].find(option => option.value === slots[index].value);
-        const subject = option?.dataset.subject ?? "فترة فارغة";
+        const subject = option?.dataset.subject ?? draft.dataset.empty;
         const teacher = option?.dataset.teacher ?? "";
         cell.querySelector("strong").textContent = subject;
         cell.querySelector("small").textContent = teacher;
@@ -51,7 +51,8 @@ if (draft && editor) {
             slots[selected].value = assignment.value;
         }
         cells.forEach(paint);
-        feedback.textContent = "تم تعديل المسودة على الصفحة. احفظها قبل النشر.";
+        feedback.textContent = draft.dataset.edited;
+        feedback.hidden = false;
         if (publication) publication.querySelector("button").disabled = true;
     });
 

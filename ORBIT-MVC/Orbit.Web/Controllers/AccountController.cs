@@ -313,7 +313,8 @@ public sealed partial class AccountController(
         var schools = (await ReadManagedSchools(user.Id, ct))
             .Where(school => school.Status == "Approved" && school.MembershipStatus == "Active").ToList();
         if (schoolId is not null && !schools.Any(school => school.Id == schoolId)) return Forbid();
-        if (schoolId is not null) schools = schools.Where(school => school.Id == schoolId).ToList();
+        var current = schools.FirstOrDefault(school => school.Id == schoolId) ?? schools.FirstOrDefault();
+        ViewData["Home"] = current is null ? null : await ReadSchoolHome(current, ct);
         return View(schools);
     }
 

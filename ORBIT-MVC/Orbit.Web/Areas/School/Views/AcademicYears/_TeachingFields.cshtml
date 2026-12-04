@@ -1,8 +1,7 @@
 @model Orbit.Web.Areas.School.Models.AcademicYears.TeacherDetail
-<label>المادة المعتمدة
-    <select name="SubjectId" required>
-        <option value="">اختر المادة</option>
+<label class="o-field"><span class="o-label">@L["School.Teacher.Subject"]</span>
+    <select name="SubjectId" class="o-select" required>
+        <option value="">@L["School.Teacher.PickSubject"]</option>
         @foreach (var subject in Model.Subjects) { <option value="@subject.Id">@subject.Name</option> }
-    </select>
-</label>
-@await Html.PartialAsync("_PlacementFields", Model.Sections)
+    </select></label>
+<partial name="_PlacementFields" model="Model.Sections" />
