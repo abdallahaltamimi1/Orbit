@@ -1,0 +1,50 @@
+@* Confirmation dialogs for account status changes. Triggers carry data-o-set-id / version / name / email; the form posts the same
+   fields as the server-side confirmation page (/admin/users/{id}/confirm), which stays as the no-JavaScript fallback. *@
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@functions {
+    private static readonly (string Id, string Operation, string Danger)[] Operations =
+    [
+        ("user-suspend", "Suspend", "danger"),
+        ("user-reactivate", "Reactivate", ""),
+        ("user-archive", "Archive", "danger")
+    ];
+}
+@foreach (var (id, operation, danger) in Operations)
+{
+    <dialog id="@id" class="o-modal" aria-labelledby="@(id)-t">
+        <form method="post" action="/admin/users" data-o-action="/admin/users/{id}/status" data-o-async
+              data-o-success="@(operation == "Suspend" ? L["Users.DoneSuspend"].Value : operation == "Archive" ? L["Users.DoneArchive"].Value : L["Users.DoneReactivate"].Value)">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="operation" value="@operation" />
+            <input type="hidden" name="version" value="" data-o-field="version" />
+            <input type="hidden" name="confirmed" value="true" />
+            <div class="o-modal-h">
+                <span class="o-ico@(danger == "danger" ? " a-ico-danger" : "")">@OrbitIcons.Svg(operation == "Reactivate" ? "check" : operation == "Archive" ? "lock" : "alert")</span>
+                <h2 id="@(id)-t">@(operation == "Suspend" ? L["Users.SuspendTitle"] : operation == "Archive" ? L["Users.ArchiveTitle"] : L["Users.ReactivateTitle"])</h2>
+                <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <p class="o-modal-msg"><b><bdi data-o-bind="name"></bdi></b> · <bdi data-o-bind="email"></bdi></p>
+                <p class="o-modal-msg">@(operation == "Suspend" ? L["Users.SuspendText"] : operation == "Archive" ? L["Users.ArchiveText"] : L["Users.ReactivateText"])</p>
+                @if (operation == "Archive")
+                {
+                    <div class="o-field">
+                        <label class="o-label" for="@(id)-email">@L["Users.ArchiveEmail"]</label>
+                        <input id="@(id)-email" class="o-input" type="email" name="confirmationEmail" required autocomplete="off" dir="ltr" />
+                        <span class="o-hint">@L["Users.ArchiveEmailHint"] <bdi data-o-bind="email"></bdi></span>
+                    </div>
+                }
+                <div class="o-field">
+                    <label class="o-label" for="@(id)-reason">@L["Users.ReasonOptional"]</label>
+                    <textarea id="@(id)-reason" class="o-textarea" name="reason" maxlength="500"></textarea>
+                </div>
+            </div>
+            <div class="o-modal-f">
+                <button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button>
+                <button class="o-btn@(danger == "danger" ? " danger" : "")" type="submit">@(operation == "Suspend" ? L["Users.SuspendConfirm"] : operation == "Archive" ? L["Users.ArchiveConfirm"] : L["Users.ReactivateConfirm"])</button>
+            </div>
+        </form>
+    </dialog>
+}

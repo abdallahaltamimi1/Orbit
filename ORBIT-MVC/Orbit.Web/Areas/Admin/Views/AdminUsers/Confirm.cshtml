@@ -1,15 +1,28 @@
+@* Fallback confirmation page for suspend, reactivate and archive; the same fields open as a dialog on the user list and account page. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminUsersController.Confirmation
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; var requestedLanguage = Context.Request.Query["lang"].ToString(); var english = requestedLanguage == "en" || (requestedLanguage != "ar" && System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en"); ViewData["AdminLang"] = english ? "en" : "ar"; ViewData["Title"] = english ? "Confirm account status" : "تأكيد حالة الحساب"; ViewData["AdminPage"] = "Users"; }
-<nav class="admin-nav"><a href="/admin/users/@Model.Id">@(english ? "User details" : "تفاصيل المستخدم")</a><strong>@(english ? "Confirm action" : "تأكيد الإجراء")</strong></nav>
-<nav aria-label="@(english ? "Language" : "اللغة")"><a href="?operation=@Model.Action&amp;lang=ar" lang="ar">العربية</a> · <a href="?operation=@Model.Action&amp;lang=en" lang="en">English</a></nav>
-<section class="admin-card"><h1>@(Model.Action == "Suspend" ? (english ? "Suspend account" : "تعليق الحساب") : Model.Action == "Archive" ? (english ? "Archive account access" : "أرشفة أهلية الحساب") : (english ? "Reactivate account" : "إعادة تفعيل الحساب"))</h1><p>@Model.Name · @Model.Email</p>
-    <p>@(Model.Action == "Suspend" ? (english ? "Sign-in will be blocked and existing sessions denied at the next check." : "سيُمنع تسجيل الدخول وتُرفض الجلسات الحالية عند التحقق التالي.") : Model.Action == "Archive" ? (english ? "Account access will be blocked while linked records are retained. This action does not delete data." : "ستُحجب أهلية الدخول مع الاحتفاظ بالسجلات المرتبطة. لا يحذف هذا الإجراء البيانات.") : (english ? "Sign-in will be restored, subject to school approval and membership requirements." : "سيعود دخول الحساب، مع بقاء شروط اعتماد المدرسة والعضوية كما هي."))</p>
-    <form method="post" action="/admin/users/@Model.Id/status">@Html.AntiForgeryToken()
-        <input type="hidden" name="operation" value="@Model.Action" /><input type="hidden" name="version" value="@Model.Version" />
-        <label>@(english ? "Reason (optional)" : "السبب (اختياري)") <textarea name="reason" maxlength="500"></textarea></label>
-        @if (Model.Action == "Archive") { <label>@(english ? "Type the exact email address to confirm" : "اكتب البريد الإلكتروني حرفيًا للتأكيد") <input name="confirmationEmail" type="email" required autocomplete="off" /></label> }
-        <label class="admin-confirm-target"><input type="checkbox" name="confirmed" value="true" required /> @(english ? "I confirm this action" : "أؤكد هذا الإجراء")</label>
-        <button class="@(Model.Action == "Suspend" ? "admin-danger" : "")" type="submit">@(english ? "Confirm" : "تأكيد")</button>
-        <a href="/admin/users/@Model.Id">@(english ? "Cancel" : "إلغاء")</a>
-    </form>
-</section>
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["PageClass"] = "narrow";
+    var suspend = Model.Action == "Suspend";
+    var archive = Model.Action == "Archive";
+    var title = suspend ? L["Users.SuspendTitle"] : archive ? L["Users.ArchiveTitle"] : L["Users.ReactivateTitle"];
+    ViewData["Title"] = title.Value;
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="/admin/users/@Model.Id">@L["Users.BackToAccount"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page">@title</span></nav>
+<div class="o-pagehead compact o-canvas-text"><div><h1>@title</h1><p class="o-lead"><bdi>@Model.Name</bdi> · <bdi>@Model.Email</bdi></p></div></div>
+<form class="o-card o-stack-lg" method="post" action="/admin/users/@Model.Id/status">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="operation" value="@Model.Action" />
+    <input type="hidden" name="version" value="@Model.Version" />
+    <div class="o-alert @(suspend || archive ? "warning" : "info")">@OrbitIcons.Svg("info", "sm")<span>@(suspend ? L["Users.SuspendText"] : archive ? L["Users.ArchiveText"] : L["Users.ReactivateText"])</span></div>
+    <div class="o-field"><label class="o-label" for="confirm-reason">@L["Users.ReasonOptional"]</label><textarea id="confirm-reason" class="o-textarea" name="reason" maxlength="500"></textarea></div>
+    @if (archive)
+    {
+        <div class="o-field"><label class="o-label" for="confirm-email">@L["Users.ArchiveEmail"]</label><input id="confirm-email" class="o-input" type="email" name="confirmationEmail" required autocomplete="off" dir="ltr" /><span class="o-hint">@L["Users.ArchiveEmailHint"] <bdi>@Model.Email</bdi></span></div>
+    }
+    <label class="o-check"><input type="checkbox" name="confirmed" value="true" required />@L["Users.ConfirmCheck"]</label>
+    <div class="o-row"><button class="o-btn@(suspend || archive ? " danger" : "")" type="submit">@S["Ui.Confirm"]</button><a class="o-btn ghost" href="/admin/users/@Model.Id">@S["Ui.Cancel"]</a></div>
+</form>

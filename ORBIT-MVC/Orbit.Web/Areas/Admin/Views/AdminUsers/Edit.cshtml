@@ -1,19 +1,26 @@
+@* Fallback page for editing an account profile; the same form opens as a drawer on the account page. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminUsersController.ProfileEditInput
-@{ Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml"; ViewData["Title"] = "تعديل ملف الحساب"; ViewData["AdminPage"] = "Users"; }
-<nav class="admin-nav"><a href="/admin/users/@Model.Id">تفاصيل المستخدم</a><strong>تعديل ملف الحساب</strong></nav>
-<h1>تعديل ملف الحساب</h1>
-<p>يغيّر هذا الإجراء بيانات الحساب فقط. لا يعيد تسمية المدرسة أو يغيّر السجل الأكاديمي.</p>
-<form class="admin-card" method="post" action="/admin/users/@Model.Id/edit">
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = L["Users.EditTitle"].Value;
+    ViewData["PageClass"] = "narrow";
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="/admin/users/@Model.Id">@L["Users.BackToAccount"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page">@L["Users.EditTitle"]</span></nav>
+<div class="o-pagehead compact o-canvas-text"><div><h1>@L["Users.EditTitle"]</h1><p class="o-lead">@L["Users.EditNote"]</p></div></div>
+<form class="o-card o-stack-lg" method="post" action="/admin/users/@Model.Id/edit">
     @Html.AntiForgeryToken()
     <input type="hidden" name="Id" value="@Model.Id" />
+    <input type="hidden" name="Role" value="@Model.Role" />
     <input type="hidden" name="Version" value="@Model.Version" />
     <input type="hidden" name="ProfileVersion" value="@Model.ProfileVersion" />
-    <p><label>الاسم المعروض <input name="Name" value="@Model.Name" maxlength="100" required /></label></p>
+    <div class="o-field"><label class="o-label" for="edit-name">@L["Users.FieldName"]</label><input id="edit-name" class="o-input" name="Name" value="@Model.Name" maxlength="100" required /></div>
     @if (Model.Role != "ADMIN")
     {
-        <p><label>التواصل <input name="Contact" value="@Model.Contact" maxlength="200" required="@(Model.Role == "SCHOOL")" /></label></p>
-        <p><label>@(Model.Role == "STUDENT" ? "العنوان" : "الموقع") <input name="Location" value="@Model.Location" maxlength="200" required="@(Model.Role == "SCHOOL")" /></label></p>
+        <div class="o-field"><label class="o-label" for="edit-contact">@L["Users.FieldContact"]</label><input id="edit-contact" class="o-input" name="Contact" value="@Model.Contact" maxlength="200" required="@(Model.Role == "SCHOOL")" /></div>
+        <div class="o-field"><label class="o-label" for="edit-location">@(Model.Role == "STUDENT" ? L["Users.FieldAddress"] : L["Users.FieldLocation"])</label><input id="edit-location" class="o-input" name="Location" value="@Model.Location" maxlength="200" required="@(Model.Role == "SCHOOL")" /></div>
     }
-    <button type="submit">حفظ ملف الحساب</button>
-    <a href="/admin/users/@Model.Id">إلغاء</a>
+    <div class="o-row"><button class="o-btn" type="submit">@L["Users.SaveProfile"]</button><a class="o-btn ghost" href="/admin/users/@Model.Id">@S["Ui.Cancel"]</a></div>
 </form>
