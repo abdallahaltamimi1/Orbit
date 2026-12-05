@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Orbit.Ai.Knowledge;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai;
 using Orbit.Web.Ai.Admin;
@@ -27,7 +28,8 @@ public sealed record ChatMessageInput(string? ConversationId, string? Message);
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [EnableRateLimiting("ai-chat")]
 [Route("ai/chat")]
-public sealed class AiChatController(IAiPrincipalResolver principals, AiFeatureService features, AiChatService chat, ChatConversationStore conversations) : Controller
+public sealed class AiChatController(IAiPrincipalResolver principals, AiFeatureService features, AiChatService chat, ChatConversationStore conversations,
+    IKnowledgeStore knowledge) : Controller
 {
     private const int MaxRequestBytes = 16 * 1024;
 
@@ -55,6 +57,12 @@ public sealed class AiChatController(IAiPrincipalResolver principals, AiFeatureS
         // Someone else's conversation looks exactly like one that does not exist.
         var conversation = conversations.Find(id, who);
         if (conversation is null) return NotFound();
+        // If who-may-read-what changed since the conversation began, its old answers are forgotten (never shown again).
+        if (conversation.KnowledgeRevision != await knowledge.GetRevisionAsync(ct))
+        {
+            conversations.Remove(id, who);
+            return NotFound();
+        }
         var turns = conversations.Snapshot(conversation).Select(t => new { fromUser = t.FromUser, status = t.Status.ToString(), text = t.Text, citations = t.Citations, links = t.Links });
         return Ok(new { conversationId = conversation.Id, turns });
     }

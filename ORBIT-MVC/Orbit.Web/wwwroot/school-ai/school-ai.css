@@ -24,3 +24,18 @@
   .school-ai-sources td.actions::before, [data-school-ai-jobs] .o-table td.actions::before { content: none; }
   [data-school-ai-jobs] .o-table td > span, [data-school-ai-jobs] .o-table td > time { text-align: end; min-width: 0; }
 }
+
+/* "Who can access this knowledge?": three check boxes in a wrapping row, and the audience shown as small badges. */
+.school-ai-audience { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.school-ai-audience legend { padding: 0; }
+.school-ai-audience-options { display: flex; flex-wrap: wrap; gap: var(--ds-s-2) var(--ds-s-5); margin-block: var(--ds-s-2); }
+.school-ai-audience [hidden] { display: none; }
+.school-ai-audience-error { color: var(--ds-danger); }
+.school-ai-audience-badges { display: inline-flex; flex-wrap: wrap; gap: var(--ds-s-1); }
+
+/* The source page header now holds three buttons (audience, edit, new version): on a phone they wrap instead of widening the page. */
+.o-pagehead:has(.o-rowactions) .o-rowactions { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .o-pagehead:has(.o-rowactions) { flex-wrap: wrap; }
+  .o-pagehead:has(.o-rowactions) > * { min-inline-size: 0; max-inline-size: 100%; }
+}

@@ -259,6 +259,7 @@
   <data name="Error.Ingestion.NotRetryable" xml:space="preserve"><value>لا يمكن إعادة محاولة هذه المعالجة. ارفع الملف من جديد.</value></data>
   <data name="Error.Source.KindFixed" xml:space="preserve"><value>لا يمكن تغيير تصنيف المصدر بعد إنشائه. أنشئ مصدرًا جديدًا بالتصنيف الصحيح.</value></data>
   <data name="Error.Source.Kind" xml:space="preserve"><value>اختر تصنيفًا صحيحًا للمصدر.</value></data>
+  <data name="Error.Source.Audience" xml:space="preserve"><value>اختر مجموعة واحدة على الأقل: إدارة المدرسة أو المعلمين أو الطلاب.</value></data>
   <data name="Error.School.NoSchool" xml:space="preserve"><value>تعذّر تحديد مدرستك بوضوح. تُدار المصادر عندما يرتبط الحساب بمدرسة واحدة معتمدة فقط.</value></data>
   <data name="Error.Source.NodeNotAllowed" xml:space="preserve"><value>سياسات المدرسة وتعليماتها لا ترتبط بعنصر من المنهاج. اترك حقل المنهاج فارغًا.</value></data>
   <data name="Error.Upload.SchoolBusy" xml:space="preserve"><value>لدى مدرستك عدة ملفات قيد المعالجة. انتظر انتهاء بعضها ثم حاول مجددًا.</value></data>

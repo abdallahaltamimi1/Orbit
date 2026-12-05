@@ -43,7 +43,7 @@ static async Task SchemaChecksAsync(TestWorld world)
     var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
     var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
     Verify.That(!db.Database.HasPendingModelChanges(), "the EF model matches the latest migration snapshot");
-    Verify.That(applied.Last().EndsWith("_Phase527TeacherAiStudio"), $"the whole chain applied ({applied.Count} migrations) and the teacher studio migration is the newest");
+    Verify.That(applied.Last().EndsWith("_Phase53AudienceKnowledgeAccess"), $"the whole chain applied ({applied.Count} migrations) and the audience migration is the newest");
     var tables = await db.Database.SqlQueryRaw<string>(
         "SELECT TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'ai' ORDER BY TABLE_NAME").ToListAsync();
     Verify.That(tables.SequenceEqual(["AdminAudit", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
@@ -90,6 +90,34 @@ static async Task SchemaChecksAsync(TestWorld world)
         "SELECT SourceId + '/' + CAST(Number AS varchar(2)) + '/' + ApprovalStatus + '/' + CAST(IsActive AS varchar(1)) AS [Value] FROM ai.SourceVersions WHERE ApprovalStatus = 'Pending' ORDER BY SourceId, Number").ToListAsync();
     Verify.That(pending.SequenceEqual(["old-book/2/Pending/0", "revoked-book/1/Pending/0", "unverified-book/1/Pending/0"]),
         "revoked, unverified and inactive historical versions remain pending and inactive");
+    // Audience migration: every existing school source keeps EXACTLY the readers its classification gave it before; nobody is added.
+    var beforeAudience = applied.Single(name => name.EndsWith("_Phase527TeacherAiStudio"));
+    await migrator.MigrateAsync(beforeAudience);
+    await db.Database.ExecuteSqlInterpolatedAsync($"""
+        INSERT ai.KnowledgeSources (Id, Title, Subject, GradeLevel, Language, Scope, OwnerSchoolId, SchoolKind, [Authorization], LicenseNote, IsRetired, CreatedAt, UpdatedAt)
+        VALUES ('a-policy', 'P', 'General', 'General', 'ar', 'School', {world.SchoolA}, 'Policy', 'Unverified', NULL, 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()),
+               ('a-instruction', 'I', 'General', 'General', 'ar', 'School', {world.SchoolA}, 'Instruction', 'Authorized', 'note', 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()),
+               ('a-nokind', 'N', 'General', 'General', 'ar', 'School', {world.SchoolA}, NULL, 'Authorized', 'note', 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()),
+               ('a-resource', 'R', 'General', 'General', 'ar', 'School', {world.SchoolA}, 'CurriculumResource', 'Authorized', 'note', 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()),
+               ('a-material', 'M', 'General', 'General', 'ar', 'School', {world.SchoolA}, 'EducationalMaterial', 'Unverified', NULL, 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()),
+               ('a-national', 'G', 'Physics', '9', 'ar', 'Curriculum', NULL, NULL, 'Authorized', 'note', 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()),
+               ('a-teacheronly', 'T', 'Physics', '9', 'ar', 'TeacherOnly', NULL, NULL, 'Authorized', 'note', 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET());
+        """);
+    await migrator.MigrateAsync();
+    var audiences = await db.Database.SqlQueryRaw<string>(
+        "SELECT Id + '=' + CAST(Audience AS varchar(2)) AS [Value] FROM ai.KnowledgeSources WHERE Id LIKE 'a-%' ORDER BY Id").ToListAsync();
+    Verify.That(audiences.SequenceEqual(["a-instruction=3", "a-material=7", "a-national=0", "a-nokind=3", "a-policy=3", "a-resource=7", "a-teacheronly=0"]),
+        "the audience migration keeps every existing permission: learning material = management+teachers+students, policies/instructions/unclassified = management+teachers only, other scopes 0");
+    static async Task<bool> Refused(OrbitIdentityContext context, string sql)
+    {
+        try { await context.Database.ExecuteSqlRawAsync(sql); return false; }
+        catch (Exception) { return true; }
+    }
+    Verify.That(await Refused(db, "UPDATE ai.KnowledgeSources SET Audience = 0 WHERE Id = 'a-policy'") &&
+                await Refused(db, "UPDATE ai.KnowledgeSources SET Audience = 8 WHERE Id = 'a-policy'") &&
+                await Refused(db, "UPDATE ai.KnowledgeSources SET Audience = 4 WHERE Id = 'a-national'"),
+        "the database refuses a school source with no audience, an unknown audience bit, and an audience on a national source");
+
     await db.Database.ExecuteSqlRawAsync("DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;");
     Verify.That(await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM ai.FeatureSwitches").SingleAsync() == 4,
         "the feature switch rows are still there after the down/up round trip");

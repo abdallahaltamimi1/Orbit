@@ -28,10 +28,16 @@ public sealed class AiKnowledgeSource
     public Guid? OwnerSchoolId { get; set; }
     public Guid? OwnerUserId { get; set; }
     /// <summary>
-    /// Phase 5.2.4: what a School source is for - Policy, Instruction, CurriculumResource or EducationalMaterial. It decides
-    /// whether students of the school may read it (see AccessPolicy). Null for every other scope.
+    /// Phase 5.2.4: what a School source IS - Policy, Instruction, CurriculumResource or EducationalMaterial (its classification).
+    /// It does NOT decide who may read it; <see cref="Audience"/> does. Null for every other scope.
     /// </summary>
     public string? SchoolKind { get; set; }
+    /// <summary>
+    /// Who inside the owning school may use this source: a combination of School management (1), Teachers (2) and Students (4),
+    /// chosen by the school manager. 0 for every other scope. A School source always has at least one audience (database rule),
+    /// so an unknown audience can never widen access. Read by AccessPolicy before anything is ranked.
+    /// </summary>
+    public Orbit.Ai.Knowledge.SourceAudience Audience { get; set; }
     /// <summary>Unverified or Authorized. Only Authorized sources are ever served to users.</summary>
     public string Authorization { get; set; } = "Unverified";
     public string? LicenseNote { get; set; }
@@ -134,6 +140,11 @@ internal static class AiStorageConfiguration
                 table.HasCheckConstraint("CK_KnowledgeSources_SchoolKind_Values",
                     "[SchoolKind] IS NULL OR [SchoolKind] IN ('Policy', 'Instruction', 'CurriculumResource', 'EducationalMaterial')");
                 table.HasCheckConstraint("CK_KnowledgeSources_SchoolKind_Scope", "[SchoolKind] IS NULL OR [Scope] = 'School'");
+                // Audience: a School source names at least one of the three audiences (1 = management, 2 = teachers, 4 = students);
+                // every other scope has none, because national and private sources follow their own scope rules.
+                table.HasCheckConstraint("CK_KnowledgeSources_Audience_Values", "[Audience] BETWEEN 0 AND 7");
+                table.HasCheckConstraint("CK_KnowledgeSources_Audience_Scope",
+                    "([Scope] = 'School' AND [Audience] BETWEEN 1 AND 7) OR ([Scope] <> 'School' AND [Audience] = 0)");
                 // Tenant isolation at database level: a School source must name its school, a TeacherPrivate source its
                 // teacher, and national material (Curriculum / TeacherOnly) belongs to nobody.
                 table.HasCheckConstraint("CK_KnowledgeSources_Owner",

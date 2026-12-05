@@ -31,8 +31,8 @@ internal static class SchoolWorkspaceSecurity
 
         var actions = type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
             .Where(m => typeof(Task<IActionResult>).IsAssignableFrom(m.ReturnType)).ToList();
-        Verify.That(actions.Count == 13 && actions.All(a => a.GetCustomAttributes<HttpMethodAttribute>().Any()), $"every action names its HTTP verb ({actions.Count} actions)");
-        var changing = new[] { "Create", "AddVersion", "Edit", "Approve", "Reject", "Revoke", "Restore", "Retire", "RetryJob" };
+        Verify.That(actions.Count == 14 && actions.All(a => a.GetCustomAttributes<HttpMethodAttribute>().Any()), $"every action names its HTTP verb ({actions.Count} actions)");
+        var changing = new[] { "Create", "AddVersion", "Edit", "ChangeAudience", "Approve", "Reject", "Revoke", "Restore", "Retire", "RetryJob" };
         Verify.That(actions.Where(a => changing.Contains(a.Name)).All(a => a.GetCustomAttributes<HttpPostAttribute>().Any() && !a.GetCustomAttributes<HttpGetAttribute>().Any()),
             "every changing action is POST only");
         Verify.That(actions.Where(a => !changing.Contains(a.Name)).All(a => a.GetCustomAttributes<HttpGetAttribute>().Any()), "every other action is GET only (reading never changes data)");
@@ -58,11 +58,12 @@ internal static class SchoolWorkspaceSecurity
         var shared = provider.GetRequiredService<IStringLocalizer<SharedResource>>();
         var keys = new List<string>();
         foreach (var kind in Enum.GetNames<SchoolSourceKind>()) keys.AddRange([$"Kind.{kind}", $"Kind.{kind}.Hint"]);
-        keys.AddRange(["Kind.Unknown", "Audience.Staff", "Audience.Everyone"]);
+        keys.AddRange(["Kind.Unknown", "Audience.Title", "Audience.Hint", "Audience.Management", "Audience.Teachers", "Audience.Students", "Audience.Suggested",
+            "Audience.Required", "Audience.Change", "Audience.ChangeTitle", "Audience.ChangeText", "Audience.Saved", "Audience.Pending", "Audience.ManagementNote", "Table.Audience"]);
         keys.AddRange(new[] { "Pending", "Approved", "Rejected" }.Select(s => $"Version.{s}"));
         keys.AddRange(new[] { "ar", "en" }.Select(l => $"Lang.{l}"));
         keys.AddRange(new[] { "SourceCreated", "VersionUploaded", "VersionApproved", "VersionRejected", "AuthorizationRevoked",
-            "AuthorizationRestored", "SourceEdited", "SourceRetired", "IngestionRetried" }.Select(a => $"Action.{a}"));
+            "AuthorizationRestored", "SourceEdited", "SourceRetired", "IngestionRetried", "AudienceChanged" }.Select(a => $"Action.{a}"));
         foreach (var culture in new[] { "ar", "en" })
         {
             CultureInfo.CurrentUICulture = new CultureInfo(culture);

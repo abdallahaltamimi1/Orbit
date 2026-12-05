@@ -1,5 +1,6 @@
 @* The fields shared by "add source" and "edit source". The model gives an id prefix, the curriculum choices and (when editing) the source.
    When editing, the classification is shown but locked: it decides who may read the text, so it cannot be changed later. *@
+@using Orbit.Ai.Knowledge
 @model Orbit.Web.Areas.School.Models.SchoolSourceFormFields
 @inject IHtmlLocalizer<SchoolAiResource> T
 @{
@@ -27,6 +28,12 @@
         @if (editing) { <br /><span>@T["Form.KindLocked"]</span> }
     </span>
 </div>
+
+@* Who may use the document is chosen here for a NEW source (changing it later has its own dialog on the source page). *@
+@if (!editing)
+{
+    <partial name="_AudienceFields" model="@(new Orbit.Web.Areas.School.Models.SchoolAudienceFields(Model.IdPrefix, SourceAudienceDefaults.For(null), true))" />
+}
 
 @if (!editing || needsCurriculum)
 {

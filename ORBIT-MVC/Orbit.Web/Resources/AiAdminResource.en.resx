@@ -259,6 +259,7 @@
   <data name="Error.Ingestion.NotRetryable" xml:space="preserve"><value>This job cannot be retried. Upload the file again.</value></data>
   <data name="Error.Source.KindFixed" xml:space="preserve"><value>A source’s classification cannot be changed after it is created. Create a new source with the right classification.</value></data>
   <data name="Error.Source.Kind" xml:space="preserve"><value>Choose a valid classification for the source.</value></data>
+  <data name="Error.Source.Audience" xml:space="preserve"><value>Choose at least one audience: school management, teachers or students.</value></data>
   <data name="Error.School.NoSchool" xml:space="preserve"><value>Your school could not be identified clearly. Sources can be managed when the account belongs to exactly one approved school.</value></data>
   <data name="Error.Source.NodeNotAllowed" xml:space="preserve"><value>School policies and instructions are not linked to a curriculum item. Leave the curriculum field empty.</value></data>
   <data name="Error.Upload.SchoolBusy" xml:space="preserve"><value>Your school already has several files being processed. Wait for some to finish and try again.</value></data>

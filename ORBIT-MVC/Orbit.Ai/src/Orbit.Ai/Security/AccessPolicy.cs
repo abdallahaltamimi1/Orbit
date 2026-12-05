@@ -22,19 +22,31 @@ public static class AccessPolicy
 
     /// <summary>
     /// School sources never cross a school boundary: the caller must belong to the owning school (platform admins excepted).
-    /// Inside the school the source kind decides: staff documents (policies, instructions) are hidden from students, and a
-    /// source without a kind is treated as a staff document because an unknown audience must never widen access.
+    /// Inside the school the source's own audience decides (School management / Teachers / Students, chosen by the school
+    /// manager). A source with no audience reads nothing, because an unknown audience must never widen access.
     /// </summary>
     private static bool CanReadSchoolSource(AiPrincipal p, KnowledgeSource s)
     {
         if (s.OwnerSchoolId is null) return false;
         if (p.Role == AiRole.PlatformAdmin) return true;
         if (p.SchoolId != s.OwnerSchoolId) return false;
-        return p.Role != AiRole.Student || IsStudentVisible(s.SchoolKind);
+        return IsInAudience(p.Role, s.Audience);
     }
 
-    /// <summary>True for the kinds meant for learners. Anything else (including "no kind") is staff-only.</summary>
-    public static bool IsStudentVisible(SchoolSourceKind? kind) =>
+    /// <summary>Which of the three audiences a role belongs to. Any other role (anonymous, platform admin) belongs to none of them.</summary>
+    public static bool IsInAudience(AiRole role, SourceAudience audience) => role switch
+    {
+        AiRole.SchoolAdmin => audience.HasFlag(SourceAudience.Management),
+        AiRole.Teacher => audience.HasFlag(SourceAudience.Teachers),
+        AiRole.Student => audience.HasFlag(SourceAudience.Students),
+        _ => false
+    };
+
+    /// <summary>
+    /// Learning material belongs somewhere in the curriculum; school rules and instructions belong nowhere in it. This is a
+    /// property of the CLASSIFICATION only and has nothing to do with who may read the source.
+    /// </summary>
+    public static bool BelongsToCurriculum(SchoolSourceKind? kind) =>
         kind is SchoolSourceKind.CurriculumResource or SchoolSourceKind.EducationalMaterial;
 
     /// <summary>Roles allowed to ingest, retire or version a source of the given scope.</summary>

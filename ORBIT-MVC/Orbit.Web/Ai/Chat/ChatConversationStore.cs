@@ -17,6 +17,12 @@ public sealed class ChatConversation
     public required string? SchoolId { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset LastUsedAt { get; set; }
+    /// <summary>
+    /// The AI knowledge revision this conversation was started under. Every change of who may read what (audience, approval,
+    /// revocation ...) moves the revision, and a conversation from an older revision is forgotten: its earlier answers were built
+    /// from sources the person may no longer be allowed to read, and must not be shown again or sent to the model as context.
+    /// </summary>
+    public long KnowledgeRevision { get; init; }
     public List<ChatTurn> Turns { get; } = [];
     public bool Busy { get; set; }
 }
@@ -44,7 +50,7 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
     public int Count { get { lock (_gate) { return _conversations.Count; } } }
 
     /// <summary>Starts a new, empty conversation for this person. Old or surplus conversations of theirs are dropped first.</summary>
-    public ChatConversation Start(AiPrincipal owner)
+    public ChatConversation Start(AiPrincipal owner, long knowledgeRevision = 0)
     {
         lock (_gate)
         {
@@ -58,7 +64,8 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
             {
                 // A random id nobody can guess; the ownership check below is what really protects it.
                 Id = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant(), Sequence = ++_nextSequence,
-                OwnerUserId = owner.UserId, Role = owner.Role, SchoolId = owner.SchoolId, CreatedAt = now, LastUsedAt = now
+                OwnerUserId = owner.UserId, Role = owner.Role, SchoolId = owner.SchoolId, CreatedAt = now, LastUsedAt = now,
+                KnowledgeRevision = knowledgeRevision
             };
             _conversations[conversation.Id] = conversation;
             return conversation;

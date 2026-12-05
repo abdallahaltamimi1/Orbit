@@ -97,15 +97,17 @@ public sealed class SchoolAiKnowledgeController(SchoolAiAccess access, AiFeature
     [HttpPost("")]
     [RequestSizeLimit(RequestCeilingBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = RequestCeilingBytes)]
-    public async Task<IActionResult> Create([FromRoute] Guid schoolId, string title, string schoolKind, Guid? curriculumNodeId, string language,
+    public async Task<IActionResult> Create([FromRoute] Guid schoolId, string title, string schoolKind, string[]? audience, Guid? curriculumNodeId, string language,
         string? publisher, string? edition, IFormFile? file, CancellationToken ct)
     {
         var entry = await EnterAsync(schoolId, ct);
         if (entry.Actor is not { } actor) return entry.Denied!;
+        // Who may use the source is the manager's explicit choice: at least one of management, teachers, students.
+        if (!SourceAudienceDefaults.TryParse(audience, out var chosenAudience)) return Failure(AiAdminResult.Fail("Error.Source.Audience"));
         if (file is null) return Failure(AiAdminResult.Fail("Error.Upload.Size"));
         await using var content = file.OpenReadStream();
         var result = await sources.CreateAsync(actor,
-            new SourceInput(title ?? "", SchoolScope, curriculumNodeId, language ?? "", publisher, edition, schoolKind),
+            new SourceInput(title ?? "", SchoolScope, curriculumNodeId, language ?? "", publisher, edition, schoolKind, chosenAudience),
             new UploadedFile(file.FileName, file.Length, content), ct);
         return result.Ok ? Succeeded($"{RootPath(schoolId)}/{Uri.EscapeDataString(result.Value!)}") : Failure(result);
     }
@@ -136,6 +138,19 @@ public sealed class SchoolAiKnowledgeController(SchoolAiAccess access, AiFeature
         if (current is null) return NotFound();
         var input = new SourceInput(title ?? "", current.Source.Scope, curriculumNodeId, language ?? "", publisher, edition, current.Source.SchoolKind);
         return Respond(await sources.UpdateAsync(actor, id, input, ct), DetailsPath(schoolId, id));
+    }
+
+    /// <summary>
+    /// Changes who in the school may use the source. The school comes from the verified manager check, never from the form; the
+    /// service saves the change, the audit row and the revision bump together, so the next AI request already follows it.
+    /// </summary>
+    [HttpPost("{id}/audience")]
+    public async Task<IActionResult> ChangeAudience([FromRoute] Guid schoolId, string id, string[]? audience, CancellationToken ct)
+    {
+        var entry = await EnterAsync(schoolId, ct);
+        if (entry.Actor is not { } actor) return entry.Denied!;
+        if (!SourceAudienceDefaults.TryParse(audience, out var chosenAudience)) return Failure(AiAdminResult.Fail("Error.Source.Audience"));
+        return Respond(await sources.ChangeAudienceAsync(actor, id, chosenAudience, ct), DetailsPath(schoolId, id));
     }
 
     [HttpPost("{id}/versions/{number:int}/approve")]

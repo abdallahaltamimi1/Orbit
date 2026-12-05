@@ -193,7 +193,7 @@ internal static class AdminChecks
         {
             var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
             db.Add(new AiKnowledgeSource { Id = "school-doc", Title = "School doc", Subject = "Physics", GradeLevel = "9", Language = "ar", Scope = "School",
-                OwnerSchoolId = w.SchoolA, Authorization = "Unverified", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow });
+                OwnerSchoolId = w.SchoolA, Audience = Orbit.Ai.Knowledge.SourceAudience.Management, Authorization = "Unverified", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow });
             await db.SaveChangesAsync();
         }
         Verify.That((await Run<AiSourceAdminService, AiAdminResult>(w, s => s.RetireAsync(w.PlatformAdmin, "school-doc", default))).ErrorKey == "Error.NotFound", "a school's source cannot be managed from the global admin pages");

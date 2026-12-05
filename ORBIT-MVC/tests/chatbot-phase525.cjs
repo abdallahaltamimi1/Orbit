@@ -58,9 +58,22 @@ async function waitForIngestion() {
   }
   assert.fail('ingestion did not finish');
 }
+/** The audience is a repeated form field, which needs FormData (it also carries the file). Without one, the classification's default is used. */
+function multipartBody(fields) {
+  const data = new FormData();
+  const kind = fields.schoolKind;
+  const withAudience = kind !== undefined && fields.audience === undefined
+    ? { ...fields, audience: ['CurriculumResource', 'EducationalMaterial'].includes(kind) ? ['Management', 'Teachers', 'Students'] : ['Management', 'Teachers'] } : fields;
+  for (const [key, value] of Object.entries(withAudience)) {
+    if (Array.isArray(value)) value.forEach((item) => data.append(key, item));
+    else if (value && typeof value === 'object' && value.buffer) data.append(key, new Blob([value.buffer], { type: value.mimeType }), value.name);
+    else if (value !== undefined && value !== null) data.append(key, String(value));
+  }
+  return data;
+}
 async function upload(ctx, page, path, fields, text) {
   const { token } = await tokenFrom(ctx, page);
-  const response = await ctx.post(path, { maxRedirects: 0, multipart: { ...fields, language: 'ar', __RequestVerificationToken: token, ...file('doc.txt', text) } });
+  const response = await ctx.post(path, { maxRedirects: 0, multipart: multipartBody({ ...fields, language: 'ar', __RequestVerificationToken: token, ...file('doc.txt', text) }) });
   assert.equal(response.status(), 302, 'upload ' + fields.title + ' -> ' + response.status());
   return decodeURIComponent(response.headers().location.split('/').pop());
 }

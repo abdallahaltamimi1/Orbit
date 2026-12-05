@@ -58,13 +58,64 @@ public class StoreAndPermissionTests
         Assert.Empty(await store.GetReadableChunksAsync(F(T.StudentB), false));
     }
 
-    [Fact] public void A_school_source_without_a_kind_is_treated_as_staff_only()
+    [Fact] public void A_school_source_without_an_audience_reads_nothing_even_for_its_own_school()
     {
         var source = T.Source("x", scope: SourceScope.School, school: "schoolA");
-        source.SchoolKind = null;
+        source.Audience = SourceAudience.None;
         Assert.False(AccessPolicy.CanRead(T.Student, source));
-        Assert.True(AccessPolicy.CanRead(T.Teacher, source));
-        Assert.False(AccessPolicy.CanRead(T.Teacher, T.Source("y", scope: SourceScope.School, school: "schoolB")));
+        Assert.False(AccessPolicy.CanRead(T.Teacher, source));
+        Assert.False(AccessPolicy.CanRead(T.SchoolAdminA, source));
+    }
+
+    /// <summary>All seven non-empty audiences x the three school roles of the owning school: exactly the chosen roles may read.</summary>
+    [Theory]
+    [InlineData(SourceAudience.Management)]
+    [InlineData(SourceAudience.Teachers)]
+    [InlineData(SourceAudience.Students)]
+    [InlineData(SourceAudience.Management | SourceAudience.Teachers)]
+    [InlineData(SourceAudience.Management | SourceAudience.Students)]
+    [InlineData(SourceAudience.Teachers | SourceAudience.Students)]
+    [InlineData(SourceAudience.Management | SourceAudience.Teachers | SourceAudience.Students)]
+    public void The_chosen_audience_decides_who_in_the_school_may_read(SourceAudience audience)
+    {
+        var source = T.Source("x", scope: SourceScope.School, school: "schoolA", schoolKind: SchoolSourceKind.Policy, audience: audience);
+        Assert.Equal(audience.HasFlag(SourceAudience.Management), AccessPolicy.CanRead(T.SchoolAdminA, source));
+        Assert.Equal(audience.HasFlag(SourceAudience.Teachers), AccessPolicy.CanRead(T.Teacher, source));
+        Assert.Equal(audience.HasFlag(SourceAudience.Students), AccessPolicy.CanRead(T.Student, source));
+        // Whatever the audience, other schools never read it; the platform admin keeps its existing school-source rule.
+        Assert.False(AccessPolicy.CanRead(T.StudentB, source));
+        Assert.False(AccessPolicy.CanRead(new AiPrincipal("t9", AiRole.Teacher, "schoolB"), source));
+        Assert.True(AccessPolicy.CanRead(T.Admin, source));
+    }
+
+    [Fact] public void The_kind_does_not_decide_the_audience_but_only_suggests_a_default()
+    {
+        Assert.Equal(SourceAudience.Management | SourceAudience.Teachers, SourceAudienceDefaults.For(SchoolSourceKind.Policy));
+        Assert.Equal(SourceAudience.Management | SourceAudience.Teachers, SourceAudienceDefaults.For(SchoolSourceKind.Instruction));
+        Assert.Equal(SourceAudienceDefaults.All, SourceAudienceDefaults.For(SchoolSourceKind.CurriculumResource));
+        Assert.Equal(SourceAudienceDefaults.All, SourceAudienceDefaults.For(SchoolSourceKind.EducationalMaterial));
+        // A policy may be opened to students and learning material may be kept for staff: the classification stays the same.
+        var policyForStudents = T.Source("p", scope: SourceScope.School, school: "schoolA", schoolKind: SchoolSourceKind.Policy, audience: SourceAudience.Students);
+        var materialForTeachers = T.Source("m", scope: SourceScope.School, school: "schoolA", schoolKind: SchoolSourceKind.EducationalMaterial, audience: SourceAudience.Teachers);
+        Assert.True(AccessPolicy.CanRead(T.Student, policyForStudents));
+        Assert.False(AccessPolicy.CanRead(T.Student, materialForTeachers));
+    }
+
+    [Fact] public void An_audience_must_use_only_the_three_known_values_and_at_least_one()
+    {
+        Assert.False(SourceAudienceDefaults.IsValid(SourceAudience.None));
+        Assert.False(SourceAudienceDefaults.IsValid((SourceAudience)8));
+        Assert.False(SourceAudienceDefaults.IsValid((SourceAudience)15));
+        Assert.True(SourceAudienceDefaults.IsValid(SourceAudience.Teachers));
+    }
+
+    [Fact] public async Task The_audience_survives_storage_and_applies_to_every_read()
+    {
+        var (store, _, _) = await T.SeedAsync(scope: SourceScope.School, school: "schoolA", schoolKind: SchoolSourceKind.Policy, audience: SourceAudience.Students);
+        Assert.Equal(SourceAudience.Students, (await store.GetSourceAsync("phys"))!.Audience);
+        Assert.NotEmpty(await store.GetReadableChunksAsync(F(T.Student), false));
+        Assert.Empty(await store.GetReadableChunksAsync(F(T.Teacher), false));
+        Assert.Empty(await store.GetReadableChunksAsync(F(T.SchoolAdminA), false));
     }
 
     [Fact] public async Task School_kind_survives_storage()

@@ -27,6 +27,55 @@ public enum SchoolSourceKind
     EducationalMaterial = 3
 }
 
+/// <summary>
+/// WHO inside the owning school may use a school source (Phase: audience-based knowledge access). This is a different idea from
+/// <see cref="SchoolSourceKind"/>: the kind says WHAT the document is, the audience says WHO may use it. The school manager chooses
+/// the audience source by source; the kind only suggests a default. "None" is never valid for a school source and reads nothing.
+/// </summary>
+[Flags]
+public enum SourceAudience
+{
+    None = 0,
+    /// <summary>The school's managers (the school administrators).</summary>
+    Management = 1,
+    /// <summary>The school's active teachers.</summary>
+    Teachers = 2,
+    /// <summary>The school's enrolled students.</summary>
+    Students = 4
+}
+
+public static class SourceAudienceDefaults
+{
+    public const SourceAudience All = SourceAudience.Management | SourceAudience.Teachers | SourceAudience.Students;
+
+    /// <summary>The conservative starting choice for a new source. The manager may change it. Policies and instructions stay away from students.</summary>
+    public static SourceAudience For(SchoolSourceKind? kind) => kind switch
+    {
+        SchoolSourceKind.CurriculumResource or SchoolSourceKind.EducationalMaterial => All,
+        _ => SourceAudience.Management | SourceAudience.Teachers
+    };
+
+    /// <summary>
+    /// Turns the names sent by a form ("Management", "Teachers", "Students") into an audience. Only the exact names are accepted
+    /// (Enum.TryParse would also accept numbers such as "7"); an unknown name, or no name at all, gives false.
+    /// </summary>
+    public static bool TryParse(IEnumerable<string>? names, out SourceAudience audience)
+    {
+        audience = SourceAudience.None;
+        foreach (var name in names ?? [])
+        {
+            if (name == nameof(SourceAudience.Management)) audience |= SourceAudience.Management;
+            else if (name == nameof(SourceAudience.Teachers)) audience |= SourceAudience.Teachers;
+            else if (name == nameof(SourceAudience.Students)) audience |= SourceAudience.Students;
+            else { audience = SourceAudience.None; return false; }
+        }
+        return IsValid(audience);
+    }
+
+    /// <summary>True when the value uses only the three known audiences and at least one of them.</summary>
+    public static bool IsValid(SourceAudience audience) => audience != SourceAudience.None && (audience & ~All) == 0;
+}
+
 /// <summary>A logical document (for example one textbook). Versions of its content are tracked separately.</summary>
 public sealed class KnowledgeSource
 {
@@ -43,8 +92,10 @@ public sealed class KnowledgeSource
     public SourceScope Scope { get; set; } = SourceScope.Curriculum;
     public string? OwnerSchoolId { get; set; }
     public string? OwnerUserId { get; set; }
-    /// <summary>Only for School-scope sources. A School source WITHOUT a kind is treated as staff-only (fail closed).</summary>
+    /// <summary>Only for School-scope sources: what the document IS (classification). It does not decide who may read it.</summary>
     public SchoolSourceKind? SchoolKind { get; set; }
+    /// <summary>Only for School-scope sources: who in the owning school may use it. Left at "None" it reads nothing (fail closed).</summary>
+    public SourceAudience Audience { get; set; } = SourceAudience.None;
     public AuthorizationStatus Authorization { get; set; } = AuthorizationStatus.Unverified;
     public string? LicenseNote { get; set; }
 }

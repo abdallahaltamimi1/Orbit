@@ -11,9 +11,11 @@ namespace Orbit.Web.Ai.Admin;
 ///  * Platform admin: Scope is Curriculum or TeacherOnly, the curriculum node is required, SchoolKind is empty.
 ///  * School admin:   Scope is School, SchoolKind is one of the four kinds. A curriculum node is required for
 ///                    CurriculumResource and EducationalMaterial, and must be empty for Policy and Instruction.
+///                    Audience says WHO in the school may use the source (at least one of management, teachers, students);
+///                    when it is left out the kind's conservative default is used. It is a separate idea from the kind.
 /// </summary>
 public sealed record SourceInput(string Title, string Scope, Guid? CurriculumNodeId, string Language, string? Publisher, string? Edition,
-    string? SchoolKind = null);
+    string? SchoolKind = null, SourceAudience? Audience = null);
 
 public sealed record SourceListRow(AiKnowledgeSource Source, int? ActiveVersion, int PendingVersions, string CurriculumPath, string CurriculumPathAr = "");
 public sealed record SourceDetails(AiKnowledgeSource Source, string CurriculumPath, IReadOnlyList<AiSourceVersion> Versions,
@@ -138,11 +140,14 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
             // The owner comes from the server-side principal, never from the form.
             OwnerSchoolId = input.Scope == SchoolScope ? Guid.Parse(actor.SchoolId!) : null,
             SchoolKind = input.SchoolKind,
+            // Global sources have no audience (their scope decides); a school source gets the manager's choice or the kind's default.
+            Audience = input.Scope == SchoolScope ? input.Audience ?? DefaultAudience(input.SchoolKind) : SourceAudience.None,
             Authorization = "Unverified", CurriculumNodeId = input.CurriculumNodeId,
             CurriculumEditionId = editionId, CreatedAt = now, UpdatedAt = now
         };
         db.Add(source);
-        AiAdminAudit.Record(db, ActorId(actor), "SourceCreated", "Source", source.Id, $"{source.Title} ({source.Scope})");
+        AiAdminAudit.Record(db, ActorId(actor), "SourceCreated", "Source", source.Id,
+            $"{source.Title} ({source.Scope}){(source.Scope == SchoolScope ? ", audience: " + source.Audience : "")}");
         return await QueueUploadAsync(actor, source.Id, file, ct);
     }
 
@@ -238,6 +243,31 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         await transaction.CommitAsync(ct);
         return AiAdminResult.Success();
     }
+
+    /// <summary>
+    /// Changes WHO in the school may use a school source. Only the school's own manager can do it (the same "managed sources"
+    /// rule as every other change). It is saved together with its audit row and a revision bump in one transaction, so the very
+    /// next AI request of every person already sees the new audience; nothing is cached.
+    /// </summary>
+    public async Task<AiAdminResult> ChangeAudienceAsync(AiPrincipal actor, string sourceId, SourceAudience audience, CancellationToken ct)
+    {
+        if (!SourceAudienceDefaults.IsValid(audience)) return AiAdminResult.Fail("Error.Source.Audience");
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await SqlServerKnowledgeStore.BumpRevisionAsync(db, ct);
+        var source = await FindManagedAsync(actor, sourceId, ct);
+        if (source is null || source.Scope != SchoolScope) return AiAdminResult.Fail("Error.NotFound");
+        if (source.Audience == audience) return AiAdminResult.Success();   // nothing to change, nothing to audit
+        var before = source.Audience;
+        source.Audience = audience;
+        source.UpdatedAt = DateTimeOffset.UtcNow;
+        AiAdminAudit.Record(db, ActorId(actor), "AudienceChanged", "Source", sourceId, $"{before} -> {audience}");
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return AiAdminResult.Success();
+    }
+
+    private static SourceAudience DefaultAudience(string? kind) =>
+        SourceAudienceDefaults.For(Enum.TryParse<SchoolSourceKind>(kind, out var parsed) ? parsed : null);
 
     // ---- authorization and versions -------------------------------------------------------------------------------
 
@@ -382,6 +412,7 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
     {
         if (!GlobalScopes.Contains(input.Scope)) return "Error.Source.Scope";
         if (input.SchoolKind is not null) return "Error.Source.Kind";
+        if (input.Audience is not null) return "Error.Source.Audience";   // global sources are governed by their scope
         return await IsUsableNodeAsync(input.CurriculumNodeId, ct) ? null : "Error.Source.Node";
     }
 
@@ -394,7 +425,9 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         if (input.SchoolKind is null || !Enum.GetNames<SchoolSourceKind>().Contains(input.SchoolKind)) return "Error.Source.Kind";
 
         // Learning material belongs somewhere in the curriculum; school rules and instructions belong nowhere in it.
-        var needsCurriculum = AccessPolicy.IsStudentVisible(Enum.Parse<SchoolSourceKind>(input.SchoolKind));
+        // This depends on the classification only; who may read the source is the separate audience below.
+        if (input.Audience is { } audience && !SourceAudienceDefaults.IsValid(audience)) return "Error.Source.Audience";
+        var needsCurriculum = AccessPolicy.BelongsToCurriculum(Enum.Parse<SchoolSourceKind>(input.SchoolKind));
         if (!needsCurriculum) return input.CurriculumNodeId is null ? null : "Error.Source.NodeNotAllowed";
         return await IsUsableNodeAsync(input.CurriculumNodeId, ct) ? null : "Error.Source.Node";
     }

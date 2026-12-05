@@ -84,6 +84,9 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
             {
                 Id = source.Id, Scope = source.Scope.ToString(), OwnerSchoolId = ownerSchoolId, OwnerUserId = ownerUserId,
                 CurriculumEditionId = curriculumEditionId, SchoolKind = source.SchoolKind?.ToString(),
+                // Only school sources have an audience. An existing source keeps its audience when a new version arrives:
+                // only the school manager's explicit change (AiSourceAdminService.ChangeAudienceAsync) may alter it.
+                Audience = source.Scope == SourceScope.School ? source.Audience : SourceAudience.None,
                 Authorization = source.Authorization.ToString(), LicenseNote = source.LicenseNote, CreatedAt = now
             };
             db.Add(row);
@@ -261,8 +264,9 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
         Id = row.Id, Title = row.Title, Subject = row.Subject, GradeLevel = row.GradeLevel, Language = row.Language,
         Publisher = row.Publisher, Edition = row.Edition, CurriculumEditionId = row.CurriculumEditionId?.ToString(),
         Scope = Enum.Parse<SourceScope>(row.Scope),
-        // An unknown or missing kind stays null, which AccessPolicy treats as staff-only.
         SchoolKind = Enum.TryParse<SchoolSourceKind>(row.SchoolKind, out var kind) ? kind : null,
+        // AccessPolicy reads the audience (not the kind) to decide who in the school may use the source.
+        Audience = row.Audience,
         OwnerSchoolId = row.OwnerSchoolId?.ToString(), OwnerUserId = row.OwnerUserId?.ToString(),
         Authorization = Enum.Parse<AuthorizationStatus>(row.Authorization), LicenseNote = row.LicenseNote
     };

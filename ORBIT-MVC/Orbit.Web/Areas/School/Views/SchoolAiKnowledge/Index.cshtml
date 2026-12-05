@@ -58,15 +58,16 @@ else
     <div class="o-tablewrap">
         <table class="o-table school-ai-sources">
             <caption class="o-sr-only">@T["Knowledge.Title"]</caption>
-            <thead><tr><th scope="col">@T["Table.Name"]</th><th scope="col">@T["Table.Kind"]</th><th scope="col">@T["Table.Curriculum"]</th><th scope="col">@T["Table.Status"]</th><th scope="col">@T["Table.Active"]</th><th scope="col">@T["Table.Pending"]</th><th scope="col" class="actions"><span class="o-sr-only">@T["Table.Actions"]</span></th></tr></thead>
+            <thead><tr><th scope="col">@T["Table.Name"]</th><th scope="col">@T["Table.Kind"]</th><th scope="col">@T["Table.Audience"]</th><th scope="col">@T["Table.Curriculum"]</th><th scope="col">@T["Table.Status"]</th><th scope="col">@T["Table.Active"]</th><th scope="col">@T["Table.Pending"]</th><th scope="col" class="actions"><span class="o-sr-only">@T["Table.Actions"]</span></th></tr></thead>
             <tbody>
                 @foreach (var row in Model.Sources)
                 {
                     var authorized = row.Source.Authorization == "Authorized";
-                    var studentVisible = row.Source.SchoolKind is "CurriculumResource" or "EducationalMaterial";
+                    var learningMaterial = row.Source.SchoolKind is "CurriculumResource" or "EducationalMaterial";
                     <tr>
                         <td data-label="@T["Table.Name"]"><a class="o-link" href="@root/@row.Source.Id"><bdi>@row.Source.Title</bdi></a></td>
-                        <td data-label="@T["Table.Kind"]"><span class="o-badge @(studentVisible ? "brand" : "")">@(row.Source.SchoolKind is { } kind ? T[$"Kind.{kind}"] : T["Kind.Unknown"])</span></td>
+                        <td data-label="@T["Table.Kind"]"><span class="o-badge @(learningMaterial ? "brand" : "")">@(row.Source.SchoolKind is { } kind ? T[$"Kind.{kind}"] : T["Kind.Unknown"])</span></td>
+                        <td data-label="@T["Table.Audience"]"><partial name="_AudienceBadges" model="row.Source.Audience" /></td>
                         <td data-label="@T["Table.Curriculum"]"><bdi>@(row.CurriculumPath.Length == 0 ? "—" : OrbitCulture.IsRtl ? row.CurriculumPathAr : row.CurriculumPath)</bdi></td>
                         <td data-label="@T["Table.Status"]"><span class="o-badge dot @(authorized ? "success" : "warning")">@(authorized ? T["Auth.Authorized"] : T["Auth.Unverified"])</span></td>
                         <td data-label="@T["Table.Active"]" class="o-num">@(row.ActiveVersion is { } v ? $"v{v}" : "—")</td>

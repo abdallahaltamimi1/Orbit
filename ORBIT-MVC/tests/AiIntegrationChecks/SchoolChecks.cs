@@ -18,7 +18,7 @@ using Orbit.Web.Data;
 /// who may manage a school's knowledge, the upload-to-approval workflow, what the AI may read (per school, per role, per
 /// edition), the tenant isolation of every operation, failed-job retry, and the controller's guard.
 /// </summary>
-internal static class SchoolChecks
+internal static partial class SchoolChecks
 {
     private const string PolicyText = "سياسة الحضور: على الطالب الحضور قبل بداية الحصة الأولى بعشر دقائق ويجب تقديم عذر مكتوب عند الغياب.";
     private const string GuideText = "تعليمات الإشراف: يتولى المعلم المناوب مراقبة ساحة المدرسة خلال الفرصة ويسجل الملاحظات في دفتر المناوبة.";
@@ -34,6 +34,7 @@ internal static class SchoolChecks
         await AccessAsync(w);
         await FeatureAndControllerAsync(w);
         await WorkflowAndRetrievalAsync(w);
+        await AudienceAsync(w);
         await EditionsAndGlobalAsync(w);
         await ValidationAsync(w);
         await TenantIsolationAsync(w);
@@ -88,7 +89,7 @@ internal static class SchoolChecks
 
         Verify.That(!await Run<AiFeatureService, bool>(w, s => s.IsEnabledAsync(AiFeature.SchoolWorkspace, default)), "the SchoolWorkspace feature starts switched off");
         Verify.That(await Controller(w, schoolManager, c => c.Index(w.SchoolA, null, default)) is NotFoundResult, "feature off: the list page answers 404 (it does not exist)");
-        Verify.That(await Controller(w, schoolManager, c => c.Create(w.SchoolA, "x", "Policy", null, "ar", null, null, TextFile("a.txt", PolicyText), default)) is NotFoundResult,
+        Verify.That(await Controller(w, schoolManager, c => c.Create(w.SchoolA, "x", "Policy", null, null, "ar", null, null, TextFile("a.txt", PolicyText), default)) is NotFoundResult,
             "feature off: even an upload answers 404");
 
         await Run<AiFeatureService, AiAdminResult>(w, s => s.SetAsync(w.PlatformAdmin, AiFeature.SchoolWorkspace, true, default));
@@ -107,13 +108,13 @@ internal static class SchoolChecks
         Verify.That(await Controller(w, TestWorld.SignedIn(w.SchoolAdminBoth, "School"), c => c.Index(w.SchoolA, null, default)) is ForbidResult, "a manager of two schools gets 403 for both");
 
         // The classification and school never come from the form: create through the controller and inspect the row.
-        var created = await Controller(w, schoolManager, c => c.Create(w.SchoolA, "Attendance policy", "Policy", null, "ar", "School office", "2026", TextFile("policy.txt", PolicyText), default));
+        var created = await Controller(w, schoolManager, c => c.Create(w.SchoolA, "Attendance policy", "Policy", new[] { "Management", "Teachers" }, null, "ar", "School office", "2026", TextFile("policy.txt", PolicyText), default));
         Verify.That(created is LocalRedirectResult, "creating a source through the controller redirects to its page");
         var source = (await ListAsync(w, w.SchoolManager)).Single().Source;
         Verify.That(source is { Scope: "School", SchoolKind: "Policy", Authorization: "Unverified", Subject: "General", GradeLevel: "General", CurriculumEditionId: null } &&
                     source.OwnerSchoolId == w.SchoolA, "the new source is owned by the manager's school, classified, and not yet approved");
 
-        var failure = await Controller(w, schoolManager, c => c.Create(w.SchoolA, "x", "Nonsense", null, "ar", null, null, TextFile("a.txt", PolicyText), default));
+        var failure = await Controller(w, schoolManager, c => c.Create(w.SchoolA, "x", "Nonsense", new[] { "Management" }, null, "ar", null, null, TextFile("a.txt", PolicyText), default));
         Verify.That(failure is BadRequestObjectResult { Value: string text } && text.Length > 5, "a rule violation answers 400 with a message in the user's language");
         Verify.That(await Controller(w, schoolManager, c => c.Details(w.SchoolA, source.Id, default)) is ViewResult { Model: SchoolSourceDetailsPage },
             "the details page opens for the owner");

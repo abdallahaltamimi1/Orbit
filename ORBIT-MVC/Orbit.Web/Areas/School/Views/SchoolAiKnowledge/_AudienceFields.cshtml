@@ -1,0 +1,22 @@
+@* "Who can access this knowledge?" - the audience of one school source, as three check boxes. Used by the add form (the kind
+   suggests a starting choice) and by the "who can access" dialog of an existing source. It is NOT the classification:
+   the kind says what the document is, this says who in the school may use it. The server validates the choice again. *@
+@using Orbit.Ai.Knowledge
+@model Orbit.Web.Areas.School.Models.SchoolAudienceFields
+@inject IHtmlLocalizer<SchoolAiResource> T
+@{
+    var choices = new[] { ("Management", SourceAudience.Management), ("Teachers", SourceAudience.Teachers), ("Students", SourceAudience.Students) };
+}
+<fieldset class="o-field school-ai-audience" data-school-ai-audience>
+    <legend class="o-label">@T["Audience.Title"]</legend>
+    <div class="school-ai-audience-options">
+        @foreach (var (name, flag) in choices)
+        {
+            <label class="o-check"><input type="checkbox" name="audience" value="@name" checked="@Model.Selected.HasFlag(flag)" data-school-ai-audience-box="@name" /><span>@T[$"Audience.{name}"]</span></label>
+        }
+    </div>
+    <span class="o-hint">@T["Audience.Hint"]</span>
+    @if (Model.SuggestFromKind) { <span class="o-hint" data-school-ai-audience-suggest data-template="@T["Audience.Suggested"].Value" hidden></span> }
+    <span class="o-hint school-ai-audience-note">@T["Audience.ManagementNote"]</span>
+    <span class="o-hint school-ai-audience-error" role="alert" data-school-ai-audience-error hidden>@T["Audience.Required"]</span>
+</fieldset>

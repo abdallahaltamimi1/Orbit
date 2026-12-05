@@ -36,17 +36,29 @@
   <data name="Kind.CurriculumResource" xml:space="preserve"><value>Curriculum resources</value></data>
   <data name="Kind.EducationalMaterial" xml:space="preserve"><value>Educational materials</value></data>
   <data name="Kind.Unknown" xml:space="preserve"><value>Unclassified</value></data>
-  <data name="Kind.Policy.Hint" xml:space="preserve"><value>For your teachers and administrators only. Students never see it, and it is not linked to the curriculum.</value></data>
-  <data name="Kind.Instruction.Hint" xml:space="preserve"><value>For your teachers and administrators only. Students never see it, and it is not linked to the curriculum.</value></data>
-  <data name="Kind.CurriculumResource.Hint" xml:space="preserve"><value>For your school’s teachers and students. It must be linked to a curriculum item.</value></data>
-  <data name="Kind.EducationalMaterial.Hint" xml:space="preserve"><value>For your school’s teachers and students. It must be linked to a curriculum item.</value></data>
-  <data name="Audience.Staff" xml:space="preserve"><value>Teachers and school administrators</value></data>
-  <data name="Audience.Everyone" xml:space="preserve"><value>Teachers, students and school administrators</value></data>
+  <data name="Kind.Policy.Hint" xml:space="preserve"><value>School rules and policies. Not linked to the curriculum. Suggested audience: management and teachers.</value></data>
+  <data name="Kind.Instruction.Hint" xml:space="preserve"><value>Internal instructions and procedures. Not linked to the curriculum. Suggested audience: management and teachers.</value></data>
+  <data name="Kind.CurriculumResource.Hint" xml:space="preserve"><value>Curriculum material. It must be linked to a curriculum item. Suggested audience: management, teachers and students.</value></data>
+  <data name="Kind.EducationalMaterial.Hint" xml:space="preserve"><value>Learning material. It must be linked to a curriculum item. Suggested audience: management, teachers and students.</value></data>
+  <data name="Audience.Title" xml:space="preserve"><value>Who can access this knowledge?</value></data>
+  <data name="Audience.Hint" xml:space="preserve"><value>Choose at least one group from your school. The classification describes what the document is; this choice decides who may use it.</value></data>
+  <data name="Audience.Management" xml:space="preserve"><value>School management</value></data>
+  <data name="Audience.Teachers" xml:space="preserve"><value>Teachers</value></data>
+  <data name="Audience.Students" xml:space="preserve"><value>Students</value></data>
+  <data name="Audience.Suggested" xml:space="preserve"><value>Suggested for the chosen classification: {0}. You can change it.</value></data>
+  <data name="Audience.Required" xml:space="preserve"><value>Choose at least one group.</value></data>
+  <data name="Audience.Change" xml:space="preserve"><value>Who can access</value></data>
+  <data name="Audience.ChangeTitle" xml:space="preserve"><value>Choose who can access</value></data>
+  <data name="Audience.ChangeText" xml:space="preserve"><value>The change applies to the very next AI question and is written to the activity log. It does not change the classification or the approval status.</value></data>
+  <data name="Audience.Saved" xml:space="preserve"><value>The audience was saved.</value></data>
+  <data name="Audience.Pending" xml:space="preserve"><value>The AI will not use this source for any group until it is approved.</value></data>
+  <data name="Audience.ManagementNote" xml:space="preserve"><value>If school management is not selected, management will not receive this source in AI answers, but can still manage it.</value></data>
+  <data name="Table.Audience" xml:space="preserve"><value>Audience</value></data>
   <data name="Form.Title" xml:space="preserve"><value>Document title</value></data>
   <data name="Form.Kind" xml:space="preserve"><value>Classification</value></data>
   <data name="Form.KindChoose" xml:space="preserve"><value>Choose a classification</value></data>
-  <data name="Form.KindHint" xml:space="preserve"><value>The classification decides who in your school may use the document. It cannot be changed after creation.</value></data>
-  <data name="Form.KindLocked" xml:space="preserve"><value>The classification cannot be changed after creation. To change it, create a new source and retire this one.</value></data>
+  <data name="Form.KindHint" xml:space="preserve"><value>The classification only describes what the document is and cannot be changed after creation. Who may use it is set under “Who can access this knowledge?”.</value></data>
+  <data name="Form.KindLocked" xml:space="preserve"><value>The classification cannot be changed after creation. Who can access the source can be changed at any time.</value></data>
   <data name="Form.Curriculum" xml:space="preserve"><value>Curriculum item</value></data>
   <data name="Form.CurriculumChoose" xml:space="preserve"><value>Choose the subject, unit or lesson</value></data>
   <data name="Form.CurriculumHint" xml:space="preserve"><value>This choice sets the edition, grade and subject automatically, so editions never mix.</value></data>
@@ -117,5 +129,6 @@
   <data name="Action.AuthorizationRestored" xml:space="preserve"><value>Approval restored</value></data>
   <data name="Action.SourceEdited" xml:space="preserve"><value>Details edited</value></data>
   <data name="Action.SourceRetired" xml:space="preserve"><value>Source retired</value></data>
+  <data name="Action.AudienceChanged" xml:space="preserve"><value>Audience changed</value></data>
   <data name="Action.IngestionRetried" xml:space="preserve"><value>Processing retried</value></data>
 </root>

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Orbit.Ai.Contracts;
+using Orbit.Ai.Knowledge;
 using Orbit.Ai.Rag;
 using Orbit.Ai.Security;
 using Orbit.Web.Resources;
@@ -17,7 +18,7 @@ namespace Orbit.Web.Ai.Chat;
 /// <see cref="AiPrincipal"/>), never changes any ORBIT data (the chat is read-only), and never decides permissions - the
 /// engine's AccessPolicy filters the sources before anything is ranked. The platform admin's chat reads global sources only.
 /// </summary>
-public sealed class AiChatService(RagService engine, ChatConversationStore conversations, ChatNavigator navigator, ChatCapacity capacity,
+public sealed class AiChatService(RagService engine, IKnowledgeStore knowledge, ChatConversationStore conversations, ChatNavigator navigator, ChatCapacity capacity,
     IAiQuotaPolicy quota, IAiUsageLog usage, IOptions<ChatOptions> options, IStringLocalizer<ChatResource> text, ILogger<AiChatService> log)
 {
     public async Task<ChatReply> SendAsync(AiPrincipal who, string? conversationId, string message, CancellationToken ct)
@@ -27,7 +28,16 @@ public sealed class AiChatService(RagService engine, ChatConversationStore conve
             return Plain(conversationId ?? "", ChatStatus.Rejected, text["Status.Rejected", options.Value.MaxMessageChars].Value);
 
         // A conversation the person does not own (or that expired) is simply replaced by a new one: the reply carries the new id.
-        var conversation = conversations.Find(conversationId, who) ?? conversations.Start(who);
+        // The same happens when who-may-read-what changed since the conversation began (see ChatConversation.KnowledgeRevision):
+        // old answers and their citations are never reused after an audience change, a revocation or a new approval.
+        var revision = await knowledge.GetRevisionAsync(ct);
+        var conversation = conversations.Find(conversationId, who);
+        if (conversation is not null && conversation.KnowledgeRevision != revision)
+        {
+            conversations.Remove(conversation.Id, who);
+            conversation = null;
+        }
+        conversation ??= conversations.Start(who, revision);
 
         if (!conversations.TryBeginTurn(conversation))
             return Plain(conversation.Id, ChatStatus.Busy, text["Status.Busy"].Value);

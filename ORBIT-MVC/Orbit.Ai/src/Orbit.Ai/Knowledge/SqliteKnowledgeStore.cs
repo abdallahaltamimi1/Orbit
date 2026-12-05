@@ -36,14 +36,23 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
         using var reader = columns.ExecuteReader();
         var hasEditionId = false;
         var hasSchoolKind = false;
+        var hasAudience = false;
         while (reader.Read())
         {
             hasEditionId |= reader.GetString(1) == "curriculum_edition_id";
             hasSchoolKind |= reader.GetString(1) == "school_kind";
+            hasAudience |= reader.GetString(1) == "audience";
         }
         reader.Close();
         if (!hasEditionId) Exec("ALTER TABLE sources ADD COLUMN curriculum_edition_id TEXT");
         if (!hasSchoolKind) Exec("ALTER TABLE sources ADD COLUMN school_kind TEXT");
+        if (!hasAudience)
+        {
+            // Keeps what every existing school source could already read: learning material for management, teachers and students,
+            // everything else (policies, instructions, no kind) for management and teachers only. Other scopes use their own rules.
+            Exec("ALTER TABLE sources ADD COLUMN audience INTEGER NOT NULL DEFAULT 0");
+            Exec("UPDATE sources SET audience = CASE WHEN school_kind IN ('CurriculumResource','EducationalMaterial') THEN 7 ELSE 3 END WHERE scope = 1");
+        }
     }
 
     public async Task<KnowledgeSource?> GetSourceAsync(string sourceId, CancellationToken ct = default)
@@ -74,9 +83,9 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
         try
         {
             using var tx = _db.BeginTransaction();
-            Run(tx, "INSERT INTO sources(id,title,subject,grade,language,publisher,edition,scope,owner_school,owner_user,authorization,license_note,retired,curriculum_edition_id,school_kind) VALUES($id,$t,$su,$g,$l,$p,$e,$sc,$os,$ou,$a,$ln,0,$ce,$sk) " +
-                "ON CONFLICT(id) DO UPDATE SET title=$t,subject=$su,grade=$g,language=$l,publisher=$p,edition=$e,scope=$sc,owner_school=$os,owner_user=$ou,authorization=$a,license_note=$ln,retired=0,curriculum_edition_id=$ce,school_kind=$sk",
-                ("$id", s.Id), ("$t", s.Title), ("$su", s.Subject), ("$g", s.GradeLevel), ("$l", s.Language), ("$p", s.Publisher), ("$e", s.Edition), ("$sc", (int)s.Scope), ("$os", s.OwnerSchoolId), ("$ou", s.OwnerUserId), ("$a", (int)s.Authorization), ("$ln", s.LicenseNote), ("$ce", s.CurriculumEditionId), ("$sk", s.SchoolKind?.ToString()));
+            Run(tx, "INSERT INTO sources(id,title,subject,grade,language,publisher,edition,scope,owner_school,owner_user,authorization,license_note,retired,curriculum_edition_id,school_kind,audience) VALUES($id,$t,$su,$g,$l,$p,$e,$sc,$os,$ou,$a,$ln,0,$ce,$sk,$au) " +
+                "ON CONFLICT(id) DO UPDATE SET title=$t,subject=$su,grade=$g,language=$l,publisher=$p,edition=$e,scope=$sc,owner_school=$os,owner_user=$ou,authorization=$a,license_note=$ln,retired=0,curriculum_edition_id=$ce,school_kind=$sk,audience=$au",
+                ("$id", s.Id), ("$t", s.Title), ("$su", s.Subject), ("$g", s.GradeLevel), ("$l", s.Language), ("$p", s.Publisher), ("$e", s.Edition), ("$sc", (int)s.Scope), ("$os", s.OwnerSchoolId), ("$ou", s.OwnerUserId), ("$a", (int)s.Authorization), ("$ln", s.LicenseNote), ("$ce", s.CurriculumEditionId), ("$sk", s.SchoolKind?.ToString()), ("$au", (int)s.Audience));
             using (var c = _db.CreateCommand()) { c.Transaction = tx; c.CommandText = "SELECT COALESCE(MAX(number),0) FROM versions WHERE source_id=$s"; c.Parameters.AddWithValue("$s", s.Id); v.Number = Convert.ToInt32(c.ExecuteScalar()) + 1; }
             Run(tx, "UPDATE versions SET is_active=0 WHERE source_id=$s", ("$s", s.Id));
             v.IsActive = true;
@@ -157,7 +166,8 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
                 Language = r.GetString(r.GetOrdinal("language")), Publisher = Str(r, "publisher"), Edition = Str(r, "edition"), Scope = (SourceScope)r.GetInt32(r.GetOrdinal("scope")),
                 OwnerSchoolId = Str(r, "owner_school"), OwnerUserId = Str(r, "owner_user"), Authorization = (AuthorizationStatus)r.GetInt32(r.GetOrdinal("authorization")), LicenseNote = Str(r, "license_note"),
                 CurriculumEditionId = Str(r, "curriculum_edition_id"),
-                SchoolKind = Enum.TryParse<SchoolSourceKind>(Str(r, "school_kind"), out var kind) ? kind : null
+                SchoolKind = Enum.TryParse<SchoolSourceKind>(Str(r, "school_kind"), out var kind) ? kind : null,
+                Audience = (SourceAudience)r.GetInt32(r.GetOrdinal("audience"))
             });
         return list;
     }

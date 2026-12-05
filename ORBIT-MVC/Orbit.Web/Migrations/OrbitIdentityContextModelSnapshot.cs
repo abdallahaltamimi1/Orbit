@@ -652,6 +652,9 @@ namespace Orbit.Web.Migrations
                         .HasColumnType("varchar(64)")
                         .UseCollation("Latin1_General_100_BIN2");
 
+                    b.Property<int>("Audience")
+                        .HasColumnType("int");
+
                     b.Property<string>("Authorization")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -742,6 +745,10 @@ namespace Orbit.Web.Migrations
 
                     b.ToTable("KnowledgeSources", "ai", t =>
                         {
+                            t.HasCheckConstraint("CK_KnowledgeSources_Audience_Scope", "([Scope] = 'School' AND [Audience] BETWEEN 1 AND 7) OR ([Scope] <> 'School' AND [Audience] = 0)");
+
+                            t.HasCheckConstraint("CK_KnowledgeSources_Audience_Values", "[Audience] BETWEEN 0 AND 7");
+
                             t.HasCheckConstraint("CK_KnowledgeSources_Authorization_Values", "[Authorization] IN ('Unverified', 'Authorized')");
 
                             t.HasCheckConstraint("CK_KnowledgeSources_Id_Nonblank", "LEN(LTRIM(RTRIM([Id]))) > 0");

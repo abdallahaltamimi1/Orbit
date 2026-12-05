@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Orbit.Ai.Abstractions;
+using Orbit.Ai.Knowledge;
 using Orbit.Ai.Contracts;
 using Orbit.Ai.Rag;
 using Orbit.Ai.Security;
@@ -231,6 +232,26 @@ internal static class ChatChecks
         for (var i = 0; i < 4; i++) ids.Add((await Send(chat, w.SchoolManager, null, QGlobal)).ConversationId);
         Verify.That(store.Find(ids[0], w.SchoolManager) is null && ids.Skip(1).All(id => store.Find(id, w.SchoolManager) is not null), "a person keeps at most 3 conversations (the oldest is dropped)");
         Verify.That((await Send(chat, w.Teacher, "no-such-conversation", QGlobal)).ConversationId != "no-such-conversation", "an unknown conversation id is replaced by a new conversation");
+
+        // A change of who may read what (here: the school manager changes a source's audience) must not let earlier answers live on.
+        // Those answers were built from sources the person may no longer be allowed to read; they are neither shown again nor sent
+        // to the model as conversation history.
+        var remembered = await Send(chat, w.Student, null, QMaterial);
+        var withHistory = await Send(chat, w.Student, remembered.ConversationId, QMaterial);
+        lock (provider.Requests) lastRequest = provider.Requests.Last();
+        Verify.That(withHistory.ConversationId == remembered.ConversationId && lastRequest.Messages.Any(m => m.Role == ChatRole.Assistant),
+            "control: without any change the follow-up keeps its conversation and sends the earlier answer as history");
+        var schoolSource = (await Run<AiSourceAdminService, IReadOnlyList<SourceListRow>>(chat, s => s.ListAsync(w.SchoolManager, default)))
+            .First(row => row.Source.SchoolKind == "EducationalMaterial").Source;
+        var newAudience = schoolSource.Audience == SourceAudienceDefaults.All ? SourceAudience.Management | SourceAudience.Teachers : SourceAudienceDefaults.All;
+        Verify.That((await Run<AiSourceAdminService, AiAdminResult>(chat, s => s.ChangeAudienceAsync(w.SchoolManager, schoolSource.Id, newAudience, default))).Ok, "the manager changes the audience");
+        Verify.That(await Controller(chat, student, c => c.Transcript(remembered.ConversationId, default)) is NotFoundResult && store.Find(remembered.ConversationId, w.Student) is null,
+            "the old conversation can no longer be opened (its earlier answers and citations are not shown again)");
+        var afterChange = await Send(chat, w.Student, remembered.ConversationId, QGlobal);   // a national question still reaches the model
+        lock (provider.Requests) lastRequest = provider.Requests.Last();
+        Verify.That(afterChange.ConversationId != remembered.ConversationId && !lastRequest.Messages.Any(m => m.Role == ChatRole.Assistant),
+            "the next message starts a fresh conversation and the model receives none of the old answers");
+        await Run<AiSourceAdminService, AiAdminResult>(chat, s => s.ChangeAudienceAsync(w.SchoolManager, schoolSource.Id, schoolSource.Audience, default));
 
         // Memory stays bounded: expired conversations of people who never come back are swept away by anybody else's activity.
         for (var user = 0; user < 30; user++) await Send(chat, new AiPrincipal(Guid.NewGuid().ToString(), AiRole.Student, w.SchoolA.ToString()), null, QGlobal);

@@ -1,5 +1,32 @@
 # ORBIT MVC migration progress
 
+## Audience-based knowledge access (branch `audience-knowledge-access`, from `dc19927`; not integrated, not applied to ORBIT_Development)
+
+School knowledge sources now have an explicit, manager-chosen **audience** (School management, Teachers, Students; at least one),
+separate from the document **classification** (Policy, Instruction, Curriculum resource, Educational material). The classification only
+suggests a default (policies/instructions: management + teachers; learning material: all three) and still decides whether a curriculum
+item is required. `AccessPolicy` reads `KnowledgeSource.Audience`, so the rule is applied by the store before anything is ranked.
+Additive migration `Phase53AudienceKnowledgeAccess` adds `ai.KnowledgeSources.Audience` (bit flags 1/2/4) with two check rules and
+keeps every existing permission exactly: learning material -> 7, policies/instructions/unclassified -> 3 (students are never added to
+a staff-only document); other scopes stay 0. School managers set the audience in the add form and in a new "Who can access" dialog on
+the source page (`POST .../audience`, manager of that school only, saved with its audit row and a knowledge-revision bump in one
+transaction, so the next AI request already follows it). Chat conversations now remember the knowledge revision they started under:
+after any change the old conversation is no longer shown and its answers are not sent to the model as history. Saved Student sessions
+and Teacher drafts already re-check readability through the same rule.
+
+Verification (focused, isolated catalogs only): Release build 0 warnings/0 errors; Orbit.Ai tests 85/85 (10 new); AI integration suite
+621/621 (all seven audience combinations x eight kinds of reader, other schools, pending/revoked/retired sources, audit, migration
+backfill and database rules, controller guards, chat history forgetting); 43 live HTTPS checks (`tests/school-audience.cjs`);
+46 browser checks in Edge (`tests/school-audience-ui.cjs`: English LTR/Arabic RTL, light/dark, desktop/phone; screenshots in
+`docs/screenshots/audience/`); the existing school AI HTTPS (78) and browser (25) scripts still pass; localization contract OK.
+The browser run found and fixed one layout bug (three buttons made the source page 40 px too wide on a phone).
+**Migration rehearsal:** the script `docs/migrations/Phase53AudienceKnowledgeAccess.sql` (and its rollback) was applied, rolled back and
+re-applied to a restored copy of a fresh backup of ORBIT_Development (103 accounts; the one school policy source became audience 3;
+`DBCC CHECKDB` clean); the copy was dropped. **ORBIT_Development itself was not changed and still needs explicit approval.**
+Known limits: the audit text shows the English audience names; any knowledge change (including an upload by anybody) ends open chat
+conversations (conservative, in-memory); unselecting "School management" keeps the manager able to manage the source but not to
+receive it in AI answers; platform-admin access to school sources is unchanged.
+
 ## Final Local Operational Readiness (branch `local-operational-readiness`)
 
 **Database (`ORBIT_Development`, SQL Server `localhost`).** The approved migration from 33 to 46 had been fully applied before the

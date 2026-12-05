@@ -1,4 +1,4 @@
-/* School AI workspace behaviour (Phase 5.2.4). Two small jobs, both purely cosmetic - the server re-checks everything:
+/* School AI workspace behaviour (Phase 5.2.4). Small jobs, all purely cosmetic - the server re-checks everything:
    1. the "add source" form: show the right explanation for the chosen classification, and the curriculum field only for
       learning material (policies and instructions are not linked to the curriculum);
    2. the processing table: while a file is still queued or running, ask the server for a fresh table every few seconds, and
@@ -28,6 +28,44 @@
     // The dialog helper resets the form each time it opens, so refresh the visible parts afterwards.
     form.closest("dialog")?.addEventListener("orbit:open", update);
     update();
+  });
+
+  // 3. "Who can access this knowledge?": the classification only SUGGESTS a starting choice (until the manager changes a box),
+  //    and a form with no group chosen is not sent. The server refuses an empty or unknown audience anyway.
+  const defaultAudience = (kind) => needsCurriculum(kind) ? ["Management", "Teachers", "Students"] : ["Management", "Teachers"];
+
+  document.querySelectorAll("[data-school-ai-audience]").forEach((group) => {
+    const form = group.closest("form");
+    const boxes = [...group.querySelectorAll("[data-school-ai-audience-box]")];
+    const error = group.querySelector("[data-school-ai-audience-error]");
+    const suggest = group.querySelector("[data-school-ai-audience-suggest]");
+    const kind = form?.querySelector("[data-school-ai-kind]");
+    let touched = false;
+
+    const applyDefault = () => {
+      if (!kind || touched) return;
+      const wanted = defaultAudience(kind.value);
+      boxes.forEach((box) => { box.checked = wanted.includes(box.dataset.schoolAiAudienceBox); });
+      if (suggest && kind.value) {
+        const names = boxes.filter((box) => box.checked).map((box) => box.nextElementSibling.textContent.trim());
+        suggest.textContent = suggest.dataset.template.replace("{0}", names.join(", "));
+        suggest.hidden = false;
+      } else if (suggest) suggest.hidden = true;
+    };
+
+    boxes.forEach((box) => box.addEventListener("change", () => { touched = true; if (error) error.hidden = boxes.some((b) => b.checked); }));
+    kind?.addEventListener("change", applyDefault);
+    // The dialog helper resets the form each time it opens: start again from the suggestion.
+    form?.closest("dialog")?.addEventListener("orbit:open", () => { touched = false; if (error) error.hidden = true; applyDefault(); });
+    // Capture phase: runs before the shared "send in the background" handler, which must not send an empty audience.
+    form?.addEventListener("submit", (event) => {
+      if (boxes.some((box) => box.checked)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (error) error.hidden = false;
+      boxes[0]?.focus();
+    }, true);
+    applyDefault();
   });
 
   document.querySelectorAll("[data-school-ai-jobs]").forEach((box) => {

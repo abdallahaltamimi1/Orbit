@@ -36,17 +36,29 @@
   <data name="Kind.CurriculumResource" xml:space="preserve"><value>موارد المنهاج</value></data>
   <data name="Kind.EducationalMaterial" xml:space="preserve"><value>مواد تعليمية</value></data>
   <data name="Kind.Unknown" xml:space="preserve"><value>غير مصنّف</value></data>
-  <data name="Kind.Policy.Hint" xml:space="preserve"><value>لمعلمي المدرسة وإدارتها فقط. لا يراها الطلاب ولا ترتبط بالمنهاج.</value></data>
-  <data name="Kind.Instruction.Hint" xml:space="preserve"><value>لمعلمي المدرسة وإدارتها فقط. لا يراها الطلاب ولا ترتبط بالمنهاج.</value></data>
-  <data name="Kind.CurriculumResource.Hint" xml:space="preserve"><value>لمعلمي مدرستك وطلابها. يجب ربطها بعنصر من المنهاج.</value></data>
-  <data name="Kind.EducationalMaterial.Hint" xml:space="preserve"><value>لمعلمي مدرستك وطلابها. يجب ربطها بعنصر من المنهاج.</value></data>
-  <data name="Audience.Staff" xml:space="preserve"><value>المعلمون وإدارة المدرسة</value></data>
-  <data name="Audience.Everyone" xml:space="preserve"><value>المعلمون والطلاب وإدارة المدرسة</value></data>
+  <data name="Kind.Policy.Hint" xml:space="preserve"><value>قواعد المدرسة وسياساتها. لا ترتبط بالمنهاج. يقترح النظام إتاحتها للإدارة والمعلمين.</value></data>
+  <data name="Kind.Instruction.Hint" xml:space="preserve"><value>تعليمات وإجراءات داخلية. لا ترتبط بالمنهاج. يقترح النظام إتاحتها للإدارة والمعلمين.</value></data>
+  <data name="Kind.CurriculumResource.Hint" xml:space="preserve"><value>مادة من المنهاج. يجب ربطها بعنصر من المنهاج. يقترح النظام إتاحتها للإدارة والمعلمين والطلاب.</value></data>
+  <data name="Kind.EducationalMaterial.Hint" xml:space="preserve"><value>مادة تعليمية. يجب ربطها بعنصر من المنهاج. يقترح النظام إتاحتها للإدارة والمعلمين والطلاب.</value></data>
+  <data name="Audience.Title" xml:space="preserve"><value>من يمكنه الوصول إلى هذه المعرفة؟</value></data>
+  <data name="Audience.Hint" xml:space="preserve"><value>اختر مجموعة واحدة على الأقل من مدرستك. التصنيف يصف نوع المستند، أما هذا الاختيار فيحدد من يستطيع استخدامه.</value></data>
+  <data name="Audience.Management" xml:space="preserve"><value>إدارة المدرسة</value></data>
+  <data name="Audience.Teachers" xml:space="preserve"><value>المعلمون</value></data>
+  <data name="Audience.Students" xml:space="preserve"><value>الطلاب</value></data>
+  <data name="Audience.Suggested" xml:space="preserve"><value>اقتراح التصنيف المختار: {0}. يمكنك تغييره.</value></data>
+  <data name="Audience.Required" xml:space="preserve"><value>اختر مجموعة واحدة على الأقل.</value></data>
+  <data name="Audience.Change" xml:space="preserve"><value>من يمكنه الوصول</value></data>
+  <data name="Audience.ChangeTitle" xml:space="preserve"><value>تحديد من يمكنه الوصول</value></data>
+  <data name="Audience.ChangeText" xml:space="preserve"><value>يسري التغيير على أسئلة الذكاء الاصطناعي التالية فورًا، ويُسجَّل في سجل النشاط. لا يغيّر التصنيف ولا حالة الاعتماد.</value></data>
+  <data name="Audience.Saved" xml:space="preserve"><value>تم حفظ من يمكنه الوصول.</value></data>
+  <data name="Audience.Pending" xml:space="preserve"><value>لن يستخدم الذكاء الاصطناعي المصدر لأي مجموعة قبل اعتماده.</value></data>
+  <data name="Audience.ManagementNote" xml:space="preserve"><value>إن لم تشمل الاختيار إدارة المدرسة فلن تستخدم الإدارة هذا المصدر في إجابات الذكاء الاصطناعي، وتبقى قادرة على إدارته.</value></data>
+  <data name="Table.Audience" xml:space="preserve"><value>من يستخدمه</value></data>
   <data name="Form.Title" xml:space="preserve"><value>عنوان المستند</value></data>
   <data name="Form.Kind" xml:space="preserve"><value>التصنيف</value></data>
   <data name="Form.KindChoose" xml:space="preserve"><value>اختر التصنيف</value></data>
-  <data name="Form.KindHint" xml:space="preserve"><value>يحدد التصنيف من يستطيع استخدام المستند داخل مدرستك. لا يمكن تغييره بعد الإنشاء.</value></data>
-  <data name="Form.KindLocked" xml:space="preserve"><value>لا يمكن تغيير التصنيف بعد الإنشاء. لتغييره أنشئ مصدرًا جديدًا وأوقف هذا المصدر.</value></data>
+  <data name="Form.KindHint" xml:space="preserve"><value>يصف التصنيف نوع المستند فقط، ولا يمكن تغييره بعد الإنشاء. من يستخدم المستند يحدده اختيار «من يمكنه الوصول».</value></data>
+  <data name="Form.KindLocked" xml:space="preserve"><value>لا يمكن تغيير التصنيف بعد الإنشاء. أما من يمكنه الوصول فيمكن تغييره في أي وقت.</value></data>
   <data name="Form.Curriculum" xml:space="preserve"><value>عنصر المنهاج</value></data>
   <data name="Form.CurriculumChoose" xml:space="preserve"><value>اختر المادة أو الوحدة أو الدرس</value></data>
   <data name="Form.CurriculumHint" xml:space="preserve"><value>يحدد هذا الاختيار الإصدار والصف والمادة تلقائيًا، فلا تختلط الإصدارات.</value></data>
@@ -117,5 +129,6 @@
   <data name="Action.AuthorizationRestored" xml:space="preserve"><value>استعادة الاعتماد</value></data>
   <data name="Action.SourceEdited" xml:space="preserve"><value>تعديل المعلومات</value></data>
   <data name="Action.SourceRetired" xml:space="preserve"><value>إيقاف المصدر</value></data>
+  <data name="Action.AudienceChanged" xml:space="preserve"><value>تغيير من يمكنه الوصول</value></data>
   <data name="Action.IngestionRetried" xml:space="preserve"><value>إعادة محاولة المعالجة</value></data>
 </root>

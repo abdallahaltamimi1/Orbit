@@ -11,7 +11,7 @@
     ViewData["RetryBase"] = root + "/jobs";
     var authorized = source.Authorization == "Authorized";
     var hasActive = Model.Details.Versions.Any(v => v.IsActive);
-    var studentVisible = source.SchoolKind is "CurriculumResource" or "EducationalMaterial";
+    var learningMaterial = source.SchoolKind is "CurriculumResource" or "EducationalMaterial";   // classification only; it says nothing about who may read it
     var curriculumPath = OrbitCulture.IsRtl ? Model.Details.CurriculumPathAr : Model.Details.CurriculumPath;
     ViewData["Title"] = source.Title;
 }
@@ -29,10 +29,11 @@
         <h1><bdi>@source.Title</bdi></h1>
         <p class="o-lead">
             <span class="o-badge dot @(authorized ? "success" : "warning")">@(authorized ? T["Auth.Authorized"] : T["Auth.Unverified"])</span>
-            <span class="o-badge @(studentVisible ? "brand" : "")">@(source.SchoolKind is { } kind ? T[$"Kind.{kind}"] : T["Kind.Unknown"])</span>
+            <span class="o-badge @(learningMaterial ? "brand" : "")">@(source.SchoolKind is { } kind ? T[$"Kind.{kind}"] : T["Kind.Unknown"])</span>
         </p>
     </div>
     <div class="o-rowactions">
+        <button class="o-btn secondary" type="button" data-o-open="#source-audience">@OrbitIcons.Svg("users", "sm")@T["Audience.Change"]</button>
         <button class="o-btn secondary" type="button" data-o-open="#source-edit">@OrbitIcons.Svg("edit", "sm")@T["Details.Edit"]</button>
         <button class="o-btn" type="button" data-o-open="#version-add">@OrbitIcons.Svg("upload", "sm")@T["Details.AddVersion"]</button>
     </div>
@@ -41,9 +42,9 @@
 <section class="o-card ai-source-details" aria-labelledby="meta-h">
     <div class="o-card-h"><h2 id="meta-h">@T["Details.Info"]</h2></div>
     <dl class="o-def">
-        <dt>@T["Details.Audience"]</dt><dd>@(studentVisible ? T["Audience.Everyone"] : T["Audience.Staff"])</dd>
+        <dt>@T["Details.Audience"]</dt><dd><partial name="_AudienceBadges" model="source.Audience" /></dd>
         <dt>@T["Details.Curriculum"]</dt><dd><bdi>@(curriculumPath.Length == 0 ? T["Details.NoCurriculum"].Value : curriculumPath)</bdi></dd>
-        @if (studentVisible)
+        @if (learningMaterial)
         {
             <dt>@T["Details.Filters"]</dt><dd dir="ltr"><bdi>@source.GradeLevel / @source.Subject</bdi></dd>
         }
@@ -128,6 +129,20 @@
         </ul>
     }
 </section>
+
+<dialog id="source-audience" class="o-modal" aria-labelledby="source-audience-t">
+    <form method="post" action="@path/audience" data-o-async data-o-success="@T["Audience.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="source-audience-t">@T["Audience.ChangeTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <partial name="_AudienceFields" model="@(new Orbit.Web.Areas.School.Models.SchoolAudienceFields("source-audience", source.Audience, false))" />
+            <p class="o-muted o-small">@T["Audience.ChangeText"]</p>
+            @if (!authorized) { <p class="o-muted o-small">@T["Audience.Pending"]</p> }
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@T["Common.Save"]</button></div>
+    </form>
+</dialog>
 
 <dialog id="source-edit" class="o-modal" aria-labelledby="source-edit-t">
     <form method="post" action="@path/edit" data-o-async data-o-success="@T["Details.Saved"].Value">

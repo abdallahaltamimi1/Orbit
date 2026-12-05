@@ -1,0 +1,10 @@
+@* The audience of a school source as small badges. An unexpected value shows nothing: the page never guesses who may read. *@
+@using Orbit.Ai.Knowledge
+@model SourceAudience
+@inject IHtmlLocalizer<SchoolAiResource> T
+<span class="school-ai-audience-badges">
+    @if (Model.HasFlag(SourceAudience.Management)) { <span class="o-badge">@T["Audience.Management"]</span> }
+    @if (Model.HasFlag(SourceAudience.Teachers)) { <span class="o-badge">@T["Audience.Teachers"]</span> }
+    @if (Model.HasFlag(SourceAudience.Students)) { <span class="o-badge brand">@T["Audience.Students"]</span> }
+    @if (Model == SourceAudience.None) { <span class="o-badge warning">—</span> }
+</span>

@@ -16,5 +16,8 @@ public sealed record SchoolKnowledgePage(Guid SchoolId, IReadOnlyList<SourceList
 /// <summary>One source: details, versions with their review workflow, processing history and recent activity.</summary>
 public sealed record SchoolSourceDetailsPage(Guid SchoolId, SourceDetails Details, IReadOnlyList<SchoolAiChoice> Choices, long MaxUploadBytes);
 
+/// <summary>What the audience partial needs: an id prefix, the current choice and whether the classification suggests a starting choice (add form).</summary>
+public sealed record SchoolAudienceFields(string IdPrefix, Orbit.Ai.Knowledge.SourceAudience Selected, bool SuggestFromKind);
+
 /// <summary>What the shared "source fields" partial needs: an id prefix, the curriculum choices and (when editing) the source.</summary>
 public sealed record SchoolSourceFormFields(string IdPrefix, IReadOnlyList<SchoolAiChoice> Choices, AiKnowledgeSource? Source);

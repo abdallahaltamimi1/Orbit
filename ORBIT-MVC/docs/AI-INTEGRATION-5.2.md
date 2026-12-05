@@ -1,5 +1,30 @@
 # ORBIT AI integration — Phase 5.2.1 and 5.2.2
 
+## Audience-based knowledge access (replaces the "kind decides who reads" rule of Step 5.2.4)
+
+**Two separate ideas.** *Classification* (`SchoolSourceKind`: Policy, Instruction, CurriculumResource, EducationalMaterial) says what a school
+document IS and whether it belongs in the curriculum. *Audience* (`SourceAudience` flags: Management 1, Teachers 2, Students 4) says WHO in
+the owning school may use it. Older text in this file that says students "never see" policies or that the kind decides readers describes
+Step 5.2.4; since this change only the audience decides. New sources default by kind (policy/instruction -> management + teachers;
+resource/material -> all three) and the manager may change it at creation and later.
+
+**Where it is enforced.** `AccessPolicy.CanRead` -> `CanReadSchoolSource`: same school, then `IsInAudience(role, source.Audience)`. The SQL
+store narrows by authorization/active version/school first and lets `AccessPolicy` decide, so the audience applies before retrieval and
+ranking for every AI entry point (chat, Student learning, Teacher Studio, school workspace). An audience of 0 reads nothing, and the
+database refuses a school source without an audience (`CK_KnowledgeSources_Audience_Scope`). Platform-admin access to school sources is
+unchanged. Authorization, approval, active version, revocation, retirement, school and curriculum-edition isolation are separate filters that
+still apply on top.
+
+**Changing it.** `AiSourceAdminService.ChangeAudienceAsync` (manager of the owning school only; `POST /schools/{id}/ai/knowledge/{source}/audience`)
+validates (at least one, only the three known values), saves the change, an `AudienceChanged` audit row and a knowledge-revision bump in
+one transaction. Nothing is cached, so the next request follows. `ChatConversation.KnowledgeRevision` ties each chat conversation to the
+revision it started under: after any change its transcript is no longer returned and its earlier answers are not sent to the model.
+Saved Student sessions and Teacher drafts already re-check readability (`SourcesReadableAsync`) and so follow the same rule.
+
+**Migration.** `Phase53AudienceKnowledgeAccess` (additive, with `docs/migrations/Phase53AudienceKnowledgeAccess.sql` and `.rollback.sql`):
+existing school sources keep exactly their previous readers (learning material 7, everything else 3). Rehearsed on a restored copy of
+ORBIT_Development; the live database is not changed until the owner approves.
+
 ## Local operational readiness: three separate quota policies
 
 | Where | Setting | Quota policy | Model |

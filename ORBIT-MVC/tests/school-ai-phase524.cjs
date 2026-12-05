@@ -40,10 +40,23 @@ async function login(email) {
   return ctx;
 }
 async function setCulture(ctx, culture) { await ctx.get(`/culture?culture=${culture}&returnUrl=/`, { maxRedirects: 0 }); }
+/** The audience is a repeated form field, which needs FormData (it also carries the file). Without one, the classification's default is used. */
+function multipartBody(fields) {
+  const data = new FormData();
+  const kind = fields.schoolKind;
+  const withAudience = kind !== undefined && fields.audience === undefined
+    ? { ...fields, audience: ['CurriculumResource', 'EducationalMaterial'].includes(kind) ? ['Management', 'Teachers', 'Students'] : ['Management', 'Teachers'] } : fields;
+  for (const [key, value] of Object.entries(withAudience)) {
+    if (Array.isArray(value)) value.forEach((item) => data.append(key, item));
+    else if (value && typeof value === 'object' && value.buffer) data.append(key, new Blob([value.buffer], { type: value.mimeType }), value.name);
+    else if (value !== undefined && value !== null) data.append(key, String(value));
+  }
+  return data;
+}
 /** POST with a fresh anti-forgery token taken from the given page (the page's own forms carry the token). */
 async function post(ctx, path, fields, tokenPage, files) {
   const form = { ...fields, __RequestVerificationToken: await token(ctx, tokenPage) };
-  return files ? ctx.post(path, { maxRedirects: 0, multipart: { ...form, ...files } }) : ctx.post(path, { maxRedirects: 0, form });
+  return files ? ctx.post(path, { maxRedirects: 0, multipart: multipartBody({ ...form, ...files }) }) : ctx.post(path, { maxRedirects: 0, form });
 }
 const denied = (response) => response.status() === 403 || (response.status() === 302 && /access-denied|login/i.test(response.headers().location || ''));
 const file = (name, text) => ({ file: { name, mimeType: 'text/plain', buffer: Buffer.from(text, 'utf8') } });
