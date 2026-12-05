@@ -1,5 +1,11 @@
 # ORBIT MVC migration progress
 
+## Admin textbook workspace integrated; Migration 48 applied (2026-12-06, owner-approved)
+
+The Aqua & Teal textbook workspace was fast-forwarded into `orbit-mvp-integration` from `admin-curriculum-textbook-ux` at `6d5629c`. It uses shared page, statistics, form, modal, menu and wizard components. The canonical Release build passed with 0 warnings and 0 errors. A focused browser run against the isolated Phase 5.2.7 catalog passed for library, filters, wizard, structure, Arabic RTL, Deep Space and mobile. It did not upload, seed or approve RAG content.
+
+Before the protected change, a fresh copy-only backup with `CHECKSUM` was written to `C:\Users\Public\Documents\ORBIT_Development_PreMigration48_20261206_Integration.bak`; `RESTORE VERIFYONLY WITH CHECKSUM` passed. The previously rehearsed, additive `AdminTextbookMetadata` migration was applied to `ORBIT_Development`. The migration count is now 48; the 103 accounts, 1 curriculum node, 2 knowledge sources and 2 source versions match the pre-migration counts. Both new nullable metadata columns and their trusted check constraints exist. Historical sources remain unclassified (`NULL` in both new columns), and `DBCC CHECKDB` passed. Existing AI configuration, source permissions, approval states and source content were not changed by this integration. Earlier progress entries describing Migration 48 as pending are historical.
+
 ## ORBIT_Development: audience migration applied (2026-12-05, owner-approved)
 
 `Phase53AudienceKnowledgeAccess` was applied to `ORBIT_Development` with the rehearsed script `docs/migrations/Phase53AudienceKnowledgeAccess.sql` after a
