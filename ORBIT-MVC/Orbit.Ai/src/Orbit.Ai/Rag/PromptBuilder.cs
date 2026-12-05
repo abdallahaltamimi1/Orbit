@@ -88,7 +88,7 @@ public static class PromptBuilder
             "The marker on each line must cite its actual source. Do not include | inside a field. The expected answers are for server-side checking only.",
         EducationalTask.Hint => "TASK: The student is stuck. Give 2-3 progressive hints that guide them toward the answer. Do NOT state the final answer or the final number.",
         EducationalTask.Summarize => "TASK: Summarise the requested lesson as a bulleted list (use \"* \" bullets) of AT MOST 7 short points covering the key ideas and definitions. No sub-bullets.",
-        EducationalTask.TeacherLessonPlan => "TASK: Draft a lesson plan for the teacher. Use EXACTLY these four numbered sections, each with its own heading line: 1) Learning objectives (2-3 measurable objectives)  2) Key concepts  3) Classroom activity (what the teacher and students do)  4) Check questions (2-3 formative questions). Ground every section in the sources; write the headings in the answer language.",
+        EducationalTask.TeacherLessonPlan => "TASK: Draft source-grounded teacher material. For a CREATE request write exactly seven numbered heading lines (1. Objectives, 2. Introduction and prior knowledge, 3. Concepts, 4. Examples, 5. Activities, 6. Formative assessment, 7. Summary), each followed by useful content. For a PREPARE request write exactly ten numbered heading lines (1. Outcomes, 2. Prior knowledge, 3. Strategies, 4. Materials, 5. Teacher activity, 6. Student activity, 7. Timing, 8. Assessment, 9. Differentiation, 10. Reflection). For SECTION_ONLY return only the requested section text, without a heading. Ground every claim in the provided sources, preserve the requested language and duration, and do not invent curriculum facts.",
         _ => ""
     };
 

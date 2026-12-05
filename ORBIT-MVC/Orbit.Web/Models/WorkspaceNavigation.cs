@@ -45,11 +45,12 @@ public static class WorkspaceNavigation
 
     /// <param name="schoolAiEnabled">True only when the school AI workspace is switched on AND the manager has one clear school (Phase 5.2.4).
     /// While it is false the sidebar has no AI link at all, as if the feature did not exist.</param>
-    public static (string Home, IReadOnlyList<NavGroup> Groups) For(string role, Guid? schoolId, bool enrolled, bool schoolAiEnabled = false)
+    public static (string Home, IReadOnlyList<NavGroup> Groups) For(string role, Guid? schoolId, bool enrolled,
+        bool schoolAiEnabled = false, bool teacherAiEnabled = false)
     {
         var (home, groups) = role switch
         {
-            "teacher" => ("/teacher-dashboard/teacher-dashboard.html", Teacher()),
+            "teacher" => ("/teacher-dashboard/teacher-dashboard.html", Teacher(teacherAiEnabled)),
             "school" => ("/school-dashboard/school-dashboard.html", School(schoolId, schoolAiEnabled)),
             "admin" => ("/admin", Admin()),
             _ => ("/student-dashboard/student-dashboard.html", Student(enrolled))
@@ -99,12 +100,13 @@ public static class WorkspaceNavigation
         return groups;
     }
 
-    private static IReadOnlyList<NavGroup> Teacher() =>
+    private static IReadOnlyList<NavGroup> Teacher(bool teacherAiEnabled) =>
     [
         new("NavGroup.Workspace",
         [
             new("/teacher-dashboard/teacher-dashboard.html", "Nav.Overview", "home", @"^/teacher-dashboard/teacher-dashboard\.html$", "^/teacher-index"),
             new("/lesson-planner/lesson-planner.html", "Nav.CreateLesson", "planner", "^/lesson-planner", "^/teacher/lesson"),
+            .. (teacherAiEnabled ? new[] { new NavItem("/teacher/ai-studio", "Nav.TeacherAiStudio", "orbit", "^/teacher/ai-studio") } : Array.Empty<NavItem>()),
             new("/teacher/resources", "Nav.MyResources", "learn", "^/teacher/resources"),
             new("/channels/channels.html", "Nav.MyChannels", "channel", "^/channel-workspace", "^/channels?/"),
             new("/school-channels", "Nav.SchoolsChannels", "channel", "^/school-channels"),

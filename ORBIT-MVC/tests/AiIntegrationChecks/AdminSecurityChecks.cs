@@ -68,8 +68,22 @@ internal static class AdminSecurityChecks
             .GetCustomAttributes<EnableRateLimitingAttribute>().Any(a => a.PolicyName == "ai-chat")) &&
             !studentLearning.GetCustomAttributes<EnableRateLimitingAttribute>().Any(),
             "model-generating actions keep the per-user rate limit without counting page reads and practice answers");
+        var teacherStudio = typeof(TeacherAiStudioController);
+        Verify.That(teacherStudio.GetCustomAttributes<AuthorizeAttribute>(true).Any(a => a.Roles == "Teacher") &&
+            teacherStudio.GetCustomAttributes<AutoValidateAntiforgeryTokenAttribute>(true).Any() &&
+            teacherStudio.GetCustomAttributes<RouteAttribute>().Any(r => r.Template == "teacher/ai-studio") &&
+            new[] { "Generate", "Regenerate", "Prepare" }.All(name => teacherStudio.GetMethod(name)!
+                .GetCustomAttributes<EnableRateLimitingAttribute>().Any(a => a.PolicyName == "ai-chat")),
+            "teacher AI is teacher-only, antiforgery protected and rate limited on model operations");
+        var resourceDependencies = typeof(Orbit.Web.Areas.Teacher.Controllers.TeacherDashboardController)
+            .GetConstructors().SelectMany(c => c.GetParameters())
+            .Where(p => p.ParameterType.Namespace?.StartsWith("Orbit.Web.Ai") == true).Select(p => p.ParameterType).ToList();
+        Verify.That(resourceDependencies.SequenceEqual([typeof(AiFeatureService), typeof(Orbit.Web.Ai.IAiPrincipalResolver)]),
+            "My Resources reads the feature switch and server identity but cannot call the AI engine");
         var leaking = allControllers.Where(t => !aiControllers.Contains(t) && t != typeof(SchoolAiKnowledgeController) &&
-            t != typeof(AiChatController) && t != studentLearning && t != typeof(Orbit.Web.Areas.Student.Controllers.StudentController))
+            t != typeof(AiChatController) && t != studentLearning && t != teacherStudio &&
+            t != typeof(Orbit.Web.Areas.Teacher.Controllers.TeacherDashboardController) && // My Resources reads the AI feature switch only.
+            t != typeof(Orbit.Web.Areas.Student.Controllers.StudentController))
             .Where(t => t.GetConstructors().SelectMany(c => c.GetParameters()).Any(p =>
                 p.ParameterType.Namespace is { } ns && (ns.StartsWith("Orbit.Web.Ai") || ns.StartsWith("Orbit.Ai"))))
             .Select(t => t.Name).ToList();
@@ -87,6 +101,10 @@ internal static class AdminSecurityChecks
         }
         var (_, schoolOn) = WorkspaceNavigation.For("school", Guid.NewGuid(), enrolled: false, schoolAiEnabled: true);
         Verify.That(schoolOn.SelectMany(g => g.Items).Count(i => i.Href.EndsWith("/ai/knowledge")) == 1, "the school sidebar links to the knowledge base once the workspace is on");
+        var (_, teacherOn) = WorkspaceNavigation.For("teacher", null, enrolled: false, teacherAiEnabled: true);
+        Verify.That(teacherOn.SelectMany(g => g.Items).Any(i => i.Href == "/teacher/ai-studio") &&
+            teacherOn.SelectMany(g => g.Items).Any(i => i.Href == "/teacher-studio/teacher-studio.html"),
+            "teacher AI has a distinct sidebar link and preserves the channel studio");
         foreach (var role in new[] { "student", "teacher", "admin" })
         {
             var (_, groups) = WorkspaceNavigation.For(role, Guid.NewGuid(), enrolled: true, schoolAiEnabled: true);
@@ -143,6 +161,30 @@ internal static class AdminSecurityChecks
         CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
         SchoolWorkspaceSecurity.CheckTexts(provider);
         ChatSecurity.CheckTexts(provider);
+        CheckTeacherStudioTexts(provider);
+    }
+
+    private static void CheckTeacherStudioTexts(IServiceProvider provider)
+    {
+        Verify.Section("Teacher AI Studio: Arabic and English localization");
+        var localizer = provider.GetRequiredService<IStringLocalizer<TeacherAiResource>>();
+        var viewFolder = FindFolder("Orbit.Web", "Views", "TeacherAiStudio");
+        var keys = Directory.GetFiles(viewFolder, "*.cshtml")
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), "L\\[\\\"([A-Za-z.]+)\\\"\\]")
+                .Select(match => match.Groups[1].Value)).ToHashSet();
+        keys.UnionWith(new[] { "Create", "Prepare", "Status.Invalid", "Status.InvalidCurriculum",
+            "Status.Limit", "Status.NoRelevantSources", "Status.ProviderUnavailable", "Status.Timeout",
+            "Status.Cancelled", "Status.ModelMissing", "Status.Rejected", "Status.Error",
+            "Status.SubscriptionClosed", "Status.Busy", "Status.InvalidOrBusy", "Status.SourcesChanged",
+            "Status.NoSources", "Status.QuotaClosed", "Status.InvalidModelOutput" });
+        foreach (var culture in new[] { "ar", "en" })
+        {
+            CultureInfo.CurrentUICulture = new CultureInfo(culture);
+            var missing = keys.Where(key => localizer[key].ResourceNotFound).ToList();
+            Verify.That(missing.Count == 0, $"{keys.Count} teacher studio keys exist for '{culture}'" +
+                (missing.Count > 0 ? ": " + string.Join(", ", missing) : ""));
+        }
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
     }
 
     /// <summary>Walks up from the test's output folder until it finds the repository folder that holds the given path.</summary>

@@ -274,3 +274,8 @@ Remaining limitations: the closed quota blocks ordinary model use until Step 5.2
 Arabic) and performance are verified in Phase 5.2.9; the scripted model returns English source text, so the Arabic screenshots show
 the interface and RTL layout, not answer quality; the earlier chatbot future requirements (shared conversation store, validated
 curriculum edition) still apply.
+### Phase 5.2.7 Teacher AI Studio (task branch; awaiting integration)
+
+Create Lesson and Prepare Lesson now share the existing AI engine, authorized RAG sources, explicit curriculum edition, teacher identity, feature gates and quota checks. Teachers can edit, reorder, regenerate, duplicate and resume private drafts. Create drafts can become preparation drafts; preparation drafts can be copied into the existing manual Lesson Planner. My Resources lists the teacher's AI drafts alongside existing resources. Word and PowerPoint exports use the saved edits; the PDF action opens a print-ready view for browser Save as PDF. The feature remains gated and the production quota remains closed.
+
+Focused verification on an isolated Phase 5.2.7 LocalDB catalog: 572/572 AI integration checks, 75/75 offline AI tests, localization contract, clean Release builds, and 23/23 live browser checks across school and independent teacher accounts. Screenshots: `docs/screenshots/phase527/`. No ORBIT_Development data was used. Real-model educational quality remains a Phase 5.2.9 check; production quota opening belongs to Phase 5.2.8.

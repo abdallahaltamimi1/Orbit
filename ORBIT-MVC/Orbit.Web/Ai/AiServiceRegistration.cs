@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Orbit.Web.Data;
 using Orbit.Web.Ai.StudentLearning;
+using Orbit.Web.Ai.TeacherStudio;
 using Orbit.Ai;
 using Orbit.Ai.Abstractions;
 using Orbit.Ai.Contracts;
@@ -143,6 +144,8 @@ public static class AiServiceRegistration
         AddAdminManagement(services, configuration);
         AddChat(services);
         services.AddScoped<StudentAiLearningService>();
+        services.AddScoped<TeacherStudioService>();
+        services.AddSingleton<TeacherStudioExport>();
         return services;
     }
 }

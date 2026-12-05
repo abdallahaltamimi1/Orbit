@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title"><value>استوديو الدروس بالذكاء الاصطناعي</value></data>
+  <data name="Intro"><value>أنشئ درسًا أو حضّر خطة قابلة للتحرير باستخدام مصادر المنهج المعتمدة.</value></data>
+  <data name="Create"><value>إنشاء درس</value></data>
+  <data name="Prepare"><value>تحضير درس</value></data>
+  <data name="Planner"><value>فتح في مخطط الدروس</value></data>
+  <data name="Topic"><value>موضوع الدرس</value></data>
+  <data name="Duration"><value>المدة بالدقائق</value></data>
+  <data name="Language"><value>لغة المحتوى</value></data>
+  <data name="Strategy"><value>استراتيجية التدريس</value></data>
+  <data name="Recommended"><value>اقترح الاستراتيجية</value></data>
+  <data name="Direct"><value>التدريس المباشر</value></data>
+  <data name="Cooperative"><value>التعلم التعاوني</value></data>
+  <data name="Inquiry"><value>الاستقصاء</value></data>
+  <data name="Problems"><value>حل المشكلات</value></data>
+  <data name="Flipped"><value>التعلم المعكوس</value></data>
+  <data name="Format"><value>تنسيق التصدير المفضل</value></data>
+  <data name="Explorer"><value>مستكشف المنهج</value></data>
+  <data name="Choose"><value>اختيار</value></data>
+  <data name="Close"><value>إغلاق</value></data>
+  <data name="SelectLesson"><value>اختر درسًا من المنهج المعتمد</value></data>
+  <data name="Generate"><value>إنشاء مسودة خاصة</value></data>
+  <data name="Drafts"><value>مسوداتي</value></data>
+  <data name="Empty"><value>لا توجد مسودات بعد.</value></data>
+  <data name="Private"><value>مسودة خاصة</value></data>
+  <data name="Save"><value>حفظ التعديلات</value></data>
+  <data name="SectionHeading"><value>عنوان القسم</value></data>
+  <data name="SectionContent"><value>محتوى القسم</value></data>
+  <data name="SaveFirst"><value>احفظ تعديلاتك قبل إنشاء هذا القسم من جديد.</value></data>
+  <data name="Duplicate"><value>نسخ المسودة</value></data>
+  <data name="Regenerate"><value>إعادة إنشاء هذا القسم</value></data>
+  <data name="Sources"><value>المصادر المعتمدة</value></data>
+  <data name="SourcesChanged"><value>تغيرت صلاحية المصادر أو عضوية المدرسة. التحرير والتصدير متوقفان.</value></data>
+  <data name="Word"><value>تنزيل Word</value></data>
+  <data name="PowerPoint"><value>تنزيل PowerPoint</value></data>
+  <data name="PrintPdf"><value>طباعة أو حفظ PDF</value></data>
+  <data name="Back"><value>العودة إلى الاستوديو</value></data>
+  <data name="Working"><value>جارٍ إنشاء المحتوى من المصادر المعتمدة…</value></data>
+  <data name="Cancel"><value>إلغاء</value></data>
+  <data name="Status.InvalidModelOutput"><value>لم تُنتج الخدمة بنية درس صالحة. حاول مرة أخرى.</value></data>
+  <data name="Status.NoSources"><value>لا تتوفر مصادر معتمدة كافية لهذا الدرس.</value></data>
+  <data name="Status.QuotaClosed"><value>الوصول إلى الذكاء الاصطناعي مغلق حاليًا.</value></data>
+  <data name="Status.SourcesChanged"><value>تغيرت صلاحية المصادر أو عضوية المدرسة.</value></data>
+  <data name="Status.Invalid"><value>تحقق من حقول الدرس وحاول مرة أخرى.</value></data>
+  <data name="Status.InvalidCurriculum"><value>اختر درسًا نشطًا من المنهج المعتمد.</value></data>
+  <data name="Status.Limit"><value>بلغت حد المسودات أو حجم المحتوى المسموح.</value></data>
+  <data name="Status.NoRelevantSources"><value>لا توجد مصادر مناسبة لهذا الموضوع.</value></data>
+  <data name="Status.ProviderUnavailable"><value>خدمة الذكاء الاصطناعي غير متاحة حاليًا.</value></data>
+  <data name="Status.Timeout"><value>انتهت مهلة الطلب. حاول مرة أخرى.</value></data>
+  <data name="Status.Cancelled"><value>تم إلغاء الطلب.</value></data>
+  <data name="Status.ModelMissing"><value>نموذج الذكاء الاصطناعي غير متاح.</value></data>
+  <data name="Status.Rejected"><value>تعذر إنشاء المحتوى المطلوب.</value></data>
+  <data name="Status.Error"><value>حدث خطأ أثناء الإنشاء. حاول مرة أخرى.</value></data>
+  <data name="Status.SubscriptionClosed"><value>يتطلب الحفظ في مخطط الدروس صلاحية التخطيط في اشتراكك.</value></data>
+  <data name="Status.Busy"><value>تغيرت المسودة. أعد تحميل الصفحة.</value></data>
+  <data name="Status.InvalidOrBusy"><value>تحقق من الأقسام أو أعد تحميل المسودة.</value></data>
+</root>

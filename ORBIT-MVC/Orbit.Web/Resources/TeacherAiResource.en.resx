@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title"><value>Teacher AI Studio</value></data>
+  <data name="Intro"><value>Create a lesson or prepare an editable plan using approved curriculum sources.</value></data>
+  <data name="Create"><value>Create Lesson</value></data>
+  <data name="Prepare"><value>Prepare Lesson</value></data>
+  <data name="Planner"><value>Open in Lesson Planner</value></data>
+  <data name="Topic"><value>Lesson topic</value></data>
+  <data name="Duration"><value>Duration in minutes</value></data>
+  <data name="Language"><value>Content language</value></data>
+  <data name="Strategy"><value>Teaching strategy</value></data>
+  <data name="Recommended"><value>Recommend a strategy</value></data>
+  <data name="Direct"><value>Direct instruction</value></data>
+  <data name="Cooperative"><value>Cooperative learning</value></data>
+  <data name="Inquiry"><value>Inquiry</value></data>
+  <data name="Problems"><value>Problem solving</value></data>
+  <data name="Flipped"><value>Flipped learning</value></data>
+  <data name="Format"><value>Preferred export format</value></data>
+  <data name="Explorer"><value>Curriculum Explorer</value></data>
+  <data name="Choose"><value>Choose</value></data>
+  <data name="Close"><value>Close</value></data>
+  <data name="SelectLesson"><value>Choose an approved curriculum lesson</value></data>
+  <data name="Generate"><value>Create private draft</value></data>
+  <data name="Drafts"><value>My drafts</value></data>
+  <data name="Empty"><value>No drafts yet.</value></data>
+  <data name="Private"><value>Private draft</value></data>
+  <data name="Save"><value>Save edits</value></data>
+  <data name="SectionHeading"><value>Section heading</value></data>
+  <data name="SectionContent"><value>Section content</value></data>
+  <data name="SaveFirst"><value>Save your edits before regenerating a section.</value></data>
+  <data name="Duplicate"><value>Duplicate draft</value></data>
+  <data name="Regenerate"><value>Regenerate this section</value></data>
+  <data name="Sources"><value>Approved sources</value></data>
+  <data name="SourcesChanged"><value>Source access or school membership changed. Editing and export are paused.</value></data>
+  <data name="Word"><value>Download Word</value></data>
+  <data name="PowerPoint"><value>Download PowerPoint</value></data>
+  <data name="PrintPdf"><value>Print or save PDF</value></data>
+  <data name="Back"><value>Back to studio</value></data>
+  <data name="Working"><value>Generating from approved sources…</value></data>
+  <data name="Cancel"><value>Cancel</value></data>
+  <data name="Status.InvalidModelOutput"><value>The model did not return a valid lesson structure. Please try again.</value></data>
+  <data name="Status.NoSources"><value>There are not enough approved sources for this lesson.</value></data>
+  <data name="Status.QuotaClosed"><value>AI access is currently closed.</value></data>
+  <data name="Status.SourcesChanged"><value>Source access or school membership changed.</value></data>
+  <data name="Status.Invalid"><value>Check the lesson fields and try again.</value></data>
+  <data name="Status.InvalidCurriculum"><value>Choose an active approved curriculum lesson.</value></data>
+  <data name="Status.Limit"><value>The draft or content limit has been reached.</value></data>
+  <data name="Status.NoRelevantSources"><value>No relevant approved sources were found.</value></data>
+  <data name="Status.ProviderUnavailable"><value>The AI service is temporarily unavailable.</value></data>
+  <data name="Status.Timeout"><value>The request timed out. Please try again.</value></data>
+  <data name="Status.Cancelled"><value>The request was cancelled.</value></data>
+  <data name="Status.ModelMissing"><value>The AI model is unavailable.</value></data>
+  <data name="Status.Rejected"><value>The requested content could not be created.</value></data>
+  <data name="Status.Error"><value>Generation failed. Please try again.</value></data>
+  <data name="Status.SubscriptionClosed"><value>Saving to Lesson Planner requires planning access in your subscription.</value></data>
+  <data name="Status.Busy"><value>The draft changed. Reload this page.</value></data>
+  <data name="Status.InvalidOrBusy"><value>Check the sections or reload the draft.</value></data>
+</root>

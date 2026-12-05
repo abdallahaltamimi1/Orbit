@@ -27,6 +27,7 @@ public sealed class WorkspaceRailViewComponent(UserManager<OrbitUser> users, Orb
         var enrolled = false;
         Guid? schoolId = null;
         var schoolAiEnabled = false;
+        var teacherAiEnabled = role == "teacher" && await aiFeatures.IsEnabledAsync(AiFeature.TeacherLessonStudio, ct);
         var subtitleKey = role == "teacher" ? "Role.Teacher" : role == "admin" ? "Role.PlatformAdmin" : "Role.Student";
 
         if (role == "student")
@@ -63,7 +64,7 @@ public sealed class WorkspaceRailViewComponent(UserManager<OrbitUser> users, Orb
             }
         }
 
-        var (home, groups) = WorkspaceNavigation.For(role, schoolId, enrolled, schoolAiEnabled);
+        var (home, groups) = WorkspaceNavigation.For(role, schoolId, enrolled, schoolAiEnabled, teacherAiEnabled);
         var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0]));
         var path = HttpContext.Request.Path.Value ?? "";
         return View(new WorkspaceRailModel(role, name, initials, subtitleKey, home, groups,

@@ -1,4 +1,4 @@
-@model IReadOnlyList<Orbit.Web.Areas.Teacher.Models.TeacherDashboard.RecentResource>
+@model Orbit.Web.Areas.Teacher.Models.TeacherDashboard.TeacherResourcesPage
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<WorkspaceResource> L
@@ -13,7 +13,7 @@
         <div><h1>@L["Teacher.Resources.Title"]</h1><p>@L["Teacher.Resources.Description"]</p></div>
         <a class="tw-button" href="/lesson-planner/lesson-planner.html">@L["Planner.ListTitle"]</a>
     </header>
-    @if (Model.Count == 0)
+    @if (Model.Files.Count == 0 && Model.AiDrafts.Count == 0)
     {
         <section class="tw-panel tw-empty"><h2>@L["Teacher.Resources.EmptyTitle"]</h2><p>@L["Teacher.Resources.EmptyText"]</p><a class="tw-button" href="/lesson-planner/new">@L["Planner.New"]</a></section>
     }
@@ -21,9 +21,22 @@
     {
         <section class="tw-panel" aria-label="@L["Teacher.Resources.Title"]">
             <ul class="tw-list">
-            @foreach (var file in Model)
+            @foreach (var file in Model.Files)
             {
                 <li><div><strong>@file.DisplayName</strong><small><time datetime="@file.UploadedAt.ToString("O")">@file.UploadedAt.ToLocalTime().ToString("d")</time></small></div><div class="tw-row"><a href="/lesson-planner/@file.PlanId">@L["Planner.Preview"]</a><a href="/lesson-planner/@file.PlanId/resources/@file.Id">@L["Teacher.Resources.Download"]</a></div></li>
+            }
+            </ul>
+        </section>
+    }
+    @if (Model.AiDrafts.Count > 0)
+    {
+        <section class="tw-panel" aria-label="@L["Nav.TeacherAiStudio"]">
+            <h2>@L["Nav.TeacherAiStudio"]</h2>
+            <ul class="tw-list">
+            @foreach (var draft in Model.AiDrafts)
+            {
+                <li><div><strong><bdi>@draft.Topic</bdi></strong><small>@draft.Workflow · @draft.UpdatedAt.ToLocalTime().ToString("d")</small></div>
+                    <a href="/teacher/ai-studio/@draft.Id">@L["Planner.Preview"]</a></li>
             }
             </ul>
         </section>

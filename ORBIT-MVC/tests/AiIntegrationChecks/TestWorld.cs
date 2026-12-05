@@ -19,15 +19,15 @@ internal sealed class TestWorld
     // The ONLY database these checks may touch. The values are constants on purpose: they cannot be redirected to
     // ORBIT_Development (or any other database) through arguments or environment variables.
     // Phase 5.2.4 uses its own dedicated instance so it can never collide with another agent's AI check database.
-    public const string SqlInstance = @"(localdb)\ORBIT_Phase524_Checks_20261205";
-    public const string DatabaseName = "ORBIT_Phase524_Checks_20261205";
+    public const string SqlInstance = @"(localdb)\ORBIT_Phase527_Checks_20261205";
+    public const string DatabaseName = "ORBIT_Phase527_Checks_20261205";
     private static readonly string ConnectionString =
         $"Server={SqlInstance};Database={DatabaseName};Integrated Security=true;TrustServerCertificate=true";
 
     // Fictional people. Ids are fixed so failures are easy to read.
     public readonly Guid SchoolA = Guid.NewGuid(), SchoolB = Guid.NewGuid(), SchoolPending = Guid.NewGuid();
     public readonly Guid StudentA = Guid.NewGuid(), StudentB = Guid.NewGuid(), StudentInTwoSchools = Guid.NewGuid(), IndependentStudent = Guid.NewGuid();
-    public readonly Guid TeacherA = Guid.NewGuid(), TeacherA2 = Guid.NewGuid(), TeacherInTwoSchools = Guid.NewGuid(), TeacherInactive = Guid.NewGuid();
+    public readonly Guid TeacherA = Guid.NewGuid(), TeacherA2 = Guid.NewGuid(), TeacherInTwoSchools = Guid.NewGuid(), TeacherInactive = Guid.NewGuid(), IndependentTeacher = Guid.NewGuid();
     public readonly Guid SchoolAdminA = Guid.NewGuid(), SchoolAdminPending = Guid.NewGuid(), PlatformAdmin = Guid.NewGuid();
     // Phase 5.2.4: a manager of school B, one who manages BOTH schools (ambiguous), and one who was removed from school A.
     public readonly Guid SchoolAdminB = Guid.NewGuid(), SchoolAdminBoth = Guid.NewGuid(), SchoolAdminRemoved = Guid.NewGuid();
@@ -51,6 +51,9 @@ internal sealed class TestWorld
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddLocalization();   // the real web host registers it; the controller needs IStringLocalizer
+        services.AddHttpContextAccessor();
+        services.AddScoped<PublicationClock>();
+        services.AddScoped<SubscriptionEntitlements>();
         services.AddSingleton<IWebHostEnvironment>(new TestEnvironment());   // the real web host provides this
         services.AddSingleton<IConfiguration>(configuration);   // the real web host registers this automatically
         services.AddDbContext<OrbitIdentityContext>(options => options.UseSqlServer(ConnectionString));
@@ -93,7 +96,7 @@ internal sealed class TestWorld
     {
         db.Set<School>().AddRange(School("School A", SchoolA, "Approved"), School("School B", SchoolB, "Approved"),
             School("School Pending", SchoolPending, "Pending"));
-        foreach (var id in new[] { StudentA, StudentB, StudentInTwoSchools, IndependentStudent, TeacherA, TeacherA2, TeacherInTwoSchools, TeacherInactive,
+        foreach (var id in new[] { StudentA, StudentB, StudentInTwoSchools, IndependentStudent, TeacherA, TeacherA2, TeacherInTwoSchools, TeacherInactive, IndependentTeacher,
                      SchoolAdminA, SchoolAdminPending, PlatformAdmin, SuspendedAdmin, SchoolAdminB, SchoolAdminBoth, SchoolAdminRemoved })
             db.Users.Add(new OrbitUser
             {
@@ -106,13 +109,18 @@ internal sealed class TestWorld
         // The Admin and School roles matter for the server-side access checks (the other roles are claims in these tests).
         var adminRole = new IdentityRole<Guid>("Admin") { Id = Guid.NewGuid(), NormalizedName = "ADMIN", ConcurrencyStamp = Guid.NewGuid().ToString("N") };
         var schoolRole = new IdentityRole<Guid>("School") { Id = Guid.NewGuid(), NormalizedName = "SCHOOL", ConcurrencyStamp = Guid.NewGuid().ToString("N") };
-        db.Roles.AddRange(adminRole, schoolRole);
+        var teacherRole = new IdentityRole<Guid>("Teacher") { Id = Guid.NewGuid(), NormalizedName = "TEACHER", ConcurrencyStamp = Guid.NewGuid().ToString("N") };
+        db.Roles.AddRange(adminRole, schoolRole, teacherRole);
         db.UserRoles.AddRange(new IdentityUserRole<Guid> { UserId = PlatformAdmin, RoleId = adminRole.Id },
             new IdentityUserRole<Guid> { UserId = SuspendedAdmin, RoleId = adminRole.Id },
             new IdentityUserRole<Guid> { UserId = SchoolAdminA, RoleId = schoolRole.Id },
             new IdentityUserRole<Guid> { UserId = SchoolAdminB, RoleId = schoolRole.Id },
             new IdentityUserRole<Guid> { UserId = SchoolAdminBoth, RoleId = schoolRole.Id },
-            new IdentityUserRole<Guid> { UserId = SchoolAdminRemoved, RoleId = schoolRole.Id });
+            new IdentityUserRole<Guid> { UserId = SchoolAdminRemoved, RoleId = schoolRole.Id },
+            new IdentityUserRole<Guid> { UserId = TeacherA, RoleId = teacherRole.Id },
+            new IdentityUserRole<Guid> { UserId = TeacherA2, RoleId = teacherRole.Id },
+            new IdentityUserRole<Guid> { UserId = TeacherInTwoSchools, RoleId = teacherRole.Id },
+            new IdentityUserRole<Guid> { UserId = IndependentTeacher, RoleId = teacherRole.Id });
         (await db.Users.SingleAsync(x => x.Id == SuspendedAdmin)).AccountStatus = "Suspended";
         await db.SaveChangesAsync();
 
@@ -126,6 +134,7 @@ internal sealed class TestWorld
         await AddTeacherAsync(db, TeacherA2, "Active", SchoolA);
         await AddTeacherAsync(db, TeacherInTwoSchools, "Active", SchoolA, SchoolB);
         await AddTeacherAsync(db, TeacherInactive, "Inactive", SchoolA);
+        await AddTeacherAsync(db, IndependentTeacher, "Active");
         // School managers: one for approved school A, one for a school that is still pending approval.
         db.Set<SchoolMembership>().AddRange(Manager(SchoolAdminA, SchoolA), Manager(SchoolAdminPending, SchoolPending),
             Manager(SchoolAdminB, SchoolB), Manager(SchoolAdminBoth, SchoolA), Manager(SchoolAdminBoth, SchoolB));
@@ -175,7 +184,7 @@ internal sealed class TestWorld
         await using var scope = Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
         await db.Database.ExecuteSqlRawAsync("""
-            DELETE FROM ai.LearningSessions; DELETE FROM ai.KnowledgeChunks; DELETE FROM ai.OriginalDocuments; DELETE FROM ai.IngestionJobs; DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;
+            DELETE FROM ai.TeacherStudioDrafts; DELETE FROM ai.LearningSessions; DELETE FROM ai.KnowledgeChunks; DELETE FROM ai.OriginalDocuments; DELETE FROM ai.IngestionJobs; DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;
             DELETE FROM ai.CurriculumNodes; DELETE FROM ai.QuotaRules; DELETE FROM ai.AdminAudit;
             DELETE FROM ai.UsageLog; UPDATE ai.StoreRevision SET Revision = 0;
             UPDATE ai.FeatureSwitches SET IsEnabled = 0, UpdatedByUserId = NULL;
@@ -189,6 +198,7 @@ internal sealed class TestWorld
     public AiPrincipal Independent => new(IndependentStudent.ToString(), AiRole.Student);
     public AiPrincipal OtherSchoolStudent => new(StudentB.ToString(), AiRole.Student, SchoolB.ToString());
     public AiPrincipal Teacher => new(TeacherA.ToString(), AiRole.Teacher, SchoolA.ToString());
+    public AiPrincipal IndependentTeacherPrincipal => new(IndependentTeacher.ToString(), AiRole.Teacher);
     public AiPrincipal OtherTeacher => new(TeacherA2.ToString(), AiRole.Teacher, SchoolA.ToString());
     public AiPrincipal SchoolManager => new(SchoolAdminA.ToString(), AiRole.SchoolAdmin, SchoolA.ToString());
     public AiPrincipal OtherSchoolManager => new(SchoolAdminB.ToString(), AiRole.SchoolAdmin, SchoolB.ToString());

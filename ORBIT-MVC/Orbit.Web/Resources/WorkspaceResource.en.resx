@@ -116,6 +116,7 @@
   <data name="Teacher.Dashboard.UsageLabs" xml:space="preserve"><value>Labs this month</value></data>
   <data name="Teacher.Dashboard.UsageClasses" xml:space="preserve"><value>Channels</value></data>
   <data name="Nav.TeacherStudio" xml:space="preserve"><value>Channel studio</value></data>
+  <data name="Nav.TeacherAiStudio" xml:space="preserve"><value>Teacher AI Studio</value></data>
   <data name="Nav.CreateLesson" xml:space="preserve"><value>Lesson Planner</value></data>
   <data name="Nav.Portfolio" xml:space="preserve"><value>Professional portfolio</value></data>
   <data name="Nav.Exams" xml:space="preserve"><value>Exams</value></data>

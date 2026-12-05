@@ -1,0 +1,64 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace Orbit.Web.Data;
+
+/// <summary>A private, teacher-owned AI document. Sections and source stamps are bounded JSON.</summary>
+public sealed class TeacherAiDraft
+{
+    public Guid Id { get; set; }
+    public Guid TeacherUserId { get; set; }
+    public Guid? SchoolId { get; set; }
+    public Guid CurriculumNodeId { get; set; }
+    public Guid CurriculumEditionId { get; set; }
+    public Guid? LessonPlanId { get; set; }
+    public string GradeCode { get; set; } = "";
+    public string SubjectCode { get; set; } = "";
+    public string Topic { get; set; } = "";
+    public string Workflow { get; set; } = "Create";
+    public string Language { get; set; } = "ar";
+    public string Strategy { get; set; } = "direct";
+    public string Format { get; set; } = "docx";
+    public int DurationMinutes { get; set; } = 45;
+    public string SectionsJson { get; set; } = "[]";
+    public string SourcesJson { get; set; } = "[]";
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+    public byte[] Version { get; set; } = [];
+}
+
+internal static class TeacherAiDraftConfiguration
+{
+    public static void Configure(ModelBuilder builder)
+    {
+        builder.Entity<TeacherAiDraft>(row =>
+        {
+            row.ToTable("TeacherStudioDrafts", "ai", table =>
+            {
+                table.HasCheckConstraint("CK_TeacherStudioDrafts_Workflow", "[Workflow] IN ('Create','Prepare')");
+                table.HasCheckConstraint("CK_TeacherStudioDrafts_Language", "[Language] IN ('ar','en')");
+                table.HasCheckConstraint("CK_TeacherStudioDrafts_Format", "[Format] IN ('docx','pptx','pdf')");
+                table.HasCheckConstraint("CK_TeacherStudioDrafts_Duration", "[DurationMinutes] BETWEEN 10 AND 240");
+                table.HasCheckConstraint("CK_TeacherStudioDrafts_JsonSize", "DATALENGTH([SectionsJson]) <= 131072 AND DATALENGTH([SourcesJson]) <= 32768");
+            });
+            row.HasKey(x => x.Id);
+            row.HasIndex(x => new { x.TeacherUserId, x.UpdatedAt });
+            row.Property(x => x.Topic).HasMaxLength(200);
+            row.Property(x => x.GradeCode).HasMaxLength(40).IsUnicode(false);
+            row.Property(x => x.SubjectCode).HasMaxLength(40).IsUnicode(false);
+            row.Property(x => x.Workflow).HasMaxLength(8).IsUnicode(false);
+            row.Property(x => x.Language).HasMaxLength(2).IsUnicode(false);
+            row.Property(x => x.Strategy).HasMaxLength(40).IsUnicode(false);
+            row.Property(x => x.Format).HasMaxLength(5).IsUnicode(false);
+            row.Property(x => x.SectionsJson).HasColumnType("nvarchar(max)");
+            row.Property(x => x.SourcesJson).HasColumnType("nvarchar(max)");
+            row.Property(x => x.CreatedAt).HasColumnType("datetimeoffset(3)");
+            row.Property(x => x.UpdatedAt).HasColumnType("datetimeoffset(3)");
+            row.Property(x => x.Version).IsRowVersion();
+            row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.TeacherUserId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<School>().WithMany().HasForeignKey(x => x.SchoolId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<AiCurriculumNode>().WithMany().HasForeignKey(x => x.CurriculumNodeId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<AiCurriculumNode>().WithMany().HasForeignKey(x => x.CurriculumEditionId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<LessonPlan>().WithMany().HasForeignKey(x => x.LessonPlanId).OnDelete(DeleteBehavior.NoAction);
+        });
+    }
+}

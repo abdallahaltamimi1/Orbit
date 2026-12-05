@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
+using Orbit.Web.Ai.Admin;
+using Orbit.Web.Ai;
+using Orbit.Ai.Security;
 
 using Orbit.Web.Areas.Teacher.Models.TeacherDashboard;
 
@@ -15,7 +18,8 @@ public sealed record ProfileRow(string? Bio, string? Qualification, byte? Experi
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class TeacherDashboardController(OrbitIdentityContext db, UserManager<OrbitUser> users,
     NotificationReader notifications, SubscriptionEntitlements entitlements,
-    DbContextOptions<OrbitIdentityContext> dbOptions) : Controller
+    DbContextOptions<OrbitIdentityContext> dbOptions, AiFeatureService aiFeatures,
+    IAiPrincipalResolver aiPrincipals) : Controller
 {
     [Authorize(Roles = "Teacher")]
     [HttpGet("/teacher-index.html")]
@@ -111,7 +115,13 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
             !await LessonPlannerPhaseTwoAvailability.IsReady(db, ct))
             return StatusCode(StatusCodes.Status503ServiceUnavailable);
         var items = await OwnedResources(user.Id).ToListAsync(ct);
-        return View(items);
+        var principal = await aiPrincipals.ResolveAsync(User, ct);
+        Guid? currentSchool = Guid.TryParse(principal.SchoolId, out var school) ? school : null;
+        var aiDrafts = principal.Role == AiRole.Teacher && await aiFeatures.IsEnabledAsync(AiFeature.TeacherLessonStudio, ct)
+            ? await db.Set<TeacherAiDraft>().AsNoTracking().Where(x => x.TeacherUserId == user.Id && x.SchoolId == currentSchool)
+                .OrderByDescending(x => x.UpdatedAt).Take(100).ToListAsync(ct)
+            : [];
+        return View(new TeacherResourcesPage(items, aiDrafts));
     }
 
     private IQueryable<RecentResource> OwnedResources(Guid userId) =>

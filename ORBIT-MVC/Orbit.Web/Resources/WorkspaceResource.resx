@@ -116,6 +116,7 @@
   <data name="Teacher.Dashboard.UsageLabs" xml:space="preserve"><value>مختبرات هذا الشهر</value></data>
   <data name="Teacher.Dashboard.UsageClasses" xml:space="preserve"><value>القنوات</value></data>
   <data name="Nav.TeacherStudio" xml:space="preserve"><value>استوديو القنوات</value></data>
+  <data name="Nav.TeacherAiStudio" xml:space="preserve"><value>استوديو الدروس بالذكاء الاصطناعي</value></data>
   <data name="Nav.CreateLesson" xml:space="preserve"><value>مخطط الدروس</value></data>
   <data name="Nav.Portfolio" xml:space="preserve"><value>ملفي المهني</value></data>
   <data name="Nav.Exams" xml:space="preserve"><value>الامتحانات</value></data>

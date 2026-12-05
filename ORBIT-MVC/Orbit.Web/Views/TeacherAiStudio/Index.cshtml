@@ -1,0 +1,62 @@
+@model Orbit.Web.Ai.TeacherStudio.TeacherStudioHome
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = L["Title"].Value;
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-ai\"";
+    var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+@section Head {
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/teacher-ai/teacher-ai.css" />
+    <script src="/teacher-ai/teacher-ai.js" defer></script>
+}
+<main id="main-content" class="tai-page" data-working="@L["Working"]" data-cancel="@L["Cancel"]">
+    <header class="tai-hero"><span class="tai-eyebrow">✦ ORBIT AI</span><h1>@L["Title"]</h1><p>@L["Intro"]</p></header>
+    @if (Model.Status is { } status && status != "Ok") { <div class="tai-alert" role="alert">@L[$"Status.{status}"]</div> }
+    <div class="tai-grid">
+        <section class="tai-card tai-composer" aria-labelledby="tai-new">
+            <h2 id="tai-new">@L["Create"] / @L["Prepare"]</h2>
+            <form method="post" action="/teacher/ai-studio/generate" data-ai-form>
+                @Html.AntiForgeryToken()
+                <fieldset class="tai-choice"><legend>@L["Title"]</legend>
+                    <label><input type="radio" name="Workflow" value="Create" checked /> @L["Create"]</label>
+                    <label><input type="radio" name="Workflow" value="Prepare" /> @L["Prepare"]</label>
+                </fieldset>
+                <input type="hidden" name="NodeId" id="tai-node-id" required />
+                <button type="button" class="tai-button secondary" data-explorer-open>@L["Explorer"]</button>
+                <p class="tai-muted" id="tai-selected" aria-live="polite">@L["SelectLesson"]</p>
+                <label for="tai-topic">@L["Topic"]</label><input id="tai-topic" name="Topic" minlength="2" maxlength="200" required />
+                <div class="tai-fields"><div><label for="tai-duration">@L["Duration"]</label><input id="tai-duration" name="DurationMinutes" type="number" min="10" max="240" value="45" required /></div>
+                    <div><label for="tai-language">@L["Language"]</label><select id="tai-language" name="Language"><option value="ar" selected="@ar">العربية</option><option value="en" selected="@(!ar)">English</option></select></div></div>
+                <label for="tai-strategy">@L["Strategy"]</label><select id="tai-strategy" name="Strategy">
+                    <option value="recommend">@L["Recommended"]</option><option value="direct">@L["Direct"]</option>
+                    <option value="cooperative">@L["Cooperative"]</option><option value="inquiry">@L["Inquiry"]</option>
+                    <option value="problems">@L["Problems"]</option><option value="flipped">@L["Flipped"]</option>
+                </select>
+                <label for="tai-format">@L["Format"]</label><select id="tai-format" name="Format">
+                    <option value="docx">Word</option><option value="pptx">PowerPoint</option><option value="pdf">PDF</option>
+                </select>
+                <button class="tai-button ai" type="submit">✦ @L["Generate"]</button>
+            </form>
+        </section>
+        <section class="tai-card" aria-labelledby="tai-drafts"><h2 id="tai-drafts">@L["Drafts"]</h2>
+            @if (Model.Drafts.Count == 0) { <p class="tai-muted">@L["Empty"]</p> }
+            else { <ul class="tai-drafts">@foreach (var draft in Model.Drafts) {
+                <li><a href="/teacher/ai-studio/@draft.Id"><strong><bdi>@draft.Topic</bdi></strong><span>@L[draft.Workflow] · @draft.UpdatedAt.ToString("yyyy-MM-dd") · @L["Private"]</span></a></li>
+            }</ul> }
+        </section>
+    </div>
+</main>
+<dialog id="tai-explorer" class="tai-dialog" aria-labelledby="tai-explorer-title">
+    <div class="tai-dialog-head"><h2 id="tai-explorer-title">@L["Explorer"]</h2><button type="button" class="tai-button secondary" data-explorer-close>@L["Close"]</button></div>
+    <div class="tai-tree">@foreach (var row in Model.Curriculum.Where(x => x.Node.IsActive)) {
+        <div class="tai-tree-row" style="--level:@row.Depth"><span><bdi>@(ar ? row.Node.NameAr : row.Node.NameEn)</bdi></span>
+        @if (row.Node.Kind == "Lesson") { <button type="button" class="tai-button small" data-node="@row.Node.Id" data-label="@(ar ? row.PathAr : row.PathEn)">@L["Choose"]</button> }</div>
+    }</div>
+</dialog>

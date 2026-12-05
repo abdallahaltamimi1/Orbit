@@ -3,6 +3,7 @@ using Orbit.Ai.Abstractions;
 using Orbit.Ai.Contracts;
 using Orbit.Ai.Rag;
 using Orbit.Ai.Security;
+using Orbit.Web.Ai.TeacherStudio;
 
 namespace Orbit.Web.Ai;
 
@@ -77,6 +78,15 @@ public sealed partial class ScriptedChatProvider : IChatModelProvider
                 "SHORT|What does force equal?|mass times acceleration|Read the equation in the source.|Confusing force with mass. [S1]");
         if (system.Contains("TASK: The student is stuck", StringComparison.Ordinal))
             return Reply("Think about how mass and acceleration relate to force. [S1]");
+        if (system.Contains("TASK: Draft source-grounded teacher material", StringComparison.Ordinal))
+        {
+            if (question.Contains("SECTION_ONLY", StringComparison.Ordinal))
+                return Reply("Revised classroom explanation grounded in " + body + " [S1]");
+            var keys = question.Contains("PREPARE lesson:", StringComparison.Ordinal)
+                ? TeacherStudioParser.PrepareKeys : TeacherStudioParser.CreateKeys;
+            return Reply(string.Join("\n", keys.Select((key, index) =>
+                $"{index + 1}) {key}\n{body} Teacher-guided practice for this section. [S1]")));
+        }
         var reply = (body.Length > 240 ? body[..240] : body) + " [S1]";
         if (question.Contains("HTMLWORD")) reply += "\n<img src=x onerror=alert(1)> <b>bold</b> [S1]";
         return Reply(reply);

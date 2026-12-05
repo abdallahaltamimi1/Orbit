@@ -1,0 +1,13 @@
+@model Orbit.Web.Ai.TeacherStudio.TeacherStudioPage
+@{
+    Layout = null;
+    var ar = Model.Draft.Language == "ar";
+}
+<!doctype html><html lang="@(ar ? "ar" : "en")" dir="@(ar ? "rtl" : "ltr")"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@Model.Draft.Topic · ORBIT</title><style>
+    body{font:12pt/1.6 Arial,sans-serif;color:#17212b;max-width:800px;margin:32px auto;padding:0 20px}header{border-bottom:3px solid #10b981;margin-bottom:30px}h1{font-size:26pt}h2{color:#047857;font-size:16pt;margin-top:28px}section{break-inside:avoid}p{white-space:pre-wrap}button{background:#10b981;color:white;border:0;padding:12px 20px;border-radius:8px;cursor:pointer}@@media print{button{display:none}body{margin:0;max-width:none;padding:0}@@page{size:A4;margin:20mm}}
+    </style></head><body><button type="button" onclick="window.print()">@(ar ? "طباعة أو حفظ PDF" : "Print or save PDF")</button>
+    <header><small>ORBIT · @(ar ? "مسودة خاصة" : "Private draft")</small><h1>@Model.Draft.Topic</h1><p>@Model.Draft.GradeCode · @Model.Draft.SubjectCode · @Model.Draft.DurationMinutes min</p></header>
+    @foreach (var part in Model.Sections) { <section><h2>@part.Heading</h2><p>@part.Body</p></section> }
+    <section><h2>@(ar ? "المصادر" : "Sources")</h2><ol>@foreach (var source in Model.Sources) { <li>@source.Title · v@(source.Version) · pp. @source.PageStart–@source.PageEnd</li> }</ol></section>
+    </body></html>

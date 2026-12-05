@@ -1,0 +1,61 @@
+(() => {
+  const dialog = document.querySelector('#tai-explorer');
+  document.querySelector('[data-explorer-open]')?.addEventListener('click', () => dialog?.showModal());
+  document.querySelector('[data-explorer-close]')?.addEventListener('click', () => dialog?.close());
+  dialog?.querySelectorAll('[data-node]').forEach(button => button.addEventListener('click', () => {
+    document.querySelector('#tai-node-id').value = button.dataset.node;
+    document.querySelector('#tai-selected').textContent = button.dataset.label;
+    dialog.close();
+  }));
+
+  const sections = document.querySelector('[data-sections]');
+  let dirty = false;
+  sections?.addEventListener('input', () => { dirty = true; });
+  sections?.addEventListener('click', event => {
+    const button = event.target.closest('[data-move]');
+    if (!button) return;
+    const current = button.closest('[data-section]');
+    const other = button.dataset.move === 'up' ? current.previousElementSibling : current.nextElementSibling;
+    if (!other) return;
+    dirty = true;
+    if (button.dataset.move === 'up') sections.insertBefore(current, other);
+    else sections.insertBefore(other, current);
+    sections.querySelectorAll('[data-section]').forEach((section, index) => {
+      section.querySelector('.tai-number').textContent = `${index + 1}.`;
+      section.querySelectorAll('[data-field]').forEach(field => field.name = `sections[${index}].${field.dataset.field}`);
+    });
+    button.focus();
+  });
+  window.addEventListener('beforeunload', event => {
+    if (!dirty) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+  document.querySelector('.tai-edit-form')?.addEventListener('submit', () => { dirty = false; });
+  document.querySelectorAll('form[action$="/regenerate"]').forEach(form => form.addEventListener('submit', event => {
+    if (!dirty) return;
+    event.preventDefault();
+    alert(document.querySelector('.tai-page').dataset.saveFirst);
+  }));
+
+  document.querySelectorAll('[data-ai-form]').forEach(form => form.addEventListener('submit', event => {
+    if (event.defaultPrevented) return;
+    if (form.dataset.submitting) { event.preventDefault(); return; }
+    if (!form.reportValidity()) return;
+    event.preventDefault();
+    form.dataset.submitting = 'true';
+    form.setAttribute('aria-busy', 'true');
+    const button = form.querySelector('[type="submit"]') || document.querySelector(`[form="${form.id}"]`);
+    if (button) button.disabled = true;
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    status.textContent = document.querySelector('.tai-page').dataset.working;
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'tai-button secondary';
+    cancel.textContent = document.querySelector('.tai-page').dataset.cancel;
+    cancel.addEventListener('click', () => location.assign('/teacher/ai-studio'));
+    form.append(status, cancel);
+    requestAnimationFrame(() => setTimeout(() => HTMLFormElement.prototype.submit.call(form), 30));
+  }));
+})();
