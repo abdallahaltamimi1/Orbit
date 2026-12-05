@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Orbit.Web.Ai.Admin;
+using Orbit.Web.Models;
 
 namespace Orbit.Web.Controllers;
 
@@ -11,7 +12,11 @@ public sealed class PublicController : Controller
     [HttpGet("/index.html")]
     [HttpGet("/home")]
     [HttpGet("/hompage/hompage.html")]
-    public IActionResult Landing() => View();
+    public IActionResult Landing()
+    {
+        var role = WorkspaceShell.RoleOf(User, HttpContext);
+        return role is null ? View() : LocalRedirect(WorkspaceNavigation.HomeForRole(role));
+    }
 
     [HttpGet("/about")]
     [HttpGet("/about/about.html")]
