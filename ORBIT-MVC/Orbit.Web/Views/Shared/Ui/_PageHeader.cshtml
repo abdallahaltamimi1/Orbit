@@ -1,0 +1,11 @@
+@* Shared page header. Usage:  <partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="new UiPageHeader(title, lead, eyebrow, actions)" />
+   Title text must already be localized by the caller. The actions are normal .o-btn buttons or links. *@
+@model Orbit.Web.Models.UiPageHeader
+<div class="o-pagehead o-canvas-text">
+    <div>
+        @if (!string.IsNullOrEmpty(Model.Eyebrow)) { <span class="o-eyebrow">@Model.Eyebrow</span> }
+        <h1>@Model.Title</h1>
+        @if (!string.IsNullOrEmpty(Model.Lead)) { <p class="o-lead">@Model.Lead</p> }
+    </div>
+    @if (Model.Actions is not null) { <div class="o-rowactions">@Model.Actions</div> }
+</div>

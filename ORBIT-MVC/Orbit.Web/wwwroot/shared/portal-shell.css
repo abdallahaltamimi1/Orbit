@@ -57,9 +57,9 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   gap: var(--ds-s-4);
   overflow: hidden;
   isolation: isolate;
-  background: var(--ds-space);
-  color: var(--ds-space-ink);
-  border-inline-end: 1px solid var(--ds-space-line);
+  background: var(--ds-sidebar-bg);
+  color: var(--ds-sidebar-ink);
+  border-inline-end: 1px solid var(--ds-sidebar-line);
   font-family: var(--ds-font-body);
   font-size: var(--ds-fs-sm);
   line-height: 1.5;
@@ -73,7 +73,7 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   align-items: center;
   gap: 10px;
   padding: 2px 8px;
-  color: #fff;
+  color: var(--ds-sidebar-ink);
   text-decoration: none;
   font: 800 var(--ds-fs-lg) / 1.5 OrbitAuditEnglish, sans-serif;
   letter-spacing: .14em;
@@ -85,7 +85,7 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   height: 32px;
   border-radius: var(--ds-r-md);
   background: transparent;
-  color: var(--ds-fresh);
+  color: var(--ds-brand);
 }
 #orbit-rail .orbit-brand-mark svg {
   width: 30px;
@@ -98,7 +98,7 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   padding: 10px;
   border: 0;
   border-radius: var(--ds-r-md);
-  background: color-mix(in srgb, var(--ds-space-ink) 8%, transparent);
+  background: var(--ds-sidebar-hover);
 }
 #orbit-rail .orbit-avatar {
   display: grid;
@@ -107,8 +107,8 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--ds-fresh);
-  color: var(--ds-fresh-ink);
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
   font: 600 12px / 1 var(--ds-font-body);
 }
 #orbit-rail .orbit-avatar img {
@@ -119,14 +119,14 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
 }
 #orbit-rail .orbit-identity strong {
   display: block;
-  color: #fff;
+  color: var(--ds-sidebar-ink);
   font: 600 var(--ds-fs-sm) / 1.4 var(--ds-font-body);
   overflow-wrap: anywhere;
 }
 #orbit-rail .orbit-identity small {
   display: block;
   margin-top: 2px;
-  color: var(--ds-space-muted);
+  color: var(--ds-sidebar-muted);
   font: 400 var(--ds-fs-xs) / 1.4 var(--ds-font-body);
 }
 #orbit-rail > nav {
@@ -141,13 +141,13 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--ds-space-line) transparent;
+  scrollbar-color: var(--ds-sidebar-line) transparent;
 }
 #orbit-rail .orbit-nav-heading,
 #orbit-rail .orbit-nav-group > p {
   margin: var(--ds-s-3) 0 2px;
   padding: 6px 10px 2px;
-  color: var(--ds-space-muted);
+  color: var(--ds-sidebar-muted);
   font: 400 var(--ds-fs-xs) / 1.5 var(--ds-font-body);
   letter-spacing: .04em;
 }
@@ -167,7 +167,7 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   border-inline-start: 3px solid transparent;
   border-radius: var(--ds-r-md);
   background: transparent;
-  color: var(--ds-space-ink);
+  color: var(--ds-sidebar-ink);
   text-decoration: none;
   font: 500 var(--ds-fs-sm) / 1.5 var(--ds-font-body);
   transition: background-color .15s, color .15s;
@@ -178,20 +178,20 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   flex-shrink: 0;
 }
 #orbit-rail .orbit-nav-link:hover {
-  background: color-mix(in srgb, var(--ds-space-ink) 9%, transparent);
-  color: #fff;
+  background: var(--ds-sidebar-hover);
+  color: var(--ds-sidebar-ink);
 }
 #orbit-rail .orbit-nav-link.is-current {
-  background: color-mix(in srgb, var(--ds-fresh) 16%, transparent);
-  border-inline-start-color: var(--ds-fresh);
-  color: #fff;
+  background: var(--ds-sidebar-active-bg);
+  border-inline-start-color: var(--ds-sidebar-indicator);
+  color: var(--ds-sidebar-active-ink);
   font-weight: 600;
 }
 #orbit-rail .notification-badge {
   margin-inline-start: auto;
   padding: 1px 6px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--ds-space-ink) 14%, transparent);
+  background: var(--ds-sidebar-hover);
   font-size: 10px;
 }
 #orbit-rail .orbit-rail-foot {
@@ -199,7 +199,7 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   gap: 6px;
   margin: 0;
   padding: var(--ds-s-3) 0 env(safe-area-inset-bottom, 0);
-  border-top: 1px solid var(--ds-space-line);
+  border-top: 1px solid var(--ds-sidebar-line);
 }
 #orbit-rail .orbit-logout-form {
   display: contents;
@@ -222,18 +222,18 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   transition: background-color .15s, color .15s;
 }
 #orbit-rail #orbit-logout {
-  color: #FDA4AF;
+  color: var(--ds-danger);
 }
 #orbit-rail #orbit-logout:hover {
-  background: rgb(253 164 175 / 12%);
-  color: #FECDD3;
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
 }
 #orbit-rail .orbit-back {
-  color: var(--ds-space-muted);
+  color: var(--ds-sidebar-muted);
 }
 #orbit-rail .orbit-back:hover {
-  background: color-mix(in srgb, var(--ds-space-ink) 9%, transparent);
-  color: #fff;
+  background: var(--ds-sidebar-hover);
+  color: var(--ds-sidebar-ink);
 }
 #orbit-rail #orbit-logout svg,
 #orbit-rail .orbit-back svg {
@@ -254,7 +254,7 @@ html[dir="rtl"] #orbit-rail #orbit-logout svg {
   border: 0;
   border-radius: var(--ds-r-sm);
   background: transparent;
-  color: var(--ds-space-muted);
+  color: var(--ds-sidebar-muted);
   cursor: pointer;
 }
 #orbit-rail #orbit-rail-collapse svg {
@@ -262,11 +262,11 @@ html[dir="rtl"] #orbit-rail #orbit-logout svg {
   height: 18px;
 }
 #orbit-rail #orbit-rail-collapse:hover {
-  background: color-mix(in srgb, var(--ds-space-ink) 9%, transparent);
-  color: #fff;
+  background: var(--ds-sidebar-hover);
+  color: var(--ds-sidebar-ink);
 }
 #orbit-rail :focus-visible {
-  outline: 3px solid var(--ds-fresh);
+  outline: 3px solid var(--ds-focus);
   outline-offset: 2px;
 }
 #orbit-rail :disabled {

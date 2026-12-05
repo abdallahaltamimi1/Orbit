@@ -1,60 +1,122 @@
-/* ORBIT design tokens — the single source of truth for the approved design system (Phase 2 reference: C:\Projects\ORBIT-Design\phase2).
-   Light theme keeps the existing emerald identity; dark theme is "Deep Space" (near-black space, charcoal surfaces,
-   emerald brand accent, cyan reserved for AI). Names are namespaced --ds-* so they never collide with legacy variables.
-   Legacy --orbit-* / --identity-* variables are aliases of these tokens (see green-identity.css), so unmigrated pages
-   re-theme without edits. Contrast: every text pair >= 4.5:1 and input borders >= 3:1 in both themes (checked in Phase 2). */
+/* ORBIT design tokens - the SINGLE source of truth for the visual identity (Aqua & Teal, approved by the owner).
+   Change a colour here and the whole platform follows; pages and components never hardcode colours.
+
+   How this file is organised (read it top to bottom):
+     1. PALETTE   - the raw brand colours and the teal ramp. Only this section contains hex values for the brand.
+     2. SEMANTIC  - names that say what a colour is FOR (surface, ink, primary, success ...). Light theme first, then dark.
+     3. SHAPE     - spacing, radius, type scale, layout sizes and shadows (they do not change with the theme).
+
+   Rules for everybody (people and AI agents): use the semantic --ds-* tokens in CSS, Razor views and scripts. Never write a colour
+   such as #4FA3A5 or rgb(...) in a page or component; if a needed colour is missing, add a semantic token here first.
+   Legacy --orbit-* and --identity-* variables are only aliases of these tokens (see green-identity.css and tokens.css).
+
+   Approved palette:  Primary #4FA3A5  .  Accent #85CED1  .  Light background #DCE8EB  .  Deep navy #121A24  .  Light surface #FFFFFF.
+   #4FA3A5 on white is only 2.95:1, so the brand colour is used for fills, indicators and decoration, and a DARKER step of the same ramp
+   (--ds-primary, --ds-primary-ink) carries white text and links. Every text pair below is checked >= 4.5:1 and every control border
+   >= 3:1 in both themes (tests/design-contrast.cjs). Dark theme is "Deep Space": near-black space, navy surfaces, aqua accents. */
 
 :root {
-  /* ---- Light ---- */
-  --ds-bg: #F5F8F6;
-  --ds-surface: #FFFFFF;
-  --ds-surface-2: #EDF3F0;
-  --ds-border: #D7E3DD;
-  --ds-border-strong: #6F8C7F;
-  --ds-ink: #0B2B21;
-  --ds-muted: #46605A;
-  --ds-faint: #52695F;
-  --ds-primary: #047857;
-  --ds-primary-hover: #065F46;
-  --ds-on-primary: #FFFFFF;
-  --ds-primary-soft: #E3F6EE;
-  --ds-primary-soft-ink: #065F46;
-  --ds-ai: #0E7490;
-  --ds-ai-soft: #E0F5FA;
-  --ds-ai-ink: #0E7490;
-  --ds-gold-soft: #FFF1CC;
-  --ds-gold-ink: #7A4B00;
-  --ds-success: #047857;
-  --ds-success-soft: #E3F6EE;
+  /* ===== 1. PALETTE ===== */
+  --ds-brand-50: #EFF7F8;
+  --ds-brand-100: #DDEEF0;
+  --ds-brand-200: #BFE3E5;
+  --ds-brand-300: #85CED1;   /* approved Accent */
+  --ds-brand-400: #67B9BC;
+  --ds-brand-500: #4FA3A5;   /* approved Primary (brand) */
+  --ds-brand-600: #368183;   /* darkest step that still carries white text at 4.5:1 */
+  --ds-brand-700: #2B6B6E;   /* text and links on white and on the light background */
+  --ds-brand-800: #24585B;
+  --ds-brand-900: #1B4244;
+  --ds-brand-925: #142F31;
+  --ds-brand-950: #0C1F21;
+  --ds-navy: #121A24;        /* approved Deep navy */
+  --ds-sky: #DCE8EB;         /* approved Light background */
+  --ds-white: #FFFFFF;       /* approved Light surface */
+
+  /* ===== 2. SEMANTIC - LIGHT THEME ===== */
+  /* Page and surfaces */
+  --ds-bg: var(--ds-sky);
+  --ds-surface: var(--ds-white);
+  --ds-surface-2: #F1F6F8;
+  --ds-border: #C3D4DA;
+  --ds-border-strong: #6A8591;
+  /* Text */
+  --ds-ink: var(--ds-navy);
+  --ds-muted: #3F505E;
+  --ds-faint: #4F6270;
+  --ds-link: var(--ds-brand-700);
+  --ds-link-hover: var(--ds-brand-900);
+  /* Brand and actions */
+  --ds-brand: var(--ds-brand-500);          /* decoration, indicators, chart fills (never small text) */
+  --ds-accent: var(--ds-brand-300);
+  --ds-primary: var(--ds-brand-600);        /* button fill: white text 4.5:1 */
+  --ds-primary-hover: var(--ds-brand-700);
+  --ds-primary-active: var(--ds-brand-800);
+  --ds-on-primary: var(--ds-white);
+  --ds-primary-ink: var(--ds-brand-700);    /* teal text on white or on the light background */
+  --ds-primary-soft: var(--ds-brand-100);
+  --ds-primary-soft-ink: var(--ds-brand-800);
+  --ds-disabled-bg: #E6EEF1;
+  --ds-disabled-ink: #5D707C;
+  /* Interaction states */
+  --ds-hover-bg: #EAF2F4;
+  --ds-selected-bg: var(--ds-brand-100);
+  --ds-focus: var(--ds-brand-700);
+  --ds-focus-ring: 0 0 0 3px rgb(79 163 165 / 45%);
+  --ds-overlay: rgb(18 26 36 / 55%);
+  /* AI (the assistant, AI pages): the accent family, one step bluer than the primary */
+  --ds-ai: #1F6F86;
+  --ds-ai-soft: #E0F1F5;
+  --ds-ai-ink: #1A6277;
+  /* Status colours */
+  --ds-success: #176E49;
+  --ds-success-soft: #E1F4EA;
   --ds-warning: #8A4B00;
   --ds-warning-soft: #FFF1CC;
   --ds-danger: #B4233B;
   --ds-danger-soft: #FDE8EB;
-  --ds-info: #0E7490;
-  --ds-info-soft: #E0F5FA;
-  --ds-focus: #047857;
-  --ds-overlay: rgb(6 37 29 / 55%);
-  /* Sidebar / "space" surfaces */
-  --ds-space: #06251D;
-  --ds-space-2: #0C3027;
-  --ds-space-ink: #D6EBE2;
-  --ds-space-muted: #9CC2B2;
-  --ds-space-line: rgb(214 235 226 / 12%);
-  --ds-fresh: #34D399;
-  --ds-fresh-ink: #03150F;
-  /* Elevation */
-  --ds-shadow-1: 0 1px 2px rgb(6 37 29 / 6%);
-  --ds-shadow-2: 0 4px 14px rgb(6 37 29 / 8%);
-  --ds-shadow-3: 0 16px 40px rgb(6 37 29 / 18%);
+  --ds-info: #1B6585;
+  --ds-info-soft: #E1F0F7;
+  --ds-gold-soft: #FFF1CC;
+  --ds-gold-ink: #7A4B00;
+  /* Sidebar and top bar (light: white sidebar) */
+  --ds-sidebar-bg: var(--ds-white);
+  --ds-sidebar-ink: var(--ds-navy);
+  --ds-sidebar-muted: #44586A;
+  --ds-sidebar-line: #D3E0E4;
+  --ds-sidebar-hover: #EAF2F4;
+  --ds-sidebar-active-bg: var(--ds-brand-100);
+  --ds-sidebar-active-ink: var(--ds-brand-800);
+  --ds-sidebar-indicator: var(--ds-brand-500);
+  --ds-topbar-bg: transparent;
+  --ds-topbar-border: transparent;
+  /* "Space" surfaces: deep hero panels that are dark in both themes */
+  --ds-space: var(--ds-navy);
+  --ds-space-2: #1A2433;
+  --ds-space-ink: #E3EEF1;
+  --ds-space-muted: #A4B8C2;
+  --ds-space-line: rgb(227 238 241 / 14%);
+  --ds-fresh: var(--ds-brand-300);          /* bright accent on a space surface */
+  --ds-fresh-ink: var(--ds-navy);
+  /* Elevation (navy-tinted, subtle) */
+  --ds-shadow-1: 0 1px 2px rgb(18 26 36 / 6%);
+  --ds-shadow-2: 0 4px 14px rgb(18 26 36 / 8%);
+  --ds-shadow-3: 0 16px 40px rgb(18 26 36 / 16%);
+
+  /* ===== 3. SHAPE ===== */
   /* Spacing (4px base) */
   --ds-s-1: 4px; --ds-s-2: 8px; --ds-s-3: 12px; --ds-s-4: 16px; --ds-s-5: 20px; --ds-s-6: 24px; --ds-s-8: 32px; --ds-s-10: 40px; --ds-s-12: 48px; --ds-s-16: 64px;
   /* Radius */
   --ds-r-sm: 6px; --ds-r-md: 10px; --ds-r-lg: 14px; --ds-r-xl: 20px; --ds-r-full: 999px;
   /* Type scale */
   --ds-fs-xs: 12px; --ds-fs-sm: 14px; --ds-fs-md: 16px; --ds-fs-lg: 18px; --ds-fs-xl: 20px; --ds-fs-2xl: 24px; --ds-fs-3xl: 30px; --ds-fs-4xl: 38px;
+  --ds-fw-regular: 400; --ds-fw-medium: 500; --ds-fw-semibold: 600; --ds-fw-bold: 700;
+  --ds-lh-tight: 1.25; --ds-lh-body: 1.6;
   /* Fonts: files already shipped (audit-foundations.css): IBM Plex Sans Arabic, Inter, Alexandria. Weights 400/600 only for Plex. */
   --ds-font-body: OrbitAuditArabic, "Segoe UI", Tahoma, sans-serif;
   --ds-font-display: OrbitAuditHeading, OrbitAuditArabic, sans-serif;
+  /* Motion: use these for every transition so one change slows or removes animation everywhere (reduced motion is honoured below). */
+  --ds-dur-fast: .15s; --ds-dur-base: .25s; --ds-ease: cubic-bezier(.2, .7, .2, 1);
   /* Layout */
   --ds-sidebar-w: 248px;
   --ds-sidebar-w-collapsed: 76px;
@@ -66,43 +128,59 @@ html[lang="en"] {
   --ds-font-display: OrbitAuditHeading, OrbitAuditEnglish, sans-serif;
 }
 
-/* ---- Dark: Deep Space ---- */
+/* ===== 2. SEMANTIC - DARK THEME (Deep Space) ===== */
 :root[data-theme="dark"],
 body[data-theme="dark"] {
   --ds-bg: #050507;
-  --ds-surface: #0D1117;
-  --ds-surface-2: #161B22;
-  --ds-border: #232C38;
-  --ds-border-strong: #5F6E82;
-  --ds-ink: #F1F5F9;
-  --ds-muted: #94A3B8;
-  --ds-faint: #7F8FA6;
-  --ds-primary: #10B981;
-  --ds-primary-hover: #34D399;
-  --ds-on-primary: #03150F;
-  --ds-primary-soft: #0B2A22;
-  --ds-primary-soft-ink: #6EE7B7;
-  --ds-ai: #22D3EE;
-  --ds-ai-soft: #0A2530;
-  --ds-ai-ink: #67E8F9;
-  --ds-gold-soft: #2A2110;
-  --ds-gold-ink: #FBD38D;
-  --ds-success: #34D399;
-  --ds-success-soft: #0B2A22;
-  --ds-warning: #F9D282;
+  --ds-surface: #0C1219;
+  --ds-surface-2: #121A24;
+  --ds-border: #223142;
+  --ds-border-strong: #5E7587;
+  --ds-ink: #EAF2F5;
+  --ds-muted: #9FB1BC;
+  --ds-faint: #8599A5;
+  --ds-link: var(--ds-brand-300);
+  --ds-link-hover: #B5E3E5;
+  --ds-brand: var(--ds-brand-500);
+  --ds-accent: var(--ds-brand-300);
+  --ds-primary: var(--ds-brand-500);        /* fill with navy text: 5.9:1 */
+  --ds-primary-hover: var(--ds-brand-300);
+  --ds-primary-active: #A5DDE0;
+  --ds-on-primary: var(--ds-navy);
+  --ds-primary-ink: var(--ds-brand-300);
+  --ds-primary-soft: #0F2A2D;
+  --ds-primary-soft-ink: #A5DDE0;
+  --ds-disabled-bg: #151D27;
+  --ds-disabled-ink: #7C8F9B;
+  --ds-hover-bg: #141D28;
+  --ds-selected-bg: #0F2A2D;
+  --ds-focus: var(--ds-brand-300);
+  --ds-focus-ring: 0 0 0 3px rgb(133 206 209 / 45%);
+  --ds-overlay: rgb(0 0 0 / 72%);
+  --ds-ai: var(--ds-brand-300);
+  --ds-ai-soft: #0E2630;
+  --ds-ai-ink: #9EDDE6;
+  --ds-success: #5BD69A;
+  --ds-success-soft: #0D2A1D;
+  --ds-warning: #F5CB7A;
   --ds-warning-soft: #2A2110;
   --ds-danger: #FDA4AF;
   --ds-danger-soft: #2D1319;
-  --ds-info: #67E8F9;
-  --ds-info-soft: #0A2530;
-  --ds-focus: #34D399;
-  --ds-overlay: rgb(0 0 0 / 72%);
-  --ds-space: #090C10;
-  --ds-space-2: #0D1117;
-  --ds-space-ink: #E2E8F0;
-  --ds-space-muted: #94A3B8;
-  --ds-space-line: rgb(148 163 184 / 14%);
-  --ds-fresh: #10B981;
+  --ds-info: #8CCBEB;
+  --ds-info-soft: #0E2230;
+  --ds-gold-soft: #2A2110;
+  --ds-gold-ink: #FBD38D;
+  --ds-sidebar-bg: #090E14;
+  --ds-sidebar-ink: #E3ECF0;
+  --ds-sidebar-muted: #93A6B1;
+  --ds-sidebar-line: rgb(147 166 177 / 16%);
+  --ds-sidebar-hover: #121B25;
+  --ds-sidebar-active-bg: #0F2A2D;
+  --ds-sidebar-active-ink: #A5DDE0;
+  --ds-sidebar-indicator: var(--ds-brand-300);
+  --ds-space: #090E14;
+  --ds-space-2: #0C1219;
+  --ds-fresh: var(--ds-brand-500);
   --ds-shadow-1: 0 1px 2px rgb(0 0 0 / 50%);
   --ds-shadow-2: 0 4px 14px rgb(0 0 0 / 45%);
   --ds-shadow-3: 0 16px 40px rgb(0 0 0 / 65%);

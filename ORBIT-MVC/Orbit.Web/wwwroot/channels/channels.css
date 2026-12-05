@@ -335,5 +335,5 @@ body[data-orbit-role="public"] #orbit-page .channel-card {
 #new-channel [data-school-channel-sections] input[type="checkbox"] {
   flex: 0 0 auto;
   inline-size: 1rem;
-  accent-color: #047857;
+  accent-color: var(--ds-primary);
 }

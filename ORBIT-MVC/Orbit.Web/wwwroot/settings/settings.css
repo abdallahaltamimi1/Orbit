@@ -310,7 +310,7 @@ body.unified-settings[data-theme="dark"] #orbit-page[data-orbit-page="settings"]
   --orbit-soft: var(--ds-primary-soft);
 }
 body.unified-settings #orbit-page .settings-world[data-preview="dark"] {
-  --orbit-surface: #0D1117;
+  --orbit-surface: var(--ds-surface);
   --orbit-ink: #F1F5F9;
   --orbit-muted: #94A3B8;
   --orbit-border: #5F6E82;
@@ -319,9 +319,9 @@ body.unified-settings #orbit-page .settings-world[data-preview="dark"] {
 body.unified-settings #orbit-page .settings-world[data-preview="light"] {
   --orbit-surface: #fff;
   --orbit-ink: var(--orbit-green-900);
-  --orbit-muted: #376556;
-  --orbit-border: #B5D9CA;
-  --orbit-soft: #ECFDF5;
+  --orbit-muted: var(--ds-muted);
+  --orbit-border: var(--ds-border);
+  --orbit-soft: var(--ds-primary-soft);
 }
 @keyframes settings-arrive {
   from {

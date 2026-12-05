@@ -114,7 +114,7 @@ html[lang="en"] #orbit-page #hero[data-hero-media="cinematic"] .u-h1 {
   min-width: 0;
   overflow-wrap: anywhere;
   margin: 0 0 26px;
-  color: var(--orbit-on-dark, #ECFDF5);
+  color: var(--orbit-on-dark, var(--ds-space-ink));
 }
 #orbit-page #hero[data-hero-media="cinematic"] .u-tag {
   display: none;

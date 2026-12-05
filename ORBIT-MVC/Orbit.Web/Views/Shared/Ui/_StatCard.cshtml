@@ -1,0 +1,10 @@
+@* Shared statistics card (KPI). Put several in a <div class="o-grid"> and give each card a column class such as o-c-3 through the wrapper. *@
+@model Orbit.Web.Models.UiStat
+<div class="o-card o-kpi">
+    @if (!string.IsNullOrEmpty(Model.Icon)) { <span class="o-ico @Model.Tone">@OrbitIcons.Svg(Model.Icon, "lg")</span> }
+    <span class="o-kpi-body">
+        <span class="o-kpi-v">@Model.Value</span>
+        <span class="o-kpi-l">@Model.Label</span>
+        @if (!string.IsNullOrEmpty(Model.Hint)) { <span class="o-kpi-d">@Model.Hint</span> }
+    </span>
+</div>

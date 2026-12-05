@@ -90,7 +90,7 @@ dialog.o-modal[open] { display: flex; flex-direction: column; animation: o-pop-i
 dialog.o-modal.sm { width: min(420px, calc(100vw - 32px)); }
 dialog.o-modal.lg { width: min(760px, calc(100vw - 32px)); }
 dialog.o-modal::backdrop { background: var(--ds-overlay); }
-:root[data-theme="dark"] dialog.o-modal, body[data-theme="dark"] dialog.o-modal { box-shadow: var(--ds-shadow-3), 0 0 40px rgb(16 185 129 / 7%); }
+:root[data-theme="dark"] dialog.o-modal, body[data-theme="dark"] dialog.o-modal { box-shadow: var(--ds-shadow-3), 0 0 40px color-mix(in srgb, var(--ds-brand) 7%, transparent); }
 .o-modal > form, .o-modal > .o-modal-form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .o-modal-h { display: flex; align-items: center; gap: var(--ds-s-3); padding: var(--ds-s-5) var(--ds-s-6) var(--ds-s-3); }
 .o-modal-h h2 { flex: 1; margin: 0; font: 600 var(--ds-fs-lg) / 1.4 var(--ds-font-display); }

@@ -1,7 +1,6 @@
 @import url("./orbit-tokens.css");
 @import url("./audit-foundations.css");
 @import url("./green-identity.css");
-@import url("./footer-identity-boundary.css");
 :root {
   --orbit-font: OrbitAuditArabic,'Segoe UI',Tahoma,Arial,sans-serif;
   --orbit-font-heading: OrbitAuditHeading,'Segoe UI',Tahoma,Arial,sans-serif;

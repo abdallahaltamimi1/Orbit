@@ -463,7 +463,7 @@ window.OrbitInitHeroScene = function () {
 
       tilt: -0.16,
 
-      col: "#064E3B",
+      col: getComputedStyle(document.documentElement).getPropertyValue("--ds-brand-900").trim() || "#1B4244",
 
       acc: "rgba(196,165,255,1)",
 

@@ -4,8 +4,8 @@ body {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  background: #ecfdf5;
-  color: #064e3b;
+  background: var(--ds-primary-soft);
+  color: var(--ds-primary-ink);
   font-family: var(--orbit-font, system-ui, sans-serif);
 }
 .orbit-error {
@@ -15,7 +15,7 @@ body {
   padding: clamp(1.5rem, 6vw, 3rem);
   text-align: center;
   background: #fff;
-  border: 1px solid #a7f3d0;
+  border: 1px solid var(--ds-border);
   border-radius: 20px;
   box-shadow: 0 18px 50px rgb(6 78 59 / 10%);
 }
@@ -23,7 +23,7 @@ body {
   display: inline-block;
   margin-bottom: 1rem;
   font-weight: 700;
-  color: #047857;
+  color: var(--ds-primary-ink);
   text-decoration: none;
 }
 .orbit-error-code {
@@ -32,7 +32,7 @@ body {
   line-height: 1;
   font-weight: 800;
   letter-spacing: .02em;
-  color: #10b981;
+  color: var(--ds-primary-ink);
 }
 .orbit-error h1 {
   margin: .75rem 0 .5rem;
@@ -41,7 +41,7 @@ body {
 .orbit-error-message {
   margin: 0 0 1.5rem;
   line-height: 1.8;
-  color: #065f46;
+  color: var(--ds-primary-ink);
 }
 .orbit-error-actions {
   display: flex;
@@ -53,35 +53,35 @@ body {
   box-sizing: border-box;
   min-height: 44px;
   padding: .7rem 1.25rem;
-  border: 1px solid #6eaf97;
+  border: 1px solid var(--ds-border-strong);
   border-radius: 12px;
-  color: #047857;
+  color: var(--ds-primary-ink);
   background: transparent;
   text-decoration: none;
   font-weight: 600;
 }
 .orbit-error-actions a:hover,
 .orbit-error-actions a:focus-visible {
-  background: #d1fae5;
+  background: var(--ds-primary-soft);
 }
 .orbit-error-actions a.orbit-error-primary {
   color: #fff;
-  background: #047857;
-  border-color: #047857;
+  background: var(--ds-primary);
+  border-color: var(--ds-primary);
 }
 .orbit-error-actions a.orbit-error-primary:hover,
 .orbit-error-actions a.orbit-error-primary:focus-visible {
-  background: #065f46;
+  background: var(--ds-primary);
 }
 .orbit-error a:focus-visible {
-  outline: 3px solid #34d399;
+  outline: 3px solid var(--ds-brand);
   outline-offset: 2px;
 }
-html[data-theme="dark"] body { background: var(--orbit-canvas, #0b1220); color: #ecfdf5; }
+html[data-theme="dark"] body { background: var(--orbit-canvas, #0b1220); color: var(--ds-ink); }
 html[data-theme="dark"] .orbit-error { background: var(--orbit-surface, #111b30); border-color: var(--orbit-border, #1f3a4d); box-shadow: none; }
-html[data-theme="dark"] .orbit-error-message { color: #a7f3d0; }
+html[data-theme="dark"] .orbit-error-message { color: var(--ds-primary-ink); }
 html[data-theme="dark"] .orbit-error-brand,
-html[data-theme="dark"] .orbit-error-actions a { color: #6ee7b7; border-color: #2f6f5a; }
+html[data-theme="dark"] .orbit-error-actions a { color: var(--ds-primary-ink); border-color: #2f6f5a; }
 html[data-theme="dark"] .orbit-error-actions a:hover,
-html[data-theme="dark"] .orbit-error-actions a:focus-visible { background: rgb(110 231 183 / 12%); }
-html[data-theme="dark"] .orbit-error-actions a.orbit-error-primary { color: #052e22; background: #34d399; border-color: #34d399; }
+html[data-theme="dark"] .orbit-error-actions a:focus-visible { background: color-mix(in srgb, var(--ds-brand-300) 12%, transparent); }
+html[data-theme="dark"] .orbit-error-actions a.orbit-error-primary { color: #052e22; background: var(--ds-brand); border-color: var(--ds-brand); }
