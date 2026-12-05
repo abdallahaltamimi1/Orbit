@@ -1,5 +1,27 @@
 # ORBIT MVC migration progress
 
+## Fix: Teacher AI Studio "Create lesson" returned HTTP 400 (branch `fix-teacher-studio-create-400`, from `a8f580c`)
+
+**Root cause (reproduced, then fixed).** `TeacherAiStudioController.Generate` answered `BadRequest()` (an empty HTTP 400 page) whenever model
+binding failed. The form's chosen lesson is a *hidden* field, and a browser never checks a hidden field, so a teacher who had not chosen a
+lesson (or could not: ORBIT_Development has no curriculum lessons yet) sent `NodeId=""`, which cannot become a `Guid` and produced the 400
+before the AI service was ever called. A valid request (lesson chosen) always reached the service normally. No antiforgery, authentication,
+authorization, school or source-approval rule was involved or changed.
+
+**Fix.** The controller now checks the fields itself and, when something is wrong, redirects back to the form (so a refresh cannot re-send
+the request) carrying what the teacher typed and one message key per wrong field in TempData (`TeacherStudioFormState`). The form shows
+the localized (Arabic/English) message next to the field, keeps every typed value (a wrong number stays as typed), and shows the reason
+for a request that reached the service but made no draft (no approved source covers the topic, provider unavailable, time-out, ...) at
+the top of the form. The page script also stops a submission with no lesson and explains it, and the Cancel button now also stops a
+request that has not left the page yet. With no curriculum lessons at all the form says so and disables Generate. The two "no source"
+messages now say what is missing and what to do. Antiforgery is unchanged (a request without its token is still rejected with 400).
+
+**Verification** (isolated catalog + scripted model; nothing in ORBIT_Development was touched; no RAG content added): Release build 0
+warnings/0 errors; AI integration suite 621/621; localization contract OK; new live script `tests/teacher-studio-create-form.cjs`
+57/57 (HTTPS + Edge): no lesson, short/empty topic, wrong duration, invalid choices, non-lesson/unknown lesson ids, values kept; Create
+and Prepare in English and Arabic start real drafts; no-approved-source, provider-down and time-out messages; no-lessons state; loading
+status and Cancel (no draft created); missing token still 400; visitor sent to sign in. Screenshots in `docs/screenshots/teacher-create-form/`.
+
 ## Audience-based knowledge access (branch `audience-knowledge-access`, from `dc19927`; not integrated, not applied to ORBIT_Development)
 
 School knowledge sources now have an explicit, manager-chosen **audience** (School management, Teachers, Students; at least one),

@@ -14,3 +14,8 @@ html[data-theme=dark] .teacher-ai,.dark .teacher-ai,[data-orbit-theme=dark] .tea
 :root[data-theme=dark] .teacher-ai .tai-hero{background:#050507}
 @media(max-width:780px){.tai-grid{grid-template-columns:1fr}.tai-page{padding:18px}.tai-fields{grid-template-columns:1fr}.tai-dialog{padding:15px}.tai-tree-row{padding-inline-start:calc(4px + min(var(--level),6)*9px)}.tai-actions>*{flex:1 1 auto}}
 @media(max-width:780px){body.teacher-ai .oc{inset-inline-end:8px;inset-block-end:8px}body.teacher-ai .oc-launcher{inline-size:44px;block-size:44px}body.teacher-ai .oc-launcher svg{inline-size:22px;block-size:22px}}
+
+/* Messages next to the field they belong to (inside the lesson form). */
+.tai-error{margin:0;color:#b42318;font-size:.88rem;font-weight:600}.tai-error[hidden]{display:none}
+html[data-theme=dark] .teacher-ai .tai-error,.teacher-ai[data-theme=dark] .tai-error{color:#fda29b}
+.tai-composer input[aria-invalid=true]{border-color:#d92d20}

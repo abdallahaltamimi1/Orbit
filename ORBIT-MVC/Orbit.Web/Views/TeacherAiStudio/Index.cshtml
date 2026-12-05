@@ -1,3 +1,4 @@
+@using Orbit.Web.Ai.TeacherStudio
 @model Orbit.Web.Ai.TeacherStudio.TeacherStudioHome
 @using System.Globalization
 @using Microsoft.AspNetCore.Mvc.Localization
@@ -9,6 +10,11 @@
     ViewData["Shell"] = "full";
     ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-ai\"";
     var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    // After a failed submission the form shows again with what the teacher typed and one message per wrong field.
+    var form = Model.Form ?? new TeacherStudioFormState { Language = ar ? "ar" : "en" };
+    var lessons = Model.Curriculum.Where(x => x.Node.IsActive && x.Node.Kind == "Lesson").ToList();
+    var chosenLesson = lessons.FirstOrDefault(x => x.Node.Id.ToString() == form.NodeId);
+    string Error(string field) => form.Errors.TryGetValue(field, out var key) ? L[key].Value : "";
 }
 @section Head {
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -18,31 +24,38 @@
 }
 <main id="main-content" class="tai-page" data-working="@L["Working"]" data-cancel="@L["Cancel"]">
     <header class="tai-hero"><span class="tai-eyebrow">✦ ORBIT AI</span><h1>@L["Title"]</h1><p>@L["Intro"]</p></header>
-    @if (Model.Status is { } status && status != "Ok") { <div class="tai-alert" role="alert">@L[$"Status.{status}"]</div> }
     <div class="tai-grid">
         <section class="tai-card tai-composer" aria-labelledby="tai-new">
             <h2 id="tai-new">@L["Create"] / @L["Prepare"]</h2>
+            @* The reason a request did not start (or finished without a draft) is shown here, inside the form. *@
+            @if (Model.Status is { } status && status != "Ok") { <div class="tai-alert" role="alert" id="tai-status">@L[$"Status.{status}"]</div> }
+            @if (lessons.Count == 0) { <div class="tai-alert" role="status" id="tai-no-lessons">@L["NoLessons"]</div> }
             <form method="post" action="/teacher/ai-studio/generate" data-ai-form>
                 @Html.AntiForgeryToken()
                 <fieldset class="tai-choice"><legend>@L["Title"]</legend>
-                    <label><input type="radio" name="Workflow" value="Create" checked /> @L["Create"]</label>
-                    <label><input type="radio" name="Workflow" value="Prepare" /> @L["Prepare"]</label>
+                    <label><input type="radio" name="Workflow" value="Create" checked="@(form.Workflow != "Prepare")" /> @L["Create"]</label>
+                    <label><input type="radio" name="Workflow" value="Prepare" checked="@(form.Workflow == "Prepare")" /> @L["Prepare"]</label>
                 </fieldset>
-                <input type="hidden" name="NodeId" id="tai-node-id" required />
-                <button type="button" class="tai-button secondary" data-explorer-open>@L["Explorer"]</button>
-                <p class="tai-muted" id="tai-selected" aria-live="polite">@L["SelectLesson"]</p>
-                <label for="tai-topic">@L["Topic"]</label><input id="tai-topic" name="Topic" minlength="2" maxlength="200" required />
-                <div class="tai-fields"><div><label for="tai-duration">@L["Duration"]</label><input id="tai-duration" name="DurationMinutes" type="number" min="10" max="240" value="45" required /></div>
-                    <div><label for="tai-language">@L["Language"]</label><select id="tai-language" name="Language"><option value="ar" selected="@ar">العربية</option><option value="en" selected="@(!ar)">English</option></select></div></div>
+                @* A hidden field cannot be checked by the browser, so the lesson is checked by the page script and again by the server. *@
+                <input type="hidden" name="NodeId" id="tai-node-id" value="@form.NodeId" />
+                <button type="button" class="tai-button secondary" data-explorer-open aria-describedby="tai-node-error" disabled="@(lessons.Count == 0)">@L["Explorer"]</button>
+                <p class="tai-muted" id="tai-selected" aria-live="polite">@(chosenLesson is null ? L["SelectLesson"].Value : (ar ? chosenLesson.PathAr : chosenLesson.PathEn))</p>
+                <p class="tai-error" id="tai-node-error" role="alert" hidden="@(Error("NodeId").Length == 0)" data-message="@L["Field.NodeId"]">@Error("NodeId")</p>
+                <label for="tai-topic">@L["Topic"]</label><input id="tai-topic" name="Topic" minlength="2" maxlength="200" required value="@form.Topic" aria-describedby="tai-topic-error" aria-invalid="@(Error("Topic").Length > 0 ? "true" : "false")" />
+                <p class="tai-error" id="tai-topic-error" role="alert" hidden="@(Error("Topic").Length == 0)">@Error("Topic")</p>
+                <div class="tai-fields"><div><label for="tai-duration">@L["Duration"]</label><input id="tai-duration" name="DurationMinutes" type="number" min="10" max="240" value="@form.DurationMinutes" required aria-describedby="tai-duration-error" aria-invalid="@(Error("DurationMinutes").Length > 0 ? "true" : "false")" />
+                        <p class="tai-error" id="tai-duration-error" role="alert" hidden="@(Error("DurationMinutes").Length == 0)">@Error("DurationMinutes")</p></div>
+                    <div><label for="tai-language">@L["Language"]</label><select id="tai-language" name="Language"><option value="ar" selected="@(form.Language == "ar")">العربية</option><option value="en" selected="@(form.Language == "en")">English</option></select></div></div>
                 <label for="tai-strategy">@L["Strategy"]</label><select id="tai-strategy" name="Strategy">
-                    <option value="recommend">@L["Recommended"]</option><option value="direct">@L["Direct"]</option>
-                    <option value="cooperative">@L["Cooperative"]</option><option value="inquiry">@L["Inquiry"]</option>
-                    <option value="problems">@L["Problems"]</option><option value="flipped">@L["Flipped"]</option>
+                    <option value="recommend" selected="@(form.Strategy == "recommend")">@L["Recommended"]</option><option value="direct" selected="@(form.Strategy == "direct")">@L["Direct"]</option>
+                    <option value="cooperative" selected="@(form.Strategy == "cooperative")">@L["Cooperative"]</option><option value="inquiry" selected="@(form.Strategy == "inquiry")">@L["Inquiry"]</option>
+                    <option value="problems" selected="@(form.Strategy == "problems")">@L["Problems"]</option><option value="flipped" selected="@(form.Strategy == "flipped")">@L["Flipped"]</option>
                 </select>
                 <label for="tai-format">@L["Format"]</label><select id="tai-format" name="Format">
-                    <option value="docx">Word</option><option value="pptx">PowerPoint</option><option value="pdf">PDF</option>
+                    <option value="docx" selected="@(form.Format == "docx")">Word</option><option value="pptx" selected="@(form.Format == "pptx")">PowerPoint</option><option value="pdf" selected="@(form.Format == "pdf")">PDF</option>
                 </select>
-                <button class="tai-button ai" type="submit">✦ @L["Generate"]</button>
+                <p class="tai-error" id="tai-choice-error" role="alert" hidden="@(Error("Choice").Length == 0)">@Error("Choice")</p>
+                <button class="tai-button ai" type="submit" disabled="@(lessons.Count == 0)">✦ @L["Generate"]</button>
             </form>
         </section>
         <section class="tai-card" aria-labelledby="tai-drafts"><h2 id="tai-drafts">@L["Drafts"]</h2>

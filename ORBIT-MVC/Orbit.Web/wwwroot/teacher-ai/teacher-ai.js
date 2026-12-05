@@ -5,6 +5,8 @@
   dialog?.querySelectorAll('[data-node]').forEach(button => button.addEventListener('click', () => {
     document.querySelector('#tai-node-id').value = button.dataset.node;
     document.querySelector('#tai-selected').textContent = button.dataset.label;
+    const nodeError = document.querySelector('#tai-node-error');
+    if (nodeError) nodeError.hidden = true;
     dialog.close();
   }));
 
@@ -41,6 +43,15 @@
   document.querySelectorAll('[data-ai-form]').forEach(form => form.addEventListener('submit', event => {
     if (event.defaultPrevented) return;
     if (form.dataset.submitting) { event.preventDefault(); return; }
+    // The chosen lesson is a hidden field, which the browser never checks: explain it here instead of sending a request the server would refuse.
+    const lesson = form.querySelector('#tai-node-id');
+    if (lesson && !lesson.value) {
+      event.preventDefault();
+      const nodeError = form.querySelector('#tai-node-error');
+      if (nodeError) { nodeError.textContent = nodeError.dataset.message; nodeError.hidden = false; }
+      form.querySelector('[data-explorer-open]')?.focus();
+      return;
+    }
     if (!form.reportValidity()) return;
     event.preventDefault();
     form.dataset.submitting = 'true';
@@ -54,8 +65,10 @@
     cancel.type = 'button';
     cancel.className = 'tai-button secondary';
     cancel.textContent = document.querySelector('.tai-page').dataset.cancel;
-    cancel.addEventListener('click', () => location.assign('/teacher/ai-studio'));
+    // Cancel before the request has even left the page must also stop it (the send itself is delayed by a few milliseconds).
+    let cancelled = false;
+    cancel.addEventListener('click', () => { cancelled = true; location.assign('/teacher/ai-studio'); });
     form.append(status, cancel);
-    requestAnimationFrame(() => setTimeout(() => HTMLFormElement.prototype.submit.call(form), 30));
+    requestAnimationFrame(() => setTimeout(() => { if (!cancelled) HTMLFormElement.prototype.submit.call(form); }, 30));
   }));
 })();
