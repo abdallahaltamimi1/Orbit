@@ -172,3 +172,28 @@ visibility; curriculum/edition linkage; per-school queue limit; retry of tempora
 Verification (isolated catalogs only): Orbit.Ai tests 68/68; AI integration checks 409/409 (including all Phase 5.2.3 checks);
 78 HTTPS checks and 25 real-browser checks (Edge, 1440px and 390px, AR/EN, light/dark); localization contract OK; Release solution
 build with 0 warnings and 0 errors. See `docs/AI-INTEGRATION-5.2.md` (Step 5.2.4) for decisions that need owner confirmation.
+
+### Step 5.2.4 integrated (local, `orbit-mvp-integration`)
+
+Integrated by fast-forward from `phase5.2.4-school-ai-workspace` (approved commit `70f83ee`, baseline `edae2d7`). The Admin AI sidebar
+entry now uses the supported `learn` icon (it used an unknown name and fell back to the home icon); a check keeps both AI links on
+supported icons. The isolated test catalog entry added to `OrbitAuthentication` is an exact name + exact instance pair, active only in
+the `AreaMigrationTest` environment, exactly like the earlier entries; it does not widen the guard and never touches `ORBIT_Development`.
+
+**Product decisions approved for the MVP:**
+1. School policies and instructions are staff-only; curriculum resources and educational materials are also readable by the school's students. A School source with no classification is staff-only.
+2. Policies and instructions are not linked to the curriculum; learning material must be, so the edition, grade and subject always come from a curriculum item.
+3. A source's classification and scope cannot change after creation (mis-classified: create a new source and retire the old one).
+4. Retry is offered only for temporary failures (interrupted or timed out) whose upload is still kept (7 days); other failures need a new upload.
+5. One school per manager: a manager of several schools gets no school (403) until a validated active-school choice exists.
+
+**Remaining limitations:** teachers and students have no page (school material reaches them through later AI features); no OCR; a hostile
+PDF is still parsed inside the web process, bounded by size, time and queue limits; quotas are not enforced until Step 5.2.8.
+Prompt tag neutralization is only one hardening step, NOT complete protection against prompt injection. Authorization and retrieval
+boundaries (school, role, classification, approved version) are enforced in code and the database, independently of model behaviour.
+
+**Future improvements (not current requirements):**
+* Explicit source audience configuration (today the audience is derived from the classification).
+* Validated active-school context for managers (and members) of several schools.
+* Localization of engine processing messages (they are English only).
+* Stronger document-processing isolation (a separate process or sandbox) before production deployment.

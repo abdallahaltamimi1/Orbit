@@ -81,6 +81,14 @@ internal static class AdminSecurityChecks
         }
         var (_, adminGroups) = WorkspaceNavigation.For("admin", null, enrolled: false);
         Verify.That(adminGroups.SelectMany(g => g.Items).Any(i => i.Href == "/admin/ai"), "the admin sidebar links to /admin/ai");
+
+        // An icon name the sidebar does not know silently falls back to the "home" icon, so check the AI links use real ones.
+        var railView = File.ReadAllText(Path.Combine(FindFolder("Orbit.Web", "Views", "Shared", "Components", "WorkspaceRail"), "Default.cshtml"));
+        var supportedIcons = Regex.Matches(railView, "\\[\"([a-z]+)\"\\] = \"<").Select(m => m.Groups[1].Value).ToHashSet();
+        var (_, schoolOnGroups) = WorkspaceNavigation.For("school", Guid.NewGuid(), enrolled: false, schoolAiEnabled: true);
+        var aiLinks = adminGroups.Concat(schoolOnGroups).SelectMany(g => g.Items).Where(i => i.Href.Contains("/ai")).ToList();
+        Verify.That(aiLinks.Count == 2 && aiLinks.All(i => supportedIcons.Contains(i.Icon)),
+            "the Admin AI and School knowledge sidebar links use icons the sidebar supports");
     }
 
     /// <summary>Views use a few keys built at run time (for example Feature.{name}); the contract test only sees literal keys, so check these here.</summary>

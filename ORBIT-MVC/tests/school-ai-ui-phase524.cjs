@@ -78,8 +78,9 @@ const shot = (page, name) => page.screenshot({ path: path.join(shots, name + '.p
     check(true, 'approving without a note shows the error inside the modal');
     await shot(page, '04-en-dark-desktop-approve-modal-error');
     await page.fill('#version-approve-note', 'Written by our physics department; the school may share it.');
+    // The page reloads itself after a successful approval and then shows a confirmation toast: wait for that toast.
     await page.click('#version-approve button[type="submit"]');
-    await page.waitForLoadState('networkidle');
+    await page.waitForSelector('text=The version was approved', { timeout: 15000 });
     await page.goto(detailsUrl);
     check((await page.locator('.o-badge').allInnerTexts()).some((text) => /^Approved$/i.test(text.trim())), 'after approval the source shows as Approved');
     check(await page.locator('tbody tr', { hasText: 'Active' }).count() > 0, 'version 1 is the active version');

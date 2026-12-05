@@ -211,7 +211,7 @@ Upload documents (PDF/txt) into their school's **private** knowledge base, class
 reject with a reason), revoke / restore the authorization of a source, retire a source, download retained originals, retry jobs that
 failed for a temporary reason, and see the source's recent activity.
 
-## Decisions applied (please confirm — they were not specified)
+## Decisions applied (approved by the owner for the MVP)
 
 1. **Classification decides who in the school may read a source** (enforced in `AccessPolicy`, the single permission rule):
    *School policies* and *Instructions* are staff-only (teachers and school admins); *Curriculum resources* and *Educational
@@ -275,3 +275,10 @@ Browser (modal form, multipart)  ->  SchoolAiKnowledgeController (Area School, [
 * No OCR: scanned PDFs fail clearly. A hostile PDF is still parsed in-process (size/time/queue limits bound it).
 * Engine messages in job results (for example "No embedding model configured…") are English only.
 * Classification cannot be edited after creation (decision 3). Quotas are still not enforced (Step 5.2.8).
+* Prompt tag neutralization is one hardening step, not complete protection against prompt injection. The real protection is that
+  authorization and retrieval boundaries are enforced in code and the database, whatever the model does.
+
+## Future improvements (not requirements now)
+
+Explicit source audience configuration; a validated active-school context for multi-school managers; localization of engine
+processing messages; stronger document-processing isolation before production deployment.
