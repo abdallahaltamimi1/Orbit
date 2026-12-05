@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Chat.Greeting" xml:space="preserve"><value>مرحبًا بك في أوربت! كيف يمكنني مساعدتك اليوم؟</value></data>
+  <data name="Status.NoSources" xml:space="preserve"><value>لم أجد إجابة عن هذا في المصادر المعتمدة المتاحة لك.</value></data>
+  <data name="Status.NoSourcesLinks" xml:space="preserve"><value>لم أجد إجابة في المصادر المعتمدة، لكن هذه الصفحات قد تفيدك:</value></data>
+  <data name="Status.Unavailable" xml:space="preserve"><value>خدمة الذكاء الاصطناعي غير متاحة حاليًا. حاول مرة أخرى بعد قليل.</value></data>
+  <data name="Status.Timeout" xml:space="preserve"><value>استغرق الرد وقتًا أطول من المسموح. حاول بسؤال أقصر أو أعد المحاولة.</value></data>
+  <data name="Status.Cancelled" xml:space="preserve"><value>تم إيقاف الطلب.</value></data>
+  <data name="Status.Busy" xml:space="preserve"><value>ما زلت أجيب عن رسالتك السابقة، أو أن الخادم مشغول. انتظر لحظة ثم حاول مجددًا.</value></data>
+  <data name="Status.QuotaClosed" xml:space="preserve"><value>المساعد غير متاح لحسابك بعد. سيُفعَّل عند اعتماد حدود الاستخدام.</value></data>
+  <data name="Status.Rejected" xml:space="preserve"><value>تعذّر قبول الرسالة. اكتب رسالة غير فارغة لا تتجاوز {0} حرفًا.</value></data>
+  <data name="Status.Error" xml:space="preserve"><value>حدث خطأ غير متوقع ولم يتغير أي شيء. حاول مرة أخرى.</value></data>
+  <data name="Suggest.Student.1" xml:space="preserve"><value>اشرح لي فكرة من درسي</value></data>
+  <data name="Suggest.Student.2" xml:space="preserve"><value>أين أجد جدولي الدراسي؟</value></data>
+  <data name="Suggest.Student.3" xml:space="preserve"><value>أين أجد قنوات المدرسة؟</value></data>
+  <data name="Suggest.Teacher.1" xml:space="preserve"><value>اقترح طريقة تدريس لموضوع في منهاجي</value></data>
+  <data name="Suggest.Teacher.2" xml:space="preserve"><value>أين أجد مخطط الدروس؟</value></data>
+  <data name="Suggest.Teacher.3" xml:space="preserve"><value>أين أجد جدولي التدريسي؟</value></data>
+  <data name="Suggest.SchoolAdmin.1" xml:space="preserve"><value>ماذا تقول سياسة مدرستنا عن الحضور؟</value></data>
+  <data name="Suggest.SchoolAdmin.2" xml:space="preserve"><value>أين أدير السنوات الدراسية؟</value></data>
+  <data name="Suggest.SchoolAdmin.3" xml:space="preserve"><value>أين أراجع الفرص الوظيفية؟</value></data>
+  <data name="Suggest.PlatformAdmin.1" xml:space="preserve"><value>أين أجد طلبات المدارس؟</value></data>
+  <data name="Suggest.PlatformAdmin.2" xml:space="preserve"><value>أين أجد إدارة الذكاء الاصطناعي؟</value></data>
+  <data name="Suggest.PlatformAdmin.3" xml:space="preserve"><value>أين أجد سجل التدقيق؟</value></data>
+  <data name="Ui.Title" xml:space="preserve"><value>مساعد أوربت</value></data>
+  <data name="Ui.Subtitle" xml:space="preserve"><value>للقراءة والإرشاد فقط</value></data>
+  <data name="Ui.Open" xml:space="preserve"><value>فتح مساعد أوربت</value></data>
+  <data name="Ui.Minimize" xml:space="preserve"><value>تصغير</value></data>
+  <data name="Ui.Restore" xml:space="preserve"><value>استعادة الحجم</value></data>
+  <data name="Ui.Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Ui.NewConversation" xml:space="preserve"><value>محادثة جديدة</value></data>
+  <data name="Ui.Messages" xml:space="preserve"><value>رسائل المحادثة</value></data>
+  <data name="Ui.Placeholder" xml:space="preserve"><value>اكتب سؤالك هنا…</value></data>
+  <data name="Ui.Send" xml:space="preserve"><value>إرسال</value></data>
+  <data name="Ui.Stop" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Ui.Thinking" xml:space="preserve"><value>أفكّر…</value></data>
+  <data name="Ui.Retry" xml:space="preserve"><value>إعادة المحاولة</value></data>
+  <data name="Ui.Suggested" xml:space="preserve"><value>جرّب أن تسأل</value></data>
+  <data name="Ui.Sources" xml:space="preserve"><value>المصادر</value></data>
+  <data name="Ui.Related" xml:space="preserve"><value>صفحات ذات صلة</value></data>
+  <data name="Ui.Page" xml:space="preserve"><value>ص</value></data>
+  <data name="Ui.Version" xml:space="preserve"><value>الإصدار</value></data>
+  <data name="Ui.You" xml:space="preserve"><value>أنت</value></data>
+  <data name="Ui.Assistant" xml:space="preserve"><value>المساعد</value></data>
+  <data name="Ui.Notice" xml:space="preserve"><value>أستطيع الشرح والإرشاد إلى الصفحات، لكنني لا أغيّر أي بيانات.</value></data>
+  <data name="Ui.Expired" xml:space="preserve"><value>انتهت المحادثة السابقة، وبدأت محادثة جديدة.</value></data>
+  <data name="Ui.NetworkError" xml:space="preserve"><value>تعذّر الاتصال بالخادم. تحقق من الشبكة وحاول مجددًا.</value></data>
+  <data name="Ui.TooMany" xml:space="preserve"><value>أرسلت رسائل كثيرة. انتظر قليلًا ثم حاول مجددًا.</value></data>
+  <data name="Ui.SignedOut" xml:space="preserve"><value>انتهت جلستك أو لا تملك صلاحية. سجّل الدخول من جديد.</value></data>
+  <data name="Ui.Cancelled" xml:space="preserve"><value>تم إيقاف الطلب.</value></data>
+  <data name="Ui.ServerError" xml:space="preserve"><value>حدث خطأ في الخادم ولم يتغير أي شيء. حاول مجددًا.</value></data>
+</root>

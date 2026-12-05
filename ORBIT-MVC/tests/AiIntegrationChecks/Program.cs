@@ -17,6 +17,7 @@ try
     await CompositionChecks.RunAsync(world);
     await AdminChecks.RunAsync(world);
     await SchoolChecks.RunAsync(world);
+    await ChatChecks.RunAsync(world);
     await AdminSecurityChecks.RunAsync();
 }
 catch (Exception ex)

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Chat.Greeting" xml:space="preserve"><value>Welcome to ORBIT! How can I help you today?</value></data>
+  <data name="Status.NoSources" xml:space="preserve"><value>I could not find an answer to this in the approved sources available to you.</value></data>
+  <data name="Status.NoSourcesLinks" xml:space="preserve"><value>I could not find an answer in the approved sources, but these pages may help:</value></data>
+  <data name="Status.Unavailable" xml:space="preserve"><value>The AI service is not available right now. Please try again shortly.</value></data>
+  <data name="Status.Timeout" xml:space="preserve"><value>The answer took longer than allowed. Try a shorter question or try again.</value></data>
+  <data name="Status.Cancelled" xml:space="preserve"><value>The request was stopped.</value></data>
+  <data name="Status.Busy" xml:space="preserve"><value>I am still answering your previous message, or the server is busy. Wait a moment and try again.</value></data>
+  <data name="Status.QuotaClosed" xml:space="preserve"><value>The assistant is not available for your account yet. It will be enabled once usage limits are approved.</value></data>
+  <data name="Status.Rejected" xml:space="preserve"><value>The message could not be accepted. Write a message that is not empty and has at most {0} characters.</value></data>
+  <data name="Status.Error" xml:space="preserve"><value>Something unexpected went wrong and nothing was changed. Please try again.</value></data>
+  <data name="Suggest.Student.1" xml:space="preserve"><value>Explain an idea from my lesson</value></data>
+  <data name="Suggest.Student.2" xml:space="preserve"><value>Where can I find my timetable?</value></data>
+  <data name="Suggest.Student.3" xml:space="preserve"><value>Where are my school channels?</value></data>
+  <data name="Suggest.Teacher.1" xml:space="preserve"><value>Suggest a teaching strategy for a topic</value></data>
+  <data name="Suggest.Teacher.2" xml:space="preserve"><value>Where do I find the lesson planner?</value></data>
+  <data name="Suggest.Teacher.3" xml:space="preserve"><value>Where can I find my timetable?</value></data>
+  <data name="Suggest.SchoolAdmin.1" xml:space="preserve"><value>What does our school policy say about attendance?</value></data>
+  <data name="Suggest.SchoolAdmin.2" xml:space="preserve"><value>Where do I manage academic years?</value></data>
+  <data name="Suggest.SchoolAdmin.3" xml:space="preserve"><value>Where do I review job opportunities?</value></data>
+  <data name="Suggest.PlatformAdmin.1" xml:space="preserve"><value>Where do I find the school reviews?</value></data>
+  <data name="Suggest.PlatformAdmin.2" xml:space="preserve"><value>Where do I find AI management?</value></data>
+  <data name="Suggest.PlatformAdmin.3" xml:space="preserve"><value>Where can I find the audit history?</value></data>
+  <data name="Ui.Title" xml:space="preserve"><value>ORBIT Assistant</value></data>
+  <data name="Ui.Subtitle" xml:space="preserve"><value>Read-only guidance</value></data>
+  <data name="Ui.Open" xml:space="preserve"><value>Open the ORBIT assistant</value></data>
+  <data name="Ui.Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Ui.Restore" xml:space="preserve"><value>Restore size</value></data>
+  <data name="Ui.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Ui.NewConversation" xml:space="preserve"><value>New conversation</value></data>
+  <data name="Ui.Messages" xml:space="preserve"><value>Conversation messages</value></data>
+  <data name="Ui.Placeholder" xml:space="preserve"><value>Type your question here…</value></data>
+  <data name="Ui.Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Ui.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Ui.Thinking" xml:space="preserve"><value>Thinking…</value></data>
+  <data name="Ui.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Ui.Suggested" xml:space="preserve"><value>Try asking</value></data>
+  <data name="Ui.Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Ui.Related" xml:space="preserve"><value>Related pages</value></data>
+  <data name="Ui.Page" xml:space="preserve"><value>p.</value></data>
+  <data name="Ui.Version" xml:space="preserve"><value>version</value></data>
+  <data name="Ui.You" xml:space="preserve"><value>You</value></data>
+  <data name="Ui.Assistant" xml:space="preserve"><value>Assistant</value></data>
+  <data name="Ui.Notice" xml:space="preserve"><value>I can explain and point you to pages, but I cannot change any data.</value></data>
+  <data name="Ui.Expired" xml:space="preserve"><value>The earlier conversation ended, so this is a new conversation.</value></data>
+  <data name="Ui.NetworkError" xml:space="preserve"><value>The connection failed. Check your network and try again.</value></data>
+  <data name="Ui.TooMany" xml:space="preserve"><value>You sent many messages. Wait a moment and try again.</value></data>
+  <data name="Ui.SignedOut" xml:space="preserve"><value>Your session has ended or you do not have permission. Sign in again.</value></data>
+  <data name="Ui.Cancelled" xml:space="preserve"><value>The request was stopped.</value></data>
+  <data name="Ui.ServerError" xml:space="preserve"><value>Something went wrong on the server and nothing was changed. Try again.</value></data>
+</root>

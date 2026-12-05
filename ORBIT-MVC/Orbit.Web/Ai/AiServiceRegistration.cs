@@ -1,4 +1,5 @@
 using Orbit.Web.Ai.Admin;
+using Orbit.Web.Ai.Chat;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Orbit.Web.Data;
@@ -94,6 +95,23 @@ public static class AiServiceRegistration
             services.AddHostedService<AiIngestionWorker>();
     }
 
+    /// <summary>The floating chatbot (Phase 5.2.5). It reuses the engine, the principal resolver, the quota policy and the usage log registered above.</summary>
+    private static void AddChat(IServiceCollection services)
+    {
+        services.AddOptions<ChatOptions>().BindConfiguration(ChatOptions.SectionName)
+            .Validate(o => o.MaxMessageChars is >= 50 and <= 2000 && o.MaxStoredTurns is >= 2 and <= 100 &&
+                           o.MaxHistoryMessagesForModel is >= 0 and <= 12 && o.IdleMinutes is >= 1 and <= 240 &&
+                           o.MaxAgeMinutes >= o.IdleMinutes && o.MaxAgeMinutes <= 1440 && o.MaxConversationsPerUser is >= 1 and <= 10 &&
+                           o.MaxActiveRequests is >= 1 and <= 100 && o.MessagesPerMinute is >= 1 and <= 120,
+                "Orbit:Ai:Chat limits are out of range (message 50-2000 characters, history 0-12 messages, idle 1-240 minutes, ...).")
+            .ValidateOnStart();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<ChatConversationStore>();   // in-memory only: see ChatConversationStore for the retention rules
+        services.AddSingleton<ChatCapacity>();
+        services.AddScoped<ChatNavigator>();
+        services.AddScoped<AiChatService>();
+    }
+
     /// <summary>
     /// Plugs the AI engine into ORBIT. Registering services does NOT expose anything: there are no controllers, pages or
     /// menu items for AI yet, and nothing here contacts Ollama until a request asks for it.
@@ -122,6 +140,7 @@ public static class AiServiceRegistration
         services.AddSingleton<IAiQuotaPolicy, ClosedAiQuotaPolicy>();
 
         AddAdminManagement(services, configuration);
+        AddChat(services);
         return services;
     }
 }

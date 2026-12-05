@@ -1,0 +1,91 @@
+using System.Text.RegularExpressions;
+using Orbit.Ai.Abstractions;
+using Orbit.Ai.Contracts;
+using Orbit.Ai.Rag;
+using Orbit.Ai.Security;
+
+namespace Orbit.Web.Ai;
+
+/// <summary>
+/// Isolated VERIFICATION configuration (Phase 5.2.5). Real AI answers are impossible in production for now - the quota policy
+/// is closed and the model service is a separate deployment - so end-to-end checks of the chatbot run with two stand-ins:
+/// an "allow" quota policy and a scripted model. Both are installed ONLY when all of this is true:
+///   * the host runs in the "AreaMigrationTest" environment (which itself only starts with one of the approved, exactly named
+///     isolated LocalDB catalogs - see OrbitAuthentication), and
+///   * "Orbit:Ai:Verification:Enabled" is true.
+/// Asking for it anywhere else stops the application at start-up, so it can never be switched on by accident in a real deployment.
+/// The scripted model never calls out: it answers from the first source it is given, so retrieval and permissions are still
+/// the real ones being tested.
+/// </summary>
+public static class VerificationAiSetup
+{
+    public const string SettingName = "Orbit:Ai:Verification:Enabled";
+
+    public static IServiceCollection AddVerificationAiIfRequested(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        if (!configuration.GetValue<bool>(SettingName)) return services;
+        if (!environment.IsEnvironment("AreaMigrationTest"))
+            throw new InvalidOperationException($"{SettingName} is only allowed in the isolated AreaMigrationTest environment.");
+
+        services.Replace(ServiceDescriptor.Singleton<IAiQuotaPolicy, VerificationQuotaPolicy>());
+        services.Replace(ServiceDescriptor.Singleton<IChatModelProvider, ScriptedChatProvider>());
+        return services;
+    }
+
+    private static IServiceCollection Replace(this IServiceCollection services, ServiceDescriptor descriptor)
+    {
+        foreach (var existing in services.Where(s => s.ServiceType == descriptor.ServiceType).ToList()) services.Remove(existing);
+        services.Add(descriptor);
+        return services;
+    }
+}
+
+/// <summary>Allows every request. Verification only: it exists so successful chat answers can be tested while the real policy stays closed.</summary>
+public sealed class VerificationQuotaPolicy : IAiQuotaPolicy
+{
+    public Task<bool> TryConsumeAsync(AiPrincipal principal, EducationalTask task, CancellationToken ct = default) => Task.FromResult(true);
+}
+
+/// <summary>
+/// A deterministic stand-in for the model. It copies the start of the first source it receives and cites it ([S1]), so an
+/// answer is exactly as visible as the retrieval allowed. A few markers in the QUESTION switch on failure modes for testing:
+/// S.L.O.W.W.O.R.D (waits 8 s, honouring cancellation), F.A.I.L.D.O.W.N (service unavailable), F.A.I.L.T.I.M.E (timeout),
+/// H.T.M.L.W.O.R.D (adds raw HTML to the reply, to prove the page never renders model output as markup). The markers are
+/// spelled with dots so that search ignores them (single letters are not search words) and they never change what is retrieved.
+/// </summary>
+public sealed partial class ScriptedChatProvider : IChatModelProvider
+{
+    public string Name => "scripted-verification";
+    public bool IsLocal => true;
+
+    public async Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken cancellationToken = default)
+    {
+        var asked = request.Messages.LastOrDefault(m => m.Role == ChatRole.User)?.Content ?? "";
+        // The engine may ask for a translation of the question (to search sources in another language): answer with the same text.
+        if (request.Messages.FirstOrDefault()?.Content.StartsWith("Translate the user") == true) return Reply(asked);
+        var question = asked.Replace(".", "");
+        if (question.Contains("SLOWWORD")) await Task.Delay(TimeSpan.FromSeconds(8), cancellationToken);
+        if (question.Contains("FAILDOWN")) throw new AiProviderException(AiErrorKind.Unavailable, Name, "scripted: service unavailable");
+        if (question.Contains("FAILTIME")) throw new AiProviderException(AiErrorKind.Timeout, Name, "scripted: timeout");
+
+        var system = request.Messages.FirstOrDefault(m => m.Role == ChatRole.System)?.Content ?? "";
+        var source = FirstSourceRegex().Match(system);
+        var body = source.Success ? source.Groups[1].Value.Trim() : "";
+        var reply = (body.Length > 240 ? body[..240] : body) + " [S1]";
+        if (question.Contains("HTMLWORD")) reply += "\n<img src=x onerror=alert(1)> <b>bold</b> [S1]";
+        return Reply(reply);
+    }
+
+    private ChatResponse Reply(string text) => new(text, "scripted", Name, TimeSpan.FromMilliseconds(5), null, null, false);
+
+    public async IAsyncEnumerable<string> StreamAsync(ChatRequest request, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        yield return (await ChatAsync(request, cancellationToken)).Text;
+    }
+
+    public Task<ProviderHealth> CheckHealthAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(new ProviderHealth(true, "scripted", ["scripted"], null));
+
+    [GeneratedRegex(@"<source id=""S1""[^>]*>\s*(.*?)\s*</source>", RegexOptions.Singleline)]
+    private static partial Regex FirstSourceRegex();
+}

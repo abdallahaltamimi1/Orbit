@@ -282,3 +282,91 @@ Browser (modal form, multipart)  ->  SchoolAiKnowledgeController (Area School, [
 
 Explicit source audience configuration; a validated active-school context for multi-school managers; localization of engine
 processing messages; stronger document-processing isolation before production deployment.
+
+---
+
+# Step 5.2.5 — Floating AI chatbot
+
+Status: **one shared widget in all four workspaces, behind two switches and the closed quota.** A Messenger-style launcher in
+the bottom corner (bottom-left in Arabic) opens a compact chat panel in the Student, Teacher, School Admin and ORBIT Admin
+workspaces. It is mounted once by the shared layout (`_OrbitLayout` -> view component `AiChatbot`). It renders nothing - no button,
+no script - unless the master switch (`Orbit:Ai:Enabled`) AND the admin's **Chatbot** feature switch are on. Even then, every
+message goes through the existing `IAiQuotaPolicy`, which is still `ClosedAiQuotaPolicy`: ordinary users get "not available for
+your account yet" until the quota step (5.2.8). Nothing here enables AI for ordinary users.
+
+## What was built
+
+| Part | File |
+|---|---|
+| Widget markup, styles, behaviour | `Views/Shared/Components/AiChatbot/Default.cshtml`, `wwwroot/shared/ai-chatbot.css`, `ai-chatbot.js`, `ViewComponents/AiChatbotViewComponent.cs` |
+| JSON endpoints (thin) | `Controllers/AiChatController.cs` (`/ai/chat/messages`, `/ai/chat/conversations/{id}`, `.../delete`) |
+| Conversation logic | `Ai/Chat/AiChatService.cs` (quota, engine call, citations, usage row) |
+| Bounded in-memory conversations | `Ai/Chat/ChatConversationStore.cs` (+ `ChatCapacity`, `ChatOptions`) |
+| Verified page suggestions | `Ai/Chat/ChatNavigator.cs` (only entries of the person's own sidebar, `WorkspaceNavigation`) |
+| Engine additions | `EducationalTask.Chat`, `AiRequest.History / GlobalOnly / SingleEdition`, `RetrievalFilter.GlobalOnly` |
+| Verification-only stand-ins | `Ai/VerificationAiSetup.cs` (allow-all quota + scripted model; only in the isolated `AreaMigrationTest` environment) |
+| Texts | `Resources/ChatResource.resx` (Arabic) and `.en.resx` |
+
+No database change and no migration. The chat reuses the shared engine, retrieval, `AccessPolicy`, principal resolver, quota
+policy and usage log; there is no second engine.
+
+## Request flow
+
+```
+Browser widget (fetch, JSON, anti-forgery header, X-Requested-With)
+  -> AiChatController  [Authorize, AutoValidateAntiforgeryToken, per-person rate limit, 16 KB body limit]
+       EnterAsync: AiFeatureService (master + Chatbot switch, else 404) -> IAiPrincipalResolver (role + school from the server's
+                   records; several roles or schools => Anonymous => 403). The browser sends only {conversationId, message}.
+  -> AiChatService
+       bounds (1-1000 chars) -> conversation owned by this person (else a new one) -> one message at a time per conversation
+       -> server capacity slot -> IAiQuotaPolicy (closed => QuotaClosed, the model is never reached)
+       -> RagService (Task=Chat): retrieve with AccessPolicy BEFORE ranking, GlobalOnly for the ORBIT admin, one edition per answer,
+          bounded history -> model (local provider) -> citations validated against retrieval metadata
+       -> ChatNavigator adds links to real pages of the person's sidebar -> usage row (no text) -> turn stored in memory
+  <- JSON {conversationId, status, text, citations, links}; the widget draws it with textContent only
+```
+
+## Conversation retention (decision, please confirm)
+
+* Conversations live **only in server memory** - nothing is written to the database or to disk, and the usage log still has no
+  column for prompts or answers.
+* A conversation belongs to the person (user, **role and school**) it was started with; anybody else, or the same account after a
+  role/school change, gets "not found" (the widget then simply starts a new conversation).
+* Forgotten after **30 idle minutes**, **4 hours at most**, on **New conversation**, and on application restart.
+  At most **3 conversations per person**, **24 messages** per conversation, and only the last **6 messages** (answered pairs
+  only) go to the model with a new question.
+* The browser keeps only the open/minimized state and an opaque conversation id in `sessionStorage` - never the messages. After a
+  page change the widget fetches the transcript from the server; signing in as someone else in the same tab shows nothing of the
+  previous person.
+* Limitation: memory is per web server. Running several servers needs a shared store (future step).
+
+## Role behaviour
+
+* **Student** - sources visible to students of their school + global curriculum; never TeacherOnly guides/answer keys or
+  staff-only school documents; the prompt tells the model not to give final answers to exam/graded questions.
+* **Teacher** - plus TeacherOnly material and their school's staff documents. **School admin** - their school's policies and
+  instructions + global. **ORBIT admin** - **global sources only** (the chat never shows a school's private material, even though
+  platform admins may read it elsewhere).
+* The chat is **read-only**: no tool calls, no actions. Page suggestions are links to existing sidebar entries; the destination
+  page still checks permissions itself.
+* Platform-administration guidance needs content: the ORBIT admin chat can only quote what an admin uploaded as global knowledge,
+  and can point to admin pages. No guidance text is built in.
+
+## Security controls
+
+Identity/role/school from the server; anti-forgery; per-person rate limit (limiter runs after authentication, 20/min default);
+bounded input and body (clean 413); per-conversation busy lock (409 on duplicates); server-wide capacity; request cancellation
+reaches the model; model output and sources are untrusted data (neutralized `<source>` tags, rendered with `textContent` only,
+links limited to same-site paths); provider messages are never shown to people; authorization and retrieval limits do not depend
+on model behaviour. The verification stand-ins refuse to start outside the isolated test environment.
+
+## Remaining limitations / future
+
+* Quota is closed until 5.2.8 - the widget is visible only when an admin switches the feature on, and then says "not available yet".
+* Edition boundary is "one edition per answer" (the best match). Choosing an edition from the student's grade or an
+  "active edition" needs a product decision.
+* In-memory conversations (see above); no conversation export; no streaming (the whole answer arrives at once).
+* Quality of answers with the real model (gemma3) was not re-benchmarked (out of scope); end-to-end checks use a scripted model.
+
+Screenshots of the widget (real browser, isolated catalog) are in `docs/screenshots/phase525/`: student (EN dark, desktop),
+student (AR light, phone), teacher (EN light), school admin (AR dark) and ORBIT admin (EN dark).

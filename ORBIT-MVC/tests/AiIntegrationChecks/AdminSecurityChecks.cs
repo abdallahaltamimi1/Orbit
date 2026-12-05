@@ -9,6 +9,7 @@ using Microsoft.Extensions.Localization;
 using Orbit.Web.Ai.Admin;
 using Orbit.Web.Areas.Admin.Controllers;
 using Orbit.Web.Areas.School.Controllers;
+using Orbit.Web.Controllers;
 using Orbit.Web.Models;
 using Orbit.Web.Resources;
 
@@ -22,6 +23,7 @@ internal static class AdminSecurityChecks
     {
         CheckControllers();
         SchoolWorkspaceSecurity.CheckController();
+        ChatSecurity.CheckController();
         CheckNavigation();
         CheckTexts();
         return Task.CompletedTask;
@@ -54,9 +56,9 @@ internal static class AdminSecurityChecks
                 .All(a => a.GetCustomAttributes<HttpPostAttribute>().Any() && !a.GetCustomAttributes<HttpGetAttribute>().Any()), $"{controller.Name}: every changing action is POST only");
         }
 
-        // The AI engine must be reachable ONLY through the admin controllers and the school workspace controller (Phase 5.2.4);
+        // The AI engine must be reachable ONLY through the admin controllers, the school workspace controller (Phase 5.2.4) and the chat controller (5.2.5);
         // no student, teacher or general-user controller may use it ("do not expose AI to general users").
-        var leaking = allControllers.Where(t => !aiControllers.Contains(t) && t != typeof(SchoolAiKnowledgeController))
+        var leaking = allControllers.Where(t => !aiControllers.Contains(t) && t != typeof(SchoolAiKnowledgeController) && t != typeof(AiChatController))
             .Where(t => t.GetConstructors().SelectMany(c => c.GetParameters()).Any(p =>
                 p.ParameterType.Namespace is { } ns && (ns.StartsWith("Orbit.Web.Ai") || ns.StartsWith("Orbit.Ai"))))
             .Select(t => t.Name).ToList();
@@ -129,6 +131,7 @@ internal static class AdminSecurityChecks
         }
         CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
         SchoolWorkspaceSecurity.CheckTexts(provider);
+        ChatSecurity.CheckTexts(provider);
     }
 
     /// <summary>Walks up from the test's output folder until it finds the repository folder that holds the given path.</summary>

@@ -39,5 +39,7 @@
     }
     else if (User.Identity?.IsAuthenticated == true) { @await Component.InvokeAsync("NotificationBell") }
     @RenderBody()
+    @* The floating ORBIT assistant (Phase 5.2.5): shown in every workspace shell, and only while the chatbot feature is on. *@
+    @if (shell) { @await Component.InvokeAsync("AiChatbot") }
 @Html.Raw("</body>")
 </html>

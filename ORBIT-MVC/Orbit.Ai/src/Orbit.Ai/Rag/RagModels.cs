@@ -1,8 +1,10 @@
+using Orbit.Ai.Abstractions;
 using Orbit.Ai.Security;
 
 namespace Orbit.Ai.Rag;
 
-public enum EducationalTask { AnswerQuestion, Explain, PracticeQuestions, Hint, Summarize, TeacherLessonPlan }
+/// <summary>Chat (Phase 5.2.5) is the floating assistant: a read-only conversation, available to every signed-in role.</summary>
+public enum EducationalTask { AnswerQuestion, Explain, PracticeQuestions, Hint, Summarize, TeacherLessonPlan, Chat }
 
 public sealed record AiRequest(
     AiPrincipal Principal,
@@ -15,7 +17,13 @@ public sealed record AiRequest(
     IReadOnlyCollection<string>? SourceIds = null,
     int Count = 3,
     string? Model = null,
-    string? CurriculumEditionId = null);
+    string? CurriculumEditionId = null,
+    /// <summary>Earlier messages of a chat (already bounded by the caller). They give follow-up questions their context; they never widen permissions.</summary>
+    IReadOnlyList<ChatMessage>? History = null,
+    /// <summary>Read only global sources (Curriculum / TeacherOnly), even if the principal could read more. Used for the platform admin's chat so it never shows a school's private material.</summary>
+    bool GlobalOnly = false,
+    /// <summary>Use only ONE curriculum edition in an answer (the edition of the best match), so two editions of the same book never mix.</summary>
+    bool SingleEdition = false);
 
 public enum AnswerStatus { Grounded, NoRelevantSources, ProviderUnavailable, Timeout, Cancelled, ModelMissing, Rejected, Error }
 

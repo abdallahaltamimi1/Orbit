@@ -1,0 +1,117 @@
+/* ORBIT floating assistant (Phase 5.2.5). Deep Space surface with subtle stars, emerald brand accents, cyan AI accents.
+   Only --ds-* tokens and logical properties, so one file serves Arabic (RTL) and English (LTR), light and dark. */
+
+.oc {
+  --oc-user-bg: var(--ds-primary);
+  --oc-user-ink: #fff;
+  --oc-ai: var(--ds-info);
+  --oc-ai-soft: var(--ds-info-soft);
+  --oc-panel-w: 380px;
+  position: fixed; inset-block-end: 20px; inset-inline-end: 20px; z-index: 900;
+  font-family: var(--ds-font-body, system-ui, sans-serif); font-size: 15px; line-height: 1.55; color: var(--ds-ink);
+}
+:root[data-theme="dark"] .oc { --oc-user-ink: #03130c; }
+.oc [hidden] { display: none; }
+
+/* ---- launcher -------------------------------------------------------------------------------------------------- */
+.oc-launcher {
+  position: relative; display: grid; place-items: center; box-sizing: border-box; inline-size: 58px; block-size: 58px; padding: 0;
+  border: 1px solid color-mix(in srgb, var(--oc-ai) 55%, transparent); border-radius: 50%; cursor: pointer;
+  background: var(--ds-primary); color: var(--oc-user-ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35), 0 0 0 4px color-mix(in srgb, var(--ds-primary) 22%, transparent);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.oc-launcher:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, .4), 0 0 0 5px color-mix(in srgb, var(--oc-ai) 28%, transparent); }
+.oc-launcher svg { inline-size: 28px; block-size: 28px; }
+.oc-dot { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--oc-ai); border: 2px solid var(--ds-bg); animation: oc-pulse 2.4s ease-in-out infinite; }
+.oc-launcher:focus-visible, .oc-iconbtn:focus-visible, .oc-send:focus-visible, .oc-stop:focus-visible, .oc-chip:focus-visible,
+.oc textarea:focus-visible, .oc-messages:focus-visible, .oc-link:focus-visible, .oc-retry:focus-visible, .oc-cite-btn:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+
+/* ---- panel ----------------------------------------------------------------------------------------------------- */
+.oc[data-state="open"] .oc-launcher, .oc[data-state="minimized"] .oc-launcher { display: none; }
+.oc-panel {
+  position: relative; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
+  inline-size: var(--oc-panel-w); block-size: min(580px, calc(100dvh - 40px)); max-inline-size: calc(100vw - 24px);
+  border: 1px solid var(--ds-border); border-radius: 18px; background: var(--ds-surface);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .45); animation: oc-in .18s ease-out;
+}
+/* Subtle stars behind the conversation (dark theme only). */
+:root[data-theme="dark"] .oc-panel { background: var(--ds-bg); }
+:root[data-theme="dark"] .oc-body::before { content: ""; position: absolute; inset: 0; background: url("/shared/ds/stars-a.svg") center / 360px repeat; opacity: .28; pointer-events: none; }
+.oc[data-state="minimized"] .oc-panel { block-size: auto; inline-size: min(340px, calc(100vw - 24px)); }
+.oc[data-state="minimized"] .oc-body, .oc[data-state="minimized"] .oc-composer { display: none; }
+
+.oc-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #fff; background: linear-gradient(135deg, #065f46, #047857 55%, #0e7490); }
+.oc-avatar { display: grid; place-items: center; inline-size: 36px; block-size: 36px; flex: none; border-radius: 50%; background: rgba(255, 255, 255, .14); border: 1.5px solid #67e8f9; color: #fff; }
+.oc-avatar svg { inline-size: 22px; block-size: 22px; }
+.oc-headtext { flex: 1; min-inline-size: 0; }
+.oc-headtext h2, .oc-headtext p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oc-headtext h2 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; color: #fff; }
+.oc-headtext p { margin: 0; font-size: 12px; opacity: .85; }
+.oc-actions { display: flex; gap: 2px; }
+.oc-iconbtn { display: grid; place-items: center; inline-size: 34px; block-size: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
+.oc-iconbtn:hover { background: rgba(255, 255, 255, .18); }
+.oc-iconbtn svg { inline-size: 18px; block-size: 18px; }
+.oc-head .oc-iconbtn:focus-visible { outline-color: #fff; }
+
+.oc-body { position: relative; display: flex; flex-direction: column; flex: 1; min-block-size: 0; }
+.oc-messages { position: relative; flex: 1; overflow-y: auto; padding: 14px 12px 6px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+.oc-suggestions { position: relative; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+.oc-chip { padding: 6px 12px; border: 1px solid color-mix(in srgb, var(--oc-ai) 60%, var(--ds-border)); border-radius: 999px; background: var(--oc-ai-soft); color: var(--ds-ink); font: inherit; font-size: 13px; cursor: pointer; text-align: start; }
+.oc-chip:hover { border-color: var(--oc-ai); }
+
+/* ---- messages --------------------------------------------------------------------------------------------------- */
+.oc-msg { max-inline-size: 88%; display: flex; flex-direction: column; gap: 6px; }
+.oc-msg.user { align-self: flex-end; }
+.oc-msg.ai { align-self: flex-start; }
+.oc-bubble { padding: 9px 12px; border-radius: 16px; overflow-wrap: anywhere; word-break: break-word; }
+.oc-msg.user .oc-bubble { background: var(--oc-user-bg); color: var(--oc-user-ink); border-end-end-radius: 4px; }
+.oc-msg.ai .oc-bubble { background: var(--ds-surface-2); border: 1px solid var(--ds-border); border-inline-start: 3px solid var(--oc-ai); border-end-start-radius: 4px; }
+.oc-msg.ai.error .oc-bubble { border-inline-start-color: var(--ds-danger); background: var(--ds-danger-soft); }
+.oc-bubble p { margin: 0; }
+.oc-bubble p + p { margin-block-start: 8px; }
+.oc-note { align-self: center; max-inline-size: 92%; padding: 4px 10px; border-radius: 999px; background: var(--ds-surface-2); color: var(--ds-muted); font-size: 12px; text-align: center; }
+
+.oc-marker { display: inline; margin-inline: 1px; padding: 0 5px; border: 1px solid color-mix(in srgb, var(--oc-ai) 70%, transparent); border-radius: 6px; background: var(--oc-ai-soft); color: var(--ds-ink); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; vertical-align: 2px; }
+.oc-cites, .oc-links { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.oc-cites > summary, .oc-links-title { color: var(--ds-muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+.oc-cite { padding: 6px 10px; border: 1px solid var(--ds-border); border-radius: 10px; background: var(--ds-surface); }
+.oc-cite.flash { border-color: var(--oc-ai); box-shadow: 0 0 0 2px color-mix(in srgb, var(--oc-ai) 30%, transparent); }
+.oc-cite-title { font-weight: 600; overflow-wrap: anywhere; }
+.oc-cite-meta { color: var(--ds-muted); font-size: 12px; }
+.oc-cite-excerpt { margin: 4px 0 0; color: var(--ds-muted); font-size: 12px; overflow-wrap: anywhere; }
+.oc-link { display: inline-block; padding: 5px 12px; border: 1px solid var(--ds-primary); border-radius: 999px; color: var(--ds-primary-soft-ink, var(--ds-primary)); background: var(--ds-primary-soft); text-decoration: none; font-weight: 600; }
+.oc-link:hover { background: var(--ds-primary); color: var(--oc-user-ink); }
+.oc-linkrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.oc-retry { align-self: flex-start; padding: 5px 12px; border: 1px solid var(--ds-border-strong); border-radius: 999px; background: var(--ds-surface); color: var(--ds-ink); font: inherit; font-size: 13px; cursor: pointer; }
+
+.oc-typing { display: inline-flex; gap: 4px; align-items: center; padding: 12px 14px; }
+.oc-typing i { inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--oc-ai); animation: oc-bounce 1.1s infinite ease-in-out; }
+.oc-typing i:nth-child(2) { animation-delay: .15s; }
+.oc-typing i:nth-child(3) { animation-delay: .3s; }
+
+/* ---- composer --------------------------------------------------------------------------------------------------- */
+.oc-composer { position: relative; padding: 8px 12px 10px; border-block-start: 1px solid var(--ds-border); background: var(--ds-surface); }
+.oc-row { display: flex; align-items: flex-end; gap: 8px; }
+.oc textarea { flex: 1; min-inline-size: 0; box-sizing: border-box; max-block-size: 120px; padding: 9px 12px; resize: none; border: 1px solid var(--ds-border-strong); border-radius: 14px; background: var(--ds-surface-2); color: var(--ds-ink); font: inherit; }
+.oc textarea::placeholder { color: var(--ds-muted); }
+.oc-send, .oc-stop { display: grid; place-items: center; inline-size: 40px; block-size: 40px; flex: none; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
+.oc-send { background: var(--ds-primary); color: var(--oc-user-ink); }
+.oc-send:disabled { opacity: .45; cursor: not-allowed; }
+.oc-send svg, .oc-stop svg { inline-size: 18px; block-size: 18px; }
+html[dir="rtl"] .oc-send svg { transform: scaleX(-1); }
+.oc-stop { background: var(--ds-danger-soft); color: var(--ds-danger); border: 1px solid var(--ds-danger); }
+.oc-notice { margin: 6px 2px 0; color: var(--ds-muted); font-size: 11.5px; }
+
+/* ---- small screens ----------------------------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+  .oc { inset-block-end: 14px; inset-inline-end: 14px; }
+  .oc[data-state="open"] { inset-block-end: 8px; inset-inline: 8px; }
+  .oc[data-state="open"] .oc-panel { inline-size: 100%; max-inline-size: none; block-size: min(82dvh, 640px); }
+  .oc-msg { max-inline-size: 94%; }
+}
+
+@keyframes oc-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes oc-bounce { 0%, 80%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-4px); opacity: 1; } }
+@keyframes oc-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--oc-ai) 60%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+@media (prefers-reduced-motion: reduce) { .oc *, .oc { animation: none; transition: none; } }

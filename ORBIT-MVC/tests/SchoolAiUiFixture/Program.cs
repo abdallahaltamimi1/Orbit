@@ -45,6 +45,7 @@ var managerA = await AddUser("manager-a", "School");
 var managerB = await AddUser("manager-b", "School");
 var teacherA = await AddUser("teacher-a", "Teacher");
 var studentA = await AddUser("student-a", "Student");
+var studentB = await AddUser("student-b", "Student");   // Phase 5.2.5: a student of the OTHER school
 
 var schoolA = Guid.NewGuid();
 var schoolB = Guid.NewGuid();
@@ -58,8 +59,11 @@ var teacher = new TeacherRecord { Id = Guid.NewGuid(), UserId = teacherA, FullNa
 var student = new StudentRecord { Id = Guid.NewGuid(), UserId = studentA, FullName = "Student A" };
 db.Set<TeacherRecord>().Add(teacher);
 db.Set<StudentRecord>().Add(student);
+var otherStudent = new StudentRecord { Id = Guid.NewGuid(), UserId = studentB, FullName = "Student B" };
+db.Set<StudentRecord>().Add(otherStudent);
 db.Set<SchoolTeacher>().Add(new SchoolTeacher { SchoolId = schoolA, TeacherId = teacher.Id, Status = "Active" });
 db.Set<SchoolStudent>().Add(new SchoolStudent { SchoolId = schoolA, StudentId = student.Id, StudentCode = "S0001", NormalizedCode = "S0001", Status = "Enrolled" });
+db.Set<SchoolStudent>().Add(new SchoolStudent { SchoolId = schoolB, StudentId = otherStudent.Id, StudentCode = "S0002", NormalizedCode = "S0002", Status = "Enrolled" });
 await db.SaveChangesAsync();
 
 // A small curriculum: Jordan > National > Edition 2026 > Grade 9 > Physics > Unit 1, and a second edition (2027).
@@ -79,17 +83,20 @@ db.Set<AiCurriculumNode>().AddRange(country, curriculum, edition1, grade1, physi
 await db.SaveChangesAsync();
 
 // The feature starts OFF everywhere; this catalog switches the school workspace on (the master switch is set in the web host's environment).
-var feature = await db.Set<AiFeatureSwitch>().SingleAsync(x => x.Feature == "SchoolWorkspace");
-feature.IsEnabled = true;
-feature.UpdatedByUserId = admin;
-feature.UpdatedAt = now;
+// Phase 5.2.5 also switches the Chatbot feature on in this catalog.
+foreach (var feature in await db.Set<AiFeatureSwitch>().Where(x => x.Feature == "SchoolWorkspace" || x.Feature == "Chatbot").ToListAsync())
+{
+    feature.IsEnabled = true;
+    feature.UpdatedByUserId = admin;
+    feature.UpdatedAt = now;
+}
 await db.SaveChangesAsync();
 
 File.WriteAllText(output, JsonSerializer.Serialize(new
 {
     schoolA, schoolB, physics1 = physics1.Id, unit1 = unit1.Id, physics2 = physics2.Id, edition1 = edition1.Id, edition2 = edition2.Id,
     managerA = "manager-a@example.test", managerB = "manager-b@example.test", teacherA = "teacher-a@example.test",
-    studentA = "student-a@example.test", admin = "platform-admin@example.test"
+    studentA = "student-a@example.test", studentB = "student-b@example.test", admin = "platform-admin@example.test"
 }));
 Console.WriteLine("Phase 5.2.4 UI fixture created.");
 

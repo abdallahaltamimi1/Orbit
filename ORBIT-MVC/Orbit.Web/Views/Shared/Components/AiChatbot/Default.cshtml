@@ -1,0 +1,43 @@
+@* The floating ORBIT assistant: a launcher in the bottom corner and a compact chat panel. This file only draws the empty
+   frame (so nothing jumps when the script starts); /shared/ai-chatbot.js fills it with messages. All words come from
+   ChatResource through the model (Arabic neutral, English .en). *@
+@model Orbit.Web.ViewComponents.AiChatbotModel
+@{
+    string Ui(string key) => Model.Ui.GetValueOrDefault(key, "");
+    // The config block is JSON for the script; "<" is escaped so no text can ever close the script tag.
+    var config = System.Text.Json.JsonSerializer.Serialize(new { greeting = Model.Greeting, suggestions = Model.Suggestions, ui = Model.Ui, maxChars = Model.MaxMessageChars },
+        new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace("<", "\\u003c");
+}
+<link rel="stylesheet" href="/shared/ai-chatbot.css" />
+<div id="orbit-chat" class="oc" data-state="closed" data-role="@Model.Role">
+    @Html.AntiForgeryToken()
+    <button type="button" id="oc-launcher" class="oc-launcher" aria-expanded="false" aria-controls="oc-panel" aria-label="@Ui("Open")" title="@Ui("Open")">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01" /></svg>
+        <span class="oc-dot" aria-hidden="true"></span>
+    </button>
+    <section id="oc-panel" class="oc-panel" role="dialog" aria-modal="false" aria-labelledby="oc-title" hidden>
+        <header class="oc-head">
+            <span class="oc-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-35 12 12)" /><circle cx="12" cy="12" r="3" /></svg></span>
+            <div class="oc-headtext"><h2 id="oc-title">@Ui("Title")</h2><p>@Ui("Subtitle")</p></div>
+            <div class="oc-actions">
+                <button type="button" class="oc-iconbtn" data-oc="new" title="@Ui("NewConversation")" aria-label="@Ui("NewConversation")"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button>
+                <button type="button" class="oc-iconbtn" data-oc="minimize" title="@Ui("Minimize")" aria-label="@Ui("Minimize")"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+                <button type="button" class="oc-iconbtn" data-oc="close" title="@Ui("Close")" aria-label="@Ui("Close")"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
+            </div>
+        </header>
+        <div class="oc-body">
+            <div class="oc-messages" id="oc-messages" role="log" aria-live="polite" aria-label="@Ui("Messages")" tabindex="0"></div>
+            <div class="oc-suggestions" id="oc-suggestions"></div>
+        </div>
+        <form class="oc-composer" id="oc-form" autocomplete="off">
+            <div class="oc-row">
+                <textarea id="oc-input" rows="1" maxlength="@Model.MaxMessageChars" placeholder="@Ui("Placeholder")" aria-label="@Ui("Placeholder")"></textarea>
+                <button type="submit" class="oc-send" id="oc-send" aria-label="@Ui("Send")" title="@Ui("Send")" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
+                <button type="button" class="oc-stop" id="oc-stop" aria-label="@Ui("Stop")" title="@Ui("Stop")" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg></button>
+            </div>
+            <p class="oc-notice">@Ui("Notice")</p>
+        </form>
+    </section>
+    <script id="oc-config" type="application/json">@Html.Raw(config)</script>
+</div>
+<script src="/shared/ai-chatbot.js" defer></script>

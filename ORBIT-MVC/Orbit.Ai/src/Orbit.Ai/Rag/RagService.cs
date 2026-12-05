@@ -42,9 +42,11 @@ public sealed partial class RagService
         try
         {
             var filter = new RetrievalFilter(request.Principal, request.Subject, request.GradeLevel, request.SourceIds,
-                request.CurriculumEditionId);
-            var retrievalQuery = await MaybeTranslateQueryAsync(request, lang, filter, ct);
+                request.CurriculumEditionId, request.GlobalOnly);
+            var retrievalQuery = await MaybeTranslateQueryAsync(request with { Input = RetrievalText(request) }, lang, filter, ct);
             var found = await _retriever.RetrieveAsync(retrievalQuery, filter, _opt.Rag.TopK, ct);
+            // Chat: never mix two editions of the same material in one answer.
+            if (request.SingleEdition) found = found with { Chunks = KeepOneEdition(found.Chunks) };
             if (!found.Sufficient)
                 return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, null, sw.Elapsed, found.Mode, found.TermCoverage, Array.Empty<string>());
 
@@ -86,6 +88,27 @@ public sealed partial class RagService
                 _ => Fail(AnswerStatus.Error, PromptBuilder.UnavailableMessage(lang), warn: ex.Message)
             };
         }
+    }
+
+    /// <summary>
+    /// What retrieval searches for. A follow-up such as "and the second one?" has no topic of its own, so the previous user
+    /// question is searched together with it. Only a short, bounded piece of history is used.
+    /// </summary>
+    internal static string RetrievalText(AiRequest request)
+    {
+        var previous = request.History?.LastOrDefault(m => m.Role == ChatRole.User)?.Content;
+        if (string.IsNullOrWhiteSpace(previous)) return request.Input;
+        return (previous.Length > 300 ? previous[..300] : previous) + " " + request.Input;
+    }
+
+    /// <summary>
+    /// Keeps only chunks of one curriculum edition: the edition of the best-ranked chunk that has one. Chunks without an
+    /// edition (for example school policies) are not edition-bound and stay.
+    /// </summary>
+    internal static IReadOnlyList<RetrievedChunk> KeepOneEdition(IReadOnlyList<RetrievedChunk> ranked)
+    {
+        var edition = ranked.Select(c => c.Source.CurriculumEditionId).FirstOrDefault(e => e is not null);
+        return edition is null ? ranked : ranked.Where(c => c.Source.CurriculumEditionId is null || c.Source.CurriculumEditionId == edition).ToList();
     }
 
     [GeneratedRegex(@"(?<=[\.\!\?؟\n])\s+")] private static partial Regex SentenceRx();

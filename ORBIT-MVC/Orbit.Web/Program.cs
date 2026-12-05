@@ -45,6 +45,8 @@ builder.Services.AddOptions<SubmissionUploadLimits>().BindConfiguration("Orbit:S
     .ValidateOnStart();
 // AI engine (Phase 5.2.1/5.2.2). Registration only: nothing is exposed until "Orbit:Ai:Enabled" is true AND a workflow uses it.
 builder.Services.AddOrbitAiIntegration(builder.Configuration);
+// Isolated verification stand-ins (allow quota + scripted model): only in the AreaMigrationTest environment, otherwise start-up fails.
+builder.Services.AddVerificationAiIfRequested(builder.Configuration, builder.Environment);
 builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
 builder.Services.AddRateLimiter(options =>
 {
@@ -52,6 +54,10 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("account-recovery", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(15) }));
+    // The chatbot: a limit per signed-in person (falls back to the address), so one person cannot flood the AI service.
+    options.AddPolicy("ai-chat", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = Math.Clamp(builder.Configuration.GetValue("Orbit:Ai:Chat:MessagesPerMinute", 20), 1, 120), Window = TimeSpan.FromMinutes(1) }));
     options.AddPolicy("contact", context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
@@ -71,8 +77,9 @@ app.UseRequestLocalization();
 app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
     branch => branch.UseStatusCodePagesWithReExecute("/error/{0}"));
 app.UseRouting();
-app.UseRateLimiter();
 app.UseAuthentication();
+// After authentication on purpose: the chatbot limit is per signed-in person, so the limiter must already know who the person is.
+app.UseRateLimiter();
 app.Use(async (context, next) =>
 {
     if (context.User.Identity?.IsAuthenticated == true &&

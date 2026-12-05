@@ -40,7 +40,7 @@ internal sealed class TestWorld
     public ServiceProvider Services { get; private set; } = null!;
 
     /// <summary>Builds the container exactly like Program.cs does (AddOrbitAiIntegration) on top of the isolated database.</summary>
-    public static ServiceProvider BuildServices(bool? aiEnabled, Dictionary<string, string?>? extraSettings = null)
+    public static ServiceProvider BuildServices(bool? aiEnabled, Dictionary<string, string?>? extraSettings = null, Action<IServiceCollection>? customize = null)
     {
         var settings = new Dictionary<string, string?> { ["Orbit:Ai:Ingestion:UploadDirectory"] = UploadFolder,
             ["Orbit:Ai:Ingestion:OriginalDirectory"] = OriginalFolder };
@@ -55,6 +55,7 @@ internal sealed class TestWorld
         services.AddSingleton<IConfiguration>(configuration);   // the real web host registers this automatically
         services.AddDbContext<OrbitIdentityContext>(options => options.UseSqlServer(ConnectionString));
         services.AddOrbitAiIntegration(configuration);
+        customize?.Invoke(services);   // a check may replace a service (for example the model) before the container is built
         // validateScopes catches the classic mistake of a long-lived (singleton) service holding a per-request one.
         return services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }

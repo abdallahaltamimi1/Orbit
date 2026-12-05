@@ -222,6 +222,8 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
             var wantedIds = filter.SourceIds.ToList();
             query = query.Where(x => wantedIds.Contains(x.Id));
         }
+        // "Global only" (the platform admin's chat): school and teacher-private material is never even a candidate.
+        if (filter.GlobalOnly) query = query.Where(x => x.Scope == "Curriculum" || x.Scope == "TeacherOnly");
         if (caller.Role != AiRole.PlatformAdmin)
         {
             // Everyone may reach national material; schools and teachers only their own. Platform admins skip this step.

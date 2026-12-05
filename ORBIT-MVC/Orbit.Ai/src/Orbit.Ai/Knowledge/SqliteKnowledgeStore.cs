@@ -111,6 +111,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
         .Where(s => filter.GradeLevel is null || s.GradeLevel.Equals(filter.GradeLevel, StringComparison.OrdinalIgnoreCase))
         .Where(s => filter.CurriculumEditionId is null || s.CurriculumEditionId == filter.CurriculumEditionId)
         .Where(s => filter.SourceIds is null || filter.SourceIds.Contains(s.Id))
+        .Where(s => !filter.GlobalOnly || s.Scope is SourceScope.Curriculum or SourceScope.TeacherOnly)
         .ToList();
 
     public async Task<IReadOnlyList<(Chunk Chunk, KnowledgeSource Source)>> GetReadableChunksAsync(RetrievalFilter filter, bool includeEmbeddings, CancellationToken ct = default)

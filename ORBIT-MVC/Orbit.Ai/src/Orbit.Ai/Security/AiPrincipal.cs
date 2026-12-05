@@ -34,4 +34,5 @@ public sealed record RetrievalFilter(
     string? Subject = null,
     string? GradeLevel = null,
     IReadOnlyCollection<string>? SourceIds = null,
-    string? CurriculumEditionId = null);
+    string? CurriculumEditionId = null,
+    bool GlobalOnly = false);

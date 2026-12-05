@@ -1,0 +1,308 @@
+/* ORBIT floating assistant (Phase 5.2.5): behaviour of the widget drawn by Views/Shared/Components/AiChatbot.
+   Rules this file follows:
+   - SAFE RENDERING: everything that comes from the server (answers, titles, excerpts, link names) is put into the page with
+     textContent / createTextNode only. Nothing is ever assigned to innerHTML, so model output can never become markup.
+   - The browser keeps only the OPEN/MINIMIZED state and an opaque conversation id in sessionStorage - never the messages.
+     The messages live on the server and belong to the signed-in person; after a page change the widget asks for them again.
+   - Links come from the server (existing pages of the person's own sidebar) and are still checked here: same-site paths only.
+   - One request at a time: while an answer is pending, sending is blocked; "Stop" aborts the request, which cancels the model call. */
+(() => {
+  "use strict";
+
+  const root = document.getElementById("orbit-chat");
+  const configElement = document.getElementById("oc-config");
+  if (!root || !configElement) return;
+
+  const config = JSON.parse(configElement.textContent);
+  const ui = config.ui;
+  const panel = root.querySelector("#oc-panel");
+  const launcher = root.querySelector("#oc-launcher");
+  const list = root.querySelector("#oc-messages");
+  const suggestions = root.querySelector("#oc-suggestions");
+  const form = root.querySelector("#oc-form");
+  const input = root.querySelector("#oc-input");
+  const sendButton = root.querySelector("#oc-send");
+  const stopButton = root.querySelector("#oc-stop");
+  const minimizeButton = root.querySelector('[data-oc="minimize"]');
+  const token = root.querySelector('input[name="__RequestVerificationToken"]')?.value ?? "";
+
+  const KEY_STATE = "orbit.chat.state";
+  const KEY_CONVERSATION = "orbit.chat.conversation";
+  const store = {
+    get: (key) => { try { return sessionStorage.getItem(key); } catch { return null; } },
+    set: (key, value) => { try { value === null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key, value); } catch { /* storage may be blocked */ } }
+  };
+
+  let conversationId = store.get(KEY_CONVERSATION);
+  let pending = null;          // the AbortController of the request being answered, or null
+  let lastQuestion = "";
+  let userMessages = 0;
+
+  /* ---------- small DOM helpers (text only) ---------- */
+  const make = (tag, className, text) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  };
+  const isSafePath = (href) => typeof href === "string" && href.startsWith("/") && !href.startsWith("//") && !href.includes("\\");
+  const scrollToEnd = () => { list.scrollTop = list.scrollHeight; };
+
+  /* ---------- panel state: closed, open, minimized ---------- */
+  function setState(state, { focus = true } = {}) {
+    root.dataset.state = state;
+    panel.hidden = state === "closed";
+    launcher.setAttribute("aria-expanded", String(state !== "closed"));
+    // While minimized the minimize button becomes "restore size".
+    const label = state === "minimized" ? ui.Restore : ui.Minimize;
+    minimizeButton.setAttribute("aria-label", label);
+    minimizeButton.title = label;
+    store.set(KEY_STATE, state);
+    if (!focus) return;
+    if (state === "open") { input.focus(); scrollToEnd(); }
+    else if (state === "closed") launcher.focus();
+    else minimizeButton.focus();
+  }
+
+  launcher.addEventListener("click", () => setState("open"));
+  root.querySelector('[data-oc="close"]').addEventListener("click", () => setState("closed"));
+  minimizeButton.addEventListener("click", () => setState(root.dataset.state === "minimized" ? "open" : "minimized"));
+  panel.addEventListener("keydown", (event) => { if (event.key === "Escape") { event.stopPropagation(); setState("closed"); } });
+  root.querySelector(".oc-head").addEventListener("click", (event) => {
+    if (root.dataset.state === "minimized" && !event.target.closest("button")) setState("open");
+  });
+
+  /* ---------- rendering ---------- */
+  /** Splits text into paragraphs and turns [S1] markers into small buttons that point at the listed source. */
+  function fillBubble(bubble, text, citations) {
+    const known = new Set((citations ?? []).map((citation) => citation.marker));
+    for (const line of String(text).split(/\n+/)) {
+      if (!line.trim()) continue;
+      const paragraph = make("p");
+      for (const part of line.split(/(\[S\d+\])/)) {
+        const marker = /^\[(S\d+)\]$/.exec(part)?.[1];
+        if (marker && known.has(marker)) {
+          const button = make("button", "oc-marker oc-cite-btn", marker.slice(1));
+          button.type = "button";
+          button.dataset.marker = marker;
+          paragraph.append(button);
+        } else if (!marker) paragraph.append(document.createTextNode(part));
+      }
+      bubble.append(paragraph);
+    }
+  }
+
+  function renderCitations(message, citations) {
+    if (!citations?.length) return;
+    const details = make("details", "oc-cites");
+    details.append(make("summary", "", `${ui.Sources} (${citations.length})`));
+    for (const citation of citations) {
+      const item = make("div", "oc-cite");
+      item.dataset.marker = citation.marker;
+      item.append(make("div", "oc-cite-title", `[${citation.marker.slice(1)}] ${citation.title}`));
+      const pages = citation.pageStart === citation.pageEnd ? `${citation.pageStart}` : `${citation.pageStart}-${citation.pageEnd}`;
+      item.append(make("div", "oc-cite-meta", `${ui.Version} ${citation.version} · ${ui.Page} ${pages}`));
+      if (citation.excerpt) item.append(make("p", "oc-cite-excerpt", citation.excerpt));
+      details.append(item);
+    }
+    message.append(details);
+  }
+
+  function renderLinks(message, links) {
+    const safe = (links ?? []).filter((link) => isSafePath(link.href));
+    if (!safe.length) return;
+    const box = make("div", "oc-links");
+    box.append(make("span", "oc-links-title", ui.Related));
+    const row = make("div", "oc-linkrow");
+    for (const link of safe) {
+      const anchor = make("a", "oc-link", link.label);
+      anchor.href = link.href;   // a same-site path from the server; the browser navigates normally
+      row.append(anchor);
+    }
+    box.append(row);
+    message.append(box);
+  }
+
+  function addUser(text) {
+    const message = make("div", "oc-msg user");
+    message.append(make("div", "oc-bubble", text));
+    list.append(message);
+    scrollToEnd();
+  }
+
+  /** An assistant message. kind: "ok" (an answer) or "error" (a problem, drawn in the error colour). */
+  function addAssistant({ text, citations, links, kind = "ok", retry = false }) {
+    const message = make("div", `oc-msg ai${kind === "error" ? " error" : ""}`);
+    const bubble = make("div", "oc-bubble");
+    fillBubble(bubble, text, citations);
+    message.append(bubble);
+    renderCitations(message, citations);
+    renderLinks(message, links);
+    if (retry) {
+      const button = make("button", "oc-retry", ui.Retry);
+      button.type = "button";
+      button.addEventListener("click", () => { message.remove(); send(lastQuestion, { repeat: true }); });
+      message.append(button);
+    }
+    list.append(message);
+    scrollToEnd();
+    return message;
+  }
+
+  function addNote(text) {
+    list.append(make("div", "oc-note", text));
+    scrollToEnd();
+  }
+
+  function showGreeting() {
+    list.replaceChildren();
+    addAssistant({ text: config.greeting });
+    suggestions.replaceChildren();
+    for (const question of config.suggestions) {
+      const chip = make("button", "oc-chip", question);
+      chip.type = "button";
+      chip.addEventListener("click", () => send(question));
+      suggestions.append(chip);
+    }
+    suggestions.hidden = false;
+    userMessages = 0;
+  }
+
+  function showTyping() {
+    const message = make("div", "oc-msg ai");
+    message.dataset.typing = "true";
+    const bubble = make("div", "oc-bubble oc-typing");
+    bubble.setAttribute("role", "status");
+    bubble.setAttribute("aria-label", ui.Thinking);
+    bubble.append(make("i"), make("i"), make("i"));
+    message.append(bubble);
+    list.append(message);
+    scrollToEnd();
+    return message;
+  }
+
+  /* ---------- pending state and the composer ---------- */
+  function setPending(controller) {
+    pending = controller;
+    sendButton.hidden = controller !== null;
+    stopButton.hidden = controller === null;
+    root.setAttribute("aria-busy", String(controller !== null));
+    refreshSendButton();
+  }
+  function refreshSendButton() { sendButton.disabled = pending !== null || input.value.trim().length === 0; }
+  function autosize() { input.style.blockSize = "auto"; input.style.blockSize = Math.min(input.scrollHeight, 120) + "px"; }
+
+  input.addEventListener("input", () => { autosize(); refreshSendButton(); });
+  input.addEventListener("keydown", (event) => {
+    // Enter sends, Shift+Enter writes a new line; never while an IME is still composing a character.
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); }
+  });
+  form.addEventListener("submit", (event) => { event.preventDefault(); send(input.value); });
+  stopButton.addEventListener("click", () => pending?.abort());
+
+  /* ---------- talking to the server ---------- */
+  async function send(rawText, { repeat = false } = {}) {
+    const text = String(rawText).trim();
+    if (pending || !text || text.length > config.maxChars) return;   // duplicate submissions and empty messages stop here
+    lastQuestion = text;
+    if (!repeat) {
+      addUser(text);
+      userMessages += 1;
+      suggestions.hidden = true;
+    }
+    input.value = "";
+    autosize();
+    const typing = showTyping();
+    const controller = new AbortController();
+    setPending(controller);
+    try {
+      const response = await fetch("/ai/chat/messages", {
+        method: "POST", credentials: "same-origin", signal: controller.signal,
+        headers: { "Content-Type": "application/json", "RequestVerificationToken": token, "X-Requested-With": "XMLHttpRequest" },
+        body: JSON.stringify({ conversationId, message: text })
+      });
+      typing.remove();
+      await handleResponse(response);
+    } catch (error) {
+      typing.remove();
+      if (error?.name === "AbortError") addNote(ui.Cancelled);
+      else addAssistant({ text: ui.NetworkError, kind: "error", retry: true });
+    } finally {
+      setPending(null);
+      if (root.dataset.state === "open") input.focus();
+    }
+  }
+
+  async function handleResponse(response) {
+    if (response.status === 401 || response.status === 403) return addAssistant({ text: ui.SignedOut, kind: "error" });
+    if (response.status === 429) return addAssistant({ text: ui.TooMany, kind: "error", retry: true });
+    let data = null;
+    try { data = await response.json(); } catch { /* not JSON */ }
+    if (!data || (!response.ok && response.status !== 409)) return addAssistant({ text: ui.ServerError, kind: "error", retry: response.status >= 500 });
+
+    if (conversationId && data.conversationId !== conversationId && userMessages > 1) addNote(ui.Expired);
+    conversationId = data.conversationId;
+    store.set(KEY_CONVERSATION, conversationId);
+
+    const failed = ["Unavailable", "Timeout", "Error", "Busy", "QuotaClosed", "Rejected"].includes(data.status);
+    const canRetry = ["Unavailable", "Timeout", "Error", "Busy"].includes(data.status);
+    if (data.status === "Cancelled") return addNote(ui.Cancelled);
+    addAssistant({ text: data.text, citations: data.citations, links: data.links, kind: failed ? "error" : "ok", retry: canRetry });
+  }
+
+  /** "New conversation": forget the server copy, clear the screen, start again from the greeting. */
+  function newConversation() {
+    pending?.abort();
+    if (conversationId) {
+      fetch(`/ai/chat/conversations/${encodeURIComponent(conversationId)}/delete`, {
+        method: "POST", credentials: "same-origin", headers: { "RequestVerificationToken": token, "X-Requested-With": "XMLHttpRequest" }
+      }).catch(() => { /* the server forgets it after a while anyway */ });
+    }
+    conversationId = null;
+    store.set(KEY_CONVERSATION, null);
+    showGreeting();
+    input.value = "";
+    autosize();
+    refreshSendButton();
+    input.focus();
+  }
+  root.querySelector('[data-oc="new"]').addEventListener("click", newConversation);
+
+  /** After a page change: ask the server for the person's own conversation. If it is gone or not theirs, start fresh. */
+  async function restoreConversation() {
+    showGreeting();
+    if (!conversationId) return;
+    try {
+      const response = await fetch(`/ai/chat/conversations/${encodeURIComponent(conversationId)}`, {
+        credentials: "same-origin", headers: { "X-Requested-With": "XMLHttpRequest" }
+      });
+      if (!response.ok) { conversationId = null; store.set(KEY_CONVERSATION, null); return; }
+      const data = await response.json();
+      for (const turn of data.turns) {
+        if (turn.fromUser) { addUser(turn.text); userMessages += 1; }
+        else addAssistant({ text: turn.text, citations: turn.citations, links: turn.links, kind: ["Answered", "NoSources"].includes(turn.status) ? "ok" : "error" });
+      }
+      if (userMessages > 0) suggestions.hidden = true;
+    } catch { /* offline: the greeting is enough */ }
+  }
+
+  // Citation markers in an answer jump to the matching source entry.
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest(".oc-marker");
+    if (!button) return;
+    const message = button.closest(".oc-msg");
+    const target = message?.querySelector(`.oc-cite[data-marker="${button.dataset.marker}"]`);
+    const details = message?.querySelector(".oc-cites");
+    if (!target || !details) return;
+    details.open = true;
+    target.classList.add("flash");
+    target.scrollIntoView({ block: "nearest" });
+    setTimeout(() => target.classList.remove("flash"), 1400);
+  });
+
+  /* ---------- start ---------- */
+  restoreConversation();
+  const saved = store.get(KEY_STATE);
+  setState(saved === "open" || saved === "minimized" ? saved : "closed", { focus: false });
+  refreshSendButton();
+})();

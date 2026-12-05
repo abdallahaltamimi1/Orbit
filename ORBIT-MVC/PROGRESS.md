@@ -197,3 +197,12 @@ boundaries (school, role, classification, approved version) are enforced in code
 * Validated active-school context for managers (and members) of several schools.
 * Localization of engine processing messages (they are English only).
 * Stronger document-processing isolation (a separate process or sandbox) before production deployment.
+
+### Step 5.2.5 Floating AI chatbot (branch `phase5.2.5-floating-chatbot`, from `c334f3b`)
+
+One shared, Messenger-style assistant for Student, Teacher, School Admin and ORBIT Admin, mounted by the shared layout and rendered
+only while the master switch and the Chatbot feature switch are on; every message still passes the closed quota policy. Reuses the
+shared engine (new Chat task, bounded history, global-only reads for the ORBIT admin, one edition per answer). Conversations are
+in-memory, owned per user/role/school, bounded and forgotten (see docs/AI-INTEGRATION-5.2.md). Page suggestions come only from
+the person's own sidebar routes. No migration. Verified on isolated catalogs with a scripted model (allow-all quota + scripted model
+exist only in the AreaMigrationTest environment).
