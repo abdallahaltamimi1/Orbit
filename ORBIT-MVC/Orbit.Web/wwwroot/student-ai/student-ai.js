@@ -14,11 +14,19 @@
     });
   }
 
+  document.querySelector('#sa-start-form')?.addEventListener('submit', event => {
+    if (document.querySelector('#sa-node-id')?.value) return;
+    event.preventDefault();
+    dialog?.showModal();
+    dialog?.querySelector('[data-sa-node]')?.focus();
+  });
+
   const page = document.querySelector('.sa-page');
-  const aiAction = /\/(explain|follow-up|practice|simpler|complete)$/;
+  const aiAction = /\/(start|explain|follow-up|practice|simpler|complete)$/;
   document.querySelectorAll('form[action^="/student/ai-learning/"]').forEach(form => {
     if (!aiAction.test(form.action)) return;
     form.addEventListener('submit', event => {
+      if (event.defaultPrevented) return;
       if (form.dataset.submitting) { event.preventDefault(); return; }
       event.preventDefault();
       form.dataset.submitting = 'true';

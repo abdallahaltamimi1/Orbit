@@ -290,6 +290,11 @@
   <data name="Student.Home.Recent" xml:space="preserve"><value>Recent lessons</value></data>
   <data name="Student.Home.Browse" xml:space="preserve"><value>Browse the curriculum</value></data>
   <data name="Student.Home.SearchHint" xml:space="preserve"><value>Searches the lessons in the curriculum.</value></data>
+  <data name="Student.Home.AiHint" xml:space="preserve"><value>Choose your curriculum edition and subject on the next page to start AI Learning.</value></data>
+  <data name="Student.Home.AiOpening" xml:space="preserve"><value>Opening AI Learning…</value></data>
+  <data name="Student.Home.AiCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Student.Home.AiCancelled" xml:space="preserve"><value>Opening cancelled. You can try again.</value></data>
+  <data name="Student.Home.AiOpenError" xml:space="preserve"><value>AI Learning could not open. Please try again.</value></data>
   <data name="Student.Home.Xp" xml:space="preserve"><value>{0} XP</value></data>
   <data name="Student.Home.Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
   <data name="Student.Home.AtSchool" xml:space="preserve"><value>At school</value></data>

@@ -17,6 +17,7 @@
   <data name="NewSession" xml:space="preserve"><value>جلسة تعلّم جديدة</value></data>
   <data name="Explorer" xml:space="preserve"><value>مستكشف المنهج</value></data>
   <data name="ExplorerHint" xml:space="preserve"><value>اختر مادة أو وحدة أو درسًا من شجرة المنهج الفعلية.</value></data>
+  <data name="NoCurriculum" xml:space="preserve"><value>لا تتوفر لهذا الحساب طبعة منهج ومادة نشطتان بعد. اطلب من مسؤول أوربت التحقق من المنهاج أو صفك المدرسي.</value></data>
   <data name="Selected" xml:space="preserve"><value>المنهج المختار</value></data>
   <data name="Choose" xml:space="preserve"><value>اختيار</value></data>
   <data name="Close" xml:space="preserve"><value>إغلاق</value></data>

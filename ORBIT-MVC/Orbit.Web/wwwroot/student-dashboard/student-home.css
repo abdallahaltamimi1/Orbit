@@ -154,6 +154,11 @@
   white-space: nowrap;
 }
 
+#student-search-cancel[hidden],
+#student-search-status[hidden] {
+  display: none;
+}
+
 @media (max-width: 780px) {
   .sh-hero h1 {
     font-size: var(--ds-fs-2xl);

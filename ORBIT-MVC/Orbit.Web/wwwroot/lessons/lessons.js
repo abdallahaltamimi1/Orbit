@@ -398,6 +398,11 @@ function catalog() {
       start.topic.focus();
       return;
     }
+    if (window.OrbitStudentAiEnabled) {
+      state("Launch", t("Opening AI Learning…", "نفتح التعلّم بالذكاء الاصطناعي…"));
+      location.assign(`/student/ai-learning?topic=${encodeURIComponent(v.topic)}`);
+      return;
+    }
     const token = version,
       q = normal(v.topic),
       match =
@@ -429,8 +434,8 @@ function catalog() {
           count
             ? t("Matching lessons are shown below.", "الدروس المطابقة ظاهرة بالأسفل.")
             : t(
-                "No matching lesson is available. Try another topic. Generating a new explanation needs the AI connection.",
-                "لا يوجد درس مطابق متاح. جرّب موضوعًا آخر. إنشاء شرح جديد يحتاج ربط الذكاء الاصطناعي.",
+                "No matching lesson is available. Try another topic or use AI Learning when it is enabled.",
+                "لا يوجد درس مطابق متاح. جرّب موضوعًا آخر أو استخدم التعلّم بالذكاء الاصطناعي عندما يتاح.",
               ),
         );
         return;

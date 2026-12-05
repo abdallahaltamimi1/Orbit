@@ -6,6 +6,8 @@
 }
 @section Head {
 
+    <script>window.OrbitStudentAiEnabled = @(ViewData["StudentAiEnabled"] is true ? "true" : "false");</script>
+
     <script src="../shared/account-access.js"></script>
     <link rel="stylesheet" href="../shared/tokens.css" />
     <link rel="stylesheet" href="../shared/title-orbit.css" />
@@ -40,8 +42,7 @@
     <link rel="stylesheet" href="../shared/cinematic.css" />
     <link rel="stylesheet" href="../shared/role-themes.css" />
     <script src="../shared/cinematic.js" defer></script>
-  
+
 }
 
     <div id="orbit-page" class="orbit-content" data-orbit-page="lessons"><div id="app"></div></div>
-  

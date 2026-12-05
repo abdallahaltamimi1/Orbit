@@ -1,5 +1,5 @@
 .student-ai { color: var(--ds-ink); }
-.sa-page { width: min(100%, 1080px); margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem); display: grid; gap: 1.25rem; }
+.sa-page { box-sizing: border-box; width: min(100%, 1080px); margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem); display: grid; gap: 1.25rem; }
 .sa-hero { text-align: center; padding: 2.5rem 1rem 1.25rem; }
 .sa-hero h1 { font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.18; margin: .5rem 0; letter-spacing: -.025em; }
 .sa-hero p { color: var(--ds-muted); margin: .5rem auto; max-width: 42rem; }
@@ -11,7 +11,7 @@
 .sa-start form, .sa-stage-card form { display: grid; gap: .9rem; }
 .sa-start label, .sa-followup label, .sa-practice-item label { font-weight: 650; }
 .sa-composer { display: flex; gap: .65rem; align-items: stretch; }
-.sa-composer textarea, .sa-composer input, .sa-input { flex: 1; min-width: 0; width: 100%; border: 1px solid var(--ds-border-strong); background: var(--ds-surface); color: var(--ds-ink); border-radius: .9rem; padding: .75rem 1rem; font: inherit; }
+.sa-composer textarea, .sa-composer input, .sa-input { box-sizing: border-box; flex: 1; min-width: 0; width: 100%; border: 1px solid var(--ds-border-strong); background: var(--ds-surface); color: var(--ds-ink); border-radius: .9rem; padding: .75rem 1rem; font: inherit; }
 .sa-composer textarea:focus-visible, .sa-composer input:focus-visible, .sa-input:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
 .sa-mode { display: flex; flex-wrap: wrap; gap: .5rem; }
 .sa-mode-option { position: relative; }

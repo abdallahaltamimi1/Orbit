@@ -7,6 +7,7 @@ using Orbit.Web.Ai;
 using Orbit.Web.Ai.Admin;
 using Orbit.Web.Ai.StudentLearning;
 using Orbit.Web.Models;
+using Orbit.Web.Data;
 
 namespace Orbit.Web.Controllers;
 
@@ -19,13 +20,16 @@ public sealed class StudentAiLearningController(AiFeatureService features, IAiPr
     StudentAiLearningService learning, AiCurriculumService curriculum) : Controller
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(string? topic, CancellationToken ct)
     {
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
         var tree = await curriculum.ListAsync(ct);
+        var grade = await learning.SchoolGradeAsync(who, ct);
+        var requestedTopic = topic?.Trim();
+        if (requestedTopic?.Length > 150) requestedTopic = requestedTopic[..150];
         return View(new StudentAiHomePage(tree, await learning.HistoryAsync(who, ct),
-            await learning.SchoolGradeAsync(who, ct), TempData["StudentAiStatus"] as string));
+            grade, TempData["StudentAiStatus"] as string, SelectableNodes(tree, grade), requestedTopic));
     }
 
     [HttpGet("{id:guid}")]
@@ -96,5 +100,29 @@ public sealed class StudentAiLearningController(AiFeatureService features, IAiPr
         if (!await features.IsEnabledAsync(AiFeature.StudentLearning, ct)) return null;
         var who = await principals.ResolveAsync(User, ct);
         return who.Role == AiRole.Student ? who : null;
+    }
+
+    private static HashSet<Guid> SelectableNodes(IReadOnlyList<CurriculumRow> tree, string? verifiedGrade)
+    {
+        var nodes = tree.ToDictionary(row => row.Node.Id, row => row.Node);
+        var selectable = new HashSet<Guid>();
+        foreach (var row in tree.Where(row => row.Node.Kind is "Subject" or "Unit" or "Lesson"))
+        {
+            var node = row.Node;
+            var valid = true;
+            var hasEdition = false;
+            var gradeMatches = false;
+            while (true)
+            {
+                if (!node.IsActive) { valid = false; break; }
+                if (node.Kind == "Edition") hasEdition = true;
+                if (node.Kind == "Grade" && (verifiedGrade is null || node.Code == verifiedGrade)) gradeMatches = true;
+                if (node.ParentId is null) break;
+                if (!nodes.TryGetValue(node.ParentId.Value, out var parent)) { valid = false; break; }
+                node = parent;
+            }
+            if (valid && hasEdition && gradeMatches) selectable.Add(row.Node.Id);
+        }
+        return selectable;
     }
 }

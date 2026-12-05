@@ -14,6 +14,7 @@
     var recent = lessons.Where(lesson => lesson.LastActivity is not null)
         .OrderByDescending(lesson => lesson.LastActivity).Take(3).ToList();
     var nextMeeting = Model.Meetings.FirstOrDefault();
+    var aiLearningEnabled = ViewData["AiLearningEnabled"] is true;
 }
 @section Head {
     <meta charset="utf-8" />
@@ -31,17 +32,22 @@
             <img class="sh-mascot" src="assets/orbit-robot.png" width="64" height="64" alt="" fetchpriority="high" />
             <h1 id="hero-title">@L["Student.Dashboard.SearchHeading"]</h1>
             <p class="sh-sub">@L["Student.Dashboard.Welcome"] <bdi>@Model.DisplayName</bdi>@if (enrolled && Model.Enrollments[0].Grade is { } grade) { <text> · <bdi>@grade</bdi></text> }</p>
-            @* Curriculum search: sends the typed text to the lesson library, which filters real lessons. No AI is involved. *@
-            <form id="student-search-form" class="sh-form" role="search" action="/lessons/lessons.html" method="get">
+            @* AI learning resolves the curriculum edition after the student chooses a subject; the lesson library remains available while AI is off. *@
+            <form id="student-search-form" class="sh-form" role="search" action="@(aiLearningEnabled ? "/student/ai-learning" : "/lessons/lessons.html")" method="get" data-ai-entry="@(aiLearningEnabled ? "true" : "false")" data-ai-loading="@L["Student.Home.AiOpening"]" data-ai-cancelled="@L["Student.Home.AiCancelled"]" data-ai-error="@L["Student.Home.AiOpenError"]">
                 <div class="o-composer">
                     <label class="o-sr-only" for="student-search">@L["Student.Dashboard.SearchLabel"]</label>
-                    <textarea id="student-search" name="search" rows="1" maxlength="150" autocomplete="off" placeholder="@L["Student.Dashboard.SearchPlaceholder"]…"></textarea>
+                    <textarea id="student-search" name="@(aiLearningEnabled ? "topic" : "search")" rows="1" maxlength="150" autocomplete="off" placeholder="@L["Student.Dashboard.SearchPlaceholder"]…"></textarea>
                     <button class="o-btn icon" type="submit" aria-label="@L["Common.Search"]"><svg class="o-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></button>
                 </div>
-                <p class="sh-hint">@L["Student.Home.SearchHint"]</p>
+                <p class="sh-hint">@L[aiLearningEnabled ? "Student.Home.AiHint" : "Student.Home.SearchHint"]</p>
+                @if (aiLearningEnabled)
+                {
+                    <p id="student-search-status" class="sh-hint" role="status" hidden></p>
+                    <button id="student-search-cancel" class="o-btn soft sm" type="button" hidden>@L["Student.Home.AiCancel"]</button>
+                }
             </form>
             <nav class="sh-shortcuts" aria-label="@L["Student.Home.Shortcuts"]">
-                @if (ViewData["AiLearningEnabled"] is true)
+                @if (aiLearningEnabled)
                 { <a class="o-chip" href="/student/ai-learning">@L["Student.AiLearning"]</a> }
                 <a class="o-chip" href="/lab/lab.html">@L["Student.Dashboard.TileLabs"]</a>
                 <a class="o-chip" href="/channels/channels.html">@L["Nav.MyChannels"]</a>

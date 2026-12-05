@@ -5,7 +5,8 @@ using Orbit.Web.Data;
 namespace Orbit.Web.Models;
 
 public sealed record StudentAiHomePage(IReadOnlyList<CurriculumRow> Curriculum,
-    IReadOnlyList<AiLearningSession> History, string? VerifiedGrade, string? Status);
+    IReadOnlyList<AiLearningSession> History, string? VerifiedGrade, string? Status,
+    IReadOnlySet<Guid> SelectableNodeIds, string? RequestedTopic = null);
 
 /// <summary>Razor receives question prompts and options, never the stored answer keys.</summary>
 public sealed record StudentAiQuestionPage(int Number, string Kind, string Prompt, IReadOnlyList<string> Options,

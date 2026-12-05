@@ -17,6 +17,7 @@
   <data name="NewSession" xml:space="preserve"><value>New Learning Session</value></data>
   <data name="Explorer" xml:space="preserve"><value>Curriculum Explorer</value></data>
   <data name="ExplorerHint" xml:space="preserve"><value>Select a subject, unit or lesson from the real curriculum tree.</value></data>
+  <data name="NoCurriculum" xml:space="preserve"><value>No active curriculum edition and subject are available for this account yet. Ask an ORBIT administrator to check the curriculum or your school grade.</value></data>
   <data name="Selected" xml:space="preserve"><value>Selected curriculum</value></data>
   <data name="Choose" xml:space="preserve"><value>Choose</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>

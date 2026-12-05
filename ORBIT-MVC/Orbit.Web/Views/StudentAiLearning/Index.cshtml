@@ -9,6 +9,7 @@
     ViewData["Shell"] = "full";
     ViewData["BodyAttributes"] = " class=\"ds-canvas student-ai\"";
     var recent = Model.History.FirstOrDefault(x => x.CompletedAt is null);
+    var hasCurriculumChoice = Model.SelectableNodeIds.Count > 0;
 }
 @section Head {
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -16,7 +17,7 @@
     <link rel="stylesheet" href="/student-ai/student-ai.css" />
     <script src="/student-ai/student-ai.js" defer></script>
 }
-<main id="main-content" class="sa-page">
+<main id="main-content" class="sa-page" data-sa-working="@L["Working"]" data-sa-cancel="@L["CancelRequest"]">
     <header class="sa-hero o-canvas-text">
         <span class="sa-eyebrow">✦ ORBIT AI</span>
         <h1>@L["Welcome"]</h1>
@@ -29,6 +30,8 @@
 
     @if (Model.Status is { } status && status != "Ok")
     { <div class="sa-alert" role="alert">@L[$"Status.{status}"]</div> }
+    @if (!hasCurriculumChoice)
+    { <div class="sa-alert" role="alert">@L["NoCurriculum"]</div> }
 
     <section class="sa-start o-card" aria-labelledby="sa-new">
         <div class="sa-card-heading"><span class="sa-orbit">✦</span><h2 id="sa-new">@L["NewSession"]</h2></div>
@@ -36,8 +39,8 @@
             @Html.AntiForgeryToken()
             <label for="sa-topic">@L["Topic"]</label>
             <div class="sa-composer">
-                <textarea id="sa-topic" name="topic" maxlength="200" rows="2" placeholder="@L["TopicHint"]"></textarea>
-                <button class="o-btn ai" type="submit">@L["NewSession"]</button>
+                <textarea id="sa-topic" name="topic" maxlength="200" rows="2" placeholder="@L["TopicHint"]">@Model.RequestedTopic</textarea>
+                <button class="o-btn ai" type="submit" disabled="@(!hasCurriculumChoice)">@L["NewSession"]</button>
             </div>
             <div class="sa-mode" role="group" aria-label="@L["Mode"]">
                 @foreach (var mode in new[] { "Smart", "FromScratch", "QuickReview", "Examples" })
@@ -46,7 +49,7 @@
                 }
             </div>
             <input type="hidden" name="nodeId" id="sa-node-id" required />
-            <button type="button" class="o-btn secondary sa-explorer-button" data-sa-open>@L["Explorer"]</button>
+            <button type="button" class="o-btn secondary sa-explorer-button" data-sa-open disabled="@(!hasCurriculumChoice)">@L["Explorer"]</button>
             <span id="sa-selected" class="sa-selected" aria-live="polite">@L["ExplorerHint"]</span>
         </form>
     </section>
@@ -97,7 +100,7 @@
         {
             <div class="sa-tree-row" role="listitem" style="--level:@row.Depth">
                 <span><bdi>@(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? row.Node.NameAr : row.Node.NameEn)</bdi></span>
-                @if (row.Node.Kind is "Subject" or "Unit" or "Lesson")
+                @if (Model.SelectableNodeIds.Contains(row.Node.Id))
                 { <button type="button" class="o-btn soft sm" data-sa-node="@row.Node.Id" data-sa-label="@(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? row.PathAr : row.PathEn)">@L["Choose"]</button> }
             </div>
         }

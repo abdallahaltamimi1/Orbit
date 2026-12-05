@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using Orbit.Web.Ai.Admin;
 
 namespace Orbit.Web.Controllers;
 
@@ -27,7 +28,12 @@ public sealed class PublicController : Controller
     public IActionResult PlansAlias() => LocalRedirect("/pricing/pricing.html" + Request.QueryString);
 
     [HttpGet("/lessons/lessons.html")]
-    public IActionResult Lessons() => View();
+    public async Task<IActionResult> Lessons([FromServices] AiFeatureService features, CancellationToken ct)
+    {
+        ViewData["StudentAiEnabled"] = User.IsInRole("Student") &&
+            await features.IsEnabledAsync(AiFeature.StudentLearning, ct);
+        return View();
+    }
 
     [HttpGet("/lessons")]
     public IActionResult LessonsAlias() => LocalRedirect("/lessons/lessons.html" + Request.QueryString);

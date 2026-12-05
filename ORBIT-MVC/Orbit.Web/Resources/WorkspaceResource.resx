@@ -290,6 +290,11 @@
   <data name="Student.Home.Recent" xml:space="preserve"><value>دروس حديثة</value></data>
   <data name="Student.Home.Browse" xml:space="preserve"><value>تصفّح المنهاج</value></data>
   <data name="Student.Home.SearchHint" xml:space="preserve"><value>يبحث في دروس المنهاج.</value></data>
+  <data name="Student.Home.AiHint" xml:space="preserve"><value>اختر طبعة المنهاج والمادة في الصفحة التالية لبدء التعلّم بالذكاء الاصطناعي.</value></data>
+  <data name="Student.Home.AiOpening" xml:space="preserve"><value>نفتح التعلّم بالذكاء الاصطناعي…</value></data>
+  <data name="Student.Home.AiCancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Student.Home.AiCancelled" xml:space="preserve"><value>أُلغي فتح الصفحة. يمكنك المحاولة مجددًا.</value></data>
+  <data name="Student.Home.AiOpenError" xml:space="preserve"><value>تعذر فتح التعلّم بالذكاء الاصطناعي. حاول مجددًا.</value></data>
   <data name="Student.Home.Xp" xml:space="preserve"><value>{0} نقطة خبرة</value></data>
   <data name="Student.Home.Shortcuts" xml:space="preserve"><value>اختصارات</value></data>
   <data name="Student.Home.AtSchool" xml:space="preserve"><value>في المدرسة</value></data>
