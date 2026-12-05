@@ -38,12 +38,12 @@ static async Task SchemaChecksAsync(TestWorld world)
     await using var scope = world.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
     var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
-    Verify.That(applied.Last().EndsWith("_Phase523AdminAiManagement"), $"the whole chain applied ({applied.Count} migrations) and the admin AI migration is the newest");
+    Verify.That(applied.Last().EndsWith("_Phase523CurriculumAndOriginals"), $"the whole chain applied ({applied.Count} migrations) and the remediation migration is the newest");
     var tables = await db.Database.SqlQueryRaw<string>(
         "SELECT TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'ai' ORDER BY TABLE_NAME").ToListAsync();
     Verify.That(tables.SequenceEqual(["AdminAudit", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
-            "KnowledgeSources", "QuotaRules", "SourceVersions", "StoreRevision", "UsageLog"]),
-        "the 'ai' schema contains exactly the ten AI tables");
+            "KnowledgeSources", "OriginalDocuments", "QuotaRules", "SourceVersions", "StoreRevision", "UsageLog"]),
+        "the 'ai' schema contains exactly the eleven AI tables");
     Verify.That(await db.Database.SqlQueryRaw<int>("SELECT CAST(Revision AS int) AS [Value] FROM ai.StoreRevision").SingleAsync() == 0,
         "the revision row is seeded by the migration");
     Verify.That(await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM ai.FeatureSwitches WHERE IsEnabled = 0").SingleAsync() == 4,
@@ -58,11 +58,33 @@ static async Task SchemaChecksAsync(TestWorld world)
         VALUES ('old-book', 'Old', 'Physics', '9', 'ar', 'Curriculum', 'Authorized', 'old licence', 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET());
         INSERT ai.SourceVersions (SourceId, Number, ContentHash, IngestedAt, IsActive, PageCount)
         VALUES ('old-book', 1, 'h', SYSDATETIMEOFFSET(), 1, 1);
+        INSERT ai.KnowledgeSources (Id, Title, Subject, GradeLevel, Language, Scope, [Authorization], LicenseNote, IsRetired, CreatedAt, UpdatedAt)
+        VALUES ('unverified-book', 'Unverified', 'Physics', '9', 'ar', 'Curriculum', 'Unverified', NULL, 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()),
+               ('revoked-book', 'Revoked', 'Physics', '9', 'ar', 'Curriculum', 'Unverified', 'old licence', 0, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET());
+        INSERT ai.SourceVersions (SourceId, Number, ContentHash, IngestedAt, IsActive, PageCount)
+        VALUES ('unverified-book', 1, 'h', SYSDATETIMEOFFSET(), 1, 1),
+               ('revoked-book', 1, 'h', SYSDATETIMEOFFSET(), 1, 1),
+               ('old-book', 2, 'h2', SYSDATETIMEOFFSET(), 0, 1);
+        """);
+    // Build an old-style Grade > Subject tree before the new curriculum hierarchy arrives.
+    var adminMigration = applied.Single(name => name.EndsWith("_Phase523AdminAiManagement"));
+    await migrator.MigrateAsync(adminMigration);
+    await db.Database.ExecuteSqlRawAsync("""
+        INSERT ai.CurriculumNodes (Id,ParentId,Kind,Code,NameAr,NameEn,SortOrder,IsActive,CreatedAt,UpdatedAt)
+        VALUES ('8A606DD8-DFE1-47B7-80BB-D36D4684CE11',NULL,'Grade','9',N'التاسع','Grade 9',0,1,SYSDATETIMEOFFSET(),SYSDATETIMEOFFSET()),
+               ('8A606DD8-DFE1-47B7-80BB-D36D4684CE12','8A606DD8-DFE1-47B7-80BB-D36D4684CE11','Subject','Physics',N'الفيزياء','Physics',0,1,SYSDATETIMEOFFSET(),SYSDATETIMEOFFSET());
+        UPDATE ai.KnowledgeSources SET CurriculumNodeId = '8A606DD8-DFE1-47B7-80BB-D36D4684CE12' WHERE Id = 'old-book';
         """);
     await migrator.MigrateAsync();
+    var legacyEdition = await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM ai.KnowledgeSources WHERE Id='old-book' AND CurriculumEditionId='8A606DD8-DFE1-47B7-80BB-D36D4684CE03'").SingleAsync();
+    Verify.That(legacyEdition == 1, "existing grade trees and linked sources move under an unassigned legacy edition without losing identity");
     var upgraded = await db.Database.SqlQueryRaw<string>(
-        "SELECT ApprovalStatus + '/' + CAST(IsActive AS varchar(1)) AS [Value] FROM ai.SourceVersions WHERE SourceId = 'old-book'").SingleAsync();
+        "SELECT ApprovalStatus + '/' + CAST(IsActive AS varchar(1)) AS [Value] FROM ai.SourceVersions WHERE SourceId = 'old-book' AND Number = 1").SingleAsync();
     Verify.That(upgraded == "Approved/1", "upgrading from 5.2.2 keeps an existing active version served (back-filled as Approved)");
+    var pending = await db.Database.SqlQueryRaw<string>(
+        "SELECT SourceId + '/' + CAST(Number AS varchar(2)) + '/' + ApprovalStatus + '/' + CAST(IsActive AS varchar(1)) AS [Value] FROM ai.SourceVersions WHERE ApprovalStatus = 'Pending' ORDER BY SourceId, Number").ToListAsync();
+    Verify.That(pending.SequenceEqual(["old-book/2/Pending/0", "revoked-book/1/Pending/0", "unverified-book/1/Pending/0"]),
+        "revoked, unverified and inactive historical versions remain pending and inactive");
     await db.Database.ExecuteSqlRawAsync("DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;");
     Verify.That(await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM ai.FeatureSwitches").SingleAsync() == 4,
         "the feature switch rows are still there after the down/up round trip");

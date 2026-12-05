@@ -9,7 +9,7 @@
     ViewData["Title"] = source.Title;
     var hasActive = Model.Details.Versions.Any(v => v.IsActive);
 }
-@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><link rel="stylesheet" href="/admin/ai-source-details.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
 <div class="o-pagehead o-canvas-text">
     <div>
@@ -24,7 +24,7 @@
     </div>
 </div>
 
-<section class="o-card" aria-labelledby="meta-h">
+<section class="o-card ai-source-details" aria-labelledby="meta-h">
     <div class="o-card-h"><h2 id="meta-h">@L["Details.Info"]</h2></div>
     <dl class="o-def">
         <dt>@L["Sources.Curriculum"]</dt><dd><bdi>@Model.Details.CurriculumPath</bdi></dd>
@@ -42,7 +42,7 @@
     @if (!authorized) { <p class="o-muted o-small o-top">@L["Details.NotServed"]</p> }
 </section>
 
-<section class="o-card" aria-labelledby="versions-h">
+<section class="o-card ai-source-versions" aria-labelledby="versions-h">
     <div class="o-card-h"><h2 id="versions-h">@L["Details.Versions"]</h2></div>
     @if (Model.Details.Versions.Count == 0)
     {
@@ -59,12 +59,16 @@
                     {
                         var tone = version.ApprovalStatus switch { "Approved" => "success", "Rejected" => "danger", _ => "warning" };
                         <tr>
-                            <td class="o-num">v@(version.Number)@if (version.IsActive) { <span class="o-badge success"> @L["Details.Active"]</span> }</td>
-                            <td><span class="o-badge dot @tone">@L[$"Version.{version.ApprovalStatus}"]</span></td>
-                            <td class="o-num">@version.PageCount</td>
-                            <td class="o-num o-nowrap"><time datetime="@version.IngestedAt.UtcDateTime.ToString("O")">@version.IngestedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time></td>
-                            <td dir="auto"><bdi>@version.ReviewNote</bdi></td>
+                            <td data-label="@L["Details.Version"]" class="o-num">v@(version.Number)@if (version.IsActive) { <span class="o-badge success"> @L["Details.Active"]</span> }</td>
+                            <td data-label="@L["Details.Status"]"><span class="o-badge dot @tone">@L[$"Version.{version.ApprovalStatus}"]</span></td>
+                            <td data-label="@L["Details.Pages"]" class="o-num">@version.PageCount</td>
+                            <td data-label="@L["Details.Uploaded"]" class="o-num"><time datetime="@version.IngestedAt.UtcDateTime.ToString("O")">@version.IngestedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time></td>
+                            <td data-label="@L["Details.Review"]" dir="auto"><bdi>@version.ReviewNote</bdi></td>
                             <td class="actions"><span class="o-rowactions">
+                                @if (Model.Details.OriginalVersions.Contains(version.Number))
+                                {
+                                    <a class="o-btn soft sm" href="/admin/ai/sources/@id/versions/@version.Number/original">@L["Details.Original"]</a>
+                                }
                                 @if (version.ApprovalStatus == "Pending")
                                 {
                                     <button class="o-btn soft sm" type="button" data-o-open="#version-approve" data-o-set-number="@version.Number">@L["Details.Approve"]</button>

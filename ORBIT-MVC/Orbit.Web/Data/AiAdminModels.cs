@@ -6,12 +6,12 @@ namespace Orbit.Web.Data;
 // Phase 5.2.3 - tables behind the Admin AI Management pages. Same "ai" schema as the knowledge store (AiStorageModels).
 // ------------------------------------------------------------------------------------------------------------------
 
-/// <summary>One node of the global curriculum tree: Grade > Subject > Unit > Lesson.</summary>
+/// <summary>One node in Country > Curriculum > Edition > Grade > Subject > Unit > Lesson.</summary>
 public sealed class AiCurriculumNode
 {
     public Guid Id { get; set; }
     public Guid? ParentId { get; set; }
-    /// <summary>Grade, Subject, Unit or Lesson.</summary>
+    /// <summary>Country, Curriculum, Edition, Grade, Subject, Unit or Lesson.</summary>
     public string Kind { get; set; } = "";
     /// <summary>Short ASCII code. For Grade and Subject nodes it is the value the AI engine filters by (for example "9" or "Physics").</summary>
     public string Code { get; set; } = "";
@@ -43,6 +43,18 @@ public sealed class AiIngestionJob
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? StartedAt { get; set; }
     public DateTimeOffset? FinishedAt { get; set; }
+}
+
+/// <summary>Private original file for one source version. The file name is derived only from Id.</summary>
+public sealed class AiOriginalDocument
+{
+    public Guid Id { get; set; }
+    public string SourceId { get; set; } = "";
+    public int VersionNumber { get; set; }
+    public string Sha256 { get; set; } = "";
+    public long ByteLength { get; set; }
+    public string FileExtension { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; }
 }
 
 /// <summary>The admin's on/off switch for one AI feature. Everything starts switched off.</summary>
@@ -95,9 +107,9 @@ internal static class AiAdminConfiguration
         {
             row.ToTable("CurriculumNodes", Schema, table =>
             {
-                table.HasCheckConstraint("CK_CurriculumNodes_Kind", "[Kind] IN ('Grade', 'Subject', 'Unit', 'Lesson')");
-                // Only grades are roots; everything else hangs below another node. (Which kind may hang below which is checked by the service.)
-                table.HasCheckConstraint("CK_CurriculumNodes_Parent", "([Kind] = 'Grade' AND [ParentId] IS NULL) OR ([Kind] <> 'Grade' AND [ParentId] IS NOT NULL)");
+                table.HasCheckConstraint("CK_CurriculumNodes_Kind", "[Kind] IN ('Country', 'Curriculum', 'Edition', 'Grade', 'Subject', 'Unit', 'Lesson')");
+                // Countries are roots; the service checks the exact parent kind for each child.
+                table.HasCheckConstraint("CK_CurriculumNodes_Parent", "([Kind] = 'Country' AND [ParentId] IS NULL) OR ([Kind] <> 'Country' AND [ParentId] IS NOT NULL)");
                 table.HasCheckConstraint("CK_CurriculumNodes_Code_Nonblank", "LEN(LTRIM(RTRIM([Code]))) > 0");
                 table.HasCheckConstraint("CK_CurriculumNodes_Names_Nonblank", "LEN(LTRIM(RTRIM([NameAr]))) > 0 AND LEN(LTRIM(RTRIM([NameEn]))) > 0");
             });
@@ -134,6 +146,23 @@ internal static class AiAdminConfiguration
             row.Property(x => x.FinishedAt).HasColumnType("datetimeoffset(3)");
             row.HasOne<AiKnowledgeSource>().WithMany().HasForeignKey(x => x.SourceId).OnDelete(DeleteBehavior.NoAction);
             row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.RequestedByUserId).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<AiOriginalDocument>(row =>
+        {
+            row.ToTable("OriginalDocuments", Schema, table =>
+            {
+                table.HasCheckConstraint("CK_OriginalDocuments_Length", "[ByteLength] > 0");
+                table.HasCheckConstraint("CK_OriginalDocuments_Extension", "[FileExtension] IN ('.pdf', '.txt')");
+            });
+            row.HasKey(x => x.Id);
+            row.HasIndex(x => new { x.SourceId, x.VersionNumber }).IsUnique();
+            row.Property(x => x.SourceId).HasMaxLength(64).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.Sha256).HasMaxLength(64).IsUnicode(false);
+            row.Property(x => x.FileExtension).HasMaxLength(4).IsUnicode(false);
+            row.Property(x => x.CreatedAt).HasColumnType("datetimeoffset(3)");
+            row.HasOne<AiSourceVersion>().WithOne().HasForeignKey<AiOriginalDocument>(x => new { x.SourceId, x.VersionNumber })
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         builder.Entity<AiFeatureSwitch>(row =>

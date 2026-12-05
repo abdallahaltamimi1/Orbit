@@ -87,7 +87,8 @@ internal static class AdminSecurityChecks
         keys.AddRange(new[] { "Student", "Teacher", "SchoolAdmin", "PlatformAdmin" }.Select(r => $"Role.{r}"));
         keys.AddRange(new[] { "Any", "Free", "Pro" }.Select(p => $"Plan.{p}"));
         keys.AddRange(new[] { "Day", "Month" }.Select(p => $"Period.{p}"));
-        keys.AddRange(new[] { "Grade", "Subject", "Unit", "Lesson" }.SelectMany(k => new[] { $"Kind.{k}", $"Curriculum.Add{k}" }));
+        keys.AddRange(new[] { "Country", "Curriculum", "Edition", "Grade", "Subject", "Unit", "Lesson" }.SelectMany(k => new[] { $"Kind.{k}", $"Curriculum.Add{k}" }));
+        keys.Add("Details.Original");
         keys.AddRange(new[] { "Curriculum", "TeacherOnly" }.Select(s => $"Scope.{s}"));
         keys.AddRange(new[] { "Pending", "Approved", "Rejected" }.Select(s => $"Version.{s}"));
         keys.AddRange(new[] { "Queued", "Running", "Succeeded", "Failed" }.Select(s => $"Jobs.Status.{s}"));

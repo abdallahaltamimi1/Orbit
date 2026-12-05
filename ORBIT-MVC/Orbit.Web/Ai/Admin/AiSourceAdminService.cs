@@ -10,7 +10,8 @@ namespace Orbit.Web.Ai.Admin;
 public sealed record SourceInput(string Title, string Scope, Guid CurriculumNodeId, string Language, string? Publisher, string? Edition);
 
 public sealed record SourceListRow(AiKnowledgeSource Source, int? ActiveVersion, int PendingVersions, string CurriculumPath);
-public sealed record SourceDetails(AiKnowledgeSource Source, string CurriculumPath, IReadOnlyList<AiSourceVersion> Versions, IReadOnlyList<AiIngestionJob> Jobs);
+public sealed record SourceDetails(AiKnowledgeSource Source, string CurriculumPath, IReadOnlyList<AiSourceVersion> Versions,
+    IReadOnlyList<AiIngestionJob> Jobs, IReadOnlySet<int> OriginalVersions);
 
 /// <summary>
 /// Everything an administrator does with global knowledge sources: create, upload versions, edit details, authorize,
@@ -48,8 +49,10 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         if (source is null) return null;
         var versions = await db.Set<AiSourceVersion>().AsNoTracking().Where(x => x.SourceId == sourceId).OrderByDescending(x => x.Number).ToListAsync(ct);
         var jobs = await db.Set<AiIngestionJob>().AsNoTracking().Where(x => x.SourceId == sourceId).OrderByDescending(x => x.CreatedAt).Take(10).ToListAsync(ct);
+        var originalVersions = (await db.Set<AiOriginalDocument>().AsNoTracking().Where(x => x.SourceId == sourceId)
+            .Select(x => x.VersionNumber).ToListAsync(ct)).ToHashSet();
         var path = (await curriculum.ListAsync(ct)).FirstOrDefault(p => p.Node.Id == source.CurriculumNodeId)?.PathEn ?? "";
-        return new SourceDetails(source, path, versions, jobs);
+        return new SourceDetails(source, path, versions, jobs, originalVersions);
     }
 
     public Task<List<AiIngestionJob>> RecentJobsAsync(int count, CancellationToken ct) =>
@@ -62,7 +65,7 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
     {
         var problem = await CheckInputAsync(input, ct) ?? CheckFile(file) ?? await CheckCapacityAsync(ct);
         if (problem is not null) return AiAdminResult.Fail(problem);
-        var (grade, subject) = (await curriculum.ResolveSubjectAsync(input.CurriculumNodeId, ct))!.Value;
+        var (grade, subject, editionId) = (await curriculum.ResolveIdentityAsync(input.CurriculumNodeId, ct))!.Value;
 
         var now = DateTimeOffset.UtcNow;
         var source = new AiKnowledgeSource
@@ -70,7 +73,8 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
             // A random id: admins never type ids, and ids are not guessable from titles.
             Id = Guid.NewGuid().ToString("N"), Title = input.Title.Trim(), Subject = subject, GradeLevel = grade,
             Language = input.Language, Publisher = Clean(input.Publisher), Edition = Clean(input.Edition), Scope = input.Scope,
-            Authorization = "Unverified", CurriculumNodeId = input.CurriculumNodeId, CreatedAt = now, UpdatedAt = now
+            Authorization = "Unverified", CurriculumNodeId = input.CurriculumNodeId,
+            CurriculumEditionId = editionId, CreatedAt = now, UpdatedAt = now
         };
         db.Add(source);
         AiAdminAudit.Record(db, adminId, "SourceCreated", "Source", source.Id, $"{source.Title} ({source.Scope})");
@@ -122,8 +126,10 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         var source = await FindManagedAsync(adminId, sourceId, ct);
         if (source is null) return AiAdminResult.Fail("Error.NotFound");
         if (source.Scope != input.Scope) return AiAdminResult.Fail("Error.Source.ScopeFixed");
-
-        var (grade, subject) = (await curriculum.ResolveSubjectAsync(input.CurriculumNodeId, ct))!.Value;
+        var (grade, subject, editionId) = (await curriculum.ResolveIdentityAsync(input.CurriculumNodeId, ct))!.Value;
+        if (source.CurriculumEditionId != editionId &&
+            await db.Set<AiSourceVersion>().AnyAsync(version => version.SourceId == sourceId, ct))
+            return AiAdminResult.Fail("Error.Source.CurriculumFixed");
         source.Title = input.Title.Trim();
         source.Subject = subject;
         source.GradeLevel = grade;
@@ -131,6 +137,7 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         source.Publisher = Clean(input.Publisher);
         source.Edition = Clean(input.Edition);
         source.CurriculumNodeId = input.CurriculumNodeId;
+        source.CurriculumEditionId = editionId;
         source.UpdatedAt = DateTimeOffset.UtcNow;
         AiAdminAudit.Record(db, adminId, "SourceEdited", "Source", sourceId, source.Title);
         await db.SaveChangesAsync(ct);
@@ -227,6 +234,11 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         await SqlServerKnowledgeStore.BumpRevisionAsync(db, ct);
         var source = await FindManagedAsync(adminId, sourceId, ct);
         if (source is null) return AiAdminResult.Fail("Error.NotFound");
+        // Check under the same revision lock as the change. A pending or revoked version may never
+        // become readable merely because the source licence was restored.
+        if (action == "AuthorizationRestored" && !await db.Set<AiSourceVersion>().AnyAsync(version =>
+            version.SourceId == sourceId && version.IsActive && version.ApprovalStatus == "Approved" &&
+            version.ReviewedAt != null, ct)) return AiAdminResult.Fail("Error.Source.NotApproved");
         change(source);
         source.UpdatedAt = DateTimeOffset.UtcNow;
         AiAdminAudit.Record(db, adminId, action, "Source", sourceId, detail);
@@ -253,7 +265,7 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         if (!GlobalScopes.Contains(input.Scope)) return "Error.Source.Scope";
         if (!AllowedLanguages.Contains(input.Language)) return "Error.Source.Language";
         if ((input.Publisher?.Trim().Length ?? 0) > 200 || (input.Edition?.Trim().Length ?? 0) > 100) return "Error.Source.Text";
-        return await curriculum.ResolveSubjectAsync(input.CurriculumNodeId, ct) is null ? "Error.Source.Node" : null;
+        return await curriculum.ResolveIdentityAsync(input.CurriculumNodeId, ct) is null ? "Error.Source.Node" : null;
     }
 
     private string? CheckFile(UploadedFile file)

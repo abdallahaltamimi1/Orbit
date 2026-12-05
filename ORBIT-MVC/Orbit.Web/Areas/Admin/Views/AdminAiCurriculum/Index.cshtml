@@ -4,9 +4,11 @@
 @inject IStringLocalizer<SharedResource> S
 @{
     ViewData["Title"] = L["Curriculum.Title"].Value;
-    var kinds = new[] { "Grade", "Subject", "Unit", "Lesson" };
-    // The kind a child needs: a Subject goes under a Grade, a Unit under a Subject, a Lesson under a Unit.
-    string? ChildKind(string kind) => kind switch { "Grade" => "Subject", "Subject" => "Unit", "Unit" => "Lesson", _ => null };
+    string? ChildKind(string kind) => kind switch
+    {
+        "Country" => "Curriculum", "Curriculum" => "Edition", "Edition" => "Grade",
+        "Grade" => "Subject", "Subject" => "Unit", "Unit" => "Lesson", _ => null
+    };
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
@@ -16,7 +18,7 @@
         <h1>@L["Curriculum.Title"]</h1>
         <p class="o-lead">@L["Curriculum.Lead"]</p>
     </div>
-    <button class="o-btn" type="button" data-o-open="#node-add" data-o-set-kind="Grade" data-o-set-parent="" data-o-set-parentname="@L["Curriculum.Root"].Value">@OrbitIcons.Svg("plus", "sm")@L["Curriculum.AddGrade"]</button>
+    <button class="o-btn" type="button" data-o-open="#node-add" data-o-set-kind="Country" data-o-set-parent="" data-o-set-parentname="@L["Curriculum.Root"].Value">@OrbitIcons.Svg("plus", "sm")@L["Curriculum.AddCountry"]</button>
 </div>
 <partial name="_AiTabs" model="@("curriculum")" />
 

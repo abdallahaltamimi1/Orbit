@@ -59,10 +59,20 @@ namespace Orbit.Web.Data.Migrations
                 type: "uniqueidentifier",
                 nullable: true);
 
-            // Versions that exist before this migration were active (and therefore served) under the old rules, so they
-            // count as approved. The column is created nullable, back-filled, and only then made required, so it never
-            // gets a permissive default value.
-            migrationBuilder.Sql("UPDATE [ai].[SourceVersions] SET [ApprovalStatus] = 'Approved', [ReviewedAt] = [IngestedAt]");
+            // Only a version that was already active under an authorized source with a written licence note has
+            // evidence of prior authorization. All other historical versions need an explicit new review.
+            migrationBuilder.Sql("""
+                UPDATE version SET
+                    [ApprovalStatus] = CASE WHEN source.[Authorization] = 'Authorized'
+                        AND LEN(LTRIM(RTRIM(ISNULL(source.[LicenseNote], '')))) > 0
+                        AND version.[IsActive] = 1 THEN 'Approved' ELSE 'Pending' END,
+                    [ReviewedAt] = CASE WHEN source.[Authorization] = 'Authorized'
+                        AND LEN(LTRIM(RTRIM(ISNULL(source.[LicenseNote], '')))) > 0
+                        AND version.[IsActive] = 1 THEN version.[IngestedAt] ELSE NULL END
+                FROM [ai].[SourceVersions] AS version
+                JOIN [ai].[KnowledgeSources] AS source ON source.[Id] = version.[SourceId];
+                UPDATE [ai].[SourceVersions] SET [IsActive] = 0 WHERE [ApprovalStatus] = 'Pending';
+                """);
 
             migrationBuilder.AlterColumn<string>(
                 name: "ApprovalStatus",

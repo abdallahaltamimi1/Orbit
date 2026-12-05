@@ -11,16 +11,17 @@ public sealed record CurriculumNodeInput(Guid? ParentId, string Kind, string Cod
 public sealed record CurriculumRow(AiCurriculumNode Node, int Depth, string PathEn);
 
 /// <summary>
-/// Manages the global curriculum tree: Grade > Subject > Unit > Lesson. Knowledge sources are attached to a node, and the
+/// Manages the global curriculum tree: Country > Curriculum > Edition > Grade > Subject > Unit > Lesson. Sources attach to a node, and the
 /// node's grade and subject codes become the filters the AI engine uses ("answer from Grade 9 Physics").
 /// Nodes are never deleted, only deactivated, because sources and history may point at them.
 /// </summary>
 public sealed partial class AiCurriculumService(OrbitIdentityContext db)
 {
-    // Which kind of parent each kind of node needs. A Grade has no parent.
+    // Each level has one clear parent. This prevents two countries' Grade 9 books from sharing an identity.
     private static readonly Dictionary<string, string?> ParentKindOf = new()
     {
-        ["Grade"] = null, ["Subject"] = "Grade", ["Unit"] = "Subject", ["Lesson"] = "Unit"
+        ["Country"] = null, ["Curriculum"] = "Country", ["Edition"] = "Curriculum",
+        ["Grade"] = "Edition", ["Subject"] = "Grade", ["Unit"] = "Subject", ["Lesson"] = "Unit"
     };
 
     // Codes are used as filter values, so keep them to simple ASCII: "9", "Physics", "unit-1".
@@ -112,22 +113,30 @@ public sealed partial class AiCurriculumService(OrbitIdentityContext db)
     }
 
     /// <summary>
-    /// Resolves a node into the two strings stored on a knowledge source: the grade code and the subject code.
+    /// Resolves a node into the grade, subject and edition identity stored on a knowledge source.
     /// Works for a Subject, Unit or Lesson node (a Grade alone is too broad to attach a book to). Returns null when the
     /// node is missing, inactive, or has no grade/subject above it.
     /// </summary>
-    public async Task<(string GradeCode, string SubjectCode)?> ResolveSubjectAsync(Guid nodeId, CancellationToken ct)
+    public async Task<(string GradeCode, string SubjectCode, Guid EditionId)?> ResolveIdentityAsync(Guid nodeId, CancellationToken ct)
     {
         var nodes = await db.Set<AiCurriculumNode>().AsNoTracking().ToDictionaryAsync(x => x.Id, ct);
         if (!nodes.TryGetValue(nodeId, out var node) || !node.IsActive || node.Kind == "Grade") return null;
 
-        AiCurriculumNode? subject = null, grade = null;
+        AiCurriculumNode? subject = null, grade = null, edition = null;
         for (var current = node; current is not null; current = current.ParentId is { } p ? nodes.GetValueOrDefault(p) : null)
         {
             if (current.Kind == "Subject") subject = current;
             if (current.Kind == "Grade") grade = current;
+            if (current.Kind == "Edition") edition = current;
         }
-        return subject is null || grade is null ? null : (grade.Code, subject.Code);
+        return subject is null || grade is null || edition is null ? null : (grade.Code, subject.Code, edition.Id);
+    }
+
+    // Kept for existing callers that only display the grade and subject. Retrieval uses the edition id as well.
+    public async Task<(string GradeCode, string SubjectCode)?> ResolveSubjectAsync(Guid nodeId, CancellationToken ct)
+    {
+        var identity = await ResolveIdentityAsync(nodeId, ct);
+        return identity is null ? null : (identity.Value.GradeCode, identity.Value.SubjectCode);
     }
 
     private static string? CheckTexts(string? code, string? nameAr, string? nameEn, int sortOrder)

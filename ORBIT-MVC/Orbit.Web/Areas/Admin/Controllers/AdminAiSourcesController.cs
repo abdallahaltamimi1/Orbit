@@ -4,13 +4,16 @@ using Microsoft.Extensions.Options;
 using Orbit.Web.Ai.Admin;
 using Orbit.Web.Areas.Admin.Models;
 using Orbit.Web.Resources;
+using Orbit.Web.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Orbit.Web.Areas.Admin.Controllers;
 
 /// <summary>Global knowledge sources: upload, ingestion status, details, versions and authorization.</summary>
 [Route("admin/ai/sources")]
 public sealed class AdminAiSourcesController(AiAdminAccess access, IStringLocalizer<AiAdminResource> text, AiSourceAdminService sources,
-    AiCurriculumService curriculum, IOptions<AiIngestionOptions> ingestion) : AdminAiControllerBase(access, text)
+    AiCurriculumService curriculum, IOptions<AiIngestionOptions> ingestion, OrbitIdentityContext db,
+    AiUploadStorage storage) : AdminAiControllerBase(access, text)
 {
     // Hard ceiling for the web server (the largest value the settings allow plus room for the form fields).
     // The real, configurable limit (default 25 MB) is checked by the service.
@@ -29,6 +32,25 @@ public sealed class AdminAiSourcesController(AiAdminAccess access, IStringLocali
         if (await ActiveAdminAsync(ct) is null) return Forbid();
         var details = await sources.GetAsync(id, ct);
         return details is null ? NotFound() : View(new AiSourceDetailsPage(details, await ChoicesAsync(ct), ingestion.Value.MaxFileBytes));
+    }
+
+    /// <summary>Originals are private; every request rechecks the admin role and source visibility.</summary>
+    [HttpGet("{id}/versions/{number:int}/original")]
+    public async Task<IActionResult> Original(string id, int number, CancellationToken ct)
+    {
+        if (await ActiveAdminAsync(ct) is null) return Forbid();
+        if (await sources.GetAsync(id, ct) is null) return NotFound();
+        var original = await db.Set<AiOriginalDocument>().AsNoTracking()
+            .SingleOrDefaultAsync(x => x.SourceId == id && x.VersionNumber == number, ct);
+        if (original is null) return NotFound();
+        try
+        {
+            Response.Headers.CacheControl = "no-store";
+            return File(storage.OpenOriginal(original.Id),
+                original.FileExtension == ".pdf" ? "application/pdf" : "text/plain",
+                $"orbit-source-{number}{original.FileExtension}");
+        }
+        catch (FileNotFoundException) { return NotFound(); }
     }
 
     /// <summary>Creates a source and queues its first file. Only the TeacherOnly / Curriculum scopes exist on this page.</summary>

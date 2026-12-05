@@ -23,6 +23,7 @@ internal static class AdminChecks
         await AccessAndFeaturesAsync(w);
         await CurriculumAsync(w);
         await SourceLifecycleAsync(w);
+        await CurriculumIsolationAsync(w);
         await UploadRulesAndFailuresAsync(w);
         await WorkerRecoveryAsync(w);
         await MonitoringAndQuotasAsync(w);
@@ -66,16 +67,19 @@ internal static class AdminChecks
     {
         Verify.Section("Admin AI: curriculum tree rules");
         await w.ResetAiTablesAsync();
-        var grade = Guid.Parse((await AddNode(w, null, "Grade", "9", "الصف التاسع", "Grade 9")).Value!);
+        var country = Guid.Parse((await AddNode(w, null, "Country", "JO", "الأردن", "Jordan")).Value!);
+        var curriculum = Guid.Parse((await AddNode(w, country, "Curriculum", "national", "الوطني", "National")).Value!);
+        var edition = Guid.Parse((await AddNode(w, curriculum, "Edition", "2026", "٢٠٢٦", "2026")).Value!);
+        var grade = Guid.Parse((await AddNode(w, edition, "Grade", "9", "الصف التاسع", "Grade 9")).Value!);
         var subject = Guid.Parse((await AddNode(w, grade, "Subject", "Physics", "الفيزياء", "Physics")).Value!);
         var unit = Guid.Parse((await AddNode(w, subject, "Unit", "unit-1", "الوحدة الأولى", "Unit 1")).Value!);
         await AddNode(w, unit, "Lesson", "lesson-1", "الدرس الأول", "Lesson 1");
 
         var rows = await Run<AiCurriculumService, IReadOnlyList<CurriculumRow>>(w, s => s.ListAsync(default));
-        Verify.That(rows.Select(r => r.Depth).SequenceEqual([0, 1, 2, 3]) && rows[3].PathEn == "Grade 9 › Physics › Unit 1 › Lesson 1",
+        Verify.That(rows.Select(r => r.Depth).SequenceEqual([0, 1, 2, 3, 4, 5, 6]) && rows[6].PathEn == "Jordan › National › 2026 › Grade 9 › Physics › Unit 1 › Lesson 1",
             "the tree lists parents before children with their path");
         Verify.That((await AddNode(w, subject, "Subject", "Chem", "كيمياء", "Chemistry")).ErrorKey == "Error.Curriculum.Parent", "a subject cannot hang below a subject");
-        Verify.That((await AddNode(w, grade, "Grade", "10", "عاشر", "Grade 10")).ErrorKey == "Error.Curriculum.Parent", "a grade cannot have a parent");
+        Verify.That((await AddNode(w, grade, "Grade", "10", "عاشر", "Grade 10")).ErrorKey == "Error.Curriculum.Parent", "a grade must have an edition parent");
         Verify.That((await AddNode(w, null, "Subject", "Orphan", "ي", "Orphan")).ErrorKey == "Error.Curriculum.Parent", "a subject needs a parent");
         Verify.That((await AddNode(w, grade, "Subject", "Physics", "فيزياء", "Physics 2")).ErrorKey == "Error.Curriculum.DuplicateCode", "a code is unique below its parent");
         Verify.That((await AddNode(w, grade, "Subject", "bad code!", "ي", "Bad")).ErrorKey == "Error.Curriculum.Code", "codes must be simple ASCII");
@@ -88,7 +92,7 @@ internal static class AdminChecks
 
         Verify.That((await Run<AiCurriculumService, AiAdminResult>(w, s => s.SetActiveAsync(w.PlatformAdmin, subject, false, default))).ErrorKey == "Error.Curriculum.HasActiveChildren",
             "a node with active children cannot be deactivated");
-        var lesson = rows[3].Node.Id;
+        var lesson = rows[6].Node.Id;
         await Run<AiCurriculumService, AiAdminResult>(w, s => s.SetActiveAsync(w.PlatformAdmin, lesson, false, default));
         await Run<AiCurriculumService, AiAdminResult>(w, s => s.SetActiveAsync(w.PlatformAdmin, unit, false, default));
         Verify.That(await Run<AiCurriculumService, (string, string)?>(w, s => s.ResolveSubjectAsync(unit, default)) is null, "an inactive node cannot be used for new sources");
@@ -97,7 +101,7 @@ internal static class AdminChecks
         await Run<AiCurriculumService, AiAdminResult>(w, s => s.SetActiveAsync(w.PlatformAdmin, unit, true, default));
         Verify.That((await Run<AiCurriculumService, AiAdminResult>(w, s => s.UpdateAsync(w.PlatformAdmin, unit, "اسم جديد", "New name", 5, default))).Ok,
             "names and order can be edited (the code stays fixed)");
-        Verify.That(await AuditCountAsync(w, "CurriculumAdded") == 4, "every added node is audited");
+        Verify.That(await AuditCountAsync(w, "CurriculumAdded") == 7, "every added node is audited");
     }
 
     // ---- 3. the source lifecycle: upload, pending, approve, reject, revoke, retire ------------------------------------
@@ -119,7 +123,30 @@ internal static class AdminChecks
         Verify.That(job is { Status: "Succeeded", VersionNumber: 1 } && job.ChunkCount > 0 && job.FinishedAt is not null, "the job succeeds and records the chunk count");
         Verify.That(versions.Single() is { ApprovalStatus: "Pending", IsActive: false } v1 && v1.UploadedByUserId == w.PlatformAdmin, "the new version is pending and remembers who uploaded it");
         Verify.That(!File.Exists(Path.Combine(TestWorld.UploadFolder, job.Id.ToString("N") + ".upload")), "the uploaded file is deleted once the job ends");
+        await using (var scope = w.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
+            var original = await db.Set<AiOriginalDocument>().SingleAsync(x => x.SourceId == sourceId && x.VersionNumber == 1);
+            await using var file = scope.ServiceProvider.GetRequiredService<AiUploadStorage>().OpenOriginal(original.Id);
+            using var memory = new MemoryStream();
+            await file.CopyToAsync(memory);
+            Verify.That(original.ByteLength == memory.Length && original.Sha256 == Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(memory.ToArray()))
+                && System.Text.Encoding.UTF8.GetString(memory.ToArray()) == FirstText,
+                "the private original remains linked to its version with matching bytes and hash");
+            Verify.That(File.Exists(Path.Combine(TestWorld.OriginalFolder, original.Id.ToString("N") + ".original")),
+                "the original has a generated name outside wwwroot");
+            var unsafeStorage = new AiUploadStorage(new TestEnvironment(), Options.Create(new AiIngestionOptions
+            {
+                OriginalDirectory = Path.Combine(new TestEnvironment().WebRootPath, "originals")
+            }));
+            var blocked = false;
+            try { unsafeStorage.OpenOriginal(Guid.NewGuid()); }
+            catch (InvalidOperationException) { blocked = true; }
+            Verify.That(blocked, "a private originals path inside wwwroot is refused, even when webroot ends with a separator");
+        }
         Verify.That(await StudentSeesAsync(w) == 0, "a pending version is still invisible");
+        Verify.That((await Run<AiSourceAdminService, AiAdminResult>(w, s => s.RestoreAuthorizationAsync(w.PlatformAdmin, sourceId, "licence", default))).ErrorKey == "Error.Source.NotApproved",
+            "restoration cannot make a never-approved source readable");
 
         Verify.That((await Approve(w, sourceId, 1, "  ")).ErrorKey == "Error.Source.LicenseNote", "approval needs a licence note");
         Verify.That((await Approve(w, sourceId, 9, "note")).ErrorKey == "Error.NotFound", "approving a version that does not exist is refused");
@@ -180,6 +207,37 @@ internal static class AdminChecks
             (await db.Set<AiAdminAuditEntry>().FirstAsync()).Action = "Tampered";
             await Verify.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync(), "audit history cannot be edited (append-only)");
         }
+    }
+
+    // ---- 4. upload validation and failures ----------------------------------------------------------------------------
+
+    private static async Task CurriculumIsolationAsync(TestWorld w)
+    {
+        Verify.Section("Admin AI: curriculum edition isolation during retrieval");
+        await w.ResetAiTablesAsync();
+        var firstSubject = await CreateSubjectNodeAsync(w);
+        Guid curriculum;
+        await using (var scope = w.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
+            curriculum = await db.Set<AiCurriculumNode>().Where(x => x.Kind == "Curriculum").Select(x => x.Id).SingleAsync();
+        }
+        var secondEdition = Guid.Parse((await AddNode(w, curriculum, "Edition", "2027", "٢٠٢٧", "2027")).Value!);
+        var secondGrade = Guid.Parse((await AddNode(w, secondEdition, "Grade", "9", "التاسع", "Grade 9")).Value!);
+        var secondSubject = Guid.Parse((await AddNode(w, secondGrade, "Subject", "Physics", "الفيزياء", "Physics")).Value!);
+        foreach (var (node, content) in new[] { (firstSubject, FirstText), (secondSubject, SecondText) })
+        {
+            var id = (await Run<AiSourceAdminService, AiAdminResult>(w, s => s.CreateAsync(w.PlatformAdmin,
+                new SourceInput("Physics", "Curriculum", node, "ar", null, null), Upload("edition.txt", content), default))).Value!;
+            await RunNextJobAsync(w);
+            await Approve(w, id, 1, "Permission to publish");
+        }
+        var store = w.Services.GetRequiredService<IKnowledgeStore>();
+        var firstEdition = (await SourceAsync(w, (await ListSourcesAsync(w)).Single(x => x.Source.CurriculumNodeId == firstSubject).Source.Id)).CurriculumEditionId;
+        var first = await store.GetReadableChunksAsync(new RetrievalFilter(w.Student, "Physics", "9", CurriculumEditionId: firstEdition.ToString()), false);
+        var second = await store.GetReadableChunksAsync(new RetrievalFilter(w.Student, "Physics", "9", CurriculumEditionId: secondEdition.ToString()), false);
+        Verify.That(first.Count == 1 && first[0].Chunk.Text == FirstText && second.Count == 1 && second[0].Chunk.Text == SecondText,
+            "equal grade and subject codes do not mix text from different editions");
     }
 
     // ---- 4. upload validation and failures ----------------------------------------------------------------------------
@@ -400,7 +458,10 @@ internal static class AdminChecks
 
     private static async Task<Guid> CreateSubjectNodeAsync(TestWorld w)
     {
-        var grade = Guid.Parse((await AddNode(w, null, "Grade", "9", "التاسع", "Grade 9")).Value!);
+        var country = Guid.Parse((await AddNode(w, null, "Country", "JO", "الأردن", "Jordan")).Value!);
+        var curriculum = Guid.Parse((await AddNode(w, country, "Curriculum", "national", "الوطني", "National")).Value!);
+        var edition = Guid.Parse((await AddNode(w, curriculum, "Edition", "2026", "٢٠٢٦", "2026")).Value!);
+        var grade = Guid.Parse((await AddNode(w, edition, "Grade", "9", "التاسع", "Grade 9")).Value!);
         return Guid.Parse((await AddNode(w, grade, "Subject", "Physics", "الفيزياء", "Physics")).Value!);
     }
 

@@ -1,0 +1,19 @@
+/* Keep source metadata and review controls readable on narrow Arabic and English screens. */
+.ai-source-details .o-def dd { overflow-wrap: anywhere; min-width: 0; }
+.ai-source-versions .o-tablewrap { overflow-x: auto; max-width: 100%; }
+
+@media (max-width: 600px) {
+  .ai-source-details .o-def { display: block; }
+  .ai-source-details .o-def dt { margin-block-start: .75rem; }
+  .ai-source-details .o-def dd { margin: .125rem 0 0; }
+  .ai-source-versions .o-tablewrap { border: 0; background: transparent; }
+  .ai-source-versions .o-table { min-width: 0; width: 100%; }
+  .ai-source-versions .o-table thead { display: none; }
+  .ai-source-versions .o-table tbody,
+  .ai-source-versions .o-table tr { display: block; }
+  .ai-source-versions .o-table tr { padding: .75rem; margin-block: .75rem; border: 1px solid var(--ds-border); border-radius: .75rem; }
+  .ai-source-versions .o-table td { display: flex; gap: .75rem; justify-content: space-between; align-items: flex-start; padding: .4rem 0; border: 0; overflow-wrap: anywhere; }
+  .ai-source-versions .o-table td::before { content: attr(data-label); color: var(--ds-muted); flex: 0 0 5.5rem; }
+  .ai-source-versions .o-table td.actions::before { content: none; }
+  .ai-source-versions .o-table td.actions .o-rowactions { flex-wrap: wrap; }
+}

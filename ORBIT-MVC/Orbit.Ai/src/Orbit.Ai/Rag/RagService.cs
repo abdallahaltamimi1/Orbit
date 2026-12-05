@@ -41,7 +41,8 @@ public sealed partial class RagService
 
         try
         {
-            var filter = new RetrievalFilter(request.Principal, request.Subject, request.GradeLevel, request.SourceIds);
+            var filter = new RetrievalFilter(request.Principal, request.Subject, request.GradeLevel, request.SourceIds,
+                request.CurriculumEditionId);
             var retrievalQuery = await MaybeTranslateQueryAsync(request, lang, filter, ct);
             var found = await _retriever.RetrieveAsync(retrievalQuery, filter, _opt.Rag.TopK, ct);
             if (!found.Sufficient)

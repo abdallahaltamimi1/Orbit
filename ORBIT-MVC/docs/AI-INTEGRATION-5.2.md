@@ -81,8 +81,8 @@ Browser (signed-in user)
 3. **Users with several schools.** A teacher or student on two rosters gets no school (school-scoped sources are hidden).
    Should they choose an active school instead?
 4. **SQL Server storage.** Embeddings are stored as `varbinary(max)` and compared in memory (fine for thousands of chunks
-   per school). The native `vector` type or an external vector store is a later scale decision; the original PDFs are
-   not stored here.
+   per school). The native `vector` type or an external vector store is a later scale decision. Original files are
+   stored privately on disk, with their version metadata in SQL Server.
 5. **Production capacity.** Ollama concurrency is 1 by default; classroom load needs a GPU host or a smaller model.
 6. **Usage-log retention** and who may read it (admin screen arrives in 5.2.3).
 
@@ -98,13 +98,16 @@ school page, controller or menu entry can reach the AI engine (a check in `tests
 | Area | Page / route | Main files |
 |---|---|---|
 | Overview: read-only service settings, health check, feature switches, usage, recent changes | `/admin/ai` | `AdminAiController`, `AiFeatureService`, `AiHealthService`, `AiUsageReportService` |
-| Global curriculum tree (Grade › Subject › Unit › Lesson) | `/admin/ai/curriculum` | `AdminAiCurriculumController`, `AiCurriculumService` |
+| Global curriculum tree (Country › Curriculum › Edition › Grade › Subject › Unit › Lesson) | `/admin/ai/curriculum` | `AdminAiCurriculumController`, `AiCurriculumService` |
 | Knowledge sources: upload, ingestion status, details, versions, authorization | `/admin/ai/sources` | `AdminAiSourcesController`, `AiSourceAdminService`, `AiIngestion.cs` (queue, runner, worker) |
 | Quota rules (stored, no numbers shipped, safe default = no access) | `/admin/ai/quotas` | `AiQuotaService` |
 | Audit of every change | shown on the overview | `AiAdminAudit`, table `ai.AdminAudit` |
 
 New tables (migration `Phase523AdminAiManagement`, additive): `ai.CurriculumNodes`, `ai.IngestionJobs`, `ai.FeatureSwitches`,
 `ai.QuotaRules`, `ai.AdminAudit`, plus approval columns on `ai.SourceVersions` and a curriculum link on `ai.KnowledgeSources`.
+The additive `Phase523CurriculumAndOriginals` migration adds edition identity to sources and `ai.OriginalDocuments`.
+Existing Grade-rooted trees move beneath an **Unassigned › Legacy curriculum › Legacy edition** path; their IDs and
+source links remain intact. This label avoids guessing which country or edition an older record belongs to.
 
 ## How the owner's decisions are applied
 
@@ -129,11 +132,34 @@ Admin browser (modal form, multipart)
   <- redirect to the source page ("processing started")
 Background: AiIngestionWorker (one job at a time)
   -> AiIngestionRunner                       re-checks the requester is still an admin, runs IngestionService (extract, chunk, embed)
-        stores a PENDING version via SqlServerKnowledgeStore, records chunks/warnings/safe error on the job, deletes the file
+        stores a PENDING version via SqlServerKnowledgeStore, retains the verified original privately, records
+        chunks/warnings/safe error on the job, then deletes the temporary upload
 Admin opens the source page, sees "Succeeded", presses Approve + writes the licence note
   -> AiSourceAdminService.ApproveVersionAsync   one transaction: old version off, new version on, source Authorized, revision +1, audit
   Now (and only now) the AI engine can retrieve that text.
 ```
+
+## Original files and authorization
+
+Successful uploads are retained under `App_Data/ai-originals` outside `wwwroot`, or under the configured
+`Orbit:Ai:Ingestion:OriginalDirectory`. The storage class rejects a path inside `wwwroot`. Each file has a generated GUID
+name ending in `.original`; the database holds its SHA-256 hash, byte length, extension, source ID and version number.
+The temporary upload is removed after processing. The Admin download route rechecks active Admin status and global source
+visibility for every request. There is no public static-file route, and user-supplied file names never form disk paths.
+
+Back up the SQL database and this directory as one set. To restore, restore both to matching points in time and preserve
+the configured directory path. Originals remain after source revocation or retirement so history can be re-embedded later.
+There is no automatic age-based purge or end-user deletion in the MVP. If an operator must remove an original, first
+establish the applicable retention decision and remove its database metadata and generated file together; leaving only
+one side breaks reprocessing or creates an orphan. Failed metadata saves remove the newly copied file.
+
+The 5.2.3 upgrade backfills `Approved` only for a previously active version of an `Authorized` source with a nonblank
+licence note. All other historical versions become pending and inactive. Restoring source authorization requires an
+already approved active version, checked within the same revision transaction. A new version always needs explicit review.
+
+Retrieval accepts the stable curriculum edition ID in addition to grade and subject. New sources inherit that ID from
+their selected tree node, so two editions using the same Grade 9 Physics codes can be filtered separately. Older records
+without a tree link remain unclassified and should be assigned by an Admin after checking their actual curriculum.
 
 ## Files to study, in this order
 
@@ -158,11 +184,11 @@ Admin opens the source page, sees "Succeeded", presses Approve + writes the lice
 
 ## Remaining limitations and open decisions
 
-* The live application was not booted in this environment (the sandbox refused to start a server); view rendering is covered
-  by successful Razor compilation, but pages have not been looked at in a browser. See the integration report.
+* The remediation was checked in a live isolated browser session, including the Arabic Deep Space mobile Source Details
+  page. Broader visual review of the other Admin AI pages remains covered by the previous focused review.
 * Service settings (model, endpoint, limits) are displayed, not edited. Changing them stays a deployment decision.
 * Quota rules are stored and audited but not enforced until Step 5.2.8, and they do not yet read the subscription plan.
-* The original upload is deleted after ingestion, so changing the embedding model later means uploading the file again.
+* Existing uploads made before this migration have no retained original and still need re-uploading for re-embedding.
 * A PDF is parsed in-process (`PdfPig`). Size, time and queue limits bound the cost, but a hostile PDF is a residual risk;
   uploads are admin-only for this reason. Scanned PDFs without a text layer fail with a clear message (no OCR).
 * Re-uploading the same content while an older identical *pending* version exists creates another pending version.

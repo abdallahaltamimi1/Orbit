@@ -1,4 +1,5 @@
 using System.Threading.Channels;
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Orbit.Ai.Abstractions;
@@ -20,17 +21,34 @@ public sealed class AiIngestionOptions
     public TimeSpan MaxJobDuration { get; set; } = TimeSpan.FromMinutes(15);
     /// <summary>Folder for uploads while they wait. Empty means App_Data/ai-uploads. Must never be inside wwwroot.</summary>
     public string? UploadDirectory { get; set; }
+    /// <summary>Private original files for later re-embedding. Empty means App_Data/ai-originals.</summary>
+    public string? OriginalDirectory { get; set; }
 }
 
 /// <summary>
 /// Keeps uploaded files on disk while they wait for ingestion. File names are the job's GUID only, never the name the user
-/// chose, so a clever file name cannot escape the folder. The file is deleted as soon as the job ends.
+/// chose, so a clever file name cannot escape the folder. Successful originals are kept separately for re-embedding.
 /// </summary>
 public sealed class AiUploadStorage(IWebHostEnvironment environment, IOptions<AiIngestionOptions> options)
 {
-    private string Directory => string.IsNullOrWhiteSpace(options.Value.UploadDirectory)
+    private string Directory => SafeDirectory(string.IsNullOrWhiteSpace(options.Value.UploadDirectory)
         ? Path.Combine(environment.ContentRootPath, "App_Data", "ai-uploads")
-        : Path.GetFullPath(options.Value.UploadDirectory);
+        : options.Value.UploadDirectory);
+
+    private string Originals => SafeDirectory(string.IsNullOrWhiteSpace(options.Value.OriginalDirectory)
+        ? Path.Combine(environment.ContentRootPath, "App_Data", "ai-originals")
+        : options.Value.OriginalDirectory);
+
+    private string SafeDirectory(string path)
+    {
+        var full = Path.GetFullPath(path);
+        var publicRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(
+            environment.WebRootPath ?? Path.Combine(environment.ContentRootPath, "wwwroot")));
+        if (full.Equals(publicRoot, StringComparison.OrdinalIgnoreCase) ||
+            full.StartsWith(publicRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("AI documents must be stored outside wwwroot.");
+        return full;
+    }
 
     private string PathFor(Guid jobId) => Path.Combine(Directory, jobId.ToString("N") + ".upload");
 
@@ -44,6 +62,25 @@ public sealed class AiUploadStorage(IWebHostEnvironment environment, IOptions<Ai
     public bool Exists(Guid jobId) => File.Exists(PathFor(jobId));
     public Stream OpenRead(Guid jobId) => new FileStream(PathFor(jobId), FileMode.Open, FileAccess.Read, FileShare.Read);
     public void Delete(Guid jobId) { if (File.Exists(PathFor(jobId))) File.Delete(PathFor(jobId)); }
+
+    private string OriginalPath(Guid id) => Path.Combine(Originals, id.ToString("N") + ".original");
+
+    public async Task<(Guid Id, long Length)> RetainAsync(Guid jobId, string expectedHash, CancellationToken ct)
+    {
+        var id = Guid.NewGuid();
+        System.IO.Directory.CreateDirectory(Originals);
+        await using var input = OpenRead(jobId);
+        var hash = Convert.ToHexString(await SHA256.HashDataAsync(input, ct));
+        if (!hash.Equals(expectedHash, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("The original file changed during ingestion.");
+        input.Position = 0;
+        await using var output = new FileStream(OriginalPath(id), FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        await input.CopyToAsync(output, ct);
+        return (id, output.Length);
+    }
+
+    public Stream OpenOriginal(Guid id) => new FileStream(OriginalPath(id), FileMode.Open, FileAccess.Read, FileShare.Read);
+    public void DeleteOriginal(Guid id) { if (File.Exists(OriginalPath(id))) File.Delete(OriginalPath(id)); }
 }
 
 /// <summary>
@@ -112,8 +149,9 @@ public sealed class AiIngestionRunner(OrbitIdentityContext db, IKnowledgeStore s
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(options.Value.MaxJobDuration);
 
-        await using var file = storage.OpenRead(job.Id);
-        var result = await ingestion.IngestAsync(AiAdminAccess.PrincipalFor(job.RequestedByUserId), source, file, job.FileName, ct: limit.Token);
+        IngestionResult result;
+        await using (var file = storage.OpenRead(job.Id))
+            result = await ingestion.IngestAsync(AiAdminAccess.PrincipalFor(job.RequestedByUserId), source, file, job.FileName, ct: limit.Token);
 
         job.VersionNumber = result.Version.Number;
         job.ChunkCount = result.ChunkCount;
@@ -122,6 +160,20 @@ public sealed class AiIngestionRunner(OrbitIdentityContext db, IKnowledgeStore s
         if (result.Unchanged) warnings.Add("The file is identical to the active version, so no new version was created.");
         else await db.Set<AiSourceVersion>().Where(v => v.SourceId == job.SourceId && v.Number == result.Version.Number)
                 .ExecuteUpdateAsync(set => set.SetProperty(v => v.UploadedByUserId, job.RequestedByUserId), ct);
+        if (!result.Unchanged && !await db.Set<AiOriginalDocument>().AnyAsync(x =>
+            x.SourceId == job.SourceId && x.VersionNumber == result.Version.Number, ct))
+        {
+            var retained = await storage.RetainAsync(job.Id, result.Version.ContentHash, ct);
+            try
+            {
+                db.Add(new AiOriginalDocument { Id = retained.Id, SourceId = job.SourceId,
+                    VersionNumber = result.Version.Number, Sha256 = result.Version.ContentHash,
+                    ByteLength = retained.Length, FileExtension = Path.GetExtension(job.FileName).ToLowerInvariant(),
+                    CreatedAt = DateTimeOffset.UtcNow });
+                await db.SaveChangesAsync(ct);
+            }
+            catch { storage.DeleteOriginal(retained.Id); throw; }
+        }
         if (warnings.Count > 0) job.Warnings = string.Join(" | ", warnings).Truncate(2000);
         job.Status = "Succeeded";
     }

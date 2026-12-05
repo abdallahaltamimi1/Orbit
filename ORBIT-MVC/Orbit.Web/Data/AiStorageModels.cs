@@ -34,6 +34,8 @@ public sealed class AiKnowledgeSource
     public bool IsRetired { get; set; }
     /// <summary>Where this source sits in the global curriculum tree (Phase 5.2.3). Null for sources that predate the tree.</summary>
     public Guid? CurriculumNodeId { get; set; }
+    /// <summary>The edition ancestor of CurriculumNodeId; keeps identically named grades and subjects separate.</summary>
+    public Guid? CurriculumEditionId { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }
@@ -152,6 +154,7 @@ internal static class AiStorageConfiguration
             row.HasOne<School>().WithMany().HasForeignKey(x => x.OwnerSchoolId).OnDelete(DeleteBehavior.NoAction);
             row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.OwnerUserId).OnDelete(DeleteBehavior.NoAction);
             row.HasOne<AiCurriculumNode>().WithMany().HasForeignKey(x => x.CurriculumNodeId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<AiCurriculumNode>().WithMany().HasForeignKey(x => x.CurriculumEditionId).OnDelete(DeleteBehavior.NoAction);
         });
 
         builder.Entity<AiSourceVersion>(row =>

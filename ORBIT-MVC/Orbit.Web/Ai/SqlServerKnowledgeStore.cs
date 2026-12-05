@@ -63,6 +63,7 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
     {
         var ownerSchoolId = ParseOptionalGuid(source.OwnerSchoolId, "OwnerSchoolId");
         var ownerUserId = ParseOptionalGuid(source.OwnerUserId, "OwnerUserId");
+        var curriculumEditionId = ParseOptionalGuid(source.CurriculumEditionId, "CurriculumEditionId");
         if (string.IsNullOrWhiteSpace(source.Id) || source.Id.Length > MaxSourceIdLength)
             throw new ArgumentException($"A source id must be 1 to {MaxSourceIdLength} characters.", nameof(source));
 
@@ -82,6 +83,7 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
             row = new AiKnowledgeSource
             {
                 Id = source.Id, Scope = source.Scope.ToString(), OwnerSchoolId = ownerSchoolId, OwnerUserId = ownerUserId,
+                CurriculumEditionId = curriculumEditionId,
                 Authorization = source.Authorization.ToString(), LicenseNote = source.LicenseNote, CreatedAt = now
             };
             db.Add(row);
@@ -91,8 +93,9 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
             // Who may read a source (its scope and owner) is fixed when it is created. Allowing a new upload to change it
             // could move one school's material into another school's reach. Authorization is also left alone here: only
             // an explicit administrator action (a later step) may change it.
-            if (row.Scope != source.Scope.ToString() || row.OwnerSchoolId != ownerSchoolId || row.OwnerUserId != ownerUserId)
-                throw new InvalidOperationException("The scope and owner of an existing AI source cannot be changed by a new version.");
+            if (row.Scope != source.Scope.ToString() || row.OwnerSchoolId != ownerSchoolId || row.OwnerUserId != ownerUserId ||
+                row.CurriculumEditionId != curriculumEditionId)
+                throw new InvalidOperationException("The scope, owner and curriculum edition of an existing AI source cannot be changed by a new version.");
         }
         row.Title = source.Title;
         row.Subject = source.Subject;
@@ -206,8 +209,14 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
     {
         var caller = filter.Principal;
         if (caller.Role == AiRole.Anonymous) return [];
+        if (filter.CurriculumEditionId is not null && !Guid.TryParse(filter.CurriculumEditionId, out _)) return [];
 
         var query = db.Set<AiKnowledgeSource>().AsNoTracking().Where(x => !x.IsRetired && x.Authorization == "Authorized");
+        if (filter.CurriculumEditionId is not null)
+        {
+            var editionId = Guid.Parse(filter.CurriculumEditionId);
+            query = query.Where(x => x.CurriculumEditionId == editionId);
+        }
         if (filter.SourceIds is not null)
         {
             var wantedIds = filter.SourceIds.ToList();
@@ -248,7 +257,8 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
     private static KnowledgeSource ToSource(AiKnowledgeSource row) => new()
     {
         Id = row.Id, Title = row.Title, Subject = row.Subject, GradeLevel = row.GradeLevel, Language = row.Language,
-        Publisher = row.Publisher, Edition = row.Edition, Scope = Enum.Parse<SourceScope>(row.Scope),
+        Publisher = row.Publisher, Edition = row.Edition, CurriculumEditionId = row.CurriculumEditionId?.ToString(),
+        Scope = Enum.Parse<SourceScope>(row.Scope),
         OwnerSchoolId = row.OwnerSchoolId?.ToString(), OwnerUserId = row.OwnerUserId?.ToString(),
         Authorization = Enum.Parse<AuthorizationStatus>(row.Authorization), LicenseNote = row.LicenseNote
     };

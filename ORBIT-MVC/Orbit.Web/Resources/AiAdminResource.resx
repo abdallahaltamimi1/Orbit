@@ -246,4 +246,13 @@
   <data name="Error.Ingestion.Interrupted" xml:space="preserve"><value>توقف التطبيق أثناء المعالجة. أعد رفع الملف.</value></data>
   <data name="Error.Ingestion.FileMissing" xml:space="preserve"><value>الملف المرفوع لم يعد موجوداً. أعد رفعه.</value></data>
   <data name="Error.Ingestion.NotAdmin" xml:space="preserve"><value>لم يعد صاحب الرفع مشرفاً نشطاً، فلم تُنفَّذ المهمة.</value></data>
+  <data name="Error.Source.NotApproved" xml:space="preserve"><value>يجب اعتماد نسخة من هذا المصدر أولاً.</value></data>
+  <data name="Kind.Country" xml:space="preserve"><value>دولة</value></data>
+  <data name="Kind.Curriculum" xml:space="preserve"><value>منهج</value></data>
+  <data name="Kind.Edition" xml:space="preserve"><value>إصدار</value></data>
+  <data name="Curriculum.AddCountry" xml:space="preserve"><value>إضافة دولة</value></data>
+  <data name="Curriculum.AddCurriculum" xml:space="preserve"><value>إضافة منهج</value></data>
+  <data name="Curriculum.AddEdition" xml:space="preserve"><value>إضافة إصدار</value></data>
+  <data name="Error.Source.CurriculumFixed" xml:space="preserve"><value>لا يمكن نقل مصدر يحتوي على نسخ إلى إصدار منهج آخر.</value></data>
+  <data name="Details.Original" xml:space="preserve"><value>تنزيل الملف الأصلي</value></data>
 </root>

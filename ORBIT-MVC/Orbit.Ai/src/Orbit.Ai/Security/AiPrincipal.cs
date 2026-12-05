@@ -33,4 +33,5 @@ public sealed record RetrievalFilter(
     AiPrincipal Principal,
     string? Subject = null,
     string? GradeLevel = null,
-    IReadOnlyCollection<string>? SourceIds = null);
+    IReadOnlyCollection<string>? SourceIds = null,
+    string? CurriculumEditionId = null);

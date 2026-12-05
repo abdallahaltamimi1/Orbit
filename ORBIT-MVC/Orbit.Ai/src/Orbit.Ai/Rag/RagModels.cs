@@ -14,7 +14,8 @@ public sealed record AiRequest(
     string? ResponseLanguage = null,
     IReadOnlyCollection<string>? SourceIds = null,
     int Count = 3,
-    string? Model = null);
+    string? Model = null,
+    string? CurriculumEditionId = null);
 
 public enum AnswerStatus { Grounded, NoRelevantSources, ProviderUnavailable, Timeout, Cancelled, ModelMissing, Rejected, Error }
 

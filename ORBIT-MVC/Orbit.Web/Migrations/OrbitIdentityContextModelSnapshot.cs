@@ -457,11 +457,11 @@ namespace Orbit.Web.Migrations
                         {
                             t.HasCheckConstraint("CK_CurriculumNodes_Code_Nonblank", "LEN(LTRIM(RTRIM([Code]))) > 0");
 
-                            t.HasCheckConstraint("CK_CurriculumNodes_Kind", "[Kind] IN ('Grade', 'Subject', 'Unit', 'Lesson')");
+                            t.HasCheckConstraint("CK_CurriculumNodes_Kind", "[Kind] IN ('Country', 'Curriculum', 'Edition', 'Grade', 'Subject', 'Unit', 'Lesson')");
 
                             t.HasCheckConstraint("CK_CurriculumNodes_Names_Nonblank", "LEN(LTRIM(RTRIM([NameAr]))) > 0 AND LEN(LTRIM(RTRIM([NameEn]))) > 0");
 
-                            t.HasCheckConstraint("CK_CurriculumNodes_Parent", "([Kind] = 'Grade' AND [ParentId] IS NULL) OR ([Kind] <> 'Grade' AND [ParentId] IS NOT NULL)");
+                            t.HasCheckConstraint("CK_CurriculumNodes_Parent", "([Kind] = 'Country' AND [ParentId] IS NULL) OR ([Kind] <> 'Country' AND [ParentId] IS NOT NULL)");
                         });
                 });
 
@@ -664,6 +664,9 @@ namespace Orbit.Web.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset(3)");
 
+                    b.Property<Guid?>("CurriculumEditionId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("CurriculumNodeId")
                         .HasColumnType("uniqueidentifier");
 
@@ -723,6 +726,8 @@ namespace Orbit.Web.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CurriculumEditionId");
+
                     b.HasIndex("CurriculumNodeId");
 
                     b.HasIndex("OwnerSchoolId");
@@ -742,6 +747,53 @@ namespace Orbit.Web.Migrations
                             t.HasCheckConstraint("CK_KnowledgeSources_Scope_Values", "[Scope] IN ('Curriculum', 'TeacherOnly', 'School', 'TeacherPrivate')");
 
                             t.HasCheckConstraint("CK_KnowledgeSources_Title_Nonblank", "LEN(LTRIM(RTRIM([Title]))) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiOriginalDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("ByteLength")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<string>("FileExtension")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(4)");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("SourceId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceId", "VersionNumber")
+                        .IsUnique();
+
+                    b.ToTable("OriginalDocuments", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_OriginalDocuments_Extension", "[FileExtension] IN ('.pdf', '.txt')");
+
+                            t.HasCheckConstraint("CK_OriginalDocuments_Length", "[ByteLength] > 0");
                         });
                 });
 
@@ -5958,6 +6010,11 @@ namespace Orbit.Web.Migrations
                 {
                     b.HasOne("Orbit.Web.Data.AiCurriculumNode", null)
                         .WithMany()
+                        .HasForeignKey("CurriculumEditionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Orbit.Web.Data.AiCurriculumNode", null)
+                        .WithMany()
                         .HasForeignKey("CurriculumNodeId")
                         .OnDelete(DeleteBehavior.NoAction);
 
@@ -5970,6 +6027,15 @@ namespace Orbit.Web.Migrations
                         .WithMany()
                         .HasForeignKey("OwnerUserId")
                         .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiOriginalDocument", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.AiSourceVersion", null)
+                        .WithOne()
+                        .HasForeignKey("Orbit.Web.Data.AiOriginalDocument", "SourceId", "VersionNumber")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Orbit.Web.Data.AiQuotaRule", b =>

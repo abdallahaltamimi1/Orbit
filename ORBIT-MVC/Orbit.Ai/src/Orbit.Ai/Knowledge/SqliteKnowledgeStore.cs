@@ -31,6 +31,13 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
             CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value INTEGER);
             INSERT OR IGNORE INTO meta VALUES('revision', 0);
             """);
+        using var columns = _db.CreateCommand();
+        columns.CommandText = "PRAGMA table_info(sources)";
+        using var reader = columns.ExecuteReader();
+        var hasEditionId = false;
+        while (reader.Read()) hasEditionId |= reader.GetString(1) == "curriculum_edition_id";
+        reader.Close();
+        if (!hasEditionId) Exec("ALTER TABLE sources ADD COLUMN curriculum_edition_id TEXT");
     }
 
     public async Task<KnowledgeSource?> GetSourceAsync(string sourceId, CancellationToken ct = default)
@@ -61,9 +68,9 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
         try
         {
             using var tx = _db.BeginTransaction();
-            Run(tx, "INSERT INTO sources(id,title,subject,grade,language,publisher,edition,scope,owner_school,owner_user,authorization,license_note,retired) VALUES($id,$t,$su,$g,$l,$p,$e,$sc,$os,$ou,$a,$ln,0) " +
-                "ON CONFLICT(id) DO UPDATE SET title=$t,subject=$su,grade=$g,language=$l,publisher=$p,edition=$e,scope=$sc,owner_school=$os,owner_user=$ou,authorization=$a,license_note=$ln,retired=0",
-                ("$id", s.Id), ("$t", s.Title), ("$su", s.Subject), ("$g", s.GradeLevel), ("$l", s.Language), ("$p", s.Publisher), ("$e", s.Edition), ("$sc", (int)s.Scope), ("$os", s.OwnerSchoolId), ("$ou", s.OwnerUserId), ("$a", (int)s.Authorization), ("$ln", s.LicenseNote));
+            Run(tx, "INSERT INTO sources(id,title,subject,grade,language,publisher,edition,scope,owner_school,owner_user,authorization,license_note,retired,curriculum_edition_id) VALUES($id,$t,$su,$g,$l,$p,$e,$sc,$os,$ou,$a,$ln,0,$ce) " +
+                "ON CONFLICT(id) DO UPDATE SET title=$t,subject=$su,grade=$g,language=$l,publisher=$p,edition=$e,scope=$sc,owner_school=$os,owner_user=$ou,authorization=$a,license_note=$ln,retired=0,curriculum_edition_id=$ce",
+                ("$id", s.Id), ("$t", s.Title), ("$su", s.Subject), ("$g", s.GradeLevel), ("$l", s.Language), ("$p", s.Publisher), ("$e", s.Edition), ("$sc", (int)s.Scope), ("$os", s.OwnerSchoolId), ("$ou", s.OwnerUserId), ("$a", (int)s.Authorization), ("$ln", s.LicenseNote), ("$ce", s.CurriculumEditionId));
             using (var c = _db.CreateCommand()) { c.Transaction = tx; c.CommandText = "SELECT COALESCE(MAX(number),0) FROM versions WHERE source_id=$s"; c.Parameters.AddWithValue("$s", s.Id); v.Number = Convert.ToInt32(c.ExecuteScalar()) + 1; }
             Run(tx, "UPDATE versions SET is_active=0 WHERE source_id=$s", ("$s", s.Id));
             v.IsActive = true;
@@ -96,6 +103,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
         .Where(s => AccessPolicy.CanRead(filter.Principal, s, _requireAuthorized))
         .Where(s => filter.Subject is null || s.Subject.Equals(filter.Subject, StringComparison.OrdinalIgnoreCase))
         .Where(s => filter.GradeLevel is null || s.GradeLevel.Equals(filter.GradeLevel, StringComparison.OrdinalIgnoreCase))
+        .Where(s => filter.CurriculumEditionId is null || s.CurriculumEditionId == filter.CurriculumEditionId)
         .Where(s => filter.SourceIds is null || filter.SourceIds.Contains(s.Id))
         .ToList();
 
@@ -140,7 +148,8 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
             {
                 Id = r.GetString(r.GetOrdinal("id")), Title = r.GetString(r.GetOrdinal("title")), Subject = r.GetString(r.GetOrdinal("subject")), GradeLevel = r.GetString(r.GetOrdinal("grade")),
                 Language = r.GetString(r.GetOrdinal("language")), Publisher = Str(r, "publisher"), Edition = Str(r, "edition"), Scope = (SourceScope)r.GetInt32(r.GetOrdinal("scope")),
-                OwnerSchoolId = Str(r, "owner_school"), OwnerUserId = Str(r, "owner_user"), Authorization = (AuthorizationStatus)r.GetInt32(r.GetOrdinal("authorization")), LicenseNote = Str(r, "license_note")
+                OwnerSchoolId = Str(r, "owner_school"), OwnerUserId = Str(r, "owner_user"), Authorization = (AuthorizationStatus)r.GetInt32(r.GetOrdinal("authorization")), LicenseNote = Str(r, "license_note"),
+                CurriculumEditionId = Str(r, "curriculum_edition_id")
             });
         return list;
     }

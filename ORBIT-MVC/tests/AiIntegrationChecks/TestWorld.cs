@@ -32,13 +32,15 @@ internal sealed class TestWorld
 
     // Uploads are written here while a job waits (a throw-away folder, never inside the repository).
     public static readonly string UploadFolder = Path.Combine(Path.GetTempPath(), "orbit-ai-checks-uploads");
+    public static readonly string OriginalFolder = Path.Combine(Path.GetTempPath(), "orbit-ai-remediation-originals");
 
     public ServiceProvider Services { get; private set; } = null!;
 
     /// <summary>Builds the container exactly like Program.cs does (AddOrbitAiIntegration) on top of the isolated database.</summary>
     public static ServiceProvider BuildServices(bool? aiEnabled, Dictionary<string, string?>? extraSettings = null)
     {
-        var settings = new Dictionary<string, string?> { ["Orbit:Ai:Ingestion:UploadDirectory"] = UploadFolder };
+        var settings = new Dictionary<string, string?> { ["Orbit:Ai:Ingestion:UploadDirectory"] = UploadFolder,
+            ["Orbit:Ai:Ingestion:OriginalDirectory"] = OriginalFolder };
         if (aiEnabled is not null) settings["Orbit:Ai:Enabled"] = aiEnabled.Value ? "true" : "false";
         foreach (var (key, value) in extraSettings ?? []) settings[key] = value;
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
@@ -156,12 +158,13 @@ internal sealed class TestWorld
         await using var scope = Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
         await db.Database.ExecuteSqlRawAsync("""
-            DELETE FROM ai.KnowledgeChunks; DELETE FROM ai.IngestionJobs; DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;
+            DELETE FROM ai.KnowledgeChunks; DELETE FROM ai.OriginalDocuments; DELETE FROM ai.IngestionJobs; DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;
             DELETE FROM ai.CurriculumNodes; DELETE FROM ai.QuotaRules; DELETE FROM ai.AdminAudit;
             DELETE FROM ai.UsageLog; UPDATE ai.StoreRevision SET Revision = 0;
             UPDATE ai.FeatureSwitches SET IsEnabled = 0, UpdatedByUserId = NULL;
             """);
         if (Directory.Exists(UploadFolder)) Directory.Delete(UploadFolder, recursive: true);
+        if (Directory.Exists(OriginalFolder)) Directory.Delete(OriginalFolder, recursive: true);
     }
 
     // ---- principals exactly as the resolver produces them (lower-case Guid text) ------------------------------------
@@ -186,7 +189,7 @@ internal sealed class TestEnvironment : IWebHostEnvironment
 {
     public string ApplicationName { get; set; } = "AiIntegrationChecks";
     public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
-    public string WebRootPath { get; set; } = Path.GetTempPath();
+    public string WebRootPath { get; set; } = Path.Combine(Path.GetTempPath(), "orbit-ai-checks-wwwroot") + Path.DirectorySeparatorChar;
     public string EnvironmentName { get; set; } = "Development";
     public string ContentRootPath { get; set; } = Path.GetTempPath();
     public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();

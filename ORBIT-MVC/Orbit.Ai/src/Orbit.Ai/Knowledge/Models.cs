@@ -21,6 +21,8 @@ public sealed class KnowledgeSource
     public string Language { get; set; } = "ar";
     public string? Publisher { get; set; }
     public string? Edition { get; set; }
+    /// <summary>Stable id of the curriculum edition. Null for legacy sources without a curriculum assignment.</summary>
+    public string? CurriculumEditionId { get; set; }
     public SourceScope Scope { get; set; } = SourceScope.Curriculum;
     public string? OwnerSchoolId { get; set; }
     public string? OwnerUserId { get; set; }
