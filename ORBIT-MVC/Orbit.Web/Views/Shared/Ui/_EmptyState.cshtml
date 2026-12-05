@@ -1,0 +1,10 @@
+@* Shared empty / success / error state (Kind: "empty", "success" or "error"). Use it instead of a blank table or a bare sentence. *@
+@model Orbit.Web.Models.UiState
+<div class="o-card">
+    <div class="o-state @(Model.Kind is "success" or "error" ? Model.Kind : "")" role="@(Model.Kind == "error" ? "alert" : "status")">
+        <span class="o-ico">@OrbitIcons.Svg(Model.Icon)</span>
+        <h3>@Model.Title</h3>
+        @if (!string.IsNullOrEmpty(Model.Text)) { <p>@Model.Text</p> }
+        @if (Model.Action is not null) { @Model.Action }
+    </div>
+</div>

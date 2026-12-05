@@ -1,16 +1,15 @@
-/* ORBIT floating assistant (Phase 5.2.5). Deep Space surface with subtle stars, emerald brand accents, cyan AI accents.
+/* ORBIT floating assistant (Phase 5.2.5). Deep Space surface with subtle stars, Aqua & Teal brand accents, a slightly bluer AI accent.
    Only --ds-* tokens and logical properties, so one file serves Arabic (RTL) and English (LTR), light and dark. */
 
 .oc {
   --oc-user-bg: var(--ds-primary);
-  --oc-user-ink: #fff;
+  --oc-user-ink: var(--ds-on-primary);
   --oc-ai: var(--ds-info);
   --oc-ai-soft: var(--ds-info-soft);
   --oc-panel-w: 380px;
   position: fixed; inset-block-end: 20px; inset-inline-end: 20px; z-index: 900;
   font-family: var(--ds-font-body, system-ui, sans-serif); font-size: 15px; line-height: 1.55; color: var(--ds-ink);
 }
-:root[data-theme="dark"] .oc { --oc-user-ink: #03130c; }
 .oc [hidden] { display: none; }
 
 /* ---- launcher -------------------------------------------------------------------------------------------------- */
@@ -41,8 +40,8 @@
 .oc[data-state="minimized"] .oc-panel { block-size: auto; inline-size: min(340px, calc(100vw - 24px)); }
 .oc[data-state="minimized"] .oc-body, .oc[data-state="minimized"] .oc-composer { display: none; }
 
-.oc-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #fff; background: linear-gradient(135deg, #065f46, #047857 55%, #0e7490); }
-.oc-avatar { display: grid; place-items: center; inline-size: 36px; block-size: 36px; flex: none; border-radius: 50%; background: rgba(255, 255, 255, .14); border: 1.5px solid #67e8f9; color: #fff; }
+.oc-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: var(--ds-on-primary); background: linear-gradient(135deg, var(--ds-primary), var(--ds-primary) 55%, var(--ds-ai)); }
+.oc-avatar { display: grid; place-items: center; inline-size: 36px; block-size: 36px; flex: none; border-radius: 50%; background: rgba(255, 255, 255, .14); border: 1.5px solid var(--ds-accent); color: var(--ds-on-primary); }
 .oc-avatar svg { inline-size: 22px; block-size: 22px; }
 .oc-headtext { flex: 1; min-inline-size: 0; }
 .oc-headtext h2, .oc-headtext p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

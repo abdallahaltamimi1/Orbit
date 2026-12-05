@@ -62,7 +62,7 @@
   color: var(--orbit-on-action,#fff);
 }
 .physics-room button.physics-run:hover {
-  background: var(--orbit-action-hover,#6ee7b7);
+  background: var(--orbit-action-hover,var(--ds-brand-300));
   color: var(--orbit-on-action,#fff);
 }
 .physics-layout {

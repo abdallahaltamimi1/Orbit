@@ -197,7 +197,7 @@ html[lang="ar"] #orbit-page #orbit-site-footer .orbit-footer-brand p {
   height: 38px;
   border: 0;
   border-radius: 50%;
-  background: #0d9488;
+  background: var(--ds-primary);
   color: #e0fff8;
   box-shadow: 0 5px 15px #010a1929;
   cursor: pointer;
@@ -209,7 +209,7 @@ html[lang="ar"] #orbit-page #orbit-site-footer .orbit-footer-brand p {
   outline-offset: 4px;
 }
 #orbit-page #orbit-site-footer .orbit-footer-top:hover {
-  background: #0f766e;
+  background: var(--ds-primary);
   transform: translateY(-2px);
 }
 @media (hover:hover) {

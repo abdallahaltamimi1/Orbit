@@ -1,0 +1,213 @@
+@* The ORBIT shared component showcase: every approved component, live, with how to use it. Developer documentation for ORBIT admins.
+   Rules: this page contains NO component styling of its own (design-system.css only lays out the swatches and code samples). If a
+   component looks wrong here it is wrong everywhere, and the fix belongs in orbit-tokens.css, orbit-components.css, orbit-ui.css or
+   the shared partials in Views/Shared/Ui. The text is English on purpose (documentation); the components still follow RTL/LTR and the theme. *@
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = "Design system";
+    string[] brandRamp = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "925", "950"];
+    (string Token, string Use)[] semantic =
+    [
+        ("--ds-bg", "Page background"), ("--ds-surface", "Cards and panels"), ("--ds-surface-2", "Quiet surfaces, table headers"), ("--ds-border", "Dividers and card borders"),
+        ("--ds-border-strong", "Input borders (3:1)"), ("--ds-ink", "Body text"), ("--ds-muted", "Secondary text"), ("--ds-faint", "Hints"),
+        ("--ds-primary", "Button fill"), ("--ds-primary-hover", "Button hover"), ("--ds-primary-active", "Button pressed"), ("--ds-primary-ink", "Teal text and links"),
+        ("--ds-primary-soft", "Soft teal chips"), ("--ds-brand", "Decoration, indicators"), ("--ds-accent", "Accent"), ("--ds-ai", "AI features"),
+        ("--ds-success", "Success"), ("--ds-warning", "Warning"), ("--ds-danger", "Error"), ("--ds-info", "Information"),
+        ("--ds-sidebar-bg", "Sidebar"), ("--ds-sidebar-active-bg", "Active sidebar item"), ("--ds-space", "Deep hero panels"), ("--ds-focus", "Focus ring")
+    ];
+    var header = new UiPageHeader("Design system", "The approved Aqua & Teal identity and every shared component. Reuse these; do not create look-alikes.", "ORBIT");
+    var stat = new UiStat("Open requests", "24", "+3 since yesterday", "users");
+    var emptyAction = new Microsoft.AspNetCore.Html.HtmlString("<button class=\"o-btn\" type=\"button\">Add the first item</button>");
+}
+@section Head {
+    <link rel="stylesheet" href="/design-system/design-system.css" />
+}
+@section Scripts {
+    <script src="/design-system/design-system.js"></script>
+}
+
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="header" />
+
+<nav class="ds-nav" aria-label="Sections">
+    <a href="#tokens">Tokens</a><a href="#layout">Layout</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#tables">Tables</a>
+    <a href="#feedback">Feedback</a><a href="#overlays">Overlays</a><a href="#states">States</a><a href="#assistant">AI assistant</a><a href="#rules">Rules</a>
+</nav>
+
+<section id="tokens" class="ds-section">
+    <h2>Design tokens</h2>
+    <p class="o-lead">One file defines every colour, size and shadow: <code>wwwroot/shared/orbit-tokens.css</code>. Light and Deep Space dark are switched with the theme button in the top bar. Use the semantic names; never a hex value.</p>
+    <div class="o-card o-stack-lg">
+        <div>
+            <h3>Approved palette and teal ramp</h3>
+            <div class="ds-swatches">
+                @foreach (var step in brandRamp)
+                {
+                    <div class="ds-swatch" data-ds-swatch><div class="ds-chip" style="background:var(--ds-brand-@step)"></div><b>brand-@step</b><code data-ds-value></code></div>
+                }
+                <div class="ds-swatch" data-ds-swatch><div class="ds-chip" style="background:var(--ds-navy)"></div><b>navy (Deep navy)</b><code data-ds-value></code></div>
+                <div class="ds-swatch" data-ds-swatch><div class="ds-chip" style="background:var(--ds-sky)"></div><b>sky (Light background)</b><code data-ds-value></code></div>
+            </div>
+        </div>
+        <div>
+            <h3>Semantic colours (what each is for)</h3>
+            <div class="ds-swatches">
+                @foreach (var (token, use) in semantic)
+                {
+                    <div class="ds-swatch" data-ds-swatch><div class="ds-chip" style="background:var(@token)"></div><b>@use</b><code>@token</code><code data-ds-value></code></div>
+                }
+            </div>
+            <code class="ds-code">color: var(--ds-ink);  background: var(--ds-surface);  border: 1px solid var(--ds-border);</code>
+        </div>
+        <div>
+            <h3>Type, spacing, radius, elevation</h3>
+            <div class="o-stack">
+                <div><span style="font:var(--ds-fw-semibold) var(--ds-fs-4xl)/1.2 var(--ds-font-display)">Heading 38</span> <span style="font-size:var(--ds-fs-2xl)">24</span> <span style="font-size:var(--ds-fs-lg)">18</span> <span style="font-size:var(--ds-fs-md)">16 body</span> <span style="font-size:var(--ds-fs-sm)">14</span> <span style="font-size:var(--ds-fs-xs)">12</span></div>
+                <div class="ds-demo">
+                    <span class="ds-radius-demo" style="border-radius:var(--ds-r-sm)">sm 6</span><span class="ds-radius-demo" style="border-radius:var(--ds-r-md)">md 10</span><span class="ds-radius-demo" style="border-radius:var(--ds-r-lg)">lg 14</span><span class="ds-radius-demo" style="border-radius:var(--ds-r-xl)">xl 20</span>
+                    <span class="ds-shadow-demo" style="box-shadow:var(--ds-shadow-1)">shadow-1</span><span class="ds-shadow-demo" style="box-shadow:var(--ds-shadow-2)">shadow-2</span><span class="ds-shadow-demo" style="box-shadow:var(--ds-shadow-3)">shadow-3</span>
+                </div>
+                <span class="o-muted o-small">Spacing is a 4px scale: <code>--ds-s-1</code> (4px) to <code>--ds-s-16</code> (64px). Motion: <code>--ds-dur-fast</code>, <code>--ds-dur-base</code>, <code>--ds-ease</code>.</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="layout" class="ds-section">
+    <h2>Layout: shell, page header, sections, cards, statistics</h2>
+    <p class="o-lead">The sidebar and top bar come from the shared layout (<code>_OrbitLayout</code> / <code>_OrbitWorkspaceLayout</code>), so every role has the same frame. The header above is the shared partial.</p>
+    <div class="o-grid">
+        <div class="o-c-3"><partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="stat" /></div>
+        <div class="o-c-3"><partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat("AI answers today", "182", null, "layers", "ai"))" /></div>
+        <div class="o-c-3"><partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat("Awaiting review", "5", null, "clock", "gold"))" /></div>
+        <div class="o-c-3"><partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat("Archived", "310", null, "file", "neutral"))" /></div>
+        <div class="o-c-8"><div class="o-card"><div class="o-card-h"><h3>Section card</h3><a class="o-link" href="#layout">View all</a></div><p class="o-muted">A card groups one idea. A card header has a title on one side and one quiet action on the other.</p></div></div>
+        <div class="o-c-4"><a class="o-card" href="#layout"><b>Clickable card</b><p class="o-muted o-small">A whole card that is a link.</p></a></div>
+    </div>
+    <code class="ds-code">&lt;partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="new UiPageHeader(title, lead, eyebrow, actions)" /&gt;
+&lt;partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="new UiStat(label, value, hint, "users")" /&gt;</code>
+</section>
+
+<section id="buttons" class="ds-section">
+    <h2>Buttons</h2>
+    <p class="o-lead">One primary action per area. Secondary for the rest, danger only for destructive steps (after a confirmation).</p>
+    <div class="o-card o-stack-lg">
+        <div class="ds-demo"><button class="o-btn" type="button">Primary</button><button class="o-btn secondary" type="button">Secondary</button><button class="o-btn soft" type="button">Soft</button><button class="o-btn ghost" type="button">Ghost</button><button class="o-btn ai" type="button">AI action</button><button class="o-btn danger" type="button">Danger</button></div>
+        <div class="ds-demo"><button class="o-btn sm" type="button">Small</button><button class="o-btn" type="button">@OrbitIcons.Svg("plus", "sm")With icon</button><button class="o-btn lg" type="button">Large</button><button class="o-btn icon secondary" type="button" aria-label="Edit" data-o-tip="Edit">@OrbitIcons.Svg("edit")</button><button class="o-btn" type="button" disabled>Disabled</button><button class="o-btn" type="button" data-ds-busy>Loading (click)</button></div>
+        <code class="ds-code">&lt;button class="o-btn" type="submit"&gt;Save&lt;/button&gt;   .secondary  .soft  .ghost  .ai  .danger  .sm  .lg  .icon   aria-busy="true" while working</code>
+    </div>
+</section>
+
+<section id="forms" class="ds-section">
+    <h2>Forms</h2>
+    <p class="o-lead">Selection first, typing last: prefer a list, a switch, chips or radio buttons over free text whenever the answers are known.</p>
+    <div class="o-card">
+        <div class="o-formgrid">
+            <div class="o-field"><label class="o-label" for="ds-name">Text input</label><input id="ds-name" class="o-input" placeholder="Type here" /><span class="o-hint">Hint text explains the expected answer.</span></div>
+            <div class="o-field"><label class="o-label" for="ds-select">Dropdown</label><select id="ds-select" class="o-select"><option>Choose an option</option><option>Grade 9 Physics</option></select></div>
+            <div class="o-field"><label class="o-label" for="ds-invalid">Invalid input</label><input id="ds-invalid" class="o-input is-invalid" value="abc" aria-invalid="true" /><span class="o-error">@OrbitIcons.Svg("alert", "sm")Enter a number.</span></div>
+            <div class="o-field"><label class="o-label" for="ds-search">Search</label><div class="o-search">@OrbitIcons.Svg("search", "sm")<input id="ds-search" class="o-input" placeholder="Search" /></div></div>
+            <div class="o-field full"><label class="o-label" for="ds-area">Text area</label><textarea id="ds-area" class="o-textarea" placeholder="Longer text"></textarea></div>
+            <fieldset class="o-field"><legend class="o-label">Checkboxes</legend><label class="o-check"><input type="checkbox" checked /> School management</label><label class="o-check"><input type="checkbox" /> Teachers</label></fieldset>
+            <fieldset class="o-field"><legend class="o-label">Radio buttons</legend><label class="o-check"><input type="radio" name="ds-r" checked /> Create lesson</label><label class="o-check"><input type="radio" name="ds-r" /> Prepare lesson</label></fieldset>
+            <div class="o-field"><span class="o-label">Switch</span><label class="o-switch"><input type="checkbox" checked aria-label="Feature on" /><i></i></label></div>
+            <div class="o-field"><span class="o-label">Chips and segmented choice</span><div class="ds-demo"><button class="o-chip" type="button" aria-pressed="true">Arabic</button><button class="o-chip" type="button" aria-pressed="false">English</button><div class="o-seg"><button type="button" aria-pressed="true">Day</button><button type="button" aria-pressed="false">Week</button></div></div></div>
+        </div>
+    </div>
+</section>
+
+<section id="tables" class="ds-section">
+    <h2>Tables, search, filters and pagination</h2>
+    <p class="o-lead">Filters and pages are plain links or GET forms, so they work without JavaScript. On a phone the table turns into cards (see the school pages).</p>
+    <div class="o-stack">
+        <div class="o-toolbar"><div class="o-search">@OrbitIcons.Svg("search", "sm")<input class="o-input" placeholder="Search sources" aria-label="Search sources" /></div><div class="o-field"><label class="o-label" for="ds-f1">Status</label><select id="ds-f1" class="o-select"><option>All</option><option>Approved</option></select></div><div class="o-end"><button class="o-btn secondary" type="button">@OrbitIcons.Svg("filter", "sm")Filters</button></div></div>
+        <div class="o-tablewrap"><table class="o-table"><thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col"></th></tr></thead><tbody>
+            <tr><td>Grade 9 Physics</td><td><span class="o-badge success dot">Approved</span></td><td>2026-12-05</td><td class="actions"><a class="o-btn soft sm" href="#tables">Open</a></td></tr>
+            <tr><td>Attendance policy</td><td><span class="o-badge warning dot">Awaiting review</span></td><td>2026-12-04</td><td class="actions"><a class="o-btn soft sm" href="#tables">Open</a></td></tr>
+        </tbody></table></div>
+        <div class="o-table-foot"><span role="status">2 results</span><nav aria-label="Pages"><div class="o-pages"><a aria-disabled="true" aria-label="Previous">@OrbitIcons.Svg("arrow", "sm")</a><a href="#tables" aria-current="page">1</a><a href="#tables">2</a><a href="#tables" aria-label="Next">@OrbitIcons.Svg("arrow", "sm")</a></div></nav></div>
+    </div>
+</section>
+
+<section id="feedback" class="ds-section">
+    <h2>Notifications, badges and tooltips</h2>
+    <div class="o-card o-stack-lg">
+        <div class="ds-demo"><span class="o-badge">Neutral</span><span class="o-badge brand">Brand</span><span class="o-badge success dot">Success</span><span class="o-badge warning dot">Warning</span><span class="o-badge danger">Error</span><span class="o-badge info">Info</span><span class="o-badge ai">AI</span><span class="o-badge gold">Gold</span></div>
+        <div class="o-stack"><div class="o-alert success" role="status">@OrbitIcons.Svg("check", "sm")<div><b>Saved.</b>Your changes are stored.</div></div><div class="o-alert warning" role="status">@OrbitIcons.Svg("alert", "sm")<div><b>Check the dates.</b>The year overlaps another year.</div></div><div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert", "sm")<div><b>Could not save.</b>Try again in a moment.</div></div><div class="o-alert info" role="status">@OrbitIcons.Svg("info", "sm")<div><b>Good to know.</b>Sources need approval before the AI uses them.</div></div></div>
+        <div class="ds-demo"><button class="o-btn secondary" type="button" data-ds-toast="success" data-ds-message="Saved.">Success toast</button><button class="o-btn secondary" type="button" data-ds-toast="danger" data-ds-message="Could not save." data-ds-detail="Try again">Error toast</button><button class="o-btn secondary" type="button" data-ds-toast="info" data-ds-message="Heads up.">Info toast</button><button class="o-btn secondary" type="button" data-o-tip="A short tooltip (also on keyboard focus)">Hover or focus me</button></div>
+    </div>
+</section>
+
+<section id="overlays" class="ds-section">
+    <h2>Modal, drawer, confirmation and wizard</h2>
+    <p class="o-lead">Modal first: create, edit, confirm and multi-step flows open in a dialog on top of the list instead of a new page. Escape and the backdrop close them; focus returns to the button.</p>
+    <div class="o-card o-stack-lg">
+        <div class="ds-demo">
+            <button class="o-btn" type="button" data-o-open="#ds-modal">Open modal</button>
+            <button class="o-btn secondary" type="button" data-o-open="#ds-drawer">Open drawer</button>
+            <button class="o-btn secondary" type="button" data-o-open="#ds-wizard">Open wizard</button>
+            <form method="get" action="/design-system" data-o-confirm="This is the standard confirmation dialog." data-o-confirm-title="Delete this item?" data-o-confirm-tone="danger"><button class="o-btn danger" type="submit">Confirmation</button></form>
+        </div>
+        <code class="ds-code">&lt;button class="o-btn" data-o-open="#id"&gt;Open&lt;/button&gt;  &lt;dialog id="id" class="o-modal"&gt;...&lt;/dialog&gt;   (class "o-drawer" for a side panel, "o-modal lg" + data-o-wizard for steps)
+&lt;form data-o-confirm="Message" data-o-confirm-tone="danger"&gt;...  (see docs/ORBIT-UI.md for every option)</code>
+    </div>
+</section>
+
+<section id="states" class="ds-section">
+    <h2>Loading, empty, success and error states</h2>
+    <div class="o-grid">
+        <div class="o-c-3"><div class="o-card o-stack" aria-busy="true" aria-label="Loading"><div class="o-skel" style="width:60%"></div><div class="o-skel"></div><div class="o-skel" style="width:80%"></div></div></div>
+        <div class="o-c-3"><partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "book", "Nothing here yet", "Add the first item to get started.", emptyAction))" /></div>
+        <div class="o-c-3"><partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("success", "check", "All done", "The sources were approved."))" /></div>
+        <div class="o-c-3"><partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("error", "alert", "Something went wrong", "Try again, or contact your administrator."))" /></div>
+    </div>
+    <code class="ds-code">&lt;partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="new UiState("empty", "book", title, text, actionHtml)" /&gt;   Kind: empty | success | error</code>
+</section>
+
+<section id="assistant" class="ds-section">
+    <h2>AI assistant</h2>
+    <p class="o-lead">The floating assistant (bottom corner) is one view component (<code>AiChatbot</code>) with one stylesheet (<code>ai-chatbot.css</code>) and the same tokens, mounted by the shared layout for every role. Open it to see it in both themes and both directions.</p>
+</section>
+
+<section id="rules" class="ds-section">
+    <h2>Rules for every page and every developer (people and AI agents)</h2>
+    <div class="o-card">
+        <ol class="ds-rules">
+            <li><b>Reuse before creating.</b> Look here, in <code>orbit-components.css</code>, <code>orbit-ui.css</code> and <code>Views/Shared/Ui</code> first. A new component needs the owner's approval and an entry on this page.</li>
+            <li><b>Tokens only.</b> Colours, spacing, radius, type and motion come from <code>--ds-*</code> variables. No hex or rgb() in pages (<code>node tests/design-palette-scan.cjs</code> and <code>node tests/design-contrast.cjs</code> guard this).</li>
+            <li><b>Selection first, typing last.</b> Offer lists, chips, switches and radio buttons before free text.</li>
+            <li><b>Modal first.</b> Create, edit, confirm and wizard flows open in dialogs; lists stay short; minimal extra navigation.</li>
+            <li><b>One visual hierarchy.</b> One page title, one primary action per area, quiet secondary actions.</li>
+            <li><b>No duplicated designs or conflicting CSS.</b> One definition per component; pages never restyle <code>#orbit-rail</code> or shared <code>.o-*</code> classes. Fix the shared file instead.</li>
+            <li><b>Right-to-left and accessibility.</b> Logical CSS properties (<code>inline-start</code>, <code>margin-inline</code>), visible focus, 4.5:1 text contrast, keyboard operation, reduced motion.</li>
+        </ol>
+    </div>
+</section>
+
+<dialog id="ds-modal" class="o-modal" aria-labelledby="ds-modal-t">
+    <form method="get" action="/design-system" data-o-async data-o-success="Saved.">
+        <div class="o-modal-h"><h2 id="ds-modal-t">Modal title</h2><button class="o-iconbtn" type="button" data-o-close aria-label="Close">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <div class="o-field"><label class="o-label" for="ds-m1">Name</label><input id="ds-m1" class="o-input" name="name" /></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>Cancel</button><button class="o-btn" type="submit">Save</button></div>
+    </form>
+</dialog>
+
+<dialog id="ds-drawer" class="o-drawer" aria-labelledby="ds-drawer-t">
+    <div class="o-modal-h"><h2 id="ds-drawer-t">Drawer title</h2><button class="o-iconbtn" type="button" data-o-close aria-label="Close">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-modal-b"><p class="o-muted">A drawer holds detail or a long form beside the list.</p></div>
+    <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>Close</button></div>
+</dialog>
+
+<dialog id="ds-wizard" class="o-modal lg" data-o-wizard aria-labelledby="ds-wizard-t">
+    <form method="get" action="/design-system" data-o-async data-o-success="Finished.">
+        <div class="o-modal-h"><h2 id="ds-wizard-t">Wizard</h2><span data-o-step-label class="o-step-count"></span><button class="o-iconbtn" type="button" data-o-close aria-label="Close">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-step"><div class="o-field"><label class="o-label" for="ds-w1">Step 1: name</label><input id="ds-w1" class="o-input" name="name" required /></div></div>
+            <div class="o-step"><div class="o-field"><label class="o-label" for="ds-w2">Step 2: choose</label><select id="ds-w2" class="o-select" name="kind" required><option value="">Choose</option><option>Policy</option><option>Material</option></select></div></div>
+            <div class="o-step"><p>Review: <b data-o-review="name"></b> / <b data-o-review="kind"></b></p></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-back>Back</button><button class="o-btn" type="button" data-o-next>Next</button><button class="o-btn" type="submit" data-o-submit hidden>Finish</button></div>
+    </form>
+</dialog>

@@ -1,7 +1,42 @@
-# ORBIT interaction components (modal-first standard)
+# ORBIT design system (Aqua & Teal) and interaction components
+
+This is the one document for the shared look and the shared components. Companion files: the live showcase at **`/design-system`** (Admin only) shows every approved component in the current theme; `AGENTS.md` holds the permanent rules for Codex and Claude.
+
+## 1. Identity and tokens
+- Single source of truth: `Orbit.Web/wwwroot/shared/orbit-tokens.css`. Sections: **Palette** (the only place with brand hex values), **Semantic** (what a colour is *for*, light theme then Deep Space dark theme), **Shape** (spacing, radius, type scale, fonts, motion, layout sizes).
+- Approved palette: Primary `#4FA3A5` · Accent `#85CED1` · Light background `#DCE8EB` · Deep navy `#121A24` · Light surface `#FFFFFF`. Darker/lighter steps of the same ramp (`--ds-brand-50 … 950`) carry text and fills where 4.5:1 contrast is needed.
+- Light: white sidebar, soft blue-gray page, white cards, aqua/teal accents, deep navy text, subtle navy-tinted shadows. Dark ("Deep Space"): near-black page with stars, dark sidebar and surfaces, aqua accents, light text. The theme button sets `data-theme` on `html` and `body`.
+- Use semantic tokens everywhere: `--ds-bg --ds-surface --ds-surface-2 --ds-border --ds-ink --ds-muted --ds-link --ds-primary --ds-primary-hover --ds-on-primary --ds-primary-soft --ds-focus --ds-success/-warning/-danger/-info (+ -soft) --ds-sidebar-* --ds-space-*`, plus `--ds-s-*` spacing, `--ds-r-*` radius, `--ds-fs-*` type, `--ds-dur-*` motion, `--ds-shadow-1..3`.
+- Legacy names (`--orbit-*`, `--identity-*`, `--orbit-green-*`) are aliases kept in `green-identity.css` / `tokens.css` so older pages follow the tokens. Do not add new legacy names.
+- **To change the palette:** edit `orbit-tokens.css` only, then run `node tests/design-contrast.cjs` (WCAG pairs, both themes) and `node tests/design-palette-scan.cjs` (no retired colour literals). No view needs editing.
+- Retired: the Emerald/cyan identity, `footer-identity-boundary.css` (it froze old colours) and the old palette-preview page (now redirects to `/design-system`).
+
+## 2. Shared layout and component catalogue (reuse before creating)
+| Area | Where it lives | Use |
+|---|---|---|
+| Sidebar, top bar, account menu, theme/language | `portal-shell.css`, `workspace-shell.css`, `_OrbitLayout` / `_OrbitWorkspaceLayout` | every role gets the same frame; never restyle `#orbit-rail` in a page |
+| Page header | `Views/Shared/Ui/_PageHeader.cshtml` (`UiPageHeader`) | one title, optional lead, eyebrow and actions |
+| Statistic card | `_StatCard.cshtml` (`UiStat`) | KPI with icon and tone |
+| Loading / empty / success / error | `_EmptyState.cshtml` (`UiState`), `.o-skeleton` | same states on every page |
+| Buttons, cards, badges, alerts, tooltips (`data-o-tip`), tables, search, filters (`.o-toolbar`), pagination (`.o-pages`), forms, dropdowns, checkboxes, radios, switches, chips | `orbit-components.css`, `orbit-ui.css` (`o-*` classes) | see the showcase for exact markup |
+| Modal, drawer, confirmation, wizard, popover, toast | `orbit-ui.css` + `orbit-ui.js` | sections 3-8 below |
+| AI chatbot | `ai-chatbot.css` + the `AiChatbot` view component | one widget for every role |
+
+Button states: default, hover, `:active`, focus-visible, disabled and `aria-busy="true"` (shows a spinner while saving). Animations use `--ds-dur-*` and stop under `prefers-reduced-motion`.
+
+## 3. Permanent UX principles
+1. **Selection First, Typing Last** - lists, switches, chips and radios before free text.
+2. **Modal First** where appropriate - create, edit, confirm and multi-step flows open in a dialog, drawer or wizard; pages stay short.
+3. One consistent visual hierarchy: one page title, one primary action per area.
+4. Minimal unnecessary navigation.
+5. Reuse before creating; no duplicated component designs and no conflicting CSS. A new component needs approval and an entry in the showcase.
+
+---
+
+## Interaction components (modal-first standard)
 
 Files: `orbit-ui.css` (imported by `orbit-components.css`), `orbit-ui.js`, layout `Views/Shared/_OrbitWorkspaceLayout.cshtml`
-(used by the School and Admin workspaces). Everything is progressive enhancement: forms and links keep working without JavaScript.
+(used by the School and Admin workspaces; the Student and Teacher workspaces use `_OrbitLayout`, which loads the same tokens and components). Everything is progressive enhancement: forms and links keep working without JavaScript.
 
 ## Rules
 - Main pages stay short: lists, summaries and navigation. Creating, editing, confirming and multi-step flows happen in a **modal**, **drawer** or **wizard**.

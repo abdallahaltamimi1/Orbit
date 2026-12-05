@@ -124,10 +124,10 @@ body[data-orbit-role="student"] #orbit-page[data-orbit-page="student-dashboard"]
   background: var(--orbit-green-100);
 }
 #orbit-page[data-orbit-page="student-dashboard"] .quick-destination:nth-child(3) {
-  background: #fff3d4;
+  background: var(--ds-warning-soft);
 }
 #orbit-page[data-orbit-page="student-dashboard"] .quick-destination:nth-child(4) {
-  background: #ffebe8;
+  background: var(--ds-danger-soft);
 }
 #orbit-page[data-orbit-page="student-dashboard"] .quick-destination:nth-child(5) {
   background: var(--orbit-green-50);

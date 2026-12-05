@@ -84,7 +84,7 @@ public sealed class PublicController : Controller
     public IActionResult PresentationGuide() => View();
 
     [HttpGet("/palette-preview/index.html")]
-    public IActionResult PalettePreview() => View();
+    public IActionResult PalettePreview() => LocalRedirect("/design-system");
 
     [HttpGet("/class-details/class-details.html")]
     public IActionResult ClassDetails() => LocalRedirect("/lessons/lessons.html");

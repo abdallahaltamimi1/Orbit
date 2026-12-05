@@ -1,70 +1,62 @@
-/* Approved ORBIT identity. Presentation only; routes and workflows stay intact. */
+/* ORBIT legacy identity bridge (Aqua & Teal). Presentation only; routes and workflows stay intact.
+   EVERY value in this file is an alias of the tokens in orbit-tokens.css, the single source of truth. Old pages were written with the
+   --identity-*, --orbit-* and --orbit-green-* names; keeping those names pointing at the shared tokens re-themes them without editing
+   them. Do not put colours here: change orbit-tokens.css instead. (The file keeps its historical name; the ramp is now teal.)
+   Aliases are declared on body (not :root) so they resolve inside whichever element carries data-theme. */
 :root {
-  --orbit-green-950: #06251D;
-  --orbit-green-925: #0C3027;
-  --orbit-green-900: #064E3B;
-  --orbit-green-800: #065F46;
-  --orbit-green-700: #047857;
-  --orbit-green-600: #059669;
-  --orbit-green-500: #10B981;
-  --orbit-green-400: #34D399;
-  --orbit-green-300: #6EE7B7;
-  --orbit-green-200: #A7F3D0;
-  --orbit-green-100: #D1FAE5;
-  --orbit-green-50: #ECFDF5;
-  --identity-deep: #064E3B;
-  --identity-primary: #047857;
-  --identity-fresh: #34D399;
-  --identity-soft: #ECFDF5;
-  --identity-white: #FFFFFF;
-  --identity-canvas: #F6F8FB;
-  --identity-surface: var(--identity-white);
-  --identity-elevated: var(--identity-white);
-  --identity-ink: var(--identity-deep);
-  --identity-muted: #376556;
-  --identity-border: #B5D9CA;
-  --identity-input-border: #5F8272;
-  --identity-accent: var(--identity-primary);
-  --identity-focus: var(--identity-primary);
-  --identity-hover: #D1FAE5;
-  --identity-active: #A7F3D0;
-  --identity-soft-surface: var(--identity-soft);
-  --identity-action-hover: #6EE7B7;
+  --orbit-green-950: var(--ds-brand-950);
+  --orbit-green-925: var(--ds-brand-925);
+  --orbit-green-900: var(--ds-brand-900);
+  --orbit-green-800: var(--ds-brand-800);
+  --orbit-green-700: var(--ds-brand-700);
+  --orbit-green-600: var(--ds-brand-600);
+  --orbit-green-500: var(--ds-brand-500);
+  --orbit-green-400: var(--ds-brand-400);
+  --orbit-green-300: var(--ds-brand-300);
+  --orbit-green-200: var(--ds-brand-200);
+  --orbit-green-100: var(--ds-brand-100);
+  --orbit-green-50: var(--ds-brand-50);
 }
-body[data-theme="dark"] {
-  /* Deep Space (approved Phase 2): legacy identity tokens now alias the design tokens in orbit-tokens.css. */
-  --identity-deep: #03150F;
-  --identity-fresh: #10B981;
+body {
+  --identity-deep: var(--ds-navy);
+  --identity-primary: var(--ds-primary);
+  --identity-fresh: var(--ds-primary);
+  --identity-soft: var(--ds-primary-soft);
+  --identity-white: var(--ds-white);
   --identity-canvas: var(--ds-bg);
   --identity-surface: var(--ds-surface);
-  --identity-elevated: var(--ds-surface-2);
+  --identity-elevated: var(--ds-surface);
   --identity-ink: var(--ds-ink);
   --identity-muted: var(--ds-muted);
   --identity-border: var(--ds-border);
   --identity-input-border: var(--ds-border-strong);
-  --identity-accent: var(--identity-fresh);
+  --identity-accent: var(--ds-primary-ink);
   --identity-focus: var(--ds-focus);
-  --identity-hover: var(--ds-surface-2);
-  --identity-active: color-mix(in srgb, var(--ds-primary) 18%, var(--ds-surface));
+  --identity-hover: var(--ds-hover-bg);
+  --identity-active: var(--ds-selected-bg);
   --identity-soft-surface: var(--ds-primary-soft);
   --identity-action-hover: var(--ds-primary-hover);
+}
+body[data-theme="dark"] {
+  /* Deep Space: layers sit one step above the page. */
+  --identity-elevated: var(--ds-surface-2);
 }
 /* Legacy pages also set these tokens locally. The boundary makes the approved
    semantic contract authoritative, independent of role or stylesheet order. */
 :root, body, #orbit-page[data-orbit-page], #orbit-page #hero, #orbit-rail {
-  --orbit-midnight: var(--identity-deep) !important;
+  --orbit-midnight: var(--ds-space) !important;
   --orbit-blue: var(--identity-primary) !important;
-  --orbit-turquoise: var(--identity-fresh) !important;
+  --orbit-turquoise: var(--ds-brand) !important;
   --orbit-teal: var(--identity-primary) !important;
-  --orbit-indigo: var(--identity-deep) !important;
+  --orbit-indigo: var(--ds-space-2) !important;
   --orbit-brand: var(--identity-accent) !important;
   --premium-accent: var(--identity-accent) !important;
   --orbit-ink: var(--identity-ink) !important;
   --orbit-muted: var(--identity-muted) !important;
   --orbit-accent: var(--identity-accent) !important;
-  --orbit-action: var(--identity-fresh) !important;
+  --orbit-action: var(--ds-primary) !important;
   --orbit-action-hover: var(--identity-action-hover) !important;
-  --orbit-on-action: var(--identity-deep) !important;
+  --orbit-on-action: var(--ds-on-primary) !important;
   --orbit-focus: var(--identity-focus) !important;
   --orbit-hover: var(--identity-hover) !important;
   --orbit-active: var(--identity-active) !important;
@@ -78,11 +70,11 @@ body[data-theme="dark"] {
   --orbit-placeholder: var(--identity-muted) !important;
   --orbit-soft: var(--identity-soft-surface) !important;
   --orbit-on-soft: var(--identity-accent) !important;
-  --orbit-space: var(--identity-deep) !important;
+  --orbit-space: var(--ds-space) !important;
   --orbit-role-accent: var(--identity-accent) !important;
   --orbit-role-soft: var(--identity-soft-surface) !important;
-  --orbit-selection: var(--identity-fresh) !important;
-  --orbit-selection-ink: var(--identity-deep) !important;
+  --orbit-selection: var(--ds-brand-200) !important;
+  --orbit-selection-ink: var(--ds-navy) !important;
 }
 body, #orbit-page[data-orbit-page] {
   --bg: var(--orbit-canvas); --panel: var(--orbit-surface); --surface: var(--orbit-surface);
@@ -92,11 +84,11 @@ body, #orbit-page[data-orbit-page] {
   --purple: var(--orbit-accent); --purple-deep: var(--orbit-action); --blue: var(--orbit-accent);
 }
 /* Midnight layers belong to the theme; raw green values remain brand accents.
-   Footer owns its legacy tokens through footer-identity-boundary.css. */
+   Footers follow the same tokens as the rest of the page (the former footer-identity-boundary.css that froze old values was removed). */
 body[data-theme="dark"], body[data-theme="dark"] :is(#orbit-page[data-orbit-page], #orbit-page #hero, #orbit-rail) {
-  --orbit-midnight: var(--identity-canvas) !important;
-  --orbit-indigo: var(--identity-elevated) !important;
-  --orbit-space: var(--identity-canvas) !important;
+  --orbit-midnight: var(--ds-bg) !important;
+  --orbit-indigo: var(--ds-surface-2) !important;
+  --orbit-space: var(--ds-bg) !important;
 }
 #orbit-page[data-orbit-page="hompage"] {
   --home-canvas: var(--identity-canvas) !important;
@@ -134,9 +126,9 @@ body[data-theme="dark"], body[data-theme="dark"] :is(#orbit-page[data-orbit-page
   outline:2px solid var(--orbit-focus); outline-offset:3px;
 }
 #orbit-page[data-orbit-page="student-dashboard"] .quick-destination { background:var(--orbit-soft); color:var(--orbit-ink); }
-#orbit-page[data-orbit-page="student-dashboard"] .hero-status { background:var(--identity-fresh); color:var(--identity-deep); }
+#orbit-page[data-orbit-page="student-dashboard"] .hero-status { background:var(--ds-primary); color:var(--ds-on-primary); }
 /* Foreground pairs for surfaces whose tone remains constant across modes. */
-:root { --orbit-on-dark: #ECFDF5; }
+:root { --orbit-on-dark: var(--ds-space-ink); }
 #orbit-page[data-orbit-page] :is(.btn.soft,.button.secondary):not(footer,footer *) {
   color:var(--orbit-on-soft) !important;
 }

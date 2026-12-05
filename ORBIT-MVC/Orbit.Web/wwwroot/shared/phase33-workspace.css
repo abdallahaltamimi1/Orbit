@@ -25,8 +25,8 @@
 #orbit-page[data-orbit-page="school-channels"] fieldset legend{font-weight:700}
 #orbit-page[data-orbit-page="school-channels"] .btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;padding:9px 15px;background:var(--orbit-action);color:var(--orbit-on-action);font:700 .9rem var(--orbit-font);text-decoration:none;border:1px solid transparent;cursor:pointer}
 #orbit-page[data-orbit-page="school-channels"] .btn.soft{background:var(--orbit-surface);color:var(--orbit-accent);border-color:var(--orbit-border)}
-body[data-theme="dark"] #orbit-page[data-orbit-page="school-channels"] .btn{background:#10b981;color:#04100d}
-body[data-theme="dark"] #orbit-page[data-orbit-page="school-channels"] .btn.soft{background:var(--orbit-surface);color:#34d399;border-color:var(--orbit-border)}
+body[data-theme="dark"] #orbit-page[data-orbit-page="school-channels"] .btn{background:var(--ds-brand);color:#04100d}
+body[data-theme="dark"] #orbit-page[data-orbit-page="school-channels"] .btn.soft{background:var(--orbit-surface);color:var(--ds-primary-ink);border-color:var(--orbit-border)}
 #orbit-page[data-orbit-page="school-channels"] .btn:hover{filter:brightness(1.06)}
 #orbit-page[data-orbit-page="school-channels"] :is(time,bdi){unicode-bidi:isolate}
 #orbit-page[data-orbit-page="school-channels"] .wp-hero{border-radius:14px;background:var(--ds-space);color:var(--ds-space-ink)}

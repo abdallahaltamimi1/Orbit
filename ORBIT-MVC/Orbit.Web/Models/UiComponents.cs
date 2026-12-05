@@ -1,0 +1,15 @@
+using Microsoft.AspNetCore.Html;
+
+namespace Orbit.Web.Models;
+
+// Data for the SHARED UI partial views in Views/Shared/Ui. Each partial renders the approved design of one component, so a change to
+// the partial (or to the o-* CSS it uses) reaches every page that uses it. See docs/ORBIT-UI.md and the showcase at /design-system.
+
+/// <summary>Page title block: optional small eyebrow above the title, optional lead text below it and optional action buttons on the far side.</summary>
+public sealed record UiPageHeader(string Title, string? Lead = null, string? Eyebrow = null, IHtmlContent? Actions = null);
+
+/// <summary>A statistics card: a big value with its label. Tone is "", "ai", "gold" or "neutral" and only colours the icon.</summary>
+public sealed record UiStat(string Label, string Value, string? Hint = null, string? Icon = null, string Tone = "");
+
+/// <summary>An empty, success or error state with an icon, a title, optional text and an optional action (usually one button).</summary>
+public sealed record UiState(string Kind, string Icon, string Title, string? Text = null, IHtmlContent? Action = null);

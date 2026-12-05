@@ -1,0 +1,18 @@
+/* Showcase-only layout (swatches, code samples, section navigation). Components are NOT styled here: they come from the shared
+   orbit-components.css and orbit-ui.css, which is the whole point of the page. Tokens only, logical properties only. */
+.ds-nav { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: var(--ds-s-2); padding: var(--ds-s-3) 0; margin-block-end: var(--ds-s-6); background: var(--ds-bg); border-block-end: 1px solid var(--ds-border); }
+.ds-nav a { padding: 6px 12px; border-radius: var(--ds-r-full); color: var(--ds-primary-ink); font-size: var(--ds-fs-sm); font-weight: 600; text-decoration: none; }
+.ds-nav a:hover { background: var(--ds-hover-bg); }
+.ds-section { margin-block-end: var(--ds-s-10); scroll-margin-block-start: 72px; }
+.ds-section > h2 { margin: 0 0 var(--ds-s-2); }
+.ds-section > p.o-lead { margin-block-end: var(--ds-s-5); }
+.ds-demo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
+.ds-code { display: block; margin-block-start: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-4); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface-2); color: var(--ds-muted); font: 500 var(--ds-fs-xs) / 1.6 ui-monospace, SFMono-Regular, Consolas, monospace; direction: ltr; text-align: start; overflow-x: auto; white-space: pre; }
+.ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ds-s-3); }
+.ds-swatch { display: grid; gap: 4px; padding: var(--ds-s-2); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface); font-size: var(--ds-fs-xs); }
+.ds-chip { block-size: 44px; border-radius: var(--ds-r-sm); border: 1px solid var(--ds-border); }
+.ds-swatch code { direction: ltr; text-align: start; color: var(--ds-muted); }
+.ds-swatch b { color: var(--ds-ink); font-size: var(--ds-fs-sm); }
+.ds-rules { display: grid; gap: var(--ds-s-2); margin: 0; padding-inline-start: var(--ds-s-5); }
+.ds-radius-demo { display: inline-grid; place-items: center; inline-size: 72px; block-size: 56px; border: 1px solid var(--ds-border-strong); background: var(--ds-surface); font-size: var(--ds-fs-xs); }
+.ds-shadow-demo { inline-size: 120px; block-size: 64px; display: grid; place-items: center; border-radius: var(--ds-r-md); background: var(--ds-surface); font-size: var(--ds-fs-xs); }
