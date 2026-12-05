@@ -12,9 +12,11 @@
 }
 @section Head {
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/shared/public-appearance.js"></script>
     <link rel="stylesheet" href="/student-ai/student-ai.css" />
+    <script src="/student-ai/student-ai.js" defer></script>
 }
-<main id="main-content" class="sa-page">
+<main id="main-content" class="sa-page" data-sa-working="@L["Working"]" data-sa-cancel="@L["CancelRequest"]">
     <header class="sa-session-head o-canvas-text">
         <a class="sa-back" href="/student/ai-learning">← @L["Title"]</a>
         <span class="sa-eyebrow">✦ @L[$"Mode.{Model.Session.Mode}"]</span>

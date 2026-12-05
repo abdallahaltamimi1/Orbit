@@ -1,5 +1,23 @@
 # ORBIT MVC migration progress
 
+## Phase 5.2.6 focused live verification (verification branch)
+
+The Student AI Learning pages were exercised in a separate `phase5.2.6-student-ai-verification` worktree against a
+guard-compatible isolated LocalDB catalog with fictional accounts and the scripted model. Both independent and
+school-affiliated students completed the Discover → Learn → Practice → Understand → Experiment → Master journey.
+The browser checks covered all four modes, edition selection, citations, answer-key exclusion, wrong and correct
+answers, retries, summaries, history/resume, the existing chatbot, loading/cancel and insufficient-source states,
+cross-student denial, feature-off behavior and the normal closed quota. English LTR and Arabic RTL were checked at
+1440px and 390px in light and Deep Space themes. Representative live screenshots are under
+`docs/screenshots/phase526/`.
+
+Four focused defects were corrected: citation versions now render as numbers; model-call rate limiting no longer
+counts page reads and practice answers; both learning views restore the saved theme on navigation; and slow AI
+requests show localized loading and cancel controls. The per-user model-call limit, authorization and quota policy
+remain in force. After the fixes, 94 focused browser checks, 15 of them basic accessibility/theme checks, passed.
+The isolated AI integration suite passed 544/544, the Release solution build had zero warnings/errors, and the
+localization contract passed. Real-model educational quality remains a Phase 5.2.9 release requirement.
+
 ## Phase 5.2.6 task branch — Student AI Learning
 
 The `phase5.2.6-student-ai-learning` branch adds an owned, persistent Student AI Learning session. The Student dashboard

@@ -51,6 +51,8 @@
   <data name="Lab" xml:space="preserve"><value>افتح مختبر أوربت المرتبط</value></data>
   <data name="NoLab" xml:space="preserve"><value>لا يوجد مختبر أوربت مطابق لهذا الموضوع. يمكنك المتابعة.</value></data>
   <data name="Finish" xml:space="preserve"><value>أنهِ الجلسة ولخّصها</value></data>
+  <data name="Working" xml:space="preserve"><value>يحضّر أوربت الخطوة التالية…</value></data>
+  <data name="CancelRequest" xml:space="preserve"><value>إلغاء الطلب</value></data>
   <data name="Summary" xml:space="preserve"><value>ملخص الدرس</value></data>
   <data name="Completed" xml:space="preserve"><value>جلسة تعلّم مكتملة</value></data>
   <data name="PracticeScore" xml:space="preserve"><value>إجابة صحيحة عن {0} من {1} أسئلة · {2} محاولات</value></data>

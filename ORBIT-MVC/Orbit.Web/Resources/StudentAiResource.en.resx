@@ -51,6 +51,8 @@
   <data name="Lab" xml:space="preserve"><value>Open the related ORBIT lab</value></data>
   <data name="NoLab" xml:space="preserve"><value>No matching ORBIT lab is available for this topic. You can continue.</value></data>
   <data name="Finish" xml:space="preserve"><value>Finish and summarize</value></data>
+  <data name="Working" xml:space="preserve"><value>ORBIT is preparing your next step…</value></data>
+  <data name="CancelRequest" xml:space="preserve"><value>Cancel request</value></data>
   <data name="Summary" xml:space="preserve"><value>Lesson summary</value></data>
   <data name="Completed" xml:space="preserve"><value>Completed learning session</value></data>
   <data name="PracticeScore" xml:space="preserve"><value>{0} of {1} questions answered correctly · {2} attempts</value></data>

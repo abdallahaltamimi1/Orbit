@@ -2,6 +2,22 @@
 
 ## Phase 5.2.6: Student AI Learning (task branch)
 
+### Focused live verification
+
+The separate Phase 5.2.6 verification branch ran the real MVC host with fictional students, a guard-compatible
+isolated LocalDB catalog, private test storage, scripted AI and the isolated verification quota. The normal closed
+quota was also checked in a second host configuration. The learning flow passed 94 focused browser checks across
+English/Arabic, desktop/mobile and light/Deep Space. Screenshots and their index are in
+`docs/screenshots/phase526/`. The AI integration checks passed 544/544 after the fixes, and the Release build and
+localization contract passed.
+
+Browser review found and fixed four presentation/workflow defects. `_StudentAiCitations.cshtml` now renders the
+source version value correctly. `StudentAiLearningController` rate-limits only actions that call the model, so normal
+page reads and practice answers do not exhaust the existing 20-per-minute model-call limit. Both learning Razor
+views load the established appearance script, so theme choice survives POST redirects. Session forms now show a
+localized status and cancel link while a model request is pending. This does not change the AI engine, quota rules,
+source authorization or official school records.
+
 `StudentAiLearningController` owns the student-only `/student/ai-learning` routes. It checks the master and Student
 Learning feature switches, resolves the signed-in student and delegates to `StudentAiLearningService`. The dashboard
 entry point is also gated. The normal quota policy remains closed; only the isolated verification container replaces
@@ -35,8 +51,8 @@ shows the isolated lifecycle and security checks.
 
 Limits: the normal quota still blocks ordinary model use until quota policy work. Free-form short answers receive
 deterministic exact-match feedback rather than AI grading. Real-model educational quality remains a Phase 5.2.9
-release check. Desktop/mobile browser review remains pending because automatic approval review rejected the isolated
-web host launch, even after a guard-compatible test database was prepared. No migration was run on `ORBIT_Development`.
+release check. The scripted model may return English source text while the surrounding interface is Arabic; real-model
+Arabic educational quality is not established by these screenshots. No migration was run on `ORBIT_Development`.
 
 Status: **registered and stored, not exposed.** There are no AI controllers, pages, menu items or widgets yet, and the
 master switch `Orbit:Ai:Enabled` is `false`. Later steps (5.2.3 onwards) build the visible features on top of this.

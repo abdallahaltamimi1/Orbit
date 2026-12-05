@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Orbit.Web.Ai.Admin;
@@ -62,6 +63,11 @@ internal static class AdminSecurityChecks
             studentLearning.GetCustomAttributes<AutoValidateAntiforgeryTokenAttribute>(true).Any() &&
             studentLearning.GetCustomAttributes<RouteAttribute>().Any(r => r.Template == "student/ai-learning"),
             "student learning is student-only, antiforgery protected and isolated under its own route");
+        var generatedActions = new[] { "Explain", "FollowUp", "Practice", "Simpler", "Complete" };
+        Verify.That(generatedActions.All(name => studentLearning.GetMethod(name)!
+            .GetCustomAttributes<EnableRateLimitingAttribute>().Any(a => a.PolicyName == "ai-chat")) &&
+            !studentLearning.GetCustomAttributes<EnableRateLimitingAttribute>().Any(),
+            "model-generating actions keep the per-user rate limit without counting page reads and practice answers");
         var leaking = allControllers.Where(t => !aiControllers.Contains(t) && t != typeof(SchoolAiKnowledgeController) &&
             t != typeof(AiChatController) && t != studentLearning && t != typeof(Orbit.Web.Areas.Student.Controllers.StudentController))
             .Where(t => t.GetConstructors().SelectMany(c => c.GetParameters()).Any(p =>

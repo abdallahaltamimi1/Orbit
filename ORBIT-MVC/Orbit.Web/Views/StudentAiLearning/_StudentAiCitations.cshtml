@@ -6,6 +6,6 @@
 {
     <div class="sa-citations"><h3>@L["Sources"]</h3><ul>
         @foreach (var citation in Model)
-        { <li><span class="o-cite">[@citation.Marker]</span> <bdi>@citation.SourceTitle</bdi> · v@citation.Version · @citation.PageStart–@citation.PageEnd</li> }
+        { <li><span class="o-cite">[@citation.Marker]</span> <bdi>@citation.SourceTitle</bdi> · v@(citation.Version) · @citation.PageStart–@citation.PageEnd</li> }
     </ul></div>
 }

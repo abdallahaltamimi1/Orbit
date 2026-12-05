@@ -14,7 +14,6 @@ namespace Orbit.Web.Controllers;
 [Authorize(Roles = "Student")]
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-[EnableRateLimiting("ai-chat")]
 [Route("student/ai-learning")]
 public sealed class StudentAiLearningController(AiFeatureService features, IAiPrincipalResolver principals,
     StudentAiLearningService learning, AiCurriculumService curriculum) : Controller
@@ -52,14 +51,17 @@ public sealed class StudentAiLearningController(AiFeatureService features, IAiPr
     }
 
     [HttpPost("{id:guid}/explain")]
+    [EnableRateLimiting("ai-chat")]
     public Task<IActionResult> Explain(Guid id, CancellationToken ct) => ActAsync(id, (who) => learning.ExplainAsync(who, id, ct), ct);
 
     [HttpPost("{id:guid}/follow-up")]
+    [EnableRateLimiting("ai-chat")]
     [RequestSizeLimit(16 * 1024)]
     public Task<IActionResult> FollowUp(Guid id, string? question, CancellationToken ct) =>
         ActAsync(id, (who) => learning.FollowUpAsync(who, id, question, ct), ct);
 
     [HttpPost("{id:guid}/practice")]
+    [EnableRateLimiting("ai-chat")]
     public Task<IActionResult> Practice(Guid id, CancellationToken ct) => ActAsync(id, (who) => learning.PracticeAsync(who, id, ct), ct);
 
     [HttpPost("{id:guid}/answer")]
@@ -68,12 +70,14 @@ public sealed class StudentAiLearningController(AiFeatureService features, IAiPr
         ActAsync(id, (who) => learning.AnswerAsync(who, id, number, answer, ct), ct);
 
     [HttpPost("{id:guid}/simpler")]
+    [EnableRateLimiting("ai-chat")]
     public Task<IActionResult> Simpler(Guid id, CancellationToken ct) => ActAsync(id, (who) => learning.SimplerAsync(who, id, ct), ct);
 
     [HttpPost("{id:guid}/experiment")]
     public Task<IActionResult> Experiment(Guid id, CancellationToken ct) => ActAsync(id, (who) => learning.ExperimentAsync(who, id, ct), ct);
 
     [HttpPost("{id:guid}/complete")]
+    [EnableRateLimiting("ai-chat")]
     public Task<IActionResult> Complete(Guid id, CancellationToken ct) => ActAsync(id, (who) => learning.CompleteAsync(who, id, ct), ct);
 
     private async Task<IActionResult> ActAsync(Guid id, Func<AiPrincipal, Task<LearningResult>> action, CancellationToken ct)
