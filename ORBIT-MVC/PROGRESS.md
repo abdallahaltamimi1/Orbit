@@ -1,5 +1,13 @@
 # ORBIT MVC migration progress
 
+## ORBIT_Development: audience migration applied (2026-12-05, owner-approved)
+
+`Phase53AudienceKnowledgeAccess` was applied to `ORBIT_Development` with the rehearsed script `docs/migrations/Phase53AudienceKnowledgeAccess.sql` after a
+verified copy-only backup (`C:UsersPublicDocumentsORBIT_Development_PreAudienceApply_20261205.bak`). Result: 47 migrations applied, EF reports 0
+pending, 103 accounts and 106 tables unchanged, `DBCC CHECKDB` clean, the existing school policy source kept its readers (audience 3 =
+management + teachers), both audience check rules exist, and the 4 chunks, version and usage rows are untouched. The rollback script is
+`docs/migrations/Phase53AudienceKnowledgeAccess.rollback.sql`. The earlier note in this file that the migration "was not applied" is now out of date.
+
 ## Fix: Teacher AI Studio "Create lesson" returned HTTP 400 (branch `fix-teacher-studio-create-400`, from `a8f580c`)
 
 **Root cause (reproduced, then fixed).** `TeacherAiStudioController.Generate` answered `BadRequest()` (an empty HTTP 400 page) whenever model
