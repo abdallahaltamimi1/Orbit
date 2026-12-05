@@ -25,7 +25,10 @@ public sealed class AdminAiCurriculumController(AiAdminAccess access, IStringLoc
     {
         if (await ActiveAdminAsync(ct) is not { } adminId) return Forbid();
         if (!ModelState.IsValid) return Failure(AiAdminResult.Fail("Error.Curriculum.Order"));
-        return Respond(await curriculum.AddAsync(adminId, new CurriculumNodeInput(parentId, kind, code, nameAr, nameEn, sortOrder), ct), ListPath);
+        var input = new CurriculumNodeInput(parentId, kind, code, nameAr, nameEn, sortOrder);
+        var result = code == "auto" ? await curriculum.AddWithSuggestedCodeAsync(adminId, input, ct)
+            : await curriculum.AddAsync(adminId, input, ct);
+        return Respond(result, ListPath);
     }
 
     [HttpPost("{id:guid}")]

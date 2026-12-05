@@ -664,6 +664,12 @@ namespace Orbit.Web.Migrations
                         .HasDefaultValue("Unverified")
                         .UseCollation("Latin1_General_100_BIN2");
 
+                    b.Property<string>("BookType")
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset(3)");
 
@@ -720,6 +726,12 @@ namespace Orbit.Web.Migrations
                         .HasColumnType("varchar(16)")
                         .UseCollation("Latin1_General_100_BIN2");
 
+                    b.Property<string>("Semester")
+                        .HasMaxLength(12)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(12)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
                     b.Property<string>("Subject")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -751,6 +763,8 @@ namespace Orbit.Web.Migrations
 
                             t.HasCheckConstraint("CK_KnowledgeSources_Authorization_Values", "[Authorization] IN ('Unverified', 'Authorized')");
 
+                            t.HasCheckConstraint("CK_KnowledgeSources_BookType_Values", "[BookType] IS NULL OR [BookType] IN ('StudentBook', 'Workbook', 'TeacherGuide')");
+
                             t.HasCheckConstraint("CK_KnowledgeSources_Id_Nonblank", "LEN(LTRIM(RTRIM([Id]))) > 0");
 
                             t.HasCheckConstraint("CK_KnowledgeSources_LicenseNote", "[Authorization] = 'Unverified' OR LEN(LTRIM(RTRIM(ISNULL([LicenseNote], '')))) > 0");
@@ -762,6 +776,8 @@ namespace Orbit.Web.Migrations
                             t.HasCheckConstraint("CK_KnowledgeSources_SchoolKind_Values", "[SchoolKind] IS NULL OR [SchoolKind] IN ('Policy', 'Instruction', 'CurriculumResource', 'EducationalMaterial')");
 
                             t.HasCheckConstraint("CK_KnowledgeSources_Scope_Values", "[Scope] IN ('Curriculum', 'TeacherOnly', 'School', 'TeacherPrivate')");
+
+                            t.HasCheckConstraint("CK_KnowledgeSources_Semester_Values", "[Semester] IS NULL OR [Semester] IN ('First', 'Second', 'FullYear')");
 
                             t.HasCheckConstraint("CK_KnowledgeSources_Title_Nonblank", "LEN(LTRIM(RTRIM([Title]))) > 0");
                         });

@@ -21,3 +21,8 @@
     </select></div>
 <div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-publisher">@L["Sources.Publisher"]</label><input id="@(Model.IdPrefix)-publisher" class="o-input" name="publisher" maxlength="200" value="@source?.Publisher" /></div>
 <div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-edition">@L["Sources.Edition"]</label><input id="@(Model.IdPrefix)-edition" class="o-input" name="edition" maxlength="100" value="@source?.Edition" /></div>
+@if (source is not null)
+{
+    <div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-semester">@L["Textbook.Semester"]</label><select id="@(Model.IdPrefix)-semester" class="o-select" name="semester"><option value="">@L["Textbook.NotSpecified"]</option><option value="First" selected="@(source.Semester == "First")">@L["Textbook.Semester.First"]</option><option value="Second" selected="@(source.Semester == "Second")">@L["Textbook.Semester.Second"]</option><option value="FullYear" selected="@(source.Semester == "FullYear")">@L["Textbook.Semester.FullYear"]</option></select></div>
+    <div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-booktype">@L["Textbook.BookType"]</label><select id="@(Model.IdPrefix)-booktype" class="o-select" name="bookType"><option value="">@L["Textbook.NotSpecified"]</option><option value="StudentBook" selected="@(source.BookType == "StudentBook")">@L["Textbook.Type.StudentBook"]</option><option value="Workbook" selected="@(source.BookType == "Workbook")">@L["Textbook.Type.Workbook"]</option><option value="TeacherGuide" selected="@(source.BookType == "TeacherGuide")">@L["Textbook.Type.TeacherGuide"]</option></select></div>
+}

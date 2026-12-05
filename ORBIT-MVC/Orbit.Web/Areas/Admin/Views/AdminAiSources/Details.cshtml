@@ -9,7 +9,7 @@
     ViewData["Title"] = source.Title;
     var hasActive = Model.Details.Versions.Any(v => v.IsActive);
 }
-@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><link rel="stylesheet" href="/admin/ai-source-details.css" /><script src="/admin/admin-workspace.js" defer></script> }
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><link rel="stylesheet" href="/admin/ai-source-details.css" /><script src="/admin/admin-workspace.js" defer></script><script src="/admin/textbook-workspace.js" defer></script> }
 
 <div class="o-pagehead o-canvas-text">
     <div>
@@ -32,6 +32,8 @@
         <dt>@L["Sources.Language"]</dt><dd>@L[$"Lang.{source.Language}"]</dd>
         <dt>@L["Sources.Publisher"]</dt><dd><bdi>@(string.IsNullOrEmpty(source.Publisher) ? "—" : source.Publisher)</bdi></dd>
         <dt>@L["Sources.Edition"]</dt><dd><bdi>@(string.IsNullOrEmpty(source.Edition) ? "—" : source.Edition)</bdi></dd>
+        <dt>@L["Textbook.Semester"]</dt><dd>@(source.Semester is null ? L["Textbook.NotSpecified"] : L[$"Textbook.Semester.{source.Semester}"])</dd>
+        <dt>@L["Textbook.BookType"]</dt><dd>@(source.BookType is null ? L["Textbook.NotSpecified"] : L[$"Textbook.Type.{source.BookType}"])</dd>
         <dt>@L["Details.Licence"]</dt><dd dir="auto"><bdi>@(string.IsNullOrEmpty(source.LicenseNote) ? "—" : source.LicenseNote)</bdi></dd>
     </dl>
     <div class="o-rowactions o-top">

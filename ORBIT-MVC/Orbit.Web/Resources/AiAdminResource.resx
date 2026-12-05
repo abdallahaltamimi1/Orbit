@@ -265,4 +265,67 @@
   <data name="Error.Upload.SchoolBusy" xml:space="preserve"><value>لدى مدرستك عدة ملفات قيد المعالجة. انتظر انتهاء بعضها ثم حاول مجددًا.</value></data>
   <data name="Jobs.Retry" xml:space="preserve"><value>إعادة المحاولة</value></data>
   <data name="Jobs.Retried" xml:space="preserve"><value>أُعيد الملف إلى قائمة المعالجة.</value></data>
+  <data name="Textbook.Workspace" xml:space="preserve"><value>إدارة المناهج والكتب</value></data>
+  <data name="Textbook.WorkspaceLead" xml:space="preserve"><value>نظّم المناهج التعليمية والكتب ومصادر المعرفة المعتمدة للذكاء الاصطناعي.</value></data>
+  <data name="Textbook.Add" xml:space="preserve"><value>إضافة كتاب دراسي</value></data>
+  <data name="Textbook.Summary" xml:space="preserve"><value>ملخص المناهج والمصادر</value></data>
+  <data name="Textbook.Countries" xml:space="preserve"><value>الدول</value></data>
+  <data name="Textbook.Curricula" xml:space="preserve"><value>المناهج</value></data>
+  <data name="Textbook.Library" xml:space="preserve"><value>الكتب الدراسية</value></data>
+  <data name="Textbook.AllSources" xml:space="preserve"><value>مصادر المعرفة</value></data>
+  <data name="Textbook.Sections" xml:space="preserve"><value>أقسام مساحة المناهج</value></data>
+  <data name="Textbook.Structure" xml:space="preserve"><value>بنية المنهج</value></data>
+  <data name="Textbook.GeneralSources" xml:space="preserve"><value>مصادر عامة</value></data>
+  <data name="Textbook.Search" xml:space="preserve"><value>ابحث في الكتب والمناهج</value></data>
+  <data name="Textbook.Grade" xml:space="preserve"><value>الصف</value></data>
+  <data name="Textbook.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Textbook.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Textbook.Unclassified" xml:space="preserve"><value>النوع غير محدد</value></data>
+  <data name="Textbook.View" xml:space="preserve"><value>عرض التفاصيل</value></data>
+  <data name="Textbook.Actions" xml:space="preserve"><value>إجراءات إضافية</value></data>
+  <data name="Textbook.Review" xml:space="preserve"><value>مراجعة النسخ</value></data>
+  <data name="Textbook.Manage" xml:space="preserve"><value>إدارة المصدر</value></data>
+  <data name="Textbook.Empty" xml:space="preserve"><value>لا توجد كتب دراسية بعد</value></data>
+  <data name="Textbook.EmptyHint" xml:space="preserve"><value>أضف كتابًا دراسيًا لبدء بناء المكتبة المعتمدة.</value></data>
+  <data name="Textbook.NoMatch" xml:space="preserve"><value>لا توجد كتب تطابق هذه المرشحات.</value></data>
+  <data name="Textbook.AddLead" xml:space="preserve"><value>اختر المنهج ثم ارفع الملف وراجع المعلومات قبل الحفظ.</value></data>
+  <data name="Textbook.Steps" xml:space="preserve"><value>خطوات إضافة الكتاب</value></data>
+  <data name="Textbook.StepInfo" xml:space="preserve"><value>معلومات الكتاب</value></data>
+  <data name="Textbook.StepUpload" xml:space="preserve"><value>رفع الملف</value></data>
+  <data name="Textbook.StepReview" xml:space="preserve"><value>مراجعة وتأكيد</value></data>
+  <data name="Textbook.Select" xml:space="preserve"><value>اختر خيارًا</value></data>
+  <data name="Textbook.AddNew" xml:space="preserve"><value>إضافة جديد…</value></data>
+  <data name="Textbook.Semester" xml:space="preserve"><value>الفصل الدراسي</value></data>
+  <data name="Textbook.NotSpecified" xml:space="preserve"><value>غير محدد</value></data>
+  <data name="Textbook.Semester.First" xml:space="preserve"><value>الفصل الأول</value></data>
+  <data name="Textbook.Semester.Second" xml:space="preserve"><value>الفصل الثاني</value></data>
+  <data name="Textbook.Semester.FullYear" xml:space="preserve"><value>العام كاملًا</value></data>
+  <data name="Textbook.BookType" xml:space="preserve"><value>نوع الكتاب</value></data>
+  <data name="Textbook.Type.StudentBook" xml:space="preserve"><value>كتاب الطالب</value></data>
+  <data name="Textbook.Type.Workbook" xml:space="preserve"><value>كتاب الأنشطة</value></data>
+  <data name="Textbook.Type.TeacherGuide" xml:space="preserve"><value>دليل المعلم</value></data>
+  <data name="Textbook.DropFile" xml:space="preserve"><value>اختر ملف PDF أو TXT أو اسحبه إلى هنا</value></data>
+  <data name="Textbook.Access" xml:space="preserve"><value>من يمكنه استخدام هذا المصدر؟</value></data>
+  <data name="Textbook.AllLearners" xml:space="preserve"><value>مصدر منهجي (للمتعلمين والمعلمين المصرّح لهم)</value></data>
+  <data name="Textbook.TeachersOnly" xml:space="preserve"><value>مصدر للمعلمين فقط</value></data>
+  <data name="Textbook.PendingNote" xml:space="preserve"><value>تبدأ معالجة الملف بعد رفعه. لن يستخدمه الذكاء الاصطناعي حتى يعتمد المراجع المخوّل نسخته مع توثيق الترخيص.</value></data>
+  <data name="Textbook.ReviewLead" xml:space="preserve"><value>تحقق من كل اختيار. ستُستخدم عناصر المنهج الموجودة، ولن تُنشأ العناصر الناقصة إلا بعد التأكيد.</value></data>
+  <data name="Textbook.NodePlan" xml:space="preserve"><value>عناصر المنهج</value></data>
+  <data name="Textbook.WillReuse" xml:space="preserve"><value>استخدام عنصر موجود</value></data>
+  <data name="Textbook.WillCreate" xml:space="preserve"><value>إنشاء عنصر جديد</value></data>
+  <data name="Textbook.Confirm" xml:space="preserve"><value>أؤكد معلومات الكتاب وعناصر المنهج المعروضة أعلاه.</value></data>
+  <data name="Textbook.Back" xml:space="preserve"><value>السابق</value></data>
+  <data name="Textbook.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Textbook.Save" xml:space="preserve"><value>حفظ ومعالجة</value></data>
+  <data name="Textbook.Job.Queued" xml:space="preserve"><value>في قائمة الانتظار</value></data>
+  <data name="Textbook.Job.Running" xml:space="preserve"><value>قيد المعالجة</value></data>
+  <data name="Textbook.Job.Failed" xml:space="preserve"><value>فشلت المعالجة</value></data>
+  <data name="Error.Textbook.Confirm" xml:space="preserve"><value>راجع معلومات الكتاب وأكّدها قبل الحفظ.</value></data>
+  <data name="Textbook.Grades" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="Textbook.Subjects" xml:space="preserve"><value>المواد</value></data>
+  <data name="Textbook.SearchStructure" xml:space="preserve"><value>ابحث في بنية المنهج</value></data>
+  <data name="Textbook.SearchOption" xml:space="preserve"><value>ابحث في الخيارات المتاحة</value></data>
+  <data name="Textbook.PendingReview" xml:space="preserve"><value>النسخة بانتظار الاعتماد</value></data>
+  <data name="Textbook.AutomaticCode" xml:space="preserve"><value>سيختار ORBIT رمزًا داخليًا فريدًا والترتيب التالي تلقائيًا.</value></data>
+  <data name="Textbook.Subject" xml:space="preserve"><value>المادة</value></data>
 </root>

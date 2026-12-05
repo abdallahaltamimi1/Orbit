@@ -23,7 +23,8 @@ public sealed class AdminAiSourcesController(AiAdminAccess access, IStringLocali
     public async Task<IActionResult> Index(CancellationToken ct)
     {
         if (await ActiveAdminAsync(ct) is null) return Forbid();
-        return View(new AiSourcesPage(await sources.ListAsync(ct), await sources.RecentJobsAsync(15, ct), await ChoicesAsync(ct), ingestion.Value.MaxFileBytes));
+        return View(new AiSourcesPage(await sources.ListAsync(ct), await sources.RecentJobsAsync(15, ct),
+            await ChoicesAsync(ct), await curriculum.ListAsync(ct), ingestion.Value.MaxFileBytes));
     }
 
     [HttpGet("{id}")]
@@ -58,13 +59,51 @@ public sealed class AdminAiSourcesController(AiAdminAccess access, IStringLocali
     [RequestSizeLimit(RequestCeilingBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = RequestCeilingBytes)]
     public async Task<IActionResult> Create(string title, string scope, Guid curriculumNodeId, string language, string? publisher, string? edition,
+        string? semester, string? bookType,
         IFormFile? file, CancellationToken ct)
     {
         if (await ActiveAdminAsync(ct) is not { } adminId) return Forbid();
         if (file is null) return Failure(AiAdminResult.Fail("Error.Upload.Size"));
         await using var content = file.OpenReadStream();
-        var result = await sources.CreateAsync(adminId, new SourceInput(title ?? "", scope ?? "", curriculumNodeId, language ?? "", publisher, edition),
+        var result = await sources.CreateAsync(adminId, new SourceInput(title ?? "", scope ?? "", curriculumNodeId, language ?? "", publisher, edition,
+            Semester: semester, BookType: bookType),
             new UploadedFile(file.FileName, file.Length, content), ct);
+        return result.Ok ? Succeeded($"/admin/ai/sources/{Uri.EscapeDataString(result.Value!)}") : Failure(result);
+    }
+
+    /// <summary>The textbook wizard reuses selected nodes and creates missing ones only after the review confirmation.</summary>
+    [HttpPost("textbooks")]
+    [RequestSizeLimit(RequestCeilingBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = RequestCeilingBytes)]
+    public async Task<IActionResult> CreateTextbook([FromForm] TextbookCreateInput input, CancellationToken ct)
+    {
+        if (await ActiveAdminAsync(ct) is not { } adminId) return Forbid();
+        if (!ModelState.IsValid) return Failure(AiAdminResult.Fail("Error.Curriculum.Parent"));
+        if (!input.Confirmed) return Failure(AiAdminResult.Fail("Error.Textbook.Confirm"));
+        if (input.File is null || input.File.Length == 0 || input.File.Length > ingestion.Value.MaxFileBytes)
+            return Failure(AiAdminResult.Fail("Error.Upload.Size"));
+        if (Path.GetExtension(input.File.FileName).ToLowerInvariant() is not (".pdf" or ".txt"))
+            return Failure(AiAdminResult.Fail("Error.Upload.Type"));
+        if (string.IsNullOrWhiteSpace(input.Title) || input.Title.Length > 300)
+            return Failure(AiAdminResult.Fail("Error.Source.Title"));
+        if (input.Publisher?.Length > 200) return Failure(AiAdminResult.Fail("Error.Source.Text"));
+        if (input.Scope is not ("Curriculum" or "TeacherOnly") || input.Language is not ("ar" or "en") ||
+            input.Semester is not (null or "" or "First" or "Second" or "FullYear") ||
+            input.BookType is not (null or "" or "StudentBook" or "Workbook" or "TeacherGuide"))
+            return Failure(AiAdminResult.Fail("Error.Source.Text"));
+        await using var content = input.File.OpenReadStream();
+        var upload = new UploadedFile(input.File.FileName, input.File.Length, content);
+        var checkedUpload = await sources.CheckUploadAsync(adminId, upload, ct);
+        if (!checkedUpload.Ok) return Failure(checkedUpload);
+        var path = await curriculum.EnsureTextbookSubjectAsync(adminId, input.Path, ct);
+        if (!path.Ok) return Failure(path);
+        var editionName = input.EditionId is { } editionId && editionId != Guid.Empty
+            ? (await curriculum.ListAsync(ct)).FirstOrDefault(row => row.Node.Id == editionId)?.Node.NameEn
+            : input.EditionNameEn;
+        if (editionName?.Length > 100) editionName = null; // the curriculum node still carries the complete edition identity
+        var source = new SourceInput(input.Title, input.Scope ?? "Curriculum", Guid.Parse(path.Value!), input.Language ?? "ar",
+            input.Publisher, editionName, Semester: input.Semester, BookType: input.BookType);
+        var result = await sources.CreateAsync(adminId, source, upload, ct);
         return result.Ok ? Succeeded($"/admin/ai/sources/{Uri.EscapeDataString(result.Value!)}") : Failure(result);
     }
 
@@ -80,10 +119,12 @@ public sealed class AdminAiSourcesController(AiAdminAccess access, IStringLocali
     }
 
     [HttpPost("{id}/edit")]
-    public async Task<IActionResult> Edit(string id, string title, string scope, Guid curriculumNodeId, string language, string? publisher, string? edition, CancellationToken ct)
+    public async Task<IActionResult> Edit(string id, string title, string scope, Guid curriculumNodeId, string language, string? publisher, string? edition,
+        string? semester, string? bookType, CancellationToken ct)
     {
         if (await ActiveAdminAsync(ct) is not { } adminId) return Forbid();
-        return Respond(await sources.UpdateAsync(adminId, id, new SourceInput(title ?? "", scope ?? "", curriculumNodeId, language ?? "", publisher, edition), ct), DetailsPath(id));
+        return Respond(await sources.UpdateAsync(adminId, id, new SourceInput(title ?? "", scope ?? "", curriculumNodeId, language ?? "", publisher, edition,
+            Semester: semester ?? "", BookType: bookType ?? ""), ct), DetailsPath(id));
     }
 
     [HttpPost("{id}/versions/{number:int}/approve")]
@@ -126,6 +167,6 @@ public sealed class AdminAiSourcesController(AiAdminAccess access, IStringLocali
 
     /// <summary>The curriculum nodes a source may be attached to (active Subject, Unit and Lesson nodes) as drop-down choices.</summary>
     private async Task<IReadOnlyList<CurriculumChoice>> ChoicesAsync(CancellationToken ct) =>
-        (await curriculum.ListAsync(ct)).Where(row => row.Node.IsActive && row.Node.Kind != "Grade")
+        (await curriculum.ListAsync(ct)).Where(row => row.Node.IsActive && row.Node.Kind is "Subject" or "Unit" or "Lesson")
             .Select(row => new CurriculumChoice(row.Node.Id, row.PathEn)).ToList();
 }

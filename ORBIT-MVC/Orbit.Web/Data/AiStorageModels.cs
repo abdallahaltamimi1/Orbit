@@ -22,6 +22,9 @@ public sealed class AiKnowledgeSource
     public string Language { get; set; } = "ar";
     public string? Publisher { get; set; }
     public string? Edition { get; set; }
+    /// <summary>Optional textbook metadata. Null for older sources and general knowledge.</summary>
+    public string? Semester { get; set; }
+    public string? BookType { get; set; }
     /// <summary>Curriculum, TeacherOnly, School or TeacherPrivate (same names as Orbit.Ai SourceScope).</summary>
     public string Scope { get; set; } = "Curriculum";
     /// <summary>Set only for School scope (and optionally TeacherPrivate). A real foreign key, so a source can never point at a school that does not exist.</summary>
@@ -136,6 +139,8 @@ internal static class AiStorageConfiguration
                 table.HasCheckConstraint("CK_KnowledgeSources_Title_Nonblank", "LEN(LTRIM(RTRIM([Title]))) > 0");
                 table.HasCheckConstraint("CK_KnowledgeSources_Scope_Values", "[Scope] IN ('Curriculum', 'TeacherOnly', 'School', 'TeacherPrivate')");
                 table.HasCheckConstraint("CK_KnowledgeSources_Authorization_Values", "[Authorization] IN ('Unverified', 'Authorized')");
+                table.HasCheckConstraint("CK_KnowledgeSources_Semester_Values", "[Semester] IS NULL OR [Semester] IN ('First', 'Second', 'FullYear')");
+                table.HasCheckConstraint("CK_KnowledgeSources_BookType_Values", "[BookType] IS NULL OR [BookType] IN ('StudentBook', 'Workbook', 'TeacherGuide')");
                 // Phase 5.2.4: only School sources are classified, and only with one of the four known kinds.
                 table.HasCheckConstraint("CK_KnowledgeSources_SchoolKind_Values",
                     "[SchoolKind] IS NULL OR [SchoolKind] IN ('Policy', 'Instruction', 'CurriculumResource', 'EducationalMaterial')");
@@ -164,6 +169,8 @@ internal static class AiStorageConfiguration
             row.Property(x => x.Language).HasMaxLength(8).IsUnicode(false);
             row.Property(x => x.Publisher).HasMaxLength(200);
             row.Property(x => x.Edition).HasMaxLength(100);
+            row.Property(x => x.Semester).HasMaxLength(12).IsUnicode(false).UseCollation(codeCollation);
+            row.Property(x => x.BookType).HasMaxLength(16).IsUnicode(false).UseCollation(codeCollation);
             row.Property(x => x.Scope).HasMaxLength(16).IsUnicode(false).UseCollation(codeCollation);
             row.Property(x => x.SchoolKind).HasMaxLength(20).IsUnicode(false).UseCollation(codeCollation);
             row.Property(x => x.Authorization).HasMaxLength(16).IsUnicode(false).UseCollation(codeCollation)

@@ -265,4 +265,67 @@
   <data name="Error.Upload.SchoolBusy" xml:space="preserve"><value>Your school already has several files being processed. Wait for some to finish and try again.</value></data>
   <data name="Jobs.Retry" xml:space="preserve"><value>Retry</value></data>
   <data name="Jobs.Retried" xml:space="preserve"><value>The file is back in the processing queue.</value></data>
+  <data name="Textbook.Workspace" xml:space="preserve"><value>Curriculum and textbooks</value></data>
+  <data name="Textbook.WorkspaceLead" xml:space="preserve"><value>Organize curricula, textbooks and approved knowledge for ORBIT AI.</value></data>
+  <data name="Textbook.Add" xml:space="preserve"><value>Add textbook</value></data>
+  <data name="Textbook.Summary" xml:space="preserve"><value>Curriculum and source summary</value></data>
+  <data name="Textbook.Countries" xml:space="preserve"><value>Countries</value></data>
+  <data name="Textbook.Curricula" xml:space="preserve"><value>Curricula</value></data>
+  <data name="Textbook.Library" xml:space="preserve"><value>Textbook library</value></data>
+  <data name="Textbook.AllSources" xml:space="preserve"><value>Knowledge sources</value></data>
+  <data name="Textbook.Sections" xml:space="preserve"><value>Curriculum workspace sections</value></data>
+  <data name="Textbook.Structure" xml:space="preserve"><value>Curriculum structure</value></data>
+  <data name="Textbook.GeneralSources" xml:space="preserve"><value>General knowledge sources</value></data>
+  <data name="Textbook.Search" xml:space="preserve"><value>Search books and curricula</value></data>
+  <data name="Textbook.Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Textbook.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Textbook.All" xml:space="preserve"><value>All</value></data>
+  <data name="Textbook.Unclassified" xml:space="preserve"><value>Type not specified</value></data>
+  <data name="Textbook.View" xml:space="preserve"><value>View details</value></data>
+  <data name="Textbook.Actions" xml:space="preserve"><value>More actions</value></data>
+  <data name="Textbook.Review" xml:space="preserve"><value>Review versions</value></data>
+  <data name="Textbook.Manage" xml:space="preserve"><value>Manage source</value></data>
+  <data name="Textbook.Empty" xml:space="preserve"><value>No textbooks yet</value></data>
+  <data name="Textbook.EmptyHint" xml:space="preserve"><value>Add a textbook to begin building the approved library.</value></data>
+  <data name="Textbook.NoMatch" xml:space="preserve"><value>No books match these filters.</value></data>
+  <data name="Textbook.AddLead" xml:space="preserve"><value>Choose the curriculum, upload the file, then review before saving.</value></data>
+  <data name="Textbook.Steps" xml:space="preserve"><value>Add textbook steps</value></data>
+  <data name="Textbook.StepInfo" xml:space="preserve"><value>Book information</value></data>
+  <data name="Textbook.StepUpload" xml:space="preserve"><value>Upload file</value></data>
+  <data name="Textbook.StepReview" xml:space="preserve"><value>Review and confirm</value></data>
+  <data name="Textbook.Select" xml:space="preserve"><value>Select an option</value></data>
+  <data name="Textbook.AddNew" xml:space="preserve"><value>Add new…</value></data>
+  <data name="Textbook.Semester" xml:space="preserve"><value>Semester</value></data>
+  <data name="Textbook.NotSpecified" xml:space="preserve"><value>Not specified</value></data>
+  <data name="Textbook.Semester.First" xml:space="preserve"><value>First semester</value></data>
+  <data name="Textbook.Semester.Second" xml:space="preserve"><value>Second semester</value></data>
+  <data name="Textbook.Semester.FullYear" xml:space="preserve"><value>Full year</value></data>
+  <data name="Textbook.BookType" xml:space="preserve"><value>Book type</value></data>
+  <data name="Textbook.Type.StudentBook" xml:space="preserve"><value>Student book</value></data>
+  <data name="Textbook.Type.Workbook" xml:space="preserve"><value>Workbook</value></data>
+  <data name="Textbook.Type.TeacherGuide" xml:space="preserve"><value>Teacher guide</value></data>
+  <data name="Textbook.DropFile" xml:space="preserve"><value>Choose a PDF or TXT file, or drop it here</value></data>
+  <data name="Textbook.Access" xml:space="preserve"><value>Who may use this source?</value></data>
+  <data name="Textbook.AllLearners" xml:space="preserve"><value>Curriculum source (eligible learners and teachers)</value></data>
+  <data name="Textbook.TeachersOnly" xml:space="preserve"><value>Teacher-only source</value></data>
+  <data name="Textbook.PendingNote" xml:space="preserve"><value>Upload starts processing. The source stays unavailable to AI until an authorized reviewer approves its version with a licence note.</value></data>
+  <data name="Textbook.ReviewLead" xml:space="preserve"><value>Check every selection. Existing curriculum items are reused; missing items are created only after you confirm.</value></data>
+  <data name="Textbook.NodePlan" xml:space="preserve"><value>Curriculum items</value></data>
+  <data name="Textbook.WillReuse" xml:space="preserve"><value>Reuse existing item</value></data>
+  <data name="Textbook.WillCreate" xml:space="preserve"><value>Create new item</value></data>
+  <data name="Textbook.Confirm" xml:space="preserve"><value>I confirm this textbook and the curriculum items shown above.</value></data>
+  <data name="Textbook.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Textbook.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Textbook.Save" xml:space="preserve"><value>Save and process</value></data>
+  <data name="Textbook.Job.Queued" xml:space="preserve"><value>Queued</value></data>
+  <data name="Textbook.Job.Running" xml:space="preserve"><value>Processing</value></data>
+  <data name="Textbook.Job.Failed" xml:space="preserve"><value>Processing failed</value></data>
+  <data name="Error.Textbook.Confirm" xml:space="preserve"><value>Review the textbook and confirm before saving.</value></data>
+  <data name="Textbook.Grades" xml:space="preserve"><value>Grades</value></data>
+  <data name="Textbook.Subjects" xml:space="preserve"><value>Subjects</value></data>
+  <data name="Textbook.SearchStructure" xml:space="preserve"><value>Search curriculum structure</value></data>
+  <data name="Textbook.SearchOption" xml:space="preserve"><value>Search available options</value></data>
+  <data name="Textbook.PendingReview" xml:space="preserve"><value>Version awaiting approval</value></data>
+  <data name="Textbook.AutomaticCode" xml:space="preserve"><value>ORBIT will choose a unique internal code and the next position automatically.</value></data>
+  <data name="Textbook.Subject" xml:space="preserve"><value>Subject</value></data>
 </root>

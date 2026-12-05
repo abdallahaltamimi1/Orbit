@@ -7,6 +7,9 @@ namespace Orbit.Web.Ai.Admin;
 /// <summary>What the admin types when adding a node. Names are given in both languages because ORBIT is bilingual.</summary>
 public sealed record CurriculumNodeInput(Guid? ParentId, string Kind, string Code, string NameAr, string NameEn, int SortOrder);
 
+/// <summary>A wizard choice: an existing node, or the two names needed to create one.</summary>
+public sealed record CurriculumSelection(Guid? Id, string? NameAr, string? NameEn);
+
 /// <summary>A node plus where it sits, ready to draw as an indented list.</summary>
 public sealed record CurriculumRow(AiCurriculumNode Node, int Depth, string PathEn, string PathAr = "");
 
@@ -76,6 +79,80 @@ public sealed partial class AiCurriculumService(OrbitIdentityContext db)
         AiAdminAudit.Record(db, adminId, "CurriculumAdded", "Curriculum", node.Id.ToString(), $"{kind} {code}");
         await db.SaveChangesAsync(ct);
         return AiAdminResult.Success(node.Id.ToString());
+    }
+
+    /// <summary>Manual unit and lesson forms ask for names; the internal code and order are generated here.</summary>
+    public async Task<AiAdminResult> AddWithSuggestedCodeAsync(Guid adminId, CurriculumNodeInput input, CancellationToken ct)
+    {
+        var siblings = await db.Set<AiCurriculumNode>().Where(node => node.ParentId == input.ParentId).ToListAsync(ct);
+        if (siblings.Any(node => node.Kind == input.Kind &&
+            (string.Equals(node.NameAr, input.NameAr?.Trim(), StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(node.NameEn, input.NameEn?.Trim(), StringComparison.OrdinalIgnoreCase))))
+            return AiAdminResult.Fail("Error.Curriculum.DuplicateCode");
+        var code = SuggestedCode(input.Kind, input.NameEn ?? "");
+        var baseCode = code;
+        var suffix = 2;
+        while (siblings.Any(node => string.Equals(node.Code, code, StringComparison.OrdinalIgnoreCase)))
+            code = $"{baseCode[..Math.Min(baseCode.Length, 36)]}-{suffix++}";
+        var order = siblings.Count == 0 ? 0 : Math.Min(9999, siblings.Max(node => node.SortOrder) + 1);
+        return await AddAsync(adminId, input with { Code = code, SortOrder = order }, ct);
+    }
+
+    /// <summary>Reuses the selected path and creates only missing nodes after the admin confirms the wizard review.</summary>
+    public async Task<AiAdminResult> EnsureTextbookSubjectAsync(Guid adminId, IReadOnlyList<CurriculumSelection> selections, CancellationToken ct)
+    {
+        string[] kinds = ["Country", "Curriculum", "Edition", "Grade", "Subject"];
+        if (selections.Count != kinds.Length) return AiAdminResult.Fail("Error.Curriculum.Parent");
+
+        // Keep this tree update atomic. A source upload happens after commit, when the ingestion worker can see every node.
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        Guid? parentId = null;
+        for (var index = 0; index < kinds.Length; index++)
+        {
+            var choice = selections[index];
+            var kind = kinds[index];
+            var siblings = await db.Set<AiCurriculumNode>().Where(node => node.ParentId == parentId).ToListAsync(ct);
+            if (choice.Id is { } existingId)
+            {
+                var selected = siblings.SingleOrDefault(node => node.Id == existingId && node.Kind == kind && node.IsActive);
+                if (selected is null) return AiAdminResult.Fail("Error.Curriculum.Parent");
+                parentId = selected.Id;
+                continue;
+            }
+
+            var nameAr = choice.NameAr?.Trim();
+            var nameEn = choice.NameEn?.Trim();
+            if (string.IsNullOrWhiteSpace(nameAr) || string.IsNullOrWhiteSpace(nameEn))
+                return AiAdminResult.Fail("Error.Curriculum.Names");
+            var reused = siblings.FirstOrDefault(node => node.Kind == kind && node.IsActive &&
+                string.Equals(node.NameAr, nameAr, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(node.NameEn, nameEn, StringComparison.OrdinalIgnoreCase));
+            if (reused is not null) { parentId = reused.Id; continue; }
+            if (siblings.Any(node => node.Kind == kind &&
+                (string.Equals(node.NameAr, nameAr, StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(node.NameEn, nameEn, StringComparison.OrdinalIgnoreCase))))
+                return AiAdminResult.Fail("Error.Curriculum.DuplicateCode");
+
+            var code = SuggestedCode(kind, nameEn);
+            var baseCode = code;
+            var suffix = 2;
+            while (siblings.Any(node => string.Equals(node.Code, code, StringComparison.OrdinalIgnoreCase)))
+                code = $"{baseCode[..Math.Min(baseCode.Length, 36)]}-{suffix++}";
+            var order = siblings.Count == 0 ? 0 : Math.Min(9999, siblings.Max(node => node.SortOrder) + 1);
+            var added = await AddAsync(adminId, new CurriculumNodeInput(parentId, kind, code, nameAr, nameEn, order), ct);
+            if (!added.Ok) return added;
+            parentId = Guid.Parse(added.Value!);
+        }
+        await transaction.CommitAsync(ct);
+        return AiAdminResult.Success(parentId!.Value.ToString());
+    }
+
+    private static string SuggestedCode(string kind, string name)
+    {
+        // Grade codes are often digits ("Grade 9" → "9"); all other codes come from the English name.
+        var grade = kind == "Grade" ? Regex.Match(name, @"\d+").Value : "";
+        var code = grade.Length > 0 ? grade : Regex.Replace(name.Trim().ToLowerInvariant(), @"[^a-z0-9]+", "-").Trim('-');
+        return code.Length == 0 ? "item" : code[..Math.Min(code.Length, 40)];
     }
 
     /// <summary>Changes names and order. The code never changes: sources already carry a copy of it as their filter value.</summary>

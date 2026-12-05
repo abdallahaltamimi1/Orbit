@@ -10,54 +10,55 @@
         "Grade" => "Subject", "Subject" => "Unit", "Unit" => "Lesson", _ => null
     };
 }
-@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><link rel="stylesheet" href="/admin/textbook-workspace.css" /><script src="/admin/admin-workspace.js" defer></script><script src="/admin/textbook-workspace.js" defer></script> }
 
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <span class="o-eyebrow">@L["Overview.Eyebrow"]</span>
-        <h1>@L["Curriculum.Title"]</h1>
-        <p class="o-lead">@L["Curriculum.Lead"]</p>
+<div class="tx-workspace" data-tx-structure>
+    <header class="tx-head"><div><h1>@L["Textbook.Workspace"]</h1><p>@L["Textbook.WorkspaceLead"]</p></div>
+        <div class="tx-head-actions"><button class="o-btn secondary" type="button" data-o-open="#node-add" data-o-set-kind="Country" data-o-set-parent="" data-o-set-parentname="@L["Curriculum.Root"].Value">@L["Curriculum.AddCountry"]</button><a class="o-btn" href="/admin/ai/sources?add=1">@OrbitIcons.Svg("plus", "sm")@L["Textbook.Add"]</a></div></header>
+    <div class="tx-stats" aria-label="@L["Textbook.Summary"]">
+        <div class="tx-stat"><span>@OrbitIcons.Svg("globe", "sm")</span><div>@L["Textbook.Countries"]<strong class="o-num">@Model.Rows.Count(row => row.Node.Kind == "Country" && row.Node.IsActive)</strong></div></div>
+        <div class="tx-stat"><span>@OrbitIcons.Svg("layers", "sm")</span><div>@L["Textbook.Curricula"]<strong class="o-num">@Model.Rows.Count(row => row.Node.Kind == "Curriculum" && row.Node.IsActive)</strong></div></div>
+        <div class="tx-stat"><span>@OrbitIcons.Svg("grad", "sm")</span><div>@L["Textbook.Grades"]<strong class="o-num">@Model.Rows.Count(row => row.Node.Kind == "Grade" && row.Node.IsActive)</strong></div></div>
+        <div class="tx-stat"><span>@OrbitIcons.Svg("book", "sm")</span><div>@L["Textbook.Subjects"]<strong class="o-num">@Model.Rows.Count(row => row.Node.Kind == "Subject" && row.Node.IsActive)</strong></div></div>
     </div>
-    <button class="o-btn" type="button" data-o-open="#node-add" data-o-set-kind="Country" data-o-set-parent="" data-o-set-parentname="@L["Curriculum.Root"].Value">@OrbitIcons.Svg("plus", "sm")@L["Curriculum.AddCountry"]</button>
-</div>
-<partial name="_AiTabs" model="@("curriculum")" />
+    <nav class="tx-tabs" aria-label="@L["Textbook.Sections"]">
+        <a href="/admin/ai/sources">@OrbitIcons.Svg("book", "sm")@L["Textbook.Library"]</a>
+        <a href="/admin/ai/curriculum" aria-current="page">@OrbitIcons.Svg("layers", "sm")@L["Textbook.Structure"]</a>
+        <a href="/admin/ai/sources?view=general">@OrbitIcons.Svg("file", "sm")@L["Textbook.GeneralSources"]</a>
+    </nav>
+    <div class="tx-toolbar"><label class="tx-search"><span class="o-sr-only">@L["Textbook.SearchStructure"]</span>@OrbitIcons.Svg("search", "sm")<input type="search" data-tx-tree-search placeholder="@L["Textbook.SearchStructure"]" /></label></div>
 
 @if (Model.Rows.Count == 0)
 {
-    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("layers")</span><h3>@L["Curriculum.EmptyTitle"]</h3><p>@L["Curriculum.EmptyText"]</p></div>
+    <div class="tx-empty"><span>@OrbitIcons.Svg("layers")</span><h2>@L["Curriculum.EmptyTitle"]</h2><p>@L["Curriculum.EmptyText"]</p></div>
 }
 else
 {
-    <div class="o-tablewrap">
-        <table class="o-table">
-            <caption class="o-sr-only">@L["Curriculum.Title"]</caption>
-            <thead><tr><th scope="col">@L["Curriculum.Name"]</th><th scope="col">@L["Curriculum.Kind"]</th><th scope="col">@L["Curriculum.Code"]</th><th scope="col">@L["Curriculum.Order"]</th><th scope="col">@L["Curriculum.Status"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
-            <tbody>
+    <div class="tx-tree" aria-label="@L["Curriculum.Title"]">
                 @foreach (var row in Model.Rows)
                 {
                     var node = row.Node;
                     var child = ChildKind(node.Kind);
-                    <tr>
-                        <td><span style="padding-inline-start:@(row.Depth * 1.5)rem"><bdi>@node.NameAr</bdi> <span class="o-muted">/</span> <bdi>@node.NameEn</bdi></span></td>
-                        <td>@L[$"Kind.{node.Kind}"]</td>
-                        <td dir="ltr"><bdi>@node.Code</bdi></td>
-                        <td class="o-num">@node.SortOrder</td>
-                        <td><span class="o-badge dot @(node.IsActive ? "success" : "")">@(node.IsActive ? L["Common.Active"] : L["Common.Inactive"])</span></td>
-                        <td class="actions"><span class="o-rowactions">
+                    <div class="tx-tree-row" data-tx-tree-row data-text="@row.PathEn @row.PathAr" style="--tx-depth:@row.Depth">
+                        <span class="tx-tree-kind">@L[$"Kind.{node.Kind}"]</span>
+                        <div class="tx-tree-name"><strong><bdi>@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? node.NameAr : node.NameEn)</bdi></strong><small><bdi>@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? node.NameEn : node.NameAr)</bdi></small></div>
+                        <span class="o-badge dot @(node.IsActive ? "success" : "")">@(node.IsActive ? L["Common.Active"] : L["Common.Inactive"])</span>
+                        <div class="tx-tree-actions">
                             @if (child is not null && node.IsActive)
                             {
-                                <button class="o-btn soft sm" type="button" data-o-open="#node-add" data-o-set-kind="@child" data-o-set-parent="@node.Id" data-o-set-parentname="@row.PathEn">@L[$"Curriculum.Add{child}"]</button>
+                                <button class="o-btn soft sm" type="button" data-o-open="#node-add" data-o-set-kind="@child" data-o-set-parent="@node.Id" data-o-set-parentname="@row.PathEn">@OrbitIcons.Svg("plus", "sm")@L[$"Curriculum.Add{child}"]</button>
                             }
-                            <button class="o-btn soft sm" type="button" data-o-open="#node-edit" data-o-set-id="@node.Id" data-o-set-namear="@node.NameAr" data-o-set-nameen="@node.NameEn" data-o-set-order="@node.SortOrder" data-o-set-path="@row.PathEn">@L["Common.Edit"]</button>
-                            <button class="o-btn soft sm" type="button" data-o-open="#node-active" data-o-set-id="@node.Id" data-o-set-active="@(node.IsActive ? "false" : "true")" data-o-set-path="@row.PathEn"
-                                data-o-set-action="@(node.IsActive ? L["Curriculum.Deactivate"].Value : L["Curriculum.Activate"].Value)">@(node.IsActive ? L["Curriculum.Deactivate"] : L["Curriculum.Activate"])</button>
-                        </span></td>
-                    </tr>
+                            <details class="tx-menu"><summary aria-label="@L["Textbook.Actions"]">@OrbitIcons.Svg("more", "sm")</summary><div>
+                                <button type="button" data-o-open="#node-edit" data-o-set-id="@node.Id" data-o-set-namear="@node.NameAr" data-o-set-nameen="@node.NameEn" data-o-set-order="@node.SortOrder" data-o-set-path="@row.PathEn">@L["Common.Edit"]</button>
+                                <button type="button" data-o-open="#node-active" data-o-set-id="@node.Id" data-o-set-active="@(node.IsActive ? "false" : "true")" data-o-set-path="@row.PathEn" data-o-set-action="@(node.IsActive ? L["Curriculum.Deactivate"].Value : L["Curriculum.Activate"].Value)">@(node.IsActive ? L["Curriculum.Deactivate"] : L["Curriculum.Activate"])</button>
+                            </div></details>
+                        </div>
+                    </div>
                 }
-            </tbody>
-        </table>
     </div>
+    <p class="tx-no-match" data-tx-tree-empty hidden>@L["Textbook.NoMatch"]</p>
 }
+</div>
 
 <dialog id="node-add" class="o-modal" aria-labelledby="node-add-t">
     <form method="post" action="/admin/ai/curriculum" data-o-async data-o-success="@L["Curriculum.Saved"].Value">
@@ -68,10 +69,11 @@ else
         <div class="o-modal-b">
             <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
             <p class="o-modal-msg">@L["Curriculum.Under"]: <b><bdi data-o-bind="parentname"></bdi></b></p>
-            <div class="o-field"><label class="o-label" for="node-add-code">@L["Curriculum.Code"]</label><input id="node-add-code" class="o-input" name="code" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" dir="ltr" required /><span class="o-hint">@L["Curriculum.CodeHint"]</span></div>
+            <input type="hidden" name="code" value="auto" />
             <div class="o-field"><label class="o-label" for="node-add-ar">@L["Curriculum.NameAr"]</label><input id="node-add-ar" class="o-input" name="nameAr" maxlength="160" dir="rtl" required /></div>
             <div class="o-field"><label class="o-label" for="node-add-en">@L["Curriculum.NameEn"]</label><input id="node-add-en" class="o-input" name="nameEn" maxlength="160" dir="ltr" required /></div>
-            <div class="o-field"><label class="o-label" for="node-add-order">@L["Curriculum.Order"]</label><input id="node-add-order" class="o-input" type="number" name="sortOrder" min="0" max="9999" value="0" required /></div>
+            <input type="hidden" name="sortOrder" value="-1" />
+            <p class="o-muted o-small">@L["Textbook.AutomaticCode"]</p>
         </div>
         <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Common.Save"]</button></div>
     </form>

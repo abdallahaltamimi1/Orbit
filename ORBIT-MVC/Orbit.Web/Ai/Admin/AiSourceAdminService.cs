@@ -15,7 +15,7 @@ namespace Orbit.Web.Ai.Admin;
 ///                    when it is left out the kind's conservative default is used. It is a separate idea from the kind.
 /// </summary>
 public sealed record SourceInput(string Title, string Scope, Guid? CurriculumNodeId, string Language, string? Publisher, string? Edition,
-    string? SchoolKind = null, SourceAudience? Audience = null);
+    string? SchoolKind = null, SourceAudience? Audience = null, string? Semester = null, string? BookType = null);
 
 public sealed record SourceListRow(AiKnowledgeSource Source, int? ActiveVersion, int PendingVersions, string CurriculumPath, string CurriculumPathAr = "");
 public sealed record SourceDetails(AiKnowledgeSource Source, string CurriculumPath, IReadOnlyList<AiSourceVersion> Versions,
@@ -124,6 +124,13 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
 
     // ---- creating and uploading -----------------------------------------------------------------------------------
 
+    /// <summary>Checks a file before the wizard creates missing curriculum nodes.</summary>
+    public async Task<AiAdminResult> CheckUploadAsync(Guid adminId, UploadedFile file, CancellationToken ct)
+    {
+        var problem = CheckFile(file) ?? await CheckCapacityAsync(Platform(adminId), ct);
+        return problem is null ? AiAdminResult.Success() : AiAdminResult.Fail(problem);
+    }
+
     /// <summary>Creates the source (still Unverified, so invisible to users) and queues the first upload for ingestion.</summary>
     public async Task<AiAdminResult> CreateAsync(AiPrincipal actor, SourceInput input, UploadedFile file, CancellationToken ct)
     {
@@ -137,6 +144,7 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
             // A random id: people never type ids, and ids are not guessable from titles.
             Id = Guid.NewGuid().ToString("N"), Title = input.Title.Trim(), Subject = subject, GradeLevel = grade,
             Language = input.Language, Publisher = Clean(input.Publisher), Edition = Clean(input.Edition), Scope = input.Scope,
+            Semester = Clean(input.Semester), BookType = Clean(input.BookType),
             // The owner comes from the server-side principal, never from the form.
             OwnerSchoolId = input.Scope == SchoolScope ? Guid.Parse(actor.SchoolId!) : null,
             SchoolKind = input.SchoolKind,
@@ -235,6 +243,9 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         source.Language = input.Language;
         source.Publisher = Clean(input.Publisher);
         source.Edition = Clean(input.Edition);
+        // Older edit forms do not provide textbook metadata; keep the stored values in that case.
+        if (input.Semester is not null) source.Semester = Clean(input.Semester);
+        if (input.BookType is not null) source.BookType = Clean(input.BookType);
         source.CurriculumNodeId = input.CurriculumNodeId;
         source.CurriculumEditionId = editionId;
         source.UpdatedAt = DateTimeOffset.UtcNow;
@@ -400,6 +411,8 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         if (string.IsNullOrWhiteSpace(input.Title) || input.Title.Trim().Length > 300) return "Error.Source.Title";
         if (!AllowedLanguages.Contains(input.Language)) return "Error.Source.Language";
         if ((input.Publisher?.Trim().Length ?? 0) > 200 || (input.Edition?.Trim().Length ?? 0) > 100) return "Error.Source.Text";
+        if (!string.IsNullOrEmpty(input.Semester) && input.Semester is not ("First" or "Second" or "FullYear")) return "Error.Source.Text";
+        if (!string.IsNullOrEmpty(input.BookType) && input.BookType is not ("StudentBook" or "Workbook" or "TeacherGuide")) return "Error.Source.Text";
         return actor.Role switch
         {
             AiRole.PlatformAdmin => await CheckGlobalInputAsync(input, ct),
