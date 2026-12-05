@@ -41,6 +41,8 @@
                 <p class="sh-hint">@L["Student.Home.SearchHint"]</p>
             </form>
             <nav class="sh-shortcuts" aria-label="@L["Student.Home.Shortcuts"]">
+                @if (ViewData["AiLearningEnabled"] is true)
+                { <a class="o-chip" href="/student/ai-learning">@L["Student.AiLearning"]</a> }
                 <a class="o-chip" href="/lab/lab.html">@L["Student.Dashboard.TileLabs"]</a>
                 <a class="o-chip" href="/channels/channels.html">@L["Nav.MyChannels"]</a>
                 @if (enrolled)

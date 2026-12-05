@@ -1,0 +1,141 @@
+@model Orbit.Web.Models.StudentAiSessionPage
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<StudentAiResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = Model.Session.Topic;
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas student-ai\"";
+    var id = Model.Session.Id;
+    var stages = new[] { "Discover", "Learn", "Practice", "Understand", "Experiment", "Master" };
+}
+@section Head {
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="/student-ai/student-ai.css" />
+}
+<main id="main-content" class="sa-page">
+    <header class="sa-session-head o-canvas-text">
+        <a class="sa-back" href="/student/ai-learning">← @L["Title"]</a>
+        <span class="sa-eyebrow">✦ @L[$"Mode.{Model.Session.Mode}"]</span>
+        <h1><bdi>@Model.Session.Topic</bdi></h1>
+        <p class="sa-muted">@Model.Session.GradeCode · @Model.Session.SubjectCode</p>
+    </header>
+    <ol class="sa-steps" aria-label="@L["Progress"]">
+        @foreach (var stage in stages)
+        {
+            <li class="@(stage == Model.Session.Stage ? "current" : "")">@L[$"Stage.{stage}"]</li>
+        }
+    </ol>
+
+    @if (Model.Status is { } status && status != "Ok")
+    { <div class="sa-alert" role="alert">@L[$"Status.{status}"]</div> }
+    @if (!Model.ContentAvailable)
+    {
+        <section class="o-card"><p class="sa-alert" role="alert">@L["Status.SourcesChanged"]</p>
+            <a class="o-btn ai" href="/student/ai-learning">@L["NewSession"]</a></section>
+    }
+    else
+    {
+        @if (Model.Session.Stage == "Discover")
+        {
+            <section class="o-card sa-stage-card"><span class="sa-eyebrow">01 / @L["Stage.Discover"]</span>
+                <h2>@L["Stage.Learn"]</h2><p>@L["Intro"]</p>
+                <form method="post" action="/student/ai-learning/@id/explain">@Html.AntiForgeryToken()
+                    <button class="o-btn ai" type="submit">@L["StartLearn"]</button></form>
+            </section>
+        }
+        @if (Model.Explanation is not null)
+        {
+            <section class="o-card sa-stage-card"><span class="sa-eyebrow">02 / @L["Stage.Learn"]</span>
+                <h2>@L["Explanation"]</h2><div class="sa-generated" dir="auto">@Model.Explanation</div>
+                <partial name="_StudentAiCitations" model="Model.ExplanationCitations" />
+                @if (Model.Session.Stage == "Learn")
+                {
+                    @foreach (var turn in Model.Turns)
+                    {
+                        <div class="sa-turn"><p class="sa-question" dir="auto">@turn.Question</p>
+                            <div class="sa-generated" dir="auto">@turn.Answer</div>
+                            <partial name="_StudentAiCitations" model="turn.Citations" /></div>
+                    }
+                    <form method="post" action="/student/ai-learning/@id/follow-up" class="sa-followup">
+                        @Html.AntiForgeryToken()
+                        <label for="sa-followup">@L["FollowUp"]</label>
+                        <div class="sa-composer"><input id="sa-followup" name="question" maxlength="500" required placeholder="@L["FollowUpHint"]" />
+                            <button class="o-btn secondary" type="submit">@L["Ask"]</button></div>
+                    </form>
+                    <form method="post" action="/student/ai-learning/@id/practice">@Html.AntiForgeryToken()
+                        <button class="o-btn ai" type="submit">@L["GeneratePractice"]</button></form>
+                }
+            </section>
+        }
+        @if (Model.Questions.Count > 0)
+        {
+            <section class="o-card sa-stage-card"><span class="sa-eyebrow">03 / @L["Stage.Practice"]</span>
+                <h2>@L["Stage.Practice"]</h2><p class="sa-muted">@L["PracticeIntro"]</p>
+                @foreach (var question in Model.Questions)
+                {
+                    <article class="sa-practice-item">
+                        <h3><span class="sa-number">@question.Number</span><bdi>@question.Prompt</bdi></h3>
+                        @if (question.Solved) { <p class="sa-correct">@L["Correct"]</p> }
+                        else
+                        {
+                            @if (question.Attempts.Count > 0)
+                            {
+                                <p class="sa-retry">@L["Retry"]</p>
+                                <p><strong>@L["Misconception"]:</strong> <bdi>@question.Misconception</bdi></p>
+                                <p><strong>@L["Hint"]:</strong> <bdi>@question.Hint</bdi></p>
+                            }
+                            @if (question.CanRetry && (Model.Session.Stage is "Practice" or "Understand"))
+                            {
+                                <form method="post" action="/student/ai-learning/@id/answer">
+                                    @Html.AntiForgeryToken()<input type="hidden" name="number" value="@question.Number" />
+                                    @if (question.Kind == "MC")
+                                    {
+                                        <fieldset><legend class="o-sr-only">@question.Prompt</legend>
+                                        @for (var i = 0; i < question.Options.Count; i++)
+                                        { <label class="sa-choice"><input type="radio" name="answer" value="@(i + 1)" required /> <span dir="auto">@question.Options[i]</span></label> }
+                                        </fieldset>
+                                    }
+                                    else
+                                    { <label for="sa-answer-@question.Number">@L["ShortAnswer"]</label>
+                                        <input id="sa-answer-@question.Number" class="sa-input" name="answer" maxlength="300" required /> }
+                                    <button class="o-btn secondary" type="submit">@L["SubmitAnswer"]</button>
+                                </form>
+                            }
+                        }
+                    </article>
+                }
+                @if (Model.Session.Stage == "Understand")
+                {
+                    @if (Model.AlternativeExplanation is not null)
+                    { <div class="sa-generated" dir="auto">@Model.AlternativeExplanation</div> }
+                    <form method="post" action="/student/ai-learning/@id/simpler">@Html.AntiForgeryToken()
+                        <button class="o-btn soft" type="submit">@L["Simpler"]</button></form>
+                }
+                @if ((Model.Session.Stage is "Practice" or "Understand") && Model.Session.AttemptCount > 0)
+                { <form method="post" action="/student/ai-learning/@id/experiment">@Html.AntiForgeryToken()
+                    <button class="o-btn ai" type="submit">@L["Experiment"]</button></form> }
+            </section>
+        }
+        @if (Model.Session.Stage == "Experiment")
+        {
+            <section class="o-card sa-stage-card"><span class="sa-eyebrow">05 / @L["Stage.Experiment"]</span><h2>@L["Experiment"]</h2>
+                @if (Model.LabHref is { } lab)
+                { <a class="o-btn secondary" href="@lab">@L["Lab"]</a> }
+                else { <p>@L["NoLab"]</p> }
+                <form method="post" action="/student/ai-learning/@id/complete">@Html.AntiForgeryToken()
+                    <button class="o-btn ai" type="submit">@L["Finish"]</button></form>
+            </section>
+        }
+        @if (Model.Session.Stage == "Master")
+        {
+            <section class="o-card sa-stage-card"><span class="sa-eyebrow">06 / @L["Stage.Master"]</span>
+                <h2>@L["Summary"]</h2><div class="sa-generated" dir="auto">@Model.Summary</div>
+                <partial name="_StudentAiCitations" model="Model.SummaryCitations" />
+                <p class="sa-score">@L["PracticeScore", Model.Session.CorrectCount, Model.Questions.Count, Model.Session.AttemptCount]</p>
+                @if (Model.Session.CorrectCount < Model.Questions.Count) { <p>@L["ReviewMore"]</p> }
+            </section>
+        }
+    }
+</main>

@@ -1,5 +1,25 @@
 # ORBIT MVC migration progress
 
+## Phase 5.2.6 task branch — Student AI Learning
+
+The `phase5.2.6-student-ai-learning` branch adds an owned, persistent Student AI Learning session. The Student dashboard
+shows an entry point only when both the master AI switch and Student Learning switch are on. The new flow includes a
+curriculum explorer, Discover, Learn, Practice, Understand, Experiment and Master stages, history and transparent
+practice/completion counts. Independent and school-affiliated students are supported. Existing labs are linked only
+when a topic matches a verified route. This work is not yet integrated.
+
+The additive `Phase526StudentAiLearning` migration creates `ai.LearningSessions`. Generated content and attempts are
+bounded in server-side state; answer keys are excluded from the Razor model. Every resumed session rechecks its owner,
+school context, curriculum identity, verified grade where available, and cited source versions. Revoked sources hide
+stored generated content. AI calls use the existing RAG, quota and usage services; the normal quota remains closed.
+No official exam, grade or mastery claim is created.
+
+On a dedicated isolated LocalDB instance, 543 AI integration checks passed, including the new lifecycle and the
+existing Chat, School and Admin AI checks. The offline engine tests passed (75/75), and the localization contract passed.
+The Release web build passed. Browser verification of the new pages is still pending: an isolated, guard-compatible
+host database was prepared, but automatic approval review rejected launching the local web host. Do not integrate
+until real desktop/mobile review is completed. See `docs/AI-INTEGRATION-5.2.md` for the request and storage flow.
+
 ## Current integration checkpoint — Phase 5.2.3 Admin AI Management
 
 Integrated the approved Admin AI Management work and focused security remediation into `orbit-mvp-integration`.

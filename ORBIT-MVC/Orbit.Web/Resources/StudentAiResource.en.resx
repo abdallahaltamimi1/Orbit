@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>AI Learning</value></data>
+  <data name="Welcome" xml:space="preserve"><value>What would you like to learn?</value></data>
+  <data name="Intro" xml:space="preserve"><value>Choose an approved curriculum lesson, then explore it step by step with ORBIT.</value></data>
+  <data name="Topic" xml:space="preserve"><value>Learning topic</value></data>
+  <data name="TopicHint" xml:space="preserve"><value>Describe a topic, or leave this blank to use the selected lesson.</value></data>
+  <data name="Mode" xml:space="preserve"><value>Learning mode</value></data>
+  <data name="Mode.Smart" xml:space="preserve"><value>Smart Learning</value></data>
+  <data name="Mode.FromScratch" xml:space="preserve"><value>From Scratch</value></data>
+  <data name="Mode.QuickReview" xml:space="preserve"><value>Quick Review</value></data>
+  <data name="Mode.Examples" xml:space="preserve"><value>Examples &amp; Applications</value></data>
+  <data name="NewSession" xml:space="preserve"><value>New Learning Session</value></data>
+  <data name="Explorer" xml:space="preserve"><value>Curriculum Explorer</value></data>
+  <data name="ExplorerHint" xml:space="preserve"><value>Select a subject, unit or lesson from the real curriculum tree.</value></data>
+  <data name="Selected" xml:space="preserve"><value>Selected curriculum</value></data>
+  <data name="Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="History" xml:space="preserve"><value>Learning History</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue Learning</value></data>
+  <data name="Progress" xml:space="preserve"><value>Learning Progress</value></data>
+  <data name="NoHistory" xml:space="preserve"><value>Your learning sessions will appear here.</value></data>
+  <data name="VerifiedGrade" xml:space="preserve"><value>Verified school grade: {0}</value></data>
+  <data name="Independent" xml:space="preserve"><value>Select your curriculum and grade to begin.</value></data>
+  <data name="Stage.Discover" xml:space="preserve"><value>Discover</value></data>
+  <data name="Stage.Learn" xml:space="preserve"><value>Learn</value></data>
+  <data name="Stage.Practice" xml:space="preserve"><value>Practice</value></data>
+  <data name="Stage.Understand" xml:space="preserve"><value>Understand</value></data>
+  <data name="Stage.Experiment" xml:space="preserve"><value>Experiment</value></data>
+  <data name="Stage.Master" xml:space="preserve"><value>Review</value></data>
+  <data name="StartLearn" xml:space="preserve"><value>Start learning</value></data>
+  <data name="Explanation" xml:space="preserve"><value>Grounded explanation</value></data>
+  <data name="Sources" xml:space="preserve"><value>Verified sources</value></data>
+  <data name="FollowUp" xml:space="preserve"><value>Ask a follow-up</value></data>
+  <data name="FollowUpHint" xml:space="preserve"><value>Ask about this lesson</value></data>
+  <data name="Ask" xml:space="preserve"><value>Ask ORBIT</value></data>
+  <data name="GeneratePractice" xml:space="preserve"><value>Practice this lesson</value></data>
+  <data name="PracticeIntro" xml:space="preserve"><value>Practice is formative. It does not affect school marks.</value></data>
+  <data name="SubmitAnswer" xml:space="preserve"><value>Check answer</value></data>
+  <data name="ShortAnswer" xml:space="preserve"><value>Your short answer</value></data>
+  <data name="Correct" xml:space="preserve"><value>Correct. Nice reasoning.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again. Review the misconception and hint below.</value></data>
+  <data name="Hint" xml:space="preserve"><value>Hint</value></data>
+  <data name="Misconception" xml:space="preserve"><value>Common misconception</value></data>
+  <data name="Simpler" xml:space="preserve"><value>Give me a simpler explanation</value></data>
+  <data name="Experiment" xml:space="preserve"><value>Explore an experiment</value></data>
+  <data name="Lab" xml:space="preserve"><value>Open the related ORBIT lab</value></data>
+  <data name="NoLab" xml:space="preserve"><value>No matching ORBIT lab is available for this topic. You can continue.</value></data>
+  <data name="Finish" xml:space="preserve"><value>Finish and summarize</value></data>
+  <data name="Summary" xml:space="preserve"><value>Lesson summary</value></data>
+  <data name="Completed" xml:space="preserve"><value>Completed learning session</value></data>
+  <data name="PracticeScore" xml:space="preserve"><value>{0} of {1} questions answered correctly · {2} attempts</value></data>
+  <data name="ReviewMore" xml:space="preserve"><value>Review the questions you have not answered correctly yet.</value></data>
+  <data name="Status.Ok" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Status.Invalid" xml:space="preserve"><value>Check your selection or answer and try again.</value></data>
+  <data name="Status.GradeMismatch" xml:space="preserve"><value>Choose a lesson matching your verified school grade.</value></data>
+  <data name="Status.Limit" xml:space="preserve"><value>The learning history limit has been reached.</value></data>
+  <data name="Status.SourcesChanged" xml:space="preserve"><value>A source or your school access changed. Earlier generated content is hidden; start a new session.</value></data>
+  <data name="Status.QuotaClosed" xml:space="preserve"><value>AI Learning is not available for your account yet.</value></data>
+  <data name="Status.NoRelevantSources" xml:space="preserve"><value>There is not enough approved source material for this topic. Try another curriculum lesson.</value></data>
+  <data name="Status.NoSources" xml:space="preserve"><value>No verified citation was produced. Try another topic.</value></data>
+  <data name="Status.InvalidModelOutput" xml:space="preserve"><value>Practice questions could not be validated. Try again later.</value></data>
+  <data name="Status.AnswerRevealed" xml:space="preserve"><value>A safe hint was unavailable. Use the existing hint and try again.</value></data>
+  <data name="Status.ProviderUnavailable" xml:space="preserve"><value>The AI service is unavailable right now.</value></data>
+  <data name="Status.Timeout" xml:space="preserve"><value>The AI request timed out. Try again.</value></data>
+  <data name="Status.ModelMissing" xml:space="preserve"><value>The AI model is unavailable right now.</value></data>
+  <data name="Status.Cancelled" xml:space="preserve"><value>The AI request was cancelled. You can try again.</value></data>
+  <data name="Status.Rejected" xml:space="preserve"><value>The AI request could not be completed safely.</value></data>
+  <data name="Status.Error" xml:space="preserve"><value>Something went wrong. No learning progress was changed.</value></data>
+  <data name="Status.Busy" xml:space="preserve"><value>This session is busy. Please retry.</value></data>
+</root>

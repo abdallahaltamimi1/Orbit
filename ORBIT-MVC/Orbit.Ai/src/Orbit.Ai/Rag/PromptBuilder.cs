@@ -82,7 +82,10 @@ public static class PromptBuilder
             (r.Principal.Role == Security.AiRole.Student ? "The user is a student: never give the final answer to an exam, quiz or graded assessment question; explain the idea and guide them instead." : ""),
         EducationalTask.AnswerQuestion => "TASK: Answer the student's question directly using the sources, in at most a short paragraph or a few steps.",
         EducationalTask.Explain => "TASK: Explain the requested lesson topic step by step in simple language, with a short worked example only if the sources contain one.",
-        EducationalTask.PracticeQuestions => $"TASK: Write exactly {Math.Clamp(r.Count, 1, 8)} practice questions about the requested topic, numbered, then a short answer key. Every question and answer must be supported by the sources.",
+        EducationalTask.PracticeQuestions => $"TASK: Write exactly {Math.Clamp(r.Count, 1, 8)} practice questions grounded in the sources. For a two-question student session, output EXACTLY two lines, one multiple choice and one short answer, with no heading or answer key. " +
+            "Use this format (the fields are separated by |): MC|question|choice one|choice two|choice three|correct choice number (1-3)|hint without the answer|common misconception [S1] " +
+            "and SHORT|question|short expected answer|hint without the answer|common misconception [S1]. " +
+            "The marker on each line must cite its actual source. Do not include | inside a field. The expected answers are for server-side checking only.",
         EducationalTask.Hint => "TASK: The student is stuck. Give 2-3 progressive hints that guide them toward the answer. Do NOT state the final answer or the final number.",
         EducationalTask.Summarize => "TASK: Summarise the requested lesson as a bulleted list (use \"* \" bullets) of AT MOST 7 short points covering the key ideas and definitions. No sub-bullets.",
         EducationalTask.TeacherLessonPlan => "TASK: Draft a lesson plan for the teacher. Use EXACTLY these four numbered sections, each with its own heading line: 1) Learning objectives (2-3 measurable objectives)  2) Key concepts  3) Classroom activity (what the teacher and students do)  4) Check questions (2-3 formative questions). Ground every section in the sources; write the headings in the answer language.",

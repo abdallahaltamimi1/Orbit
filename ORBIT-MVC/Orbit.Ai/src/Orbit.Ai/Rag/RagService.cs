@@ -35,7 +35,7 @@ public sealed partial class RagService
         AiAnswer Fail(AnswerStatus s, string text, string mode = "n/a", double cov = 0, params string[] warn) => new(s, text, Array.Empty<Citation>(), lang, null, sw.Elapsed, mode, cov, warn);
 
         if (request.Principal.Role == AiRole.Anonymous) return Fail(AnswerStatus.Rejected, "Sign-in required.");
-        if (string.IsNullOrWhiteSpace(request.Input) || request.Input.Length > 2000) return Fail(AnswerStatus.Rejected, lang == "ar" ? "السؤال فارغ أو طويل جدًا." : "The request is empty or too long.");
+        if (string.IsNullOrWhiteSpace(request.Input) || request.Input.Length > 2000 || request.RetrievalQuery?.Length > 500) return Fail(AnswerStatus.Rejected, lang == "ar" ? "السؤال فارغ أو طويل جدًا." : "The request is empty or too long.");
         if (request.Task == EducationalTask.TeacherLessonPlan && request.Principal.Role is not (AiRole.Teacher or AiRole.SchoolAdmin or AiRole.PlatformAdmin))
             return Fail(AnswerStatus.Rejected, lang == "ar" ? "هذه الميزة متاحة للمعلمين فقط." : "This feature is available to teachers only.");
 
@@ -63,7 +63,9 @@ public sealed partial class RagService
             var (text, cited) = ValidateCitations(reply.Text, found.Chunks.Count);
             // Lexical grounding check: every sentence must be mostly made of words found in the chunks it cites (or in all retrieved chunks if it cites none).
             // Catches answers written from the model's own knowledge with decorative citations (observed with gemma3:4b on a question outside the book).
-            var grounding = GroundingScore(text, found.Chunks, lang);
+            // Formative question wording includes directions and choices, so word-overlap scoring would reject
+            // sound questions. Retrieval, source authorization and citation validation still apply.
+            var grounding = request.Task == EducationalTask.PracticeQuestions ? null : GroundingScore(text, found.Chunks, lang);
             if (grounding is { } g && g < _opt.Rag.MinGroundingScore)
                 return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage,
                     new[] { $"The generated answer was discarded: only {g:0.00} of its content is supported by the retrieved sources." }, g);
@@ -96,6 +98,7 @@ public sealed partial class RagService
     /// </summary>
     internal static string RetrievalText(AiRequest request)
     {
+        if (!string.IsNullOrWhiteSpace(request.RetrievalQuery)) return request.RetrievalQuery;
         var previous = request.History?.LastOrDefault(m => m.Role == ChatRole.User)?.Content;
         if (string.IsNullOrWhiteSpace(previous)) return request.Input;
         return (previous.Length > 300 ? previous[..300] : previous) + " " + request.Input;

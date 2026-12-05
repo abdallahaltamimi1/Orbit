@@ -1,5 +1,43 @@
 # ORBIT AI integration — Phase 5.2.1 and 5.2.2
 
+## Phase 5.2.6: Student AI Learning (task branch)
+
+`StudentAiLearningController` owns the student-only `/student/ai-learning` routes. It checks the master and Student
+Learning feature switches, resolves the signed-in student and delegates to `StudentAiLearningService`. The dashboard
+entry point is also gated. The normal quota policy remains closed; only the isolated verification container replaces
+the quota and provider with scripted stand-ins.
+
+The student selects a real curriculum Subject, Unit or Lesson. `AiCurriculumService` resolves its Country → Curriculum →
+Edition → Grade → Subject ancestry. The service stores the exact edition ID and current school ID in a new
+`ai.LearningSessions` row. It checks a verified active school placement grade when one exists; independent students
+choose their own curriculum. The row holds bounded server-side JSON for generated explanations, citations, practice
+questions, answer keys, attempts and summary. The browser model omits answer keys. A rowversion rejects simultaneous
+updates, and the migration refuses to drop a nonempty session table during downgrade.
+
+For an AI action the request goes through the shared quota, edition-aware retrieval, source authorization, local model,
+citation validation and usage log. A task-specific retrieval query keeps generation instructions out of source search.
+Practice questions must follow a strict two-line format with one multiple-choice and one short-answer question;
+malformed output is discarded. Objective answers are checked by the server and recorded as formative practice, never
+school marks. The student may retry after a hint. Experiment links are fixed existing ORBIT lab routes; no model can
+invent a URL. Master records a cited summary and transparent correct/attempt counts, not an AI judgment of mastery.
+
+Each session read and write checks owner, current school context, curriculum identity and grade. Every saved cited
+source/version is checked against the current permission-filtered knowledge store. A revoked, retired or inaccessible
+version immediately hides previously generated content and blocks further actions. History is filtered to the current
+school context. The floating chatbot's temporary browser conversation store is unrelated.
+
+Study these files in order: `Orbit.Web/Controllers/StudentAiLearningController.cs` (routes and gate),
+`Orbit.Web/Ai/StudentLearning/StudentAiLearningService.cs` (workflow),
+`Orbit.Web/Ai/StudentLearning/LearningState.cs` (bounded state and question parser),
+`Orbit.Web/Data/AiLearningSession.cs` and `Data/Migrations/*_Phase526StudentAiLearning.cs` (storage), then
+`Orbit.Ai/src/Orbit.Ai/Rag/RagService.cs` (shared retrieval). `tests/AiIntegrationChecks/StudentAiLearningChecks.cs`
+shows the isolated lifecycle and security checks.
+
+Limits: the normal quota still blocks ordinary model use until quota policy work. Free-form short answers receive
+deterministic exact-match feedback rather than AI grading. Real-model educational quality remains a Phase 5.2.9
+release check. Desktop/mobile browser review remains pending because automatic approval review rejected the isolated
+web host launch, even after a guard-compatible test database was prepared. No migration was run on `ORBIT_Development`.
+
 Status: **registered and stored, not exposed.** There are no AI controllers, pages, menu items or widgets yet, and the
 master switch `Orbit:Ai:Enabled` is `false`. Later steps (5.2.3 onwards) build the visible features on top of this.
 

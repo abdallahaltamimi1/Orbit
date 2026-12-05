@@ -23,7 +23,9 @@ public sealed record AiRequest(
     /// <summary>Read only global sources (Curriculum / TeacherOnly), even if the principal could read more. Used for the platform admin's chat so it never shows a school's private material.</summary>
     bool GlobalOnly = false,
     /// <summary>Use only ONE curriculum edition in an answer (the edition of the best match), so two editions of the same book never mix.</summary>
-    bool SingleEdition = false);
+    bool SingleEdition = false,
+    /// <summary>Search terms when the generation prompt also contains task instructions. The same authorization filter still applies.</summary>
+    string? RetrievalQuery = null);
 
 public enum AnswerStatus { Grounded, NoRelevantSources, ProviderUnavailable, Timeout, Cancelled, ModelMissing, Rejected, Error }
 

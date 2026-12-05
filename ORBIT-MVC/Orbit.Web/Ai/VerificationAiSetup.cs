@@ -71,6 +71,12 @@ public sealed partial class ScriptedChatProvider : IChatModelProvider
         var system = request.Messages.FirstOrDefault(m => m.Role == ChatRole.System)?.Content ?? "";
         var source = FirstSourceRegex().Match(system);
         var body = source.Success ? source.Groups[1].Value.Trim() : "";
+        // A fixed, source-grounded response exercises the structured practice parser without relying on a live model.
+        if (system.Contains("For a two-question student session", StringComparison.Ordinal))
+            return Reply("MC|Which unit measures force?|newtons|kilograms|metres per second squared|1|Look for the unit of force.|Confusing force with mass. [S1]\n" +
+                "SHORT|What does force equal?|mass times acceleration|Read the equation in the source.|Confusing force with mass. [S1]");
+        if (system.Contains("TASK: The student is stuck", StringComparison.Ordinal))
+            return Reply("Think about how mass and acceleration relate to force. [S1]");
         var reply = (body.Length > 240 ? body[..240] : body) + " [S1]";
         if (question.Contains("HTMLWORD")) reply += "\n<img src=x onerror=alert(1)> <b>bold</b> [S1]";
         return Reply(reply);

@@ -18,6 +18,7 @@ try
     await AdminChecks.RunAsync(world);
     await SchoolChecks.RunAsync(world);
     await ChatChecks.RunAsync(world);
+    await StudentAiLearningChecks.RunAsync(world);
     await AdminSecurityChecks.RunAsync();
 }
 catch (Exception ex)
@@ -41,12 +42,12 @@ static async Task SchemaChecksAsync(TestWorld world)
     var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
     var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
     Verify.That(!db.Database.HasPendingModelChanges(), "the EF model matches the latest migration snapshot");
-    Verify.That(applied.Last().EndsWith("_Phase524SchoolKnowledgeBase"), $"the whole chain applied ({applied.Count} migrations) and the school knowledge migration is the newest");
+    Verify.That(applied.Last().EndsWith("_Phase526StudentAiLearning"), $"the whole chain applied ({applied.Count} migrations) and the student learning migration is the newest");
     var tables = await db.Database.SqlQueryRaw<string>(
         "SELECT TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'ai' ORDER BY TABLE_NAME").ToListAsync();
     Verify.That(tables.SequenceEqual(["AdminAudit", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
-            "KnowledgeSources", "OriginalDocuments", "QuotaRules", "SourceVersions", "StoreRevision", "UsageLog"]),
-        "the 'ai' schema contains exactly the eleven AI tables");
+            "KnowledgeSources", "LearningSessions", "OriginalDocuments", "QuotaRules", "SourceVersions", "StoreRevision", "UsageLog"]),
+        "the 'ai' schema contains exactly the twelve AI tables");
     Verify.That(await db.Database.SqlQueryRaw<int>("SELECT CAST(Revision AS int) AS [Value] FROM ai.StoreRevision").SingleAsync() == 0,
         "the revision row is seeded by the migration");
     Verify.That(await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM ai.FeatureSwitches WHERE IsEnabled = 0").SingleAsync() == 4,

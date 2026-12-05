@@ -393,4 +393,5 @@
   <data name="Exchange.DuplicateRequest" xml:space="preserve"><value>Your request is already saved.</value></data>
   <data name="Exchange.RequestSubmitted" xml:space="preserve"><value>Your request was sent. Contact details are shared after acceptance.</value></data>
   <data name="Exchange.RequesterIneligible" xml:space="preserve"><value>This student is no longer eligible for the school listing.</value></data>
+  <data name="Student.AiLearning" xml:space="preserve"><value>AI Learning</value></data>
 </root>

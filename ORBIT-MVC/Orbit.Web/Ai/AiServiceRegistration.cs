@@ -3,6 +3,7 @@ using Orbit.Web.Ai.Chat;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Orbit.Web.Data;
+using Orbit.Web.Ai.StudentLearning;
 using Orbit.Ai;
 using Orbit.Ai.Abstractions;
 using Orbit.Ai.Contracts;
@@ -141,6 +142,7 @@ public static class AiServiceRegistration
 
         AddAdminManagement(services, configuration);
         AddChat(services);
+        services.AddScoped<StudentAiLearningService>();
         return services;
     }
 }

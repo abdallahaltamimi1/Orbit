@@ -26,7 +26,7 @@ internal sealed class TestWorld
 
     // Fictional people. Ids are fixed so failures are easy to read.
     public readonly Guid SchoolA = Guid.NewGuid(), SchoolB = Guid.NewGuid(), SchoolPending = Guid.NewGuid();
-    public readonly Guid StudentA = Guid.NewGuid(), StudentB = Guid.NewGuid(), StudentInTwoSchools = Guid.NewGuid();
+    public readonly Guid StudentA = Guid.NewGuid(), StudentB = Guid.NewGuid(), StudentInTwoSchools = Guid.NewGuid(), IndependentStudent = Guid.NewGuid();
     public readonly Guid TeacherA = Guid.NewGuid(), TeacherA2 = Guid.NewGuid(), TeacherInTwoSchools = Guid.NewGuid(), TeacherInactive = Guid.NewGuid();
     public readonly Guid SchoolAdminA = Guid.NewGuid(), SchoolAdminPending = Guid.NewGuid(), PlatformAdmin = Guid.NewGuid();
     // Phase 5.2.4: a manager of school B, one who manages BOTH schools (ambiguous), and one who was removed from school A.
@@ -93,7 +93,7 @@ internal sealed class TestWorld
     {
         db.Set<School>().AddRange(School("School A", SchoolA, "Approved"), School("School B", SchoolB, "Approved"),
             School("School Pending", SchoolPending, "Pending"));
-        foreach (var id in new[] { StudentA, StudentB, StudentInTwoSchools, TeacherA, TeacherA2, TeacherInTwoSchools, TeacherInactive,
+        foreach (var id in new[] { StudentA, StudentB, StudentInTwoSchools, IndependentStudent, TeacherA, TeacherA2, TeacherInTwoSchools, TeacherInactive,
                      SchoolAdminA, SchoolAdminPending, PlatformAdmin, SuspendedAdmin, SchoolAdminB, SchoolAdminBoth, SchoolAdminRemoved })
             db.Users.Add(new OrbitUser
             {
@@ -120,6 +120,7 @@ internal sealed class TestWorld
         await AddStudentAsync(db, StudentA, SchoolA);
         await AddStudentAsync(db, StudentB, SchoolB);
         await AddStudentAsync(db, StudentInTwoSchools, SchoolA, SchoolB);
+        await AddStudentAsync(db, IndependentStudent);
         // Teachers: two in school A, one in both schools, one whose roster entry is inactive.
         await AddTeacherAsync(db, TeacherA, "Active", SchoolA);
         await AddTeacherAsync(db, TeacherA2, "Active", SchoolA);
@@ -174,7 +175,7 @@ internal sealed class TestWorld
         await using var scope = Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
         await db.Database.ExecuteSqlRawAsync("""
-            DELETE FROM ai.KnowledgeChunks; DELETE FROM ai.OriginalDocuments; DELETE FROM ai.IngestionJobs; DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;
+            DELETE FROM ai.LearningSessions; DELETE FROM ai.KnowledgeChunks; DELETE FROM ai.OriginalDocuments; DELETE FROM ai.IngestionJobs; DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;
             DELETE FROM ai.CurriculumNodes; DELETE FROM ai.QuotaRules; DELETE FROM ai.AdminAudit;
             DELETE FROM ai.UsageLog; UPDATE ai.StoreRevision SET Revision = 0;
             UPDATE ai.FeatureSwitches SET IsEnabled = 0, UpdatedByUserId = NULL;
@@ -185,6 +186,7 @@ internal sealed class TestWorld
 
     // ---- principals exactly as the resolver produces them (lower-case Guid text) ------------------------------------
     public AiPrincipal Student => new(StudentA.ToString(), AiRole.Student, SchoolA.ToString());
+    public AiPrincipal Independent => new(IndependentStudent.ToString(), AiRole.Student);
     public AiPrincipal OtherSchoolStudent => new(StudentB.ToString(), AiRole.Student, SchoolB.ToString());
     public AiPrincipal Teacher => new(TeacherA.ToString(), AiRole.Teacher, SchoolA.ToString());
     public AiPrincipal OtherTeacher => new(TeacherA2.ToString(), AiRole.Teacher, SchoolA.ToString());

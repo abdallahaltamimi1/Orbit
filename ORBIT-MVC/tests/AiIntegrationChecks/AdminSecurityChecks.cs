@@ -56,9 +56,14 @@ internal static class AdminSecurityChecks
                 .All(a => a.GetCustomAttributes<HttpPostAttribute>().Any() && !a.GetCustomAttributes<HttpGetAttribute>().Any()), $"{controller.Name}: every changing action is POST only");
         }
 
-        // The AI engine must be reachable ONLY through the admin controllers, the school workspace controller (Phase 5.2.4) and the chat controller (5.2.5);
-        // no student, teacher or general-user controller may use it ("do not expose AI to general users").
-        var leaking = allControllers.Where(t => !aiControllers.Contains(t) && t != typeof(SchoolAiKnowledgeController) && t != typeof(AiChatController))
+        // Student learning is an explicitly gated, student-only route. Other controllers must not acquire AI services.
+        var studentLearning = typeof(StudentAiLearningController);
+        Verify.That(studentLearning.GetCustomAttributes<AuthorizeAttribute>(true).Any(a => a.Roles == "Student") &&
+            studentLearning.GetCustomAttributes<AutoValidateAntiforgeryTokenAttribute>(true).Any() &&
+            studentLearning.GetCustomAttributes<RouteAttribute>().Any(r => r.Template == "student/ai-learning"),
+            "student learning is student-only, antiforgery protected and isolated under its own route");
+        var leaking = allControllers.Where(t => !aiControllers.Contains(t) && t != typeof(SchoolAiKnowledgeController) &&
+            t != typeof(AiChatController) && t != studentLearning && t != typeof(Orbit.Web.Areas.Student.Controllers.StudentController))
             .Where(t => t.GetConstructors().SelectMany(c => c.GetParameters()).Any(p =>
                 p.ParameterType.Namespace is { } ns && (ns.StartsWith("Orbit.Web.Ai") || ns.StartsWith("Orbit.Ai"))))
             .Select(t => t.Name).ToList();

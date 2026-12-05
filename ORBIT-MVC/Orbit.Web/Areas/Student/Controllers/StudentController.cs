@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
+using Orbit.Web.Ai.Admin;
 
 using Orbit.Web.Areas.Student.Models.StudentDashboard;
 
@@ -12,13 +13,14 @@ namespace Orbit.Web.Areas.Student.Controllers;
 [Authorize(Roles = "Student")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class StudentController(OrbitIdentityContext db, UserManager<OrbitUser> users,
-    SchoolChannelAccess channelAccess, NotificationReader notificationReader) : Controller
+    SchoolChannelAccess channelAccess, NotificationReader notificationReader, AiFeatureService aiFeatures) : Controller
 {
     [HttpGet("/student-dashboard/student-dashboard.html")]
     public async Task<IActionResult> Dashboard(CancellationToken ct)
     {
         var user = await users.GetUserAsync(User);
         if (user is null) return Challenge();
+        ViewData["AiLearningEnabled"] = await aiFeatures.IsEnabledAsync(AiFeature.StudentLearning, ct);
 
         var now = DateTime.UtcNow;
         var enrollments = await db.Database.SqlQuery<Enrollment>($"""

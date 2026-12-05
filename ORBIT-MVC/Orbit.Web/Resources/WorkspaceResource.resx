@@ -393,4 +393,5 @@
   <data name="Exchange.DuplicateRequest" xml:space="preserve"><value>طلبك محفوظ مسبقًا.</value></data>
   <data name="Exchange.RequestSubmitted" xml:space="preserve"><value>أُرسل طلبك. تُشارك بيانات التواصل بعد القبول.</value></data>
   <data name="Exchange.RequesterIneligible" xml:space="preserve"><value>لم يعد هذا الطالب مؤهلًا لإعلان المدرسة.</value></data>
+  <data name="Student.AiLearning" xml:space="preserve"><value>التعلّم بالذكاء الاصطناعي</value></data>
 </root>

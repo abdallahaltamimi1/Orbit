@@ -1,0 +1,104 @@
+@model Orbit.Web.Models.StudentAiHomePage
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<StudentAiResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = L["Title"].Value;
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas student-ai\"";
+    var recent = Model.History.FirstOrDefault(x => x.CompletedAt is null);
+}
+@section Head {
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="/student-ai/student-ai.css" />
+    <script src="/student-ai/student-ai.js" defer></script>
+}
+<main id="main-content" class="sa-page">
+    <header class="sa-hero o-canvas-text">
+        <span class="sa-eyebrow">✦ ORBIT AI</span>
+        <h1>@L["Welcome"]</h1>
+        <p>@L["Intro"]</p>
+        @if (Model.VerifiedGrade is { } grade)
+        { <p class="sa-context">@L["VerifiedGrade", grade]</p> }
+        else
+        { <p class="sa-context">@L["Independent"]</p> }
+    </header>
+
+    @if (Model.Status is { } status && status != "Ok")
+    { <div class="sa-alert" role="alert">@L[$"Status.{status}"]</div> }
+
+    <section class="sa-start o-card" aria-labelledby="sa-new">
+        <div class="sa-card-heading"><span class="sa-orbit">✦</span><h2 id="sa-new">@L["NewSession"]</h2></div>
+        <form method="post" action="/student/ai-learning/start" id="sa-start-form">
+            @Html.AntiForgeryToken()
+            <label for="sa-topic">@L["Topic"]</label>
+            <div class="sa-composer">
+                <textarea id="sa-topic" name="topic" maxlength="200" rows="2" placeholder="@L["TopicHint"]"></textarea>
+                <button class="o-btn ai" type="submit">@L["NewSession"]</button>
+            </div>
+            <div class="sa-mode" role="group" aria-label="@L["Mode"]">
+                @foreach (var mode in new[] { "Smart", "FromScratch", "QuickReview", "Examples" })
+                {
+                    <label class="sa-mode-option"><input type="radio" name="mode" value="@mode" checked="@(mode == "Smart")" /><span>@L[$"Mode.{mode}"]</span></label>
+                }
+            </div>
+            <input type="hidden" name="nodeId" id="sa-node-id" required />
+            <button type="button" class="o-btn secondary sa-explorer-button" data-sa-open>@L["Explorer"]</button>
+            <span id="sa-selected" class="sa-selected" aria-live="polite">@L["ExplorerHint"]</span>
+        </form>
+    </section>
+
+    <div class="sa-overview">
+        <section class="o-card" aria-labelledby="sa-continue">
+            <h2 id="sa-continue">@L["Continue"]</h2>
+            @if (recent is null) { <p class="sa-muted">@L["NoHistory"]</p> }
+            else
+            {
+                <a class="sa-history-link" href="/student/ai-learning/@recent.Id">
+                    <strong><bdi>@recent.Topic</bdi></strong>
+                    <span>@L[$"Stage.{recent.Stage}"] · @recent.LastActivityAt.ToString("yyyy-MM-dd")</span>
+                </a>
+            }
+        </section>
+        <section class="o-card" aria-labelledby="sa-progress">
+            <h2 id="sa-progress">@L["Progress"]</h2>
+            <p class="sa-progress-number">@Model.History.Count(x => x.CompletedAt is not null)<span> / @Model.History.Count</span></p>
+            <p class="sa-muted">@L["Completed"]</p>
+        </section>
+    </div>
+
+    <section class="o-card" aria-labelledby="sa-history">
+        <h2 id="sa-history">@L["History"]</h2>
+        @if (Model.History.Count == 0) { <p class="sa-muted">@L["NoHistory"]</p> }
+        else
+        {
+            <ul class="sa-history">
+                @foreach (var session in Model.History)
+                {
+                    <li><a class="sa-history-link" href="/student/ai-learning/@session.Id">
+                        <strong><bdi>@session.Topic</bdi></strong>
+                        <span>@L[$"Mode.{session.Mode}"] · @L[$"Stage.{session.Stage}"] · @session.LastActivityAt.ToString("yyyy-MM-dd")</span>
+                    </a></li>
+                }
+            </ul>
+        }
+    </section>
+</main>
+
+<dialog class="sa-dialog" id="sa-explorer" aria-labelledby="sa-explorer-title">
+    <div class="sa-dialog-head"><div><span class="sa-eyebrow">ORBIT</span><h2 id="sa-explorer-title">@L["Explorer"]</h2></div>
+        <button type="button" class="o-btn secondary" data-sa-close>@L["Close"]</button></div>
+    <p class="sa-muted">@L["ExplorerHint"]</p>
+    <div class="sa-tree" role="list">
+        @foreach (var row in Model.Curriculum.Where(x => x.Node.IsActive))
+        {
+            <div class="sa-tree-row" role="listitem" style="--level:@row.Depth">
+                <span><bdi>@(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? row.Node.NameAr : row.Node.NameEn)</bdi></span>
+                @if (row.Node.Kind is "Subject" or "Unit" or "Lesson")
+                { <button type="button" class="o-btn soft sm" data-sa-node="@row.Node.Id" data-sa-label="@(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? row.PathAr : row.PathEn)">@L["Choose"]</button> }
+            </div>
+        }
+    </div>
+</dialog>
