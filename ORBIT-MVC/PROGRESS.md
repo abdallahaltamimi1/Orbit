@@ -1,5 +1,42 @@
 # ORBIT MVC migration progress
 
+## Final Local Operational Readiness (branch `local-operational-readiness`)
+
+**Database (`ORBIT_Development`, SQL Server `localhost`).** The approved migration from 33 to 46 had been fully applied before the
+previous agent stopped: `__EFMigrationsHistory` has 46 rows ending in `Phase527TeacherAiStudio`, EF reports 0 pending
+migrations, 106 tables (93 `dbo` + 13 `ai`, same as a fresh migration chain), `DBCC CHECKDB` clean, no untrusted/disabled
+foreign keys, no orphaned role rows. Nothing was re-run or restored. The pre-migration backup
+`C:\Users\Public\Documents\ORBIT_Development_Operational_20261205.bak` (copy-only, 33 migrations) passes `RESTORE VERIFYONLY`;
+it was restored under a scratch name and compared table by table with the live database: all 84 original tables keep every row
+(103 accounts, same roles, passwords, e-mails and security stamps). The only differences are the intended migration effects:
++11 school channels and sections (Phase 4 automatic school channels) and new profile/exchange columns on `Teachers`/`ExchangeListings`.
+The scratch database was dropped. A post-migration copy-only backup was taken as
+`C:\Users\Public\Documents\ORBIT_Development_PostMigration_20261205.bak` (verified).
+
+**AI activation.** The previous agent's Development-only access policy (`DevelopmentAiAccess`, enabled only by
+`Orbit:Ai:DevelopmentAccess:Enabled` in `appsettings.Development.json`, refused outside Development, anonymous callers refused) is kept
+unchanged, with its checks. The four AI feature switches (Chatbot, Student Learning, School Workspace, Teacher Lesson Studio) were
+switched on in `ORBIT_Development` through the application's own audited `AiFeatureService`. `appsettings.Development.json` points at the
+local Ollama (`http://localhost:11434`, chat `gemma3:4b`, embeddings `bge-m3`, CPU-only, one request at a time). Production
+(`appsettings.json`: AI off, `ClosedAiQuotaPolicy`) is unchanged and still fails closed. The Phase 5.2.9 isolated real-provider mode
+and its verification scripts were added alongside; they only start in the isolated `AreaMigrationTest` environment and are separate
+from the Development policy. **No knowledge content, curriculum tree, chunk or embedding was added to `ORBIT_Development`**
+(`ai.KnowledgeSources`, `KnowledgeChunks`, `CurriculumNodes` are all empty); the pilot book exists only in the isolated catalog.
+
+**Verified** (focused): Release build 0 warnings/0 errors; AI integration suite 579/579; the `https` launch profile starts in
+Development against `ORBIT_Development`; anonymous requests to every AI page and the chat endpoint are redirected to sign-in;
+the real Ollama provider is reachable with the Development settings (models `gemma3:4b`, `bge-m3` present). Signed-in checks (four
+roles, home pages, Student AI Learning, Teacher Studio, Admin AI Sources, School knowledge pages: 200 with the chat widget; one real
+answer with a citation after 63 s) ran with fictional accounts on the isolated catalog because no sign-in credentials for the
+Development accounts are available to the agent.
+
+**Daily local use.** Open `C:\Projects\ORBIT\ORBIT-MVC\ORBIT.sln` in Visual Studio, make `Orbit.Web` the startup project, choose the
+`https` profile (Development, `https://localhost:7042`, database `ORBIT_Development`). Needs: SQL Server on `localhost`, Ollama running
+with `gemma3:4b` and `bge-m3` pulled. Sign in as an ORBIT admin, then in Admin AI create the curriculum tree and upload and approve your
+sources (a new version is pending until you approve it with a licence note). Until a source is approved every AI answer is the honest
+"not found in the approved sources" message. Expect 15-75 s per answer on a CPU-only laptop. Known open issues are listed in the
+Phase 5.2.9 section below (three refused worked-example questions, one citation-relevance case, PDF column/table extraction).
+
 ## Phase 5.2.9 real-model verification — stopped early by owner direction (task branch)
 
 **Revised execution order (owner decision).** Phase 5.2.8 Hybrid Quotas is deferred until after real-AI verification, full

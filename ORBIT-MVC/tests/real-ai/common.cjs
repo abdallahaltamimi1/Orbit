@@ -34,7 +34,7 @@ async function tokenFrom(ctx, route) {
 
 /** Signs in as one fictional account. lang 'ar' (default) or 'en' sets the culture cookie the site uses to choose the interface language. */
 async function login(email, lang = 'ar') {
-  const cookies = [{ name: '.AspNetCore.Culture', value: encodeURIComponent(`c=${lang}|uic=${lang}`), domain: 'localhost', path: '/' }];
+  const cookies = [{ name: '.AspNetCore.Culture', value: encodeURIComponent(`c=${lang}|uic=${lang}`), domain: 'localhost', path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' }];
   const ctx = await request.newContext({ baseURL, ignoreHTTPSErrors: true, timeout: 15 * 60 * 1000, storageState: { cookies, origins: [] } });
   const { token } = await tokenFrom(ctx, '/login');
   const response = await ctx.post('/login', { maxRedirects: 0, form: { Email: email, Password: process.env.ORBIT_UI_PASSWORD, __RequestVerificationToken: token } });

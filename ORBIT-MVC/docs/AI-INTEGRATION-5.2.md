@@ -1,5 +1,17 @@
 # ORBIT AI integration — Phase 5.2.1 and 5.2.2
 
+## Local operational readiness: three separate quota policies
+
+| Where | Setting | Quota policy | Model |
+|---|---|---|---|
+| Production / default | `Orbit:Ai:Enabled=false` | `ClosedAiQuotaPolicy` (refuses everything) | n/a |
+| Owner's local Development run | `Orbit:Ai:DevelopmentAccess:Enabled=true` (only accepted in the `Development` environment) | `DevelopmentAiAccess`: any authenticated student, teacher, school admin or ORBIT admin; anonymous refused | real Ollama |
+| Isolated verification catalogs | `Orbit:Ai:Verification:RealProvider=true` (only `AreaMigrationTest`) | `BoundedVerificationQuotaPolicy` (fixed counts) | real Ollama |
+| Isolated scripted tests | `Orbit:Ai:Verification:Enabled=true` (only `AreaMigrationTest`) | allow-all | scripted stand-in |
+
+None of them is a commercial quota (deferred until before public launch). Authorization, rate limiting, provider concurrency, feature
+switches, cancellation and usage logging apply in all of them. See `PROGRESS.md` for the database status and daily startup steps.
+
 ## Phase 5.2.9: real-model verification (stopped early; reusable parts kept)
 
 **Execution order now:** local operational readiness first; Phase 5.2.8 (quotas) is deferred until after real-AI verification,
