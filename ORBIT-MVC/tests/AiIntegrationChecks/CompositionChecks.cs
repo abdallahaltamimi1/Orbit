@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Orbit.Ai.Abstractions;
@@ -36,6 +37,35 @@ internal static class CompositionChecks
         }
         Verify.That(!await provider.GetRequiredService<IAiQuotaPolicy>().TryConsumeAsync(w.Student, EducationalTask.AnswerQuestion),
             "the quota policy fails closed until real limits exist");
+
+        Verify.Section("Development-only AI access: authenticated local use without commercial quotas");
+        var localSettings = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            [DevelopmentAiSetup.SettingName] = "true"
+        }).Build();
+        var localServices = new ServiceCollection();
+        localServices.AddSingleton<IAiQuotaPolicy, ClosedAiQuotaPolicy>();
+        localServices.AddDevelopmentAiIfRequested(localSettings, new TestEnvironment());
+        using (var local = localServices.BuildServiceProvider())
+        {
+            var policy = local.GetRequiredService<IAiQuotaPolicy>();
+            Verify.That(policy is DevelopmentAiAccess &&
+                await policy.TryConsumeAsync(w.Student, EducationalTask.AnswerQuestion) &&
+                await policy.TryConsumeAsync(w.Teacher, EducationalTask.TeacherLessonPlan),
+                "student and teacher AI calls are allowed locally without a commercial quota");
+            Verify.That(!await policy.TryConsumeAsync(AiPrincipal.Anonymous, EducationalTask.AnswerQuestion),
+                "anonymous callers cannot use local AI access");
+        }
+        bool productionRejected;
+        try
+        {
+            new ServiceCollection().AddDevelopmentAiIfRequested(localSettings,
+                new TestEnvironment { EnvironmentName = "Production" });
+            productionRejected = false;
+        }
+        catch (InvalidOperationException) { productionRejected = true; }
+        Verify.That(productionRejected,
+            "the Development access setting is rejected outside Development");
 
         Verify.Section("Start-up settings: AI is off by default, and wrong values are caught when it is on");
         using (var untouched = TestWorld.BuildServices(aiEnabled: null))

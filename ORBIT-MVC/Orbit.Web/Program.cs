@@ -45,6 +45,8 @@ builder.Services.AddOptions<SubmissionUploadLimits>().BindConfiguration("Orbit:S
     .ValidateOnStart();
 // AI engine (Phase 5.2.1/5.2.2). Registration only: nothing is exposed until "Orbit:Ai:Enabled" is true AND a workflow uses it.
 builder.Services.AddOrbitAiIntegration(builder.Configuration);
+// Local owner use has no commercial quota; this opt-in cannot start outside Development.
+builder.Services.AddDevelopmentAiIfRequested(builder.Configuration, builder.Environment);
 // Isolated verification stand-ins (allow quota + scripted model): only in the AreaMigrationTest environment, otherwise start-up fails.
 builder.Services.AddVerificationAiIfRequested(builder.Configuration, builder.Environment);
 builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
