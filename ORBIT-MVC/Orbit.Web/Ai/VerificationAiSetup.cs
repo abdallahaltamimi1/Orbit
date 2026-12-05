@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Options;
 using Orbit.Ai.Abstractions;
 using Orbit.Ai.Contracts;
 using Orbit.Ai.Rag;
@@ -22,11 +23,33 @@ public static class VerificationAiSetup
 {
     public const string SettingName = "Orbit:Ai:Verification:Enabled";
 
+    /// <summary>
+    /// Phase 5.2.9: verify with the REAL local model (Ollama). Only the quota policy is replaced, by a small bounded one
+    /// (see <see cref="BoundedVerificationQuotaPolicy"/>); the model, retrieval, authorization, rate limits, provider
+    /// concurrency limit, cancellation and feature switches are all the production ones. Same isolation rule as above.
+    /// </summary>
+    public const string RealProviderSettingName = "Orbit:Ai:Verification:RealProvider";
+
     public static IServiceCollection AddVerificationAiIfRequested(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
-        if (!configuration.GetValue<bool>(SettingName)) return services;
+        var scripted = configuration.GetValue<bool>(SettingName);
+        var real = configuration.GetValue<bool>(RealProviderSettingName);
+        if (!scripted && !real) return services;
         if (!environment.IsEnvironment("AreaMigrationTest"))
-            throw new InvalidOperationException($"{SettingName} is only allowed in the isolated AreaMigrationTest environment.");
+            throw new InvalidOperationException($"{SettingName} and {RealProviderSettingName} are only allowed in the isolated AreaMigrationTest environment.");
+        if (scripted && real)
+            throw new InvalidOperationException($"{SettingName} (scripted model) and {RealProviderSettingName} (real model) cannot both be on.");
+
+        if (real)
+        {
+            // The real model stays registered. Only a bounded quota is added so verification cannot run unlimited requests.
+            services.AddOptions<BoundedVerificationQuotaOptions>().BindConfiguration(BoundedVerificationQuotaOptions.SectionName)
+                .Validate(o => o.MaxRequestsPerUser is >= 1 and <= 1000 && o.MaxRequestsInTotal is >= 1 and <= 5000,
+                    "Orbit:Ai:Verification:Quota limits must be 1-1000 per user and 1-5000 in total.")
+                .ValidateOnStart();
+            services.Replace(ServiceDescriptor.Singleton<IAiQuotaPolicy, BoundedVerificationQuotaPolicy>());
+            return services;
+        }
 
         services.Replace(ServiceDescriptor.Singleton<IAiQuotaPolicy, VerificationQuotaPolicy>());
         services.Replace(ServiceDescriptor.Singleton<IChatModelProvider, ScriptedChatProvider>());
@@ -45,6 +68,39 @@ public static class VerificationAiSetup
 public sealed class VerificationQuotaPolicy : IAiQuotaPolicy
 {
     public Task<bool> TryConsumeAsync(AiPrincipal principal, EducationalTask task, CancellationToken ct = default) => Task.FromResult(true);
+}
+
+public sealed class BoundedVerificationQuotaOptions
+{
+    public const string SectionName = "Orbit:Ai:Verification:Quota";
+    /// <summary>Most model requests one signed-in person may start during one run of the verification host.</summary>
+    public int MaxRequestsPerUser { get; set; } = 150;
+    /// <summary>Most model requests the whole verification host will accept in one run.</summary>
+    public int MaxRequestsInTotal { get; set; } = 600;
+}
+
+/// <summary>
+/// A BOUNDED verification quota for the real-model run: each person and the host as a whole get a fixed number of requests,
+/// counted in memory (a restart starts again at zero). It is not a product quota and its numbers are not proposals for one:
+/// they only stop a verification script from running away on a laptop. Production keeps <see cref="ClosedAiQuotaPolicy"/>.
+/// </summary>
+public sealed class BoundedVerificationQuotaPolicy(IOptions<BoundedVerificationQuotaOptions> options) : IAiQuotaPolicy
+{
+    private readonly object gate = new();
+    private readonly Dictionary<string, int> perUser = new();
+    private int total;
+
+    public Task<bool> TryConsumeAsync(AiPrincipal principal, EducationalTask task, CancellationToken ct = default)
+    {
+        lock (gate)
+        {
+            perUser.TryGetValue(principal.UserId, out var used);
+            if (total >= options.Value.MaxRequestsInTotal || used >= options.Value.MaxRequestsPerUser) return Task.FromResult(false);
+            perUser[principal.UserId] = used + 1;
+            total++;
+            return Task.FromResult(true);
+        }
+    }
 }
 
 /// <summary>

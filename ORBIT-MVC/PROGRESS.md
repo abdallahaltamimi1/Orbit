@@ -1,5 +1,36 @@
 # ORBIT MVC migration progress
 
+## Phase 5.2.9 real-model verification — stopped early by owner direction (task branch)
+
+**Revised execution order (owner decision).** Phase 5.2.8 Hybrid Quotas is deferred until after real-AI verification, full
+functional verification and the final UI/UX reconstruction; commercial quotas are needed only before public launch. The
+immediate priority is a **working local ORBIT application** usable through Visual Studio and Ollama; comprehensive AI
+benchmarking, extra RAG content and larger models are paused. The owner manages all educational sources personally.
+
+What was done before the stop (branch `phase5.2.9-real-ai-verification`, nothing merged, pushed or deployed):
+
+- A bounded real-provider verification mode: `Orbit:Ai:Verification:RealProvider=true` keeps the real Ollama provider and
+  replaces only the quota policy with `BoundedVerificationQuotaPolicy` (defaults 150 per person / 600 in total; the test host
+  used 300 / 1200). It only starts in the `AreaMigrationTest` environment and cannot be combined with the scripted model.
+  Production keeps `ClosedAiQuotaPolicy`. Four new checks cover it (integration suite 576/576, Release build 0 warnings/0 errors).
+- A guard entry for the isolated catalog `ORBIT_Phase529_RealAi_20261205` (exact name + `(localdb)\ORBIT_Phase529_RealAi_20261205`)
+  and `tests/RealAiFixture` (fictional accounts, two schools, Grade 9 Physics tree with two editions).
+- Reusable verification scripts in `tests/real-ai/` (dataset of 66 labelled questions, chatbot runner, resource sampler,
+  Student learning, Teacher Studio, roles/security, capacity, scoring). Only the first ones were exercised (see below).
+- The pilot book was uploaded through the real Admin workflow into the isolated catalog only (152 chunks, all embedded,
+  approved with a "verification copy, distribution authorization unconfirmed" note). The book, answers and raw logs are
+  stored outside Git in `C:\Projects\ORBIT-Verification\phase529\`. It was never loaded into `ORBIT_Development`.
+
+Partial result (9 of 66 questions completed with `gemma3:4b`, CPU-only, 14–74 s each; **not labelled, not a quality score**):
+6 answered, 3 returned "not found in sources". Two of the refusals are the confirmed retrieval failures to investigate later:
+the unit-conversion questions Q04 (54 km/h to m/s, refused after 14 s, i.e. by the retrieval gate) and Q05 (2 h to seconds,
+refused after 62 s, i.e. after generation); Q07 (5.6 g in kg, scientific notation) behaved the same way. All three have worked
+examples in the book. Also seen: a citation of the glossary page for the SI base units, and a mistranslated Arabic term in
+that answer; the extractor garbles two-column tables and reports page 4 as having no text layer (needs OCR).
+
+Not done (deferred by the owner): the other 57 questions, `gemma4:12b`, Student/Teacher/role/security/capacity runs,
+screenshots and the release verdicts. No Phase 5.2.9 GO/NO-GO is issued. Production AI readiness is **not** claimed.
+
 ## Phase 5.2.6 focused live verification (verification branch)
 
 The Student AI Learning pages were exercised in a separate `phase5.2.6-student-ai-verification` worktree against a

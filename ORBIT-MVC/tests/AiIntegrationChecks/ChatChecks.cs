@@ -358,6 +358,26 @@ internal static class ChatChecks
         var enabled = Fresh().AddVerificationAiIfRequested(Config(true), isolated);
         Verify.That(enabled.Single(d => d.ServiceType == typeof(IAiQuotaPolicy)).ImplementationType == typeof(VerificationQuotaPolicy) &&
                     enabled.Single(d => d.ServiceType == typeof(IChatModelProvider)).ImplementationType == typeof(ScriptedChatProvider), "only the isolated environment gets the allow-all quota and the scripted model");
+
+        // Phase 5.2.9: the REAL-model verification mode keeps the real provider and only swaps in a bounded quota.
+        static Microsoft.Extensions.Configuration.IConfiguration RealConfig(bool real, bool scripted = false) =>
+            new Microsoft.Extensions.Configuration.ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+            { [VerificationAiSetup.RealProviderSettingName] = real ? "true" : "false", [VerificationAiSetup.SettingName] = scripted ? "true" : "false" }).Build();
+        Verify.That(Throws(() => Fresh().AddVerificationAiIfRequested(RealConfig(true), development)) &&
+                    Throws(() => Fresh().AddVerificationAiIfRequested(RealConfig(true), new TestEnvironment { EnvironmentName = "Production" })),
+            "the real-model verification quota also refuses to start outside the isolated test environment");
+        Verify.That(Throws(() => Fresh().AddVerificationAiIfRequested(RealConfig(true, scripted: true), isolated)),
+            "the scripted model and the real-model mode cannot be on together (the real one must really be real)");
+        var real = Fresh().AddVerificationAiIfRequested(RealConfig(true), isolated);
+        Verify.That(real.Single(d => d.ServiceType == typeof(IAiQuotaPolicy)).ImplementationType == typeof(BoundedVerificationQuotaPolicy) &&
+                    real.All(d => d.ServiceType != typeof(IChatModelProvider)), "the real-model mode swaps only the quota policy: no model provider is replaced");
+
+        var bounded = new BoundedVerificationQuotaPolicy(Microsoft.Extensions.Options.Options.Create(new BoundedVerificationQuotaOptions { MaxRequestsPerUser = 2, MaxRequestsInTotal = 3 }));
+        var one = new AiPrincipal("user-one", AiRole.Student); var two = new AiPrincipal("user-two", AiRole.Teacher);
+        var results = new List<bool>();
+        foreach (var p in new[] { one, one, one, two, two }) results.Add(bounded.TryConsumeAsync(p, EducationalTask.AnswerQuestion).GetAwaiter().GetResult());
+        Verify.That(results.SequenceEqual(new[] { true, true, false, true, false }),
+            "the bounded quota gives each person a fixed number of requests and the host a fixed total, then refuses");
         return Task.CompletedTask;
 
         static bool Throws(Action action) { try { action(); return false; } catch (InvalidOperationException) { return true; } }

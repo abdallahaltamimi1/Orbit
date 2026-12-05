@@ -1,5 +1,31 @@
 # ORBIT AI integration — Phase 5.2.1 and 5.2.2
 
+## Phase 5.2.9: real-model verification (stopped early; reusable parts kept)
+
+**Execution order now:** local operational readiness first; Phase 5.2.8 (quotas) is deferred until after real-AI verification,
+full functional verification and the final UI/UX reconstruction, and commercial quotas are only needed before public launch.
+
+**How to verify with the real model.** Start the web host in the `AreaMigrationTest` environment against an exactly approved
+isolated catalog with `Orbit__Ai__Enabled=true`, `Orbit__Ai__Verification__RealProvider=true`, the Ollama model and
+`Orbit__Ai__Ollama__NumGpu=0` on CPU-only machines (optionally `Orbit__Ai__Verification__Quota__MaxRequestsPerUser` /
+`MaxRequestsInTotal`). Only the quota policy changes (`BoundedVerificationQuotaPolicy`, in memory, reset on restart); the model,
+retrieval, authorization, rate limits, concurrency limit, cancellation and feature switches are the production ones. The mode
+refuses to start outside `AreaMigrationTest` or together with the scripted model (`Orbit:Ai:Verification:Enabled`). It is a
+verification aid, not a product quota. The isolated catalog `ORBIT_Phase529_RealAi_20261205` is built by `tests/RealAiFixture`;
+scripts are in `tests/real-ai/` (see their header comments). Book files, raw answers and logs stay outside Git.
+
+**Known issues found (for focused follow-up, none fixed here):**
+1. Retrieval/answer failures on worked-example questions that the book answers: Q04 (54 km/h → m/s) was refused by the retrieval
+   gate (no model call, 14 s); Q05 (2 h → s) and Q07 (5.6 g → kg) were refused after generation (model declined or the
+   grounding guard discarded the answer). Suspects: numbers/units/Latin tokens counting as "distinctive question terms" in the
+   term-coverage gate, and garbled table/example text from two-column PDF extraction.
+2. A citation pointed at the glossary page instead of the table page for the seven SI base quantities, and the answer contained
+   a mistranslated Arabic term; the lexical grounding guard cannot detect either.
+3. PDF extraction: two-column layout and tables are interleaved, headings are mislabelled, page 4 has no text layer (OCR).
+4. Chat latency with `gemma3:4b` on the CPU-only laptop was 14–74 s per answer (first call after a cold start about 76 s).
+5. The hosts' integration-check instance `ORBIT_Phase527_Checks_20261205` had orphaned database files; they were removed
+   and the instance re-created so the suite could run (576/576).
+
 ## Phase 5.2.6: Student AI Learning (task branch)
 
 ### Focused live verification
