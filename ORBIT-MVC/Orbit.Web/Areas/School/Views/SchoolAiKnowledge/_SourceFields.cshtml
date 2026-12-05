@@ -1,0 +1,52 @@
+@* The fields shared by "add source" and "edit source". The model gives an id prefix, the curriculum choices and (when editing) the source.
+   When editing, the classification is shown but locked: it decides who may read the text, so it cannot be changed later. *@
+@model Orbit.Web.Areas.School.Models.SchoolSourceFormFields
+@inject IHtmlLocalizer<SchoolAiResource> T
+@{
+    var source = Model.Source;
+    var editing = source is not null;
+    var kinds = new[] { "Policy", "Instruction", "CurriculumResource", "EducationalMaterial" };
+    // Learning material (not policies) is linked to the curriculum; the script shows the curriculum field only for it.
+    var needsCurriculum = source?.SchoolKind is "CurriculumResource" or "EducationalMaterial";
+}
+<div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-title">@T["Form.Title"]</label><input id="@(Model.IdPrefix)-title" class="o-input" name="title" maxlength="300" value="@source?.Title" required /></div>
+
+<div class="o-field" data-school-ai-kind-field>
+    <label class="o-label" for="@(Model.IdPrefix)-kind">@T["Form.Kind"]</label>
+    <select id="@(Model.IdPrefix)-kind" class="o-select" name="schoolKind" required disabled="@editing" data-school-ai-kind>
+        @if (!editing) { <option value="">@T["Form.KindChoose"]</option> }
+        @foreach (var kind in kinds) { <option value="@kind" selected="@(source?.SchoolKind == kind)">@T[$"Kind.{kind}"]</option> }
+    </select>
+    @* A disabled select is not submitted, but the controller reads the stored classification anyway; this field is only for display. *@
+    <span class="o-hint">
+        @foreach (var kind in kinds)
+        {
+            <span data-school-ai-kind-hint="@kind" hidden="@(source?.SchoolKind != kind)">@T[$"Kind.{kind}.Hint"]</span>
+        }
+        @if (!editing) { <span data-school-ai-kind-hint="" >@T["Form.KindHint"]</span> }
+        @if (editing) { <br /><span>@T["Form.KindLocked"]</span> }
+    </span>
+</div>
+
+@if (!editing || needsCurriculum)
+{
+    <div class="o-field" data-school-ai-curriculum-field hidden="@(!editing)">
+        <label class="o-label" for="@(Model.IdPrefix)-node">@T["Form.Curriculum"]</label>
+        <select id="@(Model.IdPrefix)-node" class="o-select" name="curriculumNodeId" disabled="@(!editing)" required="@editing" data-school-ai-node>
+            @if (!editing) { <option value="">@T["Form.CurriculumChoose"]</option> }
+            @foreach (var choice in Model.Choices)
+            {
+                <option value="@choice.Id" selected="@(source?.CurriculumNodeId == choice.Id)">@(OrbitCulture.IsRtl ? choice.PathAr : choice.PathEn)</option>
+            }
+        </select>
+        <span class="o-hint">@T["Form.CurriculumHint"]</span>
+        @if (Model.Choices.Count == 0) { <span class="o-hint">@T["Form.NoCurriculum"]</span> }
+    </div>
+}
+
+<div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-language">@T["Form.Language"]</label>
+    <select id="@(Model.IdPrefix)-language" class="o-select" name="language" required>
+        <option value="ar" selected="@(source?.Language == "ar")">@T["Lang.ar"]</option><option value="en" selected="@(source?.Language == "en")">@T["Lang.en"]</option>
+    </select></div>
+<div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-publisher">@T["Form.Publisher"]</label><input id="@(Model.IdPrefix)-publisher" class="o-input" name="publisher" maxlength="200" value="@source?.Publisher" /></div>
+<div class="o-field"><label class="o-label" for="@(Model.IdPrefix)-edition">@T["Form.Edition"]</label><input id="@(Model.IdPrefix)-edition" class="o-input" name="edition" maxlength="100" value="@source?.Edition" /></div>

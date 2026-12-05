@@ -1,0 +1,20 @@
+using Orbit.Web.Data;
+using Orbit.Web.Ai.Admin;
+
+namespace Orbit.Web.Areas.School.Models;
+
+/// <summary>
+/// A curriculum item a school source can be attached to, with its path in both languages
+/// (Country › Curriculum › Edition › Grade › Subject › Unit › Lesson) so each page shows the reader's own language.
+/// </summary>
+public sealed record SchoolAiChoice(Guid Id, string PathEn, string PathAr);
+
+/// <summary>The knowledge base page: this school's sources, the processing queue and the form choices.</summary>
+public sealed record SchoolKnowledgePage(Guid SchoolId, IReadOnlyList<SourceListRow> Sources, IReadOnlyList<SourceListRow> AllSources,
+    string? KindFilter, IReadOnlyList<AiIngestionJob> Jobs, IReadOnlyList<SchoolAiChoice> Choices, long MaxUploadBytes);
+
+/// <summary>One source: details, versions with their review workflow, processing history and recent activity.</summary>
+public sealed record SchoolSourceDetailsPage(Guid SchoolId, SourceDetails Details, IReadOnlyList<SchoolAiChoice> Choices, long MaxUploadBytes);
+
+/// <summary>What the shared "source fields" partial needs: an id prefix, the curriculum choices and (when editing) the source.</summary>
+public sealed record SchoolSourceFormFields(string IdPrefix, IReadOnlyList<SchoolAiChoice> Choices, AiKnowledgeSource? Source);

@@ -21,8 +21,10 @@ internal static class T
 
     public static IOptions<AiOptions> Opts(Action<AiOptions>? c = null) { var o = new AiOptions(); o.Ollama.EmbeddingModel = ""; c?.Invoke(o); return Options.Create(o); }
 
-    public static KnowledgeSource Source(string id, string lang = "ar", SourceScope scope = SourceScope.Curriculum, string? school = null, string? user = null, bool authorized = true) => new()
-    { Id = id, Title = "Title " + id, Subject = "Physics", GradeLevel = "9", Language = lang, Scope = scope, OwnerSchoolId = school, OwnerUserId = user, Authorization = authorized ? AuthorizationStatus.Authorized : AuthorizationStatus.Unverified };
+    /// <summary>School sources default to a learner-visible kind (educational material) so the older tests keep their meaning; pass a kind to test staff-only material.</summary>
+    public static KnowledgeSource Source(string id, string lang = "ar", SourceScope scope = SourceScope.Curriculum, string? school = null, string? user = null, bool authorized = true, SchoolSourceKind? schoolKind = null) => new()
+    { Id = id, Title = "Title " + id, Subject = "Physics", GradeLevel = "9", Language = lang, Scope = scope, OwnerSchoolId = school, OwnerUserId = user, Authorization = authorized ? AuthorizationStatus.Authorized : AuthorizationStatus.Unverified,
+      SchoolKind = scope == SourceScope.School ? schoolKind ?? SchoolSourceKind.EducationalMaterial : null };
 
     public static Stream Text(string s) => new MemoryStream(Encoding.UTF8.GetBytes(s));
 
@@ -34,12 +36,12 @@ internal static class T
         "الدرس الثالث: أخطاء القياس. الخطأ العشوائي يحدث بسبب ظروف غير متحكم بها ويقل بتكرار القياس وأخذ المتوسط.";
 
     public static async Task<(SqliteKnowledgeStore Store, HybridRetriever Retriever, IngestionService Ingest)> SeedAsync(
-        string id = "phys", string? text = null, SourceScope scope = SourceScope.Curriculum, string? school = null, string? user = null, IEmbeddingProvider? emb = null, Action<AiOptions>? cfg = null, bool requireAuthorized = true, bool authorized = true)
+        string id = "phys", string? text = null, SourceScope scope = SourceScope.Curriculum, string? school = null, string? user = null, IEmbeddingProvider? emb = null, Action<AiOptions>? cfg = null, bool requireAuthorized = true, bool authorized = true, SchoolSourceKind? schoolKind = null)
     {
         var store = new SqliteKnowledgeStore(":memory:", requireAuthorized);
         var opts = Opts(cfg);
         var ingest = new IngestionService(new IDocumentTextExtractor[] { new PlainTextExtractor() }, store, opts, NullLogger<IngestionService>.Instance, emb);
-        await ingest.IngestAsync(scope == SourceScope.TeacherPrivate ? Teacher : Admin, Source(id, scope: scope, school: school, user: user, authorized: authorized), Text(text ?? ArabicPhysics), id + ".txt");
+        await ingest.IngestAsync(scope == SourceScope.TeacherPrivate ? Teacher : Admin, Source(id, scope: scope, school: school, user: user, authorized: authorized, schoolKind: schoolKind), Text(text ?? ArabicPhysics), id + ".txt");
         return (store, new HybridRetriever(store, opts, emb), ingest);
     }
 }

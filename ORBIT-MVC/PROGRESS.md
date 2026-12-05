@@ -159,3 +159,16 @@ Applied 20261111192259_AccountSecurityAndNotifications to verified local ORBIT_D
 Replaced the browser-local Settings shell with authenticated account navigation and retained browser appearance and language preferences. Fixed learning-meeting lookups on the current schema to show a localized unavailable page. Updated teacher navigation to expose school channels and show planner availability. School review now checks the current Admin grant, including inside the decision transaction.
 
 Release passed with zero warnings and errors. The guarded Phase 18 HTTPS/Edge suite passed role and school isolation, settings, meeting fallback, RTL Light/Dark and fixture cleanup. No migration was needed. Production readiness remains gated by the deployment checks in CODE-FIRST-CONTINUATION.md.
+
+### Step 5.2.4 School AI Workspace (branch `phase5.2.4-school-ai-workspace`, from `edae2d7`)
+
+School admins manage their own school's private AI knowledge base at `/schools/{id}/ai/knowledge` (modal-first, Arabic/English,
+light/dark, responsive), behind the master switch plus the `SchoolWorkspace` feature switch. It reuses the Admin AI workflow
+(`AiSourceAdminService`, now actor-based), ingestion queue, private original storage and `AccessPolicy`; no second engine.
+Added: school-source classification (policy, instruction, curriculum resource, educational material) that decides student
+visibility; curriculum/edition linkage; per-school queue limit; retry of temporarily failed jobs; prompt-injection hardening of
+`<source>` blocks. One additive migration (`ai.KnowledgeSources.SchoolKind`, not applied to `ORBIT_Development`).
+
+Verification (isolated catalogs only): Orbit.Ai tests 68/68; AI integration checks 409/409 (including all Phase 5.2.3 checks);
+78 HTTPS checks and 25 real-browser checks (Edge, 1440px and 390px, AR/EN, light/dark); localization contract OK; Release solution
+build with 0 warnings and 0 errors. See `docs/AI-INTEGRATION-5.2.md` (Step 5.2.4) for decisions that need owner confirmation.

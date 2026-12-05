@@ -1,0 +1,26 @@
+/* School AI workspace: only what the shared design system and the admin AI stylesheets do not already provide.
+   Logical properties and --ds-* tokens only, so one file serves Arabic (RTL) and English (LTR), light and dark. */
+
+.school-ai-filter { margin-block: var(--ds-s-4); }
+
+/* The design system gives .o-field and .o-hint a display value, which would defeat the hidden attribute: restore it. */
+.o-field[hidden], .o-hint [hidden] { display: none; }
+
+.school-ai-activity { display: grid; gap: var(--ds-s-3); margin: 0; padding: 0; list-style: none; }
+.school-ai-activity > li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ds-s-1) var(--ds-s-4); overflow-wrap: anywhere; }
+
+.school-ai-sources td { overflow-wrap: anywhere; }
+
+/* Narrow screens: every source and every processing job becomes a small card (the same pattern the versions table uses).
+   The selectors are a little long on purpose: the shared table rule `.o-tablewrap > .o-table { min-width: 640px }` must lose. */
+@media (max-width: 600px) {
+  .o-tablewrap:has(.school-ai-sources), [data-school-ai-jobs] .o-tablewrap { border: 0; background: transparent; }
+  .o-tablewrap > .o-table.school-ai-sources, [data-school-ai-jobs] .o-tablewrap > .o-table { min-width: 0; width: 100%; }
+  .school-ai-sources thead, [data-school-ai-jobs] .o-table thead { display: none; }
+  .school-ai-sources tbody, .school-ai-sources tr, [data-school-ai-jobs] .o-table tbody, [data-school-ai-jobs] .o-table tr { display: block; }
+  .school-ai-sources tr, [data-school-ai-jobs] .o-table tr { padding: .75rem; margin-block: .75rem; border: 1px solid var(--ds-border); border-radius: .75rem; }
+  .school-ai-sources td, [data-school-ai-jobs] .o-table td { display: flex; gap: .75rem; justify-content: space-between; align-items: flex-start; padding: .4rem 0; border: 0; overflow-wrap: anywhere; }
+  .school-ai-sources td::before, [data-school-ai-jobs] .o-table td::before { content: attr(data-label); color: var(--ds-muted); flex: 0 0 5.5rem; }
+  .school-ai-sources td.actions::before, [data-school-ai-jobs] .o-table td.actions::before { content: none; }
+  [data-school-ai-jobs] .o-table td > span, [data-school-ai-jobs] .o-table td > time { text-align: end; min-width: 0; }
+}

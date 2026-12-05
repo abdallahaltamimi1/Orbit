@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Orbit.Web.Ai.Admin;
 using Orbit.Web.Areas.Admin.Controllers;
+using Orbit.Web.Areas.School.Controllers;
 using Orbit.Web.Models;
 using Orbit.Web.Resources;
 
@@ -20,6 +21,7 @@ internal static class AdminSecurityChecks
     public static Task RunAsync()
     {
         CheckControllers();
+        SchoolWorkspaceSecurity.CheckController();
         CheckNavigation();
         CheckTexts();
         return Task.CompletedTask;
@@ -52,8 +54,9 @@ internal static class AdminSecurityChecks
                 .All(a => a.GetCustomAttributes<HttpPostAttribute>().Any() && !a.GetCustomAttributes<HttpGetAttribute>().Any()), $"{controller.Name}: every changing action is POST only");
         }
 
-        // The AI engine must be reachable ONLY through the admin controllers for now ("do not expose AI to general users").
-        var leaking = allControllers.Where(t => !aiControllers.Contains(t))
+        // The AI engine must be reachable ONLY through the admin controllers and the school workspace controller (Phase 5.2.4);
+        // no student, teacher or general-user controller may use it ("do not expose AI to general users").
+        var leaking = allControllers.Where(t => !aiControllers.Contains(t) && t != typeof(SchoolAiKnowledgeController))
             .Where(t => t.GetConstructors().SelectMany(c => c.GetParameters()).Any(p =>
                 p.ParameterType.Namespace is { } ns && (ns.StartsWith("Orbit.Web.Ai") || ns.StartsWith("Orbit.Ai"))))
             .Select(t => t.Name).ToList();
@@ -67,6 +70,14 @@ internal static class AdminSecurityChecks
         {
             var (_, groups) = WorkspaceNavigation.For(role, Guid.NewGuid(), enrolled: true);
             Verify.That(!groups.SelectMany(g => g.Items).Any(i => i.Href.Contains("/admin/ai") || i.Key.Contains("AdminAi")), $"the {role} sidebar has no AI management link");
+            Verify.That(!groups.SelectMany(g => g.Items).Any(i => i.Href.Contains("/ai/")), $"the {role} sidebar has no school AI link while the school workspace is off");
+        }
+        var (_, schoolOn) = WorkspaceNavigation.For("school", Guid.NewGuid(), enrolled: false, schoolAiEnabled: true);
+        Verify.That(schoolOn.SelectMany(g => g.Items).Count(i => i.Href.EndsWith("/ai/knowledge")) == 1, "the school sidebar links to the knowledge base once the workspace is on");
+        foreach (var role in new[] { "student", "teacher", "admin" })
+        {
+            var (_, groups) = WorkspaceNavigation.For(role, Guid.NewGuid(), enrolled: true, schoolAiEnabled: true);
+            Verify.That(!groups.SelectMany(g => g.Items).Any(i => i.Href.EndsWith("/ai/knowledge")), $"the {role} sidebar never gets the school knowledge link");
         }
         var (_, adminGroups) = WorkspaceNavigation.For("admin", null, enrolled: false);
         Verify.That(adminGroups.SelectMany(g => g.Items).Any(i => i.Href == "/admin/ai"), "the admin sidebar links to /admin/ai");
@@ -91,6 +102,7 @@ internal static class AdminSecurityChecks
         keys.Add("Details.Original");
         keys.AddRange(new[] { "Curriculum", "TeacherOnly" }.Select(s => $"Scope.{s}"));
         keys.AddRange(new[] { "Pending", "Approved", "Rejected" }.Select(s => $"Version.{s}"));
+        keys.AddRange(new[] { "Jobs.Retry", "Jobs.Retried" });
         keys.AddRange(new[] { "Queued", "Running", "Succeeded", "Failed" }.Select(s => $"Jobs.Status.{s}"));
         keys.AddRange(new[] { "ar", "en" }.Select(l => $"Lang.{l}"));
         keys.Add("Error.Generic");
@@ -108,6 +120,7 @@ internal static class AdminSecurityChecks
             Verify.That(missing.Count == 0, $"{keys.Count} run-time keys all exist for '{culture}'" + (missing.Count > 0 ? ": missing " + string.Join(", ", missing) : ""));
         }
         CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+        SchoolWorkspaceSecurity.CheckTexts(provider);
     }
 
     /// <summary>Walks up from the test's output folder until it finds the repository folder that holds the given path.</summary>

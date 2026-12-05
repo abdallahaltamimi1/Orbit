@@ -105,7 +105,7 @@ internal static class CompositionChecks
         await ingest.IngestAsync(w.SchoolManager, new KnowledgeSource
         {
             Id = "school-a-physics", Title = "Physics notes of school A", Subject = "Physics", GradeLevel = "9", Language = "ar",
-            Scope = SourceScope.School, OwnerSchoolId = w.SchoolA.ToString(), Authorization = AuthorizationStatus.Authorized, LicenseNote = "Test licence note"
+            Scope = SourceScope.School, SchoolKind = SchoolSourceKind.EducationalMaterial, OwnerSchoolId = w.SchoolA.ToString(), Authorization = AuthorizationStatus.Authorized, LicenseNote = "Test licence note"
         }, new MemoryStream(Encoding.UTF8.GetBytes(text)), "notes.txt");
         await StoreChecks.ActivateAsync(w, "school-a-physics", 1);   // stands in for the approval step
 

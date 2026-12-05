@@ -43,12 +43,14 @@ public static class WorkspaceNavigation
     /// Only the sidebar entries are hidden; their routes, controllers, views and data stay and keep working.</summary>
     private static readonly HashSet<string> DeferredInMvp = new(["Nav.ExamResults", "Nav.Exams", "Nav.ExamsGrades", "Nav.Monitoring"]);
 
-    public static (string Home, IReadOnlyList<NavGroup> Groups) For(string role, Guid? schoolId, bool enrolled)
+    /// <param name="schoolAiEnabled">True only when the school AI workspace is switched on AND the manager has one clear school (Phase 5.2.4).
+    /// While it is false the sidebar has no AI link at all, as if the feature did not exist.</param>
+    public static (string Home, IReadOnlyList<NavGroup> Groups) For(string role, Guid? schoolId, bool enrolled, bool schoolAiEnabled = false)
     {
         var (home, groups) = role switch
         {
             "teacher" => ("/teacher-dashboard/teacher-dashboard.html", Teacher()),
-            "school" => ("/school-dashboard/school-dashboard.html", School(schoolId)),
+            "school" => ("/school-dashboard/school-dashboard.html", School(schoolId, schoolAiEnabled)),
             "admin" => ("/admin", Admin()),
             _ => ("/student-dashboard/student-dashboard.html", Student(enrolled))
         };
@@ -161,7 +163,7 @@ public static class WorkspaceNavigation
         ])
     ];
 
-    private static IReadOnlyList<NavGroup> School(Guid? schoolId)
+    private static IReadOnlyList<NavGroup> School(Guid? schoolId, bool schoolAiEnabled)
     {
         var general = new NavGroup("NavGroup.General",
         [
@@ -180,6 +182,7 @@ public static class WorkspaceNavigation
                 new($"/school-management/school-management.html?schoolId={id}", "Nav.AcademicDashboard", "home", "^/school-(dashboard|management)/"),
                 new($"{s}/academic-years", "Nav.AcademicYears", "planner", "^/schools/[^/]+/academic-years"),
                 new($"{s}/subjects", "Nav.Subjects", "learn", "^/schools/[^/]+/subjects"),
+                .. (schoolAiEnabled ? new[] { new NavItem($"{s}/ai/knowledge", "Nav.SchoolAiKnowledge", "shield", "^/schools/[^/]+/ai/knowledge") } : Array.Empty<NavItem>()),
                 new($"{s}/exam-grades", "Nav.ExamsGrades", "award", "^/schools/[^/]+/exam-grades"),
                 new($"{s}/promotions", "Nav.Promotions", "profile", "^/schools/[^/]+/promotions"),
                 new($"{s}/academic-monitoring", "Nav.Monitoring", "learn", "^/schools/[^/]+/academic-monitoring"),

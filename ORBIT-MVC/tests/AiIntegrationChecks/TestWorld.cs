@@ -18,8 +18,9 @@ internal sealed class TestWorld
 {
     // The ONLY database these checks may touch. The values are constants on purpose: they cannot be redirected to
     // ORBIT_Development (or any other database) through arguments or environment variables.
-    public const string SqlInstance = @"(localdb)\ORBIT_Phase52_Ai_20261204";
-    public const string DatabaseName = "ORBIT_Phase52_Ai_20261204";
+    // Phase 5.2.4 uses its own dedicated instance so it can never collide with another agent's AI check database.
+    public const string SqlInstance = @"(localdb)\ORBIT_Phase524_Checks_20261205";
+    public const string DatabaseName = "ORBIT_Phase524_Checks_20261205";
     private static readonly string ConnectionString =
         $"Server={SqlInstance};Database={DatabaseName};Integrated Security=true;TrustServerCertificate=true";
 
@@ -28,6 +29,8 @@ internal sealed class TestWorld
     public readonly Guid StudentA = Guid.NewGuid(), StudentB = Guid.NewGuid(), StudentInTwoSchools = Guid.NewGuid();
     public readonly Guid TeacherA = Guid.NewGuid(), TeacherA2 = Guid.NewGuid(), TeacherInTwoSchools = Guid.NewGuid(), TeacherInactive = Guid.NewGuid();
     public readonly Guid SchoolAdminA = Guid.NewGuid(), SchoolAdminPending = Guid.NewGuid(), PlatformAdmin = Guid.NewGuid();
+    // Phase 5.2.4: a manager of school B, one who manages BOTH schools (ambiguous), and one who was removed from school A.
+    public readonly Guid SchoolAdminB = Guid.NewGuid(), SchoolAdminBoth = Guid.NewGuid(), SchoolAdminRemoved = Guid.NewGuid();
     public readonly Guid SuspendedAdmin = Guid.NewGuid();
 
     // Uploads are written here while a job waits (a throw-away folder, never inside the repository).
@@ -47,6 +50,7 @@ internal sealed class TestWorld
 
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddLocalization();   // the real web host registers it; the controller needs IStringLocalizer
         services.AddSingleton<IWebHostEnvironment>(new TestEnvironment());   // the real web host provides this
         services.AddSingleton<IConfiguration>(configuration);   // the real web host registers this automatically
         services.AddDbContext<OrbitIdentityContext>(options => options.UseSqlServer(ConnectionString));
@@ -89,7 +93,7 @@ internal sealed class TestWorld
         db.Set<School>().AddRange(School("School A", SchoolA, "Approved"), School("School B", SchoolB, "Approved"),
             School("School Pending", SchoolPending, "Pending"));
         foreach (var id in new[] { StudentA, StudentB, StudentInTwoSchools, TeacherA, TeacherA2, TeacherInTwoSchools, TeacherInactive,
-                     SchoolAdminA, SchoolAdminPending, PlatformAdmin, SuspendedAdmin })
+                     SchoolAdminA, SchoolAdminPending, PlatformAdmin, SuspendedAdmin, SchoolAdminB, SchoolAdminBoth, SchoolAdminRemoved })
             db.Users.Add(new OrbitUser
             {
                 Id = id, UserName = $"u{id:N}", NormalizedUserName = $"U{id:N}", Email = $"{id:N}@example.test",
@@ -98,11 +102,16 @@ internal sealed class TestWorld
             });
         await db.SaveChangesAsync();
 
-        // Only the Admin role matters for the AI admin checks (the other roles are claims in these tests).
+        // The Admin and School roles matter for the server-side access checks (the other roles are claims in these tests).
         var adminRole = new IdentityRole<Guid>("Admin") { Id = Guid.NewGuid(), NormalizedName = "ADMIN", ConcurrencyStamp = Guid.NewGuid().ToString("N") };
-        db.Roles.Add(adminRole);
+        var schoolRole = new IdentityRole<Guid>("School") { Id = Guid.NewGuid(), NormalizedName = "SCHOOL", ConcurrencyStamp = Guid.NewGuid().ToString("N") };
+        db.Roles.AddRange(adminRole, schoolRole);
         db.UserRoles.AddRange(new IdentityUserRole<Guid> { UserId = PlatformAdmin, RoleId = adminRole.Id },
-            new IdentityUserRole<Guid> { UserId = SuspendedAdmin, RoleId = adminRole.Id });
+            new IdentityUserRole<Guid> { UserId = SuspendedAdmin, RoleId = adminRole.Id },
+            new IdentityUserRole<Guid> { UserId = SchoolAdminA, RoleId = schoolRole.Id },
+            new IdentityUserRole<Guid> { UserId = SchoolAdminB, RoleId = schoolRole.Id },
+            new IdentityUserRole<Guid> { UserId = SchoolAdminBoth, RoleId = schoolRole.Id },
+            new IdentityUserRole<Guid> { UserId = SchoolAdminRemoved, RoleId = schoolRole.Id });
         (await db.Users.SingleAsync(x => x.Id == SuspendedAdmin)).AccountStatus = "Suspended";
         await db.SaveChangesAsync();
 
@@ -116,7 +125,13 @@ internal sealed class TestWorld
         await AddTeacherAsync(db, TeacherInTwoSchools, "Active", SchoolA, SchoolB);
         await AddTeacherAsync(db, TeacherInactive, "Inactive", SchoolA);
         // School managers: one for approved school A, one for a school that is still pending approval.
-        db.Set<SchoolMembership>().AddRange(Manager(SchoolAdminA, SchoolA), Manager(SchoolAdminPending, SchoolPending));
+        db.Set<SchoolMembership>().AddRange(Manager(SchoolAdminA, SchoolA), Manager(SchoolAdminPending, SchoolPending),
+            Manager(SchoolAdminB, SchoolB), Manager(SchoolAdminBoth, SchoolA), Manager(SchoolAdminBoth, SchoolB));
+        // A manager whose membership has ended (removed from the school) must lose access at once.
+        var removed = Manager(SchoolAdminRemoved, SchoolA);
+        removed.Status = "Removed";
+        removed.EndedAt = DateTime.UtcNow;
+        db.Set<SchoolMembership>().Add(removed);
         await db.SaveChangesAsync();
     }
 
@@ -173,6 +188,7 @@ internal sealed class TestWorld
     public AiPrincipal Teacher => new(TeacherA.ToString(), AiRole.Teacher, SchoolA.ToString());
     public AiPrincipal OtherTeacher => new(TeacherA2.ToString(), AiRole.Teacher, SchoolA.ToString());
     public AiPrincipal SchoolManager => new(SchoolAdminA.ToString(), AiRole.SchoolAdmin, SchoolA.ToString());
+    public AiPrincipal OtherSchoolManager => new(SchoolAdminB.ToString(), AiRole.SchoolAdmin, SchoolB.ToString());
     public AiPrincipal Admin => new(PlatformAdmin.ToString(), AiRole.PlatformAdmin);
 
     /// <summary>A signed-in user as the web layer sees it: an id claim plus role claims.</summary>

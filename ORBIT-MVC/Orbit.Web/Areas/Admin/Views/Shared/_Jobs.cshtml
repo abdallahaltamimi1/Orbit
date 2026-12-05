@@ -1,6 +1,14 @@
-@* Ingestion jobs table: status, size, result and a safe error message. *@
+@* Ingestion jobs table: status, size, result and a safe error message.
+   A page that lets people retry sets ViewData["RetryBase"] (the route prefix for retry requests): a failed job that can still be
+   retried then shows a "Retry" button. The table is marked data-jobs-active while a file is still queued or running, so the
+   page can keep refreshing it. *@
 @model IReadOnlyList<Orbit.Web.Data.AiIngestionJob>
 @inject IHtmlLocalizer<AiAdminResource> L
+@{
+    var retryBase = ViewData["RetryBase"] as string;
+    var now = DateTimeOffset.UtcNow;
+    var anyActive = Model.Any(job => job.Status is "Queued" or "Running");
+}
 @if (Model.Count == 0)
 {
     <p class="o-muted">@L["Jobs.Empty"]</p>
@@ -8,17 +16,17 @@
 else
 {
     <div class="o-tablewrap">
-        <table class="o-table">
+        <table class="o-table" data-jobs-active="@(anyActive ? "true" : "false")">
             <caption class="o-sr-only">@L["Jobs.Title"]</caption>
-            <thead><tr><th scope="col">@L["Jobs.File"]</th><th scope="col">@L["Jobs.Status"]</th><th scope="col">@L["Jobs.Result"]</th><th scope="col">@L["Jobs.When"]</th></tr></thead>
+            <thead><tr><th scope="col">@L["Jobs.File"]</th><th scope="col">@L["Jobs.Status"]</th><th scope="col">@L["Jobs.Result"]</th><th scope="col">@L["Jobs.When"]</th>@if (retryBase is not null) { <th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th> }</tr></thead>
             <tbody>
                 @foreach (var job in Model)
                 {
                     var tone = job.Status switch { "Succeeded" => "success", "Failed" => "danger", "Running" => "info", _ => "warning" };
                     <tr>
-                        <td dir="auto"><bdi>@job.FileName</bdi><br /><span class="o-muted o-small o-num">@(Math.Max(1, job.FileSizeBytes / 1024)) KB</span></td>
-                        <td><span class="o-badge dot @tone">@L[$"Jobs.Status.{job.Status}"]</span></td>
-                        <td>
+                        <td data-label="@L["Jobs.File"]" dir="auto"><bdi>@job.FileName</bdi><br /><span class="o-muted o-small o-num">@(Math.Max(1, job.FileSizeBytes / 1024)) KB</span></td>
+                        <td data-label="@L["Jobs.Status"]"><span class="o-badge dot @tone">@L[$"Jobs.Status.{job.Status}"]</span></td>
+                        <td data-label="@L["Jobs.Result"]">
                             @if (job.Status == "Succeeded")
                             {
                                 <span>@string.Format(L["Jobs.Done"].Value, job.VersionNumber, job.ChunkCount)</span>
@@ -31,7 +39,19 @@ else
                             }
                             else { <span class="o-muted">—</span> }
                         </td>
-                        <td class="o-num o-nowrap"><time datetime="@job.CreatedAt.UtcDateTime.ToString("O")">@job.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time></td>
+                        <td data-label="@L["Jobs.When"]" class="o-num o-nowrap"><time dir="ltr" datetime="@job.CreatedAt.UtcDateTime.ToString("O")">@job.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time></td>
+                        @if (retryBase is not null)
+                        {
+                            <td class="actions">
+                                @if (Orbit.Web.Ai.Admin.AiIngestionFailure.CanRetry(job, now))
+                                {
+                                    <form method="post" action="@retryBase/@job.Id/retry" data-o-async data-o-success="@L["Jobs.Retried"].Value">
+                                        @Html.AntiForgeryToken()
+                                        <button class="o-btn soft sm" type="submit">@L["Jobs.Retry"]</button>
+                                    </form>
+                                }
+                            </td>
+                        }
                     </tr>
                 }
             </tbody>

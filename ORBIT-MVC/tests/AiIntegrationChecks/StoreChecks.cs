@@ -204,6 +204,8 @@ internal static class StoreChecks
         Guid? ownerUser = null, bool authorized = true) => new()
     {
         Id = id, Title = "Title " + id, Subject = "Physics", GradeLevel = "9", Language = "ar", Scope = scope,
+        // Phase 5.2.4: school sources carry a kind. These older checks use learner-visible material, as before.
+        SchoolKind = scope == SourceScope.School ? SchoolSourceKind.EducationalMaterial : null,
         OwnerSchoolId = ownerSchool?.ToString(), OwnerUserId = ownerUser?.ToString(),
         Authorization = authorized ? AuthorizationStatus.Authorized : AuthorizationStatus.Unverified,
         LicenseNote = authorized ? "Test licence note" : null

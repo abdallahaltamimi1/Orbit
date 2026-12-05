@@ -194,3 +194,84 @@ without a tree link remain unclassified and should be assigned by an Admin after
 * Re-uploading the same content while an older identical *pending* version exists creates another pending version.
 * Whether a new version of an authorized source may ever skip review (for example a typo fix) remains a product decision;
   today it never does.
+
+---
+
+# Step 5.2.4 — School AI Workspace
+
+Status: **school admins only, behind two switches.** The page `/schools/{schoolId}/ai/knowledge` exists only while the
+deployment master switch (`Orbit:Ai:Enabled`) AND the admin's `SchoolWorkspace` feature switch are on; otherwise it answers 404
+and the sidebar link is absent. Students and teachers have no page here: they only benefit later, through retrieval.
+No chatbot, student AI Learning, teacher studio or quota enforcement was added.
+
+## What a school admin can do
+
+Upload documents (PDF/txt) into their school's **private** knowledge base, classify them, link learning material to the curriculum
+(Country › Curriculum › Edition › Grade › Subject › Unit › Lesson), watch processing, review each version (approve with a note, or
+reject with a reason), revoke / restore the authorization of a source, retire a source, download retained originals, retry jobs that
+failed for a temporary reason, and see the source's recent activity.
+
+## Decisions applied (please confirm — they were not specified)
+
+1. **Classification decides who in the school may read a source** (enforced in `AccessPolicy`, the single permission rule):
+   *School policies* and *Instructions* are staff-only (teachers and school admins); *Curriculum resources* and *Educational
+   materials* are also readable by the school's students. A School source with no classification is treated as staff-only.
+2. **Policies/instructions are not linked to the curriculum** (they get the neutral filter value `General`, no edition). Learning
+   material **must** pick a Subject/Unit/Lesson, which supplies grade, subject and the edition id, so editions never mix.
+3. **Classification and scope cannot change after creation** (that would widen who can read it). Mis-classified? Create a new
+   source and retire the old one. The edition cannot change once a source has versions (as for global sources).
+4. **The approval note** (stored in the existing `LicenseNote` column) is the school's statement that it may use the document.
+5. **Retry** is offered only for temporary failures (interrupted by a restart, or timed out) whose upload is still kept (7 days);
+   an unreadable file would fail again and must be re-uploaded.
+6. **One school per manager.** A manager of several schools gets no school from `IAiPrincipalResolver`, so the workspace answers
+   403 (fail closed) until an "active school" choice exists. The route's school id is only a request: it must equal that school.
+7. **Per-school queue limit** (`Orbit:Ai:Ingestion:MaxOpenJobsPerSchool`, default 3) so one school cannot block the others.
+
+## Database change (one additive migration `Phase524SchoolKnowledgeBase`)
+
+`ai.KnowledgeSources.SchoolKind` (nullable `varchar(20)`) plus two CHECK constraints: the value must be one of the four kinds, and
+only `School` sources may have one. No table is created or altered otherwise; existing rows keep `NULL` (staff-only). Not applied to
+`ORBIT_Development`.
+
+## Request lifecycle
+
+```
+Browser (modal form, multipart)  ->  SchoolAiKnowledgeController (Area School, [Authorize(Roles="School")], anti-forgery)
+  EnterAsync: AiFeatureService (feature on?)  ->  SchoolAiAccess (IAiPrincipalResolver + DB: active manager of THIS single school?)
+  -> AiSourceAdminService (the same workflow the Admin pages use)
+       ManagedSources(actor): the tenant boundary - only this school's School sources are ever reachable
+       validate kind / curriculum / file (type, size, %PDF- marker) / per-school queue limit
+       save upload under a random name (AiUploadStorage) + source (Unverified) + job (Queued) + audit row, queue the job id
+  Background AiIngestionWorker -> AiIngestionRunner: re-checks the requester still manages the source's school,
+       IngestionService (extract, chunk, embed) -> SqlServerKnowledgeStore stores a PENDING version,
+       original retained privately (outside wwwroot), temporary upload deleted (kept only for retryable failures)
+  School admin approves (note) -> one transaction: single active version, source Authorized, audit, revision +1
+  Retrieval: SqlServerKnowledgeStore narrows candidates, AccessPolicy decides (school, role, kind) BEFORE any text is ranked
+```
+
+## Files to study, in this order
+
+1. `Orbit.Ai/src/Orbit.Ai/Security/AccessPolicy.cs` — the school/role/kind read rule (`SchoolSourceKind` is in `Knowledge/Models.cs`).
+2. `Orbit.Web/Ai/Admin/AiSourceAdminService.cs` — one workflow for admins and schools; read `ManagedSources` first.
+3. `Orbit.Web/Ai/SchoolAiAccess.cs` — "may this person manage THIS school?".
+4. `Orbit.Web/Areas/School/Controllers/SchoolAiKnowledgeController.cs` — a thin controller with one guard (`EnterAsync`).
+5. `Orbit.Web/Ai/Admin/AiIngestion.cs` — runner re-check, retry rules (`AiIngestionFailure`).
+6. `Areas/School/Views/SchoolAiKnowledge/*`, `wwwroot/school-ai/*` — the modal-first pages.
+7. `tests/AiIntegrationChecks/SchoolChecks.cs`, `tests/school-ai-phase524.cjs`, `tests/school-ai-ui-phase524.cjs`.
+
+## Concepts and patterns used
+
+| Concept | Where | Why |
+|---|---|---|
+| One shared workflow, actor as parameter | `AiSourceAdminService` | Admin and school pages cannot drift apart; the actor decides the tenant. |
+| Single tenant boundary query | `ManagedSources` | Isolation is one query, not a check scattered over methods. |
+| Defence in depth | `[FromRoute]`, `EnterAsync`, `ManagedSources`, `AccessPolicy.CanManage`, DB constraints | A mistake in one layer does not open the door. |
+| Untrusted input | `PromptBuilder.NeutralizeSourceMarkup` | A document cannot close its `<source>` block and speak as the system. |
+| Fail closed | no kind = staff-only; several schools = no school; flag off = 404 | Doubt gives less access. |
+
+## Limitations
+
+* Teachers and students have no page; school material reaches them only through future AI features (retrieval is verified).
+* No OCR: scanned PDFs fail clearly. A hostile PDF is still parsed in-process (size/time/queue limits bound it).
+* Engine messages in job results (for example "No embedding model configured…") are English only.
+* Classification cannot be edited after creation (decision 3). Quotas are still not enforced (Step 5.2.8).

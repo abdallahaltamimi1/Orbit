@@ -1,0 +1,103 @@
+@* The school's private AI knowledge base: sources, their approval state and the file-processing queue.
+   A new source starts "not approved": AI cannot use it until the school admin approves one of its versions. *@
+@model Orbit.Web.Areas.School.Models.SchoolKnowledgePage
+@inject IHtmlLocalizer<SchoolAiResource> T
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = T["Knowledge.Title"].Value;
+    var root = $"/schools/{Model.SchoolId}/ai/knowledge";
+    // The shared jobs table shows a "Retry" button when the page tells it where retry requests go.
+    ViewData["RetryBase"] = root + "/jobs";
+    var kinds = new[] { "Policy", "Instruction", "CurriculumResource", "EducationalMaterial" };
+    var inUse = Model.AllSources.Count(row => row.Source.Authorization == "Authorized" && row.ActiveVersion is not null);
+    var pending = Model.AllSources.Sum(row => row.PendingVersions);
+    var processing = Model.Jobs.Count(job => job.Status is "Queued" or "Running");
+}
+@section Head {
+    <link rel="stylesheet" href="/admin/admin-workspace.css" />
+    <link rel="stylesheet" href="/admin/ai-source-details.css" />
+    <link rel="stylesheet" href="/school-ai/school-ai.css" />
+    <script src="/admin/admin-workspace.js" defer></script>
+    <script src="/school-ai/school-ai.js" defer></script>
+}
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow">@T["Knowledge.Eyebrow"]</span>
+        <h1>@T["Knowledge.Title"]</h1>
+        <p class="o-lead">@T["Knowledge.Lead"]</p>
+    </div>
+    <button class="o-btn" type="button" data-o-open="#source-add">@OrbitIcons.Svg("upload", "sm")@T["Knowledge.Add"]</button>
+</div>
+
+<div class="o-alert info" role="note">@OrbitIcons.Svg("shield", "sm")<span>@T["Knowledge.PrivacyNote"]</span></div>
+
+<section class="o-grid" aria-label="@T["Knowledge.Summary"].Value">
+    <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("book", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.AllSources.Count</span><span class="o-kpi-l">@T["Kpi.Total"]</span></span></div>
+    <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("check", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@inUse</span><span class="o-kpi-l">@T["Kpi.InUse"]</span></span></div>
+    <div class="o-card o-kpi o-c-3"><span class="o-ico@(pending > 0 ? " gold" : "")">@OrbitIcons.Svg("clock", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@pending</span><span class="o-kpi-l">@T["Kpi.Pending"]</span></span></div>
+    <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("refresh", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@processing</span><span class="o-kpi-l">@T["Kpi.Processing"]</span></span></div>
+</section>
+
+<nav class="a-tabs o-canvas-text school-ai-filter" aria-label="@T["Filter.Label"].Value">
+    <a href="@root" aria-current="@(Model.KindFilter is null ? "page" : null)">@T["Filter.All"]</a>
+    @foreach (var kind in kinds)
+    {
+        <a href="@root?kind=@kind" aria-current="@(Model.KindFilter == kind ? "page" : null)">@T[$"Kind.{kind}"]</a>
+    }
+</nav>
+
+@if (Model.Sources.Count == 0)
+{
+    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("book")</span>
+        <h3>@(Model.KindFilter is null ? T["Empty.Title"] : T["Empty.FilteredTitle"])</h3>
+        <p>@(Model.KindFilter is null ? T["Empty.Text"] : T["Empty.FilteredText"])</p></div>
+}
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table school-ai-sources">
+            <caption class="o-sr-only">@T["Knowledge.Title"]</caption>
+            <thead><tr><th scope="col">@T["Table.Name"]</th><th scope="col">@T["Table.Kind"]</th><th scope="col">@T["Table.Curriculum"]</th><th scope="col">@T["Table.Status"]</th><th scope="col">@T["Table.Active"]</th><th scope="col">@T["Table.Pending"]</th><th scope="col" class="actions"><span class="o-sr-only">@T["Table.Actions"]</span></th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Sources)
+                {
+                    var authorized = row.Source.Authorization == "Authorized";
+                    var studentVisible = row.Source.SchoolKind is "CurriculumResource" or "EducationalMaterial";
+                    <tr>
+                        <td data-label="@T["Table.Name"]"><a class="o-link" href="@root/@row.Source.Id"><bdi>@row.Source.Title</bdi></a></td>
+                        <td data-label="@T["Table.Kind"]"><span class="o-badge @(studentVisible ? "brand" : "")">@(row.Source.SchoolKind is { } kind ? T[$"Kind.{kind}"] : T["Kind.Unknown"])</span></td>
+                        <td data-label="@T["Table.Curriculum"]"><bdi>@(row.CurriculumPath.Length == 0 ? "—" : OrbitCulture.IsRtl ? row.CurriculumPathAr : row.CurriculumPath)</bdi></td>
+                        <td data-label="@T["Table.Status"]"><span class="o-badge dot @(authorized ? "success" : "warning")">@(authorized ? T["Auth.Authorized"] : T["Auth.Unverified"])</span></td>
+                        <td data-label="@T["Table.Active"]" class="o-num">@(row.ActiveVersion is { } v ? $"v{v}" : "—")</td>
+                        <td data-label="@T["Table.Pending"]">@if (row.PendingVersions > 0) { <span class="o-badge warning">@row.PendingVersions</span> } else { <span class="o-muted">—</span> }</td>
+                        <td class="actions"><a class="o-btn soft sm" href="@root/@row.Source.Id">@T["Common.Open"]</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<section class="o-card" aria-labelledby="jobs-h">
+    <div class="o-card-h"><h2 id="jobs-h">@T["Jobs.Title"]</h2><a class="o-btn soft sm" href="@root">@OrbitIcons.Svg("refresh", "sm")@T["Jobs.Refresh"]</a></div>
+    <p class="o-muted o-small">@T["Jobs.AutoRefresh"]</p>
+    <div data-school-ai-jobs="@root/jobs">
+        <partial name="~/Areas/Admin/Views/Shared/_Jobs.cshtml" model="Model.Jobs" />
+    </div>
+</section>
+
+<dialog id="source-add" class="o-modal" aria-labelledby="source-add-t">
+    <form method="post" action="@root" enctype="multipart/form-data" data-o-async data-o-success="@T["Form.Created"].Value" data-school-ai-create>
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="source-add-t">@T["Knowledge.Add"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <partial name="_SourceFields" model="@(new Orbit.Web.Areas.School.Models.SchoolSourceFormFields("source-add", Model.Choices, null))" />
+            <div class="o-field"><label class="o-label" for="source-add-file">@T["Form.File"]</label><input id="source-add-file" class="o-input" type="file" name="file" accept=".pdf,.txt" required />
+                <span class="o-hint">@string.Format(T["Form.FileHint"].Value, Model.MaxUploadBytes / (1024 * 1024))</span></div>
+            <p class="o-muted o-small">@T["Form.PendingNote"]</p>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@T["Form.Upload"]</button></div>
+    </form>
+</dialog>

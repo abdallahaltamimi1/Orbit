@@ -10,6 +10,23 @@ public enum AuthorizationStatus
     Authorized = 1
 }
 
+/// <summary>
+/// What a school-owned source is for (Phase 5.2.4). The kind decides WHO inside the school may read it:
+/// policies and instructions are staff documents, while curriculum resources and educational materials are for learning,
+/// so students of the same school may read them too. Only School-scope sources carry a kind.
+/// </summary>
+public enum SchoolSourceKind
+{
+    /// <summary>Rules and policies of the school (behaviour, attendance...). Staff only.</summary>
+    Policy = 0,
+    /// <summary>Internal instructions and procedures for the school's staff. Staff only.</summary>
+    Instruction = 1,
+    /// <summary>A school's own copy of curriculum material (a book chapter, a scheme of work). Students may read it.</summary>
+    CurriculumResource = 2,
+    /// <summary>Other learning material the school wants its students to use. Students may read it.</summary>
+    EducationalMaterial = 3
+}
+
 /// <summary>A logical document (for example one textbook). Versions of its content are tracked separately.</summary>
 public sealed class KnowledgeSource
 {
@@ -26,6 +43,8 @@ public sealed class KnowledgeSource
     public SourceScope Scope { get; set; } = SourceScope.Curriculum;
     public string? OwnerSchoolId { get; set; }
     public string? OwnerUserId { get; set; }
+    /// <summary>Only for School-scope sources. A School source WITHOUT a kind is treated as staff-only (fail closed).</summary>
+    public SchoolSourceKind? SchoolKind { get; set; }
     public AuthorizationStatus Authorization { get; set; } = AuthorizationStatus.Unverified;
     public string? LicenseNote { get; set; }
 }

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Knowledge.Eyebrow" xml:space="preserve"><value>School AI workspace</value></data>
+  <data name="Knowledge.Title" xml:space="preserve"><value>School knowledge base</value></data>
+  <data name="Knowledge.Lead" xml:space="preserve"><value>Upload, review and approve your school’s own documents. The AI only uses an approved version, and these documents stay inside your school.</value></data>
+  <data name="Knowledge.Add" xml:space="preserve"><value>Add source</value></data>
+  <data name="Knowledge.Summary" xml:space="preserve"><value>School sources summary</value></data>
+  <data name="Knowledge.PrivacyNote" xml:space="preserve"><value>Your school’s sources are private to it; no other school can see them. A new version is never used until you approve it.</value></data>
+  <data name="Kpi.Total" xml:space="preserve"><value>Sources</value></data>
+  <data name="Kpi.InUse" xml:space="preserve"><value>In use by AI</value></data>
+  <data name="Kpi.Pending" xml:space="preserve"><value>Awaiting review</value></data>
+  <data name="Kpi.Processing" xml:space="preserve"><value>Processing</value></data>
+  <data name="Filter.Label" xml:space="preserve"><value>Source classification</value></data>
+  <data name="Filter.All" xml:space="preserve"><value>All</value></data>
+  <data name="Empty.Title" xml:space="preserve"><value>No sources yet</value></data>
+  <data name="Empty.Text" xml:space="preserve"><value>Add your school’s first document, such as a policy, instructions or learning material.</value></data>
+  <data name="Empty.FilteredTitle" xml:space="preserve"><value>No sources with this classification</value></data>
+  <data name="Empty.FilteredText" xml:space="preserve"><value>Choose another classification or add a new source.</value></data>
+  <data name="Table.Name" xml:space="preserve"><value>Source</value></data>
+  <data name="Table.Kind" xml:space="preserve"><value>Classification</value></data>
+  <data name="Table.Curriculum" xml:space="preserve"><value>Curriculum</value></data>
+  <data name="Table.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Table.Active" xml:space="preserve"><value>Active version</value></data>
+  <data name="Table.Pending" xml:space="preserve"><value>Awaiting review</value></data>
+  <data name="Table.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Common.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Auth.Authorized" xml:space="preserve"><value>Approved</value></data>
+  <data name="Auth.Unverified" xml:space="preserve"><value>Not approved</value></data>
+  <data name="Kind.Policy" xml:space="preserve"><value>School policies</value></data>
+  <data name="Kind.Instruction" xml:space="preserve"><value>Instructions</value></data>
+  <data name="Kind.CurriculumResource" xml:space="preserve"><value>Curriculum resources</value></data>
+  <data name="Kind.EducationalMaterial" xml:space="preserve"><value>Educational materials</value></data>
+  <data name="Kind.Unknown" xml:space="preserve"><value>Unclassified</value></data>
+  <data name="Kind.Policy.Hint" xml:space="preserve"><value>For your teachers and administrators only. Students never see it, and it is not linked to the curriculum.</value></data>
+  <data name="Kind.Instruction.Hint" xml:space="preserve"><value>For your teachers and administrators only. Students never see it, and it is not linked to the curriculum.</value></data>
+  <data name="Kind.CurriculumResource.Hint" xml:space="preserve"><value>For your school’s teachers and students. It must be linked to a curriculum item.</value></data>
+  <data name="Kind.EducationalMaterial.Hint" xml:space="preserve"><value>For your school’s teachers and students. It must be linked to a curriculum item.</value></data>
+  <data name="Audience.Staff" xml:space="preserve"><value>Teachers and school administrators</value></data>
+  <data name="Audience.Everyone" xml:space="preserve"><value>Teachers, students and school administrators</value></data>
+  <data name="Form.Title" xml:space="preserve"><value>Document title</value></data>
+  <data name="Form.Kind" xml:space="preserve"><value>Classification</value></data>
+  <data name="Form.KindChoose" xml:space="preserve"><value>Choose a classification</value></data>
+  <data name="Form.KindHint" xml:space="preserve"><value>The classification decides who in your school may use the document. It cannot be changed after creation.</value></data>
+  <data name="Form.KindLocked" xml:space="preserve"><value>The classification cannot be changed after creation. To change it, create a new source and retire this one.</value></data>
+  <data name="Form.Curriculum" xml:space="preserve"><value>Curriculum item</value></data>
+  <data name="Form.CurriculumChoose" xml:space="preserve"><value>Choose the subject, unit or lesson</value></data>
+  <data name="Form.CurriculumHint" xml:space="preserve"><value>This choice sets the edition, grade and subject automatically, so editions never mix.</value></data>
+  <data name="Form.NoCurriculum" xml:space="preserve"><value>No curriculum items exist yet. You can upload policies and instructions only.</value></data>
+  <data name="Form.Language" xml:space="preserve"><value>Document language</value></data>
+  <data name="Form.Publisher" xml:space="preserve"><value>Publisher (optional)</value></data>
+  <data name="Form.Edition" xml:space="preserve"><value>Edition or year (optional)</value></data>
+  <data name="Form.File" xml:space="preserve"><value>File</value></data>
+  <data name="Form.FileHint" xml:space="preserve"><value>A PDF or txt file, up to {0} MB.</value></data>
+  <data name="Form.PendingNote" xml:space="preserve"><value>The AI will not use the document until you approve its version.</value></data>
+  <data name="Form.Upload" xml:space="preserve"><value>Upload</value></data>
+  <data name="Form.Created" xml:space="preserve"><value>The document was uploaded and processing has started.</value></data>
+  <data name="Lang.ar" xml:space="preserve"><value>Arabic</value></data>
+  <data name="Lang.en" xml:space="preserve"><value>English</value></data>
+  <data name="Jobs.Title" xml:space="preserve"><value>File processing</value></data>
+  <data name="Jobs.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Jobs.AutoRefresh" xml:space="preserve"><value>This list refreshes automatically while files are being processed.</value></data>
+  <data name="Details.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Details.EditTitle" xml:space="preserve"><value>Edit source details</value></data>
+  <data name="Details.AddVersion" xml:space="preserve"><value>Upload a new version</value></data>
+  <data name="Details.Info" xml:space="preserve"><value>Source details</value></data>
+  <data name="Details.Audience" xml:space="preserve"><value>Who can use it</value></data>
+  <data name="Details.Curriculum" xml:space="preserve"><value>Curriculum item</value></data>
+  <data name="Details.NoCurriculum" xml:space="preserve"><value>Not linked to the curriculum</value></data>
+  <data name="Details.Filters" xml:space="preserve"><value>Filter values (grade / subject)</value></data>
+  <data name="Details.ApprovalNote" xml:space="preserve"><value>Approval note</value></data>
+  <data name="Details.ApprovalHint" xml:space="preserve"><value>Write what shows your school has the right to use this document, such as where it comes from and when the administration agreed.</value></data>
+  <data name="Details.Revoke" xml:space="preserve"><value>Revoke approval</value></data>
+  <data name="Details.Restore" xml:space="preserve"><value>Restore approval</value></data>
+  <data name="Details.Retire" xml:space="preserve"><value>Retire source</value></data>
+  <data name="Details.NotServed" xml:space="preserve"><value>This source is not approved right now, so the AI does not use it.</value></data>
+  <data name="Details.Versions" xml:space="preserve"><value>Versions</value></data>
+  <data name="Details.NoVersions" xml:space="preserve"><value>There are no versions yet. A version appears here once its file has been processed.</value></data>
+  <data name="Details.Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Details.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Details.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Details.Uploaded" xml:space="preserve"><value>Uploaded</value></data>
+  <data name="Details.Review" xml:space="preserve"><value>Review note</value></data>
+  <data name="Details.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Details.Original" xml:space="preserve"><value>Download original</value></data>
+  <data name="Details.Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Details.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Details.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Details.Queued" xml:space="preserve"><value>The file was uploaded and is being processed. The new version will appear awaiting your review.</value></data>
+  <data name="Details.Approved" xml:space="preserve"><value>The version was approved. The AI now uses it.</value></data>
+  <data name="Details.ApproveTitle" xml:space="preserve"><value>Approve version</value></data>
+  <data name="Details.ApproveText" xml:space="preserve"><value>This will become the only approved version the AI uses for your school. Version:</value></data>
+  <data name="Details.Rejected" xml:space="preserve"><value>The version was rejected and will never be used.</value></data>
+  <data name="Details.RejectTitle" xml:space="preserve"><value>Reject version</value></data>
+  <data name="Details.RejectText" xml:space="preserve"><value>A rejected version is kept for the record but is never used. Version:</value></data>
+  <data name="Details.Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Details.RevokeTitle" xml:space="preserve"><value>Revoke source approval</value></data>
+  <data name="Details.RevokeText" xml:space="preserve"><value>The AI stops using this source immediately. Its versions stay stored and you can restore approval later.</value></data>
+  <data name="Details.RestoreTitle" xml:space="preserve"><value>Restore source approval</value></data>
+  <data name="Details.RetireTitle" xml:space="preserve"><value>Retire source</value></data>
+  <data name="Details.RetireText" xml:space="preserve"><value>The source disappears from this list and the AI stops using it. Nothing is deleted from the records.</value></data>
+  <data name="Details.Retired" xml:space="preserve"><value>The source was retired.</value></data>
+  <data name="Version.Pending" xml:space="preserve"><value>Awaiting review</value></data>
+  <data name="Version.Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="Version.Rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Activity.Title" xml:space="preserve"><value>Recent activity</value></data>
+  <data name="Activity.Empty" xml:space="preserve"><value>No activity recorded yet.</value></data>
+  <data name="Action.SourceCreated" xml:space="preserve"><value>Source created</value></data>
+  <data name="Action.VersionUploaded" xml:space="preserve"><value>Version uploaded</value></data>
+  <data name="Action.VersionApproved" xml:space="preserve"><value>Version approved</value></data>
+  <data name="Action.VersionRejected" xml:space="preserve"><value>Version rejected</value></data>
+  <data name="Action.AuthorizationRevoked" xml:space="preserve"><value>Approval revoked</value></data>
+  <data name="Action.AuthorizationRestored" xml:space="preserve"><value>Approval restored</value></data>
+  <data name="Action.SourceEdited" xml:space="preserve"><value>Details edited</value></data>
+  <data name="Action.SourceRetired" xml:space="preserve"><value>Source retired</value></data>
+  <data name="Action.IngestionRetried" xml:space="preserve"><value>Processing retried</value></data>
+</root>

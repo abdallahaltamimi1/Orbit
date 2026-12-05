@@ -34,6 +34,45 @@ public class StoreAndPermissionTests
         Assert.Empty(await store.GetReadableChunksAsync(F(T.StudentB), false));
     }
 
+    [Theory]
+    [InlineData(SchoolSourceKind.Policy)]
+    [InlineData(SchoolSourceKind.Instruction)]
+    public async Task School_policies_and_instructions_are_staff_only(SchoolSourceKind kind)
+    {
+        var (store, _, _) = await T.SeedAsync(scope: SourceScope.School, school: "schoolA", schoolKind: kind);
+        Assert.Empty(await store.GetReadableChunksAsync(F(T.Student), false));            // students of the same school: no
+        Assert.NotEmpty(await store.GetReadableChunksAsync(F(T.Teacher), false));         // staff of the same school: yes
+        Assert.NotEmpty(await store.GetReadableChunksAsync(F(T.SchoolAdminA), false));
+        Assert.Empty(await store.GetReadableChunksAsync(F(T.StudentB), false));           // other school: never
+        Assert.Empty(await store.GetReadableChunksAsync(F(new AiPrincipal("t9", AiRole.Teacher, "schoolB")), false));
+    }
+
+    [Theory]
+    [InlineData(SchoolSourceKind.CurriculumResource)]
+    [InlineData(SchoolSourceKind.EducationalMaterial)]
+    public async Task School_learning_material_is_readable_by_students_of_that_school_only(SchoolSourceKind kind)
+    {
+        var (store, _, _) = await T.SeedAsync(scope: SourceScope.School, school: "schoolA", schoolKind: kind);
+        Assert.NotEmpty(await store.GetReadableChunksAsync(F(T.Student), false));
+        Assert.NotEmpty(await store.GetReadableChunksAsync(F(T.Teacher), false));
+        Assert.Empty(await store.GetReadableChunksAsync(F(T.StudentB), false));
+    }
+
+    [Fact] public void A_school_source_without_a_kind_is_treated_as_staff_only()
+    {
+        var source = T.Source("x", scope: SourceScope.School, school: "schoolA");
+        source.SchoolKind = null;
+        Assert.False(AccessPolicy.CanRead(T.Student, source));
+        Assert.True(AccessPolicy.CanRead(T.Teacher, source));
+        Assert.False(AccessPolicy.CanRead(T.Teacher, T.Source("y", scope: SourceScope.School, school: "schoolB")));
+    }
+
+    [Fact] public async Task School_kind_survives_storage()
+    {
+        var (store, _, _) = await T.SeedAsync(scope: SourceScope.School, school: "schoolA", schoolKind: SchoolSourceKind.Policy);
+        Assert.Equal(SchoolSourceKind.Policy, (await store.GetSourceAsync("phys"))!.SchoolKind);
+    }
+
     [Fact] public async Task Teacher_only_material_is_hidden_from_students()
     {
         var (store, _, _) = await T.SeedAsync(scope: SourceScope.TeacherOnly);

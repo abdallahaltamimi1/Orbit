@@ -255,4 +255,13 @@
   <data name="Curriculum.AddEdition" xml:space="preserve"><value>إضافة إصدار</value></data>
   <data name="Error.Source.CurriculumFixed" xml:space="preserve"><value>لا يمكن نقل مصدر يحتوي على نسخ إلى إصدار منهج آخر.</value></data>
   <data name="Details.Original" xml:space="preserve"><value>تنزيل الملف الأصلي</value></data>
+  <data name="Error.Ingestion.NotAllowed" xml:space="preserve"><value>لم تعد تملك صلاحية إدارة هذا المصدر، فلم تُعالَج النسخة.</value></data>
+  <data name="Error.Ingestion.NotRetryable" xml:space="preserve"><value>لا يمكن إعادة محاولة هذه المعالجة. ارفع الملف من جديد.</value></data>
+  <data name="Error.Source.KindFixed" xml:space="preserve"><value>لا يمكن تغيير تصنيف المصدر بعد إنشائه. أنشئ مصدرًا جديدًا بالتصنيف الصحيح.</value></data>
+  <data name="Error.Source.Kind" xml:space="preserve"><value>اختر تصنيفًا صحيحًا للمصدر.</value></data>
+  <data name="Error.School.NoSchool" xml:space="preserve"><value>تعذّر تحديد مدرستك بوضوح. تُدار المصادر عندما يرتبط الحساب بمدرسة واحدة معتمدة فقط.</value></data>
+  <data name="Error.Source.NodeNotAllowed" xml:space="preserve"><value>سياسات المدرسة وتعليماتها لا ترتبط بعنصر من المنهاج. اترك حقل المنهاج فارغًا.</value></data>
+  <data name="Error.Upload.SchoolBusy" xml:space="preserve"><value>لدى مدرستك عدة ملفات قيد المعالجة. انتظر انتهاء بعضها ثم حاول مجددًا.</value></data>
+  <data name="Jobs.Retry" xml:space="preserve"><value>إعادة المحاولة</value></data>
+  <data name="Jobs.Retried" xml:space="preserve"><value>أُعيد الملف إلى قائمة المعالجة.</value></data>
 </root>

@@ -44,7 +44,7 @@ public static class PromptBuilder
         for (var i = 0; i < sources.Count; i++)
         {
             var c = sources[i];
-            var text = c.Chunk.Text;
+            var text = NeutralizeSourceMarkup(c.Chunk.Text);
             if (used + text.Length > maxChars) { text = text[..Math.Max(0, maxChars - used)]; }
             if (text.Length == 0) break;
             used += text.Length;
@@ -66,6 +66,15 @@ public static class PromptBuilder
         EducationalTask.TeacherLessonPlan => "TASK: Draft a lesson plan for the teacher. Use EXACTLY these four numbered sections, each with its own heading line: 1) Learning objectives (2-3 measurable objectives)  2) Key concepts  3) Classroom activity (what the teacher and students do)  4) Check questions (2-3 formative questions). Ground every section in the sources; write the headings in the answer language.",
         _ => ""
     };
+
+    /// <summary>
+    /// Uploaded documents are untrusted. A document could contain a closing source tag followed by fake instructions, to
+    /// try to leave its data block. Breaking up every opening or closing source tag inside the text means the only real
+    /// source tags in a prompt are the ones this class writes.
+    /// </summary>
+    internal static string NeutralizeSourceMarkup(string text) =>
+        System.Text.RegularExpressions.Regex.Replace(text, @"<(\s*/?\s*)source", "< $1source",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     private static string Escape(string s) => s.Replace("\"", "'").Replace("<", "(").Replace(">", ")");
 }

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Knowledge.Eyebrow" xml:space="preserve"><value>مساحة المدرسة للذكاء الاصطناعي</value></data>
+  <data name="Knowledge.Title" xml:space="preserve"><value>قاعدة معرفة المدرسة</value></data>
+  <data name="Knowledge.Lead" xml:space="preserve"><value>ارفع مستندات مدرستك الخاصة وراجعها واعتمدها. يستخدم الذكاء الاصطناعي نسخة المستند المعتمدة فقط، وتبقى هذه المستندات داخل مدرستك.</value></data>
+  <data name="Knowledge.Add" xml:space="preserve"><value>إضافة مصدر</value></data>
+  <data name="Knowledge.Summary" xml:space="preserve"><value>ملخص مصادر المدرسة</value></data>
+  <data name="Knowledge.PrivacyNote" xml:space="preserve"><value>مصادر مدرستك خاصة بها ولا تظهر لأي مدرسة أخرى. لا تُستخدم أي نسخة جديدة إلا بعد أن تعتمدها صراحةً.</value></data>
+  <data name="Kpi.Total" xml:space="preserve"><value>المصادر</value></data>
+  <data name="Kpi.InUse" xml:space="preserve"><value>قيد الاستخدام</value></data>
+  <data name="Kpi.Pending" xml:space="preserve"><value>بانتظار المراجعة</value></data>
+  <data name="Kpi.Processing" xml:space="preserve"><value>قيد المعالجة</value></data>
+  <data name="Filter.Label" xml:space="preserve"><value>تصنيف المصادر</value></data>
+  <data name="Filter.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Empty.Title" xml:space="preserve"><value>لا توجد مصادر بعد</value></data>
+  <data name="Empty.Text" xml:space="preserve"><value>أضف أول مستند لمدرستك، مثل سياسة أو تعليمات أو مادة تعليمية.</value></data>
+  <data name="Empty.FilteredTitle" xml:space="preserve"><value>لا توجد مصادر بهذا التصنيف</value></data>
+  <data name="Empty.FilteredText" xml:space="preserve"><value>اختر تصنيفًا آخر أو أضف مصدرًا جديدًا.</value></data>
+  <data name="Table.Name" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Table.Kind" xml:space="preserve"><value>التصنيف</value></data>
+  <data name="Table.Curriculum" xml:space="preserve"><value>المنهاج</value></data>
+  <data name="Table.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Table.Active" xml:space="preserve"><value>النسخة المفعّلة</value></data>
+  <data name="Table.Pending" xml:space="preserve"><value>بانتظار المراجعة</value></data>
+  <data name="Table.Actions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Common.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Common.Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Auth.Authorized" xml:space="preserve"><value>معتمد</value></data>
+  <data name="Auth.Unverified" xml:space="preserve"><value>غير معتمد</value></data>
+  <data name="Kind.Policy" xml:space="preserve"><value>سياسات المدرسة</value></data>
+  <data name="Kind.Instruction" xml:space="preserve"><value>تعليمات</value></data>
+  <data name="Kind.CurriculumResource" xml:space="preserve"><value>موارد المنهاج</value></data>
+  <data name="Kind.EducationalMaterial" xml:space="preserve"><value>مواد تعليمية</value></data>
+  <data name="Kind.Unknown" xml:space="preserve"><value>غير مصنّف</value></data>
+  <data name="Kind.Policy.Hint" xml:space="preserve"><value>لمعلمي المدرسة وإدارتها فقط. لا يراها الطلاب ولا ترتبط بالمنهاج.</value></data>
+  <data name="Kind.Instruction.Hint" xml:space="preserve"><value>لمعلمي المدرسة وإدارتها فقط. لا يراها الطلاب ولا ترتبط بالمنهاج.</value></data>
+  <data name="Kind.CurriculumResource.Hint" xml:space="preserve"><value>لمعلمي مدرستك وطلابها. يجب ربطها بعنصر من المنهاج.</value></data>
+  <data name="Kind.EducationalMaterial.Hint" xml:space="preserve"><value>لمعلمي مدرستك وطلابها. يجب ربطها بعنصر من المنهاج.</value></data>
+  <data name="Audience.Staff" xml:space="preserve"><value>المعلمون وإدارة المدرسة</value></data>
+  <data name="Audience.Everyone" xml:space="preserve"><value>المعلمون والطلاب وإدارة المدرسة</value></data>
+  <data name="Form.Title" xml:space="preserve"><value>عنوان المستند</value></data>
+  <data name="Form.Kind" xml:space="preserve"><value>التصنيف</value></data>
+  <data name="Form.KindChoose" xml:space="preserve"><value>اختر التصنيف</value></data>
+  <data name="Form.KindHint" xml:space="preserve"><value>يحدد التصنيف من يستطيع استخدام المستند داخل مدرستك. لا يمكن تغييره بعد الإنشاء.</value></data>
+  <data name="Form.KindLocked" xml:space="preserve"><value>لا يمكن تغيير التصنيف بعد الإنشاء. لتغييره أنشئ مصدرًا جديدًا وأوقف هذا المصدر.</value></data>
+  <data name="Form.Curriculum" xml:space="preserve"><value>عنصر المنهاج</value></data>
+  <data name="Form.CurriculumChoose" xml:space="preserve"><value>اختر المادة أو الوحدة أو الدرس</value></data>
+  <data name="Form.CurriculumHint" xml:space="preserve"><value>يحدد هذا الاختيار الإصدار والصف والمادة تلقائيًا، فلا تختلط الإصدارات.</value></data>
+  <data name="Form.NoCurriculum" xml:space="preserve"><value>لم تُضف عناصر منهاج بعد. يمكنك رفع السياسات والتعليمات فقط.</value></data>
+  <data name="Form.Language" xml:space="preserve"><value>لغة المستند</value></data>
+  <data name="Form.Publisher" xml:space="preserve"><value>الناشر (اختياري)</value></data>
+  <data name="Form.Edition" xml:space="preserve"><value>الطبعة أو السنة (اختياري)</value></data>
+  <data name="Form.File" xml:space="preserve"><value>الملف</value></data>
+  <data name="Form.FileHint" xml:space="preserve"><value>ملف PDF أو txt، بحجم أقصاه {0} ميغابايت.</value></data>
+  <data name="Form.PendingNote" xml:space="preserve"><value>لن يستخدم الذكاء الاصطناعي المستند إلا بعد أن تعتمد نسخته.</value></data>
+  <data name="Form.Upload" xml:space="preserve"><value>رفع</value></data>
+  <data name="Form.Created" xml:space="preserve"><value>تم رفع المستند وبدأت معالجته.</value></data>
+  <data name="Lang.ar" xml:space="preserve"><value>العربية</value></data>
+  <data name="Lang.en" xml:space="preserve"><value>الإنجليزية</value></data>
+  <data name="Jobs.Title" xml:space="preserve"><value>معالجة الملفات</value></data>
+  <data name="Jobs.Refresh" xml:space="preserve"><value>تحديث</value></data>
+  <data name="Jobs.AutoRefresh" xml:space="preserve"><value>تتحدّث هذه القائمة تلقائيًا أثناء معالجة الملفات.</value></data>
+  <data name="Details.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Details.EditTitle" xml:space="preserve"><value>تعديل معلومات المصدر</value></data>
+  <data name="Details.AddVersion" xml:space="preserve"><value>رفع نسخة جديدة</value></data>
+  <data name="Details.Info" xml:space="preserve"><value>معلومات المصدر</value></data>
+  <data name="Details.Audience" xml:space="preserve"><value>من يستطيع استخدامه</value></data>
+  <data name="Details.Curriculum" xml:space="preserve"><value>عنصر المنهاج</value></data>
+  <data name="Details.NoCurriculum" xml:space="preserve"><value>غير مرتبط بالمنهاج</value></data>
+  <data name="Details.Filters" xml:space="preserve"><value>قيم التصفية (الصف / المادة)</value></data>
+  <data name="Details.ApprovalNote" xml:space="preserve"><value>ملاحظة الاعتماد</value></data>
+  <data name="Details.ApprovalHint" xml:space="preserve"><value>اكتب ما يثبت أن مدرستك تملك حق استخدام هذا المستند، مثل مصدره وتاريخ موافقة الإدارة.</value></data>
+  <data name="Details.Revoke" xml:space="preserve"><value>إلغاء الاعتماد</value></data>
+  <data name="Details.Restore" xml:space="preserve"><value>استعادة الاعتماد</value></data>
+  <data name="Details.Retire" xml:space="preserve"><value>إيقاف المصدر</value></data>
+  <data name="Details.NotServed" xml:space="preserve"><value>هذا المصدر غير معتمد حاليًا، لذلك لا يستخدمه الذكاء الاصطناعي.</value></data>
+  <data name="Details.Versions" xml:space="preserve"><value>النسخ</value></data>
+  <data name="Details.NoVersions" xml:space="preserve"><value>لا توجد نسخ بعد. تظهر النسخة هنا بعد انتهاء معالجة الملف.</value></data>
+  <data name="Details.Version" xml:space="preserve"><value>النسخة</value></data>
+  <data name="Details.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Details.Pages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Details.Uploaded" xml:space="preserve"><value>تاريخ الرفع</value></data>
+  <data name="Details.Review" xml:space="preserve"><value>ملاحظة المراجعة</value></data>
+  <data name="Details.Active" xml:space="preserve"><value>مفعّلة</value></data>
+  <data name="Details.Original" xml:space="preserve"><value>تنزيل الأصل</value></data>
+  <data name="Details.Approve" xml:space="preserve"><value>اعتماد</value></data>
+  <data name="Details.Reject" xml:space="preserve"><value>رفض</value></data>
+  <data name="Details.Saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="Details.Queued" xml:space="preserve"><value>تم رفع الملف وبدأت معالجته. ستظهر النسخة الجديدة بانتظار مراجعتك.</value></data>
+  <data name="Details.Approved" xml:space="preserve"><value>تم اعتماد النسخة. أصبح الذكاء الاصطناعي يستخدمها.</value></data>
+  <data name="Details.ApproveTitle" xml:space="preserve"><value>اعتماد النسخة</value></data>
+  <data name="Details.ApproveText" xml:space="preserve"><value>ستصبح هذه النسخة النسخة المعتمدة الوحيدة التي يستخدمها الذكاء الاصطناعي لمدرستك. النسخة:</value></data>
+  <data name="Details.Rejected" xml:space="preserve"><value>تم رفض النسخة، ولن تُستخدم أبدًا.</value></data>
+  <data name="Details.RejectTitle" xml:space="preserve"><value>رفض النسخة</value></data>
+  <data name="Details.RejectText" xml:space="preserve"><value>تبقى النسخة المرفوضة محفوظة للتوثيق لكن لا تُستخدم أبدًا. النسخة:</value></data>
+  <data name="Details.Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="Details.RevokeTitle" xml:space="preserve"><value>إلغاء اعتماد المصدر</value></data>
+  <data name="Details.RevokeText" xml:space="preserve"><value>سيتوقف الذكاء الاصطناعي عن استخدام هذا المصدر فورًا. تبقى النسخ محفوظة ويمكنك استعادة الاعتماد لاحقًا.</value></data>
+  <data name="Details.RestoreTitle" xml:space="preserve"><value>استعادة اعتماد المصدر</value></data>
+  <data name="Details.RetireTitle" xml:space="preserve"><value>إيقاف المصدر</value></data>
+  <data name="Details.RetireText" xml:space="preserve"><value>سيختفي المصدر من هذه القائمة ولن يستخدمه الذكاء الاصطناعي. لا يُحذف أي شيء من السجلات.</value></data>
+  <data name="Details.Retired" xml:space="preserve"><value>تم إيقاف المصدر.</value></data>
+  <data name="Version.Pending" xml:space="preserve"><value>بانتظار المراجعة</value></data>
+  <data name="Version.Approved" xml:space="preserve"><value>معتمدة</value></data>
+  <data name="Version.Rejected" xml:space="preserve"><value>مرفوضة</value></data>
+  <data name="Activity.Title" xml:space="preserve"><value>آخر النشاطات</value></data>
+  <data name="Activity.Empty" xml:space="preserve"><value>لا توجد نشاطات مسجلة.</value></data>
+  <data name="Action.SourceCreated" xml:space="preserve"><value>إنشاء المصدر</value></data>
+  <data name="Action.VersionUploaded" xml:space="preserve"><value>رفع نسخة</value></data>
+  <data name="Action.VersionApproved" xml:space="preserve"><value>اعتماد نسخة</value></data>
+  <data name="Action.VersionRejected" xml:space="preserve"><value>رفض نسخة</value></data>
+  <data name="Action.AuthorizationRevoked" xml:space="preserve"><value>إلغاء الاعتماد</value></data>
+  <data name="Action.AuthorizationRestored" xml:space="preserve"><value>استعادة الاعتماد</value></data>
+  <data name="Action.SourceEdited" xml:space="preserve"><value>تعديل المعلومات</value></data>
+  <data name="Action.SourceRetired" xml:space="preserve"><value>إيقاف المصدر</value></data>
+  <data name="Action.IngestionRetried" xml:space="preserve"><value>إعادة محاولة المعالجة</value></data>
+</root>

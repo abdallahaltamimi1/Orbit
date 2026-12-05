@@ -83,7 +83,7 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
             row = new AiKnowledgeSource
             {
                 Id = source.Id, Scope = source.Scope.ToString(), OwnerSchoolId = ownerSchoolId, OwnerUserId = ownerUserId,
-                CurriculumEditionId = curriculumEditionId,
+                CurriculumEditionId = curriculumEditionId, SchoolKind = source.SchoolKind?.ToString(),
                 Authorization = source.Authorization.ToString(), LicenseNote = source.LicenseNote, CreatedAt = now
             };
             db.Add(row);
@@ -94,8 +94,8 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
             // could move one school's material into another school's reach. Authorization is also left alone here: only
             // an explicit administrator action (a later step) may change it.
             if (row.Scope != source.Scope.ToString() || row.OwnerSchoolId != ownerSchoolId || row.OwnerUserId != ownerUserId ||
-                row.CurriculumEditionId != curriculumEditionId)
-                throw new InvalidOperationException("The scope, owner and curriculum edition of an existing AI source cannot be changed by a new version.");
+                row.CurriculumEditionId != curriculumEditionId || row.SchoolKind != source.SchoolKind?.ToString())
+                throw new InvalidOperationException("The scope, owner, school classification and curriculum edition of an existing AI source cannot be changed by a new version.");
         }
         row.Title = source.Title;
         row.Subject = source.Subject;
@@ -259,6 +259,8 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
         Id = row.Id, Title = row.Title, Subject = row.Subject, GradeLevel = row.GradeLevel, Language = row.Language,
         Publisher = row.Publisher, Edition = row.Edition, CurriculumEditionId = row.CurriculumEditionId?.ToString(),
         Scope = Enum.Parse<SourceScope>(row.Scope),
+        // An unknown or missing kind stays null, which AccessPolicy treats as staff-only.
+        SchoolKind = Enum.TryParse<SchoolSourceKind>(row.SchoolKind, out var kind) ? kind : null,
         OwnerSchoolId = row.OwnerSchoolId?.ToString(), OwnerUserId = row.OwnerUserId?.ToString(),
         Authorization = Enum.Parse<AuthorizationStatus>(row.Authorization), LicenseNote = row.LicenseNote
     };

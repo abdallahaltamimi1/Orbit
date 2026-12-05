@@ -8,7 +8,7 @@ namespace Orbit.Web.Ai.Admin;
 public sealed record CurriculumNodeInput(Guid? ParentId, string Kind, string Code, string NameAr, string NameEn, int SortOrder);
 
 /// <summary>A node plus where it sits, ready to draw as an indented list.</summary>
-public sealed record CurriculumRow(AiCurriculumNode Node, int Depth, string PathEn);
+public sealed record CurriculumRow(AiCurriculumNode Node, int Depth, string PathEn, string PathAr = "");
 
 /// <summary>
 /// Manages the global curriculum tree: Country > Curriculum > Edition > Grade > Subject > Unit > Lesson. Sources attach to a node, and the
@@ -33,16 +33,18 @@ public sealed partial class AiCurriculumService(OrbitIdentityContext db)
     {
         var nodes = await db.Set<AiCurriculumNode>().AsNoTracking().ToListAsync(ct);
         var rows = new List<CurriculumRow>();
-        AddChildren(null, 0, "");
+        AddChildren(null, 0, "", "");
         return rows;
 
-        void AddChildren(Guid? parentId, int depth, string parentPath)
+        // Both the English and the Arabic path are built, so a page can show the one that matches the reader's language.
+        void AddChildren(Guid? parentId, int depth, string parentPath, string parentPathAr)
         {
             foreach (var node in nodes.Where(n => n.ParentId == parentId).OrderBy(n => n.SortOrder).ThenBy(n => n.Code))
             {
                 var path = parentPath.Length == 0 ? node.NameEn : $"{parentPath} › {node.NameEn}";
-                rows.Add(new CurriculumRow(node, depth, path));
-                AddChildren(node.Id, depth + 1, path);
+                var pathAr = parentPathAr.Length == 0 ? node.NameAr : $"{parentPathAr} › {node.NameAr}";
+                rows.Add(new CurriculumRow(node, depth, path, pathAr));
+                AddChildren(node.Id, depth + 1, path, pathAr);
             }
         }
     }

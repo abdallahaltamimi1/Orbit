@@ -1,5 +1,7 @@
 using Orbit.Web.Ai.Admin;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using Orbit.Web.Data;
 using Orbit.Ai;
 using Orbit.Ai.Abstractions;
 using Orbit.Ai.Contracts;
@@ -68,11 +70,15 @@ public static class AiServiceRegistration
     {
         services.AddOptions<AiIngestionOptions>().BindConfiguration(AiIngestionOptions.SectionName)
             .Validate(o => o.MaxFileBytes is >= 1024 * 1024 and <= 100L * 1024 * 1024 && o.MaxOpenJobs is >= 1 and <= 50 &&
+                           o.MaxOpenJobsPerSchool is >= 1 and <= 50 &&
                            o.MaxJobDuration >= TimeSpan.FromMinutes(1) && o.MaxJobDuration <= TimeSpan.FromHours(2),
-                "Orbit:Ai:Ingestion limits are out of range (file 1-100 MB, open jobs 1-50, job duration 1 minute-2 hours).")
+                "Orbit:Ai:Ingestion limits are out of range (file 1-100 MB, open jobs 1-50, open jobs per school 1-50, job duration 1 minute-2 hours).")
             .ValidateOnStart();
 
         services.AddScoped<AiAdminAccess>();
+        // Phase 5.2.4: the school workspace reuses everything below; only the access check is school-specific.
+        services.TryAddScoped<SchoolAccess>();   // Program.cs registers it too; this keeps the AI services self-contained
+        services.AddScoped<SchoolAiAccess>();
         services.AddScoped<AiFeatureService>();
         services.AddScoped<AiCurriculumService>();
         services.AddScoped<AiSourceAdminService>();

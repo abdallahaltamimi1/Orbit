@@ -35,9 +35,15 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
         columns.CommandText = "PRAGMA table_info(sources)";
         using var reader = columns.ExecuteReader();
         var hasEditionId = false;
-        while (reader.Read()) hasEditionId |= reader.GetString(1) == "curriculum_edition_id";
+        var hasSchoolKind = false;
+        while (reader.Read())
+        {
+            hasEditionId |= reader.GetString(1) == "curriculum_edition_id";
+            hasSchoolKind |= reader.GetString(1) == "school_kind";
+        }
         reader.Close();
         if (!hasEditionId) Exec("ALTER TABLE sources ADD COLUMN curriculum_edition_id TEXT");
+        if (!hasSchoolKind) Exec("ALTER TABLE sources ADD COLUMN school_kind TEXT");
     }
 
     public async Task<KnowledgeSource?> GetSourceAsync(string sourceId, CancellationToken ct = default)
@@ -68,9 +74,9 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
         try
         {
             using var tx = _db.BeginTransaction();
-            Run(tx, "INSERT INTO sources(id,title,subject,grade,language,publisher,edition,scope,owner_school,owner_user,authorization,license_note,retired,curriculum_edition_id) VALUES($id,$t,$su,$g,$l,$p,$e,$sc,$os,$ou,$a,$ln,0,$ce) " +
-                "ON CONFLICT(id) DO UPDATE SET title=$t,subject=$su,grade=$g,language=$l,publisher=$p,edition=$e,scope=$sc,owner_school=$os,owner_user=$ou,authorization=$a,license_note=$ln,retired=0,curriculum_edition_id=$ce",
-                ("$id", s.Id), ("$t", s.Title), ("$su", s.Subject), ("$g", s.GradeLevel), ("$l", s.Language), ("$p", s.Publisher), ("$e", s.Edition), ("$sc", (int)s.Scope), ("$os", s.OwnerSchoolId), ("$ou", s.OwnerUserId), ("$a", (int)s.Authorization), ("$ln", s.LicenseNote), ("$ce", s.CurriculumEditionId));
+            Run(tx, "INSERT INTO sources(id,title,subject,grade,language,publisher,edition,scope,owner_school,owner_user,authorization,license_note,retired,curriculum_edition_id,school_kind) VALUES($id,$t,$su,$g,$l,$p,$e,$sc,$os,$ou,$a,$ln,0,$ce,$sk) " +
+                "ON CONFLICT(id) DO UPDATE SET title=$t,subject=$su,grade=$g,language=$l,publisher=$p,edition=$e,scope=$sc,owner_school=$os,owner_user=$ou,authorization=$a,license_note=$ln,retired=0,curriculum_edition_id=$ce,school_kind=$sk",
+                ("$id", s.Id), ("$t", s.Title), ("$su", s.Subject), ("$g", s.GradeLevel), ("$l", s.Language), ("$p", s.Publisher), ("$e", s.Edition), ("$sc", (int)s.Scope), ("$os", s.OwnerSchoolId), ("$ou", s.OwnerUserId), ("$a", (int)s.Authorization), ("$ln", s.LicenseNote), ("$ce", s.CurriculumEditionId), ("$sk", s.SchoolKind?.ToString()));
             using (var c = _db.CreateCommand()) { c.Transaction = tx; c.CommandText = "SELECT COALESCE(MAX(number),0) FROM versions WHERE source_id=$s"; c.Parameters.AddWithValue("$s", s.Id); v.Number = Convert.ToInt32(c.ExecuteScalar()) + 1; }
             Run(tx, "UPDATE versions SET is_active=0 WHERE source_id=$s", ("$s", s.Id));
             v.IsActive = true;
@@ -149,7 +155,8 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
                 Id = r.GetString(r.GetOrdinal("id")), Title = r.GetString(r.GetOrdinal("title")), Subject = r.GetString(r.GetOrdinal("subject")), GradeLevel = r.GetString(r.GetOrdinal("grade")),
                 Language = r.GetString(r.GetOrdinal("language")), Publisher = Str(r, "publisher"), Edition = Str(r, "edition"), Scope = (SourceScope)r.GetInt32(r.GetOrdinal("scope")),
                 OwnerSchoolId = Str(r, "owner_school"), OwnerUserId = Str(r, "owner_user"), Authorization = (AuthorizationStatus)r.GetInt32(r.GetOrdinal("authorization")), LicenseNote = Str(r, "license_note"),
-                CurriculumEditionId = Str(r, "curriculum_edition_id")
+                CurriculumEditionId = Str(r, "curriculum_edition_id"),
+                SchoolKind = Enum.TryParse<SchoolSourceKind>(Str(r, "school_kind"), out var kind) ? kind : null
             });
         return list;
     }

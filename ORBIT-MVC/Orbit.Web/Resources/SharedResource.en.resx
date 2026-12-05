@@ -171,4 +171,5 @@
   <data name="Meetings.AudienceLimit" xml:space="preserve"><value>The audience exceeds the allowed limit.</value></data>
   <data name="Meetings.InvalidAudience" xml:space="preserve"><value>Invalid meeting participants.</value></data>
   <data name="Meetings.Changed" xml:space="preserve"><value>Meeting changed; reload the page.</value></data>
+  <data name="Nav.SchoolAiKnowledge" xml:space="preserve"><value>School knowledge base</value></data>
 </root>

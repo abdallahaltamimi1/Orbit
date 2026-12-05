@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Orbit.Ai.Abstractions;
 using Orbit.Ai.Ingestion;
 using Orbit.Ai.Knowledge;
+using Orbit.Ai.Security;
 using Orbit.Web.Data;
 
 namespace Orbit.Web.Ai.Admin;
@@ -17,12 +18,32 @@ public sealed class AiIngestionOptions
     public long MaxFileBytes { get; set; } = 25L * 1024 * 1024;
     /// <summary>Uploads waiting or running at the same time. A new upload is refused above this.</summary>
     public int MaxOpenJobs { get; set; } = 10;
+    /// <summary>The same limit for ONE school, so a single busy school cannot fill every slot and block the others.</summary>
+    public int MaxOpenJobsPerSchool { get; set; } = 3;
     /// <summary>One job may run this long, then it is cancelled and marked failed.</summary>
     public TimeSpan MaxJobDuration { get; set; } = TimeSpan.FromMinutes(15);
     /// <summary>Folder for uploads while they wait. Empty means App_Data/ai-uploads. Must never be inside wwwroot.</summary>
     public string? UploadDirectory { get; set; }
     /// <summary>Private original files for later re-embedding. Empty means App_Data/ai-originals.</summary>
     public string? OriginalDirectory { get; set; }
+}
+
+/// <summary>
+/// Which failed jobs may be retried. A job can only be retried when it failed for a TEMPORARY reason (the application
+/// restarted, or the time limit was reached) - the uploaded file is then kept so the same file can be queued again. Every
+/// other failure (unreadable file, no extractable text, lost permission) would simply fail again, so its upload is deleted
+/// and the file must be uploaded again after fixing the cause.
+/// </summary>
+public static class AiIngestionFailure
+{
+    /// <summary>How long a kept upload can be retried. Older ones are cleaned up when the worker starts.</summary>
+    public static readonly TimeSpan RetryWindow = TimeSpan.FromDays(7);
+
+    public static bool IsRetryableError(string? errorMessage) =>
+        errorMessage is "Error.Ingestion.TooLong" or "Error.Ingestion.Interrupted";
+
+    public static bool CanRetry(AiIngestionJob job, DateTimeOffset now) =>
+        job.Status == "Failed" && IsRetryableError(job.ErrorMessage) && job.FinishedAt is { } finished && now - finished <= RetryWindow;
 }
 
 /// <summary>
@@ -100,7 +121,7 @@ public sealed class AiIngestionQueue
 /// outcome on the job row. It never throws for an ordinary failure; it writes a short, safe message instead.
 /// </summary>
 public sealed class AiIngestionRunner(OrbitIdentityContext db, IKnowledgeStore store, IngestionService ingestion, AiUploadStorage storage,
-    AiAdminAccess access, IOptions<AiIngestionOptions> options, ILogger<AiIngestionRunner> log)
+    AiAdminAccess access, SchoolAiAccess schoolAccess, IOptions<AiIngestionOptions> options, ILogger<AiIngestionRunner> log)
 {
     public async Task RunAsync(Guid jobId, CancellationToken ct)
     {
@@ -131,19 +152,21 @@ public sealed class AiIngestionRunner(OrbitIdentityContext db, IKnowledgeStore s
         }
         finally
         {
-            storage.Delete(jobId);
             job.FinishedAt = DateTimeOffset.UtcNow;
-            if (job.Status == "Running") job.Status = "Failed";   // e.g. application shutting down
+            if (job.Status == "Running") Fail(job, "Error.Ingestion.Interrupted");   // e.g. application shutting down
+            // A job that failed for a temporary reason keeps its upload so it can be retried; every other ending removes it.
+            if (!(job.Status == "Failed" && AiIngestionFailure.IsRetryableError(job.ErrorMessage))) storage.Delete(jobId);
             await db.SaveChangesAsync(CancellationToken.None);
         }
     }
 
     private async Task IngestAsync(AiIngestionJob job, CancellationToken ct)
     {
-        // The admin might have lost the role since the upload; check again right before doing the work.
-        if (!await access.IsActiveAdminAsync(job.RequestedByUserId, ct)) { Fail(job, "Error.Ingestion.NotAdmin"); return; }
         var source = await store.GetSourceAsync(job.SourceId, ct);
         if (source is null) { Fail(job, "Error.NotFound"); return; }
+        // The person might have lost their role (or left the school) since the upload; check again right before doing the work.
+        var actor = await ResolveActorAsync(job.RequestedByUserId, source, ct);
+        if (actor is null) { Fail(job, source.Scope == SourceScope.School ? "Error.Ingestion.NotAllowed" : "Error.Ingestion.NotAdmin"); return; }
         if (!storage.Exists(job.Id)) { Fail(job, "Error.Ingestion.FileMissing"); return; }
 
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -151,7 +174,7 @@ public sealed class AiIngestionRunner(OrbitIdentityContext db, IKnowledgeStore s
 
         IngestionResult result;
         await using (var file = storage.OpenRead(job.Id))
-            result = await ingestion.IngestAsync(AiAdminAccess.PrincipalFor(job.RequestedByUserId), source, file, job.FileName, ct: limit.Token);
+            result = await ingestion.IngestAsync(actor, source, file, job.FileName, ct: limit.Token);
 
         job.VersionNumber = result.Version.Number;
         job.ChunkCount = result.ChunkCount;
@@ -176,6 +199,18 @@ public sealed class AiIngestionRunner(OrbitIdentityContext db, IKnowledgeStore s
         }
         if (warnings.Count > 0) job.Warnings = string.Join(" | ", warnings).Truncate(2000);
         job.Status = "Succeeded";
+    }
+
+    /// <summary>
+    /// The engine-side identity of the person who started the job, or null when they may no longer manage this source.
+    /// A school source needs a school manager of the OWNING school; a global source needs an active platform admin.
+    /// </summary>
+    private async Task<AiPrincipal?> ResolveActorAsync(Guid userId, KnowledgeSource source, CancellationToken ct)
+    {
+        if (source.Scope == SourceScope.School && Guid.TryParse(source.OwnerSchoolId, out var schoolId))
+            return await schoolAccess.IsActiveManagerAsync(userId, schoolId, ct)
+                ? new AiPrincipal(userId.ToString(), AiRole.SchoolAdmin, schoolId.ToString()) : null;
+        return await access.IsActiveAdminAsync(userId, ct) ? AiAdminAccess.PrincipalFor(userId) : null;
     }
 
     /// <summary>Stores a failure. <paramref name="messageOrKey"/> is a resource key ("Error.…") or a plain safe message.</summary>
@@ -234,5 +269,10 @@ public sealed class AiIngestionWorker(IServiceScopeFactory scopes, AiIngestionQu
             job.FinishedAt = now;
         }
         await db.SaveChangesAsync(ct);
+
+        // Uploads kept for a retry are only kept for a while; remove the ones nobody retried in time.
+        var retryDeadline = now - AiIngestionFailure.RetryWindow;
+        foreach (var old in await db.Set<AiIngestionJob>().Where(x => x.Status == "Failed" && x.FinishedAt < retryDeadline).ToListAsync(ct))
+            storage.Delete(old.Id);
     }
 }

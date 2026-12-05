@@ -704,6 +704,12 @@ namespace Orbit.Web.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("SchoolKind")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
                     b.Property<string>("Scope")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -743,6 +749,10 @@ namespace Orbit.Web.Migrations
                             t.HasCheckConstraint("CK_KnowledgeSources_LicenseNote", "[Authorization] = 'Unverified' OR LEN(LTRIM(RTRIM(ISNULL([LicenseNote], '')))) > 0");
 
                             t.HasCheckConstraint("CK_KnowledgeSources_Owner", "([Scope] IN ('Curriculum', 'TeacherOnly') AND [OwnerSchoolId] IS NULL AND [OwnerUserId] IS NULL) OR ([Scope] = 'School' AND [OwnerSchoolId] IS NOT NULL) OR ([Scope] = 'TeacherPrivate' AND [OwnerUserId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_KnowledgeSources_SchoolKind_Scope", "[SchoolKind] IS NULL OR [Scope] = 'School'");
+
+                            t.HasCheckConstraint("CK_KnowledgeSources_SchoolKind_Values", "[SchoolKind] IS NULL OR [SchoolKind] IN ('Policy', 'Instruction', 'CurriculumResource', 'EducationalMaterial')");
 
                             t.HasCheckConstraint("CK_KnowledgeSources_Scope_Values", "[Scope] IN ('Curriculum', 'TeacherOnly', 'School', 'TeacherPrivate')");
 

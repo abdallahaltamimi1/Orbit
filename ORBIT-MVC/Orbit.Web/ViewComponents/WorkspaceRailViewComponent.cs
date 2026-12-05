@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Orbit.Web.Ai.Admin;
 using Orbit.Web.Data;
 using Orbit.Web.Models;
 
@@ -12,7 +13,7 @@ namespace Orbit.Web.ViewComponents;
 /// school the caller manages, so another school's id in the URL cannot leak into the navigation.
 /// </summary>
 public sealed class WorkspaceRailViewComponent(UserManager<OrbitUser> users, OrbitIdentityContext db, SchoolAccess schools,
-    DbContextOptions<OrbitIdentityContext> options) : ViewComponent
+    DbContextOptions<OrbitIdentityContext> options, AiFeatureService aiFeatures) : ViewComponent
 {
     public async Task<IViewComponentResult> InvokeAsync()
     {
@@ -25,6 +26,7 @@ public sealed class WorkspaceRailViewComponent(UserManager<OrbitUser> users, Orb
         var name = string.IsNullOrWhiteSpace(user.DisplayName) ? user.Email ?? "" : user.DisplayName;
         var enrolled = false;
         Guid? schoolId = null;
+        var schoolAiEnabled = false;
         var subtitleKey = role == "teacher" ? "Role.Teacher" : role == "admin" ? "Role.PlatformAdmin" : "Role.Student";
 
         if (role == "student")
@@ -51,6 +53,8 @@ public sealed class WorkspaceRailViewComponent(UserManager<OrbitUser> users, Orb
             managed.Sort();
             var requested = HttpContext.GetRouteValue("schoolId")?.ToString() ?? HttpContext.Request.Query["schoolId"].ToString();
             schoolId = Guid.TryParse(requested, out var asked) && managed.Contains(asked) ? asked : managed.Count > 0 ? managed[0] : null;
+            // The AI knowledge link needs the feature switched on and exactly one managed school (several schools fail closed).
+            schoolAiEnabled = managed.Count == 1 && await aiFeatures.IsEnabledAsync(AiFeature.SchoolWorkspace, ct);
             if (schoolId is { } current)
             {
                 var schoolName = await db.Database.SqlQuery<string>($"SELECT Name AS [Value] FROM dbo.Schools WHERE Id = {current}")
@@ -59,7 +63,7 @@ public sealed class WorkspaceRailViewComponent(UserManager<OrbitUser> users, Orb
             }
         }
 
-        var (home, groups) = WorkspaceNavigation.For(role, schoolId, enrolled);
+        var (home, groups) = WorkspaceNavigation.For(role, schoolId, enrolled, schoolAiEnabled);
         var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0]));
         var path = HttpContext.Request.Path.Value ?? "";
         return View(new WorkspaceRailModel(role, name, initials, subtitleKey, home, groups,

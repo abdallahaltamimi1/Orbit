@@ -27,6 +27,11 @@ public sealed class AiKnowledgeSource
     /// <summary>Set only for School scope (and optionally TeacherPrivate). A real foreign key, so a source can never point at a school that does not exist.</summary>
     public Guid? OwnerSchoolId { get; set; }
     public Guid? OwnerUserId { get; set; }
+    /// <summary>
+    /// Phase 5.2.4: what a School source is for - Policy, Instruction, CurriculumResource or EducationalMaterial. It decides
+    /// whether students of the school may read it (see AccessPolicy). Null for every other scope.
+    /// </summary>
+    public string? SchoolKind { get; set; }
     /// <summary>Unverified or Authorized. Only Authorized sources are ever served to users.</summary>
     public string Authorization { get; set; } = "Unverified";
     public string? LicenseNote { get; set; }
@@ -125,6 +130,10 @@ internal static class AiStorageConfiguration
                 table.HasCheckConstraint("CK_KnowledgeSources_Title_Nonblank", "LEN(LTRIM(RTRIM([Title]))) > 0");
                 table.HasCheckConstraint("CK_KnowledgeSources_Scope_Values", "[Scope] IN ('Curriculum', 'TeacherOnly', 'School', 'TeacherPrivate')");
                 table.HasCheckConstraint("CK_KnowledgeSources_Authorization_Values", "[Authorization] IN ('Unverified', 'Authorized')");
+                // Phase 5.2.4: only School sources are classified, and only with one of the four known kinds.
+                table.HasCheckConstraint("CK_KnowledgeSources_SchoolKind_Values",
+                    "[SchoolKind] IS NULL OR [SchoolKind] IN ('Policy', 'Instruction', 'CurriculumResource', 'EducationalMaterial')");
+                table.HasCheckConstraint("CK_KnowledgeSources_SchoolKind_Scope", "[SchoolKind] IS NULL OR [Scope] = 'School'");
                 // Tenant isolation at database level: a School source must name its school, a TeacherPrivate source its
                 // teacher, and national material (Curriculum / TeacherOnly) belongs to nobody.
                 table.HasCheckConstraint("CK_KnowledgeSources_Owner",
@@ -145,6 +154,7 @@ internal static class AiStorageConfiguration
             row.Property(x => x.Publisher).HasMaxLength(200);
             row.Property(x => x.Edition).HasMaxLength(100);
             row.Property(x => x.Scope).HasMaxLength(16).IsUnicode(false).UseCollation(codeCollation);
+            row.Property(x => x.SchoolKind).HasMaxLength(20).IsUnicode(false).UseCollation(codeCollation);
             row.Property(x => x.Authorization).HasMaxLength(16).IsUnicode(false).UseCollation(codeCollation)
                 .HasDefaultValue("Unverified");
             row.Property(x => x.LicenseNote).HasMaxLength(1000);
