@@ -442,3 +442,13 @@ another); oversized request bodies on the chat endpoint answer 413 before MVC re
   "best-ranked edition" rule used by the chat.
 * Real-model educational quality and performance must be verified during Phase 5.2.9 (the chat was verified with a scripted model).
 * Multi-server deployments need a shared conversation store (the in-memory store is correct for one server only).
+
+---
+
+## Phase 5.2.6 integration record
+
+Integrated into orbit-mvp-integration by fast-forward (see PROGRESS.md). Final checks on the committed state: Release build clean,
+544/544 AI integration checks (45 migrations), localization contract OK, and tests/student-ai-limits-phase526.cjs against the isolated
+host. Rate limiting: the "ai-chat" per-person limit is attached only to the model-calling learning actions (explain, follow-up,
+practice, simpler, complete); reading pages, starting a session, saving practice answers and the experiment step are not counted.
+Authorization (Student role), anti-forgery, input size limits, the feature switches and the closed quota policy are unchanged.

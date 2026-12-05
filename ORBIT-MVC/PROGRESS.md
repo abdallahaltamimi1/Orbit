@@ -258,3 +258,19 @@ Screenshots of the widget are kept in ORBIT-MVC/docs/screenshots/phase525/.
 student curriculum retrieval must use an explicitly selected or server-validated edition, not ranking; real-model quality and
 performance are verified in Phase 5.2.9; multi-server deployments need a shared conversation store.
 **Remaining limitations:** quota closed until 5.2.8; no streaming; admin guidance only from uploaded global knowledge.
+
+### Phase 5.2.6 integrated (local, orbit-mvp-integration)
+
+Student AI Learning (implementation commit d2c53c8 plus verification commit 98b5d01 and the integration notes) was integrated by
+fast-forward onto e3cdefb after the final focused checks on the committed state: Release build with 0 warnings and 0 errors;
+Orbit.Ai tests 75/75; AI integration checks 544/544 (45 migrations, Phase526StudentAiLearning is the newest, the EF model matches
+the snapshot); localization contract OK; and a live focused check (tests/student-ai-limits-phase526.cjs, 14 checks) of the fixes:
+80 page reads are never rate limited while repeated model-calling actions still answer 429, practice answers are not counted,
+anti-forgery is still enforced, citation versions render as v1, the theme script is loaded, and another student gets 404 for
+someone else's session. The allow-all quota and scripted model stay limited to the isolated AreaMigrationTest environment; the
+production quota policy is still the closed one. No migration was applied to ORBIT_Development. Screenshots: docs/screenshots/phase526/.
+
+Remaining limitations: the closed quota blocks ordinary model use until Step 5.2.8; real-model educational quality (especially
+Arabic) and performance are verified in Phase 5.2.9; the scripted model returns English source text, so the Arabic screenshots show
+the interface and RTL layout, not answer quality; the earlier chatbot future requirements (shared conversation store, validated
+curriculum edition) still apply.
