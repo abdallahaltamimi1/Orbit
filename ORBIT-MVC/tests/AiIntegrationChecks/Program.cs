@@ -38,6 +38,7 @@ static async Task SchemaChecksAsync(TestWorld world)
     await using var scope = world.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
     var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
+    Verify.That(!db.Database.HasPendingModelChanges(), "the EF model matches the latest migration snapshot");
     Verify.That(applied.Last().EndsWith("_Phase523CurriculumAndOriginals"), $"the whole chain applied ({applied.Count} migrations) and the remediation migration is the newest");
     var tables = await db.Database.SqlQueryRaw<string>(
         "SELECT TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'ai' ORDER BY TABLE_NAME").ToListAsync();

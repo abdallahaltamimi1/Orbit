@@ -1,5 +1,28 @@
 # ORBIT MVC migration progress
 
+## Current integration checkpoint — Phase 5.2.3 Admin AI Management
+
+Integrated the approved Admin AI Management work and focused security remediation into `orbit-mvp-integration`.
+The Admin pages manage curriculum, global knowledge sources, version approval, feature switches and quota rules.
+General-user AI features remain disabled. The curriculum tree now records Country → Curriculum → Edition → Grade →
+Subject → Unit → Lesson. Original documents from new successful uploads are retained privately outside `wwwroot`,
+with a hash and source/version link for later reprocessing.
+
+The additive migrations create the Admin AI tables and extend curriculum identity. The upgrade from the 5.2.2 schema
+approves only a previously active version of an authorized source with a recorded licence note. Revoked, unverified and
+pending historical versions remain inactive. Restoring source authorization requires an explicitly approved active
+version. Existing Grade-rooted trees move beneath an **Unassigned / Legacy** edition without changing their IDs.
+
+Integration verification used a dedicated isolated LocalDB catalog: the Release solution build passed with zero
+warnings and errors; 228 focused AI integration checks, 61 offline AI tests and the localization contract passed.
+The EF model matches the latest migration snapshot. No migration was applied to `ORBIT_Development`.
+
+Remaining limits for Step 5.2.4: callers must provide the stable edition ID when retrieval must separate curricula with
+the same grade and subject codes; older sources without a curriculum link remain unclassified until reviewed. Originals
+uploaded before this change were not retained and require re-uploading for future re-embedding. The Admin source page
+manages global sources only; school-specific source authorization belongs to Step 5.2.4. See `docs/AI-INTEGRATION-5.2.md`
+for storage, backup, retention and deletion behavior.
+
 ## Phase 2 in progress
 
 Separate .NET 10 MVC workspace created. Original application, verified backup, SQL source and Figma files are read-only references. No Git commit or push. Local test database work is deferred until the Identity phase.
