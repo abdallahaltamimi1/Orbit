@@ -42,17 +42,12 @@
   [search, grade, subject, status].forEach(control => control.addEventListener("input", filter));
 
   const dialog = document.querySelector("[data-tx-wizard]");
-  if (query.get("add") === "1") dialog.showModal();
+  if (query.get("add") === "1") page.querySelector('[data-o-open="#textbook-add"]')?.click();
   const form = dialog.querySelector("form");
   const kinds = ["Country", "Curriculum", "Edition", "Grade", "Subject"];
   const emptyId = "00000000-0000-0000-0000-000000000000";
   const selects = kinds.map(kind => dialog.querySelector(`[data-tx-select="${kind}"]`));
   const searches = kinds.map(kind => dialog.querySelector(`[data-tx-choice-search="${kind}"]`));
-  const panels = [...dialog.querySelectorAll("[data-tx-step]")];
-  const back = dialog.querySelector("[data-tx-back]");
-  const next = dialog.querySelector("[data-tx-next]");
-  const save = dialog.querySelector("[data-tx-save]");
-  let step = 1;
 
   function syncChoices(start = 0) {
     for (let index = start; index < selects.length; index++) {
@@ -88,29 +83,6 @@
   searches.forEach((search, index) => search.addEventListener("input", () => syncChoices(index)));
   syncChoices();
 
-  function showStep(value) {
-    step = value;
-    panels.forEach(panel => { panel.hidden = Number(panel.dataset.txStep) !== step; });
-    dialog.querySelectorAll("[data-tx-indicator]").forEach(item => {
-      const number = Number(item.dataset.txIndicator);
-      item.toggleAttribute("aria-current", number === step);
-      if (number === step) item.setAttribute("aria-current", "step");
-      item.dataset.complete = number < step ? "true" : "false";
-    });
-    back.hidden = step === 1;
-    next.hidden = step === 3;
-    save.hidden = step !== 3;
-    panels[step - 1].querySelector("h3").setAttribute("tabindex", "-1");
-    panels[step - 1].querySelector("h3").focus();
-  }
-  function validPanel(panel) {
-    for (const control of panel.querySelectorAll("input, select")) {
-      if (control.disabled || control.checkValidity()) continue;
-      control.reportValidity();
-      return false;
-    }
-    return true;
-  }
   function labelOf(select) {
     if (select.value === emptyId) {
       const fields = select.closest(".tx-choice").querySelectorAll(".tx-new-fields input");
@@ -145,16 +117,15 @@
       list.append(item);
     }
   }
-  next.addEventListener("click", () => {
-    if (!validPanel(panels[step - 1])) return;
+  // The shared wizard owns navigation and validation. This page only supplies its review data.
+  dialog.addEventListener("click", event => {
+    if (!event.target.closest("[data-o-next]")) return;
+    const step = Number(dialog.dataset.oStep || 1);
     if (step === 1 && !form.elements.namedItem("title").value.trim()) {
       form.elements.namedItem("title").value = `${labelOf(selects[4])} — ${labelOf(selects[3])}`;
     }
     if (step === 2) review();
-    showStep(Math.min(3, step + 1));
   });
-  back.addEventListener("click", () => showStep(Math.max(1, step - 1)));
-  dialog.addEventListener("close", () => showStep(1));
 
   const drop = dialog.querySelector("[data-tx-drop]");
   const file = dialog.querySelector("#tx-file");

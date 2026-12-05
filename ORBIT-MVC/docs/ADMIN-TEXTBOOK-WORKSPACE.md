@@ -1,5 +1,11 @@
 # Admin curriculum and textbook workspace
 
+## Aqua & Teal reconciliation
+
+The task branch now includes canonical commit `83dcba6` and preserves its shared design system. The textbook library and curriculum structure use the shared page header, statistic cards, empty state, search, selects, check and radio controls, action popovers, modal shell and wizard navigation. Page CSS only describes textbook covers, the curriculum tree and workspace-specific placement; colours come from `--ds-*` tokens. The new live screenshots are in `docs/screenshots/admin-textbook-aqua-review/`.
+
+The reconciled Release build, contrast check, palette scan and localization contract passed. A focused isolated-browser run checked English light desktop, Arabic Deep Space desktop and mobile, modal steps, dependent selections, review, filters, contextual actions, navigation and keyboard dismissal. It made no source upload or RAG content change. Migration 48 remains pending for `ORBIT_Development` until a separate explicit approval.
+
 The Admin AI workspace now has three adjacent views: **Textbook library**, **Curriculum structure**, and **General knowledge sources**. Existing source details, ingestion jobs, review, approval, revocation, original downloads, and source permissions remain in their existing services and routes.
 
 ## How adding a textbook works

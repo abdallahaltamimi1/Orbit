@@ -15,39 +15,39 @@
     <script src="/admin/textbook-workspace.js" defer></script>
 }
 <div class="tx-workspace" data-tx-workspace>
-    <header class="tx-head"><div><h1>@L["Textbook.Workspace"]</h1><p>@L["Textbook.WorkspaceLead"]</p></div>
+    <header class="tx-head"><partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new Orbit.Web.Models.UiPageHeader(L["Textbook.Workspace"].Value, L["Textbook.WorkspaceLead"].Value))" />
         <button class="o-btn" type="button" data-o-open="#textbook-add">@OrbitIcons.Svg("plus", "sm")@L["Textbook.Add"]</button></header>
-    <div class="tx-stats" aria-label="@L["Textbook.Summary"]">
-        <div class="tx-stat"><span>@OrbitIcons.Svg("globe", "sm")</span><div>@L["Textbook.Countries"]<strong class="o-num">@Model.Curriculum.Count(row => row.Node.Kind == "Country" && row.Node.IsActive)</strong></div></div>
-        <div class="tx-stat"><span>@OrbitIcons.Svg("layers", "sm")</span><div>@L["Textbook.Curricula"]<strong class="o-num">@Model.Curriculum.Count(row => row.Node.Kind == "Curriculum" && row.Node.IsActive)</strong></div></div>
-        <div class="tx-stat"><span>@OrbitIcons.Svg("book", "sm")</span><div>@L["Textbook.Library"]<strong class="o-num">@Model.Sources.Count(row => row.Source.Scope == "Curriculum" || row.Source.BookType is not null)</strong></div></div>
-        <div class="tx-stat"><span>@OrbitIcons.Svg("file", "sm")</span><div>@L["Textbook.AllSources"]<strong class="o-num">@Model.Sources.Count</strong></div></div>
+    <div class="o-grid tx-stats" aria-label="@L["Textbook.Summary"]">
+        <div class="o-c-3"><partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new Orbit.Web.Models.UiStat(L["Textbook.Countries"].Value, Model.Curriculum.Count(row => row.Node.Kind == "Country" && row.Node.IsActive).ToString(), Icon: "globe"))" /></div>
+        <div class="o-c-3"><partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new Orbit.Web.Models.UiStat(L["Textbook.Curricula"].Value, Model.Curriculum.Count(row => row.Node.Kind == "Curriculum" && row.Node.IsActive).ToString(), Icon: "layers", Tone: "gold"))" /></div>
+        <div class="o-c-3"><partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new Orbit.Web.Models.UiStat(L["Textbook.Library"].Value, Model.Sources.Count(row => row.Source.Scope == "Curriculum" || row.Source.BookType is not null).ToString(), Icon: "book", Tone: "ai"))" /></div>
+        <div class="o-c-3"><partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new Orbit.Web.Models.UiStat(L["Textbook.AllSources"].Value, Model.Sources.Count.ToString(), Icon: "file", Tone: "neutral"))" /></div>
     </div>
     <nav class="tx-tabs" aria-label="@L["Textbook.Sections"]">
         <a href="/admin/ai/sources" aria-current="@(!general ? "page" : null)">@OrbitIcons.Svg("book", "sm")@L["Textbook.Library"]</a>
         <a href="/admin/ai/curriculum">@OrbitIcons.Svg("layers", "sm")@L["Textbook.Structure"]</a>
         <a href="/admin/ai/sources?view=general" aria-current="@(general ? "page" : null)">@OrbitIcons.Svg("file", "sm")@L["Textbook.GeneralSources"]</a>
     </nav>
-    <div class="tx-toolbar">
-        <label class="tx-search"><span class="o-sr-only">@L["Textbook.Search"]</span>@OrbitIcons.Svg("search", "sm")<input type="search" data-tx-search placeholder="@L["Textbook.Search"]" /></label>
-        <label>@L["Textbook.Grade"]<select data-tx-grade><option value="">@L["Textbook.All"]</option>
+    <div class="o-toolbar tx-toolbar">
+        <label class="o-search tx-search"><span class="o-sr-only">@L["Textbook.Search"]</span>@OrbitIcons.Svg("search", "sm")<input class="o-input" type="search" data-tx-search placeholder="@L["Textbook.Search"]" /></label>
+        <label class="o-field">@L["Textbook.Grade"]<select class="o-select" data-tx-grade><option value="">@L["Textbook.All"]</option>
             @foreach (var row in Model.Curriculum.Where(row => row.Node.Kind == "Grade" && row.Node.IsActive)) { <option value="@row.Node.Code">@(arabic ? row.Node.NameAr : row.Node.NameEn)</option> }
         </select></label>
-        <label>@L["Textbook.Subject"]<select data-tx-subject><option value="">@L["Textbook.All"]</option>
+        <label class="o-field">@L["Textbook.Subject"]<select class="o-select" data-tx-subject><option value="">@L["Textbook.All"]</option>
             @foreach (var row in Model.Curriculum.Where(row => row.Node.Kind == "Subject" && row.Node.IsActive)) { <option value="@row.Node.Code">@(arabic ? row.Node.NameAr : row.Node.NameEn)</option> }
         </select></label>
-        <label>@L["Textbook.Status"]<select data-tx-status><option value="">@L["Textbook.All"]</option><option value="authorized">@L["Auth.Authorized"]</option><option value="unverified">@L["Auth.Unverified"]</option></select></label>
+        <label class="o-field">@L["Textbook.Status"]<select class="o-select" data-tx-status><option value="">@L["Textbook.All"]</option><option value="authorized">@L["Auth.Authorized"]</option><option value="unverified">@L["Auth.Unverified"]</option></select></label>
         @if (general && Model.Choices.Count > 0) { <button class="o-btn secondary" type="button" data-o-open="#source-add">@L["Sources.Add"]</button> }
     </div>
     @if (visible.Count == 0) {
-        <div class="tx-empty">@OrbitIcons.Svg("book")<h2>@(general ? L["Sources.EmptyTitle"] : L["Textbook.Empty"])</h2><p>@(general ? L["Sources.EmptyText"] : L["Textbook.EmptyHint"])</p></div>
+        <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new Orbit.Web.Models.UiState("empty", "book", general ? L["Sources.EmptyTitle"].Value : L["Textbook.Empty"].Value, general ? L["Sources.EmptyText"].Value : L["Textbook.EmptyHint"].Value))" />
     } else {
         <div class="tx-grid" data-tx-grid>
         @foreach (var row in visible) {
             var source = row.Source;
             var authorized = source.Authorization == "Authorized";
             var latestJob = Model.Jobs.FirstOrDefault(job => job.SourceId == source.Id);
-            <article class="tx-book" data-tx-book data-title="@source.Title" data-path="@row.CurriculumPath" data-grade="@source.GradeLevel" data-subject="@source.Subject" data-status="@(authorized ? "authorized" : "unverified")">
+            <article class="o-card tx-book" data-tx-book data-title="@source.Title" data-path="@row.CurriculumPath" data-grade="@source.GradeLevel" data-subject="@source.Subject" data-status="@(authorized ? "authorized" : "unverified")">
                 <div class="tx-cover" aria-hidden="true">@OrbitIcons.Svg("book")<strong><bdi>@source.Subject</bdi></strong></div>
                 <div class="tx-book-body"><h2><a href="/admin/ai/sources/@source.Id"><bdi>@source.Title</bdi></a></h2>
                     <p><bdi>@(arabic ? row.CurriculumPathAr : row.CurriculumPath)</bdi></p>
@@ -57,11 +57,11 @@
                         @if (latestJob is not null && latestJob.Status != "Succeeded") { <span class="o-badge">@L[$"Textbook.Job.{latestJob.Status}"]</span> }</div>
                 </div>
                 <div class="tx-book-actions"><a class="o-btn soft sm" href="/admin/ai/sources/@source.Id">@L["Textbook.View"]</a>
-                    <details class="tx-menu"><summary aria-label="@L["Textbook.Actions"]">@OrbitIcons.Svg("more", "sm")</summary><div>
-                        <a href="/admin/ai/sources/@source.Id?edit=1">@L["Common.Edit"]</a>
-                        <a href="/admin/ai/sources/@source.Id#versions-h">@L["Textbook.Review"]</a>
-                        <a href="/admin/ai/sources/@source.Id#meta-h">@L["Textbook.Manage"]</a>
-                    </div></details></div>
+                    <div class="o-pop"><button class="o-iconbtn" type="button" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["Textbook.Actions"]">@OrbitIcons.Svg("more", "sm")</button><div class="o-menu" role="menu">
+                        <a role="menuitem" href="/admin/ai/sources/@source.Id?edit=1">@L["Common.Edit"]</a>
+                        <a role="menuitem" href="/admin/ai/sources/@source.Id#versions-h">@L["Textbook.Review"]</a>
+                        <a role="menuitem" href="/admin/ai/sources/@source.Id#meta-h">@L["Textbook.Manage"]</a>
+                    </div></div></div>
             </article>
         }</div>
         <p class="tx-no-match" data-tx-no-match hidden>@L["Textbook.NoMatch"]</p>
@@ -69,41 +69,41 @@
     <section class="tx-jobs" aria-labelledby="jobs-h"><div class="tx-section-head"><h2 id="jobs-h">@L["Jobs.Title"]</h2><a href="/admin/ai/sources">@L["Jobs.Refresh"]</a></div><partial name="_Jobs" model="Model.Jobs" /></section>
 </div>
 
-<dialog id="textbook-add" class="o-modal tx-wizard" aria-labelledby="textbook-add-t" data-tx-wizard data-tx-create="@L["Textbook.WillCreate"]" data-tx-reuse="@L["Textbook.WillReuse"]">
+<dialog id="textbook-add" class="o-modal lg tx-wizard" aria-labelledby="textbook-add-t" data-o-wizard data-tx-wizard data-tx-create="@L["Textbook.WillCreate"]" data-tx-reuse="@L["Textbook.WillReuse"]">
     <form method="post" action="/admin/ai/sources/textbooks" enctype="multipart/form-data" data-o-async data-o-success="@L["Sources.Created"].Value">
         @Html.AntiForgeryToken()
         <div class="o-modal-h"><div><h2 id="textbook-add-t">@L["Textbook.Add"]</h2><p>@L["Textbook.AddLead"]</p></div><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
-        <ol class="tx-steps" aria-label="@L["Textbook.Steps"]"><li data-tx-indicator="1"><b>1</b><span>@L["Textbook.StepInfo"]</span></li><li data-tx-indicator="2"><b>2</b><span>@L["Textbook.StepUpload"]</span></li><li data-tx-indicator="3"><b>3</b><span>@L["Textbook.StepReview"]</span></li></ol>
+        <div class="tx-step-caption" aria-label="@L["Textbook.Steps"]"><span data-o-step-label class="o-step-count"></span><span>@L["Textbook.StepInfo"] → @L["Textbook.StepUpload"] → @L["Textbook.StepReview"]</span></div>
         <div class="o-modal-b">
             <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
-            <section class="tx-panel" data-tx-step="1" aria-labelledby="tx-info-h"><h3 id="tx-info-h">@L["Textbook.StepInfo"]</h3><div class="tx-fields">
+            <section class="o-step tx-panel" aria-labelledby="tx-info-h"><h3 id="tx-info-h">@L["Textbook.StepInfo"]</h3><div class="tx-fields">
                 @foreach (var kind in new[] { "Country", "Curriculum", "Edition", "Grade", "Subject" }) {
                     <div class="tx-choice" data-tx-choice="@kind"><label for="tx-@kind">@L[$"Kind.{kind}"] <span aria-hidden="true">*</span></label>
-                        <input class="tx-choice-search" type="search" data-tx-choice-search="@kind" aria-label="@L["Textbook.SearchOption"] @L[$"Kind.{kind}"]" placeholder="@L["Textbook.SearchOption"]" hidden />
-                        <select id="tx-@kind" name="@(kind)Id" data-tx-select="@kind" required><option value="">@L["Textbook.Select"]</option>
+                        <input class="o-input tx-choice-search" type="search" data-tx-choice-search="@kind" aria-label="@L["Textbook.SearchOption"] @L[$"Kind.{kind}"]" placeholder="@L["Textbook.SearchOption"]" hidden />
+                        <select class="o-select" id="tx-@kind" name="@(kind)Id" data-tx-select="@kind" required><option value="">@L["Textbook.Select"]</option>
                             @foreach (var row in Model.Curriculum.Where(row => row.Node.Kind == kind && row.Node.IsActive))
                             { <option value="@row.Node.Id" data-parent="@row.Node.ParentId" data-ar="@row.Node.NameAr" data-en="@row.Node.NameEn">@(arabic ? row.Node.NameAr : row.Node.NameEn)</option> }
                             <option value="00000000-0000-0000-0000-000000000000" data-new="true">@L["Textbook.AddNew"]</option></select>
                         <div class="tx-new-fields" hidden><label>@L["Curriculum.NameAr"]<input class="o-input" name="@(kind)NameAr" maxlength="160" dir="rtl" /></label><label>@L["Curriculum.NameEn"]<input class="o-input" name="@(kind)NameEn" maxlength="160" dir="ltr" /></label></div>
                     </div>
                 }
-                <label class="tx-field">@L["Textbook.Semester"]<select name="semester"><option value="">@L["Textbook.NotSpecified"]</option><option value="First">@L["Textbook.Semester.First"]</option><option value="Second">@L["Textbook.Semester.Second"]</option><option value="FullYear">@L["Textbook.Semester.FullYear"]</option></select></label>
-                <label class="tx-field">@L["Textbook.BookType"]<select name="bookType"><option value="">@L["Textbook.NotSpecified"]</option><option value="StudentBook">@L["Textbook.Type.StudentBook"]</option><option value="Workbook">@L["Textbook.Type.Workbook"]</option><option value="TeacherGuide">@L["Textbook.Type.TeacherGuide"]</option></select></label>
-                <label class="tx-field">@L["Sources.Language"]<select name="language" required><option value="ar">@L["Lang.ar"]</option><option value="en">@L["Lang.en"]</option></select></label>
+                <label class="o-field tx-field">@L["Textbook.Semester"]<select class="o-select" name="semester"><option value="">@L["Textbook.NotSpecified"]</option><option value="First">@L["Textbook.Semester.First"]</option><option value="Second">@L["Textbook.Semester.Second"]</option><option value="FullYear">@L["Textbook.Semester.FullYear"]</option></select></label>
+                <label class="o-field tx-field">@L["Textbook.BookType"]<select class="o-select" name="bookType"><option value="">@L["Textbook.NotSpecified"]</option><option value="StudentBook">@L["Textbook.Type.StudentBook"]</option><option value="Workbook">@L["Textbook.Type.Workbook"]</option><option value="TeacherGuide">@L["Textbook.Type.TeacherGuide"]</option></select></label>
+                <label class="o-field tx-field">@L["Sources.Language"]<select class="o-select" name="language" required><option value="ar">@L["Lang.ar"]</option><option value="en">@L["Lang.en"]</option></select></label>
             </div></section>
-            <section class="tx-panel" data-tx-step="2" aria-labelledby="tx-upload-h" hidden><h3 id="tx-upload-h">@L["Textbook.StepUpload"]</h3>
-                <div class="tx-fields"><label class="tx-field tx-wide">@L["Sources.Name"]<input class="o-input" name="title" maxlength="300" required data-tx-title /></label>
-                    <label class="tx-field tx-wide">@L["Sources.Publisher"]<input class="o-input" name="publisher" maxlength="200" /></label></div>
+            <section class="o-step tx-panel" aria-labelledby="tx-upload-h"><h3 id="tx-upload-h">@L["Textbook.StepUpload"]</h3>
+                <div class="tx-fields"><label class="o-field tx-field tx-wide">@L["Sources.Name"]<input class="o-input" name="title" maxlength="300" required data-tx-title /></label>
+                    <label class="o-field tx-field tx-wide">@L["Sources.Publisher"]<input class="o-input" name="publisher" maxlength="200" /></label></div>
                 <div class="tx-drop" data-tx-drop><label for="tx-file">@OrbitIcons.Svg("upload")<strong>@L["Textbook.DropFile"]</strong><span>@string.Format(L["Sources.FileHint"].Value, Model.MaxUploadBytes / (1024 * 1024))</span></label><input id="tx-file" type="file" name="file" accept=".pdf,.txt" required /><output data-tx-file></output></div>
-                <fieldset class="tx-audience"><legend>@L["Textbook.Access"]</legend><label><input type="radio" name="scope" value="Curriculum" checked />@L["Textbook.AllLearners"]</label><label><input type="radio" name="scope" value="TeacherOnly" />@L["Textbook.TeachersOnly"]</label></fieldset>
+                <fieldset class="tx-audience"><legend>@L["Textbook.Access"]</legend><label class="o-check"><input type="radio" name="scope" value="Curriculum" checked />@L["Textbook.AllLearners"]</label><label class="o-check"><input type="radio" name="scope" value="TeacherOnly" />@L["Textbook.TeachersOnly"]</label></fieldset>
                 <p class="tx-note">@L["Textbook.PendingNote"]</p>
             </section>
-            <section class="tx-panel" data-tx-step="3" aria-labelledby="tx-review-h" hidden><h3 id="tx-review-h">@L["Textbook.StepReview"]</h3><p>@L["Textbook.ReviewLead"]</p><dl class="tx-review" data-tx-review></dl>
+            <section class="o-step tx-panel" aria-labelledby="tx-review-h"><h3 id="tx-review-h">@L["Textbook.StepReview"]</h3><p>@L["Textbook.ReviewLead"]</p><dl class="tx-review" data-tx-review></dl>
                 <div class="tx-review-nodes"><h4>@L["Textbook.NodePlan"]</h4><ul data-tx-node-plan></ul></div>
-                <label class="tx-confirm"><input type="checkbox" name="confirmed" value="true" required />@L["Textbook.Confirm"]</label>
+                <label class="o-check tx-confirm"><input type="checkbox" name="confirmed" value="true" required />@L["Textbook.Confirm"]</label>
             </section>
         </div>
-        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><span class="o-grow"></span><button class="o-btn secondary" type="button" data-tx-back hidden>@L["Textbook.Back"]</button><button class="o-btn" type="button" data-tx-next>@L["Textbook.Next"]</button><button class="o-btn" type="submit" data-tx-save hidden>@L["Textbook.Save"]</button></div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><span class="o-grow"></span><button class="o-btn secondary" type="button" data-o-back>@L["Textbook.Back"]</button><button class="o-btn" type="button" data-o-next>@L["Textbook.Next"]</button><button class="o-btn" type="submit" data-o-submit hidden>@L["Textbook.Save"]</button></div>
     </form>
 </dialog>
 @if (Model.Choices.Count > 0) {
