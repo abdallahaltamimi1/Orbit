@@ -206,3 +206,17 @@ shared engine (new Chat task, bounded history, global-only reads for the ORBIT a
 in-memory, owned per user/role/school, bounded and forgotten (see docs/AI-INTEGRATION-5.2.md). Page suggestions come only from
 the person's own sidebar routes. No migration. Verified on isolated catalogs with a scripted model (allow-all quota + scripted model
 exist only in the AreaMigrationTest environment).
+
+### Step 5.2.5 integrated (local, `orbit-mvp-integration`)
+
+Integrated by fast-forward from `phase5.2.5-floating-chatbot` (approved commit `d273dbe`, baseline `c334f3b`). The in-memory chatbot
+retention policy is approved: server memory only; 30-minute idle expiry; 4-hour maximum life; 3 conversations per user; 24 messages
+per conversation; last 6 messages as model context; strict user + role + school ownership (all enforced server-side; expired
+conversations are swept on every chat start/lookup, so memory is bounded). The allow-all quota and scripted model exist only in the
+isolated AreaMigrationTest environment (start-up fails anywhere else); the production quota policy is still the closed one.
+Screenshots of the widget are kept in ORBIT-MVC/docs/screenshots/phase525/.
+
+**Future requirements:** Student AI Learning gets its own persistent history and progress tracking (separate from the chat store);
+student curriculum retrieval must use an explicitly selected or server-validated edition, not ranking; real-model quality and
+performance are verified in Phase 5.2.9; multi-server deployments need a shared conversation store.
+**Remaining limitations:** quota closed until 5.2.8; no streaming; admin guidance only from uploaded global knowledge.

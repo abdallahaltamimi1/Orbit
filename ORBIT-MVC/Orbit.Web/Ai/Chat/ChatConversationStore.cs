@@ -40,6 +40,9 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
     private readonly ChatOptions _options = options.Value;
     private long _nextSequence;
 
+    /// <summary>How many conversations are held right now (expired ones are swept away by every start or lookup). Used by checks and monitoring.</summary>
+    public int Count { get { lock (_gate) { return _conversations.Count; } } }
+
     /// <summary>Starts a new, empty conversation for this person. Old or surplus conversations of theirs are dropped first.</summary>
     public ChatConversation Start(AiPrincipal owner)
     {

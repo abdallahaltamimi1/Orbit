@@ -200,6 +200,7 @@ async function chat(ctx, token, conversationId, message, extraHeaders = {}) {
   section('Rate limit');
   let limited = 0;
   for (let i = 0; i < 80; i++) { const x = await chat(studentB, tokenB, null, 'x'); if (x.status === 429) limited++; }
+  check((await chat(student, tokens.student, null, Q.global)).status === 200 && (await chat(teacher, tokens.teacher, null, Q.global)).status === 200, 'the limit is per person: other people are not affected by the flood (the limiter knows who is signed in)');
   check(limited > 0, `a person who floods the endpoint is rate limited (${limited} of 80 requests answered 429; the test host allows 60 a minute)`);
 
   section('Feature switches');

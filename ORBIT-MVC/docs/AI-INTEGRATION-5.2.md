@@ -326,7 +326,7 @@ Browser widget (fetch, JSON, anti-forgery header, X-Requested-With)
   <- JSON {conversationId, status, text, citations, links}; the widget draws it with textContent only
 ```
 
-## Conversation retention (decision, please confirm)
+## Conversation retention (approved for the MVP)
 
 * Conversations live **only in server memory** - nothing is written to the database or to disk, and the usage log still has no
   column for prompts or answers.
@@ -370,3 +370,21 @@ on model behaviour. The verification stand-ins refuse to start outside the isola
 
 Screenshots of the widget (real browser, isolated catalog) are in `docs/screenshots/phase525/`: student (EN dark, desktop),
 student (AR light, phone), teacher (EN light), school admin (AR dark) and ORBIT admin (EN dark).
+
+## Step 5.2.5 integration notes (approved retention policy and future requirements)
+
+The retention policy above was approved unchanged. All limits are enforced on the server in `ChatConversationStore` /
+`AiChatService` (the browser cannot change them) and are configurable only through `Orbit:Ai:Chat` (validated at start-up).
+Cleanup: every start or lookup of any conversation first removes ALL expired conversations (idle > 30 min or older than 4 h), and a
+person's surplus conversations are dropped when they start a fourth, so memory is bounded by (people active within 4 hours) x 3
+conversations x 24 messages. There is no background timer: if nobody uses the chat at all, expired entries stay until the next chat
+request or restart (a checked, deliberate simplicity trade-off; entries are small and capped).
+The shared rate limiter now runs after authentication (a limit per signed-in person; checked: one person's flood does not limit
+another); oversized request bodies on the chat endpoint answer 413 before MVC reads them.
+
+**Future requirements (not part of Phase 5.2.5):**
+* Student AI Learning will have its own persistent learning history and progress tracking, separate from this temporary chat store.
+* Student curriculum retrieval must use an explicitly selected or server-validated curriculum edition, not the current
+  "best-ranked edition" rule used by the chat.
+* Real-model educational quality and performance must be verified during Phase 5.2.9 (the chat was verified with a scripted model).
+* Multi-server deployments need a shared conversation store (the in-memory store is correct for one server only).

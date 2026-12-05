@@ -231,6 +231,15 @@ internal static class ChatChecks
         for (var i = 0; i < 4; i++) ids.Add((await Send(chat, w.SchoolManager, null, QGlobal)).ConversationId);
         Verify.That(store.Find(ids[0], w.SchoolManager) is null && ids.Skip(1).All(id => store.Find(id, w.SchoolManager) is not null), "a person keeps at most 3 conversations (the oldest is dropped)");
         Verify.That((await Send(chat, w.Teacher, "no-such-conversation", QGlobal)).ConversationId != "no-such-conversation", "an unknown conversation id is replaced by a new conversation");
+
+        // Memory stays bounded: expired conversations of people who never come back are swept away by anybody else's activity.
+        for (var user = 0; user < 30; user++) await Send(chat, new AiPrincipal(Guid.NewGuid().ToString(), AiRole.Student, w.SchoolA.ToString()), null, QGlobal);
+        var heldBefore = store.Count;
+        Verify.That(heldBefore >= 30, $"{heldBefore} conversations are held while people are active");
+        clock.Advance(TimeSpan.FromMinutes(31));
+        Verify.That(store.Find("anything", w.Teacher) is null && store.Count == 0, "after 31 idle minutes one lookup by anybody sweeps all expired conversations away (0 left, no growth without activity)");
+        var fresh = await Send(chat, w.Student, null, QGlobal);
+        Verify.That(store.Count == 1 && store.Find(fresh.ConversationId, w.Student) is not null, "memory holds only the new conversation afterwards");
     }
 
     // ---- 4. failures, cancellation, duplicates, limits ------------------------------------------------------------------
