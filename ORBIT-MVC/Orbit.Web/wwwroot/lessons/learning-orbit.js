@@ -24,29 +24,28 @@ window.OrbitScene = {
     const baseCamera = new THREE.Vector3(0, 2.6, 10.2),
       focus = new THREE.Vector3();
     camera.position.copy(baseCamera);
-    scene.add(new THREE.HemisphereLight(0xf2f2f2, 0x171717, 2));
-    const key = new THREE.DirectionalLight(0xffffff, 4);
+    scene.add(new THREE.HemisphereLight(0xdce8f1, 0x22232a, 1.25));
+    const key = new THREE.DirectionalLight(0xfff5e5, 2.8);
     key.position.set(-3, 4, 5);
     scene.add(key);
-    const rim = new THREE.PointLight(0x888888, 35);
+    const rim = new THREE.PointLight(0xa8bdd1, 9);
     rim.position.set(3, 0, -2);
     scene.add(rim);
     const metal = new THREE.MeshStandardMaterial({
-      color: 0xbfc1c4,
+      color: 0xc2c8ce,
       metalness: 0.8,
-      roughness: 0.3,
+      roughness: 0.38,
     });
     const gold = new THREE.MeshStandardMaterial({
-      color: 0x85888b,
+      color: 0x858e98,
       metalness: 0.65,
       roughness: 0.45,
     });
     const blue = new THREE.MeshStandardMaterial({
-      color: 0x363a3e,
+      color: 0x18365f,
       metalness: 0.55,
       roughness: 0.28,
       emissive: 0x000000,
-      emissiveIntensity: 0,
     });
     const glow = new THREE.MeshBasicMaterial({ color: 0xd8d8d8 });
     function mesh(g, m, parent = scene, x = 0, y = 0, z = 0) {
@@ -60,29 +59,15 @@ window.OrbitScene = {
     planet.position.set(-0.35, -0.15, 0);
     const globe = mesh(
       new THREE.SphereGeometry(0.98, 48, 32),
-      new THREE.MeshStandardMaterial({ color: 0x777777, metalness: 0.1, roughness: 0.85 }),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.92 }),
       planet,
     );
-    const planetRings = mesh(
-      new THREE.RingGeometry(1.2, 1.65, 96),
-      new THREE.MeshStandardMaterial({
-        color: 0x9b9b9b,
-        metalness: 0.2,
-        roughness: 0.8,
-        transparent: true,
-        opacity: 0.65,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      }),
-      planet,
-    );
-    planetRings.rotation.x = 1.15;
     mesh(
       new THREE.SphereGeometry(1.06, 40, 28),
       new THREE.MeshBasicMaterial({
-        color: 0xaaaaaa,
+        color: 0x8ab1ce,
         transparent: true,
-        opacity: 0.12,
+        opacity: 0.06,
         side: THREE.BackSide,
       }),
       planet,
@@ -92,8 +77,8 @@ window.OrbitScene = {
     orbit.rotation.set(0.32, 0, -0.28);
     scene.add(orbit);
     for (const [r, c] of [
-      [1.9, 0x8a8a8a],
-      [2.15, 0x555555],
+      [1.9, 0x5d91b9],
+      [2.15, 0x4d7291],
     ]) {
       const ring = mesh(
         new THREE.TorusGeometry(r, 0.008, 8, 180),
@@ -124,7 +109,7 @@ window.OrbitScene = {
         for (let y = 0; y < 3; y++)
           mesh(
             new THREE.BoxGeometry(0.11, 0.13, 0.006),
-            new THREE.MeshStandardMaterial({ color: 0x777a7d, metalness: 0.65, roughness: 0.25 }),
+            new THREE.MeshStandardMaterial({ color: 0x31578b, metalness: 0.55, roughness: 0.35 }),
             satellite,
             sign * 0.73 + (x - 2) * 0.135,
             (y - 1) * 0.15,
@@ -165,84 +150,122 @@ window.OrbitScene = {
       0,
       1.7,
     );
-    // Layered planets, procedural surface and nebulae; no remote assets.
-    const surfaceCanvas = document.createElement("canvas");
-    surfaceCanvas.width = 768;
-    surfaceCanvas.height = 384;
-    const surfaceContext = surfaceCanvas.getContext("2d"),
-      pixels = surfaceContext.createImageData(768, 384);
-    for (let y = 0; y < 384; y++)
-      for (let x = 0; x < 768; x++) {
-        const lon = (x / 768) * Math.PI * 2,
-          lat = (y / 384 - 0.5) * Math.PI;
-        const sx = Math.cos(lon) * Math.cos(lat),
-          sy = Math.sin(lat),
-          sz = Math.sin(lon) * Math.cos(lat);
-        const terrain =
-          Math.sin(sx * 9 + Math.sin(sz * 5)) * Math.cos(sy * 7 + sz * 4) +
-          0.45 * Math.sin(sx * 23 + sy * 14) * Math.cos(sz * 17) +
-          0.2 * Math.sin(sx * 47 + sz * 31);
-        const landWeight = THREE.MathUtils.smoothstep(terrain, 0.12, 0.38),
-          cloud =
-            THREE.MathUtils.smoothstep(
-              Math.sin(sx * 20 + sz * 11 + Math.sin(sy * 15)) * Math.cos(sy * 22 + sx * 7),
-              0.58,
-              0.93,
-            ) * 0.35;
-        const band = Math.sin(lat * 14 + terrain * 0.45) * 0.5 + 0.5;
-        const color = new THREE.Color(0x383838)
-          .lerp(new THREE.Color(0x999999), band * 0.7 + landWeight * 0.3)
-          .lerp(new THREE.Color(0xc9c9c9), cloud * 0.45);
-        const i = (y * 768 + x) * 4;
-        pixels.data[i] = color.r * 255;
-        pixels.data[i + 1] = color.g * 255;
-        pixels.data[i + 2] = color.b * 255;
-        pixels.data[i + 3] = 255;
-      }
-    surfaceContext.putImageData(pixels, 0, 0);
-    const surfaceTexture = new THREE.CanvasTexture(surfaceCanvas);
-    surfaceTexture.colorSpace = THREE.SRGBColorSpace;
-    globe.material.map = surfaceTexture;
-    globe.material.color.setHex(0xffffff);
+    // Local textures keep the moving scene interactive without loading remote images.
+    function planetTexture(kind) {
+      const width = 512;
+      const height = width / 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      const pixels = context.createImageData(width, height);
+      const color = new THREE.Color();
+      const colors = {
+        ice: new THREE.Color(0xe5e8df),
+        saturnDark: new THREE.Color(0x8b7457),
+        saturnLight: new THREE.Color(0xe0cb9e),
+        marsDark: new THREE.Color(0x884330),
+        marsLight: new THREE.Color(0xc57b53),
+        neptuneDark: new THREE.Color(0x244c84),
+        neptuneLight: new THREE.Color(0x6194c8),
+        moonDark: new THREE.Color(0x62666a),
+        moonLight: new THREE.Color(0xb5b7b5),
+      };
+      for (let y = 0; y < height; y++)
+        for (let x = 0; x < width; x++) {
+          const lon = (x / width) * Math.PI * 2;
+          const lat = (y / height - 0.5) * Math.PI;
+          const sx = Math.cos(lon) * Math.cos(lat);
+          const sy = Math.sin(lat);
+          const sz = Math.sin(lon) * Math.cos(lat);
+          const terrain =
+            Math.sin(sx * 4.1 + Math.sin(sz * 3.2)) * Math.cos(sy * 4.8 + sz * 1.8) +
+            0.34 * Math.sin(sx * 13 + sy * 9) * Math.cos(sz * 11) +
+            0.13 * Math.sin(sx * 38 + sz * 29);
+          const detail = THREE.MathUtils.clamp(0.5 + terrain * 0.35, 0, 1);
+          if (kind === "saturn") {
+            const band = Math.sin(lat * 24 + terrain * 0.35) * 0.5 + 0.5;
+            color.copy(colors.saturnDark).lerp(colors.saturnLight, band * 0.72 + detail * 0.18);
+          } else if (kind === "mars") {
+            color.copy(colors.marsDark).lerp(colors.marsLight, detail * 0.8 + 0.1);
+            color.lerp(colors.ice, THREE.MathUtils.smoothstep(Math.abs(sy), 0.9, 0.99) * 0.55);
+          } else if (kind === "neptune") {
+            const band = Math.sin(lat * 18 + terrain * 0.2) * 0.5 + 0.5;
+            color.copy(colors.neptuneDark).lerp(colors.neptuneLight, band * 0.55 + detail * 0.25);
+          } else {
+            color.copy(colors.moonDark).lerp(colors.moonLight, detail * 0.7 + 0.1);
+          }
+          color.convertLinearToSRGB();
+          const i = (y * width + x) * 4;
+          pixels.data[i] = color.r * 255;
+          pixels.data[i + 1] = color.g * 255;
+          pixels.data[i + 2] = color.b * 255;
+          pixels.data[i + 3] = 255;
+        }
+      context.putImageData(pixels, 0, 0);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      return texture;
+    }
+    globe.material.map = new THREE.TextureLoader().load("/lessons/assets/earth-atmosphere.jpg");
+    globe.material.map.colorSpace = THREE.SRGBColorSpace;
     globe.material.needsUpdate = true;
     const atmosphereMaterial = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       side: THREE.BackSide,
-      uniforms: { tint: { value: new THREE.Color(0x9a9a9a) } },
+      uniforms: { tint: { value: new THREE.Color(0x7da9ca) } },
       vertexShader:
         "varying vec3 n;varying vec3 eye;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);eye=normalize(-p.xyz);gl_Position=projectionMatrix*p;}",
       fragmentShader:
-        "varying vec3 n;varying vec3 eye;uniform vec3 tint;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(eye))),3.);gl_FragColor=vec4(tint,f*.65);}",
+        "varying vec3 n;varying vec3 eye;uniform vec3 tint;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(eye))),3.);gl_FragColor=vec4(tint,f*.28);}",
     });
     mesh(new THREE.SphereGeometry(1.1, 40, 28), atmosphereMaterial, planet);
     const distantPlanets = [];
-    for (const [r, x, y, z, color] of [
-      [0.54, -2.9, 1.35, -2.1, 0x686868],
-      [0.3, 2.7, 1.45, -3.7, 0xa0a0a0],
-      [0.18, -1.7, -1.65, -1, 0x7b7b7b],
-      [0.38, 2.25, -1.4, -2.8, 0x505050],
+    for (const [r, x, y, z, kind] of [
+      [0.54, -2.9, 1.35, -2.1, "saturn"],
+      [0.3, 2.7, 1.45, -3.7, "mars"],
+      [0.18, -1.7, -1.65, -1, "moon"],
+      [0.38, 2.25, -1.4, -2.8, "neptune"],
     ]) {
       const p = mesh(
         new THREE.SphereGeometry(r, 28, 20),
-        new THREE.MeshStandardMaterial({ color, metalness: 0.15, roughness: 0.65 }),
+        new THREE.MeshStandardMaterial({ map: planetTexture(kind), roughness: 0.9 }),
         scene,
         x,
         y,
         z,
       );
       distantPlanets.push(p);
-      const halo = mesh(new THREE.SphereGeometry(r * 1.07, 24, 16), atmosphereMaterial, p);
     }
-    const distantRing = mesh(
-      new THREE.TorusGeometry(0.79, 0.027, 8, 96),
-      new THREE.MeshBasicMaterial({ color: 0x999999, transparent: true, opacity: 0.4 }),
+    const saturnRings = new THREE.Group();
+    saturnRings.position.copy(distantPlanets[0].position);
+    saturnRings.rotation.set(1.15, 0, -0.25);
+    scene.add(saturnRings);
+    for (const [inner, outer, color] of [
+      [0.64, 0.78, 0xb49c73],
+      [0.82, 0.98, 0xd9c59d],
+    ])
+      mesh(
+        new THREE.RingGeometry(inner, outer, 96),
+        new THREE.MeshStandardMaterial({
+          color,
+          roughness: 0.9,
+          transparent: true,
+          opacity: 0.78,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        }),
+        saturnRings,
+      );
+    const moon = mesh(
+      new THREE.SphereGeometry(0.13, 20, 16),
+      new THREE.MeshStandardMaterial({ map: planetTexture("moon"), roughness: 0.95 }),
       scene,
+      -1.65,
+      0.62,
+      0.8,
     );
-    distantRing.position.copy(distantPlanets[0].position);
-    distantRing.rotation.copy(orbit.rotation);
-    distantRing.rotation.x += Math.PI / 2;
-    const moon = mesh(new THREE.SphereGeometry(0.13, 20, 16), metal, scene, -1.65, 0.62, 0.8);
     const nebulaMaterial = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -252,7 +275,7 @@ window.OrbitScene = {
       fragmentShader: `varying vec2 uvSpace;uniform float time;
     float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
-    void main(){vec2 p=uvSpace*6.+vec2(time*.012,0.);float n=0.;float a=.55;for(int i=0;i<4;i++){n+=a*noise(p);p=p*2.1+1.3;a*=.5;}float edge=pow(max(0.,1.-length((uvSpace-.5)*1.8)),1.5);vec3 color=vec3(.12);gl_FragColor=vec4(color,n*edge*.12);}`,
+    void main(){gl_FragColor=vec4(0.);}`,
     });
     mesh(new THREE.PlaneGeometry(13, 8), nebulaMaterial, scene, 0, 0.3, -5);
     const destination = new THREE.Group();
