@@ -79,6 +79,35 @@ Server-side confirmation pages that already exist stay as the no-JavaScript fall
   <div class="o-menu" role="menu"><a role="menuitem" href="…">Open</a><button role="menuitem" type="button" data-o-open="#x">Edit</button></div></div>
 ```
 
+## Detail dialogs loaded on demand (remote dialogs)
+```html
+<button type="button" data-o-open="#grade-details" data-o-url="/schools/…/grades/{id}/details">Details</button>
+<dialog id="grade-details" class="o-modal" data-o-remote data-o-loading="Loading…" data-o-failed="Could not load the details."></dialog>
+```
+The dialog starts empty. On open, `orbit-ui.js` shows a title and a close button, fetches `data-o-url` and puts the answer inside the dialog. The server returns only the inner markup
+(`.o-modal-h` with an `<h2>`, `.o-modal-b`, `.o-modal-f`) from a partial view that checks the user's permission. A failed or redirected answer shows `data-o-failed`. Dialogs can stack: a button inside one dialog may open another.
+Closing any dialog returns the focus to its opener; Tab and Shift+Tab stay inside the top-most dialog.
+
+## Choice tiles (select several at once)
+```html
+<form method="post" action="…" data-o-async data-o-tiles>
+  <div class="o-seg"><button type="button" data-o-mode="ready" aria-pressed="true">Ready</button><button type="button" data-o-mode="custom" aria-pressed="false">Custom</button></div>
+  <div data-o-mode-panel="ready">
+    <button type="button" data-o-select="all">Select all</button> <button type="button" data-o-select="none">Deselect all</button>
+    <div class="o-tiles"><label class="o-tile"><span class="o-tile-top"><input type="checkbox" name="levels" value="1" /><span class="o-tile-badge">01</span></span><span class="o-tile-name">Grade 1</span><span class="o-tile-note">Added before</span></label>…</div>
+  </div>
+  <div data-o-mode-panel="custom" hidden><input name="customName" data-o-required /></div>
+  <button type="submit" data-o-count-label="Add ({0})" data-o-custom-label="Add">Add (0)</button>
+</form>
+```
+A tile that already exists is rendered `checked disabled data-o-taken` inside `label.o-tile.is-taken` (the `.o-tile-note` tag then shows). The hidden mode panel is disabled, so only one source is posted. The submit button shows the live count and is disabled at zero.
+`select[data-o-taken-from]` with `<option data-taken="A,B">` disables the tiles that the chosen option already has and fills `[data-o-taken-list]`.
+
+## Instant filter and collapsible cards
+`<input type="search" data-o-filter="#list">` narrows `#list` while typing (no Apply button): items carry `data-o-filter-item data-o-filter-text="…"`, optional children `data-o-filter-child data-o-filter-text="…"`,
+and `[data-o-filter-empty hidden]` is the "no match" message. Matching ignores case, Arabic diacritics and alef/yeh/teh-marbuta variants.
+`<button data-o-collapse aria-expanded="true" aria-controls="body-id">` hides or shows `#body-id` (give the body `data-o-collapse-body`).
+
 ## Toast
 `OrbitUI.toast("Message", { tone: "success|danger|warning|info", detail: "optional" })`, `OrbitUI.flash(message)` (shown on the next page load).
 `<div hidden data-o-toast data-tone="success">Message</div>` rendered by the server becomes a toast on load.

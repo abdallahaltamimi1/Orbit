@@ -96,15 +96,22 @@
     if (dialog.hasAttribute("data-o-wizard")) wizardGo(dialog, 1);
     applyBindings(dialog, trigger);
     if (trigger) lastTrigger.set(dialog, trigger);
+    dialog.dataset.oOrder = String(++openCounter);
     dialog.showModal();
     dialog.dispatchEvent(new CustomEvent("orbit:open", { bubbles: true }));
   }
   function close(dialog) {
     if (!dialog?.open) return;
-    dialog.close();
-    const trigger = lastTrigger.get(dialog);
-    if (trigger?.isConnected) trigger.focus();
+    dialog.close();   // the "close" event below returns the focus
   }
+  // Closing a dialog (button, backdrop or the Esc key) puts the focus back where the user was. When the opener sat inside a
+  // closed row menu it is hidden, so the menu's own button gets the focus instead.
+  doc.addEventListener("close", (event) => {
+    const trigger = lastTrigger.get(event.target);
+    if (!trigger?.isConnected) return;
+    const menuButton = trigger.closest(".o-menu")?.parentElement?.querySelector("[data-o-pop-toggle]");
+    (menuButton || trigger).focus();
+  }, true);
 
   doc.addEventListener("click", (event) => {
     const opener = event.target.closest("[data-o-open]");
@@ -115,6 +122,20 @@
     }
     const closer = event.target.closest("[data-o-close]");
     if (closer) { event.preventDefault(); close(closer.closest("dialog")); }
+  });
+  // Focus trap: Tab and Shift+Tab cycle inside the open modal instead of leaving it for the browser chrome.
+  let openCounter = 0;
+  const openOrder = (dialog) => dialog.dataset.oOrder ? Number(dialog.dataset.oOrder) : Number.MAX_SAFE_INTEGER;   // the confirmation box is always on top
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  doc.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab") return;
+    const dialog = [...doc.querySelectorAll("dialog[open]")].sort((a, b) => openOrder(a) - openOrder(b)).pop();   // the top-most modal
+    if (!dialog) return;
+    const items = [...dialog.querySelectorAll(FOCUSABLE)].filter((el) => el.getClientRects().length > 0);
+    if (items.length === 0) { event.preventDefault(); return; }
+    const first = items[0], last = items[items.length - 1];
+    if (event.shiftKey && (doc.activeElement === first || !dialog.contains(doc.activeElement))) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && (doc.activeElement === last || !dialog.contains(doc.activeElement))) { event.preventDefault(); first.focus(); }
   });
   // A press that starts and ends on the backdrop closes the dialog; text selection that drifts outside does not.
   let pressedBackdrop = null;
@@ -138,6 +159,7 @@
     return confirmDialog;
   }
   function confirmAction({ title, message, ok, tone } = {}) {
+    closeAllPopovers();   // the row menu that started the action must not stay open behind the confirmation
     return new Promise((resolve) => {
       const dialog = confirmBox();
       dialog.querySelector("#o-confirm-title").textContent = title || t("confirmTitle", "Are you sure?");
@@ -256,9 +278,11 @@
         return;
       }
       restore();
+      form.dispatchEvent(new CustomEvent("orbit:restore", { bubbles: true }));
       showFormError(form, statusMessage(response.status), await readDetail(response));
     } catch {
       restore();
+      form.dispatchEvent(new CustomEvent("orbit:restore", { bubbles: true }));
       showFormError(form, t("errNet", "The connection failed. Check your network and try again."));
     }
   }
@@ -352,6 +376,157 @@
     const at = items.indexOf(doc.activeElement);
     event.preventDefault();
     items[(at + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+  });
+
+  /* ---------- Remote dialogs: read-only details loaded when the dialog opens ---------- */
+  // <dialog data-o-remote data-o-loading="…" data-o-failed="…"> starts empty. A button with data-o-open="#id" and
+  // data-o-url="/path" opens it; the server answers with the dialog's inner markup (.o-modal-h / .o-modal-b / .o-modal-f).
+  const closeIcon = '<svg class="o-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  let remoteToken = 0;
+  async function loadRemote(dialog, url) {
+    const token = ++remoteToken;
+    dialog.dataset.oToken = String(token);
+    dialog.setAttribute("aria-busy", "true");
+    // A minimal shell (title + close button) keeps the dialog labelled and closable while it loads or fails.
+    const shell = (title, body) => {
+      dialog.innerHTML = `<div class="o-modal-h"><h2 id="${dialog.id}-t"></h2><button class="o-iconbtn" type="button" data-o-close aria-label="${t("close", "Close")}">${closeIcon}</button></div>${body}`;
+      dialog.querySelector("h2").textContent = title;
+    };
+    shell(dialog.dataset.oLoading || "", '<div class="o-modal-b o-remote-wait" role="status"></div>');
+    dialog.querySelector(".o-remote-wait").textContent = dialog.dataset.oLoading || "";
+    try {
+      const response = await fetch(url, { credentials: "same-origin", headers: { "X-Requested-With": "XMLHttpRequest" } });
+      // A redirect means the session ended or access was denied: never paste a login page into a dialog.
+      if (!response.ok || response.redirected) throw new Error(String(response.status));
+      const html = await response.text();
+      if (dialog.dataset.oToken !== String(token) || !dialog.open) return;   // closed or replaced while loading
+      dialog.innerHTML = html;
+      const heading = dialog.querySelector("h2");
+      if (heading) heading.id = `${dialog.id}-t`;
+      dialog.querySelector("[data-o-close]")?.focus();
+    } catch {
+      if (dialog.dataset.oToken !== String(token)) return;
+      shell(dialog.dataset.oFailed || t("err500", "Something went wrong."), "");
+    } finally {
+      if (dialog.dataset.oToken === String(token)) dialog.removeAttribute("aria-busy");
+    }
+  }
+  doc.addEventListener("orbit:open", (event) => {
+    const dialog = event.target;
+    if (dialog instanceof HTMLDialogElement && dialog.hasAttribute("data-o-remote")) {
+      const url = lastTrigger.get(dialog)?.dataset.oUrl;
+      if (url) loadRemote(dialog, url);
+    }
+  });
+
+  /* ---------- Choice tiles: several checkboxes at once, select all, a live counter, ready/custom modes ---------- */
+  // <form data-o-tiles>: .o-tile checkboxes inside [data-o-mode-panel="ready"], an optional one-name panel [data-o-mode-panel="custom"],
+  // buttons [data-o-mode], [data-o-select="all|none"], and a submit button whose data-o-count-label holds "Add ({0})".
+  // A checkbox with data-o-taken is "already there": it stays ticked and disabled. A select[data-o-taken-from] lists the taken
+  // values of each option in data-taken, so the tiles follow the chosen option.
+  const tileBoxes = (form) => [...form.querySelectorAll('[data-o-mode-panel="ready"] .o-tile input[type="checkbox"]')];
+
+  function updateTileCount(form) {
+    const custom = form.dataset.oCurrentMode === "custom";
+    const count = tileBoxes(form).filter((box) => box.checked && !box.disabled).length;
+    const submit = form.querySelector("[data-o-count-label]");
+    if (!submit) return;
+    const label = custom ? submit.dataset.oCustomLabel : fmt(submit.dataset.oCountLabel, count);
+    const icon = submit.oIcon ??= submit.querySelector("svg");   // remembered: the async submit flattens the button text
+    submit.replaceChildren(...(icon ? [icon] : []), doc.createTextNode(label));
+    submit.disabled = !custom && count === 0;
+  }
+  function setTileMode(form, mode) {
+    form.dataset.oCurrentMode = mode;
+    form.querySelectorAll("[data-o-mode]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.oMode === mode)));
+    form.querySelectorAll("[data-o-mode-panel]").forEach((panel) => {
+      const active = panel.dataset.oModePanel === mode;
+      panel.hidden = !active;
+      // A hidden panel must not submit anything or block the form, and "taken" tiles stay disabled in the visible one.
+      panel.querySelectorAll("input, select, textarea").forEach((control) => {
+        control.disabled = !active || control.hasAttribute("data-o-taken");
+        if (control.hasAttribute("data-o-required")) control.required = active;
+      });
+    });
+    updateTileCount(form);
+  }
+  function syncTakenFromGrade(form) {
+    const select = form.querySelector("select[data-o-taken-from]");
+    if (!select) return;
+    const taken = new Set((select.selectedOptions[0]?.dataset.taken || "").split(",").filter(Boolean));
+    for (const box of tileBoxes(form)) {
+      const isTaken = taken.has(box.value);
+      if (isTaken) { box.checked = true; box.setAttribute("data-o-taken", ""); }
+      else if (box.hasAttribute("data-o-taken")) { box.checked = false; box.removeAttribute("data-o-taken"); }
+      box.closest(".o-tile")?.classList.toggle("is-taken", isTaken);
+    }
+    const list = form.querySelector("[data-o-taken-list]");
+    if (list) {
+      list.replaceChildren(...[...taken].sort().map((code) => { const chip = doc.createElement("span"); chip.className = "o-badge"; chip.textContent = code; return chip; }));
+      const empty = form.querySelector("[data-o-taken-empty]");
+      if (empty) empty.hidden = taken.size > 0;
+    }
+    setTileMode(form, form.dataset.oCurrentMode || "ready");
+  }
+  function resetTiles(form) { form.dataset.oCurrentMode = "ready"; syncTakenFromGrade(form); setTileMode(form, "ready"); }
+
+  doc.addEventListener("click", (event) => {
+    const modeButton = event.target.closest("[data-o-mode]");
+    const selector = event.target.closest("[data-o-select]");
+    const form = (modeButton || selector)?.closest("form[data-o-tiles]");
+    if (!form) return;
+    if (modeButton) setTileMode(form, modeButton.dataset.oMode);
+    else {
+      const all = selector.dataset.oSelect === "all";
+      tileBoxes(form).filter((box) => !box.disabled).forEach((box) => { box.checked = all; });
+      updateTileCount(form);
+    }
+  });
+  doc.addEventListener("change", (event) => {
+    const form = event.target.closest?.("form[data-o-tiles]");
+    if (!form) return;
+    if (event.target.matches("select[data-o-taken-from]")) syncTakenFromGrade(form);
+    else if (event.target.matches('.o-tile input[type="checkbox"]')) updateTileCount(form);
+  });
+  doc.addEventListener("orbit:open", (event) => { const form = event.target.querySelector?.("form[data-o-tiles]"); if (form) resetTiles(form); });
+  doc.addEventListener("orbit:restore", (event) => { if (event.target.matches?.("form[data-o-tiles]")) updateTileCount(event.target); });
+
+  /* ---------- Instant filter: type to narrow a list, no Apply button ---------- */
+  // <input data-o-filter="#list">. Items carry data-o-filter-item and data-o-filter-text; optional children carry
+  // data-o-filter-child and their own text. An item shows when it or one of its children matches (only matching children stay).
+  const fold = (text) => (text || "").normalize("NFKD").replace(/[\u064B-\u065F\u0670\u0640\u0300-\u036f]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase().trim();
+  function applyFilter(input) {
+    const list = doc.querySelector(input.dataset.oFilter);
+    if (!list) return;
+    const query = fold(input.value);
+    let visible = 0;
+    list.querySelectorAll("[data-o-filter-item]").forEach((item) => {
+      const children = [...item.querySelectorAll("[data-o-filter-child]")];
+      const selfMatch = !query || fold(item.dataset.oFilterText).includes(query);
+      // When the grade itself matches, keep all its sections; otherwise show just the matching sections.
+      children.forEach((child) => { child.hidden = !!query && !selfMatch && !fold(child.dataset.oFilterText).includes(query); });
+      const show = selfMatch || children.some((child) => !child.hidden);
+      item.hidden = !show;
+      if (show) visible++;
+      if (show && query) setCollapsed(item.querySelector("[data-o-collapse]"), false);
+    });
+    const empty = list.querySelector("[data-o-filter-empty]");
+    if (empty) empty.hidden = !query || visible > 0;
+  }
+  doc.addEventListener("input", (event) => { if (event.target.matches?.("[data-o-filter]")) applyFilter(event.target); });
+  doc.addEventListener("search", (event) => { if (event.target.matches?.("[data-o-filter]")) applyFilter(event.target); });
+
+  /* ---------- Collapsible cards: a button with aria-expanded controls the element in aria-controls ---------- */
+  function setCollapsed(button, collapsed) {
+    if (!button) return;
+    button.setAttribute("aria-expanded", String(!collapsed));
+    const body = doc.getElementById(button.getAttribute("aria-controls"));
+    if (body) body.hidden = collapsed;
+  }
+  doc.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-o-collapse]");
+    if (button) setCollapsed(button, button.getAttribute("aria-expanded") === "true");
   });
 
   /* ---------- Small helpers ---------- */

@@ -1,0 +1,37 @@
+@* Content of the section-students dialog: the students currently placed in one section. *@
+@model Orbit.Web.Areas.School.Models.AcademicYears.SectionStudents
+@using Orbit.Web.Areas.School.Models.AcademicYears
+@{
+    var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var yearRoot = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{Model.Year.Id}";
+}
+<div class="o-modal-h">
+    <span class="o-ico">@OrbitIcons.Svg("users", "lg")</span>
+    <div class="o-grow"><h2><bdi>@L["School.Sections.StudentsTitle", Model.Section.Name]</bdi></h2><p class="o-modal-sub"><bdi>@GradeNames.DisplayName(Model.Grade.Name, arabic)</bdi> · @L["School.Sections.Enrollments", Model.Students.Count]</p></div>
+    <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+</div>
+<div class="o-modal-b" tabindex="0">
+    @if (Model.Students.Count == 0)
+    {
+        <div class="o-state"><span class="o-ico">@OrbitIcons.Svg("users")</span><p>@L["School.Sections.NoStudents"]</p></div>
+    }
+    else
+    {
+        <div class="o-tablewrap">
+            <table class="o-table">
+                <thead><tr><th scope="col">@L["School.Sections.StudentName"]</th><th scope="col">@L["School.Sections.StudentCode"]</th><th scope="col"><span class="o-sr-only">@L["School.Common.MoreActions"]</span></th></tr></thead>
+                <tbody>
+                @foreach (var student in Model.Students)
+                {
+                    <tr>
+                        <td><bdi>@student.FullName</bdi></td>
+                        <td><span class="o-badge o-trunc" dir="ltr" title="@student.StudentCode">@student.StudentCode</span></td>
+                        <td><button class="o-btn ghost sm" type="button" data-o-open="#section-student" data-o-url="@yearRoot/sections/@Model.Section.Id/students/@student.EnrollmentId" aria-label="@L["School.Sections.StudentDetails"] — @student.FullName">@OrbitIcons.Svg("eye", "sm")@L["School.Grades.Details"]</button></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+<div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Close"]</button></div>

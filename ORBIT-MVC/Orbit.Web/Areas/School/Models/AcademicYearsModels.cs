@@ -45,14 +45,8 @@ Orbit.Web.Areas.School.Models.AcademicYears
         public bool Confirmed { get; set; }
     }
 
-    public sealed record GradeRow(Guid Id, string Name, byte[] Version);
-
     public sealed record GradeStatus(Guid Id, string Status);
 
-    public sealed record SectionRow(Guid Id, Guid GradeId, string Name, string GradeName, string Status, byte[] Version);
-
-    public sealed record SectionPage(YearRow Year, IReadOnlyList<GradeRow> Grades, IReadOnlyList<SectionRow> Sections,
-        IReadOnlyDictionary<Guid, int>? EnrollmentCounts, string? Search, Guid? GradeId);
 
     public sealed class IssueStudentInput
     {
@@ -78,9 +72,20 @@ Orbit.Web.Areas.School.Models.AcademicYears
 
     public sealed record NamedOption(Guid Id, string Name);
 
-    public sealed record SubjectRow(Guid Id, string Name, string Status, byte[] Version);
+    public sealed record SubjectRow(Guid Id, string Name, string Status, byte[] Version,
+        Guid? CatalogSubjectId, string? NameAr, string? NameEn, string? Description);
 
-    public sealed record SubjectPage(IReadOnlyList<SubjectRow> Adopted, IReadOnlyList<NamedOption> Available);
+    public sealed record CatalogSubjectRow(Guid Id, string NameAr, string NameEn, bool Adopted);
+
+    public sealed record SubjectPage(IReadOnlyList<SubjectRow> Adopted, IReadOnlyList<CatalogSubjectRow> Catalog,
+        bool CustomFieldsAvailable);
+
+    public sealed class CustomSubjectInput
+    {
+        [Required, StringLength(160)] public string Name { get; set; } = "";
+        [StringLength(160)] public string? TranslatedName { get; set; }
+        [StringLength(250)] public string? Description { get; set; }
+    }
 
     public sealed record TeacherRow(Guid Id, string Name, string Status, byte[] Version, bool PendingFirstLogin);
 

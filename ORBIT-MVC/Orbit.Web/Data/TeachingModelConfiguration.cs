@@ -24,6 +24,9 @@ internal static class TeachingModelConfiguration
             row.HasIndex(x => x.CatalogSubjectId);
             row.Property(x => x.Id).HasDefaultValueSql("NEWSEQUENTIALID()");
             row.Property(x => x.Name).HasMaxLength(160);
+            row.Property(x => x.NameAr).HasMaxLength(160);
+            row.Property(x => x.NameEn).HasMaxLength(160);
+            row.Property(x => x.Description).HasMaxLength(250);
             row.Property(x => x.NormalizedName).HasMaxLength(160);
             row.Property(x => x.Status).HasMaxLength(12).IsUnicode(false).UseCollation("Latin1_General_100_BIN2").HasDefaultValue("Active");
             row.Property(x => x.CreatedAt).HasColumnType("datetime2(3)").HasDefaultValueSql("SYSUTCDATETIME()");

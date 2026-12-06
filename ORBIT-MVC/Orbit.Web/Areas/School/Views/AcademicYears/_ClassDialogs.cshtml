@@ -1,0 +1,10 @@
+@* Empty shells for the read-only detail dialogs. orbit-ui.js fills each one from the URL in the data-o-url of the button that opens it. *@
+@model Orbit.Web.Areas.School.Models.AcademicYears.GradesPage
+@{
+    var loading = L["School.Sections.Loading"].Value;
+    var failed = L["School.Sections.LoadFailed"].Value;
+}
+<dialog id="grade-details" class="o-modal" data-o-remote data-o-loading="@loading" data-o-failed="@failed" aria-labelledby="grade-details-t"></dialog>
+<dialog id="section-details" class="o-modal sm" data-o-remote data-o-loading="@loading" data-o-failed="@failed" aria-labelledby="section-details-t"></dialog>
+<dialog id="section-students" class="o-modal" data-o-remote data-o-loading="@loading" data-o-failed="@failed" aria-labelledby="section-students-t"></dialog>
+<dialog id="section-student" class="o-modal sm" data-o-remote data-o-loading="@loading" data-o-failed="@failed" aria-labelledby="section-student-t"></dialog>

@@ -1,0 +1,40 @@
+/* Subject management uses the shared ORBIT tokens and workspace components. */
+.subjects-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-s-3); }
+.subjects-counts .o-card { min-width: 0; }
+.subjects-toolbar { align-items: end; }
+.subjects-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.subject-card { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ds-s-3); min-width: 0; min-height: 110px; width: 100%; text-align: start; cursor: pointer; }
+.subject-card:hover { border-color: var(--ds-primary); }
+.subject-card:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.subject-card-main { display: flex; flex-direction: column; gap: var(--ds-s-2); min-width: 0; }
+.subject-card-main strong { font-size: var(--ds-fs-lg); overflow-wrap: anywhere; }
+.subjects-muted { color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.subjects-tabs { display: flex; gap: var(--ds-s-2); padding-inline: var(--ds-s-6); border-block-end: 1px solid var(--ds-border); }
+.subjects-tab { padding: var(--ds-s-3) var(--ds-s-2); border: 0; border-block-end: 2px solid transparent; background: transparent; color: var(--ds-muted); font: inherit; font-weight: 600; cursor: pointer; }
+.subjects-tab[aria-selected="true"] { border-block-end-color: var(--ds-primary); color: var(--ds-ink); }
+.subjects-tab:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -2px; }
+.subjects-selection { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ds-s-2); }
+.subjects-selection span { margin-inline-start: auto; color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.subjects-catalog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-2); max-height: min(45vh, 400px); overflow-y: auto; }
+.subjects-choice { display: flex; align-items: flex-start; gap: var(--ds-s-3); padding: var(--ds-s-3); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface); cursor: pointer; }
+.subjects-choice:has(input:checked) { border-color: var(--ds-primary); background: var(--ds-primary-soft); }
+.subjects-choice:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+.subjects-choice input { flex: none; margin-block-start: 3px; accent-color: var(--ds-primary); }
+.subjects-choice span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.subjects-choice strong { overflow-wrap: anywhere; }
+.subjects-choice small { color: var(--ds-muted); }
+#subject-add .o-modal-form, #subject-details .o-modal-form { display: flex; flex-direction: column; min-height: 0; }
+#subject-add [role="tabpanel"] { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden; }
+#subject-add [role="tabpanel"] form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+#subject-add .o-modal-b { min-height: 0; flex: 1; overflow-y: auto; }
+#subject-add .subjects-catalog { max-height: none; overflow: visible; }
+#subject-details .o-modal-b form { display: flex; flex-direction: column; gap: var(--ds-s-3); }
+#subject-add textarea.o-input, #subject-details textarea.o-input { min-height: 96px; resize: vertical; }
+#subject-add [hidden], #subject-details [hidden], #subject-details form[hidden], #subjects-no-match[hidden], .subjects-choice[hidden], .subject-card[hidden] { display: none; }
+@media (max-width: 640px) {
+  .subjects-counts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .subjects-counts .o-card { padding: var(--ds-s-3); }
+  .subjects-counts .o-kpi-v { font-size: var(--ds-fs-xl); }
+  .subjects-catalog { grid-template-columns: minmax(0, 1fr); }
+  .subjects-selection span { flex-basis: 100%; margin-inline-start: 0; }
+}

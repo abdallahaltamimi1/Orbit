@@ -1,145 +1,60 @@
-@model Orbit.Web.Areas.School.Models.AcademicYears.SectionPage
+@model Orbit.Web.Areas.School.Models.AcademicYears.GradesPage
+@using Orbit.Web.Areas.School.Models.AcademicYears
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["School.Sections.Title"].Value;
-    var years = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
-    var yearRoot = $"{years}/{Model.Year.Id}";
+    var yearRoot = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{Model.Year.Id}";
     var editable = Model.Year.Status != "Archived";
     var head = ("sections", Model.Year, L["School.Sections.Title"].Value);
 }
 <partial name="_YearHead" model="head" />
 
+<p class="o-lead">@L["School.Grades.Subtitle"]</p>
+
+<div class="o-statgrid">
+    <div class="o-card o-kpi"><span class="o-ico">@OrbitIcons.Svg("grad", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.Grades.Count</span><span class="o-kpi-l">@L["School.Grades.StatGrades"]</span></span></div>
+    <div class="o-card o-kpi"><span class="o-ico">@OrbitIcons.Svg("layers", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.SectionTotal</span><span class="o-kpi-l">@L["School.Grades.StatSections"]</span></span></div>
+    <div class="o-card o-kpi"><span class="o-ico">@OrbitIcons.Svg("users", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@(Model.CountsAvailable ? Model.StudentTotal.ToString() : "—")</span><span class="o-kpi-l">@L["School.Grades.StatStudents"]</span></span></div>
+</div>
+
+@if (!editable) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Common.ReadOnlyYear"]</span></div> }
+@if (!Model.CountsAvailable) { <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Sections.CountsUnavailable"]</span></div> }
+
 <div class="o-toolbar">
-    <form method="get" action="@yearRoot/sections" class="o-toolbar o-grow" role="search">
-        <div class="o-search"><label class="o-sr-only" for="sec-search">@L["School.Sections.SearchLabel"]</label>@OrbitIcons.Svg("search", "sm")<input id="sec-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="40" placeholder="@L["School.Sections.SearchLabel"]" /></div>
-        <div class="o-field"><label class="o-sr-only" for="sec-grade">@L["School.Sections.Grade"]</label>
-            <select id="sec-grade" name="gradeId" class="o-select" data-o-autosubmit>
-                <option value="">@L["School.Sections.AllGrades"]</option>
-                @foreach (var grade in Model.Grades) { <option value="@grade.Id" selected="@(grade.Id == Model.GradeId)">@grade.Name</option> }
-            </select></div>
-        <button class="o-btn secondary" type="submit">@L["School.Common.Show"]</button>
-    </form>
+    <div class="o-search">
+        <label class="o-sr-only" for="grade-search">@L["School.Grades.SearchLabel"]</label>
+        @OrbitIcons.Svg("search", "sm")
+        <input id="grade-search" class="o-input" type="search" maxlength="40" autocomplete="off" placeholder="@L["School.Grades.SearchPlaceholder"]" data-o-filter="#grade-list" />
+    </div>
     @if (editable)
     {
         <div class="o-end">
-            <button class="o-btn secondary" type="button" data-o-open="#grades-drawer">@L["School.Sections.ManageGrades"]</button>
-            <button class="o-btn" type="button" data-o-open="#sections-create">@OrbitIcons.Svg("plus", "sm")@L["School.Sections.Create"]</button>
+            <button class="o-btn secondary" type="button" data-o-open="#sections-add">@OrbitIcons.Svg("layers", "sm")@L["School.Grades.AddSections"]</button>
+            <button class="o-btn" type="button" data-o-open="#grades-add">@OrbitIcons.Svg("plus", "sm")@L["School.Grades.AddGrades"]</button>
         </div>
     }
 </div>
-@if (!editable) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Common.ReadOnlyYear"]</span></div> }
-@if (Model.EnrollmentCounts is null) { <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Sections.CountsUnavailable"]</span></div> }
 
-@if (Model.Sections.Count == 0)
+@if (Model.Grades.Count == 0)
 {
-    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("layers")</span><h3>@L["School.Sections.Empty"]</h3><p>@L["School.Sections.EmptyText"]</p></div></div>
+    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("grad")</span><h3>@L["School.Grades.EmptyTitle"]</h3><p>@L["School.Grades.EmptyText"]</p>
+        @if (editable) { <button class="o-btn" type="button" data-o-open="#grades-add">@OrbitIcons.Svg("plus", "sm")@L["School.Grades.AddGrades"]</button> }
+    </div></div>
 }
 else
 {
-    <div class="o-gridcards">
-        @foreach (var group in Model.Sections.GroupBy(row => row.GradeId))
+    <div id="grade-list" class="o-stack">
+        @foreach (var grade in Model.Grades)
         {
-            <section class="o-card o-stack" aria-labelledby="grade-@group.Key">
-                <div class="o-card-h"><h2 id="grade-@group.Key"><bdi>@group.First().GradeName</bdi></h2><span class="o-badge">@group.Count()</span></div>
-                <div class="o-struct">
-                    @foreach (var row in group)
-                    {
-                        var archived = row.Status == "Archived";
-                        var version = Convert.ToHexString(row.Version);
-                        var action = $"{yearRoot}/sections/{row.Id}";
-                        <span class="o-secchip@(archived ? " archived" : "")">
-                            <b><bdi>@row.Name</bdi></b>
-                            @if (archived) { <span class="o-badge">@L["School.Common.Archived"]</span> }
-                            else if (Model.EnrollmentCounts is not null) { <span class="o-xs">@L["School.Sections.Enrollments", Model.EnrollmentCounts.GetValueOrDefault(row.Id)]</span> }
-                            @if (editable && !archived)
-                            {
-                                <span class="o-pop">
-                                    <button class="o-iconbtn" type="button" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["School.Common.MoreActions"] — @row.Name">@OrbitIcons.Svg("more", "sm")</button>
-                                    <div class="o-menu" role="menu">
-                                        <button type="button" role="menuitem" data-o-open="#section-rename" data-o-set-sid="@row.Id" data-o-set-sname="@row.Name" data-o-set-sversion="@version">@OrbitIcons.Svg("edit", "sm")@L["School.Sections.Rename"]</button>
-                                        <form method="post" action="@action/maintain" data-o-async data-o-success="@L["School.Sections.ArchivedSection"].Value" data-o-confirm="@L["School.Sections.ArchiveText"].Value" data-o-confirm-title="@L["School.Sections.ArchiveTitle", row.Name].Value" data-o-confirm-ok="@L["School.Common.Archive"].Value">
-                                            @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="archive" value="true" /><input type="hidden" name="confirmed" value="true" />
-                                            <button type="submit" role="menuitem">@OrbitIcons.Svg("file", "sm")@L["School.Sections.Archive"]</button>
-                                        </form>
-                                        <hr />
-                                        <form method="post" action="@action/delete" data-o-async data-o-success="@L["School.Sections.DeletedSection"].Value" data-o-confirm="@L["School.Sections.DeleteText"].Value" data-o-confirm-title="@L["School.Sections.DeleteTitle", row.Name].Value" data-o-confirm-ok="@L["School.Common.Delete"].Value" data-o-confirm-tone="danger">
-                                            @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="confirmed" value="true" />
-                                            <button type="submit" role="menuitem" class="danger">@OrbitIcons.Svg("trash", "sm")@L["School.Sections.Delete"]</button>
-                                        </form>
-                                    </div>
-                                </span>
-                            }
-                        </span>
-                    }
-                </div>
-            </section>
+            <partial name="_GradeCard" model="(grade, Model.Year, editable, Model.CountsAvailable)" />
         }
+        <div class="o-card" data-o-filter-empty hidden><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("search")</span><h3>@L["School.Grades.NoMatch"]</h3><p>@L["School.Grades.NoMatchText"]</p></div></div>
     </div>
 }
 
+<partial name="_ClassDialogs" model="Model" />
 @if (editable)
 {
-    <dialog id="section-rename" class="o-modal sm" aria-labelledby="section-rename-t">
-        <form method="post" data-o-action="@yearRoot/sections/{sid}/maintain" action="@yearRoot/sections" data-o-async data-o-success="@L["School.Sections.SavedSection"].Value">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="version" data-o-field="sversion" />
-            <div class="o-modal-h"><h2 id="section-rename-t">@L["School.Sections.RenameTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
-            <div class="o-modal-b">
-                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
-                <div class="o-field"><label class="o-label" for="section-rename-name">@L["School.Sections.SectionName"]</label><input id="section-rename-name" name="name" class="o-input" maxlength="40" required data-o-field="sname" /></div>
-            </div>
-            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Common.Save"]</button></div>
-        </form>
-    </dialog>
-
-    <dialog id="sections-create" class="o-modal" aria-labelledby="sections-create-t">
-        <form method="post" action="@yearRoot/sections/create" data-o-async data-o-success="@L["School.Sections.CreatedSections"].Value">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="confirmed" value="true" />
-            <div class="o-modal-h"><h2 id="sections-create-t">@L["School.Sections.CreateTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
-            <div class="o-modal-b">
-                <p class="o-modal-msg">@L["School.Sections.CreateText"]</p>
-                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
-                <div class="o-formgrid">
-                    <div class="o-field"><label class="o-label" for="create-grade">@L["School.Sections.ExistingGrade"]</label>
-                        <select id="create-grade" name="gradeId" class="o-select"><option value="">@L["School.Sections.PickGrade"]</option>@foreach (var grade in Model.Grades) { <option value="@grade.Id">@grade.Name</option> }</select></div>
-                    <div class="o-field"><label class="o-label" for="create-level">@L["School.Sections.GradeLevel"]</label><input id="create-level" name="gradeLevel" type="number" min="1" max="12" class="o-input" /></div>
-                </div>
-                <div class="o-field"><label class="o-label" for="create-codes">@L["School.Sections.Codes"]</label><input id="create-codes" name="codes" class="o-input" required dir="ltr" placeholder="A,B,C" /><span class="o-hint">@L["School.Sections.CodesHint"]</span></div>
-            </div>
-            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Sections.CreateOk"]</button></div>
-        </form>
-    </dialog>
-
-    <dialog id="grades-drawer" class="o-drawer" aria-labelledby="grades-drawer-t">
-        <div class="o-modal-h"><h2 id="grades-drawer-t">@L["School.Sections.GradesTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
-        <div class="o-modal-b">
-            <form method="post" action="@yearRoot/sections/grades/save" data-o-async data-o-success="@L["School.Sections.SavedGrade"].Value" class="o-stack">
-                @Html.AntiForgeryToken()
-                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
-                <div class="o-field"><label class="o-label" for="grade-new">@L["School.Sections.AddGrade"]</label>
-                    <div class="o-row"><input id="grade-new" name="name" class="o-input" maxlength="40" required /><button class="o-btn" type="submit">@L["School.Common.Add"]</button></div></div>
-            </form>
-            @if (Model.Grades.Count == 0) { <p class="o-muted o-small">@L["School.Sections.NoGrades"]</p> }
-            <ul class="o-list">
-                @foreach (var grade in Model.Grades)
-                {
-                    var version = Convert.ToHexString(grade.Version);
-                    <li class="o-grade-row">
-                        <form method="post" action="@yearRoot/sections/grades/save" data-o-async data-o-success="@L["School.Sections.SavedGrade"].Value" class="o-row o-grow">
-                            @Html.AntiForgeryToken()<input type="hidden" name="id" value="@grade.Id" /><input type="hidden" name="version" value="@version" />
-                            <label class="o-sr-only" for="grade-@grade.Id">@L["School.Sections.GradeName"]</label>
-                            <input id="grade-@grade.Id" name="name" class="o-input" value="@grade.Name" maxlength="40" required />
-                            <button class="o-btn secondary sm" type="submit">@L["School.Common.Save"]</button>
-                        </form>
-                        <form method="post" action="@yearRoot/sections/grades/@grade.Id/delete" data-o-async data-o-success="@L["School.Sections.DeletedGrade"].Value" data-o-confirm="@L["School.Sections.DeleteGradeText"].Value" data-o-confirm-title="@L["School.Sections.DeleteGradeTitle", grade.Name].Value" data-o-confirm-ok="@L["School.Common.Delete"].Value" data-o-confirm-tone="danger">
-                            @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="confirmed" value="true" />
-                            <button class="o-iconbtn" type="submit" aria-label="@L["School.Sections.DeleteGrade"] — @grade.Name">@OrbitIcons.Svg("trash", "sm")</button>
-                        </form>
-                    </li>
-                }
-            </ul>
-        </div>
-        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Close"]</button></div>
-    </dialog>
+    <partial name="_GradeModals" model="Model" />
+    <partial name="_SectionModals" model="Model" />
 }

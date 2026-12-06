@@ -1,0 +1,35 @@
+@* Content of the student-details dialog opened from a section student list. *@
+@model Orbit.Web.Areas.School.Models.AcademicYears.SectionStudentDetails
+@using Orbit.Web.Areas.School.Models.AcademicYears
+@{
+    var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string StatusLabel(string status) => status switch
+    {
+        "Enrolled" => L["School.Roster.StatusEnrolled"].Value, "Withdrawn" => L["School.Roster.StatusWithdrawn"].Value,
+        "TransferredOut" => L["School.Roster.StatusTransferredOut"].Value, "Completed" => L["School.Roster.StatusCompleted"].Value, _ => status
+    };
+}
+<div class="o-modal-h">
+    <span class="o-avatar" aria-hidden="true">@OrbitIcons.Svg("user", "sm")</span>
+    <div class="o-grow"><h2><bdi>@Model.FullName</bdi></h2><p class="o-modal-sub">@L["School.Sections.StudentDetails"]</p></div>
+    <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+</div>
+<div class="o-modal-b" tabindex="0">
+    <dl class="o-def">
+        <dt>@L["School.Sections.StudentCode"]</dt><dd><span class="o-badge o-trunc" dir="ltr" title="@Model.StudentCode">@Model.StudentCode</span></dd>
+        <dt>@L["School.Sections.Grade"]</dt><dd><bdi>@GradeNames.DisplayName(Model.GradeName, arabic)</bdi></dd>
+        <dt>@L["School.Sections.Placement"]</dt><dd><bdi>@Model.SectionName</bdi></dd>
+    </dl>
+    <h3>@L["School.Roster.EnrollmentHistory"]</h3>
+    @if (Model.Years.Count == 0) { <p class="o-muted o-small">@L["School.Roster.NoHistory"]</p> }
+    else
+    {
+        <ul class="o-list">
+            @foreach (var year in Model.Years)
+            {
+                <li><span class="o-ico">@OrbitIcons.Svg("calendar", "sm")</span><div class="o-grow"><b><bdi>@year.Name</bdi></b><div class="o-xs o-muted o-num" dir="ltr">@year.EnrolledAt.ToString("yyyy-MM-dd")</div></div><span class="o-badge @(year.Status == "Enrolled" ? "success dot" : "")">@StatusLabel(year.Status)</span></li>
+            }
+        </ul>
+    }
+</div>
+<div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Close"]</button></div>

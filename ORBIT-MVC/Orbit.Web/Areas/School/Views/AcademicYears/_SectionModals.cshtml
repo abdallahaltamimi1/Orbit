@@ -1,0 +1,91 @@
+@* Dialogs that change sections: create several at once (or one custom section) for a chosen grade, and rename one section. Model: the page. *@
+@model Orbit.Web.Areas.School.Models.AcademicYears.GradesPage
+@using Orbit.Web.Areas.School.Models.AcademicYears
+@{
+    var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var yearRoot = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{Model.Year.Id}";
+    // The A-Z codes a grade already has (the grade dropdown carries them so the tiles can be disabled without a request).
+    string TakenCodes(GradeCard grade) => string.Join(',', grade.Sections.Select(sectionRow => sectionRow.NormalizedName).Where(code => code.Length == 1 && code[0] is >= 'A' and <= 'Z'));
+}
+<dialog id="sections-add" class="o-modal lg" aria-labelledby="sections-add-t">
+    <form method="post" action="@yearRoot/sections/create" data-o-async data-o-tiles data-o-success="@L["School.Sections.CreatedSections"].Value">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="confirmed" value="true" />
+        <div class="o-modal-h">
+            <span class="o-ico">@OrbitIcons.Svg("layers", "lg")</span>
+            <div class="o-grow"><h2 id="sections-add-t">@L["School.Sections.AddTitle"]</h2><p class="o-modal-sub">@L["School.Grades.YearSubtitle", Model.Year.Name]</p></div>
+            <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+        </div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            @if (Model.Grades.Count == 0)
+            {
+                <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Sections.NoGradesYet"]</span></div>
+            }
+            <div class="o-field">
+                <label class="o-label" for="sections-add-grade">@L["School.Sections.PickGradeLabel"]</label>
+                <select id="sections-add-grade" name="gradeId" class="o-select" required data-o-field="gradeid" data-o-taken-from>
+                    <option value="">@L["School.Sections.PickGrade"]</option>
+                    @foreach (var grade in Model.Grades)
+                    {
+                        <option value="@grade.Id" data-taken="@TakenCodes(grade)">@GradeNames.DisplayName(grade.Name, arabic)</option>
+                    }
+                </select>
+            </div>
+            <div class="o-seg" role="group" aria-label="@L["School.Grades.ModeLabel"]">
+                <button type="button" data-o-mode="ready" aria-pressed="true">@L["School.Sections.ModeReady"]</button>
+                <button type="button" data-o-mode="custom" aria-pressed="false">@L["School.Sections.ModeCustom"]</button>
+            </div>
+            <div class="o-stack" data-o-mode-panel="ready">
+                <div class="o-row between wrap">
+                    <h3>@L["School.Sections.PickSections"]</h3>
+                    <div class="o-row">
+                        <button class="o-btn soft sm" type="button" data-o-select="all">@OrbitIcons.Svg("check", "sm")@L["School.Grades.SelectAll"]</button>
+                        <button class="o-btn ghost sm" type="button" data-o-select="none">@L["School.Grades.DeselectAll"]</button>
+                    </div>
+                </div>
+                <div class="o-tiles compact" role="group" aria-label="@L["School.Sections.PickSections"]">
+                    @for (var letter = 'A'; letter <= 'Z'; letter++)
+                    {
+                        <label class="o-tile">
+                            <span class="o-tile-top"><input type="checkbox" name="codes" value="@letter" /><span class="o-tile-badge" dir="ltr">@letter</span></span>
+                            <span class="o-tile-name">@L["School.Sections.SectionTile", letter.ToString()]</span>
+                            <span class="o-tile-note">@L["School.Grades.AddedBefore"]</span>
+                        </label>
+                    }
+                </div>
+                <div class="o-currentbar">
+                    <b>@L["School.Sections.CurrentSections"]</b>
+                    <span class="o-chipbar" data-o-taken-list></span>
+                    <span class="o-muted o-small" data-o-taken-empty>@L["School.Sections.NoCurrentSections"]</span>
+                </div>
+            </div>
+            <div class="o-field" data-o-mode-panel="custom" hidden>
+                <label class="o-label" for="sections-add-custom">@L["School.Sections.CustomName"]</label>
+                <input id="sections-add-custom" name="customName" class="o-input" maxlength="40" data-o-required placeholder="@L["School.Sections.CustomPlaceholder"]" />
+                <span class="o-hint">@L["School.Sections.CustomHint"]</span>
+            </div>
+        </div>
+        <div class="o-modal-f">
+            <button class="o-btn secondary" type="button" data-o-close>@OrbitIcons.Svg("x", "sm")@S["Ui.Cancel"]</button>
+            <button class="o-btn" type="submit" data-o-count-label="@L["School.Sections.CreateReady"].Value" data-o-custom-label="@L["School.Sections.CreateCustom"].Value">@OrbitIcons.Svg("plus", "sm")@L["School.Sections.CreateReady", 0]</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="section-edit" class="o-modal sm" aria-labelledby="section-edit-t">
+    <form method="post" data-o-action="@yearRoot/sections/{sid}/maintain" action="@yearRoot/sections" data-o-async data-o-success="@L["School.Sections.SavedSection"].Value">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="version" data-o-field="sversion" />
+        <div class="o-modal-h">
+            <span class="o-ico">@OrbitIcons.Svg("edit", "lg")</span>
+            <div class="o-grow"><h2 id="section-edit-t">@L["School.Sections.RenameTitle"]</h2><p class="o-modal-sub">@L["School.Grades.YearSubtitle", Model.Year.Name]</p></div>
+            <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+        </div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <div class="o-field"><label class="o-label" for="section-edit-name">@L["School.Sections.SectionName"]</label><input id="section-edit-name" name="name" class="o-input" maxlength="40" required data-o-field="sname" /></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Common.Save"]</button></div>
+    </form>
+</dialog>

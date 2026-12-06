@@ -1,0 +1,25 @@
+@* Content of the section-details dialog. *@
+@model Orbit.Web.Areas.School.Models.AcademicYears.SectionDetails
+@using Orbit.Web.Areas.School.Models.AcademicYears
+@{
+    var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var sectionRow = Model.Section;
+    var yearRoot = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{Model.Year.Id}";
+}
+<div class="o-modal-h">
+    <span class="o-ico">@OrbitIcons.Svg("layers", "lg")</span>
+    <div class="o-grow"><h2><bdi>@sectionRow.Name</bdi></h2><p class="o-modal-sub">@L["School.Sections.DetailsTitle"]</p></div>
+    <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+</div>
+<div class="o-modal-b" tabindex="0">
+    <dl class="o-def">
+        <dt>@L["School.Sections.Grade"]</dt><dd><bdi>@GradeNames.DisplayName(Model.Grade.Name, arabic)</bdi></dd>
+        <dt>@L["School.Sections.Year"]</dt><dd><bdi>@Model.Year.Name</bdi></dd>
+        <dt>@L["School.Sections.Status"]</dt><dd><span class="o-badge @(sectionRow.Status == "Archived" ? "" : "success dot")">@(sectionRow.Status == "Archived" ? L["School.Common.Archived"] : L["School.Common.Active"])</span></dd>
+        <dt>@L["School.Grades.StatStudents"]</dt><dd class="o-num">@sectionRow.StudentCount</dd>
+    </dl>
+</div>
+<div class="o-modal-f">
+    <button class="o-btn secondary" type="button" data-o-close>@S["Ui.Close"]</button>
+    <button class="o-btn" type="button" data-o-open="#section-students" data-o-url="@yearRoot/sections/@sectionRow.Id/students">@OrbitIcons.Svg("users", "sm")@L["School.Sections.ViewStudents"]</button>
+</div>

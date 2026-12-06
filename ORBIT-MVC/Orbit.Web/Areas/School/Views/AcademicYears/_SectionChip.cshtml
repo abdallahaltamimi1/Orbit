@@ -1,0 +1,43 @@
+@* One section chip: opens the section details; the menu holds students, rename, archive and delete. Model: (section, year, editable, counts available). *@
+@model (Orbit.Web.Areas.School.Models.AcademicYears.SectionCard Section, Orbit.Web.Areas.School.Models.AcademicYears.YearRow Year, bool Editable, bool CountsAvailable)
+@{
+    var sectionRow = Model.Section;
+    var archived = sectionRow.Status == "Archived";
+    var yearRoot = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{Model.Year.Id}";
+    var action = $"{yearRoot}/sections/{sectionRow.Id}";
+    var version = Convert.ToHexString(sectionRow.Version);
+}
+<span class="o-secchip@(archived ? " archived" : "")" data-o-filter-child data-o-filter-text="@sectionRow.Name">
+    <button class="o-secchip-main" type="button" data-o-open="#section-details" data-o-url="@action/details" aria-label="@L["School.Sections.DetailsTitle"] — @sectionRow.Name">
+        <b><bdi>@sectionRow.Name</bdi></b>
+        @if (archived) { <span class="o-badge">@L["School.Common.Archived"]</span> }
+        else if (Model.CountsAvailable) { <span class="o-xs o-muted o-num">@L["School.Sections.Enrollments", sectionRow.StudentCount]</span> }
+    </button>
+    <span class="o-pop">
+        <button class="o-iconbtn" type="button" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["School.Common.MoreActions"] — @sectionRow.Name">@OrbitIcons.Svg("more", "sm")</button>
+        <div class="o-menu" role="menu">
+            <button type="button" role="menuitem" data-o-open="#section-details" data-o-url="@action/details">@OrbitIcons.Svg("eye", "sm")@L["School.Grades.Details"]</button>
+            <button type="button" role="menuitem" data-o-open="#section-students" data-o-url="@action/students">@OrbitIcons.Svg("users", "sm")@L["School.Sections.ViewStudents"]</button>
+            @if (Model.Editable && !archived)
+            {
+                <button type="button" role="menuitem" data-o-open="#section-edit" data-o-set-sid="@sectionRow.Id" data-o-set-sname="@sectionRow.Name" data-o-set-sversion="@version">@OrbitIcons.Svg("edit", "sm")@L["School.Sections.Rename"]</button>
+                <form method="post" action="@action/maintain" data-o-async data-o-success="@L["School.Sections.ArchivedSection"].Value" data-o-confirm="@L["School.Sections.ArchiveText"].Value" data-o-confirm-title="@L["School.Sections.ArchiveTitle", sectionRow.Name]" data-o-confirm-ok="@L["School.Common.Archive"].Value">
+                    @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="archive" value="true" /><input type="hidden" name="confirmed" value="true" />
+                    <button type="submit" role="menuitem">@OrbitIcons.Svg("file", "sm")@L["School.Sections.Archive"]</button>
+                </form>
+                <hr />
+                @if (sectionRow.CanDelete)
+                {
+                    <form method="post" action="@action/delete" data-o-async data-o-success="@L["School.Sections.DeletedSection"].Value" data-o-confirm="@L["School.Sections.DeleteText"].Value" data-o-confirm-title="@L["School.Sections.DeleteTitle", sectionRow.Name]" data-o-confirm-ok="@L["School.Common.Delete"].Value" data-o-confirm-tone="danger">
+                        @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="confirmed" value="true" />
+                        <button type="submit" role="menuitem" class="danger">@OrbitIcons.Svg("trash", "sm")@L["School.Sections.Delete"]</button>
+                    </form>
+                }
+                else
+                {
+                    <button type="button" role="menuitem" class="danger" disabled title="@L["School.Sections.DeleteBlocked"]">@OrbitIcons.Svg("trash", "sm")@L["School.Sections.Delete"]</button>
+                }
+            }
+        </div>
+    </span>
+</span>

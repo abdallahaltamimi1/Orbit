@@ -14,39 +14,172 @@ public sealed partial class AcademicYearsController
     public async Task<IActionResult> Subjects(Guid schoolId, CancellationToken ct)
     {
         if (!await Allowed(schoolId, ct)) return Forbid();
-        var adopted = await db.Database.SqlQuery<SubjectRow>($"""
-            SELECT Id, Name, Status, Version FROM dbo.SchoolSubjects
-            WHERE SchoolId = {schoolId} ORDER BY CreatedAt DESC, Id DESC
+        var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        var customFieldsAvailable = await CustomSubjectFieldsAvailable(ct);
+        var adopted = customFieldsAvailable
+            ? await db.Database.SqlQuery<SubjectRow>($"""
+                SELECT s.Id, s.Status, s.Version, s.CatalogSubjectId, s.Description,
+                    COALESCE(c.NameAr, s.NameAr) AS NameAr,
+                    COALESCE(c.NameEn, s.NameEn) AS NameEn,
+                    CASE WHEN {arabic} = 1 THEN COALESCE(c.NameAr, s.NameAr, s.Name)
+                         ELSE COALESCE(c.NameEn, s.NameEn, s.Name) END AS Name
+                FROM dbo.SchoolSubjects s LEFT JOIN dbo.SubjectCatalog c ON c.Id = s.CatalogSubjectId
+                WHERE s.SchoolId = {schoolId} ORDER BY s.CreatedAt DESC, s.Id DESC
+                """).ToListAsync(ct)
+            : await db.Database.SqlQuery<SubjectRow>($"""
+                SELECT s.Id, s.Status, s.Version, s.CatalogSubjectId,
+                    CAST(NULL AS nvarchar(250)) AS Description,
+                    c.NameAr, c.NameEn,
+                    CASE WHEN {arabic} = 1 THEN COALESCE(c.NameAr, s.Name)
+                         ELSE COALESCE(c.NameEn, s.Name) END AS Name
+                FROM dbo.SchoolSubjects s LEFT JOIN dbo.SubjectCatalog c ON c.Id = s.CatalogSubjectId
+                WHERE s.SchoolId = {schoolId} ORDER BY s.CreatedAt DESC, s.Id DESC
+                """).ToListAsync(ct);
+        var catalog = await db.Database.SqlQuery<CatalogSubjectRow>($"""
+            SELECT c.Id, COALESCE(c.NameAr, c.NameEn) AS NameAr, c.NameEn,
+                CAST(CASE WHEN EXISTS (SELECT 1 FROM dbo.SchoolSubjects s
+                    WHERE s.SchoolId = {schoolId} AND s.CatalogSubjectId = c.Id)
+                    THEN 1 ELSE 0 END AS bit) AS Adopted
+            FROM dbo.SubjectCatalog c WHERE c.IsActive = 1 ORDER BY c.NameEn, c.Id
             """).ToListAsync(ct);
-        var available = await db.Database.SqlQuery<NamedOption>($"""
-            SELECT c.Id, COALESCE(c.NameAr,c.NameEn) AS Name FROM dbo.SubjectCatalog c
-            WHERE c.IsActive = 1 AND NOT EXISTS (
-                SELECT 1 FROM dbo.SchoolSubjects s WHERE s.SchoolId = {schoolId} AND s.CatalogSubjectId = c.Id)
-            ORDER BY Name, c.Id
-            """).ToListAsync(ct);
-        return View(new SubjectPage(adopted, available));
+        return View(new SubjectPage(adopted, catalog, customFieldsAvailable));
     }
 
     [HttpPost("/schools/{schoolId:guid}/subjects/adopt")]
-    public async Task<IActionResult> AdoptSubject(Guid schoolId, Guid catalogId, CancellationToken ct)
+    public async Task<IActionResult> AdoptSubject(Guid schoolId, Guid[]? catalogIds, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
-        var name = await db.Database.SqlQuery<string>($"""
-            SELECT COALESCE(NameAr,NameEn) AS [Value] FROM dbo.SubjectCatalog WHERE Id = {catalogId} AND IsActive = 1
-            """).SingleOrDefaultAsync(ct);
-        if (name is null) return BadRequest("المادة غير متاحة في الدليل.");
-        var normalized = name.Normalize(NormalizationForm.FormKC).Trim().ToLowerInvariant();
-        if (normalized.Length is < 1 or > 160) return BadRequest("اسم المادة في الدليل غير صالح.");
-        var created = await db.Database.ExecuteSqlInterpolatedAsync($"""
-            INSERT dbo.SchoolSubjects (SchoolId,CatalogSubjectId,Name,NormalizedName)
-            SELECT {schoolId},{catalogId},{name},{normalized}
-            WHERE NOT EXISTS (SELECT 1 FROM dbo.SchoolSubjects WHERE SchoolId = {schoolId}
-              AND (CatalogSubjectId = {catalogId} OR NormalizedName = {normalized}))
-            """, ct);
-        if (created != 1) return Conflict("المادة معتمدة مسبقًا أو اسمها مستخدم.");
+        if (catalogIds is null || catalogIds.Length is < 1 or > 50 || catalogIds.Contains(Guid.Empty) ||
+            catalogIds.Distinct().Count() != catalogIds.Length)
+            return BadRequest("اختر مادة واحدة أو أكثر من الدليل.");
+        var catalog = await db.Set<Orbit.Web.Data.SubjectCatalogEntry>().AsNoTracking()
+            .Where(row => catalogIds.Contains(row.Id) && row.IsActive).ToListAsync(ct);
+        if (catalog.Count != catalogIds.Length) return BadRequest("إحدى المواد غير متاحة في الدليل.");
+        var existing = await db.Database.SqlQuery<SubjectIdentityRow>($"""
+            SELECT CatalogSubjectId, NormalizedName FROM dbo.SchoolSubjects WHERE SchoolId = {schoolId}
+            """).ToListAsync(ct);
+        var customNames = await CustomSubjectFieldsAvailable(ct)
+            ? await db.Set<Orbit.Web.Data.SchoolSubject>().AsNoTracking()
+                .Where(row => row.SchoolId == schoolId && row.CatalogSubjectId == null)
+                .Select(row => new { row.Name, row.NameAr, row.NameEn }).ToListAsync(ct)
+            : [];
+        var newNames = new HashSet<string>();
+        foreach (var subject in catalog)
+        {
+            var name = subject.NameAr ?? subject.NameEn;
+            var normalized = NormalizeSubjectName(name);
+            var aliases = new[] { subject.NameAr, subject.NameEn }.Where(value => !string.IsNullOrWhiteSpace(value))
+                .Select(value => NormalizeSubjectName(value!)).ToHashSet();
+            if (normalized.Length is < 1 or > 160 || existing.Any(row =>
+                    row.CatalogSubjectId == subject.Id || row.NormalizedName == normalized) ||
+                !newNames.Add(normalized) || customNames.Any(row =>
+                    new[] { row.Name, row.NameAr, row.NameEn }.Where(value => !string.IsNullOrWhiteSpace(value))
+                    .Any(value => aliases.Contains(NormalizeSubjectName(value!)))))
+                return Conflict("مادة معتمدة مسبقًا أو اسم مستخدم في المدرسة.");
+        }
+        foreach (var subject in catalog)
+        {
+            var name = subject.NameAr ?? subject.NameEn;
+            var normalized = NormalizeSubjectName(name);
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                INSERT dbo.SchoolSubjects (SchoolId, CatalogSubjectId, Name, NormalizedName)
+                VALUES ({schoolId}, {subject.Id}, {name}, {normalized})
+                """, ct);
+        }
         await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(Subjects), new { schoolId });
+    }
+
+    [HttpPost("/schools/{schoolId:guid}/subjects/custom")]
+    public async Task<IActionResult> CreateCustomSubject(Guid schoolId, CustomSubjectInput input, CancellationToken ct)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
+        if (!await CustomSubjectFieldsAvailable(ct)) return Conflict("تتطلب المادة المخصصة تحديث قاعدة البيانات المعتمد.");
+        var name = input.Name?.Trim() ?? "";
+        var translated = input.TranslatedName?.Trim();
+        var description = input.Description?.Trim();
+        if (!ModelState.IsValid || name.Length is < 1 or > 160 ||
+            NormalizeSubjectName(name).Length > 160 ||
+            translated?.Length > 160 || description?.Length > 250)
+            return BadRequest("راجع اسم المادة ووصفها.");
+        if (await SubjectNameExists(schoolId, null, name, translated, ct))
+            return Conflict("اسم المادة مستخدم بالفعل في المدرسة.");
+        var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        db.Add(new Orbit.Web.Data.SchoolSubject
+        {
+            SchoolId = schoolId, Name = name, NormalizedName = NormalizeSubjectName(name),
+            NameAr = arabic ? name : translated, NameEn = arabic ? translated : name,
+            Description = description
+        });
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return RedirectToAction(nameof(Subjects), new { schoolId });
+    }
+
+    [HttpPost("/schools/{schoolId:guid}/subjects/{subjectId:guid}/edit")]
+    public async Task<IActionResult> EditCustomSubject(Guid schoolId, Guid subjectId, string version,
+        CustomSubjectInput input, CancellationToken ct)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
+        if (!await CustomSubjectFieldsAvailable(ct)) return Conflict("تتطلب المادة المخصصة تحديث قاعدة البيانات المعتمد.");
+        var subject = await db.Set<Orbit.Web.Data.SchoolSubject>()
+            .SingleOrDefaultAsync(row => row.SchoolId == schoolId && row.Id == subjectId, ct);
+        if (subject is null) return NotFound();
+        if (subject.CatalogSubjectId is not null) return Forbid();
+        if (!ValidVersion(version) || Convert.ToHexString(subject.Version) != version)
+            return Conflict("تغيرت المادة. أعد تحميل الصفحة.");
+        var name = input.Name?.Trim() ?? "";
+        var translated = input.TranslatedName?.Trim();
+        var description = input.Description?.Trim();
+        if (!ModelState.IsValid || name.Length is < 1 or > 160 ||
+            NormalizeSubjectName(name).Length > 160 ||
+            translated?.Length > 160 || description?.Length > 250)
+            return BadRequest("راجع اسم المادة ووصفها.");
+        if (await SubjectNameExists(schoolId, subjectId, name, translated, ct))
+            return Conflict("اسم المادة مستخدم بالفعل في المدرسة.");
+        var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        subject.Name = name;
+        subject.NormalizedName = NormalizeSubjectName(name);
+        subject.NameAr = arabic ? name : translated;
+        subject.NameEn = arabic ? translated : name;
+        subject.Description = description;
+        subject.UpdatedAt = DateTime.UtcNow;
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateConcurrencyException) { return Conflict("تغيرت المادة. أعد تحميل الصفحة."); }
+        await transaction.CommitAsync(ct);
+        return RedirectToAction(nameof(Subjects), new { schoolId });
+    }
+
+    private async Task<bool> CustomSubjectFieldsAvailable(CancellationToken ct) =>
+        await db.Database.SqlQuery<int>($"""
+            SELECT CASE WHEN COL_LENGTH('dbo.SchoolSubjects', 'NameAr') IS NOT NULL
+                AND COL_LENGTH('dbo.SchoolSubjects', 'NameEn') IS NOT NULL
+                AND COL_LENGTH('dbo.SchoolSubjects', 'Description') IS NOT NULL
+                THEN 1 ELSE 0 END AS [Value]
+            """).SingleAsync(ct) == 1;
+
+    private static string NormalizeSubjectName(string name) =>
+        name.Normalize(NormalizationForm.FormKC).Trim().ToLowerInvariant();
+
+    private async Task<bool> SubjectNameExists(Guid schoolId, Guid? exceptId, string name,
+        string? translated, CancellationToken ct)
+    {
+        var existing = await db.Set<Orbit.Web.Data.SchoolSubject>().AsNoTracking()
+            .Where(row => row.SchoolId == schoolId && row.Id != exceptId)
+            .Select(row => new { row.Name, row.NameAr, row.NameEn }).ToListAsync(ct);
+        var requested = new[] { name, translated }.Where(value => !string.IsNullOrWhiteSpace(value))
+            .Select(value => NormalizeSubjectName(value!)).ToHashSet();
+        if (existing.Any(row => new[] { row.Name, row.NameAr, row.NameEn }
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Any(value => requested.Contains(NormalizeSubjectName(value!))))) return true;
+        var catalog = await db.Set<Orbit.Web.Data.SubjectCatalogEntry>().AsNoTracking()
+            .Where(row => row.IsActive).Select(row => new { row.NameAr, row.NameEn }).ToListAsync(ct);
+        return catalog.Any(row => new[] { row.NameAr, row.NameEn }
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .Any(value => requested.Contains(NormalizeSubjectName(value!))));
     }
 
     [HttpPost("/schools/{schoolId:guid}/subjects/{subjectId:guid}/status")]
@@ -55,7 +188,7 @@ public sealed partial class AcademicYearsController
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
         if (!ModelState.IsValid || !confirmed || !ValidVersion(version)) return BadRequest("أكّد تغيير حالة المادة وأعد تحميل الصفحة عند الحاجة.");
-        var subject = await db.Database.SqlQuery<SubjectRow>($"""
+        var subject = await db.Database.SqlQuery<SubjectStatusRow>($"""
             SELECT Id, Name, Status, Version FROM dbo.SchoolSubjects WHERE SchoolId = {schoolId} AND Id = {subjectId}
             """).SingleOrDefaultAsync(ct);
         if (subject is null) return NotFound();
@@ -75,6 +208,9 @@ public sealed partial class AcademicYearsController
         await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(Subjects), new { schoolId });
     }
+
+    private sealed record SubjectStatusRow(Guid Id, string Name, string Status, byte[] Version);
+    private sealed record SubjectIdentityRow(Guid? CatalogSubjectId, string NormalizedName);
 
     [HttpGet("{yearId:guid}/teachers")]
     public async Task<IActionResult> Teachers(Guid schoolId, Guid yearId, string? search, CancellationToken ct)

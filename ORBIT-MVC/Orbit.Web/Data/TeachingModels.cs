@@ -6,6 +6,9 @@ public sealed class SchoolSubject
     public Guid SchoolId { get; set; }
     public Guid? CatalogSubjectId { get; set; }
     public string Name { get; set; } = "";
+    public string? NameAr { get; set; }
+    public string? NameEn { get; set; }
+    public string? Description { get; set; }
     public string NormalizedName { get; set; } = "";
     public string Status { get; set; } = "Active";
     public DateTime CreatedAt { get; set; }

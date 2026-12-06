@@ -266,7 +266,38 @@
   <data name="School.Teacher.AssignmentSaved" xml:space="preserve"><value>The assignment was saved.</value></data>
   <data name="School.Teacher.Back" xml:space="preserve"><value>Teachers</value></data>
   <data name="School.Subjects.Title" xml:space="preserve"><value>Approved subjects</value></data>
-  <data name="School.Subjects.Subtitle" xml:space="preserve"><value>The subjects the school teaches, taken from the subject catalog.</value></data>
+  <data name="School.Subjects.Subtitle" xml:space="preserve"><value>Manage the subjects taught by your school.</value></data>
+  <data name="School.Subjects.AddMany" xml:space="preserve"><value>Add subjects</value></data>
+  <data name="School.Subjects.Counts" xml:space="preserve"><value>Subject counts</value></data>
+  <data name="School.Subjects.Total" xml:space="preserve"><value>Total subjects</value></data>
+  <data name="School.Subjects.Search" xml:space="preserve"><value>Search subjects</value></data>
+  <data name="School.Subjects.SearchHint" xml:space="preserve"><value>Search by subject name</value></data>
+  <data name="School.Subjects.Filter" xml:space="preserve"><value>Filter subjects</value></data>
+  <data name="School.Subjects.FilterAll" xml:space="preserve"><value>All subjects</value></data>
+  <data name="School.Subjects.Predefined" xml:space="preserve"><value>Predefined</value></data>
+  <data name="School.Subjects.Custom" xml:space="preserve"><value>School-specific</value></data>
+  <data name="School.Subjects.NoMatch" xml:space="preserve"><value>No subjects match your search.</value></data>
+  <data name="School.Subjects.PredefinedTab" xml:space="preserve"><value>Predefined subjects</value></data>
+  <data name="School.Subjects.CustomTab" xml:space="preserve"><value>Custom subject</value></data>
+  <data name="School.Subjects.CatalogSearch" xml:space="preserve"><value>Search the catalog</value></data>
+  <data name="School.Subjects.SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="School.Subjects.DeselectAll" xml:space="preserve"><value>Deselect all</value></data>
+  <data name="School.Subjects.SelectedLabel" xml:space="preserve"><value>selected</value></data>
+  <data name="School.Subjects.AlreadyAdopted" xml:space="preserve"><value>Already adopted</value></data>
+  <data name="School.Subjects.AddSelected" xml:space="preserve"><value>Add selected subjects</value></data>
+  <data name="School.Subjects.CustomCreated" xml:space="preserve"><value>Custom subject created.</value></data>
+  <data name="School.Subjects.MigrationPending" xml:space="preserve"><value>Custom subjects will be available after the approved database update.</value></data>
+  <data name="School.Subjects.Name" xml:space="preserve"><value>Subject name</value></data>
+  <data name="School.Subjects.Translated" xml:space="preserve"><value>Translated name (optional)</value></data>
+  <data name="School.Subjects.Description" xml:space="preserve"><value>Description (optional)</value></data>
+  <data name="School.Subjects.CreateCustom" xml:space="preserve"><value>Create subject</value></data>
+  <data name="School.Subjects.Type" xml:space="preserve"><value>Type</value></data>
+  <data name="School.Subjects.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="School.Subjects.Edit" xml:space="preserve"><value>Edit school subject</value></data>
+  <data name="School.Subjects.Updated" xml:space="preserve"><value>Subject updated.</value></data>
+  <data name="School.Subjects.Save" xml:space="preserve"><value>Save changes</value></data>
+  <data name="School.Subjects.ChangeStatusText" xml:space="preserve"><value>This changes whether the subject can be used for new teaching assignments. Existing relationships remain intact.</value></data>
+  <data name="School.Subjects.ChangeStatusTitle" xml:space="preserve"><value>Change subject status?</value></data>
   <data name="School.Subjects.Adopt" xml:space="preserve"><value>Adopt a subject</value></data>
   <data name="School.Subjects.AdoptTitle" xml:space="preserve"><value>Adopt a subject from the catalog</value></data>
   <data name="School.Subjects.CatalogSubject" xml:space="preserve"><value>Catalog subject</value></data>
@@ -601,4 +632,71 @@
   <data name="School.Roster.InviteInvalid" xml:space="preserve"><value>Check the email, section, and confirmation.</value></data>
   <data name="School.Roster.InviteUnavailable" xml:space="preserve"><value>This student invitation is unavailable or no longer eligible.</value></data>
   <data name="School.Roster.InviteChanged" xml:space="preserve"><value>The invitation changed. Reload the page.</value></data>
+  <data name="School.Grades.Subtitle" xml:space="preserve"><value>Manage the school's grades and sections and organise its academic structure.</value></data>
+  <data name="School.Grades.StatGrades" xml:space="preserve"><value>Grades</value></data>
+  <data name="School.Grades.StatSections" xml:space="preserve"><value>Sections</value></data>
+  <data name="School.Grades.StatStudents" xml:space="preserve"><value>Students</value></data>
+  <data name="School.Grades.SearchLabel" xml:space="preserve"><value>Search for a grade or section</value></data>
+  <data name="School.Grades.SearchPlaceholder" xml:space="preserve"><value>Search for a grade or section…</value></data>
+  <data name="School.Grades.AddGrades" xml:space="preserve"><value>Add grades</value></data>
+  <data name="School.Grades.AddSections" xml:space="preserve"><value>Add sections</value></data>
+  <data name="School.Grades.Toggle" xml:space="preserve"><value>Show or hide the grade's sections</value></data>
+  <data name="School.Grades.NoSections" xml:space="preserve"><value>This grade has no sections yet.</value></data>
+  <data name="School.Grades.AddSection" xml:space="preserve"><value>Add section</value></data>
+  <data name="School.Grades.Details" xml:space="preserve"><value>Details</value></data>
+  <data name="School.Grades.Edit" xml:space="preserve"><value>Edit grade</value></data>
+  <data name="School.Grades.EditTitle" xml:space="preserve"><value>Edit grade</value></data>
+  <data name="School.Grades.EditBlocked" xml:space="preserve"><value>This grade is used in another academic year, so its name cannot be edited.</value></data>
+  <data name="School.Grades.DeleteBlocked" xml:space="preserve"><value>A grade that has sections cannot be deleted. Remove its sections first.</value></data>
+  <data name="School.Grades.EmptyTitle" xml:space="preserve"><value>No grades yet</value></data>
+  <data name="School.Grades.EmptyText" xml:space="preserve"><value>Add the school's grades from the ready list, then create their sections.</value></data>
+  <data name="School.Grades.NoMatch" xml:space="preserve"><value>No matching results</value></data>
+  <data name="School.Grades.NoMatchText" xml:space="preserve"><value>Try a different search word.</value></data>
+  <data name="School.Grades.YearSubtitle" xml:space="preserve"><value>Academic year {0}</value></data>
+  <data name="School.Grades.AddTitle" xml:space="preserve"><value>Add grades</value></data>
+  <data name="School.Grades.ModeLabel" xml:space="preserve"><value>How to add</value></data>
+  <data name="School.Grades.ModeReady" xml:space="preserve"><value>Choose from ready grades</value></data>
+  <data name="School.Grades.ModeCustom" xml:space="preserve"><value>Add a grade with a custom name</value></data>
+  <data name="School.Grades.PickGrades" xml:space="preserve"><value>Choose the grades you need</value></data>
+  <data name="School.Grades.SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="School.Grades.DeselectAll" xml:space="preserve"><value>Deselect all</value></data>
+  <data name="School.Grades.AddedBefore" xml:space="preserve"><value>Added before</value></data>
+  <data name="School.Grades.AddReady" xml:space="preserve"><value>Add grades ({0})</value></data>
+  <data name="School.Grades.AddCustom" xml:space="preserve"><value>Add grade</value></data>
+  <data name="School.Grades.CustomName" xml:space="preserve"><value>Custom grade name</value></data>
+  <data name="School.Grades.CustomPlaceholder" xml:space="preserve"><value>Example: Kindergarten 1</value></data>
+  <data name="School.Grades.CustomHint" xml:space="preserve"><value>If the name matches a standard grade (such as Grade 3 or الصف الثالث) it is treated as that grade and is never duplicated.</value></data>
+  <data name="School.Grades.CreatedGrades" xml:space="preserve"><value>The grades were added.</value></data>
+  <data name="School.Grades.DetailsTitle" xml:space="preserve"><value>Grade details</value></data>
+  <data name="School.Grades.Level" xml:space="preserve"><value>Level</value></data>
+  <data name="School.Grades.LevelNumber" xml:space="preserve"><value>Grade number {0}</value></data>
+  <data name="School.Grades.LevelCustom" xml:space="preserve"><value>Custom grade</value></data>
+  <data name="School.Grades.SectionsHeading" xml:space="preserve"><value>Sections of this grade</value></data>
+  <data name="School.Sections.AddTitle" xml:space="preserve"><value>Create sections</value></data>
+  <data name="School.Sections.PickGradeLabel" xml:space="preserve"><value>Choose the grade</value></data>
+  <data name="School.Sections.ModeReady" xml:space="preserve"><value>Ready sections</value></data>
+  <data name="School.Sections.ModeCustom" xml:space="preserve"><value>Custom section</value></data>
+  <data name="School.Sections.PickSections" xml:space="preserve"><value>Choose the sections you need</value></data>
+  <data name="School.Sections.SectionTile" xml:space="preserve"><value>Section {0}</value></data>
+  <data name="School.Sections.CurrentSections" xml:space="preserve"><value>Current sections of this grade</value></data>
+  <data name="School.Sections.NoCurrentSections" xml:space="preserve"><value>This grade has no sections yet.</value></data>
+  <data name="School.Sections.CreateReady" xml:space="preserve"><value>Create sections ({0})</value></data>
+  <data name="School.Sections.CreateCustom" xml:space="preserve"><value>Create section</value></data>
+  <data name="School.Sections.CustomName" xml:space="preserve"><value>Custom section name</value></data>
+  <data name="School.Sections.CustomPlaceholder" xml:space="preserve"><value>Example: Advanced</value></data>
+  <data name="School.Sections.CustomHint" xml:space="preserve"><value>A section name cannot repeat inside the same grade. The Arabic letters أ ب ج match A B C.</value></data>
+  <data name="School.Sections.NoGradesYet" xml:space="preserve"><value>Add grades first so you can create sections.</value></data>
+  <data name="School.Sections.DetailsTitle" xml:space="preserve"><value>Section details</value></data>
+  <data name="School.Sections.ViewStudents" xml:space="preserve"><value>View students</value></data>
+  <data name="School.Sections.StudentsTitle" xml:space="preserve"><value>Students of section {0}</value></data>
+  <data name="School.Sections.NoStudents" xml:space="preserve"><value>There are no students in this section right now.</value></data>
+  <data name="School.Sections.StudentName" xml:space="preserve"><value>Student</value></data>
+  <data name="School.Sections.StudentCode" xml:space="preserve"><value>Code</value></data>
+  <data name="School.Sections.DeleteBlocked" xml:space="preserve"><value>This section is linked to students, timetables or teaching, so it cannot be deleted. You can archive it.</value></data>
+  <data name="School.Sections.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="School.Sections.Year" xml:space="preserve"><value>Academic year</value></data>
+  <data name="School.Sections.Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="School.Sections.LoadFailed" xml:space="preserve"><value>The details could not be loaded. Close this window and try again.</value></data>
+  <data name="School.Sections.StudentDetails" xml:space="preserve"><value>Student details</value></data>
+  <data name="School.Sections.Placement" xml:space="preserve"><value>Current placement</value></data>
 </root>

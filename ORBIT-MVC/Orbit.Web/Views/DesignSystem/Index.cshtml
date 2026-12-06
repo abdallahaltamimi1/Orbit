@@ -30,7 +30,7 @@
 
 <nav class="ds-nav" aria-label="Sections">
     <a href="#tokens">Tokens</a><a href="#layout">Layout</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#tables">Tables</a>
-    <a href="#feedback">Feedback</a><a href="#overlays">Overlays</a><a href="#states">States</a><a href="#assistant">AI assistant</a><a href="#rules">Rules</a>
+    <a href="#feedback">Feedback</a><a href="#overlays">Overlays</a><a href="#tiles">Tiles</a><a href="#states">States</a><a href="#assistant">AI assistant</a><a href="#rules">Rules</a>
 </nav>
 
 <section id="tokens" class="ds-section">
@@ -149,6 +149,20 @@
         </div>
         <code class="ds-code">&lt;button class="o-btn" data-o-open="#id"&gt;Open&lt;/button&gt;  &lt;dialog id="id" class="o-modal"&gt;...&lt;/dialog&gt;   (class "o-drawer" for a side panel, "o-modal lg" + data-o-wizard for steps)
 &lt;form data-o-confirm="Message" data-o-confirm-tone="danger"&gt;...  (see docs/ORBIT-UI.md for every option)</code>
+    </div>
+</section>
+
+<section id="tiles" class="ds-section">
+    <h2>Choice tiles, instant filter and collapsible cards</h2>
+    <p class="o-lead">Selection first: pick several ready-made items at once instead of typing. Used for adding grades and sections; items that already exist stay visible but disabled.</p>
+    <div class="o-card o-stack-lg">
+        <div class="o-tiles">
+            <label class="o-tile"><span class="o-tile-top"><input type="checkbox" /><span class="o-tile-badge">01</span></span><span class="o-tile-name">Grade 1</span></label>
+            <label class="o-tile"><span class="o-tile-top"><input type="checkbox" checked /><span class="o-tile-badge">02</span></span><span class="o-tile-name">Grade 2</span></label>
+            <label class="o-tile is-taken"><span class="o-tile-top"><input type="checkbox" checked disabled data-o-taken /><span class="o-tile-badge">03</span></span><span class="o-tile-name">Grade 3</span><span class="o-tile-note">Added before</span></label>
+        </div>
+        <div class="o-row wrap"><span class="o-secchip"><button class="o-secchip-main" type="button"><b>A</b><span class="o-xs">Students: 24</span></button></span><button class="o-secchip add" type="button">@OrbitIcons.Svg("plus", "sm")Add section</button></div>
+        <code class="ds-code">&lt;form data-o-tiles&gt; ... &lt;label class="o-tile"&gt;&lt;input type="checkbox"&gt; ...&lt;/label&gt;   &lt;input data-o-filter="#list"&gt;   &lt;button data-o-collapse aria-expanded="true" aria-controls="id"&gt;   (docs/ORBIT-UI.md)</code>
     </div>
 </section>
 

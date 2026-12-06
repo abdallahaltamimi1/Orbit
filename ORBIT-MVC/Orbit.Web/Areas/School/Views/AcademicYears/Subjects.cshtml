@@ -3,52 +3,103 @@
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["School.Subjects.Title"].Value;
     var root = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/subjects";
+    var activeCount = Model.Adopted.Count(x => x.Status == "Active");
+    var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
 }
+@section Head { <link rel="stylesheet" href="/school/subjects.css" /> }
 <div class="o-pagehead o-canvas-text">
     <div><h1>@L["School.Subjects.Title"]</h1><p class="o-lead">@L["School.Subjects.Subtitle"]</p></div>
-    @if (Model.Available.Count > 0) { <button class="o-btn" type="button" data-o-open="#subject-adopt">@OrbitIcons.Svg("plus", "sm")@L["School.Subjects.Adopt"]</button> }
+    <button class="o-btn" type="button" data-o-open="#subject-add">@OrbitIcons.Svg("plus", "sm")@L["School.Subjects.AddMany"]</button>
 </div>
-@if (Model.Available.Count == 0) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Subjects.NoneAvailable"]</span></div> }
-
+<div class="subjects-counts" aria-label="@L["School.Subjects.Counts"]">
+    <div class="o-card o-kpi"><div class="o-kpi-body"><span class="o-kpi-v">@Model.Adopted.Count</span><span class="o-kpi-l">@L["School.Subjects.Total"]</span></div></div>
+    <div class="o-card o-kpi"><div class="o-kpi-body"><span class="o-kpi-v">@activeCount</span><span class="o-kpi-l">@L["School.Common.Active"]</span></div></div>
+    <div class="o-card o-kpi"><div class="o-kpi-body"><span class="o-kpi-v">@(Model.Adopted.Count - activeCount)</span><span class="o-kpi-l">@L["School.Common.Archived"]</span></div></div>
+</div>
+<div class="o-toolbar subjects-toolbar">
+    <div class="o-field o-search"><label class="o-label" for="subject-search">@L["School.Subjects.Search"]</label><input id="subject-search" class="o-input" type="search" autocomplete="off" placeholder="@L["School.Subjects.SearchHint"]" /></div>
+    <div class="o-field"><label class="o-label" for="subject-filter">@L["School.Subjects.Filter"]</label><select id="subject-filter" class="o-select">
+        <option value="all">@L["School.Subjects.FilterAll"]</option><option value="predefined">@L["School.Subjects.Predefined"]</option><option value="custom">@L["School.Subjects.Custom"]</option><option value="active">@L["School.Common.Active"]</option><option value="archived">@L["School.Common.Archived"]</option>
+    </select></div>
+</div>
 @if (Model.Adopted.Count == 0)
 {
-    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("book")</span><h3>@L["School.Subjects.Empty"]</h3><p>@L["School.Subjects.EmptyText"]</p></div></div>
+    <div class="o-card"><div class="o-state"><h2>@L["School.Subjects.Empty"]</h2><p>@L["School.Subjects.EmptyText"]</p></div></div>
 }
 else
 {
-    <div class="o-gridcards">
-        @foreach (var subject in Model.Adopted)
-        {
-            var active = subject.Status == "Active";
-            <article class="o-card o-stack">
-                <div class="o-card-h"><span class="o-row"><span class="o-ico">@OrbitIcons.Svg("book")</span><h2><bdi>@subject.Name</bdi></h2></span><span class="o-badge @(active ? "success dot" : "")">@(active ? L["School.Common.Active"] : L["School.Common.Archived"])</span></div>
-                <form method="post" action="@root/@subject.Id/status" data-o-async data-o-success="@L["School.Subjects.StatusChanged"].Value"
-                      data-o-confirm="@(active ? L["School.Subjects.ArchiveText"].Value : L["School.Subjects.ReactivateText"].Value)"
-                      data-o-confirm-title="@(active ? L["School.Subjects.ArchiveTitle", subject.Name].Value : L["School.Subjects.ReactivateTitle", subject.Name].Value)"
-                      data-o-confirm-ok="@(active ? L["School.Subjects.ArchiveOk"].Value : L["School.Subjects.ReactivateOk"].Value)">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="version" value="@Convert.ToHexString(subject.Version)" />
-                    <input type="hidden" name="archive" value="@(active ? "true" : "false")" />
-                    <input type="hidden" name="confirmed" value="true" />
-                    <button class="o-btn secondary sm" type="submit">@(active ? L["School.Subjects.ArchiveOk"] : L["School.Subjects.ReactivateOk"])</button>
-                </form>
-            </article>
-        }
+    <div class="o-gridcards subjects-grid" id="subjects-grid">
+    @foreach (var subject in Model.Adopted)
+    {
+        var active = subject.Status == "Active";
+        var predefined = subject.CatalogSubjectId.HasValue;
+        var translated = arabic ? subject.NameEn : subject.NameAr;
+        <button class="o-card subject-card" type="button" data-o-open="#subject-details"
+                data-subject-name="@subject.Name" data-subject-type="@(predefined ? "predefined" : "custom")" data-subject-status="@(active ? "active" : "archived")"
+                data-o-set-id="@subject.Id" data-o-set-name="@subject.Name" data-o-set-translated="@translated"
+                data-o-set-description="@subject.Description" data-o-set-version="@Convert.ToHexString(subject.Version)"
+                data-o-set-type="@(predefined ? L["School.Subjects.Predefined"].Value : L["School.Subjects.Custom"].Value)"
+                data-o-set-status="@(active ? L["School.Common.Active"].Value : L["School.Common.Archived"].Value)"
+                data-o-set-archive="@active.ToString().ToLowerInvariant()"
+                data-o-set-action-label="@(active ? L["School.Subjects.ArchiveOk"].Value : L["School.Subjects.ReactivateOk"].Value)">
+            <span class="subject-card-main"><strong><bdi>@subject.Name</bdi></strong><span class="subjects-muted">@(predefined ? L["School.Subjects.Predefined"] : L["School.Subjects.Custom"])</span></span>
+            <span class="o-badge @(active ? "success dot" : "")">@(active ? L["School.Common.Active"] : L["School.Common.Archived"])</span>
+        </button>
+    }
     </div>
+    <p id="subjects-no-match" class="subjects-muted" hidden>@L["School.Subjects.NoMatch"]</p>
 }
-
-@if (Model.Available.Count > 0)
-{
-    <dialog id="subject-adopt" class="o-modal sm" aria-labelledby="subject-adopt-t">
-        <form method="post" action="@root/adopt" data-o-async data-o-success="@L["School.Subjects.Adopted"].Value">
-            @Html.AntiForgeryToken()
-            <div class="o-modal-h"><h2 id="subject-adopt-t">@L["School.Subjects.AdoptTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
-            <div class="o-modal-b">
-                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
-                <div class="o-field"><label class="o-label" for="adopt-subject">@L["School.Subjects.CatalogSubject"]</label>
-                    <select id="adopt-subject" name="catalogId" class="o-select" required><option value="">@L["School.Subjects.Pick"]</option>@foreach (var subject in Model.Available) { <option value="@subject.Id">@subject.Name</option> }</select></div>
+<dialog id="subject-add" class="o-modal lg" aria-labelledby="subject-add-title"><div class="o-modal-form">
+    <div class="o-modal-h"><h2 id="subject-add-title">@L["School.Subjects.AddMany"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+    <div class="subjects-tabs" role="tablist" aria-label="@L["School.Subjects.AddMany"]">
+        <button id="subject-catalog-tab" class="subjects-tab" type="button" role="tab" aria-selected="true" aria-controls="subject-catalog-panel">@L["School.Subjects.PredefinedTab"]</button>
+        <button id="subject-custom-tab" class="subjects-tab" type="button" role="tab" aria-selected="false" aria-controls="subject-custom-panel" tabindex="-1">@L["School.Subjects.CustomTab"]</button>
+    </div>
+    <section id="subject-catalog-panel" role="tabpanel" aria-labelledby="subject-catalog-tab"><form method="post" action="@root/adopt" data-o-async data-o-success="@L["School.Subjects.Adopted"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-b">
+            <label class="o-label" for="catalog-search">@L["School.Subjects.CatalogSearch"]</label><input id="catalog-search" class="o-input" type="search" autocomplete="off" placeholder="@L["School.Subjects.SearchHint"]" />
+            <div class="subjects-selection"><button class="o-btn secondary sm" id="catalog-select-all" type="button">@L["School.Subjects.SelectAll"]</button><button class="o-btn secondary sm" id="catalog-clear" type="button">@L["School.Subjects.DeselectAll"]</button><span id="catalog-selected" aria-live="polite" data-label="@L["School.Subjects.SelectedLabel"]">0 @L["School.Subjects.SelectedLabel"]</span></div>
+            <div class="subjects-catalog" id="subjects-catalog">
+                @foreach (var item in Model.Catalog)
+                {
+                    var name = arabic ? item.NameAr : item.NameEn;
+                    <label class="subjects-choice" data-search="@item.NameAr @item.NameEn"><input type="checkbox" name="catalogIds" value="@item.Id" disabled="@item.Adopted" /><span><strong>@name</strong><small>@(item.Adopted ? L["School.Subjects.AlreadyAdopted"] : L["School.Subjects.Predefined"])</small></span></label>
+                }
             </div>
-            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Subjects.AdoptOk"]</button></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" id="catalog-save" type="submit" disabled>@L["School.Subjects.AddSelected"]</button></div>
+    </form></section>
+    <section id="subject-custom-panel" role="tabpanel" aria-labelledby="subject-custom-tab" hidden><form method="post" action="@root/custom" data-o-async data-o-success="@L["School.Subjects.CustomCreated"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-b">
+            @if (!Model.CustomFieldsAvailable) { <div class="o-alert info">@L["School.Subjects.MigrationPending"]</div> }
+            <div class="o-field"><label class="o-label" for="custom-name">@L["School.Subjects.Name"] *</label><input id="custom-name" class="o-input" name="Name" maxlength="160" required autocomplete="off" /></div>
+            <div class="o-field"><label class="o-label" for="custom-translated">@L["School.Subjects.Translated"]</label><input id="custom-translated" class="o-input" name="TranslatedName" maxlength="160" autocomplete="off" /></div>
+            <div class="o-field"><label class="o-label" for="custom-description">@L["School.Subjects.Description"]</label><textarea id="custom-description" class="o-input" name="Description" maxlength="250" rows="3"></textarea></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit" disabled="@(!Model.CustomFieldsAvailable)">@L["School.Subjects.CreateCustom"]</button></div>
+    </form></section>
+</div></dialog>
+<dialog id="subject-details" class="o-modal" aria-labelledby="subject-details-title"><div class="o-modal-form">
+    <div class="o-modal-h"><h2 id="subject-details-title" data-o-bind="name"></h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+    <div class="o-modal-b">
+        <dl class="o-def"><dt>@L["School.Subjects.Type"]</dt><dd data-o-bind="type"></dd><dt>@L["School.Subjects.Status"]</dt><dd data-o-bind="status"></dd><dt>@L["School.Subjects.Description"]</dt><dd data-o-bind="description"></dd></dl>
+        <button id="subject-edit-toggle" class="o-btn secondary sm" type="button" hidden>@L["School.Subjects.Edit"]</button>
+        <form id="subject-edit-form" method="post" data-o-action="@(root + "/{id}/edit")" data-o-async data-o-success="@L["School.Subjects.Updated"].Value" hidden>
+            @Html.AntiForgeryToken()<input type="hidden" name="version" data-o-field="version" />
+            <div class="o-field"><label class="o-label" for="edit-name">@L["School.Subjects.Name"] *</label><input id="edit-name" class="o-input" name="Name" maxlength="160" data-o-field="name" required /></div>
+            <div class="o-field"><label class="o-label" for="edit-translated">@L["School.Subjects.Translated"]</label><input id="edit-translated" class="o-input" name="TranslatedName" maxlength="160" data-o-field="translated" /></div>
+            <div class="o-field"><label class="o-label" for="edit-description">@L["School.Subjects.Description"]</label><textarea id="edit-description" class="o-input" name="Description" maxlength="250" rows="3" data-o-field="description"></textarea></div>
+            <button class="o-btn" type="submit">@L["School.Subjects.Save"]</button>
         </form>
-    </dialog>
-}
+    </div>
+    <form id="subject-status-form" method="post" data-o-action="@(root + "/{id}/status")" data-o-async data-o-success="@L["School.Subjects.StatusChanged"].Value"
+          data-o-confirm="@L["School.Subjects.ChangeStatusText"].Value" data-o-confirm-title="@L["School.Subjects.ChangeStatusTitle"].Value" data-o-confirm-ok="@S["Ui.Confirm"].Value">
+        @Html.AntiForgeryToken()<input type="hidden" name="version" data-o-field="version" /><input type="hidden" name="archive" data-o-field="archive" /><input type="hidden" name="confirmed" value="true" />
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit"><span data-o-bind="action-label"></span></button></div>
+    </form>
+</div></dialog>
+@section Scripts { <script src="/school/subjects.js" defer></script> }
