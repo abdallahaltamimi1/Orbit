@@ -24,31 +24,31 @@ window.OrbitScene = {
     const baseCamera = new THREE.Vector3(0, 2.6, 10.2),
       focus = new THREE.Vector3();
     camera.position.copy(baseCamera);
-    scene.add(new THREE.HemisphereLight(0xb9dfff, 0x142b4a, 2));
-    const key = new THREE.DirectionalLight(0xc1eaff, 4);
+    scene.add(new THREE.HemisphereLight(0xf2f2f2, 0x171717, 2));
+    const key = new THREE.DirectionalLight(0xffffff, 4);
     key.position.set(-3, 4, 5);
     scene.add(key);
-    const rim = new THREE.PointLight(0x3b82f6, 35);
+    const rim = new THREE.PointLight(0x888888, 35);
     rim.position.set(3, 0, -2);
     scene.add(rim);
     const metal = new THREE.MeshStandardMaterial({
-      color: 0xbcc7dc,
+      color: 0xbfc1c4,
       metalness: 0.8,
       roughness: 0.3,
     });
     const gold = new THREE.MeshStandardMaterial({
-      color: 0xc7d7e5,
+      color: 0x85888b,
       metalness: 0.65,
       roughness: 0.45,
     });
     const blue = new THREE.MeshStandardMaterial({
-      color: 0x093773,
+      color: 0x363a3e,
       metalness: 0.55,
       roughness: 0.28,
-      emissive: 0x092a63,
-      emissiveIntensity: 0.3,
+      emissive: 0x000000,
+      emissiveIntensity: 0,
     });
-    const glow = new THREE.MeshBasicMaterial({ color: 0x69dcff });
+    const glow = new THREE.MeshBasicMaterial({ color: 0xd8d8d8 });
     function mesh(g, m, parent = scene, x = 0, y = 0, z = 0) {
       const o = new THREE.Mesh(g, m);
       o.position.set(x, y, z);
@@ -60,13 +60,27 @@ window.OrbitScene = {
     planet.position.set(-0.35, -0.15, 0);
     const globe = mesh(
       new THREE.SphereGeometry(0.98, 48, 32),
-      new THREE.MeshStandardMaterial({ color: 0x142b4a, metalness: 0.3, roughness: 0.6 }),
+      new THREE.MeshStandardMaterial({ color: 0x777777, metalness: 0.1, roughness: 0.85 }),
       planet,
     );
+    const planetRings = mesh(
+      new THREE.RingGeometry(1.2, 1.65, 96),
+      new THREE.MeshStandardMaterial({
+        color: 0x9b9b9b,
+        metalness: 0.2,
+        roughness: 0.8,
+        transparent: true,
+        opacity: 0.65,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+      planet,
+    );
+    planetRings.rotation.x = 1.15;
     mesh(
       new THREE.SphereGeometry(1.06, 40, 28),
       new THREE.MeshBasicMaterial({
-        color: 0x7397ff,
+        color: 0xaaaaaa,
         transparent: true,
         opacity: 0.12,
         side: THREE.BackSide,
@@ -78,8 +92,8 @@ window.OrbitScene = {
     orbit.rotation.set(0.32, 0, -0.28);
     scene.add(orbit);
     for (const [r, c] of [
-      [1.9, 0x22c7a9],
-      [2.15, 0x71caff],
+      [1.9, 0x8a8a8a],
+      [2.15, 0x555555],
     ]) {
       const ring = mesh(
         new THREE.TorusGeometry(r, 0.008, 8, 180),
@@ -110,7 +124,7 @@ window.OrbitScene = {
         for (let y = 0; y < 3; y++)
           mesh(
             new THREE.BoxGeometry(0.11, 0.13, 0.006),
-            new THREE.MeshStandardMaterial({ color: 0x285694, metalness: 0.65, roughness: 0.25 }),
+            new THREE.MeshStandardMaterial({ color: 0x777a7d, metalness: 0.65, roughness: 0.25 }),
             satellite,
             sign * 0.73 + (x - 2) * 0.135,
             (y - 1) * 0.15,
@@ -131,7 +145,7 @@ window.OrbitScene = {
     const beam = mesh(
       new THREE.ConeGeometry(0.48, 1.7, 32, 1, true),
       new THREE.MeshBasicMaterial({
-        color: 0x65d7ff,
+        color: 0xb0b0b0,
         transparent: true,
         opacity: 0,
         depthWrite: false,
@@ -145,7 +159,7 @@ window.OrbitScene = {
     beam.rotation.x = -Math.PI / 2;
     const pulses = mesh(
       new THREE.TorusGeometry(0.43, 0.015, 6, 48),
-      new THREE.MeshBasicMaterial({ color: 0x7ddcff, transparent: true, opacity: 0 }),
+      new THREE.MeshBasicMaterial({ color: 0xb0b0b0, transparent: true, opacity: 0 }),
       satellite,
       0,
       0,
@@ -175,9 +189,10 @@ window.OrbitScene = {
               0.58,
               0.93,
             ) * 0.35;
-        const color = new THREE.Color(0x172f75)
-          .lerp(new THREE.Color(0x0f9d91), landWeight)
-          .lerp(new THREE.Color(0xb3d7ff), cloud);
+        const band = Math.sin(lat * 14 + terrain * 0.45) * 0.5 + 0.5;
+        const color = new THREE.Color(0x383838)
+          .lerp(new THREE.Color(0x999999), band * 0.7 + landWeight * 0.3)
+          .lerp(new THREE.Color(0xc9c9c9), cloud * 0.45);
         const i = (y * 768 + x) * 4;
         pixels.data[i] = color.r * 255;
         pixels.data[i + 1] = color.g * 255;
@@ -194,7 +209,7 @@ window.OrbitScene = {
       transparent: true,
       depthWrite: false,
       side: THREE.BackSide,
-      uniforms: { tint: { value: new THREE.Color(0x659cff) } },
+      uniforms: { tint: { value: new THREE.Color(0x9a9a9a) } },
       vertexShader:
         "varying vec3 n;varying vec3 eye;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);eye=normalize(-p.xyz);gl_Position=projectionMatrix*p;}",
       fragmentShader:
@@ -203,10 +218,10 @@ window.OrbitScene = {
     mesh(new THREE.SphereGeometry(1.1, 40, 28), atmosphereMaterial, planet);
     const distantPlanets = [];
     for (const [r, x, y, z, color] of [
-      [0.54, -2.9, 1.35, -2.1, 0x047857],
-      [0.3, 2.7, 1.45, -3.7, 0x3b8fc2],
-      [0.18, -1.7, -1.65, -1, 0x34d399],
-      [0.38, 2.25, -1.4, -2.8, 0x4456ab],
+      [0.54, -2.9, 1.35, -2.1, 0x686868],
+      [0.3, 2.7, 1.45, -3.7, 0xa0a0a0],
+      [0.18, -1.7, -1.65, -1, 0x7b7b7b],
+      [0.38, 2.25, -1.4, -2.8, 0x505050],
     ]) {
       const p = mesh(
         new THREE.SphereGeometry(r, 28, 20),
@@ -221,7 +236,7 @@ window.OrbitScene = {
     }
     const distantRing = mesh(
       new THREE.TorusGeometry(0.79, 0.027, 8, 96),
-      new THREE.MeshBasicMaterial({ color: 0xa29aff, transparent: true, opacity: 0.4 }),
+      new THREE.MeshBasicMaterial({ color: 0x999999, transparent: true, opacity: 0.4 }),
       scene,
     );
     distantRing.position.copy(distantPlanets[0].position);
@@ -237,7 +252,7 @@ window.OrbitScene = {
       fragmentShader: `varying vec2 uvSpace;uniform float time;
     float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
-    void main(){vec2 p=uvSpace*6.+vec2(time*.012,0.);float n=0.;float a=.55;for(int i=0;i<4;i++){n+=a*noise(p);p=p*2.1+1.3;a*=.5;}float edge=pow(max(0.,1.-length((uvSpace-.5)*1.8)),1.5);vec3 color=mix(vec3(.17,.22,.6),vec3(.43,.22,.68),n);gl_FragColor=vec4(color,n*edge*.36);}`,
+    void main(){vec2 p=uvSpace*6.+vec2(time*.012,0.);float n=0.;float a=.55;for(int i=0;i<4;i++){n+=a*noise(p);p=p*2.1+1.3;a*=.5;}float edge=pow(max(0.,1.-length((uvSpace-.5)*1.8)),1.5);vec3 color=vec3(.12);gl_FragColor=vec4(color,n*edge*.12);}`,
     });
     mesh(new THREE.PlaneGeometry(13, 8), nebulaMaterial, scene, 0, 0.3, -5);
     const destination = new THREE.Group();
@@ -245,16 +260,16 @@ window.OrbitScene = {
     scene.add(destination);
     const destinationCore = mesh(
       new THREE.SphereGeometry(0.08, 18, 12),
-      new THREE.MeshBasicMaterial({ color: 0xa9efff }),
+      new THREE.MeshBasicMaterial({ color: 0xd0d0d0 }),
       destination,
     );
     const destinationRing = mesh(
       new THREE.TorusGeometry(0.27, 0.016, 8, 60),
-      new THREE.MeshBasicMaterial({ color: 0x77caff, transparent: true, opacity: 0 }),
+      new THREE.MeshBasicMaterial({ color: 0x999999, transparent: true, opacity: 0 }),
       destination,
     );
     destinationRing.rotation.y = 0.3;
-    const sensorLight = new THREE.PointLight(0x69dcff, 0, 2);
+    const sensorLight = new THREE.PointLight(0xb0b0b0, 0, 2);
     sensorLight.position.set(0, 0, 0.5);
     satellite.add(sensorLight);
 
@@ -275,7 +290,7 @@ window.OrbitScene = {
     starsGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
     const stars = new THREE.Points(
       starsGeometry,
-      new THREE.PointsMaterial({ color: 0x9cbcff, size: 0.018, transparent: true, opacity: 0.7 }),
+      new THREE.PointsMaterial({ color: 0xffffff, size: 0.018, transparent: true, opacity: 0.7 }),
     );
     scene.add(stars);
     const trailPositions = new Float32Array(36 * 3),
@@ -284,7 +299,7 @@ window.OrbitScene = {
     const trail = new THREE.Points(
       trailGeometry,
       new THREE.PointsMaterial({
-        color: 0x85d5ff,
+        color: 0xb5b5b5,
         size: 0.045,
         transparent: true,
         opacity: 0,
@@ -354,7 +369,7 @@ window.OrbitScene = {
         scan * (calm ? 0.12 : 0.1 + 0.12 * Math.max(0, Math.sin(elapsed * 5)));
       pulses.material.opacity = scan * 0.6;
       pulses.scale.setScalar(calm ? 1 : 0.7 + (elapsed % 1.2) * 0.6);
-      sensor.material.color.setHex(state === "Error" || state === "Empty" ? 0x34d399 : 0x69dcff);
+      sensor.material.color.setHex(state === "Error" || state === "Empty" ? 0x909090 : 0xd8d8d8);
       sensorLight.intensity = scan * 2 + launch * 1.2;
       destinationRing.material.opacity = launch * 0.85;
       destinationCore.scale.setScalar(0.4 + launch * 1.6);

@@ -145,10 +145,7 @@ const topics = {
   },
 };
 const params = new URLSearchParams(location.search);
-const studentSchoolOnly = O.user.role === "student" && location.pathname.includes("/lessons/"),
-  supportedLevels = studentSchoolOnly
-    ? ["primary", "secondary"]
-    : ["primary", "secondary", "university"],
+const supportedLevels = ["primary", "secondary"],
   profileLevel = O.user.role === "student" ? OrbitAuth.profile().level : "";
 const selectedLevel = supportedLevels.includes(params.get("level"))
   ? params.get("level")
@@ -269,8 +266,32 @@ function bindAI() {
 }
 function catalog() {
   O.shell(
-    t("Find a lesson to explore", "دَوّر على درس حاب تفهمه"),
-    `<div class="catalog-top"><span>${t("A LITTLE CURIOSITY. A NEW POSSIBILITY.", "فضول صغير. احتمال جديد.")}</span><button id="catalog-language" class="btn soft">${t("العربية", "English")}</button></div><section class="learning-hero"><div class="learning-hero-copy"><h2>${t("Discover your <em>next lesson</em>", "اكتشف <em>درسك</em> القادم")}</h2><p>${t("Choose a topic and explore knowledge your way.", "اختر موضوعًا، واستكشف المعرفة بطريقتك.")}</p><section class="card"><form id="learning-start"><label>${t("Choose your topic", "شو حاب تتعلم؟")}<input name="topic" required maxlength="200" placeholder="${t("Forces, energy, waves…", "القوى، الطاقة، الموجات…")}"></label><label>${t("Subject", "المادة")}<select name="subject"><option value="physics">${t("Physics", "فيزياء")}</option><option value="math">${t("Math", "رياضيات")}</option><option value="arabic">${t("Arabic", "عربي")}</option><option value="english">${t("English", "إنجليزي")}</option><option value="biology">${t("Biology", "أحياء")}</option><option value="chemistry">${t("Chemistry", "كيمياء")}</option></select></label><label>${t("Educational level", "المستوى")}<select name="level"><option value="primary">${t("Primary", "أساسي")}</option><option value="secondary">${t("Secondary", "ثانوي")}</option>${studentSchoolOnly ? "" : `<option value="university">${t("University", "جامعي")}</option>`}</select></label><button class="btn">${t("Start learning", "يلا نتعلم")}</button><p id="learning-status" role="status"></p></form></section></div><div id="learning-scene" class="learning-scene" data-state="Idle" role="img" aria-label="${t("A satellite exploring your learning orbit", "قمر اصطناعي يستكشف مدار تعلمك")}"><span class="scene-fallback" aria-hidden="true"></span></div></section><div id="generated-learning"></div><section class="catalog-library"><div class="library-heading"><div><span class="catalog-kicker">${t("EXPLORE & UNDERSTAND", "استكشف وافهم")}</span><h2>${t("Your lesson library", "مكتبة دروسك")}</h2></div><a class="btn soft" href="../channels/channels.html">${t("Explore channels", "استكشف القنوات")} ↗</a></div><label>${t("Search lessons", "ابحث عن درس")}<input id="lesson-search" type="search" placeholder="${t("Forces, waves, teacher name…", "قوى، موجات، اسم الأستاذ…")}" autocomplete="off"></label><p id="lesson-count" class="muted" role="status"></p><div class="grid" id="lesson-results"></div></section>`,
+    t("Learn and discover your curriculum", "تعلّم واكتشف مناهجك"),
+    `<div class="catalog-top"><p>${t("Find a lesson, choose your subject and level, and start learning now.", "ابحث عن درس، اختر مادتك ومستواك، وابدأ التعلّم الآن.")}</p><button id="catalog-language" class="btn soft">${t("العربية", "English")}</button></div>
+    <section class="learning-hero">
+      <div class="learning-hero-copy">
+        <section class="card learn-form-card">
+          <form id="learning-start">
+            <label class="topic-label">${t("What would you like to learn?", "ماذا تريد أن تتعلّم؟")}<input name="topic" required maxlength="200" placeholder="${t("Search for a lesson, topic or concept…", "ابحث عن درس، موضوع أو مفهوم…")}"></label>
+            <div class="learn-form-fields">
+              <label>${t("Subject", "المادة")}<select name="subject"><option value="physics">${t("Physics", "الفيزياء")}</option><option value="math">${t("Math", "رياضيات")}</option><option value="arabic">${t("Arabic", "عربي")}</option><option value="english">${t("English", "إنجليزي")}</option><option value="biology">${t("Biology", "أحياء")}</option><option value="chemistry">${t("Chemistry", "كيمياء")}</option></select></label>
+              <label>${t("Educational level", "المستوى")}<select name="level"><option value="primary">${t("Basic Education", "أساسي")}</option><option value="secondary">${t("Secondary Education", "ثانوي")}</option></select></label>
+            </div>
+            <button class="btn" type="submit">${t("Start learning", "ابدأ التعلّم")} <span aria-hidden="true">◉</span></button>
+            <p id="learning-status" role="status"></p>
+          </form>
+        </section>
+      </div>
+      <div class="learn-visual">
+        <div id="learning-scene" class="learning-scene" data-state="Idle" role="img" aria-label="${t("A satellite exploring your learning orbit", "قمر اصطناعي يستكشف مدار تعلمك")}"><span class="scene-fallback" aria-hidden="true"></span></div>
+      </div>
+    </section>
+    <div id="generated-learning"></div>
+    <section class="catalog-library">
+      <div class="library-heading"><div><h2>${t("Your lesson library", "مكتبة دروسك")}</h2><p>${t("Browse the lessons available in your curriculum.", "تصفّح الدروس المتاحة في المنهج.")}</p></div><a class="btn soft" href="../channels/channels.html">${t("Explore channels", "استكشف القنوات")} ↗</a></div>
+      <label class="library-search"><span class="sr-only">${t("Search lessons", "ابحث عن درس")}</span><input id="lesson-search" type="search" placeholder="${t("Search your lesson library…", "ابحث في مكتبة الدروس…")}" autocomplete="off"></label>
+      <p id="lesson-count" class="muted" role="status"></p><div class="grid" id="lesson-results"></div>
+    </section>`,
   );
   document.getElementById("catalog-language").onclick = () => {
     const prefs = O.get("orbit.student.v1", {});
@@ -315,7 +336,7 @@ function catalog() {
         ).size,
         percent = Math.round(((Number(!!saved.understood) + correct) / (total + 1)) * 100);
       cards.push(
-        `<a class="card topic-card" href="../lesson/lesson.html?topic=${key}&subject=physics&level=${encodeURIComponent(level)}"><div class="topic-card-top"><span class="topic-symbol">${x.symbol}</span><span class="lesson-kind">${t("ORBIT lesson", "درس ORBIT")}</span></div><h2>${text(x.name)}</h2><p>${text(x.summary)}</p><div class="topic-progress"><span>${percent ? t("Your progress", "تقدّمك") : t("A new idea to explore", "فكرة جديدة تستكشفها")}</span><b>${percent}%</b><progress max="100" value="${percent}" aria-label="${t("Lesson progress", "تقدّم الدرس")}"></progress></div><span class="topic-link">${percent ? t("Continue learning", "كمل تعلّمك") : t("Explore lesson", "يلا نفهم الدرس")} ↗</span></a>`,
+        `<a class="card topic-card topic-${key}" href="../lesson/lesson.html?topic=${key}&subject=physics&level=${encodeURIComponent(level)}"><span class="topic-art" aria-hidden="true">${x.symbol}</span><span class="topic-card-copy"><strong>${text(x.name)}</strong><small>${t("Physics", "الفيزياء")}</small>${percent ? `<small>${t("Your progress", "تقدّمك")}: ${percent}%</small>` : ""}</span><span class="topic-play" aria-hidden="true">▶</span><span class="sr-only">${t("Explore lesson", "افتح الدرس")}</span></a>`,
       );
     }
     for (const p of lessons) {
@@ -396,6 +417,11 @@ function catalog() {
       state("Empty", t("Enter a topic to explore.", "اكتب موضوعًا حتى نبدأ استكشافه."));
       start.topic.setAttribute("aria-invalid", "true");
       start.topic.focus();
+      return;
+    }
+    if (!supportedLevels.includes(v.level)) {
+      state("Error", t("Choose Basic or Secondary education.", "اختر المستوى الأساسي أو الثانوي."));
+      start.level.focus();
       return;
     }
     if (window.OrbitStudentAiEnabled) {

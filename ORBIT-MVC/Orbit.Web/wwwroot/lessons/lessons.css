@@ -90,8 +90,8 @@
   position: absolute;
   inset: 25%;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 20%,var(--orbit-green-300),var(--orbit-accent) 60%,var(--orbit-space));
-  box-shadow: 0 0 60px color-mix(in srgb,var(--orbit-accent) 33.33%,transparent);
+  background: radial-gradient(circle at 30% 20%,#b8b8b8,#595959 60%,#161616);
+  box-shadow: 0 0 60px rgb(255 255 255 / 8%);
 }
 #orbit-page .learning-scene[data-unavailable="true"] .scene-fallback {
   display: block;
@@ -157,16 +157,15 @@ body[data-mood="calm"] #orbit-page #lesson-results.results-arrival .card {
 #orbit-page .learning-scene {
   height: 410px;
   border-radius: 28px;
-  background: radial-gradient(ellipse at 30% 25%,var(--orbit-space),var(--orbit-green-900) 60%,var(--orbit-green-925));
-  box-shadow:
-    inset 0 0 55px color-mix(in srgb, var(--orbit-green-500) 13.73%, transparent),0 15px 45px color-mix(in srgb,var(--orbit-accent) 7.06%,transparent);
+  background: #000;
+  box-shadow: 0 15px 45px rgb(0 0 0 / 12%);
 }
 #orbit-page .learning-scene:after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 1px solid color-mix(in srgb,var(--orbit-accent) 16.47%,transparent);
+  border: 1px solid rgb(255 255 255 / 15%);
   pointer-events: none;
   z-index: 2;
 }
@@ -420,5 +419,318 @@ body[data-mood="calm"] #orbit-page #lesson-results.results-arrival .card {
   #orbit-page #lesson-results .card {
     transition: none;
     transform: none;
+  }
+}
+
+/* Approved Learn composition. The shared workspace rail and design tokens remain in charge. */
+#orbit-page[data-orbit-page="lessons"] {
+  --learn-ink: var(--ds-ink);
+  --learn-muted: var(--ds-muted);
+  --learn-surface: var(--ds-surface);
+  --learn-border: var(--ds-border);
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  color: var(--learn-ink);
+  background:
+    radial-gradient(ellipse at 80% 0%, color-mix(in srgb, var(--ds-accent) 70%, transparent), transparent 42%),
+    radial-gradient(ellipse at 10% 45%, var(--ds-surface), transparent 45%),
+    linear-gradient(165deg, var(--ds-brand-50), var(--ds-bg) 75%);
+}
+#orbit-page[data-orbit-page="lessons"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 220px;
+  pointer-events: none;
+  background: linear-gradient(140deg, transparent 15%, color-mix(in srgb, var(--ds-accent) 35%, transparent) 36%, transparent 38%, color-mix(in srgb, var(--ds-surface) 70%, transparent) 42%, transparent 45%);
+  z-index: -1;
+}
+#orbit-page[data-orbit-page="lessons"] .wrap {
+  max-width: 1500px;
+  padding: clamp(26px, 3vw, 46px) clamp(20px, 4vw, 68px) 70px;
+}
+#orbit-page[data-orbit-page="lessons"] .wrap > .eyebrow {
+  display: none;
+}
+#orbit-page[data-orbit-page="lessons"] .wrap > h1 {
+  max-width: 850px;
+  margin: 8px 0 0;
+  font-size: clamp(32px, 3.1vw, 46px);
+  line-height: 1.2;
+  color: var(--learn-ink);
+}
+#orbit-page[data-orbit-page="lessons"] .catalog-top {
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+#orbit-page[data-orbit-page="lessons"] .catalog-top p {
+  margin: 0;
+  font-size: clamp(15px, 1.35vw, 19px);
+  color: var(--learn-muted);
+}
+#orbit-page[data-orbit-page="lessons"] #catalog-language {
+  display: none;
+}
+#orbit-page[data-orbit-page="lessons"] .learning-hero {
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, .8fr);
+  align-items: center;
+  gap: clamp(18px, 3vw, 48px);
+  margin: 22px 0 18px;
+  background: none;
+}
+#orbit-page[data-orbit-page="lessons"] .learning-hero-copy {
+  min-width: 0;
+}
+#orbit-page[data-orbit-page="lessons"] .learning-hero .learn-form-card {
+  padding: clamp(20px, 2vw, 28px);
+  border: 1px solid color-mix(in srgb, var(--learn-border) 55%, transparent);
+  border-radius: 26px;
+  background: var(--learn-surface);
+  box-shadow: 0 20px 45px color-mix(in srgb, var(--ds-ink) 11%, transparent);
+}
+#orbit-page[data-orbit-page="lessons"] #learning-start {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+#orbit-page[data-orbit-page="lessons"] #learning-start label {
+  margin: 0;
+  color: var(--learn-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+#orbit-page[data-orbit-page="lessons"] #learning-start .topic-label {
+  font-size: 21px;
+}
+#orbit-page[data-orbit-page="lessons"] #learning-start input,
+#orbit-page[data-orbit-page="lessons"] #learning-start select,
+#orbit-page[data-orbit-page="lessons"] #lesson-search {
+  min-height: 50px;
+  padding: 12px 18px;
+  border: 1px solid var(--learn-border);
+  border-radius: 18px;
+  background: var(--learn-surface);
+  color: var(--learn-ink);
+  box-shadow: 0 6px 15px color-mix(in srgb, var(--ds-ink) 7%, transparent);
+}
+#orbit-page[data-orbit-page="lessons"] #learning-start input {
+  margin-top: 12px;
+}
+#orbit-page[data-orbit-page="lessons"] #learning-start input::placeholder,
+#orbit-page[data-orbit-page="lessons"] #lesson-search::placeholder {
+  color: var(--learn-muted);
+  opacity: 1;
+}
+#orbit-page[data-orbit-page="lessons"] .learn-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+#orbit-page[data-orbit-page="lessons"] #learning-start .learn-form-fields label:first-child {
+  grid-column: auto;
+}
+#orbit-page[data-orbit-page="lessons"] #learning-start select {
+  margin-top: 10px;
+  appearance: auto;
+}
+#orbit-page[data-orbit-page="lessons"] #learning-start .btn {
+  min-height: 52px;
+  margin: 4px 0 0;
+  border-radius: 16px;
+  background: linear-gradient(120deg, var(--ds-primary), var(--ds-brand-500));
+  color: var(--ds-on-primary);
+  font-size: 21px;
+  font-weight: 700;
+  box-shadow: 0 10px 20px color-mix(in srgb, var(--ds-primary) 24%, transparent);
+}
+#orbit-page[data-orbit-page="lessons"] #learning-start .btn span {
+  margin-inline-start: 6px;
+  font-size: 15px;
+}
+#orbit-page[data-orbit-page="lessons"] #learning-status {
+  min-height: 0;
+  color: var(--learn-muted);
+}
+#orbit-page[data-orbit-page="lessons"] .learn-visual {
+  position: relative;
+  min-width: 0;
+  height: 352px;
+}
+#orbit-page[data-orbit-page="lessons"] .learning-scene {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+  border-radius: 22px;
+  background: #000;
+  box-shadow: 0 14px 35px color-mix(in srgb, var(--ds-ink) 19%, transparent);
+}
+#orbit-page[data-orbit-page="lessons"] .learning-scene::after {
+  border-color: color-mix(in srgb, var(--ds-border) 65%, transparent);
+}
+#orbit-page[data-orbit-page="lessons"] .catalog-library {
+  margin-top: 18px;
+}
+#orbit-page[data-orbit-page="lessons"] .library-heading {
+  margin-bottom: 0;
+}
+#orbit-page[data-orbit-page="lessons"] .library-heading h2 {
+  margin: 0 0 5px;
+  font-size: clamp(25px, 2vw, 32px);
+  color: var(--learn-ink);
+}
+#orbit-page[data-orbit-page="lessons"] .library-heading p {
+  margin: 0;
+  color: var(--learn-muted);
+}
+#orbit-page[data-orbit-page="lessons"] .library-heading .btn {
+  border: 1px solid var(--learn-border);
+  border-radius: 999px;
+  background: var(--learn-surface);
+  color: var(--ds-primary-ink);
+}
+#orbit-page[data-orbit-page="lessons"] .library-search {
+  display: block;
+  max-width: 650px;
+  margin: 8px 0 0;
+}
+#orbit-page[data-orbit-page="lessons"] #lesson-search {
+  width: 100%;
+  margin: 0;
+  border-radius: 999px;
+}
+#orbit-page[data-orbit-page="lessons"] #lesson-count {
+  display: inline-flex;
+  margin: 8px 0 14px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--ds-primary-soft);
+  color: var(--ds-primary-soft-ink);
+}
+#orbit-page[data-orbit-page="lessons"] #lesson-results {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+#orbit-page[data-orbit-page="lessons"] #lesson-results .topic-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-width: 0;
+  min-height: 110px;
+  gap: 12px;
+  padding: 11px;
+  border: 1px solid var(--learn-border);
+  border-radius: 16px;
+  background: var(--learn-surface);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--ds-ink) 8%, transparent);
+}
+#orbit-page[data-orbit-page="lessons"] .topic-art {
+  display: grid;
+  place-items: center;
+  flex: 0 0 75px;
+  height: 78px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--ds-brand-100), var(--ds-brand-500));
+  color: var(--ds-brand-900);
+  font-size: 34px;
+}
+#orbit-page[data-orbit-page="lessons"] .topic-energy .topic-art {
+  background: linear-gradient(135deg, var(--ds-brand-50), var(--ds-accent));
+}
+#orbit-page[data-orbit-page="lessons"] .topic-waves .topic-art {
+  background: linear-gradient(135deg, var(--ds-brand-200), var(--ds-ai-soft));
+}
+#orbit-page[data-orbit-page="lessons"] .topic-card-copy {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#orbit-page[data-orbit-page="lessons"] .topic-card-copy strong {
+  color: var(--learn-ink);
+  font-size: 17px;
+  line-height: 1.4;
+}
+#orbit-page[data-orbit-page="lessons"] .topic-card-copy small {
+  color: var(--learn-muted);
+  font-size: 12px;
+}
+#orbit-page[data-orbit-page="lessons"] .topic-play {
+  display: grid;
+  place-items: center;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
+  font-size: 11px;
+}
+#orbit-page[data-orbit-page="lessons"] #lesson-results .teacher-lesson-card {
+  min-height: 160px;
+}
+body[data-theme="dark"] #orbit-page[data-orbit-page="lessons"] {
+  background:
+    radial-gradient(ellipse at 80% 0%, color-mix(in srgb, var(--ds-brand) 18%, transparent), transparent 42%),
+    linear-gradient(165deg, var(--ds-bg), var(--ds-navy));
+}
+@media (min-width: 761px) {
+  body:not(.orbit-shell-mounted) #orbit-page[data-orbit-page="lessons"] .bar {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  #orbit-page[data-orbit-page="lessons"] #lesson-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  #orbit-page[data-orbit-page="lessons"] .learning-hero {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #orbit-page[data-orbit-page="lessons"] .learn-visual {
+    height: 300px;
+  }
+  #orbit-page[data-orbit-page="lessons"] .learning-scene {
+    width: 100%;
+    height: 100%;
+  }
+  #orbit-page[data-orbit-page="lessons"] .catalog-library {
+    margin-top: 20px;
+  }
+}
+@media (max-width: 540px) {
+  #orbit-page[data-orbit-page="lessons"] .wrap {
+    padding-inline: 16px;
+  }
+  #orbit-page[data-orbit-page="lessons"] .wrap > h1 {
+    font-size: 30px;
+  }
+  #orbit-page[data-orbit-page="lessons"] .learn-form-fields {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  #orbit-page[data-orbit-page="lessons"] .learning-hero .learn-form-card {
+    padding: 20px;
+  }
+  #orbit-page[data-orbit-page="lessons"] #learning-start .topic-label {
+    font-size: 20px;
+  }
+  #orbit-page[data-orbit-page="lessons"] .learn-visual {
+    height: 260px;
+  }
+  #orbit-page[data-orbit-page="lessons"] .learning-scene {
+    width: 100%;
+    height: 100%;
+  }
+  #orbit-page[data-orbit-page="lessons"] .library-heading {
+    align-items: flex-start;
+  }
+  #orbit-page[data-orbit-page="lessons"] .library-heading .btn {
+    white-space: nowrap;
+  }
+  #orbit-page[data-orbit-page="lessons"] #lesson-results {
+    grid-template-columns: 1fr;
   }
 }
