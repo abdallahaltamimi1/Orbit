@@ -53,7 +53,25 @@ public static class OrbitIcons
         ["comment"] = "<path d=\"M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12Z\"/>",
         ["send"] = "<path d=\"m22 2-9 20-3-9-8-3Zm0 0L10 13\"/>",
         ["paperclip"] = "<path d=\"m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7\"/>",
-        ["image"] = "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"10\" r=\"1.6\"/><path d=\"m21 16-5-5-9 9\"/>"
+        ["image"] = "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"10\" r=\"1.6\"/><path d=\"m21 16-5-5-9 9\"/>",
+        // Subject icons (channel cards): physics, chemistry, mathematics, biology.
+        ["atom"] = "<circle cx=\"12\" cy=\"12\" r=\"1.5\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.6\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.6\" transform=\"rotate(60 12 12)\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.6\" transform=\"rotate(120 12 12)\"/>",
+        ["flask"] = "<path d=\"M9 3h6M10 3v6l-5.5 10a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3M7.5 15h9\"/>",
+        ["sigma"] = "<path d=\"M18 5H6l6 7-6 7h12\"/>",
+        ["leaf"] = "<path d=\"M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l7-7\"/>"
+    };
+
+    /// <summary>
+    /// The icon that stands for a school subject, chosen from the subject catalogue code (physics, math, ...).
+    /// Subjects without a dedicated icon (and channels without a subject) get the generic book.
+    /// </summary>
+    public static string ForSubject(string? subjectCode) => subjectCode?.Trim().ToLowerInvariant() switch
+    {
+        "physics" => "atom",
+        "chemistry" => "flask",
+        "math" => "sigma",
+        "biology" => "leaf",
+        _ => "book"
     };
 
     /// <summary>The icon as an <c>&lt;svg class="o-i"&gt;</c>. <paramref name="size"/> is "", "sm" or "lg".</summary>

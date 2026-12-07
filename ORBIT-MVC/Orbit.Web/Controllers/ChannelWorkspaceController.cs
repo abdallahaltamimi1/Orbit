@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Orbit.Web.Data;
+using Orbit.Web.Models;
 
 namespace Orbit.Web.Controllers;
 
@@ -73,14 +74,63 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
         var actor = await Actor();
         if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
-        var independent = await db.Set<EducationalChannel>().AsNoTracking().Where(x => x.Kind == "Independent" &&
+        var isTeacher = User.IsInRole("Teacher");
+        // Same visibility rule as before: public channels, plus private ones the user owns or belongs to.
+        var visible = db.Set<EducationalChannel>().AsNoTracking().Where(x => x.Kind == "Independent" &&
             x.Status == "Active" && (!x.IsPrivate || x.OwnerUserId == actor.Id ||
                 db.Set<ChannelMembership>().Any(m => m.ChannelId == x.Id && m.UserId == actor.Id &&
-                    m.Status == "Active" && m.LeftAt == null)))
-            .OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
-        var subjects = User.IsInRole("Teacher") ? await db.Set<SubjectCatalogEntry>().AsNoTracking()
+                    m.Status == "Active" && m.LeftAt == null)));
+        // "My channels" for a teacher means the channels the teacher owns (the page offers Manage on each card).
+        if (isTeacher) visible = visible.Where(x => x.OwnerUserId == actor.Id);
+        var independent = await visible.OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
+        var cards = await BuildChannelCards(independent, actor.Id, ct);
+        var subjects = isTeacher ? await db.Set<SubjectCatalogEntry>().AsNoTracking()
             .Where(x => x.IsActive).OrderBy(x => x.NameEn).ToListAsync(ct) : [];
-        return View(new ChannelList(independent, subjects));
+        return View(new ChannelList(cards, subjects));
+    }
+
+    /// <summary>
+    /// Turns channels into the small read-only cards the list page shows. Student and post counts come from
+    /// two grouped queries (one round trip each) instead of one query per card, and use the same rules as the details page.
+    /// </summary>
+    private async Task<IReadOnlyList<ChannelCard>> BuildChannelCards(List<EducationalChannel> channels, Guid actorId,
+        CancellationToken ct)
+    {
+        var channelIds = channels.Select(x => x.Id).ToList();
+        var subjectIds = channels.Where(x => x.StandaloneSubjectId != null).Select(x => x.StandaloneSubjectId!.Value).Distinct().ToList();
+
+        var subjectsById = await db.Set<SubjectCatalogEntry>().AsNoTracking()
+            .Where(x => subjectIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id, ct);
+        var studentCounts = await db.Set<ChannelMembership>().AsNoTracking()
+            .Where(x => channelIds.Contains(x.ChannelId) && x.Status == "Active" && x.LeftAt == null)
+            .GroupBy(x => x.ChannelId).Select(group => new { ChannelId = group.Key, Total = group.Count() })
+            .ToDictionaryAsync(x => x.ChannelId, x => x.Total, ct);
+        var postCounts = await db.Set<ChannelPost>().AsNoTracking()
+            .Where(x => channelIds.Contains(x.ChannelId) && x.DeletedAt == null && !x.IsHidden)
+            .GroupBy(x => x.ChannelId).Select(group => new { ChannelId = group.Key, Total = group.Count() })
+            .ToDictionaryAsync(x => x.ChannelId, x => x.Total, ct);
+
+        var useArabic = OrbitCulture.Code == "ar";
+        var cards = new List<ChannelCard>();
+        foreach (var channel in channels)
+        {
+            SubjectCatalogEntry? subject = null;
+            if (channel.StandaloneSubjectId is Guid subjectId) subjectsById.TryGetValue(subjectId, out subject);
+            var isOwner = channel.OwnerUserId == actorId;
+            cards.Add(new ChannelCard(
+                channel.Id,
+                useArabic ? channel.NameAr ?? channel.NameEn : channel.NameEn,
+                useArabic ? channel.DescriptionAr : channel.DescriptionEn ?? channel.DescriptionAr,
+                subject is null ? null : useArabic ? subject.NameAr ?? subject.NameEn : subject.NameEn,
+                subject?.Code,
+                channel.IsPrivate,
+                isOwner,
+                studentCounts.GetValueOrDefault(channel.Id),
+                postCounts.GetValueOrDefault(channel.Id),
+                // The version is needed to change the invitation code safely (the server compares it), so only owners get it.
+                isOwner && channel.IsPrivate ? Convert.ToHexString(channel.Version) : ""));
+        }
+        return cards;
     }
 
     [HttpPost("independent")]
@@ -176,7 +226,8 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
 
     public sealed record ChannelGrant(EducationalChannel Channel, bool CanRead, bool CanPost,
         bool CanModerate, bool CanInteract, bool Writable);
-    public sealed record ChannelList(IReadOnlyList<EducationalChannel> Independent,
-        IReadOnlyList<SubjectCatalogEntry> Subjects);
+    public sealed record ChannelCard(Guid Id, string Name, string? Description, string? SubjectName, string? SubjectCode,
+        bool IsPrivate, bool IsOwner, int StudentCount, int PostCount, string Version);
+    public sealed record ChannelList(IReadOnlyList<ChannelCard> Channels, IReadOnlyList<SubjectCatalogEntry> Subjects);
     public sealed record JoinCodePage(Guid ChannelId, string Code);
 }

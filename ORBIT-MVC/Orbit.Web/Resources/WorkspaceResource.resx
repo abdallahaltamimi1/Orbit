@@ -205,6 +205,56 @@
   <data name="Channels.Private" xml:space="preserve"><value>خاصة</value></data>
   <data name="Channels.Public" xml:space="preserve"><value>عامة</value></data>
   <data name="Channels.Open" xml:space="preserve"><value>فتح القناة</value></data>
+  <data name="Channels.MyTitle" xml:space="preserve"><value>قنواتي</value></data>
+  <data name="Channels.MyLead" xml:space="preserve"><value>إدارة القنوات التي تنشئها، ومشاركة المحتوى والأنشطة مع طلابك.</value></data>
+  <data name="Channels.StudentLead" xml:space="preserve"><value>القنوات التي انضممت إليها والقنوات العامة من المعلمين.</value></data>
+  <data name="Channels.CreateButton" xml:space="preserve"><value>إنشاء قناة</value></data>
+  <data name="Channels.JoinButton" xml:space="preserve"><value>الانضمام إلى قناة خاصة</value></data>
+  <data name="Channels.FilterLabel" xml:space="preserve"><value>تصفية القنوات</value></data>
+  <data name="Channels.FilterAll" xml:space="preserve"><value>جميع القنوات</value></data>
+  <data name="Channels.FilterPublic" xml:space="preserve"><value>العامة</value></data>
+  <data name="Channels.FilterPrivate" xml:space="preserve"><value>الخاصة</value></data>
+  <data name="Channels.SearchLabel" xml:space="preserve"><value>البحث في القنوات</value></data>
+  <data name="Channels.SearchPlaceholder" xml:space="preserve"><value>ابحث باسم القناة أو المادة…</value></data>
+  <data name="Channels.Students" xml:space="preserve"><value>الطلاب</value></data>
+  <data name="Channels.Posts" xml:space="preserve"><value>المنشورات</value></data>
+  <data name="Channels.NoSubject" xml:space="preserve"><value>بدون مادة</value></data>
+  <data name="Channels.Manage" xml:space="preserve"><value>إدارة القناة</value></data>
+  <data name="Channels.MoreActions" xml:space="preserve"><value>المزيد من الإجراءات لـ {0}</value></data>
+  <data name="Channels.CopyId" xml:space="preserve"><value>نسخ معرّف القناة</value></data>
+  <data name="Channels.Showing" xml:space="preserve"><value>عرض {0}–{1} من {2} قناة</value></data>
+  <data name="Channels.PagesLabel" xml:space="preserve"><value>صفحات القنوات</value></data>
+  <data name="Channels.PrevPage" xml:space="preserve"><value>الصفحة السابقة</value></data>
+  <data name="Channels.NextPage" xml:space="preserve"><value>الصفحة التالية</value></data>
+  <data name="Channels.PageN" xml:space="preserve"><value>الصفحة {0}</value></data>
+  <data name="Channels.NoResultsTitle" xml:space="preserve"><value>لا توجد قنوات مطابقة</value></data>
+  <data name="Channels.NoResultsHint" xml:space="preserve"><value>جرّب كلمة أخرى أو اختر تصفية مختلفة.</value></data>
+  <data name="Channels.EmptyTeacherTitle" xml:space="preserve"><value>لا توجد لديك قنوات بعد</value></data>
+  <data name="Channels.EmptyTeacherHint" xml:space="preserve"><value>أنشئ أول قناة لك لمشاركة الدروس والأنشطة مع الطلاب.</value></data>
+  <data name="Channels.EmptyStudentTitle" xml:space="preserve"><value>لا توجد قنوات بعد</value></data>
+  <data name="Channels.EmptyStudentHint" xml:space="preserve"><value>تظهر هنا القنوات العامة. للانضمام إلى قناة خاصة استخدم «الانضمام إلى قناة خاصة».</value></data>
+  <data name="Channels.ModalTitle" xml:space="preserve"><value>إنشاء قناة جديدة</value></data>
+  <data name="Channels.NamePlaceholder" xml:space="preserve"><value>مثال: الفيزياء – الصف العاشر</value></data>
+  <data name="Channels.TypeLabel" xml:space="preserve"><value>نوع القناة</value></data>
+  <data name="Channels.PublicText" xml:space="preserve"><value>متاحة لجميع الطلاب</value></data>
+  <data name="Channels.PrivateText" xml:space="preserve"><value>للطلاب الذين لديهم كود الدعوة فقط</value></data>
+  <data name="Channels.DescriptionOptional" xml:space="preserve"><value>وصف القناة (اختياري)</value></data>
+  <data name="Channels.DescriptionPlaceholder" xml:space="preserve"><value>اكتب وصفًا مختصرًا عن القناة…</value></data>
+  <data name="Channels.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Channels.Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Channels.Created" xml:space="preserve"><value>تم إنشاء القناة.</value></data>
+  <data name="Channels.NameRequired" xml:space="preserve"><value>أدخل اسم القناة.</value></data>
+  <data name="Channels.SubjectRequired" xml:space="preserve"><value>اختر المادة.</value></data>
+  <data name="Channels.Failed" xml:space="preserve"><value>تعذر إتمام الطلب. لم يتم تغيير أي شيء.</value></data>
+  <data name="Channels.CodeTitle" xml:space="preserve"><value>كود الدعوة</value></data>
+  <data name="Channels.CodeText" xml:space="preserve"><value>شارك هذا الكود ومعرّف القناة مع طلابك. يظهر الكود الآن فقط، ويمكنك تغييره لاحقًا من «إدارة القناة».</value></data>
+  <data name="Channels.Copy" xml:space="preserve"><value>نسخ</value></data>
+  <data name="Channels.Copied" xml:space="preserve"><value>تم النسخ</value></data>
+  <data name="Channels.Done" xml:space="preserve"><value>تم</value></data>
+  <data name="Channels.ManagePublicNote" xml:space="preserve"><value>هذه القناة عامة. يجدها الطلاب في قائمة قنواتهم ولا تحتاج إلى كود دعوة.</value></data>
+  <data name="Channels.ManagePrivateNote" xml:space="preserve"><value>هذه القناة خاصة. ينضم الطلاب بمعرّف القناة وكود الدعوة.</value></data>
+  <data name="Channels.ChangeCode" xml:space="preserve"><value>تغيير كود الدعوة</value></data>
+  <data name="Channels.ConfirmChangeCode" xml:space="preserve"><value>هل تريد تغيير كود الدعوة؟ سيتوقف الكود القديم عن العمل.</value></data>
   <data name="Exchange.Title" xml:space="preserve"><value>تبادل الكتب</value></data>
   <data name="Exchange.HeroTitle" xml:space="preserve"><value>كتبك إلها رحلة ثانية</value></data>
   <data name="Exchange.HeroText" xml:space="preserve"><value>تبرّع بالكتب أو تبادلها مع الطلبة. تبقى بيانات التواصل خاصة حتى قبول الطلب.</value></data>

@@ -1,0 +1,69 @@
+/* "My channels" page. Layout only: the card, buttons, badges, search, segmented filter, tiles, menu and modals are the shared
+   ORBIT components (orbit-components.css / orbit-ui.css). Colours come from --ds-* tokens, never from hex values here.
+   Logical properties (inline-start/end) keep the page correct in Arabic (RTL) and English (LTR). */
+
+.tc-page { display: flex; flex-direction: column; gap: var(--ds-s-5); }
+
+/* ---------- Heading ---------- */
+.tc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-4); }
+.tc-head-text { display: flex; align-items: center; gap: var(--ds-s-4); min-width: 0; }
+.tc-head .tc-head-icon { width: 52px; height: 52px; border-radius: var(--ds-r-lg); }
+.tc-head h1 { overflow-wrap: anywhere; }
+.tc-head p { margin-block-start: var(--ds-s-1); }
+
+/* ---------- Filter and search ---------- */
+.tc-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-3); }
+.tc-filters { max-width: 100%; overflow-x: auto; }
+.tc-filters button { display: inline-flex; align-items: center; gap: var(--ds-s-2); white-space: nowrap; }
+.tc-filters button:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.tc-count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: var(--ds-r-full); background: var(--ds-surface-2); color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+.tc-filters button[aria-pressed="true"] .tc-count { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.tc-search { flex: 1 1 260px; max-width: 420px; }
+
+/* ---------- Cards ---------- */
+.tc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: var(--ds-s-4); }
+.tc-card { display: flex; flex-direction: column; gap: var(--ds-s-4); }
+.tc-card[hidden], [data-tc-empty][hidden], .tc-pager[hidden], .o-error[hidden] { display: none; }
+.tc-card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-2); min-height: 36px; }
+.tc-card-main { display: flex; align-items: center; gap: var(--ds-s-3); min-width: 0; }
+.tc-card .tc-thumb { width: 52px; height: 52px; border-radius: var(--ds-r-lg); }
+.tc-card-titles { min-width: 0; }
+.tc-card-name { font: 600 var(--ds-fs-md) / 1.4 var(--ds-font-body); overflow-wrap: anywhere; }
+.tc-card-name a { color: var(--ds-ink); text-decoration: none; }
+.tc-card-name a:hover { color: var(--ds-link); text-decoration: underline; }
+.tc-card-name a:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; border-radius: var(--ds-r-sm); }
+.tc-card-titles p { margin-block-start: 2px; font-size: var(--ds-fs-sm); overflow-wrap: anywhere; }
+.tc-stats { display: flex; flex-wrap: wrap; gap: var(--ds-s-2) var(--ds-s-5); margin: 0; padding: 0; list-style: none; font-size: var(--ds-fs-sm); }
+.tc-stats li { display: inline-flex; align-items: center; gap: var(--ds-s-2); color: var(--ds-muted); }
+.tc-stats strong { color: var(--ds-ink); }
+.tc-card-actions { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); margin-block-start: auto; }
+.tc-card-actions .o-btn { flex: 1 1 120px; }
+
+/* ---------- Paging ---------- */
+.tc-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-3); font-size: var(--ds-fs-sm); }
+.o-pages a { cursor: pointer; }
+/* The arrow icon points right; mirror it for "previous" in LTR and "next" in RTL so the arrows follow the reading direction. */
+.tc-pager .tc-prev .o-i { transform: scaleX(-1); }
+html[dir="rtl"] .tc-pager .tc-prev .o-i { transform: none; }
+html[dir="rtl"] .tc-pager .tc-next .o-i { transform: scaleX(-1); }
+
+/* ---------- Create / manage dialogs ---------- */
+.tc-required { color: var(--ds-danger); }
+.tc-type { min-width: 0; margin: 0; padding: 0; border: 0; }
+.tc-type-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-3); }
+.tc-tile-text { font-size: var(--ds-fs-xs); line-height: 1.5; color: var(--ds-muted); }
+.tc-copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-2); }
+.tc-id { flex: 1 1 200px; min-width: 0; padding: var(--ds-s-2) var(--ds-s-3); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface-2); color: var(--ds-ink); font-size: var(--ds-fs-sm); overflow-wrap: anywhere; text-align: start; }
+.tc-code-value { font-size: var(--ds-fs-lg); font-weight: 600; letter-spacing: .04em; }
+dialog.o-modal .o-modal-h .o-ico { width: 36px; height: 36px; }
+
+@media (max-width: 640px) {
+  .tc-head .o-btn { width: 100%; }
+  .tc-search { max-width: none; flex-basis: 100%; }
+  .tc-filters { width: 100%; }
+  .tc-filters button { flex: 1 0 auto; justify-content: center; }
+  .tc-type-options { grid-template-columns: 1fr; }
+  .tc-pager { justify-content: center; }
+}
+.o-field .o-error { margin: 0; }
+.tc-card-actions .o-btn { padding-inline: var(--ds-s-3); }

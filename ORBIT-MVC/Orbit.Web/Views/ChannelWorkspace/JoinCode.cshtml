@@ -4,6 +4,7 @@
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @{ Layout = "../SchoolChannels/_ChannelLayout"; ViewData["Title"] = T["Channel.JoinCode"].Value; }
 <article class="card"><h1>@T["Channel.JoinCodeNew"]</h1><p>@T["Channel.JoinCodeNote"]</p>
-    <p><strong>@Model.Code</strong></p><p>@T["Channel.Identifier"] <code>@Model.ChannelId</code></p>
+    @* The data attributes let the "My channels" page (channel-list.js) read the code from this answer and show it in its own dialog. *@
+    <p><strong data-join-code>@Model.Code</strong></p><p>@T["Channel.Identifier"] <code data-join-channel-id>@Model.ChannelId</code></p>
     <a class="btn" href="/channel-workspace/@Model.ChannelId">@T["Channel.Open"]</a>
 </article>

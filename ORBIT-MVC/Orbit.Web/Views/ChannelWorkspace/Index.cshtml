@@ -1,57 +1,300 @@
+@* "My channels" page (teachers own channels, students see the channels they can open).
+   Everything here is a shared ORBIT component (o-card, o-btn, o-badge, o-seg, o-search, o-tile, o-modal, o-pop);
+   only the layout lives in /channel-workspace/channel-list.css. Behaviour (filter, search, paging, create, copy) is in channel-list.js.
+   The data comes from ChannelWorkspaceController.Index: counts are real database values. *@
 @model Orbit.Web.Controllers.ChannelWorkspaceController.ChannelList
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<WorkspaceResource> L
 @{
-    Layout = "../SchoolChannels/_ChannelLayout";
-    ViewData["Title"] = L["Channels.Title"].Value;
+    Layout = "_OrbitWorkspaceLayout";   // the shared page frame: sidebar, top bar, skip link, localized dialog texts, orbit-ui.js
+    ViewData["Title"] = L["Channels.MyTitle"].Value;
+    var isTeacher = User.IsInRole("Teacher");
+    var isStudent = User.IsInRole("Student");
+    var arabic = OrbitCulture.Code == "ar";
+    var publicCount = Model.Channels.Count(channel => !channel.IsPrivate);
+    var privateCount = Model.Channels.Count(channel => channel.IsPrivate);
 }
-<div class="wp-page">
-    <section class="wp-hero" aria-labelledby="channels-title">
-        <span class="wp-hero-eyebrow">@L["Channels.Eyebrow"]</span>
-        <h1 id="channels-title">@L["Channels.Title"]</h1>
-        <p>@L["Channels.HeroText"]</p>
-        <div class="wp-actions"><a class="wp-btn soft" href="/school-channels">@L["Channels.SchoolChannels"]</a></div>
-    </section>
+@section Head {
+    <link rel="stylesheet" href="/channel-workspace/channel-list.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="/channel-workspace/channel-list.js" asp-append-version="true"></script>
+}
+<div class="tc-page" data-tc-page
+          data-msg-name-required="@L["Channels.NameRequired"]" data-msg-subject-required="@L["Channels.SubjectRequired"]"
+          data-msg-failed="@L["Channels.Failed"]" data-msg-created="@L["Channels.Created"]" data-msg-copied="@L["Channels.Copied"]"
+          data-msg-showing="@L["Channels.Showing"].Value" data-msg-page="@L["Channels.PageN"].Value"
+          data-msg-prev="@L["Channels.PrevPage"]" data-msg-next="@L["Channels.NextPage"]">
 
-    <div class="wp-columns" style="margin-block-start:18px">
-        <section aria-labelledby="channels-list">
-            <div class="wp-section-head"><h2 id="channels-list">@L["Channels.Independent"]</h2></div>
-            @if (Model.Independent.Count == 0) { <p class="wp-empty">@L["Channels.None"]</p> }
-            <div class="wp-grid">
-                @foreach (var channel in Model.Independent)
+        @* ---------- Heading: one title, one short line, one primary action ---------- *@
+        <header class="tc-head">
+            <div class="tc-head-text">
+                <span class="o-ico tc-head-icon" aria-hidden="true">@OrbitIcons.Svg("users", "lg")</span>
+                <div>
+                    <h1>@L["Channels.MyTitle"]</h1>
+                    <p class="o-muted">@L[isTeacher ? "Channels.MyLead" : "Channels.StudentLead"]</p>
+                </div>
+            </div>
+            @if (isTeacher)
+            {
+                <button type="button" class="o-btn lg" data-o-open="#tc-create">@OrbitIcons.Svg("plus", "sm") @L["Channels.CreateButton"]</button>
+            }
+            else if (isStudent)
+            {
+                <button type="button" class="o-btn secondary" data-o-open="#tc-join">@OrbitIcons.Svg("lock", "sm") @L["Channels.JoinButton"]</button>
+            }
+        </header>
+
+        @if (Model.Channels.Count == 0)
+        {
+            @* ---------- Nothing to show yet ---------- *@
+            <div class="o-card">
+                <div class="o-state" role="status">
+                    <span class="o-ico">@OrbitIcons.Svg("users")</span>
+                    <h3>@L[isTeacher ? "Channels.EmptyTeacherTitle" : "Channels.EmptyStudentTitle"]</h3>
+                    <p>@L[isTeacher ? "Channels.EmptyTeacherHint" : "Channels.EmptyStudentHint"]</p>
+                    @if (isTeacher)
+                    {
+                        <button type="button" class="o-btn" data-o-open="#tc-create">@OrbitIcons.Svg("plus", "sm") @L["Channels.CreateButton"]</button>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            @* ---------- Filter (with counts) and search: both work on this page without reloading ---------- *@
+            <div class="tc-toolbar">
+                <div class="tc-filters o-seg" role="group" aria-label="@L["Channels.FilterLabel"]">
+                    <button type="button" data-tc-filter="all" aria-pressed="true">@L["Channels.FilterAll"] <span class="tc-count o-num">@Model.Channels.Count</span></button>
+                    <button type="button" data-tc-filter="public" aria-pressed="false">@L["Channels.FilterPublic"] <span class="tc-count o-num">@publicCount</span></button>
+                    <button type="button" data-tc-filter="private" aria-pressed="false">@L["Channels.FilterPrivate"] <span class="tc-count o-num">@privateCount</span></button>
+                </div>
+                <div class="o-search tc-search">
+                    @OrbitIcons.Svg("search", "sm")
+                    <input type="search" class="o-input" data-tc-search placeholder="@L["Channels.SearchPlaceholder"]" aria-label="@L["Channels.SearchLabel"]" autocomplete="off" />
+                </div>
+            </div>
+
+            @* ---------- Channel cards ---------- *@
+            <section class="tc-grid" id="tc-grid" aria-label="@L["Channels.MyTitle"]" data-tc-grid>
+                @foreach (var channel in Model.Channels)
                 {
-                    <article class="wp-card">
-                        <span class="wp-chip">@L[channel.IsPrivate ? "Channels.Private" : "Channels.Public"]</span>
-                        <h3>@(OrbitCulture.Code == "ar" ? channel.NameAr ?? channel.NameEn : channel.NameEn)</h3>
-                        <p>@(OrbitCulture.Code == "ar" ? channel.DescriptionAr : channel.DescriptionEn ?? channel.DescriptionAr)</p>
-                        <a class="wp-btn" href="/channel-workspace/@channel.Id">@L["Channels.Open"]</a>
+                    var kind = channel.IsPrivate ? "private" : "public";
+                    var subjectName = channel.SubjectName ?? L["Channels.NoSubject"].Value;
+                    <article class="o-card tc-card" data-tc-card data-tc-kind="@kind" data-tc-text="@channel.Name @channel.SubjectName">
+                        <div class="tc-card-top">
+                            @if (channel.IsPrivate)
+                            {
+                                <span class="o-badge gold">@OrbitIcons.Svg("lock", "sm") @L["Channels.Private"]</span>
+                            }
+                            else
+                            {
+                                <span class="o-badge success">@OrbitIcons.Svg("globe", "sm") @L["Channels.Public"]</span>
+                            }
+                            @if (channel.IsOwner)
+                            {
+                                <div class="o-pop">
+                                    <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["Channels.MoreActions", channel.Name]">@OrbitIcons.Svg("more")</button>
+                                    <div class="o-menu" role="menu">
+                                        <a role="menuitem" href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @L["Channels.Open"]</a>
+                                        <button role="menuitem" type="button" data-o-open="#tc-manage-@channel.Id.ToString("N")">@OrbitIcons.Svg("settings", "sm") @L["Channels.Manage"]</button>
+                                        <button role="menuitem" type="button" data-tc-copy="@channel.Id">@OrbitIcons.Svg("link", "sm") @L["Channels.CopyId"]</button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="tc-card-main">
+                            <span class="o-ico tc-thumb" aria-hidden="true">@OrbitIcons.Svg(OrbitIcons.ForSubject(channel.SubjectCode), "lg")</span>
+                            <div class="tc-card-titles">
+                                <h2 class="tc-card-name"><a href="/channel-workspace/@channel.Id"><bdi>@channel.Name</bdi></a></h2>
+                                <p class="o-muted"><bdi>@subjectName</bdi></p>
+                            </div>
+                        </div>
+
+                        <ul class="tc-stats">
+                            <li>@OrbitIcons.Svg("users", "sm") <strong class="o-num">@channel.StudentCount</strong> <span class="o-muted">@L["Channels.Students"]</span></li>
+                            <li>@OrbitIcons.Svg("list", "sm") <strong class="o-num">@channel.PostCount</strong> <span class="o-muted">@L["Channels.Posts"]</span></li>
+                        </ul>
+
+                        <div class="tc-card-actions">
+                            <a class="o-btn" href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @L["Channels.Open"]</a>
+                            @if (channel.IsOwner)
+                            {
+                                <button type="button" class="o-btn secondary" data-o-open="#tc-manage-@channel.Id.ToString("N")">@OrbitIcons.Svg("settings", "sm") @L["Channels.Manage"]</button>
+                            }
+                        </div>
                     </article>
                 }
+            </section>
+
+            @* Shown by channel-list.js when the filter or the search matches nothing. *@
+            <div class="o-card" data-tc-empty hidden>
+                <div class="o-state" role="status">
+                    <span class="o-ico">@OrbitIcons.Svg("search")</span>
+                    <h3>@L["Channels.NoResultsTitle"]</h3>
+                    <p>@L["Channels.NoResultsHint"]</p>
+                </div>
             </div>
-        </section>
-        <aside>
-            @if (User.IsInRole("Teacher"))
-            {
-                <form class="wp-panel wp-form" method="post" action="/channel-workspace/independent">
-                    @Html.AntiForgeryToken()
-                    <h2>@L["Channels.NewTitle"]</h2>
-                    <label>@L["Channels.Name"] <input name="name" maxlength="160" required /></label>
-                    <label>@L["Channels.Subject"] <select name="subjectId" required><option value="">@L["Channels.ChooseSubject"]</option>@foreach (var subject in Model.Subjects) { <option value="@subject.Id">@(OrbitCulture.Code == "ar" ? subject.NameAr ?? subject.NameEn : subject.NameEn)</option> }</select></label>
-                    <label>@L["Channels.Description"] <textarea name="description" maxlength="4000"></textarea></label>
-                    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="privateChannel" value="true" /> @L["Channels.PrivateCode"]</label>
-                    <button class="wp-btn">@L["Channels.Create"]</button>
-                </form>
-            }
-            @if (User.IsInRole("Student"))
-            {
-                <form class="wp-panel wp-form" method="get" action="/channel-workspace/join">
-                    <h2>@L["Channels.JoinTitle"]</h2>
-                    <p class="wp-muted">@L["Channels.JoinHelp"]</p>
-                    <label>@L["Channels.ChannelId"] <input name="id" required /></label>
-                    <button class="wp-btn">@L["Channels.Continue"]</button>
-                </form>
-            }
-        </aside>
-    </div>
+
+            @* Paging appears only when there is more than one page of matching channels. *@
+            <div class="tc-pager" data-tc-pager hidden>
+                <span data-tc-arrow hidden>@OrbitIcons.Svg("arrow", "sm")</span>
+                <span class="o-muted" data-tc-range role="status"></span>
+                <nav aria-label="@L["Channels.PagesLabel"]"><div class="o-pages" data-tc-pages></div></nav>
+            </div>
+        }
 </div>
+
+@* ---------- Create channel: one shared modal (teachers) ---------- *@
+@if (isTeacher)
+{
+    <dialog id="tc-create" class="o-modal" aria-labelledby="tc-create-title">
+        <form method="post" action="/channel-workspace/independent" novalidate data-tc-code-form="create">
+            @Html.AntiForgeryToken()
+            <div class="o-modal-h">
+                <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("users")</span>
+                <h2 id="tc-create-title">@L["Channels.ModalTitle"]</h2>
+                <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Channels.Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<div class="o-modal-error-text"></div></div>
+
+                <div class="o-field">
+                    <label class="o-label" for="tc-name">@L["Channels.Name"] <span class="tc-required" aria-hidden="true">*</span></label>
+                    <input id="tc-name" name="name" class="o-input" maxlength="160" required autocomplete="off" aria-describedby="tc-name-error" placeholder="@L["Channels.NamePlaceholder"]" />
+                    <p class="o-error" id="tc-name-error" hidden></p>
+                </div>
+
+                <div class="o-field">
+                    <label class="o-label" for="tc-subject">@L["Channels.Subject"] <span class="tc-required" aria-hidden="true">*</span></label>
+                    <select id="tc-subject" name="subjectId" class="o-select" required aria-describedby="tc-subject-error">
+                        <option value="">@L["Channels.ChooseSubject"]</option>
+                        @foreach (var subject in Model.Subjects)
+                        {
+                            <option value="@subject.Id">@(arabic ? subject.NameAr ?? subject.NameEn : subject.NameEn)</option>
+                        }
+                    </select>
+                    <p class="o-error" id="tc-subject-error" hidden></p>
+                </div>
+
+                @* Selection first: two cards instead of a checkbox. The value is posted as the existing "privateChannel" field. *@
+                <fieldset class="o-field tc-type">
+                    <legend class="o-label">@L["Channels.TypeLabel"] <span class="tc-required" aria-hidden="true">*</span></legend>
+                    <div class="tc-type-options">
+                        <label class="o-tile">
+                            <span class="o-tile-top"><span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("globe")</span><input type="radio" name="privateChannel" value="false" checked /></span>
+                            <span class="o-tile-name">@L["Channels.Public"]</span>
+                            <span class="tc-tile-text">@L["Channels.PublicText"]</span>
+                        </label>
+                        <label class="o-tile">
+                            <span class="o-tile-top"><span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("lock")</span><input type="radio" name="privateChannel" value="true" /></span>
+                            <span class="o-tile-name">@L["Channels.Private"]</span>
+                            <span class="tc-tile-text">@L["Channels.PrivateText"]</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="o-field">
+                    <label class="o-label" for="tc-description">@L["Channels.DescriptionOptional"]</label>
+                    <textarea id="tc-description" name="description" class="o-textarea" maxlength="4000" rows="3" placeholder="@L["Channels.DescriptionPlaceholder"]"></textarea>
+                </div>
+            </div>
+            <div class="o-modal-f">
+                <button type="submit" class="o-btn">@OrbitIcons.Svg("plus", "sm") @L["Channels.Create"]</button>
+                <button type="button" class="o-btn secondary" data-o-close>@L["Channels.Cancel"]</button>
+            </div>
+        </form>
+    </dialog>
+
+    @* ---------- Manage channel: one dialog per channel the teacher owns (facts + the existing management actions) ---------- *@
+    @foreach (var channel in Model.Channels.Where(channel => channel.IsOwner))
+    {
+        var dialogId = "tc-manage-" + channel.Id.ToString("N");
+        <dialog id="@dialogId" class="o-modal" aria-labelledby="@dialogId-title">
+            <div class="o-modal-h">
+                <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg(OrbitIcons.ForSubject(channel.SubjectCode))</span>
+                <h2 id="@dialogId-title">@L["Channels.Manage"]</h2>
+                <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Channels.Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<div class="o-modal-error-text"></div></div>
+                <div>
+                    <h3><bdi>@channel.Name</bdi></h3>
+                    <p class="o-muted"><bdi>@(channel.SubjectName ?? L["Channels.NoSubject"].Value)</bdi></p>
+                </div>
+                <p>@L[channel.IsPrivate ? "Channels.ManagePrivateNote" : "Channels.ManagePublicNote"]</p>
+                <div class="o-field">
+                    <span class="o-label">@L["Channels.ChannelId"]</span>
+                    <div class="tc-copy-row">
+                        <code class="tc-id" dir="ltr">@channel.Id</code>
+                        <button type="button" class="o-btn secondary sm" data-tc-copy="@channel.Id">@OrbitIcons.Svg("link", "sm") @L["Channels.Copy"]</button>
+                    </div>
+                </div>
+                @if (channel.IsPrivate)
+                {
+                    @* Existing action (POST /channel-workspace/{id}/code): the old code stops working, the new one is shown once. *@
+                    <form method="post" action="/channel-workspace/@channel.Id/code" data-tc-code-form="rotate"
+                          data-o-confirm="@L["Channels.ConfirmChangeCode"]">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="version" value="@channel.Version" />
+                        <input type="hidden" name="confirmed" value="true" />
+                        <button type="submit" class="o-btn secondary">@OrbitIcons.Svg("refresh", "sm") @L["Channels.ChangeCode"]</button>
+                    </form>
+                }
+            </div>
+            <div class="o-modal-f">
+                <a class="o-btn" href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @L["Channels.Open"]</a>
+                <button type="button" class="o-btn secondary" data-o-close>@L["Channels.Close"]</button>
+            </div>
+        </dialog>
+    }
+
+    @* ---------- Invitation code, shown once after creating or changing it (filled by channel-list.js) ---------- *@
+    <dialog id="tc-code" class="o-modal" aria-labelledby="tc-code-title" data-o-modal-static>
+        <div class="o-modal-h">
+            <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("lock")</span>
+            <h2 id="tc-code-title">@L["Channels.CodeTitle"]</h2>
+        </div>
+        <div class="o-modal-b">
+            <p class="o-modal-msg">@L["Channels.CodeText"]</p>
+            <div class="o-field">
+                <span class="o-label">@L["Channels.CodeTitle"]</span>
+                <div class="tc-copy-row"><code class="tc-id tc-code-value" dir="ltr" data-tc-code-text></code><button type="button" class="o-btn secondary sm" data-tc-copy-from="[data-tc-code-text]">@OrbitIcons.Svg("link", "sm") @L["Channels.Copy"]</button></div>
+            </div>
+            <div class="o-field">
+                <span class="o-label">@L["Channels.ChannelId"]</span>
+                <div class="tc-copy-row"><code class="tc-id" dir="ltr" data-tc-code-id></code><button type="button" class="o-btn secondary sm" data-tc-copy-from="[data-tc-code-id]">@OrbitIcons.Svg("link", "sm") @L["Channels.Copy"]</button></div>
+            </div>
+        </div>
+        <div class="o-modal-f">
+            <button type="button" class="o-btn" data-o-close>@L["Channels.Done"]</button>
+        </div>
+    </dialog>
+}
+
+@* ---------- Join a private channel (students): the existing channel-ID form, now in the shared modal ---------- *@
+@if (isStudent)
+{
+    <dialog id="tc-join" class="o-modal sm" aria-labelledby="tc-join-title">
+        <form method="get" action="/channel-workspace/join">
+            <div class="o-modal-h">
+                <h2 id="tc-join-title">@L["Channels.JoinTitle"]</h2>
+                <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Channels.Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b">
+                <p class="o-modal-msg">@L["Channels.JoinHelp"]</p>
+                <div class="o-field">
+                    <label class="o-label" for="tc-join-id">@L["Channels.ChannelId"]</label>
+                    <input id="tc-join-id" name="id" class="o-input" dir="ltr" required autocomplete="off" />
+                </div>
+            </div>
+            <div class="o-modal-f">
+                <button type="submit" class="o-btn">@L["Channels.Continue"]</button>
+                <button type="button" class="o-btn secondary" data-o-close>@L["Channels.Cancel"]</button>
+            </div>
+        </form>
+    </dialog>
+}
