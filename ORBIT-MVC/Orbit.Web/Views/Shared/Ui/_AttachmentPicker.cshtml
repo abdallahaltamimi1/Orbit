@@ -1,0 +1,20 @@
+@* Shared attachment picker (UiAttachmentPicker). Replaces the bare browser file input everywhere files are attached.
+   Behaviour lives in wwwroot/shared/orbit-ui.js (data-o-picker): it lists the chosen files, lets the user remove one and warns about type,
+   size and count before anything is uploaded. The real <input type="file" name="files"> stays in the form, so existing endpoints receive
+   the files unchanged. Put it inside a <form>; add data-o-needs-file to that form to keep its submit buttons disabled until a file is chosen. *@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@model Orbit.Web.Models.UiAttachmentPicker
+@inject IStringLocalizer<SharedResource> L
+<div class="o-picker" data-o-picker data-max-files="@Model.MaxFiles" data-max-bytes="@Model.MaxFileBytes"
+     data-msg-type="@L["Ui.FileBadType"].Value" data-msg-size="@L["Ui.FileTooBig"].Value"
+     data-msg-count="@L["Ui.FileTooMany"].Value" data-msg-remove="@L["Ui.RemoveFile"].Value">
+    <input class="o-sr-only" type="file" name="files" id="@Model.Prefix-files" aria-label="@L["Ui.PickFiles"]" aria-describedby="@Model.Prefix-hint" multiple tabindex="-1"
+           accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" />
+    <div class="o-picker-bar">
+        <button type="button" class="o-btn secondary sm" data-o-pick>@OrbitIcons.Svg("paperclip", "sm") @L["Ui.PickFiles"]</button>
+        <span class="o-hint" id="@Model.Prefix-hint">@L["Ui.AttachHint", Model.MaxFiles, Model.MaxFileBytes / 1024 / 1024]</span>
+    </div>
+    <ul class="o-picker-list" data-o-picker-list aria-live="polite" aria-label="@L["Ui.SelectedFiles"]"></ul>
+    <p class="o-error" data-o-picker-error role="alert" hidden></p>
+</div>

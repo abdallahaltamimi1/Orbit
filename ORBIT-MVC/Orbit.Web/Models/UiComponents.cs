@@ -13,3 +13,6 @@ public sealed record UiStat(string Label, string Value, string? Hint = null, str
 
 /// <summary>An empty, success or error state with an icon, a title, optional text and an optional action (usually one button).</summary>
 public sealed record UiState(string Kind, string Icon, string Title, string? Text = null, IHtmlContent? Action = null);
+
+/// <summary>An attachment picker: choose, list and remove files before a form is sent. MaxFileBytes and MaxFiles should mirror the server's upload limits.</summary>
+public sealed record UiAttachmentPicker(string Prefix, int MaxFiles, int MaxFileBytes);

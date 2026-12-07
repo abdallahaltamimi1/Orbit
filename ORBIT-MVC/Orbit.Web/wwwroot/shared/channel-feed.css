@@ -1,0 +1,145 @@
+/* Channel feed (school, teacher and student channels): header, tabs, post cards, composer, attachments, comments, About panel.
+   Built only from design-system tokens (orbit-tokens.css) and logical properties, so Arabic RTL, English LTR, light and dark all work.
+   Shared pieces (buttons, badges, modals, menus, tabs, avatars) come from orbit-components.css / orbit-ui.css; this file adds the feed layout only. */
+
+.cf { display: flex; flex-direction: column; gap: var(--ds-s-4); min-width: 0; }
+
+/* ---------- Header ---------- */
+.cf-hero {
+    position: relative; display: flex; align-items: flex-start; gap: var(--ds-s-4); padding: var(--ds-s-5);
+    overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg);
+    background: var(--ds-surface); box-shadow: var(--ds-shadow-1);
+}
+.cf-hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 140% at 0% 0%, color-mix(in srgb, var(--ds-primary) 16%, transparent), transparent 70%);
+}
+html[dir="rtl"] .cf-hero::before { background: radial-gradient(60% 140% at 100% 0%, color-mix(in srgb, var(--ds-primary) 16%, transparent), transparent 70%); }
+.cf-hero > * { position: relative; }
+.cf-hero-icon { width: 56px; height: 56px; border-radius: var(--ds-r-lg); }
+.cf-hero-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--ds-s-2); }
+.cf .cf-hero-main h1 { margin: 0; font: 600 var(--ds-fs-2xl) / 1.25 var(--ds-font-display); overflow-wrap: anywhere; }
+.cf-hero-desc { margin: 0; color: var(--ds-muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cf-stats { display: flex; flex-wrap: wrap; gap: var(--ds-s-2) var(--ds-s-4); margin: 0; padding: 0; list-style: none; font-size: var(--ds-fs-sm); }
+.cf-stats li { display: inline-flex; align-items: center; gap: 6px; }
+.cf-stats .o-i { color: var(--ds-primary); }
+.cf-hero-actions { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); justify-content: flex-end; }
+
+/* ---------- Tabs ---------- */
+.cf-tabs { display: flex; align-items: flex-end; gap: var(--ds-s-5); }
+.cf-tablist { display: flex; gap: var(--ds-s-5); }
+.cf-tablist .o-tab { display: inline-flex; align-items: center; gap: 6px; }
+.cf-tab-link { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.cf-count { margin-inline-start: 4px; padding: 1px 7px; border-radius: var(--ds-r-full); background: var(--ds-surface-2); color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+.o-tab[aria-selected="true"] .cf-count { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.cf .o-tab:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; border-radius: var(--ds-r-sm); }
+
+/* ---------- Layout: feed + About panel ---------- */
+.cf-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--ds-s-4); align-items: start; }
+.cf-feed, .cf-posts { display: flex; flex-direction: column; gap: var(--ds-s-3); min-width: 0; }
+.cf-side { position: sticky; inset-block-start: calc(var(--ds-topbar-h, 64px) + var(--ds-s-3)); }
+.cf-side-title { display: flex; align-items: center; gap: var(--ds-s-2); margin-block-end: var(--ds-s-3); }
+.cf-side-title .o-i { color: var(--ds-primary); }
+
+/* ---------- Composer (compact; opens the shared modal) ---------- */
+.cf-composer {
+    display: flex; align-items: center; gap: var(--ds-s-3); width: 100%; box-sizing: border-box; padding: var(--ds-s-3) var(--ds-s-4);
+    border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); background: var(--ds-surface); box-shadow: var(--ds-shadow-1);
+    color: var(--ds-muted); font: inherit; text-align: start; cursor: pointer;
+}
+.cf-composer:hover { border-color: var(--ds-primary); }
+.cf-composer:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.cf-composer-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-composer-icons { display: inline-flex; gap: var(--ds-s-2); color: var(--ds-faint); }
+.cf-composer-cta { padding: 6px var(--ds-s-4); border-radius: var(--ds-r-md); background: var(--ds-primary); color: var(--ds-on-primary); font-weight: 600; font-size: var(--ds-fs-sm); white-space: nowrap; }
+
+/* ---------- Post card: height follows the content ---------- */
+.cf-post { display: flex; flex-direction: column; gap: var(--ds-s-2); box-sizing: border-box; padding: var(--ds-s-4); border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); background: var(--ds-surface); box-shadow: var(--ds-shadow-1); min-width: 0; }
+.cf-post[hidden] { display: none; }
+.cf-post-head { display: flex; align-items: center; gap: var(--ds-s-3); }
+.cf-post-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.cf-post-title { margin: 0; font: 600 var(--ds-fs-md) / 1.4 var(--ds-font-display); overflow-wrap: anywhere; }
+.cf-post-body { margin: 0; line-height: 1.6; }
+.cf-post:target { border-color: var(--ds-primary); }
+
+/* Attachment cards */
+.cf-files { display: flex; flex-direction: column; gap: var(--ds-s-2); margin: var(--ds-s-1) 0 0; padding: 0; list-style: none; }
+.cf-file { display: flex; align-items: center; gap: var(--ds-s-3); padding: var(--ds-s-2) var(--ds-s-3); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface-2); }
+.cf-file-icon { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--ds-r-sm); font: 700 var(--ds-fs-xs) / 1 var(--ds-font-body); letter-spacing: .03em; }
+.cf-file-icon.is-pdf { background: var(--ds-danger-soft); color: var(--ds-danger); }
+.cf-file-icon.is-image { background: var(--ds-info-soft); color: var(--ds-info); }
+.cf-file-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.cf-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ds-fs-sm); font-weight: 600; }
+
+/* Like / comment row */
+.cf-post-actions { display: flex; align-items: center; gap: var(--ds-s-2); padding-block-start: var(--ds-s-2); border-block-start: 1px solid var(--ds-border); }
+.cf-post-actions form { margin: 0; }
+.cf-act { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 var(--ds-s-3); border: 0; border-radius: var(--ds-r-full); background: transparent; color: var(--ds-muted); font: 600 var(--ds-fs-sm) / 1 var(--ds-font-body); cursor: pointer; }
+.cf-act:hover { background: var(--ds-surface-2); color: var(--ds-ink); }
+.cf-act:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.cf-act.is-static { cursor: default; }
+.cf-act.is-static:hover { background: transparent; color: var(--ds-muted); }
+.cf-act.is-liked { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.cf-act.is-liked .o-i { fill: currentColor; }
+.cf-act[aria-expanded="true"] { background: var(--ds-surface-2); color: var(--ds-ink); }
+.cf-act[disabled] { opacity: .6; cursor: progress; }
+
+/* Comments (opened on request) */
+.cf-comments { display: flex; flex-direction: column; gap: var(--ds-s-3); }
+.cf-comments[hidden] { display: none; }
+.cf-comment-list { display: flex; flex-direction: column; gap: var(--ds-s-3); margin: 0; padding: 0; list-style: none; }
+.cf-comment { display: flex; gap: var(--ds-s-2); }
+.cf-avatar-sm { width: 28px; height: 28px; font-size: var(--ds-fs-xs); }
+.cf-comment-body { flex: 1; min-width: 0; padding: var(--ds-s-2) var(--ds-s-3); border-radius: var(--ds-r-md); background: var(--ds-surface-2); }
+.cf-comment-body p { margin: 2px 0 0; font-size: var(--ds-fs-sm); line-height: 1.5; }
+.cf-comment-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ds-s-2); font-size: var(--ds-fs-sm); }
+.cf-comment-actions { display: flex; gap: var(--ds-s-3); margin-block-start: 2px; }
+.cf-link { padding: 2px 0; border: 0; background: none; color: var(--ds-link); font: 600 var(--ds-fs-xs) / 1.4 var(--ds-font-body); cursor: pointer; }
+.cf-link:hover { text-decoration: underline; }
+.cf-link:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; border-radius: var(--ds-r-sm); }
+.cf-link.danger { color: var(--ds-danger); }
+.cf-comment-form { display: flex; flex-direction: column; gap: var(--ds-s-1); margin: 0; }
+.cf-replying { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-2); margin: 0; color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+.cf-replying[hidden] { display: none; }
+.cf-comment-input { display: flex; align-items: center; gap: var(--ds-s-2); padding-inline: var(--ds-s-3) var(--ds-s-1); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-full); background: var(--ds-surface); }
+.cf-comment-input:focus-within { border-color: var(--ds-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-primary) 28%, transparent); }
+.cf-comment-input input { flex: 1; min-width: 0; height: 38px; border: 0; background: transparent; color: var(--ds-ink); font: inherit; font-size: var(--ds-fs-sm); outline: none; }
+.cf-send { color: var(--ds-primary-ink); }
+html[dir="rtl"] .cf-send .o-i { transform: scaleX(-1); }
+
+/* ---------- Dialog parts (fields, tiles and errors use the shared .o-field / .o-input / .o-tile / .o-error classes) ---------- */
+.cf-types { margin: 0; padding: 0; border: 0; min-width: 0; }
+.cf-types legend { margin-block-end: var(--ds-s-2); padding: 0; }
+.o-tile[hidden], .cf-field-error[hidden] { display: none; }   /* shared classes set display and would otherwise override the hidden attribute */
+.o-tile .o-hint { line-height: 1.3; }
+.o-field [aria-invalid="true"] { border-color: var(--ds-danger); }
+
+/* ---------- About panel ---------- */
+.cf-about { display: flex; flex-direction: column; gap: var(--ds-s-3); }
+.cf-about .o-def dd { font-weight: 600; }
+.cf-about-text { margin: 0; color: var(--ds-muted); line-height: 1.6; }
+.cf-about-actions { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
+.cf-about-actions form { margin: 0; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1023px) {
+    .cf-layout { grid-template-columns: minmax(0, 1fr); }
+    .cf-side { display: none; }   /* On small screens the same information opens from the Details button (shared modal). */
+}
+@media (max-width: 720px) {
+    .cf-hero { flex-wrap: wrap; padding: var(--ds-s-4); }
+    .cf-hero-icon { width: 44px; height: 44px; }
+    .cf-hero-main { flex-basis: calc(100% - 44px - var(--ds-s-4)); }
+    .cf-hero-actions { width: 100%; justify-content: flex-start; }
+    .cf .cf-hero-main h1 { font-size: var(--ds-fs-xl); }
+    .cf-tabs { overflow-x: auto; scrollbar-width: none; }
+    .cf-tabs::-webkit-scrollbar { display: none; }
+    .cf-tab-link { margin-inline-start: 0; }
+    .cf-composer-icons { display: none; }
+    .cf-post { padding: var(--ds-s-3); }
+    .cf-post-head { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { .cf-act, .cf-composer { transition: none; } }
+
+/* The assignments link arrow points to the reading direction. */
+html[dir="rtl"] .cf-tab-link .o-i { transform: scaleX(-1); }

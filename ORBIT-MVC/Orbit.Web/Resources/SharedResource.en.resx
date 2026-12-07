@@ -105,6 +105,13 @@
   <data name="Ui.Back" xml:space="preserve"><value>Back</value></data>
   <data name="Ui.Working" xml:space="preserve"><value>Working…</value></data>
   <data name="Ui.Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Ui.PickFiles" xml:space="preserve"><value>Choose files</value></data>
+  <data name="Ui.AttachHint" xml:space="preserve"><value>PDF or images, up to {0} files, {1} MB each</value></data>
+  <data name="Ui.SelectedFiles" xml:space="preserve"><value>Selected files</value></data>
+  <data name="Ui.FileBadType" xml:space="preserve"><value>{0}: this type is not allowed (PDF, JPG, PNG or WebP only).</value></data>
+  <data name="Ui.FileTooBig" xml:space="preserve"><value>{0}: the file is larger than {1} MB.</value></data>
+  <data name="Ui.FileTooMany" xml:space="preserve"><value>You can attach up to {0} files.</value></data>
+  <data name="Ui.RemoveFile" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="Ui.StepOf" xml:space="preserve"><value>Step {0} of {1}</value></data>
   <data name="Ui.Yes" xml:space="preserve"><value>Yes</value></data>
   <data name="Ui.No" xml:space="preserve"><value>No</value></data>

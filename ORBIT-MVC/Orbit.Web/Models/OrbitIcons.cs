@@ -47,7 +47,13 @@ public static class OrbitIcons
         ["flag"] = "<path d=\"M5 21V4m0 0h12l-2 4 2 4H5\"/>",
         ["pin"] = "<path d=\"m15 3 6 6-3 1-4 4v5l-2 2-3-6-6-3 2-2h5l4-4Z\"/>",
         ["home"] = "<path d=\"m3 10 9-7 9 7v10H3Z\"/>",
-        ["link"] = "<path d=\"M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1\"/>"
+        ["link"] = "<path d=\"M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1\"/>",
+        // Social-feed icons (channel posts): like, comment, send, attachment, image.
+        ["like"] = "<path d=\"M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Zm0 0 4-7a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 17.5 20H7\"/>",
+        ["comment"] = "<path d=\"M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12Z\"/>",
+        ["send"] = "<path d=\"m22 2-9 20-3-9-8-3Zm0 0L10 13\"/>",
+        ["paperclip"] = "<path d=\"m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7\"/>",
+        ["image"] = "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"10\" r=\"1.6\"/><path d=\"m21 16-5-5-9 9\"/>"
     };
 
     /// <summary>The icon as an <c>&lt;svg class="o-i"&gt;</c>. <paramref name="size"/> is "", "sm" or "lg".</summary>

@@ -901,4 +901,47 @@
   <data name="Profile.CvInvalid" xml:space="preserve"><value>يرجى اختيار ملف PDF صالح لا يتجاوز 5 ميجابايت</value></data>
   <data name="Profile.SubjectInvalid" xml:space="preserve"><value>التخصص غير صالح</value></data>
   <data name="Profile.Changed" xml:space="preserve"><value>تغير الملف؛ أعد تحميل الصفحة</value></data>
+  <data name="ChannelUi.About" xml:space="preserve"><value>عن القناة</value></data>
+  <data name="ChannelUi.ActionFailed" xml:space="preserve"><value>تعذر إتمام الإجراء. حاول مرة أخرى.</value></data>
+  <data name="ChannelUi.Breadcrumb" xml:space="preserve"><value>مسار الصفحة</value></data>
+  <data name="ChannelUi.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="ChannelUi.CancelReply" xml:space="preserve"><value>إلغاء الرد</value></data>
+  <data name="ChannelUi.Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="ChannelUi.CommentPlaceholder" xml:space="preserve"><value>اكتب تعليقًا…</value></data>
+  <data name="ChannelUi.ComposerPlaceholder" xml:space="preserve"><value>اكتب منشورًا جديدًا للقناة…</value></data>
+  <data name="ChannelUi.ContentTypes" xml:space="preserve"><value>أنواع المحتوى</value></data>
+  <data name="ChannelUi.Created" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
+  <data name="ChannelUi.DeletePostMessage" xml:space="preserve"><value>سيُحذف المنشور وتعليقاته من القناة ولا يمكن التراجع عن ذلك.</value></data>
+  <data name="ChannelUi.Deleted" xml:space="preserve"><value>تم الحذف.</value></data>
+  <data name="ChannelUi.Details" xml:space="preserve"><value>تفاصيل القناة</value></data>
+  <data name="ChannelUi.Download" xml:space="preserve"><value>تنزيل</value></data>
+  <data name="ChannelUi.EmptyFilter" xml:space="preserve"><value>لا توجد منشورات من هذا النوع بعد.</value></data>
+  <data name="ChannelUi.FilesAdded" xml:space="preserve"><value>تمت إضافة المرفقات.</value></data>
+  <data name="ChannelUi.Members" xml:space="preserve"><value>الأعضاء</value></data>
+  <data name="ChannelUi.NoComments" xml:space="preserve"><value>لا توجد تعليقات بعد.</value></data>
+  <data name="ChannelUi.NoDescription" xml:space="preserve"><value>لا يوجد وصف لهذه القناة.</value></data>
+  <data name="ChannelUi.Owner" xml:space="preserve"><value>مالك القناة</value></data>
+  <data name="ChannelUi.PostActions" xml:space="preserve"><value>إجراءات المنشور</value></data>
+  <data name="ChannelUi.PostType" xml:space="preserve"><value>نوع المنشور</value></data>
+  <data name="ChannelUi.PostsCount" xml:space="preserve"><value>منشور</value></data>
+  <data name="ChannelUi.Preview" xml:space="preserve"><value>معاينة</value></data>
+  <data name="ChannelUi.Published" xml:space="preserve"><value>تم نشر المنشور.</value></data>
+  <data name="ChannelUi.ReplyingTo" xml:space="preserve"><value>ردًا على</value></data>
+  <data name="ChannelUi.Reported" xml:space="preserve"><value>تم إرسال البلاغ.</value></data>
+  <data name="ChannelUi.Required" xml:space="preserve"><value>هذا الحقل مطلوب.</value></data>
+  <data name="ChannelUi.Saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="ChannelUi.School" xml:space="preserve"><value>المدرسة</value></data>
+  <data name="ChannelUi.Settings" xml:space="preserve"><value>إعدادات القناة</value></data>
+  <data name="ChannelUi.Subject" xml:space="preserve"><value>المادة</value></data>
+  <data name="ChannelUi.TabAll" xml:space="preserve"><value>كل المنشورات</value></data>
+  <data name="ChannelUi.TabAnnouncements" xml:space="preserve"><value>الإعلانات</value></data>
+  <data name="ChannelUi.TabFiles" xml:space="preserve"><value>الملفات</value></data>
+  <data name="ChannelUi.TabLessons" xml:space="preserve"><value>الدروس</value></data>
+  <data name="ChannelUi.TypeAnnouncementHint" xml:space="preserve"><value>تنبيه مهم للجميع</value></data>
+  <data name="ChannelUi.TypeLessonHint" xml:space="preserve"><value>مادة تعليمية للدرس</value></data>
+  <data name="ChannelUi.TypePostHint" xml:space="preserve"><value>فكرة أو سؤال أو نقاش</value></data>
+  <data name="ChannelUi.TypePrivate" xml:space="preserve"><value>قناة مستقلة خاصة</value></data>
+  <data name="ChannelUi.TypePublic" xml:space="preserve"><value>قناة مستقلة عامة</value></data>
+  <data name="ChannelUi.TypeSchool" xml:space="preserve"><value>قناة مدرسة</value></data>
+  <data name="ChannelUi.Year" xml:space="preserve"><value>العام الدراسي</value></data>
 </root>

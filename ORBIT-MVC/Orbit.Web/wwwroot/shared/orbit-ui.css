@@ -247,3 +247,13 @@ html[dir="rtl"] .o-gradecard-head .o-iconbtn[aria-expanded="false"] .o-i { trans
   .o-struct { gap: var(--ds-s-2); }
 }
 @media (prefers-reduced-motion: reduce) { .o-tile { transition: none; } }
+
+/* ---- Attachment picker (Views/Shared/Ui/_AttachmentPicker.cshtml, data-o-picker in orbit-ui.js) ---- */
+.o-picker { display: flex; flex-direction: column; gap: var(--ds-s-2); }
+.o-picker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
+.o-picker-list { display: flex; flex-direction: column; gap: var(--ds-s-2); margin: 0; padding: 0; list-style: none; }
+.o-picker-list:empty, .o-picker .o-error[hidden] { display: none; }
+.o-picker-item { display: flex; align-items: center; gap: var(--ds-s-3); padding: var(--ds-s-2) var(--ds-s-3); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface-2); }
+.o-picker-item > span { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.o-picker-item bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ds-fs-sm); font-weight: 600; }
+.o-picker-item .o-iconbtn { font-size: 22px; line-height: 1; }

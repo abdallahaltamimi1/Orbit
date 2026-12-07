@@ -80,6 +80,38 @@ public sealed class SchoolChannelAccess(OrbitIdentityContext db)
             AND (year.Status = 'Archived' OR (member.Status = 'Enrolled' AND section.Status = 'Active' AND grade.Status = 'Active'))
         """);
 
+    /// <summary>
+    /// Teachers a school manager may hand the channel to: active roster teachers who teach every targeted section of the
+    /// channel's subject. The School Channel settings page offers the transfer form only when this list is not empty.
+    /// </summary>
+    public Task<List<TransferCandidateRow>> TransferCandidates(Guid channelId, CancellationToken ct) =>
+        db.Database.SqlQuery<TransferCandidateRow>($"""
+            SELECT teacher.UserId AS Id, teacher.FullName AS Name
+            FROM dbo.Channels c
+            JOIN dbo.SchoolTeachers roster ON roster.SchoolId = c.SchoolId AND roster.Status = 'Active'
+            JOIN dbo.Teachers teacher ON teacher.Id = roster.TeacherId
+            JOIN dbo.AspNetUsers account ON account.Id = teacher.UserId AND account.AccountStatus = 'Active'
+                AND account.MustChangePassword = 0
+            JOIN dbo.SchoolSubjects subject ON subject.SchoolId = c.SchoolId AND subject.Id = c.SubjectId AND subject.Status = 'Active'
+            WHERE c.Id = {channelId} AND teacher.UserId <> c.OwnerUserId
+                AND EXISTS (SELECT 1 FROM dbo.ChannelSections target WHERE target.ChannelId = c.Id)
+                AND NOT EXISTS (
+                    SELECT 1 FROM dbo.ChannelSections target
+                    JOIN dbo.Sections section ON section.Id = target.SectionId
+                    JOIN dbo.Grades grade ON grade.Id = section.GradeId
+                    WHERE target.ChannelId = c.Id AND (
+                        section.Status <> 'Active' OR grade.Status <> 'Active' OR NOT EXISTS (
+                            SELECT 1 FROM dbo.TeachingAssignments a WHERE a.SchoolId = target.SchoolId
+                                AND a.AcademicYearId = target.AcademicYearId AND a.SectionId = target.SectionId
+                                AND a.SubjectId = target.SubjectId AND a.SchoolTeacherId = roster.Id AND a.Status = 'Active'
+                        )
+                    )
+                )
+            ORDER BY teacher.FullName, teacher.UserId
+            """).ToListAsync(ct);
+
+    public sealed record TransferCandidateRow(Guid Id, string Name);
+
     public sealed record StudentChannelSection(Guid ChannelId, Guid SectionId, Guid UserId);
 
     public sealed record ChannelAssignment(Guid Id, Guid SchoolId, Guid AcademicYearId, Guid SectionId, Guid SubjectId,

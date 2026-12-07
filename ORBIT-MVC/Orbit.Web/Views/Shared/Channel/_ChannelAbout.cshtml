@@ -1,0 +1,50 @@
+@* "About the channel" panel. It is drawn twice by the channel page: as a side panel on desktop and inside a dialog on small screens.
+   It shows only a member COUNT, never a list of names, so it is safe for every role that may open the channel. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model Orbit.Web.Controllers.ChannelWorkspaceController.ChannelPage
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    var channel = Model.Grant.Channel;
+    var info = Model.Info;
+    var arabic = OrbitCulture.Code == "ar";
+    var description = arabic ? channel.DescriptionAr ?? channel.DescriptionEn : channel.DescriptionEn ?? channel.DescriptionAr;
+    var typeKey = channel.Kind == "School" ? "ChannelUi.TypeSchool" : channel.IsPrivate ? "ChannelUi.TypePrivate" : "ChannelUi.TypePublic";
+}
+<div class="cf-about">
+    <p class="cf-about-text o-prewrap">@(string.IsNullOrWhiteSpace(description) ? T["ChannelUi.NoDescription"].Value : description)</p>
+    <dl class="o-def o-def-stats">
+        <dt>@T["Channel.Kind"]</dt><dd>@T[typeKey]</dd>
+        @if (info.SchoolName is not null) { <dt>@T["ChannelUi.School"]</dt><dd><bdi>@info.SchoolName</bdi></dd> }
+        @if (info.YearName is not null) { <dt>@T["ChannelUi.Year"]</dt><dd><bdi>@info.YearName</bdi></dd> }
+        @if (info.SubjectName is not null) { <dt>@T["ChannelUi.Subject"]</dt><dd><bdi>@info.SubjectName</bdi></dd> }
+        <dt>@T["ChannelUi.Owner"]</dt><dd><bdi>@info.OwnerName</bdi></dd>
+        <dt>@T["ChannelUi.Created"]</dt><dd dir="ltr">@ChannelFeedFormat.Day(channel.CreatedAt)</dd>
+        <dt>@T["ChannelUi.Members"]</dt><dd class="o-num">@info.MemberCount</dd>
+    </dl>
+    <div class="cf-about-actions">
+        @if (channel.Kind == "School")
+        {
+            <a class="o-btn secondary sm" href="/school-channels/@channel.Id">@OrbitIcons.Svg("info", "sm") @T["Channel.SchoolDetails"]</a>
+            @if (info.CanOpenSettings)
+            {
+                <a class="o-btn soft sm" href="/school-channels/@channel.Id">@OrbitIcons.Svg("settings", "sm") @T["ChannelUi.Settings"]</a>
+            }
+        }
+        @if (channel.Kind == "Independent" && User.IsInRole("Student") && Model.Grant.CanInteract)
+        {
+            <form method="post" action="/channel-workspace/@channel.Id/leave" data-o-confirm="@T["Channel.ConfirmLeave"]" data-o-confirm-tone="danger">
+                @Html.AntiForgeryToken()<input type="hidden" name="confirmed" value="true" />
+                <button class="o-btn secondary sm" type="submit">@T["Channel.Leave"]</button>
+            </form>
+        }
+        @if (channel.Kind == "Independent" && channel.IsPrivate && Model.Grant.CanPost)
+        {
+            <form method="post" action="/channel-workspace/@channel.Id/code" data-o-confirm="@T["Channel.ConfirmCode"]">
+                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(channel.Version)" /><input type="hidden" name="confirmed" value="true" />
+                <button class="o-btn secondary sm" type="submit">@T["Channel.ChangeCode"]</button>
+            </form>
+        }
+    </div>
+</div>

@@ -103,6 +103,18 @@ Closing any dialog returns the focus to its opener; Tab and Shift+Tab stay insid
 A tile that already exists is rendered `checked disabled data-o-taken` inside `label.o-tile.is-taken` (the `.o-tile-note` tag then shows). The hidden mode panel is disabled, so only one source is posted. The submit button shows the live count and is disabled at zero.
 `select[data-o-taken-from]` with `<option data-taken="A,B">` disables the tiles that the chosen option already has and fills `[data-o-taken-list]`.
 
+## Attachment picker
+```html
+<form method="post" action="…" enctype="multipart/form-data" data-o-async data-o-needs-file>   <!-- data-o-needs-file: submit stays disabled until a file is chosen -->
+  <partial name="~/Views/Shared/Ui/_AttachmentPicker.cshtml" model='new UiAttachmentPicker("my-prefix", limits.FileCount, limits.FileBytes)' />
+  …
+</form>
+```
+Replaces the bare browser file input wherever files are attached (school, teacher and student pages). The partial renders its localized text (`Ui.*` in `SharedResource`) and the limits as `data-*` attributes, so it works in every layout. `orbit-ui.js` (`data-o-picker`) lists the chosen files with their real sizes, lets the user remove one and warns about type (PDF, JPG, PNG, WebP), size and count before upload. The real `<input type="file" name="files">` stays in the form, so existing endpoints receive the files unchanged. Pass the server's own upload limits so the warning matches the server rule; the server still validates every file.
+
+## Channel post card
+`<partial name="~/Views/Shared/Channel/_ChannelPostCard.cshtml" model="new ChannelPostCardModel(page, post)" />` with `shared/channel-feed.css` (and `channel-feed.js` for the tabs, comments and in-place like/comment). One card for school, teacher and student channels: author, time, type badge, text, attachment cards, like and comment row, collapsible comments and a three-dot menu. Every button is shown from the channel grant (`ChannelGrant`) and the server re-checks it on every POST. The edit, attach, delete, report and comment dialogs are the shared modals, declared once by the page (see `Views/ChannelWorkspace/Details.cshtml`).
+
 ## Instant filter and collapsible cards
 `<input type="search" data-o-filter="#list">` narrows `#list` while typing (no Apply button): items carry `data-o-filter-item data-o-filter-text="…"`, optional children `data-o-filter-child data-o-filter-text="…"`,
 and `[data-o-filter-empty hidden]` is the "no match" message. Matching ignores case, Arabic diacritics and alef/yeh/teh-marbuta variants.
