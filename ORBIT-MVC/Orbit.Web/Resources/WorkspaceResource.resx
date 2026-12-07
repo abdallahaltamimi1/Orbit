@@ -8,7 +8,7 @@
   <data name="Student.Dashboard.Curiosity" xml:space="preserve"><value>شويّة فضول بتفتحلك عالم من الاحتمالات.</value></data>
   <data name="Student.Dashboard.TileTourText" xml:space="preserve"><value>تجوّل بين الصفوف والمكتبة والمختبر.</value></data>
   <data name="Student.Dashboard.Quote" xml:space="preserve"><value>كل مفهوم جديد، خطوة أقرب لأحلامك.</value></data>
-  <data name="Student.Dashboard.SearchPlaceholder" xml:space="preserve"><value>ابحث عن دروس، مواضيع أو أسئلة</value></data>
+  <data name="Student.Dashboard.SearchPlaceholder" xml:space="preserve"><value>ابحث عن درس، موضوع أو سؤال…</value></data>
   <data name="Student.Dashboard.Ready" xml:space="preserve"><value>جاهز لاكتشاف إشي جديد اليوم؟</value></data>
   <data name="Student.Dashboard.TileLabsText" xml:space="preserve"><value>غيّر متغيّر، واكتشف النتيجة.</value></data>
   <data name="Student.Dashboard.TileExchangeText" xml:space="preserve"><value>خلّي كتبك وأدواتك تفيد غيرك.</value></data>
@@ -48,6 +48,8 @@
   <data name="Shell.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
   <data name="Common.ViewAll" xml:space="preserve"><value>عرض الكل</value></data>
   <data name="Student.Dashboard.Welcome" xml:space="preserve"><value>مرحبًا،</value></data>
+  <data name="Student.Dashboard.Greeting" xml:space="preserve"><value>مرحباً</value></data>
+  <data name="Student.Dashboard.ReadyPrompt" xml:space="preserve"><value>جاهز لمواصلة التعلم اليوم؟</value></data>
   <data name="Common.Back" xml:space="preserve"><value>العودة</value></data>
   <data name="Student.Dashboard.Explore" xml:space="preserve"><value>استكشف</value></data>
   <data name="Student.Dashboard.TileLessons" xml:space="preserve"><value>الدروس</value></data>

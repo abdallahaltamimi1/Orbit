@@ -102,6 +102,18 @@
   --ds-shadow-1: 0 1px 2px rgb(18 26 36 / 6%);
   --ds-shadow-2: 0 4px 14px rgb(18 26 36 / 8%);
   --ds-shadow-3: 0 16px 40px rgb(18 26 36 / 16%);
+  /* Student home (student-dashboard/student-home.css): a soft aqua wash and three tinted shortcut tiles.
+     Not brand colours. In dark mode the backdrop is transparent so the Deep Space star canvas shows through. */
+  --ds-home-bg-top: #E2F4F7;
+  --ds-home-bg-bottom: #F4FAFB;
+  --ds-home-wave: rgb(255 255 255 / 60%);
+  --ds-home-tile-bg: rgb(255 255 255 / 82%);
+  --ds-home-tile-border: rgb(195 212 218 / 55%);
+  --ds-home-tile-shadow: 0 8px 22px rgb(18 26 36 / 8%);
+  --ds-home-tile-active-bg: #DFF4F5;
+  --ds-home-tile-active-border: var(--ds-brand-300);
+  --ds-home-tile-lab-bg: #EFEBFA;
+  --ds-home-lab-icon: #8B6FD6;
 
   /* ===== 3. SHAPE ===== */
   /* Spacing (4px base) */
@@ -184,4 +196,15 @@ body[data-theme="dark"] {
   --ds-shadow-1: 0 1px 2px rgb(0 0 0 / 50%);
   --ds-shadow-2: 0 4px 14px rgb(0 0 0 / 45%);
   --ds-shadow-3: 0 16px 40px rgb(0 0 0 / 65%);
+  /* Student home (night): transparent backdrop over the star canvas, dark glass tiles, violet laboratory accent */
+  --ds-home-bg-top: transparent;
+  --ds-home-bg-bottom: transparent;
+  --ds-home-wave: transparent;
+  --ds-home-tile-bg: rgb(12 18 25 / 82%);
+  --ds-home-tile-border: var(--ds-border);
+  --ds-home-tile-shadow: 0 8px 22px rgb(0 0 0 / 50%);
+  --ds-home-tile-active-bg: #0F2A2D;
+  --ds-home-tile-active-border: var(--ds-brand-500);
+  --ds-home-tile-lab-bg: #1A1530;
+  --ds-home-lab-icon: #B7A4F5;
 }

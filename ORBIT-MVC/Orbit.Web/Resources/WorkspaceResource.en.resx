@@ -8,7 +8,7 @@
   <data name="Student.Dashboard.Curiosity" xml:space="preserve"><value>A little curiosity opens a world of possibilities.</value></data>
   <data name="Student.Dashboard.TileTourText" xml:space="preserve"><value>Walk through the classrooms, library and lab.</value></data>
   <data name="Student.Dashboard.Quote" xml:space="preserve"><value>Every new idea is a step closer to your dreams.</value></data>
-  <data name="Student.Dashboard.SearchPlaceholder" xml:space="preserve"><value>Search lessons, topics or questions</value></data>
+  <data name="Student.Dashboard.SearchPlaceholder" xml:space="preserve"><value>Search a lesson, topic or question…</value></data>
   <data name="Student.Dashboard.Ready" xml:space="preserve"><value>Ready to discover something new today?</value></data>
   <data name="Student.Dashboard.TileLabsText" xml:space="preserve"><value>Change a variable and see the result.</value></data>
   <data name="Student.Dashboard.TileExchangeText" xml:space="preserve"><value>Let your books and tools help someone else.</value></data>
@@ -48,6 +48,8 @@
   <data name="Shell.Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Common.ViewAll" xml:space="preserve"><value>View all</value></data>
   <data name="Student.Dashboard.Welcome" xml:space="preserve"><value>Welcome,</value></data>
+  <data name="Student.Dashboard.Greeting" xml:space="preserve"><value>Welcome,</value></data>
+  <data name="Student.Dashboard.ReadyPrompt" xml:space="preserve"><value>Ready to continue learning today?</value></data>
   <data name="Common.Back" xml:space="preserve"><value>Back</value></data>
   <data name="Student.Dashboard.Explore" xml:space="preserve"><value>Explore</value></data>
   <data name="Student.Dashboard.TileLessons" xml:space="preserve"><value>Lessons</value></data>
