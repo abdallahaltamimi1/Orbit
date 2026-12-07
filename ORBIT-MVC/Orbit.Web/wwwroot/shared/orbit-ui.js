@@ -548,7 +548,70 @@
   doc.addEventListener("change", (event) => { const form = event.target.closest?.("form[data-o-placement]"); if (form && event.target.name === "GradeId") filterPlacement(form); });
   doc.addEventListener("orbit:open", (event) => event.target.querySelectorAll?.("form[data-o-placement]").forEach(filterPlacement));
 
+  /* ---------- Attachment picker: <div data-o-picker> (Views/Shared/Ui/_AttachmentPicker.cshtml) ----------
+     Keeps its own list of chosen files and rebuilds the real <input type="file"> from it, so the form posts exactly what the user sees.
+     Limits and messages come from the data-* attributes the partial renders (localized by the server). */
+  const PICKER_TYPES = { pdf: 1, jpg: 1, jpeg: 1, png: 1, webp: 1 };
+  const fileSize = (bytes) => bytes < 1048576 ? Math.max(1, Math.round(bytes / 1024)) + " KB" : (bytes / 1048576).toFixed(1).replace(/\.0$/, "") + " MB";
+  function setupPicker(picker) {
+    if (picker.dataset.oReady) return;
+    picker.dataset.oReady = "1";
+    const input = picker.querySelector('input[type="file"]');
+    const list = picker.querySelector("[data-o-picker-list]");
+    const errorBox = picker.querySelector("[data-o-picker-error]");
+    const form = picker.closest("form");
+    const needsFile = form?.hasAttribute("data-o-needs-file");
+    const maxFiles = Number(picker.dataset.maxFiles) || 4;
+    const maxBytes = Number(picker.dataset.maxBytes) || 5 * 1048576;
+    let chosen = [];   // The files that will really be uploaded.
+
+    const showError = (text) => { errorBox.textContent = text; errorBox.hidden = text === ""; };
+    function syncInput() {
+      const transfer = new DataTransfer();
+      chosen.forEach((file) => transfer.items.add(file));
+      input.files = transfer.files;
+    }
+    function render() {
+      list.replaceChildren(...chosen.map((file, index) => {
+        const item = doc.createElement("li");
+        item.className = "o-picker-item";
+        const text = doc.createElement("span");
+        const name = doc.createElement("bdi");
+        name.textContent = file.name;
+        const size = doc.createElement("span");
+        size.className = "o-hint"; size.dir = "ltr"; size.textContent = fileSize(file.size);
+        text.append(name, size);
+        const remove = doc.createElement("button");
+        remove.type = "button"; remove.className = "o-iconbtn"; remove.textContent = "×";
+        remove.setAttribute("aria-label", fmt(picker.dataset.msgRemove || "Remove {0}", file.name));
+        remove.addEventListener("click", () => { chosen.splice(index, 1); syncInput(); render(); showError(""); });
+        item.append(text, remove);
+        return item;
+      }));
+      // A form that needs a file has nothing to send until one is chosen.
+      if (needsFile) form.querySelectorAll('button[type="submit"]').forEach((button) => { button.disabled = chosen.length === 0; });
+    }
+    function addFiles(files) {
+      let problem = "";
+      for (const file of files) {
+        const extension = file.name.split(".").pop().toLowerCase();
+        if (!PICKER_TYPES[extension]) { problem = fmt(picker.dataset.msgType || "{0}: type not allowed.", file.name); continue; }
+        if (file.size > maxBytes) { problem = fmt(picker.dataset.msgSize || "{0}: file too large ({1} MB max).", file.name, Math.floor(maxBytes / 1048576)); continue; }
+        if (chosen.some((x) => x.name === file.name && x.size === file.size && x.lastModified === file.lastModified)) continue;
+        if (chosen.length >= maxFiles) { problem = fmt(picker.dataset.msgCount || "Up to {0} files.", maxFiles); break; }
+        chosen.push(file);
+      }
+      syncInput(); render(); showError(problem);
+    }
+    picker.querySelector("[data-o-pick]").addEventListener("click", () => input.click());
+    input.addEventListener("change", () => addFiles([...input.files]));
+    // Dialogs reset their form each time they open: start again with an empty list.
+    form?.addEventListener("reset", () => { chosen = []; setTimeout(() => { render(); showError(""); }, 0); });
+    render();
+  }
+
   function init() {
+    doc.querySelectorAll("[data-o-picker]").forEach(setupPicker);
     doc.querySelectorAll("form[data-o-placement]").forEach(filterPlacement);
     doc.querySelectorAll("img[data-o-hide-on-error]").forEach((img) => { if (img.complete && img.naturalWidth === 0) img.remove(); });
     showFlash();

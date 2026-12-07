@@ -20,6 +20,7 @@
     var emptyAction = new Microsoft.AspNetCore.Html.HtmlString("<button class=\"o-btn\" type=\"button\">Add the first item</button>");
 }
 @section Head {
+    <link rel="stylesheet" href="/shared/channel-feed.css" />   @* the post card component (Views/Shared/Channel) *@
     <link rel="stylesheet" href="/design-system/design-system.css" />
 }
 @section Scripts {
@@ -30,7 +31,7 @@
 
 <nav class="ds-nav" aria-label="Sections">
     <a href="#tokens">Tokens</a><a href="#layout">Layout</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#tables">Tables</a>
-    <a href="#feedback">Feedback</a><a href="#overlays">Overlays</a><a href="#tiles">Tiles</a><a href="#states">States</a><a href="#assistant">AI assistant</a><a href="#rules">Rules</a>
+    <a href="#feedback">Feedback</a><a href="#overlays">Overlays</a><a href="#tiles">Tiles</a><a href="#attachments">Attachments</a><a href="#postcard">Post card</a><a href="#states">States</a><a href="#assistant">AI assistant</a><a href="#rules">Rules</a>
 </nav>
 
 <section id="tokens" class="ds-section">
@@ -163,6 +164,54 @@
         </div>
         <div class="o-row wrap"><span class="o-secchip"><button class="o-secchip-main" type="button"><b>A</b><span class="o-xs">Students: 24</span></button></span><button class="o-secchip add" type="button">@OrbitIcons.Svg("plus", "sm")Add section</button></div>
         <code class="ds-code">&lt;form data-o-tiles&gt; ... &lt;label class="o-tile"&gt;&lt;input type="checkbox"&gt; ...&lt;/label&gt;   &lt;input data-o-filter="#list"&gt;   &lt;button data-o-collapse aria-expanded="true" aria-controls="id"&gt;   (docs/ORBIT-UI.md)</code>
+    </div>
+</section>
+
+@{
+    // Static demo data for the post card: nothing is read from or written to the database, and the cards below are inert.
+    var demoChannel = new Orbit.Web.Data.EducationalChannel { Id = Guid.Empty, Kind = "School", NameEn = "Mathematics lab", CreatedAt = new DateTime(2026, 9, 10, 0, 0, 0, DateTimeKind.Utc) };
+    var me = Guid.NewGuid();
+    var teacherId = Guid.NewGuid();
+    var demoWhen = new DateTimeOffset(2026, 12, 3, 8, 0, 0, TimeSpan.Zero);
+    var demoAuthors = new Dictionary<Guid, string> { [me] = "You (Demo)", [teacherId] = "Huda Karim (Demo)" };
+    var demoInfo = new Orbit.Web.Controllers.ChannelWorkspaceController.ChannelInfo("Demo School", "2026-2027", "Mathematics", "Huda Karim (Demo)", "You (Demo)", 48, false, false, 4, 5 * 1024 * 1024);
+    var lesson = new Orbit.Web.Data.ChannelPost { Id = Guid.NewGuid(), AuthorId = me, Kind = "Lesson", Title = "Patterns", Body = "Find the next term in 2, 4, 6 and explain your answer.", CreatedAt = demoWhen, Version = new byte[8] };
+    var notice = new Orbit.Web.Data.ChannelPost { Id = Guid.NewGuid(), AuthorId = teacherId, Kind = "Announcement", Title = "Math studio schedule", Body = "Bring your workbook on Monday.", CreatedAt = demoWhen, Version = new byte[8] };
+    var firstComment = new Orbit.Web.Data.ChannelComment { Id = Guid.NewGuid(), PostId = notice.Id, AuthorId = me, Body = "Will do, thank you!", CreatedAt = demoWhen, Version = new byte[8] };
+    var reply = new Orbit.Web.Data.ChannelComment { Id = Guid.NewGuid(), PostId = notice.Id, AuthorId = teacherId, ParentId = firstComment.Id, Body = "Great.", CreatedAt = demoWhen, Version = new byte[8] };
+    // Card 1: the author of a writable channel (menu, like and comment forms). Card 2: a read-only channel with the comments open.
+    var writablePage = new Orbit.Web.Controllers.ChannelWorkspaceController.ChannelPage(
+        new Orbit.Web.Controllers.ChannelWorkspaceController.ChannelGrant(demoChannel, true, true, false, true, true),
+        [lesson], [], [new Orbit.Web.Data.ChannelPostLike { PostId = lesson.Id, UserId = me }],
+        [new Orbit.Web.Controllers.ChannelWorkspaceController.ChannelFileItem(Guid.NewGuid(), lesson.Id, "worksheet.pdf", 428 * 1024, "application/pdf"),
+         new Orbit.Web.Controllers.ChannelWorkspaceController.ChannelFileItem(Guid.NewGuid(), lesson.Id, "diagram.png", 96 * 1024, "image/png")],
+        demoAuthors, me, demoInfo);
+    var readOnlyPage = new Orbit.Web.Controllers.ChannelWorkspaceController.ChannelPage(
+        new Orbit.Web.Controllers.ChannelWorkspaceController.ChannelGrant(demoChannel, true, false, false, false, false),
+        [notice], [firstComment, reply], [], [], demoAuthors, me, demoInfo);
+    var openComments = new ViewDataDictionary(ViewData) { ["OpenComments"] = true };
+}
+<section id="attachments" class="ds-section">
+    <h2>Attachment picker</h2>
+    <p class="o-lead">Replaces the bare browser file input wherever files are attached (school, teacher and student pages). It lists the chosen files with their real sizes, lets the user remove one, and warns about type, size and count before anything is uploaded. The real file input stays in the form, so existing endpoints are unchanged.</p>
+    <div class="o-card o-stack-lg">
+        <form onsubmit="return false" data-o-needs-file class="o-stack">
+            <partial name="~/Views/Shared/Ui/_AttachmentPicker.cshtml" model='new UiAttachmentPicker("ds-picker", 4, 5 * 1024 * 1024)' />
+            <div><button type="submit" class="o-btn">@OrbitIcons.Svg("upload", "sm") Upload</button> <span class="o-hint">The button stays disabled until a file is chosen (data-o-needs-file on the form).</span></div>
+        </form>
+        <code class="ds-code">&lt;partial name="~/Views/Shared/Ui/_AttachmentPicker.cshtml" model='new UiAttachmentPicker("my-prefix", limits.FileCount, limits.FileBytes)' /&gt;   inside a &lt;form enctype="multipart/form-data"&gt;   (docs/ORBIT-UI.md)</code>
+    </div>
+</section>
+
+<section id="postcard" class="ds-section">
+    <h2>Channel post card</h2>
+    <p class="o-lead">One compact feed card for a channel post: author, time, type badge, title, text, attachment cards, like and comment row, collapsible comments and a three-dot menu. The same card serves school, teacher and student channels; what a user may do is decided from the channel grant, and the server checks it again on every request. The examples below are static and inert.</p>
+    <div class="o-card o-stack-lg">
+        <div class="cf" inert>
+            <partial name="~/Views/Shared/Channel/_ChannelPostCard.cshtml" model="new ChannelPostCardModel(writablePage, lesson)" />
+            <partial name="~/Views/Shared/Channel/_ChannelPostCard.cshtml" model="new ChannelPostCardModel(readOnlyPage, notice)" view-data="openComments" />
+        </div>
+        <code class="ds-code">&lt;partial name="~/Views/Shared/Channel/_ChannelPostCard.cshtml" model="new ChannelPostCardModel(page, post)" /&gt;   styles: shared/channel-feed.css   behaviour: shared/channel-feed.js   (docs/ORBIT-UI.md)</code>
     </div>
 </section>
 

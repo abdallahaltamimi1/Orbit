@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
+using Orbit.Web.Models;
 
 namespace Orbit.Web.Controllers;
 
@@ -27,7 +28,64 @@ public sealed partial class ChannelWorkspaceController
         var authorIds = posts.Select(x => x.AuthorId).Concat(comments.Select(x => x.AuthorId)).Distinct().ToArray();
         var authors = await db.Users.AsNoTracking().Where(x => authorIds.Contains(x.Id))
             .ToDictionaryAsync(x => x.Id, x => x.DisplayName, ct);
-        return View(new ChannelPage(grant, posts, comments, likes, files, authors, actor.Id));
+        var info = await LoadChannelInfo(grant, actor, ct);
+        return View(new ChannelPage(grant, posts, comments, likes, files, authors, actor.Id, info));
+    }
+
+    /// <summary>
+    /// Read-only facts for the channel header and the "About" panel. The caller has already passed Grant(),
+    /// so nothing here widens access: we only show a count of members, never their names.
+    /// </summary>
+    private async Task<ChannelInfo> LoadChannelInfo(ChannelGrant grant, OrbitUser actor, CancellationToken ct)
+    {
+        var channel = grant.Channel;
+        var useArabic = OrbitCulture.Code == "ar";
+        var ownerName = await db.Users.AsNoTracking().Where(x => x.Id == channel.OwnerUserId)
+            .Select(x => x.DisplayName).SingleOrDefaultAsync(ct) ?? "";
+
+        string? schoolName = null, yearName = null, subjectName = null;
+        int memberCount;
+        if (channel.Kind == "School")
+        {
+            schoolName = await db.Set<School>().AsNoTracking().Where(x => x.Id == channel.SchoolId)
+                .Select(x => x.Name).SingleOrDefaultAsync(ct);
+            yearName = await db.Set<AcademicYear>().AsNoTracking().Where(x => x.Id == channel.AcademicYearId)
+                .Select(x => x.Name).SingleOrDefaultAsync(ct);
+            subjectName = await db.Set<SchoolSubject>().AsNoTracking().Where(x => x.Id == channel.SubjectId)
+                .Select(x => x.Name).SingleOrDefaultAsync(ct);
+            // Members of a school channel are the enrolled students of the sections it targets (the existing access query).
+            memberCount = await schoolChannels.StudentChannelSections(null, DateTime.UtcNow, channel.Id)
+                .Select(x => x.UserId).Distinct().CountAsync(ct);
+        }
+        else
+        {
+            var subject = await db.Set<SubjectCatalogEntry>().AsNoTracking()
+                .Where(x => x.Id == channel.StandaloneSubjectId).SingleOrDefaultAsync(ct);
+            subjectName = subject is null ? null : useArabic ? subject.NameAr ?? subject.NameEn : subject.NameEn;
+            memberCount = await db.Set<ChannelMembership>().CountAsync(x => x.ChannelId == channel.Id &&
+                x.Status == "Active" && x.LeftAt == null, ct);
+        }
+
+        var canOpenSettings = await CanOpenSettings(grant, actor, ct);
+        var limits = uploadOptions.Value;
+        // Assignments live on their own existing page; school managers do not use it (same rule as the details page).
+        var hasAssignments = channel.Kind == "School" && !User.IsInRole("School");
+        return new ChannelInfo(schoolName, yearName, subjectName, ownerName, actor.DisplayName, memberCount,
+            hasAssignments, canOpenSettings, limits.FileCount, limits.FileBytes);
+    }
+
+    /// <summary>
+    /// Same rule as the School Channel settings page (SchoolChannelsController.Details), so the button never leads to an empty page:
+    /// the channel must be writable (active channel in an active year) and the user must be either the owning teacher (edit form)
+    /// or a school manager for whom at least one teacher can take over the channel (transfer form).
+    /// </summary>
+    private async Task<bool> CanOpenSettings(ChannelGrant grant, OrbitUser actor, CancellationToken ct)
+    {
+        if (grant.Channel.Kind != "School" || !grant.Writable) return false;
+        if (User.IsInRole("Teacher")) return grant.Channel.OwnerUserId == actor.Id;
+        if (User.IsInRole("School") && grant.CanModerate)
+            return (await schoolChannels.TransferCandidates(grant.Channel.Id, ct)).Count > 0;
+        return false;
     }
 
     [HttpGet("{id:guid}/join")]
@@ -167,6 +225,10 @@ public sealed partial class ChannelWorkspaceController
     public sealed record ChannelFileItem(Guid Id, Guid PostId, string Name, int Size, string ContentType);
     public sealed record ChannelPage(ChannelGrant Grant, IReadOnlyList<ChannelPost> Posts,
         IReadOnlyList<ChannelComment> Comments, IReadOnlyList<ChannelPostLike> Likes,
-        IReadOnlyList<ChannelFileItem> Files, IReadOnlyDictionary<Guid, string> Authors, Guid ActorId);
+        IReadOnlyList<ChannelFileItem> Files, IReadOnlyDictionary<Guid, string> Authors, Guid ActorId, ChannelInfo Info);
+
+    /// <summary>Display-only channel facts. MaxFileBytes and MaxFiles mirror the server upload limits so the picker can warn early.</summary>
+    public sealed record ChannelInfo(string? SchoolName, string? YearName, string? SubjectName, string OwnerName,
+        string ActorName, int MemberCount, bool HasAssignments, bool CanOpenSettings, int MaxFiles, int MaxFileBytes);
     public sealed record JoinPageModel(Guid Id, string Name, bool Private);
 }

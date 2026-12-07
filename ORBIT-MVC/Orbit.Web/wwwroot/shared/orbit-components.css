@@ -110,7 +110,7 @@ a.o-card:hover { border-color: var(--ds-primary); box-shadow: var(--ds-shadow-2)
 .o-tabs { display: flex; gap: var(--ds-s-5); overflow-x: auto; border-block-end: 1px solid var(--ds-border); }
 .o-tab { margin-block-end: -1px; padding: 10px 2px; border: 0; border-block-end: 2px solid transparent; background: none; color: var(--ds-muted); font: 600 var(--ds-fs-sm) / 1.4 var(--ds-font-body); white-space: nowrap; cursor: pointer; }
 .o-tab:hover { color: var(--ds-ink); }
-.o-tab[aria-selected="true"] { color: var(--ds-primary); border-block-end-color: var(--ds-primary); }
+.o-tab[aria-selected="true"] { color: var(--ds-primary-ink); border-block-end-color: var(--ds-primary); }
 .o-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-r-full); background: var(--ds-surface); color: var(--ds-ink); font: 400 var(--ds-fs-sm) / 1 var(--ds-font-body); cursor: pointer; }
 .o-chip:hover { border-color: var(--ds-primary); }
 .o-chip[aria-pressed="true"] { border-color: var(--ds-primary); background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); font-weight: 600; }

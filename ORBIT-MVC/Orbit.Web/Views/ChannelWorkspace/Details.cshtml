@@ -1,59 +1,288 @@
+@* Channel details page: compact header, content tabs, post feed, and an About panel.
+   Posts, comments, likes and files all use the existing /channel-workspace/... endpoints; only the screen changed.
+   Create / edit / delete / attach / report open the shared modals (shared/orbit-ui.js). Behaviour: shared/channel-feed.js. *@
 @model Orbit.Web.Controllers.ChannelWorkspaceController.ChannelPage
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherPagesResource> T
-@{ Layout = "../SchoolChannels/_ChannelLayout"; var channel = Model.Grant.Channel; ViewData["Title"] = OrbitCulture.Code == "ar" ? channel.NameAr ?? channel.NameEn : channel.NameEn; }
-<p><a href="/channel-workspace">@T["Channel.Title"]</a></p>
-<article class="card"><h1>@(OrbitCulture.Code == "ar" ? channel.NameAr ?? channel.NameEn : channel.NameEn)</h1><p>@(OrbitCulture.Code == "ar" ? channel.DescriptionAr : channel.DescriptionEn ?? channel.DescriptionAr)</p>
-    @if (channel.Kind == "School") { <a class="btn soft" href="/school-channels/@channel.Id">@T["Channel.SchoolDetails"]</a> }
-    @if (channel.Kind == "Independent" && User.IsInRole("Student") && Model.Grant.CanInteract)
-    { <form method="post" action="/channel-workspace/@channel.Id/leave" onsubmit="return confirm('@T["Channel.ConfirmLeave"]')">@Html.AntiForgeryToken()<input type="hidden" name="confirmed" value="true" /><button class="btn soft">@T["Channel.Leave"]</button></form> }
-    @if (channel.Kind == "Independent" && channel.IsPrivate && Model.Grant.CanPost)
-    { <form method="post" action="/channel-workspace/@channel.Id/code" onsubmit="return confirm('@T["Channel.ConfirmCode"]')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(channel.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">@T["Channel.ChangeCode"]</button></form> }
-</article>
-@if (Model.Grant.CanPost && Model.Grant.Writable)
-{
-    <form class="card" method="post" action="/channel-workspace/@channel.Id/posts" enctype="multipart/form-data">
-        @Html.AntiForgeryToken()<h2>@T["Channel.NewPost"]</h2>
-        <p><label>@T["Channel.Kind"] <select name="kind"><option value="Post">@T["Channel.Post"]</option><option value="Announcement">@T["Channel.Announcement"]</option>@if (User.IsInRole("Teacher")) { <option value="Lesson">@T["Channel.Lesson"]</option> }</select></label></p>
-        <p><label>@T["Planner.Title"] <input name="title" maxlength="160" required /></label></p>
-        <p><label>@T["Channel.Content"] <textarea name="body" maxlength="10000" required></textarea></label></p>
-        <p><label>@T["Channel.Attachments"] <input type="file" name="files" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple /></label></p>
-        <button class="btn">@T["Channel.Publish"]</button>
-    </form>
+@{
+    Layout = "_OrbitWorkspaceLayout";
+    var channel = Model.Grant.Channel;
+    var info = Model.Info;
+    var arabic = OrbitCulture.Code == "ar";
+    var channelName = arabic ? channel.NameAr ?? channel.NameEn : channel.NameEn;
+    var description = arabic ? channel.DescriptionAr ?? channel.DescriptionEn : channel.DescriptionEn ?? channel.DescriptionAr;
+    ViewData["Title"] = channelName;
+
+    // What the current user may do (the server checks the same rules again on every request).
+    var canCompose = Model.Grant.CanPost && Model.Grant.Writable;
+    var canInteract = Model.Grant.Writable && (Model.Grant.CanInteract || Model.Grant.CanPost);
+    var canManageAnyPost = Model.Posts.Any(post => Model.Grant.Writable && (post.AuthorId == Model.ActorId || Model.Grant.CanModerate));
+    var backUrl = channel.Kind == "School" && !User.IsInRole("Student") && !User.IsInRole("Teacher")
+        ? $"/school-channels?schoolId={channel.SchoolId}" : channel.Kind == "School" ? "/school-channels" : "/channel-workspace";
+    var channelBase = $"/channel-workspace/{channel.Id}";
+    var lessonCount = Model.Posts.Count(post => post.Kind == "Lesson");
+    var announcementCount = Model.Posts.Count(post => post.Kind == "Announcement");
+    var postsWithFilesCount = Model.Posts.Count(post => Model.Files.Any(file => file.PostId == post.Id));
 }
-@if (Model.Posts.Count == 0) { <p>@T["Channel.NoPosts"]</p> }
-@foreach (var post in Model.Posts)
+@section Head {
+    <link rel="stylesheet" href="/shared/channel-feed.css" />
+}
+<div class="cf" data-cf-page data-channel-id="@channel.Id"
+     data-msg-required="@T["ChannelUi.Required"]" data-msg-failed="@T["ChannelUi.ActionFailed"]">
+
+    <nav class="o-crumbs" aria-label="@T["ChannelUi.Breadcrumb"]"><a href="@backUrl">@T["Channel.Title"]</a></nav>
+
+    @* ---------- Header ---------- *@
+    <header class="cf-hero">
+        <span class="o-ico cf-hero-icon" aria-hidden="true">@OrbitIcons.Svg("book", "lg")</span>
+        <div class="cf-hero-main">
+            <h1><bdi>@channelName</bdi></h1>
+            @if (!string.IsNullOrWhiteSpace(description)) { <p class="cf-hero-desc">@description</p> }
+            <ul class="cf-stats">
+                <li>@OrbitIcons.Svg("user", "sm") <span class="o-muted">@T["ChannelUi.Owner"]</span> <strong><bdi>@info.OwnerName</bdi></strong></li>
+                <li>@OrbitIcons.Svg("users", "sm") <strong class="o-num">@info.MemberCount</strong> <span class="o-muted">@T["ChannelUi.Members"]</span></li>
+                <li>@OrbitIcons.Svg("list", "sm") <strong class="o-num">@Model.Posts.Count</strong> <span class="o-muted">@T["ChannelUi.PostsCount"]</span></li>
+                @if (!Model.Grant.Writable) { <li><span class="o-badge warning">@T["Channel.Archived"]</span></li> }
+            </ul>
+        </div>
+        <div class="cf-hero-actions">
+            <button type="button" class="o-btn secondary sm" data-o-open="#cf-about">@OrbitIcons.Svg("info", "sm") @T["ChannelUi.Details"]</button>
+            @if (info.CanOpenSettings)
+            {
+                <a class="o-btn soft sm" href="/school-channels/@channel.Id">@OrbitIcons.Svg("settings", "sm") @T["ChannelUi.Settings"]</a>
+            }
+        </div>
+    </header>
+
+    @* ---------- Content tabs: filter the feed on this page, plus a link to the assignments page ---------- *@
+    <div class="o-tabs cf-tabs">
+        <div class="cf-tablist" role="tablist" aria-label="@T["ChannelUi.ContentTypes"]">
+            <button type="button" class="o-tab" role="tab" id="cf-tab-all" data-cf-filter="all" aria-selected="true" aria-controls="cf-feed">@OrbitIcons.Svg("list", "sm") @T["ChannelUi.TabAll"] <span class="cf-count o-num">@Model.Posts.Count</span></button>
+            <button type="button" class="o-tab" role="tab" id="cf-tab-lesson" data-cf-filter="Lesson" aria-selected="false" aria-controls="cf-feed" tabindex="-1">@OrbitIcons.Svg("book", "sm") @T["ChannelUi.TabLessons"] <span class="cf-count o-num">@lessonCount</span></button>
+            <button type="button" class="o-tab" role="tab" id="cf-tab-announcement" data-cf-filter="Announcement" aria-selected="false" aria-controls="cf-feed" tabindex="-1">@OrbitIcons.Svg("megaphone", "sm") @T["ChannelUi.TabAnnouncements"] <span class="cf-count o-num">@announcementCount</span></button>
+            <button type="button" class="o-tab" role="tab" id="cf-tab-files" data-cf-filter="files" aria-selected="false" aria-controls="cf-feed" tabindex="-1">@OrbitIcons.Svg("paperclip", "sm") @T["ChannelUi.TabFiles"] <span class="cf-count o-num">@postsWithFilesCount</span></button>
+        </div>
+        @if (info.HasAssignments)
+        {
+            <a class="o-tab cf-tab-link" href="/school-channels/@channel.Id/assignments">@T["Channel.Assignments"] @OrbitIcons.Svg("arrow", "sm")</a>
+        }
+    </div>
+
+    <div class="cf-layout">
+        <div class="cf-feed" id="cf-feed" role="tabpanel" aria-labelledby="cf-tab-all" data-cf-feed>
+            @if (canCompose)
+            {
+                <button type="button" class="cf-composer" data-o-open="#cf-create">
+                    <span class="o-avatar" aria-hidden="true">@ChannelFeedFormat.Initials(info.ActorName)</span>
+                    <span class="cf-composer-text">@T["ChannelUi.ComposerPlaceholder"]</span>
+                    <span class="cf-composer-icons" aria-hidden="true">@OrbitIcons.Svg("image", "sm") @OrbitIcons.Svg("paperclip", "sm")</span>
+                    <span class="cf-composer-cta">@T["Channel.NewPost"]</span>
+                </button>
+            }
+
+            @if (Model.Posts.Count == 0)
+            {
+                <div class="o-card"><div class="o-state" role="status"><span class="o-ico">@OrbitIcons.Svg("comment")</span><h3>@T["Channel.NoPosts"]</h3></div></div>
+            }
+            else
+            {
+                <div class="cf-posts" data-cf-posts>
+                    @foreach (var post in Model.Posts)
+                    {
+                        <partial name="~/Views/Shared/Channel/_ChannelPostCard.cshtml" model="new ChannelPostCardModel(Model, post)" />
+                    }
+                </div>
+                <div class="o-card" data-cf-filter-empty hidden><div class="o-state" role="status"><span class="o-ico">@OrbitIcons.Svg("search")</span><h3>@T["ChannelUi.EmptyFilter"]</h3></div></div>
+            }
+        </div>
+
+        <aside class="cf-side" aria-label="@T["ChannelUi.About"]">
+            <section class="o-card tight">
+                <h2 class="o-h2-sm cf-side-title">@OrbitIcons.Svg("info", "sm") @T["ChannelUi.About"]</h2>
+                <partial name="~/Views/Shared/Channel/_ChannelAbout.cshtml" model="Model" />
+            </section>
+        </aside>
+    </div>
+</div>
+
+@* ---------- Shared dialogs (one of each, filled from the button that opens it) ---------- *@
+<dialog id="cf-about" class="o-modal" aria-labelledby="cf-about-title">
+    <div class="o-modal-h"><h2 id="cf-about-title">@T["ChannelUi.About"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-modal-b"><partial name="~/Views/Shared/Channel/_ChannelAbout.cshtml" model="Model" /></div>
+</dialog>
+
+@if (canCompose)
 {
-    var canEdit = Model.Grant.Writable && (post.AuthorId == Model.ActorId || Model.Grant.CanModerate);
-    var liked = Model.Likes.Any(x => x.PostId == post.Id && x.UserId == Model.ActorId);
-    <article class="card" id="post-@post.Id">
-        <h2 id="post-@post.Id">@post.Title</h2><p>@T[post.Kind == "Announcement" ? "Channel.Announcement" : post.Kind == "Lesson" ? "Channel.Lesson" : "Channel.Post"] · @(Model.Authors.GetValueOrDefault(post.AuthorId) ?? T["Channel.User"].Value) · <time datetime="@post.CreatedAt.ToString("O")">@post.CreatedAt.LocalDateTime</time></p>
-        <p style="white-space:pre-wrap">@post.Body</p>
-        @if (User.IsInRole("Student") || User.IsInRole("Teacher"))
-        { <details><summary>@T["Channel.Report"]</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/report">@Html.AntiForgeryToken()<label>@T["Channel.ReportReason"] <textarea name="reason" maxlength="500" required></textarea></label><button class="btn soft">@T["Channel.SendReport"]</button></form></details> }
-        @foreach (var file in Model.Files.Where(x => x.PostId == post.Id))
-        { <p><a href="/channel-workspace/@channel.Id/posts/@post.Id/files/@file.Id">@file.Name</a> (@(file.Size / 1024) KB)</p> }
-        @if (canEdit)
-        {
-            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/files" enctype="multipart/form-data">@Html.AntiForgeryToken()<label>@T["Channel.AddFiles"] <input type="file" name="files" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple required /></label><button class="btn soft">@T["Channel.Upload"]</button></form>
-            <details><summary>@T["Channel.EditPost"]</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/edit">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(post.Version)" /><p><select name="kind"><option value="Post" selected="@(post.Kind == "Post")">@T["Channel.Post"]</option><option value="Announcement" selected="@(post.Kind == "Announcement")">@T["Channel.Announcement"]</option><option value="Lesson" selected="@(post.Kind == "Lesson")">@T["Channel.Lesson"]</option></select></p><p><input name="title" value="@post.Title" maxlength="160" required aria-label="@T["Planner.Title"]" /></p><p><textarea name="body" maxlength="10000" required aria-label="@T["Channel.Content"]">@post.Body</textarea></p><button class="btn">@T["Channel.Save"]</button></form></details>
-            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/delete" onsubmit="return confirm('@T["Channel.ConfirmDeletePost"]')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(post.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">@T["Channel.Delete"]</button></form>
-        }
-        <p>@T["Channel.Likes", Model.Likes.Count(x => x.PostId == post.Id)]</p>
-        @if (Model.Grant.Writable && (Model.Grant.CanInteract || Model.Grant.CanPost))
-        {
-            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/@(liked ? "unlike" : "like")">@Html.AntiForgeryToken()<button class="btn soft">@T[liked ? "Channel.Unlike" : "Channel.Like"]</button></form>
-            <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments">@Html.AntiForgeryToken()<label>@T["Channel.Comment"] <textarea name="body" maxlength="2000" required></textarea></label><button class="btn">@T["Channel.Send"]</button></form>
-        }
-        @foreach (var comment in Model.Comments.Where(x => x.PostId == post.Id))
-        {
-            <div class="card channel-comment"><p><strong>@(Model.Authors.GetValueOrDefault(comment.AuthorId) ?? T["Channel.User"].Value)</strong> · <time datetime="@comment.CreatedAt.ToString("O")">@comment.CreatedAt.LocalDateTime</time></p><p style="white-space:pre-wrap">@comment.Body</p>
-                @if (Model.Grant.Writable && (Model.Grant.CanInteract || Model.Grant.CanPost))
-                { <form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments"><input type="hidden" name="parentId" value="@comment.Id" />@Html.AntiForgeryToken()<label>@T["Channel.Reply"] <input name="body" maxlength="2000" required /></label><button class="btn soft">@T["Channel.Reply"]</button></form> }
-                @if (Model.Grant.Writable && (comment.AuthorId == Model.ActorId || Model.Grant.CanModerate))
-                { <details><summary>@T["Channel.EditComment"]</summary><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments/@comment.Id/edit">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(comment.Version)" /><textarea name="body" maxlength="2000" required aria-label="@T["Channel.Comment"]">@comment.Body</textarea><button class="btn">@T["Channel.Save"]</button></form></details><form method="post" action="/channel-workspace/@channel.Id/posts/@post.Id/comments/@comment.Id/delete" onsubmit="return confirm('@T["Channel.ConfirmDeleteComment"]')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(comment.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="btn soft">@T["Channel.Delete"]</button></form> }
+    <dialog id="cf-create" class="o-modal lg" aria-labelledby="cf-create-title">
+        <form method="post" action="@channelBase/posts" enctype="multipart/form-data" novalidate data-o-async data-o-success="@T["ChannelUi.Published"]" data-cf-validate>
+            @Html.AntiForgeryToken()
+            <div class="o-modal-h"><h2 id="cf-create-title">@T["Channel.NewPost"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+                <fieldset class="cf-types">
+                    <legend class="o-label">@T["ChannelUi.PostType"]</legend>
+                    <div class="o-tiles">
+                    <label class="o-tile"><span class="o-tile-top"><input type="radio" name="kind" value="Post" checked />@OrbitIcons.Svg("comment")</span><span class="o-tile-name">@T["Channel.Post"]</span><span class="o-hint">@T["ChannelUi.TypePostHint"]</span></label>
+                    <label class="o-tile"><span class="o-tile-top"><input type="radio" name="kind" value="Announcement" />@OrbitIcons.Svg("megaphone")</span><span class="o-tile-name">@T["Channel.Announcement"]</span><span class="o-hint">@T["ChannelUi.TypeAnnouncementHint"]</span></label>
+                    @if (User.IsInRole("Teacher"))
+                    {
+                        <label class="o-tile"><span class="o-tile-top"><input type="radio" name="kind" value="Lesson" />@OrbitIcons.Svg("book")</span><span class="o-tile-name">@T["Channel.Lesson"]</span><span class="o-hint">@T["ChannelUi.TypeLessonHint"]</span></label>
+                    }
+                    </div>
+                </fieldset>
+                <div class="o-field">
+                    <label class="o-label" for="cf-create-title-input">@T["Planner.Title"]</label>
+                    <input class="o-input" id="cf-create-title-input" name="title" maxlength="160" autocomplete="off" data-cf-required />
+                    <p class="o-error cf-field-error" hidden></p>
+                </div>
+                <div class="o-field">
+                    <label class="o-label" for="cf-create-body">@T["Channel.Content"]</label>
+                    <textarea class="o-textarea" id="cf-create-body" name="body" rows="5" maxlength="10000" data-cf-required></textarea>
+                    <p class="o-error cf-field-error" hidden></p>
+                </div>
+                <div class="o-field">
+                    <span class="o-label">@T["Channel.Attachments"]</span>
+                    <partial name="~/Views/Shared/Ui/_AttachmentPicker.cshtml" model='new UiAttachmentPicker("cf-create", info.MaxFiles, info.MaxFileBytes)' />
+                </div>
             </div>
-        }
-    </article>
+            <div class="o-modal-f">
+                <button type="button" class="o-btn secondary" data-o-close>@T["ChannelUi.Cancel"]</button>
+                <button type="submit" class="o-btn">@OrbitIcons.Svg("send", "sm") @T["Channel.Publish"]</button>
+            </div>
+        </form>
+    </dialog>
+}
+
+@if (canManageAnyPost)
+{
+    <dialog id="cf-edit" class="o-modal lg" aria-labelledby="cf-edit-title">
+        <form method="post" data-o-action="@channelBase/posts/{post}/edit" novalidate data-o-async data-o-success="@T["ChannelUi.Saved"]" data-cf-validate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="version" data-o-field="version" />
+            <div class="o-modal-h"><h2 id="cf-edit-title">@T["Channel.EditPost"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+                @* A lesson stays a lesson and other posts cannot become lessons (server rule), so channel-feed.js shows only the allowed types. *@
+                <fieldset class="cf-types" data-cf-edit-types>
+                    <legend class="o-label">@T["ChannelUi.PostType"]</legend>
+                    <div class="o-tiles">
+                    <label class="o-tile" data-kind-option="Post"><span class="o-tile-top"><input type="radio" name="kind" value="Post" />@OrbitIcons.Svg("comment")</span><span class="o-tile-name">@T["Channel.Post"]</span></label>
+                    <label class="o-tile" data-kind-option="Announcement"><span class="o-tile-top"><input type="radio" name="kind" value="Announcement" />@OrbitIcons.Svg("megaphone")</span><span class="o-tile-name">@T["Channel.Announcement"]</span></label>
+                    <label class="o-tile" data-kind-option="Lesson"><span class="o-tile-top"><input type="radio" name="kind" value="Lesson" />@OrbitIcons.Svg("book")</span><span class="o-tile-name">@T["Channel.Lesson"]</span></label>
+                </div>
+                </fieldset>
+                <div class="o-field">
+                    <label class="o-label" for="cf-edit-title-input">@T["Planner.Title"]</label>
+                    <input class="o-input" id="cf-edit-title-input" name="title" maxlength="160" autocomplete="off" data-o-field="title" data-cf-required />
+                    <p class="o-error cf-field-error" hidden></p>
+                </div>
+                <div class="o-field">
+                    <label class="o-label" for="cf-edit-body">@T["Channel.Content"]</label>
+                    <textarea class="o-textarea" id="cf-edit-body" name="body" rows="6" maxlength="10000" data-o-field="body" data-cf-required></textarea>
+                    <p class="o-error cf-field-error" hidden></p>
+                </div>
+            </div>
+            <div class="o-modal-f">
+                <button type="button" class="o-btn secondary" data-o-close>@T["ChannelUi.Cancel"]</button>
+                <button type="submit" class="o-btn">@T["Channel.Save"]</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="cf-files" class="o-modal" aria-labelledby="cf-files-title">
+        <form method="post" data-o-action="@channelBase/posts/{post}/files" enctype="multipart/form-data" novalidate data-o-async data-o-success="@T["ChannelUi.FilesAdded"]" data-cf-validate data-o-needs-file>
+            @Html.AntiForgeryToken()
+            <div class="o-modal-h"><h2 id="cf-files-title">@T["Channel.AddFiles"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+                <partial name="~/Views/Shared/Ui/_AttachmentPicker.cshtml" model='new UiAttachmentPicker("cf-files", info.MaxFiles, info.MaxFileBytes)' />
+            </div>
+            <div class="o-modal-f">
+                <button type="button" class="o-btn secondary" data-o-close>@T["ChannelUi.Cancel"]</button>
+                <button type="submit" class="o-btn">@OrbitIcons.Svg("upload", "sm") @T["Channel.Upload"]</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="cf-delete" class="o-modal sm" aria-labelledby="cf-delete-title">
+        <form method="post" data-o-action="@channelBase/posts/{post}/delete" data-o-async data-o-success="@T["ChannelUi.Deleted"]">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="version" data-o-field="version" />
+            <input type="hidden" name="confirmed" value="true" />
+            <div class="o-modal-h"><h2 id="cf-delete-title">@T["Channel.ConfirmDeletePost"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+                <p class="o-modal-msg">@T["ChannelUi.DeletePostMessage"]</p>
+            </div>
+            <div class="o-modal-f">
+                <button type="button" class="o-btn secondary" data-o-close>@T["ChannelUi.Cancel"]</button>
+                <button type="submit" class="o-btn danger">@OrbitIcons.Svg("trash", "sm") @T["Channel.Delete"]</button>
+            </div>
+        </form>
+    </dialog>
+}
+
+@if (User.IsInRole("Student") || User.IsInRole("Teacher"))
+{
+    <dialog id="cf-report" class="o-modal" aria-labelledby="cf-report-title">
+        <form method="post" data-o-action="@channelBase/posts/{post}/report" novalidate data-o-async data-o-success="@T["ChannelUi.Reported"]" data-cf-validate>
+            @Html.AntiForgeryToken()
+            <div class="o-modal-h"><h2 id="cf-report-title">@T["Channel.Report"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+                <div class="o-field">
+                    <label class="o-label" for="cf-report-reason">@T["Channel.ReportReason"]</label>
+                    <textarea class="o-textarea" id="cf-report-reason" name="reason" rows="4" maxlength="500" data-cf-required></textarea>
+                    <p class="o-error cf-field-error" hidden></p>
+                </div>
+            </div>
+            <div class="o-modal-f">
+                <button type="button" class="o-btn secondary" data-o-close>@T["ChannelUi.Cancel"]</button>
+                <button type="submit" class="o-btn">@T["Channel.SendReport"]</button>
+            </div>
+        </form>
+    </dialog>
+}
+
+@if (canInteract)
+{
+    <dialog id="cf-comment-edit" class="o-modal" aria-labelledby="cf-comment-edit-title">
+        <form method="post" data-o-action="@channelBase/posts/{post}/comments/{comment}/edit" novalidate data-o-async data-o-success="@T["ChannelUi.Saved"]" data-cf-validate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="version" data-o-field="version" />
+            <div class="o-modal-h"><h2 id="cf-comment-edit-title">@T["Channel.EditComment"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+                <div class="o-field">
+                    <label class="o-label" for="cf-comment-edit-body">@T["Channel.Comment"]</label>
+                    <textarea class="o-textarea" id="cf-comment-edit-body" name="body" rows="4" maxlength="2000" data-o-field="body" data-cf-required></textarea>
+                    <p class="o-error cf-field-error" hidden></p>
+                </div>
+            </div>
+            <div class="o-modal-f">
+                <button type="button" class="o-btn secondary" data-o-close>@T["ChannelUi.Cancel"]</button>
+                <button type="submit" class="o-btn">@T["Channel.Save"]</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="cf-comment-delete" class="o-modal sm" aria-labelledby="cf-comment-delete-title">
+        <form method="post" data-o-action="@channelBase/posts/{post}/comments/{comment}/delete" data-o-async data-o-success="@T["ChannelUi.Deleted"]">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="version" data-o-field="version" />
+            <input type="hidden" name="confirmed" value="true" />
+            <div class="o-modal-h"><h2 id="cf-comment-delete-title">@T["Channel.ConfirmDeleteComment"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b"><div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div></div>
+            <div class="o-modal-f">
+                <button type="button" class="o-btn secondary" data-o-close>@T["ChannelUi.Cancel"]</button>
+                <button type="submit" class="o-btn danger">@OrbitIcons.Svg("trash", "sm") @T["Channel.Delete"]</button>
+            </div>
+        </form>
+    </dialog>
+}
+
+@section Scripts {
+    <script src="/shared/channel-feed.js"></script>
 }

@@ -105,6 +105,13 @@
   <data name="Ui.Back" xml:space="preserve"><value>رجوع</value></data>
   <data name="Ui.Working" xml:space="preserve"><value>جارٍ التنفيذ…</value></data>
   <data name="Ui.Saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="Ui.PickFiles" xml:space="preserve"><value>اختيار ملفات</value></data>
+  <data name="Ui.AttachHint" xml:space="preserve"><value>PDF أو صور، حتى {0} ملفات، {1} ميجابايت لكل ملف</value></data>
+  <data name="Ui.SelectedFiles" xml:space="preserve"><value>الملفات المختارة</value></data>
+  <data name="Ui.FileBadType" xml:space="preserve"><value>{0}: النوع غير مسموح (PDF أو صور JPG وPNG وWebP فقط).</value></data>
+  <data name="Ui.FileTooBig" xml:space="preserve"><value>{0}: حجم الملف يتجاوز {1} ميجابايت.</value></data>
+  <data name="Ui.FileTooMany" xml:space="preserve"><value>الحد الأقصى {0} ملفات لكل منشور.</value></data>
+  <data name="Ui.RemoveFile" xml:space="preserve"><value>إزالة {0}</value></data>
   <data name="Ui.StepOf" xml:space="preserve"><value>الخطوة {0} من {1}</value></data>
   <data name="Ui.Yes" xml:space="preserve"><value>نعم</value></data>
   <data name="Ui.No" xml:space="preserve"><value>لا</value></data>

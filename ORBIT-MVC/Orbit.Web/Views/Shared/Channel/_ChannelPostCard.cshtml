@@ -1,0 +1,169 @@
+@* One compact feed card for a channel post. Everything the user may do is decided here from the same grant the server checks again
+   on every POST, so hiding a button never replaces the server-side authorization. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model Orbit.Web.Models.ChannelPostCardModel
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    var page = Model.Page;
+    var post = Model.Post;
+    var channelId = page.Grant.Channel.Id;
+    var authorName = page.Authors.GetValueOrDefault(post.AuthorId) ?? T["Channel.User"].Value;
+
+    var kindKey = post.Kind == "Announcement" ? "Channel.Announcement" : post.Kind == "Lesson" ? "Channel.Lesson" : "Channel.Post";
+    var kindIcon = post.Kind == "Announcement" ? "megaphone" : post.Kind == "Lesson" ? "book" : "comment";
+    var kindTone = post.Kind == "Announcement" ? "gold" : post.Kind == "Lesson" ? "brand" : "";
+
+    var files = page.Files.Where(x => x.PostId == post.Id).ToList();
+    var comments = page.Comments.Where(x => x.PostId == post.Id).ToList();
+    var likeCount = page.Likes.Count(x => x.PostId == post.Id);
+    var liked = page.Likes.Any(x => x.PostId == post.Id && x.UserId == page.ActorId);
+
+    var canInteract = page.Grant.Writable && (page.Grant.CanInteract || page.Grant.CanPost);
+    var canManagePost = page.Grant.Writable && (post.AuthorId == page.ActorId || page.Grant.CanModerate);
+    var canReport = (User.IsInRole("Student") || User.IsInRole("Teacher")) && post.AuthorId != page.ActorId;
+    var showMenu = canManagePost || canReport;
+    var postUrl = $"/channel-workspace/{channelId}/posts/{post.Id}";
+    var version = Convert.ToHexString(post.Version);
+    // The page collapses comments; the component showcase can ask for them open with view-data "OpenComments".
+    var openComments = ViewData["OpenComments"] is true;
+}
+<article class="cf-post" id="post-@post.Id" data-cf-post data-kind="@post.Kind" data-has-files="@(files.Count > 0 ? "true" : "false")">
+    <header class="cf-post-head">
+        <span class="o-avatar" aria-hidden="true">@ChannelFeedFormat.Initials(authorName)</span>
+        <div class="cf-post-meta">
+            <strong><bdi>@authorName</bdi></strong>
+            <span class="o-muted o-xs"><time datetime="@post.CreatedAt.ToString("O")" dir="ltr">@ChannelFeedFormat.When(post.CreatedAt)</time></span>
+        </div>
+        <span class="o-badge @kindTone">@OrbitIcons.Svg(kindIcon, "sm") @T[kindKey]</span>
+        @if (showMenu)
+        {
+            <div class="o-pop">
+                <button class="o-iconbtn" type="button" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@T["ChannelUi.PostActions"]">@OrbitIcons.Svg("more")</button>
+                <div class="o-menu" role="menu">
+                    @if (canManagePost)
+                    {
+                        <button role="menuitem" type="button" data-o-open="#cf-edit" data-cf-edit data-kind="@post.Kind"
+                                data-o-set-post="@post.Id" data-o-set-version="@version" data-o-set-title="@post.Title" data-o-set-body="@post.Body">@OrbitIcons.Svg("edit", "sm") @T["Channel.EditPost"]</button>
+                        <button role="menuitem" type="button" data-o-open="#cf-files" data-o-set-post="@post.Id">@OrbitIcons.Svg("paperclip", "sm") @T["Channel.AddFiles"]</button>
+                    }
+                    @if (canReport)
+                    {
+                        <button role="menuitem" type="button" data-o-open="#cf-report" data-o-set-post="@post.Id">@OrbitIcons.Svg("flag", "sm") @T["Channel.Report"]</button>
+                    }
+                    @if (canManagePost)
+                    {
+                        <hr />
+                        <button role="menuitem" type="button" class="danger" data-o-open="#cf-delete" data-o-set-post="@post.Id" data-o-set-version="@version">@OrbitIcons.Svg("trash", "sm") @T["Channel.Delete"]</button>
+                    }
+                </div>
+            </div>
+        }
+    </header>
+
+    <h3 class="cf-post-title" dir="auto">@post.Title</h3>
+    <p class="cf-post-body o-prewrap" dir="auto">@post.Body</p>
+
+    @if (files.Count > 0)
+    {
+        <ul class="cf-files" aria-label="@T["Channel.Attachments"]">
+            @foreach (var file in files)
+            {
+                var isImage = file.ContentType.StartsWith("image/", StringComparison.Ordinal);
+                var fileUrl = $"{postUrl}/files/{file.Id}";
+                <li class="cf-file">
+                    <span class="cf-file-icon @(isImage ? "is-image" : "is-pdf")" aria-hidden="true">@(isImage ? "IMG" : "PDF")</span>
+                    <span class="cf-file-text">
+                        <bdi class="cf-file-name">@file.Name</bdi>
+                        <span class="o-muted o-xs" dir="ltr">@ChannelFeedFormat.FileSize(file.Size)</span>
+                    </span>
+                    @if (isImage)
+                    {
+                        @* Images open in a new tab. PDFs are download-only because the download endpoint sends a sandboxing CSP header. *@
+                        <a class="o-iconbtn" href="@fileUrl?inline=true" target="_blank" rel="noopener" aria-label="@T["ChannelUi.Preview"]: @file.Name">@OrbitIcons.Svg("eye")</a>
+                    }
+                    <a class="o-iconbtn" href="@fileUrl" download aria-label="@T["ChannelUi.Download"]: @file.Name">@OrbitIcons.Svg("download")</a>
+                </li>
+            }
+        </ul>
+    }
+
+    <footer class="cf-post-actions">
+        @if (canInteract)
+        {
+            <form method="post" action="@postUrl/@(liked ? "unlike" : "like")" data-cf-ajax data-cf-post-id="@post.Id">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="cf-act @(liked ? "is-liked" : "")" aria-pressed="@(liked ? "true" : "false")">
+                    @OrbitIcons.Svg("like", "sm") <span class="o-sr-only">@T[liked ? "Channel.Unlike" : "Channel.Like"]</span> <span class="o-num">@likeCount</span>
+                </button>
+            </form>
+        }
+        else
+        {
+            <span class="cf-act is-static">@OrbitIcons.Svg("like", "sm") <span class="o-sr-only">@T["Channel.Like"]</span> <span class="o-num">@likeCount</span></span>
+        }
+        <button type="button" class="cf-act" data-cf-comments-toggle="comments-@post.Id" aria-expanded="@(openComments ? "true" : "false")" aria-controls="comments-@post.Id">
+            @OrbitIcons.Svg("comment", "sm") <span>@T["Channel.Comment"]</span> <span class="o-num">@comments.Count</span>
+        </button>
+    </footer>
+
+    <section class="cf-comments" id="comments-@post.Id" hidden="@(!openComments)">
+        @if (comments.Count > 0)
+        {
+            <ul class="cf-comment-list">
+                @foreach (var comment in comments)
+                {
+                    var commentAuthor = page.Authors.GetValueOrDefault(comment.AuthorId) ?? T["Channel.User"].Value;
+                    var parentAuthor = comment.ParentId is Guid parentId
+                        ? page.Authors.GetValueOrDefault(comments.FirstOrDefault(x => x.Id == parentId)?.AuthorId ?? Guid.Empty)
+                        : null;
+                    var canManageComment = page.Grant.Writable && canInteract && (comment.AuthorId == page.ActorId || page.Grant.CanModerate);
+                    <li class="cf-comment" id="comment-@comment.Id">
+                        <span class="o-avatar cf-avatar-sm" aria-hidden="true">@ChannelFeedFormat.Initials(commentAuthor)</span>
+                        <div class="cf-comment-body">
+                            <div class="cf-comment-head">
+                                <strong><bdi>@commentAuthor</bdi></strong>
+                                <span class="o-muted o-xs"><time datetime="@comment.CreatedAt.ToString("O")" dir="ltr">@ChannelFeedFormat.When(comment.CreatedAt)</time></span>
+                            </div>
+                            @if (parentAuthor is not null) { <span class="o-muted o-xs">↪ <bdi>@parentAuthor</bdi></span> }
+                            <p class="o-prewrap" dir="auto">@comment.Body</p>
+                            @if (canInteract || canManageComment)
+                            {
+                                <div class="cf-comment-actions">
+                                    @if (canInteract) { <button type="button" class="cf-link" data-cf-reply data-parent-id="@comment.Id" data-parent-name="@commentAuthor">@T["Channel.Reply"]</button> }
+                                    @if (canManageComment)
+                                    {
+                                        <button type="button" class="cf-link" data-o-open="#cf-comment-edit" data-o-set-post="@post.Id" data-o-set-comment="@comment.Id"
+                                                data-o-set-version="@Convert.ToHexString(comment.Version)" data-o-set-body="@comment.Body">@T["Channel.Edit"]</button>
+                                        <button type="button" class="cf-link danger" data-o-open="#cf-comment-delete" data-o-set-post="@post.Id" data-o-set-comment="@comment.Id"
+                                                data-o-set-version="@Convert.ToHexString(comment.Version)">@T["Channel.Delete"]</button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="o-muted o-small">@T["ChannelUi.NoComments"]</p>
+        }
+        @if (canInteract)
+        {
+            <form class="cf-comment-form" method="post" action="@postUrl/comments" data-cf-ajax data-cf-post-id="@post.Id" data-cf-comment-form>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="parentId" value="" data-cf-parent-id />
+                <p class="cf-replying" data-cf-replying hidden>
+                    <span>@T["ChannelUi.ReplyingTo"] <bdi data-cf-replying-name></bdi></span>
+                    <button type="button" class="cf-link" data-cf-cancel-reply>@T["ChannelUi.CancelReply"]</button>
+                </p>
+                <div class="cf-comment-input">
+                    <input name="body" maxlength="2000" required autocomplete="off" placeholder="@T["ChannelUi.CommentPlaceholder"]" aria-label="@T["Channel.Comment"]" />
+                    <button type="submit" class="o-iconbtn cf-send" aria-label="@T["Channel.Send"]">@OrbitIcons.Svg("send")</button>
+                </div>
+            </form>
+        }
+    </section>
+</article>
