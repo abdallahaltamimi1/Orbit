@@ -699,4 +699,28 @@
   <data name="School.Sections.LoadFailed" xml:space="preserve"><value>The details could not be loaded. Close this window and try again.</value></data>
   <data name="School.Sections.StudentDetails" xml:space="preserve"><value>Student details</value></data>
   <data name="School.Sections.Placement" xml:space="preserve"><value>Current placement</value></data>
+  <data name="Announcements.Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Announcements.DropFiles" xml:space="preserve"><value>Drop files here</value></data>
+  <data name="Announcements.FileRules" xml:space="preserve"><value>PDF, PNG, JPG or WebP · 5 MB each · 5 files, 15 MB total</value></data>
+  <data name="Announcements.FormIntro" xml:space="preserve"><value>Create and share an announcement with your school audience.</value></data>
+  <data name="Announcements.NetworkError" xml:space="preserve"><value>Could not submit the announcement. Try again.</value></data>
+  <data name="Announcements.Or" xml:space="preserve"><value>or</value></data>
+  <data name="Announcements.PinHint" xml:space="preserve"><value>Pinned announcements appear at the top of the list.</value></data>
+  <data name="Announcements.PublishAnnouncement" xml:space="preserve"><value>Publish announcement</value></data>
+  <data name="Announcements.PublishTime" xml:space="preserve"><value>Publication time</value></data>
+  <data name="Announcements.SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Announcements.ScheduleAnnouncement" xml:space="preserve"><value>Schedule announcement</value></data>
+  <data name="Announcements.SchedulePublication" xml:space="preserve"><value>Schedule publication</value></data>
+  <data name="Announcements.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Announcements.SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="Announcements.SelectFiles" xml:space="preserve"><value>Select files</value></data>
+  <data name="Announcements.SaveDraft" xml:space="preserve"><value>Save as draft</value></data>
+  <data name="Announcements.AttachmentsHeading" xml:space="preserve"><value>Attachments</value></data>
+  <data name="Announcements.Details" xml:space="preserve"><value>Announcement details</value></data>
+  <data name="Announcements.Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Announcements.Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Announcements.PublishedOn" xml:space="preserve"><value>Published</value></data>
+  <data name="Announcements.ScheduledFor" xml:space="preserve"><value>Scheduled for</value></data>
+  <data name="Announcements.School" xml:space="preserve"><value>School</value></data>
+  <data name="Announcements.Unread" xml:space="preserve"><value>Unread</value></data>
 </root>

@@ -1,0 +1,140 @@
+@using Orbit.Web.Controllers
+@using Orbit.Web.Data
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SchoolPagesResource> T
+@model SchoolAnnouncementsController.AnnouncementForm
+@{
+    var item = Model.Item;
+    var isEdit = item is not null;
+    var isPublished = item?.Status == "Published";
+    var dialogId = isEdit ? "announcement-edit" : $"announcement-new-{Model.Choices.School.Id:N}";
+}
+<dialog id="@dialogId" class="o-modal lg o-announcement-dialog" aria-labelledby="title-@dialogId" aria-describedby="intro-@dialogId" data-o-keep>
+    <form method="post" action="/schools/@Model.Choices.School.Id/announcements" enctype="multipart/form-data" data-announcement-form
+          data-file-error="@T["Announcements.InvalidAttachment"]" data-audience-error="@T["Announcements.InvalidAudience"]"
+          data-network-error="@T["Announcements.NetworkError"]" data-schedule-label="@T["Announcements.ScheduleAnnouncement"]"
+          data-publish-label="@T["Announcements.PublishAnnouncement"]">
+        @Html.AntiForgeryToken()
+        @if (isEdit)
+        {
+            <input type="hidden" name="Id" value="@item!.Id" />
+            <input type="hidden" name="Version" value="@Convert.ToHexString(item.Version)" />
+        }
+        <div class="o-modal-h o-announcement-header">
+            <span class="o-announcement-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4a2 2 0 0 0 2 2h2l2 4h2l-1-4h1l7 3V5l-7 3H6a2 2 0 0 0-2 2Z"/><path d="M20 10a3 3 0 0 1 0 4"/></svg></span>
+            <div class="o-grow">
+                <h2 id="title-@dialogId">@(isEdit ? T["Announcements.Edit"] : T["Announcements.Create"])</h2>
+                <p id="intro-@dialogId" class="o-modal-sub">@T["Announcements.FormIntro"]</p>
+            </div>
+            <button type="button" class="o-iconbtn" data-o-close aria-label="@T["Announcements.Close"]">×</button>
+        </div>
+        <div class="o-modal-b">
+            <div class="o-announcement-grid">
+                <div class="o-announcement-fields">
+                    <label class="o-field"><span class="o-label">@T["Announcements.Heading"] <span class="o-announcement-required">*</span></span>
+                        <input class="o-input" name="Title" maxlength="160" value="@item?.Title" required /></label>
+                    <label class="o-field"><span class="o-label">@T["Announcements.Content"] <span class="o-announcement-required">*</span></span>
+                        <textarea class="o-textarea" name="Content" maxlength="10000" rows="5" required>@item?.Content</textarea></label>
+                    <section class="o-announcement-attachments" aria-label="@T["Announcements.Attachments"]">
+                        <h3>@T["Announcements.Attachments"]</h3>
+                        <div class="o-announcement-drop" data-upload-drop>
+                            <input class="o-announcement-file" type="file" name="Files" multiple accept="application/pdf,image/png,image/jpeg,image/webp" aria-label="@T["Announcements.SelectFiles"]" />
+                            <strong>@T["Announcements.DropFiles"]</strong>
+                            <span>@T["Announcements.Or"] <button class="o-btn secondary sm" type="button" data-upload-pick>@T["Announcements.SelectFiles"]</button></span>
+                            <small>@T["Announcements.FileRules"]</small>
+                        </div>
+                        <ul class="o-announcement-files" data-upload-list></ul>
+                        @if (Model.Attachments.Count > 0)
+                        {
+                            <ul class="o-announcement-files">
+                                @foreach (var file in Model.Attachments)
+                                {
+                                    <li data-size="@file.Size"><span class="o-announcement-filetype" aria-hidden="true">@(file.Name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? "PDF" : "IMG")</span><a href="/school-announcements/@item!.Id/attachments/@file.Id">@file.Name</a><small>@(Math.Ceiling(file.Size / 1024.0)) KB</small></li>
+                                }
+                            </ul>
+                        }
+                    </section>
+                </div>
+                <fieldset class="o-announcement-audience">
+                    <legend>@T["Announcements.Audience"]</legend>
+                    @if (isPublished)
+                    {
+                        foreach (var target in Model.Targets)
+                        {
+                            if (target.Kind is "Teacher" or "Student") { <input type="hidden" name="TargetKinds" value="@target.Kind" /> }
+                            else if (target.Kind == "Grade") { <input type="hidden" name="GradeIds" value="@target.TargetId" /> }
+                            else if (target.Kind == "Section") { <input type="hidden" name="SectionIds" value="@target.TargetId" /> }
+                            else if (target.Kind == "Person") { <input type="hidden" name="PersonIds" value="@target.TargetId" /> }
+                        }
+                        <p class="o-hint">@T["Announcements.PublishedAudience"]</p>
+                    }
+                    else
+                    {
+                        <label class="o-check"><input type="checkbox" name="TargetKinds" value="Teacher" checked="@Model.Targets.Any(x => x.Kind == "Teacher")" /> @T["Announcements.Teachers"]</label>
+                        <label class="o-check"><input type="checkbox" name="TargetKinds" value="Student" checked="@Model.Targets.Any(x => x.Kind == "Student")" /> @T["Announcements.Students"]</label>
+                        @if (Model.Choices.Grades.Count > 0)
+                        {
+                            <div class="o-announcement-picker" data-picker>
+                                <button type="button" class="o-announcement-picker-button" aria-expanded="false">@T["Announcements.Grades"] <span data-count></span></button>
+                                <div class="o-announcement-picker-panel" hidden>
+                                    <input class="o-input" type="search" placeholder="@T["Announcements.Search"]" aria-label="@T["Announcements.Grades"]" data-picker-search />
+                                    <div class="o-announcement-picker-actions"><button type="button" data-select-all>@T["Announcements.SelectAll"]</button><button type="button" data-clear>@T["Announcements.Clear"]</button></div>
+                                    <div class="o-announcement-options">
+                                        @foreach (var grade in Model.Choices.Grades) { <label class="o-check"><input type="checkbox" name="GradeIds" value="@grade.Id" checked="@Model.Targets.Any(x => x.Kind == "Grade" && x.TargetId == grade.Id)" /> @grade.Name</label> }
+                                    </div>
+                                </div>
+                                <div class="o-announcement-chips" data-chips></div>
+                            </div>
+                        }
+                        @if (Model.Choices.Sections.Count > 0)
+                        {
+                            <div class="o-announcement-picker" data-picker data-section-picker>
+                                <button type="button" class="o-announcement-picker-button" aria-expanded="false">@T["Announcements.Sections"] <span data-count></span></button>
+                                <div class="o-announcement-picker-panel" hidden>
+                                    <input class="o-input" type="search" placeholder="@T["Announcements.Search"]" aria-label="@T["Announcements.Sections"]" data-picker-search />
+                                    <div class="o-announcement-picker-actions"><button type="button" data-select-all>@T["Announcements.SelectAll"]</button><button type="button" data-clear>@T["Announcements.Clear"]</button></div>
+                                    <div class="o-announcement-options">
+                                        @foreach (var sectionOption in Model.Choices.Sections) { <label class="o-check" data-grade-id="@sectionOption.GradeId"><input type="checkbox" name="SectionIds" value="@sectionOption.Id" checked="@Model.Targets.Any(x => x.Kind == "Section" && x.TargetId == sectionOption.Id)" /> @sectionOption.Name</label> }
+                                    </div>
+                                </div>
+                                <div class="o-announcement-chips" data-chips></div>
+                            </div>
+                        }
+                        @if (Model.Choices.People.Count > 0)
+                        {
+                            <div class="o-announcement-picker" data-picker>
+                                <button type="button" class="o-announcement-picker-button" aria-expanded="false">@T["Announcements.Individuals"] <span data-count></span></button>
+                                <div class="o-announcement-picker-panel" hidden>
+                                    <input class="o-input" type="search" placeholder="@T["Announcements.Search"]" aria-label="@T["Announcements.Individuals"]" data-picker-search />
+                                    <div class="o-announcement-picker-actions"><button type="button" data-clear>@T["Announcements.Clear"]</button></div>
+                                    <div class="o-announcement-options">
+                                        @foreach (var person in Model.Choices.People) { <label class="o-check"><input type="checkbox" name="PersonIds" value="@person.Id" checked="@Model.Targets.Any(x => x.Kind == "Person" && x.TargetId == person.Id)" /> @person.Name</label> }
+                                    </div>
+                                </div>
+                                <div class="o-announcement-chips" data-chips></div>
+                            </div>
+                        }
+                    }
+                </fieldset>
+            </div>
+            <div class="o-announcement-options-row">
+                @if (!isPublished)
+                {
+                    <fieldset class="o-announcement-option-card" data-schedule-options>
+                        <legend>@T["Announcements.PublishTime"]</legend>
+                        <label class="o-check"><input type="radio" name="PublishChoice" value="now" checked="@(item?.ScheduledAt is null)" /> @(isEdit ? T["Announcements.SaveDraft"] : T["Announcements.Publish"])</label>
+                        <label class="o-check"><input type="radio" name="PublishChoice" value="schedule" checked="@(item?.ScheduledAt is not null)" /> @T["Announcements.SchedulePublication"]</label>
+                        <input class="o-input" type="datetime-local" name="Schedule" aria-label="@T["Announcements.Schedule"]" value="@(item?.ScheduledAt?.ToOffset(TimeSpan.FromHours(3)).ToString("yyyy-MM-dd'T'HH:mm"))" />
+                        @if (!isEdit) { <input type="hidden" name="PublishNow" value="true" data-publish-now /> }
+                    </fieldset>
+                }
+                <div class="o-announcement-option-card o-announcement-pin">
+                    <div><strong>@T["Announcements.Pin"]</strong><p class="o-hint">@T["Announcements.PinHint"]</p></div>
+                    <label class="o-switch"><input type="checkbox" name="Pinned" value="true" checked="@item?.Pinned" aria-label="@T["Announcements.Pin"]" /><i></i></label>
+                </div>
+            </div>
+            <p class="o-error o-announcement-error" role="alert" hidden data-announcement-error></p>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@T["Announcements.Cancel"]</button><button class="o-btn" type="submit" data-submit>@(isEdit ? T["Announcements.SaveChanges"] : T["Announcements.PublishAnnouncement"])</button></div>
+    </form>
+</dialog>

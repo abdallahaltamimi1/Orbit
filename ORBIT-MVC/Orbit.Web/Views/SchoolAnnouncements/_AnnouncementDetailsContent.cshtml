@@ -1,0 +1,100 @@
+@using System.Globalization
+@using Orbit.Web.Controllers
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SchoolPagesResource> T
+@model SchoolAnnouncementsController.AnnouncementDetails
+@{
+    var item = Model.Announcement;
+    var version = Convert.ToHexString(item.Version);
+    var publication = item.PublishedAt ?? item.ScheduledAt ?? item.CreatedAt;
+    var localPublication = TimeZoneInfo.ConvertTime(publication, TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
+    var audience = Model.Targets.GroupBy(target => target.Kind).Select(group => new { group.Key, Count = group.Count() }).ToList();
+}
+<nav class="o-announcement-breadcrumb" aria-label="@T["Announcements.Back"]">
+    <a href="/school-announcements">@T["Announcements.Title"]</a><span aria-hidden="true">›</span><span aria-current="page">@T["Announcements.Details"]</span>
+</nav>
+<article class="o-announcement-detail o-panel">
+    <header class="o-announcement-detail-header">
+        <div class="o-announcement-detail-heading">
+            <div class="o-announcement-badges">
+                @if (item.Pinned) { <span class="o-announcement-badge">@T["Announcements.Pinned"]</span> }
+                @if (Model.IsUnread) { <span class="o-announcement-badge unread">@T["Announcements.Unread"]</span> }
+                @if (item.Status != "Published") { <span class="o-announcement-badge status">@T[$"Announcements.Status.{item.Status}"]</span> }
+            </div>
+            <h1>@item.Title</h1>
+            <div class="o-announcement-facts">
+                <span><strong>@T["Announcements.School"]</strong> @Model.School</span>
+                <span><strong>@(item.Status == "Scheduled" ? T["Announcements.ScheduledFor"] : T["Announcements.PublishedOn"])</strong> <time datetime="@publication.ToString("O")">@localPublication.ToString("f", CultureInfo.CurrentCulture)</time></span>
+                @if (audience.Count > 0)
+                {
+                    <span><strong>@T["Announcements.Audience"]</strong>
+                        @foreach (var group in audience)
+                        {
+                            var label = group.Key switch { "Teacher" => T["Announcements.Teachers"], "Student" => T["Announcements.Students"], "Grade" => T["Announcements.Grades"], "Section" => T["Announcements.Sections"], "Person" => T["Announcements.Individuals"], _ => T["Announcements.Audience"] };
+                            <span class="o-announcement-audience-value">@label@if (group.Count > 1) { <span> (@group.Count)</span> }</span>
+                        }
+                    </span>
+                }
+            </div>
+        </div>
+        <div class="o-announcement-hero-icon" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4"><path d="M22 48v24a10 10 0 0 0 10 10h14l9 23h13l-7-23h6l36 16V22L67 38H32a10 10 0 0 0-10 10Z"/><path d="M105 48a18 18 0 0 1 0 24M9 47v27"/></svg></div>
+    </header>
+    <section class="o-announcement-content" aria-labelledby="announcement-content-heading">
+        <h2 id="announcement-content-heading">@T["Announcements.Content"]</h2>
+        <p>@item.Content</p>
+    </section>
+    @if (Model.Attachments.Count > 0)
+    {
+        <section class="o-announcement-detail-files" aria-labelledby="announcement-files-heading">
+            <h2 id="announcement-files-heading">@T["Announcements.AttachmentsHeading"] <span>(@Model.Attachments.Count)</span></h2>
+            <div class="o-announcement-file-grid">
+                @foreach (var file in Model.Attachments)
+                {
+                    var image = file.ContentType is "image/png" or "image/jpeg" or "image/webp";
+                    var downloadUrl = $"/school-announcements/{item.Id}/attachments/{file.Id}";
+                    var previewUrl = $"{downloadUrl}/preview";
+                    <div class="o-announcement-detail-file">
+                        @if (image) { <img src="@previewUrl" alt="" loading="lazy" /> }
+                        else { <span class="o-announcement-pdf" aria-hidden="true">PDF</span> }
+                        <div class="o-announcement-file-info"><strong dir="auto">@file.Name</strong><small>@(file.Size < 1024 * 1024 ? $"{file.Size / 1024.0:0.#} KB" : $"{file.Size / 1048576.0:0.#} MB")</small></div>
+                        <div class="o-announcement-file-actions">
+                            @if (image) { <a class="o-btn secondary sm" href="@previewUrl" data-announcement-preview data-preview-name="@file.Name">@T["Announcements.Preview"]</a> }
+                            <a class="o-btn secondary sm" href="@downloadUrl">@T["Announcements.Download"]</a>
+                            @if (Model.CanManage && item.Status != "Archived")
+                            {
+                                <form method="post" action="/schools/@item.SchoolId/announcements/@item.Id/attachments/@file.Id/delete">
+                                    @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
+                                    <button class="o-btn ghost sm" type="submit" data-o-confirm="@T["Announcements.ConfirmRemoveAttachment"]">@T["Announcements.RemoveAttachment"]</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+    <footer class="o-announcement-detail-footer">
+        <a class="o-btn secondary" href="/school-announcements">@T["Announcements.Back"]</a>
+        @if (Model.CanManage && item.Status != "Archived")
+        {
+            <div class="o-announcement-management">
+                <button class="o-btn secondary" type="button" data-o-open="#announcement-edit">@T["Announcements.Edit"]</button>
+                @if (item.Status is "Draft" or "Scheduled")
+                {
+                    <form method="post" action="/schools/@item.SchoolId/announcements/@item.Id/publish">
+                        @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
+                        <button class="o-btn" type="submit" data-o-confirm="@T["Announcements.ConfirmPublish"]">@T["Announcements.Publish"]</button>
+                    </form>
+                }
+                <form method="post" action="/schools/@item.SchoolId/announcements/@item.Id/archive">
+                    @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
+                    <button class="o-btn danger" type="submit" data-o-confirm="@T["Announcements.ConfirmArchive"]">@T["Announcements.Archive"]</button>
+                </form>
+            </div>
+        }
+    </footer>
+</article>
+<dialog id="announcement-preview" class="o-modal lg o-announcement-preview" aria-labelledby="announcement-preview-title">
+    <div class="o-modal-h"><h2 id="announcement-preview-title">@T["Announcements.Preview"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["Announcements.Close"]">×</button></div>
+    <div class="o-modal-b"><img alt="" data-preview-image /></div>
+</dialog>

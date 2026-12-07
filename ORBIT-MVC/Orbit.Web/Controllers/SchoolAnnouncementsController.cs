@@ -54,7 +54,7 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
                 join grade in db.Set<Grade>() on section.GradeId equals grade.Id
                 where section.SchoolId == school.Id && section.Status == "Active"
                 orderby grade.Name, section.Name
-                select new Choice(section.Id, grade.Name + " · " + section.Name)).ToListAsync(ct);
+                select new Choice(section.Id, grade.Name + " · " + section.Name, section.GradeId)).ToListAsync(ct);
             var teacherIds = announcements.CurrentTeachers(school.Id);
             var studentIds = announcements.CurrentStudents(school.Id);
             var people = await db.Users.Where(row => teacherIds.Contains(row.Id) || studentIds.Contains(row.Id))
@@ -72,13 +72,15 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
         var row = await db.Set<SchoolAnnouncement>().AsNoTracking().SingleAsync(item => item.Id == id, ct);
         var school = await db.Set<School>().Where(item => item.Id == row.SchoolId).Select(item => item.Name).SingleAsync(ct);
         var attachments = await db.Set<SchoolAnnouncementAttachment>().Where(item => item.AnnouncementId == id)
-            .Select(item => new AttachmentCard(item.Id, item.Name, item.Size)).ToListAsync(ct);
+            .Select(item => new AttachmentCard(item.Id, item.Name, item.Size, item.ContentType)).ToListAsync(ct);
         var targets = await db.Set<SchoolAnnouncementTarget>().Where(item => item.AnnouncementId == id)
             .Select(item => new Audience(item.Kind, item.TargetId)).ToListAsync(ct);
         var canManage = await schools.IsManagerAsync(row.SchoolId, actor, ct);
+        var isUnread = !canManage && await db.Set<OrbitNotification>().AsNoTracking().AnyAsync(item =>
+            item.RecipientId == actor && item.EventKey == $"school-announcement:{id:N}" && item.ReadAt == null, ct);
         var choices = canManage && row.Status is ("Draft" or "Scheduled")
             ? await BuildChoices(row.SchoolId, school, ct) : null;
-        return View(new AnnouncementDetails(row, school, attachments, targets, canManage, choices));
+        return View(new AnnouncementDetails(row, school, attachments, targets, canManage, choices, isUnread));
     }
 
     [HttpGet("{id:guid}/attachments/{attachmentId:guid}")]
@@ -91,6 +93,19 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
         if (file is null) return NotFound();
         Response.Headers.XContentTypeOptions = "nosniff";
         return File(file.Content, file.ContentType, file.Name);
+    }
+
+    [HttpGet("{id:guid}/attachments/{attachmentId:guid}/preview")]
+    public async Task<IActionResult> PreviewAttachment(Guid id, Guid attachmentId, CancellationToken ct)
+    {
+        if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Challenge();
+        if (!await announcements.CanRead(id, actor, ct)) return NotFound();
+        var file = await db.Set<SchoolAnnouncementAttachment>().AsNoTracking()
+            .SingleOrDefaultAsync(row => row.Id == attachmentId && row.AnnouncementId == id, ct);
+        if (file is null || file.ContentType is not ("image/png" or "image/jpeg" or "image/webp")) return NotFound();
+        Response.Headers.XContentTypeOptions = "nosniff";
+        Response.Headers.ContentSecurityPolicy = "default-src 'none'; sandbox";
+        return File(file.Content, file.ContentType);
     }
 
     [HttpPost("/schools/{schoolId:guid}/announcements")]
@@ -179,6 +194,9 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
         }
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Conflict(text["Announcements.Changed"].Value); }
+        if (input.PublishNow && !input.Id.HasValue && !scheduled.HasValue &&
+            !await announcements.Publish(row.Id, false, null, ct))
+            return Conflict(text["Announcements.PublishConflict"].Value);
         return RedirectToAction(nameof(Details), new { id = row.Id });
     }
 
@@ -243,7 +261,7 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
             join grade in db.Set<Grade>() on section.GradeId equals grade.Id
             where section.SchoolId == schoolId && section.Status == "Active"
             orderby grade.Name, section.Name
-            select new Choice(section.Id, grade.Name + " · " + section.Name)).ToListAsync(ct);
+            select new Choice(section.Id, grade.Name + " · " + section.Name, section.GradeId)).ToListAsync(ct);
         var teacherIds = announcements.CurrentTeachers(schoolId);
         var studentIds = announcements.CurrentStudents(schoolId);
         var people = await db.Users.Where(row => teacherIds.Contains(row.Id) || studentIds.Contains(row.Id))
@@ -272,16 +290,19 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
         public Guid[] PersonIds { get; set; } = [];
         public string? Schedule { get; set; }
         public bool Pinned { get; set; }
+        public bool PublishNow { get; set; }
         public IFormFile[]? Files { get; set; }
     }
-    public sealed record Choice(Guid Id, string Name);
+    public sealed record Choice(Guid Id, string Name, Guid? GradeId = null);
     public sealed record SchoolOption(Guid Id, string Name);
     public sealed record SchoolChoices(SchoolOption School, List<Choice> Grades, List<Choice> Sections, List<Choice> People);
     public sealed record AnnouncementCard(Guid Id, Guid SchoolId, string School, string Title, string Content,
         string Status, bool Pinned, DateTimeOffset? PublishedAt, DateTimeOffset? ScheduledAt, bool CanManage);
     public sealed record AnnouncementIndex(List<AnnouncementCard> Items, List<SchoolChoices> Schools);
-    public sealed record AttachmentCard(Guid Id, string Name, int Size);
+    public sealed record AttachmentCard(Guid Id, string Name, int Size, string ContentType);
     public sealed record Audience(string Kind, Guid? TargetId);
     public sealed record AnnouncementDetails(SchoolAnnouncement Announcement, string School,
-        List<AttachmentCard> Attachments, List<Audience> Targets, bool CanManage, SchoolChoices? Choices);
+        List<AttachmentCard> Attachments, List<Audience> Targets, bool CanManage, SchoolChoices? Choices, bool IsUnread);
+    public sealed record AnnouncementForm(SchoolChoices Choices, SchoolAnnouncement? Item,
+        List<Audience> Targets, List<AttachmentCard> Attachments);
 }
