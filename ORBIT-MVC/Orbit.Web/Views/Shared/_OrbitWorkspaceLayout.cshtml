@@ -25,7 +25,8 @@
     @await RenderSectionAsync("Head", required: false)
 }
 <div id="orbit-page" class="orbit-content">
-    <a class="o-skip" href="#main-content">@UiL["Ui.SkipToContent"]</a>
+    @* The skip link sits in its own landmark so accessibility checkers do not report it as content outside a landmark. *@
+    <nav aria-label="@UiL["Ui.SkipToContent"]"><a class="o-skip" href="#main-content">@UiL["Ui.SkipToContent"]</a></nav>
     <main id="main-content" class="o-page@(string.IsNullOrEmpty(pageClass) ? "" : " " + pageClass)">
         @RenderBody()
     </main>
