@@ -4,9 +4,18 @@ using Orbit.Web.Data;
 
 namespace Orbit.Web.Models;
 
+/// <summary>
+/// Choices are every curriculum node this student may use; only those with approved sources can start a lesson.
+/// Preselected is the one choice to select automatically (the only one that is ready), or null.
+/// </summary>
 public sealed record StudentAiHomePage(IReadOnlyList<CurriculumRow> Curriculum,
     IReadOnlyList<AiLearningSession> History, string? VerifiedGrade, string? Status,
-    IReadOnlySet<Guid> SelectableNodeIds, string? RequestedTopic = null);
+    IReadOnlyList<StudentCurriculumChoice> Choices, StudentCurriculumChoice? Preselected, string? RequestedTopic = null)
+{
+    public bool HasChoices => Choices.Count > 0;
+    public bool HasReadyChoice => Choices.Any(choice => choice.HasApprovedSources);
+    public StudentCurriculumChoice? ChoiceFor(Guid nodeId) => Choices.FirstOrDefault(choice => choice.NodeId == nodeId);
+}
 
 /// <summary>Razor receives question prompts and options, never the stored answer keys.</summary>
 public sealed record StudentAiQuestionPage(int Number, string Kind, string Prompt, IReadOnlyList<string> Options,
@@ -16,12 +25,14 @@ public sealed record StudentAiSessionPage(AiLearningSession Session, string? Exp
     IReadOnlyList<LearningCitation> ExplanationCitations, string? Summary,
     IReadOnlyList<LearningCitation> SummaryCitations, IReadOnlyList<StudentAiQuestionPage> Questions,
     IReadOnlyList<LearningTurn> Turns, string? AlternativeExplanation, string? LabHref,
-    bool ContentAvailable, string? Status)
+    bool ContentAvailable, string? Status, StudentCurriculumChoice? Curriculum = null,
+    string? WorkedExample = null, IReadOnlyList<LearningCitation>? WorkedExampleCitations = null)
 {
-    public static StudentAiSessionPage From(LearningPage page, string? status)
+    /// <param name="curriculum">The session's curriculum node with its readable names (null only when it cannot be found).</param>
+    public static StudentAiSessionPage From(LearningPage page, string? status, StudentCurriculumChoice? curriculum = null)
     {
         if (!page.ContentAvailable)
-            return new(page.Session, null, [], null, [], [], [], null, null, false, status);
+            return new(page.Session, null, [], null, [], [], [], null, null, false, status, curriculum);
         var questions = page.State.Questions.Select(question =>
         {
             var attempts = page.State.Attempts.Where(x => x.Number == question.Number).ToList();
@@ -31,6 +42,7 @@ public sealed record StudentAiSessionPage(AiLearningSession Session, string? Exp
         }).ToList();
         return new(page.Session, page.State.Explanation, page.State.ExplanationCitations,
             page.State.Summary, page.State.SummaryCitations, questions, page.State.Turns,
-            page.State.AlternativeExplanation, page.LabHref, true, status);
+            page.State.AlternativeExplanation, page.LabHref, true, status, curriculum,
+            page.State.WorkedExample, page.State.WorkedExampleCitations);
     }
 }

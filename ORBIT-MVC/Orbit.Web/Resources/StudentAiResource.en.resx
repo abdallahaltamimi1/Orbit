@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>AI Learning</value></data>
   <data name="Welcome" xml:space="preserve"><value>What would you like to learn?</value></data>
-  <data name="Intro" xml:space="preserve"><value>Choose an approved curriculum lesson, then explore it step by step with ORBIT.</value></data>
+  <data name="Intro" xml:space="preserve"><value>Choose a lesson from the approved curriculum and type a topic. ORBIT builds your lesson from the approved textbook, then guides you step by step.</value></data>
   <data name="Topic" xml:space="preserve"><value>Learning topic</value></data>
   <data name="TopicHint" xml:space="preserve"><value>Describe a topic, or leave this blank to use the selected lesson.</value></data>
   <data name="Mode" xml:space="preserve"><value>Learning mode</value></data>
@@ -64,15 +64,32 @@
   <data name="Status.Limit" xml:space="preserve"><value>The learning history limit has been reached.</value></data>
   <data name="Status.SourcesChanged" xml:space="preserve"><value>A source or your school access changed. Earlier generated content is hidden; start a new session.</value></data>
   <data name="Status.QuotaClosed" xml:space="preserve"><value>AI Learning is not available for your account yet.</value></data>
-  <data name="Status.NoRelevantSources" xml:space="preserve"><value>There is not enough approved source material for this topic. Try another curriculum lesson.</value></data>
+  <data name="Status.NoRelevantSources" xml:space="preserve"><value>ORBIT could not find this topic in the approved textbook. Try different words, or choose another lesson.</value></data>
   <data name="Status.NoSources" xml:space="preserve"><value>No verified citation was produced. Try another topic.</value></data>
   <data name="Status.InvalidModelOutput" xml:space="preserve"><value>Practice questions could not be validated. Try again later.</value></data>
   <data name="Status.AnswerRevealed" xml:space="preserve"><value>A safe hint was unavailable. Use the existing hint and try again.</value></data>
-  <data name="Status.ProviderUnavailable" xml:space="preserve"><value>The AI service is unavailable right now.</value></data>
-  <data name="Status.Timeout" xml:space="preserve"><value>The AI request timed out. Try again.</value></data>
-  <data name="Status.ModelMissing" xml:space="preserve"><value>The AI model is unavailable right now.</value></data>
-  <data name="Status.Cancelled" xml:space="preserve"><value>The AI request was cancelled. You can try again.</value></data>
+  <data name="Status.ProviderUnavailable" xml:space="preserve"><value>The AI service is not responding right now. Your lesson is saved. Try again in a minute.</value></data>
+  <data name="Status.Timeout" xml:space="preserve"><value>The AI took too long to answer. Your lesson is saved. Try again.</value></data>
+  <data name="Status.ModelMissing" xml:space="preserve"><value>The AI model is not installed on this server. Please tell an ORBIT administrator.</value></data>
+  <data name="Status.Cancelled" xml:space="preserve"><value>The request was cancelled. Your lesson is saved. You can try again.</value></data>
   <data name="Status.Rejected" xml:space="preserve"><value>The AI request could not be completed safely.</value></data>
   <data name="Status.Error" xml:space="preserve"><value>Something went wrong. No learning progress was changed.</value></data>
   <data name="Status.Busy" xml:space="preserve"><value>This session is busy. Please retry.</value></data>
+  <data name="Status.SourcesUnavailable" xml:space="preserve"><value>The approved textbook for this subject is not available yet, so a lesson cannot start. Ask an ORBIT administrator to approve it.</value></data>
+  <data name="Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="ChooseLesson" xml:space="preserve"><value>Choose a lesson from the curriculum to begin.</value></data>
+  <data name="NeedChoice" xml:space="preserve"><value>Choose a curriculum lesson first, then start your session.</value></data>
+  <data name="AutoSelected" xml:space="preserve"><value>Selected automatically because it is the only available lesson.</value></data>
+  <data name="NotReadyBadge" xml:space="preserve"><value>No approved textbook yet</value></data>
+  <data name="Building" xml:space="preserve"><value>ORBIT is preparing your lesson from the approved textbook. This can take up to a minute. Please keep this page open.</value></data>
+  <data name="WorkingExplain" xml:space="preserve"><value>ORBIT is writing your explanation from the approved textbook. This can take up to a minute.</value></data>
+  <data name="RetryExplain" xml:space="preserve"><value>Generate the explanation again</value></data>
+  <data name="RetryIntro" xml:space="preserve"><value>Your explanation was not generated yet. Your lesson choice is saved, so you can try again.</value></data>
+  <data name="ExperimentTip" xml:space="preserve"><value>In the lab, change one thing at a time and compare what you see with the explanation you just learned.</value></data>
+  <data name="ShowExample" xml:space="preserve"><value>Show a worked example</value></data>
+  <data name="WorkedExample" xml:space="preserve"><value>Worked example from the textbook</value></data>
+  <data name="WorkingExample" xml:space="preserve"><value>ORBIT is finding a solved example in the approved textbook. This can take up to a minute.</value></data>
+  <data name="Status.NoExample" xml:space="preserve"><value>ORBIT could not find a solved example for this topic in the approved textbook. You can continue with practice.</value></data>
+  <data name="DefaultHint" xml:space="preserve"><value>Re-read the explanation and the cited textbook pages, then try again.</value></data>
 </root>

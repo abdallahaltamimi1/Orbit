@@ -17,7 +17,7 @@ internal static class StudentAiLearningChecks
     {
         await world.ResetAiTablesAsync();
         Verify.Section("Student AI: gated, persistent learning with source and owner boundaries");
-        var (firstEdition, firstSubject, secondSubject, sourceId) = await SeedAsync(world);
+        var (firstEdition, firstSubject, secondSubject, sourceId, chemistrySubject) = await SeedAsync(world);
 
         using var enabled = TestWorld.BuildServices(true, customize: services =>
         {
@@ -97,11 +97,78 @@ internal static class StudentAiLearningChecks
         var second = (await Learning(enabled, s => s.HistoryAsync(world.Student, default))).First();
         Verify.That(second.CurriculumEditionId != firstEdition, "the saved edition is the one selected by the student");
 
+        // ---- one-click start: source validation, duplicate protection, automatic explanation, readable choices ----
+        var beforeSessions = (await Learning(enabled, s => s.HistoryAsync(independent, default))).Count;
+        var unapproved = await Learning(enabled, s => s.CreateAsync(independent, chemistrySubject, "atoms", "Smart", "en", default));
+        Verify.That(unapproved.Status == "SourcesUnavailable" && unapproved.SessionId is null,
+            "a subject whose textbook is uploaded but not approved cannot start a session (status: " + unapproved.Status + ")");
+        Verify.That((await Learning(enabled, s => s.HistoryAsync(independent, default))).Count == beforeSessions,
+            "a refused start saves no session");
+        var firstClick = await Learning(enabled, s => s.CreateAsync(independent, firstSubject, "dedupe check", "Smart", "en", default));
+        var secondClick = await Learning(enabled, s => s.CreateAsync(independent, firstSubject, "dedupe check", "Smart", "en", default));
+        Verify.That(firstClick.Status == "Ok" && secondClick.SessionId == firstClick.SessionId,
+            "a double click reuses the same unfinished session instead of creating two");
+        var oneClick = await Learning(enabled, s => s.StartAsync(independent, firstSubject, "force mass acceleration again", "Smart", "en", default));
+        var oneClickPage = await Learning(enabled, s => s.GetAsync(independent, oneClick.SessionId!.Value, default));
+        Verify.That(oneClick.Status == "Ok" && oneClickPage?.Session.Stage == "Learn" && oneClickPage.State.Explanation is not null &&
+            oneClickPage.State.ExplanationCitations.Count > 0, "one click creates the session and generates a cited explanation (status: " + oneClick.Status + ")");
+        using (var down = FaultContainer(FaultKind.Unavailable))
+        {
+            var failedStart = await Learning(down, s => s.StartAsync(independent, firstSubject, "force mass acceleration newtons", "Smart", "en", default));
+            var failedPage = await Learning(enabled, s => s.GetAsync(independent, failedStart.SessionId!.Value, default));
+            Verify.That(failedStart.Status == "ProviderUnavailable" && failedPage?.Session.Stage == "Discover" && failedPage.State.Explanation is null,
+                "a provider failure on start keeps the session for a retry and saves no content (status: " + failedStart.Status + ")");
+            var retried = await Learning(enabled, s => s.ExplainAsync(independent, failedStart.SessionId!.Value, default));
+            Verify.That(retried.Status == "Ok", "the retry button can generate the explanation afterwards");
+        }
+        // ---- on-demand worked example ----
+        var exampleSession = await Learning(enabled, s => s.StartAsync(independent, firstSubject, "force mass acceleration newtons example", "Examples", "en", default));
+        var discoverOnly = await Learning(enabled, s => s.CreateAsync(independent, firstSubject, "force mass acceleration worked", "Smart", "en", default));
+        Verify.That((await Learning(enabled, s => s.ExampleAsync(independent, discoverOnly.SessionId!.Value, default))).Status == "Invalid",
+            "a worked example is only offered after the explanation (Learn stage)");
+        var exampleResult = await Learning(enabled, s => s.ExampleAsync(independent, exampleSession.SessionId!.Value, default));
+        var withExample = await Learning(enabled, s => s.GetAsync(independent, exampleSession.SessionId!.Value, default));
+        Verify.That(exampleResult.Status == "Ok" && withExample?.State.WorkedExample is not null && withExample.State.WorkedExampleCitations.Count > 0 &&
+            withExample.Session.Stage == "Learn", "the worked example is saved with citations and the lesson stays at Learn (status: " + exampleResult.Status + ")");
+        Verify.That((await Learning(enabled, s => s.ExampleAsync(independent, exampleSession.SessionId!.Value, default))).Status == "Invalid",
+            "the worked example can be requested only once");
+        Verify.That((await Learning(enabled, s => s.ExampleAsync(world.Student, exampleSession.SessionId!.Value, default))).Status == "NotFound",
+            "another student cannot request an example for this session");
+        Verify.That(StudentAiSessionPage.From(withExample!, null).WorkedExample is not null, "the page model carries the worked example");
+
+        var tree = await Run(enabled, s => s.GetRequiredService<AiCurriculumService>().ListAsync(default));
+        var choices = await Learning(enabled, s => s.WithSourceAvailabilityAsync(independent, StudentCurriculumChoices.Build(tree, null), default));
+        Verify.That(choices.Any(c => c.SubjectCode == "Physics" && c.HasApprovedSources) &&
+            choices.Any(c => c.SubjectCode == "Chemistry" && !c.HasApprovedSources), "choices say which subjects have an approved textbook");
+        var physics = choices.First(c => c.EditionId == firstEdition && c.SubjectCode == "Physics");
+        Verify.That(physics.GradeNameEn == "Grade 9" && physics.SubjectNameEn == "Physics" && physics.PathEn.Contains("Physics"),
+            "each choice carries readable grade, subject and curriculum names");
+        Verify.That(StudentCurriculumChoices.OnlyReadyChoice(choices.Where(c => c.EditionId == firstEdition).ToList())?.NodeId == firstSubject,
+            "the only ready choice is preselected");
+        Verify.That(StudentCurriculumChoices.OnlyReadyChoice(choices) is null, "with several ready choices nothing is preselected");
+        Verify.That(StudentCurriculumChoices.Build(tree, "7").Count == 0, "a student verified in another grade sees no choices");
+
         Verify.That(LearningPracticeParser.Parse("The answer is 1 [S1]", 2).Count == 0,
             "malformed model questions are rejected rather than displayed");
-        Verify.That(LearningPracticeParser.Parse("MC|Which unit measures force?|newtons|kilograms|metres|1|The answer is newtons.|Wrong idea [S1]\n" +
-            "SHORT|What does force equal?|mass times acceleration|Read the equation.|Wrong idea [S1]", 2).Count == 0,
-            "a generated hint containing the final answer is rejected");
+        var leaky = LearningPracticeParser.Parse("MC|Which unit measures force?|newtons|kilograms|metres|1|The answer is newtons.|Wrong idea [S1]\n" +
+            "SHORT|What does force equal?|mass times acceleration|Read the equation.|Wrong idea [S1]", 2);
+        Verify.That(leaky.Count == 2 && leaky[0].Hint == "" && leaky[1].Hint == "Read the equation.",
+            "a generated hint that contains the final answer is dropped, never shown");
+        var thin = LearningPracticeParser.Parse("Practice questions:\nMC|Which unit measures force?|newtons|kilograms|metres|1 [S1]\nSHORT|What does force equal?|mass times acceleration [S1]", 2);
+        Verify.That(thin.Count == 2 && thin[0].Hint == "" && thin[0].Misconception == "" && thin[1].Kind == "SHORT",
+            "a missing hint or misconception is tolerated, and a heading line is ignored");
+        Verify.That(LearningPracticeParser.Parse("MC|Which unit measures force?|newtons|newtons|metres|1|Think [S1]\nSHORT|What does force equal?|mass times acceleration|Think [S1]", 2).Count == 0 &&
+            LearningPracticeParser.Parse("MC|Which unit?|newtons|kilograms|metres|4|Think [S1]\nSHORT|What?|x|Think [S1]", 2).Count == 0 &&
+            LearningPracticeParser.Parse("MC|Which unit?|newtons|kilograms|metres|1|Think\nSHORT|What?|x|Think", 2).Count == 0,
+            "duplicate choices, a bad correct-choice number or a missing source marker are still rejected");
+        Verify.That(StudentAiLearningService.ShortAnswerMatches("F = m a", "F=ma") && StudentAiLearningService.ShortAnswerMatches("the force is newtons", "Newtons") &&
+            !StudentAiLearningService.ShortAnswerMatches("joules", "newtons") && !StudentAiLearningService.ShortAnswerMatches("", "newtons"),
+            "short answers ignore case, spaces and punctuation but a wrong answer still fails");
+        Verify.That(StudentAiLearningService.RemoveTopicEcho("اشرحلي القوى\n\n1. الفكرة", "اشرحلي القوى").StartsWith("1.") &&
+            StudentAiLearningService.RemoveTopicEcho("1. الفكرة\n2. القوة", "اشرحلي القوى").StartsWith("1."),
+            "a repeated topic title is removed from the explanation and real content is kept");
+        Verify.That(StudentAiLearningService.PracticeRequest("القوى", "ar").Length < 2000 && StudentAiLearningService.PracticeRequest("forces", "en").Length < 2000,
+            "the practice request fits the engine's input limit");
         var noLab = await Learning(enabled, s => s.CreateAsync(independent, firstSubject, "energy", "Smart", "en", default));
         Verify.That((await Learning(enabled, s => s.GetAsync(independent, noLab.SessionId!.Value, default)))?.LabHref is null,
             "an unmatched topic has no invented lab link");
@@ -131,7 +198,7 @@ internal static class StudentAiLearningChecks
             "revoked material cannot be used on a follow-up");
     }
 
-    private static async Task<(Guid Edition, Guid Subject, Guid OtherSubject, string Source)> SeedAsync(TestWorld w)
+    private static async Task<(Guid Edition, Guid Subject, Guid OtherSubject, string Source, Guid Chemistry)> SeedAsync(TestWorld w)
     {
         async Task<Guid> Node(Guid? parent, string kind, string code, string name) => Guid.Parse((await Run(w.Services,
             s => s.GetRequiredService<AiCurriculumService>().AddAsync(w.PlatformAdmin,
@@ -142,17 +209,33 @@ internal static class StudentAiLearningChecks
         var subject = await Node(await Node(edition, "Grade", "9", "Grade 9"), "Subject", "Physics", "Physics");
         var otherEdition = await Node(curriculum, "Edition", "2027", "2027");
         var otherSubject = await Node(await Node(otherEdition, "Grade", "9", "Grade 9"), "Subject", "Physics", "Physics");
-        var text = "Newton's second law states that force equals mass times acceleration. Force is measured in newtons. " +
-                   "Mass is measured in kilograms and acceleration in metres per second squared.";
-        var upload = new UploadedFile("physics.txt", Encoding.UTF8.GetByteCount(text),
-            new MemoryStream(Encoding.UTF8.GetBytes(text)));
+        var chemistry = await Node(await Node(edition, "Grade", "10", "Grade 10"), "Subject", "Chemistry", "Chemistry");
+        var sourceId = await AddSourceAsync(w, subject, "Approved physics",
+            "Newton's second law states that force equals mass times acceleration. Force is measured in newtons. " +
+            "Mass is measured in kilograms and acceleration in metres per second squared. " +
+            // A real textbook has worked examples; the on-demand example feature retrieves them by their wording.
+            "Worked example: given a mass of 2 kilograms and an acceleration of 3 metres per second squared, required: the force. " +
+            "Solution: force equals mass times acceleration, so the force is 6 newtons.", approve: true);
+        // The same subject in another edition has its own approved book, so it stays a valid choice.
+        await AddSourceAsync(w, otherSubject, "Approved physics 2027",
+            "Newton's second law states that force equals mass times acceleration. Force is measured in newtons.", approve: true);
+        // Uploaded and ingested but never approved: it must not make Chemistry startable.
+        await AddSourceAsync(w, chemistry, "Chemistry draft", "Atoms combine into molecules through chemical bonds.", approve: false);
+        return (edition, subject, otherSubject, sourceId, chemistry);
+    }
+
+    private static async Task<string> AddSourceAsync(TestWorld w, Guid subjectNode, string title, string text, bool approve)
+    {
+        var upload = new UploadedFile("source.txt", Encoding.UTF8.GetByteCount(text), new MemoryStream(Encoding.UTF8.GetBytes(text)));
         var created = await Run(w.Services, s => s.GetRequiredService<AiSourceAdminService>().CreateAsync(w.Admin,
-            new SourceInput("Approved physics", "Curriculum", subject, "en", null, null), upload, default));
+            new SourceInput(title, "Curriculum", subjectNode, "en", null, null), upload, default));
         var sourceId = created.Value!;
-        var jobs = await Run(w.Services, s => s.GetRequiredService<OrbitIdentityContext>().Set<AiIngestionJob>().AsNoTracking().ToListAsync());
+        var jobs = await Run(w.Services, s => s.GetRequiredService<OrbitIdentityContext>().Set<AiIngestionJob>().AsNoTracking()
+            .Where(job => job.SourceId == sourceId).ToListAsync());
         foreach (var job in jobs) await Run(w.Services, async s => { await s.GetRequiredService<AiIngestionRunner>().RunAsync(job.Id, default); return true; });
-        await Run(w.Services, s => s.GetRequiredService<AiSourceAdminService>().ApproveVersionAsync(w.Admin, sourceId, 1, "permission on file", default));
-        return (edition, subject, otherSubject, sourceId);
+        if (approve)
+            await Run(w.Services, s => s.GetRequiredService<AiSourceAdminService>().ApproveVersionAsync(w.Admin, sourceId, 1, "permission on file", default));
+        return sourceId;
     }
 
     private static async Task<TResult> Learning<TResult>(IServiceProvider root, Func<StudentAiLearningService, Task<TResult>> action) =>

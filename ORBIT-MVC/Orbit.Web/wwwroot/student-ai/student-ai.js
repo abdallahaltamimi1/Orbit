@@ -1,28 +1,39 @@
 (() => {
   const dialog = document.querySelector('#sa-explorer');
   const open = document.querySelector('[data-sa-open]');
+  const nodeField = document.querySelector('#sa-node-id');
+  const startForm = document.querySelector('#sa-start-form');
+  const needMessage = document.querySelector('#sa-need');
+
+  // Choosing a lesson in the explorer fills the hidden field and the visible "selected curriculum" card.
   if (dialog && open) {
     open.addEventListener('click', () => dialog.showModal());
     dialog.querySelector('[data-sa-close]')?.addEventListener('click', () => dialog.close());
     dialog.querySelectorAll('[data-sa-node]').forEach(button => {
       button.addEventListener('click', () => {
-        document.querySelector('#sa-node-id').value = button.dataset.saNode;
-        document.querySelector('#sa-selected').textContent = button.dataset.saLabel;
+        nodeField.value = button.dataset.saNode;
+        document.querySelector('#sa-selected-path').textContent = button.dataset.saPath;
+        document.querySelector('#sa-selected-grade').textContent = button.dataset.saGrade;
+        document.querySelector('#sa-selected-subject').textContent = button.dataset.saSubject;
+        document.querySelector('#sa-auto-note')?.remove();
+        if (needMessage) needMessage.hidden = true;
         dialog.close();
         document.querySelector('#sa-topic')?.focus();
       });
     });
   }
 
-  document.querySelector('#sa-start-form')?.addEventListener('submit', event => {
-    if (document.querySelector('#sa-node-id')?.value) return;
+  // No lesson chosen yet: say so on the page (and open the explorer when there is one) instead of doing nothing.
+  startForm?.addEventListener('submit', event => {
+    if (nodeField?.value) return;
     event.preventDefault();
-    dialog?.showModal();
-    dialog?.querySelector('[data-sa-node]')?.focus();
+    if (needMessage) { needMessage.textContent = startForm.dataset.saNeed; needMessage.hidden = false; }
+    if (dialog) { dialog.showModal(); dialog.querySelector('[data-sa-node]')?.focus(); }
   });
 
+  // Every action that calls the AI shows a loading message with a cancel link, and can only be sent once.
   const page = document.querySelector('.sa-page');
-  const aiAction = /\/(start|explain|follow-up|practice|simpler|complete)$/;
+  const aiAction = /\/(start|explain|example|follow-up|practice|simpler|complete)$/;
   document.querySelectorAll('form[action^="/student/ai-learning/"]').forEach(form => {
     if (!aiAction.test(form.action)) return;
     form.addEventListener('submit', event => {
@@ -34,9 +45,12 @@
       const button = form.querySelector('[type="submit"]');
       if (button) button.disabled = true;
 
+      const spinner = document.createElement('span');
+      spinner.className = 'sa-spinner';
+      spinner.setAttribute('aria-hidden', 'true');
       const message = document.createElement('span');
       message.setAttribute('role', 'status');
-      message.textContent = page.dataset.saWorking;
+      message.textContent = form.dataset.saWorking || page.dataset.saWorking;
       const cancel = document.createElement('a');
       cancel.href = '/student/ai-learning';
       cancel.textContent = page.dataset.saCancel;
@@ -49,12 +63,24 @@
       });
       const loading = document.createElement('div');
       loading.className = 'sa-loading';
-      loading.append(message, cancel);
+      loading.append(spinner, message, cancel);
       form.append(loading);
       // Allow one paint before navigation, so a slow model call has visible feedback.
       requestAnimationFrame(() => setTimeout(() => {
         if (!cancelled) HTMLFormElement.prototype.submit.call(form);
       }, 30));
+    });
+  });
+
+  // Coming back with the browser's Back button must not leave a form stuck in its "working" state.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    document.querySelectorAll('form[data-submitting]').forEach(form => {
+      delete form.dataset.submitting;
+      form.removeAttribute('aria-busy');
+      form.querySelector('.sa-loading')?.remove();
+      const button = form.querySelector('[type="submit"]');
+      if (button) button.disabled = false;
     });
   });
 })();

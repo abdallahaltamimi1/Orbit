@@ -15,6 +15,9 @@ public sealed class LearningState
     public List<LearningTurn> Turns { get; set; } = [];
     public List<LearningSourceStamp> Sources { get; set; } = [];
     public string? AlternativeExplanation { get; set; }
+    /// <summary>One solved example taken from the approved sources (asked for on demand from the Learn stage).</summary>
+    public string? WorkedExample { get; set; }
+    public List<LearningCitation> WorkedExampleCitations { get; set; } = [];
 }
 
 public sealed record LearningCitation(string Marker, string SourceTitle, int Version, int PageStart, int PageEnd);
@@ -30,37 +33,46 @@ public static partial class LearningPracticeParser
     [GeneratedRegex(@"\[S\d+\]")]
     private static partial Regex CitationMarker();
 
+    /// <summary>
+    /// Reads the model's two practice-question lines. The question, the choices or expected answer and the citation marker are
+    /// required. The hint and the common misconception are optional because the small local model often leaves the last field
+    /// out: they become empty (the page then shows a default hint and the "simpler explanation" button still gives grounded
+    /// help). A hint that would reveal the answer is dropped, never shown. Lines that are not MC or SHORT lines (a title,
+    /// for example) are ignored.
+    /// </summary>
     public static IReadOnlyList<LearningQuestion> Parse(string text, int expectedCount)
     {
-        var lines = text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        if (lines.Length != expectedCount || text.Length > 6000) return [];
+        if (text.Length > 6000) return [];
+        var lines = text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Where(line => line.StartsWith("MC|", StringComparison.Ordinal) || line.StartsWith("SHORT|", StringComparison.Ordinal))
+            .ToList();
+        if (lines.Count != expectedCount) return [];
         var questions = new List<LearningQuestion>();
         foreach (var line in lines)
         {
             if (!CitationMarker().IsMatch(line)) return [];
-            var clean = CitationMarker().Replace(line, "").Trim();
-            var parts = clean.Split('|', StringSplitOptions.TrimEntries);
-            if (parts.Length == 8 && parts[0] == "MC")
+            var parts = CitationMarker().Replace(line, "").Trim().Split('|', StringSplitOptions.TrimEntries);
+            string Optional(int index) => parts.Length > index && parts[index].Length is >= 2 and <= 300 ? parts[index] : "";
+            if (parts[0] == "MC" && parts.Length is >= 6 and <= 8)
             {
+                var options = parts.Skip(2).Take(3).ToList();
                 if (!int.TryParse(parts[5], out var choice) || choice is < 1 or > 3 ||
-                    new[] { parts[1], parts[2], parts[3], parts[4], parts[6], parts[7] }
-                        .Any(p => p.Length is < 2 or > 300) ||
-                    new HashSet<string>(parts.Skip(2).Take(3), StringComparer.OrdinalIgnoreCase).Count != 3 ||
-                    parts[6].Contains(parts[choice + 1], StringComparison.OrdinalIgnoreCase)) return [];
-                questions.Add(new LearningQuestion(questions.Count + 1, "MC", parts[1],
-                    parts.Skip(2).Take(3).ToList(), choice.ToString(), parts[6], parts[7]));
+                    parts[1].Length is < 2 or > 300 || options.Any(p => p.Length is < 1 or > 300) ||
+                    new HashSet<string>(options, StringComparer.OrdinalIgnoreCase).Count != 3) return [];
+                var hint = Optional(6);
+                if (hint.Contains(options[choice - 1], StringComparison.OrdinalIgnoreCase)) hint = "";
+                questions.Add(new LearningQuestion(questions.Count + 1, "MC", parts[1], options, choice.ToString(), hint, Optional(7)));
             }
-            else if (parts.Length == 5 && parts[0] == "SHORT")
+            else if (parts[0] == "SHORT" && parts.Length is >= 3 and <= 5)
             {
-                if (parts.Skip(1).Any(p => p.Length is < 2 or > 300) ||
-                    parts[3].Contains(parts[2], StringComparison.OrdinalIgnoreCase)) return [];
-                questions.Add(new LearningQuestion(questions.Count + 1, "SHORT", parts[1], [],
-                    parts[2], parts[3], parts[4]));
+                if (parts[1].Length is < 2 or > 300 || parts[2].Length is < 1 or > 300) return [];
+                var hint = Optional(3);
+                if (hint.Contains(parts[2], StringComparison.OrdinalIgnoreCase)) hint = "";
+                questions.Add(new LearningQuestion(questions.Count + 1, "SHORT", parts[1], [], parts[2], hint, Optional(4)));
             }
             else return [];
         }
-        return questions.Count == expectedCount && questions.Any(q => q.Kind == "MC") && questions.Any(q => q.Kind == "SHORT")
-            ? questions : [];
+        return questions.Any(q => q.Kind == "MC") && questions.Any(q => q.Kind == "SHORT") ? questions : [];
     }
 
     public static List<LearningCitation> Citations(AiAnswer answer) =>

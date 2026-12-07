@@ -24,6 +24,12 @@ internal sealed class TestWorld
     private static readonly string ConnectionString =
         $"Server={SqlInstance};Database={DatabaseName};Integrated Security=true;TrustServerCertificate=true";
 
+    // The migration upgrade-path checks use their own throw-away database on the SAME dedicated instance, so the main check database
+    // is never rolled back (some migrations refuse a rollback on purpose). The checks drop it when they finish.
+    public const string UpgradeDatabaseName = DatabaseName + "_Upgrade";
+    public static OrbitIdentityContext CreateUpgradeContext() => new(new DbContextOptionsBuilder<OrbitIdentityContext>()
+        .UseSqlServer($"Server={SqlInstance};Database={UpgradeDatabaseName};Integrated Security=true;TrustServerCertificate=true").Options);
+
     // Fictional people. Ids are fixed so failures are easy to read.
     public readonly Guid SchoolA = Guid.NewGuid(), SchoolB = Guid.NewGuid(), SchoolPending = Guid.NewGuid();
     public readonly Guid StudentA = Guid.NewGuid(), StudentB = Guid.NewGuid(), StudentInTwoSchools = Guid.NewGuid(), IndependentStudent = Guid.NewGuid();
@@ -72,8 +78,9 @@ internal sealed class TestWorld
             await using var command = probe.CreateCommand();
             // LocalDB reports a generated instance name, so identity is checked by content instead: this dedicated instance
             // may hold NO database except (possibly) our own. Any other user database means "wrong server": stop.
-            command.CommandText = "SELECT name FROM sys.databases WHERE database_id > 4 AND name <> @own";
+            command.CommandText = "SELECT name FROM sys.databases WHERE database_id > 4 AND name <> @own AND name <> @upgrade";
             command.Parameters.AddWithValue("@own", DatabaseName);
+            command.Parameters.AddWithValue("@upgrade", UpgradeDatabaseName);   // left over only if an earlier run crashed; it is dropped before use
             var strangers = new List<string>();
             await using (var reader = await command.ExecuteReaderAsync())
                 while (await reader.ReadAsync()) strangers.Add(reader.GetString(0));

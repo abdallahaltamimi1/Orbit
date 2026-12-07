@@ -34,6 +34,32 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
 
     public Task<string?> SchoolGradeAsync(AiPrincipal who, CancellationToken ct) => VerifiedSchoolGradeAsync(who, ct);
 
+    /// <summary>
+    /// Marks which choices have approved sources the student may read. The question is asked once per edition, grade and
+    /// subject, and the store applies the normal access rules (authorized sources only), so this never shows a lesson that
+    /// retrieval would then refuse.
+    /// </summary>
+    public async Task<List<StudentCurriculumChoice>> WithSourceAvailabilityAsync(AiPrincipal who,
+        IReadOnlyList<StudentCurriculumChoice> choices, CancellationToken ct)
+    {
+        var ready = new Dictionary<(Guid, string, string), bool>();
+        var result = new List<StudentCurriculumChoice>();
+        foreach (var choice in choices)
+        {
+            var key = (choice.EditionId, choice.GradeCode, choice.SubjectCode);
+            if (!ready.TryGetValue(key, out var hasSources))
+            {
+                hasSources = await HasApprovedSourcesAsync(who, choice.EditionId, choice.GradeCode, choice.SubjectCode, ct);
+                ready[key] = hasSources;
+            }
+            result.Add(choice with { HasApprovedSources = hasSources });
+        }
+        return result;
+    }
+
+    private async Task<bool> HasApprovedSourcesAsync(AiPrincipal who, Guid editionId, string gradeCode, string subjectCode, CancellationToken ct) =>
+        (await sources.GetReadableSourcesAsync(new RetrievalFilter(who, subjectCode, gradeCode, null, editionId.ToString()), ct)).Count > 0;
+
     public async Task<LearningResult> CreateAsync(AiPrincipal who, Guid nodeId, string? topic, string? mode,
         string language, CancellationToken ct)
     {
@@ -48,9 +74,21 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
         if (chosenTopic.Length is < 2 or > 200) return new("Invalid");
         var grade = await VerifiedSchoolGradeAsync(who, ct);
         if (grade is not null && grade != identity.Value.GradeCode) return new("GradeMismatch");
+        // Check before saving anything: a session that can never be explained is worse than a clear message.
+        if (!await HasApprovedSourcesAsync(who, identity.Value.EditionId, identity.Value.GradeCode, identity.Value.SubjectCode, ct))
+            return new("SourcesUnavailable");
+        var now = DateTimeOffset.UtcNow;
+        Guid? studentSchool = Guid.TryParse(who.SchoolId, out var schoolOfStudent) ? schoolOfStudent : null;
+        // A double click, a retry after an error or the browser's back button must not pile up identical empty sessions:
+        // an unfinished session for the same lesson, topic and mode from the last 15 minutes is reused.
+        var existing = await db.Set<AiLearningSession>().AsNoTracking()
+            .Where(x => x.StudentUserId == studentId && x.SchoolId == studentSchool && x.CurriculumNodeId == nodeId &&
+                        x.Topic == chosenTopic && x.Mode == mode && x.Stage == "Discover" &&
+                        x.LastActivityAt > now.AddMinutes(-15))
+            .OrderByDescending(x => x.CreatedAt).Select(x => (Guid?)x.Id).FirstOrDefaultAsync(ct);
+        if (existing is not null) return new("Ok", existing);
         if (await db.Set<AiLearningSession>().CountAsync(x => x.StudentUserId == studentId, ct) >= 100)
             return new("Limit");
-        var now = DateTimeOffset.UtcNow;
         var session = new AiLearningSession
         {
             Id = Guid.NewGuid(), StudentUserId = studentId, SchoolId = Guid.TryParse(who.SchoolId, out var school) ? school : null,
@@ -62,6 +100,20 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
         db.Add(session);
         await db.SaveChangesAsync(ct);
         return new("Ok", session.Id);
+    }
+
+    /// <summary>
+    /// The student's one click: create the session (after the checks in CreateAsync) and generate the first explanation.
+    /// When the explanation fails, the session is kept at Discover and its id is still returned together with the reason,
+    /// so the session page can show the error and offer a retry instead of losing the student's choice.
+    /// </summary>
+    public async Task<LearningResult> StartAsync(AiPrincipal who, Guid nodeId, string? topic, string? mode,
+        string language, CancellationToken ct)
+    {
+        var created = await CreateAsync(who, nodeId, topic, mode, language, ct);
+        if (created.Status != "Ok" || created.SessionId is not { } id) return created;
+        var explained = await ExplainAsync(who, id, ct);
+        return new(explained.Status, id);
     }
 
     public async Task<LearningPage?> GetAsync(AiPrincipal who, Guid id, CancellationToken ct)
@@ -85,19 +137,55 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
         if (page is null) return new("NotFound");
         if (!page.ContentAvailable) return new("SourcesChanged");
         if (page.Session.Stage != "Discover") return new("Invalid");
-        var prompt = page.Session.Mode switch
+        // The shape of the lesson. The topic is sent separately for retrieval (RetrievalQuery), so these instructions never
+        // change which source passages are found, and the engine's grounding rules still apply to every sentence.
+        var opening = page.Session.Mode switch
         {
-            "FromScratch" => "Explain the basic ideas from the beginning: ",
-            "QuickReview" => "Give a brief review of: ",
-            "Examples" => "Explain using worked examples where the sources support them: ",
-            _ => "Help me understand: "
-        } + page.Session.Topic;
+            "FromScratch" => "Explain the basic ideas from the very beginning, assuming no prior knowledge.",
+            "QuickReview" => "Give a brief review for a student who has already met the topic.",
+            "Examples" => "Teach mainly through worked examples and everyday applications from the sources.",
+            _ => "Help the student understand the topic."
+        };
+        var prompt = opening +
+            " Use these short parts, each starting on a new line with its number: " +
+            "1. The main idea in simple words. " +
+            "2. The key definitions or formulas, with their units. " +
+            "3. A worked example, step by step (Step 1, Step 2, ...), using only numbers and facts from the sources. " +
+            "4. One common mistake to avoid. " +
+            "Write plain text without markdown symbols and do not repeat the topic as a title. Topic: " + page.Session.Topic;
         var (status, answer) = await AskAsync(who, page.Session, EducationalTask.Explain, prompt, ct);
         if (answer is null) return new(status);
-        page.State.Explanation = answer.Text[..Math.Min(answer.Text.Length, 6000)];
+        var explanation = RemoveTopicEcho(answer.Text, page.Session.Topic);
+        page.State.Explanation = explanation[..Math.Min(explanation.Length, 6000)];
         page.State.ExplanationCitations = LearningPracticeParser.Citations(answer);
         AddSources(page.State, answer);
         page.Session.Stage = "Learn";
+        return await SaveAsync(page, ct);
+    }
+
+    /// <summary>
+    /// On demand, from the Learn stage: one solved example from the approved sources, written step by step. The search words
+    /// "example / given / required / solution" steer retrieval to the book's worked examples (in the language of the lesson),
+    /// while the usual rules still apply: only approved sources, citations, and the grounding check on every sentence.
+    /// </summary>
+    public async Task<LearningResult> ExampleAsync(AiPrincipal who, Guid id, CancellationToken ct)
+    {
+        var page = await GetAsync(who, id, ct);
+        if (page is null) return new("NotFound");
+        if (!page.ContentAvailable) return new("SourcesChanged");
+        if (page.Session.Stage != "Learn" || page.State.Explanation is null || page.State.WorkedExample is not null) return new("Invalid");
+        var arabic = page.Session.Language == "ar";
+        var labels = arabic ? "المعطيات، المطلوب، الحل (الخطوة 1، الخطوة 2، ...)، الجواب" : "Given, Required, Solution (Step 1, Step 2, ...), Answer";
+        var prompt = "Show ONE solved example about this topic, taken from the sources, step by step. Use these labelled parts, each on its own line: " +
+            labels + ". Use only the numbers, formulas and units that appear in the sources, and do not invent a new problem. " +
+            "Write plain text without markdown symbols. Topic: " + page.Session.Topic;
+        var searchWords = arabic ? " مثال المعطيات المطلوب الحل" : " example given required solution";
+        var (status, answer) = await AskAsync(who, page.Session, EducationalTask.AnswerQuestion, prompt, ct,
+            retrievalQuery: page.Session.Topic + searchWords);
+        if (answer is null) return new(status == "NoRelevantSources" ? "NoExample" : status);
+        page.State.WorkedExample = answer.Text[..Math.Min(answer.Text.Length, 3000)];
+        page.State.WorkedExampleCitations = LearningPracticeParser.Citations(answer);
+        AddSources(page.State, answer);
         return await SaveAsync(page, ct);
     }
 
@@ -128,7 +216,7 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
         if (!page.ContentAvailable) return new("SourcesChanged");
         if (page.Session.Stage != "Learn" || page.State.Explanation is null) return new("Invalid");
         var (status, answer) = await AskAsync(who, page.Session, EducationalTask.PracticeQuestions,
-            "Create two formative practice questions about " + page.Session.Topic, ct);
+            PracticeRequest(page.Session.Topic, page.Session.Language), ct);
         if (answer is null) return new(status);
         var questions = LearningPracticeParser.Parse(answer.Text, 2);
         if (questions.Count != 2) return new("InvalidModelOutput");
@@ -151,7 +239,7 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
             page.State.Attempts.Any(x => x.Number == number && x.Correct)) return new("Invalid");
         var correct = question.Kind == "MC"
             ? text == question.CorrectAnswer
-            : string.Equals(Normalize(text), Normalize(question.CorrectAnswer), StringComparison.OrdinalIgnoreCase);
+            : ShortAnswerMatches(text, question.CorrectAnswer);
         page.State.Attempts.Add(new LearningAttempt(number, text, correct, DateTimeOffset.UtcNow));
         page.Session.AttemptCount = page.State.Attempts.Count;
         page.Session.CorrectCount = page.State.Attempts.Where(x => x.Correct).Select(x => x.Number).Distinct().Count();
@@ -208,13 +296,14 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
     }
 
     private async Task<(string Status, AiAnswer? Answer)> AskAsync(AiPrincipal who, AiLearningSession session,
-        EducationalTask task, string input, CancellationToken ct, IReadOnlyList<ChatMessage>? history = null)
+        EducationalTask task, string input, CancellationToken ct, IReadOnlyList<ChatMessage>? history = null,
+        string? retrievalQuery = null)
     {
         if (!await quota.TryConsumeAsync(who, task, ct)) return ("QuotaClosed", null);
         var answer = await engine.AskAsync(new AiRequest(who, task, input,
             Subject: session.SubjectCode, GradeLevel: session.GradeCode, ResponseLanguage: session.Language,
             Count: 2, CurriculumEditionId: session.CurriculumEditionId.ToString(), History: history,
-            RetrievalQuery: session.Topic), ct);
+            RetrievalQuery: retrievalQuery ?? session.Topic), ct);
         try
         {
             await usage.RecordAsync(new AiUsageEntry(who.UserId, who.SchoolId, who.Role, task, answer.Status,
@@ -276,6 +365,49 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
                 AND (placement.EffectiveTo IS NULL OR placement.EffectiveTo > {now}) AND grade.NumericLevel IS NOT NULL
             """).Take(2).ToListAsync(ct);
         return grades.Count switch { 0 => null, 1 => grades[0].ToString(), _ => "Ambiguous" };
+    }
+
+    /// <summary>
+    /// The request for two practice questions. The engine's shared instruction describes the line format with placeholder words,
+    /// and the small local model copied those words, answered in English and merged fields. A short, already filled-in example
+    /// in the lesson's own language fixes that (measured with the real model). The example is about a different topic and only
+    /// shows the layout; the questions still come from the retrieved sources and are validated by LearningPracticeParser.
+    /// </summary>
+    public static string PracticeRequest(string topic, string language) => language == "ar"
+        ? "أنشئ سؤالين تدريبيين عن هذا الموضوع: " + topic + "\n\n" +
+          "اكتب سطرين فقط ولا شيء غيرهما، وبالعربية. السطر الأول سؤال اختيار من متعدد يبدأ بـ MC، والسطر الثاني سؤال إجابة قصيرة يبدأ بـ SHORT. افصل بين الحقول بالرمز | .\n" +
+          "هذا مثال للشكل فقط، لموضوع مختلف، فلا تنسخ محتواه. اكتب أسئلتك أنت من النصوص المرفقة:\n" +
+          "MC|ما وحدة قياس الكتلة في النظام الدولي؟|الكيلوغرام|المتر|الثانية|1|فكر في الوحدة التي تُقاس بها كمية المادة في الجسم|يخلط بعض الطلبة بين الكتلة والطول [S1]\n" +
+          "SHORT|ما رمز وحدة قياس القوة؟|N|ابحث عن الحرف الذي يُكتب بعد قيمة القوة|يظن بعض الطلبة أن الرمز هو J [S1]\n" +
+          "في سطر MC: الحقول بالترتيب هي السؤال ثم ثلاثة خيارات مختلفة ثم رقم الخيار الصحيح (1 أو 2 أو 3) ثم تلميح لا يذكر الجواب ثم فهم خاطئ شائع. " +
+          "في سطر SHORT: السؤال ثم الجواب المتوقع (كلمات قليلة) ثم تلميح لا يذكر الجواب ثم فهم خاطئ شائع. في نهاية كل سطر ضع رمز المصدر مثل [S1]."
+        : "Create two formative practice questions about this topic: " + topic + "\n\n" +
+          "Write exactly two lines and nothing else. Line 1 is a multiple-choice question starting with MC; line 2 is a short-answer question starting with SHORT. Separate the fields with the | symbol.\n" +
+          "This example shows the layout only, for a different topic, so do not copy its content. Write your own questions from the sources:\n" +
+          "MC|What is the SI unit of mass?|kilogram|metre|second|1|Think of the unit used for the amount of matter in an object|Some students confuse mass with length [S1]\n" +
+          "SHORT|What is the symbol of the unit of force?|N|Look for the letter written after a force value|Some students think the symbol is J [S1]\n" +
+          "In the MC line the fields are, in order: the question, three different choices, the number of the correct choice (1, 2 or 3), a hint that does not give the answer, and a common misconception. " +
+          "In the SHORT line: the question, the expected answer (a few words), a hint that does not give the answer, and a common misconception. End each line with a source marker such as [S1].";
+
+    /// <summary>
+    /// A short answer is accepted when, ignoring case, spaces and punctuation, it equals the expected answer or contains it
+    /// (so "F = ma" and "force equals mass times acceleration" both pass for "F=ma"-style answers). Exact string equality
+    /// rejected correct answers written in a slightly different way.
+    /// </summary>
+    public static bool ShortAnswerMatches(string given, string expected)
+    {
+        string Squash(string s) => new string(s.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+        var a = Squash(given);
+        var e = Squash(expected);
+        return a.Length > 0 && e.Length > 0 && (a == e || (e.Length >= 3 && a.Contains(e)));
+    }
+
+    /// <summary>The model sometimes starts by repeating the student's own phrase as a title; that line adds nothing.</summary>
+    public static string RemoveTopicEcho(string text, string topic)
+    {
+        var lines = text.TrimStart().Split('\n', 2);
+        return lines.Length == 2 && Normalize(lines[0].Trim(' ', '.', ':', '#', '*')) == Normalize(topic.Trim(' ', '.', ':', '#', '*'))
+            ? lines[1].TrimStart() : text;
     }
 
     private static string Normalize(string text) => string.Join(' ', text.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));

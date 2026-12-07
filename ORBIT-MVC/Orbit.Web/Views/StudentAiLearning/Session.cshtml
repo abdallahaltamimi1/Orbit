@@ -1,4 +1,5 @@
 @model Orbit.Web.Models.StudentAiSessionPage
+@using System.Globalization
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<StudentAiResource> L
@@ -9,6 +10,7 @@
     ViewData["BodyAttributes"] = " class=\"ds-canvas student-ai\"";
     var id = Model.Session.Id;
     var stages = new[] { "Discover", "Learn", "Practice", "Understand", "Experiment", "Master" };
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
 }
 @section Head {
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -21,7 +23,12 @@
         <a class="sa-back" href="/student/ai-learning">← @L["Title"]</a>
         <span class="sa-eyebrow">✦ @L[$"Mode.{Model.Session.Mode}"]</span>
         <h1><bdi>@Model.Session.Topic</bdi></h1>
-        <p class="sa-muted">@Model.Session.GradeCode · @Model.Session.SubjectCode</p>
+        @* Readable curriculum, grade and subject; the raw codes are only a fallback when the node cannot be found. *@
+        @if (Model.Curriculum is { } where)
+        { <p class="sa-muted"><bdi>@where.Path(arabic)</bdi></p>
+          <p class="sa-context"><bdi>@L["Grade"]: @where.Grade(arabic)</bdi> · <bdi>@L["Subject"]: @where.Subject(arabic)</bdi></p> }
+        else
+        { <p class="sa-muted">@Model.Session.GradeCode · @Model.Session.SubjectCode</p> }
     </header>
     <ol class="sa-steps" aria-label="@L["Progress"]">
         @foreach (var stage in stages)
@@ -41,10 +48,12 @@
     {
         @if (Model.Session.Stage == "Discover")
         {
+            @* Normally the explanation is generated when the session starts. A session still at Discover means that attempt
+               failed (the reason is shown above), so the student can retry without choosing the lesson again. *@
             <section class="o-card sa-stage-card"><span class="sa-eyebrow">01 / @L["Stage.Discover"]</span>
-                <h2>@L["Stage.Learn"]</h2><p>@L["Intro"]</p>
-                <form method="post" action="/student/ai-learning/@id/explain">@Html.AntiForgeryToken()
-                    <button class="o-btn ai" type="submit">@L["StartLearn"]</button></form>
+                <h2>@L["Stage.Learn"]</h2><p>@L["RetryIntro"]</p>
+                <form method="post" action="/student/ai-learning/@id/explain" data-sa-working="@L["WorkingExplain"]">@Html.AntiForgeryToken()
+                    <button class="o-btn ai" type="submit">@L["RetryExplain"]</button></form>
             </section>
         }
         @if (Model.Explanation is not null)
@@ -52,8 +61,19 @@
             <section class="o-card sa-stage-card"><span class="sa-eyebrow">02 / @L["Stage.Learn"]</span>
                 <h2>@L["Explanation"]</h2><div class="sa-generated" dir="auto">@Model.Explanation</div>
                 <partial name="_StudentAiCitations" model="Model.ExplanationCitations" />
+                @if (Model.WorkedExample is not null)
+                {
+                    <div class="sa-example"><h3>@L["WorkedExample"]</h3>
+                        <div class="sa-generated" dir="auto">@Model.WorkedExample</div>
+                        <partial name="_StudentAiCitations" model="Model.WorkedExampleCitations ?? []" /></div>
+                }
                 @if (Model.Session.Stage == "Learn")
                 {
+                    @if (Model.WorkedExample is null)
+                    {
+                        <form method="post" action="/student/ai-learning/@id/example" data-sa-working="@L["WorkingExample"]">@Html.AntiForgeryToken()
+                            <button class="o-btn soft" type="submit">@L["ShowExample"]</button></form>
+                    }
                     @foreach (var turn in Model.Turns)
                     {
                         <div class="sa-turn"><p class="sa-question" dir="auto">@turn.Question</p>
@@ -85,8 +105,9 @@
                             @if (question.Attempts.Count > 0)
                             {
                                 <p class="sa-retry">@L["Retry"]</p>
-                                <p><strong>@L["Misconception"]:</strong> <bdi>@question.Misconception</bdi></p>
-                                <p><strong>@L["Hint"]:</strong> <bdi>@question.Hint</bdi></p>
+                                @if (!string.IsNullOrEmpty(question.Misconception))
+                                { <p><strong>@L["Misconception"]:</strong> <bdi>@question.Misconception</bdi></p> }
+                                <p><strong>@L["Hint"]:</strong> <bdi>@(string.IsNullOrEmpty(question.Hint) ? L["DefaultHint"].Value : question.Hint)</bdi></p>
                             }
                             @if (question.CanRetry && (Model.Session.Stage is "Practice" or "Understand"))
                             {
@@ -124,7 +145,7 @@
         {
             <section class="o-card sa-stage-card"><span class="sa-eyebrow">05 / @L["Stage.Experiment"]</span><h2>@L["Experiment"]</h2>
                 @if (Model.LabHref is { } lab)
-                { <a class="o-btn secondary" href="@lab">@L["Lab"]</a> }
+                { <p>@L["ExperimentTip"]</p><a class="o-btn secondary" href="@lab">@L["Lab"]</a> }
                 else { <p>@L["NoLab"]</p> }
                 <form method="post" action="/student/ai-learning/@id/complete">@Html.AntiForgeryToken()
                     <button class="o-btn ai" type="submit">@L["Finish"]</button></form>

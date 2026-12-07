@@ -9,7 +9,11 @@
     ViewData["Shell"] = "full";
     ViewData["BodyAttributes"] = " class=\"ds-canvas student-ai\"";
     var recent = Model.History.FirstOrDefault(x => x.CompletedAt is null);
-    var hasCurriculumChoice = Model.SelectableNodeIds.Count > 0;
+    var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    // A lesson can start only when at least one choice has an approved textbook behind it.
+    var canStart = Model.HasReadyChoice;
+    var selected = Model.Preselected;
+    var readyCount = Model.Choices.Count(choice => choice.HasApprovedSources);
 }
 @section Head {
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -24,23 +28,38 @@
         <p>@L["Intro"]</p>
         @if (Model.VerifiedGrade is { } grade)
         { <p class="sa-context">@L["VerifiedGrade", grade]</p> }
-        else
-        { <p class="sa-context">@L["Independent"]</p> }
     </header>
 
     @if (Model.Status is { } status && status != "Ok")
     { <div class="sa-alert" role="alert">@L[$"Status.{status}"]</div> }
-    @if (!hasCurriculumChoice)
+    @if (!Model.HasChoices)
     { <div class="sa-alert" role="alert">@L["NoCurriculum"]</div> }
+    else if (!canStart)
+    { <div class="sa-alert" role="alert">@L["Status.SourcesUnavailable"]</div> }
 
     <section class="sa-start o-card" aria-labelledby="sa-new">
         <div class="sa-card-heading"><span class="sa-orbit">✦</span><h2 id="sa-new">@L["NewSession"]</h2></div>
-        <form method="post" action="/student/ai-learning/start" id="sa-start-form">
+        <form method="post" action="/student/ai-learning/start" id="sa-start-form" data-sa-need="@L["NeedChoice"]" data-sa-working="@L["Building"]">
             @Html.AntiForgeryToken()
+            @* The chosen curriculum, grade and subject are always visible. Selection is automatic when only one lesson is ready. *@
+            <div class="sa-chosen" aria-live="polite">
+                <span class="sa-eyebrow">@L["Selected"]</span>
+                <strong id="sa-selected-path" class="sa-chosen-path"><bdi>@(selected?.Path(arabic) ?? L["ChooseLesson"].Value)</bdi></strong>
+                <dl class="sa-facts">
+                    <div><dt>@L["Grade"]</dt><dd id="sa-selected-grade"><bdi>@(selected?.Grade(arabic) ?? "—")</bdi></dd></div>
+                    <div><dt>@L["Subject"]</dt><dd id="sa-selected-subject"><bdi>@(selected?.Subject(arabic) ?? "—")</bdi></dd></div>
+                </dl>
+                @if (selected is not null)
+                { <p id="sa-auto-note" class="sa-muted">@L["AutoSelected"]</p> }
+                <p id="sa-need" class="sa-need" role="alert" hidden></p>
+                @if (readyCount > 1)
+                { <button type="button" class="o-btn secondary sa-explorer-button" data-sa-open>@L["Explorer"]</button> }
+            </div>
+            <input type="hidden" name="nodeId" id="sa-node-id" value="@selected?.NodeId" />
             <label for="sa-topic">@L["Topic"]</label>
             <div class="sa-composer">
                 <textarea id="sa-topic" name="topic" maxlength="200" rows="2" placeholder="@L["TopicHint"]">@Model.RequestedTopic</textarea>
-                <button class="o-btn ai" type="submit" disabled="@(!hasCurriculumChoice)">@L["NewSession"]</button>
+                <button class="o-btn ai" type="submit" disabled="@(!canStart)">@L["NewSession"]</button>
             </div>
             <div class="sa-mode" role="group" aria-label="@L["Mode"]">
                 @foreach (var mode in new[] { "Smart", "FromScratch", "QuickReview", "Examples" })
@@ -48,9 +67,6 @@
                     <label class="sa-mode-option"><input type="radio" name="mode" value="@mode" checked="@(mode == "Smart")" /><span>@L[$"Mode.{mode}"]</span></label>
                 }
             </div>
-            <input type="hidden" name="nodeId" id="sa-node-id" required />
-            <button type="button" class="o-btn secondary sa-explorer-button" data-sa-open disabled="@(!hasCurriculumChoice)">@L["Explorer"]</button>
-            <span id="sa-selected" class="sa-selected" aria-live="polite">@L["ExplorerHint"]</span>
         </form>
     </section>
 
@@ -98,10 +114,13 @@
     <div class="sa-tree" role="list">
         @foreach (var row in Model.Curriculum.Where(x => x.Node.IsActive))
         {
+            var choice = Model.ChoiceFor(row.Node.Id);
             <div class="sa-tree-row" role="listitem" style="--level:@row.Depth">
-                <span><bdi>@(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? row.Node.NameAr : row.Node.NameEn)</bdi></span>
-                @if (Model.SelectableNodeIds.Contains(row.Node.Id))
-                { <button type="button" class="o-btn soft sm" data-sa-node="@row.Node.Id" data-sa-label="@(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? row.PathAr : row.PathEn)">@L["Choose"]</button> }
+                <span><bdi>@(arabic ? row.Node.NameAr : row.Node.NameEn)</bdi></span>
+                @if (choice is { HasApprovedSources: true })
+                { <button type="button" class="o-btn soft sm" data-sa-node="@row.Node.Id" data-sa-path="@choice.Path(arabic)" data-sa-grade="@choice.Grade(arabic)" data-sa-subject="@choice.Subject(arabic)">@L["Choose"]</button> }
+                else if (choice is not null)
+                { <span class="sa-muted sa-not-ready">@L["NotReadyBadge"]</span> }
             </div>
         }
     </div>
