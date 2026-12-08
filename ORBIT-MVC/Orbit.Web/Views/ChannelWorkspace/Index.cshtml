@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="/channel-workspace/channel-list.css" asp-append-version="true" />
 }
 @section Scripts {
+    <script src="/shared/orbit-combo.js" asp-append-version="true" defer></script>
     <script src="/channel-workspace/channel-list.js" asp-append-version="true"></script>
 }
 <div class="tc-page" data-tc-page
@@ -170,7 +171,7 @@
 
                 <div class="o-field">
                     <label class="o-label" for="tc-subject">@L["Channels.Subject"] <span class="tc-required" aria-hidden="true">*</span></label>
-                    <select id="tc-subject" name="subjectId" class="o-select" required aria-describedby="tc-subject-error">
+                    <select id="tc-subject" name="subjectId" class="o-select" required data-o-combo data-o-combo-empty="@L["Channels.SubjectEmpty"]" aria-describedby="tc-subject-error">
                         <option value="">@L["Channels.ChooseSubject"]</option>
                         @foreach (var subject in Model.Subjects)
                         {

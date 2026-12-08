@@ -117,6 +117,12 @@
     field.setAttribute("aria-invalid", message ? "true" : "false");
     field.classList.toggle("is-invalid", Boolean(message));
     if (note) { note.textContent = message; note.hidden = !message; }
+    // The subject list is the shared searchable select: its visible box copies the error state from the hidden <select>.
+    if (field.matches("[data-o-combo]") && window.OrbitCombo) window.OrbitCombo.refresh(field);
+  }
+  // The control the person actually sees: the search box of a searchable select, or the field itself.
+  function visibleControl(field) {
+    return field.closest(".o-field")?.querySelector(".o-combo-input") || field;
   }
 
   // The same rules the server enforces, checked first so the teacher gets an instant message next to the field.
@@ -126,7 +132,7 @@
     setFieldError(name, name.value.trim() ? "" : text("msgNameRequired"));
     setFieldError(subject, subject.value ? "" : text("msgSubjectRequired"));
     const firstBad = !name.value.trim() ? name : !subject.value ? subject : null;
-    if (firstBad) firstBad.focus();
+    if (firstBad) visibleControl(firstBad).focus();
     return !firstBad;
   }
 

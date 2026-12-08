@@ -193,6 +193,7 @@
   <data name="Channels.Name" xml:space="preserve"><value>Channel name</value></data>
   <data name="Channels.Subject" xml:space="preserve"><value>Subject</value></data>
   <data name="Channels.ChooseSubject" xml:space="preserve"><value>Choose a subject</value></data>
+  <data name="Channels.SubjectEmpty" xml:space="preserve"><value>No matching subjects</value></data>
   <data name="Channels.Description" xml:space="preserve"><value>Description</value></data>
   <data name="Channels.PrivateCode" xml:space="preserve"><value>Private (invite code)</value></data>
   <data name="Channels.Create" xml:space="preserve"><value>Create channel</value></data>

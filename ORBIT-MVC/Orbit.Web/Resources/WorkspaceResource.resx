@@ -193,6 +193,7 @@
   <data name="Channels.Name" xml:space="preserve"><value>اسم القناة</value></data>
   <data name="Channels.Subject" xml:space="preserve"><value>المادة</value></data>
   <data name="Channels.ChooseSubject" xml:space="preserve"><value>اختر المادة</value></data>
+  <data name="Channels.SubjectEmpty" xml:space="preserve"><value>لا توجد مواد مطابقة</value></data>
   <data name="Channels.Description" xml:space="preserve"><value>الوصف</value></data>
   <data name="Channels.PrivateCode" xml:space="preserve"><value>خاصة بكود دعوة</value></data>
   <data name="Channels.Create" xml:space="preserve"><value>إنشاء القناة</value></data>
