@@ -24,6 +24,13 @@ function provisionIsolatedCatalog() {
   const existing = execFileSync('sqllocaldb', ['i'], { encoding: 'utf8' }).split(/\r?\n/).map(line => line.trim());
   if (!existing.includes(name)) execFileSync('sqllocaldb', ['create', name]);
   execFileSync('sqllocaldb', ['start', name]);
+  // The catalog gets its own files in a folder owned by this test. Leftover files of an older, deleted catalog (same name, user profile
+  // folder) would otherwise block creation, and they are not ours to delete.
+  const dataFolder = path.join(process.env.LOCALAPPDATA || require('node:os').tmpdir(), 'ORBIT-verification');
+  require('node:fs').mkdirSync(dataFolder, { recursive: true });
+  execFileSync('sqlcmd', ['-S', instance, '-d', 'master', '-E', '-C', '-I', '-b', '-Q',
+    `IF DB_ID(N'${database}') IS NULL CREATE DATABASE [${database}] ON (NAME=N'${database}', FILENAME=N'${path.join(dataFolder, database + '.mdf')}') ` +
+    `LOG ON (NAME=N'${database}_log', FILENAME=N'${path.join(dataFolder, database + '_log.ldf')}')`], { encoding: 'utf8' });
   const env = { ...process.env, ASPNETCORE_ENVIRONMENT: 'AreaMigrationTest', DOTNET_ENVIRONMENT: 'AreaMigrationTest',
     Orbit__AreaMigrationTest__Database: database, Orbit__AreaMigrationTest__SqlInstance: instance,
     Orbit__SecurityMail__EnableSmtp: 'false', ORBIT_FINAL_PROVISION_ONLY: '1' };
@@ -503,9 +510,9 @@ async function main() {
     assert.equal((await postForm(requester, '/account/change-password', { CurrentPassword: secondPassword,
       NewPassword: password, ConfirmPassword: password })).status(), 302);
     const listingTitle = `Final ${tag} Book`;
-    assert.equal((await postForm(enrolled, '/exchange', { schoolId: schoolIds[0], type: 'sale', category: 'book',
+    assert.equal((await postForm(enrolled, '/exchange', { schoolId: schoolIds[0], type: 'donate', category: 'book',
       condition: 'good', title: listingTitle, description: 'Physics book', location: 'Amman', contact: 'Test contact',
-      quantity: '1', price: '5' }, '/exchange/new')).status(), 302, 'Exchange listing');
+      quantity: '1' }, '/exchange/new')).status(), 302, 'Exchange listing');
     const listingId = sql(`SELECT Id FROM dbo.ExchangeListings WHERE Title=N'${listingTitle}';`);
     assert.equal((await postForm(requester, `/exchange/${listingId}/requests`,
       { contact: 'Test contact', message: 'Interested', consent: 'true' }, `/exchange/${listingId}`)).status(), 302, 'Exchange request');
