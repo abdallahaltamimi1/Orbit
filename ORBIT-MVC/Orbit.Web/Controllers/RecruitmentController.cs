@@ -18,6 +18,7 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
 {
     private const int PageSize = 20;
     private const string JobRoute = "/schools/{schoolId:guid}/opportunities";
+    private static readonly string[] ApplicationStatuses = ["Pending", "Review", "Shortlisted", "Accepted", "Rejected"];
     private IQueryable<RecruitmentOpportunity> Opportunities => db.Set<RecruitmentOpportunity>();
     private IQueryable<RecruitmentApplication> Applications => db.Set<RecruitmentApplication>();
     private IQueryable<RecruitmentInterview> Interviews => db.Set<RecruitmentInterview>();
@@ -87,17 +88,31 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
 
     [Authorize(Roles = "School")]
     [HttpGet(JobRoute + "/{id:guid}")]
-    public async Task<IActionResult> ManageJob([FromRoute] Guid schoolId, [FromRoute] Guid id, [FromQuery] int page, CancellationToken ct)
+    public async Task<IActionResult> ManageJob([FromRoute] Guid schoolId, [FromRoute] Guid id, [FromQuery] int page,
+        [FromQuery] string? search, [FromQuery] string? status, [FromQuery] string? sort, CancellationToken ct)
     {
         if (await Manager(schoolId, ct) is null) return Forbid();
         if (!ValidPage(page)) return BadRequest();
+        search = search?.Trim();
+        status = string.IsNullOrEmpty(status) ? null : status;
+        sort = string.IsNullOrEmpty(sort) ? "newest" : sort;
+        if (search?.Length > 150 || sort is not ("newest" or "oldest") ||
+            (status is not null && !ApplicationStatuses.Contains(status))) return BadRequest();
         var detail = await JobDetails(Opportunities.Where(job => job.SchoolId == schoolId), id, ct);
         if (detail is null) return NotFound();
-        var items = await ApplicationCards(Applications.Where(a => a.SchoolId == schoolId && a.OpportunityId == id))
-            .Skip(Offset(page)).Take(PageSize + 1).ToListAsync(ct);
+
+        // The statistic cards count every application of this opportunity; only the table below is filtered.
+        var all = Applications.Where(a => a.SchoolId == schoolId && a.OpportunityId == id);
+        var stats = await ApplicationStatistics(all, ct);
+        var shown = all;
+        if (status is not null) shown = shown.Where(a => a.Status == status);
+        if (!string.IsNullOrEmpty(search)) shown = shown.Where(a => a.TeacherName.Contains(search));
+
+        var items = await ApplicationCards(shown, sort == "oldest").Skip(Offset(page)).Take(PageSize + 1).ToListAsync(ct);
         var subjects = detail.Job.Status == "Closed" ? [] : await Subjects(detail.Job.SubjectId, ct);
         return View("Job", new JobPage(detail, new JobEditor(schoolId, detail.Job, subjects), items.Take(PageSize).ToList(),
-            await History(schoolId, id, null, null, ct), Math.Max(page, 1), items.Count > PageSize, null, false));
+            await History(schoolId, id, null, null, ct), Math.Max(page, 1), items.Count > PageSize, null, false,
+            stats, new ApplicationFilter(search, status, sort)));
     }
 
     [Authorize(Roles = "School")]
@@ -314,12 +329,27 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
          where job.Id == id
          select new JobDetail(job, school.Name, subject.NameAr ?? subject.NameEn)).AsNoTracking().SingleOrDefaultAsync(ct);
 
-    private IQueryable<ApplicationCard> ApplicationCards(IQueryable<RecruitmentApplication> rows) =>
-        from row in rows
-        join job in Opportunities on row.OpportunityId equals job.Id
-        join school in db.Set<School>() on row.SchoolId equals school.Id
-        orderby row.CreatedAt descending, row.Id descending
-        select new ApplicationCard(row.Id, row.TeacherName, job.Title, school.Name, row.Status, row.CreatedAt);
+    private IQueryable<ApplicationCard> ApplicationCards(IQueryable<RecruitmentApplication> rows, bool oldestFirst = false)
+    {
+        var joined = from row in rows
+                     join job in Opportunities on row.OpportunityId equals job.Id
+                     join school in db.Set<School>() on row.SchoolId equals school.Id
+                     select new { row, JobTitle = job.Title, SchoolName = school.Name };
+        // Sort by application date (the Id only keeps the order stable when two dates are equal), then build the card.
+        var ordered = oldestFirst
+            ? joined.OrderBy(item => item.row.CreatedAt).ThenBy(item => item.row.Id)
+            : joined.OrderByDescending(item => item.row.CreatedAt).ThenByDescending(item => item.row.Id);
+        return ordered.Select(item => new ApplicationCard(item.row.Id, item.row.TeacherName, item.JobTitle, item.SchoolName, item.row.Status, item.row.CreatedAt));
+    }
+
+    // One grouped query counts the applications per status; the page shows total, new (Pending), shortlisted and rejected.
+    private static async Task<ApplicationStats> ApplicationStatistics(IQueryable<RecruitmentApplication> rows, CancellationToken ct)
+    {
+        var counts = await rows.GroupBy(a => a.Status).Select(group => new { Status = group.Key, Count = group.Count() }).ToListAsync(ct);
+        int CountOf(string status) => counts.Where(item => item.Status == status).Sum(item => item.Count);
+        return new ApplicationStats(counts.Sum(item => item.Count), CountOf("Pending"), CountOf("Review"),
+            CountOf("Shortlisted"), CountOf("Accepted"), CountOf("Rejected"));
+    }
 
     private Task<List<SubjectOption>> Subjects(Guid? selected, CancellationToken ct) =>
         db.Set<SubjectCatalogEntry>().Where(row => row.IsActive || row.Id == selected).OrderBy(row => row.NameAr ?? row.NameEn)
@@ -420,7 +450,12 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
     public sealed record JobEditor(Guid SchoolId, RecruitmentOpportunity? Job, List<SubjectOption> Subjects);
     public sealed record JobDetail(RecruitmentOpportunity Job, string School, string Subject);
     public sealed record JobPage(JobDetail Detail, JobEditor? Editor, List<ApplicationCard> Applications, List<AuditLine> History,
-        int Page, bool HasNext, Guid? OwnApplication, bool CanApply);
+        int Page, bool HasNext, Guid? OwnApplication, bool CanApply, ApplicationStats? Stats = null, ApplicationFilter? Filter = null);
+    public sealed record ApplicationStats(int Total, int New, int Review, int Shortlisted, int Accepted, int Rejected);
+    public sealed record ApplicationFilter(string? Search, string? Status, string Sort)
+    {
+        public bool IsActive => !string.IsNullOrEmpty(Search) || Status is not null || Sort != "newest";
+    }
     public sealed record ApplicationCard(Guid Id, string Teacher, string Job, string School, string Status, DateTimeOffset CreatedAt);
     public sealed record ApplicationList(List<ApplicationCard> Items, int Page, bool HasNext);
     public sealed record ApplicationPage(RecruitmentApplication Application, string Job, string School, bool Manager,

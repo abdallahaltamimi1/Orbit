@@ -149,4 +149,34 @@
   <data name="Jobs.NotAvailable" xml:space="preserve"><value>الفرصة غير متاحة للتقديم.</value></data>
   <data name="Jobs.AlreadyApplied" xml:space="preserve"><value>سبق تقديم طلب لهذه الفرصة.</value></data>
   <data name="Jobs.Stale" xml:space="preserve"><value>تغيّر السجل أو لم تعد العملية متاحة. أعد تحميل الصفحة.</value></data>
+  <data name="Jobs.V.Info" xml:space="preserve"><value>معلومات الوظيفة</value></data>
+  <data name="Jobs.V.Posted" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
+  <data name="Jobs.V.DescTitle" xml:space="preserve"><value>الوصف والتفاصيل</value></data>
+  <data name="Jobs.V.Overview" xml:space="preserve"><value>نبذة عن الوظيفة</value></data>
+  <data name="Jobs.V.Skills" xml:space="preserve"><value>المهارات المطلوبة</value></data>
+  <data name="Jobs.V.Requirements" xml:space="preserve"><value>المؤهلات والمتطلبات</value></data>
+  <data name="Jobs.V.NoDescription" xml:space="preserve"><value>لم تتم إضافة وصف لهذه الفرصة بعد. استخدم «تعديل الفرصة» لإضافته.</value></data>
+  <data name="Jobs.V.Stats" xml:space="preserve"><value>إحصائيات التقديم</value></data>
+  <data name="Jobs.V.StatTotal" xml:space="preserve"><value>إجمالي المتقدمين</value></data>
+  <data name="Jobs.V.StatNew" xml:space="preserve"><value>طلبات جديدة</value></data>
+  <data name="Jobs.V.StatShortlisted" xml:space="preserve"><value>القائمة المختصرة</value></data>
+  <data name="Jobs.V.StatRejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Jobs.V.StatHint" xml:space="preserve"><value>اضغط على بطاقة لتصفية الطلبات حسب حالتها.</value></data>
+  <data name="Jobs.V.AppsTitle" xml:space="preserve"><value>طلبات التقديم ({0})</value></data>
+  <data name="Jobs.V.SearchLabel" xml:space="preserve"><value>البحث باسم المتقدم</value></data>
+  <data name="Jobs.V.SearchPlaceholder" xml:space="preserve"><value>ابحث في المتقدمين…</value></data>
+  <data name="Jobs.V.StatusLabel" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Jobs.V.AllStatuses" xml:space="preserve"><value>جميع الحالات</value></data>
+  <data name="Jobs.V.SortLabel" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="Jobs.V.SortNewest" xml:space="preserve"><value>الأحدث أولًا</value></data>
+  <data name="Jobs.V.SortOldest" xml:space="preserve"><value>الأقدم أولًا</value></data>
+  <data name="Jobs.V.ApplyFilters" xml:space="preserve"><value>بحث</value></data>
+  <data name="Jobs.V.ClearFilters" xml:space="preserve"><value>مسح الفلاتر</value></data>
+  <data name="Jobs.V.NoneYet" xml:space="preserve"><value>لا توجد طلبات بعد</value></data>
+  <data name="Jobs.V.NoneYetText" xml:space="preserve"><value>ستظهر الطلبات هنا عندما يقدّم المعلمون على هذه الفرصة.</value></data>
+  <data name="Jobs.V.NoMatch" xml:space="preserve"><value>لا توجد طلبات مطابقة</value></data>
+  <data name="Jobs.V.NoMatchText" xml:space="preserve"><value>جرّب تغيير البحث أو الحالة.</value></data>
+  <data name="Jobs.V.Applicant" xml:space="preserve"><value>المتقدم</value></data>
+  <data name="Jobs.V.ViewApplication" xml:space="preserve"><value>عرض الطلب</value></data>
+  <data name="Jobs.V.MoreActions" xml:space="preserve"><value>المزيد من الإجراءات</value></data>
 </root>

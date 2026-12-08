@@ -1,4 +1,6 @@
+@using System.Globalization
 @using Orbit.Web.Controllers
+@using Orbit.Web.Models
 @using Orbit.Web.Resources
 @inject Microsoft.Extensions.Localization.IStringLocalizer<SchoolPagesResource> T
 @model SchoolAnnouncementsController.AnnouncementIndex
@@ -8,6 +10,7 @@
     ViewData["Shell"] = "full";
     ViewData["BodyAttributes"] = " class=\"ds-canvas\"";
     ViewData["AssetBase"] = "/school-announcements";
+    var jordanTime = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
 }
 @section Head {
     <meta charset="utf-8" />
@@ -17,34 +20,61 @@
     <link rel="stylesheet" href="/shared/tokens.css" />
     <link rel="stylesheet" href="/shared/orbit-components.css" />
     <link rel="stylesheet" href="/shared/orbit-ui.css" />
-    <link rel="stylesheet" href="/school-announcements/announcements.css" />
+    <link rel="stylesheet" href="/school-announcements/announcements.css" asp-append-version="true" />
     <script src="/shared/orbit-ui.js" defer></script>
-    <script src="/school-announcements/announcements.js" defer></script>
+    <script src="/school-announcements/announcements.js" asp-append-version="true" defer></script>
 }
 <div id="orbit-page" class="orbit-content">
     <main id="main-content" class="o-page o-announcements-page">
-        <header class="o-page-head"><div><h1>@T["Announcements.Title"]</h1><p>@T["Announcements.Intro"]</p></div></header>
-        @foreach (var school in Model.Schools)
+        <header class="o-announcements-heading">
+            <div class="o-announcements-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4a2 2 0 0 0 2 2h2l2 4h2l-1-4h1l7 3V5l-7 3H6a2 2 0 0 0-2 2Z"/><path d="M20 10a3 3 0 0 1 0 4"/></svg></div>
+            <div><h1>@T["Announcements.Title"]</h1><p>@T["Announcements.Intro"]</p></div>
+        </header>
+        @if (Model.Schools.Count > 0)
         {
-            var dialogId = $"announcement-new-{school.School.Id:N}";
-            <section class="o-panel">
-                <div class="o-toolbar"><h2>@school.School.Name</h2>
-                    <button class="o-btn" type="button" data-o-open="#@dialogId">@T["Announcements.Create"]</button>
-                </div>
-            </section>
-            @await Html.PartialAsync("_AnnouncementForm", new SchoolAnnouncementsController.AnnouncementForm(school, null, [], []))
+            <div class="o-announcements-create-list">
+                @foreach (var school in Model.Schools)
+                {
+                    var dialogId = $"announcement-new-{school.School.Id:N}";
+                    <section class="o-announcements-create o-card" aria-label="@school.School.Name">
+                        <div><span class="o-announcements-create-label">@T["Announcements.School"]</span><h2>@school.School.Name</h2></div>
+                        <button class="o-btn" type="button" data-o-open="#@dialogId"><span aria-hidden="true">＋</span> @T["Announcements.Create"]</button>
+                    </section>
+                    @await Html.PartialAsync("_AnnouncementForm", new SchoolAnnouncementsController.AnnouncementForm(school, null, [], []))
+                }
+            </div>
         }
-        @if (Model.Items.Count == 0) { <p class="o-empty">@T["Announcements.Empty"]</p> }
-        <div class="o-gridcards">
-            @foreach (var item in Model.Items)
+        <section class="o-announcements-list" aria-labelledby="announcements-list-heading">
+            <div class="o-announcements-list-head"><h2 id="announcements-list-heading">@T["Announcements.Recent"]</h2><span>@Model.Items.Count @T["Announcements.Count"]</span></div>
+            @if (Model.Items.Count == 0)
             {
-                <article class="o-panel">
-                    <p class="o-small">@item.School · @T[$"Announcements.Status.{item.Status}"] @if (item.Pinned) { <span>· @T["Announcements.Pinned"]</span> }</p>
-                    <h2><a href="/school-announcements/@item.Id">@item.Title</a></h2>
-                    <p>@(item.Content.Length > 240 ? item.Content[..240] + "…" : item.Content)</p>
-                    <a href="/school-announcements/@item.Id">@T["Announcements.Open"]</a>
-                </article>
+                @await Html.PartialAsync("~/Views/Shared/Ui/_EmptyState.cshtml", new UiState("empty", "bell", T["Announcements.Empty"].Value, T["Announcements.EmptyHint"].Value))
             }
-        </div>
+            else
+            {
+                <div class="o-announcements-cards">
+                    @foreach (var item in Model.Items)
+                    {
+                        var date = item.PublishedAt ?? item.ScheduledAt;
+                        <article class="o-announcements-card o-card">
+                            <div class="o-announcements-card-top">
+                                <span class="o-announcements-school">@item.School</span>
+                                <div class="o-announcements-card-badges">
+                                    @if (item.Pinned) { <span class="o-announcement-badge">@T["Announcements.Pinned"]</span> }
+                                    @if (item.IsUnread) { <span class="o-announcement-badge unread">@T["Announcements.Unread"]</span> }
+                                    @if (item.Status != "Published") { <span class="o-announcement-badge status">@T[$"Announcements.Status.{item.Status}"]</span> }
+                                </div>
+                            </div>
+                            <h3><a href="/school-announcements/@item.Id">@item.Title</a></h3>
+                            <p class="o-announcements-excerpt">@(item.Content.Length > 240 ? item.Content[..240] + "…" : item.Content)</p>
+                            <div class="o-announcements-card-bottom">
+                                @if (date.HasValue) { <time datetime="@date.Value.ToString("O")">@TimeZoneInfo.ConvertTime(date.Value, jordanTime).ToString("d", CultureInfo.CurrentCulture)</time> }
+                                <a class="o-announcements-open" href="/school-announcements/@item.Id">@T["Announcements.Open"] <span aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
     </main>
 </div>

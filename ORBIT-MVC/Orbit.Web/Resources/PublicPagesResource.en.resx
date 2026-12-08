@@ -149,4 +149,34 @@
   <data name="Jobs.NotAvailable" xml:space="preserve"><value>This opportunity is no longer accepting applications.</value></data>
   <data name="Jobs.AlreadyApplied" xml:space="preserve"><value>You have already applied to this opportunity.</value></data>
   <data name="Jobs.Stale" xml:space="preserve"><value>The record changed or this action is no longer available. Reload the page.</value></data>
+  <data name="Jobs.V.Info" xml:space="preserve"><value>Job information</value></data>
+  <data name="Jobs.V.Posted" xml:space="preserve"><value>Created on</value></data>
+  <data name="Jobs.V.DescTitle" xml:space="preserve"><value>Description and details</value></data>
+  <data name="Jobs.V.Overview" xml:space="preserve"><value>Job overview</value></data>
+  <data name="Jobs.V.Skills" xml:space="preserve"><value>Required skills</value></data>
+  <data name="Jobs.V.Requirements" xml:space="preserve"><value>Qualifications and requirements</value></data>
+  <data name="Jobs.V.NoDescription" xml:space="preserve"><value>No description has been added to this opportunity yet. Use “Edit opportunity” to add one.</value></data>
+  <data name="Jobs.V.Stats" xml:space="preserve"><value>Application statistics</value></data>
+  <data name="Jobs.V.StatTotal" xml:space="preserve"><value>Total applicants</value></data>
+  <data name="Jobs.V.StatNew" xml:space="preserve"><value>New applications</value></data>
+  <data name="Jobs.V.StatShortlisted" xml:space="preserve"><value>Shortlisted</value></data>
+  <data name="Jobs.V.StatRejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Jobs.V.StatHint" xml:space="preserve"><value>Select a card to filter the applications by status.</value></data>
+  <data name="Jobs.V.AppsTitle" xml:space="preserve"><value>Applications ({0})</value></data>
+  <data name="Jobs.V.SearchLabel" xml:space="preserve"><value>Search by applicant name</value></data>
+  <data name="Jobs.V.SearchPlaceholder" xml:space="preserve"><value>Search applicants…</value></data>
+  <data name="Jobs.V.StatusLabel" xml:space="preserve"><value>Status</value></data>
+  <data name="Jobs.V.AllStatuses" xml:space="preserve"><value>All statuses</value></data>
+  <data name="Jobs.V.SortLabel" xml:space="preserve"><value>Sort</value></data>
+  <data name="Jobs.V.SortNewest" xml:space="preserve"><value>Newest first</value></data>
+  <data name="Jobs.V.SortOldest" xml:space="preserve"><value>Oldest first</value></data>
+  <data name="Jobs.V.ApplyFilters" xml:space="preserve"><value>Search</value></data>
+  <data name="Jobs.V.ClearFilters" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Jobs.V.NoneYet" xml:space="preserve"><value>No applications yet</value></data>
+  <data name="Jobs.V.NoneYetText" xml:space="preserve"><value>Applications will appear here when teachers apply to this opportunity.</value></data>
+  <data name="Jobs.V.NoMatch" xml:space="preserve"><value>No matching applications</value></data>
+  <data name="Jobs.V.NoMatchText" xml:space="preserve"><value>Try changing the search or the status.</value></data>
+  <data name="Jobs.V.Applicant" xml:space="preserve"><value>Applicant</value></data>
+  <data name="Jobs.V.ViewApplication" xml:space="preserve"><value>View application</value></data>
+  <data name="Jobs.V.MoreActions" xml:space="preserve"><value>More actions</value></data>
 </root>

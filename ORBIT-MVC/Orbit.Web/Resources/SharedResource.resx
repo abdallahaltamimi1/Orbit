@@ -180,4 +180,5 @@
   <data name="Meetings.InvalidAudience" xml:space="preserve"><value>المشاركون غير صالحين لهذا الاجتماع.</value></data>
   <data name="Meetings.Changed" xml:space="preserve"><value>تغير الاجتماع؛ أعد تحميل الصفحة.</value></data>
   <data name="Nav.SchoolAiKnowledge" xml:space="preserve"><value>قاعدة معرفة المدرسة</value></data>
+  <data name="Nav.CreateLessonHub"><value>إنشاء درس</value></data>
 </root>

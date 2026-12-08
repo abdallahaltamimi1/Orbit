@@ -15,8 +15,8 @@
 .o-pagehead.compact { margin-block-end: 0; }
 .o-lead { max-width: 62ch; color: var(--ds-muted); font-size: var(--ds-fs-md); line-height: 1.6; }
 .o-section-h { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ds-s-3); }
-.o-link { color: var(--ds-primary); font-weight: 600; text-decoration: none; }
-.o-link:hover { text-decoration: underline; }
+.o-link { color: var(--ds-link); font-weight: 600; text-decoration: none; }
+.o-link:hover { color: var(--ds-link-hover); text-decoration: underline; }
 .o-num { font-variant-numeric: tabular-nums; }
 .o-nowrap { white-space: nowrap; }
 
@@ -257,3 +257,36 @@ html[dir="rtl"] .o-gradecard-head .o-iconbtn[aria-expanded="false"] .o-i { trans
 .o-picker-item > span { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
 .o-picker-item bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ds-fs-sm); font-weight: 600; }
 .o-picker-item .o-iconbtn { font-size: 22px; line-height: 1; }
+
+/* ---- Statistic card extensions (Views/Shared/Ui/_StatCard.cshtml): semantic tones, link, selected state, compact grid ---- */
+.o-kpi.brand { background: var(--ds-primary-soft); }
+.o-kpi.info { background: var(--ds-info-soft); }
+.o-kpi.success { background: var(--ds-success-soft); }
+.o-kpi.warning { background: var(--ds-warning-soft); }
+.o-kpi.danger { background: var(--ds-danger-soft); }
+.o-kpi.brand .o-ico, .o-kpi.info .o-ico, .o-kpi.success .o-ico, .o-kpi.warning .o-ico, .o-kpi.danger .o-ico { background: var(--ds-surface); }
+.o-kpi.brand .o-ico { color: var(--ds-primary-soft-ink); }
+.o-kpi.info .o-ico { color: var(--ds-info); }
+.o-kpi.success .o-ico { color: var(--ds-success); }
+.o-kpi.warning .o-ico { color: var(--ds-warning); }
+.o-kpi.danger .o-ico { color: var(--ds-danger); }
+.o-kpi.brand .o-kpi-v, .o-kpi.info .o-kpi-v, .o-kpi.success .o-kpi-v, .o-kpi.warning .o-kpi-v, .o-kpi.danger .o-kpi-v { color: var(--ds-ink); }
+a.o-card.o-kpi:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.o-card.o-kpi[aria-current="true"] { border-color: var(--ds-primary); box-shadow: 0 0 0 1px var(--ds-primary); }
+.o-statgrid.compact { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--ds-s-3); }
+.o-statgrid.compact .o-card.o-kpi { gap: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-4); }
+.o-statgrid.compact .o-kpi .o-ico { width: 40px; height: 40px; }
+.o-statgrid.compact .o-kpi-v { font-size: var(--ds-fs-2xl); }
+@media (max-width: 640px) {
+  .o-statgrid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .o-statgrid.compact .o-card.o-kpi { padding: var(--ds-s-3); }
+  .o-statgrid.compact .o-kpi .o-ico { width: 32px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .o-card.o-kpi { transition: none; } }
+
+/* ---- Fact list (Views/Shared/Ui/_Facts.cshtml): icon + label + value, wraps to as many columns as fit ---- */
+.o-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--ds-s-4); margin: 0; padding: 0; list-style: none; }
+.o-facts.stack { grid-template-columns: minmax(0, 1fr); }
+.o-fact { display: flex; align-items: center; gap: var(--ds-s-3); min-width: 0; }
+.o-fact-l { display: block; color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+.o-fact-v { display: block; font-weight: 600; overflow-wrap: anywhere; }

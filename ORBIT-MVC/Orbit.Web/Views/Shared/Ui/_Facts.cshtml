@@ -1,0 +1,12 @@
+@* Shared fact list (o-facts): structured information as icon + label + value. Add the class "stack" to the list for one column.
+   Model: List<UiFact>. Put the card and its heading around it. *@
+@model List<Orbit.Web.Models.UiFact>
+<ul class="o-facts">
+    @foreach (var fact in Model)
+    {
+        <li class="o-fact">
+            <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg(fact.Icon, "sm")</span>
+            <div><span class="o-fact-l">@fact.Label</span><span class="o-fact-v"><bdi dir="@fact.Dir">@fact.Value</bdi></span></div>
+        </li>
+    }
+</ul>

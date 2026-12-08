@@ -1,0 +1,81 @@
+/* School > Teaching vacancies > one vacancy (Views/Recruitment/Job.cshtml, school manager view).
+   Layout only. Buttons, badges, cards, tables, search, selects, avatars, menus and modals come from orbit-components.css / orbit-ui.css.
+   Design-system tokens (--ds-*) and logical properties only, so Arabic RTL, English LTR, light and dark all follow the shared identity. */
+
+.vd { display: flex; flex-direction: column; gap: var(--ds-s-4); min-width: 0; }
+.vd h1, .vd h2, .vd h3 { overflow-wrap: anywhere; }
+
+/* Section heading with a small icon (used by every card on the page). */
+.vd-h { display: flex; align-items: center; gap: var(--ds-s-2); margin-block-end: var(--ds-s-4); }
+.vd-h .o-i { color: var(--ds-primary); }
+.vd-apps .vd-h { margin-block-end: 0; }
+
+/* ---------- Header ---------- */
+.vd-head { display: flex; align-items: center; gap: var(--ds-s-4); }
+.vd-head-icon { width: 56px; height: 56px; border-radius: var(--ds-r-lg); }
+.vd-head-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--ds-s-3); }
+.vd-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-2) var(--ds-s-3); }
+.vd .vd-title h1 { margin: 0; font-size: var(--ds-fs-2xl); }
+.vd-chips { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); margin: 0; padding: 0; list-style: none; }
+.vd-chips .o-badge { height: 26px; padding-inline: var(--ds-s-3); font-size: var(--ds-fs-sm); }
+.vd-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ds-s-2); }
+.vd-actions form { margin: 0; }
+
+/* Subtle educational illustration: books and a chalkboard, drawn with token colours so it follows the theme. */
+.vd-art { flex: none; width: 150px; height: 90px; opacity: .85; }
+.vd-art-board { fill: var(--ds-primary-soft); stroke: var(--ds-primary); stroke-width: 3; }
+.vd-art-line { fill: none; stroke: var(--ds-primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.vd-art-book { stroke: var(--ds-primary); stroke-width: 2; }
+.vd-art-book.a { fill: var(--ds-accent); }
+.vd-art-book.b { fill: var(--ds-primary-soft); }
+.vd-art-book.c { fill: var(--ds-surface); }
+
+/* ---------- Layout of information, description and statistics (the cards themselves are shared: o-facts, o-kpi) ---------- */
+.vd-stats { display: flex; flex-direction: column; gap: var(--ds-s-3); min-width: 0; }
+.vd-stats .vd-h { margin-block-end: 0; }
+.vd-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: var(--ds-s-4); align-items: start; }
+.vd-main { display: flex; flex-direction: column; gap: var(--ds-s-4); min-width: 0; }
+
+.vd-text { columns: 2 240px; column-gap: var(--ds-s-6); }
+.vd-text > div { break-inside: avoid; margin-block-end: var(--ds-s-5); }
+.vd-text > div:last-child { margin-block-end: 0; }
+.vd-text h3 { display: flex; align-items: center; gap: var(--ds-s-2); margin-block-end: var(--ds-s-2); }
+.vd-text h3 .o-i { color: var(--ds-primary); }
+.vd-text p { color: var(--ds-ink); line-height: 1.7; }
+.vd-skills { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); margin: 0; padding: 0; list-style: none; }
+.vd-skills .o-badge { height: auto; min-height: 24px; padding-block: 4px; white-space: normal; }
+.vd-list { margin: 0; padding-inline-start: var(--ds-s-5); line-height: 1.7; }
+
+/* ---------- Applications ---------- */
+.vd-apps { display: flex; flex-direction: column; gap: var(--ds-s-3); min-width: 0; }
+.vd-toolbar { align-items: center; padding: var(--ds-s-3) var(--ds-s-4); }
+.vd-toolbar .vd-search { flex: 1 1 260px; }
+.vd-toolbar .vd-search .o-search { flex: 1 1 auto; }
+.vd-who { display: flex; align-items: center; gap: var(--ds-s-3); min-width: 0; }
+.vd-table td.o-num { white-space: nowrap; }
+.vd-who b { overflow-wrap: anywhere; }
+
+/* ---------- Tablet and phone ---------- */
+@media (max-width: 1100px) {
+  .vd-top { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .vd-art { display: none; }
+}
+@media (max-width: 640px) {
+  .vd-head { flex-wrap: wrap; align-items: flex-start; }
+  .vd-head-icon { width: 44px; height: 44px; }
+  .vd-actions { flex: 1 1 100%; justify-content: flex-start; }
+  .vd-toolbar .o-field, .vd-toolbar .vd-search { flex: 1 1 100%; }
+  .vd-toolbar .o-end { margin-inline-start: 0; flex: 1 1 100%; justify-content: flex-end; }
+
+  /* The table becomes a list of small cards: name and action on the first line, date and status below. */
+  .vd-apps .o-tablewrap { overflow: visible; border: 0; background: transparent; }
+  .vd-table, .vd-table tbody { display: block; }
+  .vd-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .vd-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ds-s-2) var(--ds-s-3); margin-block-end: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-4); border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); background: var(--ds-surface); }
+  .vd-table td { padding: 0; border: 0; }
+  .vd-table td.actions { grid-column: 2; grid-row: 1; width: auto; }
+  .vd-table td.o-num { grid-column: 1; grid-row: 2; color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+  .vd-table td:nth-child(3) { grid-column: 2; grid-row: 2; justify-self: end; }
+}

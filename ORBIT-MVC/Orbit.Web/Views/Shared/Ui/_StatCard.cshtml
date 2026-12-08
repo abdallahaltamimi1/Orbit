@@ -1,10 +1,25 @@
-@* Shared statistics card (KPI). Put several in a <div class="o-grid"> and give each card a column class such as o-c-3 through the wrapper. *@
+@* Shared statistics card (o-kpi). Put several in a <div class="o-statgrid"> (add "compact" for a narrow column) or in an o-grid with a column class.
+   Tone: ai | gold | neutral colour the icon only; brand | info | success | warning | danger tint the card.
+   Href turns the card into a link (a list filter) and Selected marks the active one with aria-current. *@
 @model Orbit.Web.Models.UiStat
-<div class="o-card o-kpi">
-    @if (!string.IsNullOrEmpty(Model.Icon)) { <span class="o-ico @Model.Tone">@OrbitIcons.Svg(Model.Icon, "lg")</span> }
-    <span class="o-kpi-body">
-        <span class="o-kpi-v">@Model.Value</span>
-        <span class="o-kpi-l">@Model.Label</span>
-        @if (!string.IsNullOrEmpty(Model.Hint)) { <span class="o-kpi-d">@Model.Hint</span> }
-    </span>
-</div>
+@{
+    var tinted = Model.Tone is "brand" or "info" or "success" or "warning" or "danger";
+    var cardClass = "o-card o-kpi" + (tinted ? " " + Model.Tone : "");
+    var iconClass = tinted ? "" : Model.Tone;
+    Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> content = @<text>
+        @if (!string.IsNullOrEmpty(Model.Icon)) { <span class="o-ico @iconClass" aria-hidden="true">@OrbitIcons.Svg(Model.Icon, "lg")</span> }
+        <span class="o-kpi-body">
+            <span class="o-kpi-v">@Model.Value</span>
+            <span class="o-kpi-l">@Model.Label</span>
+            @if (!string.IsNullOrEmpty(Model.Hint)) { <span class="o-kpi-d">@Model.Hint</span> }
+        </span>
+    </text>;
+}
+@if (Model.Href is not null)
+{
+    <a class="@cardClass" href="@Model.Href" aria-current="@(Model.Selected ? "true" : null)">@content(null)</a>
+}
+else
+{
+    <div class="@cardClass">@content(null)</div>
+}

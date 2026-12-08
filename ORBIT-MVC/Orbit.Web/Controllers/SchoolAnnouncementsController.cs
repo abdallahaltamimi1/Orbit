@@ -43,6 +43,15 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
             select new AnnouncementCard(announcement.Id, announcement.SchoolId, school.Name, announcement.Title,
                 announcement.Content, announcement.Status, announcement.Pinned, announcement.PublishedAt,
                 announcement.ScheduledAt, managed.Contains(announcement.SchoolId))).Take(100).ToListAsync(ct);
+        var unreadDestinations = await db.Set<OrbitNotification>().AsNoTracking()
+            .Where(notification => notification.RecipientId == actor && notification.ReadAt == null &&
+                notification.EventKey.StartsWith("school-announcement:"))
+            .Select(notification => notification.Destination).ToListAsync(ct);
+        var unreadSet = unreadDestinations.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        rows = rows.Select(item => item with
+        {
+            IsUnread = unreadSet.Contains($"/school-announcements/{item.Id:D}")
+        }).ToList();
         var schoolOptions = await db.Set<School>().Where(row => managed.Contains(row.Id))
             .OrderBy(row => row.Name).Select(row => new SchoolOption(row.Id, row.Name)).ToListAsync(ct);
         var choices = new List<SchoolChoices>();
@@ -297,7 +306,8 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
     public sealed record SchoolOption(Guid Id, string Name);
     public sealed record SchoolChoices(SchoolOption School, List<Choice> Grades, List<Choice> Sections, List<Choice> People);
     public sealed record AnnouncementCard(Guid Id, Guid SchoolId, string School, string Title, string Content,
-        string Status, bool Pinned, DateTimeOffset? PublishedAt, DateTimeOffset? ScheduledAt, bool CanManage);
+        string Status, bool Pinned, DateTimeOffset? PublishedAt, DateTimeOffset? ScheduledAt, bool CanManage,
+        bool IsUnread = false);
     public sealed record AnnouncementIndex(List<AnnouncementCard> Items, List<SchoolChoices> Schools);
     public sealed record AttachmentCard(Guid Id, string Name, int Size, string ContentType);
     public sealed record Audience(string Kind, Guid? TargetId);

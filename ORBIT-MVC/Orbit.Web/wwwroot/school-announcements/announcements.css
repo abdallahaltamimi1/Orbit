@@ -93,3 +93,33 @@ dialog.o-modal.lg.o-announcement-dialog { width: min(1060px, calc(100vw - 32px))
 .o-announcement-preview .o-modal-b { display: grid; place-items: center; }
 .o-announcement-preview img { max-width: 100%; max-height: 70dvh; object-fit: contain; }
 @media (max-width: 720px) { .o-announcement-detail { padding: var(--ds-s-4); } .o-announcement-detail-header { grid-template-columns: 1fr; } .o-announcement-hero-icon { display: none; } .o-announcement-file-grid { grid-template-columns: 1fr; } }
+/* Announcement listing: the same card language used by every role. */
+.o-announcements-heading { display: flex; align-items: center; gap: var(--ds-s-4); margin-block-end: var(--ds-s-5); }
+.o-announcements-heading-icon { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: var(--ds-r-lg); background: var(--ds-primary); color: var(--ds-on-primary); }
+.o-announcements-heading-icon svg { width: 30px; height: 30px; }
+.o-announcements-heading h1 { margin: 0; color: var(--ds-ink); font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.25; }
+.o-announcements-heading p { margin: var(--ds-s-1) 0 0; color: var(--ds-muted); }
+.o-announcements-create-list { display: grid; gap: var(--ds-s-3); margin-block-end: var(--ds-s-6); }
+.o-announcements-create { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--ds-s-3); background: var(--ds-surface); }
+.o-announcements-create-label { color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+.o-announcements-create h2 { margin: var(--ds-s-1) 0 0; color: var(--ds-ink); font-size: var(--ds-fs-md); overflow-wrap: anywhere; }
+.o-announcements-list-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--ds-s-3); margin-block-end: var(--ds-s-3); }
+.o-announcements-list-head h2 { margin: 0; font-size: var(--ds-fs-lg); }
+.o-announcements-list-head > span { color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.o-announcements-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--ds-s-4); }
+.o-announcements-card { display: flex; flex-direction: column; min-width: 0; min-height: 205px; padding: var(--ds-s-5); }
+.o-announcements-card-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--ds-s-2); }
+.o-announcements-school { color: var(--ds-muted); font-size: var(--ds-fs-sm); overflow-wrap: anywhere; }
+.o-announcements-card-badges { display: flex; flex-wrap: wrap; gap: var(--ds-s-1); }
+.o-announcements-card h3 { margin: var(--ds-s-4) 0 var(--ds-s-2); font-size: var(--ds-fs-lg); line-height: 1.35; overflow-wrap: anywhere; }
+.o-announcements-card h3 a { color: var(--ds-ink); text-decoration: none; }
+.o-announcements-card h3 a:hover { color: var(--ds-primary-ink); text-decoration: underline; text-underline-offset: 3px; }
+.o-announcements-excerpt { display: -webkit-box; margin: 0 0 var(--ds-s-4); color: var(--ds-muted); line-height: 1.65; white-space: pre-wrap; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.o-announcements-card-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--ds-s-2); margin-block-start: auto; padding-block-start: var(--ds-s-3); border-block-start: 1px solid var(--ds-border); }
+.o-announcements-card-bottom time { color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+.o-announcements-open { color: var(--ds-primary-ink); font-size: var(--ds-fs-sm); font-weight: 700; text-decoration: none; }
+.o-announcements-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.o-announcements-open span { display: inline-block; margin-inline-start: var(--ds-s-1); }
+html[dir="rtl"] .o-announcements-open span { transform: scaleX(-1); }
+.o-announcements-page .o-state { min-height: 190px; justify-content: center; }
+@media (max-width: 600px) { .o-announcements-heading-icon { width: 48px; height: 48px; } .o-announcements-create { align-items: stretch; } .o-announcements-create .o-btn { width: 100%; } .o-announcements-card { min-height: 0; } }
