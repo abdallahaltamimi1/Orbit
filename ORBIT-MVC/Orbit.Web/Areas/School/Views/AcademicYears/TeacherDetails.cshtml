@@ -24,7 +24,7 @@
         @if (Model.Teacher.Status == "Active") { <a class="o-btn secondary" href="/schools/@schoolId/teachers/@Model.Teacher.Id/subscription-permissions">@OrbitIcons.Svg("card", "sm")@L["School.Teacher.Permissions"]</a> }
         @if (editable)
         {
-            <form method="post" action="@teachers/@Model.Teacher.Id/remove" data-o-async data-o-success="@L["School.Teacher.Removed"].Value" data-o-confirm="@L["School.Teacher.RemoveText"].Value" data-o-confirm-title="@L["School.Teacher.RemoveTitle", Model.Teacher.Name].Value" data-o-confirm-ok="@L["School.Teacher.Remove"].Value" data-o-confirm-tone="danger">
+            <form method="post" action="@teachers/@Model.Teacher.Id/remove" data-o-async data-o-success="@L["School.Teacher.Removed"].Value" data-o-confirm="@L["School.Teacher.RemoveText"].Value" data-o-confirm-title="@L.GetString("School.Teacher.RemoveTitle", Model.Teacher.Name).Value" data-o-confirm-ok="@L["School.Teacher.Remove"].Value" data-o-confirm-tone="danger">
                 @Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(Model.Teacher.Version)" /><input type="hidden" name="confirmed" value="true" />
                 <button class="o-btn secondary" type="submit">@OrbitIcons.Svg("trash", "sm")@L["School.Teacher.Remove"]</button>
             </form>

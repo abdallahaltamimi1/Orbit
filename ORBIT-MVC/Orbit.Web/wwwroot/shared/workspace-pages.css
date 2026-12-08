@@ -56,7 +56,8 @@
   color: var(--orbit-accent, var(--ds-primary-ink));
   border-color: var(--orbit-border, var(--ds-border));
 }
-.wp-hero .wp-btn { background: #fff; color: var(--ds-primary-ink); }
+/* The hero button is white in both themes, so its text must be the fixed dark teal of the ramp; --ds-primary-ink turns light in dark mode. */
+.wp-hero .wp-btn { background: #fff; color: var(--ds-brand-700); }
 .wp-hero .wp-btn.soft { background: rgb(255 255 255 / 16%); color: #fff; border-color: rgb(255 255 255 / 40%); }
 .wp-btn:focus-visible, .wp-card a:focus-visible, .wp-panel a:focus-visible { outline: 3px solid var(--orbit-focus, var(--ds-brand)); outline-offset: 2px; }
 
@@ -185,9 +186,9 @@ a.wp-stat:hover { background: var(--orbit-soft, var(--ds-primary-soft)); }
 /* Page-level link colours in the role layouts are scoped to #orbit-page; match that so button text stays readable. */
 #orbit-page .wp-btn { color: var(--orbit-on-action, #fff); text-decoration: none; }
 #orbit-page .wp-btn.soft { color: var(--orbit-accent, var(--ds-primary-ink)); }
-#orbit-page .wp-hero .wp-btn { background: #fff; color: var(--ds-primary-ink); }
+#orbit-page .wp-hero .wp-btn { background: #fff; color: var(--ds-brand-700); }
 #orbit-page .wp-hero .wp-btn.soft { background: rgb(255 255 255 / 16%); color: #fff; border-color: rgb(255 255 255 / 40%); }
 #orbit-page .wp-list a, #orbit-page .wp-section-head a, #orbit-page .wp-card a { color: var(--orbit-accent, var(--ds-primary-ink)); }
 #orbit-page a.wp-stat { color: inherit; }
-#orbit-page .wp-btn:not(.soft) { background: var(--ds-primary); color: #fff; }
-#orbit-page .wp-hero .wp-btn:not(.soft) { background: #fff; color: var(--ds-primary-ink); }
+#orbit-page .wp-btn:not(.soft) { background: var(--ds-primary); color: var(--ds-on-primary); }
+#orbit-page .wp-hero .wp-btn:not(.soft) { background: #fff; color: var(--ds-brand-700); }

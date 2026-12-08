@@ -188,8 +188,8 @@ async function main() {
     assert.equal(sql("SELECT COUNT(*) FROM dbo.StudentEnrollments WHERE AcademicYearId='"+second+"'"),'2');
     const subjects='/schools/'+schoolId+'/subjects';
     assert.equal((await other.get(subjects)).status(),403);
-    assert.equal((await post(school,subjects+'/adopt',{catalogId:subjectId},subjects)).status(),302);
-    assert.equal((await post(school,subjects+'/adopt',{catalogId:subjectId},subjects)).status(),409);
+    assert.equal((await post(school,subjects+'/adopt',{catalogIds:subjectId},subjects)).status(),302);
+    assert.equal((await post(school,subjects+'/adopt',{catalogIds:subjectId},subjects)).status(),409);
     const adopted=sql("SELECT CONVERT(varchar(36),Id) FROM dbo.SchoolSubjects WHERE SchoolId='"+schoolId+"' AND CatalogSubjectId='"+subjectId+"'");
     const rosterTeacher=randomUUID(), alternateTeacher=randomUUID(), foreignTeacher=randomUUID(), alternatePerson=randomUUID();
     sql("INSERT dbo.Teachers(Id,FullName) VALUES ('"+alternatePerson+"','Alternate teacher'); INSERT dbo.SchoolTeachers(Id,SchoolId,TeacherId) SELECT '"+rosterTeacher+"','"+schoolId+"',t.Id FROM dbo.Teachers t JOIN dbo.AspNetUsers u ON u.Id=t.UserId WHERE u.Email='"+teacherEmail+"'; INSERT dbo.SchoolTeachers(Id,SchoolId,TeacherId) VALUES ('"+alternateTeacher+"','"+schoolId+"','"+alternatePerson+"'),('"+foreignTeacher+"','"+otherSchool+"','"+alternatePerson+"');");

@@ -108,7 +108,7 @@
         }
         else
         {
-            <div class="a-chart" role="img" aria-label="@L["Reports.ChartLabel", Model.Registrations.Sum(x => x.Count)].Value">
+            <div class="a-chart" role="img" aria-label="@L.GetString("Reports.ChartLabel", Model.Registrations.Sum(x => x.Count)).Value">
                 @foreach (var day in days) { var count = perDay.GetValueOrDefault(day); <i style="height:@(count == 0 ? 2 : Math.Max(6, 100 * count / max))%" title="@day.ToString("yyyy-MM-dd"): @count"></i> }
             </div>
             <div class="a-chart-axis o-xs o-muted"><span>@Model.From.ToString("yyyy-MM-dd")</span><span>@Model.To.ToString("yyyy-MM-dd")</span></div>

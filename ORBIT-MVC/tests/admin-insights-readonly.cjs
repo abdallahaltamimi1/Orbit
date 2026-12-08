@@ -11,7 +11,7 @@ function sql(query){return execFileSync('sqlcmd',['-S',verificationInstance,'-d'
 async function main(){
  const server=createServer();server.listen(0,'127.0.0.1');await once(server,'listening');const baseURL='https://localhost:'+server.address().port;await new Promise(r=>server.close(r));
  const app=spawn('dotnet',['bin/Release/net10.0/Orbit.Web.dll'],{cwd:root,env:{...process.env,ASPNETCORE_ENVIRONMENT:'AreaMigrationTest',DOTNET_ENVIRONMENT:'AreaMigrationTest',Orbit__DevelopmentDatabase:undefined,Orbit__AreaMigrationTest__Database:verificationDatabase,Orbit__AreaMigrationTest__SqlInstance:verificationInstance,ASPNETCORE_URLS:baseURL,Orbit__SecurityMail__EnableSmtp:'false',Logging__LogLevel__Default:'Warning'},stdio:['ignore','pipe','pipe'],windowsHide:true});let logs='';for(const stream of [app.stdout,app.stderr])stream.on('data',b=>logs+=b);
- const contexts=[];const session=async()=>{const c=await request.newContext({baseURL,ignoreHTTPSErrors:true,maxRedirects:0});contexts.push(c);return c};
+ const paginationFixture='Insights pagination fixture '+Date.now();const contexts=[];const session=async()=>{const c=await request.newContext({baseURL,ignoreHTTPSErrors:true,maxRedirects:0});contexts.push(c);return c};
  try{
   const anonymous=await session();for(let i=0;i<120;i++){try{if((await anonymous.get('/login',{timeout:500})).status()===200)break}catch{}if(i===119||app.exitCode!==null)throw Error('HTTPS host failed '+logs);await new Promise(r=>setTimeout(r,250))}
   const paths=['/admin/insights/reports','/admin/insights/reports.csv','/admin/insights/audit','/admin/insights/health'];
@@ -19,6 +19,9 @@ async function main(){
   console.log('PASS: anonymous HTTPS access denied on all Phase 4 routes');
   const email=process.env.ORBIT_INSIGHTS_ADMIN_EMAIL,password=process.env.ORBIT_INSIGHTS_ADMIN_PASSWORD;
   if(!email||!password){console.log('NOT TESTED: authenticated Admin checks (no login supplied)');return}
+  // The pagination checks need three pages of schools (41 or more). The catalog must not depend on leftovers of earlier runs, so this script
+  // adds its own synthetic schools (removed again at the end) until there are 45.
+  sql(`INSERT dbo.Schools(Id,Name,NormalizedName,Type,Location,Contact,Status) SELECT TOP (CASE WHEN (SELECT COUNT(*) FROM dbo.Schools)>=45 THEN 0 ELSE 45-(SELECT COUNT(*) FROM dbo.Schools) END) NEWID(), CONCAT(N'${paginationFixture} ',n), CONCAT(N'${paginationFixture.toUpperCase()} ',n), N'Private', N'Amman', N'Test', N'Approved' FROM (SELECT ROW_NUMBER() OVER (ORDER BY (SELECT 1)) n FROM sys.all_objects a CROSS JOIN (SELECT TOP 1 1 x FROM sys.all_objects) b) numbers;`);
   const admin=await session();const login=await admin.get('/login'),token=(await login.text()).match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/)?.[1];assert.ok(token);
   assert.equal((await admin.post('/login',{form:{Email:email,Password:password,__RequestVerificationToken:token}})).status(),302,'Admin login');
   for(const path of [...paths.slice(0,1),...paths.slice(2),'/admin','/admin/schools','/admin/audit-logs']){
@@ -75,6 +78,6 @@ async function main(){
     }finally{await ctx.close()}
   }}finally{await browser.close()}
   console.log('PASS: Admin analytics, filters, CSV, audit, health, privacy, mobile RTL/LTR light/dark, existing Admin pages');
- }finally{for(const c of contexts)await c.dispose();app.kill()}
+ }finally{try{sql(`DELETE dbo.Schools WHERE Name LIKE N'Insights pagination fixture %';`)}catch(e){console.error('cleanup failed',e.message)}for(const c of contexts)await c.dispose();app.kill()}
 }
 main().catch(e=>{console.error(e.stack||e);process.exitCode=1});

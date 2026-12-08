@@ -8,8 +8,9 @@
     var version = Convert.ToHexString(sectionRow.Version);
 }
 <span class="o-secchip@(archived ? " archived" : "")" data-o-filter-child data-o-filter-text="@sectionRow.Name">
-    <button class="o-secchip-main" type="button" data-o-open="#section-details" data-o-url="@action/details" aria-label="@L["School.Sections.DetailsTitle"] — @sectionRow.Name">
-        <b><bdi>@sectionRow.Name</bdi></b>
+    <button class="o-secchip-main" type="button" data-o-open="#section-details" data-o-url="@action/details">
+        @* The visible text (name and count) is part of the accessible name; the screen-reader prefix only says what the button does. *@
+        <span class="o-sr-only">@L["School.Sections.DetailsTitle"] — </span><b><bdi>@sectionRow.Name</bdi></b>
         @if (archived) { <span class="o-badge">@L["School.Common.Archived"]</span> }
         else if (Model.CountsAvailable) { <span class="o-xs o-muted o-num">@L["School.Sections.Enrollments", sectionRow.StudentCount]</span> }
     </button>

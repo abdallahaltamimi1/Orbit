@@ -14,16 +14,16 @@
         <nav aria-label="@L["Pager.Label"]">
             <div class="o-pages">
                 @if (current > 1) { <a class="a-prev" href="@Model.Href(current - 1)" aria-label="@L["Pager.Previous"].Value">@OrbitIcons.Svg("arrow", "sm")</a> }
-                else { <a class="a-prev" aria-disabled="true" aria-label="@L["Pager.Previous"].Value">@OrbitIcons.Svg("arrow", "sm")</a> }
+                else { <a class="a-prev" role="link" aria-disabled="true" aria-label="@L["Pager.Previous"].Value">@OrbitIcons.Svg("arrow", "sm")</a> }
                 @{ var last = 0; }
                 @foreach (var number in shown)
                 {
                     if (number - last > 1) { <span class="a-gap" aria-hidden="true">…</span> }
-                    <a href="@Model.Href(number)" aria-label="@L["Pager.Page", number].Value" aria-current="@(number == current ? "page" : null)">@number</a>
+                    <a href="@Model.Href(number)" aria-label="@L.GetString("Pager.Page", number).Value" aria-current="@(number == current ? "page" : null)">@number</a>
                     last = number;
                 }
                 @if (current < pages) { <a class="a-next" href="@Model.Href(current + 1)" aria-label="@L["Pager.Next"].Value">@OrbitIcons.Svg("arrow", "sm")</a> }
-                else { <a class="a-next" aria-disabled="true" aria-label="@L["Pager.Next"].Value">@OrbitIcons.Svg("arrow", "sm")</a> }
+                else { <a class="a-next" role="link" aria-disabled="true" aria-label="@L["Pager.Next"].Value">@OrbitIcons.Svg("arrow", "sm")</a> }
             </div>
         </nav>
     }

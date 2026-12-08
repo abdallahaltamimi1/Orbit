@@ -658,8 +658,17 @@ async function main() {
         }
         await context.close();
       }
-    if (process.env.ORBIT_SKIP_A11Y !== '1')
-      await auditAccessibility(browser, baseURL, { student, teacher, school, admin }, schoolIds[0]);
+    if (process.env.ORBIT_SKIP_A11Y !== '1') {
+      // The full crawl (Arabic, account theme) plus smaller crawls of the main pages in the other language and theme combinations.
+      const sessions = { student, teacher, school, admin };
+      const audits = [await auditAccessibility(browser, baseURL, sessions, schoolIds[0])];
+      for (const variant of [{ culture: 'en', theme: 'light', label: 'en-light' }, { culture: 'ar', theme: 'dark', label: 'ar-dark' },
+        { culture: 'en', theme: 'dark', label: 'en-dark' }])
+        audits.push(await auditAccessibility(browser, baseURL, sessions, schoolIds[0], { ...variant, maxPages: 60, maxDepth: 1 }));
+      for (const audit of audits)
+        assert.deepEqual({ variant: audit.variant, violations: audit.violationCount, failures: audit.failures },
+          { variant: audit.variant, violations: 0, failures: [] }, 'accessibility crawl is clean: ' + audit.variant);
+    }
     sql(`UPDATE dbo.Subscriptions SET ProActivatedAt=DATEADD(day,-3,SYSUTCDATETIME()),
       ProExpiresAt=DATEADD(day,-2,SYSUTCDATETIME()) WHERE SchoolId='${schoolIds[0]}' AND PlanId='school-pro';`);
     assert.ok((await (await school.get(`/schools/${schoolIds[0]}/subscription`)).text()).includes('Free School'),

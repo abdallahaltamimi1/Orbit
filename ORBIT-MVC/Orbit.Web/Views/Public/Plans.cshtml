@@ -28,7 +28,7 @@
     <script src="/shared/language-control.js" defer></script>
 }
 <div id="orbit-page" class="orbit-content" data-orbit-page="pricing">
-    <header class="bar phase4-public-nav"><a class="logo" href="/hompage/hompage.html">◉ ORBIT</a><nav aria-label="@L["Common.Navigation"]"><a href="/hompage/hompage.html">@L["Common.Home"]</a><a href="/jobs/jobs.html">@L["Common.Jobs"]</a><a href="/login">@L["Common.Login"]</a></nav></header>
+    <header class="bar phase4-public-nav"><a class="logo" href="/hompage/hompage.html">◉ ORBIT</a><nav aria-label="@L["Common.Navigation"]"><a href="/hompage/hompage.html">@L["Common.Home"]</a><a href="/jobs/jobs.html">@L["Common.Jobs"]</a>@if (User.Identity?.IsAuthenticated == true) { <a href="/account">@L["Pricing.Account"]</a> } else { <a href="/login">@L["Common.Login"]</a> }</nav></header>
     <main class="wrap">
         <a class="orbit-top-back" href="/hompage/hompage.html">@L["Common.BackHome"]</a>
         <h1>@L["Pricing.Heading"]</h1>

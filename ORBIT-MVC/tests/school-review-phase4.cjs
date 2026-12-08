@@ -286,17 +286,40 @@ async function verifyClassesSections(a, b) {
   assert.equal(currentSection.id,section.id);
   assert.equal((await edit("Stale section")).status(),409);
 
-  const found = await a.context.get(aRoot+"?search="+encodeURIComponent(renamed)+"&gradeId="+updatedGrade.id);
+  // The page lists every section and filters them in the browser with the shared filter (data-o-filter); the server no longer reads ?search=.
+  const found = await a.context.get(aRoot);
   assert.equal(found.status(),200);
-  assert.match(await found.text(),new RegExp(renamed));
-  const absent = await a.context.get(aRoot+"?search=NoMatchingSection");
-  assert.doesNotMatch(await absent.text(),new RegExp(renamed));
+  const foundHtml = await found.text();
+  assert.match(foundHtml,new RegExp(renamed));
+  assert.match(foundHtml,/data-o-filter="#grade-list"/);
+  {
+    const filterBrowser = await chromium.launch({channel:"msedge"});
+    try {
+      const filterContext = await filterBrowser.newContext({ignoreHTTPSErrors:true,storageState:await a.context.storageState()});
+      const filterPage = await filterContext.newPage();
+      await filterPage.goto(baseURL+aRoot);
+      const chip = filterPage.locator('[data-o-filter-child]',{hasText:renamed}).first();
+      await chip.waitFor({state:"visible"});
+      await filterPage.fill("#grade-search","NoMatchingSection");
+      assert.ok(await chip.isHidden(),"the filter hides sections that do not match");
+      assert.ok(await filterPage.locator("[data-o-filter-empty]").isVisible(),"the no-match message appears");
+      await filterPage.fill("#grade-search",renamed);
+      assert.ok(await chip.isVisible(),"the filter shows the section that matches");
+      assert.ok(await filterPage.locator("[data-o-filter-empty]").isHidden(),"the no-match message disappears");
+      await filterContext.close();
+    } finally { await filterBrowser.close(); }
+  }
   const order = await (await a.context.get(aRoot)).text();
   const ids = ["A","B","C"].map(name=>row("Sections",a,name==="A"?renamed:name,active).id);
-  const newest = sql("SELECT Id FROM dbo.Sections WHERE AcademicYearId='"+active+"' ORDER BY CreatedAt DESC,Id DESC;").split(/\r?\n/);
-  assert.deepEqual([...newest].sort(),[...ids].sort());
-  for (let i=1;i<newest.length;i++)
-    assert.ok(order.toLowerCase().indexOf(newest[i-1].toLowerCase()) < order.toLowerCase().indexOf(newest[i].toLowerCase()));
+  // The redesigned page lists the sections of each grade by name (not newest first), so the expectation is the name order inside each grade.
+  const all = sql("SELECT Id FROM dbo.Sections WHERE AcademicYearId='"+active+"';").split(/\r?\n/);
+  assert.deepEqual([...all].sort(),[...ids].sort());
+  const perGrade = sql("SELECT CONVERT(varchar(36),GradeId)+'|'+CONVERT(varchar(36),Id) FROM dbo.Sections WHERE AcademicYearId='"+active+"' ORDER BY GradeId, NormalizedName COLLATE Latin1_General_100_BIN2;")
+    .split(/\r?\n/).map(line=>line.split("|"));
+  const lower = order.toLowerCase();
+  for (const grade of new Set(perGrade.map(([gradeId])=>gradeId)))
+    perGrade.filter(([gradeId])=>gradeId===grade).map(([,sectionId])=>lower.indexOf(sectionId.toLowerCase()))
+      .reduce((previous,position)=>{ assert.ok(previous<position,"sections are listed by name inside their grade"); return position; },-1);
 
   const deleteGrade = "/grades/"+updatedGrade.id+"/delete";
   assert.equal((await send(a,aRoot,deleteGrade,{version:updatedGrade.version,confirmed:true})).status(),409);
@@ -349,7 +372,7 @@ async function verifyClassesSections(a, b) {
       } finally { await context.close(); }
     }
   } finally { await browser.close(); }
-  console.log("PASS: Classes & Sections creation, grouped filtering, newest-first order, rename, concurrent/stale writes, deletion guards, archive, year/tenant isolation, antiforgery, RTL and six theme/viewport loads.");
+  console.log("PASS: Classes & Sections creation, grouped filtering, name order inside each grade, rename, concurrent/stale writes, deletion guards, archive, year/tenant isolation, antiforgery, RTL and six theme/viewport loads.");
 }
 
 async function verifyStudentEnrollment(a, b, session) {
@@ -480,7 +503,7 @@ async function verifyTeaching(a,b,session) {
     const sections=annual(school,id)+"/sections";
     assert.equal((await post(school.context,sections+"/create",{gradeLevel:8,codes:"A,B",confirmed:true},sections)).status(),302);
     const subjects=schoolPath(school)+"/subjects";
-    assert.equal((await post(school.context,subjects+"/adopt",{catalogId,confirmed:true},subjects)).status(),302);
+    assert.equal((await post(school.context,subjects+"/adopt",{catalogIds:catalogId},subjects)).status(),302);
   }
   const teacherData={Name:"Teaching "+tag+" primary",Email:email("teacher"),Confirmed:true};
   const issue=(fields)=>post(a.context,root+"/issue",fields,root);
@@ -688,7 +711,7 @@ async function verifyTimetables(a, b, session) {
     const classes = annual(school, id) + "/sections";
     assert.equal((await post(school.context, classes + "/create", {gradeLevel:8,codes:"A,B",confirmed:true}, classes)).status(),302);
     const subjects = `/schools/${school.id}/subjects`;
-    assert.equal((await post(school.context, subjects + "/adopt", {catalogId}, subjects)).status(),302);
+    assert.equal((await post(school.context, subjects + "/adopt", {catalogIds:catalogId}, subjects)).status(),302);
   }
   const first = section(a, active, "A"), second = section(a, active, "B"), future = section(b, upcoming, "A");
   const teacherPath = annual(a, active) + "/teachers";
@@ -772,7 +795,7 @@ async function verifyTimetables(a, b, session) {
       JOIN dbo.AspNetUsers u ON u.Id=t.UserId WHERE r.SchoolId='${a.id}' AND u.Email=N'${differentAddress}';`);
     const otherCatalog = sql("SELECT TOP (1) Id FROM dbo.SubjectCatalog WHERE IsActive=1 AND NormalizedCode<>'PHYSICS' ORDER BY Id;");
     const subjects = "/schools/"+a.id+"/subjects";
-    assert.equal((await post(a.context,subjects+"/adopt",{catalogId:otherCatalog},subjects)).status(),302);
+    assert.equal((await post(a.context,subjects+"/adopt",{catalogIds:otherCatalog},subjects)).status(),302);
     const otherSubject = sql(`SELECT Id FROM dbo.SchoolSubjects WHERE SchoolId='${a.id}' AND CatalogSubjectId='${otherCatalog}';`);
     const grade = sql(`SELECT GradeId FROM dbo.Sections WHERE Id='${second}';`);
     const otherDetail = teacherPath+"/"+other;
@@ -904,7 +927,10 @@ async function preparePublishedMembers(a,b,session,teacher,anonymous,active,arch
           page.on("response",response=>{if(response.url().startsWith(baseURL)&&response.status()>=400)errors.push(response.url());});
           const dashboard = path.replace("/timetable",path.startsWith("/teacher")?"/teacher-dashboard.html":"/student-dashboard.html");
           assert.equal((await page.goto(baseURL+dashboard)).status(),200);
-          await page.locator(`a[href="${path}"]`).last().click();
+          // At 780px and narrower the shared shell keeps the sidebar in a drawer that the menu button opens.
+          const drawer = width <= 780;
+          if (drawer) await page.locator("#orbit-mobile-toggle").click();
+          await page.locator(drawer ? `#orbit-rail a[href="${path}"]` : `a[href="${path}"]`).last().click();
           await page.waitForURL(baseURL+path);
           assert.equal(await page.locator("html").getAttribute("dir"),"rtl");
           assert.equal(await page.locator("body").getAttribute("data-theme"),theme);

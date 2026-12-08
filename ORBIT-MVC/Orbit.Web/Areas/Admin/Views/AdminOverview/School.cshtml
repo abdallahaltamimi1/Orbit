@@ -11,7 +11,7 @@
 
 <nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="/admin/schools">@S["Nav.AdminSchools"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page"><bdi>@Model.Name</bdi></span></nav>
 <div class="o-pagehead compact o-canvas-text">
-    <div class="o-row">
+    <div class="o-row wrap">
         <span class="o-ico a-ico-lg">@OrbitIcons.Svg("school", "lg")</span>
         <div><span class="o-eyebrow">@L["School.Eyebrow"]</span><h1><bdi>@Model.Name</bdi></h1></div>
         @await Html.PartialAsync("_Badge", new AdminStatus("School", Model.Status))

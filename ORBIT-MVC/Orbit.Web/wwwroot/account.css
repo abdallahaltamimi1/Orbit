@@ -4,7 +4,7 @@ body { margin: 0; min-height: 100vh; background: var(--ds-primary-soft); color: 
 .account form, .account fieldset { display: grid; gap: .65rem; }
 .account fieldset[hidden] { display: none; }
 .account input:not([type=checkbox]), .account select, .account button { box-sizing: border-box; width: 100%; padding: .65rem; font: inherit; border: 1px solid var(--ds-border-strong); border-radius: .5rem; }
-.account button { color: white; background: var(--ds-primary); cursor: pointer; }
+.account button { color: var(--ds-on-primary); background: var(--ds-primary); cursor: pointer; }
 .account a { color: var(--ds-primary-ink); }
 .account [role=alert] { color: #9f1239; }
 .account input[type=email] { direction: ltr; text-align: right; }

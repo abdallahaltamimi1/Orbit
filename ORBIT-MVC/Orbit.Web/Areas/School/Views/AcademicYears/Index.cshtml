@@ -39,7 +39,7 @@ else
                         @if (year.Status == "Upcoming")
                         {
                             <form method="post" action="@root/@year.Id/activate" data-o-async data-o-success="@L["School.Years.Activated"].Value"
-                                  data-o-confirm="@L["School.Years.ActivateText"].Value" data-o-confirm-title="@L["School.Years.ActivateTitle", year.Name].Value" data-o-confirm-ok="@L["School.Years.ActivateOk"].Value">
+                                  data-o-confirm="@L["School.Years.ActivateText"].Value" data-o-confirm-title="@L.GetString("School.Years.ActivateTitle", year.Name).Value" data-o-confirm-ok="@L["School.Years.ActivateOk"].Value">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="version" value="@Convert.ToHexString(year.Version)" />
                                 <input type="hidden" name="confirmed" value="true" />

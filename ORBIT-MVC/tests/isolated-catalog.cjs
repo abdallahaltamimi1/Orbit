@@ -37,6 +37,16 @@ function provision() {
     `LOG ON (NAME=N'${database}_log', FILENAME=N'${path.join(dataFolder, database + '_log.ldf')}')`], { encoding: 'utf8' });
   execFileSync('dotnet', ['run', '--project', 'tests/FinalVerificationAdmin/FinalVerificationAdmin.csproj', '-c', 'Release'],
     { cwd: repository, env: hostEnvironment({ ORBIT_FINAL_PROVISION_ONLY: '1' }), encoding: 'utf8' });
+  ensureTestSubjects();
+}
+
+/** The migrations seed twelve catalog subjects; the legacy school scripts also need Physics (Development gets it from Seed-DevelopmentSubjectCatalog.sql). */
+function ensureTestSubjects() {
+  const arabic = [...'فيزياء'].map(letter => `NCHAR(${letter.codePointAt(0)})`).join('+');
+  execFileSync('sqlcmd', ['-S', instance, '-d', database, '-E', '-C', '-I', '-b', '-Q',
+    `IF DB_NAME() <> N'${database}' THROW 51000, 'Wrong database', 1; ` +
+    `IF NOT EXISTS (SELECT 1 FROM dbo.SubjectCatalog WHERE NormalizedCode = N'PHYSICS') ` +
+    `INSERT dbo.SubjectCatalog (Code, NormalizedCode, NameEn, NameAr) VALUES (N'physics', N'PHYSICS', N'Physics', ${arabic});`], { encoding: 'utf8' });
 }
 
 module.exports = { database, instance, repository, playwrightPath, hostEnvironment, provision };

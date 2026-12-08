@@ -259,6 +259,8 @@ html[dir="rtl"] .tour-hotspot {
   padding: 22px;
   border-radius: 14px;
   background: var(--orbit-surface);
+  /* The page text is pinned to the light ink (the canvas is always light), but this panel has a themed surface, so its text follows it. */
+  color: var(--orbit-ink);
   box-shadow: 0 10px 28px color-mix(in srgb, var(--orbit-green-900) 14.90%, transparent);
   max-height: calc(100dvh - 230px);
   overflow: auto;

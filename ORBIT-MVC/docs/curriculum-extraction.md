@@ -220,3 +220,49 @@ The original file is only ever read; each preparation is built from an in-memory
   governorate, grade and subject are required, a phone number may not appear in the title or description, a contact needs consent, the owner cannot request their own listing,
   the owner's phone stays hidden until a request is accepted (and only the accepted requester sees it), one acceptance at quantity one under concurrent decisions, and
   a listing of a school is invisible to students outside that school. The student home assertions follow the redesigned home page.
+
+## 12. Final stability pass: legacy failures, accessibility and responsive layout (2026-12-08)
+
+Branch check: the integration branch is **`orbit-mvp-integration`** (the earlier "orbit-mvc-integration" was a typo); there is one such branch, in the shared
+repository `C:\Projects\ORBIT`. Product decision recorded: the teacher sidebar no longer lists AI Lesson Studio, Channel Studio or Interviews, and they stay removed; their
+pages and routes still exist and are reachable from other links (for example Interviews from the teacher dashboard).
+
+### Every legacy failure, and why it failed
+
+| Script | What failed | Cause | Fix |
+| --- | --- | --- | --- |
+| account-smoke, school-review teaching | `POST /subjects/adopt` answered 400 | **Changed requirement**: the redesigned Subject Management adopts several subjects at once (`catalogIds[]`) | the tests post `catalogIds` |
+| registration | no `PHYSICS` catalog subject | **Incorrect fixture**: the isolated catalog has only the 12 migration-seeded subjects; Development gets Physics from `Seed-DevelopmentSubjectCatalog.sql` | `tests/isolated-catalog.cjs` adds Physics to the isolated catalog only |
+| classes-sections | `?search=` still listed every section; newest-first order expected | **Changed requirement**: the page filters in the browser (shared `data-o-filter`) and lists sections by name inside each grade | the test now drives the filter in a real browser and checks the name order per grade (nothing was loosened) |
+| published-timetables | sidebar link "not visible" | **Outdated expectation**: at 780 px and narrower the shell keeps the sidebar in a drawer | the test opens the drawer with the menu button and clicks the sidebar link inside it |
+| admin-moderation-phase3 | join-code id, comment/post versions not found | **Outdated expectation**: the redesigned channel page carries versions on the edit/delete triggers (`data-o-set-version`) and marks the code and id with `data-join-code` / `data-join-channel-id` | selectors updated |
+| admin-insights | "school pagination links" | **Incorrect fixture**: it needs three pages of schools (41+) and only passed once earlier runs had left enough schools behind | the script adds its own synthetic schools (up to 45) and removes them again |
+| timetables, school-channels, educational-assignments | failed on the first wrapper run, passed on the rerun with no change to them | not reproduced on three further runs, including one from a brand-new catalog. Cause not proven; the likely reason is that they ran in the same catalog right after other scripts that had stopped half-way (subject adoption) | no change needed; they pass from a brand-new catalog |
+
+### Real application defects found by the accessibility crawl and fixed
+
+- **Unformatted localized strings** (a real regression): `IHtmlLocalizer[...].Value` returns the *unformatted* text, so the admin pager's page links were announced as
+  "Page {0}" (the 20 axe violations on every admin table), and three more places showed `{0}` literally: the Reports chart label and the Activate / Remove dialog titles in
+  School > Academic years. They now use `GetString(name, args)`, which formats.
+- **Disabled pager arrows** were `<a aria-label>` without `href`; they now carry `role="link"` with `aria-disabled`.
+- **Section chip** (School > Sections): the button's `aria-label` replaced its visible text; the visible name and count are now part of the accessible name.
+- **Roster at 390 px**: the toolbar action group (`.o-toolbar .o-end`, shared) did not wrap and pushed the page 51 px wider; it now wraps.
+- **Dark theme contrast**: the white hero buttons on the workspace pages (Channel Studio page) used the dark-mode link colour; primary `wp-btn` buttons and the
+  account-page buttons used a fixed white on the dark-mode primary fill; the school tour's info panel kept the light ink on its dark surface. All now use the shared tokens
+  (`--ds-brand-700`, `--ds-on-primary`, `--orbit-ink`).
+- **Authentication links**: the public Jobs and Pricing pages showed "Log in" to signed-in people (the crawl followed it back to `/login`); they now show "My account details".
+- One teacher colour-contrast report (`.btn` on the school-channel assignments page) was a measurement taken in the middle of the page's fade-in animation, not a defect: the crawl now
+  waits for finite animations to finish before measuring.
+
+### Crawl
+
+`tests/final-isolated-smoke.cjs` now fails on any violation. It crawls every role in Arabic (account theme) with the full depth, and the main pages of every role in
+English-light, Arabic-dark and English-dark, at 1440, 768 and 390 px, and records the slowest pages. Reports say which page linked to a bad URL and which elements overflow.
+
+### Result of the final pass
+
+Release build 0 warnings, 0 errors; AI integration 726/0; `Orbit.Ai` 85/0; lesson template, Phase 4, Phase 5, student learning and subscription checks pass; localization,
+palette (0) and contrast (72 pairs, 0 failures) pass. All 15 legacy scripts pass, including a run from a brand-new isolated catalog. The curriculum browser suite passed three
+times in a row, each from a rebuilt catalog (extraction, 34/34, 30/30, 27/27, 17/17). The authenticated crawl reports 0 axe violations and 0 navigation/focus/overflow failures:
+about 220 pages in Arabic, and 166 pages each in English-light, Arabic-dark and English-dark. `ORBIT_Development` is unchanged (same fingerprints, 50 migrations, 0 extractions,
+no units or lessons published); the official Word template is still not installed.
