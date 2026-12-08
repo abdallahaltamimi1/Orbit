@@ -1,14 +1,16 @@
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
+const catalog = require('./isolated-catalog.cjs');
+catalog.provision(); // creates the isolated instance and catalog when missing (idempotent)
 
 const root = path.resolve(__dirname, '..');
 const port = 5347;
 const origin = `http://127.0.0.1:${port}`;
 const env = { ...process.env, ASPNETCORE_ENVIRONMENT: 'AreaMigrationTest', DOTNET_ENVIRONMENT: 'AreaMigrationTest',
   Orbit__AreaMigrationTest__Database: 'ORBIT_FinalVerification_20261202',
-  Orbit__AreaMigrationTest__SqlInstance: '(localdb)\\ORBIT_AreaMigration_Test', ASPNETCORE_URLS: origin,
-  LOCALAPPDATA: 'C:\\Users\\user\\Documents\\Codex\\2026-12-01\\review-the-current-migration-progress-from\\work\\subscription-endpoint-localappdata' };
+  Orbit__AreaMigrationTest__SqlInstance: catalog.instance, ASPNETCORE_URLS: origin,
+  LOCALAPPDATA: require('node:path').join(require('node:os').tmpdir(), 'orbit-subscription-endpoint-localappdata') };
 delete env.Orbit__DevelopmentDatabase;
 const host = spawn('dotnet', [path.join('bin', 'Debug', 'net10.0', 'Orbit.Web.dll')], {
   cwd: path.join(root, 'Orbit.Web'), env, stdio: ['ignore', 'pipe', 'pipe']

@@ -1,7 +1,8 @@
 const assert = require("node:assert/strict");
+const catalog = require('./isolated-catalog.cjs');
 const { randomUUID } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
-const { request, chromium } = require(process.env.ORBIT_PW || "playwright");
+const { request, chromium } = require(catalog.playwrightPath);
 
 assert.ok(process.argv.slice(2).every(arg => ["--academic-years", "--classes-sections", "--student-enrollment", "--teaching", "--teacher-links", "--timetables", "--published-timetables", "--school-channels", "--educational-assignments", "--phase11-timetables"].includes(arg)), "Unknown test mode.");
 const educationalAssignments = process.argv.includes("--educational-assignments");
@@ -16,7 +17,7 @@ const classesSections = process.argv.includes("--classes-sections");
 const academicYears = process.argv.includes("--academic-years");
 const baseURL = educationalAssignments || phase11Timetables ? "https://localhost:5236" : schoolChannels ? "https://localhost:5235" : publishedTimetables ? "https://localhost:5234" : timetables ? "https://localhost:5233" : teacherLinks ? "https://localhost:5232" : teaching ? "https://localhost:5231" : studentEnrollment ? "https://localhost:5230" : classesSections ? "https://localhost:5229" : academicYears ? "https://localhost:5228" : "https://localhost:5227";
 const verificationDatabase = "ORBIT_FinalVerification_20261202";
-const verificationInstance = "(localdb)\\ORBIT_AreaMigration_Test";
+const verificationInstance = catalog.instance;
 const adminEmail = process.env.ORBIT_FINAL_ADMIN_EMAIL;
 const tag = randomUUID().slice(0, 8);
 const fixturePassword = "Aa1!" + randomUUID();

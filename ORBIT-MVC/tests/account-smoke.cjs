@@ -1,10 +1,11 @@
 const assert = require('node:assert/strict');
+const catalog = require('./isolated-catalog.cjs');
 const { randomUUID } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const { request, chromium } = require(process.env.ORBIT_PLAYWRIGHT || 'playwright');
+const { request, chromium } = require(catalog.playwrightPath);
 
 const db = 'ORBIT_FinalVerification_20261202';
-const instance = '(localdb)\\ORBIT_AreaMigration_Test';
+const instance = catalog.instance;
 const sql = statement => execFileSync('sqlcmd', ['-S',instance,'-E','-C','-I','-b','-h','-1','-W','-d',db,'-Q',
   `SET NOCOUNT ON; IF DB_NAME()<>N'${db}' THROW 51000,'Wrong database',1; `+statement], {encoding:'utf8'}).trim();
 const key = randomUUID().replaceAll('-','');

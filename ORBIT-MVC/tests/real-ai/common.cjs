@@ -9,7 +9,7 @@ const { execFileSync } = require('node:child_process');
 const { request } = require(process.env.ORBIT_PW || 'playwright');
 
 const baseURL = process.env.ORBIT_UI_URL || 'https://localhost:5529';
-const evidence = process.env.ORBIT_EVIDENCE || 'C:/Projects/ORBIT-Verification/phase529';
+const evidence = process.env.ORBIT_EVIDENCE || path.join(require('node:os').tmpdir(), 'orbit-real-ai-evidence');
 const database = 'ORBIT_Phase529_RealAi_20261205';
 const instance = '(localdb)\\ORBIT_Phase529_RealAi_20261205';
 const fixture = JSON.parse(fs.readFileSync(path.join(evidence, 'fixture.json'), 'utf8'));

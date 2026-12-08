@@ -149,3 +149,74 @@ Prepare Lesson stays blocked on a real server until the official Word template i
 or `Orbit:TeacherStudio:PreparationTemplate:Path`); the verification used a stand-in test template that is not part of the repository.
 The isolated host does not read `appsettings.Development.json`, so the Ollama settings (context 8,192, CPU only) must be passed as
 `Orbit__Ai__Ollama__*` environment variables there; with the default 4,096 tokens generation fails in seconds.
+
+## 9. The constraints of `ai.CurriculumExtractions`, one by one, and the `DBCC CHECKCONSTRAINTS` collation error (2026-12-08)
+
+The new table has three check constraints, four foreign keys and a filtered unique index. All are enabled and trusted in `ORBIT_Development`
+(`is_disabled = 0`, `is_not_trusted = 0`). Because the table is empty there, "no violating rows" proves little, so each rule is proven by trying to break it:
+`tests/sql/curriculum-extraction-constraints.sql` (15 cases, run on the restored rehearsal copy `ORBIT_Curriculum_Rehearsal_20261208`, every case rolled back, 0 rows left).
+
+| Rule | Proven by | Result |
+| --- | --- | --- |
+| `CK_CurriculumExtractions_Status` (`Draft`, `Published`, `Discarded`) | valid values accepted; `Approved` and lower-case `draft` rejected | pass |
+| `CK_CurriculumExtractions_Method` (`Model`, `Parser`) | both accepted; `Manual` rejected | pass |
+| `CK_CurriculumExtractions_JsonSize` (`DATALENGTH(DraftJson) <= 262144`) | exactly 262,144 bytes accepted; one more character rejected | pass |
+| `FK ... KnowledgeSources_SourceId` | unknown source rejected | pass |
+| `FK ... CurriculumNodes_SubjectNodeId` | unknown node rejected | pass |
+| `FK ... AspNetUsers_CreatedByUserId` | unknown user rejected | pass |
+| `FK ... AspNetUsers_PublishedByUserId` | enabled and trusted (nullable column; not separately inserted) | trusted |
+| `IX_CurriculumExtractions_SourceId_SourceVersion` (unique where `Status = 'Draft'`) | a second Draft for the same source version rejected; any number of Published/Discarded rows beside it accepted; a Draft for another version accepted | pass |
+
+Run it only against an isolated or rehearsal catalog (it refuses `ORBIT_Development`), with `-I` (a filtered index needs `QUOTED_IDENTIFIER ON`):
+`sqlcmd -S <instance> -d <catalog> -E -C -b -I -i tests/sql/curriculum-extraction-constraints.sql`.
+
+### Why `DBCC CHECKCONSTRAINTS` fails on this table
+
+`DBCC CHECKCONSTRAINTS ('ai.CurriculumExtractions')` ends with
+`Msg 446: Cannot resolve collation conflict between "Latin1_General_100_BIN2" and "SQL_Latin1_General_CP1_CI_AS" in CASE operator for DISTINCT operation`
+(then `Msg 2509`). The cause is the table itself, not the data:
+
+- `SourceId`, `Status` and `Method` use `Latin1_General_100_BIN2`. `SourceId` must match `ai.KnowledgeSources.Id` (also a binary-collated key), and the two
+  status columns are fixed code words, so an exact, case-sensitive comparison is what the model wants.
+- `DraftJson` (used by `CK_..._JsonSize`) and the other text columns use the database default `SQL_Latin1_General_CP1_CI_AS`.
+- To check the three constraints in one pass, `DBCC CHECKCONSTRAINTS` builds one internal `SELECT DISTINCT` with a `CASE` over the columns involved. Mixing the two
+  collations in that single expression is the conflict. It happens even on an empty table and on a catalog built purely by EF migrations, so it is a SQL Server
+  tool limitation and not damage. Of the 14 tables in the `ai` schema it is the only one that fails (the other 13 check clean), and a database-wide `DBCC CHECKCONSTRAINTS` reports the same error.
+
+What protects the data instead: the constraints are enforced on every write (proven above), `DBCC CHECKDB` is clean, no foreign key is untrusted, and the SQL script above
+can be rerun at any time. The collations are deliberate, so the table is **not** changed to make the tool happy. If someone ever needs `DBCC CHECKCONSTRAINTS` to
+cover it, the smallest change is an additive migration that gives `DraftJson` the same BIN2 collation (`ALTER COLUMN ... COLLATE Latin1_General_100_BIN2`);
+that is not worth doing now.
+
+## 10. The official Word template for Prepare Lesson: ready to receive it
+
+Nothing is installed in `ORBIT_Development` or in the repository: with no file present the status is `NotConfigured`, the Prepare Lesson page explains that, and generation is
+blocked. The temporary stand-in used for verification only ever lived in a scratch folder and was passed to an isolated host through an environment variable.
+
+To install the official template:
+
+1. Open it in Word. For each place that should receive a value, insert a **Rich Text Content Control** (Developer tab) and give it the **Tag** `orbit.<Field>`.
+   Fields from the AI (all ten are required): the ten section keys of the Prepare result (`TeacherStudioParser.PrepareKeys`: for example `orbit.Outcomes`).
+   Fields from the lesson record (optional): `orbit.Topic`, `orbit.Subject`, `orbit.Grade`, `orbit.DurationMinutes`.
+   Content controls keep their table cell, fonts, header/footer and orientation, so the school's layout is untouched.
+2. Save it as `Orbit.Web/App_Data/lesson-templates/lesson-preparation.docx` **or** set `Orbit:TeacherStudio:PreparationTemplate:Path` (absolute or relative to the app folder).
+   Optional: `...:Name` (display name) and `...:Language` (`ar` or `en`, the language the preparation is written in).
+3. If the template already uses other tag names, add a `<template path>.mapping.json` with `{ "controls": { "MyTag": "Outcomes" } }` instead of renaming them.
+4. Open Prepare Lesson as a teacher. The page shows the template state: `Ready`, or `Invalid` with the list of fields that have no content control. No restart is needed.
+
+The original file is only ever read; each preparation is built from an in-memory copy and exported as a new file. The generated text is a draft the teacher reviews first.
+
+## 11. Repeatable test fixtures and legacy scripts (2026-12-08)
+
+- **One isolated catalog helper:** `tests/isolated-catalog.cjs` creates (if missing) the LocalDB instance `ORBIT_FunctionalVerification_20261202` and the catalog
+  `ORBIT_FinalVerification_20261202` (files in `%LOCALAPPDATA%ORBIT-verification`), migrates it, and resolves the Playwright package from `ORBIT_PW` or `npm install`.
+  Nine older scripts pointed the same catalog at the wrong instance (the application's guard refuses that pair) and used Desktop paths to Playwright or the repository;
+  they now use the helper, so they start anywhere. No script contains a Desktop path any more.
+- **Duplicate-draft artifact:** the old browser check read `ai.TeacherStudioDrafts` without a filter, so drafts left by an aborted earlier run produced three identical rows.
+  The browser checks now live in `tests/curriculum-ui/`, and `node tests/run-curriculum-ui.cjs` rebuilds the dedicated catalog from the migrations (copying the real
+  book read-only from Development) before every run; the draft checks additionally look only at rows created after the script started or at the draft id from the URL.
+  Result of a from-scratch run: extraction passed, teacher before publish 34/34, admin publish 30/30, teacher after publish 27/27, channels 17/17.
+- **Book Exchange (final smoke test):** now follows the approved rules: only books, only donation or exchange (a sale, loan, price, loan days or return terms are refused),
+  governorate, grade and subject are required, a phone number may not appear in the title or description, a contact needs consent, the owner cannot request their own listing,
+  the owner's phone stays hidden until a request is accepted (and only the accepted requester sees it), one acceptance at quantity one under concurrent decisions, and
+  a listing of a school is invisible to students outside that school. The student home assertions follow the redesigned home page.

@@ -1,11 +1,12 @@
 const assert=require('node:assert/strict');
+const catalog = require('./isolated-catalog.cjs');
 const {spawn,execFileSync}=require('node:child_process');
 const {createServer}=require('node:net');
 const {once}=require('node:events');
-const {request,chromium}=require('C:/Users/user/Desktop/MasterPiece/MASTER PIECE/node_modules/playwright');
-const root='C:/Users/user/Desktop/MasterPiece/ORBIT-MVC/Orbit.Web';
+const {request,chromium}=require(catalog.playwrightPath);
+const root=require('node:path').join(catalog.repository,'Orbit.Web');
 const verificationDatabase='ORBIT_FinalVerification_20261202';
-const verificationInstance='(localdb)\\ORBIT_AreaMigration_Test';
+const verificationInstance=catalog.instance;
 function sql(query){return execFileSync('sqlcmd',['-S',verificationInstance,'-d',verificationDatabase,'-E','-C','-b','-W','-h','-1','-Q',`SET NOCOUNT ON; IF DB_NAME()<>N'${verificationDatabase}' THROW 51000,'Wrong database',1; ${query}`],{encoding:'utf8'}).trim()}
 async function main(){
  const server=createServer();server.listen(0,'127.0.0.1');await once(server,'listening');const baseURL='https://localhost:'+server.address().port;await new Promise(r=>server.close(r));

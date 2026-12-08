@@ -1,16 +1,17 @@
 const assert = require("node:assert/strict");
+const catalog = require('./isolated-catalog.cjs');
+catalog.provision(); // creates the isolated instance and catalog when missing (idempotent)
 const { execFileSync, spawn } = require("node:child_process");
 const { randomUUID, randomBytes, pbkdf2Sync } = require("node:crypto");
 const { once } = require("node:events");
 const { createServer } = require("node:net");
 const path = require("node:path");
-const { request, chromium } = require(process.env.ORBIT_PW ||
-    path.resolve(__dirname, "../../MASTER PIECE/node_modules/playwright"));
+const { request, chromium } = require(catalog.playwrightPath);
 
 const fs = require("node:fs");
 const os = require("node:os");
 const verificationDatabase = "ORBIT_FinalVerification_20261202";
-const verificationInstance = "(localdb)\\ORBIT_AreaMigration_Test";
+const verificationInstance = catalog.instance;
 const accounts = process.argv.includes("--accounts");
 const finalAudit = process.argv.includes("--audit");
 const offline = process.argv.includes("--accounts-offline");

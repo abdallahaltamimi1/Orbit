@@ -5,41 +5,19 @@ const { spawn, execFileSync } = require('node:child_process');
 const { createServer } = require('node:net');
 const { once } = require('node:events');
 const path = require('node:path');
-const { request, chromium } = require(process.env.ORBIT_PLAYWRIGHT_PATH || 'playwright');
+const catalog = require('./isolated-catalog.cjs');
+const { request, chromium } = require(catalog.playwrightPath);
 const { auditAccessibility } = require('./final-accessibility.cjs');
 
-const database = 'ORBIT_FinalVerification_20261202';
-const instance = '(localdb)\\ORBIT_FunctionalVerification_20261202';
-const repository = path.resolve(__dirname, '..');
+const { database, instance, repository } = catalog;
 const root = path.join(repository, 'Orbit.Web');
 function sql(statement) {
   return execFileSync('sqlcmd', ['-S', instance, '-d', database, '-E', '-C', '-I', '-b', '-W', '-h', '-1', '-Q',
     `SET NOCOUNT ON; IF DB_NAME() <> N'${database}' THROW 51000, 'Wrong database', 1; ${statement}`],
     { encoding: 'utf8' }).trim();
 }
-// The dedicated LocalDB instance and its catalog are created on demand, so this test never depends on a database somebody deleted.
-// Only this exact instance and catalog are ever touched: the application's own guard refuses any other name.
-function provisionIsolatedCatalog() {
-  const name = instance.replace('(localdb)\\', '');
-  const existing = execFileSync('sqllocaldb', ['i'], { encoding: 'utf8' }).split(/\r?\n/).map(line => line.trim());
-  if (!existing.includes(name)) execFileSync('sqllocaldb', ['create', name]);
-  execFileSync('sqllocaldb', ['start', name]);
-  // The catalog gets its own files in a folder owned by this test. Leftover files of an older, deleted catalog (same name, user profile
-  // folder) would otherwise block creation, and they are not ours to delete.
-  const dataFolder = path.join(process.env.LOCALAPPDATA || require('node:os').tmpdir(), 'ORBIT-verification');
-  require('node:fs').mkdirSync(dataFolder, { recursive: true });
-  execFileSync('sqlcmd', ['-S', instance, '-d', 'master', '-E', '-C', '-I', '-b', '-Q',
-    `IF DB_ID(N'${database}') IS NULL CREATE DATABASE [${database}] ON (NAME=N'${database}', FILENAME=N'${path.join(dataFolder, database + '.mdf')}') ` +
-    `LOG ON (NAME=N'${database}_log', FILENAME=N'${path.join(dataFolder, database + '_log.ldf')}')`], { encoding: 'utf8' });
-  const env = { ...process.env, ASPNETCORE_ENVIRONMENT: 'AreaMigrationTest', DOTNET_ENVIRONMENT: 'AreaMigrationTest',
-    Orbit__AreaMigrationTest__Database: database, Orbit__AreaMigrationTest__SqlInstance: instance,
-    Orbit__SecurityMail__EnableSmtp: 'false', ORBIT_FINAL_PROVISION_ONLY: '1' };
-  delete env.Orbit__DevelopmentDatabase;
-  execFileSync('dotnet', ['run', '--project', 'tests/FinalVerificationAdmin/FinalVerificationAdmin.csproj', '-c', 'Release'],
-    { cwd: repository, env, encoding: 'utf8' });
-}
 async function main() {
-  provisionIsolatedCatalog();
+  catalog.provision(); // the instance and catalog are created on demand: no dependency on a database somebody deleted
   assert.equal(sql('SELECT DB_NAME();'), database);
   const socket = createServer(); socket.listen(0, '127.0.0.1'); await once(socket, 'listening');
   const baseURL = `https://localhost:${socket.address().port}`; await new Promise(resolve => socket.close(resolve));
@@ -509,15 +487,37 @@ async function main() {
     assert.equal((await postForm(requester, '/login', { Email: secondEmail, Password: secondPassword })).status(), 302);
     assert.equal((await postForm(requester, '/account/change-password', { CurrentPassword: secondPassword,
       NewPassword: password, ConfirmPassword: password })).status(), 302);
-    const listingTitle = `Final ${tag} Book`;
-    assert.equal((await postForm(enrolled, '/exchange', { schoolId: schoolIds[0], type: 'donate', category: 'book',
-      condition: 'good', title: listingTitle, description: 'Physics book', location: 'Amman', contact: 'Test contact',
-      quantity: '1' }, '/exchange/new')).status(), 302, 'Exchange listing');
+    // Book Exchange business rules: only books, only donations or exchanges (never a sale, a loan or a price), a governorate, a grade
+    // and a catalog subject are required, and the owner's phone number stays hidden until the owner accepts a request.
+    // A title or description may not contain a phone-like run of digits, so the random tag is written with letters here.
+    const letters = tag.replace(/\d/g, digit => 'ghijklmnop'[digit]);
+    const listingTitle = `Final ${letters} Book`, exchangeTitle = `Final ${letters} Swap`;
+    const ownerPhone = '0791234567', requesterPhone = '0797654321';
+    const listingFields = { schoolId: schoolIds[0], type: 'donate', category: 'book', condition: 'good', title: listingTitle,
+      description: 'Physics book', governorate: 'Amman', gradeLevel: '9', catalogSubjectId: subjects, contact: ownerPhone,
+      contactConsent: 'true', quantity: '1' };
+    for (const [label, change] of [['sale', { type: 'sale' }], ['loan', { type: 'lend' }], ['price', { price: '5' }],
+      ['loan days', { loanDays: '7' }], ['return terms', { returnTerms: 'Return it' }], ['not a book', { category: 'toy' }],
+      ['no governorate', { governorate: '' }], ['no grade', { gradeLevel: '' }], ['no subject', { catalogSubjectId: '' }],
+      ['phone in title', { title: 'Call 0791234567' }], ['contact without consent', { contactConsent: 'false' }]])
+      assert.equal((await postForm(enrolled, '/exchange', { ...listingFields, ...change }, '/exchange/new')).status(), 400,
+        'Exchange refuses: ' + label);
+    assert.equal(sql(`SELECT COUNT(*) FROM dbo.ExchangeListings WHERE Title LIKE N'Final ${letters}%';`), '0', 'refused listings are not stored');
+    assert.equal((await postForm(enrolled, '/exchange', listingFields, '/exchange/new')).status(), 302, 'Exchange donation listing');
+    assert.equal((await postForm(enrolled, '/exchange', { ...listingFields, type: 'exchange', title: exchangeTitle },
+      '/exchange/new')).status(), 302, 'Exchange swap listing');
     const listingId = sql(`SELECT Id FROM dbo.ExchangeListings WHERE Title=N'${listingTitle}';`);
+    assert.equal(sql(`SELECT Type FROM dbo.ExchangeListings WHERE Title=N'${exchangeTitle}';`), 'exchange');
+    assert.equal((await postForm(enrolled, `/exchange/${listingId}/requests`,
+      { contact: requesterPhone, message: 'Mine', consent: 'true' }, `/exchange/${listingId}`)).status(), 404, 'owner cannot request own listing');
     assert.equal((await postForm(requester, `/exchange/${listingId}/requests`,
-      { contact: 'Test contact', message: 'Interested', consent: 'true' }, `/exchange/${listingId}`)).status(), 302, 'Exchange request');
+      { contact: requesterPhone, consent: 'false' }, `/exchange/${listingId}`)).status(), 400, 'request needs consent');
     assert.equal((await postForm(requester, `/exchange/${listingId}/requests`,
-      { contact: 'Test contact', message: 'Again', consent: 'true' }, `/exchange/${listingId}`)).status(), 409, 'duplicate request rejected');
+      { contact: requesterPhone, message: 'Interested', consent: 'true' }, `/exchange/${listingId}`)).status(), 302, 'Exchange request');
+    assert.equal((await postForm(requester, `/exchange/${listingId}/requests`,
+      { contact: requesterPhone, message: 'Again', consent: 'true' }, `/exchange/${listingId}`)).status(), 409, 'duplicate request rejected');
+    assert.ok(!(await (await requester.get(`/exchange/${listingId}`)).text()).includes(ownerPhone),
+      'owner phone hidden before acceptance');
     const thirdEmail = `final-${tag}-third-requester@example.test`;
     const thirdIssue = await postForm(school, roster + '/issue',
       { Name: `Final ${tag} Third`, Email: thirdEmail, GradeId: gradeId, SectionId: sectionId, Confirmed: 'true' }, roster);
@@ -528,7 +528,7 @@ async function main() {
     assert.equal((await postForm(thirdRequester, '/account/change-password', { CurrentPassword: thirdPassword,
       NewPassword: password, ConfirmPassword: password })).status(), 302);
     assert.equal((await postForm(thirdRequester, `/exchange/${listingId}/requests`,
-      { contact: 'Test contact', message: 'Also interested', consent: 'true' }, `/exchange/${listingId}`)).status(), 302);
+      { contact: requesterPhone, message: 'Also interested', consent: 'true' }, `/exchange/${listingId}`)).status(), 302);
     const requestId = sql(`SELECT Id FROM dbo.ExchangeRequests WHERE ListingId='${listingId}';`);
     const requestVersion = sql(`SELECT CONVERT(varchar(16),CONVERT(binary(8),Version),2) FROM dbo.ExchangeRequests WHERE Id='${requestId}';`);
     const otherRequestId = sql(`SELECT TOP (1) Id FROM dbo.ExchangeRequests WHERE ListingId='${listingId}' AND Id<>'${requestId}';`);
@@ -542,6 +542,12 @@ async function main() {
       'other concurrent decision denied after listing closes');
     assert.equal(sql(`SELECT COUNT(*) FROM dbo.ExchangeRequests WHERE ListingId='${listingId}' AND Status='Accepted';`),
       '1', 'Exchange capacity preserved under concurrent decisions');
+    // Only the accepted requester learns the owner's phone number.
+    const acceptedEmail = sql(`SELECT u.Email FROM dbo.ExchangeRequests r JOIN dbo.AspNetUsers u ON u.Id=r.RequesterId
+      WHERE r.ListingId='${listingId}' AND r.Status='Accepted';`);
+    const [acceptedCtx, otherCtx] = acceptedEmail === secondEmail ? [requester, thirdRequester] : [thirdRequester, requester];
+    assert.ok((await (await acceptedCtx.get(`/exchange/${listingId}`)).text()).includes(ownerPhone), 'accepted requester sees the owner phone');
+    assert.ok(!(await (await otherCtx.get(`/exchange/${listingId}`)).text()).includes(ownerPhone), 'other requester does not see the owner phone');
     const jobRoot = `/schools/${schoolIds[0]}/opportunities`, jobTitle = `Final ${tag} Physics Teacher`;
     assert.equal((await postForm(school, jobRoot + '/create', { Operation: 'save', SubjectId: subjects,
       Title: jobTitle, Location: 'Amman', Employment: 'FullTime', Experience: '2' },
@@ -566,9 +572,10 @@ async function main() {
     const studentPage = await student.get(dashboard);
     assert.equal(studentPage.status(), 200, 'authenticated student dashboard: ' + (await studentPage.text()).slice(0, 300));
     const html = await studentPage.text();
-    for (const label of ['المهام والواجبات القادمة', 'الاجتماعات القادمة', 'الإشعارات', 'تقدّمك التعليمي', 'صفوفك وقنواتك'])
-      assert.ok(html.includes(label), 'dashboard section ' + label);
-    assert.ok(html.includes('لا توجد واجبات قادمة.'), 'assignment empty state');
+    // The student home is the redesigned search-first page: a greeting, one search form and three shortcut tiles.
+    for (const marker of ['id="sd-title"', 'id="student-search-form"', 'class="sd-tiles"', 'href="/lessons/lessons.html"',
+      'href="/channels/channels.html"', 'href="/lab/lab.html"'])
+      assert.ok(html.includes(marker), 'student home contains ' + marker);
     assert.ok(!html.includes('/shared/auth.js') && !html.includes('/shared/subscriptions.js'), 'no legacy authority scripts');
     const quizPage = await student.get('/quiz/quiz.html'); assert.equal(quizPage.status(), 200);
     const learningToken = (await quizPage.text()).match(/name="orbit-learning-token" content="([^"]+)"/)?.[1];
@@ -614,8 +621,14 @@ async function main() {
       for (const path of paths) assert.equal((await ctx.get(path)).status(), 200, 'module route ' + path);
     }
     assert.equal((await school.get(`/schools/${schoolIds[0]}/access`)).status(), 204, 'school access probe');
+    // Exchange is open to any active student, but a listing that belongs to a school is visible only to that school's enrolled students.
     for (const path of ['/exchange', '/exchange/new'])
-      assert.equal((await student.get(path)).status(), 302, 'unenrolled student denied Exchange ' + path);
+      assert.equal((await student.get(path)).status(), 200, 'unenrolled student can open Exchange ' + path);
+    assert.ok(!(await (await student.get('/exchange')).text()).includes(listingTitle), 'school listing hidden from an unenrolled student');
+    assert.equal((await student.get(`/exchange/${listingId}`)).status(), 404, 'school listing details denied to an unenrolled student');
+    assert.equal((await postForm(student, `/exchange/${listingId}/requests`,
+      { contact: requesterPhone, message: 'Outsider', consent: 'true' }, '/exchange/new')).status(), 404, 'unenrolled student cannot request a school listing');
+    assert.ok([302, 403].includes((await teacher.get('/exchange')).status()), 'Exchange is for students only');
     for (const [role, ctx, path] of [['student', student, dashboard],
       ['teacher', teacher, '/teacher-dashboard/teacher-dashboard.html'],
       ['school', school, '/school-dashboard/school-dashboard.html'], ['admin', admin, '/admin']])

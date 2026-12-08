@@ -1,13 +1,14 @@
 const assert = require("node:assert/strict");
+const catalog = require('./isolated-catalog.cjs');
 const { randomUUID } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
-const { request } = require(process.env.ORBIT_PW || "playwright");
+const { request } = require(catalog.playwrightPath);
 const root = process.env.ORBIT_REGISTRATION_TEST_URL || "https://localhost:5225";
 const tag = randomUUID().slice(0, 8);
 const email = role => "phase3-" + tag + "-" + role + "@example.test";
 const password = "Aa1!" + randomUUID();
 const verificationDatabase = "ORBIT_FinalVerification_20261202";
-const verificationInstance = "(localdb)\\ORBIT_AreaMigration_Test";
+const verificationInstance = catalog.instance;
 const sql = query => execFileSync("sqlcmd", ["-S",verificationInstance,"-E","-C","-I","-d",verificationDatabase,"-b","-W","-h","-1","-Q",
   `SET NOCOUNT ON; IF DB_NAME()<>N'${verificationDatabase}' THROW 51000,'Wrong database',1; `+query], { encoding:"utf8" }).trim();
 

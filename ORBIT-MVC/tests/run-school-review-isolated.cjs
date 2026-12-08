@@ -2,10 +2,12 @@
 const { spawn, execFileSync } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const path = require('node:path');
-const { request } = require('C:/Users/user/Desktop/MasterPiece/MASTER PIECE/node_modules/playwright');
+const catalog = require('./isolated-catalog.cjs');
+const { request } = require(catalog.playwrightPath);
 const root = path.resolve(__dirname, '..');
 const database = 'ORBIT_FinalVerification_20261202';
-const instance = '(localdb)\\ORBIT_AreaMigration_Test';
+const instance = catalog.instance;
+catalog.provision(); // creates the isolated instance and catalog when missing (idempotent)
 const modes = {
   '--account-smoke': 5199,
   '--registration': 5225,
@@ -23,12 +25,12 @@ const env = { ...process.env, ASPNETCORE_ENVIRONMENT: 'AreaMigrationTest', DOTNE
   Orbit__AreaMigrationTest__SqlInstance: instance, Orbit__SecurityMail__EnableSmtp: 'false',
   ORBIT_FINAL_ADMIN_EMAIL: adminEmail, ORBIT_FINAL_ADMIN_PASSWORD: adminPassword,
   ORBIT_SMOKE_ADMIN_EMAIL: adminEmail, ORBIT_SMOKE_ADMIN_PASSWORD: adminPassword,
-  ORBIT_PLAYWRIGHT: 'C:/Users/user/Desktop/MasterPiece/MASTER PIECE/node_modules/playwright',
-  ORBIT_PW: 'C:/Users/user/Desktop/MasterPiece/MASTER PIECE/node_modules/playwright',
+  ORBIT_PLAYWRIGHT: catalog.playwrightPath,
+  ORBIT_PW: catalog.playwrightPath,
   ASPNETCORE_URLS: `https://localhost:${modes[mode]}`, Logging__LogLevel__Default: 'Warning' };
 execFileSync('sqlcmd', ['-S', instance, '-d', database, '-E', '-b', '-Q',
   `IF DB_NAME()<>N'${database}' THROW 51000,'Wrong database',1;`], { stdio: 'pipe' });
-execFileSync('dotnet', ['run', '--project', 'tests/FinalVerificationAdmin/FinalVerificationAdmin.csproj'],
+execFileSync('dotnet', ['run', '--project', 'tests/FinalVerificationAdmin/FinalVerificationAdmin.csproj', '-c', 'Release'],
   { cwd: root, env, stdio: 'pipe' });
 async function main() {
   const host = spawn('dotnet', ['bin/Release/net10.0/Orbit.Web.dll'],

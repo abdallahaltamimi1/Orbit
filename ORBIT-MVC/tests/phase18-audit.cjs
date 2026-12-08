@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
-const { chromium } = require(process.env.ORBIT_PW || "../../MASTER PIECE/node_modules/playwright");
+const { chromium } = require(process.env.ORBIT_PW || "playwright");
 
 module.exports = async ({sessions, anonymous, baseURL, school, foreignSchool, token}) => {
     const settings = "/settings/settings.html";

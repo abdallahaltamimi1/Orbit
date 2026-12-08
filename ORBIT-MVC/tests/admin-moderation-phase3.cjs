@@ -1,12 +1,14 @@
 const assert = require('node:assert/strict');
+const isolated = require('./isolated-catalog.cjs');
+isolated.provision(); // creates the isolated instance and catalog when missing (idempotent)
 const {execFileSync,spawn}=require('node:child_process');
 const {randomUUID,randomBytes,pbkdf2Sync}=require('node:crypto');
 const {createServer}=require('node:net');
 const {once}=require('node:events');
-const {request,chromium}=require('C:/Users/user/Desktop/MasterPiece/MASTER PIECE/node_modules/playwright');
-const root='C:/Users/user/Desktop/MasterPiece/ORBIT-MVC/Orbit.Web';
+const {request,chromium}=require(isolated.playwrightPath);
+const root=require('node:path').join(isolated.repository,'Orbit.Web');
 const verificationDatabase='ORBIT_FinalVerification_20261202';
-const verificationInstance='(localdb)\\ORBIT_AreaMigration_Test';
+const verificationInstance=isolated.instance;
 const id=()=>randomUUID(), q=x=>`'${x}'`;
 const school=id(), foreignSchool=id(), year=id(), foreignYear=id(), grade=id(), foreignGrade=id(), section=id(), foreignSection=id(), subject=id(), catalog=id(), schoolChannel=id();
 const run=id();
