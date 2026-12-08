@@ -2,8 +2,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 
-const axePath = 'C:/Users/user/Documents/Codex/2026-12-02/continue-the-final-orbit-mvc-verification/work/a11y/node_modules/axe-core/axe.min.js';
-const reportPath = 'C:/Users/user/Documents/Codex/2026-12-02/continue-the-final-orbit-mvc-verification/work/accessibility-results.json';
+// axe-core comes from ORBIT_AXE_PATH when set, otherwise from the normal module lookup (npm install axe-core).
+const axePath = process.env.ORBIT_AXE_PATH || require.resolve('axe-core/axe.min.js');
+// The report is a scratch result, so it goes to the temp folder unless ORBIT_A11Y_REPORT names another file.
+const reportPath = process.env.ORBIT_A11Y_REPORT || path.join(require('node:os').tmpdir(), 'orbit-accessibility-results.json');
 
 async function auditAccessibility(browser, baseURL, sessions, schoolId) {
   assert.ok(fs.existsSync(axePath), 'axe-core verification dependency');

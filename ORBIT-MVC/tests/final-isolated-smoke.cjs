@@ -4,18 +4,35 @@ const { randomUUID } = require('node:crypto');
 const { spawn, execFileSync } = require('node:child_process');
 const { createServer } = require('node:net');
 const { once } = require('node:events');
-const { request, chromium } = require('C:/Users/user/Desktop/MasterPiece/MASTER PIECE/node_modules/playwright');
+const path = require('node:path');
+const { request, chromium } = require(process.env.ORBIT_PLAYWRIGHT_PATH || 'playwright');
 const { auditAccessibility } = require('./final-accessibility.cjs');
 
 const database = 'ORBIT_FinalVerification_20261202';
 const instance = '(localdb)\\ORBIT_FunctionalVerification_20261202';
-const root = 'C:/Users/user/Desktop/MasterPiece/ORBIT-MVC/Orbit.Web';
+const repository = path.resolve(__dirname, '..');
+const root = path.join(repository, 'Orbit.Web');
 function sql(statement) {
   return execFileSync('sqlcmd', ['-S', instance, '-d', database, '-E', '-C', '-I', '-b', '-W', '-h', '-1', '-Q',
     `SET NOCOUNT ON; IF DB_NAME() <> N'${database}' THROW 51000, 'Wrong database', 1; ${statement}`],
     { encoding: 'utf8' }).trim();
 }
+// The dedicated LocalDB instance and its catalog are created on demand, so this test never depends on a database somebody deleted.
+// Only this exact instance and catalog are ever touched: the application's own guard refuses any other name.
+function provisionIsolatedCatalog() {
+  const name = instance.replace('(localdb)\\', '');
+  const existing = execFileSync('sqllocaldb', ['i'], { encoding: 'utf8' }).split(/\r?\n/).map(line => line.trim());
+  if (!existing.includes(name)) execFileSync('sqllocaldb', ['create', name]);
+  execFileSync('sqllocaldb', ['start', name]);
+  const env = { ...process.env, ASPNETCORE_ENVIRONMENT: 'AreaMigrationTest', DOTNET_ENVIRONMENT: 'AreaMigrationTest',
+    Orbit__AreaMigrationTest__Database: database, Orbit__AreaMigrationTest__SqlInstance: instance,
+    Orbit__SecurityMail__EnableSmtp: 'false', ORBIT_FINAL_PROVISION_ONLY: '1' };
+  delete env.Orbit__DevelopmentDatabase;
+  execFileSync('dotnet', ['run', '--project', 'tests/FinalVerificationAdmin/FinalVerificationAdmin.csproj', '-c', 'Release'],
+    { cwd: repository, env, encoding: 'utf8' });
+}
 async function main() {
+  provisionIsolatedCatalog();
   assert.equal(sql('SELECT DB_NAME();'), database);
   const socket = createServer(); socket.listen(0, '127.0.0.1'); await once(socket, 'listening');
   const baseURL = `https://localhost:${socket.address().port}`; await new Promise(resolve => socket.close(resolve));
@@ -29,10 +46,10 @@ async function main() {
   const secondAdminEmail = `final-${fixtureTag}-admin2@example.test`;
   const secondAdminPassword = 'FinalAdmin!1' + randomUUID();
   execFileSync('dotnet', ['run', '--project', 'tests/FinalVerificationAdmin/FinalVerificationAdmin.csproj', '-c', 'Release'],
-    { cwd: 'C:/Users/user/Desktop/MasterPiece/ORBIT-MVC', env: { ...env,
+    { cwd: repository, env: { ...env,
       ORBIT_FINAL_ADMIN_EMAIL: adminEmail, ORBIT_FINAL_ADMIN_PASSWORD: adminPassword }, encoding: 'utf8' });
   execFileSync('dotnet', ['run', '--project', 'tests/FinalVerificationAdmin/FinalVerificationAdmin.csproj', '-c', 'Release', '--no-build'],
-    { cwd: 'C:/Users/user/Desktop/MasterPiece/ORBIT-MVC', env: { ...env,
+    { cwd: repository, env: { ...env,
       ORBIT_FINAL_ADMIN_EMAIL: secondAdminEmail, ORBIT_FINAL_ADMIN_PASSWORD: secondAdminPassword }, encoding: 'utf8' });
   const host = spawn('dotnet', ['bin/Release/net10.0/Orbit.Web.dll'],
     { cwd: root, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
