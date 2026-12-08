@@ -125,3 +125,27 @@ EF migration chain built. Nothing was reset or reseeded.
 
 Known tool limitation: `DBCC CHECKCONSTRAINTS` cannot read the new, empty `ai.CurriculumExtractions` table (a SQL Server collation quirk with
 the `Latin1_General_100_BIN2` status columns that the isolated catalog shows too); the constraints themselves are enforced on every write.
+
+## 8. Final integration verification (2026-12-08)
+
+Isolated catalog `ORBIT_Phase527_TeacherAi_20261205` (rebuilt by `tests/CurriculumExtractionFixture` from the migration chain, with a read-only copy of the
+real Grade 9 Physics book taken from the corrected `ORBIT_Development`), real local model gemma3:4b (CPU, 8,192-token context). Screenshots:
+`docs/integration-screenshots-20261208/`.
+
+| Area | Result |
+| --- | --- |
+| Extraction of the real stored book through the admin UI | passed |
+| Admin review, edit, reorder, publish, run again (no duplicates) | 30 / 30 |
+| Teacher Create/Prepare context, official lists, custom lesson in an official unit, English/dark/mobile, axe | 27 / 27 |
+| Teacher typed fallback, validation, authorization, school isolation (before publish) | 33 / 34 (the one miss is the check reading three identical draft rows left by aborted reruns; each row is the expected value) |
+| Real model: official lesson | valid, 7 sections, 220 s, cites pp. 9-13 (not the contents page) |
+| Real model: custom lesson | valid, labelled custom, 210 s |
+| Real model: unsupported topic | refused in 2 s, no draft stored |
+| Real model: Prepare Lesson | valid, 10 sections, 215 s, Word template export produced |
+| PowerPoint / Word export of the official lesson | valid files with the lesson title and text |
+| My Channels with the shared searchable subject select | 17 / 17 (Arabic, English, dark, mobile, axe) |
+
+Prepare Lesson stays blocked on a real server until the official Word template is installed (`App_Data/lesson-templates/lesson-preparation.docx`
+or `Orbit:TeacherStudio:PreparationTemplate:Path`); the verification used a stand-in test template that is not part of the repository.
+The isolated host does not read `appsettings.Development.json`, so the Ollama settings (context 8,192, CPU only) must be passed as
+`Orbit__Ai__Ollama__*` environment variables there; with the default 4,096 tokens generation fails in seconds.
