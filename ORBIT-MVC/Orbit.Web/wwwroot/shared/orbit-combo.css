@@ -1,0 +1,15 @@
+/* ORBIT searchable select (combobox). Behaviour: orbit-combo.js. Tokens and logical properties only. */
+.o-combo { position: relative; }
+.o-combo .o-combo-input { padding-inline-end: 38px; text-overflow: ellipsis; }
+.o-combo-chevron { position: absolute; inset-block: 0; inset-inline-end: 0; display: grid; place-items: center; inline-size: 38px; color: var(--ds-muted); cursor: pointer; }
+.o-combo.is-disabled .o-combo-chevron { cursor: not-allowed; opacity: .5; }
+.o-combo .o-combo-input:disabled { background: var(--ds-surface-2); color: var(--ds-muted); cursor: not-allowed; }
+.o-combo-list { position: absolute; inset-inline: 0; inset-block-start: calc(100% + 4px); z-index: 30; margin: 0; padding: var(--ds-s-1); max-block-size: min(18rem, 50vh); overflow-y: auto;
+  list-style: none; border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface); color: var(--ds-ink); box-shadow: var(--ds-shadow-3); }
+.o-combo-list[hidden] { display: none; }
+.o-combo-option, .o-combo-empty { padding: var(--ds-s-2) var(--ds-s-3); border-radius: var(--ds-r-sm); font-size: var(--ds-fs-sm); line-height: 1.5; }
+.o-combo-option { cursor: pointer; }
+.o-combo-option[hidden], .o-combo-empty[hidden] { display: none; }
+.o-combo-option.is-active { background: var(--ds-surface-2); }
+.o-combo-option[aria-selected="true"] { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); font-weight: 600; }
+.o-combo-empty { color: var(--ds-muted); cursor: default; }

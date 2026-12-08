@@ -9,7 +9,7 @@
     ViewData["Title"] = source.Title;
     var hasActive = Model.Details.Versions.Any(v => v.IsActive);
 }
-@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><link rel="stylesheet" href="/admin/ai-source-details.css" /><script src="/admin/admin-workspace.js" defer></script><script src="/admin/textbook-workspace.js" defer></script> }
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><link rel="stylesheet" href="/admin/ai-source-details.css" /><link rel="stylesheet" href="/admin/curriculum-extraction.css" /><script src="/admin/admin-workspace.js" defer></script><script src="/admin/textbook-workspace.js" defer></script> }
 
 <div class="o-pagehead o-canvas-text">
     <div>
@@ -84,6 +84,52 @@
         </div>
     }
 </section>
+
+@if (Model.CanExtract)
+{
+    // Units and lessons are read from the book that is already stored here, so an older textbook needs no new upload.
+    var openDraft = Model.Extractions.FirstOrDefault(run => run.Status == "Draft");
+    var processing = Model.Details.Jobs.Any(job => job.Status is "Queued" or "Running");
+    <section class="o-card" aria-labelledby="extract-h">
+        <div class="o-card-h"><h2 id="extract-h">@L["Extract.Title"]</h2>
+            <span class="o-rowactions">
+                @if (openDraft is not null)
+                {
+                    <a class="o-btn sm" href="/admin/ai/curriculum/extractions/@openDraft.Id">@OrbitIcons.Svg("edit", "sm")@L["Extract.ReviewDraft"]</a>
+                    <button class="o-btn soft sm" type="button" data-o-open="#extract-again">@OrbitIcons.Svg("refresh", "sm")@L["Extract.Again"]</button>
+                }
+                else
+                {
+                    <form method="post" action="/admin/ai/curriculum/extractions" data-o-async data-o-success="@L["Extract.DraftReady"].Value">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="sourceId" value="@id" />
+                        <button class="o-btn sm" type="submit" disabled="@processing">@OrbitIcons.Svg("sparkles", "sm")@L["Extract.Run"]</button>
+                    </form>
+                }
+            </span>
+        </div>
+        <p class="o-muted o-small">@L["Extract.Lead"]</p>
+        @if (processing) { <p class="o-muted o-small" role="status">@L["Extract.Processing"]</p> }
+        @if (Model.Extractions.Count == 0)
+        {
+            <p class="o-muted">@L["Extract.None"]</p>
+        }
+        else
+        {
+            <ul class="cx-runs">
+                @foreach (var run in Model.Extractions)
+                {
+                    var tone = run.Status switch { "Published" => "success", "Draft" => "warning", _ => "" };
+                    <li>
+                        <span class="o-badge dot @tone">@L[$"Extract.Status.{run.Status}"]</span>
+                        <span>v@(run.SourceVersion) · @string.Format(L["Extract.Counts"].Value, run.Units, run.Lessons) · @L[$"Extract.Method.{run.Method}"]</span>
+                        <time class="o-muted o-small" datetime="@run.UpdatedAt.UtcDateTime.ToString("O")">@run.UpdatedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}
 
 <section class="o-card" aria-labelledby="jobs-h">
     <div class="o-card-h"><h2 id="jobs-h">@L["Jobs.Title"]</h2><a class="o-btn soft sm" href="/admin/ai/sources/@id">@OrbitIcons.Svg("refresh", "sm")@L["Jobs.Refresh"]</a></div>
@@ -164,6 +210,20 @@
             <div class="o-field"><label class="o-label" for="source-restore-note">@L["Details.LicenceNote"]</label><textarea id="source-restore-note" class="o-textarea" name="licenseNote" maxlength="1000" required></textarea><span class="o-hint">@L["Details.LicenceHint"]</span></div>
         </div>
         <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Details.Restore"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="extract-again" class="o-modal" aria-labelledby="extract-again-t">
+    <form method="post" action="/admin/ai/curriculum/extractions" data-o-async data-o-success="@L["Extract.DraftReady"].Value">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="sourceId" value="@id" />
+        <input type="hidden" name="replace" value="true" />
+        <div class="o-modal-h"><h2 id="extract-again-t">@L["Extract.AgainTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg">@L["Extract.AgainText"]</p>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn danger" type="submit">@L["Extract.Again"]</button></div>
     </form>
 </dialog>
 

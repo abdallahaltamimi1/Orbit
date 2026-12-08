@@ -84,6 +84,8 @@ public static class AiServiceRegistration
         services.AddScoped<SchoolAiAccess>();
         services.AddScoped<AiFeatureService>();
         services.AddScoped<AiCurriculumService>();
+        // Reads a textbook's table of contents and proposes units and lessons for an admin to review (drafts only; see the service).
+        services.AddScoped<AiCurriculumExtractionService>();
         services.AddScoped<AiSourceAdminService>();
         services.AddScoped<AiQuotaService>();
         services.AddScoped<AiUsageReportService>();
@@ -146,6 +148,12 @@ public static class AiServiceRegistration
         services.AddScoped<StudentAiLearningService>();
         services.AddScoped<TeacherStudioService>();
         services.AddSingleton<TeacherStudioExport>();
+        // Create Lesson / Prepare Lesson pages: shared entry check, curriculum choices, and the official Word template filler.
+        services.AddScoped<TeacherStudioAccess>();
+        // Teaching assignments are read through the same service the planner and channels use (Program.cs registers it too; TryAdd keeps one).
+        services.TryAddScoped<Orbit.Web.Data.SchoolChannelAccess>();
+        services.AddScoped<TeacherLessonCatalog>();
+        services.AddSingleton<LessonPreparationTemplate>();
         return services;
     }
 }

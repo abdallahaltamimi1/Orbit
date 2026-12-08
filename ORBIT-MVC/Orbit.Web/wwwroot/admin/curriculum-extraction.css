@@ -1,0 +1,44 @@
+/* Curriculum extraction: the "Curriculum structure" card on a textbook page and the review page for proposed units and lessons.
+   Shared components (o-card, o-btn, o-input, o-badge, o-alert) come from orbit-components.css; this file only lays them out.
+   Colours are tokens only. Logical properties keep Arabic (RTL) and English (LTR) correct. */
+
+/* ---- textbook page: list of extraction runs ---- */
+.cx-runs { display: grid; gap: var(--ds-s-2); margin: 0; padding: 0; list-style: none; }
+.cx-runs li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); padding: var(--ds-s-2) 0; border-block-start: 1px solid var(--ds-border); }
+.cx-runs li:first-child { border-block-start: 0; }
+
+/* ---- review page ---- */
+.cx-summary { display: grid; gap: var(--ds-s-4); margin-block-end: var(--ds-s-4); }
+.cx-summary .o-def dd { overflow-wrap: anywhere; min-width: 0; }
+.cx-counts { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
+.o-alert + .o-alert { margin-block-start: var(--ds-s-2); }
+.cx-editor { display: grid; gap: var(--ds-s-4); margin-block: var(--ds-s-4); }
+
+.cx-unit { display: grid; gap: var(--ds-s-3); padding: var(--ds-s-4); }
+.cx-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--ds-s-3); align-items: start; }
+.cx-lessons { display: grid; gap: var(--ds-s-2); margin: 0; padding: 0; padding-inline-start: var(--ds-s-6); list-style: none; border-inline-start: 2px solid var(--ds-border); }
+.cx-lessons .cx-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+.cx-kind { align-self: center; white-space: nowrap; }
+.cx-titles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-2); min-width: 0; }
+.cx-titles .o-input { height: 40px; }
+.cx-fixed { display: grid; gap: 2px; min-width: 0; align-self: center; }
+.cx-fixed strong, .cx-fixed small { overflow-wrap: anywhere; }
+.cx-fixed small { color: var(--ds-muted); }
+.cx-pages { display: flex; gap: var(--ds-s-2); align-items: center; }
+.cx-pages .o-input { width: 5.5rem; height: 40px; text-align: center; }
+.cx-tools { display: flex; gap: var(--ds-s-1); align-items: center; }
+.cx-up svg { transform: rotate(180deg); }
+.cx-empty { margin: 0; color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.cx-add { justify-self: start; }
+
+.cx-actions-bar { display: flex; flex-wrap: wrap; gap: var(--ds-s-3); justify-content: flex-end; align-items: center; margin-block-end: var(--ds-s-6); }
+.cx-actions-bar > .o-btn:first-child { margin-inline-end: auto; }
+
+@media (max-width: 860px) {
+  .cx-row, .cx-lessons .cx-row { grid-template-columns: minmax(0, 1fr); }
+  .cx-titles { grid-template-columns: minmax(0, 1fr); }
+  .cx-lessons { padding-inline-start: var(--ds-s-3); }
+  .cx-actions-bar { justify-content: stretch; }
+  .cx-actions-bar > * { flex: 1 1 100%; }
+  .cx-actions-bar form .o-btn { width: 100%; }
+}

@@ -105,13 +105,13 @@ public static class WorkspaceNavigation
         new("NavGroup.Workspace",
         [
             new("/teacher-dashboard/teacher-dashboard.html", "Nav.Overview", "home", @"^/teacher-dashboard/teacher-dashboard\.html$", "^/teacher-index"),
-            new("/lesson-planner/lesson-planner.html", "Nav.CreateLesson", "planner", "^/lesson-planner", "^/teacher/lesson"),
-            .. (teacherAiEnabled ? new[] { new NavItem("/teacher/ai-studio", "Nav.TeacherAiStudio", "orbit", "^/teacher/ai-studio") } : Array.Empty<NavItem>()),
+            new("/lesson-planner/lesson-planner.html", "Nav.CreateLesson", "planner", "^/lesson-planner"),
+            // Create Lesson (content or preparation) uses the AI studio, so it follows the same feature gate.
+            .. (teacherAiEnabled ? new[] { new NavItem("/teacher/lessons", "Nav.CreateLessonHub", "learn", "^/teacher/lessons") } : Array.Empty<NavItem>()),
             new("/teacher/resources", "Nav.MyResources", "learn", "^/teacher/resources"),
             new("/channels/channels.html", "Nav.MyChannels", "channel", "^/channel-workspace", "^/channels?/"),
             new("/school-channels", "Nav.SchoolsChannels", "channel", "^/school-channels"),
             new("/school-announcements", "Nav.SchoolAnnouncements", "bell", "^/school-announcements"),
-            new("/teacher-studio/teacher-studio.html", "Nav.TeacherStudio", "video", "^/teacher-studio/"),
             new("/lab/lab.html", "Nav.Lab", "lab", "^/(lab|car-lab)/"),
             new("/teacher/exams", "Nav.Exams", "award", "^/teacher/exams"),
             new("/teacher-dashboard/timetable", "Nav.Timetable", "planner", "^/teacher-dashboard/timetable")
@@ -123,7 +123,6 @@ public static class WorkspaceNavigation
             new("/jobs/jobs.html", "Nav.TeachingOpportunities", "jobs", "^/jobs"),
             new("/applications/applications.html", "Nav.MyApplications", "jobs", "^/applications/"),
             new("/meetings/learning", "Nav.Meetings", "video", "^/meetings/learning"),
-            new("/meetings", "Nav.Interviews", "video", "^/meetings(?:$|\\?)", "^/meetings/interviews"),
             new("/account/teacher-invitations", "Nav.Invitations", "users", "^/account/teacher-invitations")
         ]),
         new("NavGroup.General",

@@ -1,0 +1,51 @@
+@* Prepare Lesson: one page. The result is filled into the school's official Word template, so generation stays blocked until that template is ready. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Ai.TeacherStudio
+@using Orbit.Web.Resources
+@model Orbit.Web.Ai.TeacherStudio.TeacherLessonFormPage
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = L["Lesson.Prepare.Title"].Value;
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons\"";
+    var template = Model.Template!;
+    var ready = template.IsReady;
+}
+@section Head {
+    <title>@ViewData["Title"] - ORBIT</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/teacher-lessons/lesson-forms.css" />
+    <script src="/shared/orbit-combo.js" defer></script>
+    <script src="/teacher-lessons/lesson-forms.js" defer></script>
+}
+<main id="main-content" class="tl-page">
+    <partial name="_LessonHeader" model="Model" />
+    <form method="post" action="/teacher/lessons/prepare" id="tl-form" class="tl-form" novalidate>
+        @Html.AntiForgeryToken()
+        <script type="application/json" id="tl-catalog">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Catalog, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)))</script>
+        @* The preparation is written in the language of the official template when one is set, otherwise in the language of the page. *@
+        <input type="hidden" name="Language" value="@Model.DefaultLanguage" />
+        <partial name="_LessonContext" model="Model" />
+        <partial name="_LessonStrategy" model="Model" />
+
+        @* The template card: what will be filled, and whether it can be used right now. Nothing here is invented: the name comes from the file. *@
+        <section class="o-card tl-card tl-template" aria-labelledby="tl-template-title">
+            <div class="tl-template-row">
+                <span class="tl-word" aria-hidden="true">@OrbitIcons.Svg("word", "lg")</span>
+                <div class="o-grow">
+                    <h2 id="tl-template-title" class="tl-card-title">@L["Lesson.Template.Title"]</h2>
+                    <p class="o-muted o-small"><bdi>@(template.Name ?? L["Lesson.Template.DefaultName"].Value)</bdi> · @L["Lesson.Template.Type"]</p>
+                </div>
+                <span class="o-badge @(ready ? "success" : "warning")" id="tl-template-status">@L[ready ? "Lesson.Template.Ready" : "Lesson.Template.NotReady"]</span>
+            </div>
+            @if (!ready)
+            {
+                <div class="o-alert warning" role="alert" id="tl-template-message">@OrbitIcons.Svg("info", "sm")<span>@L[template.State == PreparationTemplateState.Invalid ? "Lesson.Template.Invalid" : "Lesson.Template.Missing"]</span></div>
+            }
+        </section>
+
+        <partial name="_LessonSubmit" model="Model" />
+    </form>
+</main>

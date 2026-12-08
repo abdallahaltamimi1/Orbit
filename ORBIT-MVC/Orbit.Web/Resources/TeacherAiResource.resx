@@ -64,4 +64,114 @@
   <data name="Status.SubscriptionClosed"><value>يتطلب الحفظ في مخطط الدروس صلاحية التخطيط في اشتراكك.</value></data>
   <data name="Status.Busy"><value>تغيرت المسودة. أعد تحميل الصفحة.</value></data>
   <data name="Status.InvalidOrBusy"><value>تحقق من الأقسام أو أعد تحميل المسودة.</value></data>
+  <data name="Lesson.Hub.Title"><value>إنشاء درس</value></data>
+  <data name="Lesson.Hub.Lead"><value>اختر ما تريد إنشاءه</value></data>
+  <data name="Lesson.Hub.Saved"><value>دروسي ومسوداتي المحفوظة</value></data>
+  <data name="Lesson.Hub.CreateTitle"><value>إنشاء حصة</value></data>
+  <data name="Lesson.Hub.CreateText"><value>إنشاء المحتوى التعليمي للحصة.</value></data>
+  <data name="Lesson.Hub.PrepareTitle"><value>تحضير حصة</value></data>
+  <data name="Lesson.Hub.PrepareText"><value>إعداد خطة الحصة للمعلم.</value></data>
+  <data name="Lesson.Create.Title"><value>إنشاء حصة</value></data>
+  <data name="Lesson.Create.Lead"><value>إنشاء المحتوى التعليمي للحصة باستخدام الذكاء الاصطناعي.</value></data>
+  <data name="Lesson.Create.Submit"><value>توليد الحصة بالذكاء الاصطناعي</value></data>
+  <data name="Lesson.Prepare.Title"><value>تحضير حصة</value></data>
+  <data name="Lesson.Prepare.Lead"><value>تعبئة نموذج التحضير المعتمد تلقائيًا.</value></data>
+  <data name="Lesson.Prepare.Submit"><value>توليد التحضير وملء النموذج</value></data>
+  <data name="Lesson.Back"><value>إنشاء درس</value></data>
+  <data name="Lesson.Field.Assignment"><value>التكليف التدريسي</value></data>
+  <data name="Lesson.Field.Subject"><value>المبحث</value></data>
+  <data name="Lesson.Field.Grade"><value>الصف</value></data>
+  <data name="Lesson.Field.Unit"><value>الوحدة</value></data>
+  <data name="Lesson.Field.Lesson"><value>الدرس</value></data>
+  <data name="Lesson.Choose"><value>اختر</value></data>
+  <data name="Lesson.ChooseAssignment"><value>اختر صفك (اختياري)</value></data>
+  <data name="Lesson.Need.Grade"><value>اختر المبحث أولًا</value></data>
+  <data name="Lesson.Need.Unit"><value>اختر الصف أولًا</value></data>
+  <data name="Lesson.Need.Lesson"><value>اختر الوحدة أولًا</value></data>
+  <data name="Lesson.Combo.Empty"><value>لا توجد نتائج مطابقة</value></data>
+  <data name="Lesson.Combo.Hint"><value>اكتب للبحث</value></data>
+  <data name="Lesson.Assignment.NoMatch"><value>لا يوجد منهج مطابق لهذا التكليف، اختر المبحث والصف بنفسك.</value></data>
+  <data name="Lesson.Field.Duration"><value>مدة الحصة</value></data>
+  <data name="Lesson.Minutes"><value>{0} دقيقة</value></data>
+  <data name="Lesson.Duration.Custom"><value>مدة أخرى</value></data>
+  <data name="Lesson.Duration.CustomLabel"><value>عدد الدقائق (10 إلى 240)</value></data>
+  <data name="Lesson.Field.Format"><value>صيغة الملف</value></data>
+  <data name="Lesson.Format.Pptx"><value>عرض تقديمي PowerPoint</value></data>
+  <data name="Lesson.Format.Docx"><value>مستند Word</value></data>
+  <data name="Lesson.Format.Pdf"><value>ملف PDF</value></data>
+  <data name="Lesson.Format.PdfHint"><value>يُحفظ كملف PDF من نافذة الطباعة.</value></data>
+  <data name="Lesson.Field.Strategy"><value>استراتيجية التدريس</value></data>
+  <data name="Lesson.Strategy.Recommend"><value>دع ORBIT AI يختار الاستراتيجية المناسبة</value></data>
+  <data name="Lesson.Strategy.Manual"><value>اختيار الاستراتيجية بنفسي</value></data>
+  <data name="Lesson.Strategy.coop"><value>التعلم التعاوني</value></data>
+  <data name="Lesson.Strategy.brain"><value>العصف الذهني</value></data>
+  <data name="Lesson.Strategy.inq"><value>التعلم القائم على الاستقصاء</value></data>
+  <data name="Lesson.Strategy.pbl"><value>التعلم القائم على حل المشكلات</value></data>
+  <data name="Lesson.Strategy.disc"><value>التعلم بالاكتشاف</value></data>
+  <data name="Lesson.Strategy.direct"><value>التدريس المباشر</value></data>
+  <data name="Lesson.Strategy.Custom"><value>استراتيجية أخرى (اختياري)</value></data>
+  <data name="Lesson.Error.Strategy"><value>اختر استراتيجية واحدة على الأقل، أو دع ORBIT AI يختار.</value></data>
+  <data name="Lesson.Field.Components"><value>مكونات الحصة</value></data>
+  <data name="Lesson.Component.concepts"><value>شرح المفاهيم</value></data>
+  <data name="Lesson.Component.visuals"><value>صور ورسومات</value></data>
+  <data name="Lesson.Component.visuals.Hint"><value>اقتراحات لما ترسمه أو تعرضه، دون إدراج صور جاهزة.</value></data>
+  <data name="Lesson.Component.examples"><value>أمثلة محلولة</value></data>
+  <data name="Lesson.Component.activities"><value>أنشطة تفاعلية</value></data>
+  <data name="Lesson.Component.experiments"><value>تجارب علمية</value></data>
+  <data name="Lesson.Component.experiments.Hint"><value>تُضاف فقط إذا وصفها المنهج.</value></data>
+  <data name="Lesson.Component.videos"><value>فيديوهات تعليمية</value></data>
+  <data name="Lesson.Component.videos.Hint"><value>أفكار للبحث فقط، دون روابط.</value></data>
+  <data name="Lesson.Component.assessment"><value>أسئلة التقويم</value></data>
+  <data name="Lesson.Component.homework"><value>واجب منزلي</value></data>
+  <data name="Lesson.Field.Language"><value>لغة المحتوى</value></data>
+  <data name="Lesson.Language.ar"><value>العربية</value></data>
+  <data name="Lesson.Language.en"><value>الإنجليزية</value></data>
+  <data name="Lesson.Field.Instructions"><value>تعليمات إضافية (اختياري)</value></data>
+  <data name="Lesson.Instructions.Create"><value>مثلًا: التركيز على التطبيقات العملية، أو إضافة أمثلة من الحياة اليومية.</value></data>
+  <data name="Lesson.Instructions.Prepare"><value>أي ملاحظات أو متطلبات خاصة بالتحضير.</value></data>
+  <data name="Lesson.Loading"><value>ORBIT AI يجهّز الحصة، وقد يستغرق ذلك دقيقة.</value></data>
+  <data name="Lesson.NoCurriculum"><value>لا يوجد منهج معتمد متاح لمباحثك بعد. اطلب من مسؤول ORBIT إضافة الدروس واعتماد مصادرها، أو اكتب خطتك بنفسك من مخطط الدروس.</value></data>
+  <data name="Lesson.OpenPlanner"><value>فتح مخطط الدروس</value></data>
+  <data name="Lesson.NeedScript"><value>تحتاج هذه الصفحة إلى تفعيل JavaScript لاختيار الدرس.</value></data>
+  <data name="Lesson.Template.Title"><value>نموذج التحضير المعتمد</value></data>
+  <data name="Lesson.Template.Type"><value>قالب رسمي بصيغة Word</value></data>
+  <data name="Lesson.Template.DefaultName"><value>نموذج التحضير الرسمي</value></data>
+  <data name="Lesson.Template.Ready"><value>متاح</value></data>
+  <data name="Lesson.Template.NotReady"><value>غير متاح بعد</value></data>
+  <data name="Lesson.Template.Missing"><value>لم يُضف القالب الرسمي للتحضير بعد، لذلك لا يمكن توليد التحضير الآن. سيعمل الزر فور إضافته.</value></data>
+  <data name="Lesson.Template.Invalid"><value>القالب موجود لكنه غير مكتمل أو غير صالح. تواصل مع مسؤول ORBIT.</value></data>
+  <data name="Status.TemplateMissing"><value>القالب الرسمي للتحضير غير جاهز بعد، لذلك لا يمكن توليد التحضير الآن.</value></data>
+  <data name="Lesson.Draft.Back"><value>الرجوع إلى إنشاء درس</value></data>
+  <data name="Lesson.Draft.Download"><value>تنزيل الملف</value></data>
+  <data name="Lesson.Draft.Template"><value>تنزيل نموذج التحضير (Word)</value></data>
+  <data name="Lesson.Draft.PlainWord"><value>Word عادي (بدون القالب)</value></data>
+  <data name="Lesson.Draft.MoreFormats"><value>صيغ أخرى</value></data>
+  <data name="Lesson.Draft.Hint"><value>التنزيل يستخدم آخر نسخة محفوظة، لذلك احفظ تعديلاتك أولًا.</value></data>
+  <data name="Lesson.Draft.SaveFirstDownload"><value>احفظ تعديلاتك قبل التنزيل.</value></data>
+  <data name="Lesson.Draft.NewLesson"><value>إنشاء درس جديد</value></data>
+  <data name="Lesson.Draft.Planner"><value>حفظ في مخطط الدروس</value></data>
+  <data name="Lesson.Draft.Saved"><value>تم الحفظ</value></data>
+  <data name="Lesson.Draft.Summary"><value>{0} · {1} · {2} دقيقة</value></data>
+  <data name="Lesson.Move.Up"><value>نقل للأعلى</value></data>
+  <data name="Lesson.Move.Down"><value>نقل للأسفل</value></data>
+  <data name="Lesson.Option.CustomUnit" xml:space="preserve"><value>وحدة أخرى (أكتبها)</value></data>
+  <data name="Lesson.Option.CustomLesson" xml:space="preserve"><value>درس آخر (أكتبه)</value></data>
+  <data name="Lesson.Custom.NotePick" xml:space="preserve"><value>لم تجد درسك في القائمة الرسمية؟ اكتب عنوان الدرس. سيبحث ORBIT في الكتب المعتمدة عن هذا العنوان، ولن يُعدّ درساً رسمياً من المنهاج. لا يتغير المنهاج الرسمي.</value></data>
+  <data name="Lesson.Custom.NoteEmpty" xml:space="preserve"><value>لم تُنشر وحدات ودروس رسمية لهذا الصف بعد. اكتب عنوان الوحدة (اختياري) والدرس. سيبحث ORBIT في الكتب المعتمدة عن عنوانك، ولن يُعدّ درساً رسمياً من المنهاج.</value></data>
+  <data name="Lesson.Field.CustomUnit" xml:space="preserve"><value>عنوان الوحدة (اختياري)</value></data>
+  <data name="Lesson.Field.CustomLesson" xml:space="preserve"><value>عنوان الدرس</value></data>
+  <data name="Lesson.Semester.First" xml:space="preserve"><value>الفصل الأول</value></data>
+  <data name="Lesson.Semester.Second" xml:space="preserve"><value>الفصل الثاني</value></data>
+  <data name="Lesson.Semester.FullYear" xml:space="preserve"><value>العام الدراسي كاملاً</value></data>
+  <data name="Lesson.Assignment.SubjectOnly" xml:space="preserve"><value>مادتك موجودة في المنهاج لكن لا يوجد كتاب معتمد لهذا الصف بعد. اختر الصف بنفسك.</value></data>
+  <data name="Lesson.NoOfficialLessons" xml:space="preserve"><value>توجد كتب معتمدة لكن لم تُنشر وحداتها ودروسها بعد. يمكنك كتابة عنوان الوحدة والدرس بنفسك.</value></data>
+  <data name="Lesson.Draft.Official" xml:space="preserve"><value>درس رسمي من المنهاج</value></data>
+  <data name="Lesson.Draft.Custom" xml:space="preserve"><value>درس مخصص</value></data>
+  <data name="Lesson.Draft.CustomNote" xml:space="preserve"><value>هذا درس كتبه المعلم، وليس درساً رسمياً من المنهاج. كُتب المحتوى فقط من مقاطع الكتب المعتمدة التي طابقت العنوان، ولا يدل على مواءمة رسمية مع المنهاج.</value></data>
+  <data name="Lesson.Draft.ReviewNote" xml:space="preserve"><value>كتب الذكاء الاصطناعي هذا الدرس من مقاطع الكتب المعتمدة، وهو مسودة: اقرأه وصحّحه وأضف إليه تقديرك قبل أن تستخدمه أو تشاركه.</value></data>
+  <data name="Lesson.Submit.ReviewNote" xml:space="preserve"><value>يكتب الذكاء الاصطناعي في أوربت مسودة من مقاطع الكتب المعتمدة، وتراجعها وتعدّلها أنت قبل استخدامها.</value></data>
+  <data name="Field.Grade" xml:space="preserve"><value>اختر الصف من القائمة.</value></data>
+  <data name="Field.Unit" xml:space="preserve"><value>اختر وحدة من القائمة.</value></data>
+  <data name="Field.CustomLesson" xml:space="preserve"><value>اكتب عنوان درس من حرفين إلى 160 حرفاً.</value></data>
+  <data name="Status.CustomNoSources" xml:space="preserve"><value>لا يغطي أي كتاب معتمد هذا العنوان، لذلك لم يكتب ORBIT درساً لا سند له. اختر أقرب درس رسمي أو غيّر العنوان.</value></data>
 </root>

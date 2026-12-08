@@ -191,6 +191,7 @@ internal sealed class TestWorld
         await using var scope = Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
         await db.Database.ExecuteSqlRawAsync("""
+            UPDATE ai.CurriculumNodes SET ExtractionId = NULL; DELETE FROM ai.CurriculumExtractions;
             DELETE FROM ai.TeacherStudioDrafts; DELETE FROM ai.LearningSessions; DELETE FROM ai.KnowledgeChunks; DELETE FROM ai.OriginalDocuments; DELETE FROM ai.IngestionJobs; DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;
             DELETE FROM ai.CurriculumNodes; DELETE FROM ai.QuotaRules; DELETE FROM ai.AdminAudit;
             DELETE FROM ai.UsageLog; UPDATE ai.StoreRevision SET Revision = 0;

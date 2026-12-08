@@ -13,7 +13,7 @@ namespace Orbit.Web.Areas.Admin.Controllers;
 [Route("admin/ai/sources")]
 public sealed class AdminAiSourcesController(AiAdminAccess access, IStringLocalizer<AiAdminResource> text, AiSourceAdminService sources,
     AiCurriculumService curriculum, IOptions<AiIngestionOptions> ingestion, OrbitIdentityContext db,
-    AiUploadStorage storage) : AdminAiControllerBase(access, text)
+    AiUploadStorage storage, AiCurriculumExtractionService extraction) : AdminAiControllerBase(access, text)
 {
     // Hard ceiling for the web server (the largest value the settings allow plus room for the form fields).
     // The real, configurable limit (default 25 MB) is checked by the service.
@@ -32,7 +32,11 @@ public sealed class AdminAiSourcesController(AiAdminAccess access, IStringLocali
     {
         if (await ActiveAdminAsync(ct) is null) return Forbid();
         var details = await sources.GetAsync(id, ct);
-        return details is null ? NotFound() : View(new AiSourceDetailsPage(details, await ChoicesAsync(ct), ingestion.Value.MaxFileBytes));
+        if (details is null) return NotFound();
+        // The "Curriculum structure" card is offered only for national textbooks that sit in the curriculum tree.
+        var canExtract = details.Source.Scope is "Curriculum" or "TeacherOnly" && !details.Source.IsRetired && details.Source.CurriculumNodeId is not null;
+        return View(new AiSourceDetailsPage(details, await ChoicesAsync(ct), ingestion.Value.MaxFileBytes,
+            await extraction.ForSourceAsync(id, ct), canExtract));
     }
 
     /// <summary>Originals are private; every request rechecks the admin role and source visibility.</summary>

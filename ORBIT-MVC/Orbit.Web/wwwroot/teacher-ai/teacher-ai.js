@@ -34,6 +34,12 @@
     event.returnValue = '';
   });
   document.querySelector('.tai-edit-form')?.addEventListener('submit', () => { dirty = false; });
+  // A download link serves the last SAVED lesson, so unsaved edits must be saved first.
+  document.querySelectorAll('[data-tl-download]').forEach(link => link.addEventListener('click', event => {
+    if (!dirty) return;
+    event.preventDefault();
+    alert(document.querySelector('.tai-page').dataset.saveFirstDownload);
+  }));
   document.querySelectorAll('form[action$="/regenerate"]').forEach(form => form.addEventListener('submit', event => {
     if (!dirty) return;
     event.preventDefault();
@@ -63,7 +69,7 @@
     status.textContent = document.querySelector('.tai-page').dataset.working;
     const cancel = document.createElement('button');
     cancel.type = 'button';
-    cancel.className = 'tai-button secondary';
+    cancel.className = 'o-btn secondary sm';
     cancel.textContent = document.querySelector('.tai-page').dataset.cancel;
     // Cancel before the request has even left the page must also stop it (the send itself is delayed by a few milliseconds).
     let cancelled = false;

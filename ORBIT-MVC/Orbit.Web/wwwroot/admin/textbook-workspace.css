@@ -11,7 +11,7 @@
 .tx-tabs { display: flex; align-items: stretch; gap: 8px; border-block-end: 1px solid var(--ds-border); background: var(--ds-bg); overflow-x: auto; }
 .tx-tabs a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; padding: 13px 18px; border-block-end: 3px solid transparent; color: var(--ds-muted); text-decoration: none; font-weight: 600; }
 .tx-tabs a:hover, .tx-tabs a:focus-visible { color: var(--ds-ink); }
-.tx-tabs a[aria-current="page"] { border-color: var(--ds-primary); color: var(--ds-primary); background: var(--ds-primary-soft); }
+.tx-tabs a[aria-current="page"] { border-color: var(--ds-primary); color: var(--ds-primary-ink); background: var(--ds-primary-soft); }
 .tx-toolbar { padding: var(--ds-s-3); border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); background: var(--ds-surface); }
 .tx-toolbar .tx-search { min-width: 190px; }
 .tx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }

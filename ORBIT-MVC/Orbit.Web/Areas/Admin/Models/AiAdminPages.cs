@@ -9,7 +9,8 @@ public sealed record AiOverviewPage(AiConfigurationView Config, IReadOnlyList<Fe
 
 public sealed record AiQuotaPage(IReadOnlyList<AiQuotaRule> Rules);
 
-public sealed record AiCurriculumPage(IReadOnlyList<CurriculumRow> Rows);
+public sealed record AiCurriculumPage(IReadOnlyList<CurriculumRow> Rows,
+    IReadOnlyDictionary<Guid, IReadOnlyList<ExtractionSourceChoice>> TextbooksBySubject);
 
 /// <summary>A curriculum node an admin can attach a source to, ready for a drop-down (Grade › Subject › ...).</summary>
 public sealed record CurriculumChoice(Guid Id, string Path);
@@ -53,7 +54,8 @@ public sealed class TextbookCreateInput
     ];
 }
 
-public sealed record AiSourceDetailsPage(SourceDetails Details, IReadOnlyList<CurriculumChoice> Choices, long MaxUploadBytes);
+public sealed record AiSourceDetailsPage(SourceDetails Details, IReadOnlyList<CurriculumChoice> Choices, long MaxUploadBytes,
+    IReadOnlyList<ExtractionSummary> Extractions, bool CanExtract);
 
 /// <summary>What the shared "source fields" partial needs: a prefix for unique element ids, the curriculum drop-down, and the source when editing.</summary>
 public sealed record SourceFormFields(string IdPrefix, IReadOnlyList<CurriculumChoice> Choices, AiKnowledgeSource? Source);

@@ -1,60 +1,126 @@
-@model Orbit.Web.Ai.TeacherStudio.TeacherStudioPage
+@* The saved lesson: preview, edit, regenerate one section, save, and download. Used by Create Lesson Content and Prepare Lesson (and the original studio).
+   Built from the shared o-* components; the class names tai-page, tai-edit-form, tai-number and the data-* hooks are what teacher-ai.js looks for. *@
+@model Orbit.Web.Ai.TeacherStudio.TeacherDraftView
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Ai.TeacherStudio
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherAiResource> L
 @{
+    var lesson = Model.Page;
     Layout = "_OrbitLayout";
-    ViewData["Title"] = Model.Draft.Topic;
+    ViewData["Title"] = lesson.Draft.Topic;
     ViewData["Shell"] = "full";
-    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-ai\"";
-    var id = Model.Draft.Id;
-    var version = Convert.ToHexString(Model.Draft.Version);
+    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons teacher-ai\"";
+    var id = lesson.Draft.Id;
+    var version = Convert.ToHexString(lesson.Draft.Version);
+    var create = lesson.Draft.Workflow == "Create";
+    var template = Model.Template;
+    // A created lesson offers the three formats the export supports, the format chosen when generating first. A preparation is a Word
+    // document (the official template when it is ready) or a print/PDF copy; slides make no sense for it.
+    var formats = create ? new[] { "pptx", "docx", "pdf" } : new[] { "docx", "pdf" };
+    var main = formats.Contains(lesson.Draft.Format) ? lesson.Draft.Format : formats[0];
+    string FormatLabel(string code) => code switch { "pptx" => L["PowerPoint"].Value, "docx" => L["Word"].Value, _ => L["PrintPdf"].Value };
+    string FormatIcon(string code) => code switch { "pptx" => "presentation", "docx" => "word", _ => "file" };
 }
 @section Head {
+    <title>@ViewData["Title"] - ORBIT</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script src="/shared/public-appearance.js"></script>
-    <link rel="stylesheet" href="/teacher-ai/teacher-ai.css" />
+    <link rel="stylesheet" href="/teacher-lessons/lesson-forms.css" />
     <script src="/teacher-ai/teacher-ai.js" defer></script>
 }
-<main id="main-content" class="tai-page" data-working="@L["Working"]" data-cancel="@L["Cancel"]" data-save-first="@L["SaveFirst"]">
-    <header class="tai-hero"><a href="/teacher/ai-studio">← @L["Back"]</a><span class="tai-eyebrow">✦ @L["Private"]</span>
-        <h1><bdi>@Model.Draft.Topic</bdi></h1><p>@L[Model.Draft.Workflow] · @Model.Draft.GradeCode · @Model.Draft.SubjectCode · @Model.Draft.DurationMinutes min</p></header>
-    @if (Model.Status is { } status && status != "Ok") { <div class="tai-alert" role="alert">@L[$"Status.{status}"]</div> }
-    @if (!Model.SourcesReadable) { <div class="tai-alert" role="alert">@L["SourcesChanged"]</div> }
-    else {
-        <div class="tai-actions">
-            <a class="tai-button secondary" href="/teacher/ai-studio/@id/export/docx">@L["Word"]</a>
-            <a class="tai-button secondary" href="/teacher/ai-studio/@id/export/pptx">@L["PowerPoint"]</a>
-            <a class="tai-button secondary" href="/teacher/ai-studio/@id/export/pdf">@L["PrintPdf"]</a>
-            <form method="post" action="/teacher/ai-studio/@id/duplicate">@Html.AntiForgeryToken()<button type="submit" class="tai-button secondary">@L["Duplicate"]</button></form>
-            @if (Model.Draft.Workflow == "Create") {
-                <form method="post" action="/teacher/ai-studio/@id/prepare" data-ai-form>@Html.AntiForgeryToken()<button type="submit" class="tai-button ai">@L["Prepare"]</button></form>
-            } else {
-                <form method="post" action="/teacher/ai-studio/@id/planner">@Html.AntiForgeryToken()<button type="submit" class="tai-button secondary">@L["Planner"]</button></form>
-            }
+<main id="main-content" class="tai-page tl-page" data-working="@L["Working"]" data-cancel="@L["Cancel"]" data-save-first="@L["SaveFirst"]" data-save-first-download="@L["Lesson.Draft.SaveFirstDownload"]">
+    <nav class="o-crumbs" aria-label="@L["Lesson.Hub.Title"]"><a href="/teacher/lessons">@L["Lesson.Back"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@lesson.Draft.Topic</bdi></span></nav>
+    <header class="o-pagehead tl-head o-canvas-text">
+        <div class="tl-head-title">
+            <span class="tl-head-icon" aria-hidden="true">@OrbitIcons.Svg(create ? "presentation" : "clipboard", "lg")</span>
+            <div>
+                <h1><bdi>@lesson.Draft.Topic</bdi></h1>
+                <p class="o-lead">@L["Lesson.Draft.Summary", Model.SubjectName, Model.GradeName, lesson.Draft.DurationMinutes]</p>
+            </div>
         </div>
-        <form method="post" action="/teacher/ai-studio/@id/save" class="tai-edit-form">
+        <div class="o-rowactions">
+            <span class="o-badge ai">@L[lesson.Draft.Workflow]</span>
+            <span class="o-badge">@L["Private"]</span>
+            @* The label says what the lesson is based on, so a typed lesson is never mistaken for an official curriculum lesson. *@
+            @if (lesson.Draft.LessonSource == "Custom") { <span class="o-badge warning">@L["Lesson.Draft.Custom"]</span> }
+            else { <span class="o-badge success">@L["Lesson.Draft.Official"]</span> }
+        </div>
+    </header>
+    @if (lesson.Draft.LessonSource == "Custom")
+    {
+        <div class="o-alert warning" role="note">@OrbitIcons.Svg("info", "sm")<span>@L["Lesson.Draft.CustomNote"]@if (!string.IsNullOrWhiteSpace(lesson.Draft.UnitTitle)) { <text> · @L["Lesson.Field.Unit"]: <bdi>@lesson.Draft.UnitTitle</bdi></text> }</span></div>
+    }
+    @* Every generated lesson stays an editable draft: the teacher must read and correct it before using or sharing it. *@
+    <div class="o-alert info" role="note">@OrbitIcons.Svg("info", "sm")<span>@L["Lesson.Draft.ReviewNote"]</span></div>
+
+    @if (lesson.Status is { } status && status != "Ok") { <div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L[$"Status.{status}"]</span></div> }
+    else if (lesson.Status == "Ok") { <div class="o-alert success" role="status">@OrbitIcons.Svg("check", "sm")<span>@L["Lesson.Draft.Saved"]</span></div> }
+    @if (!lesson.SourcesReadable) { <div class="o-alert warning" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L["SourcesChanged"]</span></div> }
+    else
+    {
+        <section class="o-card tl-card" aria-labelledby="tl-downloads-title">
+            <h2 id="tl-downloads-title" class="tl-card-title">@OrbitIcons.Svg("download", "sm")@L["Lesson.Draft.Download"]</h2>
+            <div class="o-row wrap tl-actions">
+                @if (!create && template.IsReady)
+                {
+                    <a class="o-btn lg" href="/teacher/ai-studio/@id/export/template" data-tl-download>@OrbitIcons.Svg("word", "sm")@L["Lesson.Draft.Template"]</a>
+                }
+                @foreach (var code in formats)
+                {
+                    <a class="o-btn @(create && code == main ? "lg" : "secondary")" href="/teacher/ai-studio/@id/export/@code" data-tl-download>@OrbitIcons.Svg(FormatIcon(code), "sm")@(!create && code == "docx" ? L["Lesson.Draft.PlainWord"].Value : FormatLabel(code))</a>
+                }
+            </div>
+            @if (!create && !template.IsReady)
+            {
+                <div class="o-alert warning" role="status">@OrbitIcons.Svg("info", "sm")<span>@L[template.State == PreparationTemplateState.Invalid ? "Lesson.Template.Invalid" : "Lesson.Template.Missing"]</span></div>
+            }
+            <p class="o-hint">@L["Lesson.Draft.Hint"]</p>
+            <div class="o-row wrap tl-actions">
+                <form method="post" action="/teacher/ai-studio/@id/duplicate">@Html.AntiForgeryToken()<button type="submit" class="o-btn ghost">@L["Duplicate"]</button></form>
+                @if (create && template.IsReady)
+                {
+                    <form method="post" action="/teacher/ai-studio/@id/prepare" data-ai-form>@Html.AntiForgeryToken()<button type="submit" class="o-btn soft">@OrbitIcons.Svg("clipboard", "sm")@L["Prepare"]</button></form>
+                }
+                @if (!create)
+                {
+                    <form method="post" action="/teacher/ai-studio/@id/planner">@Html.AntiForgeryToken()<button type="submit" class="o-btn ghost">@L["Lesson.Draft.Planner"]</button></form>
+                }
+                <a class="o-btn ghost" href="/teacher/lessons">@L["Lesson.Draft.NewLesson"]</a>
+            </div>
+        </section>
+
+        <form method="post" action="/teacher/ai-studio/@id/save" class="tai-edit-form tl-form">
             @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
-            <div class="tai-sections" data-sections>
-            @for (var i = 0; i < Model.Sections.Count; i++) {
-                var part = Model.Sections[i];
-                <section class="tai-card tai-section" data-section>
-                    <div class="tai-section-top"><span class="tai-number">@(i + 1).</span>
-                        <div class="tai-reorder"><button type="button" data-move="up" aria-label="Move up">↑</button><button type="button" data-move="down" aria-label="Move down">↓</button></div></div>
+            <div class="tl-sections" data-sections>
+            @for (var i = 0; i < lesson.Sections.Count; i++)
+            {
+                var part = lesson.Sections[i];
+                <section class="o-card tl-card tl-section" data-section>
+                    <div class="o-row between">
+                        <span class="o-badge brand"><span class="tai-number">@(i + 1).</span></span>
+                        <div class="o-row">
+                            <button type="button" class="o-iconbtn tl-move-up" data-move="up" aria-label="@L["Lesson.Move.Up"]">@OrbitIcons.Svg("down", "sm")</button>
+                            <button type="button" class="o-iconbtn" data-move="down" aria-label="@L["Lesson.Move.Down"]">@OrbitIcons.Svg("down", "sm")</button>
+                        </div>
+                    </div>
                     <input type="hidden" name="sections[@i].Key" value="@part.Key" data-field="Key" />
-                    <label for="tai-title-@i">@L["SectionHeading"]</label><input id="tai-title-@i" name="sections[@i].Heading" value="@part.Heading" maxlength="100" data-field="Heading" required />
-                    <label for="tai-body-@i">@L["SectionContent"]</label><textarea id="tai-body-@i" name="sections[@i].Body" maxlength="4000" rows="7" data-field="Body" dir="auto" required>@part.Body</textarea>
-                    <button type="submit" class="tai-button secondary small" form="tai-regen-@i">@L["Regenerate"]</button>
+                    <div class="o-field"><label class="o-label" for="tai-title-@i">@L["SectionHeading"]</label><input id="tai-title-@i" class="o-input" name="sections[@i].Heading" value="@part.Heading" maxlength="100" data-field="Heading" required /></div>
+                    <div class="o-field"><label class="o-label" for="tai-body-@i">@L["SectionContent"]</label><textarea id="tai-body-@i" class="o-textarea" name="sections[@i].Body" maxlength="4000" rows="7" data-field="Body" dir="auto" required>@part.Body</textarea></div>
+                    <div><button type="submit" class="o-btn secondary sm" form="tai-regen-@i">@OrbitIcons.Svg("refresh", "sm")@L["Regenerate"]</button></div>
                 </section>
             }
-            </div><button class="tai-button ai" type="submit">@L["Save"]</button>
+            </div>
+            <div class="tl-submit"><button class="o-btn lg" type="submit">@L["Save"]</button></div>
         </form>
-        @for (var i = 0; i < Model.Sections.Count; i++) {
+        @for (var i = 0; i < lesson.Sections.Count; i++)
+        {
             <form id="tai-regen-@i" method="post" action="/teacher/ai-studio/@id/regenerate" data-ai-form>
-                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="key" value="@Model.Sections[i].Key" />
+                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="key" value="@lesson.Sections[i].Key" />
             </form>
         }
-        <section class="tai-card tai-sources"><h2>@L["Sources"]</h2><ol>@foreach (var source in Model.Sources) {
+        <section class="o-card tl-card"><h2 class="tl-card-title">@OrbitIcons.Svg("book", "sm")@L["Sources"]</h2><ol class="tl-sources">@foreach (var source in lesson.Sources)
+        {
             <li><bdi>@source.Title</bdi> · v@(source.Version) · pp. @source.PageStart–@source.PageEnd</li>
         }</ol></section>
     }

@@ -9,6 +9,19 @@ namespace Orbit.Web.Ai.TeacherStudio;
 /// <summary>Builds Office files from the final saved draft. No uploaded or private source file is embedded.</summary>
 public sealed class TeacherStudioExport
 {
+    /// <summary>
+    /// The line under the title. A lesson the teacher typed (not an official curriculum lesson) says so in the file too, so a printed or
+    /// shared copy never looks like official curriculum content.
+    /// </summary>
+    public static string LessonLine(Orbit.Web.Data.TeacherAiDraft draft)
+    {
+        var line = $"{draft.GradeCode} · {draft.SubjectCode} · {draft.DurationMinutes} min";
+        if (draft.LessonSource != "Custom") return line;
+        var note = draft.Language == "ar" ? "درس مخصص أدخله المعلم، وليس درساً رسمياً من المنهاج" : "Custom lesson entered by the teacher, not an official curriculum lesson";
+        var unit = string.IsNullOrWhiteSpace(draft.UnitTitle) ? "" : $" · {draft.UnitTitle}";
+        return $"{line}{unit} · {note}";
+    }
+
     public byte[] Word(TeacherStudioPage page)
     {
         using var stream = new MemoryStream();
@@ -17,7 +30,7 @@ public sealed class TeacherStudioExport
             var main = document.AddMainDocumentPart();
             var body = new W.Body();
             body.Append(WordParagraph(page.Draft.Topic, true, page.Draft.Language));
-            body.Append(WordParagraph($"{page.Draft.GradeCode} · {page.Draft.SubjectCode} · {page.Draft.DurationMinutes} min", false, page.Draft.Language));
+            body.Append(WordParagraph(LessonLine(page.Draft), false, page.Draft.Language));
             foreach (var section in page.Sections)
             {
                 body.Append(WordParagraph(section.Heading, true, page.Draft.Language));
@@ -56,8 +69,7 @@ public sealed class TeacherStudioExport
             var theme = master.AddNewPart<ThemePart>();
             theme.Theme = MakeTheme();
             var ids = new P.SlideIdList();
-            var slides = new List<(string Heading, string Body)> { (page.Draft.Topic,
-                $"{page.Draft.GradeCode} · {page.Draft.SubjectCode} · {page.Draft.DurationMinutes} min") };
+            var slides = new List<(string Heading, string Body)> { (page.Draft.Topic, LessonLine(page.Draft)) };
             slides.Add((page.Draft.Language == "ar" ? "مخطط الدرس" : "Lesson outline", ""));
             foreach (var section in page.Sections)
             {

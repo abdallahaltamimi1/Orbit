@@ -20,6 +20,7 @@ try
     await ChatChecks.RunAsync(world);
     await StudentAiLearningChecks.RunAsync(world);
     await TeacherStudioChecks.RunAsync(world);
+    await CurriculumExtractionChecks.RunAsync(world);
     await AdminSecurityChecks.RunAsync();
 }
 catch (Exception ex)
@@ -51,9 +52,9 @@ static async Task SchemaChecksAsync(TestWorld world)
             $"the whole chain applied ({applied.Count} migrations) with nothing pending, and the textbook metadata migration is part of it");
         var tables = await db.Database.SqlQueryRaw<string>(
             "SELECT TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'ai' ORDER BY TABLE_NAME").ToListAsync();
-        Verify.That(tables.SequenceEqual(["AdminAudit", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
+        Verify.That(tables.SequenceEqual(["AdminAudit", "CurriculumExtractions", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
                 "KnowledgeSources", "LearningSessions", "OriginalDocuments", "QuotaRules", "SourceVersions", "StoreRevision", "TeacherStudioDrafts", "UsageLog"]),
-            "the 'ai' schema contains exactly the thirteen AI tables");
+            "the 'ai' schema contains exactly the fourteen AI tables");
         Verify.That(await db.Database.SqlQueryRaw<int>("SELECT CAST(Revision AS int) AS [Value] FROM ai.StoreRevision").SingleAsync() == 0,
             "the revision row is seeded by the migration");
         Verify.That(await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM ai.FeatureSwitches WHERE IsEnabled = 0").SingleAsync() == 4,

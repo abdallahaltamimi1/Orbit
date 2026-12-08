@@ -6,6 +6,20 @@ using Orbit.Ai.Text;
 
 namespace Orbit.Ai.Retrieval;
 
+/// <summary>
+/// "Prefer lesson content": used when a lesson is generated. Contents pages and other front matter are ranked down so a lesson title that
+/// is printed in the table of contents does not bring the contents page back instead of the lesson. When the lesson's printed page range
+/// is known (<see cref="SourceId"/>, <see cref="From"/>, <see cref="To"/>), chunks of that source that overlap the range are ranked up.
+/// The range is only a preference: without it, or when no chunk is in range, ranking falls back to meaning and wording alone.
+/// <see cref="MinCoverage"/> is for a lesson whose title the teacher typed: the retrieved text must contain at least that share of the title's
+/// distinctive words, so a title no book covers is refused instead of being answered from whatever the nearest pages are about.
+/// Authorization is never affected: the store has already removed every chunk the reader may not see.
+/// </summary>
+public sealed record PageHint(string? SourceId = null, int From = 0, int To = 0, double? MinCoverage = null)
+{
+    public bool HasRange => SourceId is not null && From >= 1 && To >= From;
+}
+
 public sealed record RetrievalResult(IReadOnlyList<RetrievedChunk> Chunks, bool Sufficient, double TermCoverage, string Mode, IReadOnlyList<string> QueryTerms);
 
 /// <summary>
@@ -22,7 +36,11 @@ public sealed class HybridRetriever
     public HybridRetriever(IKnowledgeStore store, IOptions<AiOptions> options, IEmbeddingProvider? embeddings = null)
     { _store = store; _embeddings = embeddings; _opt = options.Value; }
 
-    public async Task<RetrievalResult> RetrieveAsync(string query, RetrievalFilter filter, int? topK = null, CancellationToken ct = default)
+    // How a hint changes a chunk's score (the fused score is between 0 and 1).
+    private const double ContentsPenalty = 0.05, InRangeBonus = 0.35;
+    private static readonly System.Text.RegularExpressions.Regex LeaderDots = new(@"\.{6,}", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    public async Task<RetrievalResult> RetrieveAsync(string query, RetrievalFilter filter, int? topK = null, CancellationToken ct = default, PageHint? hint = null)
     {
         var k = topK ?? _opt.Rag.TopK;
         var readable = await _store.GetReadableChunksAsync(filter, includeEmbeddings: true, ct);
@@ -64,7 +82,7 @@ public sealed class HybridRetriever
         }
 
         var ranked = Enumerable.Range(0, n)
-            .Select(i => (i, score: mode == "hybrid" ? 0.45 * lex[i] + 0.55 * vec[i] : lex[i]))
+            .Select(i => (i, score: Adjust(mode == "hybrid" ? 0.45 * lex[i] + 0.55 * vec[i] : lex[i], readable[i], hint)))
             .OrderByDescending(x => x.score).Take(Math.Max(k, 1)).ToList();
         var top = ranked.Select(x => new RetrievedChunk(readable[x.i].Chunk, readable[x.i].Source, x.score, lex[x.i], vec[x.i])).ToList();
 
@@ -76,7 +94,20 @@ public sealed class HybridRetriever
         var lexicalPass = top.Count > 0 && top.Max(x => x.LexicalScore) >= _opt.Rag.MinRelevance && coverage >= _opt.Rag.MinTermCoverage;
         // With embeddings, semantic similarity is the primary signal (it survives paraphrase and language switches); lexical overlap remains a second route.
         var sufficient = mode == "hybrid" ? bestVec >= VectorThreshold() || lexicalPass : lexicalPass;
+        if (hint?.MinCoverage is { } needed && coverage < needed) sufficient = false;
         return new RetrievalResult(top, sufficient, coverage, mode, terms);
+    }
+
+    /// <summary>
+    /// Applies a <see cref="PageHint"/> to one chunk's score: a contents page (lines of dots between titles and page numbers) is ranked far
+    /// down, and a chunk that overlaps the lesson's page range is ranked up. No hint means no change.
+    /// </summary>
+    private static double Adjust(double score, (Chunk Chunk, KnowledgeSource Source) item, PageHint? hint)
+    {
+        if (hint is null) return score;
+        if (LeaderDots.IsMatch(item.Chunk.Text)) return score * ContentsPenalty;
+        var inRange = hint.HasRange && item.Source.Id == hint.SourceId && item.Chunk.PageEnd >= hint.From && item.Chunk.PageStart <= hint.To;
+        return inRange ? score + InRangeBonus : score;
     }
 
     /// <summary>Distinct languages of the sources this principal can read (used to decide whether a question needs translating for retrieval).</summary>

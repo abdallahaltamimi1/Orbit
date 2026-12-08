@@ -22,6 +22,40 @@ public sealed class AiCurriculumNode
     public bool IsActive { get; set; } = true;
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
+    /// <summary>The reviewed extraction that created this Unit or Lesson. Null for nodes an admin typed in by hand.</summary>
+    public Guid? ExtractionId { get; set; }
+    /// <summary>Printed page numbers of the textbook where this Unit or Lesson starts and ends (from its table of contents), when known.</summary>
+    public int? SourcePageStart { get; set; }
+    public int? SourcePageEnd { get; set; }
+}
+
+/// <summary>
+/// One run of "read the textbook's table of contents and propose its units and lessons". It stays a Draft (the proposal lives in
+/// <see cref="DraftJson"/> and the real curriculum tree is NOT touched) until an admin reviews and publishes it. Publishing only
+/// ADDS missing Unit and Lesson nodes, so approved curriculum is never overwritten. A published or discarded run is kept as history.
+/// </summary>
+public sealed class AiCurriculumExtraction
+{
+    public Guid Id { get; set; }
+    public string SourceId { get; set; } = "";
+    public int SourceVersion { get; set; }
+    /// <summary>The Subject node the proposed units would be added under.</summary>
+    public Guid SubjectNodeId { get; set; }
+    /// <summary>Draft, Published or Discarded.</summary>
+    public string Status { get; set; } = "Draft";
+    /// <summary>Model (the AI read the table of contents) or Parser (the AI was unavailable, so a fixed pattern read it).</summary>
+    public string Method { get; set; } = "Model";
+    public string? ModelName { get; set; }
+    /// <summary>The proposed hierarchy as JSON (units, lessons, titles, pages, order). Bounded by a database rule.</summary>
+    public string DraftJson { get; set; } = "{}";
+    /// <summary>Short, safe notes for the reviewer (for example how many entries were left out because they were not in the book).</summary>
+    public string? Warnings { get; set; }
+    public Guid CreatedByUserId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+    public Guid? PublishedByUserId { get; set; }
+    public DateTimeOffset? PublishedAt { get; set; }
+    public byte[] Version { get; set; } = [];
 }
 
 /// <summary>One file upload waiting to be (or already) turned into a source version. Gives the admin a status and an error message.</summary>
@@ -112,6 +146,7 @@ internal static class AiAdminConfiguration
                 table.HasCheckConstraint("CK_CurriculumNodes_Parent", "([Kind] = 'Country' AND [ParentId] IS NULL) OR ([Kind] <> 'Country' AND [ParentId] IS NOT NULL)");
                 table.HasCheckConstraint("CK_CurriculumNodes_Code_Nonblank", "LEN(LTRIM(RTRIM([Code]))) > 0");
                 table.HasCheckConstraint("CK_CurriculumNodes_Names_Nonblank", "LEN(LTRIM(RTRIM([NameAr]))) > 0 AND LEN(LTRIM(RTRIM([NameEn]))) > 0");
+                table.HasCheckConstraint("CK_CurriculumNodes_SourcePages", "[SourcePageStart] IS NULL OR ([SourcePageStart] >= 1 AND ([SourcePageEnd] IS NULL OR [SourcePageEnd] >= [SourcePageStart]))");
             });
             row.HasKey(x => x.Id);
             row.Property(x => x.Id).HasDefaultValueSql("NEWSEQUENTIALID()");
@@ -124,6 +159,36 @@ internal static class AiAdminConfiguration
             row.Property(x => x.CreatedAt).HasColumnType("datetimeoffset(3)");
             row.Property(x => x.UpdatedAt).HasColumnType("datetimeoffset(3)");
             row.HasOne<AiCurriculumNode>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.NoAction);
+            row.HasIndex(x => x.ExtractionId);
+            row.HasOne<AiCurriculumExtraction>().WithMany().HasForeignKey(x => x.ExtractionId).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        builder.Entity<AiCurriculumExtraction>(row =>
+        {
+            row.ToTable("CurriculumExtractions", Schema, table =>
+            {
+                table.HasCheckConstraint("CK_CurriculumExtractions_Status", "[Status] IN ('Draft', 'Published', 'Discarded')");
+                table.HasCheckConstraint("CK_CurriculumExtractions_Method", "[Method] IN ('Model', 'Parser')");
+                table.HasCheckConstraint("CK_CurriculumExtractions_JsonSize", "DATALENGTH([DraftJson]) <= 262144");
+            });
+            row.HasKey(x => x.Id);
+            // At most ONE open draft per book version, so repeating the extraction replaces the draft instead of piling up copies.
+            row.HasIndex(x => new { x.SourceId, x.SourceVersion }).IsUnique().HasFilter("[Status] = 'Draft'");
+            row.HasIndex(x => new { x.SubjectNodeId, x.Status });
+            row.Property(x => x.SourceId).HasMaxLength(64).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.Status).HasMaxLength(10).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.Method).HasMaxLength(8).IsUnicode(false).UseCollation(CodeCollation);
+            row.Property(x => x.ModelName).HasMaxLength(80);
+            row.Property(x => x.DraftJson).HasColumnType("nvarchar(max)");
+            row.Property(x => x.Warnings).HasMaxLength(1000);
+            row.Property(x => x.CreatedAt).HasColumnType("datetimeoffset(3)");
+            row.Property(x => x.UpdatedAt).HasColumnType("datetimeoffset(3)");
+            row.Property(x => x.PublishedAt).HasColumnType("datetimeoffset(3)");
+            row.Property(x => x.Version).IsRowVersion();
+            row.HasOne<AiKnowledgeSource>().WithMany().HasForeignKey(x => x.SourceId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<AiCurriculumNode>().WithMany().HasForeignKey(x => x.SubjectNodeId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.PublishedByUserId).OnDelete(DeleteBehavior.NoAction);
         });
 
         builder.Entity<AiIngestionJob>(row =>

@@ -64,4 +64,114 @@
   <data name="Status.SubscriptionClosed"><value>Saving to Lesson Planner requires planning access in your subscription.</value></data>
   <data name="Status.Busy"><value>The draft changed. Reload this page.</value></data>
   <data name="Status.InvalidOrBusy"><value>Check the sections or reload the draft.</value></data>
+  <data name="Lesson.Hub.Title" xml:space="preserve"><value>Create Lesson</value></data>
+  <data name="Lesson.Hub.Lead" xml:space="preserve"><value>Choose what you want to create</value></data>
+  <data name="Lesson.Hub.Saved" xml:space="preserve"><value>My saved lessons and drafts</value></data>
+  <data name="Lesson.Hub.CreateTitle" xml:space="preserve"><value>Create Lesson Content</value></data>
+  <data name="Lesson.Hub.CreateText" xml:space="preserve"><value>Create the teaching content for the lesson.</value></data>
+  <data name="Lesson.Hub.PrepareTitle" xml:space="preserve"><value>Prepare Lesson</value></data>
+  <data name="Lesson.Hub.PrepareText" xml:space="preserve"><value>Prepare the lesson plan for the teacher.</value></data>
+  <data name="Lesson.Create.Title" xml:space="preserve"><value>Create Lesson Content</value></data>
+  <data name="Lesson.Create.Lead" xml:space="preserve"><value>Create the lesson content with AI, from your approved curriculum.</value></data>
+  <data name="Lesson.Create.Submit" xml:space="preserve"><value>Generate Lesson with AI</value></data>
+  <data name="Lesson.Prepare.Title" xml:space="preserve"><value>Prepare Lesson</value></data>
+  <data name="Lesson.Prepare.Lead" xml:space="preserve"><value>Fill the approved preparation template automatically.</value></data>
+  <data name="Lesson.Prepare.Submit" xml:space="preserve"><value>Generate Lesson Preparation</value></data>
+  <data name="Lesson.Back" xml:space="preserve"><value>Create Lesson</value></data>
+  <data name="Lesson.Field.Assignment" xml:space="preserve"><value>Teaching assignment</value></data>
+  <data name="Lesson.Field.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Lesson.Field.Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Lesson.Field.Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Lesson.Field.Lesson" xml:space="preserve"><value>Lesson</value></data>
+  <data name="Lesson.Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="Lesson.ChooseAssignment" xml:space="preserve"><value>Choose your class (optional)</value></data>
+  <data name="Lesson.Need.Grade" xml:space="preserve"><value>Choose the subject first</value></data>
+  <data name="Lesson.Need.Unit" xml:space="preserve"><value>Choose the grade first</value></data>
+  <data name="Lesson.Need.Lesson" xml:space="preserve"><value>Choose the unit first</value></data>
+  <data name="Lesson.Combo.Empty" xml:space="preserve"><value>No matching results</value></data>
+  <data name="Lesson.Combo.Hint" xml:space="preserve"><value>Type to search</value></data>
+  <data name="Lesson.Assignment.NoMatch" xml:space="preserve"><value>No curriculum matches this assignment. Choose the subject and grade yourself.</value></data>
+  <data name="Lesson.Field.Duration" xml:space="preserve"><value>Lesson duration</value></data>
+  <data name="Lesson.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Lesson.Duration.Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="Lesson.Duration.CustomLabel" xml:space="preserve"><value>Minutes (10 to 240)</value></data>
+  <data name="Lesson.Field.Format" xml:space="preserve"><value>Output format</value></data>
+  <data name="Lesson.Format.Pptx" xml:space="preserve"><value>PowerPoint presentation</value></data>
+  <data name="Lesson.Format.Docx" xml:space="preserve"><value>Word document</value></data>
+  <data name="Lesson.Format.Pdf" xml:space="preserve"><value>PDF file</value></data>
+  <data name="Lesson.Format.PdfHint" xml:space="preserve"><value>Saved as PDF from the print window.</value></data>
+  <data name="Lesson.Field.Strategy" xml:space="preserve"><value>Teaching strategy</value></data>
+  <data name="Lesson.Strategy.Recommend" xml:space="preserve"><value>Let ORBIT AI choose the right strategy</value></data>
+  <data name="Lesson.Strategy.Manual" xml:space="preserve"><value>I will choose the strategy</value></data>
+  <data name="Lesson.Strategy.coop" xml:space="preserve"><value>Cooperative Learning</value></data>
+  <data name="Lesson.Strategy.brain" xml:space="preserve"><value>Brainstorming</value></data>
+  <data name="Lesson.Strategy.inq" xml:space="preserve"><value>Inquiry-Based Learning</value></data>
+  <data name="Lesson.Strategy.pbl" xml:space="preserve"><value>Problem-Based Learning</value></data>
+  <data name="Lesson.Strategy.disc" xml:space="preserve"><value>Discovery Learning</value></data>
+  <data name="Lesson.Strategy.direct" xml:space="preserve"><value>Direct Instruction</value></data>
+  <data name="Lesson.Strategy.Custom" xml:space="preserve"><value>Another strategy (optional)</value></data>
+  <data name="Lesson.Error.Strategy" xml:space="preserve"><value>Choose at least one strategy, or let ORBIT AI choose.</value></data>
+  <data name="Lesson.Field.Components" xml:space="preserve"><value>Lesson components</value></data>
+  <data name="Lesson.Component.concepts" xml:space="preserve"><value>Concept explanations</value></data>
+  <data name="Lesson.Component.visuals" xml:space="preserve"><value>Images and illustrations</value></data>
+  <data name="Lesson.Component.visuals.Hint" xml:space="preserve"><value>Suggestions for what to draw or show. No images are inserted.</value></data>
+  <data name="Lesson.Component.examples" xml:space="preserve"><value>Solved examples</value></data>
+  <data name="Lesson.Component.activities" xml:space="preserve"><value>Interactive activities</value></data>
+  <data name="Lesson.Component.experiments" xml:space="preserve"><value>Scientific experiments</value></data>
+  <data name="Lesson.Component.experiments.Hint" xml:space="preserve"><value>Only added when the curriculum describes one.</value></data>
+  <data name="Lesson.Component.videos" xml:space="preserve"><value>Educational videos</value></data>
+  <data name="Lesson.Component.videos.Hint" xml:space="preserve"><value>Search ideas only, no links.</value></data>
+  <data name="Lesson.Component.assessment" xml:space="preserve"><value>Assessment questions</value></data>
+  <data name="Lesson.Component.homework" xml:space="preserve"><value>Homework</value></data>
+  <data name="Lesson.Field.Language" xml:space="preserve"><value>Content language</value></data>
+  <data name="Lesson.Language.ar" xml:space="preserve"><value>Arabic</value></data>
+  <data name="Lesson.Language.en" xml:space="preserve"><value>English</value></data>
+  <data name="Lesson.Field.Instructions" xml:space="preserve"><value>Additional instructions (optional)</value></data>
+  <data name="Lesson.Instructions.Create" xml:space="preserve"><value>For example: focus on practical applications, or add everyday examples.</value></data>
+  <data name="Lesson.Instructions.Prepare" xml:space="preserve"><value>Any notes or special requirements for the preparation.</value></data>
+  <data name="Lesson.Loading" xml:space="preserve"><value>ORBIT AI is preparing your lesson. This can take a minute.</value></data>
+  <data name="Lesson.NoCurriculum" xml:space="preserve"><value>No approved curriculum is available for your subjects yet. Ask your ORBIT administrator to add the lessons and approve their sources, or write your plan yourself in the Lesson Planner.</value></data>
+  <data name="Lesson.OpenPlanner" xml:space="preserve"><value>Open Lesson Planner</value></data>
+  <data name="Lesson.NeedScript" xml:space="preserve"><value>This page needs JavaScript to choose a lesson.</value></data>
+  <data name="Lesson.Template.Title" xml:space="preserve"><value>Approved preparation template</value></data>
+  <data name="Lesson.Template.Type" xml:space="preserve"><value>Official Word template</value></data>
+  <data name="Lesson.Template.DefaultName" xml:space="preserve"><value>Official preparation template</value></data>
+  <data name="Lesson.Template.Ready" xml:space="preserve"><value>Available</value></data>
+  <data name="Lesson.Template.NotReady" xml:space="preserve"><value>Not available yet</value></data>
+  <data name="Lesson.Template.Missing" xml:space="preserve"><value>The official preparation template has not been added yet, so a preparation cannot be generated now. It will work as soon as the template is added.</value></data>
+  <data name="Lesson.Template.Invalid" xml:space="preserve"><value>The template exists but is incomplete or invalid. Contact your ORBIT administrator.</value></data>
+  <data name="Status.TemplateMissing" xml:space="preserve"><value>The official preparation template is not ready yet, so a preparation cannot be generated now.</value></data>
+  <data name="Lesson.Draft.Back" xml:space="preserve"><value>Back to Create Lesson</value></data>
+  <data name="Lesson.Draft.Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Lesson.Draft.Template" xml:space="preserve"><value>Download preparation (Word template)</value></data>
+  <data name="Lesson.Draft.PlainWord" xml:space="preserve"><value>Plain Word (without the template)</value></data>
+  <data name="Lesson.Draft.MoreFormats" xml:space="preserve"><value>Other formats</value></data>
+  <data name="Lesson.Draft.Hint" xml:space="preserve"><value>Downloads use the last saved version, so save your edits first.</value></data>
+  <data name="Lesson.Draft.SaveFirstDownload" xml:space="preserve"><value>Save your edits before downloading.</value></data>
+  <data name="Lesson.Draft.NewLesson" xml:space="preserve"><value>Create another lesson</value></data>
+  <data name="Lesson.Draft.Planner" xml:space="preserve"><value>Save to Lesson Planner</value></data>
+  <data name="Lesson.Draft.Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="Lesson.Draft.Summary" xml:space="preserve"><value>{0} · {1} · {2} min</value></data>
+  <data name="Lesson.Move.Up" xml:space="preserve"><value>Move up</value></data>
+  <data name="Lesson.Move.Down" xml:space="preserve"><value>Move down</value></data>
+  <data name="Lesson.Option.CustomUnit" xml:space="preserve"><value>Another unit (type it)</value></data>
+  <data name="Lesson.Option.CustomLesson" xml:space="preserve"><value>Another lesson (type it)</value></data>
+  <data name="Lesson.Custom.NotePick" xml:space="preserve"><value>Not in the official list? Type the lesson title. ORBIT will search the approved textbooks for it, and the result is not an official curriculum lesson. The official curriculum is not changed.</value></data>
+  <data name="Lesson.Custom.NoteEmpty" xml:space="preserve"><value>No official units and lessons are published for this grade yet. Type the unit (optional) and the lesson. ORBIT will search the approved textbooks for your title, and the result is not an official curriculum lesson.</value></data>
+  <data name="Lesson.Field.CustomUnit" xml:space="preserve"><value>Unit title (optional)</value></data>
+  <data name="Lesson.Field.CustomLesson" xml:space="preserve"><value>Lesson title</value></data>
+  <data name="Lesson.Semester.First" xml:space="preserve"><value>First semester</value></data>
+  <data name="Lesson.Semester.Second" xml:space="preserve"><value>Second semester</value></data>
+  <data name="Lesson.Semester.FullYear" xml:space="preserve"><value>Full year</value></data>
+  <data name="Lesson.Assignment.SubjectOnly" xml:space="preserve"><value>Your subject is in the curriculum, but there is no approved book for this grade yet. Choose the grade yourself.</value></data>
+  <data name="Lesson.NoOfficialLessons" xml:space="preserve"><value>Approved books exist, but their units and lessons are not published yet. You can type the unit and lesson yourself.</value></data>
+  <data name="Lesson.Draft.Official" xml:space="preserve"><value>Official curriculum lesson</value></data>
+  <data name="Lesson.Draft.Custom" xml:space="preserve"><value>Custom lesson</value></data>
+  <data name="Lesson.Draft.CustomNote" xml:space="preserve"><value>This lesson was typed by the teacher and is not an official curriculum lesson. The content was written only from approved textbook passages that matched the title and does not claim official curriculum alignment.</value></data>
+  <data name="Lesson.Draft.ReviewNote" xml:space="preserve"><value>This lesson was written by AI from approved textbook passages. It is a draft: read it, correct it and add your own judgment before you use or share it.</value></data>
+  <data name="Lesson.Submit.ReviewNote" xml:space="preserve"><value>ORBIT AI writes a draft from approved textbook passages. You review and edit it before using it.</value></data>
+  <data name="Field.Grade" xml:space="preserve"><value>Choose the grade from the list.</value></data>
+  <data name="Field.Unit" xml:space="preserve"><value>Choose a unit from the list.</value></data>
+  <data name="Field.CustomLesson" xml:space="preserve"><value>Type a lesson title of 2 to 160 characters.</value></data>
+  <data name="Status.CustomNoSources" xml:space="preserve"><value>No approved textbook covers this title, so ORBIT did not write an unsupported lesson. Choose the closest official lesson or change the title.</value></data>
 </root>

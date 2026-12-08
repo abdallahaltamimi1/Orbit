@@ -5,6 +5,7 @@ using Orbit.Ai.Abstractions;
 using Orbit.Ai.Contracts;
 using Orbit.Ai.Knowledge;
 using Orbit.Ai.Rag;
+using Orbit.Ai.Retrieval;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai.Admin;
 using Orbit.Web.Data;
@@ -47,22 +48,45 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             input.Language is not ("ar" or "en") || input.Workflow is not ("Create" or "Prepare") ||
             input.Format is not ("docx" or "pptx" or "pdf") || input.DurationMinutes is < 10 or > 240 ||
             input.Topic.Trim().Length is < 2 or > 200 ||
-            input.Strategy is not ("direct" or "cooperative" or "inquiry" or "problems" or "flipped" or "recommend"))
+            !TeacherLessonOptions.IsValidStrategy(input.Strategy) || !TeacherLessonOptions.ComponentsAreValid(input.Components))
             return new("Invalid");
+        // An official lesson is a curriculum Lesson node. A custom lesson (typed by the teacher) points at the Subject node instead:
+        // that still fixes the edition, grade and subject, and nothing is ever written to the curriculum tree from teacher input.
+        var custom = input.LessonSource == "Custom";
         var node = await db.Set<AiCurriculumNode>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == input.NodeId, ct);
-        if (node is null || node.Kind != "Lesson") return new("InvalidCurriculum");
+        if (node is null || node.Kind != (custom ? "Subject" : "Lesson")) return new("InvalidCurriculum");
         var identity = await curriculum.ResolveIdentityAsync(input.NodeId, ct);
         if (identity is null) return new("InvalidCurriculum");
+        var unitTitle = custom ? CleanUnitTitle(input.UnitTitle) : null;
         if (await db.Set<TeacherAiDraft>().CountAsync(x => x.TeacherUserId == owner, ct) >= 100) return new("Limit");
-        var instruction = $"{input.Workflow.ToUpperInvariant()} lesson: {input.Topic.Trim()}. " +
-            $"Duration {input.DurationMinutes} minutes. Teaching strategy: {input.Strategy}. " +
-            "Use the selected curriculum lesson and only the cited, authorized sources. " +
-            "If the strategy is recommend, recommend a suitable teaching strategy and explain it in the strategy/activity section. " +
-            "Do not invent facts or citations. Include reasonable time allocation and differentiation.";
-        var (status, answer) = await AskAsync(who, identity.Value, input.Language, input.Topic.Trim(), instruction, ct);
-        if (answer is null) return new(status);
-        var sections = TeacherStudioParser.Parse(answer.Text, input.Workflow);
+        input.UnitTitle = unitTitle;   // cleaned once here, so the instruction and the stored draft always agree
+        var instruction = TeacherLessonOptions.BuildInstruction(input);
+        // The approved sources are searched with the lesson title (an official lesson name, or the title the teacher typed).
+        // The lesson's printed pages (when its textbook was extracted) make retrieval prefer the lesson's own text over the contents page.
+        var hint = await PageHintAsync(node, ct);
+        var maxTokens = input.Workflow == "Prepare" ? PrepareTokens : CreateTokens;
+        // A small model sometimes answers in a shape that cannot be read. One more attempt with a stricter reminder is allowed (it counts
+        // against the quota like any request). Every attempt must still pass the same validation; invalid content is never accepted.
+        string status = "Ok";
+        AiAnswer? answer = null;
+        IReadOnlyList<TeacherStudioSection> sections = [];
+        for (var attempt = 1; attempt <= MaxAttempts; attempt++)
+        {
+            var asked = attempt == 1 ? instruction : instruction + RetryReminder;
+            (status, answer) = await AskAsync(who, identity.Value, input.Language, input.Topic.Trim(), asked, hint, maxTokens, input.Workflow == "Prepare" ? PrepareMinGrounding : null, ct);
+            if (answer is null && status == GroundingLow && attempt < MaxAttempts) continue;
+            if (status == GroundingLow) status = "NoRelevantSources";
+            // Never claim curriculum alignment without support: a custom title the approved textbooks do not cover produces no lesson.
+            if (custom && answer is null && status is "NoRelevantSources" or "NoSources") status = "CustomNoSources";
+            if (answer is null) return new(status);   // quota, sources and provider problems are not retried
+            sections = TeacherStudioParser.Parse(answer.Text, input.Workflow);
+            if (TeacherStudioParser.Valid(sections, input.Workflow)) break;
+            log.LogWarning("Teacher lesson attempt {Attempt} could not be read (answer {Length} characters).", attempt, answer.Text.Length);
+        }
         if (!TeacherStudioParser.Valid(sections, input.Workflow)) return new("InvalidModelOutput");
+        if (answer is null) return new("InvalidModelOutput");
+        // The model always writes every section; the ones the teacher did not tick are left out of the saved lesson.
+        if (input.Workflow == "Create") sections = TeacherLessonOptions.KeepChosenSections(sections, input.Components);
         var stamps = answer.Citations.Where(x => x.Cited).Select(x =>
             new TeacherStudioSource(x.SourceId, x.Version, x.SourceTitle, x.PageStart, x.PageEnd)).Distinct().Take(20).ToList();
         if (stamps.Count == 0) return new("NoSources");
@@ -73,6 +97,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             CurriculumNodeId = input.NodeId, CurriculumEditionId = identity.Value.EditionId,
             GradeCode = identity.Value.GradeCode, SubjectCode = identity.Value.SubjectCode,
             Topic = input.Topic.Trim(), Workflow = input.Workflow, Language = input.Language,
+            LessonSource = custom ? "Custom" : "Official", UnitTitle = unitTitle,
             Strategy = input.Strategy, Format = input.Format, DurationMinutes = input.DurationMinutes,
             SectionsJson = JsonSerializer.Serialize(sections, Json), SourcesJson = JsonSerializer.Serialize(stamps, Json),
             CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow
@@ -113,6 +138,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             Id = Guid.NewGuid(), TeacherUserId = source.TeacherUserId, SchoolId = source.SchoolId,
             CurriculumNodeId = source.CurriculumNodeId, CurriculumEditionId = source.CurriculumEditionId,
             GradeCode = source.GradeCode, SubjectCode = source.SubjectCode, Topic = source.Topic,
+            LessonSource = source.LessonSource, UnitTitle = source.UnitTitle,
             Workflow = source.Workflow, Language = source.Language, Strategy = source.Strategy, Format = source.Format,
             DurationMinutes = source.DurationMinutes, SectionsJson = source.SectionsJson, SourcesJson = source.SourcesJson,
             CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow
@@ -130,6 +156,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         return await GenerateAsync(who, new TeacherStudioInput
         {
             NodeId = page.Draft.CurriculumNodeId, Topic = page.Draft.Topic,
+            LessonSource = page.Draft.LessonSource, UnitTitle = page.Draft.UnitTitle,
             DurationMinutes = page.Draft.DurationMinutes, Language = page.Draft.Language,
             Workflow = "Prepare", Strategy = page.Draft.Strategy, Format = "docx"
         }, ct);
@@ -179,10 +206,12 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         var section = page.Sections.SingleOrDefault(x => x.Key == key);
         if (section is null) return new("Invalid");
         var input = $"SECTION_ONLY for {page.Draft.Topic}: rewrite the {section.Heading} section only. " +
-            $"Teaching strategy: {page.Draft.Strategy}. Duration: {page.Draft.DurationMinutes} minutes. " +
+            $"Teaching strategy: {StrategyWording(page.Draft.Strategy)}. Duration: {page.Draft.DurationMinutes} minutes. " +
             "Keep it grounded in the selected curriculum sources.";
         var identity = (page.Draft.GradeCode, page.Draft.SubjectCode, page.Draft.CurriculumEditionId);
-        var (status, answer) = await AskAsync(who, identity, page.Draft.Language, page.Draft.Topic, input, ct);
+        var sectionNode = await db.Set<AiCurriculumNode>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == page.Draft.CurriculumNodeId, ct);
+        var (status, answer) = await AskAsync(who, identity, page.Draft.Language, page.Draft.Topic, input, await PageHintAsync(sectionNode, ct), SectionTokens, page.Draft.Workflow == "Prepare" ? PrepareMinGrounding : null, ct);
+        if (status == GroundingLow) status = "NoRelevantSources";
         if (answer is null) return new(status);
         var body = answer.Text.Trim();
         if (body.Length is < 10 or > 4000) return new("InvalidModelOutput");
@@ -198,14 +227,48 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         return new("Ok", id);
     }
 
+    /// <summary>A unit title typed by the teacher: one line, control characters removed, null when empty.</summary>
+    private static string? CleanUnitTitle(string? title)
+    {
+        var clean = TeacherLessonOptions.CleanTitle(title, TeacherLessonOptions.MaxUnitTitleLength);
+        return clean.Length == 0 ? null : clean;
+    }
+
+    // Output limits (tokens). A whole lesson needs far more than the chat default of 700; a single section needs less.
+    private const string GroundingLow = "GroundingLow";
+    private const double CustomTitleCoverage = 0.5;
+    // The engine's default is 0.35. A preparation is mostly teaching logistics (timing, activities, reflection), which a book does not contain
+    // word for word; measured with the real model, correct preparations scored about 0.23-0.31. Text that shares almost no wording with its sources is still discarded.
+    private const double PrepareMinGrounding = 0.2;
+    private const int CreateTokens = 2000, PrepareTokens = 2600, SectionTokens = 900, MaxAttempts = 2;
+    private const string RetryReminder = " IMPORTANT: your previous answer could not be read. Answer again with exactly the numbered section headings requested, " +
+        "as plain text, and keep every section shorter.";
+
+    /// <summary>
+    /// Which pages of which textbook to prefer for a lesson. An official lesson carries the printed pages its extraction read from the
+    /// textbook's contents (printed page numbers equal PDF page numbers in the stored chunks). Without pages, or for a custom lesson, the
+    /// hint only asks to rank contents pages down, so the search then relies on meaning and wording alone.
+    /// </summary>
+    private async Task<PageHint> PageHintAsync(AiCurriculumNode? node, CancellationToken ct)
+    {
+        // A typed (custom) title is not defined by the curriculum, so the books must really contain most of its words.
+        if (node is { Kind: "Subject" }) return new PageHint(MinCoverage: CustomTitleCoverage);
+        if (node is not { Kind: "Lesson", ExtractionId: { } extractionId, SourcePageStart: { } from }) return new PageHint();
+        var sourceId = await db.Set<AiCurriculumExtraction>().AsNoTracking().Where(x => x.Id == extractionId).Select(x => x.SourceId).SingleOrDefaultAsync(ct);
+        return sourceId is null ? new PageHint() : new PageHint(sourceId, from, node.SourcePageEnd ?? from);
+    }
+
+    private static string StrategyWording(string stored) =>
+        TeacherLessonOptions.StrategyNames(stored) is { Count: > 0 } names ? string.Join(", ", names) : "the most suitable strategy";
+
     private async Task<(string Status, AiAnswer? Answer)> AskAsync(AiPrincipal who,
         (string GradeCode, string SubjectCode, Guid EditionId) identity, string language,
-        string topic, string instruction, CancellationToken ct)
+        string topic, string instruction, PageHint hint, int maxTokens, double? minGrounding, CancellationToken ct)
     {
         if (!await quota.TryConsumeAsync(who, EducationalTask.TeacherLessonPlan, ct)) return ("QuotaClosed", null);
         var answer = await engine.AskAsync(new AiRequest(who, EducationalTask.TeacherLessonPlan, instruction,
             Subject: identity.SubjectCode, GradeLevel: identity.GradeCode, ResponseLanguage: language,
-            CurriculumEditionId: identity.EditionId.ToString(), RetrievalQuery: topic), ct);
+            CurriculumEditionId: identity.EditionId.ToString(), RetrievalQuery: topic, Pages: hint, MaxOutputTokens: maxTokens, MinGroundingScore: minGrounding), ct);
         try
         {
             await usage.RecordAsync(new AiUsageEntry(who.UserId, who.SchoolId, who.Role,
@@ -213,6 +276,10 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
                 answer.Citations.Count, DateTimeOffset.UtcNow), ct);
         }
         catch (Exception ex) { log.LogWarning(ex, "Teacher AI usage could not be recorded."); }
+        // The engine discards an answer whose sentences are mostly not found in the cited sources (a guard against invented content). That is
+        // different from "no sources found": a second attempt can write it closer to the sources, so it gets its own status for the retry.
+        if (answer.Status == AnswerStatus.NoRelevantSources && answer.Warnings.Any(warning => warning.Contains("discarded", StringComparison.OrdinalIgnoreCase)))
+            return (GroundingLow, null);
         if (answer.Status != AnswerStatus.Grounded) return (answer.Status.ToString(), null);
         if (!answer.Citations.Any(x => x.Cited)) return ("NoSources", null);
         return ("Ok", answer);

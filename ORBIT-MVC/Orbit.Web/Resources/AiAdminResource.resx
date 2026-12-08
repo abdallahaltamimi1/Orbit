@@ -328,4 +328,72 @@
   <data name="Textbook.PendingReview" xml:space="preserve"><value>النسخة بانتظار الاعتماد</value></data>
   <data name="Textbook.AutomaticCode" xml:space="preserve"><value>سيختار ORBIT رمزًا داخليًا فريدًا والترتيب التالي تلقائيًا.</value></data>
   <data name="Textbook.Subject" xml:space="preserve"><value>المادة</value></data>
+  <data name="Extract.Title" xml:space="preserve"><value>هيكل المنهاج (الوحدات والدروس)</value></data>
+  <data name="Extract.Lead" xml:space="preserve"><value>يقرأ ORBIT قائمة محتويات الكتاب المحفوظ ويقترح وحداته ودروسه كما هي مطبوعة. لن يُضاف شيء إلى المنهاج قبل أن تراجعه وتنشره.</value></data>
+  <data name="Extract.Run" xml:space="preserve"><value>استخراج الوحدات والدروس</value></data>
+  <data name="Extract.Again" xml:space="preserve"><value>إعادة الاستخراج</value></data>
+  <data name="Extract.AgainTitle" xml:space="preserve"><value>إعادة استخراج المسودة</value></data>
+  <data name="Extract.AgainText" xml:space="preserve"><value>ستُستبدل المسودة الحالية ومعها تعديلاتك غير المنشورة بمسودة جديدة. لا يتأثر المنهاج المنشور.</value></data>
+  <data name="Extract.ReviewDraft" xml:space="preserve"><value>مراجعة المسودة</value></data>
+  <data name="Extract.DraftReady" xml:space="preserve"><value>المسودة جاهزة للمراجعة.</value></data>
+  <data name="Extract.Processing" xml:space="preserve"><value>الكتاب ما زال قيد المعالجة. ستظهر المسودة هنا بعد اكتمالها.</value></data>
+  <data name="Extract.None" xml:space="preserve"><value>لم يُستخرج هيكل لهذا الكتاب بعد.</value></data>
+  <data name="Extract.Counts" xml:space="preserve"><value>{0} وحدات و{1} دروس</value></data>
+  <data name="Extract.Status.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Extract.Status.Published" xml:space="preserve"><value>منشور</value></data>
+  <data name="Extract.Status.Discarded" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="Extract.Method.Model" xml:space="preserve"><value>صنّفه نموذج الذكاء الاصطناعي من الأسطر المطبوعة</value></data>
+  <data name="Extract.Method.Parser" xml:space="preserve"><value>قُرئ بنمط ثابت (النموذج غير متاح)</value></data>
+  <data name="Extract.FromBook" xml:space="preserve"><value>استخراج الوحدات والدروس من «{0}»</value></data>
+  <data name="Extract.Pages" xml:space="preserve"><value>ص {0}–{1}</value></data>
+  <data name="Extract.ReviewTitle" xml:space="preserve"><value>مراجعة هيكل المنهاج</value></data>
+  <data name="Extract.ReviewLead" xml:space="preserve"><value>الوحدات والدروس كما وردت في قائمة محتويات الكتاب. عدّل العناوين أو أضف أو احذف أو أعد الترتيب، ثم انشر.</value></data>
+  <data name="Extract.OpenBook" xml:space="preserve"><value>صفحة الكتاب</value></data>
+  <data name="Extract.Summary" xml:space="preserve"><value>ملخص الاستخراج</value></data>
+  <data name="Extract.Book" xml:space="preserve"><value>الكتاب</value></data>
+  <data name="Extract.AddedUnder" xml:space="preserve"><value>يُضاف تحت</value></data>
+  <data name="Extract.ReadWith" xml:space="preserve"><value>طريقة القراءة</value></data>
+  <data name="Extract.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Extract.NewUnits" xml:space="preserve"><value>{0} وحدة جديدة</value></data>
+  <data name="Extract.NewLessons" xml:space="preserve"><value>{0} درس جديد</value></data>
+  <data name="Extract.AlreadyThere" xml:space="preserve"><value>{0} موجود في المنهاج</value></data>
+  <data name="Extract.ReviewNote" xml:space="preserve"><value>العناوين كما هي مطبوعة في الكتاب. الحقل بلغة الكتاب الأخرى نسخة منها حتى تضيف ترجمة. العناصر الموجودة أصلاً في المنهاج لا تتغير ولا تُكرَّر.</value></data>
+  <data name="Extract.PublishedNote" xml:space="preserve"><value>تم نشر هذه المسودة. لتعديل المنهاج استخدم صفحة هيكل المنهاج.</value></data>
+  <data name="Extract.Unit" xml:space="preserve"><value>وحدة</value></data>
+  <data name="Extract.Lesson" xml:space="preserve"><value>درس</value></data>
+  <data name="Extract.PageFrom" xml:space="preserve"><value>من صفحة</value></data>
+  <data name="Extract.PageTo" xml:space="preserve"><value>إلى صفحة</value></data>
+  <data name="Extract.AddLesson" xml:space="preserve"><value>إضافة درس</value></data>
+  <data name="Extract.AddUnit" xml:space="preserve"><value>إضافة وحدة</value></data>
+  <data name="Extract.Remove" xml:space="preserve"><value>حذف من المسودة</value></data>
+  <data name="Extract.MoveUp" xml:space="preserve"><value>نقل إلى الأعلى</value></data>
+  <data name="Extract.MoveDown" xml:space="preserve"><value>نقل إلى الأسفل</value></data>
+  <data name="Extract.Existing" xml:space="preserve"><value>موجود في المنهاج (لا يتغير)</value></data>
+  <data name="Extract.Lessons" xml:space="preserve"><value>الدروس</value></data>
+  <data name="Extract.NoLessons" xml:space="preserve"><value>لا دروس في هذه الوحدة.</value></data>
+  <data name="Extract.NeedTitle" xml:space="preserve"><value>اكتب عنواناً لكل وحدة ودرس، أو احذف الصف.</value></data>
+  <data name="Extract.NeedUnits" xml:space="preserve"><value>أضف وحدة واحدة على الأقل.</value></data>
+  <data name="Extract.SaveDraft" xml:space="preserve"><value>حفظ المسودة</value></data>
+  <data name="Extract.Saved" xml:space="preserve"><value>تم حفظ المسودة.</value></data>
+  <data name="Extract.Publish" xml:space="preserve"><value>اعتماد ونشر</value></data>
+  <data name="Extract.PublishTitle" xml:space="preserve"><value>نشر الوحدات والدروس</value></data>
+  <data name="Extract.PublishConfirm" xml:space="preserve"><value>ستُضاف الوحدات والدروس الجديدة فقط إلى المنهاج، وتصبح متاحة للمعلمين. لا يتغير أي عنصر موجود.</value></data>
+  <data name="Extract.Published" xml:space="preserve"><value>تم نشر الهيكل.</value></data>
+  <data name="Extract.Discard" xml:space="preserve"><value>تجاهل المسودة</value></data>
+  <data name="Extract.DiscardTitle" xml:space="preserve"><value>تجاهل المسودة؟</value></data>
+  <data name="Extract.DiscardText" xml:space="preserve"><value>ستُغلق هذه المسودة دون نشر. يمكنك إعادة الاستخراج لاحقاً. لا يتأثر المنهاج.</value></data>
+  <data name="Extract.Discarded" xml:space="preserve"><value>تم تجاهل المسودة.</value></data>
+  <data name="Extract.Warn.UsedParser" xml:space="preserve"><value>لم يكن النموذج متاحاً أو لم يعطِ نتيجة صالحة، لذلك قُرئت قائمة المحتويات بنمط ثابت.</value></data>
+  <data name="Extract.Warn.Truncated" xml:space="preserve"><value>قد تكون إجابة النموذج مقطوعة. تأكد من اكتمال القائمة.</value></data>
+  <data name="Error.Extraction.AiOff" xml:space="preserve"><value>ميزات الذكاء الاصطناعي متوقفة، لذلك لا يمكن استخراج الهيكل الآن.</value></data>
+  <data name="Error.Extraction.SourceKind" xml:space="preserve"><value>الاستخراج متاح للكتب الوطنية المرتبطة بشجرة المنهاج فقط.</value></data>
+  <data name="Error.Extraction.Subject" xml:space="preserve"><value>لا توجد مادة فعّالة في شجرة المنهاج لهذا الكتاب.</value></data>
+  <data name="Error.Extraction.NoVersion" xml:space="preserve"><value>لا توجد نسخة قابلة للقراءة لهذا الكتاب.</value></data>
+  <data name="Error.Extraction.NoToc" xml:space="preserve"><value>لم تُوجد قائمة محتويات واضحة في الكتاب، ولن يخترع ORBIT وحدات أو دروساً. أضفها يدوياً من صفحة هيكل المنهاج.</value></data>
+  <data name="Error.Extraction.Closed" xml:space="preserve"><value>هذه المسودة نُشرت أو أُغلقت ولا يمكن تعديلها.</value></data>
+  <data name="Error.Extraction.Stale" xml:space="preserve"><value>تغيّرت المسودة منذ فتحتها. أعد تحميل الصفحة وحاول مرة أخرى.</value></data>
+  <data name="Error.Extraction.Draft" xml:space="preserve"><value>محتوى المسودة غير صالح (عدد الوحدات أو الدروس أو الشكل).</value></data>
+  <data name="Error.Extraction.Pages" xml:space="preserve"><value>أرقام الصفحات غير صالحة. يجب أن تكون بين 1 و9999 وأن يكون الأخير بعد الأول.</value></data>
+  <data name="Error.Extraction.Duplicate" xml:space="preserve"><value>يوجد عنوانان متشابهان تحت العنصر نفسه. غيّر أحدهما أو احذفه.</value></data>
+  <data name="Extract.Warn.ModelDisagreed" xml:space="preserve"><value>اختلف النموذج مع الكلمات المطبوعة في {0} أسطر (مثل «الوحدة» أو «الدرس»)، واعتُمدت الكلمات المطبوعة. راجع القائمة.</value></data>
 </root>

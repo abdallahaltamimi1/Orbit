@@ -1,0 +1,34 @@
+@* Teaching strategy: ORBIT AI recommends (default), or the teacher ticks strategies and may add one of their own. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Ai.TeacherStudio
+@using Orbit.Web.Resources
+@model Orbit.Web.Ai.TeacherStudio.TeacherLessonFormPage
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    var form = Model.Form;
+    var manual = form.Strategy != "recommend";
+    var picked = TeacherLessonOptions.StrategyNames(form.Strategy).Count > 0
+        ? form.Strategy.Split(',').Select(code => code switch { "cooperative" => "coop", "inquiry" => "inq", "problems" => "pbl", _ => code }).ToHashSet()
+        : new HashSet<string>();
+    string Error(string field) => form.Errors.TryGetValue(field, out var key) ? L[key].Value : "";
+}
+<section class="o-card tl-card" aria-labelledby="tl-strategy-title" data-tl-strategy>
+    <h2 id="tl-strategy-title" class="tl-card-title">@OrbitIcons.Svg("layers", "sm")@L["Lesson.Field.Strategy"]</h2>
+    <div class="tl-radios" role="radiogroup" aria-labelledby="tl-strategy-title">
+        <label class="o-check tl-radio"><input type="radio" name="StrategyMode" value="recommend" checked="@(!manual)" />@L["Lesson.Strategy.Recommend"]</label>
+        <label class="o-check tl-radio"><input type="radio" name="StrategyMode" value="manual" checked="@manual" />@L["Lesson.Strategy.Manual"]</label>
+    </div>
+    <div class="tl-manual" id="tl-manual" hidden="@(!manual)">
+        <div class="tl-checks">
+            @foreach (var (code, _) in TeacherLessonOptions.Strategies)
+            {
+                <label class="o-check"><input type="checkbox" name="Strategies" value="@code" checked="@picked.Contains(code)" />@L[$"Lesson.Strategy.{code}"]</label>
+            }
+        </div>
+        <div class="o-field">
+            <label class="o-label" for="tl-custom-strategy">@L["Lesson.Strategy.Custom"]</label>
+            <input id="tl-custom-strategy" class="o-input" name="CustomStrategy" maxlength="@TeacherLessonOptions.MaxCustomStrategyLength" value="@form.CustomStrategy" />
+        </div>
+        <p id="tl-strategy-error" class="o-error" role="alert" data-message="@L["Lesson.Error.Strategy"]" hidden="@(Error("Strategy").Length == 0)">@Error("Strategy")</p>
+    </div>
+</section>

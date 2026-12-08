@@ -1,0 +1,40 @@
+@* Create Lesson: the one entry page. Exactly two choices (no statistics, no diagrams, no extra cards). Both buttons lead to single-page forms. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = L["Lesson.Hub.Title"].Value;
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons\"";
+}
+@section Head {
+    <title>@ViewData["Title"] - ORBIT</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/teacher-lessons/lesson-forms.css" />
+}
+<main id="main-content" class="tl-page tl-hub">
+    <header class="tl-hub-head o-canvas-text">
+        <span class="tl-hub-icon" aria-hidden="true">@OrbitIcons.Svg("book", "lg")</span>
+        <h1>@L["Lesson.Hub.Title"]</h1>
+        <p class="o-lead">@L["Lesson.Hub.Lead"]</p>
+    </header>
+
+    <div class="tl-choices">
+        <section class="o-card tl-choice" aria-labelledby="tl-create-title">
+            <span class="tl-choice-art tl-art-create" aria-hidden="true">@OrbitIcons.Svg("presentation", "lg")</span>
+            <h2 id="tl-create-title">@L["Lesson.Hub.CreateTitle"]</h2>
+            <p class="o-muted">@L["Lesson.Hub.CreateText"]</p>
+            <a class="o-btn lg" href="/teacher/lessons/create">@L["Lesson.Hub.CreateTitle"] @OrbitIcons.Svg("arrow", "sm o-i-flip")</a>
+        </section>
+        <section class="o-card tl-choice" aria-labelledby="tl-prepare-title">
+            <span class="tl-choice-art tl-art-prepare" aria-hidden="true">@OrbitIcons.Svg("clipboard", "lg")</span>
+            <h2 id="tl-prepare-title">@L["Lesson.Hub.PrepareTitle"]</h2>
+            <p class="o-muted">@L["Lesson.Hub.PrepareText"]</p>
+            <a class="o-btn secondary lg" href="/teacher/lessons/prepare">@L["Lesson.Hub.PrepareTitle"] @OrbitIcons.Svg("arrow", "sm o-i-flip")</a>
+        </section>
+    </div>
+
+    <p class="tl-hub-saved"><a class="o-btn ghost" href="/teacher/resources">@L["Lesson.Hub.Saved"]</a></p>
+</main>

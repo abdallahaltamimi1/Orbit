@@ -1,0 +1,18 @@
+@* Showcase entry for the searchable select (wwwroot/shared/orbit-combo.js + orbit-combo.css). Used by the Create Lesson forms. *@
+<section id="combo" class="ds-section">
+    <h2>Searchable select</h2>
+    <p class="o-lead">A normal <code>&lt;select class="o-select" data-o-combo&gt;</code> that becomes a searchable list. Type to filter (ignores case, Arabic diacritics and alef/yeh variants), use Up/Down, Enter and Escape, or click. The native select stays in the form and receives the value and the <code>change</code> event. Change its options from script, then call <code>OrbitCombo.refresh(select)</code>.</p>
+    <div class="o-card o-stack">
+        <div class="o-field">
+            <label class="o-label" for="ds-combo">Subject</label>
+            <select id="ds-combo" class="o-select" data-o-combo data-o-combo-empty="No matching results">
+                <option value="">Choose</option><option value="p">Physics</option><option value="c">Chemistry</option><option value="b">Biology</option><option value="a">الفيزياء</option>
+            </select>
+        </div>
+        <div class="o-field">
+            <label class="o-label" for="ds-combo-off">Disabled (waits for its parent choice)</label>
+            <select id="ds-combo-off" class="o-select" data-o-combo disabled><option value="">Choose the subject first</option></select>
+        </div>
+    </div>
+</section>
+<script src="/shared/orbit-combo.js" defer></script>

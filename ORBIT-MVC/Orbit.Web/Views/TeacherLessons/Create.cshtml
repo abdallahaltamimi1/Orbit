@@ -1,0 +1,77 @@
+@* Create Lesson Content: one page. Selection first (curriculum lists, chips, checkboxes), typing last (one optional box). *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Ai.TeacherStudio
+@using Orbit.Web.Resources
+@model Orbit.Web.Ai.TeacherStudio.TeacherLessonFormPage
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = L["Lesson.Create.Title"].Value;
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons\"";
+    var form = Model.Form;
+    var format = form.Format is "docx" or "pdf" ? form.Format : "pptx";
+    var formats = new[] { ("pptx", "presentation"), ("docx", "word"), ("pdf", "file") };
+    var language = form.Language == "en" ? "en" : "ar";
+}
+@section Head {
+    <title>@ViewData["Title"] - ORBIT</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/teacher-lessons/lesson-forms.css" />
+    <script src="/shared/orbit-combo.js" defer></script>
+    <script src="/teacher-lessons/lesson-forms.js" defer></script>
+}
+<main id="main-content" class="tl-page">
+    <partial name="_LessonHeader" model="Model" />
+    <form method="post" action="/teacher/lessons/create" id="tl-form" class="tl-form" novalidate>
+        @Html.AntiForgeryToken()
+        <script type="application/json" id="tl-catalog">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Catalog, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)))</script>
+        <partial name="_LessonContext" model="Model" />
+
+        <div class="tl-two">
+            <partial name="_LessonStrategy" model="Model" />
+
+            <section class="o-card tl-card" aria-labelledby="tl-components-title">
+                <h2 id="tl-components-title" class="tl-card-title">@OrbitIcons.Svg("list", "sm")@L["Lesson.Field.Components"]</h2>
+                <div class="tl-checks tl-components">
+                    @foreach (var code in TeacherLessonOptions.Components)
+                    {
+                        var hint = code is "visuals" or "experiments" or "videos";
+                        <div class="tl-component">
+                            <label class="o-check"><input type="checkbox" name="Components" value="@code" checked="@form.Components.Contains(code)" @(hint ? $"aria-describedby=tl-hint-{code}" : "") />@L[$"Lesson.Component.{code}"]</label>
+                            @if (hint) { <span class="o-hint" id="tl-hint-@code">@L[$"Lesson.Component.{code}.Hint"]</span> }
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <section class="o-card tl-card tl-output" aria-labelledby="tl-output-title">
+            <h2 id="tl-output-title" class="o-sr-only">@L["Lesson.Field.Format"]</h2>
+            <div class="o-field">
+                <span class="o-label" id="tl-format-label">@L["Lesson.Field.Format"]</span>
+                <div class="o-chipbar" role="group" aria-labelledby="tl-format-label" data-tl-chips="format">
+                    @foreach (var (code, icon) in formats)
+                    {
+                        <button type="button" class="o-chip" data-value="@code" aria-pressed="@(format == code ? "true" : "false")">@OrbitIcons.Svg(icon, "sm")@L[$"Lesson.Format.{char.ToUpper(code[0])}{code[1..]}"]</button>
+                    }
+                </div>
+                <input type="hidden" id="tl-format" name="Format" value="@format" />
+                <p class="o-hint" id="tl-pdf-hint" hidden="@(format != "pdf")">@L["Lesson.Format.PdfHint"]</p>
+            </div>
+            <div class="o-field">
+                <span class="o-label" id="tl-language-label">@L["Lesson.Field.Language"]</span>
+                <div class="o-chipbar" role="group" aria-labelledby="tl-language-label" data-tl-chips="language">
+                    @foreach (var code in new[] { "ar", "en" })
+                    {
+                        <button type="button" class="o-chip" data-value="@code" aria-pressed="@(language == code ? "true" : "false")">@OrbitIcons.Svg("globe", "sm")@L[$"Lesson.Language.{code}"]</button>
+                    }
+                </div>
+                <input type="hidden" id="tl-language" name="Language" value="@language" />
+            </div>
+        </section>
+
+        <partial name="_LessonSubmit" model="Model" />
+    </form>
+</main>

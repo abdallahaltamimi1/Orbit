@@ -1,0 +1,105 @@
+@* Review of the units and lessons read from a textbook. Nothing here changes the curriculum until the admin presses Publish.
+   The page edits a JSON copy of the proposal (curriculum-extraction.js); the server checks everything again when it is saved. *@
+@using System.Globalization
+@model Orbit.Web.Ai.Admin.ExtractionReview
+@inject IHtmlLocalizer<AiAdminResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    var run = Model.Run;
+    var open = run.Status == "Draft";
+    var arabicUi = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    ViewData["Title"] = L["Extract.ReviewTitle"].Value;
+    var newUnits = Model.Draft.Units.Count(unit => unit.ExistingNodeId is null);
+    var newLessons = Model.Draft.Units.Sum(unit => unit.Lessons.Count(lesson => lesson.ExistingNodeId is null));
+    var existing = Model.Draft.Units.Count(unit => unit.ExistingNodeId is not null) + Model.Draft.Units.Sum(unit => unit.Lessons.Count(lesson => lesson.ExistingNodeId is not null));
+    var json = System.Text.Json.JsonSerializer.Serialize(Model.Draft, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+
+    // The warnings are short codes ("NotInBook:2"); each becomes a sentence in the admin's language.
+    string Warning(string code)
+    {
+        var parts = code.Split(':');
+        return parts.Length == 2 ? string.Format(L[$"Extract.Warn.{parts[0]}"].Value, parts[1]) : L[$"Extract.Warn.{code}"].Value;
+    }
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><link rel="stylesheet" href="/admin/curriculum-extraction.css" /><script src="/admin/admin-workspace.js" defer></script><script src="/admin/curriculum-extraction.js" defer></script> }
+
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <span class="o-eyebrow"><a class="o-link" href="/admin/ai/curriculum">@L["Textbook.Structure"]</a></span>
+        <h1>@L["Extract.ReviewTitle"]</h1>
+        <p class="o-lead">@L["Extract.ReviewLead"]</p>
+    </div>
+    <div class="o-rowactions">
+        <a class="o-btn soft" href="/admin/ai/sources/@run.SourceId">@OrbitIcons.Svg("book", "sm")@L["Extract.OpenBook"]</a>
+    </div>
+</div>
+
+<section class="o-card cx-summary" aria-label="@L["Extract.Summary"]">
+    <dl class="o-def">
+        <dt>@L["Extract.Book"]</dt><dd><bdi>@Model.SourceTitle</bdi> · v@(run.SourceVersion)</dd>
+        <dt>@L["Extract.AddedUnder"]</dt><dd><bdi>@(arabicUi ? Model.SubjectPathAr : Model.SubjectPathEn)</bdi></dd>
+        <dt>@L["Extract.ReadWith"]</dt><dd>@L[$"Extract.Method.{run.Method}"]@if (!string.IsNullOrEmpty(run.ModelName)) { <span class="o-muted"> · <bdi dir="ltr">@run.ModelName</bdi></span> }</dd>
+        <dt>@L["Extract.Status"]</dt><dd><span class="o-badge dot @(run.Status switch { "Published" => "success", "Draft" => "warning", _ => "" })">@L[$"Extract.Status.{run.Status}"]</span></dd>
+    </dl>
+    <div class="cx-counts" role="group" aria-label="@L["Extract.Summary"]">
+        <span class="o-badge success">@string.Format(L["Extract.NewUnits"].Value, newUnits)</span>
+        <span class="o-badge success">@string.Format(L["Extract.NewLessons"].Value, newLessons)</span>
+        @if (existing > 0) { <span class="o-badge">@string.Format(L["Extract.AlreadyThere"].Value, existing)</span> }
+    </div>
+</section>
+
+@foreach (var warning in Model.Warnings)
+{
+    <div class="o-alert warning" role="status">@OrbitIcons.Svg("info", "sm")<span>@Warning(warning)</span></div>
+}
+@if (open)
+{
+    <div class="o-alert info" role="note">@OrbitIcons.Svg("info", "sm")<span>@L["Extract.ReviewNote"]</span></div>
+}
+else if (run.Status == "Published")
+{
+    <div class="o-alert info" role="status">@OrbitIcons.Svg("check", "sm")<span>@L["Extract.PublishedNote"]</span></div>
+}
+
+<script type="application/json" id="cx-data">@Html.Raw(json)</script>
+<div id="cx-editor" class="cx-editor" data-cx-open="@(open ? "true" : "false")" data-cx-language="@Model.SourceLanguage"
+     data-t-unit="@L["Extract.Unit"]" data-t-lesson="@L["Extract.Lesson"]" data-t-title-ar="@L["Curriculum.NameAr"]" data-t-title-en="@L["Curriculum.NameEn"]"
+     data-t-page-start="@L["Extract.PageFrom"]" data-t-page-end="@L["Extract.PageTo"]" data-t-add-lesson="@L["Extract.AddLesson"]" data-t-add-unit="@L["Extract.AddUnit"]"
+     data-t-remove="@L["Extract.Remove"]" data-t-up="@L["Extract.MoveUp"]" data-t-down="@L["Extract.MoveDown"]" data-t-existing="@L["Extract.Existing"]"
+     data-t-lessons="@L["Extract.Lessons"]" data-t-no-lessons="@L["Extract.NoLessons"]" data-t-need-title="@L["Extract.NeedTitle"]" data-t-need-units="@L["Extract.NeedUnits"]">
+    <template id="cx-icon-plus">@OrbitIcons.Svg("plus", "sm")</template>
+    <template id="cx-icon-down">@OrbitIcons.Svg("down", "sm")</template>
+    <template id="cx-icon-trash">@OrbitIcons.Svg("trash", "sm")</template>
+</div>
+
+@if (open)
+{
+    <div class="cx-actions-bar">
+        <button class="o-btn danger soft" type="button" data-o-open="#cx-discard">@L["Extract.Discard"]</button>
+        <form method="post" action="/admin/ai/curriculum/extractions/@run.Id/save" data-o-async data-o-success="@L["Extract.Saved"].Value" data-cx-form>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="draftJson" value="" />
+            <input type="hidden" name="version" value="@Convert.ToHexString(run.Version)" />
+            <button class="o-btn secondary" type="submit">@L["Extract.SaveDraft"]</button>
+        </form>
+        <form method="post" action="/admin/ai/curriculum/extractions/@run.Id/publish" data-o-async data-o-success="@L["Extract.Published"].Value" data-cx-form
+              data-o-confirm="@L["Extract.PublishConfirm"].Value" data-o-confirm-title="@L["Extract.PublishTitle"].Value" data-o-confirm-ok="@L["Extract.Publish"].Value">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="draftJson" value="" />
+            <input type="hidden" name="version" value="@Convert.ToHexString(run.Version)" />
+            <button class="o-btn" type="submit">@OrbitIcons.Svg("check", "sm")@L["Extract.Publish"]</button>
+        </form>
+    </div>
+
+    <dialog id="cx-discard" class="o-modal" aria-labelledby="cx-discard-t">
+        <form method="post" action="/admin/ai/curriculum/extractions/@run.Id/discard" data-o-async data-o-success="@L["Extract.Discarded"].Value">
+            @Html.AntiForgeryToken()
+            <div class="o-modal-h"><h2 id="cx-discard-t">@L["Extract.DiscardTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <p class="o-modal-msg">@L["Extract.DiscardText"]</p>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn danger" type="submit">@L["Extract.Discard"]</button></div>
+        </form>
+    </dialog>
+}

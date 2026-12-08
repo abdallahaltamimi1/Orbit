@@ -1,0 +1,34 @@
+@* Page header and the messages above the form (status of the last attempt, missing curriculum, no JavaScript). *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@model Orbit.Web.Ai.TeacherStudio.TeacherLessonFormPage
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    var create = Model.Workflow == "Create";
+}
+<nav class="o-crumbs" aria-label="@L["Lesson.Hub.Title"]"><a href="/teacher/lessons">@L["Lesson.Back"]</a><span aria-hidden="true">/</span><span aria-current="page">@L[create ? "Lesson.Create.Title" : "Lesson.Prepare.Title"]</span></nav>
+<header class="o-pagehead tl-head o-canvas-text">
+    <div class="tl-head-title">
+        <span class="tl-head-icon" aria-hidden="true">@OrbitIcons.Svg(create ? "presentation" : "clipboard", "lg")</span>
+        <div>
+            <h1>@L[create ? "Lesson.Create.Title" : "Lesson.Prepare.Title"]</h1>
+            <p class="o-lead">@L[create ? "Lesson.Create.Lead" : "Lesson.Prepare.Lead"]</p>
+        </div>
+    </div>
+</header>
+@* The reason the last request did not finish is shown here; what the teacher chose stays in the form. *@
+@if (Model.Status is { } status && status != "Ok")
+{
+    <div class="o-alert danger" role="alert" id="tl-status">@OrbitIcons.Svg("alert", "sm")<span>@L[$"Status.{status}"]</span></div>
+}
+@if (Model.Catalog.HasGrades && !Model.Catalog.HasLessons)
+{
+    @* Approved books exist but nobody has published their units and lessons yet: the teacher can still type a lesson. *@
+    <div class="o-alert info" role="status" id="tl-no-official">@OrbitIcons.Svg("info", "sm")<span>@L["Lesson.NoOfficialLessons"]</span></div>
+}
+@if (!Model.Catalog.HasGrades)
+{
+    <div class="o-alert warning" role="status" id="tl-no-curriculum">@OrbitIcons.Svg("info", "sm")
+        <span>@L["Lesson.NoCurriculum"] <a class="tl-inline-link" href="/lesson-planner/new">@L["Lesson.OpenPlanner"]</a></span></div>
+}
+<noscript><div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["Lesson.NeedScript"]</span></div></noscript>

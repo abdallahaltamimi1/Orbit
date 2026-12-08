@@ -30,8 +30,8 @@
 <partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="header" />
 
 <nav class="ds-nav" aria-label="Sections">
-    <a href="#tokens">Tokens</a><a href="#layout">Layout</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#tables">Tables</a>
-    <a href="#feedback">Feedback</a><a href="#overlays">Overlays</a><a href="#tiles">Tiles</a><a href="#attachments">Attachments</a><a href="#postcard">Post card</a><a href="#states">States</a><a href="#assistant">AI assistant</a><a href="#rules">Rules</a>
+    <a href="#tokens">Tokens</a><a href="#layout">Layout</a><a href="#stats">Statistics &amp; facts</a><a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#tables">Tables</a>
+    <a href="#feedback">Feedback</a><a href="#overlays">Overlays</a><a href="#tiles">Tiles</a><a href="#attachments">Attachments</a><a href="#combo">Searchable select</a><a href="#postcard">Post card</a><a href="#states">States</a><a href="#assistant">AI assistant</a><a href="#rules">Rules</a>
 </nav>
 
 <section id="tokens" class="ds-section">
@@ -86,6 +86,42 @@
     </div>
     <code class="ds-code">&lt;partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="new UiPageHeader(title, lead, eyebrow, actions)" /&gt;
 &lt;partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="new UiStat(label, value, hint, "users")" /&gt;</code>
+</section>
+
+<section id="stats" class="ds-section">
+    <h2>Statistic cards and fact list</h2>
+    <p class="o-lead">One statistic card (<code>o-kpi</code>, partial <code>_StatCard</code>) for every number on every page, and one fact list (<code>o-facts</code>, partial <code>_Facts</code>) for structured information. Do not build page-specific versions.</p>
+    <div class="o-stack-lg">
+        <div>
+            <h3>Semantic tones</h3>
+            <p class="o-muted o-small">Tone <code>brand</code>, <code>info</code>, <code>success</code>, <code>warning</code> and <code>danger</code> tint the whole card; <code>ai</code>, <code>gold</code> and <code>neutral</code> colour only the icon.</p>
+            <div class="o-statgrid">
+                <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model='new UiStat("Total", "22", null, "users", "brand")' />
+                <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model='new UiStat("New", "11", null, "mail", "info")' />
+                <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model='new UiStat("Approved", "6", null, "check", "success")' />
+                <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model='new UiStat("Shortlisted", "5", null, "flag", "warning")' />
+                <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model='new UiStat("Rejected", "3", null, "x", "danger")' />
+            </div>
+        </div>
+        <div>
+            <h3>Clickable cards that filter a list (compact grid, selected state)</h3>
+            <p class="o-muted o-small">Give a card an <code>Href</code> and it becomes a link; <code>Selected</code> adds <code>aria-current="true"</code> and the selected outline. The link text (value and label) is what a screen reader announces. The filtered list stays the source of truth: the link points to the same page with a query string.</p>
+            <div class="o-statgrid compact">
+                <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model='new UiStat("Total applicants", "22", null, "users", "brand", "#stats", true)' />
+                <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model='new UiStat("New applications", "11", null, "mail", "info", "#stats")' />
+                <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model='new UiStat("Shortlisted", "5", null, "flag", "warning", "#stats")' />
+                <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model='new UiStat("Rejected", "3", null, "x", "danger", "#stats")' />
+            </div>
+        </div>
+        <div>
+            <h3>Fact list</h3>
+            <div class="o-card"><partial name="~/Views/Shared/Ui/_Facts.cshtml" model='new List<UiFact> { new("book", "Subject", "Mathematics"), new("pin", "Location", "Amman"), new("grad", "Grade", "5 - 6"), new("calendar", "Created on", "2026-11-17", "ltr") }' /></div>
+        </div>
+    </div>
+    <code class="ds-code">&lt;div class="o-statgrid compact"&gt;   &lt;!-- "compact" for a narrow column; without it the cards are larger --&gt;
+  &lt;partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="new UiStat(label, value, hint, "mail", "info", href, selected)" /&gt;
+&lt;/div&gt;
+&lt;partial name="~/Views/Shared/Ui/_Facts.cshtml" model="new List&lt;UiFact&gt; { new("pin", label, value) }" /&gt;   &lt;!-- add class "stack" to the list in CSS for one column --&gt;</code>
 </section>
 
 <section id="buttons" class="ds-section">
@@ -245,6 +281,8 @@
         </ol>
     </div>
 </section>
+
+<partial name="_SearchableSelect" />
 
 <dialog id="ds-modal" class="o-modal" aria-labelledby="ds-modal-t">
     <form method="get" action="/design-system" data-o-async data-o-success="Saved.">

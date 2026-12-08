@@ -25,7 +25,17 @@ public sealed record AiRequest(
     /// <summary>Use only ONE curriculum edition in an answer (the edition of the best match), so two editions of the same book never mix.</summary>
     bool SingleEdition = false,
     /// <summary>Search terms when the generation prompt also contains task instructions. The same authorization filter still applies.</summary>
-    string? RetrievalQuery = null);
+    string? RetrievalQuery = null,
+    /// <summary>Prefer lesson content over contents pages, and the lesson's own pages when known. Null keeps plain ranking.</summary>
+    Retrieval.PageHint? Pages = null,
+    /// <summary>Longest answer to ask for. Null uses the provider's default. Long structured documents (a lesson plan) need more than a chat answer.</summary>
+    int? MaxOutputTokens = null,
+    /// <summary>
+    /// Overrides the share of each cited sentence that must be found in its sources. The default suits answers made of facts. A teaching
+    /// preparation also contains timing, activities and reflection that are not copied from a book, so it may ask for a lower bound.
+    /// Null uses the configured default.
+    /// </summary>
+    double? MinGroundingScore = null);
 
 public enum AnswerStatus { Grounded, NoRelevantSources, ProviderUnavailable, Timeout, Cancelled, ModelMissing, Rejected, Error }
 

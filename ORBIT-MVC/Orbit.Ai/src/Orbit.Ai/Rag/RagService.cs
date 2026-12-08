@@ -44,7 +44,7 @@ public sealed partial class RagService
             var filter = new RetrievalFilter(request.Principal, request.Subject, request.GradeLevel, request.SourceIds,
                 request.CurriculumEditionId, request.GlobalOnly);
             var retrievalQuery = await MaybeTranslateQueryAsync(request with { Input = RetrievalText(request) }, lang, filter, ct);
-            var found = await _retriever.RetrieveAsync(retrievalQuery, filter, _opt.Rag.TopK, ct);
+            var found = await _retriever.RetrieveAsync(retrievalQuery, filter, _opt.Rag.TopK, ct, request.Pages);
             // Chat: never mix two editions of the same material in one answer.
             if (request.SingleEdition) found = found with { Chunks = KeepOneEdition(found.Chunks) };
             if (!found.Sufficient)
@@ -55,7 +55,7 @@ public sealed partial class RagService
                 return Fail(AnswerStatus.Rejected, "Private school material cannot be sent to an external AI provider.", found.Mode, found.TermCoverage);
 
             var messages = PromptBuilder.Build(request, lang, found.Chunks, _opt.Rag.MaxContextChars);
-            var reply = await _chat.ChatAsync(new ChatRequest(messages, request.Model, Temperature: request.Task == EducationalTask.PracticeQuestions ? 0.5 : 0.15), ct);
+            var reply = await _chat.ChatAsync(new ChatRequest(messages, request.Model, Temperature: request.Task == EducationalTask.PracticeQuestions ? 0.5 : 0.15, MaxOutputTokens: request.MaxOutputTokens), ct);
 
             if (DeclinedByModel(reply.Text))
                 return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage, new[] { "The model judged the retrieved sources insufficient." });
@@ -66,7 +66,7 @@ public sealed partial class RagService
             // Formative question wording includes directions and choices, so word-overlap scoring would reject
             // sound questions. Retrieval, source authorization and citation validation still apply.
             var grounding = request.Task == EducationalTask.PracticeQuestions ? null : GroundingScore(text, found.Chunks, lang);
-            if (grounding is { } g && g < _opt.Rag.MinGroundingScore)
+            if (grounding is { } g && g < (request.MinGroundingScore ?? _opt.Rag.MinGroundingScore))
                 return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage,
                     new[] { $"The generated answer was discarded: only {g:0.00} of its content is supported by the retrieved sources." }, g);
             var warnings = new List<string>();

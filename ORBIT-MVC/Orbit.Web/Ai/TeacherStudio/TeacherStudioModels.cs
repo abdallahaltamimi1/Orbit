@@ -6,14 +6,26 @@ namespace Orbit.Web.Ai.TeacherStudio;
 
 public sealed class TeacherStudioInput
 {
+    /// <summary>The official curriculum Lesson node. For a custom lesson it is the SUBJECT node instead (it fixes the edition, grade and subject).</summary>
     public Guid NodeId { get; set; }
+    /// <summary>"Official" (a curriculum lesson) or "Custom" (the teacher typed the lesson because the official list had no match).</summary>
+    [RegularExpression("Official|Custom")] public string LessonSource { get; set; } = "Official";
+    /// <summary>For a custom lesson: the unit the teacher chose or typed (optional). It is kept only in the teacher's private draft.</summary>
+    [StringLength(TeacherLessonOptions.MaxUnitTitleLength)] public string? UnitTitle { get; set; }
     [Required, StringLength(200, MinimumLength = 2)] public string Topic { get; set; } = "";
     [Range(10, 240)] public int DurationMinutes { get; set; } = 45;
     [RegularExpression("ar|en")] public string Language { get; set; } = "ar";
     [RegularExpression("Create|Prepare")] public string Workflow { get; set; } = "Create";
-    [RegularExpression("direct|cooperative|inquiry|problems|flipped|recommend")]
+    // "recommend", or short strategy codes joined with commas (see TeacherLessonOptions). The older single codes are still accepted.
+    [RegularExpression("^(recommend|((coop|brain|inq|pbl|disc|direct|flip|cooperative|inquiry|problems|flipped)(,|$))+)$"), StringLength(40)]
     public string Strategy { get; set; } = "recommend";
     [RegularExpression("docx|pptx|pdf")] public string Format { get; set; } = "docx";
+    /// <summary>Ticked lesson components (Create only). Empty means "an older form that sends none": every section is kept.</summary>
+    public List<string> Components { get; set; } = [];
+    /// <summary>The teacher's own strategy wording, used only in the request text (it is not stored).</summary>
+    [StringLength(TeacherLessonOptions.MaxCustomStrategyLength)] public string? CustomStrategy { get; set; }
+    /// <summary>One optional free-text wish; length is limited and control characters are removed before it reaches the engine.</summary>
+    [StringLength(TeacherLessonOptions.MaxInstructionsLength)] public string? Instructions { get; set; }
 }
 
 public sealed record TeacherStudioSection(string Key, string Heading, string Body);
@@ -35,11 +47,20 @@ public sealed class TeacherStudioFormState
 {
     public string Workflow { get; set; } = "Create";
     public string NodeId { get; set; } = "";
+    /// <summary>What the teacher had chosen above the lesson, so a failed submission shows the same choices again.</summary>
+    public string GradeId { get; set; } = "";
+    public string UnitId { get; set; } = "";
+    public string CustomUnitTitle { get; set; } = "";
+    public string CustomLessonTitle { get; set; } = "";
+    public string AssignmentId { get; set; } = "";
     public string Topic { get; set; } = "";
     public string DurationMinutes { get; set; } = "45";
     public string Language { get; set; } = "ar";
     public string Strategy { get; set; } = "recommend";
     public string Format { get; set; } = "docx";
+    public string CustomStrategy { get; set; } = "";
+    public string Instructions { get; set; } = "";
+    public List<string> Components { get; set; } = [];
     /// <summary>Field name (NodeId, Topic, DurationMinutes, Choice) -> resource key such as "Field.Topic".</summary>
     public Dictionary<string, string> Errors { get; set; } = [];
 }

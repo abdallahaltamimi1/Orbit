@@ -54,6 +54,11 @@ public static class OrbitIcons
         ["send"] = "<path d=\"m22 2-9 20-3-9-8-3Zm0 0L10 13\"/>",
         ["paperclip"] = "<path d=\"m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7\"/>",
         ["image"] = "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"10\" r=\"1.6\"/><path d=\"m21 16-5-5-9 9\"/>",
+        // Lesson creation: presentation board, clipboard checklist, Word document and AI sparkles.
+        ["presentation"] = "<path d=\"M3 4h18M5 4v10h14V4\"/><path d=\"M12 14v4m-4 3 4-3 4 3\"/><path d=\"m9 11 2-2 2 1.5 2-3\"/>",
+        ["clipboard"] = "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 2.5h6V6H9Z\"/><path d=\"m8.5 11 1.5 1.5 2.5-2.5M14.5 11.5H16M8.5 16.5l1.5 1.5 2.5-2.5M14.5 17H16\"/>",
+        ["word"] = "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z\"/><path d=\"M14 3v5h5\"/><path d=\"m8 12 1.2 4.5L11 13l1.8 3.5L14 12\"/>",
+        ["sparkles"] = "<path d=\"m12 3 1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8Z\"/><path d=\"m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z\"/>",
         // Subject icons (channel cards): physics, chemistry, mathematics, biology.
         ["atom"] = "<circle cx=\"12\" cy=\"12\" r=\"1.5\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.6\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.6\" transform=\"rotate(60 12 12)\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.6\" transform=\"rotate(120 12 12)\"/>",
         ["flask"] = "<path d=\"M9 3h6M10 3v6l-5.5 10a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3M7.5 15h9\"/>",

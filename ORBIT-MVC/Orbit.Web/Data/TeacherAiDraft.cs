@@ -14,6 +14,14 @@ public sealed class TeacherAiDraft
     public string GradeCode { get; set; } = "";
     public string SubjectCode { get; set; } = "";
     public string Topic { get; set; } = "";
+    /// <summary>
+    /// Official: the lesson is a real curriculum Lesson node (<see cref="CurriculumNodeId"/>). Custom: the teacher typed the lesson (and
+    /// maybe the unit) because the official list had no match; <see cref="CurriculumNodeId"/> is then the Subject node (it still fixes
+    /// the edition, grade and subject). The teacher's own titles live only in this private draft, never in the curriculum tree.
+    /// </summary>
+    public string LessonSource { get; set; } = "Official";
+    /// <summary>The unit title the teacher chose or typed. Null when no unit was given.</summary>
+    public string? UnitTitle { get; set; }
     public string Workflow { get; set; } = "Create";
     public string Language { get; set; } = "ar";
     public string Strategy { get; set; } = "direct";
@@ -35,6 +43,7 @@ internal static class TeacherAiDraftConfiguration
             row.ToTable("TeacherStudioDrafts", "ai", table =>
             {
                 table.HasCheckConstraint("CK_TeacherStudioDrafts_Workflow", "[Workflow] IN ('Create','Prepare')");
+                table.HasCheckConstraint("CK_TeacherStudioDrafts_LessonSource", "[LessonSource] IN ('Official','Custom')");
                 table.HasCheckConstraint("CK_TeacherStudioDrafts_Language", "[Language] IN ('ar','en')");
                 table.HasCheckConstraint("CK_TeacherStudioDrafts_Format", "[Format] IN ('docx','pptx','pdf')");
                 table.HasCheckConstraint("CK_TeacherStudioDrafts_Duration", "[DurationMinutes] BETWEEN 10 AND 240");
@@ -43,6 +52,8 @@ internal static class TeacherAiDraftConfiguration
             row.HasKey(x => x.Id);
             row.HasIndex(x => new { x.TeacherUserId, x.UpdatedAt });
             row.Property(x => x.Topic).HasMaxLength(200);
+            row.Property(x => x.LessonSource).HasMaxLength(8).IsUnicode(false).HasDefaultValue("Official");
+            row.Property(x => x.UnitTitle).HasMaxLength(200);
             row.Property(x => x.GradeCode).HasMaxLength(40).IsUnicode(false);
             row.Property(x => x.SubjectCode).HasMaxLength(40).IsUnicode(false);
             row.Property(x => x.Workflow).HasMaxLength(8).IsUnicode(false);

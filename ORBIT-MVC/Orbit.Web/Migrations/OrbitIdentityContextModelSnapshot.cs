@@ -8,7 +8,7 @@ using Orbit.Web.Data;
 
 #nullable disable
 
-namespace Orbit.Web.Migrations
+namespace Orbit.Web.Data.Migrations
 {
     [DbContext(typeof(OrbitIdentityContext))]
     partial class OrbitIdentityContextModelSnapshot : ModelSnapshot
@@ -400,6 +400,94 @@ namespace Orbit.Web.Migrations
                     b.ToTable("AdminAudit", "ai");
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.AiCurriculumExtraction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DraftJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("ModelName")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid?>("PublishedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SourceId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("SourceVersion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("SubjectNodeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Warnings")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("PublishedByUserId");
+
+                    b.HasIndex("SourceId", "SourceVersion")
+                        .IsUnique()
+                        .HasFilter("[Status] = 'Draft'");
+
+                    b.HasIndex("SubjectNodeId", "Status");
+
+                    b.ToTable("CurriculumExtractions", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_CurriculumExtractions_JsonSize", "DATALENGTH([DraftJson]) <= 262144");
+
+                            t.HasCheckConstraint("CK_CurriculumExtractions_Method", "[Method] IN ('Model', 'Parser')");
+
+                            t.HasCheckConstraint("CK_CurriculumExtractions_Status", "[Status] IN ('Draft', 'Published', 'Discarded')");
+                        });
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.AiCurriculumNode", b =>
                 {
                     b.Property<Guid>("Id")
@@ -415,6 +503,9 @@ namespace Orbit.Web.Migrations
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid?>("ExtractionId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
@@ -444,10 +535,18 @@ namespace Orbit.Web.Migrations
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SourcePageEnd")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SourcePageStart")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("datetimeoffset(3)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ExtractionId");
 
                     b.HasIndex("ParentId", "Code")
                         .IsUnique()
@@ -462,6 +561,8 @@ namespace Orbit.Web.Migrations
                             t.HasCheckConstraint("CK_CurriculumNodes_Names_Nonblank", "LEN(LTRIM(RTRIM([NameAr]))) > 0 AND LEN(LTRIM(RTRIM([NameEn]))) > 0");
 
                             t.HasCheckConstraint("CK_CurriculumNodes_Parent", "([Kind] = 'Country' AND [ParentId] IS NULL) OR ([Kind] <> 'Country' AND [ParentId] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_CurriculumNodes_SourcePages", "[SourcePageStart] IS NULL OR ([SourcePageStart] >= 1 AND ([SourcePageEnd] IS NULL OR [SourcePageEnd] >= [SourcePageStart]))");
                         });
                 });
 
@@ -5554,6 +5655,14 @@ namespace Orbit.Web.Migrations
                     b.Property<Guid?>("LessonPlanId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("LessonSource")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)")
+                        .HasDefaultValue("Official");
+
                     b.Property<Guid?>("SchoolId")
                         .HasColumnType("uniqueidentifier");
 
@@ -5582,6 +5691,10 @@ namespace Orbit.Web.Migrations
 
                     b.Property<string>("Topic")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("UnitTitle")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
@@ -5621,6 +5734,8 @@ namespace Orbit.Web.Migrations
                             t.HasCheckConstraint("CK_TeacherStudioDrafts_JsonSize", "DATALENGTH([SectionsJson]) <= 131072 AND DATALENGTH([SourcesJson]) <= 32768");
 
                             t.HasCheckConstraint("CK_TeacherStudioDrafts_Language", "[Language] IN ('ar','en')");
+
+                            t.HasCheckConstraint("CK_TeacherStudioDrafts_LessonSource", "[LessonSource] IN ('Official','Custom')");
 
                             t.HasCheckConstraint("CK_TeacherStudioDrafts_Workflow", "[Workflow] IN ('Create','Prepare')");
                         });
@@ -6222,8 +6337,39 @@ namespace Orbit.Web.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.AiCurriculumExtraction", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Orbit.Web.Data.AiKnowledgeSource", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.AiCurriculumNode", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectNodeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.AiCurriculumNode", b =>
                 {
+                    b.HasOne("Orbit.Web.Data.AiCurriculumExtraction", null)
+                        .WithMany()
+                        .HasForeignKey("ExtractionId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Orbit.Web.Data.AiCurriculumNode", null)
                         .WithMany()
                         .HasForeignKey("ParentId")

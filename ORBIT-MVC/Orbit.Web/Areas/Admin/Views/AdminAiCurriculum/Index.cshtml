@@ -41,7 +41,7 @@ else
                     var child = ChildKind(node.Kind);
                     <div class="o-card tx-tree-row" data-tx-tree-row data-text="@row.PathEn @row.PathAr" style="--tx-depth:@row.Depth">
                         <span class="tx-tree-kind">@L[$"Kind.{node.Kind}"]</span>
-                        <div class="tx-tree-name"><strong><bdi>@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? node.NameAr : node.NameEn)</bdi></strong><small><bdi>@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? node.NameEn : node.NameAr)</bdi></small></div>
+                        <div class="tx-tree-name"><strong><bdi>@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? node.NameAr : node.NameEn)</bdi></strong><small><bdi>@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? node.NameEn : node.NameAr)</bdi>@if (node.SourcePageStart is { } startPage) { <span> · @string.Format(L["Extract.Pages"].Value, startPage, node.SourcePageEnd ?? startPage)</span> }</small></div>
                         <span class="o-badge dot @(node.IsActive ? "success" : "")">@(node.IsActive ? L["Common.Active"] : L["Common.Inactive"])</span>
                         <div class="tx-tree-actions">
                             @if (child is not null && node.IsActive)
@@ -49,6 +49,14 @@ else
                                 <button class="o-btn soft sm" type="button" data-o-open="#node-add" data-o-set-kind="@child" data-o-set-parent="@node.Id" data-o-set-parentname="@row.PathEn">@OrbitIcons.Svg("plus", "sm")@L[$"Curriculum.Add{child}"]</button>
                             }
                             <div class="o-pop"><button class="o-iconbtn" type="button" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["Textbook.Actions"]">@OrbitIcons.Svg("more", "sm")</button><div class="o-menu" role="menu">
+                                @if (node.Kind == "Subject" && node.IsActive && Model.TextbooksBySubject.TryGetValue(node.Id, out var textbooks))
+                                {
+                                    @* Units and lessons are read from a textbook that is already stored; the admin reviews them before they are published. *@
+                                    foreach (var book in textbooks)
+                                    {
+                                        <button role="menuitem" type="button" data-o-open="#extract-run" data-o-set-source="@book.SourceId" data-o-set-book="@book.Title">@string.Format(L["Extract.FromBook"].Value, book.Title)</button>
+                                    }
+                                }
                                 <button role="menuitem" type="button" data-o-open="#node-edit" data-o-set-id="@node.Id" data-o-set-namear="@node.NameAr" data-o-set-nameen="@node.NameEn" data-o-set-order="@node.SortOrder" data-o-set-path="@row.PathEn">@L["Common.Edit"]</button>
                                 <button role="menuitem" type="button" data-o-open="#node-active" data-o-set-id="@node.Id" data-o-set-active="@(node.IsActive ? "false" : "true")" data-o-set-path="@row.PathEn" data-o-set-action="@(node.IsActive ? L["Curriculum.Deactivate"].Value : L["Curriculum.Activate"].Value)">@(node.IsActive ? L["Curriculum.Deactivate"] : L["Curriculum.Activate"])</button>
                             </div></div>
@@ -92,6 +100,20 @@ else
             <p class="o-muted o-small">@L["Curriculum.CodeFixed"]</p>
         </div>
         <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Common.Save"]</button></div>
+    </form>
+</dialog>
+
+<dialog id="extract-run" class="o-modal" aria-labelledby="extract-run-t">
+    <form method="post" action="/admin/ai/curriculum/extractions" data-o-async data-o-success="@L["Extract.DraftReady"].Value">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="sourceId" value="" data-o-field="source" />
+        <div class="o-modal-h"><h2 id="extract-run-t">@L["Extract.Title"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg"><b><bdi data-o-bind="book"></bdi></b></p>
+            <p class="o-muted o-small">@L["Extract.Lead"]</p>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Extract.Run"]</button></div>
     </form>
 </dialog>
 

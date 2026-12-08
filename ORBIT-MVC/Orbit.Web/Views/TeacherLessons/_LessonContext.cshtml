@@ -1,0 +1,96 @@
+@* The part both forms share: teaching assignment (only when the teacher has one), subject, grade, unit, lesson and duration.
+   The four curriculum lists are filled by lesson-forms.js from the JSON in #tl-catalog (real, authorized data) and depend on each other.
+   The official lesson (NodeId) is the default. When the official list has no match, or does not exist yet, the teacher types a unit
+   and lesson title instead (CustomUnitTitle, CustomLessonTitle). The server checks every field again and resolves the rest itself. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@model Orbit.Web.Ai.TeacherStudio.TeacherLessonFormPage
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    var form = Model.Form;
+    string Error(string field) => form.Errors.TryGetValue(field, out var key) ? L[key].Value : "";
+    var minutes = int.TryParse(form.DurationMinutes, out var parsed) ? parsed : 45;
+    var presets = new[] { 30, 40, 45, 60 };
+    var custom = !presets.Contains(minutes);
+}
+<section class="o-card tl-card" aria-labelledby="tl-context-title">
+    <h2 id="tl-context-title" class="o-sr-only">@L["Lesson.Field.Lesson"]</h2>
+    @if (Model.Catalog.Assignments.Count > 0)
+    {
+        <div class="o-field tl-assignment">
+            <label class="o-label" for="tl-assignment">@L["Lesson.Field.Assignment"]</label>
+            <select id="tl-assignment" name="AssignmentId" class="o-select" data-o-combo data-selected="@form.AssignmentId" data-o-combo-empty="@L["Lesson.Combo.Empty"]" aria-describedby="tl-assignment-note">
+                <option value="">@L["Lesson.ChooseAssignment"]</option>
+            </select>
+            <p id="tl-assignment-note" class="o-hint" role="status" hidden data-no-match="@L["Lesson.Assignment.NoMatch"]" data-subject-only="@L["Lesson.Assignment.SubjectOnly"]"></p>
+        </div>
+    }
+    <div class="tl-selectors">
+        <div class="o-field">
+            <label class="o-label" for="tl-subject">@L["Lesson.Field.Subject"] <span class="tl-req" aria-hidden="true">*</span></label>
+            <select id="tl-subject" class="o-select" data-o-combo data-o-combo-empty="@L["Lesson.Combo.Empty"]" required>
+                <option value="">@L["Lesson.Choose"]</option>
+            </select>
+        </div>
+        <div class="o-field">
+            <label class="o-label" for="tl-grade">@L["Lesson.Field.Grade"] <span class="tl-req" aria-hidden="true">*</span></label>
+            <select id="tl-grade" name="GradeId" class="o-select" data-o-combo data-o-combo-empty="@L["Lesson.Combo.Empty"]" data-need="@L["Lesson.Need.Grade"]" data-selected="@form.GradeId" disabled required aria-describedby="tl-grade-error" aria-invalid="@(Error("GradeId").Length > 0 ? "true" : "false")">
+                <option value="">@L["Lesson.Need.Grade"]</option>
+            </select>
+            <p id="tl-grade-error" class="o-error" role="alert" data-message="@L["Field.Grade"]" hidden="@(Error("GradeId").Length == 0)">@Error("GradeId")</p>
+        </div>
+        <div class="o-field">
+            <label class="o-label" for="tl-unit">@L["Lesson.Field.Unit"] <span class="tl-req" aria-hidden="true">*</span></label>
+            <select id="tl-unit" name="UnitId" class="o-select" data-o-combo data-o-combo-empty="@L["Lesson.Combo.Empty"]" data-need="@L["Lesson.Need.Unit"]" data-selected="@form.UnitId"
+                    data-custom="@L["Lesson.Option.CustomUnit"]" data-sem-first="@L["Lesson.Semester.First"]" data-sem-second="@L["Lesson.Semester.Second"]" data-sem-fullyear="@L["Lesson.Semester.FullYear"]" disabled required>
+                <option value="">@L["Lesson.Need.Unit"]</option>
+            </select>
+        </div>
+        <div class="o-field">
+            <label class="o-label" for="tl-lesson">@L["Lesson.Field.Lesson"] <span class="tl-req" aria-hidden="true">*</span></label>
+            <select id="tl-lesson" name="NodeId" class="o-select" data-o-combo data-o-combo-empty="@L["Lesson.Combo.Empty"]" data-need="@L["Lesson.Need.Lesson"]" data-selected="@form.NodeId" data-custom="@L["Lesson.Option.CustomLesson"]"
+                    disabled required aria-describedby="tl-lesson-error" aria-invalid="@(Error("NodeId").Length > 0 ? "true" : "false")">
+                <option value="">@L["Lesson.Need.Lesson"]</option>
+            </select>
+            <p id="tl-lesson-error" class="o-error" role="alert" data-message="@L["Field.NodeId"]" hidden="@(Error("NodeId").Length == 0)">@Error("NodeId")</p>
+        </div>
+    </div>
+
+    @* The fallback: shown only when the official lists have no match (or no entries). Never creates curriculum; it only names the private draft. *@
+    <div class="tl-custom" id="tl-custom" hidden>
+        <p class="o-alert info tl-custom-note" id="tl-custom-note" role="status" data-note-pick="@L["Lesson.Custom.NotePick"]" data-note-empty="@L["Lesson.Custom.NoteEmpty"]">@OrbitIcons.Svg("info", "sm")<span></span></p>
+        <div class="tl-custom-fields">
+            <div class="o-field" id="tl-custom-unit-field" hidden>
+                <label class="o-label" for="tl-custom-unit">@L["Lesson.Field.CustomUnit"]</label>
+                <input id="tl-custom-unit" name="CustomUnitTitle" class="o-input" type="text" maxlength="@Orbit.Web.Ai.TeacherStudio.TeacherLessonOptions.MaxUnitTitleLength"
+                       value="@form.CustomUnitTitle" autocomplete="off" aria-describedby="tl-custom-unit-error" />
+                <p id="tl-custom-unit-error" class="o-error" role="alert" data-message="@L["Field.Unit"]" hidden="@(Error("UnitId").Length == 0)">@Error("UnitId")</p>
+            </div>
+            <div class="o-field" id="tl-custom-lesson-field" hidden>
+                <label class="o-label" for="tl-custom-lesson">@L["Lesson.Field.CustomLesson"] <span class="tl-req" aria-hidden="true">*</span></label>
+                <input id="tl-custom-lesson" name="CustomLessonTitle" class="o-input" type="text" maxlength="@Orbit.Web.Ai.TeacherStudio.TeacherLessonOptions.MaxLessonTitleLength"
+                       value="@form.CustomLessonTitle" autocomplete="off" aria-describedby="tl-custom-lesson-error"
+                       aria-invalid="@(Error("CustomLessonTitle").Length > 0 ? "true" : "false")" />
+                <p id="tl-custom-lesson-error" class="o-error" role="alert" data-message="@L["Field.CustomLesson"]" hidden="@(Error("CustomLessonTitle").Length == 0)">@Error("CustomLessonTitle")</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="o-field tl-duration">
+        <span class="o-label" id="tl-duration-label">@L["Lesson.Field.Duration"]</span>
+        <div class="o-chipbar" role="group" aria-labelledby="tl-duration-label" data-tl-chips="duration">
+            @foreach (var preset in presets)
+            {
+                <button type="button" class="o-chip" data-value="@preset" aria-pressed="@((!custom && minutes == preset) ? "true" : "false")">@OrbitIcons.Svg("clock", "sm")@L["Lesson.Minutes", preset]</button>
+            }
+            <button type="button" class="o-chip" data-value="custom" aria-pressed="@(custom ? "true" : "false")">@L["Lesson.Duration.Custom"]</button>
+        </div>
+        <input type="hidden" id="tl-duration" name="DurationMinutes" value="@minutes" />
+        <div class="tl-custom-duration" id="tl-custom-wrap" hidden="@(!custom)">
+            <label class="o-label" for="tl-custom-minutes">@L["Lesson.Duration.CustomLabel"]</label>
+            <input id="tl-custom-minutes" class="o-input" type="number" inputmode="numeric" min="10" max="240" value="@(custom ? minutes.ToString() : "")" aria-describedby="tl-duration-error"
+                   aria-invalid="@(Error("DurationMinutes").Length > 0 ? "true" : "false")" />
+        </div>
+        <p id="tl-duration-error" class="o-error" role="alert" data-message="@L["Field.Duration"]" hidden="@(Error("DurationMinutes").Length == 0)">@Error("DurationMinutes")</p>
+    </div>
+</section>

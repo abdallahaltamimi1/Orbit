@@ -1,0 +1,127 @@
+# Curriculum extraction and custom lessons
+
+This note explains two connected features: how ORBIT turns a stored textbook into curriculum units and lessons (admin), and how a
+teacher creates a lesson when the official list has no match (custom lesson). It is written for the project owner, who is learning.
+
+## 1. The problem
+
+* A national textbook was stored for Grade 9 Physics (152 chunks of text), but the curriculum tree stopped at the **Subject**.
+* The teacher's *Create Lesson* page needs an official **Lesson** node, so teachers had nothing to choose.
+* Typing the units and lessons by hand is slow and error-prone, and the book already prints them in its table of contents.
+
+## 2. Admin: extraction with review (nothing is published automatically)
+
+```
+stored book (chunks)           AiCurriculumExtractionService                 admin review page            curriculum tree
+-------------------   ->  find contents -> ask model (JSON) -> check  ->  edit / reorder / add / remove -> publish ONLY new nodes
+                          every title against the printed text            (Draft, JSON in ai.CurriculumExtractions)   (ai.CurriculumNodes)
+```
+
+| Step | Where | What happens |
+| --- | --- | --- |
+| Find the contents | `CurriculumTocReader.FindTableOfContents` | Looks at the first 25 pages for dotted leader lines ("Title ........ 46"). Chunks overlap on purpose, so the shared text is removed when they are joined. |
+| Read it | `AiCurriculumExtractionService.ProposeAsync` | Sends the contents text to the **same local Ollama model** the rest of ORBIT uses (no new provider). The answer must be JSON. |
+| Never invent | `CurriculumTocReader.CheckAgainstToc` | A unit or lesson is kept only if its title is really printed in the contents; a page number is kept only if the book prints it right after the title. Anything else is dropped and counted in a warning. |
+| Fallback | `CurriculumTocReader.ParseWithPattern` | If the model is down or gives nothing usable, a fixed pattern reads the same text (units start with "الوحدة" / "Unit", lessons with "الدرس" / "Lesson"). The draft says which method was used. |
+| Draft | `ai.CurriculumExtractions` | One open draft per book version. The real tree is **not** touched. Repeating the extraction keeps the draft unless the admin chooses "run again". |
+| Review | `/admin/ai/curriculum/extractions/{id}` | Edit titles (both languages), edit pages, add or remove units and lessons, reorder with arrows. Entries already in the curriculum are shown read-only. |
+| Publish | `PublishAsync` | In one transaction: adds **only** units and lessons that do not exist yet (matched by title, ignoring numbering words and Arabic letter variants). Existing nodes keep their names, order and active state. |
+
+Titles are stored exactly as printed. The other language field starts as a copy (the tree requires both names); the admin may add a translation. ORBIT never translates by itself.
+
+Extraction runs in three ways: automatically after a textbook finishes processing (draft only), from the textbook page ("Extract units and lessons"), and from the curriculum structure page (subject menu) for books that were uploaded earlier.
+
+### Data added (one additive migration: `CurriculumExtractionAndCustomLessons`)
+
+* `ai.CurriculumExtractions` — the draft/published/discarded runs (proposal as JSON, status, method, who and when).
+* `ai.CurriculumNodes` — three nullable columns: `ExtractionId`, `SourcePageStart`, `SourcePageEnd` (where a unit or lesson came from).
+* `ai.TeacherStudioDrafts` — `LessonSource` (`Official` or `Custom`) and `UnitTitle`.
+
+Nothing is deleted or rewritten. The migration has **not** been applied to `ORBIT_Development` (approval needed).
+
+## 3. Teacher: one shared context for Create Lesson and Prepare Lesson
+
+* The teaching assignment stays optional. Picking one fills subject and grade by **the school subject's catalog link and the grade's numeric level**; names are only a fallback for hand-typed subjects.
+* Subject and grade can be chosen independently. Unit and lesson lists fill automatically and reset when their parent changes.
+* Units show their semester when the grade has books for more than one semester.
+* The official lesson is the default. When the official list has no match (or does not exist yet) the form shows two boxes: unit title (optional) and lesson title.
+
+### Custom lessons
+
+* The server checks the grade, the unit and both titles again; titles are cleaned (control characters, spaces, 160 characters).
+* The draft stores `LessonSource = Custom`, the typed unit and the lesson title. The draft's curriculum node is the **Subject** node, which still fixes edition, grade and subject. **No curriculum node is ever created or changed from teacher input.**
+* The AI engine is the same: `TeacherStudioService` → `RagService`. It searches only authorized sources with the typed title. If no approved source covers the title the result is **"no lesson"** with a clear message (`CustomNoSources`), never general content presented as curriculum.
+* A custom lesson is labelled "Custom lesson — not an official curriculum lesson" on its page and in Word, PowerPoint and print output.
+* Quotas, subscriptions, school isolation and source authorization are unchanged because the same service runs them.
+
+## 4. The `physcis` / `physics` mismatch
+
+See `docs/curriculum-subject-code-correction.sql` (prepared, not applied). The Grade 9 Physics subject node and its source both carry `physcis`;
+the school catalog says `physics`. Retrieval is not affected because node and source agree with each other. Only comparing with the school
+subject catalog needed help, so `CurriculumSubjectCodes` treats the known misspelling as the same subject. After the data is corrected the code keeps working.
+
+## 5. Files to study
+
+| File | Responsibility |
+| --- | --- |
+| `Orbit.Web/Ai/Admin/CurriculumTocReader.cs` | Pure rules: find, read and check a table of contents; compare titles. Easy to test. |
+| `Orbit.Web/Ai/Admin/AiCurriculumExtractionService.cs` | Draft, edit, publish, discard; talks to the model and the database. |
+| `Orbit.Web/Areas/Admin/Views/AdminAiCurriculum/Extraction.cshtml` + `wwwroot/admin/curriculum-extraction.js` | The review page. |
+| `Orbit.Web/Ai/TeacherStudio/TeacherLessonCatalog.cs` | What a teacher may pick; assignment matching. |
+| `Orbit.Web/Controllers/TeacherLessonsController.cs` | Validates official or custom lessons on the server. |
+| `Orbit.Web/wwwroot/teacher-lessons/lesson-forms.js` | Dependent lists and the typed fallback. |
+| `tests/AiIntegrationChecks/CurriculumExtractionChecks.cs` | Automated checks (pure rules + isolated database). |
+
+## 6. Reliable lesson generation (findings and fixes)
+
+**Root cause of "no valid lesson structure" with the real model (gemma3:4b).** It was not caused by the extraction work: the committed code
+failed in exactly the same way when replayed against the same book. Three independent problems stacked up:
+
+1. **Output limit.** `RagService` asked the model for the chat default of 700 tokens. A seven-section Arabic lesson needs about 1,500-2,000, so
+   the answer was cut off in section 4 ("The answer reached the length limit"). `AiRequest.MaxOutputTokens` now lets a feature ask for more
+   (lesson 2,000, preparation 2,600, one section 900), and the Development context window is 8,192 tokens so prompt plus answer fit.
+2. **Reader too strict.** The model writes `**1. الأهداف:** [S1]` or `## 1. ...`, but the parser accepted only plain `1. Heading`; a numbered list
+   inside a section was also counted as a heading. `TeacherStudioParser` now accepts markdown decoration, looks for the expected numbers in
+   order, ignores nested lists, and leaves out a surplus section the model added. The same rules still apply: every section, in order, with a
+   body of a sensible size, otherwise the answer is refused.
+3. **Retrieval hit the contents page.** A lesson title is printed in the table of contents, so the contents chunk ranked first and the lesson
+   was written from it (and a lesson built from a page of dots is not a lesson).
+
+**Fixes.** The prompt now asks for plain numbered headings, short sections and the sources' own wording. One bounded retry (2 attempts in
+total) is made when the answer cannot be read or when the grounding guard discards it as unsupported; both attempts pass the same checks and
+each counts against the quota. Nothing is accepted that fails validation.
+
+**Page ranges.** Printed page numbers equal the PDF page numbers stored on chunks (checked against the English subtitle of every lesson:
+printed p.10 = chunk pages 10-11, p.19 = 18-19/19-20, p.30 = 29-30, p.46 = 45-46, p.54 = 53-54, p.66 = 65-66, p.76 = 75-76). A chunk's range
+may span two pages, so a chunk counts when it overlaps the lesson's range. `RetrievalHint` (`Orbit.Ai.Retrieval.PageHint`) ranks chunks of
+the lesson's own book and pages up, and contents pages (lines of dots) far down. Without page metadata, or for a custom lesson, only the
+contents pages are ranked down and meaning decides the rest. Authorization is untouched: the store filters chunks before ranking, and the
+contents chunks stay stored because extraction needs them.
+
+## 7. Applying the migration and the subject-code correction to `ORBIT_Development` (done 2026-12-08, owner-approved)
+
+Every step below was rehearsed first on a restored copy of the database and checked against the isolated catalog that the application's own
+EF migration chain built. Nothing was reset or reseeded.
+
+1. **Backup**: `BACKUP DATABASE ... WITH CHECKSUM` to `C:\Users\Public\Documents\ORBIT_Development_PreCurriculumExtraction_20261208.bak`,
+   `RESTORE VERIFYONLY ... WITH CHECKSUM` passed, SHA-256 recorded next to the other evidence in
+   `C:\Projects\ORBIT-backups\curriculum-integration-20261208\`.
+2. **Fingerprint** (read only): migration history, row count and `CHECKSUM_AGG(BINARY_CHECKSUM(*))` of every table, before and after.
+3. **Dependencies of the wrong code `physcis`** (every character column of every table scanned): 1 Subject node (`Code` and `NameEn`),
+   1 knowledge source (`Subject`), and 1 historical text line in `ai.AdminAudit.Detail`. Drafts and learning sessions: 0 rows. The audit
+   line is history and is deliberately left unchanged. No `physics` subject existed, so the correction cannot create a duplicate.
+4. **Rehearsal** on a restore of the backup (`ORBIT_Curriculum_Rehearsal_20261208`): the migration script, then the correction (dry run first:
+   changes nothing). The resulting schema of the three touched tables was identical to the one EF built on the isolated catalog;
+   `DBCC CHECKDB` clean; no untrusted foreign key; the 152 textbook chunks and the source-to-node link intact.
+5. **Migration script**: a plain `dotnet ef migrations script` does not compile in one batch (a CHECK constraint uses a column added a
+   statement earlier). The rehearsed and applied file is the `--idempotent` one, which splits those statements.
+   Command: `ASPNETCORE_ENVIRONMENT=Development Orbit__DevelopmentDatabase=ORBIT_Development dotnet ef migrations script
+   20261206195213_SchoolSubjectMetadataAndCatalog 20261207194933_CurriculumExtractionAndCustomLessons --idempotent --no-build`
+   (offline: it never opens a connection).
+6. **Applied** to `ORBIT_Development`: migration history 49 -> 50, then the correction with `@Apply = 1`: 1 node, 1 English name, 1 source
+   changed; 0 drafts; 0 sessions; `ai.StoreRevision` 23 -> 24 so search indexes rebuild.
+7. **After**: only `ai.CurriculumNodes`, `ai.KnowledgeSources`, `ai.StoreRevision`, `__EFMigrationsHistory` and the new empty
+   `ai.CurriculumExtractions` differ from the fingerprint taken before; every other table has the same row count and checksum.
+
+Known tool limitation: `DBCC CHECKCONSTRAINTS` cannot read the new, empty `ai.CurriculumExtractions` table (a SQL Server collation quirk with
+the `Latin1_General_100_BIN2` status columns that the isolated catalog shows too); the constraints themselves are enforced on every write.

@@ -1,0 +1,78 @@
+/* Create Lesson pages. Layout only: every component is the shared o-* component, every colour a --ds-* token, logical properties for RTL/LTR. */
+.teacher-lessons { color: var(--ds-ink); font-family: var(--ds-font-body); }
+.teacher-lessons h1, .teacher-lessons h2 { font-family: var(--ds-font-display); }
+.tl-page { box-sizing: border-box; display: grid; gap: var(--ds-s-4); inline-size: min(100%, 1080px); margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem); }
+.tl-page > * { min-inline-size: 0; }
+.tl-inline-link { color: inherit; font-weight: 600; text-decoration: underline; }
+
+/* ---- Entry page: two choices ---- */
+.tl-hub-head { display: grid; justify-items: center; gap: var(--ds-s-2); padding-block: var(--ds-s-6) var(--ds-s-2); text-align: center; }
+.tl-hub-head h1 { margin: 0; font-size: clamp(1.9rem, 4.5vw, 3rem); line-height: 1.2; }
+.tl-hub-head .o-lead { margin: 0; }
+.tl-hub-icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: var(--ds-r-lg); background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.tl-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-6); max-inline-size: 860px; inline-size: 100%; margin-inline: auto; }
+.tl-choice { display: grid; justify-items: center; align-content: start; gap: var(--ds-s-3); padding: var(--ds-s-8) var(--ds-s-6); text-align: center; }
+.tl-choice h2 { margin: 0; font-size: var(--ds-fs-xl); }
+.tl-choice p { margin: 0; max-inline-size: 28ch; }
+.tl-choice .o-btn { margin-block-start: var(--ds-s-3); min-inline-size: 70%; }
+.tl-choice-art { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: 50%; }
+.tl-choice-art .o-i { inline-size: 48px; block-size: 48px; stroke-width: 1.5; }
+.tl-art-create { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.tl-art-prepare { background: var(--ds-ai-soft); color: var(--ds-ai-ink); }
+.tl-hub-saved { margin: 0; text-align: center; }
+
+/* ---- Forms ---- */
+.tl-head-title { display: flex; align-items: center; gap: var(--ds-s-4); }
+.tl-head-title h1 { margin: 0; }
+.tl-head-title .o-lead { margin: var(--ds-s-1) 0 0; }
+.tl-head-icon { display: grid; place-items: center; flex: none; inline-size: 56px; block-size: 56px; border-radius: var(--ds-r-lg); background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.tl-form { display: grid; gap: var(--ds-s-4); }
+.tl-card { display: grid; gap: var(--ds-s-4); align-content: start; }
+.tl-card-title { display: flex; align-items: center; gap: var(--ds-s-2); margin: 0; font-size: var(--ds-fs-md); }
+.tl-selectors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-s-4); }
+.tl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-4); align-items: start; }
+.tl-output { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tl-req { color: var(--ds-danger); }
+/* Typing a unit and lesson: only when the official lists have no match. The note explains what happens to the title. */
+.tl-custom { display: grid; gap: var(--ds-s-3); }
+.tl-custom-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-4); }
+.tl-custom-fields:has(> .o-field[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.tl-custom[hidden], .tl-custom .o-field[hidden], .tl-selectors .o-field[hidden] { display: none; }
+.tl-custom-note { margin: 0; }
+.tl-custom-duration { display: grid; gap: var(--ds-s-2); max-inline-size: 240px; }
+.tl-custom-duration[hidden] { display: none; }
+.tl-radios, .tl-checks { display: grid; gap: var(--ds-s-3); }
+.tl-checks { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.tl-components { grid-template-columns: 1fr; }
+.tl-component { display: grid; gap: 2px; }
+.tl-component .o-hint { padding-inline-start: calc(18px + var(--ds-s-2)); }
+.tl-radio { padding: var(--ds-s-3); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); }
+.tl-radio:has(input:checked) { border-color: var(--ds-primary); background: var(--ds-primary-soft); }
+.tl-manual { display: grid; gap: var(--ds-s-3); }
+.tl-manual[hidden], .tl-loading[hidden], .o-error[hidden], .o-hint[hidden] { display: none; }
+.tl-template-row { display: flex; align-items: center; gap: var(--ds-s-4); }
+.tl-template-row .o-muted { margin: 2px 0 0; }
+.tl-word { display: grid; place-items: center; flex: none; inline-size: 48px; block-size: 48px; border-radius: var(--ds-r-md); background: var(--ds-info-soft); color: var(--ds-info); }
+.tl-submit { display: grid; justify-items: center; gap: var(--ds-s-2); padding-block: var(--ds-s-2) var(--ds-s-6); }
+.tl-submit .o-btn { inline-size: min(100%, 420px); }
+.tl-loading { margin: 0; }
+
+@media (max-width: 900px) {
+  .tl-selectors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tl-two, .tl-output { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .tl-choices, .tl-selectors, .tl-custom-fields { grid-template-columns: 1fr; }
+  .tl-choice { padding: var(--ds-s-6) var(--ds-s-4); }
+  .tl-head-title { align-items: flex-start; }
+  .tl-template-row { flex-wrap: wrap; }
+}
+
+/* ---- Saved lesson page (preview, edit, download) ---- */
+.tl-actions { align-items: flex-start; }
+.tl-actions form { margin: 0; }
+.tl-sections { display: grid; gap: var(--ds-s-4); }
+.tl-section .o-textarea { line-height: 1.7; }
+.tl-move-up .o-i { transform: rotate(180deg); }
+.tl-sources { margin: 0; padding-inline-start: var(--ds-s-5); }
+.tl-sources li { margin-block: var(--ds-s-2); overflow-wrap: anywhere; }

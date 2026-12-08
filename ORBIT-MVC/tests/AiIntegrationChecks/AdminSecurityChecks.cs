@@ -82,6 +82,7 @@ internal static class AdminSecurityChecks
             "My Resources reads the feature switch and server identity but cannot call the AI engine");
         var leaking = allControllers.Where(t => !aiControllers.Contains(t) && t != typeof(SchoolAiKnowledgeController) &&
             t != typeof(AiChatController) && t != studentLearning && t != teacherStudio &&
+            t != typeof(Orbit.Web.Controllers.TeacherLessonsController) && // Create Lesson pages: same TeacherStudioService, feature gate and server identity as the studio.
             t != typeof(Orbit.Web.Areas.Teacher.Controllers.TeacherDashboardController) && // My Resources reads the AI feature switch only.
             t != typeof(Orbit.Web.Areas.Student.Controllers.StudentController))
             .Where(t => t.GetConstructors().SelectMany(c => c.GetParameters()).Any(p =>
@@ -102,9 +103,16 @@ internal static class AdminSecurityChecks
         var (_, schoolOn) = WorkspaceNavigation.For("school", Guid.NewGuid(), enrolled: false, schoolAiEnabled: true);
         Verify.That(schoolOn.SelectMany(g => g.Items).Count(i => i.Href.EndsWith("/ai/knowledge")) == 1, "the school sidebar links to the knowledge base once the workspace is on");
         var (_, teacherOn) = WorkspaceNavigation.For("teacher", null, enrolled: false, teacherAiEnabled: true);
-        Verify.That(teacherOn.SelectMany(g => g.Items).Any(i => i.Href == "/teacher/ai-studio") &&
-            teacherOn.SelectMany(g => g.Items).Any(i => i.Href == "/teacher-studio/teacher-studio.html"),
-            "teacher AI has a distinct sidebar link and preserves the channel studio");
+        var teacherLinks = teacherOn.SelectMany(g => g.Items).Select(i => i.Href).ToHashSet();
+        Verify.That(teacherLinks.Contains("/teacher/lessons"), "the teacher sidebar keeps the gated Create Lesson hub");
+        Verify.That(teacherLinks.Contains("/lesson-planner/lesson-planner.html") &&
+            teacherLinks.Contains("/teacher/resources") && teacherLinks.Contains("/channels/channels.html") &&
+            teacherLinks.Contains("/school-channels") && teacherLinks.Contains("/school-announcements"),
+            "the teacher sidebar keeps lesson creation, resources, channels, and announcements");
+        Verify.That(!teacherLinks.Contains("/teacher/ai-studio") &&
+            !teacherLinks.Contains("/teacher-studio/teacher-studio.html") &&
+            !teacherLinks.Contains("/meetings"),
+            "the teacher sidebar omits redundant studio and interview links");
         foreach (var role in new[] { "student", "teacher", "admin" })
         {
             var (_, groups) = WorkspaceNavigation.For(role, Guid.NewGuid(), enrolled: true, schoolAiEnabled: true);

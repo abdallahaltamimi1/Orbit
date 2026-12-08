@@ -244,6 +244,9 @@ public sealed class AiIngestionWorker(IServiceScopeFactory scopes, AiIngestionQu
             {
                 await using var scope = scopes.CreateAsyncScope();
                 await scope.ServiceProvider.GetRequiredService<AiIngestionRunner>().RunAsync(jobId, stoppingToken);
+                // A stored textbook gets its first curriculum draft (units and lessons) for an admin to review. It never publishes
+                // and never fails the upload: a problem is only logged inside the service.
+                await scope.ServiceProvider.GetRequiredService<AiCurriculumExtractionService>().DraftAfterIngestionAsync(jobId, stoppingToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

@@ -16,7 +16,8 @@ This is the one document for the shared look and the shared components. Companio
 |---|---|---|
 | Sidebar, top bar, account menu, theme/language | `portal-shell.css`, `workspace-shell.css`, `_OrbitLayout` / `_OrbitWorkspaceLayout` | every role gets the same frame; never restyle `#orbit-rail` in a page |
 | Page header | `Views/Shared/Ui/_PageHeader.cshtml` (`UiPageHeader`) | one title, optional lead, eyebrow and actions |
-| Statistic card | `_StatCard.cshtml` (`UiStat`) | KPI with icon and tone |
+| Statistic card | `_StatCard.cshtml` (`UiStat`), `o-kpi` | KPI with icon, semantic tone, optional link (list filter) and selected state; see "Statistic cards and fact list" |
+| Fact list | `_Facts.cshtml` (`UiFact`), `o-facts` | structured information as icon + label + value |
 | Loading / empty / success / error | `_EmptyState.cshtml` (`UiState`), `.o-skeleton` | same states on every page |
 | Buttons, cards, badges, alerts, tooltips (`data-o-tip`), tables, search, filters (`.o-toolbar`), pagination (`.o-pages`), forms, dropdowns, checkboxes, radios, switches, chips | `orbit-components.css`, `orbit-ui.css` (`o-*` classes) | see the showcase for exact markup |
 | Modal, drawer, confirmation, wizard, popover, toast | `orbit-ui.css` + `orbit-ui.js` | sections 3-8 below |
@@ -123,6 +124,33 @@ Route `/channel-workspace`. Files: `Views/ChannelWorkspace/Index.cshtml`, `wwwro
 - A public channel answers with a redirect (the page reloads and the new card appears). A private channel, and "Change invitation code" in the Manage dialog, answer with `JoinCode.cshtml`; `channel-list.js` reads the `data-join-code` / `data-join-channel-id` attributes from that answer and shows the code once in its own dialog, then reloads so the list and the channel version are fresh. The old full page remains the no-JavaScript fallback.
 - Subject icons: `OrbitIcons.ForSubject(code)` maps the catalogue code (physics, chemistry, math, biology) to the shared icons `atom`, `flask`, `sigma`, `leaf`; anything else uses `book`. No image upload.
 
+## Statistic cards and fact list
+Live examples: `/design-system` (section "Statistics & facts"). Files: `Views/Shared/Ui/_StatCard.cshtml`, `Views/Shared/Ui/_Facts.cshtml`, `Models/UiComponents.cs` (`UiStat`, `UiFact`), `wwwroot/shared/orbit-ui.css`.
+
+**Statistic card (`o-kpi`)**
+```html
+<div class="o-statgrid compact">   <!-- "compact": narrower cards that fit a side column; without it the cards are larger -->
+  <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model='new UiStat(label, value, hint, "mail", "info", href, selected)' />
+</div>
+```
+- `UiStat(Label, Value, Hint, Icon, Tone, Href, Selected)`. Without `Href` the card is a `div`; with `Href` it is a link (`a.o-card.o-kpi`) with hover, a visible focus ring and the link text (value + label) as its accessible name.
+- Tone: `brand`, `info`, `success`, `warning`, `danger` tint the whole card (icon on a surface chip, value in the ink colour, so contrast stays high); `ai`, `gold`, `neutral` only colour the icon (the original behaviour); empty keeps the plain card.
+- Filtering: point `Href` at the same page with a query string and let the server filter. Set `Selected` on the card that matches the active filter; it renders `aria-current="true"` and the selected outline. Keep the unfiltered totals on the cards so the numbers do not jump.
+- Layouts: `o-statgrid` (auto-fit), `o-statgrid compact`, or an `o-grid` with a column class around each card. On phones the cards stack their icon above the value; `compact` keeps two columns.
+
+**Fact list (`o-facts`)**
+```html
+<partial name="~/Views/Shared/Ui/_Facts.cshtml" model='new List<UiFact> { new("pin", label, value), new("calendar", label, "2026-11-17", "ltr") }' />
+```
+- `UiFact(Icon, Label, Value, Dir)`: an icon chip, a quiet label and the value (`Dir="ltr"` for dates and numbers inside Arabic text). The list wraps to as many columns as fit; add the class `stack` to the `<ul>` for one column. Put your own card and heading around it. Unlike a `dl`, it is a list, so it passes the accessibility rules without nested wrappers.
+
+## Vacancy details page (School > Teaching vacancies)
+`Views/Recruitment/Job.cshtml` (school manager branch) with `wwwroot/school-recruitment/vacancy-details.css`. The CSS only lays the page out (`vd-*`: header, two columns, description columns, skill chips, phone table); every component is shared: `o-card`, `o-badge`, `o-btn`, `o-table`, `o-search`, `o-select`, `o-avatar`, `o-pop` menu, empty state, modals, **`o-kpi` statistic cards and `o-facts`**.
+- Header card (icon, title, status badge, employment and experience chips, small token-coloured illustration, Edit and Publish/Close buttons; the history menu appears only when history exists), an information card (`_Facts`), a description card (overview, skill chips, qualification list; only the parts the school filled in) and four statistic cards (`_StatCard` links).
+- A statistic card filters the applications table (`?status=Pending|Shortlisted|Rejected`) and the active card has `aria-current="true"`. The toolbar is a GET form (`search`, `status`, `sort=newest|oldest`), so search, filter, sort and paging work without JavaScript and the server validates every value. Counts come from one grouped query over the real application statuses.
+- On phones the table becomes a list of small cards. Edit uses the shared modal; Close and Publish use the shared confirmation (`data-o-confirm`).
+- **Pending localization cleanup:** the new `Jobs.V.*` strings (29 keys, Arabic and English) are temporarily in `PublicPagesResource` because `SchoolPagesResource` carried another session's uncommitted announcements edits. Once those are committed, move the `Jobs.V.*` keys from `PublicPagesResource(.en).resx` to `SchoolPagesResource(.en).resx` (School pages belong there), add the matching `SP[...]` lookups in `Job.cshtml`, and run `node tests/localization-contract.cjs`.
+
 ## Instant filter and collapsible cards
 `<input type="search" data-o-filter="#list">` narrows `#list` while typing (no Apply button): items carry `data-o-filter-item data-o-filter-text="…"`, optional children `data-o-filter-child data-o-filter-text="…"`,
 and `[data-o-filter-empty hidden]` is the "no match" message. Matching ignores case, Arabic diacritics and alef/yeh/teh-marbuta variants.
@@ -135,3 +163,23 @@ and `[data-o-filter-empty hidden]` is the "no match" message. Matching ignores c
 ## Other
 `select[data-o-autosubmit]` submits its form on change. `OrbitUI.confirm({title, message, ok, tone})` returns a promise for script-driven confirmations.
 Patterns in `orbit-ui.css`: `.o-kpi`, `.o-attn`, `.o-todo`, `.o-fold`, `.o-pipe`, `.o-bars`, `.o-toolbar`, `.o-formgrid`, `.o-def`, `.o-action`, `.o-gridcards`, `.o-link-card`, `.o-rowactions`, `.o-table-foot`, `.o-pages`.
+
+## Searchable select (`o-combo`)
+Files: `wwwroot/shared/orbit-combo.js`, `wwwroot/shared/orbit-combo.css` (imported by `orbit-components.css`). Live example: `/design-system` ("Searchable select").
+```html
+<div class="o-field">
+  <label class="o-label" for="subject">Subject</label>
+  <select id="subject" class="o-select" data-o-combo data-o-combo-empty="No matching results"><option value="">Choose</option>…</select>
+</div>
+<script src="/shared/orbit-combo.js" defer></script>
+```
+- Progressive enhancement: the native `<select>` stays in the form (hidden) and is the source of truth. The script moves the select's `id` to the visible input (the select becomes `<id>-native`), so the label points at the input. The first option with an empty value is the placeholder.
+- ARIA combobox pattern (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, listbox of options). Keyboard: Down/Up, Home/End, Enter, Escape. Matching ignores case, Arabic diacritics and alef/yeh/teh-marbuta variants.
+- To change the options from script, replace the `<option>`s and call `OrbitCombo.refresh(select)`; set `select.disabled` before refreshing to disable the control. A change made by script should dispatch `change` so listeners run.
+
+## Create Lesson pages (Teacher)
+Routes `/teacher/lessons` (entry: exactly two cards), `/teacher/lessons/create` (Create Lesson Content) and `/teacher/lessons/prepare` (Prepare Lesson); the result opens on the saved-lesson page `/teacher/ai-studio/{id}` (preview, edit, regenerate a section, save, download). Files: `Controllers/TeacherLessonsController.cs`, `Views/TeacherLessons/*`, `Views/TeacherAiStudio/Draft.cshtml`, `wwwroot/teacher-lessons/lesson-forms.{css,js}` (layout and behaviour only; every component is shared: `o-card`, `o-btn`, `o-chip`, `o-check`, `o-field`, `o-textarea`, `o-alert`, `o-badge`, `o-crumbs`, `o-combo`). Strings: `TeacherAiResource` (`Lesson.*`), nav label `Nav.CreateLessonHub` in `SharedResource`.
+- Rules: no timelines, step lists or progress cards. Selection first: the four curriculum lists are searchable and dependent (subject > grade > unit > lesson), duration/format/language are chips, strategy is ORBIT AI or a tick list, components are checkboxes; the only typing is one optional instructions box. While the AI works the main button shows its busy state and one friendly line.
+- Data is never hardcoded: `TeacherLessonCatalog` builds the lists from the real curriculum tree (active nodes, subjects with approved sources the teacher may read) and the teacher's own teaching assignments (matched to a curriculum grade by grade level and subject name; no match means the teacher chooses). An independent teacher has no assignments and uses the same lists.
+- Components map to the engine's fixed sections (see `TeacherLessonOptions`); unticked parts are dropped after generation, images/experiments/videos/homework are requested as suggestions inside the existing sections (no images are inserted, no video links are produced).
+- Prepare Lesson fills the school's official Word template (`LessonPreparationTemplate`): the AI writes structured sections, the teacher reviews them, and a NEW `.docx` is produced by replacing Word content controls tagged `orbit.<Field>` (fields: the ten Prepare sections plus `Topic`, `Subject`, `Grade`, `DurationMinutes`). The template file is `App_Data/lesson-templates/lesson-preparation.docx` or `Orbit:TeacherStudio:PreparationTemplate:Path` (optional `:Name`, `:Language`); an optional `<template>.mapping.json` (`{"controls":{"TagInTemplate":"Outcomes"}}`) maps other tags. With no valid template the page explains it and generation is blocked on the server as well. `dotnet run --project tests/LessonTemplateChecks` checks the pipeline with a fictional fixture (not the official template).

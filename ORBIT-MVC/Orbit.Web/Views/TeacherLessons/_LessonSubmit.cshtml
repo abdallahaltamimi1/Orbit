@@ -1,0 +1,21 @@
+@* The last part of both forms: the one optional instructions box and the main action. While the request runs the button shows its busy state and one friendly line. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@model Orbit.Web.Ai.TeacherStudio.TeacherLessonFormPage
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    var create = Model.Workflow == "Create";
+    var blocked = !create && Model.Template is { IsReady: false };
+}
+<section class="o-card tl-card" aria-labelledby="tl-instructions-label">
+    <div class="o-field">
+        <label class="o-label" id="tl-instructions-label" for="tl-instructions">@L["Lesson.Field.Instructions"]</label>
+        <textarea id="tl-instructions" name="Instructions" class="o-textarea" rows="3" maxlength="@Orbit.Web.Ai.TeacherStudio.TeacherLessonOptions.MaxInstructionsLength"
+                  placeholder="@L[create ? "Lesson.Instructions.Create" : "Lesson.Instructions.Prepare"]">@Model.Form.Instructions</textarea>
+    </div>
+</section>
+<div class="tl-submit">
+    <button id="tl-submit" class="o-btn ai lg" type="submit" disabled="@(blocked || !Model.Catalog.HasGrades)">@OrbitIcons.Svg("sparkles")<span>@L[create ? "Lesson.Create.Submit" : "Lesson.Prepare.Submit"]</span></button>
+    <p id="tl-loading" class="tl-loading o-muted" role="status" hidden data-text="@L["Lesson.Loading"]"></p>
+    <p class="o-hint">@L["Lesson.Submit.ReviewNote"]</p>
+</div>

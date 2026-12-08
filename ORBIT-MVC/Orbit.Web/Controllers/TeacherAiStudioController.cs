@@ -16,9 +16,9 @@ namespace Orbit.Web.Controllers;
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("teacher/ai-studio")]
-public sealed class TeacherAiStudioController(AiFeatureService features, IAiPrincipalResolver principals,
+public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     TeacherStudioService studio, AiCurriculumService curriculum, TeacherStudioExport exports,
-    OrbitIdentityContext db) : Controller
+    LessonPreparationTemplate template) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -35,7 +35,18 @@ public sealed class TeacherAiStudioController(AiFeatureService features, IAiPrin
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
         var page = await studio.GetAsync(who, id, ct);
-        return page is null ? NotFound() : View(page with { Status = TempData["TeacherStudioStatus"] as string });
+        if (page is null) return NotFound();
+        var (subject, grade) = await WhereAsync(page, ct);
+        return View(new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, template.Status()));
+    }
+
+    /// <summary>Readable subject and grade names (in the language of the saved lesson) for the page header and the official template.</summary>
+    private async Task<(string Subject, string Grade)> WhereAsync(TeacherStudioPage page, CancellationToken ct)
+    {
+        var arabic = page.Draft.Language == "ar";
+        var tree = await curriculum.ListAsync(ct);
+        var where = Orbit.Web.Ai.StudentLearning.StudentCurriculumChoices.Build(tree, null).FirstOrDefault(choice => choice.NodeId == page.Draft.CurriculumNodeId);
+        return where is null ? (page.Draft.SubjectCode, page.Draft.GradeCode) : (where.Subject(arabic), where.Grade(arabic));
     }
 
     [HttpPost("generate")]
@@ -95,6 +106,8 @@ public sealed class TeacherAiStudioController(AiFeatureService features, IAiPrin
     {
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
+        // Preparation is only generated while the official Word template is ready (same rule as the Prepare Lesson page).
+        if (!template.Status().IsReady) return Finish(new("TemplateMissing"), id);
         var result = await studio.ContinueAsPreparationAsync(who, id, ct);
         return Finish(result, result.Id ?? id);
     }
@@ -119,12 +132,23 @@ public sealed class TeacherAiStudioController(AiFeatureService features, IAiPrin
         if (page is null) return NotFound();
         if (!page.SourcesReadable) return Conflict();
         if (format == "pdf") return View("Print", page);
+        if (format == "template") return await ExportTemplateAsync(page, ct);
         if (format is not ("docx" or "pptx")) return NotFound();
         var bytes = format == "docx" ? exports.Word(page) : exports.PowerPoint(page);
         var contentType = format == "docx"
             ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             : "application/vnd.openxmlformats-officedocument.presentationml.presentation";
         return File(bytes, contentType, $"orbit-lesson-{id:N}.{format}");
+    }
+
+    /// <summary>The saved preparation placed into the official Word template as a NEW file. Only Prepare drafts, and only while the template is ready.</summary>
+    private async Task<IActionResult> ExportTemplateAsync(TeacherStudioPage page, CancellationToken ct)
+    {
+        if (page.Draft.Workflow != "Prepare") return NotFound();
+        var (subject, grade) = await WhereAsync(page, ct);
+        var bytes = template.Fill(LessonPreparationTemplate.Values(page, subject, grade), page.Draft.Language == "ar");
+        if (bytes is null) return Conflict();
+        return File(bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-preparation-{page.Draft.Id:N}.docx");
     }
 
     /// <summary>
@@ -176,19 +200,6 @@ public sealed class TeacherAiStudioController(AiFeatureService features, IAiPrin
         return RedirectToAction(nameof(Draft), new { id });
     }
 
-    private async Task<AiPrincipal?> EnterAsync(CancellationToken ct)
-    {
-        if (!await features.IsEnabledAsync(AiFeature.TeacherLessonStudio, ct)) return null;
-        var who = await principals.ResolveAsync(User, ct);
-        if (who.Role != AiRole.Teacher || !Guid.TryParse(who.UserId, out var owner)) return null;
-        if (!await db.Users.AsNoTracking().AnyAsync(x => x.Id == owner && x.AccountStatus == "Active", ct)) return null;
-        // One active approved school is allowed; multiple memberships are ambiguous and fail closed.
-        var schools = await (from member in db.Set<SchoolTeacher>()
-            join teacher in db.Set<TeacherRecord>() on member.TeacherId equals teacher.Id
-            join school in db.Set<School>() on member.SchoolId equals school.Id
-            where teacher.UserId == owner && member.Status == "Active" && school.Status == "Approved"
-            select member.SchoolId).Distinct().Take(2).ToListAsync(ct);
-        if (schools.Count > 1 || schools.Count == 1 && who.SchoolId != schools[0].ToString()) return null;
-        return who;
-    }
+    // Feature gate, active teacher and unambiguous school: the same check the Create Lesson pages use.
+    private Task<AiPrincipal?> EnterAsync(CancellationToken ct) => access.EnterAsync(User, ct);
 }

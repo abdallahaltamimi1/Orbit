@@ -328,4 +328,72 @@
   <data name="Textbook.PendingReview" xml:space="preserve"><value>Version awaiting approval</value></data>
   <data name="Textbook.AutomaticCode" xml:space="preserve"><value>ORBIT will choose a unique internal code and the next position automatically.</value></data>
   <data name="Textbook.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Extract.Title" xml:space="preserve"><value>Curriculum structure (units and lessons)</value></data>
+  <data name="Extract.Lead" xml:space="preserve"><value>ORBIT reads the table of contents of the stored book and proposes its units and lessons as printed. Nothing is added to the curriculum until you review and publish it.</value></data>
+  <data name="Extract.Run" xml:space="preserve"><value>Extract units and lessons</value></data>
+  <data name="Extract.Again" xml:space="preserve"><value>Run extraction again</value></data>
+  <data name="Extract.AgainTitle" xml:space="preserve"><value>Run the extraction again</value></data>
+  <data name="Extract.AgainText" xml:space="preserve"><value>The current draft and your unpublished edits will be replaced by a new draft. The published curriculum is not affected.</value></data>
+  <data name="Extract.ReviewDraft" xml:space="preserve"><value>Review the draft</value></data>
+  <data name="Extract.DraftReady" xml:space="preserve"><value>The draft is ready for review.</value></data>
+  <data name="Extract.Processing" xml:space="preserve"><value>The book is still being processed. The draft will appear here when it is done.</value></data>
+  <data name="Extract.None" xml:space="preserve"><value>No structure has been extracted from this book yet.</value></data>
+  <data name="Extract.Counts" xml:space="preserve"><value>{0} units, {1} lessons</value></data>
+  <data name="Extract.Status.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Extract.Status.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Extract.Status.Discarded" xml:space="preserve"><value>Discarded</value></data>
+  <data name="Extract.Method.Model" xml:space="preserve"><value>Labelled by the AI model from the printed lines</value></data>
+  <data name="Extract.Method.Parser" xml:space="preserve"><value>Read with a fixed pattern (model unavailable)</value></data>
+  <data name="Extract.FromBook" xml:space="preserve"><value>Extract units and lessons from “{0}”</value></data>
+  <data name="Extract.Pages" xml:space="preserve"><value>p. {0}–{1}</value></data>
+  <data name="Extract.ReviewTitle" xml:space="preserve"><value>Review curriculum structure</value></data>
+  <data name="Extract.ReviewLead" xml:space="preserve"><value>The units and lessons as printed in the book's table of contents. Edit titles, add, remove or reorder, then publish.</value></data>
+  <data name="Extract.OpenBook" xml:space="preserve"><value>Textbook page</value></data>
+  <data name="Extract.Summary" xml:space="preserve"><value>Extraction summary</value></data>
+  <data name="Extract.Book" xml:space="preserve"><value>Book</value></data>
+  <data name="Extract.AddedUnder" xml:space="preserve"><value>Added under</value></data>
+  <data name="Extract.ReadWith" xml:space="preserve"><value>How it was read</value></data>
+  <data name="Extract.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Extract.NewUnits" xml:space="preserve"><value>{0} new units</value></data>
+  <data name="Extract.NewLessons" xml:space="preserve"><value>{0} new lessons</value></data>
+  <data name="Extract.AlreadyThere" xml:space="preserve"><value>{0} already in the curriculum</value></data>
+  <data name="Extract.ReviewNote" xml:space="preserve"><value>Titles are exactly as printed in the book. The other language starts as a copy until you add a translation. Entries already in the curriculum are not changed and not duplicated.</value></data>
+  <data name="Extract.PublishedNote" xml:space="preserve"><value>This draft was published. Use the curriculum structure page to make further changes.</value></data>
+  <data name="Extract.Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Extract.Lesson" xml:space="preserve"><value>Lesson</value></data>
+  <data name="Extract.PageFrom" xml:space="preserve"><value>From page</value></data>
+  <data name="Extract.PageTo" xml:space="preserve"><value>To page</value></data>
+  <data name="Extract.AddLesson" xml:space="preserve"><value>Add lesson</value></data>
+  <data name="Extract.AddUnit" xml:space="preserve"><value>Add unit</value></data>
+  <data name="Extract.Remove" xml:space="preserve"><value>Remove from the draft</value></data>
+  <data name="Extract.MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Extract.MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="Extract.Existing" xml:space="preserve"><value>Already in the curriculum (unchanged)</value></data>
+  <data name="Extract.Lessons" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Extract.NoLessons" xml:space="preserve"><value>This unit has no lessons.</value></data>
+  <data name="Extract.NeedTitle" xml:space="preserve"><value>Give every unit and lesson a title, or remove the row.</value></data>
+  <data name="Extract.NeedUnits" xml:space="preserve"><value>Add at least one unit.</value></data>
+  <data name="Extract.SaveDraft" xml:space="preserve"><value>Save draft</value></data>
+  <data name="Extract.Saved" xml:space="preserve"><value>Draft saved.</value></data>
+  <data name="Extract.Publish" xml:space="preserve"><value>Approve and publish</value></data>
+  <data name="Extract.PublishTitle" xml:space="preserve"><value>Publish units and lessons</value></data>
+  <data name="Extract.PublishConfirm" xml:space="preserve"><value>Only the new units and lessons are added to the curriculum and become available to teachers. Nothing that already exists is changed.</value></data>
+  <data name="Extract.Published" xml:space="preserve"><value>The structure was published.</value></data>
+  <data name="Extract.Discard" xml:space="preserve"><value>Discard draft</value></data>
+  <data name="Extract.DiscardTitle" xml:space="preserve"><value>Discard this draft?</value></data>
+  <data name="Extract.DiscardText" xml:space="preserve"><value>This draft is closed without publishing. You can run the extraction again later. The curriculum is not affected.</value></data>
+  <data name="Extract.Discarded" xml:space="preserve"><value>The draft was discarded.</value></data>
+  <data name="Extract.Warn.UsedParser" xml:space="preserve"><value>The AI model was unavailable or gave no usable answer, so the contents list was read with a fixed pattern.</value></data>
+  <data name="Extract.Warn.Truncated" xml:space="preserve"><value>The model's answer may be cut off. Check that the list is complete.</value></data>
+  <data name="Error.Extraction.AiOff" xml:space="preserve"><value>AI features are switched off, so the structure cannot be extracted now.</value></data>
+  <data name="Error.Extraction.SourceKind" xml:space="preserve"><value>Extraction is only available for national textbooks attached to the curriculum tree.</value></data>
+  <data name="Error.Extraction.Subject" xml:space="preserve"><value>There is no active subject in the curriculum tree for this book.</value></data>
+  <data name="Error.Extraction.NoVersion" xml:space="preserve"><value>This book has no readable version.</value></data>
+  <data name="Error.Extraction.NoToc" xml:space="preserve"><value>No clear table of contents was found in the book, and ORBIT will not invent units or lessons. Add them by hand on the curriculum structure page.</value></data>
+  <data name="Error.Extraction.Closed" xml:space="preserve"><value>This draft was already published or closed and cannot be changed.</value></data>
+  <data name="Error.Extraction.Stale" xml:space="preserve"><value>The draft changed since you opened it. Reload the page and try again.</value></data>
+  <data name="Error.Extraction.Draft" xml:space="preserve"><value>The draft content is not valid (number of units or lessons, or its shape).</value></data>
+  <data name="Error.Extraction.Pages" xml:space="preserve"><value>Page numbers are not valid. Use 1 to 9999, with the last page after the first.</value></data>
+  <data name="Error.Extraction.Duplicate" xml:space="preserve"><value>Two titles under the same parent are the same. Change or remove one of them.</value></data>
+  <data name="Extract.Warn.ModelDisagreed" xml:space="preserve"><value>The AI model disagreed with the printed words (such as “Unit” or “Lesson”) on {0} lines; the printed words were used. Review the list.</value></data>
 </root>
