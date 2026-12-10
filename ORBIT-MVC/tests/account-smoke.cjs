@@ -57,7 +57,7 @@ async function main() {
     assert.equal((await login(student,studentEmail,'wrong')).status(),200);
     const signed=await login(student,studentEmail);
     assert.equal(signed.status(),302);
-    assert.equal(signed.headers().location,'/account');
+    assert.equal(signed.headers().location,'/student-dashboard/student-dashboard.html');
     assert.match(signed.headers()['set-cookie'],/__Host-ORBIT=.*secure.*httponly/i);
     assert.equal((await student.get('/account')).status(),200);
     assert.equal((await student.get('/admin/school-reviews')).status(),403);
