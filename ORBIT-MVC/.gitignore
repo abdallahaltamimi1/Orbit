@@ -5,6 +5,9 @@
 *.user
 .smoke-build/
 
+# Published/compiled probe output: never a source artifact
+work/**/debugout/
+
 # Audit artifacts: throwaway test credentials and local configuration must never be committed
 audit-visual/test-accounts.local.json
 *.local.json
