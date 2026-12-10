@@ -39,6 +39,26 @@ public static class WorkspaceShell
 /// <summary>Role navigation. Every href is an existing MVC route; school links always carry the school the user manages.</summary>
 public static class WorkspaceNavigation
 {
+    public static string HomeForRole(string role) => role switch
+    {
+        "student" => "/student-dashboard/student-dashboard.html",
+        "teacher" => "/teacher-dashboard/teacher-dashboard.html",
+        "school" => "/school-dashboard/school-dashboard.html",
+        "admin" => "/admin",
+        _ => "/"
+    };
+
+    // Match the workspace shell's priority when an account has more than one role.
+    public static string HomeForRoles(IEnumerable<string> roles)
+    {
+        var roleSet = roles.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (roleSet.Contains("Admin")) return HomeForRole("admin");
+        if (roleSet.Contains("School")) return HomeForRole("school");
+        if (roleSet.Contains("Teacher")) return HomeForRole("teacher");
+        if (roleSet.Contains("Student")) return HomeForRole("student");
+        return "/";
+    }
+
     /// <summary>Navigation items hidden from the MVP (approved decision): official exams, grades, grade-based reports and attendance.
     /// Only the sidebar entries are hidden; their routes, controllers, views and data stay and keep working.</summary>
     private static readonly HashSet<string> DeferredInMvp = new(["Nav.ExamResults", "Nav.Exams", "Nav.ExamsGrades", "Nav.Monitoring"]);
@@ -48,14 +68,14 @@ public static class WorkspaceNavigation
     public static (string Home, IReadOnlyList<NavGroup> Groups) For(string role, Guid? schoolId, bool enrolled,
         bool schoolAiEnabled = false, bool teacherAiEnabled = false)
     {
-        var (home, groups) = role switch
+        var groups = role switch
         {
-            "teacher" => ("/teacher-dashboard/teacher-dashboard.html", Teacher(teacherAiEnabled)),
-            "school" => ("/school-dashboard/school-dashboard.html", School(schoolId, schoolAiEnabled)),
-            "admin" => ("/admin", Admin()),
-            _ => ("/student-dashboard/student-dashboard.html", Student(enrolled))
+            "teacher" => Teacher(teacherAiEnabled),
+            "school" => School(schoolId, schoolAiEnabled),
+            "admin" => Admin(),
+            _ => Student(enrolled)
         };
-        return (home, HideDeferred(groups));
+        return (HomeForRole(role), HideDeferred(groups));
     }
 
     private static IReadOnlyList<NavGroup> HideDeferred(IEnumerable<NavGroup> groups) =>

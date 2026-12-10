@@ -50,7 +50,7 @@ public sealed partial class AccountController(
     [HttpGet("/login"), HttpGet("/login/login.html"), HttpGet("/school-login/school-login.html")]
     public IActionResult Login(string? returnUrl, string? next)
     {
-        var target = LocalTarget(returnUrl ?? next);
+        var target = LocalTarget(returnUrl ?? next, "");
         ViewData["ReturnUrl"] = target;
         // Guests sent here from a Student-only page get a clear explanation instead of a bare sign-in form.
         ViewData["StudentOnlyNotice"] = StudentOnlyPages.Contains(target.Split('?', '#')[0], StringComparer.OrdinalIgnoreCase);
@@ -60,7 +60,7 @@ public sealed partial class AccountController(
     [HttpPost("/login"), HttpPost("/school-login/school-login.html")]
     public async Task<IActionResult> Login(LoginInput input, string? returnUrl)
     {
-        ViewData["ReturnUrl"] = LocalTarget(returnUrl);
+        ViewData["ReturnUrl"] = LocalTarget(returnUrl, "");
         if (!HasDatabaseProvider)
         {
             if (!IsSchoolLogin) return StatusCode(503);
@@ -79,9 +79,13 @@ public sealed partial class AccountController(
         {
             var result = await signIn.PasswordSignInAsync(user, input.Password, input.RememberMe, lockoutOnFailure: true);
             if (result.Succeeded)
+            {
+                var home = WorkspaceNavigation.HomeForRoles(await users.GetRolesAsync(user));
+                var destination = LocalTarget(returnUrl, home);
                 return user.MustChangePassword
-                    ? RedirectToAction(nameof(ChangePassword), new { returnUrl = LocalTarget(returnUrl) })
-                    : LocalRedirect(LocalTarget(returnUrl));
+                    ? RedirectToAction(nameof(ChangePassword), new { returnUrl = destination })
+                    : LocalRedirect(destination);
+            }
         }
         ModelState.AddModelError("", publicText["Login.InvalidCredentials"]);
         return View(LoginViewName, input);
@@ -233,7 +237,7 @@ public sealed partial class AccountController(
     [Authorize, HttpGet("/account/change-password")]
     public IActionResult ChangePassword(string? returnUrl)
     {
-        ViewData["ReturnUrl"] = LocalTarget(returnUrl);
+        ViewData["ReturnUrl"] = LocalTarget(returnUrl, CurrentHome());
         return View(new PasswordInput());
     }
 
@@ -241,7 +245,7 @@ public sealed partial class AccountController(
     [Authorize, HttpPost("/account/change-password")]
     public async Task<IActionResult> ChangePassword(PasswordInput input, string? returnUrl, CancellationToken cancellationToken)
     {
-        ViewData["ReturnUrl"] = LocalTarget(returnUrl);
+        ViewData["ReturnUrl"] = LocalTarget(returnUrl, CurrentHome());
         if (!ModelState.IsValid) return View(input);
         var user = await users.GetUserAsync(User);
         if (user is null) return Challenge();
@@ -263,8 +267,8 @@ public sealed partial class AccountController(
         await notifications.Security(user.Id, "تم تغيير كلمة مرور حسابك.", cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         await signIn.RefreshSignInAsync(user);
-        // LocalTarget keeps only local URLs (no open redirect) and falls back to the account page.
-        return LocalRedirect(LocalTarget(returnUrl));
+        // Preserve a safe deep link after the required password change.
+        return LocalRedirect(LocalTarget(returnUrl, CurrentHome()));
     }
 
     [Authorize, HttpGet("/account"), HttpGet("/account-profile/account-profile.html")]
@@ -402,7 +406,9 @@ public sealed partial class AccountController(
         }
     }
 
-    private string LocalTarget(string? url) => Url.IsLocalUrl(url) ? url! : "/account";
+    private string CurrentHome() => WorkspaceNavigation.HomeForRoles(User.FindAll(ClaimTypes.Role).Select(claim => claim.Value));
+
+    private string LocalTarget(string? url, string fallback) => Url.IsLocalUrl(url) ? url! : fallback;
 
     private static void Require(IdentityResult result)
     {
