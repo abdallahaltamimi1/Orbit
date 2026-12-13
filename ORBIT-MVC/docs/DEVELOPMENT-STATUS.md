@@ -5,7 +5,19 @@ documentation only — it grants no approval for migrations, pushes, merges, or 
 owner, per `AGENTS.md`). Update it instead of trusting an older doc's counts or status language; supersede it the
 same way (add a dated note, don't delete history) when it goes stale.
 
-## 2026-12-13 (latest): Prepare Lesson end-to-end verification on an isolated catalog (real model)
+## 2026-12-13 (latest): Prepare Lesson closed; Create Lesson presentation-engine proposal open — needs Codex
+
+**Prepare Lesson is closed** — see `docs/PREPARE-LESSON-PHASE-CLOSURE-20261213.md`. No further work is
+open there; the entry below (same day, earlier) has the full verification detail.
+
+**New workstream, proposal stage only, nothing built yet**: `docs/CREATE-LESSON-PRESENTATION-ENGINE-ARCHITECTURE.md`
+proposes a typed `LessonDeckSpec` content contract and a nine-layout rendering engine for Create Lesson's own
+`.pptx`/`.docx` export, benchmarked against an owner-supplied reference deck. **This needs Codex's input**
+before implementation: the content contract (section 2 of that doc) changes what the model must produce
+(distinct slide layouts instead of flat sections, a notes/model-answer split), and citation sourcing/format
+is flagged as Codex's call throughout. Prepare Lesson is unaffected by any of this.
+
+## 2026-12-13 (earlier): Prepare Lesson end-to-end verification on an isolated catalog (real model)
 
 Full teacher workflow re-verified against the applied `TeacherStudioSectionAndDelivery` schema, on the isolated
 LocalDB catalog `ORBIT_Phase527_TeacherAi_20261205` (never `ORBIT_Development`), with the real local model
