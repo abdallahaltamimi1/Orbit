@@ -1,5 +1,57 @@
 # ORBIT MVC migration progress
 
+## Documentation catch-up: Dec 6–10 2026 integrations, HEAD `8c92bbe` (written 2026-12-13, read-only audit)
+
+The entries below this one stopped being updated after Migration 48 (2026-12-06), even though 24 more commits landed on
+`orbit-mvp-integration` through 2026-12-10. This entry closes that gap from the commit history, each branch's own commit
+message, and `docs/curriculum-extraction.md`; it does **not** re-run any test suite — see `docs/curriculum-extraction.md`
+for the verification evidence each item already recorded at integration time. Cross-checked against the live
+`ORBIT_Development` database and current code on 2026-12-13 (see "Migration baseline" below and
+`docs/DEVELOPMENT-STATUS.md` for the full shared status). Current HEAD is confirmed identical to `origin/main` on GitHub
+(0 ahead/0 behind); nothing here changed the database, business rules, or was pushed.
+
+**Curriculum extraction, custom lessons, Create/Prepare Lesson (`a10ec2c`, 2026-12-08; Migration 50
+`CurriculumExtractionAndCustomLessons`).** Admin can extract a reviewed curriculum tree from an uploaded textbook; teachers get
+Create Lesson (grounded in approved curriculum sources, grounding threshold 0.35) and Prepare Lesson (threshold 0.20) with a
+mandatory teacher-review notice. Custom lessons (`LessonSource=Custom`) are supported with no general-AI fallback — refused
+with `CustomNoSources` when nothing grounds them. **Prepare Lesson's Word export stays blocked**: `LessonPreparationTemplate.cs`
+reports `NotConfigured` because `Orbit.Web/App_Data/lesson-templates/lesson-preparation.docx` is not present (verified
+2026-12-13: file is absent); the owner needs to supply the official template before this can produce a `.docx`.
+
+**Final stability pass (`9ab701f`, `c5e218b`, `67fd53b`, `974f170`, `df15861`, 2026-12-08).** Fixed accessibility and
+responsive-layout regressions and repaired legacy tests; made the final smoke test self-provisioning with no hard-coded
+Desktop paths; moved the smoke-test catalog into its own folder; clarified that new Book Exchange listings are donations
+only (historical sale listings are preserved, per `AGENTS.md`); recorded the database integration and final verification
+for curriculum extraction and lessons. This pass is what superseded the 2026-12-02 NO-GO in
+`docs/DEFERRED-FINAL-TESTING.md` (see the notice added to that file).
+
+**UI redesigns on the Aqua & Teal design system (2026-12-06 to 2026-12-08).** Learn page rebuilt as a monochrome interactive
+scene with refined satellite/planet colours (`bb0b1a0`, `61c95b0`). Grades & Sections and Subject Management redesigned
+(`4ede3cc`, Migration 49 `SchoolSubjectMetadataAndCatalog`). Channel feed page redesigned with a shared attachment picker and
+post card (`56fd249`, merged via `a890f57`). My Channels redesigned with filters, search, cards and a create modal that uses
+the shared searchable subject select (`36d88fa`, `c8e614e`; screenshots in `docs/teacher-channels-screenshots/`). Student
+dashboard home redesigned (`799165f`). School announcements redesigned with a shared form, image preview and unread state
+(`e4a99a3`). Teaching-opportunity details, announcements list and shared stat/fact components added for schools (`2c6130f`).
+Student AI Learning gained one-click lessons and worked examples, alongside a repaired AI integration test suite (`130a4bb`).
+A shared skip-link landmark fixed an accessibility issue across pages (`6dc092b`). `AGENTS.md` gained its "project skills and
+automatic skill selection" rules section (`ff11be6`).
+
+**Housekeeping (2026-12-10).** Merged `fix-role-dashboard-landing` so each role lands on its own dashboard (`3396fc0`);
+merged the Phase 3 localization branch's registration-unavailable findings doc (`769b108`, see `PHASE5-REGISTRATION-FINDINGS.md`);
+removed committed `debugout` build artifacts and ignored them going forward (`298648c`); merged `origin/main` to keep a
+remote `ORBIT-Database` README update (`1476bab`); updated the login smoke test's assertion for role-based dashboard
+landing (`8c92bbe`, current HEAD).
+
+**Migration baseline (verified 2026-12-13, read-only).** `ORBIT_Development` on `localhost` has **50 of 50** EF Core
+migrations applied (`__EFMigrationsHistory` count = 50, matching the 50 non-designer files under
+`Orbit.Web/Migrations/`), 0 pending, latest `20261207194933_CurriculumExtractionAndCustomLessons`. Live counts: 107 user
+tables, 103 `AspNetUsers`, 5 `ai.CurriculumNodes`, 3 `ai.KnowledgeSources`, 157 `ai.KnowledgeChunks` (cross-checked against
+Codex's independent `docs/READINESS-AUDIT-2026-12-13.md` run the same day — identical counts). The older "33 migrations /
+84 tables" and "46 migrations / 106 tables" figures still written into `AGENTS.md` and earlier entries below are now
+superseded by this baseline; do not use them to judge current state. `dotnet build ORBIT.sln -c Release` is 0
+warnings/0 errors; note `Orbit.Ai` itself still builds under `bin/Debug` even in a Release solution build (a project-config
+detail, not a build failure) — both this audit and Codex's independent one observed it.
+
 ## Admin textbook workspace integrated; Migration 48 applied (2026-12-06, owner-approved)
 
 The Aqua & Teal textbook workspace was fast-forwarded into `orbit-mvp-integration` from `admin-curriculum-textbook-ux` at `6d5629c`. It uses shared page, statistics, form, modal, menu and wizard components. The canonical Release build passed with 0 warnings and 0 errors. A focused browser run against the isolated Phase 5.2.7 catalog passed for library, filters, wizard, structure, Arabic RTL, Deep Space and mobile. It did not upload, seed or approve RAG content.
