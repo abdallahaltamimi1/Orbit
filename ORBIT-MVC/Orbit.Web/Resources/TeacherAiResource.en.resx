@@ -83,6 +83,14 @@
   <data name="Lesson.Field.Grade" xml:space="preserve"><value>Grade</value></data>
   <data name="Lesson.Field.Unit" xml:space="preserve"><value>Unit</value></data>
   <data name="Lesson.Field.PeriodCount" xml:space="preserve"><value>Number of periods</value></data>
+  <data name="Lesson.Field.GradeSection" xml:space="preserve"><value>Grade/Section</value></data>
+  <data name="Lesson.Field.PeriodOrder" xml:space="preserve"><value>Period order</value></data>
+  <data name="Lesson.Delivery.Title" xml:space="preserve"><value>Lesson delivery</value></data>
+  <data name="Lesson.Delivery.NotYet" xml:space="preserve"><value>This lesson has not been delivered yet. Once you have taught it, mark it delivered to show the real delivery date, and any recorded attendance, on the official export.</value></data>
+  <data name="Lesson.Delivery.Mark" xml:space="preserve"><value>Mark as delivered</value></data>
+  <data name="Lesson.Delivery.Done" xml:space="preserve"><value>Delivered on {0}.</value></data>
+  <data name="Lesson.Delivery.Attendance" xml:space="preserve"><value>Recorded attendance that day: {0} absent out of {1}.</value></data>
+  <data name="Lesson.Delivery.NoAttendance" xml:space="preserve"><value>No attendance has been recorded yet for this section and subject on that day.</value></data>
   <data name="Lesson.Prepare.TeacherAction" xml:space="preserve"><value>Teacher Action</value></data>
   <data name="Lesson.Prepare.LearnerAction" xml:space="preserve"><value>Learner Action</value></data>
   <data name="Lesson.Prepare.Duration" xml:space="preserve"><value>Duration (minutes)</value></data>

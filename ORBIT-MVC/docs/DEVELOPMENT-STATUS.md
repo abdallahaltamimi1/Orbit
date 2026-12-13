@@ -5,6 +5,53 @@ documentation only — it grants no approval for migrations, pushes, merges, or 
 owner, per `AGENTS.md`). Update it instead of trusting an older doc's counts or status language; supersede it the
 same way (add a dated note, don't delete history) when it goes stale.
 
+## 2026-12-13 (later): SectionId migration rehearsed + timetable/attendance/delivery wiring complete
+
+Built on commit `6a06557`. The owner-approved `SectionId` migration was created, rehearsed, and verified; the
+Prepare Lesson workflow now has real section/timetable/attendance/delivery integration, all end-to-end verified
+on an isolated catalog with screenshots. **Not applied to `ORBIT_Development`** — that still needs its own
+explicit approval per `AGENTS.md`.
+
+- **Migration** `TeacherStudioSectionAndDelivery` (`Orbit.Web/Data/Migrations/20261213124517_...`): adds nullable
+  `ai.TeacherStudioDrafts.SectionId` (FK → `dbo.Sections`, `NO ACTION`) and nullable `DeliveredAt`
+  (`datetimeoffset(3)`). Rehearsed by restoring a copy-only backup of `ORBIT_Development` under a scratch name
+  (`ORBIT_SectionMigrationRehearsal_20261213`, same SQL Server instance) and applying only this migration's own
+  idempotent script to it: 51/51 migrations, correct column types/nullability, FK present and trusted,
+  `DBCC CHECKDB` clean, 0 disabled/untrusted constraints, draft row count unaffected. Scratch database and backup
+  file were dropped afterward; `ORBIT_Development` itself was only ever read (one `BACKUP DATABASE ... COPY_ONLY`).
+- **Section authorization**: reuses the existing, already-tested `SchoolChannelAccess.Assignments(userId, ct)`
+  query (same one the channels feature uses) to both populate the teacher's selection-first assignment picker
+  *and* to validate a submitted `AssignmentId` server-side before trusting its `SectionId` — a teacher can never
+  record a section that is not genuinely their own active assignment.
+- **A real bug found and fixed during verification**: the Prepare/Create Lesson *form* actually posts to
+  `TeacherLessonsController.SubmitAsync`, not `TeacherAiStudioController.Generate` — that controller built its own
+  `TeacherStudioInput` and never copied `post.AssignmentId` across, so the field was silently dropped. Fixed in
+  `TeacherLessonsController.cs` (one line). Caught by the browser walkthrough, not by the C# test suite (none of
+  those exercise that controller's full POST path), which argues for case 2's AI-correctness pass also sweeping
+  that endpoint, and is a vote of confidence for doing the UI walkthrough at all.
+- **Timetable**: `TeacherStudioService.ResolvePeriodAsync` reads the real, currently-published `TimetableCell` for
+  the resolved `TeachingAssignment.Id` (that FK already exists on the timetable schema) — a real period number,
+  never guessed.
+- **Attendance**: `ResolveAttendanceAsync` counts real `dbo.MonitoringRecord` rows (`Kind='Attendance'`, the
+  existing academic-monitoring domain) for the section/subject/day. Stays null (shown blank) until the lesson is marked
+  delivered; the export and the on-screen "Lesson delivery" card both only ever show a count once marked delivered
+  and a real matching record exists that day.
+- **Delivery**: new `{id}/deliver` POST (`TeacherStudioService.MarkDeliveredAsync`) sets `DeliveredAt` once, to the
+  real server time — never backdated, never settable twice. This is also what unlocks a real (non-blank) delivery
+  date and attendance figure on the export; self-reflection itself needed no unlocking, it was always editable.
+- **Verified end-to-end on an isolated catalog** (`ORBIT_Phase527_TeacherAi_20261205`, the same one
+  `tests/TeacherStudioUiFixture` uses — a richer one-off fixture provisioned the same catalog with a School,
+  AcademicYear, Grade, Section, SchoolSubject+catalog link, TeachingAssignment, a published TimetableCell, and one
+  real `MonitoringRecord`): signed in as the fixture teacher, picked the assignment, generated a Prepare lesson,
+  saw the real Grade/Section and period order resolve, marked it delivered, saw the real attendance figure appear,
+  and downloaded the actual filled official-template `.docx` — all screenshotted, sent to the owner.
+- Full build 0/0; `tests/AiIntegrationChecks` 723/726 (same 3 pre-existing stale-count failures as before, still
+  untouched, still noted below); `tests/LessonTemplateChecks` 23/23.
+- **Still gitignored**: the authored template lives only on this machine's `Orbit.Web/App_Data/lesson-templates/`
+  (and wherever the owner saved the copy sent earlier this session) — copy it into any other worktree/Codex
+  environment before testing Prepare Lesson's Word export there.
+- **Not done** (per owner instruction): Semester and Directorate remain unmodeled.
+
 ## 2026-12-13 update: Prepare Lesson four-stage redesign (owner-approved, template authored, migration-free so far)
 
 Following owner review of `docs/PREPARE-LESSON-OFFICIAL-TEMPLATE-GAP-ANALYSIS.md`, the Prepare Lesson feature was

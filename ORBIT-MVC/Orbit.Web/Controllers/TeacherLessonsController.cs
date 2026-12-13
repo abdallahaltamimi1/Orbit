@@ -110,6 +110,7 @@ public sealed class TeacherLessonsController(TeacherStudioAccess access, Teacher
             NodeId = curriculumNodeId, LessonSource = isCustomLesson ? "Custom" : "Official", UnitTitle = unitTitle,
             Topic = title!, DurationMinutes = post.DurationMinutes, Language = language, Workflow = workflow,
             Strategy = strategy, Format = form.Format, CustomStrategy = custom, Instructions = form.Instructions,
+            AssignmentId = post.AssignmentId,
             // The base marker tells the service the teacher chose the parts (even none), so unticked parts are left out.
             Components = workflow == Create ? [TeacherLessonOptions.ComponentsBase, .. post.Components.Where(code => code != TeacherLessonOptions.ComponentsBase)] : []
         };

@@ -26,6 +26,14 @@ public sealed class TeacherStudioInput
     [StringLength(TeacherLessonOptions.MaxCustomStrategyLength)] public string? CustomStrategy { get; set; }
     /// <summary>One optional free-text wish; length is limited and control characters are removed before it reaches the engine.</summary>
     [StringLength(TeacherLessonOptions.MaxInstructionsLength)] public string? Instructions { get; set; }
+    /// <summary>
+    /// The teaching assignment the teacher picked in the "tl-assignment" selection-first picker (optional - only shown when the
+    /// teacher has at least one active assignment). The server re-checks it is really one of this teacher's own active
+    /// <see cref="TeachingAssignment"/> rows before trusting it for anything (see
+    /// <see cref="TeacherStudioService.ResolveAssignmentAsync"/>); a value that is not genuinely theirs is refused, never silently
+    /// dropped. Its Section becomes the draft's <see cref="TeacherAiDraft.SectionId"/>.
+    /// </summary>
+    public Guid? AssignmentId { get; set; }
 }
 
 public sealed record TeacherStudioSection(string Key, string Heading, string Body);

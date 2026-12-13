@@ -83,6 +83,14 @@
   <data name="Lesson.Field.Grade"><value>الصف</value></data>
   <data name="Lesson.Field.Unit"><value>الوحدة</value></data>
   <data name="Lesson.Field.PeriodCount"><value>عدد الحصص</value></data>
+  <data name="Lesson.Field.GradeSection"><value>الصف/الشعبة</value></data>
+  <data name="Lesson.Field.PeriodOrder"><value>ترتيب الحصة</value></data>
+  <data name="Lesson.Delivery.Title"><value>تنفيذ الدرس</value></data>
+  <data name="Lesson.Delivery.NotYet"><value>لم يُنفَّذ هذا الدرس بعد. بعد تنفيذه، حدِّد ذلك ليظهر تاريخ التنفيذ الفعلي والحضور المسجَّل (إن وُجد) في النسخة الرسمية.</value></data>
+  <data name="Lesson.Delivery.Mark"><value>تحديد أن الدرس نُفِّذ</value></data>
+  <data name="Lesson.Delivery.Done"><value>نُفِّذ هذا الدرس بتاريخ {0}.</value></data>
+  <data name="Lesson.Delivery.Attendance"><value>الحضور المسجَّل لهذا اليوم: غياب {0} من أصل {1}.</value></data>
+  <data name="Lesson.Delivery.NoAttendance"><value>لا يوجد حضور مسجَّل لهذا الصف والمبحث في هذا اليوم بعد.</value></data>
   <data name="Lesson.Prepare.TeacherAction"><value>دور المعلم</value></data>
   <data name="Lesson.Prepare.LearnerAction"><value>دور المتعلم</value></data>
   <data name="Lesson.Prepare.Duration"><value>الزمن (دقيقة)</value></data>

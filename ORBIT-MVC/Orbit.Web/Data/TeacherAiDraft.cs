@@ -27,6 +27,19 @@ public sealed class TeacherAiDraft
     public string Strategy { get; set; } = "direct";
     public string Format { get; set; } = "docx";
     public int DurationMinutes { get; set; } = 45;
+    /// <summary>
+    /// The class section this Prepare Lesson is for (e.g. "9 - B"), chosen from one of the teacher's own active
+    /// <see cref="TeachingAssignment"/> rows - never typed, never any section. Null for an older draft (saved before
+    /// this field existed) or a Create Lesson draft, which has no single class in mind. See
+    /// <see cref="Ai.TeacherStudio.TeacherStudioService.ResolveAssignmentAsync"/> for how it is validated and set.
+    /// </summary>
+    public Guid? SectionId { get; set; }
+    /// <summary>
+    /// When the teacher marked this prepared lesson as actually delivered (a real timestamp they set, never guessed).
+    /// Only once this is set can the official export show a real delivery date and a real recorded attendance count
+    /// (see <see cref="Ai.TeacherStudio.LessonPreparationTemplate.Values"/>); before that, both stay blank.
+    /// </summary>
+    public DateTimeOffset? DeliveredAt { get; set; }
     public string SectionsJson { get; set; } = "[]";
     public string SourcesJson { get; set; } = "[]";
     public DateTimeOffset CreatedAt { get; set; }
@@ -64,12 +77,14 @@ internal static class TeacherAiDraftConfiguration
             row.Property(x => x.SourcesJson).HasColumnType("nvarchar(max)");
             row.Property(x => x.CreatedAt).HasColumnType("datetimeoffset(3)");
             row.Property(x => x.UpdatedAt).HasColumnType("datetimeoffset(3)");
+            row.Property(x => x.DeliveredAt).HasColumnType("datetimeoffset(3)");
             row.Property(x => x.Version).IsRowVersion();
             row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.TeacherUserId).OnDelete(DeleteBehavior.NoAction);
             row.HasOne<School>().WithMany().HasForeignKey(x => x.SchoolId).OnDelete(DeleteBehavior.NoAction);
             row.HasOne<AiCurriculumNode>().WithMany().HasForeignKey(x => x.CurriculumNodeId).OnDelete(DeleteBehavior.NoAction);
             row.HasOne<AiCurriculumNode>().WithMany().HasForeignKey(x => x.CurriculumEditionId).OnDelete(DeleteBehavior.NoAction);
             row.HasOne<LessonPlan>().WithMany().HasForeignKey(x => x.LessonPlanId).OnDelete(DeleteBehavior.NoAction);
+            row.HasOne<Section>().WithMany().HasForeignKey(x => x.SectionId).OnDelete(DeleteBehavior.NoAction);
         });
     }
 }

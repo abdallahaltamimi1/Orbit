@@ -15,7 +15,7 @@ namespace Orbit.Web.Ai.TeacherStudio;
 /// <summary>Creates private drafts through the shared, source-authorized RAG engine.</summary>
 public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumService curriculum,
     IKnowledgeStore sources, RagService engine, IAiQuotaPolicy quota, IAiUsageLog usage,
-    SubscriptionEntitlements entitlements, ILogger<TeacherStudioService> log)
+    SubscriptionEntitlements entitlements, SchoolChannelAccess assignments, ILogger<TeacherStudioService> log)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -50,6 +50,8 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             input.Topic.Trim().Length is < 2 or > 200 ||
             !TeacherLessonOptions.IsValidStrategy(input.Strategy) || !TeacherLessonOptions.ComponentsAreValid(input.Components))
             return new("Invalid");
+        var (assignmentOk, sectionId) = await ResolveAssignmentAsync(owner, input.AssignmentId, ct);
+        if (!assignmentOk) return new("Invalid");
         // An official lesson is a curriculum Lesson node. A custom lesson (typed by the teacher) points at the Subject node instead:
         // that still fixes the edition, grade and subject, and nothing is ever written to the curriculum tree from teacher input.
         var custom = input.LessonSource == "Custom";
@@ -103,6 +105,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             Topic = input.Topic.Trim(), Workflow = input.Workflow, Language = input.Language,
             LessonSource = custom ? "Custom" : "Official", UnitTitle = unitTitle,
             Strategy = input.Strategy, Format = input.Format, DurationMinutes = input.DurationMinutes,
+            SectionId = sectionId,
             SectionsJson = JsonSerializer.Serialize(sections, Json), SourcesJson = JsonSerializer.Serialize(stamps, Json),
             CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow
         };
@@ -278,6 +281,87 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             .Select(key => sections.SingleOrDefault(x => x.Key == key)?.Body)
             .Select(body => int.TryParse(body, out var minutes) && minutes > 0 ? minutes : (int?)null).ToList();
         return values.All(x => x is not null) && values.Sum() == totalMinutes;
+    }
+
+    /// <summary>
+    /// Validates that the given assignment id is really one of this teacher's own active teaching assignments
+    /// (<see cref="SchoolChannelAccess.Assignments"/> already joins through an active account, roster, school, academic year, subject
+    /// and section - inactive or someone else's rows never come back). Null input is not an error: the draft simply gets no section.
+    /// A non-matching id is refused outright (Ok=false), so a teacher can never record a section that is not genuinely theirs.
+    /// </summary>
+    private async Task<(bool Ok, Guid? SectionId)> ResolveAssignmentAsync(Guid teacherUserId, Guid? assignmentId, CancellationToken ct)
+    {
+        if (assignmentId is not { } id) return (true, null);
+        var rows = await assignments.Assignments(teacherUserId, ct);
+        var match = rows.SingleOrDefault(row => row.Id == id);
+        return match is null ? (false, null) : (true, match.SectionId);
+    }
+
+    /// <summary>
+    /// The real context (school, year, subject, section, school-teacher) behind a draft's chosen assignment, re-resolved fresh each
+    /// time (never trusted from anything stored on the draft beyond the section id) so it always matches the teacher's CURRENT active
+    /// assignments. Used only to look up the real timetable slot and recorded attendance for the official export - never to decide
+    /// what the teacher may see or do.
+    /// </summary>
+    public async Task<SchoolChannelAccess.ChannelAssignment?> ResolveSectionContextAsync(Guid teacherUserId, Guid sectionId, CancellationToken ct)
+    {
+        var rows = await assignments.Assignments(teacherUserId, ct);
+        return rows.FirstOrDefault(row => row.SectionId == sectionId);
+    }
+
+    /// <summary>
+    /// The teacher marks a Prepare draft as actually delivered: a real timestamp, set once, never guessed or backdated. Only after
+    /// this can the official export show a real delivery date, and only from here can a real recorded attendance figure ever be
+    /// looked up (see LessonPreparationTemplate.Values) - both stay blank before it. Reflection itself was always editable; this
+    /// does not change that, it only unlocks the other two fields.
+    /// </summary>
+    public async Task<TeacherStudioResult> MarkDeliveredAsync(AiPrincipal who, Guid id, CancellationToken ct)
+    {
+        if (who.Role != AiRole.Teacher || !Guid.TryParse(who.UserId, out var owner)) return new("NotFound");
+        var draft = await db.Set<TeacherAiDraft>().SingleOrDefaultAsync(x => x.Id == id && x.TeacherUserId == owner, ct);
+        if (draft is null || draft.SchoolId?.ToString() != who.SchoolId || draft.Workflow != "Prepare") return new("NotFound");
+        if (draft.DeliveredAt is null)
+        {
+            draft.DeliveredAt = DateTimeOffset.UtcNow;
+            draft.UpdatedAt = DateTimeOffset.UtcNow;
+            try { await db.SaveChangesAsync(ct); }
+            catch (DbUpdateConcurrencyException) { return new("Busy"); }
+        }
+        return new("Ok", id);
+    }
+
+    /// <summary>
+    /// The real, currently-published timetable slot for this teaching assignment (day 0-4, period 1-7), or null when none is
+    /// published yet. <see cref="TimetableCell.AssignmentId"/> already ties a cell to one exact TeachingAssignment row, so this is a
+    /// direct read of an actual schedule, never a guess.
+    /// </summary>
+    public async Task<(byte Day, byte Period)?> ResolvePeriodAsync(Guid assignmentId, CancellationToken ct)
+    {
+        var currentRevisions = db.Set<TimetableRevision>().Where(r => r.Published && r.Current).Select(r => r.Id);
+        var cell = await db.Set<TimetableCell>().AsNoTracking()
+            .Where(c => c.AssignmentId == assignmentId && currentRevisions.Contains(c.RevisionId))
+            .FirstOrDefaultAsync(ct);
+        return cell is null ? null : (cell.DayNumber, cell.PeriodNumber);
+    }
+
+    /// <summary>
+    /// The real attendance recorded for this section and subject on the calendar day the lesson was delivered, or null when nothing
+    /// was recorded that day. Never invented, never estimated from a different day: a lesson the teacher has not yet marked
+    /// delivered, or one delivered on a day nobody recorded attendance for, simply has none to show.
+    /// </summary>
+    public async Task<(int Present, int Absent, int Late)?> ResolveAttendanceAsync(Guid sectionId, Guid? subjectId, DateTimeOffset deliveredAt, CancellationToken ct)
+    {
+        var dayStart = new DateTimeOffset(deliveredAt.Year, deliveredAt.Month, deliveredAt.Day, 0, 0, 0, deliveredAt.Offset);
+        var dayEnd = dayStart.AddDays(1);
+        var rows = await db.Set<MonitoringRecord>().AsNoTracking()
+            .Where(m => m.Kind == "Attendance" && m.SectionId == sectionId && m.SubjectId == subjectId &&
+                        m.CreatedAt >= dayStart && m.CreatedAt < dayEnd)
+            .GroupBy(m => m.Classification)
+            .Select(g => new { Classification = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+        if (rows.Count == 0) return null;
+        int Of(string classification) => rows.FirstOrDefault(row => row.Classification == classification)?.Count ?? 0;
+        return (Of("Present"), Of("Absent"), Of("Late"));
     }
 
     /// <summary>A unit title typed by the teacher: one line, control characters removed, null when empty.</summary>

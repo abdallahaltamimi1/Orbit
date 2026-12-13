@@ -38,7 +38,32 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         if (page is null) return NotFound();
         var (subject, grade) = await WhereAsync(page, ct);
         var unitTitle = await curriculum.ResolveUnitTitleAsync(page.Draft.CurriculumNodeId, page.Draft.Language == "ar", ct) ?? page.Draft.UnitTitle;
-        return View(new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, template.Status(), unitTitle));
+        var (sectionName, period, attendance) = await DeliveryContextAsync(page.Draft, ct);
+        return View(new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, template.Status(),
+            unitTitle, sectionName, period, attendance));
+    }
+
+    [HttpPost("{id:guid}/deliver")]
+    public async Task<IActionResult> MarkDelivered(Guid id, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        return Finish(await studio.MarkDeliveredAsync(who, id, ct), id);
+    }
+
+    /// <summary>
+    /// The real teaching-assignment context behind a Prepare draft's chosen section, if any - and from it, the real published
+    /// timetable slot and (once the lesson is marked delivered) the real recorded attendance for that day. Every piece is null
+    /// until the underlying real fact exists; nothing here is ever guessed.
+    /// </summary>
+    private async Task<(string? SectionName, (byte Day, byte Period)? Period, (int Present, int Absent, int Late)? Attendance)> DeliveryContextAsync(TeacherAiDraft draft, CancellationToken ct)
+    {
+        if (draft.SectionId is not { } sectionId) return (null, null, null);
+        var context = await studio.ResolveSectionContextAsync(draft.TeacherUserId, sectionId, ct);
+        if (context is null) return (null, null, null);
+        var period = await studio.ResolvePeriodAsync(context.Id, ct);
+        var attendance = draft.DeliveredAt is { } delivered ? await studio.ResolveAttendanceAsync(sectionId, context.SubjectId, delivered, ct) : null;
+        return (context.Section, period, attendance);
     }
 
     /// <summary>Readable subject and grade names (in the language of the saved lesson) for the page header and the official template.</summary>
@@ -148,7 +173,8 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         if (page.Draft.Workflow != "Prepare") return NotFound();
         var (subject, grade) = await WhereAsync(page, ct);
         var unitTitle = await curriculum.ResolveUnitTitleAsync(page.Draft.CurriculumNodeId, page.Draft.Language == "ar", ct) ?? page.Draft.UnitTitle;
-        var bytes = template.Fill(LessonPreparationTemplate.Values(page, subject, grade, unitTitle), page.Draft.Language == "ar");
+        var (sectionName, period, attendance) = await DeliveryContextAsync(page.Draft, ct);
+        var bytes = template.Fill(LessonPreparationTemplate.Values(page, subject, grade, unitTitle, sectionName, period, attendance), page.Draft.Language == "ar");
         if (bytes is null) return Conflict();
         return File(bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-preparation-{page.Draft.Id:N}.docx");
     }

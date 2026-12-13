@@ -5631,6 +5631,9 @@ namespace Orbit.Web.Data.Migrations
                     b.Property<Guid>("CurriculumNodeId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTimeOffset?>("DeliveredAt")
+                        .HasColumnType("datetimeoffset(3)");
+
                     b.Property<int>("DurationMinutes")
                         .HasColumnType("int");
 
@@ -5664,6 +5667,9 @@ namespace Orbit.Web.Data.Migrations
                         .HasDefaultValue("Official");
 
                     b.Property<Guid?>("SchoolId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("SectionId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("SectionsJson")
@@ -5722,6 +5728,8 @@ namespace Orbit.Web.Data.Migrations
                     b.HasIndex("LessonPlanId");
 
                     b.HasIndex("SchoolId");
+
+                    b.HasIndex("SectionId");
 
                     b.HasIndex("TeacherUserId", "UpdatedAt");
 
@@ -7732,6 +7740,11 @@ namespace Orbit.Web.Data.Migrations
                     b.HasOne("Orbit.Web.Data.School", null)
                         .WithMany()
                         .HasForeignKey("SchoolId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Orbit.Web.Data.Section", null)
+                        .WithMany()
+                        .HasForeignKey("SectionId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("Orbit.Web.Data.OrbitUser", null)

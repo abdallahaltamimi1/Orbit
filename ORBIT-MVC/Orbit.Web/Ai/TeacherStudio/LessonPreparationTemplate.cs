@@ -111,17 +111,26 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
     /// The values to put into the template, from a saved Prepare draft (the teacher's reviewed text, not the model's first answer).
     /// <paramref name="unitTitle"/> comes from the caller because resolving it for an Official lesson needs the curriculum tree
     /// (<see cref="Orbit.Web.Ai.Admin.AiCurriculumService.ResolveUnitTitleAsync"/>), which this class does not have access to.
+    /// <paramref name="sectionName"/>, <paramref name="period"/> and <paramref name="attendance"/> are likewise resolved by the
+    /// caller (<see cref="Orbit.Web.Ai.TeacherStudio.TeacherStudioService"/>) from the teacher's real teaching assignment, the real
+    /// published timetable, and real recorded attendance - every one of them is null until that real fact exists, and this method
+    /// never invents a value to fill the gap; the template cell is simply left blank (see <see cref="InfoFields"/>).
     /// </summary>
-    public static Dictionary<string, string> Values(TeacherStudioPage page, string subjectName, string gradeName, string? unitTitle)
+    public static Dictionary<string, string> Values(TeacherStudioPage page, string subjectName, string gradeName, string? unitTitle,
+        string? sectionName = null, (byte Day, byte Period)? period = null, (int Present, int Absent, int Late)? attendance = null)
     {
         var values = new Dictionary<string, string>
         {
             ["Topic"] = page.Draft.Topic, ["Subject"] = subjectName, ["Grade"] = gradeName,
-            ["GradeSection"] = gradeName,
+            ["GradeSection"] = sectionName is { Length: > 0 } ? $"{gradeName} - {sectionName}" : gradeName,
             ["UnitTitle"] = unitTitle ?? page.Draft.UnitTitle ?? "",
             ["DurationMinutes"] = page.Draft.DurationMinutes.ToString(),
             ["PeriodCount"] = TeacherLessonOptions.PeriodCount(page.Draft.DurationMinutes).ToString(),
-            ["PeriodOrder"] = "", ["DeliveryDate"] = "", ["AttendanceSummary"] = ""
+            ["PeriodOrder"] = period is { } p ? p.Period.ToString() : "",
+            // The real delivery date (set once, only when the teacher marks the lesson delivered - see TeacherAiDraft.DeliveredAt),
+            // never the timetable's recurring weekly day: a schedule says "this class meets Mondays", not "it met on 2026-12-15".
+            ["DeliveryDate"] = page.Draft.DeliveredAt is { } delivered ? delivered.ToString("yyyy-MM-dd") : "",
+            ["AttendanceSummary"] = attendance is { } a ? $"{a.Absent}/{a.Present + a.Absent + a.Late}" : ""
         };
         foreach (var section in page.Sections) values[section.Key] = section.Body;
         return values;

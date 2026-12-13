@@ -62,7 +62,9 @@
                 {
                     <p class="o-muted">
                         @if (!string.IsNullOrWhiteSpace(Model.UnitTitle)) { <text>@L["Lesson.Field.Unit"]: <bdi>@Model.UnitTitle</bdi> · </text> }
+                        @if (!string.IsNullOrWhiteSpace(Model.SectionName)) { <text>@L["Lesson.Field.GradeSection"]: <bdi>@Model.GradeName - @Model.SectionName</bdi> · </text> }
                         @L["Lesson.Field.PeriodCount"]: @TeacherLessonOptions.PeriodCount(lesson.Draft.DurationMinutes)
+                        @if (Model.Period is { } period) { <text> · @L["Lesson.Field.PeriodOrder"]: @period.Period</text> }
                     </p>
                 }
             </div>
@@ -87,6 +89,32 @@
     @if (!lesson.SourcesReadable) { <div class="o-alert warning" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L["SourcesChanged"]</span></div> }
     else
     {
+        @if (!create)
+        {
+            @* Attendance and a real delivery date only ever come from here: marking delivery is the one real, teacher-set fact that
+               unlocks them (see TeacherStudioService.MarkDeliveredAsync). Self-reflection itself needs no unlocking - it was always
+               editable - this only ever adds information, never removes the ability to keep writing it. *@
+            <section class="o-card tl-card" aria-labelledby="tl-delivery-title">
+                <h2 id="tl-delivery-title" class="tl-card-title">@OrbitIcons.Svg("check", "sm")@L["Lesson.Delivery.Title"]</h2>
+                @if (lesson.Draft.DeliveredAt is { } delivered)
+                {
+                    <p class="o-muted">@L["Lesson.Delivery.Done", delivered.ToLocalTime().ToString("yyyy-MM-dd")]</p>
+                    @if (Model.Attendance is { } attendance)
+                    {
+                        <p class="o-muted">@L["Lesson.Delivery.Attendance", attendance.Absent, attendance.Present + attendance.Absent + attendance.Late]</p>
+                    }
+                    else if (lesson.Draft.SectionId is not null)
+                    {
+                        <p class="o-hint">@L["Lesson.Delivery.NoAttendance"]</p>
+                    }
+                }
+                else
+                {
+                    <p class="o-hint">@L["Lesson.Delivery.NotYet"]</p>
+                    <form method="post" action="/teacher/ai-studio/@id/deliver">@Html.AntiForgeryToken()<button type="submit" class="o-btn secondary">@L["Lesson.Delivery.Mark"]</button></form>
+                }
+            </section>
+        }
         <section class="o-card tl-card" aria-labelledby="tl-downloads-title">
             <h2 id="tl-downloads-title" class="tl-card-title">@OrbitIcons.Svg("download", "sm")@L["Lesson.Draft.Download"]</h2>
             <div class="o-row wrap tl-actions">
