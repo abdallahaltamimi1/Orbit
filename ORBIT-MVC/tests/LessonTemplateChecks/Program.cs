@@ -42,7 +42,7 @@ try
     Check(TeacherStudioParser.Valid(all, "Create") && TeacherStudioParser.Valid(all.Where(x => x.Key != "Examples").ToList(), "Create") &&
           !TeacherStudioParser.Valid(all.Where(x => x.Key != "Summary").ToList(), "Create") && !TeacherStudioParser.Valid([.. all, all[0]], "Create"),
         "a created lesson may omit optional parts but never a required one, and never repeat a part");
-    Check(!TeacherStudioParser.Valid(all.Take(6).ToList(), "Prepare"), "a preparation still needs all ten sections");
+    Check(!TeacherStudioParser.Valid(all.Take(6).ToList(), "Prepare"), "a preparation needs its full shape (the current or the legacy one), never a partial list");
 
     // ---- Official template pipeline --------------------------------------------------------------------------
     PreparationTemplateStatus StatusFor(string? path)
@@ -69,7 +69,7 @@ try
     var template = Template(new() { ["Orbit:TeacherStudio:PreparationTemplate:Path"] = good, ["Orbit:TeacherStudio:PreparationTemplate:Language"] = "ar" });
     Check(template.Status().IsReady && template.Language == "ar", "a template with every field: Ready, and the owner's language setting is read");
     var values = LessonPreparationTemplate.Values(new TeacherStudioPage(new Orbit.Web.Data.TeacherAiDraft { Topic = "القوة والتسارع", DurationMinutes = 45, Language = "ar" },
-        TeacherStudioParser.PrepareKeys.Select(key => new TeacherStudioSection(key, key, key == "Timing" ? "سطر أول\nسطر ثانٍ" : "نص " + key)).ToList(), [], true, null), "الفيزياء", "الصف التاسع");
+        TeacherStudioParser.PrepareKeys.Select(key => new TeacherStudioSection(key, key, key == "EngagementTeacher" ? "سطر أول\nسطر ثانٍ" : "نص " + key)).ToList(), [], true, null), "الفيزياء", "الصف التاسع", "النظام والفوضى");
     var bytes = template.Fill(values, true);
     Check(bytes is not null && bytes.Length > 1000, "Fill returns a new Word file");
     Check(SHA256.HashData(File.ReadAllBytes(good)).SequenceEqual(before), "the original template file is not changed");
@@ -79,12 +79,14 @@ try
     var plain = body.InnerText;
     Check(plain.Contains("نص Outcomes") && plain.Contains("سطر أول") && plain.Contains("القوة والتسارع"), "section text and lesson facts are placed into the controls");
     Check(body.Descendants<Paragraph>().Count(p => p.InnerText == "سطر أول") == 1 && body.Descendants<Paragraph>().Count(p => p.InnerText == "سطر ثانٍ") == 1, "a multi-line value becomes one paragraph per line");
-    Check(body.Descendants<Table>().Count() == 1 && body.Descendants<TableCell>().Count() == 10, "the template's table and its cells are kept");
+    // BuildFixture pairs fields two per row and pads the last row with one empty, untagged cell when the field count is odd.
+    var expectedCells = LessonPreparationTemplate.SectionFields.Count + LessonPreparationTemplate.SectionFields.Count % 2;
+    Check(body.Descendants<Table>().Count() == 1 && body.Descendants<TableCell>().Count() == expectedCells, "the template's table and its cells are kept");
     Check(document.MainDocumentPart.HeaderParts.First().Header!.InnerText.Contains("الصف التاسع"), "a control in the page header is filled too");
     Check(body.Descendants<SectionProperties>().First().GetFirstChild<PageSize>()?.Orient?.Value == PageOrientationValues.Landscape, "page orientation is kept");
-    var timing = body.Descendants<Paragraph>().First(p => p.InnerText == "سطر أول");
-    Check(timing.ParagraphProperties?.GetFirstChild<BiDi>() is not null && timing.Descendants<RunProperties>().First().GetFirstChild<RightToLeftText>() is not null, "Arabic text is right-to-left");
-    Check(timing.Descendants<RunProperties>().First().GetFirstChild<RunFonts>()?.Ascii?.Value == "Arial" && timing.Descendants<RunProperties>().First().RunStyle is null, "the template's font is kept and the grey placeholder style is dropped");
+    var multiLine = body.Descendants<Paragraph>().First(p => p.InnerText == "سطر أول");
+    Check(multiLine.ParagraphProperties?.GetFirstChild<BiDi>() is not null && multiLine.Descendants<RunProperties>().First().GetFirstChild<RightToLeftText>() is not null, "Arabic text is right-to-left");
+    Check(multiLine.Descendants<RunProperties>().First().GetFirstChild<RunFonts>()?.Ascii?.Value == "Arial" && multiLine.Descendants<RunProperties>().First().RunStyle is null, "the template's font is kept and the grey placeholder style is dropped");
     Check(!body.Descendants<ShowingPlaceholder>().Any(), "filled controls no longer show as placeholders");
 }
 finally { Directory.Delete(work, true); }

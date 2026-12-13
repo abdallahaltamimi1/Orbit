@@ -218,6 +218,20 @@ public sealed partial class AiCurriculumService(OrbitIdentityContext db)
         return identity is null ? null : (identity.Value.GradeCode, identity.Value.SubjectCode);
     }
 
+    /// <summary>
+    /// The title of the curriculum Unit a Lesson node belongs to (walking up from the Lesson until a Unit-kind ancestor is found), in the
+    /// requested language. Null for a node with no Unit ancestor (for example a Subject node, used by a custom lesson) - the Prepare Lesson
+    /// page then falls back to the teacher's own typed unit title, if any.
+    /// </summary>
+    public async Task<string?> ResolveUnitTitleAsync(Guid nodeId, bool arabic, CancellationToken ct)
+    {
+        var nodes = await db.Set<AiCurriculumNode>().AsNoTracking().ToDictionaryAsync(x => x.Id, ct);
+        if (!nodes.TryGetValue(nodeId, out var node)) return null;
+        for (var current = node; current is not null; current = current.ParentId is { } p ? nodes.GetValueOrDefault(p) : null)
+            if (current.Kind == "Unit") return arabic ? current.NameAr : current.NameEn;
+        return null;
+    }
+
     private static string? CheckTexts(string? code, string? nameAr, string? nameEn, int sortOrder)
     {
         if (code is null || !CodePattern().IsMatch(code.Trim())) return "Error.Curriculum.Code";

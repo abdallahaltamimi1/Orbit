@@ -5,6 +5,31 @@ documentation only — it grants no approval for migrations, pushes, merges, or 
 owner, per `AGENTS.md`). Update it instead of trusting an older doc's counts or status language; supersede it the
 same way (add a dated note, don't delete history) when it goes stale.
 
+## 2026-12-13 update: Prepare Lesson four-stage redesign (owner-approved, template authored, migration-free so far)
+
+Following owner review of `docs/PREPARE-LESSON-OFFICIAL-TEMPLATE-GAP-ANALYSIS.md`, the Prepare Lesson feature was
+rebuilt around the real official template's four stages (Engagement/Explanation/Elaboration/Closing), with
+Strategies/Materials/Assessment/Differentiation folded into stage text rather than kept as separate sections.
+Full detail in that gap-analysis file and in the chat report; the short version for coordination:
+
+- `TeacherStudioParser.PrepareAiKeys` is now 11 keys (was 10); `PrepareKeys` (= AI keys + 4 teacher-edited stage
+  durations) is now **15**, not 16 — `Differentiation` was dropped as its own key once the real template showed
+  its differentiation note already baked into the Explanation stage's printed label, with no box of its own.
+  `PrepareKeysLegacy` (the original 10-key shape) is kept so drafts saved before this change still load/save/export.
+- The official template was authored (content controls added) and verified end-to-end (Status=Ready, Fill()
+  produces a correct filled `.docx`, visually checked). It lives at
+  `Orbit.Web/App_Data/lesson-templates/lesson-preparation.docx` — **gitignored by `**/App_Data/`, so it is not in
+  this commit and must be copied into any other worktree/environment that needs it** (ask Claude's session or the
+  owner for a copy).
+- **Three `tests/AiIntegrationChecks` assertions are now stale** (hardcoded `Sections.Count == 10`, pre-dating even
+  the 16-key attempt) and were deliberately left untouched per the instruction not to modify those files:
+  - `TeacherStudioChecks.cs:57` and `:118`, `CurriculumExtractionChecks.cs:352` — all three need `== 10` → `== 15`.
+- **Not done, needs its own approval/coordination before implementing:** a real `SectionId` column on
+  `TeacherAiDraft` (class-section picker, decision "restrict to the teacher's valid teaching assignments") — see
+  the exact proposed migration in the chat report of this session. Semester (shared academic-domain concept) and
+  Directorate (belongs on the School profile) were explicitly left out of this pass; they need their own design
+  before any schema change.
+
 ## Baseline
 
 - Authoritative checkout: `C:\Projects\ORBIT` (app: `C:\Projects\ORBIT\ORBIT-MVC`), remote

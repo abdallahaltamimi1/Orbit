@@ -82,6 +82,11 @@
   <data name="Lesson.Field.Subject"><value>المبحث</value></data>
   <data name="Lesson.Field.Grade"><value>الصف</value></data>
   <data name="Lesson.Field.Unit"><value>الوحدة</value></data>
+  <data name="Lesson.Field.PeriodCount"><value>عدد الحصص</value></data>
+  <data name="Lesson.Prepare.TeacherAction"><value>دور المعلم</value></data>
+  <data name="Lesson.Prepare.LearnerAction"><value>دور المتعلم</value></data>
+  <data name="Lesson.Prepare.Duration"><value>الزمن (دقيقة)</value></data>
+  <data name="Status.StageDurationMismatch"><value>زمن المراحل الأربع يجب أن يساوي مجموع مدة الدرس.</value></data>
   <data name="Lesson.Field.Lesson"><value>الدرس</value></data>
   <data name="Lesson.Choose"><value>اختر</value></data>
   <data name="Lesson.ChooseAssignment"><value>اختر صفك (اختياري)</value></data>

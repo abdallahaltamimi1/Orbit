@@ -82,6 +82,11 @@
   <data name="Lesson.Field.Subject" xml:space="preserve"><value>Subject</value></data>
   <data name="Lesson.Field.Grade" xml:space="preserve"><value>Grade</value></data>
   <data name="Lesson.Field.Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Lesson.Field.PeriodCount" xml:space="preserve"><value>Number of periods</value></data>
+  <data name="Lesson.Prepare.TeacherAction" xml:space="preserve"><value>Teacher Action</value></data>
+  <data name="Lesson.Prepare.LearnerAction" xml:space="preserve"><value>Learner Action</value></data>
+  <data name="Lesson.Prepare.Duration" xml:space="preserve"><value>Duration (minutes)</value></data>
+  <data name="Status.StageDurationMismatch" xml:space="preserve"><value>The four stage durations must add up to the lesson's total duration.</value></data>
   <data name="Lesson.Field.Lesson" xml:space="preserve"><value>Lesson</value></data>
   <data name="Lesson.Choose" xml:space="preserve"><value>Choose</value></data>
   <data name="Lesson.ChooseAssignment" xml:space="preserve"><value>Choose your class (optional)</value></data>

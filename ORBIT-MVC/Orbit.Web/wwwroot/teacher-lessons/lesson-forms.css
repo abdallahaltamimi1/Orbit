@@ -76,3 +76,9 @@
 .tl-move-up .o-i { transform: rotate(180deg); }
 .tl-sources { margin: 0; padding-inline-start: var(--ds-s-5); }
 .tl-sources li { margin-block: var(--ds-s-2); overflow-wrap: anywhere; }
+
+/* ---- Prepare Lesson: the official four-stage layout ---- */
+.tl-stage-heading { margin: var(--ds-s-2) 0 0; padding-block-start: var(--ds-s-2); border-block-start: 1px solid var(--ds-border); font-size: var(--ds-fs-md); }
+.tl-duration-card { max-inline-size: 220px; }
+.tl-duration-field { display: grid; gap: var(--ds-s-2); }
+.tl-duration-input { max-inline-size: 120px; }

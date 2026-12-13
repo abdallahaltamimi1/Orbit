@@ -80,6 +80,10 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             if (custom && answer is null && status is "NoRelevantSources" or "NoSources") status = "CustomNoSources";
             if (answer is null) return new(status);   // quota, sources and provider problems are not retried
             sections = TeacherStudioParser.Parse(answer.Text, input.Workflow);
+            // The model never writes the four stage durations (see TeacherStudioParser.PrepareDurationKeys): once its 12 sections parse,
+            // the official 5/20/15/5 split (scaled to the lesson's total minutes) is appended as the teacher-editable starting point.
+            if (input.Workflow == "Prepare" && sections.Count == TeacherStudioParser.PrepareAiKeys.Length)
+                sections = AppendDefaultDurations(sections, input.DurationMinutes);
             if (TeacherStudioParser.Valid(sections, input.Workflow)) break;
             log.LogWarning("Teacher lesson attempt {Attempt} could not be read (answer {Length} characters).", attempt, answer.Text.Length);
         }
@@ -116,6 +120,10 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         if (!page.SourcesReadable) return new("SourcesChanged");
         if (Convert.ToHexString(page.Draft.Version) != version || !TeacherStudioParser.Valid(sections, page.Draft.Workflow))
             return new("InvalidOrBusy");
+        // Only the current (post-redesign) shape has stage-duration sections at all; a draft still in the old ten-key shape has none to check.
+        if (page.Draft.Workflow == "Prepare" && sections.Any(x => TeacherStudioParser.PrepareDurationKeys.Contains(x.Key)) &&
+            !StageDurationsValid(sections, page.Draft.DurationMinutes))
+            return new("StageDurationMismatch");
         var json = JsonSerializer.Serialize(sections, Json);
         if (json.Length > 64000) return new("Limit");
         page.Draft.SectionsJson = json;
@@ -175,7 +183,29 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         var subscription = await entitlements.PersonalTeacher(owner, DateTimeOffset.UtcNow, ct);
         if (subscription is null || !subscription.Allows(SubscriptionFeature.Planning)) return new("SubscriptionClosed");
         string Part(string key) => page.Sections.Single(x => x.Key == key).Body;
-        var activities = Part("TeacherActivity") + "\n" + Part("StudentActivity") + "\n" + Part("Timing");
+        // A draft saved before the four-stage redesign still has the old ten flat sections; a current one has the four stages instead
+        // (strategy/materials/assessment are folded into the stage text, per the owner-approved official template - see TeacherLessonOptions).
+        var legacyShape = page.Sections.Any(x => x.Key == "TeacherActivity");
+        string activities, strategies, materials, assessment, studentNeeds;
+        if (legacyShape)
+        {
+            activities = Part("TeacherActivity") + "\n" + Part("StudentActivity") + "\n" + Part("Timing");
+            strategies = Part("Strategies"); materials = Part("Materials"); assessment = Part("Assessment");
+            studentNeeds = Part("Differentiation");
+        }
+        else
+        {
+            string Stage(string label, string teacherKey, string learnerKey, string durationKey) =>
+                $"{label} ({Part(durationKey)} min)\n{Part(teacherKey)}\n{Part(learnerKey)}";
+            activities = string.Join("\n\n",
+                Stage("Engagement", "EngagementTeacher", "EngagementLearner", "EngagementDuration"),
+                Stage("Explanation", "ExplanationTeacher", "ExplanationLearner", "ExplanationDuration"),
+                Stage("Elaboration", "ElaborationTeacher", "ElaborationLearner", "ElaborationDuration"),
+                Stage("Closing", "ClosingTeacher", "ClosingLearner", "ClosingDuration"));
+            // No longer separate sections (folded into the stage text above, including differentiation - the Explanation teacher
+            // action already covers it): left for the teacher to add here if they still want a dedicated note.
+            strategies = ""; materials = ""; assessment = ""; studentNeeds = "";
+        }
         if (activities.Length > 8000) return new("Limit");
         var plan = new LessonPlan
         {
@@ -183,9 +213,9 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             Subject = page.Draft.SubjectCode, Topic = page.Draft.Topic[..Math.Min(160, page.Draft.Topic.Length)],
             GradeLevel = page.Draft.GradeCode, DurationMinutes = page.Draft.DurationMinutes,
             Objectives = Part("Outcomes"), PriorLearning = Part("PriorKnowledge"),
-            Strategies = Part("Strategies"), Materials = Part("Materials"),
+            Strategies = strategies, Materials = materials,
             Activities = activities,
-            Assessment = Part("Assessment"), StudentNeeds = Part("Differentiation"),
+            Assessment = assessment, StudentNeeds = studentNeeds,
             // Teacher reflection is intentionally left for the teacher to complete after teaching.
             Status = "Draft", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow
         };
@@ -203,6 +233,8 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         if (page is null) return new("NotFound");
         if (!page.SourcesReadable) return new("SourcesChanged");
         if (Convert.ToHexString(page.Draft.Version) != version) return new("Busy");
+        // A stage duration is a teacher-set number, not AI content: there is nothing for the model to "regenerate".
+        if (TeacherStudioParser.PrepareDurationKeys.Contains(key)) return new("Invalid");
         var section = page.Sections.SingleOrDefault(x => x.Key == key);
         if (section is null) return new("Invalid");
         var input = $"SECTION_ONLY for {page.Draft.Topic}: rewrite the {section.Heading} section only. " +
@@ -225,6 +257,27 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return new("Busy"); }
         return new("Ok", id);
+    }
+
+    /// <summary>Appends the four stage-duration sections (the official default, scaled to the lesson's total minutes) after the model's 12 sections.</summary>
+    private static IReadOnlyList<TeacherStudioSection> AppendDefaultDurations(IReadOnlyList<TeacherStudioSection> sections, int totalMinutes)
+    {
+        var minutes = TeacherLessonOptions.DefaultStageMinutes(totalMinutes);
+        var durations = TeacherStudioParser.PrepareDurationKeys
+            .Select((key, i) => new TeacherStudioSection(key, key, minutes[i].ToString())).ToList();
+        return sections.Concat(durations).ToList();
+    }
+
+    /// <summary>
+    /// The four stage durations must still add up to the lesson's total minutes after the teacher edits them (the official template's
+    /// own rule: the stages are one lesson, not independent numbers). Anything unreadable as a whole number also fails.
+    /// </summary>
+    private static bool StageDurationsValid(IReadOnlyList<TeacherStudioSection> sections, int totalMinutes)
+    {
+        var values = TeacherStudioParser.PrepareDurationKeys
+            .Select(key => sections.SingleOrDefault(x => x.Key == key)?.Body)
+            .Select(body => int.TryParse(body, out var minutes) && minutes > 0 ? minutes : (int?)null).ToList();
+        return values.All(x => x is not null) && values.Sum() == totalMinutes;
     }
 
     /// <summary>A unit title typed by the teacher: one line, control characters removed, null when empty.</summary>

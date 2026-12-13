@@ -37,7 +37,8 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         var page = await studio.GetAsync(who, id, ct);
         if (page is null) return NotFound();
         var (subject, grade) = await WhereAsync(page, ct);
-        return View(new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, template.Status()));
+        var unitTitle = await curriculum.ResolveUnitTitleAsync(page.Draft.CurriculumNodeId, page.Draft.Language == "ar", ct) ?? page.Draft.UnitTitle;
+        return View(new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, template.Status(), unitTitle));
     }
 
     /// <summary>Readable subject and grade names (in the language of the saved lesson) for the page header and the official template.</summary>
@@ -146,7 +147,8 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     {
         if (page.Draft.Workflow != "Prepare") return NotFound();
         var (subject, grade) = await WhereAsync(page, ct);
-        var bytes = template.Fill(LessonPreparationTemplate.Values(page, subject, grade), page.Draft.Language == "ar");
+        var unitTitle = await curriculum.ResolveUnitTitleAsync(page.Draft.CurriculumNodeId, page.Draft.Language == "ar", ct) ?? page.Draft.UnitTitle;
+        var bytes = template.Fill(LessonPreparationTemplate.Values(page, subject, grade, unitTitle), page.Draft.Language == "ar");
         if (bytes is null) return Conflict();
         return File(bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-preparation-{page.Draft.Id:N}.docx");
     }

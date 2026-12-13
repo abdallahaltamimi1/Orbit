@@ -21,6 +21,27 @@
     var main = formats.Contains(lesson.Draft.Format) ? lesson.Draft.Format : formats[0];
     string FormatLabel(string code) => code switch { "pptx" => L["PowerPoint"].Value, "docx" => L["Word"].Value, _ => L["PrintPdf"].Value };
     string FormatIcon(string code) => code switch { "pptx" => "presentation", "docx" => "word", _ => "file" };
+
+    // A Prepare draft saved after the four-stage template redesign shows its stages grouped, in the official template's own order
+    // (Engagement/Explanation+Differentiation/Elaboration/Closing, duration right after each stage, Reflection last), with every
+    // duration as a number field instead of free text. A draft still in the old flat ten-section shape (saved before the redesign,
+    // see TeacherStudioParser.PrepareKeysLegacy), and every Create Lesson draft, keep today's plain editable list.
+    var durationKeys = TeacherStudioParser.PrepareDurationKeys.ToHashSet();
+    var isStageShaped = !create && lesson.Sections.Select(x => x.Key).OrderBy(x => x)
+        .SequenceEqual(TeacherStudioParser.PrepareKeys.OrderBy(x => x));
+    var displaySections = isStageShaped
+        ? TeacherLessonOptions.PrepareDisplayOrder.Select(key => lesson.Sections.First(x => x.Key == key)).ToList()
+        : lesson.Sections;
+    // The official template's own bilingual stage names (see docs/PREPARE-LESSON-OFFICIAL-TEMPLATE-GAP-ANALYSIS.md): shown exactly as
+    // printed, in both languages together, whatever language the teacher is using - they are the approved template's own wording, not
+    // translated UI chrome.
+    var stageHeadingBefore = new Dictionary<string, string>
+    {
+        ["EngagementTeacher"] = "1 - التهيئة والاندماج / Engagement",
+        ["ExplanationTeacher"] = "2 - الشرح والتفصيل / Explanation",
+        ["ElaborationTeacher"] = "3 - التوسع ودعم التميز / Elaboration",
+        ["ClosingTeacher"] = "4 - تأكيد التعلم (الغلق) / Closing",
+    };
 }
 @section Head {
     <title>@ViewData["Title"] - ORBIT</title>
@@ -37,6 +58,13 @@
             <div>
                 <h1><bdi>@lesson.Draft.Topic</bdi></h1>
                 <p class="o-lead">@L["Lesson.Draft.Summary", Model.SubjectName, Model.GradeName, lesson.Draft.DurationMinutes]</p>
+                @if (!create)
+                {
+                    <p class="o-muted">
+                        @if (!string.IsNullOrWhiteSpace(Model.UnitTitle)) { <text>@L["Lesson.Field.Unit"]: <bdi>@Model.UnitTitle</bdi> · </text> }
+                        @L["Lesson.Field.PeriodCount"]: @TeacherLessonOptions.PeriodCount(lesson.Draft.DurationMinutes)
+                    </p>
+                }
             </div>
         </div>
         <div class="o-rowactions">
@@ -93,31 +121,67 @@
         <form method="post" action="/teacher/ai-studio/@id/save" class="tai-edit-form tl-form">
             @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
             <div class="tl-sections" data-sections>
-            @for (var i = 0; i < lesson.Sections.Count; i++)
+            @for (var i = 0; i < displaySections.Count; i++)
             {
-                var part = lesson.Sections[i];
-                <section class="o-card tl-card tl-section" data-section>
+                var part = displaySections[i];
+                var isDuration = durationKeys.Contains(part.Key);
+                if (stageHeadingBefore.TryGetValue(part.Key, out var stageHeading))
+                {
+                    <h3 class="tl-stage-heading"><bdi>@stageHeading</bdi></h3>
+                }
+                <section class="o-card tl-card tl-section @(isDuration ? "tl-duration-card" : "")" data-section>
                     <div class="o-row between">
                         <span class="o-badge brand"><span class="tai-number">@(i + 1).</span></span>
-                        <div class="o-row">
-                            <button type="button" class="o-iconbtn tl-move-up" data-move="up" aria-label="@L["Lesson.Move.Up"]">@OrbitIcons.Svg("down", "sm")</button>
-                            <button type="button" class="o-iconbtn" data-move="down" aria-label="@L["Lesson.Move.Down"]">@OrbitIcons.Svg("down", "sm")</button>
-                        </div>
+                        @if (create)
+                        {
+                            <div class="o-row">
+                                <button type="button" class="o-iconbtn tl-move-up" data-move="up" aria-label="@L["Lesson.Move.Up"]">@OrbitIcons.Svg("down", "sm")</button>
+                                <button type="button" class="o-iconbtn" data-move="down" aria-label="@L["Lesson.Move.Down"]">@OrbitIcons.Svg("down", "sm")</button>
+                            </div>
+                        }
                     </div>
                     <input type="hidden" name="sections[@i].Key" value="@part.Key" data-field="Key" />
-                    <div class="o-field"><label class="o-label" for="tai-title-@i">@L["SectionHeading"]</label><input id="tai-title-@i" class="o-input" name="sections[@i].Heading" value="@part.Heading" maxlength="100" data-field="Heading" required /></div>
-                    <div class="o-field"><label class="o-label" for="tai-body-@i">@L["SectionContent"]</label><textarea id="tai-body-@i" class="o-textarea" name="sections[@i].Body" maxlength="4000" rows="7" data-field="Body" dir="auto" required>@part.Body</textarea></div>
-                    <div><button type="submit" class="o-btn secondary sm" form="tai-regen-@i">@OrbitIcons.Svg("refresh", "sm")@L["Regenerate"]</button></div>
+                    @if (isDuration)
+                    {
+                        @* A stage duration is a teacher-set number (the official 5/20/15/5 default, editable), never AI content: no heading to edit, no regenerate. *@
+                        <input type="hidden" name="sections[@i].Heading" value="@part.Heading" data-field="Heading" />
+                        <div class="o-field tl-duration-field">
+                            <label class="o-label" for="tai-body-@i">@L["Lesson.Prepare.Duration"]</label>
+                            <input id="tai-body-@i" class="o-input tl-duration-input" type="number" min="1" max="@lesson.Draft.DurationMinutes" name="sections[@i].Body" value="@part.Body" data-field="Body" required />
+                        </div>
+                    }
+                    else
+                    {
+                        var label = !create && part.Key is "EngagementTeacher" or "ExplanationTeacher" or "ElaborationTeacher" or "ClosingTeacher" ? L["Lesson.Prepare.TeacherAction"]
+                            : !create && part.Key is "EngagementLearner" or "ExplanationLearner" or "ElaborationLearner" or "ClosingLearner" ? L["Lesson.Prepare.LearnerAction"]
+                            : (Microsoft.AspNetCore.Html.IHtmlContent?)null;
+                        if (label is null)
+                        {
+                            <div class="o-field"><label class="o-label" for="tai-title-@i">@L["SectionHeading"]</label><input id="tai-title-@i" class="o-input" name="sections[@i].Heading" value="@part.Heading" maxlength="100" data-field="Heading" required /></div>
+                        }
+                        else
+                        {
+                            @* The stage name is already shown by the heading above; the teacher/learner action needs only its own short label. *@
+                            <input type="hidden" name="sections[@i].Heading" value="@part.Heading" data-field="Heading" />
+                            <p class="o-label">@label</p>
+                        }
+                        <div class="o-field"><label class="o-label" for="tai-body-@i">@L["SectionContent"]</label><textarea id="tai-body-@i" class="o-textarea" name="sections[@i].Body" maxlength="4000" rows="7" data-field="Body" dir="auto" required>@part.Body</textarea></div>
+                        <div><button type="submit" class="o-btn secondary sm" form="tai-regen-@i">@OrbitIcons.Svg("refresh", "sm")@L["Regenerate"]</button></div>
+                    }
                 </section>
             }
             </div>
+            @if (!create) { <p class="o-hint">@L["Status.StageDurationMismatch"]</p> }
             <div class="tl-submit"><button class="o-btn lg" type="submit">@L["Save"]</button></div>
         </form>
-        @for (var i = 0; i < lesson.Sections.Count; i++)
+        @for (var i = 0; i < displaySections.Count; i++)
         {
-            <form id="tai-regen-@i" method="post" action="/teacher/ai-studio/@id/regenerate" data-ai-form>
-                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="key" value="@lesson.Sections[i].Key" />
-            </form>
+            @if (!durationKeys.Contains(displaySections[i].Key))
+            {
+                <form id="tai-regen-@i" method="post" action="/teacher/ai-studio/@id/regenerate" data-ai-form>
+                    @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="key" value="@displaySections[i].Key" />
+                </form>
+            }
         }
         <section class="o-card tl-card"><h2 class="tl-card-title">@OrbitIcons.Svg("book", "sm")@L["Sources"]</h2><ol class="tl-sources">@foreach (var source in lesson.Sources)
         {

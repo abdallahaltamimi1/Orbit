@@ -45,6 +45,46 @@ public static partial class TeacherLessonOptions
     /// <summary>Sections that every created lesson keeps, whatever the teacher ticked.</summary>
     public static readonly IReadOnlyList<string> RequiredCreateKeys = ["Objectives", "Introduction", "Summary"];
 
+    /// <summary>
+    /// The official template's own split for one 45-minute period (Engagement/Explanation/Elaboration/Closing). This is only the
+    /// starting point shown to the teacher for a new preparation; the owner approved it as an editable default, not a fixed rule
+    /// (a teacher can change any of the four numbers, as long as they still add up to the lesson's total duration).
+    /// </summary>
+    public static readonly IReadOnlyList<int> DefaultStageMinutesPerPeriod = [5, 20, 15, 5];
+    private const int MinutesPerPeriod = 45;
+
+    /// <summary>
+    /// A default duration for each of the four stages that always adds up to <paramref name="totalMinutes"/>: the official 5/20/15/5
+    /// split scaled to however many periods the lesson spans (see <see cref="PeriodCount"/>), with any rounding remainder placed on
+    /// Explanation (the stage with the most room). The teacher can change every number afterward.
+    /// </summary>
+    public static int[] DefaultStageMinutes(int totalMinutes)
+    {
+        var periods = PeriodCount(totalMinutes);
+        var scaled = DefaultStageMinutesPerPeriod.Select(minutes => minutes * periods).ToArray();
+        var remainder = totalMinutes - scaled.Sum();
+        if (remainder != 0) scaled[1] += remainder;   // Explanation absorbs rounding so the four always sum to totalMinutes
+        return scaled;
+    }
+
+    /// <summary>How many official periods a lesson spans, for the template's "عدد الحصص" field: one period is 45 minutes in this template.</summary>
+    public static int PeriodCount(int totalMinutes) => Math.Max(1, (int)Math.Ceiling(totalMinutes / (double)MinutesPerPeriod));
+
+    /// <summary>
+    /// How the Prepare Lesson page groups and orders its sections for the teacher (not the storage order, which the save endpoint does
+    /// not require - see <see cref="TeacherStudioParser.Valid"/>): outcomes and prior knowledge, then each of the four official stages
+    /// with its duration right after it, and reflection last.
+    /// </summary>
+    public static readonly IReadOnlyList<string> PrepareDisplayOrder =
+    [
+        "Outcomes", "PriorKnowledge",
+        "EngagementTeacher", "EngagementLearner", "EngagementDuration",
+        "ExplanationTeacher", "ExplanationLearner", "ExplanationDuration",
+        "ElaborationTeacher", "ElaborationLearner", "ElaborationDuration",
+        "ClosingTeacher", "ClosingLearner", "ClosingDuration",
+        "Reflection"
+    ];
+
     [GeneratedRegex(@"[\p{C}]+")]
     private static partial Regex ControlCharacters();
 
@@ -110,13 +150,20 @@ public static partial class TeacherLessonOptions
         if (input.Workflow == "Create" && input.Components.Count > 0) text.Append(ComponentWording(input.Components));
         text.Append("Do not invent facts or citations. Include reasonable time allocation and differentiation. ");
         text.Append("Take facts, definitions and examples from the sources and reuse their own terms and wording. ");
-        // A preparation has ten sections and several of them (activities, timing, reflection) are easy to write in generic teaching words.
-        // Asking for the lesson's own concepts in every section keeps the whole document tied to the sources.
+        // A preparation follows the official four-stage lesson plan (Engagement, Explanation, Elaboration, Closing). Several sections
+        // (the stage actions, reflection) are easy to write in generic teaching words. Asking for the lesson's own concepts in every
+        // section keeps the whole document tied to the sources.
         if (input.Workflow == "Prepare")
-            text.Append("Write the TEN preparation sections (1. Outcomes, 2. Prior knowledge, 3. Strategies, 4. Materials, 5. Teacher activity, 6. Student activity, " +
-                        "7. Timing, 8. Assessment, 9. Differentiation, 10. Reflection) and nothing else; do not write the lesson-content sections. ");
+            text.Append("Write the ELEVEN preparation sections, following the four official lesson stages Engagement, Explanation, Elaboration and Closing: " +
+                        "1. Outcomes, 2. Prior knowledge, 3. Engagement (teacher action), 4. Engagement (learner action), " +
+                        "5. Explanation (teacher action), 6. Explanation (learner action), " +
+                        "7. Elaboration (teacher action), 8. Elaboration (learner action), 9. Closing (teacher action), 10. Closing (learner action), 11. Reflection, " +
+                        "and nothing else; do not write the lesson-content sections. In each stage's teacher-action section, weave in the teaching strategy or " +
+                        "method used and any materials or resources needed; in the Explanation teacher-action section also say how it adapts to different " +
+                        "student levels (differentiation); in the Closing teacher-action section also say how understanding is checked. " +
+                        "Do not write separate strategy, materials, differentiation or assessment sections: the official template has no boxes for them. ");
         if (input.Workflow == "Prepare")
-            text.Append("In every section, including activities, timing, differentiation and reflection, name the concrete concepts, quantities and units that the cited pages teach. ");
+            text.Append("In every section, including the stage actions and reflection, name the concrete concepts, quantities and units that the cited pages teach. ");
         // A small local model must finish every section inside its output limit, and the answer is read by a parser that expects plain numbered headings.
         text.Append("Format: plain text without markdown marks; put each section heading on its own line as a number and a name, for example '1. Objectives'. " +
                     "Keep every section short: at most four brief bullet points or sentences.");

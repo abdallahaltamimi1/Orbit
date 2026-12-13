@@ -7,7 +7,44 @@ public static partial class TeacherStudioParser
 {
     public static readonly string[] CreateKeys =
         ["Objectives", "Introduction", "Concepts", "Examples", "Activities", "Assessment", "Summary"];
-    public static readonly string[] PrepareKeys =
+
+    /// <summary>
+    /// What the model writes for a preparation: outcomes and prior knowledge, then the four official lesson stages
+    /// (Engagement, Explanation, Elaboration, Closing), each as a teacher-action and a learner-action section, and
+    /// reflection last. The official template's own Explanation-stage label already carries its differentiation note
+    /// in print ("مع مراعاة مستويات الطلبة (التعليم المتمايز)"), with no separate box for it - so, like teaching
+    /// strategy, materials and assessment, differentiation is not its own section either: the prompt (see
+    /// <see cref="TeacherLessonOptions.BuildInstruction"/>) asks the model to weave all four into the stage text
+    /// instead, matching the owner-approved official template exactly.
+    /// </summary>
+    public static readonly string[] PrepareAiKeys =
+    [
+        "Outcomes", "PriorKnowledge",
+        "EngagementTeacher", "EngagementLearner",
+        "ExplanationTeacher", "ExplanationLearner",
+        "ElaborationTeacher", "ElaborationLearner",
+        "ClosingTeacher", "ClosingLearner",
+        "Reflection"
+    ];
+
+    /// <summary>
+    /// The four stage durations (minutes) are never written by the model: they are a teacher-edited default (see
+    /// <see cref="TeacherLessonOptions.DefaultStageMinutes"/>) appended after a successful <see cref="Parse"/>, so the
+    /// teacher reviews and adjusts them like any other field. They still live in the same <c>SectionsJson</c> array as
+    /// the AI sections, and so still go through the same save/validate/export path as everything else.
+    /// </summary>
+    public static readonly string[] PrepareDurationKeys =
+        ["EngagementDuration", "ExplanationDuration", "ElaborationDuration", "ClosingDuration"];
+
+    /// <summary>The full shape a saved Prepare draft's sections must have: everything the model writes plus the four durations.</summary>
+    public static readonly string[] PrepareKeys = [.. PrepareAiKeys, .. PrepareDurationKeys];
+
+    /// <summary>
+    /// The shape every Prepare draft had before the four-stage template redesign. Kept only so a draft saved under the old code still
+    /// loads and can still be saved/exported: <see cref="Valid"/> accepts either shape, but <see cref="Parse"/> (new generations) and the
+    /// official-template export only ever produce or expect the current <see cref="PrepareKeys"/> shape.
+    /// </summary>
+    public static readonly string[] PrepareKeysLegacy =
         ["Outcomes", "PriorKnowledge", "Strategies", "Materials", "TeacherActivity", "StudentActivity", "Timing", "Assessment", "Differentiation", "Reflection"];
 
     // A heading line: the section number, a separator, then the heading. Models often decorate it with markdown ("**1. Objectives:**" or
@@ -20,7 +57,16 @@ public static partial class TeacherStudioParser
     // Words a heading must contain, in English, when the model wrote it in Latin letters. It stops an answer written for the OTHER workflow
     // (seven Create sections given to a ten-section Prepare request) from being filed under the wrong keys just because the numbers fit.
     private static readonly string[][] CreateWords = [["objective", "outcome"], ["introduction", "prior"], ["concept"], ["example"], ["activit"], ["assess"], ["summary"]];
-    private static readonly string[][] PrepareWords = [["outcome", "objective"], ["prior"], ["strateg"], ["material"], ["teacher"], ["student"], ["timing", "time"], ["assess"], ["differentiat"], ["reflect"]];
+    // One entry per PrepareAiKeys position (the model never writes the four durations, so this array stays at 11).
+    private static readonly string[][] PrepareWords =
+    [
+        ["outcome", "objective"], ["prior"],
+        ["engag"], ["engag"],
+        ["explan"], ["explan"],
+        ["elaborat"], ["elaborat"],
+        ["clos"], ["clos"],
+        ["reflect"]
+    ];
 
     private static bool HeadingFits(string heading, string[] expectedWords)
     {
@@ -39,7 +85,8 @@ public static partial class TeacherStudioParser
     /// </summary>
     public static IReadOnlyList<TeacherStudioSection> Parse(string text, string workflow)
     {
-        var keys = workflow == "Prepare" ? PrepareKeys : CreateKeys;
+        // The model is asked for PrepareAiKeys only (12): the four durations are a teacher-edited default appended afterward, never parsed.
+        var keys = workflow == "Prepare" ? PrepareAiKeys : CreateKeys;
         if (text.Length is < 100 or > 24000) return [];
         var candidates = SectionHeading().Matches(text).Where(match => CleanHeading(match.Groups["heading"].Value).Length is >= 2 and <= 100).ToList();
         var decorated = candidates.Where(match => match.Groups["mark"].Success).ToList();
@@ -73,11 +120,13 @@ public static partial class TeacherStudioParser
 
     public static bool Valid(IReadOnlyList<TeacherStudioSection> sections, string workflow)
     {
-        var keys = workflow == "Prepare" ? PrepareKeys : CreateKeys;
+        bool ShapeMatches(IReadOnlyList<string> keys) =>
+            sections.Count == keys.Count && sections.Select(x => x.Key).OrderBy(x => x).SequenceEqual(keys.OrderBy(x => x));
         var shapeOk = workflow == "Prepare"
-            ? sections.Count == keys.Length && sections.Select(x => x.Key).OrderBy(x => x).SequenceEqual(keys.OrderBy(x => x))
+            // A draft saved before the four-stage template redesign still has the old ten-key shape; both are accepted so it keeps loading.
+            ? ShapeMatches(PrepareKeys) || ShapeMatches(PrepareKeysLegacy)
             // A created lesson may leave out the parts the teacher did not tick, but never the required ones, and no key twice.
-            : sections.Select(x => x.Key).Distinct().Count() == sections.Count && sections.All(x => keys.Contains(x.Key)) &&
+            : sections.Select(x => x.Key).Distinct().Count() == sections.Count && sections.All(x => CreateKeys.Contains(x.Key)) &&
               TeacherLessonOptions.RequiredCreateKeys.All(required => sections.Any(x => x.Key == required));
         return shapeOk && sections.All(x => x.Heading.Length is >= 2 and <= 100 && x.Body.Length is >= 1 and <= 4000);
     }

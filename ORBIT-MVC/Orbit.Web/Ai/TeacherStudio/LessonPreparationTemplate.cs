@@ -29,9 +29,18 @@ public sealed record PreparationTemplateStatus(PreparationTemplateState State, s
 /// </summary>
 public sealed class LessonPreparationTemplate(IConfiguration configuration, IWebHostEnvironment environment, ILogger<LessonPreparationTemplate> log)
 {
-    /// <summary>The data ORBIT can put into a template. The ten section keys are the structured result of the AI; the rest comes from the lesson record.</summary>
+    /// <summary>The data ORBIT can put into a template: the AI sections and the teacher-set stage durations (see TeacherStudioParser), plus
+    /// whatever InfoFields below adds from the lesson record and its context.</summary>
     public static readonly IReadOnlyList<string> SectionFields = TeacherStudioParser.PrepareKeys;
-    public static readonly IReadOnlyList<string> InfoFields = ["Topic", "Subject", "Grade", "DurationMinutes"];
+
+    /// <summary>
+    /// Identification fields the official template needs that are not part of the AI-generated sections. PeriodOrder, DeliveryDate and
+    /// AttendanceSummary are always supplied as an empty string (see <see cref="Values"/>) until a prepared lesson is linked to an actual
+    /// timetable slot and, for attendance, a delivered and recorded session - never invented ahead of time. GradeSection shows the grade
+    /// alone until a class-section picker is built (see docs/DEVELOPMENT-STATUS.md for the planned, owner-reviewed migration).
+    /// </summary>
+    public static readonly IReadOnlyList<string> InfoFields =
+        ["Topic", "Subject", "Grade", "GradeSection", "UnitTitle", "DurationMinutes", "PeriodCount", "PeriodOrder", "DeliveryDate", "AttendanceSummary"];
 
     private const string TagPrefix = "orbit.";
 
@@ -98,13 +107,21 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
         return stream.ToArray();
     }
 
-    /// <summary>The values to put into the template, from a saved Prepare draft (the teacher's reviewed text, not the model's first answer).</summary>
-    public static Dictionary<string, string> Values(TeacherStudioPage page, string subjectName, string gradeName)
+    /// <summary>
+    /// The values to put into the template, from a saved Prepare draft (the teacher's reviewed text, not the model's first answer).
+    /// <paramref name="unitTitle"/> comes from the caller because resolving it for an Official lesson needs the curriculum tree
+    /// (<see cref="Orbit.Web.Ai.Admin.AiCurriculumService.ResolveUnitTitleAsync"/>), which this class does not have access to.
+    /// </summary>
+    public static Dictionary<string, string> Values(TeacherStudioPage page, string subjectName, string gradeName, string? unitTitle)
     {
         var values = new Dictionary<string, string>
         {
             ["Topic"] = page.Draft.Topic, ["Subject"] = subjectName, ["Grade"] = gradeName,
-            ["DurationMinutes"] = page.Draft.DurationMinutes.ToString()
+            ["GradeSection"] = gradeName,
+            ["UnitTitle"] = unitTitle ?? page.Draft.UnitTitle ?? "",
+            ["DurationMinutes"] = page.Draft.DurationMinutes.ToString(),
+            ["PeriodCount"] = TeacherLessonOptions.PeriodCount(page.Draft.DurationMinutes).ToString(),
+            ["PeriodOrder"] = "", ["DeliveryDate"] = "", ["AttendanceSummary"] = ""
         };
         foreach (var section in page.Sections) values[section.Key] = section.Body;
         return values;
