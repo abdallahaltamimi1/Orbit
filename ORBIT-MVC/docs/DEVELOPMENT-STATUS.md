@@ -5,6 +5,75 @@ documentation only — it grants no approval for migrations, pushes, merges, or 
 owner, per `AGENTS.md`). Update it instead of trusting an older doc's counts or status language; supersede it the
 same way (add a dated note, don't delete history) when it goes stale.
 
+## 2026-12-13 (latest): Prepare Lesson end-to-end verification on an isolated catalog (real model)
+
+Full teacher workflow re-verified against the applied `TeacherStudioSectionAndDelivery` schema, on the isolated
+LocalDB catalog `ORBIT_Phase527_TeacherAi_20261205` (never `ORBIT_Development`), with the real local model
+(`gemma3:4b`/`bge-m3`, `Orbit:Ai:Verification:RealProvider` — isolated-environment only, production AI stays
+closed). Screenshots and a sample export are in `docs/teacher-studio-section-delivery-screenshots-20261213/`.
+
+- Extended `tests/TeacherStudioUiFixture` (committed) to seed a full real context: `AcademicYear`/`Grade 9`/
+  `Section 9A`/`SchoolSubject` (linked to a `SubjectCatalog` "physics" entry)/`TeachingAssignment` for
+  `studio-school-teacher`, a **published** `TimetableRevision`+`TimetableCell` (period 3), and a real student
+  (`StudentRecord`→`SchoolStudent`→`StudentEnrollment`→`EnrollmentPlacement`) with one real `MonitoringRecord`
+  (`Kind=Attendance`, `Classification=Present`) in that section — the precondition `ResolveAttendanceAsync` needs,
+  not a fabricated result. Also widened the fictional physics source from 1 to 6 short knowledge chunks (still
+  clearly synthetic/approved test content) — with only 1 chunk, the real model's 11-section Prepare output failed
+  the grounding check (`GroundingLow`/discarded-as-ungrounded, not a bug) because one short paragraph couldn't
+  support that much generated text; 6 chunks gave the real model enough genuine source material per stage.
+- **Verified end-to-end, UI-driven, in English and Arabic (RTL confirmed on login/dashboard/Prepare-form; full
+  flow walked in English)**: assignment picker → auto-resolved Subject/Grade/Unit (real `SchoolChannelAccess`
+  query) → picked the real curriculum lesson → real Ollama generation (11 AI sections + 4 editable durations, all
+  citing real source passages, e.g. `[S1][S4]`) → saved draft shows **real period order 3** (from the published
+  timetable, not guessed) and Grade/Section "Grade 9 - 9A" → **before delivery**, the delivery card correctly
+  showed "not delivered yet" with attendance/date blank → clicked **Mark as delivered** → card updated to
+  "Delivered on 2026-12-13" (today, server time, never backdated) and **"0 absent out of 1"** (the real
+  `MonitoringRecord` resolved for that section/subject/day) → **self-reflection section (#15, "Reflection") is a
+  normal editable field, same save path as every other section, no gating before/after delivery** (confirmed in
+  code: `TeacherAiStudioController.Save` has no delivery check; not re-tested live after already confirming it in
+  the UI, to avoid a second ~2–4 minute real-model regeneration cycle for no new information).
+- **Official Word export downloaded and verified byte-for-byte** (via `curl` with a real login cookie, bypassing
+  the browser's save dialog): 214,815 bytes, valid OOXML, `word/document.xml` confirmed filled with the real
+  values — `Physics` / `Motion` / `Force and acceleration` / `Grade 9 - 9A` / period count 1 / **period order 3**
+  / **day and date 2026-12-13** / **absent-over-total 0/1** — plus the full 4-stage table with real cited AI text.
+  Sample saved at `docs/teacher-studio-section-delivery-screenshots-20261213/prepared-lesson-export-sample.docx`.
+- **Responsive**: mobile width (375px) reflows correctly (collapsed nav, stacked cards, no overflow).
+- **Design standards**: `node tests/design-contrast.cjs` (72 pairs, 0 failures) and `node tests/design-palette-scan.cjs`
+  (0 retired colours) both re-run clean (no code was changed outside the test fixture, so this mainly confirms
+  nothing regressed).
+- No seeds, migrations or business rules changed in product code; nothing written to `ORBIT_Development`; the
+  isolated host was stopped after verification; `ORBIT_Development`'s own `Orbit.Web` process (for manual owner
+  testing on `http://localhost:5153`) was left running throughout and untouched.
+- **Known, pre-existing gaps, unrelated to this pass**: Semester/Directorate remain unmodeled (owner decision,
+  per `docs/PREPARE-LESSON-OFFICIAL-TEMPLATE-GAP-ANALYSIS.md` §2.6/§7); the `tests/AiIntegrationChecks` 15-vs-10
+  stale-count assertions noted on 2026-12-13 earlier are still untouched.
+
+## 2026-12-13 (earlier): TeacherStudioSectionAndDelivery migration APPLIED to ORBIT_Development
+
+Owner-approved, on verified `bc84253` (the commit that introduced this migration). Checked first: clean working
+tree, no lock/activity markers, this doc already documented the migration as rehearsed-and-ready — no sign of
+concurrent Codex work.
+
+- Backup: `BACKUP DATABASE` (`COPY_ONLY` not used — this is the retained pre-migration backup, not a rehearsal
+  copy) to `C:\Users\Public\Documents\ORBIT_Development_PreTeacherStudioSectionAndDelivery_20261213.bak`
+  (SQL Server's service account can't write under `C:\Projects`); verified with `RESTORE VERIFYONLY ... WITH
+  CHECKSUM`. Pointer + SHA256 + pre-migration counts kept in
+  `C:\Projects\ORBIT-backups\teacher-studio-section-delivery-20261213\backup-info.txt`.
+- Applied the real idempotent script (`dotnet ef migrations script ... --idempotent`, reviewed before running) via
+  `sqlcmd` against `ORBIT_Development` directly — not a scratch rehearsal copy this time, since the rehearsal was
+  already done and recorded above.
+- Verified after: **51/51** migrations (`__EFMigrationsHistory` tip = `20261213124517_TeacherStudioSectionAndDelivery`),
+  `DBCC CHECKDB` clean, new FK `FK_TeacherStudioDrafts_Sections_SectionId` trusted and enabled (0 untrusted/disabled
+  FKs overall), 107 tables unchanged, 230→231 FKs (exactly the one new FK), `ai.TeacherStudioDrafts` row count
+  unchanged (0→0), `AspNetUsers` unchanged (103). New columns confirmed: `SectionId uniqueidentifier NULL`,
+  `DeliveredAt datetimeoffset(3) NULL`.
+- No other migrations, seeds, or business-rule changes made. Hidden attendance/exam/monitoring nav entries
+  (`WorkspaceNavigation.DeferredInMvp`) untouched and still hidden — no code was changed, only the migration.
+- Restarted `Orbit.Web` (Debug build) on `http://localhost:5153` against `ORBIT_Development`
+  (`ASPNETCORE_ENVIRONMENT=Development`, `Orbit__DevelopmentDatabase=ORBIT_Development`); started cleanly, `/`
+  returns 200. The official template is still installed at `Orbit.Web/App_Data/lesson-templates/lesson-preparation.docx`
+  (gitignored — remains a per-machine deployment step, not something this migration touched).
+
 ## 2026-12-13 (later): SectionId migration rehearsed + timetable/attendance/delivery wiring complete
 
 Built on commit `6a06557`. The owner-approved `SectionId` migration was created, rehearsed, and verified; the
