@@ -18,7 +18,7 @@ namespace Orbit.Web.Controllers;
 [Route("school-channels/{channelId:guid}/assignments")]
 public sealed partial class EducationalAssignmentsController(OrbitIdentityContext db, SchoolChannelAccess access,
     UserManager<OrbitUser> users, NotificationWriter notifications,
-    IStringLocalizer<TeacherPagesResource> text) : Controller
+    IStringLocalizer<TeacherPagesResource> text, SubscriptionEntitlements entitlements) : Controller
 {
     private const string DeadlineZoneId = "Asia/Amman";
     private static readonly TimeZoneInfo DeadlineZone = TimeZoneInfo.FindSystemTimeZoneById(DeadlineZoneId);

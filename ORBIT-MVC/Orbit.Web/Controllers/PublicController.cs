@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Ai.Admin;
+using Orbit.Web.Commercial;
+using Orbit.Web.Data;
 using Orbit.Web.Models;
 
 namespace Orbit.Web.Controllers;
@@ -26,8 +29,19 @@ public sealed class PublicController : Controller
     [HttpGet("/contact/contact.html")]
     public IActionResult Contact() => View();
 
+    /// <summary>The real, admin-configured commercial prices/packages, read live for an anonymous visitor - no
+    /// price, limit or package shown here is hardcoded; every one is a real server read.</summary>
     [HttpGet("/pricing/pricing.html")]
-    public IActionResult Plans() => View();
+    public async Task<IActionResult> Plans([FromServices] CommercialAdminConfigService adminConfig,
+        [FromServices] AiCreditLedgerService credits, CancellationToken ct)
+    {
+        var planPrices = (await adminConfig.PlanPricesAsync(ct)).ToDictionary(x => x.PlanId);
+        var packages = (await adminConfig.ExtensionPackagesAsync(ct)).Where(x => x.IsActive).ToList();
+        var creditPackages = await adminConfig.CreditPackagesAsync(ct);
+        var purchasableServices = await credits.PurchasableServicesAsync(ct);
+        return View(new PublicPricingViewModel(planPrices, packages,
+            creditPackages.Where(x => x.IsActive).ToList(), purchasableServices));
+    }
 
     [HttpGet("/pricing")]
     public IActionResult PlansAlias() => LocalRedirect("/pricing/pricing.html" + Request.QueryString);

@@ -74,6 +74,9 @@ public sealed partial class AccountController
         var existing = await db.Set<TeacherCv>().SingleOrDefaultAsync(item => item.TeacherId == row.Id, ct);
         if (document is not null)
         {
+            var delta = document.Length - (existing?.Size ?? 0);
+            if (!await entitlements.CanUploadFile("Teacher", id, delta, DateTimeOffset.UtcNow, ct))
+                return BadRequest(text["Profile.StorageExceeded"].Value);
             if (existing is not null)
             {
                 existing.Content = document; existing.Size = document.Length; existing.UploadedAt = DateTime.UtcNow;

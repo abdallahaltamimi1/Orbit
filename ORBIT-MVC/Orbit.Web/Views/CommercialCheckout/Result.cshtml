@@ -1,0 +1,32 @@
+@using Orbit.Web.Models
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SchoolPagesResource> L
+@model Orbit.Web.Controllers.CommercialCheckoutController.ResultPage
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    var succeeded = Model.Order.Status == "Paid";
+    var pending = Model.Order.Status == "PendingPayment";
+    ViewData["Title"] = succeeded ? L["School.Plan.PaymentSucceeded"].Value : L["School.Plan.PaymentFailed"].Value;
+    ViewData["PageClass"] = "narrow";
+}
+<div class="o-pagehead o-canvas-text"><div><h1>@ViewData["Title"]</h1></div></div>
+
+@if (succeeded)
+{
+    <div class="o-alert success"><span>@OrbitIcons.Svg("check", "sm")</span><span>@L["School.Plan.PaymentSucceeded"]</span></div>
+    if (Model.Invoice is not null)
+    {
+        <a class="o-btn soft" href="/invoices/@Model.Invoice.Id">@OrbitIcons.Svg("file", "sm") @L["School.Plan.ViewInvoice"]</a>
+    }
+}
+else if (pending)
+{
+    <div class="o-alert info"><span>@OrbitIcons.Svg("clock", "sm")</span><span>@Model.Order.Status</span></div>
+}
+else
+{
+    <div class="o-alert warning"><span>@OrbitIcons.Svg("alert", "sm")</span><span>@L["School.Plan.PaymentFailed"]</span>
+        @if (Model.Payment?.FailureReason is { Length: > 0 } reason) { <span class="o-sub">(@reason)</span> }
+    </div>
+}

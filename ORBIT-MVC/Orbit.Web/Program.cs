@@ -1,4 +1,5 @@
 using Orbit.Web.Ai;
+using Orbit.Web.Commercial;
 using Orbit.Web.Data;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
@@ -28,6 +29,7 @@ if (builder.Configuration["Orbit:DevelopmentDatabase"] is not null ||
     builder.Services.AddHostedService<SchoolAnnouncementPublisher>();
 builder.Services.AddScoped<NotificationReader>();
 builder.Services.AddScoped<SubscriptionEntitlements>();
+builder.Services.AddOrbitCommercialSystem();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<PublicationClock>();
 builder.Services.AddSingleton<SecurityMail>();

@@ -97,6 +97,11 @@ public sealed partial class EducationalAssignmentsController
             retained.Sum(file => file.Size) + uploads.Sum(file => file.Size) > limits.TotalBytes)
             return SubmissionError(400, "تجاوزت المرفقات العدد أو الحجم الإجمالي المسموح به.");
 
+        var storageDelta = uploads.Sum(file => (long)file.Size) -
+            attachments.Where(file => input.Remove.Contains(file.Id)).Sum(file => (long)file.Size);
+        if (!await entitlements.CanUploadFile("Student", actor, storageDelta, DateTimeOffset.UtcNow, ct))
+            return SubmissionError(400, "تجاوزت مساحة التخزين المتاحة لحسابك.");
+
         var now = DateTimeOffset.UtcNow;
         if (current is null)
         {

@@ -15,7 +15,7 @@ namespace Orbit.Web.Areas.Admin.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("admin/subscriptions")]
 public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, UserManager<OrbitUser> users,
-    IStringLocalizer<AdminPagesResource> err) : Controller
+    IStringLocalizer<AdminPagesResource> err, SubscriptionActivationService activation) : Controller
 {
     private static string? OwnerKind(string kind) => kind switch
     {
@@ -99,35 +99,17 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
             : await db.Database.SqlQuery<int>($"SELECT 1 AS [Value] FROM dbo.Schools WITH (UPDLOCK,HOLDLOCK) WHERE Id={ownerId}").AnyAsync(ct);
         if (!ownerExists || await EligibleOwner(ownerKind, ownerId, ct) is null) return NotFound();
 
-        var row = await Subscription(ownerKind, ownerId).SingleOrDefaultAsync(ct);
-        if (row is null && version != "none" || row is not null &&
-            !string.Equals(Convert.ToHexString(row.Version), version, StringComparison.OrdinalIgnoreCase))
+        var existing = await Subscription(ownerKind, ownerId).AsNoTracking().SingleOrDefaultAsync(ct);
+        if (existing is null && version != "none" || existing is not null &&
+            !string.Equals(Convert.ToHexString(existing.Version), version, StringComparison.OrdinalIgnoreCase))
             return Conflict(err["Err.SubChanged"].Value);
 
         var now = DateTimeOffset.UtcNow;
-        var previousPlan = row?.PlanId ?? SubscriptionCatalog.FreeId(ownerKind);
-        var previousExpiry = row?.ProExpiresAt;
-        var wasActivePro = row is not null &&
-            SubscriptionCatalog.Effective(row, ownerKind, now).Id ==
-            (ownerKind == "Teacher" ? SubscriptionCatalog.TeacherProId : SubscriptionCatalog.SchoolProId);
-        var action = wasActivePro ? "Extend" : previousPlan == SubscriptionCatalog.FreeId(ownerKind) ? "Activate" : "Reactivate";
-        var start = wasActivePro && previousExpiry > now ? previousExpiry.Value : now;
-        var newExpiry = SubscriptionCatalog.ProExpiration(start, Enum.Parse<ProDuration>(duration));
-        if (row is null)
-        {
-            row = new OrbitSubscription { Id = Guid.NewGuid(), OwnerKind = ownerKind,
-                TeacherUserId = ownerKind == "Teacher" ? ownerId : null,
-                SchoolId = ownerKind == "School" ? ownerId : null, CreatedAt = now };
-            db.Add(row);
-        }
-        row.PlanId = ownerKind == "Teacher" ? SubscriptionCatalog.TeacherProId : SubscriptionCatalog.SchoolProId;
-        row.ProActivatedAt = wasActivePro ? row.ProActivatedAt : now;
-        row.ProExpiresAt = newExpiry;
-        row.UpdatedAt = now;
-        db.Add(new SubscriptionAdminAudit { Id = Guid.NewGuid(), SubscriptionId = row.Id,
-            AdminId = adminId, Action = action, Reason = reason.Trim(), PreviousPlanId = previousPlan,
-            NewPlanId = row.PlanId, PreviousProExpiresAt = previousExpiry,
-            NewProExpiresAt = newExpiry, OccurredAt = now });
+        var result = await activation.ActivateOrExtendAsync(ownerKind, ownerId, Enum.Parse<ProDuration>(duration), now, ct);
+        db.Add(new SubscriptionAdminAudit { Id = Guid.NewGuid(), SubscriptionId = result.Row.Id,
+            AdminId = adminId, Action = result.Action, Reason = reason.Trim(), PreviousPlanId = result.PreviousPlanId,
+            NewPlanId = result.Row.PlanId, PreviousProExpiresAt = result.PreviousExpiry,
+            NewProExpiresAt = result.Row.ProExpiresAt, OccurredAt = now });
         try
         {
             await db.SaveChangesAsync(ct);
@@ -173,23 +155,19 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
             ? await db.Database.SqlQuery<int>($"SELECT 1 AS [Value] FROM dbo.AspNetUsers WITH (UPDLOCK,HOLDLOCK) WHERE Id={ownerId}").AnyAsync(ct)
             : await db.Database.SqlQuery<int>($"SELECT 1 AS [Value] FROM dbo.Schools WITH (UPDLOCK,HOLDLOCK) WHERE Id={ownerId}").AnyAsync(ct);
         if (!ownerExists || await EligibleOwner(ownerKind, ownerId, ct) is null) return NotFound();
-        var row = await Subscription(ownerKind, ownerId).SingleOrDefaultAsync(ct);
-        if (row is null || !string.Equals(Convert.ToHexString(row.Version), version,
+        var existing = await Subscription(ownerKind, ownerId).AsNoTracking().SingleOrDefaultAsync(ct);
+        if (existing is null || !string.Equals(Convert.ToHexString(existing.Version), version,
             StringComparison.OrdinalIgnoreCase) ||
-            row.PlanId is not (SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId))
+            existing.PlanId is not (SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId))
             return Conflict(err["Err.SubChanged"].Value);
 
         var now = DateTimeOffset.UtcNow;
-        var previousPlan = row.PlanId;
-        var previousExpiry = row.ProExpiresAt;
-        row.PlanId = SubscriptionCatalog.FreeId(ownerKind);
-        row.ProActivatedAt = null;
-        row.ProExpiresAt = null;
-        row.UpdatedAt = now;
-        db.Add(new SubscriptionAdminAudit { Id = Guid.NewGuid(), SubscriptionId = row.Id,
+        var result = await activation.DowngradeAsync(ownerKind, ownerId, now, ct);
+        if (result is null) return Conflict(err["Err.SubChanged"].Value);
+        db.Add(new SubscriptionAdminAudit { Id = Guid.NewGuid(), SubscriptionId = result.Row.Id,
             AdminId = adminId, Action = "Downgrade", Reason = reason.Trim(),
-            PreviousPlanId = previousPlan, NewPlanId = row.PlanId,
-            PreviousProExpiresAt = previousExpiry, NewProExpiresAt = null, OccurredAt = now });
+            PreviousPlanId = result.PreviousPlanId, NewPlanId = result.Row.PlanId,
+            PreviousProExpiresAt = result.PreviousExpiry, NewProExpiresAt = null, OccurredAt = now });
         try
         {
             await db.SaveChangesAsync(ct);

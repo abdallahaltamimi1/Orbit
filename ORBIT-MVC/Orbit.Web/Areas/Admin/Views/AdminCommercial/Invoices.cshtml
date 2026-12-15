@@ -1,0 +1,18 @@
+@model IReadOnlyList<Orbit.Web.Areas.Admin.Controllers.AdminCommercialController.InvoiceRowVm>
+@inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Orbit.Web.Resources.CommercialAdminResource> L
+@{
+    ViewData["Title"] = L["Invoices.Title"].Value;
+}
+<div class="o-pagehead o-canvas-text"><div><h1>@L["Invoices.Title"]</h1></div></div>
+@await Html.PartialAsync("_Nav")
+
+<section class="o-card" aria-label="@L["Invoices.Title"].Value">
+    <ul class="o-list">
+        @foreach (var invoice in Model)
+        {
+            <li><span class="o-ico">@OrbitIcons.Svg("file", "sm")</span>
+                <span class="o-grow"><bdi class="o-truncate">@invoice.InvoiceNumber</bdi> — <bdi>@invoice.OwnerKind</bdi> @L["Orders.Owner"] <bdi>@invoice.OwnerId.ToString()[..8]</bdi> · <bdi>@invoice.IssuedAt.ToString("yyyy-MM-dd")</bdi></span>
+                <span class="o-num"><bdi>@invoice.Currency @((invoice.TotalCents / 100m).ToString("0.00"))</bdi></span></li>
+        }
+    </ul>
+</section>

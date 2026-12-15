@@ -899,6 +899,7 @@
   <data name="Profile.Save" xml:space="preserve"><value>Save changes</value></data>
   <data name="Profile.Back" xml:space="preserve"><value>Back to professional profile</value></data>
   <data name="Profile.CvInvalid" xml:space="preserve"><value>Choose a valid PDF up to 5 MB</value></data>
+  <data name="Profile.StorageExceeded" xml:space="preserve"><value>You've reached your storage limit. Upgrade your plan or buy extra storage to upload more files.</value></data>
   <data name="Profile.SubjectInvalid" xml:space="preserve"><value>The selected subject is invalid</value></data>
   <data name="Profile.Changed" xml:space="preserve"><value>The profile changed; reload the page</value></data>
   <data name="ChannelUi.About" xml:space="preserve"><value>About the channel</value></data>

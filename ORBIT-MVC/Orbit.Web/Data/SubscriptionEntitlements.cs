@@ -24,7 +24,8 @@ public sealed record SubscriptionEntitlement(Guid OwnerId, string OwnerKind, Gui
     };
 }
 
-public sealed class SubscriptionEntitlements(OrbitIdentityContext db, PublicationClock publicationClock)
+public sealed class SubscriptionEntitlements(OrbitIdentityContext db, PublicationClock publicationClock,
+    Orbit.Web.Commercial.CommercialExtensionService extensions)
 {
     public async Task<SubscriptionEntitlement?> PersonalTeacher(Guid userId, DateTimeOffset utcNow, CancellationToken ct)
     {
@@ -164,7 +165,9 @@ public sealed class SubscriptionEntitlements(OrbitIdentityContext db, Publicatio
         if (plan is null) return false;
         var count = await db.Set<SchoolTeacher>().AsNoTracking()
             .CountAsync(row => row.SchoolId == schoolId && row.Status == "Active", ct);
-        return count < plan.Plan.Limits.Teachers.GetValueOrDefault();
+        // Extension packages add capacity on top of the base plan - purchased, server-read, never a UI-only bump.
+        var extra = await extensions.ExtraCapacityAsync("School", schoolId, "Teachers", ct);
+        return count < plan.Plan.Limits.Teachers.GetValueOrDefault() + extra;
     }
 
     public async Task<bool> CanAddStudent(Guid schoolId, Guid yearId, Guid sectionId, CancellationToken ct)
@@ -173,11 +176,51 @@ public sealed class SubscriptionEntitlements(OrbitIdentityContext db, Publicatio
         if (plan is null) return false;
         var students = await db.Set<SchoolStudent>().AsNoTracking()
             .CountAsync(row => row.SchoolId == schoolId && row.Status == "Enrolled", ct);
-        if (students >= plan.Plan.Limits.Students.GetValueOrDefault()) return false;
+        var extraStudents = await extensions.ExtraCapacityAsync("School", schoolId, "Students", ct);
+        if (students >= plan.Plan.Limits.Students.GetValueOrDefault() + extraStudents) return false;
         var inSection = await db.Set<EnrollmentPlacement>().AsNoTracking()
             .CountAsync(row => row.SchoolId == schoolId && row.AcademicYearId == yearId &&
                 row.SectionId == sectionId && row.EffectiveTo == null, ct);
         return inSection < plan.Plan.Limits.StudentsPerClass;
+    }
+
+    public sealed record StorageStatus(bool Allowed, long UsedBytes, long LimitBytes)
+    {
+        public double UsedFraction => LimitBytes <= 0 ? 1.0 : Math.Min(1.0, (double)UsedBytes / LimitBytes);
+        public bool AtWarningThreshold => UsedFraction >= 0.8;
+        public bool Exhausted => UsedBytes >= LimitBytes;
+    }
+
+    /// <summary>Real bytes used vs. the owner's real limit (base plan allowance, or the flat Student constant,
+    /// plus any purchased Storage extension packages) - the one place "how much storage does this owner have"
+    /// is computed, so every page and every upload check reads the same number.</summary>
+    public async Task<StorageStatus> StorageStatusAsync(string ownerKind, Guid ownerId, DateTimeOffset now, CancellationToken ct)
+    {
+        long baseLimit;
+        if (ownerKind == "Student")
+        {
+            baseLimit = SubscriptionCatalog.StudentStorageBytes;
+        }
+        else
+        {
+            var entitlement = ownerKind == "Teacher" ? await PersonalTeacher(ownerId, now, ct) : await School(ownerId, now, ct);
+            if (entitlement is null) return new StorageStatus(false, 0, 0);
+            baseLimit = entitlement.Plan.Limits.StorageBytes;
+        }
+        var extraGb = await extensions.ExtraCapacityAsync(ownerKind, ownerId, "Storage", ct);
+        var used = await extensions.UsedStorageBytesAsync(ownerKind, ownerId, ct);
+        return new StorageStatus(true, used, baseLimit + extraGb * 1024L * 1024 * 1024);
+    }
+
+    /// <summary>Server-side enforcement for a new upload of <paramref name="additionalBytes"/> net new bytes -
+    /// never the UI alone. A caller replacing an existing file with a smaller or equal one must pass a
+    /// non-positive delta (or 0), which this always allows: shrinking or deleting content can never be blocked
+    /// by a quota.</summary>
+    public async Task<bool> CanUploadFile(string ownerKind, Guid ownerId, long additionalBytes, DateTimeOffset now, CancellationToken ct)
+    {
+        if (additionalBytes <= 0) return true;
+        var status = await StorageStatusAsync(ownerKind, ownerId, now, ct);
+        return status.Allowed && status.UsedBytes + additionalBytes <= status.LimitBytes;
     }
 
     public async Task<bool> CanAddSections(Guid schoolId, Guid yearId, int requested, CancellationToken ct)

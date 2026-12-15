@@ -1,0 +1,31 @@
+@model IReadOnlyList<Orbit.Web.Data.CommercialExtensionPackageDef>
+@inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Orbit.Web.Resources.CommercialAdminResource> L
+@{
+    ViewData["Title"] = L["Extensions.Title"].Value;
+}
+<div class="o-pagehead o-canvas-text"><div><h1>@L["Extensions.Title"]</h1></div></div>
+@await Html.PartialAsync("_Nav")
+
+@foreach (var def in Model)
+{
+    <section class="o-card" aria-labelledby="ext-@def.Id">
+        <div class="o-card-h"><h2 id="ext-@def.Id"><bdi>+@def.Quantity @def.Kind</bdi> (@def.AppliesToOwnerKind)</h2></div>
+        <div class="o-row wrap o-top">
+            <span class="o-sub">@L["Extensions.Quantity"]: <bdi>@def.Quantity</bdi></span>
+            <span class="o-sub">@L["Extensions.MaxPerOwner"]: <bdi>@def.MaxPerOwner</bdi></span>
+            <span class="o-badge @(def.IsActive ? "success" : "")">@(def.IsActive ? L["Ai.Available"] : L["Ai.NotAvailable"])</span>
+        </div>
+        <form method="post" action="/admin/commercial/extensions/@def.Id" class="o-stack">
+            @Html.AntiForgeryToken()
+            <div class="o-row wrap o-top">
+                <div class="o-field"><label class="o-label" for="monthly-@def.Id">@L["Plans.Monthly"]</label>
+                    <input id="monthly-@def.Id" class="o-input" type="number" min="0" step="0.01" name="monthlyDollars" value="@((def.MonthlyPriceCents / 100m).ToString("0.00"))" required /></div>
+                <div class="o-field"><label class="o-label" for="annual-@def.Id">@L["Plans.Annual"]</label>
+                    <input id="annual-@def.Id" class="o-input" type="number" min="0" step="0.01" name="annualDollars" value="@((def.AnnualPriceCents / 100m).ToString("0.00"))" required /></div>
+            </div>
+            <div class="o-field"><label class="o-label" for="reason-@def.Id">@L["Plans.Reason"]</label>
+                <textarea id="reason-@def.Id" class="o-textarea" name="reason" maxlength="500" required></textarea></div>
+            <div><button type="submit" class="o-btn primary sm">@OrbitIcons.Svg("check", "sm") @L["Plans.Save"]</button></div>
+        </form>
+    </section>
+}

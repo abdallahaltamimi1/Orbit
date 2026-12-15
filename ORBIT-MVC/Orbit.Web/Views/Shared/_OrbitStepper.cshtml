@@ -1,0 +1,18 @@
+@model Orbit.Web.Models.OrbitStepperViewModel
+@{
+    var price = (Model.UnitPriceCents / 100m).ToString("0.00");
+}
+<div class="o-stepper-row">
+    <div><div class="o-stepper-label">@Model.Label</div>
+        @if (Model.Sub is not null) { <div class="o-stepper-sub"><bdi>@Model.Sub</bdi></div> }
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px">
+        <div class="o-stepper" role="group" aria-label="@Model.Label" data-unit-price-cents="@Model.UnitPriceCents" data-currency="@Model.Currency">
+            <button type="button" data-step="-1" aria-label="@Model.AriaDecrease">−</button>
+            <input type="number" name="@Model.InputName" value="0" min="0" max="@Model.Max" aria-live="polite" />
+            <button type="button" data-step="1" aria-label="@Model.AriaIncrease">+</button>
+            <span class="o-stepper-price" aria-live="polite"><bdi>@Model.Currency 0.00</bdi></span>
+        </div>
+        <div class="o-stepper-err-msg" data-template="@Model.ErrorTemplate"></div>
+    </div>
+</div>

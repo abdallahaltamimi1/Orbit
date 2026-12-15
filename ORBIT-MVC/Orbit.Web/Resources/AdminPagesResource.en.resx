@@ -415,6 +415,8 @@
   <data name="Dash.LinkModeration" xml:space="preserve"><value>Review reported posts</value></data>
   <data name="Dash.LinkRecruitment" xml:space="preserve"><value>Vacancies and applications</value></data>
   <data name="Dash.LinkReports" xml:space="preserve"><value>Aggregate figures and CSV export</value></data>
+  <data name="Dash.CommercialTitle" xml:space="preserve"><value>Commercial</value></data>
+  <data name="Dash.LinkCommercial" xml:space="preserve"><value>Pricing, orders, invoices and refunds</value></data>
   <data name="Err.ReviewReason" xml:space="preserve"><value>Enter a reason for the decision, 1 to 500 characters.</value></data>
   <data name="Err.ReviewChanged" xml:space="preserve"><value>The request or membership has changed. Reload the page.</value></data>
   <data name="Err.ArchiveNotReady" xml:space="preserve"><value>Archiving accounts is unavailable until the database upgrade is complete.</value></data>

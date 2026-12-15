@@ -535,6 +535,66 @@
   <data name="School.Plan.ViewPlan" xml:space="preserve"><value>عرض الباقة والصلاحيات</value></data>
   <data name="School.Plan.Compare" xml:space="preserve"><value>مقارنة جميع الباقات</value></data>
   <data name="School.Plan.Back" xml:space="preserve"><value>العودة إلى الحساب</value></data>
+  <data name="School.Plan.UpgradeToPro" xml:space="preserve"><value>الترقية إلى {0}</value></data>
+  <data name="School.Plan.NameSchoolPremium" xml:space="preserve"><value>مدرسة مميزة</value></data>
+  <data name="School.Plan.CreditsHeading" xml:space="preserve"><value>رصيد الذكاء الاصطناعي</value></data>
+  <data name="School.Plan.CreditsIncluded" xml:space="preserve"><value>الرصيد الشهري المتضمن</value></data>
+  <data name="School.Plan.CreditsPurchased" xml:space="preserve"><value>رصيد مُشترى (لا تنتهي صلاحيته)</value></data>
+  <data name="School.Plan.BuyCredits" xml:space="preserve"><value>شراء رصيد</value></data>
+  <data name="School.Plan.BillingHeading" xml:space="preserve"><value>سجل الفوترة</value></data>
+  <data name="School.Plan.BillingEmpty" xml:space="preserve"><value>لا توجد فواتير بعد.</value></data>
+  <data name="School.Plan.ViewInvoice" xml:space="preserve"><value>عرض الفاتورة</value></data>
+  <data name="School.Plan.OrderSummary" xml:space="preserve"><value>ملخص الطلب</value></data>
+  <data name="School.Plan.TotalDueToday" xml:space="preserve"><value>الإجمالي المستحق اليوم</value></data>
+  <data name="School.Plan.PaymentPlaceholder" xml:space="preserve"><value>الدفع غير متصل بعد في هذه النسخة. لا تُجمع أو تُحفظ أي بيانات بطاقة، ولن يُخصم أي مبلغ حقيقي.</value></data>
+  <data name="School.Plan.Pay" xml:space="preserve"><value>ادفع</value></data>
+  <data name="School.Plan.PaymentSucceeded" xml:space="preserve"><value>تم استلام الدفعة وتفعيل الباقة.</value></data>
+  <data name="School.Plan.PaymentFailed" xml:space="preserve"><value>تعذّر إتمام الدفع. لم يُخصم أي مبلغ.</value></data>
+  <data name="School.Plan.Invoice.Title" xml:space="preserve"><value>فاتورة</value></data>
+  <data name="School.Plan.Invoice.Issued" xml:space="preserve"><value>تاريخ الإصدار</value></data>
+  <data name="School.Plan.Invoice.Total" xml:space="preserve"><value>الإجمالي المدفوع</value></data>
+  <data name="School.Plan.Invoice.FrozenPriceNote" xml:space="preserve"><value>يعكس هذا السعر ما دُفع فعليًا وقت الشراء ولن يتغير حتى لو تغيّرت الأسعار لاحقًا.</value></data>
+  <data name="School.Plan.RenewalHeading" xml:space="preserve"><value>التجديد التلقائي</value></data>
+  <data name="School.Plan.RenewNow" xml:space="preserve"><value>جدّد الآن</value></data>
+  <data name="School.Plan.CancelAutoRenew" xml:space="preserve"><value>إلغاء التجديد التلقائي</value></data>
+  <data name="School.Plan.ResumeAutoRenew" xml:space="preserve"><value>استئناف التجديد التلقائي</value></data>
+  <data name="School.Plan.AutoRenewOnNote" xml:space="preserve"><value>سيستمر وصولك الكامل حتى تاريخ الانتهاء. يمكنك إلغاء التجديد التلقائي في أي وقت دون فقدان الأيام المتبقية.</value></data>
+  <data name="School.Plan.AutoRenewOffNote" xml:space="preserve"><value>تم إلغاء التجديد التلقائي. سيستمر وصولك الكامل حتى تاريخ الانتهاء، ثم تعود تلقائيًا إلى الباقة المجانية.</value></data>
+  <data name="School.Plan.CreditsUnit" xml:space="preserve"><value>رصيد</value></data>
+  <data name="School.Plan.Buy" xml:space="preserve"><value>شراء</value></data>
+  <data name="School.Plan.StorageHeading" xml:space="preserve"><value>مساحة التخزين</value></data>
+  <data name="School.Plan.StorageMb" xml:space="preserve"><value>ميجابايت</value></data>
+  <data name="School.Plan.StorageExhausted" xml:space="preserve"><value>استُنفدت مساحة التخزين. لن تتمكن من رفع ملفات جديدة حتى تُرقي باقتك أو تشتري مساحة إضافية. لن تُحذف أي ملفات حالية.</value></data>
+  <data name="School.Plan.StorageWarning" xml:space="preserve"><value>اقتربت من حد مساحة التخزين المتاحة لك.</value></data>
+  <data name="School.Plan.BuyStorage" xml:space="preserve"><value>شراء مساحة تخزين إضافية</value></data>
+  <data name="School.Plan.StoragePackageLabel" xml:space="preserve"><value>+{0} جيجابايت تخزين</value></data>
+  <data name="School.Plan.PerMonthEach" xml:space="preserve"><value>${0} شهريًا لكل حزمة</value></data>
+  <data name="School.Plan.Decrease" xml:space="preserve"><value>تقليل</value></data>
+  <data name="School.Plan.Increase" xml:space="preserve"><value>زيادة</value></data>
+  <data name="School.Plan.StepperMax" xml:space="preserve"><value>الحد الأقصى {max} — أدخل {max} أو أقل.</value></data>
+  <data name="School.Plan.ExtensionsHeading" xml:space="preserve"><value>باقات التوسعة</value></data>
+  <data name="School.Plan.StudentsPackageLabel" xml:space="preserve"><value>+{0} طالب</value></data>
+  <data name="School.Plan.TeachersPackageLabel" xml:space="preserve"><value>+{0} معلم</value></data>
+  <data name="School.Plan.ActiveExtensions" xml:space="preserve"><value>التوسعات المفعّلة حاليًا</value></data>
+  <data name="School.Plan.Invoice.Download" xml:space="preserve"><value>تنزيل الفاتورة</value></data>
+  <data name="School.Plan.Refund.Heading" xml:space="preserve"><value>طلب استرداد</value></data>
+  <data name="School.Plan.Refund.StatusPending" xml:space="preserve"><value>قيد المراجعة</value></data>
+  <data name="School.Plan.Refund.StatusApproved" xml:space="preserve"><value>تمت الموافقة</value></data>
+  <data name="School.Plan.Refund.StatusDenied" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="School.Plan.Refund.Requested" xml:space="preserve"><value>طُلب بتاريخ {0}</value></data>
+  <data name="School.Plan.Refund.Executed" xml:space="preserve"><value>تم استرداده</value></data>
+  <data name="School.Plan.Refund.WindowNote" xml:space="preserve"><value>هذه الفاتورة ضمن فترة الاسترداد المسموح بها (7 أيام). سيراجع فريقنا طلبك.</value></data>
+  <data name="School.Plan.Refund.ReasonLabel" xml:space="preserve"><value>سبب طلب الاسترداد</value></data>
+  <data name="School.Plan.Refund.Submit" xml:space="preserve"><value>إرسال الطلب</value></data>
+  <data name="School.Plan.Refund.WindowExpired" xml:space="preserve"><value>انتهت فترة الاسترداد المسموح بها لهذه الفاتورة.</value></data>
+  <data name="Student.Plan.Title" xml:space="preserve"><value>رصيد الذكاء الاصطناعي والتخزين</value></data>
+  <data name="Student.Plan.Subtitle" xml:space="preserve"><value>تابع رصيدك من الذكاء الاصطناعي ومساحة التخزين، واشترِ المزيد عند الحاجة.</value></data>
+  <data name="School.Plan.TestControlsNote" xml:space="preserve"><value>هذا الخيار متاح فقط في بيئة التحقق المعزولة لاختبار كل مسارات الدفع، ولن يظهر أبدًا في بيئة الإنتاج الحقيقية.</value></data>
+  <data name="School.Plan.TestScenarioLabel" xml:space="preserve"><value>نتيجة الدفع المحاكاة (للتحقق فقط)</value></data>
+  <data name="School.Plan.TestScenarioSucceed" xml:space="preserve"><value>نجاح الدفع</value></data>
+  <data name="School.Plan.TestScenarioPending" xml:space="preserve"><value>دفع معلّق</value></data>
+  <data name="School.Plan.TestScenarioFail" xml:space="preserve"><value>فشل الدفع</value></data>
+  <data name="School.Plan.TestScenarioCancel" xml:space="preserve"><value>إلغاء الدفع</value></data>
   <data name="School.Invite.Title" xml:space="preserve"><value>دعوات ربط المعلمين</value></data>
   <data name="School.Invite.Subtitle" xml:space="preserve"><value>أرسل دعوة لربط حساب معلم موجود بالمدرسة. يقبل المعلم الدعوة من حسابه.</value></data>
   <data name="School.Invite.New" xml:space="preserve"><value>دعوة جديدة</value></data>

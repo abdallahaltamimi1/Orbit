@@ -1,0 +1,21 @@
+@inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Orbit.Web.Resources.CommercialAdminResource> L
+@{
+    var current = ViewContext.RouteData.Values["action"] as string ?? "Overview";
+    (string Action, string Key)[] tabs =
+    [
+        ("Overview", "Nav.Overview"), ("Plans", "Nav.Plans"), ("Extensions", "Nav.Extensions"),
+        ("Ai", "Nav.Ai"), ("Orders", "Nav.Orders"), ("Invoices", "Nav.Invoices"), ("Refunds", "Nav.Refunds")
+    ];
+}
+<nav class="o-row wrap o-top" aria-label="@L["Nav.Title"].Value">
+    @foreach (var tab in tabs)
+    {
+        <a class="o-btn sm @(string.Equals(current, tab.Action, StringComparison.OrdinalIgnoreCase) ? "primary" : "ghost")"
+           href="/admin/commercial/@tab.Action.ToLowerInvariant()"
+           aria-current="@(string.Equals(current, tab.Action, StringComparison.OrdinalIgnoreCase) ? "page" : null)">@L[tab.Key]</a>
+    }
+</nav>
+@if (TempData["CommercialError"] is string commercialError)
+{
+    <div class="o-alert danger">@OrbitIcons.Svg("alert", "sm")<span>@commercialError</span></div>
+}

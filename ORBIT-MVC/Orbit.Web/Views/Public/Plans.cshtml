@@ -1,7 +1,10 @@
 @using Orbit.Web.Data
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<PublicPagesResource> L
+@inject IStringLocalizer<PublicPagesResource> T
+@model Orbit.Web.Models.PublicPricingViewModel
 @{
     Layout = "_OrbitLayout";
     ViewData["Shell"] = "rail";
@@ -9,6 +12,27 @@
     ViewData["BodyAttributes"] = "";
     ViewData["AssetBase"] = "/pricing/pricing.html";
     var plans = SubscriptionCatalog.All;
+    // IHtmlLocalizer's LocalizedHtmlString.Value is the RAW, unformatted resource template - argument
+    // substitution only happens in its WriteTo (i.e. a direct @L[...] in markup), never via .Value. Any
+    // parameterized lookup resolved outside markup (a C# helper returning a string) must go through the plain
+    // IStringLocalizer instead, whose LocalizedString.Value is already the fully formatted string.
+    string PlanDisplayName(string planId) => planId switch
+    {
+        SubscriptionCatalog.TeacherFreeId => T["Pricing.TeacherFree"].Value,
+        SubscriptionCatalog.TeacherProId => T["Pricing.TeacherPro"].Value,
+        SubscriptionCatalog.SchoolFreeId => T["Pricing.SchoolFree"].Value,
+        _ => T["Pricing.SchoolPremium"].Value
+    };
+    string StorageLabel(long bytes)
+    {
+        var mb = bytes / 1024.0 / 1024.0;
+        return mb >= 1024 ? T["Pricing.StorageGb", Math.Round(mb / 1024, 1)].Value : T["Pricing.StorageMb", Math.Round(mb)].Value;
+    }
+    string PriceLabel(string planId)
+    {
+        if (!Model.PlanPrices.TryGetValue(planId, out var price)) return T["Pricing.Free"].Value;
+        return T["Pricing.PriceMonthlyAnnual", (price.MonthlyPriceCents / 100m).ToString("0.##"), (price.AnnualPriceCents / 100m).ToString("0.##")].Value;
+    }
 }
 @section Head {
     <meta charset="utf-8" />
@@ -33,15 +57,32 @@
         <a class="orbit-top-back" href="/hompage/hompage.html">@L["Common.BackHome"]</a>
         <h1>@L["Pricing.Heading"]</h1>
         <section class="hero"><h2>@L["Pricing.Hero"]</h2><p>@L["Pricing.Intro"]</p></section>
-        <div class="pricing-comparison-heading"><div><h2>@L["Pricing.Select"]</h2><p>@L["Pricing.SelectBody"]</p></div><nav aria-label="@L["Pricing.Select"]"><a href="#teacher-plans">@L["Pricing.Teachers"]</a><a href="#school-plans">@L["Pricing.Schools"]</a></nav></div>
+        <div class="pricing-comparison-heading"><div><h2>@L["Pricing.Select"]</h2><p>@L["Pricing.SelectBody"]</p></div><nav aria-label="@L["Pricing.Select"]"><a href="#student-plan">@L["Pricing.StudentNav"]</a><a href="#teacher-plans">@L["Pricing.Teachers"]</a><a href="#school-plans">@L["Pricing.Schools"]</a></nav></div>
+
+        <section class="phase4-plan-section single" id="student-plan" aria-label="@L["Pricing.StudentNav"]"><h2>@L["Pricing.StudentNav"]</h2><div class="orbit-pricing-grid">
+            <article class="orbit-plan-card">
+                <div class="pricing-card-labels"><span class="orbit-plan-pill">@L["Pricing.Free"]</span></div>
+                <h2>@L["Pricing.StudentPlanName"]</h2><p class="orbit-plan-price"><bdi>@L["Pricing.Free"]</bdi></p>
+                <ul>
+                    <li><span><bdi>@StorageLabel(SubscriptionCatalog.StudentStorageBytes)</bdi> @L["Pricing.StorageSuffix"]</span></li>
+                    <li><span>@L["Pricing.StudentCredits", 50]</span></li>
+                    <li>@L["Pricing.Publishing"]</li>
+                </ul>
+                @if (User.IsInRole("Student")) { <a class="orbit-access-button" href="/subscriptions/student">@L["Pricing.Usage"]</a> }
+                else if (User.Identity?.IsAuthenticated == true) { <a class="orbit-access-button" href="/account">@L["Pricing.Account"]</a> }
+                else { <a class="orbit-access-button" href="/login">@L["Pricing.SignIn"]</a> }
+            </article>
+        </div></section>
+
         @foreach (var group in new[] { (Kind: "Teacher", Id: "teacher-plans"), (Kind: "School", Id: "school-plans") })
         {
             <section class="phase4-plan-section" id="@group.Id" aria-label="@(group.Kind == "Teacher" ? L["Pricing.Teachers"] : L["Pricing.Schools"])"><h2>@(group.Kind == "Teacher" ? L["Pricing.Teachers"] : L["Pricing.Schools"])</h2><div class="orbit-pricing-grid">
                 @foreach (var plan in plans.Where(p => p.OwnerKind == group.Kind).OrderBy(p => p.Id))
                 {
-                    <article class="orbit-plan-card @(plan.Id == SubscriptionCatalog.TeacherProId ? "pricing-recommended" : "")">
-                        <div class="pricing-card-labels"><span class="orbit-plan-pill">@(plan.Id == SubscriptionCatalog.TeacherFreeId || plan.Id == SubscriptionCatalog.SchoolFreeId ? L["Pricing.Free"] : L["Pricing.Pro"])</span>@if (plan.Id == SubscriptionCatalog.TeacherProId) { <span class="pricing-recommendation">@L["Pricing.Recommended"]</span> }</div>
-                        <h2>@(plan.Id switch { SubscriptionCatalog.TeacherFreeId => L["Pricing.TeacherFree"], SubscriptionCatalog.TeacherProId => L["Pricing.TeacherPro"], SubscriptionCatalog.SchoolFreeId => L["Pricing.SchoolFree"], _ => L["Pricing.SchoolPro"] })</h2><p class="orbit-plan-price">@L["Pricing.PriceSoon"]</p>
+                    var isPaid = Model.PlanPrices.ContainsKey(plan.Id);
+                    <article class="orbit-plan-card @(isPaid ? "pricing-recommended" : "")">
+                        <div class="pricing-card-labels"><span class="orbit-plan-pill">@(isPaid ? L["Pricing.Pro"] : L["Pricing.Free"])</span>@if (isPaid) { <span class="pricing-recommendation">@L["Pricing.Recommended"]</span> }</div>
+                        <h2>@PlanDisplayName(plan.Id)</h2><p class="orbit-plan-price"><bdi>@PriceLabel(plan.Id)</bdi></p>
                         <ul>
                             @if (plan.Limits.Teachers is int teachers) { <li><span>@L["Pricing.TeachersLimit", teachers]</span></li> }
                             @if (plan.Limits.Students is int students) { <li><span>@L["Pricing.StudentsLimit", students]</span></li> }
@@ -49,6 +90,7 @@
                             <li><span>@L["Pricing.StudentsPerClass", plan.Limits.StudentsPerClass]</span></li>
                             <li><span>@L["Pricing.LearningLimits", plan.Limits.Lessons, plan.Limits.Labs, plan.Limits.Assignments]</span></li>
                             @if (plan.Limits.Jobs is int jobs) { <li><span>@L["Pricing.JobsLimit", jobs]</span></li> }
+                            <li><span><bdi>@StorageLabel(plan.Limits.StorageBytes)</bdi> @L["Pricing.StorageSuffix"]</span></li>
                             @if (plan.Features.Publishing) { <li>@L["Pricing.Publishing"]</li> }
                             @if (plan.Features.Planning) { <li>@L["Pricing.Planning"]</li> }
                             @if (plan.Features.BasicReports) { <li>@L["Pricing.BasicReports"]</li> }
@@ -57,13 +99,63 @@
                             @if (plan.Features.Recruitment) { <li>@L["Pricing.Recruitment"]</li> }
                             @if (plan.Features.SchoolStats) { <li>@L["Pricing.SchoolStats"]</li> }
                         </ul>
-                        @if (plan.OwnerKind == "Teacher" && User.IsInRole("Teacher")) { <a class="orbit-access-button" href="/subscriptions/teacher">@L["Pricing.Usage"]</a> }
+                        @if (plan.OwnerKind == "Teacher" && User.IsInRole("Teacher"))
+                        {
+                            var href = plan.Id == SubscriptionCatalog.TeacherProId ? "/commercial/upgrade/teacher/teacher-pro/Monthly" : "/subscriptions/teacher";
+                            <a class="orbit-access-button" href="@href">@(plan.Id == SubscriptionCatalog.TeacherProId ? L["Pricing.Upgrade"] : L["Pricing.Usage"])</a>
+                        }
                         else if (User.Identity?.IsAuthenticated == true) { <a class="orbit-access-button" href="/account">@L["Pricing.Account"]</a> }
                         else { <a class="orbit-access-button" href="/login">@L["Pricing.SignIn"]</a> }
                     </article>
                 }
             </div></section>
         }
+
+        @if (Model.ExtensionPackages.Count > 0)
+        {
+            <section class="phase4-plan-section" id="addons" aria-label="@L["Pricing.AddonsHeading"]"><h2>@L["Pricing.AddonsHeading"]</h2><p>@L["Pricing.AddonsIntro"]</p>
+                <ul class="phase4-addon-list">
+                    @foreach (var def in Model.ExtensionPackages.OrderBy(x => x.Kind))
+                    {
+                        var who = def.AppliesToOwnerKind == "School" ? L["Pricing.AddonForSchool"] : L["Pricing.AddonForAny"];
+                        var label = def.Kind switch
+                        {
+                            "Students" => L["Pricing.AddonStudents", def.Quantity],
+                            "Teachers" => L["Pricing.AddonTeachers", def.Quantity],
+                            _ => L["Pricing.AddonStorage", def.Quantity]
+                        };
+                        <li><span class="phase4-addon-label"><bdi>@label</bdi></span><span class="phase4-addon-who">@who</span>
+                            <span class="phase4-addon-price"><bdi>@L["Pricing.PerMonthEach", (def.MonthlyPriceCents / 100m).ToString("0.##")]</bdi></span></li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (Model.CreditPackages.Count > 0)
+        {
+            <section class="phase4-plan-section" id="ai-credits" aria-label="@L["Pricing.CreditsHeading"]"><h2>@L["Pricing.CreditsHeading"]</h2><p>@L["Pricing.CreditsIntro"]</p>
+                <ul class="phase4-addon-list">
+                    @foreach (var pkg in Model.CreditPackages.OrderBy(x => x.Credits))
+                    {
+                        <li><span class="phase4-addon-label"><bdi>@L["Pricing.CreditsAmount", pkg.Credits]</bdi></span>
+                            <span class="phase4-addon-price"><bdi>@L["Pricing.PriceOnce", (pkg.PriceCents / 100m).ToString("0.##")]</bdi></span></li>
+                    }
+                </ul>
+                @if (Model.PurchasableAiServices.Count > 0)
+                {
+                    <p class="phase4-credits-note">@L["Pricing.CreditsUsage"]</p>
+                    <ul class="phase4-addon-list">
+                        @foreach (var service in Model.PurchasableAiServices.OrderBy(x => x.CreditsCost))
+                        {
+                            <li><span class="phase4-addon-label">@L["AiService." + service.ServiceKey]</span>
+                                <span class="phase4-addon-price"><bdi>@L["Pricing.CreditsCost", service.CreditsCost]</bdi></span></li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+
+        <p class="phase4-plan-note">@L["Pricing.FreeRetainedNote"]</p>
         <p class="phase4-plan-note">@L["Pricing.Note"]</p>
     </main>
 </div>

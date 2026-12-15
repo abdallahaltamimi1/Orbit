@@ -899,6 +899,7 @@
   <data name="Profile.Save" xml:space="preserve"><value>حفظ التغييرات</value></data>
   <data name="Profile.Back" xml:space="preserve"><value>العودة إلى الملف المهني</value></data>
   <data name="Profile.CvInvalid" xml:space="preserve"><value>يرجى اختيار ملف PDF صالح لا يتجاوز 5 ميجابايت</value></data>
+  <data name="Profile.StorageExceeded" xml:space="preserve"><value>لقد بلغت الحد الأقصى لمساحة التخزين المتاحة لك. قم بترقية خطتك أو اشترِ مساحة تخزين إضافية لرفع المزيد من الملفات</value></data>
   <data name="Profile.SubjectInvalid" xml:space="preserve"><value>التخصص غير صالح</value></data>
   <data name="Profile.Changed" xml:space="preserve"><value>تغير الملف؛ أعد تحميل الصفحة</value></data>
   <data name="ChannelUi.About" xml:space="preserve"><value>عن القناة</value></data>
