@@ -1,0 +1,77 @@
+namespace Orbit.Web.Ai.TeacherStudio.PresentationEngine.Model;
+
+/// <summary>
+/// Proposal-stage content contract (see docs/CREATE-LESSON-PRESENTATION-ENGINE-ARCHITECTURE.md). This is the
+/// shape the rendering engine consumes; it does not decide how the shape gets filled (that is Codex's prompt
+/// and parsing work). Every sample deck in SampleData/ is hand-authored test data, not AI output, so the
+/// engine can be built and verified independently of that coordination.
+/// </summary>
+public sealed record LessonDeckSpec(DeckMeta Meta, IReadOnlyList<SlideSpec> Slides);
+
+public sealed record DeckMeta(string Topic, string Subject, string Grade, string Language, int DurationMinutes, string LessonSource);
+
+/// <summary>A citation to an already-approved source. Rendering only; which sources are cited is Codex's call.</summary>
+public sealed record Citation(string Label, string Title, string? PageRange = null, string? Url = null);
+
+/// <summary>
+/// Teacher-only content. The parser-level guarantee that matters: nothing here may be copied onto the
+/// student-visible slide by the renderer, and ModelAnswers in particular has no visible-side counterpart at all.
+/// </summary>
+public sealed record SlideNotes(
+    int DurationMinutes,
+    IReadOnlyList<string> TeachingSteps,
+    string? CheckQuestion = null,
+    string? CommonMisconception = null,
+    IReadOnlyList<string>? ModelAnswers = null,
+    IReadOnlyList<Citation>? References = null);
+
+/// <summary>One slide. Exactly one of the Layout-named properties is non-null, matching <see cref="Layout"/>.</summary>
+public sealed record SlideSpec(
+    SlideLayout Layout,
+    SlideNotes Notes,
+    IReadOnlyList<Citation>? Citations = null,
+    TitleContent? Title = null,
+    ObjectivesGridContent? ObjectivesGrid = null,
+    ConceptTableContent? ConceptTable = null,
+    FlowchartContent? Flowchart = null,
+    WorkedExampleContent? WorkedExample = null,
+    RealLifeSceneContent? RealLifeScene = null,
+    ActivityContent? Activity = null,
+    AssessmentContent? Assessment = null,
+    SummaryContent? Summary = null);
+
+public enum SlideLayout
+{
+    Title, ObjectivesGrid, ConceptTable, Flowchart, WorkedExample,
+    RealLifeScene, Activity, Assessment, Summary
+}
+
+public sealed record TitleContent(string Heading, string EnglishSubheading, string HookQuestion, string IconName);
+
+public sealed record Objective(string IconName, string Text);
+public sealed record ObjectivesGridContent(string Heading, IReadOnlyList<Objective> Objectives);
+
+/// <summary>A real table (Rows includes the header row) plus an optional formula callout.</summary>
+public sealed record ConceptTableContent(string Heading, string Intro, IReadOnlyList<IReadOnlyList<string>> Rows,
+    string? CalloutLabel = null, string? CalloutFormula = null);
+
+public sealed record FlowchartNode(string Label);
+/// <summary>A left-to-right (rendered RTL-mirrored for Arabic) chain. Operation labels go on the connecting arrows.</summary>
+public sealed record FlowchartContent(string Heading, IReadOnlyList<FlowchartNode> Nodes,
+    IReadOnlyList<string> EdgeLabels, IReadOnlyList<WorkedStep>? Examples = null);
+
+public sealed record WorkedStep(string Text, bool IsFormula = false);
+public sealed record WorkedExampleContent(string Heading, string Given, string Find, IReadOnlyList<WorkedStep> Steps, string Answer);
+
+public sealed record SceneIcon(string IconName, string? Label = null);
+/// <summary>A composed real-life scene: a handful of icons arranged on a simple backdrop. See SceneTemplate.</summary>
+public sealed record RealLifeSceneContent(string Heading, SceneTemplate Template, IReadOnlyList<SceneIcon> Icons, string? Caption = null);
+
+public enum SceneTemplate { Row, RadialWheel, ObjectWithReadout }
+
+public sealed record ActivityContent(string Heading, string Instructions, IReadOnlyList<string> Steps);
+
+public sealed record AssessmentQuestion(string Text);
+public sealed record AssessmentContent(string Heading, IReadOnlyList<AssessmentQuestion> Questions);
+
+public sealed record SummaryContent(string Heading, IReadOnlyList<string> Points);

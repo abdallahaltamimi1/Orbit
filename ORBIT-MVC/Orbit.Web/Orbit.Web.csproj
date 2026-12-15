@@ -12,6 +12,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Licensed icon glyphs for the Create Lesson presentation engine's Tier B illustration composition
+         (see docs/CREATE-LESSON-PRESENTATION-ENGINE-ARCHITECTURE.md). ISC-licensed Lucide icons, pre-rendered
+         to tinted PNGs offline; LUCIDE-LICENSE.txt sits beside them. -->
+    <EmbeddedResource Include="Ai\TeacherStudio\PresentationEngine\Assets\Icons\**\*.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.14" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
