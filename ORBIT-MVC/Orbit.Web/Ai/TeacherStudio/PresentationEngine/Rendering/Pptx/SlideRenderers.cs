@@ -34,6 +34,7 @@ public static class SlideRenderers
             case SlideLayout.Activity: RenderActivity(tree, slide.Activity!, rtl); break;
             case SlideLayout.Assessment: RenderAssessment(tree, slide.Assessment!, rtl); break;
             case SlideLayout.Summary: RenderSummary(tree, slide.Summary!, rtl); break;
+            case SlideLayout.Section: RenderSection(tree, slide.Section!, rtl); break;
         }
         return slideEl;
     }
@@ -252,6 +253,16 @@ public static class SlideRenderers
             tree.Append(TextBox($"SumText{i}", MarginX + In(0.5), y, In(SlideWIn) - 2 * MarginX - In(0.5), In(0.8),
                 new List<Para> { Tx(c.Points[i]) }, 17, OrbitDeckTheme.White, rtl, rtl ? "r" : "l"));
         }
+    }
+
+    /// <summary>Plain heading + paragraphs - see <see cref="SlideLayout.Section"/>. One paragraph per line, no
+    /// bullets and no invented icon/table/step structure: the honest fallback for free-text content.</summary>
+    private static void RenderSection(P.ShapeTree tree, SectionContent c, bool rtl)
+    {
+        Heading(tree, c.Heading, rtl, false);
+        var paras = c.Paragraphs.Count == 0 ? new List<Para> { Tx("") } : c.Paragraphs.Select(p => Tx(p)).ToList();
+        tree.Append(TextBox("Body", MarginX, In(1.6), In(SlideWIn) - 2 * MarginX, In(5.3), paras, 15,
+            OrbitDeckTheme.Navy, rtl, rtl ? "r" : "l"));
     }
 
     /// <summary>Splits "V = π·r2·h" style text on a trailing digit after a variable into real superscript runs.</summary>

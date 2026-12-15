@@ -57,6 +57,10 @@ public static class DeckSplitter
                 return Chunk(s.Points, 5, (items, part, total) => slide with
                 { Summary = s with { Heading = Suffix(s.Heading, part, total), Points = items } });
 
+            case SlideLayout.Section when slide.Section is { } sec:
+                return Chunk(sec.Paragraphs, 5, (items, part, total) => slide with
+                { Section = sec with { Heading = Suffix(sec.Heading, part, total), Paragraphs = items } });
+
             case SlideLayout.Flowchart when slide.Flowchart is { } f:
                 // Nodes/edges stay together (the chain must read as one diagram); only extra worked examples split off.
                 if (f.Examples is null || f.Examples.Count <= 3) return new[] { slide };

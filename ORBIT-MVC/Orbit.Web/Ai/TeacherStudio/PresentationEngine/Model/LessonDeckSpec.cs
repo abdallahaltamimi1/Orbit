@@ -38,12 +38,21 @@ public sealed record SlideSpec(
     RealLifeSceneContent? RealLifeScene = null,
     ActivityContent? Activity = null,
     AssessmentContent? Assessment = null,
-    SummaryContent? Summary = null);
+    SummaryContent? Summary = null,
+    SectionContent? Section = null);
 
 public enum SlideLayout
 {
     Title, ObjectivesGrid, ConceptTable, Flowchart, WorkedExample,
-    RealLifeScene, Activity, Assessment, Summary
+    RealLifeScene, Activity, Assessment, Summary,
+    /// <summary>
+    /// Plain heading + paragraphs. Not part of the architecture doc's nine-layout AI content contract - it exists
+    /// only so <see cref="Orbit.Web.Ai.TeacherStudio.PresentationEngine.Adapters.TeacherStudioDeckAdapter"/> has an
+    /// honest, non-fabricating fallback for today's flat, free-text TeacherStudioSection content (Introduction,
+    /// Concepts, Examples, and any custom section) that has no real table/flowchart/worked-example structure to
+    /// render into those richer layouts. A future Codex-produced LessonDeckSpec is not expected to use this value.
+    /// </summary>
+    Section
 }
 
 public sealed record TitleContent(string Heading, string EnglishSubheading, string HookQuestion, string IconName);
@@ -75,3 +84,6 @@ public sealed record AssessmentQuestion(string Text);
 public sealed record AssessmentContent(string Heading, IReadOnlyList<AssessmentQuestion> Questions);
 
 public sealed record SummaryContent(string Heading, IReadOnlyList<string> Points);
+
+/// <summary>Plain heading + paragraphs. See <see cref="SlideLayout.Section"/>.</summary>
+public sealed record SectionContent(string Heading, IReadOnlyList<string> Paragraphs);

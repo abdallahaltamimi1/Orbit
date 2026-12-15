@@ -7,6 +7,8 @@ using Orbit.Ai.Security;
 using Orbit.Web.Ai;
 using Orbit.Web.Ai.Admin;
 using Orbit.Web.Ai.TeacherStudio;
+using Orbit.Web.Ai.TeacherStudio.PresentationEngine.Adapters;
+using Orbit.Web.Ai.TeacherStudio.PresentationEngine.Rendering.Pptx;
 using Orbit.Web.Data;
 
 namespace Orbit.Web.Controllers;
@@ -159,12 +161,22 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         if (!page.SourcesReadable) return Conflict();
         if (format == "pdf") return View("Print", page);
         if (format == "template") return await ExportTemplateAsync(page, ct);
-        if (format is not ("docx" or "pptx")) return NotFound();
-        var bytes = format == "docx" ? exports.Word(page) : exports.PowerPoint(page);
-        var contentType = format == "docx"
-            ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            : "application/vnd.openxmlformats-officedocument.presentationml.presentation";
-        return File(bytes, contentType, $"orbit-lesson-{id:N}.{format}");
+        if (format == "pptx") return await ExportPowerPointAsync(page, ct);
+        if (format != "docx") return NotFound();
+        return File(exports.Word(page), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-{id:N}.docx");
+    }
+
+    /// <summary>
+    /// The real saved draft rendered through the presentation engine (see
+    /// docs/CREATE-LESSON-PRESENTATION-ENGINE-ARCHITECTURE.md): its own Aqua &amp; Teal theme, RTL/LTR, and a
+    /// honest, non-fabricating mapping of today's flat sections (<see cref="Adapters.TeacherStudioDeckAdapter"/>).
+    /// </summary>
+    private async Task<IActionResult> ExportPowerPointAsync(TeacherStudioPage page, CancellationToken ct)
+    {
+        var (subject, grade) = await WhereAsync(page, ct);
+        var deck = TeacherStudioDeckAdapter.Build(page, subject, grade);
+        var bytes = PptxDeckRenderer.Render(deck);
+        return File(bytes, "application/vnd.openxmlformats-officedocument.presentationml.presentation", $"orbit-lesson-{page.Draft.Id:N}.pptx");
     }
 
     /// <summary>The saved preparation placed into the official Word template as a NEW file. Only Prepare drafts, and only while the template is ready.</summary>
