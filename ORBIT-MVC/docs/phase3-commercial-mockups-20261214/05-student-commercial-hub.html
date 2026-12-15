@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>ORBIT · AI credits &amp; storage</title>
+<link rel="stylesheet" href="_tokens.css">
+<style>
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar { width: var(--ds-sidebar-w); background: var(--ds-sidebar-bg); color: var(--ds-sidebar-ink); flex-shrink: 0; padding: 20px 0; }
+  .sidebar .brand { font-weight: 700; font-size: 17px; padding: 0 20px 20px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--ds-sidebar-line); margin-bottom: 14px; }
+  .sidebar .dot { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ds-sidebar-active-ink); }
+  .sidebar nav a { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: var(--ds-fs-md); color: var(--ds-sidebar-muted); text-decoration: none; position: relative; }
+  .sidebar nav a .ic { width: 18px; height: 18px; border-radius: 4px; background: rgba(255,255,255,.12); flex-shrink: 0; }
+  .sidebar nav a.active { background: var(--ds-sidebar-active-bg); color: var(--ds-sidebar-active-ink); font-weight: 600; }
+  .sidebar nav a.active::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px; width: 3px; background: var(--ds-sidebar-indicator); border-radius: 0 3px 3px 0; }
+  [dir="rtl"] .sidebar nav a.active::before { border-radius: 3px 0 0 3px; }
+  .main { flex: 1; min-width: 0; }
+  .topbar { height: var(--ds-topbar-h); background: var(--ds-surface); border-bottom: 1px solid var(--ds-border); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
+  .who { display: flex; align-items: center; gap: 10px; font-size: var(--ds-fs-md); font-weight: 600; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--ds-primary-soft); color: var(--ds-primary-ink); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .lang-toggle { font-family: var(--font); background: var(--ds-surface); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-md); padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .content { padding: 28px 32px 60px; max-width: 900px; }
+  .pagehead h1 { font-size: var(--ds-fs-2xl); margin: 0 0 4px; }
+  .pagehead p { margin: 0 0 20px; color: var(--ds-muted); font-size: var(--ds-fs-md); }
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 24px; }
+  .section { margin-bottom: 28px; }
+  .section h2 { font-size: var(--ds-fs-lg); margin: 0 0 12px; }
+  .meter { height: 8px; background: var(--ds-surface-2); border-radius: var(--ds-r-full); overflow: hidden; }
+  .meter > div { height: 100%; background: var(--ds-primary); border-radius: var(--ds-r-full); }
+  .meter-label { display: flex; justify-content: space-between; font-size: var(--ds-fs-sm); color: var(--ds-muted); margin-top: 4px; }
+  .buy-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+  .buy-grid button { font-family: var(--font); background: var(--ds-surface); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-md); padding: 14px 8px; cursor: pointer; text-align: center; }
+  .buy-grid button .n { font-size: var(--ds-fs-lg); font-weight: 700; }
+  .buy-grid button .p { font-size: var(--ds-fs-xs); color: var(--ds-muted); margin-top: 2px; }
+  .hist table { width: 100%; border-collapse: collapse; font-size: var(--ds-fs-sm); }
+  .hist th { text-align: start; color: var(--ds-muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--ds-border); }
+  .hist td { padding: 9px 8px; border-bottom: 1px solid var(--ds-border); }
+  @media (max-width: 480px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; padding: 10px 0; }
+    .sidebar nav { display: flex; overflow-x: auto; }
+    .sidebar nav a { white-space: nowrap; padding: 8px 14px; }
+    .sidebar nav a.active::before { display: none; }
+    .content { padding: 18px 16px 50px; }
+    .kpis { grid-template-columns: 1fr; }
+    .buy-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sidebar">
+    <div class="brand"><span class="dot"></span>ORBIT</div>
+    <nav>
+      <a href="#" data-i18n="nav.dash">Dashboard</a>
+      <a href="#" data-i18n="nav.learn">Learn</a>
+      <a href="#" data-i18n="nav.channels">My channels</a>
+      <a href="#" data-i18n="nav.ai">AI learning</a>
+      <a href="#" class="active" data-i18n="nav.credits">AI credits &amp; storage</a>
+      <a href="#" data-i18n="nav.settings">Settings</a>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="lang-toggle" data-next="ar">العربية</button>
+      <div class="who"><div class="avatar">SA</div>Sara Ahmad</div>
+    </div>
+    <div class="content">
+      <div class="pagehead"><h1 data-i18n="h1">AI credits &amp; storage</h1><p data-i18n="sub">Free, always. Add more AI credits or storage any time.</p></div>
+      <div class="kpis">
+        <div class="o-kpi"><div class="label" data-i18n="kpi.credits">AI credits left</div><div class="value"><bdi>32</bdi><span style="font-size:14px;color:var(--ds-muted);font-weight:500"> <bdi>/ 50</bdi> <span data-i18n="thismonth">this month</span></span></div></div>
+        <div class="o-kpi"><div class="label" data-i18n="kpi.storage">Storage used</div><div class="value"><bdi>210</bdi><span style="font-size:14px;color:var(--ds-muted);font-weight:500"> <bdi>/ 500 MB</bdi></span></div></div>
+        <div class="o-kpi"><div class="label" data-i18n="kpi.plan">Plan</div><div class="value" style="font-size:18px">Student · Free</div></div>
+      </div>
+      <div class="section">
+        <div class="meter-label"><span data-i18n="meter.credits">AI credits</span><span><bdi>32 / 50</bdi></span></div>
+        <div class="meter"><div style="width:64%"></div></div>
+      </div>
+      <div class="section">
+        <h2 data-i18n="h2.buy">Buy AI credits (never expire)</h2>
+        <div class="buy-grid">
+          <button><div class="n">100</div><div class="p">$1</div></button>
+          <button><div class="n">500</div><div class="p">$5</div></button>
+          <button><div class="n">1,000</div><div class="p">$10</div></button>
+          <button><div class="n">5,000</div><div class="p">$50</div></button>
+        </div>
+        <button class="btn btn-primary" data-i18n="btn.buy">Buy selected credits</button>
+      </div>
+      <div class="section">
+        <h2 data-i18n="h2.usage">Usage history</h2>
+        <div class="o-card hist" style="padding:16px">
+          <table>
+            <tr><th data-i18n="th.date">Date</th><th data-i18n="th.activity">Activity</th><th data-i18n="th.used">Credits used</th></tr>
+            <tr><td><bdi>Dec 13, 2026</bdi></td><td data-i18n="act1">AI chat question</td><td><bdi>1</bdi></td></tr>
+            <tr><td><bdi>Dec 12, 2026</bdi></td><td data-i18n="act2">Lesson explanation</td><td><bdi>3</bdi></td></tr>
+            <tr><td><bdi>Dec 10, 2026</bdi></td><td data-i18n="act3">Practice question generation</td><td><bdi>5</bdi></td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="section">
+        <h2 data-i18n="h2.billing">Billing history</h2>
+        <div class="o-card hist" style="padding:16px">
+          <table>
+            <tr><th data-i18n="th.date">Date</th><th data-i18n="th.desc">Description</th><th data-i18n="th.amount">Amount</th><th data-i18n="th.status">Status</th><th></th></tr>
+            <tr><td><bdi>Nov 20, 2026</bdi></td><td data-i18n="row1">500 AI credits</td><td><bdi>$5.00</bdi></td><td><span class="o-badge success" data-i18n="st.paid">Paid</span></td><td><a href="07-invoice-view.html" data-i18n="link.invoice">Invoice</a></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+window.I18N_DEFAULT='en';
+window.I18N = {
+  en: {
+    'nav.dash':'Dashboard','nav.learn':'Learn','nav.channels':'My channels','nav.ai':'AI learning','nav.credits':'AI credits & storage','nav.settings':'Settings',
+    h1:'AI credits & storage', sub:'Free, always. Add more AI credits or storage any time.',
+    'kpi.credits':'AI credits left','kpi.storage':'Storage used','kpi.plan':'Plan','meter.credits':'AI credits','thismonth':'this month',
+    'h2.buy':'Buy AI credits (never expire)','btn.buy':'Buy selected credits',
+    'h2.usage':'Usage history','th.date':'Date','th.activity':'Activity','th.used':'Credits used',
+    act1:'AI chat question', act2:'Lesson explanation', act3:'Practice question generation',
+    'h2.billing':'Billing history','th.desc':'Description','th.amount':'Amount','th.status':'Status',
+    row1:'500 AI credits','st.paid':'Paid','link.invoice':'Invoice'
+  },
+  ar: {
+    'nav.dash':'الرئيسية','nav.learn':'التعلّم','nav.channels':'قنواتي','nav.ai':'التعلّم الذكي','nav.credits':'رصيد الذكاء الاصطناعي والتخزين','nav.settings':'الإعدادات',
+    h1:'رصيد الذكاء الاصطناعي والتخزين', sub:'مجاني دائمًا. أضف رصيدًا أو مساحة تخزين في أي وقت.',
+    'kpi.credits':'الرصيد المتبقي','kpi.storage':'التخزين المستخدم','kpi.plan':'الباقة','meter.credits':'رصيد الذكاء الاصطناعي','thismonth':'هذا الشهر',
+    'h2.buy':'شراء رصيد ذكاء اصطناعي (لا تنتهي صلاحيته)','btn.buy':'شراء الرصيد المحدد',
+    'h2.usage':'سجل الاستخدام','th.date':'التاريخ','th.activity':'النشاط','th.used':'الرصيد المستخدم',
+    act1:'سؤال محادثة ذكية', act2:'شرح درس', act3:'توليد أسئلة تدريبية',
+    'h2.billing':'سجل الفوترة','th.desc':'الوصف','th.amount':'المبلغ','th.status':'الحالة',
+    row1:'500 رصيد ذكاء اصطناعي','st.paid':'مدفوع','link.invoice':'الفاتورة'
+  }
+};
+</script>
+<script src="_i18n.js"></script>
+</body>
+</html>

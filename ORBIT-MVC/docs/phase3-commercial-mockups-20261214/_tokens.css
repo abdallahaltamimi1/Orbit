@@ -1,0 +1,89 @@
+:root {
+  --ds-brand-500: #4FA3A5;
+  --ds-brand-300: #85CED1;
+  --ds-brand-600: #3C8688;
+  --ds-brand-50: #EAF5F5;
+  --ds-sky: #DCE8EB;
+  --ds-navy: #121A24;
+  --ds-white: #FFFFFF;
+  --ds-bg: #F3F7F8;
+  --ds-surface: #FFFFFF;
+  --ds-surface-2: #F8FAFB;
+  --ds-border: #E1E8EA;
+  --ds-border-strong: #C7D3D6;
+  --ds-ink: #16212B;
+  --ds-muted: #5B6B73;
+  --ds-faint: #8A979D;
+  --ds-primary: var(--ds-brand-500);
+  --ds-primary-hover: var(--ds-brand-600);
+  --ds-on-primary: #FFFFFF;
+  --ds-primary-ink: #1F6264;
+  --ds-primary-soft: #E3F1F1;
+  --ds-primary-soft-ink: #1F6264;
+  --ds-success: #2E9E5B;
+  --ds-success-soft: #E6F6EC;
+  --ds-warning: #B9801A;
+  --ds-warning-soft: #FBF1DF;
+  --ds-danger: #C64545;
+  --ds-danger-soft: #FBEAEA;
+  --ds-info: #3B7FB0;
+  --ds-info-soft: #E9F2F9;
+  --ds-ai: #7C5CBF;
+  --ds-ai-soft: #F1ECFA;
+  --ds-ai-ink: #5B3E96;
+  --ds-sidebar-bg: #0F2B2C;
+  --ds-sidebar-ink: #DCEDED;
+  --ds-sidebar-muted: #8FB8B9;
+  --ds-sidebar-line: rgba(255,255,255,0.08);
+  --ds-sidebar-hover: rgba(255,255,255,0.06);
+  --ds-sidebar-active-bg: rgba(133,206,209,0.16);
+  --ds-sidebar-active-ink: #85CED1;
+  --ds-sidebar-indicator: #85CED1;
+  --ds-shadow-1: 0 1px 2px rgba(18,26,36,0.06);
+  --ds-shadow-2: 0 4px 12px rgba(18,26,36,0.08);
+  --ds-shadow-3: 0 12px 28px rgba(18,26,36,0.14);
+  --ds-r-sm: 6px;
+  --ds-r-md: 10px;
+  --ds-r-lg: 14px;
+  --ds-r-xl: 20px;
+  --ds-r-full: 999px;
+  --ds-s-2: 4px;
+  --ds-s-3: 8px;
+  --ds-s-4: 12px;
+  --ds-s-5: 16px;
+  --ds-s-6: 20px;
+  --ds-s-8: 28px;
+  --ds-fs-xs: 12px;
+  --ds-fs-sm: 13px;
+  --ds-fs-md: 14px;
+  --ds-fs-lg: 16px;
+  --ds-fs-xl: 20px;
+  --ds-fs-2xl: 26px;
+  --ds-fs-3xl: 32px;
+  --ds-sidebar-w: 248px;
+  --ds-topbar-h: 64px;
+  --font: "Segoe UI", "Tahoma", system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; }
+html { overflow-x: hidden; }
+body { margin: 0; font-family: var(--font); background: var(--ds-bg); color: var(--ds-ink); overflow-x: hidden; max-width: 100vw; }
+img, svg, table { max-width: 100%; }
+[lang="ar"], [dir="rtl"] { font-family: "Tahoma", "Segoe UI", "Noto Sans Arabic", var(--font); line-height: 1.85; }
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { line-height: 1.45; }
+.num, bdi { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.o-card { background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); box-shadow: var(--ds-shadow-1); }
+.o-badge { display: inline-flex; align-items: center; gap: 4px; font-size: var(--ds-fs-xs); font-weight: 600; padding: 3px 10px; border-radius: var(--ds-r-full); }
+.o-badge.brand { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.o-badge.success { background: var(--ds-success-soft); color: var(--ds-success); }
+.o-badge.ai { background: var(--ds-ai-soft); color: var(--ds-ai-ink); }
+.o-badge.muted { background: var(--ds-surface-2); color: var(--ds-muted); border: 1px solid var(--ds-border); }
+.btn { font-family: var(--font); font-size: var(--ds-fs-md); font-weight: 600; border-radius: var(--ds-r-md); padding: 9px 18px; border: 1px solid transparent; cursor: pointer; }
+.btn-primary { background: var(--ds-primary); color: var(--ds-on-primary); }
+.btn-ghost { background: var(--ds-surface); color: var(--ds-primary-ink); border-color: var(--ds-border-strong); }
+.btn-ghost:hover, .btn-primary:hover { filter: brightness(0.96); }
+.a-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--ds-border); }
+.a-tabs button { font-family: var(--font); background: none; border: none; padding: 10px 16px; font-size: var(--ds-fs-md); font-weight: 600; color: var(--ds-muted); cursor: pointer; border-bottom: 2px solid transparent; }
+.a-tabs button.active { color: var(--ds-primary-ink); border-bottom-color: var(--ds-primary); }
+.o-kpi { background: var(--ds-surface-2); border-radius: var(--ds-r-md); padding: var(--ds-s-5); }
+.o-kpi .label { font-size: var(--ds-fs-xs); color: var(--ds-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.o-kpi .value { font-size: var(--ds-fs-2xl); font-weight: 700; margin-top: 4px; }

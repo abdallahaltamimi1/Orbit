@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>ORBIT · School subscription &amp; billing</title>
+<link rel="stylesheet" href="_tokens.css">
+<style>
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar { width: var(--ds-sidebar-w); background: var(--ds-sidebar-bg); color: var(--ds-sidebar-ink); flex-shrink: 0; padding: 20px 0; }
+  .sidebar .brand { font-weight: 700; font-size: 17px; padding: 0 20px 20px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--ds-sidebar-line); margin-bottom: 14px; }
+  .sidebar .dot { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ds-sidebar-active-ink); }
+  .sidebar nav a { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: var(--ds-fs-md); color: var(--ds-sidebar-muted); text-decoration: none; position: relative; }
+  .sidebar nav a .ic { width: 18px; height: 18px; border-radius: 4px; background: rgba(255,255,255,.12); flex-shrink: 0; }
+  .sidebar nav a.active { background: var(--ds-sidebar-active-bg); color: var(--ds-sidebar-active-ink); font-weight: 600; }
+  .sidebar nav a.active::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px; width: 3px; background: var(--ds-sidebar-indicator); border-radius: 0 3px 3px 0; }
+  [dir="rtl"] .sidebar nav a.active::before { border-radius: 3px 0 0 3px; }
+  .main { flex: 1; min-width: 0; }
+  .topbar { height: var(--ds-topbar-h); background: var(--ds-surface); border-bottom: 1px solid var(--ds-border); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
+  .who { display: flex; align-items: center; gap: 10px; font-size: var(--ds-fs-md); font-weight: 600; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--ds-primary-soft); color: var(--ds-primary-ink); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .lang-toggle { font-family: var(--font); background: var(--ds-surface); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-md); padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .content { padding: 28px 32px 60px; max-width: 1020px; }
+  .pagehead { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; }
+  .pagehead h1 { font-size: var(--ds-fs-2xl); margin: 0 0 4px; }
+  .pagehead p { margin: 0; color: var(--ds-muted); font-size: var(--ds-fs-md); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 24px; }
+  .section { margin-bottom: 28px; }
+  .section h2 { font-size: var(--ds-fs-lg); margin: 0 0 4px; }
+  .section .sub { color: var(--ds-muted); font-size: var(--ds-fs-sm); margin: 0 0 12px; }
+  .meter { height: 8px; background: var(--ds-surface-2); border-radius: var(--ds-r-full); overflow: hidden; }
+  .meter > div { height: 100%; background: var(--ds-primary); border-radius: var(--ds-r-full); }
+  .meter-label { display: flex; justify-content: space-between; font-size: var(--ds-fs-sm); color: var(--ds-muted); margin-top: 4px; }
+  .coverage-card { padding: 22px; }
+  .cov-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; }
+  .stepper-box { padding: 20px; }
+  .stepper-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--ds-border); }
+  .stepper-item:last-child { border-bottom: none; }
+  .stepper-item .label { font-size: var(--ds-fs-md); font-weight: 600; }
+  .stepper-item .sub2 { font-size: var(--ds-fs-xs); color: var(--ds-muted); }
+  .o-stepper { display: flex; align-items: center; gap: 10px; }
+  .o-stepper button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--ds-border-strong); background: var(--ds-surface); font-size: 16px; cursor: pointer; line-height: 1; }
+  .o-stepper button:disabled { opacity: .4; cursor: not-allowed; }
+  .o-stepper input { width: 28px; text-align: center; border: none; background: none; font-family: var(--font); font-weight: 700; font-size: var(--ds-fs-md); }
+  .o-stepper .price { font-weight: 700; min-width: 56px; text-align: end; }
+  .ext-total { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; margin-top: 6px; border-top: 1px solid var(--ds-border); font-size: var(--ds-fs-md); font-weight: 700; }
+  .banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: var(--ds-r-md); margin-bottom: 16px; font-size: var(--ds-fs-sm); flex-wrap: wrap; }
+  .banner.warn { background: var(--ds-warning-soft); color: #7A560F; }
+  .banner.info { background: var(--ds-info-soft); color: var(--ds-info); }
+  .hist { padding: 16px; }
+  .hist table { width: 100%; border-collapse: collapse; font-size: var(--ds-fs-sm); }
+  .hist th { text-align: start; color: var(--ds-muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--ds-border); }
+  .hist td { padding: 9px 8px; border-bottom: 1px solid var(--ds-border); }
+  @media (max-width: 480px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; padding: 10px 0; }
+    .sidebar nav { display: flex; overflow-x: auto; }
+    .sidebar nav a { white-space: nowrap; padding: 8px 14px; }
+    .sidebar nav a.active::before { display: none; }
+    .content { padding: 18px 16px 50px; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .cov-row { grid-template-columns: 1fr; }
+    .a-tabs { overflow-x: auto; flex-wrap: nowrap; }
+    .stepper-item { flex-wrap: wrap; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sidebar">
+    <div class="brand"><span class="dot"></span>ORBIT</div>
+    <nav>
+      <a href="#" data-i18n="nav.dash">Academic dashboard</a>
+      <a href="#" data-i18n="nav.years">Academic years</a>
+      <a href="#" data-i18n="nav.channels">School channels</a>
+      <a href="#" data-i18n="nav.jobs">Teaching opportunities</a>
+      <a href="#" data-i18n="nav.ai">School AI workspace</a>
+      <a href="#" class="active" data-i18n="nav.billing">Subscription &amp; billing</a>
+      <a href="#" data-i18n="nav.settings">Settings</a>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="lang-toggle" data-next="ar">العربية</button>
+      <div class="who"><div class="avatar">HS</div>Horizon Science Academy</div>
+    </div>
+    <div class="content">
+      <div class="pagehead">
+        <div><h1 data-i18n="h1">Subscription &amp; billing</h1><p data-i18n="sub">Manage your school's plan, coverage, AI usage and storage.</p></div>
+        <span class="o-badge success" data-i18n="badge.active">School Premium · active</span>
+      </div>
+
+      <div class="banner info">
+        <span data-i18n="banner.renew">School Premium renews in <bdi>18 days</bdi> (<bdi>$100.00</bdi> + extensions, charged automatically).</span>
+        <button class="btn btn-ghost" data-i18n="btn.manageRenew">Manage auto-renew</button>
+      </div>
+
+      <div class="a-tabs" style="margin-bottom:20px">
+        <button class="active" data-i18n="tab.overview">Overview</button>
+        <button data-i18n="tab.upgrade">Upgrade / change plan</button>
+        <button data-i18n="tab.ext">Coverage &amp; extensions</button>
+        <button data-i18n="tab.ai">AI usage overview</button>
+        <button data-i18n="tab.storage">Storage</button>
+        <button data-i18n="tab.billing">Billing history</button>
+      </div>
+      <div class="kpis">
+        <div class="o-kpi"><div class="label" data-i18n="kpi.teachers">Teachers covered</div><div class="value"><bdi>38</bdi><span style="font-size:14px;color:var(--ds-muted);font-weight:500"> <bdi>/ 50</bdi></span></div></div>
+        <div class="o-kpi"><div class="label" data-i18n="kpi.students">Students covered</div><div class="value"><bdi>750</bdi><span style="font-size:14px;color:var(--ds-muted);font-weight:500"> <bdi>/ 500</bdi></span></div></div>
+        <div class="o-kpi"><div class="label" data-i18n="kpi.ai">Shared AI credits</div><div class="value"><bdi>24.3k</bdi><span style="font-size:14px;color:var(--ds-muted);font-weight:500"> <bdi>/ 30k</bdi></span></div></div>
+        <div class="o-kpi"><div class="label" data-i18n="kpi.renews">Renews</div><div class="value" style="font-size:18px"><bdi>Jun 1, 2027</bdi></div></div>
+      </div>
+
+      <div class="section">
+        <h2 data-i18n="h2.coverage">Coverage</h2>
+        <p class="sub" data-i18n="p.coverage">Premium coverage is an included benefit, not a registration limit — your school can always enrol as many people as it needs.</p>
+        <div class="o-card coverage-card cov-row">
+          <div>
+            <div class="meter-label"><span data-i18n="meter.students">Students — <bdi>750</bdi> enrolled</span><span data-i18n="meter.covers500"><bdi>500</bdi> included in Premium</span></div>
+            <div class="meter"><div style="width:100%;background:var(--ds-info)"></div></div>
+            <div style="font-size:var(--ds-fs-xs);color:var(--ds-info);margin-top:4px" data-i18n="note.students">The other 250 students keep full School Free benefits automatically — nothing is blocked. Add a student package to bring them under Premium too.</div>
+          </div>
+          <div>
+            <div class="meter-label"><span data-i18n="meter.teachers">Teachers — <bdi>38</bdi> enrolled</span><span data-i18n="meter.covers50"><bdi>50</bdi> included in Premium</span></div>
+            <div class="meter"><div style="width:76%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 data-i18n="h2.ext">Additional packages</h2>
+        <p class="sub" data-i18n="p.ext">Pick how many extra packages your school needs beyond its plan — the total updates as you choose.</p>
+        <div class="o-card stepper-box">
+          <div class="stepper-item">
+            <div><div class="label" data-i18n="pkg.students">+100 students</div><div class="sub2" data-i18n="pkg.studentsPrice">$15/mo each pack</div></div>
+            <div class="o-stepper" role="group" aria-label="Additional students quantity"><button aria-label="Decrease">−</button><input type="number" value="3" min="0" max="10"><button aria-label="Increase">+</button><span class="price">$45</span></div>
+          </div>
+          <div class="stepper-item">
+            <div><div class="label" data-i18n="pkg.teachers">+10 teachers</div><div class="sub2" data-i18n="pkg.teachersPrice">$10/mo each pack</div></div>
+            <div class="o-stepper" role="group" aria-label="Additional teachers quantity"><button aria-label="Decrease" disabled>−</button><input type="number" value="0" min="0" max="10"><button aria-label="Increase">+</button><span class="price">$0</span></div>
+          </div>
+          <div class="stepper-item">
+            <div><div class="label" data-i18n="pkg.storage">+50 GB school storage</div><div class="sub2" data-i18n="pkg.storagePrice">$5/mo each pack</div></div>
+            <div class="o-stepper" role="group" aria-label="Additional storage quantity"><button aria-label="Decrease">−</button><input type="number" value="1" min="0" max="10"><button aria-label="Increase">+</button><span class="price">$5</span></div>
+          </div>
+          <div class="ext-total"><span data-i18n="ext.total">Extension packages total</span><span>$50/mo</span></div>
+          <div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn btn-primary" data-i18n="btn.checkout">Review &amp; checkout</button></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 data-i18n="h2.storage">Storage</h2>
+        <div class="o-card" style="padding:20px">
+          <div class="meter-label"><span data-i18n="meter.used"><bdi>187 GB</bdi> used</span><span data-i18n="meter.total"><bdi>250 GB + 50 GB</bdi> add-on</span></div>
+          <div class="meter"><div style="width:62%"></div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 data-i18n="h2.billing">Billing history</h2>
+        <div class="o-card hist">
+          <table>
+            <tr><th data-i18n="th.date">Date</th><th data-i18n="th.desc">Description</th><th data-i18n="th.amount">Amount</th><th data-i18n="th.status">Status</th><th></th></tr>
+            <tr><td><bdi>Dec 12, 2026</bdi></td><td data-i18n="row.ext">+100 students ×3, +50 GB storage</td><td><bdi>$50.00</bdi></td><td><span class="o-badge success" data-i18n="st.paid">Paid</span></td><td><a href="07-invoice-view.html" data-i18n="link.invoice">Invoice</a></td></tr>
+            <tr><td><bdi>Nov 3, 2026</bdi></td><td data-i18n="row.upgrade">Upgrade to School Premium</td><td><bdi>$600.00</bdi></td><td><span class="o-badge success" data-i18n="st.paid">Paid</span></td><td><a href="07-invoice-view.html" data-i18n="link.invoice">Invoice</a> · <a href="#" data-i18n="link.refund">Request refund</a></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+window.I18N_DEFAULT='en';
+window.I18N = {
+  en: {
+    'nav.dash':'Academic dashboard','nav.years':'Academic years','nav.channels':'School channels','nav.jobs':'Teaching opportunities',
+    'nav.ai':'School AI workspace','nav.billing':'Subscription & billing','nav.settings':'Settings',
+    'h1':'Subscription & billing','sub':"Manage your school's plan, coverage, AI usage and storage.",'badge.active':'School Premium · active',
+    'banner.renew':'School Premium renews in <bdi>18 days</bdi> (<bdi>$100.00</bdi> + extensions, charged automatically).','btn.manageRenew':'Manage auto-renew',
+    'tab.overview':'Overview','tab.upgrade':'Upgrade / change plan','tab.ext':'Coverage & extensions','tab.ai':'AI usage overview','tab.storage':'Storage','tab.billing':'Billing history',
+    'kpi.teachers':'Teachers covered','kpi.students':'Students covered','kpi.ai':'Shared AI credits','kpi.renews':'Renews',
+    'h2.coverage':'Coverage','p.coverage':"Premium coverage is an included benefit, not a registration limit — your school can always enrol as many people as it needs.",
+    'meter.students':'Students — <bdi>750</bdi> enrolled','meter.covers500':'<bdi>500</bdi> included in Premium',
+    'note.students':'The other 250 students keep full School Free benefits automatically — nothing is blocked. Add a student package to bring them under Premium too.',
+    'meter.teachers':'Teachers — <bdi>38</bdi> enrolled','meter.covers50':'<bdi>50</bdi> included in Premium',
+    'h2.ext':'Additional packages',
+    'p.ext':'Pick how many extra packages your school needs beyond its plan — the total updates as you choose.',
+    'pkg.students':'+100 students','pkg.studentsPrice':'$15/mo each pack','pkg.teachers':'+10 teachers','pkg.teachersPrice':'$10/mo each pack',
+    'pkg.storage':'+50 GB school storage','pkg.storagePrice':'$5/mo each pack','ext.total':'Extension packages total','btn.checkout':'Review & checkout',
+    'h2.storage':'Storage','meter.used':'<bdi>187 GB</bdi> used','meter.total':'<bdi>250 GB + 50 GB</bdi> add-on',
+    'h2.billing':'Billing history','th.date':'Date','th.desc':'Description','th.amount':'Amount','th.status':'Status',
+    'row.ext':'+100 students ×3, +50 GB storage','row.upgrade':'Upgrade to School Premium','st.paid':'Paid','link.invoice':'Invoice','link.refund':'Request refund'
+  },
+  ar: {
+    'nav.dash':'اللوحة الأكاديمية','nav.years':'السنوات الدراسية','nav.channels':'قنوات المدرسة','nav.jobs':'فرص التدريس',
+    'nav.ai':'مساحة الذكاء الاصطناعي','nav.billing':'الاشتراك والفوترة','nav.settings':'الإعدادات',
+    'h1':'الاشتراك والفوترة','sub':'إدارة باقة مدرستك، التغطية، استخدام الذكاء الاصطناعي، والتخزين.','badge.active':'School Premium · نشط',
+    'banner.renew':'يتجدد اشتراك School Premium خلال <bdi>18 يومًا</bdi> (سيُخصم <bdi>100 $</bdi> + التوسعات تلقائيًا).','btn.manageRenew':'إدارة التجديد التلقائي',
+    'tab.overview':'نظرة عامة','tab.upgrade':'الترقية / تغيير الباقة','tab.ext':'التغطية والتوسعات','tab.ai':'استخدام الذكاء الاصطناعي','tab.storage':'التخزين','tab.billing':'سجل الفوترة',
+    'kpi.teachers':'المعلمون المغطون','kpi.students':'الطلاب المغطون','kpi.ai':'الرصيد المشترك','kpi.renews':'يتجدد في',
+    'h2.coverage':'التغطية','p.coverage':'تغطية الباقة المميزة مزية إضافية مشمولة، وليست سقفًا للتسجيل — يمكن لمدرستك دائمًا تسجيل أي عدد تحتاجه.',
+    'meter.students':'الطلاب — <bdi>750</bdi> مسجلًا','meter.covers500':'<bdi>500</bdi> مشمولون في Premium',
+    'note.students':'الـ250 طالبًا الإضافيين يحتفظون تلقائيًا بكامل مزايا الباقة المجانية — لا شيء محظور. أضف حزمة طلاب لتشملهم في Premium أيضًا.',
+    'meter.teachers':'المعلمون — <bdi>38</bdi> مسجلًا','meter.covers50':'<bdi>50</bdi> مشمولون في Premium',
+    'h2.ext':'الحزم الإضافية',
+    'p.ext':'اختر عدد الحزم الإضافية التي تحتاجها مدرستك بما يتجاوز باقتها — يتحدّث الإجمالي فور اختيارك.',
+    'pkg.students':'100 طالب إضافي','pkg.studentsPrice':'15 $/شهريًا للحزمة','pkg.teachers':'10 معلمين إضافيين','pkg.teachersPrice':'10 $/شهريًا للحزمة',
+    'pkg.storage':'50 GB تخزين إضافي','pkg.storagePrice':'5 $/شهريًا للحزمة','ext.total':'إجمالي الحزم الإضافية','btn.checkout':'المراجعة والدفع',
+    'h2.storage':'التخزين','meter.used':'<bdi>187 GB</bdi> مستخدمة','meter.total':'<bdi>250 GB + 50 GB</bdi> إضافية',
+    'h2.billing':'سجل الفوترة','th.date':'التاريخ','th.desc':'الوصف','th.amount':'المبلغ','th.status':'الحالة',
+    'row.ext':'100 طالب ×3، 50 GB تخزين','row.upgrade':'الترقية إلى School Premium','st.paid':'مدفوع','link.invoice':'الفاتورة','link.refund':'طلب استرداد'
+  }
+};
+</script>
+<script src="_i18n.js"></script>
+</body>
+</html>
