@@ -32,7 +32,7 @@
   <data name="Pricing.Title" xml:space="preserve"><value>ORBIT · الباقات</value></data>
   <data name="Pricing.Heading" xml:space="preserve"><value>باقات ORBIT</value></data>
   <data name="Pricing.Hero" xml:space="preserve"><value>باقة تناسب خطوتك الجاية</value></data>
-  <data name="Pricing.Intro" xml:space="preserve"><value>قارن المزايا والحدود الفعلية للمعلمين والمدارس. الأسعار والدفع غير متاحين حاليًا.</value></data>
+  <data name="Pricing.Intro" xml:space="preserve"><value>قارن الأسعار الفعلية والمزايا والحدود للطلاب والمعلمين والمدارس.</value></data>
   <data name="Pricing.Select" xml:space="preserve"><value>اختر الباقة المناسبة</value></data>
   <data name="Pricing.SelectBody" xml:space="preserve"><value>تُعرض الحدود والمزايا من كتالوج الاشتراكات المعتمد.</value></data>
   <data name="Pricing.Teachers" xml:space="preserve"><value>باقات المعلمين</value></data>
@@ -61,7 +61,35 @@
   <data name="Pricing.Usage" xml:space="preserve"><value>تفاصيل الباقة والاستخدام</value></data>
   <data name="Pricing.Account" xml:space="preserve"><value>تفاصيل حسابي</value></data>
   <data name="Pricing.SignIn" xml:space="preserve"><value>تسجيل الدخول للتفاصيل</value></data>
-  <data name="Pricing.Note" xml:space="preserve"><value>هذه الصفحة للمقارنة فقط. لا تجمع بيانات دفع ولا تفعّل اشتراكًا. يتطلب التفعيل صلاحية الحساب المناسبة.</value></data>
+  <data name="Pricing.Note" xml:space="preserve"><value>لا تجمع هذه الصفحة أي بيانات دفع مباشرة. يتطلب الشراء الفعلي تسجيل الدخول بالحساب المناسب (معلم أو مدير مدرسة).</value></data>
+  <data name="Pricing.SchoolPremium" xml:space="preserve"><value>مدرسة مميزة</value></data>
+  <data name="Pricing.StorageGb" xml:space="preserve"><value>{0} جيجابايت</value></data>
+  <data name="Pricing.StorageMb" xml:space="preserve"><value>{0} ميجابايت</value></data>
+  <data name="Pricing.StorageSuffix" xml:space="preserve"><value>مساحة تخزين</value></data>
+  <data name="Pricing.PriceMonthlyAnnual" xml:space="preserve"><value>${0}/شهريًا · ${1}/سنويًا (شهران مجانًا)</value></data>
+  <data name="Pricing.StudentNav" xml:space="preserve"><value>للطالب</value></data>
+  <data name="Pricing.StudentPlanName" xml:space="preserve"><value>حساب الطالب</value></data>
+  <data name="Pricing.StudentCredits" xml:space="preserve"><value>{0} رصيد ذكاء اصطناعي شهريًا</value></data>
+  <data name="Pricing.Upgrade" xml:space="preserve"><value>الترقية الآن</value></data>
+  <data name="Pricing.AddonsHeading" xml:space="preserve"><value>باقات التوسعة</value></data>
+  <data name="Pricing.AddonsIntro" xml:space="preserve"><value>إضافات اختيارية فوق حدود باقتك الأساسية، بسعر مستقل.</value></data>
+  <data name="Pricing.AddonForSchool" xml:space="preserve"><value>للمدارس</value></data>
+  <data name="Pricing.AddonForAny" xml:space="preserve"><value>لأي حساب</value></data>
+  <data name="Pricing.AddonStudents" xml:space="preserve"><value>+{0} طالب</value></data>
+  <data name="Pricing.AddonTeachers" xml:space="preserve"><value>+{0} معلم</value></data>
+  <data name="Pricing.AddonStorage" xml:space="preserve"><value>+{0} جيجابايت تخزين</value></data>
+  <data name="Pricing.PerMonthEach" xml:space="preserve"><value>${0} شهريًا لكل حزمة</value></data>
+  <data name="Pricing.CreditsHeading" xml:space="preserve"><value>رصيد الذكاء الاصطناعي</value></data>
+  <data name="Pricing.CreditsIntro" xml:space="preserve"><value>شراء رصيد إضافي لا تنتهي صلاحيته، فوق الرصيد الشهري المجاني لكل حساب.</value></data>
+  <data name="Pricing.CreditsAmount" xml:space="preserve"><value>{0} رصيد</value></data>
+  <data name="Pricing.PriceOnce" xml:space="preserve"><value>${0} (دفعة واحدة)</value></data>
+  <data name="Pricing.CreditsUsage" xml:space="preserve"><value>تكلفة كل استخدام بالرصيد:</value></data>
+  <data name="Pricing.CreditsCost" xml:space="preserve"><value>{0} رصيد</value></data>
+  <data name="Pricing.FreeRetainedNote" xml:space="preserve"><value>الترقية لا تُفقد أي مزايا مجانية. وأي استخدام يتجاوز حد التغطية في باقة المدرسة المميزة يبقى ضمن المزايا المجانية ولا يُحظر.</value></data>
+  <data name="AiService.Chat" xml:space="preserve"><value>سؤال للمحادثة الذكية</value></data>
+  <data name="AiService.Explain" xml:space="preserve"><value>شرح درس</value></data>
+  <data name="AiService.Practice" xml:space="preserve"><value>توليد أسئلة تدريبية</value></data>
+  <data name="AiService.LessonPrep" xml:space="preserve"><value>تحضير درس</value></data>
   <data name="Jobs.Title" xml:space="preserve"><value>ORBIT · فرص التدريس</value></data>
   <data name="Jobs.Heading" xml:space="preserve"><value>فرص التدريس</value></data>
   <data name="Jobs.Kicker" xml:space="preserve"><value>خطوتك التعليمية القادمة</value></data>

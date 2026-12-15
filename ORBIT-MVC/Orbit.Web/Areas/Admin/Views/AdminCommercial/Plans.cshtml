@@ -1,0 +1,42 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminCommercialController.PlansVm
+@inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Orbit.Web.Resources.CommercialAdminResource> L
+@{
+    ViewData["Title"] = L["Plans.Title"].Value;
+    string Gb(long bytes) => ((bytes / 1024.0 / 1024.0 / 1024.0)).ToString("0.#");
+}
+<div class="o-pagehead o-canvas-text"><div><h1>@L["Plans.Title"]</h1></div></div>
+@await Html.PartialAsync("_Nav")
+
+@foreach (var row in Model.Rows)
+{
+    <section class="o-card" aria-labelledby="plan-@row.PlanId">
+        <div class="o-card-h"><h2 id="plan-@row.PlanId"><bdi>@row.DisplayName</bdi></h2></div>
+        @if (row.Price is { } price)
+        {
+            <form method="post" action="/admin/commercial/plans/@row.PlanId" class="o-stack">
+                @Html.AntiForgeryToken()
+                <div class="o-row wrap o-top">
+                    <div class="o-field"><label class="o-label" for="monthly-@row.PlanId">@L["Plans.Monthly"]</label>
+                        <input id="monthly-@row.PlanId" class="o-input" type="number" min="0" step="0.01" name="monthlyDollars" value="@((price.MonthlyPriceCents / 100m).ToString("0.00"))" required /></div>
+                    <div class="o-field"><label class="o-label" for="annual-@row.PlanId">@L["Plans.Annual"]</label>
+                        <input id="annual-@row.PlanId" class="o-input" type="number" min="0" step="0.01" name="annualDollars" value="@((price.AnnualPriceCents / 100m).ToString("0.00"))" required /></div>
+                </div>
+                <div class="o-field"><label class="o-label" for="reason-@row.PlanId">@L["Plans.Reason"]</label>
+                    <textarea id="reason-@row.PlanId" class="o-textarea" name="reason" maxlength="500" required></textarea></div>
+                <div><button type="submit" class="o-btn primary sm">@OrbitIcons.Svg("check", "sm") @L["Plans.Save"]</button></div>
+            </form>
+        }
+        else
+        {
+            <span class="o-badge success">@L["Plans.Free"]</span>
+        }
+        <div class="o-card-h"><h3>@L["Plans.Limits"]</h3></div>
+        <div class="o-gridcards">
+            <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@Gb(row.Limits.StorageBytes)</bdi> GB</span><span class="o-kpi-l">@L["Plans.LimitStorage"]</span></div>
+            @if (row.Limits.Teachers is int teachers) { <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@teachers</bdi></span><span class="o-kpi-l">@L["Plans.LimitTeachers"]</span></div> }
+            @if (row.Limits.Students is int students) { <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@students</bdi></span><span class="o-kpi-l">@L["Plans.LimitStudents"]</span></div> }
+            <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@row.Limits.Classes</bdi></span><span class="o-kpi-l">@L["Plans.LimitClasses"]</span></div>
+        </div>
+    </section>
+}
+<div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["Plans.StudentNote"]</span></div>

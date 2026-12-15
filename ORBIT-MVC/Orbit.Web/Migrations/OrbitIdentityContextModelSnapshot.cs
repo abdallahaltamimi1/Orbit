@@ -400,6 +400,140 @@ namespace Orbit.Web.Data.Migrations
                     b.ToTable("AdminAudit", "ai");
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.AiCreditLedger", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("IncludedPerPeriod")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("IncludedPeriodStart")
+                        .HasColumnType("date");
+
+                    b.Property<int>("IncludedRemaining")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("OwnerKind")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(7)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("PurchasedRemaining")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerKind", "OwnerId")
+                        .IsUnique();
+
+                    b.ToTable("CreditLedgers", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_CreditLedgers_NonNegative", "[IncludedRemaining] >= 0 AND [PurchasedRemaining] >= 0 AND [IncludedPerPeriod] >= 0");
+
+                            t.HasCheckConstraint("CK_CreditLedgers_Owner", "[OwnerKind] IN ('Teacher','School','Student')");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiCreditPackage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Credits")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PriceCents")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("UpdatedByAdminId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpdatedByAdminId");
+
+                    b.ToTable("CreditPackages", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_CreditPackages_Positive", "[Credits] > 0 AND [PriceCents] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiCreditTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(13)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("LedgerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ServiceKey")
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("LedgerId", "OccurredAt");
+
+                    b.ToTable("CreditTransactions", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_CreditTransactions_Kind", "[Kind] IN ('IncludedGrant','Purchase','Consume','PeriodReset','Refund')");
+                        });
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.AiCurriculumExtraction", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1093,6 +1227,56 @@ namespace Orbit.Web.Data.Migrations
                             t.HasCheckConstraint("CK_QuotaRules_Plan", "[Plan] IN ('Any', 'Free', 'Pro')");
 
                             t.HasCheckConstraint("CK_QuotaRules_Role", "[Role] IN ('Student', 'Teacher', 'SchoolAdmin', 'PlatformAdmin')");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiServicePricing", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("CreditsCost")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EstimatedCostCents")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsAvailableForPurchase")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MarkupPercent")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ServiceKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("UpdatedByAdminId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceKey")
+                        .IsUnique();
+
+                    b.HasIndex("UpdatedByAdminId");
+
+                    b.ToTable("ServicePricing", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_ServicePricing_Credits", "[CreditsCost] > 0");
                         });
                 });
 
@@ -1870,6 +2054,572 @@ namespace Orbit.Web.Data.Migrations
                     b.HasIndex("SchoolId", "AcademicYearId", "SectionId", "ChannelId");
 
                     b.ToTable("ChannelSections", "dbo");
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialAdminAudit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("AdminId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<string>("EntityKind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdminId");
+
+                    b.HasIndex("EntityKind", "EntityId", "OccurredAt");
+
+                    b.ToTable("CommercialAdminAudits", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_CommercialAdminAudits_Reason", "LEN(LTRIM(RTRIM([Reason]))) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialAutoRenewPreference", b =>
+                {
+                    b.Property<string>("OwnerKind")
+                        .HasMaxLength(7)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(7)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AutoRenew")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("OwnerKind", "OwnerId");
+
+                    b.ToTable("CommercialAutoRenewPreferences", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_CommercialAutoRenewPreferences_Owner", "[OwnerKind] IN ('Teacher','School')");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialExtensionPackageDef", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AnnualPriceCents")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AppliesToOwnerKind")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(6)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("MaxPerOwner")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MonthlyPriceCents")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("UpdatedByAdminId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UpdatedByAdminId");
+
+                    b.ToTable("CommercialExtensionPackageDefs", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_CommercialExtensionPackageDefs_Applies", "[AppliesToOwnerKind] IN ('School','Any')");
+
+                            t.HasCheckConstraint("CK_CommercialExtensionPackageDefs_Kind", "[Kind] IN ('Students','Teachers','Storage')");
+
+                            t.HasCheckConstraint("CK_CommercialExtensionPackageDefs_Positive", "[Quantity] > 0 AND [MaxPerOwner] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialInvoice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<DateTimeOffset>("IssuedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("OwnerKind")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(7)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("TotalCents")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvoiceNumber")
+                        .IsUnique();
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.HasIndex("OwnerKind", "OwnerId", "IssuedAt");
+
+                    b.ToTable("CommercialInvoices", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_CommercialInvoices_Owner", "[OwnerKind] IN ('Teacher','School','Student')");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialInvoiceLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("LineTotalCents")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UnitPriceCents")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvoiceId");
+
+                    b.ToTable("CommercialInvoiceLines", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_CommercialInvoiceLines_Math", "[LineTotalCents] = [Quantity] * [UnitPriceCents]");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("OwnerKind")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(7)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(14)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("TotalCents")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("OwnerKind", "OwnerId", "Status");
+
+                    b.ToTable("CommercialOrders", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_CommercialOrders_Owner", "[OwnerKind] IN ('Teacher','School','Student')");
+
+                            t.HasCheckConstraint("CK_CommercialOrders_Status", "[Status] IN ('Draft','PendingPayment','Paid','Failed','Cancelled')");
+
+                            t.HasCheckConstraint("CK_CommercialOrders_Total", "[TotalCents] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialOrderLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BillingInterval")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(7)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("LineTotalCents")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReferenceId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(36)");
+
+                    b.Property<int>("UnitPriceCents")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("CommercialOrderLines", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_CommercialOrderLines_Interval", "[BillingInterval] IN ('Monthly','Annual','OneTime')");
+
+                            t.HasCheckConstraint("CK_CommercialOrderLines_Kind", "[Kind] IN ('PlanUpgrade','ExtensionPackage','AiCreditPackage')");
+
+                            t.HasCheckConstraint("CK_CommercialOrderLines_Math", "[LineTotalCents] = [Quantity] * [UnitPriceCents]");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("FailureReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("ProviderReference")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.ToTable("CommercialPayments", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_CommercialPayments_Status", "[Status] IN ('Pending','Succeeded','Failed','Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialPlanPrice", b =>
+                {
+                    b.Property<string>("PlanId")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("AnnualPriceCents")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<int>("MonthlyPriceCents")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("UpdatedByAdminId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("PlanId");
+
+                    b.HasIndex("UpdatedByAdminId");
+
+                    b.ToTable("CommercialPlanPrices", "dbo");
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialPurchasedExtension", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AutoRenew")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("BillingInterval")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(7)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("OwnerKind")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(7)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<Guid>("PackageDefId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("PurchasedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("QuantityPurchased")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.HasIndex("PackageDefId");
+
+                    b.HasIndex("OwnerKind", "OwnerId", "PackageDefId");
+
+                    b.ToTable("CommercialPurchasedExtensions", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_CommercialPurchasedExtensions_Interval", "[BillingInterval] IN ('Monthly','Annual')");
+
+                            t.HasCheckConstraint("CK_CommercialPurchasedExtensions_Owner", "[OwnerKind] IN ('Teacher','School','Student')");
+
+                            t.HasCheckConstraint("CK_CommercialPurchasedExtensions_Qty", "[QuantityPurchased] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialRefundRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(14)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("RefundAmountCents")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("RefundExecutedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("RefundProviderReference")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("ReviewedByAdminId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(8)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvoiceId");
+
+                    b.HasIndex("RequestedByUserId");
+
+                    b.ToTable("CommercialRefundRequests", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_CommercialRefundRequests_Kind", "[Kind] IN ('SevenDayWindow','DuplicatePayment')");
+
+                            t.HasCheckConstraint("CK_CommercialRefundRequests_Reason", "LEN(LTRIM(RTRIM([Reason]))) > 0");
+
+                            t.HasCheckConstraint("CK_CommercialRefundRequests_Status", "[Status] IN ('Pending','Approved','Denied')");
+                        });
                 });
 
             modelBuilder.Entity("Orbit.Web.Data.EducationalAssignment", b =>
@@ -6345,6 +7095,29 @@ namespace Orbit.Web.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.AiCreditPackage", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByAdminId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiCreditTransaction", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.AiCreditLedger", null)
+                        .WithMany()
+                        .HasForeignKey("LedgerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.CommercialOrder", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.AiCurriculumExtraction", b =>
                 {
                     b.HasOne("Orbit.Web.Data.OrbitUser", null)
@@ -6479,6 +7252,15 @@ namespace Orbit.Web.Data.Migrations
                     b.HasOne("Orbit.Web.Data.OrbitUser", null)
                         .WithMany()
                         .HasForeignKey("UpdatedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.AiServicePricing", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByAdminId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
@@ -6752,6 +7534,108 @@ namespace Orbit.Web.Data.Migrations
                         .WithMany()
                         .HasForeignKey("SchoolId", "AcademicYearId", "SectionId")
                         .HasPrincipalKey("SchoolId", "AcademicYearId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialAdminAudit", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialExtensionPackageDef", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByAdminId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialInvoice", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.CommercialOrder", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialInvoiceLine", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.CommercialInvoice", null)
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialOrder", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialOrderLine", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.CommercialOrder", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialPayment", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.CommercialOrder", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialPlanPrice", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByAdminId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialPurchasedExtension", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.CommercialOrder", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.CommercialExtensionPackageDef", null)
+                        .WithMany()
+                        .HasForeignKey("PackageDefId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialRefundRequest", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.CommercialInvoice", null)
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedByUserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });

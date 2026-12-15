@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav.Title" xml:space="preserve"><value>Commercial admin</value></data>
+  <data name="Nav.Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Nav.Plans" xml:space="preserve"><value>Plans &amp; pricing</value></data>
+  <data name="Nav.Extensions" xml:space="preserve"><value>Extension packages</value></data>
+  <data name="Nav.Ai" xml:space="preserve"><value>AI pricing</value></data>
+  <data name="Nav.Orders" xml:space="preserve"><value>Orders</value></data>
+  <data name="Nav.Invoices" xml:space="preserve"><value>Invoices</value></data>
+  <data name="Nav.Refunds" xml:space="preserve"><value>Refunds &amp; audit</value></data>
+  <data name="Overview.Title" xml:space="preserve"><value>Commercial overview</value></data>
+  <data name="Overview.PaidOrders" xml:space="preserve"><value>Paid orders this month</value></data>
+  <data name="Overview.Revenue" xml:space="preserve"><value>Revenue this month</value></data>
+  <data name="Overview.RevenueNote" xml:space="preserve"><value>Total value of paid orders this month (subscriptions and one-time purchases combined) — not a precise monthly-recurring-revenue figure.</value></data>
+  <data name="Overview.ActiveSubs" xml:space="preserve"><value>Active paid subscriptions</value></data>
+  <data name="Overview.PendingRefunds" xml:space="preserve"><value>Pending refund requests</value></data>
+  <data name="Plans.Title" xml:space="preserve"><value>Plans &amp; pricing</value></data>
+  <data name="Plans.SchoolPremiumName" xml:space="preserve"><value>School Premium</value></data>
+  <data name="Plans.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Plans.Monthly" xml:space="preserve"><value>Monthly price (USD)</value></data>
+  <data name="Plans.Annual" xml:space="preserve"><value>Annual price (USD)</value></data>
+  <data name="Plans.Reason" xml:space="preserve"><value>Reason for change</value></data>
+  <data name="Plans.Save" xml:space="preserve"><value>Save price</value></data>
+  <data name="Plans.Limits" xml:space="preserve"><value>Current limits (display only)</value></data>
+  <data name="Plans.LimitStorage" xml:space="preserve"><value>Storage</value></data>
+  <data name="Plans.LimitTeachers" xml:space="preserve"><value>Teachers</value></data>
+  <data name="Plans.LimitStudents" xml:space="preserve"><value>Students</value></data>
+  <data name="Plans.LimitClasses" xml:space="preserve"><value>Classes</value></data>
+  <data name="Plans.StudentNote" xml:space="preserve"><value>Students have no plan concept. Every student gets a flat 500 MB of storage and 50 AI credits per month.</value></data>
+  <data name="Extensions.Title" xml:space="preserve"><value>Extension packages</value></data>
+  <data name="Extensions.Quantity" xml:space="preserve"><value>Quantity per pack</value></data>
+  <data name="Extensions.MaxPerOwner" xml:space="preserve"><value>Max packs per owner</value></data>
+  <data name="Ai.Title" xml:space="preserve"><value>AI pricing</value></data>
+  <data name="Ai.ServicesHeading" xml:space="preserve"><value>Services available for purchase</value></data>
+  <data name="Ai.Available" xml:space="preserve"><value>Available for purchase</value></data>
+  <data name="Ai.Cost" xml:space="preserve"><value>Cost in credits</value></data>
+  <data name="Ai.Save" xml:space="preserve"><value>Save cost</value></data>
+  <data name="Ai.UnbuiltHeading" xml:space="preserve"><value>Not yet built</value></data>
+  <data name="Ai.NotAvailable" xml:space="preserve"><value>Not available — feature not yet built</value></data>
+  <data name="Ai.PackagesHeading" xml:space="preserve"><value>AI credit packages</value></data>
+  <data name="Ai.Price" xml:space="preserve"><value>Price (USD)</value></data>
+  <data name="Ai.Credits" xml:space="preserve"><value>credits</value></data>
+  <data name="Orders.Title" xml:space="preserve"><value>Orders (most recent 50)</value></data>
+  <data name="Orders.Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Invoices.Title" xml:space="preserve"><value>Invoices (most recent 50)</value></data>
+  <data name="Refunds.Title" xml:space="preserve"><value>Refunds &amp; audit trail</value></data>
+  <data name="Refunds.PendingHeading" xml:space="preserve"><value>Pending requests</value></data>
+  <data name="Refunds.None" xml:space="preserve"><value>No refund requests are pending.</value></data>
+  <data name="Refunds.Reason" xml:space="preserve"><value>Customer's reason</value></data>
+  <data name="Refunds.RequestedBy" xml:space="preserve"><value>Requested by</value></data>
+  <data name="Refunds.RequestedAt" xml:space="preserve"><value>Requested on</value></data>
+  <data name="Refunds.Amount" xml:space="preserve"><value>Refund amount (USD)</value></data>
+  <data name="Refunds.AdminReason" xml:space="preserve"><value>Decision reason (required)</value></data>
+  <data name="Refunds.Approve" xml:space="preserve"><value>Approve &amp; refund</value></data>
+  <data name="Refunds.Deny" xml:space="preserve"><value>Deny request</value></data>
+  <data name="Refunds.HistoryHeading" xml:space="preserve"><value>Past decisions (most recent 20)</value></data>
+  <data name="Refunds.StatusApproved" xml:space="preserve"><value>Approved</value></data>
+  <data name="Refunds.StatusDenied" xml:space="preserve"><value>Denied</value></data>
+  <data name="Refunds.AuditHeading" xml:space="preserve"><value>Admin activity log (most recent 50)</value></data>
+  <data name="Common.Currency" xml:space="preserve"><value>USD</value></data>
+</root>

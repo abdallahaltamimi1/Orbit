@@ -1,0 +1,82 @@
+using Microsoft.EntityFrameworkCore;
+using Orbit.Web.Data;
+
+namespace Orbit.Web.Commercial;
+
+/// <summary>
+/// Extension packages add on top of a plan's base limits - they never replace SubscriptionCatalog's numbers,
+/// they extend them. This is the one place that reads what an owner has actually bought, so
+/// SubscriptionEntitlements.CanAddTeacher/CanAddStudent stay the real, server-side enforcement point (never the
+/// UI) for both the base plan and anything purchased on top of it.
+/// </summary>
+public sealed class CommercialExtensionService(OrbitIdentityContext db)
+{
+    public async Task<int> ExtraCapacityAsync(string ownerKind, Guid ownerId, string kind, CancellationToken ct) =>
+        await (from purchased in db.Set<CommercialPurchasedExtension>().AsNoTracking()
+               join def in db.Set<CommercialExtensionPackageDef>().AsNoTracking() on purchased.PackageDefId equals def.Id
+               where purchased.OwnerKind == ownerKind && purchased.OwnerId == ownerId &&
+                     purchased.CancelledAt == null && def.Kind == kind
+               select purchased.QuantityPurchased * def.Quantity).SumAsync(ct);
+
+    public async Task<IReadOnlyList<CommercialExtensionPackageDef>> AvailablePackagesAsync(string ownerKind, CancellationToken ct) =>
+        await db.Set<CommercialExtensionPackageDef>().AsNoTracking()
+            .Where(x => x.IsActive && (x.AppliesToOwnerKind == "Any" || x.AppliesToOwnerKind == ownerKind))
+            .OrderBy(x => x.Kind).ToListAsync(ct);
+
+    public async Task<IReadOnlyList<(CommercialPurchasedExtension Purchase, CommercialExtensionPackageDef Package)>>
+        ActivePurchasesAsync(string ownerKind, Guid ownerId, CancellationToken ct) =>
+        await (from purchased in db.Set<CommercialPurchasedExtension>().AsNoTracking()
+               join def in db.Set<CommercialExtensionPackageDef>().AsNoTracking() on purchased.PackageDefId equals def.Id
+               where purchased.OwnerKind == ownerKind && purchased.OwnerId == ownerId && purchased.CancelledAt == null
+               select new ValueTuple<CommercialPurchasedExtension, CommercialExtensionPackageDef>(purchased, def))
+            .ToListAsync(ct);
+
+    /// <summary>Server-side price for N units of a package def, by billing interval. Never trust a client-sent price.</summary>
+    public static int PriceCents(CommercialExtensionPackageDef def, int unitsPurchased, string billingInterval) =>
+        unitsPurchased * (billingInterval == "Annual" ? def.AnnualPriceCents : def.MonthlyPriceCents);
+
+    /// <summary>Real bytes actually stored for this owner, summed from ORBIT's existing file-storage tables -
+    /// not an estimate, not a counter maintained on the side (which could drift from reality), but the same
+    /// content a later DELETE would actually remove. TeacherCvs/SubmissionAttachments/ChannelPostFiles are the
+    /// only tables in ORBIT today where a Teacher/Student/School-owned file's bytes are durably stored; the AI
+    /// engine's own ingested originals (ai.IngestionJobs) are platform knowledge-base content, never a
+    /// Teacher/School/Student's own file, so they are deliberately excluded from this owner-quota calculation.</summary>
+    public async Task<long> UsedStorageBytesAsync(string ownerKind, Guid ownerId, CancellationToken ct)
+    {
+        switch (ownerKind)
+        {
+            case "Teacher":
+            {
+                var cv = await (from record in db.Set<TeacherRecord>().AsNoTracking()
+                                 join file in db.Set<TeacherCv>().AsNoTracking() on record.Id equals file.TeacherId
+                                 where record.UserId == ownerId
+                                 select (long?)file.Size).SumAsync(ct) ?? 0;
+                // Only the teacher's own Independent channels - a post the same teacher writes into a School
+                // channel is billed to that School's quota instead (see the "School" case), never both, since
+                // ChannelWorkspaceController.CreatePost resolves exactly one storage owner per post the same way.
+                var posts = await (from channel in db.Set<EducationalChannel>().AsNoTracking()
+                                    join post in db.Set<ChannelPost>().AsNoTracking() on channel.Id equals post.ChannelId
+                                    join file in db.Set<ChannelPostFile>().AsNoTracking() on post.Id equals file.PostId
+                                    where channel.Kind == "Independent" && channel.OwnerUserId == ownerId
+                                    select (long?)file.Size).SumAsync(ct) ?? 0;
+                return cv + posts;
+            }
+            case "Student":
+            {
+                return await (from record in db.Set<StudentRecord>().AsNoTracking()
+                               join file in db.Set<SubmissionAttachment>().AsNoTracking() on record.Id equals file.StudentId
+                               where record.UserId == ownerId
+                               select (long?)file.Size).SumAsync(ct) ?? 0;
+            }
+            case "School":
+            {
+                return await (from channel in db.Set<EducationalChannel>().AsNoTracking()
+                               join post in db.Set<ChannelPost>().AsNoTracking() on channel.Id equals post.ChannelId
+                               join file in db.Set<ChannelPostFile>().AsNoTracking() on post.Id equals file.PostId
+                               where channel.Kind == "School" && channel.SchoolId == ownerId
+                               select (long?)file.Size).SumAsync(ct) ?? 0;
+            }
+            default: return 0;
+        }
+    }
+}

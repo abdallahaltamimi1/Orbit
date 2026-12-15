@@ -166,6 +166,7 @@
   <data name="Profile.AdminConsole" xml:space="preserve"><value>Admin console</value></data>
   <data name="Profile.TeacherInvitations" xml:space="preserve"><value>Account link invitations</value></data>
   <data name="Profile.MyPlan" xml:space="preserve"><value>My plan</value></data>
+  <data name="Profile.MyCredits" xml:space="preserve"><value>My AI credits &amp; storage</value></data>
   <data name="Profile.Schools" xml:space="preserve"><value>My schools</value></data>
   <data name="Profile.AcademicYears" xml:space="preserve"><value>Academic years</value></data>
   <data name="Profile.Subjects" xml:space="preserve"><value>Adopted subjects</value></data>

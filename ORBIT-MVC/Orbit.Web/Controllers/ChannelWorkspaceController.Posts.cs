@@ -126,6 +126,11 @@ public sealed partial class ChannelWorkspaceController
         if (!await Lock(id, ct)) return NotFound();
         var grant = await Grant(id, actor, ct);
         if (grant is not { CanPost: true, Writable: true }) return NotFound();
+        var storageOwnerKind = grant.Channel.Kind == "School" ? "School" : "Teacher";
+        var storageOwnerId = grant.Channel.SchoolId ?? actor.Id;
+        if (uploads.Count > 0 && !await entitlements.CanUploadFile(storageOwnerKind, storageOwnerId,
+            uploads.Sum(file => (long)file.Size), DateTimeOffset.UtcNow, ct))
+            return BadRequest("تجاوزت مساحة التخزين المتاحة.");
         var now = publicationClock.UtcNow;
         if (kind == "Lesson")
         {

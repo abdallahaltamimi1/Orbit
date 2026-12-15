@@ -19,7 +19,7 @@ public sealed partial class AccountController(
     RoleManager<IdentityRole<Guid>> roles,
     SignInManager<OrbitUser> signIn, ISecurityMail securityMail, NotificationWriter notifications,
     IStringLocalizer<PublicPagesResource> publicText, IStringLocalizer<RegistrationResource> registrationText,
-    SchoolLogoStorage schoolLogos) : Controller
+    SchoolLogoStorage schoolLogos, SubscriptionEntitlements entitlements) : Controller
 {
     private bool HasDatabaseProvider => databaseOptions.Extensions.Any(extension => extension.Info.IsDatabaseProvider);
 

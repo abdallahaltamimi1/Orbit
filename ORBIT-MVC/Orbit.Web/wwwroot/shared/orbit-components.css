@@ -209,3 +209,38 @@ body[data-theme="dark"] .o-canvas-text {
   [data-o-tip]::after { transition: none; }
   .o-btn, .o-switch i, .o-switch i::after { transition: none; }
 }
+
+/* Quantity stepper (o-stepper) - shared, approved commercial component. Used wherever a person selects a
+   bounded count of a purchasable add-on package. Pure logical-property layout, so dir="rtl" mirrors it with no
+   separate rules. See orbit-stepper.js for behavior; server-rendered markup degrades to a plain number input
+   with no JS (still submits a quantity, just without live +/- or a live price). */
+.o-stepper { display: inline-flex; align-items: center; gap: var(--ds-s-2); }
+.o-stepper button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--ds-border-strong); background: var(--ds-surface); font-size: 16px; line-height: 1; cursor: pointer; color: var(--ds-ink); }
+.o-stepper button:hover:not(:disabled) { background: var(--ds-surface-2); border-color: var(--ds-primary); }
+.o-stepper button:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.o-stepper button:disabled { opacity: .4; cursor: not-allowed; }
+.o-stepper input[type="number"] { width: 40px; text-align: center; border: none; background: none; font: 700 var(--ds-fs-md) / 1 var(--ds-font-body); color: var(--ds-ink); -moz-appearance: textfield; }
+.o-stepper input[type="number"]:focus-visible { outline: 2px solid var(--ds-focus); border-radius: var(--ds-r-sm); }
+.o-stepper .o-stepper-price { font-weight: 700; min-width: 64px; text-align: end; }
+.o-stepper.err input { color: var(--ds-danger); }
+.o-stepper-err-msg { font-size: 12px; color: var(--ds-danger); margin-top: 4px; display: none; }
+.o-stepper-err-msg.show { display: block; }
+.o-stepper-row { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-3); flex-wrap: wrap; border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); padding: var(--ds-s-4); }
+.o-stepper-row .o-stepper-label { font-weight: 600; }
+.o-stepper-row .o-stepper-sub { font-size: var(--ds-fs-xs); color: var(--ds-muted); }
+.o-progress.warning > i { background: var(--ds-warning); }
+.o-progress.danger > i { background: var(--ds-danger); }
+/* A long opaque token (invoice number, order id) shown next to a price and a button in one narrow row has no
+   room to wrap cleanly - letting it wrap breaks it mid-character once every hyphen-delimited segment alone is
+   still wider than the space .o-grow has left. Truncating with an ellipsis is the safe, scoped fix: the full
+   value is always still reachable (the invoice page itself, or the row's own link/button), this class is opt-in
+   on the specific element, and no other .o-list consumer elsewhere in the app is affected. */
+.o-truncate { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+/* Billing-history rows (invoice number + a price + a "View invoice" button, all in one .o-list row) have
+   nowhere near enough width left for the invoice number on a phone screen even with .o-truncate - scoped to
+   just this list (not every .o-list in the app) so the row wraps onto two lines instead: the number gets the
+   full row width on its own line, the price/button move to a second line below it. */
+@media (max-width: 480px) {
+  .o-billing-list > li { flex-wrap: wrap; }
+  .o-billing-list > li > .o-grow { flex-basis: 100%; }
+}

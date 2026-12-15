@@ -415,6 +415,8 @@
   <data name="Dash.LinkModeration" xml:space="preserve"><value>مراجعة المنشورات المبلّغ عنها</value></data>
   <data name="Dash.LinkRecruitment" xml:space="preserve"><value>الفرص وطلبات التقديم</value></data>
   <data name="Dash.LinkReports" xml:space="preserve"><value>أرقام مجمّعة وتصدير CSV</value></data>
+  <data name="Dash.CommercialTitle" xml:space="preserve"><value>النظام التجاري</value></data>
+  <data name="Dash.LinkCommercial" xml:space="preserve"><value>الأسعار، الطلبات، الفواتير والاسترداد</value></data>
   <data name="Err.ReviewReason" xml:space="preserve"><value>أدخل سبب القرار من حرف واحد إلى 500 حرف.</value></data>
   <data name="Err.ReviewChanged" xml:space="preserve"><value>تغيّر الطلب أو العضوية. أعد تحميل الصفحة.</value></data>
   <data name="Err.ArchiveNotReady" xml:space="preserve"><value>أرشفة الحساب غير متاحة حتى تكتمل ترقية القاعدة.</value></data>

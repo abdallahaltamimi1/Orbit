@@ -535,6 +535,66 @@
   <data name="School.Plan.ViewPlan" xml:space="preserve"><value>View plan and permissions</value></data>
   <data name="School.Plan.Compare" xml:space="preserve"><value>Compare all plans</value></data>
   <data name="School.Plan.Back" xml:space="preserve"><value>Back to the account</value></data>
+  <data name="School.Plan.UpgradeToPro" xml:space="preserve"><value>Upgrade to {0}</value></data>
+  <data name="School.Plan.NameSchoolPremium" xml:space="preserve"><value>School Premium</value></data>
+  <data name="School.Plan.CreditsHeading" xml:space="preserve"><value>AI credits</value></data>
+  <data name="School.Plan.CreditsIncluded" xml:space="preserve"><value>Monthly included credits</value></data>
+  <data name="School.Plan.CreditsPurchased" xml:space="preserve"><value>Purchased credits (never expire)</value></data>
+  <data name="School.Plan.BuyCredits" xml:space="preserve"><value>Buy credits</value></data>
+  <data name="School.Plan.BillingHeading" xml:space="preserve"><value>Billing history</value></data>
+  <data name="School.Plan.BillingEmpty" xml:space="preserve"><value>No invoices yet.</value></data>
+  <data name="School.Plan.ViewInvoice" xml:space="preserve"><value>View invoice</value></data>
+  <data name="School.Plan.OrderSummary" xml:space="preserve"><value>Order summary</value></data>
+  <data name="School.Plan.TotalDueToday" xml:space="preserve"><value>Total due today</value></data>
+  <data name="School.Plan.PaymentPlaceholder" xml:space="preserve"><value>Payments aren't connected yet in this build. No card details are collected or stored, and nothing real will be charged.</value></data>
+  <data name="School.Plan.Pay" xml:space="preserve"><value>Pay</value></data>
+  <data name="School.Plan.PaymentSucceeded" xml:space="preserve"><value>Payment received and the plan is now active.</value></data>
+  <data name="School.Plan.PaymentFailed" xml:space="preserve"><value>The payment couldn't be completed. Nothing was charged.</value></data>
+  <data name="School.Plan.Invoice.Title" xml:space="preserve"><value>Invoice</value></data>
+  <data name="School.Plan.Invoice.Issued" xml:space="preserve"><value>Issued</value></data>
+  <data name="School.Plan.Invoice.Total" xml:space="preserve"><value>Total paid</value></data>
+  <data name="School.Plan.Invoice.FrozenPriceNote" xml:space="preserve"><value>This price reflects what was actually charged at the time of purchase and will not change even if prices change later.</value></data>
+  <data name="School.Plan.RenewalHeading" xml:space="preserve"><value>Automatic renewal</value></data>
+  <data name="School.Plan.RenewNow" xml:space="preserve"><value>Renew now</value></data>
+  <data name="School.Plan.CancelAutoRenew" xml:space="preserve"><value>Cancel automatic renewal</value></data>
+  <data name="School.Plan.ResumeAutoRenew" xml:space="preserve"><value>Resume automatic renewal</value></data>
+  <data name="School.Plan.AutoRenewOnNote" xml:space="preserve"><value>Your full access continues until the expiry date. You can cancel automatic renewal at any time without losing remaining days.</value></data>
+  <data name="School.Plan.AutoRenewOffNote" xml:space="preserve"><value>Automatic renewal is cancelled. Your full access continues until the expiry date, then you automatically return to the free plan.</value></data>
+  <data name="School.Plan.CreditsUnit" xml:space="preserve"><value>credits</value></data>
+  <data name="School.Plan.Buy" xml:space="preserve"><value>Buy</value></data>
+  <data name="School.Plan.StorageHeading" xml:space="preserve"><value>Storage</value></data>
+  <data name="School.Plan.StorageMb" xml:space="preserve"><value>MB</value></data>
+  <data name="School.Plan.StorageExhausted" xml:space="preserve"><value>Storage is full. You won't be able to upload new files until you upgrade your plan or buy extra storage. No existing files will be deleted.</value></data>
+  <data name="School.Plan.StorageWarning" xml:space="preserve"><value>You're approaching your storage limit.</value></data>
+  <data name="School.Plan.BuyStorage" xml:space="preserve"><value>Buy extra storage</value></data>
+  <data name="School.Plan.StoragePackageLabel" xml:space="preserve"><value>+{0} GB storage</value></data>
+  <data name="School.Plan.PerMonthEach" xml:space="preserve"><value>${0}/mo each pack</value></data>
+  <data name="School.Plan.Decrease" xml:space="preserve"><value>Decrease</value></data>
+  <data name="School.Plan.Increase" xml:space="preserve"><value>Increase</value></data>
+  <data name="School.Plan.StepperMax" xml:space="preserve"><value>Maximum is {max} — enter {max} or fewer.</value></data>
+  <data name="School.Plan.ExtensionsHeading" xml:space="preserve"><value>Extension packages</value></data>
+  <data name="School.Plan.StudentsPackageLabel" xml:space="preserve"><value>+{0} students</value></data>
+  <data name="School.Plan.TeachersPackageLabel" xml:space="preserve"><value>+{0} teachers</value></data>
+  <data name="School.Plan.ActiveExtensions" xml:space="preserve"><value>Currently active extensions</value></data>
+  <data name="School.Plan.Invoice.Download" xml:space="preserve"><value>Download invoice</value></data>
+  <data name="School.Plan.Refund.Heading" xml:space="preserve"><value>Refund request</value></data>
+  <data name="School.Plan.Refund.StatusPending" xml:space="preserve"><value>Under review</value></data>
+  <data name="School.Plan.Refund.StatusApproved" xml:space="preserve"><value>Approved</value></data>
+  <data name="School.Plan.Refund.StatusDenied" xml:space="preserve"><value>Denied</value></data>
+  <data name="School.Plan.Refund.Requested" xml:space="preserve"><value>Requested on {0}</value></data>
+  <data name="School.Plan.Refund.Executed" xml:space="preserve"><value>refunded</value></data>
+  <data name="School.Plan.Refund.WindowNote" xml:space="preserve"><value>This invoice is within the allowed 7-day refund window. Our team will review your request.</value></data>
+  <data name="School.Plan.Refund.ReasonLabel" xml:space="preserve"><value>Reason for the refund request</value></data>
+  <data name="School.Plan.Refund.Submit" xml:space="preserve"><value>Submit request</value></data>
+  <data name="School.Plan.Refund.WindowExpired" xml:space="preserve"><value>The refund window for this invoice has expired.</value></data>
+  <data name="Student.Plan.Title" xml:space="preserve"><value>AI credits &amp; storage</value></data>
+  <data name="Student.Plan.Subtitle" xml:space="preserve"><value>Track your AI credits and storage, and buy more when you need it.</value></data>
+  <data name="School.Plan.TestControlsNote" xml:space="preserve"><value>This control only exists in the isolated verification environment, to test every payment branch - it never appears in a real production deployment.</value></data>
+  <data name="School.Plan.TestScenarioLabel" xml:space="preserve"><value>Simulated payment outcome (verification only)</value></data>
+  <data name="School.Plan.TestScenarioSucceed" xml:space="preserve"><value>Payment succeeds</value></data>
+  <data name="School.Plan.TestScenarioPending" xml:space="preserve"><value>Payment pending</value></data>
+  <data name="School.Plan.TestScenarioFail" xml:space="preserve"><value>Payment fails</value></data>
+  <data name="School.Plan.TestScenarioCancel" xml:space="preserve"><value>Payment cancelled</value></data>
   <data name="School.Invite.Title" xml:space="preserve"><value>Teacher link invitations</value></data>
   <data name="School.Invite.Subtitle" xml:space="preserve"><value>Invite an existing teacher account to join the school. The teacher accepts from their own account.</value></data>
   <data name="School.Invite.New" xml:space="preserve"><value>New invitation</value></data>

@@ -166,6 +166,7 @@
   <data name="Profile.AdminConsole" xml:space="preserve"><value>إدارة المنصة</value></data>
   <data name="Profile.TeacherInvitations" xml:space="preserve"><value>دعوات ربط الحساب</value></data>
   <data name="Profile.MyPlan" xml:space="preserve"><value>باقتي</value></data>
+  <data name="Profile.MyCredits" xml:space="preserve"><value>رصيدي الذكاء الاصطناعي والتخزين</value></data>
   <data name="Profile.Schools" xml:space="preserve"><value>مدارسي</value></data>
   <data name="Profile.AcademicYears" xml:space="preserve"><value>السنوات الدراسية</value></data>
   <data name="Profile.Subjects" xml:space="preserve"><value>المواد المعتمدة</value></data>

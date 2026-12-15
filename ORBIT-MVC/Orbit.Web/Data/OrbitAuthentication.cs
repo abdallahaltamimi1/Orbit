@@ -20,6 +20,8 @@ public static class OrbitAuthentication
     public const string Phase527TeacherAiDatabaseName = "ORBIT_Phase527_TeacherAi_20261205";
     // Phase 5.2.9 real-model (Ollama) verification: fictional accounts and the pilot book live only in this catalog.
     public const string Phase529RealAiDatabaseName = "ORBIT_Phase529_RealAi_20261205";
+    // Phase 4 commercial system (orders, payments, invoices, AI credits): isolated verification only, never ORBIT_Development.
+    public const string Phase4CommercialDatabaseName = "ORBIT_Phase4Commercial_20261214";
     // Set only after the dedicated local instance and its restricted identity are verified.
     private const string ApprovedAreaMigrationTestSqlInstance = @"(localdb)\ORBIT_AreaMigration_Test";
     private const string DedicatedFinalVerificationSqlInstance = @"(localdb)\ORBIT_FunctionalVerification_20261202";
@@ -28,6 +30,7 @@ public static class OrbitAuthentication
     private const string DedicatedPhase524SqlInstance = @"(localdb)\ORBIT_Phase524_SchoolAi_20261205";
     private const string DedicatedPhase527SqlInstance = @"(localdb)\ORBIT_Phase527_TeacherAi_20261205";
     private const string DedicatedPhase529SqlInstance = @"(localdb)\ORBIT_Phase529_RealAi_20261205";
+    private const string DedicatedPhase4CommercialSqlInstance = @"(localdb)\ORBIT_Phase4Commercial_20261214";
 
     public static void AddOrbitAuthentication(this WebApplicationBuilder builder)
     {
@@ -49,7 +52,8 @@ public static class OrbitAuthentication
                   string.Equals(testDatabase, Phase6IntegratedDatabaseName, StringComparison.Ordinal) ||
                   string.Equals(testDatabase, Phase524SchoolAiDatabaseName, StringComparison.Ordinal) ||
                   string.Equals(testDatabase, Phase527TeacherAiDatabaseName, StringComparison.Ordinal) ||
-                  string.Equals(testDatabase, Phase529RealAiDatabaseName, StringComparison.Ordinal)) ||
+                  string.Equals(testDatabase, Phase529RealAiDatabaseName, StringComparison.Ordinal) ||
+                  string.Equals(testDatabase, Phase4CommercialDatabaseName, StringComparison.Ordinal)) ||
                 string.IsNullOrWhiteSpace(testInstance) ||
                 !testInstance.StartsWith(@"(localdb)\", StringComparison.OrdinalIgnoreCase) ||
                 !(string.Equals(testDatabase, AreaMigrationTestDatabaseName, StringComparison.Ordinal) &&
@@ -65,7 +69,9 @@ public static class OrbitAuthentication
                   string.Equals(testDatabase, Phase527TeacherAiDatabaseName, StringComparison.Ordinal) &&
                   string.Equals(testInstance, DedicatedPhase527SqlInstance, StringComparison.OrdinalIgnoreCase) ||
                   string.Equals(testDatabase, Phase529RealAiDatabaseName, StringComparison.Ordinal) &&
-                  string.Equals(testInstance, DedicatedPhase529SqlInstance, StringComparison.OrdinalIgnoreCase)))
+                  string.Equals(testInstance, DedicatedPhase529SqlInstance, StringComparison.OrdinalIgnoreCase) ||
+                  string.Equals(testDatabase, Phase4CommercialDatabaseName, StringComparison.Ordinal) &&
+                  string.Equals(testInstance, DedicatedPhase4CommercialSqlInstance, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidOperationException("An explicitly approved local AreaMigrationTest SQL instance and exact test database are required.");
         }
         else if (database is not null && (!builder.Environment.IsDevelopment() ||

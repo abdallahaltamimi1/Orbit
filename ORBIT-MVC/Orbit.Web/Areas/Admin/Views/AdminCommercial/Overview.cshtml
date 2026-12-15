@@ -1,0 +1,18 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminCommercialController.OverviewVm
+@inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Orbit.Web.Resources.CommercialAdminResource> L
+@{
+    ViewData["Title"] = L["Overview.Title"].Value;
+}
+<div class="o-pagehead o-canvas-text"><div><h1>@L["Overview.Title"]</h1></div></div>
+@await Html.PartialAsync("_Nav")
+
+<section class="o-gridcards" aria-label="@L["Overview.Title"].Value">
+    <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@Model.PaidOrdersThisMonth</bdi></span><span class="o-kpi-l">@L["Overview.PaidOrders"]</span></div>
+    <div class="o-card tight o-limit">
+        <span class="o-kpi-v o-num"><bdi>@L["Common.Currency"] @((Model.RevenueCentsThisMonth / 100m).ToString("0.00"))</bdi></span>
+        <span class="o-kpi-l">@L["Overview.Revenue"]</span>
+    </div>
+    <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@Model.ActivePaidSubscriptions</bdi></span><span class="o-kpi-l">@L["Overview.ActiveSubs"]</span></div>
+    <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@Model.PendingRefunds</bdi></span><span class="o-kpi-l">@L["Overview.PendingRefunds"]</span></div>
+</section>
+<p class="o-sub o-canvas-text">@L["Overview.RevenueNote"]</p>

@@ -1,16 +1,27 @@
 @using Orbit.Web.Data
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<SchoolPagesResource> L
+@inject IStringLocalizer<SchoolPagesResource> T
 @model Orbit.Web.Controllers.SubscriptionsController.SubscriptionDetails
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     // The controller supplies the title as text; map its three known forms to localized titles.
+    // Note: IHtmlLocalizer's LocalizedHtmlString.Value is the RAW, unformatted template - argument
+    // substitution only happens in WriteTo (a direct @L[...] in markup). Any parameterized lookup read via
+    // .Value here must go through the plain IStringLocalizer (T) instead, whose .Value is already formatted.
     const string schoolTeacherPrefix = "باقتي ضمن ";
-    var title = Model.Title.StartsWith(schoolTeacherPrefix, StringComparison.Ordinal) ? L["School.Plan.TitleSchoolTeacher", Model.Title[schoolTeacherPrefix.Length..]].Value
+    var title = Model.Title.StartsWith(schoolTeacherPrefix, StringComparison.Ordinal) ? T["School.Plan.TitleSchoolTeacher", Model.Title[schoolTeacherPrefix.Length..]].Value
         : Model.Title == "باقة المدرسة" ? L["School.Plan.TitleSchool"].Value : Model.Title == "باقتي الشخصية كمعلم" ? L["School.Plan.TitleTeacher"].Value : Model.Title;
     ViewData["Title"] = title;
     ViewData["PageClass"] = "narrow";
+    // School Premium is a customer-facing rename of the internal "school-pro" plan (the internal id and
+    // SubscriptionCatalog.Name stay "School Pro" on purpose, to avoid a data migration) - every place a plan
+    // name reaches a customer must go through this, not plan.Name directly, or School managers see the old
+    // internal name on their own plan page while everyone else sees "School Premium".
+    string DisplayPlanName(string planId, string fallback) =>
+        planId == SubscriptionCatalog.SchoolProId ? T["School.Plan.NameSchoolPremium"].Value : fallback;
     var plan = Model.Entitlement.Plan;
     var limits = new List<(string Label, object Value)>();
     if (plan.Limits.Teachers is int teachers) limits.Add((L["School.Plan.LimitTeachers"].Value, teachers));
@@ -47,7 +58,7 @@
 }
 <div class="o-pagehead o-canvas-text">
     <div><h1>@title</h1>
-        <div class="o-row wrap o-top"><span class="o-sub">@L["School.Plan.Current"]</span><span class="o-badge brand"><bdi>@plan.Name</bdi></span>
+        <div class="o-row wrap o-top"><span class="o-sub">@L["School.Plan.Current"]</span><span class="o-badge brand"><bdi>@DisplayPlanName(plan.Id, plan.Name)</bdi></span>
             @if (Model.Entitlement.ProExpiresAt is DateTimeOffset expires) { <span class="o-sub">@L["School.Plan.ExpiresOn", expires.ToString("yyyy-MM-dd")]</span> }</div>
     </div>
     <a class="o-btn secondary" href="/pricing/pricing.html">@L["School.Plan.Compare"]</a>
@@ -74,6 +85,176 @@
         }
     </ul>
 </section>
+
+@if (Model.Commercial is { } commercial)
+{
+    var freeId = Model.Entitlement.OwnerKind == "Teacher" ? SubscriptionCatalog.TeacherFreeId : SubscriptionCatalog.SchoolFreeId;
+    var proId = Model.Entitlement.OwnerKind == "Teacher" ? SubscriptionCatalog.TeacherProId : SubscriptionCatalog.SchoolProId;
+    var proPlan = SubscriptionCatalog.Get(proId);
+    var proPlanDisplayName = DisplayPlanName(proId, proPlan.Name);
+    var isPro = plan.Id != freeId;
+    <section class="o-card" aria-labelledby="pl-u">
+        @if (!isPro)
+        {
+            var upgradeUrl = Model.Entitlement.OwnerKind == "Teacher"
+                ? $"/commercial/upgrade/teacher/{proId}/Monthly"
+                : $"/commercial/upgrade/school/{Model.Entitlement.OwnerId}/{proId}/Monthly";
+            <div class="o-card-h"><h2 id="pl-u">@L["School.Plan.UpgradeToPro", proPlanDisplayName]</h2></div>
+            <a class="o-btn primary" href="@upgradeUrl">@OrbitIcons.Svg("card", "sm") @L["School.Plan.UpgradeToPro", proPlanDisplayName]</a>
+        }
+        else
+        {
+            var renewUrl = Model.Entitlement.OwnerKind == "Teacher"
+                ? $"/commercial/upgrade/teacher/{proId}/Monthly"
+                : $"/commercial/upgrade/school/{Model.Entitlement.OwnerId}/{proId}/Monthly";
+            <div class="o-card-h"><h2 id="pl-u">@L["School.Plan.RenewalHeading"]</h2></div>
+            <div class="o-row wrap o-top">
+                <a class="o-btn secondary" href="@renewUrl">@OrbitIcons.Svg("refresh", "sm") @L["School.Plan.RenewNow"]</a>
+                <form method="post" action="/commercial/auto-renew">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ownerKind" value="@Model.Entitlement.OwnerKind" />
+                    <input type="hidden" name="ownerId" value="@Model.Entitlement.OwnerId" />
+                    <input type="hidden" name="autoRenew" value="@(!commercial.AutoRenewEnabled)" />
+                    <button type="submit" class="o-btn @(commercial.AutoRenewEnabled ? "ghost" : "soft")">
+                        @(commercial.AutoRenewEnabled ? L["School.Plan.CancelAutoRenew"] : L["School.Plan.ResumeAutoRenew"])
+                    </button>
+                </form>
+            </div>
+            <p class="o-sub">@(commercial.AutoRenewEnabled ? L["School.Plan.AutoRenewOnNote"] : L["School.Plan.AutoRenewOffNote"])</p>
+        }
+    </section>
+
+    <section class="o-stack" aria-labelledby="pl-c">
+        <h2 id="pl-c" class="o-canvas-text">@L["School.Plan.CreditsHeading"]</h2>
+        <div class="o-gridcards">
+            <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@commercial.CreditsIncludedRemaining</bdi> / <bdi>@commercial.CreditsIncludedPerPeriod</bdi></span><span class="o-kpi-l">@L["School.Plan.CreditsIncluded"]</span></div>
+            <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@commercial.CreditsPurchasedRemaining</bdi></span><span class="o-kpi-l">@L["School.Plan.CreditsPurchased"]</span></div>
+        </div>
+        @if (commercial.CreditPackages.Count > 0)
+        {
+            <div class="o-card tight">
+                <div class="o-card-h"><h3>@L["School.Plan.BuyCredits"]</h3></div>
+                <ul class="o-list">
+                    @foreach (var pkg in commercial.CreditPackages)
+                    {
+                        var buyUrl = Model.Entitlement.OwnerKind == "Teacher" ? $"/commercial/credits/teacher/{pkg.Id}"
+                            : $"/commercial/credits/school/{Model.Entitlement.OwnerId}/{pkg.Id}";
+                        <li><span class="o-ico">@OrbitIcons.Svg("sparkles", "sm")</span>
+                            <span class="o-grow"><bdi>@pkg.Credits</bdi> @L["School.Plan.CreditsUnit"]</span>
+                            <span class="o-num"><bdi>USD @((pkg.PriceCents / 100m).ToString("0.00"))</bdi></span>
+                            <a class="o-btn soft sm" href="@buyUrl">@L["School.Plan.Buy"]</a></li>
+                    }
+                </ul>
+            </div>
+        }
+    </section>
+
+    <section class="o-stack" aria-labelledby="pl-st">
+        <h2 id="pl-st" class="o-canvas-text">@L["School.Plan.StorageHeading"]</h2>
+        @{
+            var usedMb = commercial.Storage.UsedBytes / 1024.0 / 1024.0;
+            var limitMb = commercial.Storage.LimitBytes / 1024.0 / 1024.0;
+            var pct = (int)Math.Round(commercial.Storage.UsedFraction * 100);
+        }
+        <div class="o-card tight">
+            <div class="o-row wrap o-top"><span class="o-grow"><bdi>@usedMb.ToString("0.#")</bdi> @L["School.Plan.StorageMb"] / <bdi>@limitMb.ToString("0.#")</bdi> @L["School.Plan.StorageMb"]</span><span class="o-badge @(commercial.Storage.Exhausted ? "danger" : commercial.Storage.AtWarningThreshold ? "warning" : "success")">@pct%</span></div>
+            <div class="o-progress @(commercial.Storage.Exhausted ? "danger" : commercial.Storage.AtWarningThreshold ? "warning" : "")"><i style="width:@pct%"></i></div>
+            @if (commercial.Storage.Exhausted)
+            {
+                <p class="o-sub"><span class="o-ico">@OrbitIcons.Svg("alert", "sm")</span> @L["School.Plan.StorageExhausted"]</p>
+            }
+            else if (commercial.Storage.AtWarningThreshold)
+            {
+                <p class="o-sub"><span class="o-ico">@OrbitIcons.Svg("alert", "sm")</span> @L["School.Plan.StorageWarning"]</p>
+            }
+        </div>
+        @{
+            var storagePackages = commercial.AvailablePackages.Where(x => x.Kind == "Storage").ToList();
+        }
+        @if (storagePackages.Count > 0)
+        {
+            <div class="o-card tight">
+                <div class="o-card-h"><h3>@L["School.Plan.BuyStorage"]</h3></div>
+                @foreach (var def in storagePackages)
+                {
+                    var action = Model.Entitlement.OwnerKind == "Teacher" ? $"/commercial/extensions/teacher/{def.Id}" : $"/commercial/extensions/school/{Model.Entitlement.OwnerId}/{def.Id}";
+                    <form method="post" action="@action">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="interval" value="Monthly" />
+                        @await Html.PartialAsync("_OrbitStepper", new Orbit.Web.Models.OrbitStepperViewModel(
+                            T["School.Plan.StoragePackageLabel", def.Quantity].Value, T["School.Plan.PerMonthEach", (def.MonthlyPriceCents / 100m).ToString("0.00")].Value,
+                            "quantity", def.MaxPerOwner, def.MonthlyPriceCents, "USD",
+                            L["School.Plan.Decrease"].Value, L["School.Plan.Increase"].Value, L["School.Plan.StepperMax"].Value))
+                        <button type="submit" class="o-btn soft sm">@L["School.Plan.Buy"]</button>
+                    </form>
+                }
+            </div>
+        }
+    </section>
+
+    @if (Model.Entitlement.OwnerKind == "School" && commercial.AvailablePackages.Any(x => x.Kind is "Students" or "Teachers"))
+    {
+        <section class="o-stack" aria-labelledby="pl-e">
+            <h2 id="pl-e" class="o-canvas-text">@L["School.Plan.ExtensionsHeading"]</h2>
+            <div class="o-card tight">
+                @foreach (var def in commercial.AvailablePackages.Where(x => x.Kind is "Students" or "Teachers"))
+                {
+                    var action = $"/commercial/extensions/school/{Model.Entitlement.OwnerId}/{def.Id}";
+                    var label = def.Kind == "Students" ? T["School.Plan.StudentsPackageLabel", def.Quantity].Value : T["School.Plan.TeachersPackageLabel", def.Quantity].Value;
+                    <form method="post" action="@action">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="interval" value="Monthly" />
+                        @await Html.PartialAsync("_OrbitStepper", new Orbit.Web.Models.OrbitStepperViewModel(
+                            label, T["School.Plan.PerMonthEach", (def.MonthlyPriceCents / 100m).ToString("0.00")].Value,
+                            "quantity", def.MaxPerOwner, def.MonthlyPriceCents, "USD",
+                            L["School.Plan.Decrease"].Value, L["School.Plan.Increase"].Value, L["School.Plan.StepperMax"].Value))
+                        <button type="submit" class="o-btn soft sm">@L["School.Plan.Buy"]</button>
+                    </form>
+                }
+            </div>
+            @if (commercial.ActivePurchases.Count > 0)
+            {
+                <div class="o-card tight">
+                    <div class="o-card-h"><h3>@L["School.Plan.ActiveExtensions"]</h3></div>
+                    <ul class="o-list">
+                        @foreach (var (purchase, def) in commercial.ActivePurchases)
+                        {
+                            <li><span class="o-ico">@OrbitIcons.Svg("layers", "sm")</span>
+                                <span class="o-grow"><bdi>@(purchase.QuantityPurchased * def.Quantity)</bdi> @def.Kind</span>
+                                <span class="o-badge success">@L["School.Plan.Available"]</span></li>
+                        }
+                    </ul>
+                </div>
+            }
+        </section>
+    }
+
+    <section class="o-card" aria-labelledby="pl-b">
+        <div class="o-card-h"><h2 id="pl-b">@L["School.Plan.BillingHeading"]</h2></div>
+        @if (commercial.Invoices.Count == 0)
+        {
+            <p class="o-sub">@L["School.Plan.BillingEmpty"]</p>
+        }
+        else
+        {
+            <ul class="o-list o-billing-list">
+                @foreach (var invoice in commercial.Invoices)
+                {
+                    <li><span class="o-ico">@OrbitIcons.Svg("file", "sm")</span>
+                        <span class="o-grow"><bdi class="o-truncate">@invoice.InvoiceNumber</bdi> — @invoice.IssuedAt.ToString("yyyy-MM-dd")</span>
+                        <span class="o-num"><bdi>@invoice.Currency @((invoice.TotalCents / 100m).ToString("0.00"))</bdi></span>
+                        <a class="o-btn soft sm" href="/invoices/@invoice.Id">@L["School.Plan.ViewInvoice"]</a></li>
+                }
+            </ul>
+        }
+    </section>
+}
+@section Scripts {
+    @if (Model.Commercial is not null)
+    {
+        <script src="/shared/orbit-stepper.js"></script>
+    }
+}
 
 @if (Model.Schools.Count > 0)
 {

@@ -1,0 +1,53 @@
+@using Orbit.Web.Models
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SchoolPagesResource> L
+@model Orbit.Web.Controllers.CommercialCheckoutController.CheckoutPage
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Plan.OrderSummary"].Value;
+    ViewData["PageClass"] = "narrow";
+    string Money(int cents) => (cents / 100m).ToString("0.00");
+}
+<div class="o-pagehead o-canvas-text">
+    <div><h1>@L["School.Plan.OrderSummary"]</h1></div>
+</div>
+
+<section class="o-card" aria-labelledby="co-lines">
+    <div class="o-card-h"><h2 id="co-lines">@L["School.Plan.OrderSummary"]</h2></div>
+    <ul class="o-list">
+        @foreach (var line in Model.Lines)
+        {
+            <li>
+                <span class="o-ico">@OrbitIcons.Svg("card", "sm")</span>
+                <span class="o-grow">@line.Description @(line.Quantity > 1 ? $"× {line.Quantity}" : "")</span>
+                <span class="o-num"><bdi>@Model.Order.Currency @Money(line.LineTotalCents)</bdi></span>
+            </li>
+        }
+    </ul>
+    <div class="o-row o-top" style="justify-content:space-between;font-weight:600">
+        <span>@L["School.Plan.TotalDueToday"]</span>
+        <span class="o-num"><bdi>@Model.Order.Currency @Money(Model.Order.TotalCents)</bdi></span>
+    </div>
+</section>
+
+<div class="o-alert info"><span>@OrbitIcons.Svg("info", "sm")</span><span>@L["School.Plan.PaymentPlaceholder"]</span></div>
+
+@if (Model.ShowTestControls)
+{
+    <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Plan.TestControlsNote"]</span></div>
+}
+<form asp-action="Pay" asp-route-orderId="@Model.Order.Id" method="post" class="o-stack">
+    @if (Model.ShowTestControls)
+    {
+        <label class="o-field"><span class="o-label">@L["School.Plan.TestScenarioLabel"]</span>
+            <select name="testScenario" class="o-select">
+                <option value="">@L["School.Plan.TestScenarioSucceed"]</option>
+                <option value="pending">@L["School.Plan.TestScenarioPending"]</option>
+                <option value="fail">@L["School.Plan.TestScenarioFail"]</option>
+                <option value="cancel">@L["School.Plan.TestScenarioCancel"]</option>
+            </select>
+        </label>
+    }
+    <button type="submit" class="o-btn primary">@OrbitIcons.Svg("check", "sm") @L["School.Plan.Pay"]</button>
+</form>
