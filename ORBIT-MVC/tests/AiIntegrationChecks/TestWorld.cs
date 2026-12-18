@@ -19,9 +19,10 @@ internal sealed class TestWorld
 {
     // The ONLY database these checks may touch. The values are constants on purpose: they cannot be redirected to
     // ORBIT_Development (or any other database) through arguments or environment variables.
-    // Phase 5.2.4 uses its own dedicated instance so it can never collide with another agent's AI check database.
-    public const string SqlInstance = @"(localdb)\ORBIT_AiJopacc_Integration_20261215";
-    public const string DatabaseName = "ORBIT_AiJopacc_Integration_20261215";
+    // The AI Core integration branch (2026-12-18) uses its own dedicated instance and catalog, so it never collides with the older
+    // ORBIT_AiJopacc_Integration_20261215 catalog (its data file is still on disk) or with another agent's AI check database.
+    public const string SqlInstance = @"(localdb)\ORBIT_AiCoreIntegration_20261218";
+    public const string DatabaseName = "ORBIT_AiCoreIntegration_20261218";
     private static readonly string ConnectionString =
         $"Server={SqlInstance};Database={DatabaseName};Integrated Security=true;TrustServerCertificate=true";
 

@@ -26,6 +26,7 @@ internal static class AdminChecks
         await CurriculumIsolationAsync(w);
         await UploadRulesAndFailuresAsync(w);
         await WorkerRecoveryAsync(w);
+        await WorkerWithAiDisabledAsync(w);
         await MonitoringAndQuotasAsync(w);
     }
 
@@ -347,6 +348,87 @@ internal static class AdminChecks
         Verify.That(final.Single(j => j.Id == running) is { Status: "Failed", ErrorMessage: "Error.Ingestion.Interrupted" }, "a job that was Running during a crash is marked Failed (interrupted)");
         Verify.That(final.Single(j => j.Id == queuedWithoutFile) is { Status: "Failed", ErrorMessage: "Error.Ingestion.FileMissing" }, "a queued job whose file is gone is marked Failed");
         Verify.That(final.Single(j => j.Id == queuedWithFile).Status == "Succeeded", "a queued job with its file is picked up and completed by the worker");
+    }
+
+    // ---- 5b. the worker with AI switched off: maintenance only, no model call, no job lost ---------------------------------
+
+    /// <summary>A model that fails the check if it is ever called: it counts every chat, stream or embedding call.</summary>
+    private sealed class CountingModel : IChatModelProvider, IEmbeddingProvider
+    {
+        public int Calls;
+        public string Name => "counting";
+        public bool IsLocal => true;
+        public string DefaultModel => "counting-embed";
+        public Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken cancellationToken = default) { Calls++; throw new InvalidOperationException("the chat model must not be called while AI is off"); }
+        public IAsyncEnumerable<string> StreamAsync(ChatRequest request, CancellationToken cancellationToken = default) { Calls++; throw new InvalidOperationException("the chat model must not be called while AI is off"); }
+        public Task<ProviderHealth> CheckHealthAsync(CancellationToken cancellationToken = default) => Task.FromResult(new ProviderHealth(true, "0", [], null));
+        public Task<EmbeddingResult> EmbedAsync(IReadOnlyList<string> inputs, string? model = null, CancellationToken cancellationToken = default) { Calls++; throw new InvalidOperationException("the embedding model must not be called while AI is off"); }
+    }
+
+    private static async Task WorkerWithAiDisabledAsync(TestWorld w)
+    {
+        Verify.Section("Admin AI: with AI switched off the worker only repairs the job table - no model call, no job lost");
+        await w.ResetAiTablesAsync();
+        var node = await CreateSubjectNodeAsync(w);
+        var sourceId = (await Run<AiSourceAdminService, AiAdminResult>(w, s => s.CreateAsync(w.PlatformAdmin,
+            new SourceInput("Gate book", "Curriculum", node, "ar", null, null), Upload("gate.txt", FirstText), default))).Value!;
+        var queuedWithFile = (await JobsAsync(w)).Single().Id;   // created by the upload above: file stored, status Queued
+        var running = Guid.NewGuid();
+        var queuedWithoutFile = Guid.NewGuid();
+        await using (var scope = w.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
+            foreach (var (id, status) in new[] { (running, "Running"), (queuedWithoutFile, "Queued") })
+                db.Add(new AiIngestionJob { Id = id, SourceId = sourceId, FileName = "x.txt", FileSizeBytes = 1, Status = status, RequestedByUserId = w.PlatformAdmin, CreatedAt = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync();
+        }
+
+        // 1) A worker started while AI is OFF, with a model that records every call.
+        var model = new CountingModel();
+        using (var closed = TestWorld.BuildServices(aiEnabled: false, customize: services =>
+        {
+            services.AddSingleton<IChatModelProvider>(model);
+            services.AddSingleton<IEmbeddingProvider>(model);
+        }))
+        {
+            Verify.That(!closed.GetRequiredService<AiFeatureGate>().IsEnabled, "the second container really has AI switched off");
+            var worker = ActivatorUtilities.CreateInstance<AiIngestionWorker>(closed);
+            await worker.StartAsync(default);
+            for (var wait = 0; wait < 50; wait++)
+            {
+                var jobs = await JobsAsync(w);
+                if (jobs.Single(j => j.Id == running).Status != "Running" && jobs.Single(j => j.Id == queuedWithoutFile).Status != "Queued") break;
+                await Task.Delay(100);
+            }
+            await Task.Delay(500);   // give a wrongly started job every chance to begin
+            await worker.StopAsync(default);
+
+            var final = await JobsAsync(w);
+            Verify.That(model.Calls == 0, "AI off: no chat or embedding model call was made");
+            Verify.That(final.Single(j => j.Id == queuedWithFile).Status == "Queued", "AI off: a waiting job stays Queued (not started, not failed, not lost)");
+            Verify.That(await UploadExistsAsync(w, queuedWithFile), "AI off: the waiting job keeps its uploaded file");
+            Verify.That(final.Single(j => j.Id == running) is { Status: "Failed", ErrorMessage: "Error.Ingestion.Interrupted" }, "AI off: maintenance still repairs a job that was Running during a crash");
+            Verify.That(final.Single(j => j.Id == queuedWithoutFile) is { Status: "Failed", ErrorMessage: "Error.Ingestion.FileMissing" }, "AI off: maintenance still fails a queued job whose file is gone");
+
+            // 2) Even a direct call to the runner (defence in depth) starts nothing while AI is off.
+            await using (var scope = closed.CreateAsyncScope())
+                await scope.ServiceProvider.GetRequiredService<AiIngestionRunner>().RunAsync(queuedWithFile, default);
+            Verify.That(model.Calls == 0 && (await JobsAsync(w)).Single(j => j.Id == queuedWithFile).Status == "Queued",
+                "AI off: the runner itself refuses to start a job (still Queued, still no model call)");
+        }
+
+        // 3) AI switched back ON (a worker with the normal container): the same job is picked up and completed.
+        var open = ActivatorUtilities.CreateInstance<AiIngestionWorker>(w.Services);
+        await open.StartAsync(default);
+        for (var wait = 0; wait < 100 && (await JobsAsync(w)).Single(j => j.Id == queuedWithFile).Status is "Queued" or "Running"; wait++) await Task.Delay(200);
+        await open.StopAsync(default);
+        Verify.That((await JobsAsync(w)).Single(j => j.Id == queuedWithFile).Status == "Succeeded", "AI back on: the job that waited while AI was off is processed and completes");
+    }
+
+    private static async Task<bool> UploadExistsAsync(TestWorld w, Guid jobId)
+    {
+        await using var scope = w.Services.CreateAsyncScope();
+        return scope.ServiceProvider.GetRequiredService<AiUploadStorage>().Exists(jobId);
     }
 
     // ---- 6. health, usage, quotas -------------------------------------------------------------------------------------
