@@ -3,10 +3,11 @@
 ## Workspace and ownership
 
 - Authoritative repository: `C:\Projects\ORBIT`; application: `C:\Projects\ORBIT\ORBIT-MVC`.
-- Shared integration branch: `orbit-mvp-integration`, created from approved baseline `b7d09a71558984b135f3e7b51dd5d245fade8257`.
-- Codex and Claude may work across UI, backend, database, AI, security, and tests. There are no permanent tool-specific branches.
-- Before each task, confirm branch, commit, clean Git status, task scope, and that no other agent is editing the same worktree. Sequential work starts from the latest approved integration commit. Parallel work uses separate temporary task branches and worktrees from that commit.
-- Verify each task with focused checks and request approval before integrating it. Do not push, deploy, or merge without explicit approval.
+- Shared integration branch: `orbit-mvp-integration` in the authoritative workspace.
+- `C:\Projects\ORBIT` is the single authoritative development workspace. Codex and Claude work there across UI, backend, database, AI, security, and tests. Do not create another worktree, clone, or project copy without the owner's explicit approval.
+- Before each task, confirm branch, commit, Git status, task scope, and concurrent activity. Coordinate agents by assigning file ownership and sequencing edits to shared files; preserve another agent's pending changes.
+- Use explicitly named isolated databases for verification when needed. Keep production AI and real payments disabled until separately approved. Do not delete existing worktrees until their contents have been reviewed, integrated where approved, and verified.
+- Verify each task with focused checks. Do not commit, push, deploy, or merge without explicit approval.
 
 ## Product direction
 
@@ -15,7 +16,8 @@
 - Educational meetings with external links and school announcements are required. Book Exchange permits new donations/exchanges only; preserve historical sale listings and require owner consent for conversion. Protect minors' contact information.
 - Hide official exams, grades, grade-based reports, and attendance from MVP navigation while preserving their implementation and data. Keep Teacher Free/Pro and School Free/Pro plans, limits, and enforcement.
 - Browser print-to-PDF is an interim MVP output. Assess Word and PowerPoint generation separately; they remain approved product requirements.
-- Defer native video, AI video, model training, agents, advanced adaptive learning, smart timetable generation, automated curriculum extraction, advanced delegated RBAC, broad resource-library expansion, advanced analytics/support, online payments, new simulation editors, and new official grading or attendance work.
+- Defer native video, AI video, model training, agents, advanced adaptive learning, smart timetable generation, automated curriculum extraction, advanced delegated RBAC, broad resource-library expansion, advanced analytics/support, new simulation editors, and new official grading or attendance work.
+- Online payments (JoPACC) are an approved direction, not deferred: see `docs/JOPACC-PAYMENT-INTEGRATION-PLAN-2026-12-15.md`. A Sandbox-only `IPaymentProvider` implementation exists, selected only via `Orbit:Commercial:PaymentProvider=JopaccSandbox` and refused outright in Production; the default remains the simulated provider. JoPACC's real authentication, refund, webhook and settlement-status contract are still unconfirmed, so production payments stay disabled until JoPACC's own documentation/credentials are available and a separate go-live approval is given.
 
 ## Data and verification safety
 
@@ -79,6 +81,19 @@ After completing each phase or step, provide an explanation written for a beginn
 ## Design system rules (permanent, Codex and Claude)
 
 The visual identity is **Aqua & Teal**, approved by the owner. It lives in one file and the rest of the platform follows it.
+
+**`docs/DESIGN-SYSTEM.md` holds the full, mandatory UI/UX standards** (approved 2026-12-15): core UX
+principles (simplicity first, selection first/typing last, enter data once, auto-populate known information,
+minimize clicks/typing/navigation, context-aware defaults, show only what's relevant, progressive disclosure),
+rules for forms and data entry (never discard entered data on a validation failure), navigation and data
+display (preserve filters/sort/page on navigation, newest-first, paginate large lists, never show a raw
+internal ID to a user, real empty/loading/error states), an explicit WCAG 2.2 AA accessibility target, rules
+for AI-assisted UX (confirmation before any consequential AI action, AI never required to complete a standard
+task), and the seven-question design review to run before implementing or modifying any interface. These apply
+across every role and module — Student, Teacher, School, Admin, AI, Payments, Subscriptions, and all future
+ones. Read it alongside this section and `docs/ORBIT-UI.md`; it does not replace or loosen anything below, and
+does not require redesigning any existing page on its own (see that file's "Implementation and rollout"
+section and `docs/DESIGN-SYSTEM-AUDIT-2026-12-15.md` for the tracked backlog of existing gaps).
 
 - **Single source of truth:** `ORBIT-MVC/Orbit.Web/wwwroot/shared/orbit-tokens.css`. Palette: Primary `#4FA3A5`, Accent `#85CED1`, Light background `#DCE8EB`, Deep navy `#121A24`, Light surface `#FFFFFF`. Light mode: white sidebar, soft blue-gray page, white cards, deep navy text. Dark mode keeps "Deep Space" (near-black space with stars, dark surfaces, aqua accents).
 - **Tokens only:** in CSS, Razor views and scripts use the semantic `--ds-*` variables (`--ds-surface`, `--ds-ink`, `--ds-primary`, `--ds-success` ...). Never write a hex or `rgb()` colour in a page or component. If a needed colour has no token, add a semantic token in `orbit-tokens.css` first. `--orbit-*` and `--identity-*` are legacy aliases of the tokens; do not add new ones.
