@@ -24,8 +24,20 @@ public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentP
     public Task<bool> HasUnavailableExtensionAsync(IReadOnlyList<CommercialOrderLine> lines, CancellationToken ct) =>
         CommercialExtensionPolicy.HasUnavailableExtensionAsync(db, lines, ct);
 
+    /// <summary>Shown (and thrown) when no real payment provider is configured outside development.</summary>
+    public const string OnlinePaymentUnavailableMessage = "Online payment is not available.";
+
+    /// <summary>True when a payment can actually be taken. False only for <see cref="UnavailablePaymentProvider"/>,
+    /// which is what production gets until a real gateway is configured (see PaymentProviderSelection).</summary>
+    public bool IsOnlinePaymentAvailable => provider is not UnavailablePaymentProvider;
+
     public async Task<CommercialPayment> PayAsync(Guid orderId, string? testScenario, DateTimeOffset now, CancellationToken ct)
     {
+        // Fail closed first, before any transaction, lock or row: with no real provider configured, nothing is
+        // charged, recorded, activated or invoiced.
+        if (!IsOnlinePaymentAvailable)
+            throw new InvalidOperationException(OnlinePaymentUnavailableMessage);
+
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
 
         await db.Database.SqlQuery<int>(
@@ -109,6 +121,10 @@ public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentP
              !OrbitAuthentication.IsIsolatedJopaccSandbox(
                  db.Database.GetDbConnection().Database, db.Database.GetDbConnection().DataSource)))
             throw new InvalidOperationException("JoPACC Sandbox confirmation is restricted to its isolated verification catalog.");
+        // A simulated payment may only ever be confirmed where the simulated provider itself is running, so a
+        // simulated record copied into another environment can never activate a paid plan there.
+        if (payment.Provider == PaymentProviderSelection.Simulated && provider is not SimulatedPaymentProvider)
+            throw new InvalidOperationException("A simulated payment cannot be confirmed in this environment.");
         if (payment.Status != "Pending")
         {
             await tx.CommitAsync(ct);

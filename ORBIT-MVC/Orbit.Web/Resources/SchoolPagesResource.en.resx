@@ -549,6 +549,7 @@
   <data name="School.Plan.PaymentPlaceholder" xml:space="preserve"><value>Payments aren't connected yet in this build. No card details are collected or stored, and nothing real will be charged.</value></data>
   <data name="School.Plan.JodPreview" xml:space="preserve"><value>You will be charged via JoPACC:</value></data>
   <data name="School.Plan.JodRateUnavailable" xml:space="preserve"><value>JOD settlement is unavailable because no approved USD-to-JOD exchange rate is configured. You can return after an administrator sets the rate.</value></data>
+  <data name="School.Plan.OnlinePaymentUnavailable" xml:space="preserve"><value>Online payment is not available yet because no approved payment provider is configured. Nothing was charged and no plan was activated. Please contact ORBIT support.</value></data>
   <data name="School.Plan.PriceUnavailable" xml:space="preserve"><value>This plan price is currently unavailable, so checkout cannot be started.</value></data>
   <data name="School.Plan.Pay" xml:space="preserve"><value>Pay</value></data>
   <data name="School.Plan.PaymentSucceeded" xml:space="preserve"><value>Payment received and the plan is now active.</value></data>

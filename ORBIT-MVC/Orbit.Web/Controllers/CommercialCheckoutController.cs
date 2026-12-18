@@ -194,7 +194,13 @@ public sealed class CommercialCheckoutController(
         JodPreview? jodPreview = null;
         var paymentReady = true;
         string? paymentUnavailableMessage = null;
-        if (provider.ProviderName == "JopaccSandbox")
+        if (!checkout.IsOnlinePaymentAvailable)
+        {
+            // No real payment provider configured (production default): show the order, but never a usable Pay button.
+            paymentReady = false;
+            paymentUnavailableMessage = text["School.Plan.OnlinePaymentUnavailable"].Value;
+        }
+        else if (provider.ProviderName == "JopaccSandbox")
         {
             var rate = await currencyRates.GetRateAsync(order.Currency, "JOD", ct);
             paymentReady = CommercialAdminConfigService.IsValidCurrencyRate(rate);
@@ -210,6 +216,14 @@ public sealed class CommercialCheckoutController(
     {
         var order = await db.Set<CommercialOrder>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == orderId, ct);
         if (order is null || !await OwnsAsync(order.OwnerKind, order.OwnerId, ct)) return Forbid();
+        if (!checkout.IsOnlinePaymentAvailable)
+        {
+            // Server-side boundary for a direct POST: refuse before PayAsync, so nothing is charged or activated.
+            var lines = await orderSvc.LinesAsync(orderId, ct);
+            Response.StatusCode = StatusCodes.Status409Conflict;
+            return View("Checkout", new CheckoutPage(order, lines, false, null, false,
+                text["School.Plan.OnlinePaymentUnavailable"].Value));
+        }
         if (provider.ProviderName == "JopaccSandbox" &&
             !CommercialAdminConfigService.IsValidCurrencyRate(await currencyRates.GetRateAsync(order.Currency, "JOD", ct)))
         {

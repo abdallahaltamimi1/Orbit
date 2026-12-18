@@ -22,15 +22,16 @@ public static class CommercialServiceRegistration
 
         // The one place a real gateway replaces the simulated one: configuration selects which IPaymentProvider
         // implementation is registered. Nothing else in the commercial system references either concrete type
-        // directly - every caller only ever sees IPaymentProvider. Unset or any unrecognised value keeps the
-        // existing Simulated default, so no deployment is affected unless it explicitly opts in.
-        var providerName = configuration["Orbit:Commercial:PaymentProvider"];
-        if (providerName == "JopaccSandbox")
+        // directly - every caller only ever sees IPaymentProvider. PaymentProviderSelection fails closed: the
+        // simulated provider (which approves every payment) is only allowed in Development and the isolated
+        // AreaMigrationTest environment; anywhere else an unset value switches online checkout off.
+        var providerName = PaymentProviderSelection.Resolve(configuration["Orbit:Commercial:PaymentProvider"], environment);
+        if (providerName == PaymentProviderSelection.JopaccSandbox)
         {
             // Defense in depth: even if this were ever misconfigured in Production, registration itself refuses
             // to proceed - the same "refuse, don't silently fall back" rule the database guards in
-            // OrbitAuthentication already use. Production payments stay on Simulated (i.e. disabled) until a
-            // real, documented go-live decision replaces this whole guard.
+            // OrbitAuthentication already use. Production online payments stay disabled (UnavailablePaymentProvider)
+            // until a real, documented go-live decision replaces this whole guard.
             if (!environment.IsEnvironment("AreaMigrationTest") ||
                 !Data.OrbitAuthentication.IsIsolatedJopaccSandbox(
                     configuration["Orbit:AreaMigrationTest:Database"], configuration["Orbit:AreaMigrationTest:SqlInstance"]))
@@ -49,9 +50,14 @@ public static class CommercialServiceRegistration
             services.AddScoped<JopaccPendingPaymentReconciler>();
             services.AddHostedService<JopaccReconciliationBackgroundService>();
         }
-        else
+        else if (providerName == PaymentProviderSelection.Simulated)
         {
             services.AddScoped<IPaymentProvider, SimulatedPaymentProvider>();
+        }
+        else
+        {
+            // No real provider configured outside development: checkout is refused before any payment starts.
+            services.AddScoped<IPaymentProvider, UnavailablePaymentProvider>();
         }
 
         services.AddScoped<CommercialCheckoutService>();
