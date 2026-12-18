@@ -43,7 +43,22 @@ public sealed class TeacherStudioSectionInput
     public string Heading { get; set; } = "";
     public string Body { get; set; } = "";
 }
-public sealed record TeacherStudioSource(string SourceId, int Version, string Title, int PageStart, int PageEnd);
+/// <summary>
+/// One cited passage of a draft. <paramref name="Marker"/> is its stable citation identifier ("S1", "S2", ...) as written in the
+/// draft's text; it always equals the entry's position in the draft's list (see <see cref="LessonCitations"/>). Drafts saved before it
+/// existed have null here and are read by position, which is what the page already showed.
+/// </summary>
+public sealed record TeacherStudioSource(string SourceId, int Version, string Title, int PageStart, int PageEnd, string? Marker = null)
+{
+    /// <summary>
+    /// The verified curriculum facts of the draft that cite this passage, each with the passage text that supports it (Prepare Lesson's
+    /// evidence list). Internal provenance only: it is never shown in an exported document. Null for drafts made before evidence existed.
+    /// </summary>
+    public IReadOnlyList<TeacherStudioEvidence>? Evidence { get; init; }
+}
+
+/// <summary>One verified curriculum fact a preparation relies on, and the passage window that supports it.</summary>
+public sealed record TeacherStudioEvidence(string Fact, string Passage);
 public sealed record TeacherStudioPage(TeacherAiDraft Draft, IReadOnlyList<TeacherStudioSection> Sections,
     IReadOnlyList<TeacherStudioSource> Sources, bool SourcesReadable, string? Status);
 /// <summary>

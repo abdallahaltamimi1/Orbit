@@ -174,12 +174,29 @@ public sealed partial class ScriptedChatProvider : IChatModelProvider
             return Reply("Think about how mass and acceleration relate to force. [S1]");
         if (system.Contains("TASK: Draft source-grounded teacher material", StringComparison.Ordinal))
         {
+            // Source facts are cited sentence by sentence (each is checked against its source); the teaching sentence carries no marker,
+            // so the fixture never cites a source for something the source does not say.
+            // Real sentences only: contents-page fragments (dot leaders) are not facts a source can support.
+            var allSentences = System.Text.RegularExpressions.Regex.Split(body, @"(?<=[.!?؟])\s+")
+                .Select(part => System.Text.RegularExpressions.Regex.Replace(part, @"\s+", " ").Trim()).Where(part => part.Length > 0).ToList();
+            var realSentences = allSentences.Where(s => !s.Contains("....") && s.Split(' ').Count(w => w.Any(char.IsLetter)) >= 4).ToList();
+            var citedFacts = string.Join(" ", (realSentences.Count > 0 ? realSentences : allSentences).Select(part => part + " [S1]"));
             if (question.Contains("SECTION_ONLY", StringComparison.Ordinal))
-                return Reply("Revised classroom explanation grounded in " + body + " [S1]");
+                return Reply(citedFacts + " Revised classroom explanation for this section.");
             var keys = question.Contains("PREPARE lesson:", StringComparison.Ordinal)
                 ? TeacherStudioParser.PrepareAiKeys : TeacherStudioParser.CreateKeys;
+            // A preparation requested in Arabic is answered in Arabic (the Phase 2C language guard refuses an English answer, without charge).
+            // One real source sentence stays cited in the first section (it is what the source verifier checks); the Arabic teaching text around
+            // it carries no marker, so the fixture never cites a source for something the source does not say.
+            if (question.Contains("PREPARE lesson:", StringComparison.Ordinal) && system.Contains("Modern Standard Arabic", StringComparison.Ordinal))
+            {
+                const string arabicLine = "يوجه المعلم الطلبة إلى تطبيق نشاط الدرس على المثال المذكور في المصدر ضمن مجموعات ثنائية صغيرة.";
+                var fact = (realSentences.Count > 0 ? realSentences : allSentences).FirstOrDefault() ?? "";
+                return Reply(string.Join("\n", keys.Select((key, index) =>
+                    $"{index + 1}) {key}\n{arabicLine} {arabicLine} {arabicLine}{(index == 0 ? " " + fact + " [S1]" : "")}")));
+            }
             return Reply(string.Join("\n", keys.Select((key, index) =>
-                $"{index + 1}) {key}\n{body} Teacher-guided practice for this section. [S1]")));
+                $"{index + 1}) {key}\n{citedFacts}\nTeacher-guided practice for this section.")));
         }
         var sample = body.Length > 240 ? body[..240] : body;
         var reply = string.Join(" ", System.Text.RegularExpressions.Regex.Split(sample, @"(?<=[.!?؟])\s+")

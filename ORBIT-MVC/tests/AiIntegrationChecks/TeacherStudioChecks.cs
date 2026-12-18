@@ -39,7 +39,7 @@ internal static class TeacherStudioChecks
         var closed = await Studio(world.Services, s => s.GenerateAsync(world.Teacher, input, default));
         Verify.That(closed.Status == "QuotaClosed", "production quota blocks teacher generation");
         var created = await Studio(enabled, s => s.GenerateAsync(world.Teacher, input, default));
-        Verify.That(created.Status == "Ok" && created.Id.HasValue, "school teacher generates a cited, structured lesson");
+        Verify.That(created.Status == "Ok" && created.Id.HasValue, $"school teacher generates a cited, structured lesson (status {created.Status})");
         if (created.Id is not { } id) return;
         var page = await Studio(enabled, s => s.GetAsync(world.Teacher, id, default));
         Verify.That(page is { SourcesReadable: true } && page.Sections.Count == 7 && page.Sources.Any(x => x.SourceId == sourceId),
@@ -57,7 +57,8 @@ internal static class TeacherStudioChecks
         var arabicPage = standalonePreparation.Id is { } arabicId
             ? await Studio(enabled, s => s.GetAsync(world.IndependentTeacherPrincipal, arabicId, default)) : null;
         Verify.That(standalonePreparation.Status == "Ok" && arabicPage?.Sections.Count == TeacherStudioParser.PrepareKeys.Length &&
-            arabicPage.Draft.Strategy == "cooperative", "independent teacher prepares a standalone Arabic lesson with a manual strategy");
+            arabicPage.Draft.Strategy == "cooperative",
+            $"independent teacher prepares a standalone Arabic lesson with a manual strategy (status {standalonePreparation.Status}, sections {arabicPage?.Sections.Count})");
         if (arabicPage is not null)
         {
             var arabicWord = enabled.GetRequiredService<TeacherStudioExport>().Word(arabicPage);

@@ -67,7 +67,9 @@ public class RetrievalAndRagTests
 
     [Fact] public async Task Students_cannot_use_teacher_lesson_plans()
     {
-        var (_, r, _) = await T.SeedAsync(); var chat = new FakeChat();
+        // A real cited sentence: a one-word "نص [S1]" no longer counts as a verified source statement (Educational AI Phase 1).
+        var (_, r, _) = await T.SeedAsync();
+        var chat = new FakeChat { Reply = _ => "الأرقام المعنوية هي الأرقام التي تنتج من عملية القياس وتشمل رقما مقدرا واحدا [S1]." };
         var ans = await Rag(r, chat).AskAsync(Ask("الأرقام المعنوية", T.Student, EducationalTask.TeacherLessonPlan));
         Assert.Equal(AnswerStatus.Rejected, ans.Status); Assert.Empty(chat.Requests);
         var ok = await Rag(r, chat).AskAsync(Ask("الأرقام المعنوية", T.Teacher, EducationalTask.TeacherLessonPlan));

@@ -1,0 +1,306 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using Orbit.Ai.Abstractions;
+using Orbit.Ai.Knowledge;
+using Orbit.Ai.Rag;
+using Orbit.Ai.Retrieval;
+
+namespace Orbit.Ai.Tests;
+
+/// <summary>
+/// Educational AI Phase 1 (Arabic grounding fix): claim-level verification of teacher documents. Positive and negative cases: Arabic
+/// paraphrases, wrong scientific claims, invented numbers, wrong equations and units, wrong citations, short-statement bypasses,
+/// classroom instructions, semantic-only matches, and the evidence format that must not hide unsupported field claims.
+/// </summary>
+public class LessonClaimSupportTests
+{
+    private const string EnglishSource =
+        "Newton's second law: force equals mass times acceleration, F = m a. Force is measured in newtons (N). " +
+        "Example: a 2 kg trolley pulled with a force of 6 N accelerates at 3 m/s2.";
+    // Real sentences of the Grade 9 Physics textbook (significant figures, pages 22-23).
+    private const string ArabicRule =
+        "تعد جميع الأرقام غير الصفرية التي تظهر في القياس أرقاما معنوية، أما الصفر فربما يكون معنويا أو غير معنوي. " +
+        "يعتمد عدد الأرقام المعنوية في القياس على مقدار أصغر تدريج يظهر على أداة القياس.";
+    private const string ArabicExample =
+        "ومن الملاحظ أن نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة وهو (2 cm)، ورقما تقديريا مشكوكا فيه وهو (0.3).";
+
+    private static RetrievedChunk Chunk(string id, string text, string language) =>
+        new(new Chunk { Id = id, SourceId = "book", Text = text, PageStart = 22, PageEnd = 23, Version = 1 },
+            new KnowledgeSource { Id = "book", Title = "Physics 9", Language = language }, 1, 1, 0);
+
+    private static readonly IReadOnlyList<RetrievedChunk> English = [Chunk("e1", EnglishSource, "en")];
+    private static readonly IReadOnlyList<RetrievedChunk> Arabic = [Chunk("a1", ArabicRule, "ar"), Chunk("a2", ArabicExample, "ar")];
+
+    private static LessonVerifier Verifier(IEmbeddingProvider? embeddings = null,
+        Func<IReadOnlyList<string>, IReadOnlyList<string>?>? translate = null) =>
+        new(new SourceSupport(embeddings, embeddings is null ? null : "test"),
+            (lines, _, _) => Task.FromResult(translate?.Invoke(lines)));
+
+    private static Task<LessonVerdict> Check(string text, IReadOnlyList<RetrievedChunk> chunks, int minEvidence = 2, LessonVerifier? verifier = null) =>
+        (verifier ?? Verifier()).VerifyAsync(text, "lesson", chunks, minEvidence, default);
+
+    private const string GoodArabicEvidence = "Evidence:\n" +
+        "- [S1] تعد جميع الأرقام غير الصفرية التي تظهر في القياس أرقاما معنوية\n" +
+        "- [S2] نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه";
+
+    // ---- Evidence format ---------------------------------------------------------------------------------------------
+
+    [Fact] public async Task A_correct_arabic_plan_with_copied_evidence_is_accepted_and_keeps_markers_out_of_the_fields()
+    {
+        var plan = "Outcomes: - يحدد الطالب عدد الأرقام المعنوية في قياس معطى.\n" +
+                   "EngagementTeacher: - يعرض المعلم مسطرة ويسأل: ما أصغر تدريج عليها؟ [S1]\n" +
+                   "EngagementLearner: - يعمل الطلبة في مجموعات لقياس طول الطاولة.\n" + GoodArabicEvidence;
+        var verdict = await Check(plan, Arabic);
+        Assert.True(verdict.Supported, verdict.Reason);
+        Assert.Equal(2, verdict.Evidence.Count);
+        Assert.DoesNotContain("[S", verdict.Text[..verdict.Text.IndexOf("Evidence:", StringComparison.Ordinal)]);
+        Assert.Equal(2, verdict.Evidence[1].Source);
+    }
+
+    [Fact] public async Task A_correct_arabic_paraphrase_is_supported_by_its_cited_passage()
+    {
+        var plan = "Outcomes: - يحدد الطالب عدد الأرقام المعنوية.\n" +
+                   "ExplanationTeacher: - يوضح المعلم أن عدد الأرقام المعنوية في القياس يعتمد على أصغر تدريج يظهر على أداة القياس.\n" +
+                   "Evidence:\n- [S1] يعتمد عدد الأرقام المعنوية في القياس على أصغر تدريج يظهر على أداة القياس\n" +
+                   "- [S1] جميع الأرقام غير الصفرية الظاهرة في القياس أرقام معنوية والصفر قد يكون معنويا أو غير معنوي";
+        Assert.True((await Check(plan, Arabic)).Supported);
+    }
+
+    [Fact] public async Task An_incorrect_scientific_claim_in_a_field_is_refused_even_with_good_evidence()
+    {
+        var plan = "ExplanationTeacher: - الأصفار في القياس هي دائما أرقام معنوية.\n" + GoodArabicEvidence;
+        var verdict = await Check(plan, Arabic);
+        Assert.False(verdict.Supported);
+        Assert.Equal("unsupported scientific statement in a field", verdict.Reason);
+    }
+
+    [Fact] public async Task An_incorrect_evidence_fact_is_refused()
+    {
+        var plan = "Outcomes: - يحدد الطالب عدد الأرقام المعنوية.\nEvidence:\n" +
+                   "- [S1] جميع الأصفار في القياس أرقام معنوية دائما\n- [S2] نتيجة القياس تضمنت رقما مؤكدا ورقما تقديريا مشكوكا فيه";
+        Assert.False((await Check(plan, Arabic)).Supported);
+    }
+
+    [Fact] public async Task Invented_numbers_and_quantities_are_refused_but_lesson_timings_are_not()
+    {
+        Assert.False((await Check("ClosingTeacher: - Ask students to record 12.3456 in their notebooks.\n" + EnglishEvidence, English)).Supported);
+        Assert.False((await Check("ElaborationTeacher: - A 5 kg trolley is pulled with 6 N.\n" + EnglishEvidence, English)).Supported);
+        Assert.True((await Check("EngagementTeacher: - Spend 20 minutes on a pair discussion of 3 questions.\n" + EnglishEvidence, English)).Supported);
+        Assert.True((await Check("ElaborationTeacher: - Repeat the textbook example: a 2 kg trolley pulled with 6 N.\n" + EnglishEvidence, English)).Supported);
+    }
+
+    private const string EnglishEvidence = "Evidence:\n- [S1] Force is measured in newtons (N).\n- [S1] Force equals mass times acceleration, F = m a.";
+
+    [Fact] public async Task Incorrect_equations_and_units_are_refused()
+    {
+        Assert.False((await Check("ExplanationTeacher: - Write F = m v on the board.\n" + EnglishEvidence, English)).Supported);
+        Assert.False((await Check("ExplanationTeacher: - Remind them that F = mv links the quantities.\n" + EnglishEvidence, English)).Supported);
+        Assert.False((await Check("ExplanationTeacher: - Force is measured in kilograms.\n" + EnglishEvidence, English)).Supported);
+        Assert.True((await Check("ExplanationTeacher: - Write F = m a on the board.\n" + EnglishEvidence, English)).Supported);
+    }
+
+    [Fact] public async Task Evidence_citing_the_wrong_passage_is_refused()
+    {
+        var plan = "Outcomes: - يحدد الطالب عدد الأرقام المعنوية.\nEvidence:\n" +
+                   "- [S2] يعتمد عدد الأرقام المعنوية في القياس على مقدار أصغر تدريج يظهر على أداة القياس\n" +
+                   "- [S2] نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه";
+        var verdict = await Check(plan, Arabic);
+        Assert.False(verdict.Supported);
+        Assert.Equal("evidence cites the wrong passage", verdict.Reason);
+    }
+
+    [Fact] public async Task Short_statements_are_never_verified_automatically()
+    {
+        Assert.False((await Check("Outcomes: - Define force.\nEvidence:\n- [S1] Force.\n- [S1] newtons", English)).Supported);
+        Assert.False((await Check("Outcomes: - Students have a measurement [S1].", English)).Supported);   // inline: nothing verifies
+    }
+
+    [Fact] public async Task Ordinary_classroom_instructions_need_no_citation()
+    {
+        var plan = "EngagementTeacher: - ما هي أهمية القياس الدقيق في حياتنا؟\n" +
+                   "EngagementLearner: - يعمل الطلبة في مجموعات صغيرة ويستخدمون الوحدات المناسبة.\n" +
+                   "ExplanationTeacher: - دعم: ورقة عمل مبسطة. توسع: قياسات أكثر دقة.\n" + GoodArabicEvidence;
+        Assert.True((await Check(plan, Arabic)).Supported);
+    }
+
+    [Fact] public async Task Too_little_evidence_or_evidence_without_a_source_is_refused()
+    {
+        Assert.Equal("too little evidence", (await Check("Outcomes: - X.\nEvidence:\n- [S1] Force is measured in newtons (N).", English)).Reason);
+        Assert.Equal("an evidence line without a valid source",
+            (await Check("Outcomes: - X.\nEvidence:\n- Force is measured in newtons.\n- [S1] Force equals mass times acceleration.", English)).Reason);
+    }
+
+    [Fact] public async Task Semantic_similarity_alone_never_accepts_a_statement_in_the_same_language()
+    {
+        // An embedder that calls everything identical (cosine 1.0): only the word anchor can stop an unrelated statement.
+        var verifier = Verifier(new ConstantEmbedder());
+        var plan = "ExplanationTeacher: - Heat is defined as the energy carried by moving electrons.\n" + EnglishEvidence;
+        Assert.False((await Check(plan, English, verifier: verifier)).Supported);
+    }
+
+    [Fact] public async Task An_english_definition_is_linked_by_meaning_only_to_verified_arabic_evidence()
+    {
+        var plan = "ExplanationTeacher: - The number of significant figures is defined as depending on the smallest division of the instrument.\n" +
+                   "Evidence:\n- [S1] يعتمد عدد الأرقام المعنوية في القياس على مقدار أصغر تدريج يظهر على أداة القياس\n" +
+                   "- [S2] نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه";
+        Assert.True((await Check(plan, Arabic, verifier: Verifier(new ConstantEmbedder()))).Supported);
+        Assert.False((await Check(plan, Arabic, verifier: Verifier())).Supported);   // no embeddings: an English definition cannot be linked
+    }
+
+    [Fact] public async Task Foreign_evidence_lines_are_translated_in_one_short_call_and_a_failed_translation_refuses()
+    {
+        var calls = 0;
+        var plan = "Outcomes: - Identify significant figures.\nEvidence:\n- [S1] The number of significant figures depends on the smallest division.\n" +
+                   "- [S2] نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه";
+        var translated = Verifier(translate: lines => { calls++; return ["يعتمد عدد الأرقام المعنوية في القياس على مقدار أصغر تدريج يظهر على أداة القياس"]; });
+        var verdict = await Check(plan, Arabic, verifier: translated);
+        Assert.True(verdict.Supported, verdict.Reason);
+        Assert.Equal(1, calls); Assert.Equal(1, verdict.Translations);
+        Assert.False((await Check(plan, Arabic, verifier: Verifier(translate: _ => null))).Supported);
+    }
+
+    // ---- Inline format (Create Lesson) -------------------------------------------------------------------------------
+
+    [Fact] public async Task Inline_decorative_markers_are_removed_and_unsupported_definitions_refused()
+    {
+        var ok = await Check("Concepts: - Force is measured in newtons (N) [S1].\nActivities: - Pull a toy trolley across the desk [S1].", English);
+        Assert.True(ok.Supported, ok.Reason);
+        Assert.Contains("across the desk.", ok.Text);
+        Assert.Contains("newtons (N) [S1]", ok.Text);
+        Assert.False((await Check("Concepts: - Force is measured in newtons (N) [S1].\n- Friction is always equal to weight [S1].", English)).Supported);
+        Assert.False((await Check("Concepts: - Force is measured in newtons (N) [S1].\n- Heat is defined as moving electrons.", English)).Supported);
+    }
+
+    [Fact] public void Arabic_indic_digits_inside_markers_are_read_without_an_exception()
+    {
+        var (text, cited) = RagService.ValidateCitations("القوة تساوي الكتلة في التسارع [S١]. وأيضا [S۲].", 2);
+        Assert.Contains("[S1]", text); Assert.Contains("[S2]", text);
+        Assert.Equal([1, 2], cited.Order());
+        Assert.Equal("[S1, S2] نص ١٢", RagService.AsciiMarkerDigits("[S١, S٢] نص ١٢"));
+    }
+
+    [Fact] public void Questions_and_instructions_are_not_scientific_statements()
+    {
+        Assert.False(LessonClaimSupport.IsScientificStatement("ما هي أهمية الأرقام المعنوية؟"));
+        Assert.False(LessonClaimSupport.IsScientificStatement("- يستخدم الطلبة الوحدات المناسبة ويطبقون القواعد."));
+        Assert.True(LessonClaimSupport.IsScientificStatement("- القياس هو عملية مقارنة كمية بوحدة."));
+        Assert.True(LessonClaimSupport.IsScientificStatement("Force is measured in newtons."));
+        Assert.False(LessonClaimSupport.IsScientificStatement("- Write F = m a on the board."));
+    }
+
+    // ---- Through the engine ------------------------------------------------------------------------------------------
+
+    [Fact] public async Task The_engine_returns_verified_evidence_and_an_unmarked_plan()
+    {
+        var store = new SqliteKnowledgeStore(":memory:");
+        var opts = T.Opts();
+        var ingest = new Orbit.Ai.Ingestion.IngestionService(new Orbit.Ai.Ingestion.IDocumentTextExtractor[] { new Orbit.Ai.Ingestion.PlainTextExtractor() },
+            store, opts, NullLogger<Orbit.Ai.Ingestion.IngestionService>.Instance);
+        await ingest.IngestAsync(T.Admin, T.Source("book", lang: "en"), T.Text(EnglishSource + " Mass is measured in kilograms."), "book.txt");
+        var chat = new FakeChat { Reply = _ => "Outcomes: - Calculate force from mass and acceleration [S1].\n" + EnglishEvidence };
+        var rag = new RagService(new HybridRetriever(store, opts), chat, opts, NullLogger<RagService>.Instance);
+        var answer = await rag.AskAsync(new AiRequest(T.Teacher, EducationalTask.TeacherLessonPlan, "PREPARE lesson: force.", "Physics", "9", "en",
+            RetrievalQuery: "force mass acceleration newtons"));
+        Assert.Equal(AnswerStatus.Grounded, answer.Status);
+        Assert.Equal(2, answer.Evidence?.Count);
+        Assert.StartsWith("Outcomes: - Calculate force from mass and acceleration.", answer.Text);
+        Assert.Contains(answer.Citations, c => c.Cited);
+        var system = chat.Requests.First().Messages[0].Content;
+        Assert.DoesNotContain("Strategies", system); Assert.DoesNotContain("Reflection", system);
+    }
+
+    // ---- Final evaluation additions: contradictions, lesson scope, Arabic instructions ---------------------------------
+
+    private const string ZeroRule = "الأصفار في نهاية الرقم الصحيح دون وجود فاصلة عشرية ليست أرقاما معنوية.";
+
+    [Fact] public void Word_preserving_contradictions_conflict_with_the_aligned_passage()
+    {
+        string? Conflict(string statement) => SourceSupport.Conflicts(statement, SourceSupport.ContentTerms(statement), ZeroRule);
+        Assert.Null(Conflict("الأصفار في نهاية الرقم الصحيح دون وجود فاصلة عشرية ليست أرقاما معنوية"));
+        Assert.Equal("condition", Conflict("الأصفار في نهاية الرقم الصحيح ليست أرقاما معنوية"));          // dropped "without a decimal point"
+        Assert.Equal("negation", Conflict("الأصفار في نهاية الرقم الصحيح دون وجود فاصلة عشرية أرقام معنوية")); // dropped "not"
+        Assert.Equal("absolute", Conflict("الأصفار دائما ليست أرقاما معنوية دون وجود فاصلة"));               // added "always"
+    }
+
+    [Fact] public async Task A_contradiction_made_of_the_passage_words_is_refused_as_evidence()
+    {
+        var chunks = new[] { Chunk("z1", ZeroRule + " " + ArabicRule, "ar"), Chunk("z2", ArabicExample, "ar") };
+        var plan = "Outcomes: - يحدد الطالب الأرقام المعنوية.\nEvidence:\n- [S1] الأصفار في نهاية الرقم الصحيح ليست أرقاما معنوية\n" +
+                   "- [S2] نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه";
+        Assert.False((await Check(plan, chunks)).Supported);
+    }
+
+    [Fact] public async Task Evidence_and_numbers_from_another_lesson_are_refused_when_the_lesson_pages_are_known()
+    {
+        static RetrievedChunk Paged(string id, string text, int page) =>
+            new(new Chunk { Id = id, SourceId = "book", Text = text, PageStart = page, PageEnd = page, Version = 1 },
+                new KnowledgeSource { Id = "book", Title = "Physics 9", Language = "ar" }, 1, 1, 0);
+        var chunks = new[] { Paged("p22", ArabicExample, 22), Paged("p23", ArabicRule, 23), Paged("p18", "قطعت سلمى مسافة 60 km في زمن 70 min لزيارة جرش.", 18) };
+        var lesson = new PageHint("book", 19, 29);
+        var evidence = "Evidence:\n- [S2] تعد جميع الأرقام غير الصفرية التي تظهر في القياس أرقاما معنوية\n" +
+                       "- [S1] نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه";
+        var inLesson = await Verifier().VerifyAsync("Outcomes: - يحدد الطالب الأرقام المعنوية.\n" + evidence, "lesson", chunks, 2, default, lesson);
+        Assert.True(inLesson.Supported, inLesson.Reason);
+        var otherLessonEvidence = await Verifier().VerifyAsync("Outcomes: - X.\nEvidence:\n- [S3] قطعت سلمى مسافة 60 km في زمن 70 min لزيارة جرش\n" +
+            "- [S1] نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه", "lesson", chunks, 2, default, lesson);
+        Assert.Equal("evidence outside the selected lesson", otherLessonEvidence.Reason);
+        var otherLessonExample = await Verifier().VerifyAsync("ElaborationTeacher: - يحسب الطلبة سرعة سلمى التي قطعت 60 km.\n" + evidence, "lesson", chunks, 2, default, lesson);
+        Assert.False(otherLessonExample.Supported);
+    }
+
+    [Fact] public void A_numbered_section_heading_is_not_an_invented_number_but_a_real_one_still_is()
+    {
+        // The numbered Prepare contract has ten headings; "10)" is layout. A quantity or count in the text is still checked.
+        var source = Chunk("s1", "Force is measured in newtons. Mass is measured in kilograms.", "en");
+        Assert.Null(LessonClaimSupport.CheckSymbols("10) ExplanationLearner Force is measured in newtons. [S1]", "force", [source]));
+        Assert.Null(LessonClaimSupport.CheckSymbols("١٠) ExplanationLearner Force is measured in newtons. [S1]", "force", [source]));
+        Assert.Equal("invented number", LessonClaimSupport.CheckSymbols("10) ExplanationLearner Force is measured in 45 newtons. [S1]", "force", [source]));
+        Assert.Equal("invented number", LessonClaimSupport.CheckSymbols("Force is measured in newtons in 10 steps. [S1]", "force", [source]));
+    }
+
+    [Fact] public async Task A_quoted_formula_copied_from_the_textbook_is_supported()
+    {
+        // The textbook's extracted text: "F = ma∑" (the ∑ of ∑F lands after the formula in the PDF text).
+        var newton = Chunk("n1", "ونعبر عنه رياضيا بالعلاقة الآتية: F = ma∑ حيث: F)∑( القوة المحصلة المؤثرة في الجسم.", "ar");
+        Assert.Null(LessonClaimSupport.CheckSymbols("- [S1] “F = ma”", "x", [newton]));
+        Assert.Equal("unsupported formula", LessonClaimSupport.CheckSymbols("- [S1] “F = mv”", "x", [newton]));
+    }
+
+    [Fact] public async Task Evidence_items_written_on_one_line_are_checked_one_by_one()
+    {
+        var plan = "Outcomes: - يحدد الطالب الأرقام المعنوية.\nEvidence: - [S1] تعد جميع الأرقام غير الصفرية التي تظهر في القياس أرقاما معنوية " +
+                   "- [S2] نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه";
+        var verdict = await Check(plan, Arabic);
+        Assert.True(verdict.Supported, verdict.Reason);
+        Assert.Equal(2, verdict.Evidence.Count);
+    }
+
+    [Fact] public void An_arabic_teacher_request_whose_caller_owns_the_structure_gets_its_rules_in_arabic()
+    {
+        // Opt-in (RequestOwnsStructure): Prepare Lesson's keyed contract. The default prompt is guarded by PromptRegressionTests.
+        var request = new AiRequest(T.Teacher, EducationalTask.TeacherLessonPlan, "تحضير درس: القياس.", "Physics", "9", "ar", RequestOwnsStructure: true);
+        var system = PromptBuilder.Build(request, "ar", [Chunk("a1", ArabicRule, "ar")], 5500)[0].Content;
+        Assert.Contains(PromptBuilder.ArabicTeacherTask, system);
+        Assert.DoesNotContain("RULES (mandatory)", system);
+        Assert.DoesNotContain("seven numbered heading lines", system);   // the caller's request names the structure, not the engine
+        Assert.Contains("RULES (mandatory)", PromptBuilder.Build(request with { ResponseLanguage = "en" }, "en", [Chunk("e1", EnglishSource, "en")], 5500)[0].Content);
+    }
+
+    [Fact] public void A_teacher_request_without_the_opt_in_keeps_the_existing_create_lesson_prompt_in_both_languages()
+    {
+        foreach (var (language, input, source) in new[] { ("ar", "تحضير درس: القياس.", ArabicRule), ("en", "Create a lesson plan: measurement.", EnglishSource) })
+        {
+            var request = new AiRequest(T.Teacher, EducationalTask.TeacherLessonPlan, input, "Physics", "9", language);
+            var system = PromptBuilder.Build(request, language, [Chunk("c", source, language)], 5500)[0].Content;
+            Assert.Contains("RULES (mandatory)", system);
+            Assert.Contains("seven numbered heading lines", system);
+            Assert.DoesNotContain(PromptBuilder.ArabicTeacherTask, system);
+        }
+    }
+
+    private sealed class ConstantEmbedder : IEmbeddingProvider
+    {
+        public string Name => "constant"; public bool IsLocal => true; public string DefaultModel => "test";
+        public Task<EmbeddingResult> EmbedAsync(IReadOnlyList<string> inputs, string? model = null, CancellationToken ct = default) =>
+            Task.FromResult(new EmbeddingResult(inputs.Select(_ => new float[] { 1, 0, 0 }).ToList(), "test", Name, TimeSpan.Zero));
+    }
+}

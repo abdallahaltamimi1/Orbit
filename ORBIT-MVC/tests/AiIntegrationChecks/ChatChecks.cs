@@ -345,7 +345,7 @@ internal static class ChatChecks
         var years = navigator.Match(w.SchoolManager, "Where do I manage academic years?");
         Verify.That(years.Any(l => l.Href == $"/schools/{w.SchoolA}/academic-years"), "a school admin is pointed to THEIR school's academic years");
         Verify.That(navigator.Match(w.SchoolManager, "Where do I manage academic years?").All(l => !l.Href.Contains(w.SchoolB.ToString())), "never to another school's page");
-        Verify.That(navigator.Match(w.Teacher, "Where do I create a lesson plan?").Any(l => l.Href.Contains("lesson-planner")), "a teacher is pointed to the lesson planner");
+        Verify.That(navigator.Match(w.Teacher, "Where do I create a lesson plan?").Any(l => l.Href == "/teacher/lesson-workspace"), "a teacher is pointed to the Lessons workspace (the single entry for creating and preparing lessons)");
         Verify.That(navigator.Match(w.Admin, "How do I manage AI knowledge sources?").Any(l => l.Href == "/admin/ai"), "the ORBIT admin is pointed to AI management");
         Verify.That(navigator.Match(w.Admin, "Where can I find the audit history?").Any(l => l.Href.StartsWith("/admin/")), "and to the audit history");
         Verify.That(navigator.Match(w.Student, "xyzzy plugh").Count == 0, "a question that matches no page gives no link");

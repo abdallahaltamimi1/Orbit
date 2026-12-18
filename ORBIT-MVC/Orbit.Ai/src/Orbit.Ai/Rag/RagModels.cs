@@ -35,7 +35,13 @@ public sealed record AiRequest(
     /// preparation also contains timing, activities and reflection that are not copied from a book, so it may ask for a lower bound.
     /// Null uses the configured default.
     /// </summary>
-    double? MinGroundingScore = null);
+    double? MinGroundingScore = null,
+    /// <summary>
+    /// Teacher documents only. True when the CALLER's request names the exact structure of the document (Prepare Lesson's keyed
+    /// fields), so the engine's own task text must not repeat or contradict it and the Arabic teacher rules are used. False (the default)
+    /// keeps every existing prompt exactly as it was - in particular Create Lesson, whose seven-section structure lives in the engine.
+    /// </summary>
+    bool RequestOwnsStructure = false);
 
 public enum AnswerStatus { Grounded, NoRelevantSources, ProviderUnavailable, Timeout, Cancelled, ModelMissing, Rejected, Error }
 
@@ -56,4 +62,10 @@ public sealed record AiAnswer(
     double? GroundingScore = null)
 {
     public bool IsSuccess => Status == AnswerStatus.Grounded;
+
+    /// <summary>
+    /// Teacher documents in the evidence format only: the verified curriculum facts the document relies on, each with its source
+    /// number and supporting passage. Kept apart from the document text (it is never exported), so callers can store the provenance.
+    /// </summary>
+    public IReadOnlyList<LessonEvidence>? Evidence { get; init; }
 }

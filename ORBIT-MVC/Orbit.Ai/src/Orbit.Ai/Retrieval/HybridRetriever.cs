@@ -70,7 +70,9 @@ public sealed class HybridRetriever
 
         // ---- vector ----
         var vec = new double[n]; var mode = "lexical";
-        if (_embeddings is not null && !string.IsNullOrWhiteSpace(_opt.Ollama.EmbeddingModel) && readable.Any(r => r.Chunk.Embedding is not null))
+        // The query is only sent to an embedding provider that may also see the sources being searched (see EmbeddingPrivacy).
+        if (_embeddings is not null && !string.IsNullOrWhiteSpace(_opt.Ollama.EmbeddingModel) && readable.Any(r => r.Chunk.Embedding is not null) &&
+            EmbeddingPrivacy.MayEmbed(_embeddings, readable.Select(r => r.Source.Scope)))
         {
             try
             {
