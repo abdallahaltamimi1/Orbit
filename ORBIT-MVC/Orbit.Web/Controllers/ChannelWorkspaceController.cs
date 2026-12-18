@@ -75,6 +75,9 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
         if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
         var isTeacher = User.IsInRole("Teacher");
+        // A teacher's channel lists live together on /teacher/channels (Educational Channels); this address keeps working.
+        if (isTeacher && !User.IsInRole("Student") && !User.IsInRole("School"))
+            return LocalRedirect("/teacher/channels?tab=independent" + (Request.Query["create"] == "true" ? "&create=true" : ""));
         // Same visibility rule as before: public channels, plus private ones the user owns or belongs to.
         var visible = db.Set<EducationalChannel>().AsNoTracking().Where(x => x.Kind == "Independent" &&
             x.Status == "Active" && (!x.IsPrivate || x.OwnerUserId == actor.Id ||
@@ -83,7 +86,7 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
         // "My channels" for a teacher means the channels the teacher owns (the page offers Manage on each card).
         if (isTeacher) visible = visible.Where(x => x.OwnerUserId == actor.Id);
         var independent = await visible.OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
-        var cards = await BuildChannelCards(independent, actor.Id, ct);
+        var cards = await BuildChannelCards(db, independent, actor.Id, ct);
         var subjects = isTeacher ? await db.Set<SubjectCatalogEntry>().AsNoTracking()
             .Where(x => x.IsActive).OrderBy(x => x.NameEn).ToListAsync(ct) : [];
         return View(new ChannelList(cards, subjects));
@@ -92,9 +95,10 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
     /// <summary>
     /// Turns channels into the small read-only cards the list page shows. Student and post counts come from
     /// two grouped queries (one round trip each) instead of one query per card, and use the same rules as the details page.
+    /// Also used by the teacher's Educational Channels page, so both pages show the same card facts.
     /// </summary>
-    private async Task<IReadOnlyList<ChannelCard>> BuildChannelCards(List<EducationalChannel> channels, Guid actorId,
-        CancellationToken ct)
+    internal static async Task<IReadOnlyList<ChannelCard>> BuildChannelCards(OrbitIdentityContext db,
+        List<EducationalChannel> channels, Guid actorId, CancellationToken ct)
     {
         var channelIds = channels.Select(x => x.Id).ToList();
         var subjectIds = channels.Where(x => x.StandaloneSubjectId != null).Select(x => x.StandaloneSubjectId!.Value).Distinct().ToList();

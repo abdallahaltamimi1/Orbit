@@ -181,4 +181,24 @@
   <data name="Meetings.Changed" xml:space="preserve"><value>تغير الاجتماع؛ أعد تحميل الصفحة.</value></data>
   <data name="Nav.SchoolAiKnowledge" xml:space="preserve"><value>قاعدة معرفة المدرسة</value></data>
   <data name="Nav.CreateLessonHub"><value>إنشاء درس</value></data>
+  <data name="Nav.Lessons" xml:space="preserve"><value>الدروس</value></data>
+  <data name="Nav.EducationalChannels" xml:space="preserve"><value>القنوات التعليمية</value></data>
+  <data name="Lessons.Resources.Title" xml:space="preserve"><value>موارد الدروس</value></data>
+  <data name="Lessons.Resources.Description" xml:space="preserve"><value>مرفقات تحضيراتك والموارد المحفوظة، مع المعاينة والتنزيل.</value></data>
+  <data name="Lessons.Resources.Open" xml:space="preserve"><value>فتح موارد الدروس</value></data>
+  <data name="Lessons.Title" xml:space="preserve"><value>الدروس</value></data>
+  <data name="Lessons.Intro" xml:space="preserve"><value>اختر تحضير الدرس لنفسك أو إنشاء محتوى تعليمي لطلابك.</value></data>
+  <data name="Lessons.Planner.Title" xml:space="preserve"><value>تحضير الدرس</value></data>
+  <data name="Lessons.Planner.Description" xml:space="preserve"><value>خطط لحصتك باستخدام نموذج التحضير المعتمد. يبقى التحضير خاصًا بك.</value></data>
+  <data name="Lessons.Private" xml:space="preserve"><value>خاص بالمعلم</value></data>
+  <data name="Lessons.Planner.New" xml:space="preserve"><value>تحضير درس جديد</value></data>
+  <data name="Lessons.Planner.Saved" xml:space="preserve"><value>تحضيراتي السابقة</value></data>
+  <data name="Lessons.Planner.Ai" xml:space="preserve"><value>التحضير بمساعدة الذكاء الاصطناعي</value></data>
+  <data name="Lessons.Studio.Title" xml:space="preserve"><value>استوديو الحصص</value></data>
+  <data name="Lessons.Studio.Description" xml:space="preserve"><value>أنشئ محتوى تعليميًا يمكنك عرضه لطلابك من خلال المسار المصرح به.</value></data>
+  <data name="Lessons.Studio.New" xml:space="preserve"><value>إنشاء حصة جديدة</value></data>
+  <data name="Lessons.Studio.Saved" xml:space="preserve"><value>حصصي السابقة</value></data>
+  <data name="Lessons.Studio.Unavailable" xml:space="preserve"><value>يتاح إنشاء الحصص عند تفعيل الاستوديو التعليمي للمعلم.</value></data>
+  <data name="Lessons.Planner.Empty" xml:space="preserve"><value>لا توجد تحضيرات محفوظة بعد.</value></data>
+  <data name="Lessons.Studio.Empty" xml:space="preserve"><value>لا توجد حصص منشأة بعد.</value></data>
 </root>

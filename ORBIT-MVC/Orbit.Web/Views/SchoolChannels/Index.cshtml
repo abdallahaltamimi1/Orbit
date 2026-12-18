@@ -1,60 +1,231 @@
+@* School channels list (/school-channels): students see the channels of their class, school managers the channels of
+   their school. Teachers are sent to /teacher/channels (Educational Channels), which lists the same school channels; the
+   teacher branches here stay for accounts with more than one role. The data, filters and permissions come unchanged from
+   SchoolChannelsController.Index; this view only decides how they look.
+   Shared ORBIT components (o-card, o-btn, o-search, o-select, o-pop menu, o-modal, o-state) do the work; the page layout
+   lives in /school-channels/channel-list.css and the create form's checks in /school-channels/channel-list.js. *@
 @model Orbit.Web.Controllers.SchoolChannelsController.ChannelList
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @{
-    Layout = "_ChannelLayout";
-    ViewData["Title"] = T["Channel.Title"].Value;
-    var dashboard = Model.Manager ? "/school-management/school-management.html" :
-        Model.Teacher ? "/teacher-dashboard/teacher-dashboard.html" : "/student-dashboard/student-dashboard.html";
-}
-<p><a href="@dashboard">@T["Channel.Back"]</a></p>
-<h1>@T["Channel.Title"]</h1>
-<p><a class="btn soft" href="/channel-workspace">@T["Channel.Independent"]</a></p>
-<form method="get" action="/school-channels">
-    @if (Model.SchoolId.HasValue) { <input type="hidden" name="schoolId" value="@Model.SchoolId" /> }
-    <label>@T["Channel.Year"]
-        <select name="yearId">
-            <option value="">@T["Channel.AllYears"]</option>
-            @foreach (var scope in Model.Scopes.Where(scope => !Model.SchoolId.HasValue || scope.SchoolId == Model.SchoolId))
-            {
-                <option value="@scope.YearId" selected="@(scope.YearId == Model.YearId)">@scope.School · @scope.Year</option>
-            }
-        </select>
-    </label>
-    <label>@T["Channel.Search"] <input name="search" maxlength="160" value="@Model.Search" /></label>
-    <button class="btn soft">@T["Channel.Filter"]</button>
-</form>
-@if (Model.Teacher && Model.Assignments.Count > 0)
-{
-    <details class="card">
-        <summary>@T["Channel.Create"]</summary>
-        <form method="post" action="/school-channels/create">
-            @Html.AntiForgeryToken()
-            <p><label>@T["Channel.Name"] <input name="Name" maxlength="160" required /></label></p>
-            <p><label>@T["Channel.Description"] <textarea name="Description" maxlength="4000"></textarea></label></p>
-            <fieldset>
-                <legend>@T["Channel.Targets"]</legend>
-                @foreach (var assignment in Model.Assignments)
-                {
-                    <p><label><input name="assignmentIds" type="checkbox" value="@assignment.Id" />
-                        @assignment.School · @assignment.AcademicYear · @assignment.Subject · @assignment.Grade · @assignment.Section</label></p>
-                }
-            </fieldset>
-            <button class="btn">@T["Channel.CreateAction"]</button>
-        </form>
-    </details>
-}
-@if (Model.Channels.Count == 0) { <p>@T["Channel.None"]</p> }
-<div class="grid">
-    @foreach (var channel in Model.Channels)
-    {
-        <article class="card">
-            <h2><a href="/school-channels/@channel.Id">@channel.Name</a></h2>
-            <p>@channel.School · @channel.Year · @channel.Subject</p>
-            <p>@channel.Owner</p>
-            @if (channel.YearStatus == "Archived" || channel.Status == "Archived") { <small>@T["Channel.Archived"]</small> }
-        </article>
-    }
-</div>
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";   // shared frame: sidebar, top bar, skip link, orbit-ui.js
+    ViewData["Title"] = T["ChannelList.Title"].Value;
+    ViewData["PageClass"] = "sc-page";
+    var isStudent = !Model.Manager && !Model.Teacher;
+    var lead = Model.Manager ? "ChannelList.LeadManager" : Model.Teacher ? "ChannelList.LeadTeacher" : "ChannelList.LeadStudent";
+    var heading = Model.Manager ? "ChannelList.HeadingManager" : Model.Teacher ? "ChannelList.HeadingTeacher" : "ChannelList.HeadingStudent";
 
+    // Year options: the same scopes as before. The school name is added only when the list spans several schools.
+    var scopes = Model.Scopes.Where(scope => !Model.SchoolId.HasValue || scope.SchoolId == Model.SchoolId).ToList();
+    var severalSchools = scopes.Select(scope => scope.SchoolId).Distinct().Count() > 1;
+    var filtered = Model.YearId.HasValue || !string.IsNullOrEmpty(Model.Search);
+    var hasAnyChannel = Model.Scopes.Count > 0;   // scopes are built from every visible channel, before the year/search filter
+    var canCreate = Model.Teacher && Model.Assignments.Count > 0;
+    var clearUrl = Model.SchoolId.HasValue ? $"/school-channels?schoolId={Model.SchoolId}" : "/school-channels";
+}
+@section Head {
+    <link rel="stylesheet" href="/school-channels/channel-list.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="/school-channels/channel-list.js" asp-append-version="true"></script>
+}
+
+@* ---------- Compact header: the one page title and a short line ---------- *@
+<header class="sc-hero">
+    <span class="sc-hero-icon" aria-hidden="true">@OrbitIcons.Svg("megaphone", "lg")</span>
+    <div class="sc-hero-copy">
+        <h1>@T["ChannelList.Title"]</h1>
+        <p class="sc-lead">@T[lead]</p>
+    </div>
+</header>
+
+<section class="o-card sc-panel" aria-labelledby="sc-list-title">
+    @* ---------- Toolbar: year + search + filter (the existing GET form), then the page actions ---------- *@
+    <div class="sc-toolbar">
+        @if (hasAnyChannel)
+        {
+            <form class="sc-filters" method="get" action="/school-channels" role="search" aria-label="@T["ChannelList.ToolbarLabel"]">
+                @if (Model.SchoolId.HasValue) { <input type="hidden" name="schoolId" value="@Model.SchoolId" /> }
+                <div class="o-field sc-year">
+                    <label class="o-label" for="sc-year">@T["ChannelList.Year"]</label>
+                    <select id="sc-year" name="yearId" class="o-select">
+                        <option value="">@T["ChannelList.AllYears"]</option>
+                        @foreach (var scope in scopes)
+                        {
+                            <option value="@scope.YearId" selected="@(scope.YearId == Model.YearId)">@(severalSchools ? $"{scope.School} · {scope.Year}" : scope.Year)</option>
+                        }
+                    </select>
+                </div>
+                <div class="o-search sc-search">
+                    @OrbitIcons.Svg("search", "sm")
+                    <input type="search" id="sc-search" name="search" class="o-input" maxlength="160" value="@Model.Search"
+                           placeholder="@T["ChannelList.SearchPlaceholder"]" aria-label="@T["ChannelList.SearchLabel"]" autocomplete="off" />
+                </div>
+                <button type="submit" class="o-btn secondary sc-filter">@OrbitIcons.Svg("filter", "sm") @T["ChannelList.Filter"]</button>
+                @if (filtered)
+                {
+                    <a class="o-btn ghost sc-clear" href="@clearUrl">@OrbitIcons.Svg("x", "sm") @T["ChannelList.Clear"]</a>
+                }
+            </form>
+        }
+        <div class="sc-actions">
+            <a class="o-btn secondary sc-independent" href="/channel-workspace">@OrbitIcons.Svg("link", "sm") @T["ChannelList.Independent"]</a>
+            @* One primary action per area: when the list is empty, the empty state carries the create button instead. *@
+            @if (canCreate && hasAnyChannel)
+            {
+                <button type="button" class="o-btn lg sc-create" data-o-open="#sc-create" aria-haspopup="dialog">@OrbitIcons.Svg("plus") @T["ChannelList.Create"]</button>
+            }
+        </div>
+    </div>
+
+    <h2 class="sc-heading" id="sc-list-title">
+        <span class="sc-heading-icon" aria-hidden="true">@OrbitIcons.Svg("layers")</span>
+        <span>@T[heading] <span class="o-num">(@Model.Channels.Count)</span></span>
+    </h2>
+
+    @if (!hasAnyChannel)
+    {
+        @* ---------- Nothing visible yet (no filter is involved) ---------- *@
+        <div class="o-state sc-state" role="status">
+            <span class="o-ico">@OrbitIcons.Svg("layers")</span>
+            <h3>@T["ChannelList.EmptyTitle"]</h3>
+            <p>@T[Model.Manager ? "ChannelList.EmptyManagerHint" : isStudent ? "ChannelList.EmptyStudentHint" :
+                canCreate ? "ChannelList.EmptyTeacherHint" : "ChannelList.EmptyTeacherNoAssignments"]</p>
+            @if (canCreate)
+            {
+                <button type="button" class="o-btn" data-o-open="#sc-create" aria-haspopup="dialog">@OrbitIcons.Svg("plus", "sm") @T["ChannelList.Create"]</button>
+            }
+        </div>
+    }
+    else if (Model.Channels.Count == 0)
+    {
+        @* ---------- The year or search filter matches nothing ---------- *@
+        <div class="o-state sc-state" role="status">
+            <span class="o-ico">@OrbitIcons.Svg("search")</span>
+            <h3>@T["ChannelList.NoResultsTitle"]</h3>
+            <p>@T["ChannelList.NoResultsHint"]</p>
+            <a class="o-btn secondary" href="@clearUrl">@T["ChannelList.Clear"]</a>
+        </div>
+    }
+    else
+    {
+        <ul class="sc-grid" role="list">
+            @foreach (var channel in Model.Channels)
+            {
+                var look = ChannelLook.For(channel.Subject);
+                var archived = channel.YearStatus == "Archived" || channel.Status == "Archived";
+                // "Manage" for the roles whose details page offers a change today (teacher edit, manager transfer); otherwise "Open".
+                var manages = (Model.Teacher || Model.Manager) && !archived;
+                var key = channel.Id.ToString("N");
+                <li class="sc-card" data-accent="@look.Accent">
+                    <div class="sc-band">
+                        <span class="sc-icon" aria-hidden="true">@OrbitIcons.Svg(look.Icon, "lg")</span>
+                        @* The same destinations the channel details page links to, for the same roles. *@
+                        <div class="o-pop sc-menu">
+                            <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false"
+                                    aria-label="@T["ChannelList.MoreActions", channel.Name]">@OrbitIcons.Svg("more")</button>
+                            <div class="o-menu" role="menu">
+                                <a role="menuitem" href="/school-channels/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @T[manages ? "ChannelList.Manage" : "ChannelList.Open"]</a>
+                                <a role="menuitem" href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("comment", "sm") @T["Channel.Posts"]</a>
+                                @if (!Model.Manager)
+                                {
+                                    <a role="menuitem" href="/school-channels/@channel.Id/assignments">@OrbitIcons.Svg("clipboard", "sm") @T["Channel.Assignments"]</a>
+                                }
+                                @if (isStudent)
+                                {
+                                    <a role="menuitem" href="/school-channels/@channel.Id/lesson-plans">@OrbitIcons.Svg("book", "sm") @T["Channel.Plans"]</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sc-body">
+                        <h3 class="sc-name" id="sc-name-@key"><a href="/school-channels/@channel.Id" title="@channel.Name"><bdi>@channel.Name</bdi></a></h3>
+                        <p class="sc-school"><bdi>@channel.School</bdi></p>
+                        @if (!string.IsNullOrWhiteSpace(channel.Description))
+                        {
+                            <p class="sc-desc"><bdi>@channel.Description</bdi></p>
+                        }
+                        <ul class="sc-chips" role="list">
+                            <li class="sc-chip">@OrbitIcons.Svg("book", "sm") <span class="o-sr-only">@T["ChannelList.Subject"]:</span> <bdi>@channel.Subject</bdi></li>
+                            <li class="sc-chip">@OrbitIcons.Svg("calendar", "sm") <span class="o-sr-only">@T["ChannelList.YearChip"]:</span> <bdi dir="ltr">@channel.Year</bdi></li>
+                            @if (archived)
+                            {
+                                <li class="sc-chip sc-archived">@OrbitIcons.Svg("lock", "sm") @T["Channel.Archived"]</li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="sc-foot">
+                        @if (!Model.Teacher)
+                        {
+                            @* Teachers only see channels they own, so the owner is shown to students and managers only. *@
+                            <span class="sc-owner">@OrbitIcons.Svg("user", "sm") <span class="o-sr-only">@T["ChannelList.Teacher"]:</span> <bdi>@channel.Owner</bdi></span>
+                        }
+                        <a class="sc-go" href="/school-channels/@channel.Id" aria-describedby="sc-name-@key">@T[manages ? "ChannelList.Manage" : "ChannelList.Open"] @OrbitIcons.Svg("arrow", "sm")</a>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@* ---------- Create a school channel: the existing POST /school-channels/create form, now in the shared modal ---------- *@
+@if (canCreate)
+{
+    var groups = Model.Assignments.GroupBy(row => new { row.SchoolId, row.AcademicYearId, row.SubjectId }).ToList();
+    var groupSchools = Model.Assignments.Select(row => row.SchoolId).Distinct().Count() > 1;
+    <dialog id="sc-create" class="o-modal" aria-labelledby="sc-create-title" aria-describedby="sc-create-lead">
+        <form method="post" action="/school-channels/create" novalidate data-o-async data-o-success="@T["ChannelList.Created"]" data-sc-create
+              data-msg-name="@T["ChannelList.NameRequired"]" data-msg-sections="@T["ChannelList.SectionsRequired"]"
+              data-msg-one-subject="@T["ChannelList.SectionsOneSubject"]">
+            @Html.AntiForgeryToken()
+            <div class="o-modal-h">
+                <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("plus")</span>
+                <h2 id="sc-create-title">@T["ChannelList.Create"]</h2>
+                <button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelList.Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b">
+                <p class="o-modal-msg" id="sc-create-lead">@T["ChannelList.CreateLead"]</p>
+                @* Server answers (for example "a channel already exists for these sections") appear here; typed values stay. *@
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<div class="o-modal-error-text"></div></div>
+
+                <div class="o-field">
+                    <label class="o-label" for="sc-name">@T["ChannelList.Name"] <span class="sc-required" aria-hidden="true">*</span></label>
+                    <input id="sc-name" name="Name" class="o-input" maxlength="160" required autocomplete="off"
+                           aria-describedby="sc-name-error" placeholder="@T["ChannelList.NamePlaceholder"]" />
+                    <p class="o-error" id="sc-name-error" hidden></p>
+                </div>
+
+                <fieldset class="sc-targets" aria-describedby="sc-sections-error">
+                    <legend class="o-label">@T["ChannelList.Sections"] <span class="sc-required" aria-hidden="true">*</span></legend>
+                    @foreach (var group in groups)
+                    {
+                        var first = group.First();
+                        var groupKey = $"{first.SchoolId:N}-{first.AcademicYearId:N}-{first.SubjectId:N}";
+                        <div class="sc-target-group" role="group" aria-labelledby="sc-g-@groupKey">
+                            <p class="sc-target-title" id="sc-g-@groupKey"><bdi>@first.Subject</bdi> · <bdi dir="ltr">@first.AcademicYear</bdi>@if (groupSchools) {<text> · <bdi>@first.School</bdi></text>}</p>
+                            <div class="sc-target-list">
+                                @foreach (var assignment in group)
+                                {
+                                    <label class="o-check sc-target"><input name="assignmentIds" type="checkbox" value="@assignment.Id" data-sc-group="@groupKey" />
+                                        <span><bdi>@assignment.Grade</bdi> · <bdi>@assignment.Section</bdi></span></label>
+                                }
+                            </div>
+                        </div>
+                    }
+                    <p class="o-error" id="sc-sections-error" hidden></p>
+                </fieldset>
+
+                <div class="o-field">
+                    <label class="o-label" for="sc-description">@T["ChannelList.DescriptionOptional"]</label>
+                    <textarea id="sc-description" name="Description" class="o-textarea" maxlength="4000" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="o-modal-f">
+                <button type="submit" class="o-btn">@OrbitIcons.Svg("plus", "sm") @T["ChannelList.CreateAction"]</button>
+                <button type="button" class="o-btn secondary" data-o-close>@T["ChannelList.Cancel"]</button>
+            </div>
+        </form>
+    </dialog>
+}

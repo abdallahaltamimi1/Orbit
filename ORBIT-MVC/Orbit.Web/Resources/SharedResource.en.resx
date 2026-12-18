@@ -30,7 +30,7 @@
   <data name="Nav.Exchange" xml:space="preserve"><value>Exchange</value></data>
   <data name="Nav.Achievements" xml:space="preserve"><value>Achievements</value></data>
   <data name="Nav.MyTimetable" xml:space="preserve"><value>My timetable</value></data>
-  <data name="Nav.Timetable" xml:space="preserve"><value>My timetable</value></data>
+  <data name="Nav.Timetable" xml:space="preserve"><value>My Schedule</value></data>
   <data name="Nav.ExamResults" xml:space="preserve"><value>Exam results</value></data>
   <data name="Nav.SchoolChannels" xml:space="preserve"><value>School channels</value></data>
   <data name="Nav.SchoolsChannels" xml:space="preserve"><value>School channels</value></data>
@@ -143,7 +143,7 @@
   <data name="Nav.AdminSettings" xml:space="preserve"><value>Admin settings</value></data>
   <data name="Nav.AdminProfile" xml:space="preserve"><value>Account</value></data>
   <data name="Assignment.InvalidDecimal" xml:space="preserve"><value>Enter a valid numeric score.</value></data>
-  <data name="Nav.SchoolAnnouncements" xml:space="preserve"><value>School announcements</value></data>
+  <data name="Nav.SchoolAnnouncements" xml:space="preserve"><value>School Announcements</value></data>
   <data name="Meetings.Title" xml:space="preserve"><value>Learning meetings</value></data>
   <data name="Meetings.Intro" xml:space="preserve"><value>Authorized teacher, student, and school meetings.</value></data>
   <data name="Meetings.Interviews" xml:space="preserve"><value>Recruitment interviews</value></data>
@@ -181,4 +181,24 @@
   <data name="Meetings.Changed" xml:space="preserve"><value>Meeting changed; reload the page.</value></data>
   <data name="Nav.SchoolAiKnowledge" xml:space="preserve"><value>School knowledge base</value></data>
   <data name="Nav.CreateLessonHub" xml:space="preserve"><value>Create Lesson</value></data>
+  <data name="Nav.Lessons" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Nav.EducationalChannels" xml:space="preserve"><value>Educational Channels</value></data>
+  <data name="Lessons.Resources.Title" xml:space="preserve"><value>Lesson resources</value></data>
+  <data name="Lessons.Resources.Description" xml:space="preserve"><value>Your lesson plan attachments and saved resources, with preview and download.</value></data>
+  <data name="Lessons.Resources.Open" xml:space="preserve"><value>Open lesson resources</value></data>
+  <data name="Lessons.Title" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Lessons.Intro" xml:space="preserve"><value>Prepare a lesson for yourself or create teaching content for your students.</value></data>
+  <data name="Lessons.Planner.Title" xml:space="preserve"><value>Lesson Planner</value></data>
+  <data name="Lessons.Planner.Description" xml:space="preserve"><value>Plan your lesson with the approved preparation template. Your plan stays private.</value></data>
+  <data name="Lessons.Private" xml:space="preserve"><value>Private to teacher</value></data>
+  <data name="Lessons.Planner.New" xml:space="preserve"><value>Prepare New Lesson</value></data>
+  <data name="Lessons.Planner.Saved" xml:space="preserve"><value>Previous preparations</value></data>
+  <data name="Lessons.Planner.Ai" xml:space="preserve"><value>Prepare with AI assistance</value></data>
+  <data name="Lessons.Studio.Title" xml:space="preserve"><value>Lesson Studio</value></data>
+  <data name="Lessons.Studio.Description" xml:space="preserve"><value>Create teaching content you can present to students through the authorized workflow.</value></data>
+  <data name="Lessons.Studio.New" xml:space="preserve"><value>Create New Lesson</value></data>
+  <data name="Lessons.Studio.Saved" xml:space="preserve"><value>Previous lessons</value></data>
+  <data name="Lessons.Studio.Unavailable" xml:space="preserve"><value>Lesson creation becomes available when Teacher Studio is enabled.</value></data>
+  <data name="Lessons.Planner.Empty" xml:space="preserve"><value>No preparation documents yet.</value></data>
+  <data name="Lessons.Studio.Empty" xml:space="preserve"><value>No created lessons yet.</value></data>
 </root>

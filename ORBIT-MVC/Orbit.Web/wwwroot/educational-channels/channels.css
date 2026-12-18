@@ -1,0 +1,77 @@
+/* Teacher "Educational Channels" page (/teacher/channels): page frame only — compact header, tabs, plan note, pager.
+   Cards, toolbar and the create forms reuse /school-channels/channel-list.css and /channel-workspace/channel-list.css.
+   Colours are --ds-* tokens only, so light and dark come from the tokens; logical properties keep RTL and LTR right. */
+
+.ec-wrap { display: flex; flex-direction: column; gap: var(--ds-s-4); min-width: 0; }
+
+/* The compact header is .sc-hero from /school-channels/channel-list.css. */
+
+/* ---------- Tabs: links with an underline for the current one; they scroll sideways on narrow screens ---------- */
+.ec-tabs {
+    display: flex;
+    gap: var(--ds-s-1);
+    overflow-x: auto;
+    border-block-end: 1px solid var(--ds-border);
+    scrollbar-width: thin;
+}
+.ec-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-s-2);
+    flex: none;
+    min-height: 44px;
+    padding: var(--ds-s-2) var(--ds-s-4);
+    margin-block-end: -1px;
+    border-block-end: 3px solid transparent;
+    border-start-start-radius: var(--ds-r-sm);
+    border-start-end-radius: var(--ds-r-sm);
+    color: var(--ds-muted);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.ec-tab:hover { color: var(--ds-ink); background: var(--ds-surface-2); }
+.ec-tab[aria-current="page"] { color: var(--ds-primary-ink); border-block-end-color: var(--ds-primary); }
+.ec-tab:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: -3px; }
+.ec-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: var(--ds-r-full);
+    background: var(--ds-surface-2);
+    color: var(--ds-muted);
+    font-size: var(--ds-fs-xs);
+}
+.ec-tab[aria-current="page"] .ec-count { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+
+/* Narrow screens: the tabs share the width (labels may wrap) instead of running off the edge. */
+@container sc-page (max-width: 640px) {
+    .ec-tabs { gap: 0; }
+    .ec-tab { flex: 1 1 0; justify-content: center; min-width: 0; padding-inline: var(--ds-s-2); white-space: normal; text-align: center; line-height: 1.3; }
+    .ec-tab > .o-i { display: none; }
+}
+
+/* ---------- Panel details ---------- */
+main.ec-page .ec-panel { gap: var(--ds-s-4); }
+.ec-plan { display: flex; align-items: flex-start; gap: var(--ds-s-2); margin: 0; line-height: 1.6; }
+.ec-plan .o-i { flex: none; margin-block-start: 3px; }
+.ec-plan a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ec-stats { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-1) var(--ds-s-4); color: var(--ds-muted); }
+.ec-stats > span { display: inline-flex; align-items: center; gap: 6px; }
+.ec-stats strong { color: var(--ds-ink); }
+.sc-chip.ec-private { background: var(--ds-gold-soft); color: var(--ds-gold-ink); border-color: transparent; }
+.sc-chip.ec-public { background: var(--ds-success-soft); color: var(--ds-success); border-color: transparent; }
+.sc-chip.ec-private .o-i, .sc-chip.ec-public .o-i { color: inherit; }
+
+/* ---------- Pager (server links) ---------- */
+.ec-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-3); font-size: var(--ds-fs-sm); }
+.ec-pager .o-pages a[aria-current="page"] { background: var(--ds-primary); border-color: var(--ds-primary); color: var(--ds-on-primary); font-weight: 600; }
+.ec-pager .o-pages a:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+/* The arrow icon points right: "previous" points right in Arabic and left in English; "next" the other way. */
+html:not([dir="rtl"]) .ec-prev .o-i, html[dir="rtl"] .ec-next .o-i { transform: scaleX(-1); }
+
+/* ---------- Create form: a private channel the plan does not allow (text keeps full contrast) ---------- */
+.o-tile.ec-tile-off { border-style: dashed; background: var(--ds-surface-2); cursor: not-allowed; }
+.o-tile.ec-tile-off .o-ico { color: var(--ds-muted); }

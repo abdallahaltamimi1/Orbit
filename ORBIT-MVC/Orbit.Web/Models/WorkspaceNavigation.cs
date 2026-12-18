@@ -125,12 +125,10 @@ public static class WorkspaceNavigation
         new("NavGroup.Workspace",
         [
             new("/teacher-dashboard/teacher-dashboard.html", "Nav.Overview", "home", @"^/teacher-dashboard/teacher-dashboard\.html$", "^/teacher-index"),
-            new("/lesson-planner/lesson-planner.html", "Nav.CreateLesson", "planner", "^/lesson-planner"),
-            // Create Lesson (content or preparation) uses the AI studio, so it follows the same feature gate.
-            .. (teacherAiEnabled ? new[] { new NavItem("/teacher/lessons", "Nav.CreateLessonHub", "learn", "^/teacher/lessons") } : Array.Empty<NavItem>()),
-            new("/teacher/resources", "Nav.MyResources", "learn", "^/teacher/resources"),
-            new("/channels/channels.html", "Nav.MyChannels", "channel", "^/channel-workspace", "^/channels?/"),
-            new("/school-channels", "Nav.SchoolsChannels", "channel", "^/school-channels"),
+            // My Resources has no entry of its own: /teacher/resources still works and is reached from Lessons, so it highlights Lessons.
+            new("/teacher/lesson-workspace", "Nav.Lessons", "learn", "^/teacher/lesson-workspace", "^/lesson-planner", "^/teacher/lessons", "^/teacher/ai-studio", "^/teacher/resources"),
+            // One entry for school and independent channels: /teacher/channels; the older list routes still work and redirect there.
+            new("/teacher/channels", "Nav.EducationalChannels", "channel", "^/teacher/channels", "^/channel-workspace", "^/channels?/", "^/school-channels"),
             new("/school-announcements", "Nav.SchoolAnnouncements", "bell", "^/school-announcements"),
             new("/lab/lab.html", "Nav.Lab", "lab", "^/(lab|car-lab)/"),
             new("/teacher/exams", "Nav.Exams", "award", "^/teacher/exams"),
@@ -149,7 +147,7 @@ public static class WorkspaceNavigation
         [
             new("/notifications/notifications.html", "Nav.Notifications", "bell", "^/notifications"),
             new("/settings/settings.html", "Nav.Settings", "settings", "^/settings/"),
-            new("/pricing/pricing.html", "Nav.Plans", "orbit", "^/pricing")
+            new("/subscriptions/teacher", "Nav.Plans", "orbit", "^/subscriptions/teacher$", "^/schools/[^/]+/teacher-subscription$", "^/pricing")
         ])
     ];
 
@@ -201,7 +199,7 @@ public static class WorkspaceNavigation
             new("NavGroup.AcademicManagement",
             [
                 new($"/school-management/school-management.html?schoolId={id}", "Nav.AcademicDashboard", "home", "^/school-(dashboard|management)/"),
-                new($"{s}/academic-years", "Nav.AcademicYears", "planner", "^/schools/[^/]+/academic-years"),
+                new($"{s}/academic-years", "Nav.AcademicYears", "planner", "^/schools/[^/]+/academic-years", "^/schools/[^/]+/teachers/[^/]+/subscription-permissions$"),
                 new($"{s}/subjects", "Nav.Subjects", "learn", "^/schools/[^/]+/subjects"),
                 .. (schoolAiEnabled ? new[] { new NavItem($"{s}/ai/knowledge", "Nav.SchoolAiKnowledge", "shield", "^/schools/[^/]+/ai/knowledge") } : Array.Empty<NavItem>()),
                 new($"{s}/exam-grades", "Nav.ExamsGrades", "award", "^/schools/[^/]+/exam-grades"),

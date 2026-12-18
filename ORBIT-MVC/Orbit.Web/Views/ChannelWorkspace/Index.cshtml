@@ -152,7 +152,8 @@
 @* ---------- Create channel: one shared modal (teachers) ---------- *@
 @if (isTeacher)
 {
-    <dialog id="tc-create" class="o-modal" aria-labelledby="tc-create-title">
+    <dialog id="tc-create" class="o-modal" aria-labelledby="tc-create-title"
+            @(Context.Request.Query["create"] == "true" ? Html.Raw("data-o-open-on-load") : null)>
         <form method="post" action="/channel-workspace/independent" novalidate data-tc-code-form="create">
             @Html.AntiForgeryToken()
             <div class="o-modal-h">

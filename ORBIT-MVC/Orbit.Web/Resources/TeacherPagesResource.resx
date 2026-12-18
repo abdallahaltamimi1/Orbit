@@ -945,4 +945,71 @@
   <data name="ChannelUi.TypePublic" xml:space="preserve"><value>قناة مستقلة عامة</value></data>
   <data name="ChannelUi.TypeSchool" xml:space="preserve"><value>قناة مدرسة</value></data>
   <data name="ChannelUi.Year" xml:space="preserve"><value>العام الدراسي</value></data>
+  <data name="ChannelList.Title" xml:space="preserve"><value>القنوات التعليمية</value></data>
+  <data name="ChannelList.LeadTeacher" xml:space="preserve"><value>أنشئ قنواتك المدرسية ونظّم محتواها لمشاركة الدروس والموارد مع طلابك.</value></data>
+  <data name="ChannelList.LeadStudent" xml:space="preserve"><value>تابع قنوات مدرستك واطّلع على الدروس والموارد التي يشاركها معلّموك.</value></data>
+  <data name="ChannelList.LeadManager" xml:space="preserve"><value>اطّلع على القنوات التعليمية في مدرستك ومعلّميها وسنواتها الدراسية.</value></data>
+  <data name="ChannelList.ToolbarLabel" xml:space="preserve"><value>البحث والتصفية</value></data>
+  <data name="ChannelList.Year" xml:space="preserve"><value>السنة الدراسية</value></data>
+  <data name="ChannelList.AllYears" xml:space="preserve"><value>جميع السنوات</value></data>
+  <data name="ChannelList.SearchLabel" xml:space="preserve"><value>البحث في القنوات</value></data>
+  <data name="ChannelList.SearchPlaceholder" xml:space="preserve"><value>البحث في القنوات...</value></data>
+  <data name="ChannelList.Filter" xml:space="preserve"><value>تصفية</value></data>
+  <data name="ChannelList.Clear" xml:space="preserve"><value>مسح التصفية</value></data>
+  <data name="ChannelList.Create" xml:space="preserve"><value>إنشاء قناة مدرسية</value></data>
+  <data name="ChannelList.Independent" xml:space="preserve"><value>القنوات المستقلة والانضمام برمز</value></data>
+  <data name="ChannelList.HeadingTeacher" xml:space="preserve"><value>قنواتي المدرسية</value></data>
+  <data name="ChannelList.HeadingStudent" xml:space="preserve"><value>قنوات صفّي</value></data>
+  <data name="ChannelList.HeadingManager" xml:space="preserve"><value>قنوات المدرسة</value></data>
+  <data name="ChannelList.Subject" xml:space="preserve"><value>المادة</value></data>
+  <data name="ChannelList.YearChip" xml:space="preserve"><value>السنة الدراسية</value></data>
+  <data name="ChannelList.Teacher" xml:space="preserve"><value>المعلّم</value></data>
+  <data name="ChannelList.Manage" xml:space="preserve"><value>إدارة القناة</value></data>
+  <data name="ChannelList.Open" xml:space="preserve"><value>فتح القناة</value></data>
+  <data name="ChannelList.MoreActions" xml:space="preserve"><value>إجراءات أخرى للقناة {0}</value></data>
+  <data name="ChannelList.EmptyTitle" xml:space="preserve"><value>لا توجد قنوات مدرسية بعد</value></data>
+  <data name="ChannelList.EmptyTeacherHint" xml:space="preserve"><value>أنشئ أول قناة لشُعبك لتشارك الدروس والموارد مع طلابك.</value></data>
+  <data name="ChannelList.EmptyTeacherNoAssignments" xml:space="preserve"><value>ستظهر هنا قنواتك بعد أن تكلّفك مدرستك بتدريس شعبة.</value></data>
+  <data name="ChannelList.EmptyStudentHint" xml:space="preserve"><value>ستظهر هنا قنوات معلّميك في مدرستك.</value></data>
+  <data name="ChannelList.EmptyManagerHint" xml:space="preserve"><value>ستظهر هنا القنوات التي ينشئها معلّمو مدرستك.</value></data>
+  <data name="ChannelList.NoResultsTitle" xml:space="preserve"><value>لا توجد قنوات مطابقة</value></data>
+  <data name="ChannelList.NoResultsHint" xml:space="preserve"><value>جرّب كلمة بحث أخرى أو اختر جميع السنوات.</value></data>
+  <data name="ChannelList.CreateLead" xml:space="preserve"><value>اختر شعبًا تدرّسها لمادة واحدة في السنة الدراسية النشطة.</value></data>
+  <data name="ChannelList.Name" xml:space="preserve"><value>اسم القناة</value></data>
+  <data name="ChannelList.NamePlaceholder" xml:space="preserve"><value>مثال: الرياضيات — الصف الخامس</value></data>
+  <data name="ChannelList.DescriptionOptional" xml:space="preserve"><value>الوصف (اختياري)</value></data>
+  <data name="ChannelList.Sections" xml:space="preserve"><value>الشعب</value></data>
+  <data name="ChannelList.CreateAction" xml:space="preserve"><value>إنشاء القناة</value></data>
+  <data name="ChannelList.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="ChannelList.Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="ChannelList.Created" xml:space="preserve"><value>تم إنشاء القناة.</value></data>
+  <data name="ChannelList.NameRequired" xml:space="preserve"><value>أدخل اسم القناة.</value></data>
+  <data name="ChannelList.SectionsRequired" xml:space="preserve"><value>اختر شعبة واحدة على الأقل.</value></data>
+  <data name="ChannelList.SectionsOneSubject" xml:space="preserve"><value>اختر شعبًا لمادة واحدة في المدرسة والسنة نفسها.</value></data>
+  <data name="ChannelList.Required" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="ChannelHub.Lead" xml:space="preserve"><value>قنواتك المدرسية والمستقلة في مكان واحد: أنشئها ونظّم محتواها وشاركه مع طلابك.</value></data>
+  <data name="ChannelHub.TabsLabel" xml:space="preserve"><value>أنواع القنوات</value></data>
+  <data name="ChannelHub.TabSchool" xml:space="preserve"><value>القنوات المدرسية</value></data>
+  <data name="ChannelHub.TabIndependent" xml:space="preserve"><value>القنوات المستقلة</value></data>
+  <data name="ChannelHub.TabJoined" xml:space="preserve"><value>القنوات المنضم إليها</value></data>
+  <data name="ChannelHub.Visibility" xml:space="preserve"><value>نوع القناة</value></data>
+  <data name="ChannelHub.AllVisibility" xml:space="preserve"><value>جميع القنوات</value></data>
+  <data name="ChannelHub.Public" xml:space="preserve"><value>عامة</value></data>
+  <data name="ChannelHub.Private" xml:space="preserve"><value>خاصة</value></data>
+  <data name="ChannelHub.CreateIndependent" xml:space="preserve"><value>إنشاء قناة مستقلة</value></data>
+  <data name="ChannelHub.JoinByCode" xml:space="preserve"><value>الانضمام برمز</value></data>
+  <data name="ChannelHub.Showing" xml:space="preserve"><value>عرض {0}–{1} من {2}</value></data>
+  <data name="ChannelHub.PagesLabel" xml:space="preserve"><value>صفحات القنوات</value></data>
+  <data name="ChannelHub.PrevPage" xml:space="preserve"><value>الصفحة السابقة</value></data>
+  <data name="ChannelHub.NextPage" xml:space="preserve"><value>الصفحة التالية</value></data>
+  <data name="ChannelHub.PageN" xml:space="preserve"><value>الصفحة {0}</value></data>
+  <data name="ChannelHub.EmptyIndependentTitle" xml:space="preserve"><value>لا توجد لديك قنوات مستقلة بعد</value></data>
+  <data name="ChannelHub.EmptyIndependentHint" xml:space="preserve"><value>القناة المستقلة تخصّك أنت، ويمكن أن تكون عامة أو خاصة برمز دعوة.</value></data>
+  <data name="ChannelHub.EmptyJoinedTitle" xml:space="preserve"><value>لم تنضم إلى أي قناة بعد</value></data>
+  <data name="ChannelHub.EmptyJoinedHint" xml:space="preserve"><value>عند انضمامك إلى قناة برمز الدعوة ستظهر هنا.</value></data>
+  <data name="ChannelHub.PlanNoPublishing" xml:space="preserve"><value>باقتك الحالية لا تتيح إنشاء قنوات مستقلة.</value></data>
+  <data name="ChannelHub.PlanPrivateLimit" xml:space="preserve"><value>بلغت حدّ القنوات الخاصة في باقتك ({0}). يمكنك إنشاء قنوات عامة، أو ترقية الباقة لقنوات خاصة أكثر.</value></data>
+  <data name="ChannelHub.PrivateUnavailable" xml:space="preserve"><value>غير متاحة في باقتك الحالية.</value></data>
+  <data name="ChannelHub.ViewPlans" xml:space="preserve"><value>عرض الباقات</value></data>
+  <data name="ChannelHub.Owner" xml:space="preserve"><value>مالك القناة</value></data>
 </root>

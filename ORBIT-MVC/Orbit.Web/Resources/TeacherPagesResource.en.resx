@@ -945,4 +945,71 @@
   <data name="ChannelUi.TypePublic" xml:space="preserve"><value>Public independent channel</value></data>
   <data name="ChannelUi.TypeSchool" xml:space="preserve"><value>School channel</value></data>
   <data name="ChannelUi.Year" xml:space="preserve"><value>Academic year</value></data>
+  <data name="ChannelList.Title" xml:space="preserve"><value>Educational Channels</value></data>
+  <data name="ChannelList.LeadTeacher" xml:space="preserve"><value>Create your school channels, organize learning content, and share lessons and resources with your students.</value></data>
+  <data name="ChannelList.LeadStudent" xml:space="preserve"><value>Follow your school channels and find the lessons and resources your teachers share.</value></data>
+  <data name="ChannelList.LeadManager" xml:space="preserve"><value>Review your school's educational channels, their teachers and academic years.</value></data>
+  <data name="ChannelList.ToolbarLabel" xml:space="preserve"><value>Search and filter</value></data>
+  <data name="ChannelList.Year" xml:space="preserve"><value>Academic Year</value></data>
+  <data name="ChannelList.AllYears" xml:space="preserve"><value>All Years</value></data>
+  <data name="ChannelList.SearchLabel" xml:space="preserve"><value>Search channels</value></data>
+  <data name="ChannelList.SearchPlaceholder" xml:space="preserve"><value>Search channels...</value></data>
+  <data name="ChannelList.Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="ChannelList.Clear" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="ChannelList.Create" xml:space="preserve"><value>Create School Channel</value></data>
+  <data name="ChannelList.Independent" xml:space="preserve"><value>Independent Channels &amp; Join by Code</value></data>
+  <data name="ChannelList.HeadingTeacher" xml:space="preserve"><value>My School Channels</value></data>
+  <data name="ChannelList.HeadingStudent" xml:space="preserve"><value>My Class Channels</value></data>
+  <data name="ChannelList.HeadingManager" xml:space="preserve"><value>School Channels</value></data>
+  <data name="ChannelList.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="ChannelList.YearChip" xml:space="preserve"><value>Academic year</value></data>
+  <data name="ChannelList.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="ChannelList.Manage" xml:space="preserve"><value>Manage channel</value></data>
+  <data name="ChannelList.Open" xml:space="preserve"><value>Open channel</value></data>
+  <data name="ChannelList.MoreActions" xml:space="preserve"><value>More actions for {0}</value></data>
+  <data name="ChannelList.EmptyTitle" xml:space="preserve"><value>No school channels yet</value></data>
+  <data name="ChannelList.EmptyTeacherHint" xml:space="preserve"><value>Create your first channel for your sections to share lessons and resources with your students.</value></data>
+  <data name="ChannelList.EmptyTeacherNoAssignments" xml:space="preserve"><value>Your channels will appear here once your school assigns you to teach a section.</value></data>
+  <data name="ChannelList.EmptyStudentHint" xml:space="preserve"><value>Your teachers' school channels will appear here.</value></data>
+  <data name="ChannelList.EmptyManagerHint" xml:space="preserve"><value>Channels created by your school's teachers will appear here.</value></data>
+  <data name="ChannelList.NoResultsTitle" xml:space="preserve"><value>No matching channels</value></data>
+  <data name="ChannelList.NoResultsHint" xml:space="preserve"><value>Try another search term or choose All Years.</value></data>
+  <data name="ChannelList.CreateLead" xml:space="preserve"><value>Choose sections you teach for one subject in the active academic year.</value></data>
+  <data name="ChannelList.Name" xml:space="preserve"><value>Channel name</value></data>
+  <data name="ChannelList.NamePlaceholder" xml:space="preserve"><value>Example: Mathematics — Grade 5</value></data>
+  <data name="ChannelList.DescriptionOptional" xml:space="preserve"><value>Description (optional)</value></data>
+  <data name="ChannelList.Sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="ChannelList.CreateAction" xml:space="preserve"><value>Create channel</value></data>
+  <data name="ChannelList.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ChannelList.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="ChannelList.Created" xml:space="preserve"><value>Channel created.</value></data>
+  <data name="ChannelList.NameRequired" xml:space="preserve"><value>Enter a channel name.</value></data>
+  <data name="ChannelList.SectionsRequired" xml:space="preserve"><value>Choose at least one section.</value></data>
+  <data name="ChannelList.SectionsOneSubject" xml:space="preserve"><value>Choose sections of one subject in the same school and year.</value></data>
+  <data name="ChannelList.Required" xml:space="preserve"><value>required</value></data>
+  <data name="ChannelHub.Lead" xml:space="preserve"><value>Your school and independent channels in one place: create them, organize their content and share it with your students.</value></data>
+  <data name="ChannelHub.TabsLabel" xml:space="preserve"><value>Channel types</value></data>
+  <data name="ChannelHub.TabSchool" xml:space="preserve"><value>School Channels</value></data>
+  <data name="ChannelHub.TabIndependent" xml:space="preserve"><value>Independent Channels</value></data>
+  <data name="ChannelHub.TabJoined" xml:space="preserve"><value>Joined Channels</value></data>
+  <data name="ChannelHub.Visibility" xml:space="preserve"><value>Visibility</value></data>
+  <data name="ChannelHub.AllVisibility" xml:space="preserve"><value>All channels</value></data>
+  <data name="ChannelHub.Public" xml:space="preserve"><value>Public</value></data>
+  <data name="ChannelHub.Private" xml:space="preserve"><value>Private</value></data>
+  <data name="ChannelHub.CreateIndependent" xml:space="preserve"><value>Create Independent Channel</value></data>
+  <data name="ChannelHub.JoinByCode" xml:space="preserve"><value>Join by code</value></data>
+  <data name="ChannelHub.Showing" xml:space="preserve"><value>Showing {0}–{1} of {2}</value></data>
+  <data name="ChannelHub.PagesLabel" xml:space="preserve"><value>Channel pages</value></data>
+  <data name="ChannelHub.PrevPage" xml:space="preserve"><value>Previous page</value></data>
+  <data name="ChannelHub.NextPage" xml:space="preserve"><value>Next page</value></data>
+  <data name="ChannelHub.PageN" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="ChannelHub.EmptyIndependentTitle" xml:space="preserve"><value>You have no independent channels yet</value></data>
+  <data name="ChannelHub.EmptyIndependentHint" xml:space="preserve"><value>An independent channel belongs to you and can be public or private with an invitation code.</value></data>
+  <data name="ChannelHub.EmptyJoinedTitle" xml:space="preserve"><value>You haven't joined any channels yet</value></data>
+  <data name="ChannelHub.EmptyJoinedHint" xml:space="preserve"><value>Channels you join with an invitation code appear here.</value></data>
+  <data name="ChannelHub.PlanNoPublishing" xml:space="preserve"><value>Your current plan doesn't include independent channels.</value></data>
+  <data name="ChannelHub.PlanPrivateLimit" xml:space="preserve"><value>You've reached your plan's private channel limit ({0}). You can still create public channels, or upgrade for more private channels.</value></data>
+  <data name="ChannelHub.PrivateUnavailable" xml:space="preserve"><value>Not available on your current plan.</value></data>
+  <data name="ChannelHub.ViewPlans" xml:space="preserve"><value>View plans</value></data>
+  <data name="ChannelHub.Owner" xml:space="preserve"><value>Channel owner</value></data>
 </root>

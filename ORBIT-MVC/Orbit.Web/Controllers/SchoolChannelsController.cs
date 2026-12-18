@@ -26,6 +26,11 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
         var manager = User.IsInRole("School");
         var teacher = User.IsInRole("Teacher");
         if (manager && (!schoolId.HasValue || !await schools.IsManagerAsync(schoolId.Value, actor.Id, ct))) return Forbid();
+        // A teacher's channel lists live together on /teacher/channels (Educational Channels); this address and its filters keep working.
+        if (teacher && !manager && !User.IsInRole("Student"))
+            return LocalRedirect("/teacher/channels?tab=school" +
+                (schoolId.HasValue ? $"&schoolId={schoolId}" : "") + (yearId.HasValue ? $"&yearId={yearId}" : "") +
+                (string.IsNullOrWhiteSpace(search) ? "" : "&search=" + Uri.EscapeDataString(search.Trim())));
 
         var query = Cards(Visible(actor.Id, manager, teacher, schoolId));
         var scopes = await query.Select(row => new ChannelScope { SchoolId = row.SchoolId, YearId = row.YearId, School = row.School, Year = row.Year })
@@ -125,11 +130,25 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
                 db.Set<School>().Any(school => school.Id == row.SchoolId && school.Status == "Approved"));
         }
 
-        var allowed = teacher ? channels.TeacherChannels(actor) : channels.StudentChannels(actor, DateTime.UtcNow);
-        return query.Where(row => allowed.Contains(row.Id) && (teacher || row.Status == "Active"));
+        if (teacher) return TeacherVisible(db, channels, actor);
+        var allowed = channels.StudentChannels(actor, DateTime.UtcNow);
+        return query.Where(row => allowed.Contains(row.Id) && row.Status == "Active");
     }
 
-    private IQueryable<ChannelCard> Cards(IQueryable<EducationalChannel> query) =>
+    // The school channels a teacher may see (SchoolChannelAccess.TeacherChannels), shared with the Educational Channels page.
+    private static IQueryable<EducationalChannel> TeacherVisible(OrbitIdentityContext db, SchoolChannelAccess access, Guid actor)
+    {
+        var allowed = access.TeacherChannels(actor);
+        return db.Set<EducationalChannel>().Where(row => row.Kind == "School" && allowed.Contains(row.Id));
+    }
+
+    /// <summary>The teacher's school channel cards with exactly the rule and projection this page uses.</summary>
+    internal static IQueryable<ChannelCard> TeacherCards(OrbitIdentityContext db, SchoolChannelAccess access, Guid actor) =>
+        Cards(db, TeacherVisible(db, access, actor));
+
+    private IQueryable<ChannelCard> Cards(IQueryable<EducationalChannel> query) => Cards(db, query);
+
+    private static IQueryable<ChannelCard> Cards(OrbitIdentityContext db, IQueryable<EducationalChannel> query) =>
         from row in query
         join school in db.Set<School>() on row.SchoolId equals (Guid?)school.Id
         join year in db.Set<AcademicYear>() on row.AcademicYearId equals (Guid?)year.Id

@@ -1,0 +1,532 @@
+@* Teacher "Educational Channels" page (/teacher/channels): school, independent and joined channels on one page.
+   Data and permissions come from EducationalChannelsController (read-only, same rules as /school-channels and /channel-workspace).
+   Every change posts to the existing endpoints. Shared ORBIT components (o-card, o-btn, o-search, o-select, o-pop menu,
+   o-modal, o-state, o-tile, o-pages) do the work; the card look is /school-channels/channel-list.css, the page frame is
+   /educational-channels/channels.css. Scripts: the existing create/copy/code behaviour of /channel-workspace/channel-list.js
+   and the school create form checks of /school-channels/channel-list.js. *@
+@model Orbit.Web.Controllers.EducationalChannelsController.EducationalChannelsPage
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@inject IHtmlLocalizer<WorkspaceResource> L
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = T["ChannelList.Title"].Value;
+    ViewData["PageClass"] = "sc-page ec-page";
+    var arabic = OrbitCulture.Code == "ar";
+    var tab = Model.Tab;
+    var scopes = Model.Scopes;
+    var severalSchools = scopes.Select(scope => scope.SchoolId).Distinct().Count() > 1;
+    var tabName = tab switch { "school" => "ChannelHub.TabSchool", "independent" => "ChannelHub.TabIndependent", _ => "ChannelHub.TabJoined" };
+    var tabCount = Model.TabCount;
+    var first = Model.Matches == 0 ? 0 : (Model.Page - 1) * Orbit.Web.Controllers.EducationalChannelsController.PageSize + 1;
+    var last = Math.Min(Model.Matches, Model.Page * Orbit.Web.Controllers.EducationalChannelsController.PageSize);
+
+    // Links keep the active tab's filters; another tab starts unfiltered.
+    string PageUrl(int page)
+    {
+        var parts = new List<string> { "tab=" + tab };
+        if (Model.SchoolId.HasValue) parts.Add("schoolId=" + Model.SchoolId);
+        if (Model.YearId.HasValue) parts.Add("yearId=" + Model.YearId);
+        if (Model.Visibility is not null) parts.Add("visibility=" + Model.Visibility);
+        if (Model.Search is not null) parts.Add("search=" + Uri.EscapeDataString(Model.Search));
+        if (page > 1) parts.Add("page=" + page);
+        return "/teacher/channels?" + string.Join("&", parts);
+    }
+    var clearUrl = "/teacher/channels?tab=" + tab;
+    var privateLimitReached = Model.CanCreateIndependent && !Model.CanCreatePrivate;
+}
+@section Head {
+    <link rel="stylesheet" href="/channel-workspace/channel-list.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/school-channels/channel-list.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/educational-channels/channels.css" asp-append-version="true" />
+}
+@section Scripts {
+    @if (tab == "independent")
+    {
+        <script src="/shared/orbit-combo.js" asp-append-version="true" defer></script>
+        <script src="/channel-workspace/channel-list.js" asp-append-version="true"></script>
+    }
+    @if (tab == "school" && Model.CanCreateSchool)
+    {
+        <script src="/school-channels/channel-list.js" asp-append-version="true"></script>
+    }
+}
+
+<div class="ec-wrap" data-tc-page
+     data-msg-name-required="@L["Channels.NameRequired"]" data-msg-subject-required="@L["Channels.SubjectRequired"]"
+     data-msg-failed="@L["Channels.Failed"]" data-msg-created="@L["Channels.Created"]" data-msg-copied="@L["Channels.Copied"]">
+
+    @* ---------- Header: one title, one short line. Compact, no artwork. ---------- *@
+    <header class="sc-hero">
+        <span class="sc-hero-icon" aria-hidden="true">@OrbitIcons.Svg("megaphone", "lg")</span>
+        <div class="sc-hero-copy">
+            <h1>@T["ChannelList.Title"]</h1>
+            <p class="sc-lead">@T["ChannelHub.Lead"]</p>
+        </div>
+    </header>
+
+    @* ---------- Tabs: each one is an address (/teacher/channels?tab=…), so it works without script and can be bookmarked ---------- *@
+    <nav class="ec-tabs" aria-label="@T["ChannelHub.TabsLabel"]">
+        @if (Model.ShowSchool)
+        {
+            <a class="ec-tab" href="/teacher/channels?tab=school" aria-current="@(tab == "school" ? "page" : null)">
+                @OrbitIcons.Svg("school", "sm") <span>@T["ChannelHub.TabSchool"]</span> <span class="ec-count o-num">@Model.SchoolCount</span></a>
+        }
+        @if (Model.ShowIndependent)
+        {
+            <a class="ec-tab" href="/teacher/channels?tab=independent" aria-current="@(tab == "independent" ? "page" : null)">
+                @OrbitIcons.Svg("globe", "sm") <span>@T["ChannelHub.TabIndependent"]</span> <span class="ec-count o-num">@Model.IndependentCount</span></a>
+        }
+        @if (Model.ShowJoined)
+        {
+            <a class="ec-tab" href="/teacher/channels?tab=joined" aria-current="@(tab == "joined" ? "page" : null)">
+                @OrbitIcons.Svg("users", "sm") <span>@T["ChannelHub.TabJoined"]</span> <span class="ec-count o-num">@Model.JoinedCount</span></a>
+        }
+    </nav>
+
+    <section class="o-card sc-panel ec-panel" aria-labelledby="ec-list-title">
+        @* ---------- Toolbar: this tab's filters (GET), then this tab's actions ---------- *@
+        <div class="sc-toolbar">
+            @if (tabCount > 0)
+            {
+                <form class="sc-filters" method="get" action="/teacher/channels" role="search" aria-label="@T["ChannelList.ToolbarLabel"]">
+                    <input type="hidden" name="tab" value="@tab" />
+                    @if (tab == "school")
+                    {
+                        @if (Model.SchoolId.HasValue) { <input type="hidden" name="schoolId" value="@Model.SchoolId" /> }
+                        <div class="o-field sc-year">
+                            <label class="o-label" for="ec-year">@T["ChannelList.Year"]</label>
+                            <select id="ec-year" name="yearId" class="o-select">
+                                <option value="">@T["ChannelList.AllYears"]</option>
+                                @foreach (var scope in scopes)
+                                {
+                                    <option value="@scope.YearId" selected="@(scope.YearId == Model.YearId)">@(severalSchools ? $"{scope.School} · {scope.Year}" : scope.Year)</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    else if (tab == "independent")
+                    {
+                        <div class="o-field sc-year">
+                            <label class="o-label" for="ec-visibility">@T["ChannelHub.Visibility"]</label>
+                            <select id="ec-visibility" name="visibility" class="o-select">
+                                <option value="">@T["ChannelHub.AllVisibility"] (@Model.IndependentCount)</option>
+                                <option value="public" selected="@(Model.Visibility == "public")">@T["ChannelHub.Public"] (@Model.PublicCount)</option>
+                                <option value="private" selected="@(Model.Visibility == "private")">@T["ChannelHub.Private"] (@Model.PrivateCount)</option>
+                            </select>
+                        </div>
+                    }
+                    <div class="o-search sc-search">
+                        @OrbitIcons.Svg("search", "sm")
+                        <input type="search" id="ec-search" name="search" class="o-input" maxlength="160" value="@Model.Search"
+                               placeholder="@T["ChannelList.SearchPlaceholder"]" aria-label="@T["ChannelList.SearchLabel"]" autocomplete="off" />
+                    </div>
+                    <button type="submit" class="o-btn secondary sc-filter">@OrbitIcons.Svg("filter", "sm") @T["ChannelList.Filter"]</button>
+                    @if (Model.Filtered)
+                    {
+                        <a class="o-btn ghost sc-clear" href="@clearUrl">@OrbitIcons.Svg("x", "sm") @T["ChannelList.Clear"]</a>
+                    }
+                </form>
+            }
+            <div class="sc-actions">
+                @if (Model.CanJoin)
+                {
+                    <button type="button" class="o-btn secondary" data-o-open="#tc-join" aria-haspopup="dialog">@OrbitIcons.Svg("lock", "sm") @T["ChannelHub.JoinByCode"]</button>
+                }
+                @* One primary action per area: when the tab is empty, the empty state carries the create button instead. *@
+                @if (tab == "school" && Model.CanCreateSchool && tabCount > 0)
+                {
+                    <button type="button" class="o-btn lg sc-create" data-o-open="#sc-create" aria-haspopup="dialog">@OrbitIcons.Svg("plus") @T["ChannelList.Create"]</button>
+                }
+                else if (tab == "independent" && Model.CanCreateIndependent && tabCount > 0)
+                {
+                    <button type="button" class="o-btn lg sc-create" data-o-open="#tc-create" aria-haspopup="dialog">@OrbitIcons.Svg("plus") @T["ChannelHub.CreateIndependent"]</button>
+                }
+            </div>
+        </div>
+
+        @* ---------- Plan notes (independent channels): what the current plan allows, with a way to see the plans ---------- *@
+        @if (tab == "independent" && (!Model.CanCreateIndependent || privateLimitReached))
+        {
+            <p class="o-alert info ec-plan" role="note">
+                @OrbitIcons.Svg("info", "sm")
+                <span>@(Model.CanCreateIndependent ? T["ChannelHub.PlanPrivateLimit", Model.PrivateLimit ?? 0] : T["ChannelHub.PlanNoPublishing"])
+                    <a href="/subscriptions/teacher">@T["ChannelHub.ViewPlans"]</a></span>
+            </p>
+        }
+
+        <h2 class="sc-heading" id="ec-list-title">
+            <span class="sc-heading-icon" aria-hidden="true">@OrbitIcons.Svg("layers")</span>
+            <span>@T[tabName] <span class="o-num">(@Model.Matches)</span></span>
+        </h2>
+
+        @if (tabCount == 0)
+        {
+            @* ---------- Nothing in this tab yet (no filter involved) ---------- *@
+            <div class="o-state sc-state" role="status">
+                <span class="o-ico">@OrbitIcons.Svg(tab == "joined" ? "users" : "layers")</span>
+                @if (tab == "school")
+                {
+                    <h3>@T["ChannelList.EmptyTitle"]</h3>
+                    <p>@T[Model.CanCreateSchool ? "ChannelList.EmptyTeacherHint" : "ChannelList.EmptyTeacherNoAssignments"]</p>
+                    @if (Model.CanCreateSchool)
+                    {
+                        <button type="button" class="o-btn" data-o-open="#sc-create" aria-haspopup="dialog">@OrbitIcons.Svg("plus", "sm") @T["ChannelList.Create"]</button>
+                    }
+                }
+                else if (tab == "independent")
+                {
+                    <h3>@T["ChannelHub.EmptyIndependentTitle"]</h3>
+                    <p>@T["ChannelHub.EmptyIndependentHint"]</p>
+                    @if (Model.CanCreateIndependent)
+                    {
+                        <button type="button" class="o-btn" data-o-open="#tc-create" aria-haspopup="dialog">@OrbitIcons.Svg("plus", "sm") @T["ChannelHub.CreateIndependent"]</button>
+                    }
+                }
+                else
+                {
+                    <h3>@T["ChannelHub.EmptyJoinedTitle"]</h3>
+                    <p>@T["ChannelHub.EmptyJoinedHint"]</p>
+                }
+            </div>
+        }
+        else if (Model.Matches == 0)
+        {
+            <div class="o-state sc-state" role="status">
+                <span class="o-ico">@OrbitIcons.Svg("search")</span>
+                <h3>@T["ChannelList.NoResultsTitle"]</h3>
+                <p>@T["ChannelList.NoResultsHint"]</p>
+                <a class="o-btn secondary" href="@clearUrl">@T["ChannelList.Clear"]</a>
+            </div>
+        }
+        else if (tab == "school")
+        {
+            <ul class="sc-grid" role="list">
+                @foreach (var channel in Model.SchoolChannels)
+                {
+                    var look = ChannelLook.For(channel.Subject);
+                    var archived = channel.YearStatus == "Archived" || channel.Status == "Archived";
+                    var manageLabel = archived ? "ChannelList.Open" : "ChannelList.Manage";
+                    var key = channel.Id.ToString("N");
+                    <li class="sc-card" data-accent="@look.Accent">
+                        <div class="sc-band">
+                            <span class="sc-icon" aria-hidden="true">@OrbitIcons.Svg(look.Icon, "lg")</span>
+                            <div class="o-pop sc-menu">
+                                <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false"
+                                        aria-label="@T["ChannelList.MoreActions", channel.Name]">@OrbitIcons.Svg("more")</button>
+                                <div class="o-menu" role="menu">
+                                    <a role="menuitem" href="/school-channels/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @T[manageLabel]</a>
+                                    <a role="menuitem" href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("comment", "sm") @T["Channel.Posts"]</a>
+                                    <a role="menuitem" href="/school-channels/@channel.Id/assignments">@OrbitIcons.Svg("clipboard", "sm") @T["Channel.Assignments"]</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sc-body">
+                            <h3 class="sc-name" id="ec-name-@key"><a href="/school-channels/@channel.Id" title="@channel.Name"><bdi>@channel.Name</bdi></a></h3>
+                            <p class="sc-school"><bdi>@channel.School</bdi></p>
+                            @if (!string.IsNullOrWhiteSpace(channel.Description))
+                            {
+                                <p class="sc-desc"><bdi>@channel.Description</bdi></p>
+                            }
+                            <ul class="sc-chips" role="list">
+                                <li class="sc-chip">@OrbitIcons.Svg("book", "sm") <span class="o-sr-only">@T["ChannelList.Subject"]:</span> <bdi>@channel.Subject</bdi></li>
+                                <li class="sc-chip">@OrbitIcons.Svg("calendar", "sm") <span class="o-sr-only">@T["ChannelList.YearChip"]:</span> <bdi dir="ltr">@channel.Year</bdi></li>
+                                @if (archived)
+                                {
+                                    <li class="sc-chip sc-archived">@OrbitIcons.Svg("lock", "sm") @T["Channel.Archived"]</li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="sc-foot">
+                            <a class="sc-go" href="/school-channels/@channel.Id" aria-describedby="ec-name-@key">@T[manageLabel] @OrbitIcons.Svg("arrow", "sm")</a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <ul class="sc-grid" role="list">
+                @foreach (var channel in Model.IndependentChannels)
+                {
+                    var look = ChannelLook.For(channel.SubjectName ?? channel.SubjectCode);
+                    var key = channel.Id.ToString("N");
+                    <li class="sc-card" data-accent="@look.Accent">
+                        <div class="sc-band">
+                            <span class="sc-icon" aria-hidden="true">@OrbitIcons.Svg(look.Icon, "lg")</span>
+                            <div class="o-pop sc-menu">
+                                <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false"
+                                        aria-label="@T["ChannelList.MoreActions", channel.Name]">@OrbitIcons.Svg("more")</button>
+                                <div class="o-menu" role="menu">
+                                    <a role="menuitem" href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @L["Channels.Open"]</a>
+                                    @if (channel.IsOwner)
+                                    {
+                                        <button role="menuitem" type="button" data-o-open="#tc-manage-@key">@OrbitIcons.Svg("settings", "sm") @L["Channels.Manage"]</button>
+                                        <button role="menuitem" type="button" data-tc-copy="@channel.Id">@OrbitIcons.Svg("link", "sm") @L["Channels.CopyId"]</button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sc-body">
+                            <h3 class="sc-name" id="ec-name-@key"><a href="/channel-workspace/@channel.Id" title="@channel.Name"><bdi>@channel.Name</bdi></a></h3>
+                            @if (!string.IsNullOrWhiteSpace(channel.Description))
+                            {
+                                <p class="sc-desc"><bdi>@channel.Description</bdi></p>
+                            }
+                            <ul class="sc-chips" role="list">
+                                <li class="sc-chip">@OrbitIcons.Svg("book", "sm") <span class="o-sr-only">@T["ChannelList.Subject"]:</span> <bdi>@(channel.SubjectName ?? L["Channels.NoSubject"].Value)</bdi></li>
+                                @if (channel.IsPrivate)
+                                {
+                                    <li class="sc-chip ec-private">@OrbitIcons.Svg("lock", "sm") @T["ChannelHub.Private"]</li>
+                                }
+                                else
+                                {
+                                    <li class="sc-chip ec-public">@OrbitIcons.Svg("globe", "sm") @T["ChannelHub.Public"]</li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="sc-foot">
+                            <span class="ec-stats">
+                                <span>@OrbitIcons.Svg("users", "sm") <strong class="o-num">@channel.StudentCount</strong> @L["Channels.Students"]</span>
+                                <span>@OrbitIcons.Svg("list", "sm") <strong class="o-num">@channel.PostCount</strong> @L["Channels.Posts"]</span>
+                            </span>
+                            <a class="sc-go" href="/channel-workspace/@channel.Id" aria-describedby="ec-name-@key">@L["Channels.Open"] @OrbitIcons.Svg("arrow", "sm")</a>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+
+        @* ---------- Paging: only when there is more than one page of matching channels ---------- *@
+        @if (Model.PageCount > 1)
+        {
+            <div class="ec-pager">
+                <span class="o-muted" role="status">@T["ChannelHub.Showing", first, last, Model.Matches]</span>
+                <nav aria-label="@T["ChannelHub.PagesLabel"]">
+                    <div class="o-pages">
+                        @if (Model.Page > 1)
+                        {
+                            <a class="ec-prev" href="@PageUrl(Model.Page - 1)" aria-label="@T["ChannelHub.PrevPage"]">@OrbitIcons.Svg("arrow", "sm")</a>
+                        }
+                        @for (var number = 1; number <= Model.PageCount; number++)
+                        {
+                            <a href="@PageUrl(number)" aria-label="@T["ChannelHub.PageN", number]" aria-current="@(number == Model.Page ? "page" : null)">@number</a>
+                        }
+                        @if (Model.Page < Model.PageCount)
+                        {
+                            <a class="ec-next" href="@PageUrl(Model.Page + 1)" aria-label="@T["ChannelHub.NextPage"]">@OrbitIcons.Svg("arrow", "sm")</a>
+                        }
+                    </div>
+                </nav>
+            </div>
+        }
+    </section>
+</div>
+
+@* ---------- Create a school channel: the existing POST /school-channels/create form ---------- *@
+@if (tab == "school" && Model.CanCreateSchool)
+{
+    var groups = Model.Assignments.GroupBy(row => new { row.SchoolId, row.AcademicYearId, row.SubjectId }).ToList();
+    var groupSchools = Model.Assignments.Select(row => row.SchoolId).Distinct().Count() > 1;
+    <dialog id="sc-create" class="o-modal" aria-labelledby="sc-create-title" aria-describedby="sc-create-lead">
+        <form method="post" action="/school-channels/create" novalidate data-o-async data-o-success="@T["ChannelList.Created"]" data-sc-create
+              data-msg-name="@T["ChannelList.NameRequired"]" data-msg-sections="@T["ChannelList.SectionsRequired"]"
+              data-msg-one-subject="@T["ChannelList.SectionsOneSubject"]">
+            @Html.AntiForgeryToken()
+            <div class="o-modal-h">
+                <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("plus")</span>
+                <h2 id="sc-create-title">@T["ChannelList.Create"]</h2>
+                <button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelList.Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b">
+                <p class="o-modal-msg" id="sc-create-lead">@T["ChannelList.CreateLead"]</p>
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<div class="o-modal-error-text"></div></div>
+                <div class="o-field">
+                    <label class="o-label" for="sc-name">@T["ChannelList.Name"] <span class="sc-required" aria-hidden="true">*</span></label>
+                    <input id="sc-name" name="Name" class="o-input" maxlength="160" required autocomplete="off"
+                           aria-describedby="sc-name-error" placeholder="@T["ChannelList.NamePlaceholder"]" />
+                    <p class="o-error" id="sc-name-error" hidden></p>
+                </div>
+                <fieldset class="sc-targets" aria-describedby="sc-sections-error">
+                    <legend class="o-label">@T["ChannelList.Sections"] <span class="sc-required" aria-hidden="true">*</span></legend>
+                    @foreach (var group in groups)
+                    {
+                        var firstRow = group.First();
+                        var groupKey = $"{firstRow.SchoolId:N}-{firstRow.AcademicYearId:N}-{firstRow.SubjectId:N}";
+                        <div class="sc-target-group" role="group" aria-labelledby="sc-g-@groupKey">
+                            <p class="sc-target-title" id="sc-g-@groupKey"><bdi>@firstRow.Subject</bdi> · <bdi dir="ltr">@firstRow.AcademicYear</bdi>@if (groupSchools) {<text> · <bdi>@firstRow.School</bdi></text>}</p>
+                            <div class="sc-target-list">
+                                @foreach (var assignment in group)
+                                {
+                                    <label class="o-check sc-target"><input name="assignmentIds" type="checkbox" value="@assignment.Id" data-sc-group="@groupKey" />
+                                        <span><bdi>@assignment.Grade</bdi> · <bdi>@assignment.Section</bdi></span></label>
+                                }
+                            </div>
+                        </div>
+                    }
+                    <p class="o-error" id="sc-sections-error" hidden></p>
+                </fieldset>
+                <div class="o-field">
+                    <label class="o-label" for="sc-description">@T["ChannelList.DescriptionOptional"]</label>
+                    <textarea id="sc-description" name="Description" class="o-textarea" maxlength="4000" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="o-modal-f">
+                <button type="submit" class="o-btn">@OrbitIcons.Svg("plus", "sm") @T["ChannelList.CreateAction"]</button>
+                <button type="button" class="o-btn secondary" data-o-close>@T["ChannelList.Cancel"]</button>
+            </div>
+        </form>
+    </dialog>
+}
+
+@if (tab == "independent")
+{
+    @* ---------- Create an independent channel: the existing POST /channel-workspace/independent form ---------- *@
+    @if (Model.CanCreateIndependent)
+    {
+        <dialog id="tc-create" class="o-modal" aria-labelledby="tc-create-title"
+                @(Model.OpenCreate ? Html.Raw("data-o-open-on-load") : null)>
+            <form method="post" action="/channel-workspace/independent" novalidate data-tc-code-form="create">
+                @Html.AntiForgeryToken()
+                <div class="o-modal-h">
+                    <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("users")</span>
+                    <h2 id="tc-create-title">@T["ChannelHub.CreateIndependent"]</h2>
+                    <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Channels.Close"]">@OrbitIcons.Svg("x")</button>
+                </div>
+                <div class="o-modal-b">
+                    <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<div class="o-modal-error-text"></div></div>
+                    <div class="o-field">
+                        <label class="o-label" for="tc-name">@L["Channels.Name"] <span class="tc-required" aria-hidden="true">*</span></label>
+                        <input id="tc-name" name="name" class="o-input" maxlength="160" required autocomplete="off" aria-describedby="tc-name-error" placeholder="@L["Channels.NamePlaceholder"]" />
+                        <p class="o-error" id="tc-name-error" hidden></p>
+                    </div>
+                    <div class="o-field">
+                        <label class="o-label" for="tc-subject">@L["Channels.Subject"] <span class="tc-required" aria-hidden="true">*</span></label>
+                        <select id="tc-subject" name="subjectId" class="o-select" required data-o-combo data-o-combo-empty="@L["Channels.SubjectEmpty"]" aria-describedby="tc-subject-error">
+                            <option value="">@L["Channels.ChooseSubject"]</option>
+                            @foreach (var subject in Model.Subjects)
+                            {
+                                <option value="@subject.Id">@(arabic ? subject.NameAr ?? subject.NameEn : subject.NameEn)</option>
+                            }
+                        </select>
+                        <p class="o-error" id="tc-subject-error" hidden></p>
+                    </div>
+                    @* The plan decides whether a private channel is possible; the server checks again on create. *@
+                    <fieldset class="o-field tc-type">
+                        <legend class="o-label">@L["Channels.TypeLabel"] <span class="tc-required" aria-hidden="true">*</span></legend>
+                        <div class="tc-type-options">
+                            <label class="o-tile">
+                                <span class="o-tile-top"><span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("globe")</span><input type="radio" name="privateChannel" value="false" checked /></span>
+                                <span class="o-tile-name">@L["Channels.Public"]</span>
+                                <span class="tc-tile-text">@L["Channels.PublicText"]</span>
+                            </label>
+                            <label class="o-tile@(Model.CanCreatePrivate ? "" : " ec-tile-off")">
+                                <span class="o-tile-top"><span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("lock")</span><input type="radio" name="privateChannel" value="true" disabled="@(!Model.CanCreatePrivate)" aria-describedby="@(Model.CanCreatePrivate ? null : "ec-private-note")" /></span>
+                                <span class="o-tile-name">@L["Channels.Private"]</span>
+                                <span class="tc-tile-text" id="@(Model.CanCreatePrivate ? null : "ec-private-note")">@(Model.CanCreatePrivate ? L["Channels.PrivateText"] : T["ChannelHub.PrivateUnavailable"])</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <div class="o-field">
+                        <label class="o-label" for="tc-description">@L["Channels.DescriptionOptional"]</label>
+                        <textarea id="tc-description" name="description" class="o-textarea" maxlength="4000" rows="3" placeholder="@L["Channels.DescriptionPlaceholder"]"></textarea>
+                    </div>
+                </div>
+                <div class="o-modal-f">
+                    <button type="submit" class="o-btn">@OrbitIcons.Svg("plus", "sm") @L["Channels.Create"]</button>
+                    <button type="button" class="o-btn secondary" data-o-close>@L["Channels.Cancel"]</button>
+                </div>
+            </form>
+        </dialog>
+    }
+
+    @* ---------- Manage: one dialog per owned channel on this page (facts + the existing "change code" action) ---------- *@
+    @foreach (var channel in Model.IndependentChannels.Where(channel => channel.IsOwner))
+    {
+        var dialogId = "tc-manage-" + channel.Id.ToString("N");
+        <dialog id="@dialogId" class="o-modal" aria-labelledby="@dialogId-title">
+            <div class="o-modal-h">
+                <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg(OrbitIcons.ForSubject(channel.SubjectCode))</span>
+                <h2 id="@dialogId-title">@L["Channels.Manage"]</h2>
+                <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Channels.Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<div class="o-modal-error-text"></div></div>
+                <div>
+                    <h3><bdi>@channel.Name</bdi></h3>
+                    <p class="o-muted"><bdi>@(channel.SubjectName ?? L["Channels.NoSubject"].Value)</bdi></p>
+                </div>
+                <p>@L[channel.IsPrivate ? "Channels.ManagePrivateNote" : "Channels.ManagePublicNote"]</p>
+                <div class="o-field">
+                    <span class="o-label">@L["Channels.ChannelId"]</span>
+                    <div class="tc-copy-row">
+                        <code class="tc-id" dir="ltr">@channel.Id</code>
+                        <button type="button" class="o-btn secondary sm" data-tc-copy="@channel.Id">@OrbitIcons.Svg("link", "sm") @L["Channels.Copy"]</button>
+                    </div>
+                </div>
+                @if (channel.IsPrivate)
+                {
+                    <form method="post" action="/channel-workspace/@channel.Id/code" data-tc-code-form="rotate"
+                          data-o-confirm="@L["Channels.ConfirmChangeCode"]">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="version" value="@channel.Version" />
+                        <input type="hidden" name="confirmed" value="true" />
+                        <button type="submit" class="o-btn secondary">@OrbitIcons.Svg("refresh", "sm") @L["Channels.ChangeCode"]</button>
+                    </form>
+                }
+            </div>
+            <div class="o-modal-f">
+                <a class="o-btn" href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @L["Channels.Open"]</a>
+                <button type="button" class="o-btn secondary" data-o-close>@L["Channels.Close"]</button>
+            </div>
+        </dialog>
+    }
+
+    @* ---------- Invitation code, shown once after creating or changing it (filled by channel-list.js) ---------- *@
+    <dialog id="tc-code" class="o-modal" aria-labelledby="tc-code-title" data-o-modal-static>
+        <div class="o-modal-h">
+            <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("lock")</span>
+            <h2 id="tc-code-title">@L["Channels.CodeTitle"]</h2>
+        </div>
+        <div class="o-modal-b">
+            <p class="o-modal-msg">@L["Channels.CodeText"]</p>
+            <div class="o-field">
+                <span class="o-label">@L["Channels.CodeTitle"]</span>
+                <div class="tc-copy-row"><code class="tc-id tc-code-value" dir="ltr" data-tc-code-text></code><button type="button" class="o-btn secondary sm" data-tc-copy-from="[data-tc-code-text]">@OrbitIcons.Svg("link", "sm") @L["Channels.Copy"]</button></div>
+            </div>
+            <div class="o-field">
+                <span class="o-label">@L["Channels.ChannelId"]</span>
+                <div class="tc-copy-row"><code class="tc-id" dir="ltr" data-tc-code-id></code><button type="button" class="o-btn secondary sm" data-tc-copy-from="[data-tc-code-id]">@OrbitIcons.Svg("link", "sm") @L["Channels.Copy"]</button></div>
+            </div>
+        </div>
+        <div class="o-modal-f">
+            <button type="button" class="o-btn" data-o-close>@L["Channels.Done"]</button>
+        </div>
+    </dialog>
+}
+
+@* ---------- Join by code: only for accounts that may join (the existing student join form) ---------- *@
+@if (Model.CanJoin)
+{
+    <dialog id="tc-join" class="o-modal sm" aria-labelledby="tc-join-title">
+        <form method="get" action="/channel-workspace/join">
+            <div class="o-modal-h">
+                <h2 id="tc-join-title">@L["Channels.JoinTitle"]</h2>
+                <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Channels.Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b">
+                <p class="o-modal-msg">@L["Channels.JoinHelp"]</p>
+                <div class="o-field">
+                    <label class="o-label" for="tc-join-id">@L["Channels.ChannelId"]</label>
+                    <input id="tc-join-id" name="id" class="o-input" dir="ltr" required autocomplete="off" />
+                </div>
+            </div>
+            <div class="o-modal-f">
+                <button type="submit" class="o-btn">@L["Channels.Continue"]</button>
+                <button type="button" class="o-btn secondary" data-o-close>@L["Channels.Cancel"]</button>
+            </div>
+        </form>
+    </dialog>
+}
