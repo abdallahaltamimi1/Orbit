@@ -4,10 +4,8 @@ using Orbit.Web.Data;
 namespace Orbit.Web.Commercial;
 
 /// <summary>
-/// Extension packages add on top of a plan's base limits - they never replace SubscriptionCatalog's numbers,
-/// they extend them. This is the one place that reads what an owner has actually bought, so
-/// SubscriptionEntitlements.CanAddTeacher/CanAddStudent stay the real, server-side enforcement point (never the
-/// UI) for both the base plan and anything purchased on top of it.
+/// Reads purchased extensions and lists currently purchasable storage packages.
+/// Historical capacity purchases remain available to billing and refund records.
 /// </summary>
 public sealed class CommercialExtensionService(OrbitIdentityContext db)
 {
@@ -20,7 +18,10 @@ public sealed class CommercialExtensionService(OrbitIdentityContext db)
 
     public async Task<IReadOnlyList<CommercialExtensionPackageDef>> AvailablePackagesAsync(string ownerKind, CancellationToken ct) =>
         await db.Set<CommercialExtensionPackageDef>().AsNoTracking()
-            .Where(x => x.IsActive && (x.AppliesToOwnerKind == "Any" || x.AppliesToOwnerKind == ownerKind))
+            .Where(x => x.IsActive && x.Kind == "Storage" &&
+                x.MonthlyPriceCents > 0 && x.AnnualPriceCents > 0 &&
+                (long)x.MonthlyPriceCents * 10 == x.AnnualPriceCents &&
+                (x.AppliesToOwnerKind == "Any" || x.AppliesToOwnerKind == ownerKind))
             .OrderBy(x => x.Kind).ToListAsync(ct);
 
     public async Task<IReadOnlyList<(CommercialPurchasedExtension Purchase, CommercialExtensionPackageDef Package)>>

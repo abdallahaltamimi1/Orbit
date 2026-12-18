@@ -1,5 +1,7 @@
 # ORBIT — Authoritative Commercial Business Rules (approved 2026-12-14)
 
+**2026-12-15 confirmation:** The owner reaffirmed Teacher Pro at $200/year, School Premium at $1,000/year, and recurring annual extension packages at ten times their monthly USD price (12 months for the price of 10, approximately 16.67% off). Free plans remain free. One-time AI credit packages have no annual discount. JoPACC Sandbox converts the configured USD price to JOD with the configured exchange rate; production payments remain disabled.
+
 **Status: documentation only, consolidating decisions the owner has already approved.** No code, database,
 migration, or UI was changed to produce this file. It is new and **uncommitted**, same as the Phase 1/2A audits it
 builds on ([sales/billing audit](MONETIZATION-SALES-BILLING-AUDIT-2026-12-14.md),

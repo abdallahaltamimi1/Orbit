@@ -10,8 +10,8 @@ using Orbit.Web.Data;
 // seeds one admin, one teacher (Teacher Free by default), one school + manager (School Free by default), one
 // student, plus the approved commercial configuration: plan prices, extension packages, AI credit packages and
 // the AI service price list (only for implemented services - unfinished ones are never inserted at all).
-const string Database = OrbitAuthentication.Phase4CommercialDatabaseName;
-const string Instance = @"(localdb)\ORBIT_Phase4Commercial_20261214";
+const string Database = OrbitAuthentication.ConsolidationCommercialFinalDatabaseName;
+const string Instance = @"(localdb)\ORBIT_Consolidation_CommercialFinal_20261215";
 if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "AreaMigrationTest" ||
     Environment.GetEnvironmentVariable("Orbit__AreaMigrationTest__Database") != Database ||
     Environment.GetEnvironmentVariable("Orbit__AreaMigrationTest__SqlInstance") != Instance ||
@@ -26,7 +26,7 @@ await using var app = builder.Build();
 await using var scope = app.Services.CreateAsyncScope();
 var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
 if (db.Database.GetDbConnection().Database != Database) throw new InvalidOperationException("Wrong catalog.");
-await db.Database.EnsureDeletedAsync();
+if (await db.Database.CanConnectAsync()) throw new InvalidOperationException("The consolidation catalog already exists; refusing to replace it.");
 await db.Database.MigrateAsync();
 
 var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();

@@ -38,6 +38,7 @@
   <data name="Pricing.Teachers" xml:space="preserve"><value>Teacher plans</value></data>
   <data name="Pricing.Schools" xml:space="preserve"><value>School plans</value></data>
   <data name="Pricing.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Pricing.Unavailable" xml:space="preserve"><value>Price currently unavailable</value></data>
   <data name="Pricing.Pro" xml:space="preserve"><value>Pro</value></data>
   <data name="Pricing.Recommended" xml:space="preserve"><value>Recommended</value></data>
   <data name="Pricing.TeacherFree" xml:space="preserve"><value>Teacher Free</value></data>

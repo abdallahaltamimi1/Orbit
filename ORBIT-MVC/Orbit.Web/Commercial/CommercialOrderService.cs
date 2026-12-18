@@ -25,9 +25,14 @@ public sealed class CommercialOrderService(OrbitIdentityContext db)
     public async Task<CommercialOrder> CreatePlanUpgradeOrderAsync(string ownerKind, Guid ownerId, Guid actorUserId,
         string planId, string billingInterval, DateTimeOffset now, CancellationToken ct)
     {
-        if (ownerKind is not ("Teacher" or "School")) throw new ArgumentOutOfRangeException(nameof(ownerKind));
-        var price = await db.Set<CommercialPlanPrice>().AsNoTracking().SingleOrDefaultAsync(x => x.PlanId == planId, ct)
-            ?? throw new InvalidOperationException("No price is configured for this plan yet.");
+        if (ownerKind is not ("Teacher" or "School") || billingInterval is not ("Monthly" or "Annual"))
+            throw new InvalidOperationException("The selected plan or billing period is unavailable.");
+        var expectedPlanId = ownerKind == "Teacher" ? SubscriptionCatalog.TeacherProId : SubscriptionCatalog.SchoolProId;
+        if (planId != expectedPlanId)
+            throw new InvalidOperationException("The selected plan is unavailable.");
+        var price = await db.Set<CommercialPlanPrice>().AsNoTracking().SingleOrDefaultAsync(x => x.PlanId == planId, ct);
+        if (price is null || !CommercialAdminConfigService.IsValidPlanPrice(price))
+            throw new InvalidOperationException("The selected plan has no valid price.");
         var unit = billingInterval == "Annual" ? price.AnnualPriceCents : price.MonthlyPriceCents;
         var plan = SubscriptionCatalog.Get(planId);
         return await CreateDraftAsync(ownerKind, ownerId, actorUserId,
@@ -39,10 +44,13 @@ public sealed class CommercialOrderService(OrbitIdentityContext db)
     public async Task<CommercialOrder> CreateExtensionOrderAsync(string ownerKind, Guid ownerId, Guid actorUserId,
         Guid packageDefId, int quantity, string billingInterval, DateTimeOffset now, CancellationToken ct)
     {
-        if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity));
+        if (quantity <= 0 || billingInterval is not ("Monthly" or "Annual"))
+            throw new ArgumentOutOfRangeException(nameof(quantity));
         var def = await db.Set<CommercialExtensionPackageDef>().AsNoTracking()
             .SingleOrDefaultAsync(x => x.Id == packageDefId && x.IsActive, ct)
             ?? throw new InvalidOperationException("This extension package is not available.");
+        if (!CommercialExtensionPolicy.IsPurchasable(def))
+            throw new InvalidOperationException("This extension package is no longer purchasable.");
         if (def.AppliesToOwnerKind != "Any" && def.AppliesToOwnerKind != ownerKind)
             throw new InvalidOperationException("This extension package does not apply to this owner kind.");
         if (quantity > def.MaxPerOwner) throw new InvalidOperationException("Requested quantity exceeds the maximum allowed.");
@@ -56,6 +64,8 @@ public sealed class CommercialOrderService(OrbitIdentityContext db)
     public async Task<CommercialOrder> CreateAiCreditOrderAsync(string ownerKind, Guid ownerId, Guid actorUserId,
         Guid creditPackageId, DateTimeOffset now, CancellationToken ct)
     {
+        if (!CommercialAiCreditPurchasePolicy.Enabled)
+            throw new InvalidOperationException("AI credit purchasing is not available.");
         var package = await db.Set<AiCreditPackage>().AsNoTracking()
             .SingleOrDefaultAsync(x => x.Id == creditPackageId && x.IsActive, ct)
             ?? throw new InvalidOperationException("This AI credit package is not available.");
@@ -69,7 +79,17 @@ public sealed class CommercialOrderService(OrbitIdentityContext db)
         IReadOnlyList<LineSpec> lines, DateTimeOffset now, CancellationToken ct)
     {
         var existing = await OpenOrderAsync(ownerKind, ownerId, ct);
-        if (existing is not null) return existing;
+        if (existing is not null)
+        {
+            var existingLines = await LinesAsync(existing.Id, ct);
+            if (!CommercialAiCreditPurchasePolicy.HasUnavailableCredit(existingLines) &&
+                !await CommercialExtensionPolicy.HasUnavailableExtensionAsync(db, existingLines, ct)) return existing;
+            // Keep an unavailable draft as history, but do not let it trap a new storage or plan order.
+            // A pending payment needs explicit resolution and must never be silently replaced.
+            if (existing.Status != "Draft")
+                throw new InvalidOperationException("An obsolete extension payment is pending resolution.");
+            await CancelOrderAsync(existing.Id, now, ct);
+        }
 
         var order = new CommercialOrder
         {

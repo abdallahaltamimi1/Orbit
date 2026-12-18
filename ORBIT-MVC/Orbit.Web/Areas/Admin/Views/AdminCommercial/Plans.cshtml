@@ -10,6 +10,7 @@
 @foreach (var row in Model.Rows)
 {
     <section class="o-card" aria-labelledby="plan-@row.PlanId">
+        @{ var isPaidPlan = row.PlanId is Orbit.Web.Data.SubscriptionCatalog.TeacherProId or Orbit.Web.Data.SubscriptionCatalog.SchoolProId; }
         <div class="o-card-h"><h2 id="plan-@row.PlanId"><bdi>@row.DisplayName</bdi></h2></div>
         @if (row.Price is { } price)
         {
@@ -17,9 +18,9 @@
                 @Html.AntiForgeryToken()
                 <div class="o-row wrap o-top">
                     <div class="o-field"><label class="o-label" for="monthly-@row.PlanId">@L["Plans.Monthly"]</label>
-                        <input id="monthly-@row.PlanId" class="o-input" type="number" min="0" step="0.01" name="monthlyDollars" value="@((price.MonthlyPriceCents / 100m).ToString("0.00"))" required /></div>
+                        <input id="monthly-@row.PlanId" class="o-input" type="number" min="0.01" step="0.01" name="monthlyDollars" value="@((price.MonthlyPriceCents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" required /></div>
                     <div class="o-field"><label class="o-label" for="annual-@row.PlanId">@L["Plans.Annual"]</label>
-                        <input id="annual-@row.PlanId" class="o-input" type="number" min="0" step="0.01" name="annualDollars" value="@((price.AnnualPriceCents / 100m).ToString("0.00"))" required /></div>
+                        <input id="annual-@row.PlanId" class="o-input" type="number" min="0.01" step="0.01" name="annualDollars" value="@((price.AnnualPriceCents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" required /></div>
                 </div>
                 <div class="o-field"><label class="o-label" for="reason-@row.PlanId">@L["Plans.Reason"]</label>
                     <textarea id="reason-@row.PlanId" class="o-textarea" name="reason" maxlength="500" required></textarea></div>
@@ -28,14 +29,12 @@
         }
         else
         {
-            <span class="o-badge success">@L["Plans.Free"]</span>
+            @if (isPaidPlan) { <span class="o-alert warning" role="status">@L["Plans.PriceUnavailable"]</span> }
+            else { <span class="o-badge success">@L["Plans.Free"]</span> }
         }
         <div class="o-card-h"><h3>@L["Plans.Limits"]</h3></div>
         <div class="o-gridcards">
             <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@Gb(row.Limits.StorageBytes)</bdi> GB</span><span class="o-kpi-l">@L["Plans.LimitStorage"]</span></div>
-            @if (row.Limits.Teachers is int teachers) { <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@teachers</bdi></span><span class="o-kpi-l">@L["Plans.LimitTeachers"]</span></div> }
-            @if (row.Limits.Students is int students) { <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@students</bdi></span><span class="o-kpi-l">@L["Plans.LimitStudents"]</span></div> }
-            <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@row.Limits.Classes</bdi></span><span class="o-kpi-l">@L["Plans.LimitClasses"]</span></div>
         </div>
     </section>
 }

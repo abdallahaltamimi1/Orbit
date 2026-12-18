@@ -1,4 +1,43 @@
 using Orbit.Web.Data;
+using Orbit.Web.Models;
+
+if (args.Contains("--lesson-workspace"))
+{
+    foreach (var aiEnabled in new[] { false, true })
+    {
+        var (_, groups) = WorkspaceNavigation.For("teacher", null, false, teacherAiEnabled: aiEnabled);
+        var lessons = groups.SelectMany(group => group.Items).Where(item => item.Key == "Nav.Lessons").ToList();
+        Check(lessons.Count == 1 && lessons[0].Href == "/teacher/lesson-workspace" && lessons[0].Icon == "learn",
+            "one outline-book Lessons entry exists with AI on or off");
+        Check(!groups.SelectMany(group => group.Items).Any(item =>
+            item.Key is "Nav.CreateLesson" or "Nav.CreateLessonHub"), "separate lesson sidebar entries are removed");
+        foreach (var path in new[] { "/teacher/lesson-workspace", "/teacher/lesson-workspace/preparations",
+            "/teacher/lesson-workspace/studio", "/teacher/lessons/create", "/teacher/lessons/prepare",
+            "/teacher/ai-studio" })
+            Check(WorkspaceNavigation.Current(groups, path)?.Key == "Nav.Lessons",
+                $"Lessons stays highlighted at {path}");
+    }
+    Console.WriteLine("16 focused lesson navigation checks passed.");
+    return;
+}
+
+if (args.Contains("--navigation"))
+{
+    var (_, teacherGroups) = WorkspaceNavigation.For("teacher", null, false);
+    var usage = teacherGroups.SelectMany(group => group.Items).Single(item => item.Key == "Nav.Plans");
+    Check(usage.Href == "/subscriptions/teacher", "teacher plans navigation opens own usage page");
+    Check(WorkspaceNavigation.Current(teacherGroups, "/subscriptions/teacher") == usage,
+        "teacher usage route selects its sidebar item");
+    var schoolId = Guid.NewGuid();
+    var (_, schoolGroups) = WorkspaceNavigation.For("school", schoolId, false);
+    var permissionPath = $"/schools/{schoolId}/teachers/{Guid.NewGuid()}/subscription-permissions";
+    Check(WorkspaceNavigation.Current(schoolGroups, permissionPath)?.Key == "Nav.AcademicYears",
+        "school-only permission route stays under academic management navigation");
+    Check(!teacherGroups.SelectMany(group => group.Items).Any(item => item.Href == permissionPath),
+        "teacher navigation does not expose school manager permissions");
+    Console.WriteLine("4 focused navigation checks passed.");
+    return;
+}
 
 var now = new DateTimeOffset(2026, 12, 2, 12, 0, 0, TimeSpan.Zero);
 var school = new OrbitSubscription

@@ -1,0 +1,72 @@
+@using Orbit.Web.Commercial
+@model Orbit.Web.Areas.Admin.Controllers.AdminCommercialController.PaymentsVm
+@inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Orbit.Web.Resources.CommercialAdminResource> L
+@{
+    ViewData["Title"] = L["Payments.Title"].Value;
+}
+<div class="o-pagehead o-canvas-text"><div><h1>@L["Payments.Title"]</h1></div></div>
+@await Html.PartialAsync("_Nav")
+@if (TempData["CommercialError"] is string error) { <div class="o-alert warning" role="alert">@error</div> }
+
+<div class="o-alert info"><span>@OrbitIcons.Svg("info", "sm")</span><span>@L["Payments.SandboxNote"]</span></div>
+
+<section class="o-card" aria-labelledby="pay-rate">
+    <div class="o-card-h"><h2 id="pay-rate">@L["Payments.CurrencyRate.Heading"]</h2></div>
+    @if (CommercialAdminConfigService.IsValidCurrencyRate(Model.Rate) && Model.Rate is { } rate)
+    {
+        <p class="o-sub o-canvas-text">@string.Format(L["Payments.CurrencyRate.Current"].Value, rate.Rate.ToString("0.000000"), rate.UpdatedAt.ToString("yyyy-MM-dd HH:mm"))</p>
+    }
+    else
+    {
+        <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["Payments.CurrencyRate.None"]</span></div>
+    }
+    <form method="post" action="/admin/commercial/payments/currency-rate" class="o-stack">
+        @Html.AntiForgeryToken()
+        <div class="o-field"><label class="o-label" for="rate">@L["Payments.CurrencyRate.Rate"]</label>
+            <input id="rate" class="o-input" type="number" min="0.000001" step="0.000001"
+                   value="@(Model.Rate?.Rate.ToString("0.000000", System.Globalization.CultureInfo.InvariantCulture))" name="rate" required /></div>
+        <div class="o-field"><label class="o-label" for="rate-reason">@L["Payments.CurrencyRate.Reason"]</label>
+            <textarea id="rate-reason" class="o-textarea" name="reason" maxlength="500" required></textarea></div>
+        <div><button type="submit" class="o-btn primary sm">@OrbitIcons.Svg("check", "sm") @L["Payments.CurrencyRate.Save"]</button></div>
+    </form>
+</section>
+
+<section class="o-stack" aria-labelledby="pay-pending">
+    <h2 id="pay-pending" class="o-canvas-text">@L["Payments.Pending.Heading"]</h2>
+    @if (Model.Pending.Count == 0)
+    {
+        <p class="o-sub o-canvas-text">@L["Payments.Pending.Empty"]</p>
+    }
+    else
+    {
+        <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["Payments.Pending.VerifyWarning"]</span></div>
+        @foreach (var payment in Model.Pending)
+        {
+            <div class="o-card tight">
+                <div class="o-card-h"><h3>@L["Payments.Pending.Order"] <bdi>@payment.OrderId.ToString()[..8]</bdi></h3></div>
+                @if (payment.ChargedAmount is { } amount)
+                {
+                    <p class="o-sub">@L["Payments.Pending.Charged"]: <bdi><strong>@payment.ChargedCurrency @amount.ToString("0.000")</strong></bdi></p>
+                }
+                <p class="o-sub">@L["Payments.Pending.LastObserved"]:
+                    <bdi>@(payment.LastObservedProviderStatus ?? "—")</bdi>
+                    @if (payment.LastObservedAt is { } at) { <text> (<bdi>@at.ToString("yyyy-MM-dd HH:mm")</bdi>)</text> }
+                </p>
+                <div class="o-row wrap o-top">
+                    <form method="post" action="/admin/commercial/payments/@payment.OrderId/check">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="o-btn soft sm">@OrbitIcons.Svg("refresh", "sm") @L["Payments.Pending.CheckNow"]</button>
+                    </form>
+                    <form method="post" action="/admin/commercial/payments/@payment.OrderId/confirm">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="o-btn primary sm">@OrbitIcons.Svg("check", "sm") @L["Payments.Pending.Confirm"]</button>
+                    </form>
+                    <form method="post" action="/admin/commercial/payments/@payment.OrderId/fail">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="o-btn danger sm">@OrbitIcons.Svg("x", "sm") @L["Payments.Pending.MarkFailed"]</button>
+                    </form>
+                </div>
+            </div>
+        }
+    }
+</section>

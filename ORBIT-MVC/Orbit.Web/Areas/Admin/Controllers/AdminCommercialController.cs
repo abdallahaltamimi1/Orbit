@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Localization;
 using Orbit.Web.Commercial;
+using Orbit.Web.Commercial.Payments.Jopacc;
 using Orbit.Web.Data;
 using Orbit.Web.Resources;
 
@@ -23,7 +26,8 @@ namespace Orbit.Web.Areas.Admin.Controllers;
 [Route("admin/commercial")]
 public sealed class AdminCommercialController(OrbitIdentityContext db, UserManager<OrbitUser> users,
     CommercialAdminConfigService config, CommercialRefundService refundSvc,
-    IStringLocalizer<CommercialAdminResource> text) : Controller
+    CommercialCurrencyRateService currencyRates, CommercialCheckoutService checkout,
+    IServiceProvider serviceProvider, IStringLocalizer<CommercialAdminResource> text) : Controller
 {
     /// <summary>Same "active admin" check every other Admin controller in this app uses (see
     /// AdminSubscriptionActionsController.ActiveAdmins) - reused verbatim, not reinvented.</summary>
@@ -53,6 +57,17 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
         cents = (int)exact;
         return true;
     }
+
+    private static bool TryDollarsToCents(string? value, out int cents)
+    {
+        cents = 0;
+        return decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+                   CultureInfo.InvariantCulture, out var dollars) && TryDollarsToCents(dollars, out cents);
+    }
+
+    private static bool TryInvariantDecimal(string? value, out decimal parsed) =>
+        decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture, out parsed);
 
     [HttpGet("")]
     public IActionResult Index() => RedirectToAction(nameof(Overview));
@@ -95,7 +110,7 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
         planId == SubscriptionCatalog.SchoolProId ? text["Plans.SchoolPremiumName"].Value : fallback;
 
     [HttpPost("plans/{planId}")]
-    public async Task<IActionResult> SavePlanPrice(string planId, decimal monthlyDollars, decimal annualDollars,
+    public async Task<IActionResult> SavePlanPrice(string planId, string? monthlyDollars, string? annualDollars,
         string reason, CancellationToken ct)
     {
         if (await CurrentAdminAsync(ct) is not { } adminId) return Forbid();
@@ -119,12 +134,38 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
     public async Task<IActionResult> Extensions(CancellationToken ct)
     {
         if (await CurrentAdminAsync(ct) is null) return Forbid();
-        return View(await config.ExtensionPackagesAsync(ct));
+        var packages = await config.ExtensionPackagesAsync(ct);
+        var purchasedIds = await db.Set<CommercialPurchasedExtension>().AsNoTracking()
+            .Select(x => x.PackageDefId).Distinct().ToListAsync(ct);
+        var purchased = purchasedIds.ToHashSet();
+        return View(new ExtensionsVm(packages.Select(x => new ExtensionRowVm(x, purchased.Contains(x.Id))).ToList()));
+    }
+
+    [HttpPost("extensions")]
+    public async Task<IActionResult> CreateStorageExtension(string appliesToOwnerKind, int quantityGb, int maxPerOwner,
+        string? monthlyDollars, string? annualDollars, string reason, CancellationToken ct)
+    {
+        if (await CurrentAdminAsync(ct) is not { } adminId) return Forbid();
+        if (!TryDollarsToCents(monthlyDollars, out var monthlyCents) ||
+            !TryDollarsToCents(annualDollars, out var annualCents))
+        {
+            TempData["CommercialError"] = text["Extensions.InvalidPrice"].Value;
+            return RedirectToAction(nameof(Extensions));
+        }
+        try
+        {
+            await config.CreateStorageExtensionPackageAsync(adminId, appliesToOwnerKind, quantityGb,
+                maxPerOwner, monthlyCents, annualCents, reason, DateTimeOffset.UtcNow, ct);
+        }
+        catch (ArgumentException) { TempData["CommercialError"] = text["Extensions.ValidationError"].Value; }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException sql && sql.Number is 2601 or 2627)
+        { TempData["CommercialError"] = text["Extensions.Duplicate"].Value; }
+        return RedirectToAction(nameof(Extensions));
     }
 
     [HttpPost("extensions/{packageDefId:guid}")]
-    public async Task<IActionResult> SaveExtensionPrice(Guid packageDefId, decimal monthlyDollars, decimal annualDollars,
-        string reason, CancellationToken ct)
+    public async Task<IActionResult> SaveExtension(Guid packageDefId, string appliesToOwnerKind, int quantityGb,
+        int maxPerOwner, string? monthlyDollars, string? annualDollars, bool isActive, string reason, CancellationToken ct)
     {
         if (await CurrentAdminAsync(ct) is not { } adminId) return Forbid();
         if (!ModelState.IsValid) { TempData["CommercialError"] = "Enter valid numeric prices."; return RedirectToAction(nameof(Extensions)); }
@@ -133,8 +174,14 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
             TempData["CommercialError"] = "Enter a valid non-negative price in whole cents (e.g. 5.00).";
             return RedirectToAction(nameof(Extensions));
         }
-        try { await config.SetExtensionPackagePriceAsync(adminId, packageDefId, monthlyCents, annualCents, reason, DateTimeOffset.UtcNow, ct); }
-        catch (ArgumentException ex) { TempData["CommercialError"] = ex.Message; }
+        try
+        {
+            await config.UpdateExtensionPackageAsync(adminId, packageDefId, appliesToOwnerKind,
+                quantityGb, maxPerOwner, monthlyCents, annualCents, isActive, reason, DateTimeOffset.UtcNow, ct);
+        }
+        catch (ArgumentException) { TempData["CommercialError"] = text["Extensions.ValidationError"].Value; }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException sql && sql.Number is 2601 or 2627)
+        { TempData["CommercialError"] = text["Extensions.Duplicate"].Value; }
         return RedirectToAction(nameof(Extensions));
     }
 
@@ -249,9 +296,95 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
         return RedirectToAction(nameof(Refunds));
     }
 
+    // --- JoPACC Sandbox payment provider: the admin-configurable USD->JOD rate, and manual settlement review
+    // for payments the provider itself can only ever leave Pending - see JopaccPendingPaymentReconciler and
+    // JopaccSandboxPaymentProvider's class docs for why this has to be a human decision, not automatic logic.
+
+    [HttpGet("payments")]
+    public async Task<IActionResult> Payments(CancellationToken ct)
+    {
+        if (await CurrentAdminAsync(ct) is null) return Forbid();
+        var rate = await currencyRates.GetRateAsync("USD", "JOD", ct);
+        var pending = await db.Set<CommercialPayment>().AsNoTracking()
+            .Where(x => x.Provider == "JopaccSandbox" && x.Status == "Pending")
+            .OrderBy(x => x.CreatedAt)
+            .Select(x => new PendingJopaccPaymentVm(x.OrderId, x.ChargedAmount, x.ChargedCurrency,
+                x.LastObservedProviderStatus, x.LastObservedAt, x.CreatedAt))
+            .ToListAsync(ct);
+        return View(new PaymentsVm(rate, pending));
+    }
+
+    [HttpPost("payments/currency-rate")]
+    public async Task<IActionResult> SaveCurrencyRate(string? rate, string reason, CancellationToken ct)
+    {
+        if (await CurrentAdminAsync(ct) is not { } adminId) return Forbid();
+        if (!ModelState.IsValid || !TryInvariantDecimal(rate, out var parsedRate) || parsedRate <= 0 ||
+            parsedRate > 999999999999.999999m || decimal.Round(parsedRate, 6) != parsedRate)
+        { TempData["CommercialError"] = text["Payments.CurrencyRate.Invalid"].Value; return RedirectToAction(nameof(Payments)); }
+        try { await currencyRates.SetRateAsync(adminId, "USD", "JOD", parsedRate, reason, DateTimeOffset.UtcNow, ct); }
+        catch (ArgumentException) { TempData["CommercialError"] = text["Payments.CurrencyRate.Invalid"].Value; }
+        return RedirectToAction(nameof(Payments));
+    }
+
+    /// <summary>Asks JoPACC's status endpoint again right now, for one payment, and records what it said - it
+    /// never decides Succeeded/Failed by itself, exactly like the background reconciler. Does nothing (and
+    /// explains why) if the JoPACC provider is not the one currently registered.</summary>
+    [HttpPost("payments/{orderId:guid}/check")]
+    public async Task<IActionResult> CheckJopaccStatus(Guid orderId, CancellationToken ct)
+    {
+        if (await CurrentAdminAsync(ct) is null) return Forbid();
+        var api = serviceProvider.GetService<JopaccApiClient>();
+        if (api is null) { TempData["CommercialError"] = "The JoPACC provider is not currently active."; return RedirectToAction(nameof(Payments)); }
+        var payment = await db.Set<CommercialPayment>().SingleOrDefaultAsync(x => x.OrderId == orderId && x.Provider == "JopaccSandbox", ct);
+        if (payment is null) return RedirectToAction(nameof(Payments));
+        try
+        {
+            var status = await api.GetStatusAsync(payment.ProviderReference, ct);
+            payment.LastObservedProviderStatus = status.TotalResult ?? "(JoPACC's response had no totalResult field)";
+            payment.LastObservedAt = DateTimeOffset.UtcNow;
+            await db.SaveChangesAsync(ct);
+        }
+        catch (JopaccApiException ex) { TempData["CommercialError"] = $"Could not reach JoPACC: {ex.Message}"; }
+        return RedirectToAction(nameof(Payments));
+    }
+
+    /// <summary>The only way a JoPACC payment ever becomes Succeeded: an Admin states, by clicking this after
+    /// actually checking JoPACC's own records, that settlement is verified. Nothing in this codebase infers
+    /// that from a status string automatically - see docs/JOPACC-PAYMENT-INTEGRATION-PLAN-2026-12-15.md.</summary>
+    [HttpPost("payments/{orderId:guid}/confirm")]
+    public async Task<IActionResult> ConfirmJopaccPayment(Guid orderId, CancellationToken ct)
+    {
+        if (await CurrentAdminAsync(ct) is not { } adminId) return Forbid();
+        if (serviceProvider.GetService<Orbit.Web.Commercial.Payments.IPaymentProvider>()?.ProviderName != "JopaccSandbox" ||
+            !OrbitAuthentication.IsIsolatedJopaccSandbox(
+                db.Database.GetDbConnection().Database, db.Database.GetDbConnection().DataSource) ||
+            !await db.Set<CommercialPayment>().AnyAsync(x => x.OrderId == orderId &&
+                x.Provider == "JopaccSandbox" && x.Status == "Pending", ct)) return NotFound();
+        await checkout.ConfirmPendingAsync(orderId, DateTimeOffset.UtcNow, ct);
+        db.Add(new CommercialAdminAudit { Id = Guid.NewGuid(), AdminId = adminId, Action = "ConfirmJopaccPayment",
+            EntityKind = "CommercialPayment", EntityId = orderId.ToString(),
+            Reason = "Admin manually verified JoPACC settlement and confirmed the payment.", OccurredAt = DateTimeOffset.UtcNow });
+        await db.SaveChangesAsync(ct);
+        return RedirectToAction(nameof(Payments));
+    }
+
+    [HttpPost("payments/{orderId:guid}/fail")]
+    public async Task<IActionResult> FailJopaccPayment(Guid orderId, string? reason, CancellationToken ct)
+    {
+        if (await CurrentAdminAsync(ct) is not { } adminId) return Forbid();
+        var finalReason = string.IsNullOrWhiteSpace(reason) ? "Marked failed by admin after manual review." : reason.Trim();
+        await checkout.FailPendingAsync(orderId, finalReason, DateTimeOffset.UtcNow, ct);
+        db.Add(new CommercialAdminAudit { Id = Guid.NewGuid(), AdminId = adminId, Action = "FailJopaccPayment",
+            EntityKind = "CommercialPayment", EntityId = orderId.ToString(), Reason = finalReason, OccurredAt = DateTimeOffset.UtcNow });
+        await db.SaveChangesAsync(ct);
+        return RedirectToAction(nameof(Payments));
+    }
+
     public sealed record OverviewVm(int PaidOrdersThisMonth, long RevenueCentsThisMonth, int ActivePaidSubscriptions, int PendingRefunds);
     public sealed record PlanRowVm(string PlanId, string DisplayName, CommercialPlanPrice? Price, SubscriptionLimits Limits);
     public sealed record PlansVm(IReadOnlyList<PlanRowVm> Rows);
+    public sealed record ExtensionsVm(IReadOnlyList<ExtensionRowVm> Rows);
+    public sealed record ExtensionRowVm(CommercialExtensionPackageDef Package, bool HasPurchases);
     public sealed record AiVm(IReadOnlyList<AiServicePricing> Services, IReadOnlyList<string> UnbuiltServiceKeys, IReadOnlyList<AiCreditPackage> Packages);
     public sealed record OrderRowVm(Guid Id, string OwnerKind, Guid OwnerId, string Status, string Currency, int TotalCents, DateTimeOffset CreatedAt);
     public sealed record InvoiceRowVm(Guid Id, string InvoiceNumber, string OwnerKind, Guid OwnerId, string Currency, int TotalCents, DateTimeOffset IssuedAt);
@@ -260,4 +393,7 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
     public sealed record DecidedRefundVm(string InvoiceNumber, string Status, int? RefundAmountCents, string Currency, DateTimeOffset? ReviewedAt);
     public sealed record AuditRowVm(string Action, string EntityKind, string Reason, DateTimeOffset OccurredAt);
     public sealed record RefundsVm(IReadOnlyList<PendingRefundVm> Pending, IReadOnlyList<DecidedRefundVm> Decided, IReadOnlyList<AuditRowVm> Audits);
+    public sealed record PendingJopaccPaymentVm(Guid OrderId, decimal? ChargedAmount, string? ChargedCurrency,
+        string? LastObservedProviderStatus, DateTimeOffset? LastObservedAt, DateTimeOffset CreatedAt);
+    public sealed record PaymentsVm(CommercialCurrencyRate? Rate, IReadOnlyList<PendingJopaccPaymentVm> Pending);
 }

@@ -547,6 +547,9 @@
   <data name="School.Plan.OrderSummary" xml:space="preserve"><value>ملخص الطلب</value></data>
   <data name="School.Plan.TotalDueToday" xml:space="preserve"><value>الإجمالي المستحق اليوم</value></data>
   <data name="School.Plan.PaymentPlaceholder" xml:space="preserve"><value>الدفع غير متصل بعد في هذه النسخة. لا تُجمع أو تُحفظ أي بيانات بطاقة، ولن يُخصم أي مبلغ حقيقي.</value></data>
+  <data name="School.Plan.JodPreview" xml:space="preserve"><value>سيتم الدفع عبر JoPACC بمبلغ:</value></data>
+  <data name="School.Plan.JodRateUnavailable" xml:space="preserve"><value>الدفع بالدينار غير متاح حاليًا لعدم ضبط سعر تحويل معتمد من USD إلى JOD. يمكنك الرجوع لاحقًا بعد إعداد السعر.</value></data>
+  <data name="School.Plan.PriceUnavailable" xml:space="preserve"><value>سعر هذه الباقة غير متاح حاليًا، لذلك لا يمكن بدء الشراء.</value></data>
   <data name="School.Plan.Pay" xml:space="preserve"><value>ادفع</value></data>
   <data name="School.Plan.PaymentSucceeded" xml:space="preserve"><value>تم استلام الدفعة وتفعيل الباقة.</value></data>
   <data name="School.Plan.PaymentFailed" xml:space="preserve"><value>تعذّر إتمام الدفع. لم يُخصم أي مبلغ.</value></data>
@@ -668,7 +671,7 @@
   <data name="School.Roster.ImportClosed" xml:space="preserve"><value>السنة المؤرشفة للقراءة فقط.</value></data>
   <data name="School.Roster.ImportFailed" xml:space="preserve"><value>تعذر إكمال تسجيل الطلبة.</value></data>
   <data name="School.Roster.ImportRow" xml:space="preserve"><value>تعذر تسجيل الصف {0}. راجع الحساب وسجل المدرسة.</value></data>
-  <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>يتجاوز الصف {0} سعة الطلبة أو الشعبة.</value></data>
+  <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>المدرسة أو شعبة الصف {0} غير متاحة لإضافة الطالب.</value></data>
   <data name="School.Roster.Invitations" xml:space="preserve"><value>دعوة الطلبة الحاليين</value></data>
   <data name="School.Roster.InviteHelp" xml:space="preserve"><value>ادعُ حساب طالب موجودًا إلى هذه المدرسة والسنة. لا يبدأ التسجيل حتى يقبل الطالب. ينهي قبول النقل تسجيله النشط السابق مع حفظ سجلاته.</value></data>
   <data name="School.Roster.Back" xml:space="preserve"><value>العودة إلى السجل</value></data>

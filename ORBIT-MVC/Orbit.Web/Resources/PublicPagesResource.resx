@@ -38,6 +38,7 @@
   <data name="Pricing.Teachers" xml:space="preserve"><value>باقات المعلمين</value></data>
   <data name="Pricing.Schools" xml:space="preserve"><value>باقات المدارس</value></data>
   <data name="Pricing.Free" xml:space="preserve"><value>مجانية</value></data>
+  <data name="Pricing.Unavailable" xml:space="preserve"><value>السعر غير متاح حاليًا</value></data>
   <data name="Pricing.Pro" xml:space="preserve"><value>احترافية</value></data>
   <data name="Pricing.Recommended" xml:space="preserve"><value>مقترحة لك</value></data>
   <data name="Pricing.TeacherFree" xml:space="preserve"><value>معلم مجاني</value></data>

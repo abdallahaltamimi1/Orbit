@@ -10,8 +10,8 @@ using Orbit.Web.Data;
 // OrbitAuthentication.Phase4CommercialDatabaseName - never ORBIT_Development, never the shared AreaMigrationTest
 // instance. Reads the fixture's own output file for the accounts/ids CommercialFixture already seeded; it does
 // not reseed anything itself.
-const string Database = OrbitAuthentication.Phase4CommercialDatabaseName;
-const string Instance = @"(localdb)\ORBIT_Phase4Commercial_20261214";
+const string Database = OrbitAuthentication.ConsolidationCommercialFinalDatabaseName;
+const string Instance = @"(localdb)\ORBIT_Consolidation_CommercialFinal_20261215";
 if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "AreaMigrationTest" ||
     Environment.GetEnvironmentVariable("Orbit__AreaMigrationTest__Database") != Database ||
     Environment.GetEnvironmentVariable("Orbit__AreaMigrationTest__SqlInstance") != Instance ||
@@ -25,7 +25,7 @@ var builder = WebApplication.CreateBuilder();
 builder.AddOrbitAuthentication();
 builder.Services.AddScoped<SubscriptionEntitlements>();
 builder.Services.AddScoped<PublicationClock>();
-builder.Services.AddOrbitCommercialSystem();
+builder.Services.AddOrbitCommercialSystem(builder.Configuration, builder.Environment);
 await using var app = builder.Build();
 await using var scope = app.Services.CreateAsyncScope();
 var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
@@ -44,6 +44,62 @@ var now = DateTimeOffset.UtcNow;
 var schoolId = Id("schoolId");
 var teacherUserId = await db.Users.Where(u => u.Email == "commercial-teacher@example.test").Select(u => u.Id).SingleAsync();
 var adminUserId = await db.Users.Where(u => u.Email == "commercial-admin@example.test").Select(u => u.Id).SingleAsync();
+
+if (args.Contains("--credit-purchase-closed"))
+{
+    var before = (Orders: await db.Set<CommercialOrder>().CountAsync(),
+        Payments: await db.Set<CommercialPayment>().CountAsync(),
+        Invoices: await db.Set<CommercialInvoice>().CountAsync());
+    var rejected = false;
+    try { await orders.CreateAiCreditOrderAsync("Teacher", teacherUserId, teacherUserId, Id("cred500"), now, default); }
+    catch (InvalidOperationException) { rejected = true; }
+    if (!rejected || CommercialAiCreditPurchasePolicy.Enabled ||
+        !CommercialAiCreditPurchasePolicy.HasUnavailableCredit(
+            [new CommercialOrderLine { Kind = "AiCreditPackage", ReferenceId = Id("cred500").ToString() }]) ||
+        CommercialAiCreditPurchasePolicy.HasUnavailableCredit(
+            [new CommercialOrderLine { Kind = "ExtensionPackage", ReferenceId = Id("pkgSchoolStorage").ToString() }]))
+        throw new Exception("AI credit purchase guard failed or blocked storage.");
+    var after = (Orders: await db.Set<CommercialOrder>().CountAsync(),
+        Payments: await db.Set<CommercialPayment>().CountAsync(),
+        Invoices: await db.Set<CommercialInvoice>().CountAsync());
+    if (before != after) throw new Exception("Commercial history changed during the credit purchase check.");
+    Console.WriteLine("AI credit purchase closure and history preservation: 4 focused checks passed.");
+    return;
+}
+
+if (args.Contains("--legacy-capacity"))
+{
+    var historyBefore = (Orders: await db.Set<CommercialOrder>().CountAsync(),
+        Payments: await db.Set<CommercialPayment>().CountAsync(),
+        Invoices: await db.Set<CommercialInvoice>().CountAsync());
+    var definitions = await db.Set<CommercialExtensionPackageDef>().AsNoTracking().ToListAsync();
+    if (CommercialExtensionPolicy.IsPurchasable(new CommercialExtensionPackageDef { Kind = "Sections", IsActive = true }))
+        throw new Exception("Section capacity remained purchasable.");
+    foreach (var kind in new[] { "Students", "Teachers" })
+    {
+        var package = definitions.Single(x => x.Kind == kind);
+        var rejected = false;
+        try { await orders.CreateExtensionOrderAsync("School", schoolId, adminUserId, package.Id, 1, "Monthly", now, default); }
+        catch (InvalidOperationException) { rejected = true; }
+        if (!rejected || !await checkout.HasUnavailableExtensionAsync(
+            [new CommercialOrderLine { Kind = "ExtensionPackage", ReferenceId = package.Id.ToString() }], default))
+            throw new Exception($"Legacy {kind} package remained purchasable.");
+    }
+    var available = await extensions.AvailablePackagesAsync("School", default);
+    if (available.Count == 0 || available.Any(x => x.Kind != "Storage") ||
+        available.Any(x => !CommercialExtensionPolicy.IsPurchasable(x)))
+        throw new Exception("Only active storage extensions should be listed for purchase.");
+    var storage = definitions.Single(x => x.Id == Id("pkgSchoolStorage"));
+    if (await checkout.HasUnavailableExtensionAsync(
+        [new CommercialOrderLine { Kind = "ExtensionPackage", ReferenceId = storage.Id.ToString() }], default))
+        throw new Exception("The storage extension was incorrectly blocked.");
+    var historyAfter = (Orders: await db.Set<CommercialOrder>().CountAsync(),
+        Payments: await db.Set<CommercialPayment>().CountAsync(),
+        Invoices: await db.Set<CommercialInvoice>().CountAsync());
+    if (historyBefore != historyAfter) throw new Exception("Historical commercial records changed during the check.");
+    Console.WriteLine("Legacy capacity purchase rejection, storage availability, and history preservation: 8 focused checks passed.");
+    return;
+}
 
 int Passed = 0, Failed = 0;
 void Check(bool ok, string label)
@@ -64,7 +120,7 @@ Console.WriteLine("ORBIT Phase 4 commercial system checks");
 Check(!db.Database.HasPendingModelChanges(), "the EF model matches the latest migration snapshot");
 var tables = await db.Database.SqlQueryRaw<string>(
     "SELECT TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA='dbo' AND TABLE_NAME LIKE 'Commercial%' ORDER BY TABLE_NAME").ToListAsync();
-Check(tables.Count == 11, $"11 dbo.Commercial* tables exist (found {tables.Count}: {string.Join(',', tables)})");
+Check(tables.Count == 12, $"12 dbo.Commercial* tables exist (found {tables.Count}: {string.Join(',', tables)})");
 
 // --- 2. Server-side pricing + successful checkout (plan upgrade) ------------------------------------------------
 var order1 = await orders.CreatePlanUpgradeOrderAsync("Teacher", teacherUserId, teacherUserId, SubscriptionCatalog.TeacherProId, "Monthly", now, default);
@@ -87,6 +143,11 @@ var paymentRowCount = await db.Set<CommercialPayment>().AsNoTracking().CountAsyn
 Check(paymentRowCount == 1, "exactly one payment row ever exists per order, enforced structurally (unique index) and behaviourally");
 
 // --- 3. Historical price preservation -----------------------------------------------------------------------
+var invalidAnnualPlanRefused = false;
+try { await adminConfig.SetPlanPriceAsync(adminUserId, SubscriptionCatalog.TeacherProId, 2500, 24000,
+    "Verification: invalid annual discount", now, default); }
+catch (ArgumentException) { invalidAnnualPlanRefused = true; }
+Check(invalidAnnualPlanRefused, "annual plan prices must equal ten monthly payments");
 await adminConfig.SetPlanPriceAsync(adminUserId, SubscriptionCatalog.TeacherProId, 2500, 25000, "Verification: price change", now, default);
 var invoice1Line = (await invoices.LinesAsync(invoice1!.Id, default)).Single();
 Check(invoice1Line.UnitPriceCents == 2000, "an already-issued invoice keeps its original price even after the admin changes the plan price");
@@ -112,20 +173,32 @@ Check(!await db.Set<CommercialInvoice>().AsNoTracking().AnyAsync(x => x.OrderId 
 var schoolRowWhilePending = await db.Set<OrbitSubscription>().AsNoTracking().SingleOrDefaultAsync(x => x.SchoolId == schoolId, default);
 Check(SubscriptionCatalog.Effective(schoolRowWhilePending, "School", now).Id == SubscriptionCatalog.SchoolFreeId,
     "the school is still on its free plan while the payment is pending - nothing activates early");
+// A copied or mislabelled Sandbox payment in another catalog must never activate a real subscription.
+var pendingRow = await db.Set<CommercialPayment>().SingleAsync(x => x.OrderId == orderPending.Id);
+pendingRow.Provider = "JopaccSandbox";
+await db.SaveChangesAsync();
+var crossCatalogConfirmationRefused = false;
+try { await checkout.ConfirmPendingAsync(orderPending.Id, now, default); }
+catch (InvalidOperationException) { crossCatalogConfirmationRefused = true; }
+Check(crossCatalogConfirmationRefused &&
+    !await db.Set<CommercialInvoice>().AsNoTracking().AnyAsync(x => x.OrderId == orderPending.Id),
+    "manual JoPACC Sandbox confirmation cannot activate a subscription in the commercial catalog");
+pendingRow.Provider = "Simulated";
+await db.SaveChangesAsync();
 await checkout.ConfirmPendingAsync(orderPending.Id, now, default);
 Check((await db.Set<OrbitSubscription>().AsNoTracking().SingleAsync(x => x.SchoolId == schoolId, default)).PlanId == SubscriptionCatalog.SchoolProId,
     "confirming a pending payment applies the exact same effect a direct success would have");
 Check(await db.Set<CommercialInvoice>().AsNoTracking().AnyAsync(x => x.OrderId == orderPending.Id), "confirming a pending payment issues its invoice");
 
-// --- 5. Extension packages genuinely extend server-side capacity ---------------------------------------------
-var beforeExtra = await extensions.ExtraCapacityAsync("School", schoolId, "Teachers", default);
-Check(beforeExtra == 0, "no extension purchased yet means zero extra teacher capacity");
-var pkgOrder = await orders.CreateExtensionOrderAsync("School", schoolId, adminUserId, Id("pkgTeachers"), 2, "Monthly", now, default);
-Check(pkgOrder.TotalCents == 2000, "2 packages of +10 teachers at $10/mo each totals $20.00, computed server-side");
+// --- 5. Storage extensions remain purchasable; school growth is independent of them ---------------------------
+var beforeExtra = await extensions.ExtraCapacityAsync("School", schoolId, "Storage", default);
+Check(beforeExtra == 0, "no extension purchased yet means zero extra storage capacity");
+var pkgOrder = await orders.CreateExtensionOrderAsync("School", schoolId, adminUserId, Id("pkgSchoolStorage"), 2, "Monthly", now, default);
+Check(pkgOrder.TotalCents == 1000, "2 packages of +50 GB storage at $5/mo each total $10.00, computed server-side");
 await checkout.PayAsync(pkgOrder.Id, null, now, default);
-var afterExtra = await extensions.ExtraCapacityAsync("School", schoolId, "Teachers", default);
-Check(afterExtra == 20, "buying 2 packages of +10 teachers raises real extra capacity to 20");
-Check(await entitlements.CanAddTeacher(schoolId, default), "SubscriptionEntitlements.CanAddTeacher (the real, server-side enforcement point) now sees the extended capacity");
+var afterExtra = await extensions.ExtraCapacityAsync("School", schoolId, "Storage", default);
+Check(afterExtra == 100, "buying 2 packages of +50 GB raises extra storage capacity to 100 GB");
+Check(await entitlements.CanAddTeacher(schoolId, default), "school teacher growth is available independently of storage purchases");
 
 // --- 6. AI credits: balance, consumption order, and the unbuilt-feature guardrail -----------------------------
 var (included0, purchased0, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
@@ -146,29 +219,37 @@ await using (var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Ser
 var (included1, purchased1, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
 Check(included1 == 999 && purchased1 == 0, $"the chat call spent 1 INCLUDED credit, not a purchased one (included={included1}, purchased={purchased1})");
 
-var creditOrder = await orders.CreateAiCreditOrderAsync("Teacher", teacherUserId, teacherUserId, Id("cred100"), now, default);
-Check(creditOrder.TotalCents == 100, "100 AI credits cost exactly $1.00 (100 cents), server-side");
-await checkout.PayAsync(creditOrder.Id, null, now, default);
-var (included2, purchased2, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
-Check(purchased2 == 100, "buying 100 credits really adds 100 to the purchased balance");
+CommercialOrder? creditOrder = null;
+if (CommercialAiCreditPurchasePolicy.Enabled)
+{
+    creditOrder = await orders.CreateAiCreditOrderAsync("Teacher", teacherUserId, teacherUserId, Id("cred100"), now, default);
+    Check(creditOrder.TotalCents == 100, "100 AI credits cost exactly $1.00 (100 cents), server-side");
+    await checkout.PayAsync(creditOrder.Id, null, now, default);
+    var (included2, purchased2, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
+    Check(purchased2 == 100, "buying 100 credits really adds 100 to the purchased balance");
 
-await using (var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, default))
-{
-    for (var i = 0; i < 999; i++) await credits.TryConsumeAsync("Teacher", teacherUserId, "Chat", now, default);
-    await db.SaveChangesAsync(default);
-    await tx.CommitAsync(default);
+    await using (var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, default))
+    {
+        for (var i = 0; i < 999; i++) await credits.TryConsumeAsync("Teacher", teacherUserId, "Chat", now, default);
+        await db.SaveChangesAsync(default);
+        await tx.CommitAsync(default);
+    }
+    var (included3, purchased3, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
+    Check(included3 == 0 && purchased3 == 100, $"included credits are drained to zero before purchased credits are ever touched (included={included3}, purchased={purchased3})");
+    await using (var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, default))
+    {
+        var spillover = await credits.TryConsumeAsync("Teacher", teacherUserId, "Chat", now, default);
+        Check(spillover, "once included credits are exhausted, consumption correctly spills over into purchased credits");
+        await db.SaveChangesAsync(default);
+        await tx.CommitAsync(default);
+    }
+    var (included4, purchased4, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
+    Check(included4 == 0 && purchased4 == 99, $"the spillover charge came out of purchased credits (purchased={purchased4})");
 }
-var (included3, purchased3, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
-Check(included3 == 0 && purchased3 == 100, $"included credits are drained to zero before purchased credits are ever touched (included={included3}, purchased={purchased3})");
-await using (var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, default))
+else
 {
-    var spillover = await credits.TryConsumeAsync("Teacher", teacherUserId, "Chat", now, default);
-    Check(spillover, "once included credits are exhausted, consumption correctly spills over into purchased credits");
-    await db.SaveChangesAsync(default);
-    await tx.CommitAsync(default);
+    Check(purchased0 == 0 && purchased1 == 0, "credit purchases stay closed while included credits remain usable");
 }
-var (included4, purchased4, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
-Check(included4 == 0 && purchased4 == 99, $"the spillover charge came out of purchased credits (purchased={purchased4})");
 
 // --- 7. Refunds: seven-day window and admin approval ----------------------------------------------------------
 Check(await refunds.IsWithinSevenDayWindowAsync(invoice1!.Id, now, default), "a same-day invoice is within the seven-day refund window");
@@ -205,18 +286,21 @@ Check(SubscriptionCatalog.Effective(teacherSubAfterRefund, "Teacher", now).Id ==
 var extInvoice = await db.Set<CommercialInvoice>().AsNoTracking().SingleAsync(x => x.OrderId == pkgOrder.Id);
 var extRefundReq = await refunds.RequestAsync(extInvoice.Id, adminUserId, "Verification: extension refund", "SevenDayWindow", now, default);
 await refunds.DecideAsync(extRefundReq.Id, adminUserId, true, extInvoice.TotalCents, "Verification: approved", now, default);
-var extraAfterRefund = await extensions.ExtraCapacityAsync("School", schoolId, "Teachers", default);
-Check(extraAfterRefund == 0, $"refunding the +10-teachers x2 purchase cancels exactly that grant - extra capacity is back to 0 (got {extraAfterRefund})");
-Check(await entitlements.CanAddTeacher(schoolId, default) == false || extraAfterRefund == 0,
-    "CanAddTeacher no longer sees the refunded extension's capacity");
+var extraAfterRefund = await extensions.ExtraCapacityAsync("School", schoolId, "Storage", default);
+Check(extraAfterRefund == 0, $"refunding the +50 GB x2 purchase cancels exactly that grant - extra capacity is back to 0 (got {extraAfterRefund})");
+Check(await entitlements.CanAddTeacher(schoolId, default),
+    "school teacher growth remains available after a storage extension refund");
 
-var creditInvoice = await db.Set<CommercialInvoice>().AsNoTracking().SingleAsync(x => x.OrderId == creditOrder.Id);
-var (_, purchasedBeforeCreditRefund, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
-var creditRefundReq = await refunds.RequestAsync(creditInvoice.Id, adminUserId, "Verification: credit refund", "SevenDayWindow", now, default);
-await refunds.DecideAsync(creditRefundReq.Id, adminUserId, true, creditInvoice.TotalCents, "Verification: approved", now, default);
-var (_, purchasedAfterCreditRefund, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
-Check(purchasedAfterCreditRefund == Math.Max(0, purchasedBeforeCreditRefund - 100),
-    $"refunding the 100-credit purchase claws back purchased credits, clamped to what is actually left (before={purchasedBeforeCreditRefund}, after={purchasedAfterCreditRefund})");
+if (creditOrder is not null)
+{
+    var creditInvoice = await db.Set<CommercialInvoice>().AsNoTracking().SingleAsync(x => x.OrderId == creditOrder.Id);
+    var (_, purchasedBeforeCreditRefund, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
+    var creditRefundReq = await refunds.RequestAsync(creditInvoice.Id, adminUserId, "Verification: credit refund", "SevenDayWindow", now, default);
+    await refunds.DecideAsync(creditRefundReq.Id, adminUserId, true, creditInvoice.TotalCents, "Verification: approved", now, default);
+    var (_, purchasedAfterCreditRefund, _) = await credits.BalanceAsync("Teacher", teacherUserId, now, default);
+    Check(purchasedAfterCreditRefund == Math.Max(0, purchasedBeforeCreditRefund - 100),
+        $"refunding the 100-credit purchase claws back purchased credits, clamped to what is actually left (before={purchasedBeforeCreditRefund}, after={purchasedAfterCreditRefund})");
+}
 
 // --- 7c. Real storage usage metering and quota enforcement ------------------------------------------------------
 var storageBefore = await entitlements.StorageStatusAsync("Teacher", teacherUserId, now, default);
@@ -258,19 +342,23 @@ Check(blockedEdit, "a commercial invoice cannot be edited after issuance - appen
 // this suite before a live browser click found "SetServiceCreditsCost" (21 chars) truncated against a 20-char
 // CommercialAdminAudits.Action column - fixed by widening the column to 40. Run last, since each mutates shared
 // pricing config that earlier sections above assume is unchanged.
-var extDefForPriceEdit = Id("pkgStudents");
-await adminConfig.SetExtensionPackagePriceAsync(adminUserId, extDefForPriceEdit, 1600, 16000, "Verification: extension price edit", now, default);
+// Legacy student-capacity packages are intentionally blocked from sales; exercise the admin price-edit path on
+// the active storage package instead of attempting to make an obsolete capacity package purchasable.
+var extDefForPriceEdit = Id("pkgSchoolStorage");
+var configAuditRun = "CommercialSystemChecks:" + Guid.NewGuid().ToString("N");
+await adminConfig.SetExtensionPackagePriceAsync(adminUserId, extDefForPriceEdit, 1600, 16000, $"{configAuditRun}: extension price edit", now, default);
 Check((await adminConfig.ExtensionPackagesAsync(default)).Single(x => x.Id == extDefForPriceEdit).MonthlyPriceCents == 1600,
     "SetExtensionPackagePriceAsync actually persists the new price");
 var lessonPrepPricingId = (await credits.ServicePricingAsync("LessonPrep", default))!.Id;
-await adminConfig.SetServiceCreditsCostAsync(adminUserId, lessonPrepPricingId, 16, "Verification: service cost edit", now, default);
+await adminConfig.SetServiceCreditsCostAsync(adminUserId, lessonPrepPricingId, 16, $"{configAuditRun}: service cost edit", now, default);
 Check((await credits.ServicePricingAsync("LessonPrep", default))!.CreditsCost == 16, "SetServiceCreditsCostAsync actually persists the new cost");
-await adminConfig.SetCreditPackagePriceAsync(adminUserId, Id("cred5000"), 5100, "Verification: credit package price edit", now, default);
+await adminConfig.SetCreditPackagePriceAsync(adminUserId, Id("cred5000"), 5100, $"{configAuditRun}: credit package price edit", now, default);
 Check((await adminConfig.CreditPackagesAsync(default)).Single(x => x.Id == Id("cred5000")).PriceCents == 5100,
     "SetCreditPackagePriceAsync actually persists the new price");
 Check(await db.Set<CommercialAdminAudit>().AsNoTracking().CountAsync(x =>
-    x.Action == "SetExtensionPrice" || x.Action == "SetServiceCreditsCost" || x.Action == "SetCreditPackagePrice", default) == 3,
-    "all three admin-config writes land a correctly-named, untruncated audit row");
+    x.Reason.StartsWith(configAuditRun) &&
+    (x.Action == "UpdateExtensionPackage" || x.Action == "SetServiceCreditsCost" || x.Action == "SetCreditPackagePrice"), default) == 3,
+    "this run's three admin-config writes land correctly named, untruncated audit rows without counting earlier runs");
 
 Console.WriteLine($"\n{Passed} passed, {Failed} failed.");
 Environment.Exit(Failed == 0 ? 0 : 1);

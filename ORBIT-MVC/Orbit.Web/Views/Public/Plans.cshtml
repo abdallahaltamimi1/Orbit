@@ -1,4 +1,5 @@
 @using Orbit.Web.Data
+@using Orbit.Web.Commercial
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Microsoft.Extensions.Localization
 @using Orbit.Web.Resources
@@ -30,7 +31,10 @@
     }
     string PriceLabel(string planId)
     {
-        if (!Model.PlanPrices.TryGetValue(planId, out var price)) return T["Pricing.Free"].Value;
+        var isPaid = planId is SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId;
+        if (!isPaid) return T["Pricing.Free"].Value;
+        if (!Model.PlanPrices.TryGetValue(planId, out var price) || price is null || !CommercialAdminConfigService.IsValidPlanPrice(price))
+            return T["Pricing.Unavailable"].Value;
         return T["Pricing.PriceMonthlyAnnual", (price.MonthlyPriceCents / 100m).ToString("0.##"), (price.AnnualPriceCents / 100m).ToString("0.##")].Value;
     }
 }
@@ -79,15 +83,12 @@
             <section class="phase4-plan-section" id="@group.Id" aria-label="@(group.Kind == "Teacher" ? L["Pricing.Teachers"] : L["Pricing.Schools"])"><h2>@(group.Kind == "Teacher" ? L["Pricing.Teachers"] : L["Pricing.Schools"])</h2><div class="orbit-pricing-grid">
                 @foreach (var plan in plans.Where(p => p.OwnerKind == group.Kind).OrderBy(p => p.Id))
                 {
-                    var isPaid = Model.PlanPrices.ContainsKey(plan.Id);
-                    <article class="orbit-plan-card @(isPaid ? "pricing-recommended" : "")">
-                        <div class="pricing-card-labels"><span class="orbit-plan-pill">@(isPaid ? L["Pricing.Pro"] : L["Pricing.Free"])</span>@if (isPaid) { <span class="pricing-recommendation">@L["Pricing.Recommended"]</span> }</div>
+                    var isPaid = plan.Id is SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId;
+                    var hasValidPrice = isPaid && Model.PlanPrices.TryGetValue(plan.Id, out var configuredPrice) && configuredPrice is not null && CommercialAdminConfigService.IsValidPlanPrice(configuredPrice);
+                    <article class="orbit-plan-card @(hasValidPrice ? "pricing-recommended" : "")">
+                        <div class="pricing-card-labels"><span class="orbit-plan-pill">@(isPaid ? L["Pricing.Pro"] : L["Pricing.Free"])</span>@if (hasValidPrice) { <span class="pricing-recommendation">@L["Pricing.Recommended"]</span> }</div>
                         <h2>@PlanDisplayName(plan.Id)</h2><p class="orbit-plan-price"><bdi>@PriceLabel(plan.Id)</bdi></p>
                         <ul>
-                            @if (plan.Limits.Teachers is int teachers) { <li><span>@L["Pricing.TeachersLimit", teachers]</span></li> }
-                            @if (plan.Limits.Students is int students) { <li><span>@L["Pricing.StudentsLimit", students]</span></li> }
-                            <li><span>@L["Pricing.ClassesLimit", plan.Limits.Classes]</span></li>
-                            <li><span>@L["Pricing.StudentsPerClass", plan.Limits.StudentsPerClass]</span></li>
                             <li><span>@L["Pricing.LearningLimits", plan.Limits.Lessons, plan.Limits.Labs, plan.Limits.Assignments]</span></li>
                             @if (plan.Limits.Jobs is int jobs) { <li><span>@L["Pricing.JobsLimit", jobs]</span></li> }
                             <li><span><bdi>@StorageLabel(plan.Limits.StorageBytes)</bdi> @L["Pricing.StorageSuffix"]</span></li>
@@ -99,7 +100,11 @@
                             @if (plan.Features.Recruitment) { <li>@L["Pricing.Recruitment"]</li> }
                             @if (plan.Features.SchoolStats) { <li>@L["Pricing.SchoolStats"]</li> }
                         </ul>
-                        @if (plan.OwnerKind == "Teacher" && User.IsInRole("Teacher"))
+                        @if (isPaid && !hasValidPrice)
+                        {
+                            <p class="o-alert warning" role="status">@L["Pricing.Unavailable"]</p>
+                        }
+                        else if (plan.OwnerKind == "Teacher" && User.IsInRole("Teacher"))
                         {
                             var href = plan.Id == SubscriptionCatalog.TeacherProId ? "/commercial/upgrade/teacher/teacher-pro/Monthly" : "/subscriptions/teacher";
                             <a class="orbit-access-button" href="@href">@(plan.Id == SubscriptionCatalog.TeacherProId ? L["Pricing.Upgrade"] : L["Pricing.Usage"])</a>
@@ -111,19 +116,14 @@
             </div></section>
         }
 
-        @if (Model.ExtensionPackages.Count > 0)
+        @if (Model.ExtensionPackages.Any(x => x.Kind == "Storage"))
         {
             <section class="phase4-plan-section" id="addons" aria-label="@L["Pricing.AddonsHeading"]"><h2>@L["Pricing.AddonsHeading"]</h2><p>@L["Pricing.AddonsIntro"]</p>
                 <ul class="phase4-addon-list">
-                    @foreach (var def in Model.ExtensionPackages.OrderBy(x => x.Kind))
+                    @foreach (var def in Model.ExtensionPackages.Where(x => x.Kind == "Storage"))
                     {
                         var who = def.AppliesToOwnerKind == "School" ? L["Pricing.AddonForSchool"] : L["Pricing.AddonForAny"];
-                        var label = def.Kind switch
-                        {
-                            "Students" => L["Pricing.AddonStudents", def.Quantity],
-                            "Teachers" => L["Pricing.AddonTeachers", def.Quantity],
-                            _ => L["Pricing.AddonStorage", def.Quantity]
-                        };
+                        var label = L["Pricing.AddonStorage", def.Quantity];
                         <li><span class="phase4-addon-label"><bdi>@label</bdi></span><span class="phase4-addon-who">@who</span>
                             <span class="phase4-addon-price"><bdi>@L["Pricing.PerMonthEach", (def.MonthlyPriceCents / 100m).ToString("0.##")]</bdi></span></li>
                     }

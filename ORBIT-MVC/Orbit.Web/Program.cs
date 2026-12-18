@@ -1,4 +1,5 @@
 using Orbit.Web.Ai;
+using Orbit.Web.Ai.Entitlement;
 using Orbit.Web.Commercial;
 using Orbit.Web.Data;
 using Microsoft.AspNetCore.RateLimiting;
@@ -29,7 +30,7 @@ if (builder.Configuration["Orbit:DevelopmentDatabase"] is not null ||
     builder.Services.AddHostedService<SchoolAnnouncementPublisher>();
 builder.Services.AddScoped<NotificationReader>();
 builder.Services.AddScoped<SubscriptionEntitlements>();
-builder.Services.AddOrbitCommercialSystem();
+builder.Services.AddOrbitCommercialSystem(builder.Configuration, builder.Environment);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<PublicationClock>();
 builder.Services.AddSingleton<SecurityMail>();
@@ -51,6 +52,8 @@ builder.Services.AddOrbitAiIntegration(builder.Configuration);
 builder.Services.AddDevelopmentAiIfRequested(builder.Configuration, builder.Environment);
 // Isolated verification stand-ins (allow quota + scripted model): only in the AreaMigrationTest environment, otherwise start-up fails.
 builder.Services.AddVerificationAiIfRequested(builder.Configuration, builder.Environment);
+// AI Phase 4 step 3: wires AI quota to the commercial AI-credit ledger. Opt-in, isolated-catalog-only (see CreditAwareAiSetup).
+builder.Services.AddCreditAwareAiIfRequested(builder.Configuration, builder.Environment);
 builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
 builder.Services.AddRateLimiter(options =>
 {

@@ -3,7 +3,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Commercial;
+using Orbit.Web.Commercial.Payments;
+using Orbit.Web.Commercial.Payments.Simulation;
 using Orbit.Web.Data;
+using Orbit.Web.Resources;
+using Microsoft.Extensions.Localization;
 
 namespace Orbit.Web.Controllers;
 
@@ -20,7 +24,9 @@ public sealed class CommercialCheckoutController(
     OrbitIdentityContext db, UserManager<OrbitUser> users, SchoolAccess schools,
     CommercialOrderService orderSvc, CommercialCheckoutService checkout, CommercialInvoiceService invoiceSvc,
     CommercialSubscriptionLifecycleService lifecycle, CommercialRefundService refundSvc,
-    Microsoft.AspNetCore.Hosting.IWebHostEnvironment env) : Controller
+    IPaymentProvider provider, CommercialCurrencyRateService currencyRates,
+    Microsoft.AspNetCore.Hosting.IWebHostEnvironment env,
+    IStringLocalizer<SchoolPagesResource> text) : Controller
 {
     /// <summary>Redirects back to the page a self-service purchase/toggle form was submitted from - only when
     /// that Referer is this same host (never an external site: this is not an open redirect), else a safe
@@ -47,7 +53,9 @@ public sealed class CommercialCheckoutController(
     public async Task<IActionResult> UpgradeTeacher(string planId, string interval, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var userId)) return Forbid();
-        var order = await orderSvc.CreatePlanUpgradeOrderAsync("Teacher", userId, userId, planId, interval, DateTimeOffset.UtcNow, ct);
+        CommercialOrder order;
+        try { order = await orderSvc.CreatePlanUpgradeOrderAsync("Teacher", userId, userId, planId, interval, DateTimeOffset.UtcNow, ct); }
+        catch (InvalidOperationException) { return Conflict(text["School.Plan.PriceUnavailable"].Value); }
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
 
@@ -56,7 +64,9 @@ public sealed class CommercialCheckoutController(
     public async Task<IActionResult> UpgradeSchool(Guid schoolId, string planId, string interval, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var userId) || !await schools.IsManagerAsync(schoolId, userId, ct)) return Forbid();
-        var order = await orderSvc.CreatePlanUpgradeOrderAsync("School", schoolId, userId, planId, interval, DateTimeOffset.UtcNow, ct);
+        CommercialOrder order;
+        try { order = await orderSvc.CreatePlanUpgradeOrderAsync("School", schoolId, userId, planId, interval, DateTimeOffset.UtcNow, ct); }
+        catch (InvalidOperationException) { return Conflict(text["School.Plan.PriceUnavailable"].Value); }
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
 
@@ -65,6 +75,7 @@ public sealed class CommercialCheckoutController(
     public async Task<IActionResult> BuyCreditsTeacher(Guid creditPackageId, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var userId)) return Forbid();
+        if (!CommercialAiCreditPurchasePolicy.Enabled) return Conflict("AI credit purchasing is not available.");
         var order = await orderSvc.CreateAiCreditOrderAsync("Teacher", userId, userId, creditPackageId, DateTimeOffset.UtcNow, ct);
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
@@ -74,6 +85,7 @@ public sealed class CommercialCheckoutController(
     public async Task<IActionResult> BuyCreditsSchool(Guid schoolId, Guid creditPackageId, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var userId) || !await schools.IsManagerAsync(schoolId, userId, ct)) return Forbid();
+        if (!CommercialAiCreditPurchasePolicy.Enabled) return Conflict("AI credit purchasing is not available.");
         var order = await orderSvc.CreateAiCreditOrderAsync("School", schoolId, userId, creditPackageId, DateTimeOffset.UtcNow, ct);
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
@@ -83,6 +95,7 @@ public sealed class CommercialCheckoutController(
     public async Task<IActionResult> BuyCreditsStudent(Guid creditPackageId, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var userId)) return Forbid();
+        if (!CommercialAiCreditPurchasePolicy.Enabled) return Conflict("AI credit purchasing is not available.");
         var order = await orderSvc.CreateAiCreditOrderAsync("Student", userId, userId, creditPackageId, DateTimeOffset.UtcNow, ct);
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
@@ -95,8 +108,12 @@ public sealed class CommercialCheckoutController(
     {
         if (!Guid.TryParse(users.GetUserId(User), out var userId)) return Forbid();
         if (quantity <= 0) return BackToReferer();
-        var order = await orderSvc.CreateExtensionOrderAsync("Teacher", userId, userId, packageDefId, quantity, interval, DateTimeOffset.UtcNow, ct);
-        return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
+        try
+        {
+            var order = await orderSvc.CreateExtensionOrderAsync("Teacher", userId, userId, packageDefId, quantity, interval, DateTimeOffset.UtcNow, ct);
+            return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
+        }
+        catch (InvalidOperationException) { return Conflict("This extension package is not available."); }
     }
 
     [HttpPost("extensions/school/{schoolId:guid}/{packageDefId:guid}")]
@@ -105,8 +122,12 @@ public sealed class CommercialCheckoutController(
     {
         if (!Guid.TryParse(users.GetUserId(User), out var userId) || !await schools.IsManagerAsync(schoolId, userId, ct)) return Forbid();
         if (quantity <= 0) return BackToReferer();
-        var order = await orderSvc.CreateExtensionOrderAsync("School", schoolId, userId, packageDefId, quantity, interval, DateTimeOffset.UtcNow, ct);
-        return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
+        try
+        {
+            var order = await orderSvc.CreateExtensionOrderAsync("School", schoolId, userId, packageDefId, quantity, interval, DateTimeOffset.UtcNow, ct);
+            return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
+        }
+        catch (InvalidOperationException) { return Conflict("This extension package is not available."); }
     }
 
     [HttpPost("extensions/student/{packageDefId:guid}")]
@@ -115,8 +136,12 @@ public sealed class CommercialCheckoutController(
     {
         if (!Guid.TryParse(users.GetUserId(User), out var userId)) return Forbid();
         if (quantity <= 0) return BackToReferer();
-        var order = await orderSvc.CreateExtensionOrderAsync("Student", userId, userId, packageDefId, quantity, interval, DateTimeOffset.UtcNow, ct);
-        return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
+        try
+        {
+            var order = await orderSvc.CreateExtensionOrderAsync("Student", userId, userId, packageDefId, quantity, interval, DateTimeOffset.UtcNow, ct);
+            return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
+        }
+        catch (InvalidOperationException) { return Conflict("This extension package is not available."); }
     }
 
     /// <summary>The self-service "cancel automatic renewal" / "resume automatic renewal" control. Never cuts
@@ -155,9 +180,29 @@ public sealed class CommercialCheckoutController(
         var order = await db.Set<CommercialOrder>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == orderId, ct);
         if (order is null || !await OwnsAsync(order.OwnerKind, order.OwnerId, ct)) return Forbid();
         var lines = await orderSvc.LinesAsync(orderId, ct);
-        // The test-scenario selector below only ever renders outside Production - see CheckoutPage.ShowTestControls
-        // and Checkout.cshtml. Never a visible or reachable control for a real customer in a real deployment.
-        return View(new CheckoutPage(order, lines, !env.IsProduction()));
+        if (order.Status is "Draft" or "PendingPayment" && CommercialAiCreditPurchasePolicy.HasUnavailableCredit(lines))
+            return Conflict("AI credit purchasing is not available.");
+        if (order.Status is "Draft" or "PendingPayment" && await checkout.HasUnavailableExtensionAsync(lines, ct))
+            return Conflict("This extension package is no longer purchasable.");
+        // The test-scenario selector below only ever renders outside Production AND only when the registered
+        // provider actually implements ISimulatedPaymentTestControl - a real provider (JopaccSandbox included)
+        // has no such method, so showing the picker against it would be misleading: it would look like a live
+        // control that silently does nothing. Never a visible or reachable control for a real customer anyway.
+        // The JOD preview, if shown, uses the exact same conversion+rounding the real charge will use (see
+        // CommercialCurrencyRateService.ConvertAndRound) - what the customer sees here is what gets charged.
+        var showTestControls = !env.IsProduction() && provider is ISimulatedPaymentTestControl;
+        JodPreview? jodPreview = null;
+        var paymentReady = true;
+        string? paymentUnavailableMessage = null;
+        if (provider.ProviderName == "JopaccSandbox")
+        {
+            var rate = await currencyRates.GetRateAsync(order.Currency, "JOD", ct);
+            paymentReady = CommercialAdminConfigService.IsValidCurrencyRate(rate);
+            if (paymentReady && rate is not null)
+                jodPreview = new JodPreview(CommercialCurrencyRateService.ConvertAndRound(order.TotalCents, rate.Rate), rate.Rate);
+            else paymentUnavailableMessage = text["School.Plan.JodRateUnavailable"].Value;
+        }
+        return View(new CheckoutPage(order, lines, showTestControls, jodPreview, paymentReady, paymentUnavailableMessage));
     }
 
     [HttpPost("checkout/{orderId:guid}/pay")]
@@ -165,12 +210,24 @@ public sealed class CommercialCheckoutController(
     {
         var order = await db.Set<CommercialOrder>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == orderId, ct);
         if (order is null || !await OwnsAsync(order.OwnerKind, order.OwnerId, ct)) return Forbid();
+        if (provider.ProviderName == "JopaccSandbox" &&
+            !CommercialAdminConfigService.IsValidCurrencyRate(await currencyRates.GetRateAsync(order.Currency, "JOD", ct)))
+        {
+            var lines = await orderSvc.LinesAsync(orderId, ct);
+            var testControls = !env.IsProduction() && provider is ISimulatedPaymentTestControl;
+            Response.StatusCode = StatusCodes.Status409Conflict;
+            return View("Checkout", new CheckoutPage(order, lines, testControls, null, false,
+                text["School.Plan.JodRateUnavailable"].Value));
+        }
         // testScenario is accepted only for isolated verification of every payment branch - it has no effect
         // against a real payment gateway once one exists, since this whole provider is the simulated one. The
         // Checkout page only ever renders the picker outside Production (see ShowTestControls below), but this
         // action is the actual server-side boundary: refuse the parameter itself in Production, in case anyone
         // ever posts it directly - defense in depth, not just a hidden UI control.
-        await checkout.PayAsync(orderId, env.IsProduction() ? null : testScenario, DateTimeOffset.UtcNow, ct);
+        try { await checkout.PayAsync(orderId, env.IsProduction() ? null : testScenario, DateTimeOffset.UtcNow, ct); }
+        catch (InvalidOperationException ex) when (ex.Message is
+            "This extension package is no longer purchasable." or "AI credit purchasing is not available.")
+        { return Conflict(ex.Message); }
         return RedirectToAction(nameof(Result), new { orderId });
     }
 
@@ -221,7 +278,11 @@ public sealed class CommercialCheckoutController(
         return Content(html, "text/html");
     }
 
-    public sealed record CheckoutPage(CommercialOrder Order, IReadOnlyList<CommercialOrderLine> Lines, bool ShowTestControls);
+    /// <summary>Shown on the checkout page only when the active provider charges in a different currency than
+    /// the order (today, only JopaccSandbox/JOD) - the exact amount and rate the real charge will use.</summary>
+    public sealed record JodPreview(decimal Amount, decimal Rate);
+    public sealed record CheckoutPage(CommercialOrder Order, IReadOnlyList<CommercialOrderLine> Lines, bool ShowTestControls,
+        JodPreview? JodAmount, bool PaymentReady, string? PaymentUnavailableMessage);
     public sealed record ResultPage(CommercialOrder Order, CommercialPayment? Payment, CommercialInvoice? Invoice);
     public sealed record InvoicePage(CommercialInvoice Invoice, IReadOnlyList<CommercialInvoiceLine> Lines,
         bool WithinRefundWindow, CommercialRefundRequest? ExistingRefundRequest, string? RefundError);

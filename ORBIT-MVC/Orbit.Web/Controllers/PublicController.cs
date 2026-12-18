@@ -36,8 +36,11 @@ public sealed class PublicController : Controller
         [FromServices] AiCreditLedgerService credits, CancellationToken ct)
     {
         var planPrices = (await adminConfig.PlanPricesAsync(ct)).ToDictionary(x => x.PlanId);
-        var packages = (await adminConfig.ExtensionPackagesAsync(ct)).Where(x => x.IsActive).ToList();
-        var creditPackages = await adminConfig.CreditPackagesAsync(ct);
+        var packages = (await adminConfig.ExtensionPackagesAsync(ct)).Where(x => x.IsActive && x.Kind == "Storage" &&
+            x.MonthlyPriceCents > 0 && x.AnnualPriceCents > 0 &&
+            (long)x.MonthlyPriceCents * 10 == x.AnnualPriceCents).ToList();
+        var creditPackages = CommercialAiCreditPurchasePolicy.Enabled
+            ? await adminConfig.CreditPackagesAsync(ct) : [];
         var purchasableServices = await credits.PurchasableServicesAsync(ct);
         return View(new PublicPricingViewModel(planPrices, packages,
             creditPackages.Where(x => x.IsActive).ToList(), purchasableServices));

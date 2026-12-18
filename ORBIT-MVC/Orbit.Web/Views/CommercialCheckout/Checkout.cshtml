@@ -31,7 +31,20 @@
     </div>
 </section>
 
-<div class="o-alert info"><span>@OrbitIcons.Svg("info", "sm")</span><span>@L["School.Plan.PaymentPlaceholder"]</span></div>
+@if (Model.JodAmount is { } jod)
+{
+    <div class="o-alert info"><span>@OrbitIcons.Svg("info", "sm")</span>
+        <span>@L["School.Plan.JodPreview"] <bdi><strong>@jod.Amount.ToString("0.000") JOD</strong></bdi>
+            (<bdi>1 @Model.Order.Currency = @jod.Rate.ToString("0.000000") JOD</bdi>)</span></div>
+}
+@if (!Model.PaymentReady && Model.PaymentUnavailableMessage is { } unavailable)
+{
+    <div class="o-alert warning" role="alert"><span>@OrbitIcons.Svg("alert", "sm")</span><span>@unavailable</span></div>
+}
+else
+{
+    <div class="o-alert info"><span>@OrbitIcons.Svg("info", "sm")</span><span>@L["School.Plan.PaymentPlaceholder"]</span></div>
+}
 
 @if (Model.ShowTestControls)
 {
@@ -49,5 +62,5 @@
             </select>
         </label>
     }
-    <button type="submit" class="o-btn primary">@OrbitIcons.Svg("check", "sm") @L["School.Plan.Pay"]</button>
+    <button type="submit" class="o-btn primary" disabled="@(!Model.PaymentReady)">@OrbitIcons.Svg("check", "sm") @L["School.Plan.Pay"]</button>
 </form>

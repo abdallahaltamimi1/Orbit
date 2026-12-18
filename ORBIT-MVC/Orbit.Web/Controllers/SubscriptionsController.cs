@@ -36,8 +36,11 @@ public sealed class SubscriptionsController(
             orderby school.Name, school.Id
             select new SchoolSubscriptionLink(school.Id, school.Name)).ToListAsync(ct);
         var commercial = await LoadCommercialAsync("Teacher", userId, now, ct);
+        var proPrice = await db.Set<CommercialPlanPrice>().AsNoTracking()
+            .SingleOrDefaultAsync(x => x.PlanId == SubscriptionCatalog.TeacherProId, ct);
         return View("Details", new SubscriptionDetails("باقتي الشخصية كمعلم", entitlement,
-            affiliations.DistinctBy(x => x.SchoolId).ToList(), false, commercial));
+            affiliations.DistinctBy(x => x.SchoolId).ToList(), false, commercial,
+            CommercialAdminConfigService.IsValidPlanPrice(proPrice)));
     }
 
     private async Task<CommercialSummary> LoadCommercialAsync(string ownerKind, Guid ownerId, DateTimeOffset now, CancellationToken ct)
@@ -48,7 +51,8 @@ public sealed class SubscriptionsController(
         var storage = await entitlements.StorageStatusAsync(ownerKind, ownerId, now, ct);
         var availablePackages = await extensions.AvailablePackagesAsync(ownerKind, ct);
         var activePurchases = await extensions.ActivePurchasesAsync(ownerKind, ownerId, ct);
-        var creditPackages = await credits.ActivePackagesAsync(ct);
+        var creditPackages = CommercialAiCreditPurchasePolicy.Enabled
+            ? await credits.ActivePackagesAsync(ct) : [];
         var autoRenew = await lifecycle.IsAutoRenewEnabledAsync(ownerKind, ownerId, ct);
         var refundRequests = await refunds.HistoryForOwnerAsync(ownerKind, ownerId, ct);
         return new CommercialSummary(includedRemaining, includedPerPeriod, purchasedRemaining, openOrder, history,
@@ -85,7 +89,10 @@ public sealed class SubscriptionsController(
         var entitlement = await entitlements.School(schoolId, now, ct);
         if (entitlement is null) return NotFound();
         var commercial = await LoadCommercialAsync("School", schoolId, now, ct);
-        return View("Details", new SubscriptionDetails("باقة المدرسة", entitlement, [], false, commercial));
+        var proPrice = await db.Set<CommercialPlanPrice>().AsNoTracking()
+            .SingleOrDefaultAsync(x => x.PlanId == SubscriptionCatalog.SchoolProId, ct);
+        return View("Details", new SubscriptionDetails("باقة المدرسة", entitlement, [], false, commercial,
+            CommercialAdminConfigService.IsValidPlanPrice(proPrice)));
     }
 
     [Authorize(Roles = "Student")]
@@ -97,7 +104,8 @@ public sealed class SubscriptionsController(
         var (includedRemaining, purchasedRemaining, includedPerPeriod) = await credits.BalanceAsync("Student", userId, now, ct);
         var storage = await entitlements.StorageStatusAsync("Student", userId, now, ct);
         var storagePackages = (await extensions.AvailablePackagesAsync("Student", ct)).Where(x => x.Kind == "Storage").ToList();
-        var creditPackages = await credits.ActivePackagesAsync(ct);
+        var creditPackages = CommercialAiCreditPurchasePolicy.Enabled
+            ? await credits.ActivePackagesAsync(ct) : [];
         var history = await invoiceSvc.HistoryAsync("Student", userId, ct);
         return View(new StudentCommercialPage(includedRemaining, includedPerPeriod, purchasedRemaining,
             creditPackages, storage, storagePackages, history));
@@ -117,5 +125,6 @@ public sealed class SubscriptionsController(
         IReadOnlyList<AiCreditPackage> CreditPackages, bool AutoRenewEnabled,
         IReadOnlyList<CommercialRefundRequest> RefundRequests);
     public sealed record SubscriptionDetails(string Title, SubscriptionEntitlement Entitlement,
-        IReadOnlyList<SchoolSubscriptionLink> Schools, bool IsSchoolTeacher, CommercialSummary? Commercial);
+        IReadOnlyList<SchoolSubscriptionLink> Schools, bool IsSchoolTeacher, CommercialSummary? Commercial,
+        bool ProPriceAvailable = false);
 }

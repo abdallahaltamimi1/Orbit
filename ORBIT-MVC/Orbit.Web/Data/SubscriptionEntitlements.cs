@@ -159,29 +159,15 @@ public sealed class SubscriptionEntitlements(OrbitIdentityContext db, Publicatio
         return legacy + recorded < entitlement.Plan.Limits.Jobs.GetValueOrDefault();
     }
 
-    public async Task<bool> CanAddTeacher(Guid schoolId, CancellationToken ct)
-    {
-        var plan = await School(schoolId, DateTimeOffset.UtcNow, ct);
-        if (plan is null) return false;
-        var count = await db.Set<SchoolTeacher>().AsNoTracking()
-            .CountAsync(row => row.SchoolId == schoolId && row.Status == "Active", ct);
-        // Extension packages add capacity on top of the base plan - purchased, server-read, never a UI-only bump.
-        var extra = await extensions.ExtraCapacityAsync("School", schoolId, "Teachers", ct);
-        return count < plan.Plan.Limits.Teachers.GetValueOrDefault() + extra;
-    }
+    public async Task<bool> CanAddTeacher(Guid schoolId, CancellationToken ct) =>
+        await School(schoolId, DateTimeOffset.UtcNow, ct) is not null;
 
     public async Task<bool> CanAddStudent(Guid schoolId, Guid yearId, Guid sectionId, CancellationToken ct)
     {
-        var plan = await School(schoolId, DateTimeOffset.UtcNow, ct);
-        if (plan is null) return false;
-        var students = await db.Set<SchoolStudent>().AsNoTracking()
-            .CountAsync(row => row.SchoolId == schoolId && row.Status == "Enrolled", ct);
-        var extraStudents = await extensions.ExtraCapacityAsync("School", schoolId, "Students", ct);
-        if (students >= plan.Plan.Limits.Students.GetValueOrDefault() + extraStudents) return false;
-        var inSection = await db.Set<EnrollmentPlacement>().AsNoTracking()
-            .CountAsync(row => row.SchoolId == schoolId && row.AcademicYearId == yearId &&
-                row.SectionId == sectionId && row.EffectiveTo == null, ct);
-        return inSection < plan.Plan.Limits.StudentsPerClass;
+        if (await School(schoolId, DateTimeOffset.UtcNow, ct) is null) return false;
+        return await db.Set<Section>().AsNoTracking().AnyAsync(row =>
+            row.Id == sectionId && row.SchoolId == schoolId && row.AcademicYearId == yearId &&
+            row.Status == "Active", ct);
     }
 
     public sealed record StorageStatus(bool Allowed, long UsedBytes, long LimitBytes)
@@ -225,11 +211,9 @@ public sealed class SubscriptionEntitlements(OrbitIdentityContext db, Publicatio
 
     public async Task<bool> CanAddSections(Guid schoolId, Guid yearId, int requested, CancellationToken ct)
     {
-        var plan = await School(schoolId, DateTimeOffset.UtcNow, ct);
-        if (plan is null) return false;
-        var count = await db.Set<Section>().AsNoTracking()
-            .CountAsync(row => row.SchoolId == schoolId && row.AcademicYearId == yearId && row.Status == "Active", ct);
-        return count + requested <= plan.Plan.Limits.Classes;
+        if (requested <= 0 || await School(schoolId, DateTimeOffset.UtcNow, ct) is null) return false;
+        return await db.Set<AcademicYear>().AsNoTracking().AnyAsync(row =>
+            row.Id == yearId && row.SchoolId == schoolId && row.Status != "Archived", ct);
     }
 
     public async Task<bool> CanCreatePrivateChannel(Guid teacherUserId, CancellationToken ct)

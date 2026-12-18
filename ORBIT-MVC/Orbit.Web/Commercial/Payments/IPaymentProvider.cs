@@ -2,7 +2,13 @@ namespace Orbit.Web.Commercial.Payments;
 
 public enum PaymentOutcome { Succeeded, Pending, Failed, Cancelled }
 
-public sealed record PaymentChargeResult(PaymentOutcome Outcome, string ProviderReference, string? FailureReason);
+/// <summary>ChargedAmount/ChargedCurrency/ExchangeRateApplied are only set by a provider that charges in a
+/// currency different from the order's own (e.g. JoPACC, which only accepts JOD while ORBIT prices in USD) -
+/// they record exactly what was actually sent to the provider, so a later refund or audit never has to recompute
+/// a conversion that might drift from what really happened. A same-currency provider (Simulated) leaves all
+/// three null.</summary>
+public sealed record PaymentChargeResult(PaymentOutcome Outcome, string ProviderReference, string? FailureReason,
+    decimal? ChargedAmount = null, string? ChargedCurrency = null, decimal? ExchangeRateApplied = null);
 
 public sealed record PaymentRefundResult(bool Succeeded, string ProviderReference, string? FailureReason);
 

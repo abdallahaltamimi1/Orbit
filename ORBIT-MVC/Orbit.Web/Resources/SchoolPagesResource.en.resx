@@ -547,6 +547,9 @@
   <data name="School.Plan.OrderSummary" xml:space="preserve"><value>Order summary</value></data>
   <data name="School.Plan.TotalDueToday" xml:space="preserve"><value>Total due today</value></data>
   <data name="School.Plan.PaymentPlaceholder" xml:space="preserve"><value>Payments aren't connected yet in this build. No card details are collected or stored, and nothing real will be charged.</value></data>
+  <data name="School.Plan.JodPreview" xml:space="preserve"><value>You will be charged via JoPACC:</value></data>
+  <data name="School.Plan.JodRateUnavailable" xml:space="preserve"><value>JOD settlement is unavailable because no approved USD-to-JOD exchange rate is configured. You can return after an administrator sets the rate.</value></data>
+  <data name="School.Plan.PriceUnavailable" xml:space="preserve"><value>This plan price is currently unavailable, so checkout cannot be started.</value></data>
   <data name="School.Plan.Pay" xml:space="preserve"><value>Pay</value></data>
   <data name="School.Plan.PaymentSucceeded" xml:space="preserve"><value>Payment received and the plan is now active.</value></data>
   <data name="School.Plan.PaymentFailed" xml:space="preserve"><value>The payment couldn't be completed. Nothing was charged.</value></data>
@@ -668,7 +671,7 @@
   <data name="School.Roster.ImportClosed" xml:space="preserve"><value>Archived years are read only.</value></data>
   <data name="School.Roster.ImportFailed" xml:space="preserve"><value>Student registration could not be completed.</value></data>
   <data name="School.Roster.ImportRow" xml:space="preserve"><value>Row {0} cannot be registered. Check the account and school roster.</value></data>
-  <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>Row {0} exceeds the student or section capacity.</value></data>
+  <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>The school or section in row {0} is unavailable for adding the student.</value></data>
   <data name="School.Roster.Invitations" xml:space="preserve"><value>Invite existing students</value></data>
   <data name="School.Roster.InviteHelp" xml:space="preserve"><value>Invite an existing student account into this school and year. The student must accept before enrollment. Accepting a transfer ends their prior active enrollment while preserving its records.</value></data>
   <data name="School.Roster.Back" xml:space="preserve"><value>Back to roster</value></data>

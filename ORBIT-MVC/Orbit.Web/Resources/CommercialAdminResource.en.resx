@@ -12,6 +12,24 @@
   <data name="Nav.Orders" xml:space="preserve"><value>Orders</value></data>
   <data name="Nav.Invoices" xml:space="preserve"><value>Invoices</value></data>
   <data name="Nav.Refunds" xml:space="preserve"><value>Refunds &amp; audit</value></data>
+  <data name="Nav.Payments" xml:space="preserve"><value>Payment provider (JoPACC)</value></data>
+  <data name="Payments.Title" xml:space="preserve"><value>Payment provider (JoPACC Sandbox)</value></data>
+  <data name="Payments.SandboxNote" xml:space="preserve"><value>This page is Sandbox-only. The JoPACC provider can never be selected in Production.</value></data>
+  <data name="Payments.CurrencyRate.Heading" xml:space="preserve"><value>Exchange rate: USD to JOD</value></data>
+  <data name="Payments.CurrencyRate.Current" xml:space="preserve"><value>Current rate: 1 USD = {0} JOD (last updated {1})</value></data>
+  <data name="Payments.CurrencyRate.None" xml:space="preserve"><value>No exchange rate has been set yet. One must be set before any JoPACC payment can be attempted.</value></data>
+  <data name="Payments.CurrencyRate.Rate" xml:space="preserve"><value>New rate (JOD per USD)</value></data>
+  <data name="Payments.CurrencyRate.Reason" xml:space="preserve"><value>Reason for change</value></data>
+  <data name="Payments.CurrencyRate.Save" xml:space="preserve"><value>Save exchange rate</value></data>
+  <data name="Payments.Pending.Heading" xml:space="preserve"><value>JoPACC payments awaiting settlement verification</value></data>
+  <data name="Payments.Pending.Empty" xml:space="preserve"><value>No pending payments awaiting review.</value></data>
+  <data name="Payments.Pending.Order" xml:space="preserve"><value>Order</value></data>
+  <data name="Payments.Pending.Charged" xml:space="preserve"><value>Charged amount</value></data>
+  <data name="Payments.Pending.LastObserved" xml:space="preserve"><value>Last status observed from JoPACC</value></data>
+  <data name="Payments.Pending.CheckNow" xml:space="preserve"><value>Check now</value></data>
+  <data name="Payments.Pending.Confirm" xml:space="preserve"><value>Confirm payment (manually verified)</value></data>
+  <data name="Payments.Pending.MarkFailed" xml:space="preserve"><value>Mark as failed</value></data>
+  <data name="Payments.Pending.VerifyWarning" xml:space="preserve"><value>Only confirm after you have actually verified settlement with JoPACC yourself - confirming activates the subscription immediately.</value></data>
   <data name="Overview.Title" xml:space="preserve"><value>Commercial overview</value></data>
   <data name="Overview.PaidOrders" xml:space="preserve"><value>Paid orders this month</value></data>
   <data name="Overview.Revenue" xml:space="preserve"><value>Revenue this month</value></data>
@@ -21,6 +39,7 @@
   <data name="Plans.Title" xml:space="preserve"><value>Plans &amp; pricing</value></data>
   <data name="Plans.SchoolPremiumName" xml:space="preserve"><value>School Premium</value></data>
   <data name="Plans.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Plans.PriceUnavailable" xml:space="preserve"><value>Price not configured; paid checkout is unavailable.</value></data>
   <data name="Plans.Monthly" xml:space="preserve"><value>Monthly price (USD)</value></data>
   <data name="Plans.Annual" xml:space="preserve"><value>Annual price (USD)</value></data>
   <data name="Plans.Reason" xml:space="preserve"><value>Reason for change</value></data>
@@ -32,6 +51,20 @@
   <data name="Plans.LimitClasses" xml:space="preserve"><value>Classes</value></data>
   <data name="Plans.StudentNote" xml:space="preserve"><value>Students have no plan concept. Every student gets a flat 500 MB of storage and 50 AI credits per month.</value></data>
   <data name="Extensions.Title" xml:space="preserve"><value>Extension packages</value></data>
+  <data name="Extensions.Intro" xml:space="preserve"><value>Configure recurring storage packages. Purchased capacity and owner scope are protected from changes.</value></data>
+  <data name="Extensions.CreateTitle" xml:space="preserve"><value>Create a storage package</value></data>
+  <data name="Extensions.CreateNote" xml:space="preserve"><value>New packages start inactive. Set capacity and prices from approved commercial policy, then activate them when reviewed.</value></data>
+  <data name="Extensions.Scope" xml:space="preserve"><value>Available to</value></data>
+  <data name="Extensions.ScopeSchool" xml:space="preserve"><value>Schools</value></data>
+  <data name="Extensions.ScopeAny" xml:space="preserve"><value>Any eligible account</value></data>
+  <data name="Extensions.CapacityGb" xml:space="preserve"><value>Storage capacity (GB)</value></data>
+  <data name="Extensions.Create" xml:space="preserve"><value>Create inactive package</value></data>
+  <data name="Extensions.Active" xml:space="preserve"><value>Available for purchase</value></data>
+  <data name="Extensions.PurchasedPackageNote" xml:space="preserve"><value>Capacity and owner scope are locked because purchases reference this package. Price changes apply only to future orders; existing entitlements remain unchanged.</value></data>
+  <data name="Extensions.LegacyCapacityNote" xml:space="preserve"><value>Legacy capacity packages cannot be reactivated. Existing purchase history is preserved.</value></data>
+  <data name="Extensions.InvalidPrice" xml:space="preserve"><value>Enter valid prices in whole cents.</value></data>
+  <data name="Extensions.ValidationError" xml:space="preserve"><value>Check the package values and provide a reason of 1 to 500 characters.</value></data>
+  <data name="Extensions.Duplicate" xml:space="preserve"><value>An active package already uses that storage capacity and audience.</value></data>
   <data name="Extensions.Quantity" xml:space="preserve"><value>Quantity per pack</value></data>
   <data name="Extensions.MaxPerOwner" xml:space="preserve"><value>Max packs per owner</value></data>
   <data name="Ai.Title" xml:space="preserve"><value>AI pricing</value></data>
@@ -62,4 +95,5 @@
   <data name="Refunds.StatusDenied" xml:space="preserve"><value>Denied</value></data>
   <data name="Refunds.AuditHeading" xml:space="preserve"><value>Admin activity log (most recent 50)</value></data>
   <data name="Common.Currency" xml:space="preserve"><value>USD</value></data>
+  <data name="Payments.CurrencyRate.Invalid" xml:space="preserve"><value>Enter a positive USD-to-JOD rate with at most six decimal places and a reason.</value></data>
 </root>

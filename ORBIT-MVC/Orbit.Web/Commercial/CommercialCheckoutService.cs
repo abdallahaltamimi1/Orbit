@@ -21,6 +21,9 @@ namespace Orbit.Web.Commercial;
 public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentProvider provider,
     SubscriptionActivationService activation, AiCreditLedgerService credits, CommercialInvoiceService invoices)
 {
+    public Task<bool> HasUnavailableExtensionAsync(IReadOnlyList<CommercialOrderLine> lines, CancellationToken ct) =>
+        CommercialExtensionPolicy.HasUnavailableExtensionAsync(db, lines, ct);
+
     public async Task<CommercialPayment> PayAsync(Guid orderId, string? testScenario, DateTimeOffset now, CancellationToken ct)
     {
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
@@ -42,6 +45,10 @@ public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentP
         if (order.Status is not ("Draft" or "PendingPayment"))
             throw new InvalidOperationException("Order is not payable.");
         var lines = await db.Set<CommercialOrderLine>().AsNoTracking().Where(x => x.OrderId == orderId).ToListAsync(ct);
+        if (CommercialAiCreditPurchasePolicy.HasUnavailableCredit(lines))
+            throw new InvalidOperationException("AI credit purchasing is not available.");
+        if (await HasUnavailableExtensionAsync(lines, ct))
+            throw new InvalidOperationException("This extension package is no longer purchasable.");
 
         if (!string.IsNullOrEmpty(testScenario) && provider is ISimulatedPaymentTestControl sim)
             sim.ForceNextOutcome(orderId, testScenario);
@@ -49,7 +56,9 @@ public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentP
         var payment = new CommercialPayment
         {
             Id = Guid.NewGuid(), OrderId = orderId, Provider = provider.ProviderName,
-            ProviderReference = charge.ProviderReference, FailureReason = charge.FailureReason, CreatedAt = now
+            ProviderReference = charge.ProviderReference, FailureReason = charge.FailureReason, CreatedAt = now,
+            ChargedAmount = charge.ChargedAmount, ChargedCurrency = charge.ChargedCurrency,
+            ExchangeRateApplied = charge.ExchangeRateApplied
         };
         db.Add(payment);
 
@@ -95,6 +104,11 @@ public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentP
             $"SELECT 1 AS [Value] FROM dbo.CommercialOrders WITH (UPDLOCK,HOLDLOCK) WHERE Id={orderId}").ToListAsync(ct);
         var payment = await db.Set<CommercialPayment>().SingleOrDefaultAsync(x => x.OrderId == orderId, ct)
             ?? throw new InvalidOperationException("No payment found for this order.");
+        if (payment.Provider == "JopaccSandbox" &&
+            (provider.ProviderName != "JopaccSandbox" ||
+             !OrbitAuthentication.IsIsolatedJopaccSandbox(
+                 db.Database.GetDbConnection().Database, db.Database.GetDbConnection().DataSource)))
+            throw new InvalidOperationException("JoPACC Sandbox confirmation is restricted to its isolated verification catalog.");
         if (payment.Status != "Pending")
         {
             await tx.CommitAsync(ct);
@@ -102,6 +116,10 @@ public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentP
         }
         var order = await db.Set<CommercialOrder>().SingleAsync(x => x.Id == orderId, ct);
         var lines = await db.Set<CommercialOrderLine>().AsNoTracking().Where(x => x.OrderId == orderId).ToListAsync(ct);
+        if (CommercialAiCreditPurchasePolicy.HasUnavailableCredit(lines))
+            throw new InvalidOperationException("AI credit purchasing is not available.");
+        if (await HasUnavailableExtensionAsync(lines, ct))
+            throw new InvalidOperationException("This extension package is no longer purchasable.");
         payment.Status = "Succeeded";
         payment.CompletedAt = now;
         order.Status = "Paid";

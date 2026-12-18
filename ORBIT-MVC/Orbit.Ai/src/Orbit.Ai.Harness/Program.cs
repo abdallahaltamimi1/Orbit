@@ -8,6 +8,7 @@ using Orbit.Ai.Ingestion;
 using Orbit.Ai.Knowledge;
 using Orbit.Ai.Rag;
 using Orbit.Ai.Security;
+using Orbit.Ai.Providers.Ollama;
 
 Console.OutputEncoding = Encoding.UTF8;
 var cli = Cli.Parse(args);
@@ -25,6 +26,8 @@ services.AddOrbitAi(o =>
     if (cli.Get("timeout") is { } t) o.Ollama.ChatTimeout = TimeSpan.FromSeconds(double.Parse(t));
     if (cli.Get("max-tokens") is { } mt) o.Ollama.MaxOutputTokens = int.Parse(mt);
 }, storePath, requireAuthorizedSources: false); // pilot harness only: textbook authorization is unverified, so the production gate is relaxed here and reported.
+if (cli.Get("raw-log") is { } rawLog)
+    services.AddSingleton<IChatModelProvider>(sp => new RecordingChatProvider(sp.GetRequiredService<OllamaProvider>(), rawLog));
 using var sp = services.BuildServiceProvider();
 
 var student = new AiPrincipal("harness-student", AiRole.Student, "harness-school", new[] { "9" });
@@ -41,6 +44,8 @@ try
         "ingest" => await Commands.Ingest(ctx),
         "ask" => await Commands.Ask(ctx),
         "search" => await Commands.Search(ctx),
+        "calc" => await Commands.Calculate(ctx),
+        "validate" => await Commands.Validate(ctx),
         "demo" => await Demo.Run(ctx),
         "bench" => await Bench.Run(ctx),
         "tasks" => await TaskChecks.Run(ctx),

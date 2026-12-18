@@ -1,31 +1,94 @@
-@model IReadOnlyList<Orbit.Web.Data.CommercialExtensionPackageDef>
+@model Orbit.Web.Areas.Admin.Controllers.AdminCommercialController.ExtensionsVm
 @inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Orbit.Web.Resources.CommercialAdminResource> L
 @{
     ViewData["Title"] = L["Extensions.Title"].Value;
 }
-<div class="o-pagehead o-canvas-text"><div><h1>@L["Extensions.Title"]</h1></div></div>
+<div class="o-pagehead o-canvas-text"><div><h1>@L["Extensions.Title"]</h1><p class="o-sub">@L["Extensions.Intro"]</p></div></div>
 @await Html.PartialAsync("_Nav")
+@if (TempData["CommercialError"] is string error) { <div class="o-alert warning" role="alert">@error</div> }
 
-@foreach (var def in Model)
-{
-    <section class="o-card" aria-labelledby="ext-@def.Id">
-        <div class="o-card-h"><h2 id="ext-@def.Id"><bdi>+@def.Quantity @def.Kind</bdi> (@def.AppliesToOwnerKind)</h2></div>
+<section class="o-card" aria-labelledby="new-storage-package">
+    <div class="o-card-h"><h2 id="new-storage-package">@L["Extensions.CreateTitle"]</h2></div>
+    <p class="o-sub">@L["Extensions.CreateNote"]</p>
+    <form method="post" action="/admin/commercial/extensions" class="o-stack">
+        @Html.AntiForgeryToken()
         <div class="o-row wrap o-top">
-            <span class="o-sub">@L["Extensions.Quantity"]: <bdi>@def.Quantity</bdi></span>
-            <span class="o-sub">@L["Extensions.MaxPerOwner"]: <bdi>@def.MaxPerOwner</bdi></span>
-            <span class="o-badge @(def.IsActive ? "success" : "")">@(def.IsActive ? L["Ai.Available"] : L["Ai.NotAvailable"])</span>
+            <div class="o-field"><label class="o-label" for="new-scope">@L["Extensions.Scope"]</label>
+                <select id="new-scope" class="o-select" name="appliesToOwnerKind" required>
+                    <option value="School">@L["Extensions.ScopeSchool"]</option>
+                    <option value="Any">@L["Extensions.ScopeAny"]</option>
+                </select></div>
+            <div class="o-field"><label class="o-label" for="new-quantity">@L["Extensions.CapacityGb"]</label>
+                <input id="new-quantity" class="o-input" type="number" name="quantityGb" min="1" max="100000" step="1" required /></div>
+            <div class="o-field"><label class="o-label" for="new-max">@L["Extensions.MaxPerOwner"]</label>
+                <input id="new-max" class="o-input" type="number" name="maxPerOwner" min="1" max="100000" step="1" required /></div>
         </div>
+        <div class="o-row wrap o-top">
+            <div class="o-field"><label class="o-label" for="new-monthly">@L["Plans.Monthly"]</label>
+                <input id="new-monthly" class="o-input" type="number" name="monthlyDollars" min="0.01" step="0.01" required /></div>
+            <div class="o-field"><label class="o-label" for="new-annual">@L["Plans.Annual"]</label>
+                <input id="new-annual" class="o-input" type="number" name="annualDollars" min="0.01" step="0.01" required /></div>
+        </div>
+        <div class="o-field"><label class="o-label" for="new-reason">@L["Plans.Reason"]</label>
+            <textarea id="new-reason" class="o-textarea" name="reason" maxlength="500" required></textarea></div>
+        <div><button type="submit" class="o-btn primary sm">@OrbitIcons.Svg("plus", "sm") @L["Extensions.Create"]</button></div>
+    </form>
+</section>
+
+@foreach (var row in Model.Rows)
+{
+    var def = row.Package;
+    <section class="o-card" aria-labelledby="ext-@def.Id">
+        <div class="o-card-h"><h2 id="ext-@def.Id"><bdi>+@def.Quantity @def.Kind</bdi> (@(def.AppliesToOwnerKind == "School" ? L["Extensions.ScopeSchool"].Value : L["Extensions.ScopeAny"].Value))</h2></div>
+        <div class="o-row wrap o-top">
+            <span class="o-sub">@L["Extensions.MaxPerOwner"]: <bdi>@def.MaxPerOwner</bdi></span>
+            <span class="o-badge @(def.IsActive && def.Kind == "Storage" ? "success" : "")">@(def.IsActive && def.Kind == "Storage" ? L["Ai.Available"] : L["Ai.NotAvailable"])</span>
+        </div>
+        @if (row.HasPurchases && def.Kind == "Storage")
+        {
+            <p class="o-alert info" role="status">@L["Extensions.PurchasedPackageNote"]</p>
+        }
         <form method="post" action="/admin/commercial/extensions/@def.Id" class="o-stack">
             @Html.AntiForgeryToken()
-            <div class="o-row wrap o-top">
-                <div class="o-field"><label class="o-label" for="monthly-@def.Id">@L["Plans.Monthly"]</label>
-                    <input id="monthly-@def.Id" class="o-input" type="number" min="0" step="0.01" name="monthlyDollars" value="@((def.MonthlyPriceCents / 100m).ToString("0.00"))" required /></div>
-                <div class="o-field"><label class="o-label" for="annual-@def.Id">@L["Plans.Annual"]</label>
-                    <input id="annual-@def.Id" class="o-input" type="number" min="0" step="0.01" name="annualDollars" value="@((def.AnnualPriceCents / 100m).ToString("0.00"))" required /></div>
-            </div>
+            @if (def.Kind == "Storage")
+            {
+                <div class="o-row wrap o-top">
+                    <div class="o-field"><label class="o-label" for="scope-@def.Id">@L["Extensions.Scope"]</label>
+                        <select id="scope-@def.Id" class="o-select" name="appliesToOwnerKind" disabled="@row.HasPurchases" required>
+                            <option value="School" selected="@(def.AppliesToOwnerKind == "School")">@L["Extensions.ScopeSchool"]</option>
+                            <option value="Any" selected="@(def.AppliesToOwnerKind == "Any")">@L["Extensions.ScopeAny"]</option>
+                        </select></div>
+                    <div class="o-field"><label class="o-label" for="qty-@def.Id">@L["Extensions.CapacityGb"]</label>
+                        <input id="qty-@def.Id" class="o-input" type="number" name="quantityGb" min="1" max="100000" value="@def.Quantity" readonly="@row.HasPurchases" required /></div>
+                    <div class="o-field"><label class="o-label" for="max-@def.Id">@L["Extensions.MaxPerOwner"]</label>
+                        <input id="max-@def.Id" class="o-input" type="number" name="maxPerOwner" min="1" max="100000" value="@def.MaxPerOwner" required /></div>
+                </div>
+                @if (row.HasPurchases)
+                {
+                    <input type="hidden" name="appliesToOwnerKind" value="@def.AppliesToOwnerKind" />
+                }
+                <div class="o-row wrap o-top">
+                    <div class="o-field"><label class="o-label" for="monthly-@def.Id">@L["Plans.Monthly"]</label>
+                        <input id="monthly-@def.Id" class="o-input" type="number" min="0.01" step="0.01" name="monthlyDollars" value="@((def.MonthlyPriceCents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" required /></div>
+                    <div class="o-field"><label class="o-label" for="annual-@def.Id">@L["Plans.Annual"]</label>
+                        <input id="annual-@def.Id" class="o-input" type="number" min="0.01" step="0.01" name="annualDollars" value="@((def.AnnualPriceCents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" required /></div>
+                </div>
+            }
+            else
+            {
+                <input type="hidden" name="appliesToOwnerKind" value="@def.AppliesToOwnerKind" />
+                <input type="hidden" name="quantityGb" value="@def.Quantity" />
+                <input type="hidden" name="monthlyDollars" value="@((def.MonthlyPriceCents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" />
+                <input type="hidden" name="annualDollars" value="@((def.AnnualPriceCents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" />
+                <div class="o-field"><label class="o-label" for="legacy-max-@def.Id">@L["Extensions.MaxPerOwner"]</label>
+                    <input id="legacy-max-@def.Id" class="o-input" type="number" name="maxPerOwner" min="1" max="100000" value="@def.MaxPerOwner" required /></div>
+                <p class="o-sub">@L["Extensions.LegacyCapacityNote"]</p>
+            }
+            <label class="o-row"><input type="checkbox" name="isActive" value="true" checked="@(def.IsActive && def.Kind == "Storage")" disabled="@(def.Kind != "Storage")" /> <span>@L["Extensions.Active"]</span></label>
+            <input type="hidden" name="isActive" value="false" />
             <div class="o-field"><label class="o-label" for="reason-@def.Id">@L["Plans.Reason"]</label>
                 <textarea id="reason-@def.Id" class="o-textarea" name="reason" maxlength="500" required></textarea></div>
-            <div><button type="submit" class="o-btn primary sm">@OrbitIcons.Svg("check", "sm") @L["Plans.Save"]</button></div>
+            <div><button type="submit" class="o-btn secondary sm">@OrbitIcons.Svg("check", "sm") @L["Plans.Save"]</button></div>
         </form>
     </section>
 }
