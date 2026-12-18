@@ -3,6 +3,7 @@ using Orbit.Web.Ai.Chat;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Orbit.Web.Data;
+using Orbit.Web.Ai.Entitlement;
 using Orbit.Web.Ai.StudentLearning;
 using Orbit.Web.Ai.TeacherStudio;
 using Orbit.Ai;
@@ -142,6 +143,9 @@ public static class AiServiceRegistration
         services.AddScoped<IAiPrincipalResolver, AiPrincipalResolver>();
         services.AddScoped<IAiUsageLog, SqlServerAiUsageLog>();
         services.AddSingleton<IAiQuotaPolicy, ClosedAiQuotaPolicy>();
+        // The other half of entitlement (see IAiUsageConfirmation): a no-op unless CreditAwareAiSetup replaces
+        // it, so every AI service can depend on it unconditionally without caring whether credits are wired up.
+        services.AddSingleton<IAiUsageConfirmation, NullAiUsageConfirmation>();
 
         AddAdminManagement(services, configuration);
         AddChat(services);
@@ -154,6 +158,9 @@ public static class AiServiceRegistration
         services.TryAddScoped<Orbit.Web.Data.SchoolChannelAccess>();
         services.AddScoped<TeacherLessonCatalog>();
         services.AddSingleton<LessonPreparationTemplate>();
+        // Phase 2C: picks lesson-preparation-ar.docx or -en.docx by the draft's saved language and reuses the engine above (no fallback).
+        services.AddSingleton<LocalizedPreparationTemplates>();
+        services.AddSingleton<LessonPreparationPagination>();
         return services;
     }
 }

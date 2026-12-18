@@ -1,10 +1,51 @@
 # AI services ↔ commercial system: integration requirements and plan (2026-12-15)
 
-**Status: plan only. Nothing in this document has been implemented.** Per the owner's instruction, the final
-wiring waits until the active `codex/taskb-real-ai` work (practice-key/citation verification, "[TASK-B]", phase
-0–2 committed, more uncommitted on top) passes its own acceptance gates. This document identifies what needs to
-connect and why, and proposes an order, so that work can start promptly once it's unblocked — it does not touch
-`codex/taskb-real-ai`'s files, and nothing here was committed.
+> **Resolved and implemented, 2026-12-15 (AI Phase 4, steps 1-3), superseding §2.1/§2.2/§3.1-§3.4 below - kept
+> for the reasoning, not as open questions anymore:**
+> - **`EducationalTask` ↔ `ServiceKey` mapping** (`Orbit.Web/Ai/Entitlement/EducationalTaskServiceKeys.cs`):
+>   `Chat`→`"Chat"`, `Explain`→`"Explain"`, `PracticeQuestions`→`"Practice"`, `TeacherLessonPlan`→`"LessonPrep"`
+>   - exactly the four already-priced services, no invented ones. `AnswerQuestion`, `Hint`, `Summarize` are
+>   deliberately left unmapped, the same "no row = never chargeable" precedent `Exam`/`Presentation`/
+>   `FileAnalysis` already use - they stay under whichever environment-based `IAiQuotaPolicy` already governed
+>   them, completely unaffected by credits, until an Admin prices them for real.
+> - **Charge-on-success, never per-attempt** (§2.2's second option): `IAiQuotaPolicy.TryConsumeAsync` (still
+>   called before the model runs, for abuse/cost control) now only *checks* affordability - it never debits.
+>   A new, separate `IAiUsageConfirmation.ConfirmSuccessfulUseAsync` is called by `AiChatService`/
+>   `StudentAiLearningService`/`TeacherStudioService` only at their existing "Grounded + cited" success point,
+>   and that is what actually debits the ledger, exactly once. §2.3's refund question is therefore moot by
+>   construction: a failed/ungrounded/timed-out/cancelled attempt is never charged in the first place, so there
+>   is nothing to refund.
+> - **Owner mapping** (§2.4, confirmed already-correct, now connected): `AiRole.Student`/`Teacher` → their own
+>   personal ledger (`OwnerKind` "Student"/"Teacher", `OwnerId` = the user); `AiRole.SchoolAdmin` → the school's
+>   shared pool (`OwnerKind` "School", `OwnerId` = the school); `AiRole.PlatformAdmin` → never billed, matching
+>   "ORBIT Admin: N/A - doesn't pay or benefit financially."
+> - **Verified**: `tests/AiCreditEntitlementChecks` (new, isolated catalog, 16/16 pass) - pre-check never debits,
+>   confirm debits exactly once, an unmapped task is never gated either direction, insufficient balance refuses
+>   the pre-check and a race never pushes a balance negative, Admin is never billed, a Student's and a Teacher's
+>   ledgers stay independent. Opt-in only via `Orbit:Ai:Entitlement:CreditAware:Enabled`, isolated-catalog-only
+>   (`CreditAwareAiSetup.cs`) - the default (every other environment, including production) is byte-for-byte
+>   unchanged: `ClosedAiQuotaPolicy` still governs, nothing new runs unless explicitly turned on.
+> - **Not yet done**: §3.6 (Admin AI-pricing console already handles this - no UI change needed) and §3.7's
+>   "School-covered vs Free teacher" scenario specifically (covered in spirit by the owner-mapping checks above,
+>   not by that exact scenario) remain open for a later milestone, not blocking steps 4+ of AI Phase 4.
+> - **Hardened, same day, on top of the above** (now 20/20 in `tests/AiCreditEntitlementChecks`):
+>   `CreditAwareAiQuotaPolicy` is a proper DECORATOR of whatever `IAiQuotaPolicy` is already registered
+>   (Closed/Development/Verification/BoundedVerification), not a replacement - an unmapped task gets exactly
+>   the same answer the wrapped policy would have given on its own, so it can never bypass that policy's abuse/
+>   rate/environment controls. Two genuinely concurrent `ConfirmSuccessfulUseAsync` calls against a balance that
+>   can only afford one are serialized correctly by the existing ledger row lock - exactly one succeeds, the
+>   balance never goes negative. Purchased credits (not just included ones) are consumed correctly once included
+>   is exhausted. AI-credit purchasing itself stays fully disabled everywhere (Codex's `CommercialAiCreditPurchasePolicy.Enabled`
+>   kill switch, enforced even at the service layer - confirmed live when this session's own first attempt to
+>   call the purchase service directly threw exactly that refusal) - consumption was verified by seeding an
+>   already-purchased balance directly, never by reopening that path.
+
+**Status at time of writing (now superseded by the block above): plan only. Nothing in this document has been
+implemented.** Per the owner's instruction, the final wiring waits until the active `codex/taskb-real-ai` work
+(practice-key/citation verification, "[TASK-B]", phase 0–2 committed, more uncommitted on top) passes its own
+acceptance gates. This document identifies what needs to connect and why, and proposes an order, so that work
+can start promptly once it's unblocked — it does not touch `codex/taskb-real-ai`'s files, and nothing here was
+committed.
 
 ## 1. What exists today, on each side, confirmed by reading the actual code
 
