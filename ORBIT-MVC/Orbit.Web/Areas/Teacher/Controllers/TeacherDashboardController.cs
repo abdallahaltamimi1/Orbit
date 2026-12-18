@@ -19,7 +19,8 @@ public sealed record ProfileRow(string? Bio, string? Qualification, byte? Experi
 public sealed class TeacherDashboardController(OrbitIdentityContext db, UserManager<OrbitUser> users,
     NotificationReader notifications, SubscriptionEntitlements entitlements,
     DbContextOptions<OrbitIdentityContext> dbOptions, AiFeatureService aiFeatures,
-    IAiPrincipalResolver aiPrincipals) : Controller
+    IAiPrincipalResolver aiPrincipals,
+    Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.PublicPagesResource> planText) : Controller
 {
     [Authorize(Roles = "Teacher")]
     [HttpGet("/teacher-index.html")]
@@ -102,7 +103,9 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
             ? await OwnedResources(user.Id).Take(4).ToListAsync(ct)
             : [];
         return View(new DashboardModel(user.DisplayName, assignments, channels, meetings, learners, filled * 20, unread,
-            entitlement?.Plan.Name ?? "Teacher Free", usage, resources));
+            // The plan name is shown to the teacher, so it is localized (the catalog name is English internally).
+            Orbit.Web.Commercial.PlanNames.Display(planText, entitlement?.Plan.Id ?? SubscriptionCatalog.TeacherFreeId,
+                entitlement?.Plan.Name ?? "Teacher Free"), usage, resources));
     }
 
     [Authorize(Roles = "Teacher")]

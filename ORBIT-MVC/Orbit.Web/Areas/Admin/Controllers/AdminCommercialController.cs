@@ -27,7 +27,8 @@ namespace Orbit.Web.Areas.Admin.Controllers;
 public sealed class AdminCommercialController(OrbitIdentityContext db, UserManager<OrbitUser> users,
     CommercialAdminConfigService config, CommercialRefundService refundSvc,
     CommercialCurrencyRateService currencyRates, CommercialCheckoutService checkout,
-    IServiceProvider serviceProvider, IStringLocalizer<CommercialAdminResource> text) : Controller
+    IServiceProvider serviceProvider, IStringLocalizer<CommercialAdminResource> text,
+    IStringLocalizer<PublicPagesResource> planText) : Controller
 {
     /// <summary>Same "active admin" check every other Admin controller in this app uses (see
     /// AdminSubscriptionActionsController.ActiveAdmins) - reused verbatim, not reinvented.</summary>
@@ -103,11 +104,10 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
         return View(new PlansVm(rows));
     }
 
-    /// <summary>"School Premium" is the approved customer-facing rename of the internal "school-pro" plan - the
-    /// one place this name must never be a hardcoded English literal, since an Arabic-reading admin (the
-    /// console's default culture) would otherwise see it in the wrong language.</summary>
-    private string DisplayName(string planId, string fallback) =>
-        planId == SubscriptionCatalog.SchoolProId ? text["Plans.SchoolPremiumName"].Value : fallback;
+    /// <summary>Plan names are English internally ("school-pro" is shown as "School Premium"), so an Arabic-reading
+    /// admin (the console's default culture) would see them in the wrong language. Every plan name goes through the
+    /// shared <see cref="PlanNames"/> helper, the same one the customer-facing pages use.</summary>
+    private string DisplayName(string planId, string fallback) => PlanNames.Display(planText, planId, fallback);
 
     [HttpPost("plans/{planId}")]
     public async Task<IActionResult> SavePlanPrice(string planId, string? monthlyDollars, string? annualDollars,
@@ -208,10 +208,13 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
     }
 
     [HttpPost("ai/package/{packageId:guid}")]
-    public async Task<IActionResult> SaveCreditPackagePrice(Guid packageId, decimal priceDollars, string reason, CancellationToken ct)
+    public async Task<IActionResult> SaveCreditPackagePrice(Guid packageId, string? priceDollars, string reason, CancellationToken ct)
     {
         if (await CurrentAdminAsync(ct) is not { } adminId) return Forbid();
         if (!ModelState.IsValid) { TempData["CommercialError"] = "Enter a valid numeric price."; return RedirectToAction(nameof(Ai)); }
+        // The price arrives as text (the browser always sends "1.00" for a number input) and is parsed invariantly,
+        // exactly like the plan and extension price actions. A decimal parameter would be parsed with the Arabic
+        // culture and silently misread the value.
         if (!TryDollarsToCents(priceDollars, out var priceCents))
         {
             TempData["CommercialError"] = "Enter a valid non-negative price in whole cents (e.g. 1.00).";

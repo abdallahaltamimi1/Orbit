@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<SchoolPagesResource> L
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PublicPagesResource> PublicT
 @model Orbit.Web.Controllers.CommercialCheckoutController.CheckoutPage
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
@@ -20,7 +21,9 @@
         {
             <li>
                 <span class="o-ico">@OrbitIcons.Svg("card", "sm")</span>
-                <span class="o-grow">@line.Description @(line.Quantity > 1 ? $"× {line.Quantity}" : "")</span>
+                @* Plan lines store the English catalog name when the order is created; show it in the visitor's language.
+                   Display only - the stored order line, its price and every payment rule are untouched. *@
+                <span class="o-grow">@(line.Kind == "PlanUpgrade" ? Orbit.Web.Commercial.PlanNames.Display(PublicT, line.ReferenceId, line.Description) : line.Description) @(line.Quantity > 1 ? $"× {line.Quantity}" : "")</span>
                 <span class="o-num"><bdi>@Model.Order.Currency @Money(line.LineTotalCents)</bdi></span>
             </li>
         }

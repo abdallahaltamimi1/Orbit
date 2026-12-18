@@ -4,6 +4,7 @@
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<SchoolPagesResource> L
 @inject IStringLocalizer<SchoolPagesResource> T
+@inject IStringLocalizer<PublicPagesResource> PublicT
 @model Orbit.Web.Controllers.SubscriptionsController.SubscriptionDetails
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
@@ -16,12 +17,10 @@
         : Model.Title == "باقة المدرسة" ? L["School.Plan.TitleSchool"].Value : Model.Title == "باقتي الشخصية كمعلم" ? L["School.Plan.TitleTeacher"].Value : Model.Title;
     ViewData["Title"] = title;
     ViewData["PageClass"] = "narrow";
-    // School Premium is a customer-facing rename of the internal "school-pro" plan (the internal id and
-    // SubscriptionCatalog.Name stay "School Pro" on purpose, to avoid a data migration) - every place a plan
-    // name reaches a customer must go through this, not plan.Name directly, or School managers see the old
-    // internal name on their own plan page while everyone else sees "School Premium".
-    string DisplayPlanName(string planId, string fallback) =>
-        planId == SubscriptionCatalog.SchoolProId ? T["School.Plan.NameSchoolPremium"].Value : fallback;
+    // Plan names are English internally (and "school-pro" is shown as "School Premium"), so every place a plan
+    // name reaches a customer goes through the shared PlanNames helper - one translation per plan, shared with the
+    // public pricing page - instead of using plan.Name directly.
+    string DisplayPlanName(string planId, string fallback) => Orbit.Web.Commercial.PlanNames.Display(PublicT, planId, fallback);
     var plan = Model.Entitlement.Plan;
     var limits = new List<(string Label, object Value)>();
     limits.Add((L["School.Plan.LimitLessons"].Value, plan.Limits.Lessons));

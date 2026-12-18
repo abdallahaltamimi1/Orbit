@@ -68,8 +68,13 @@
   <data name="Extensions.Quantity" xml:space="preserve"><value>Quantity per pack</value></data>
   <data name="Extensions.MaxPerOwner" xml:space="preserve"><value>Max packs per owner</value></data>
   <data name="Ai.Title" xml:space="preserve"><value>AI pricing</value></data>
-  <data name="Ai.ServicesHeading" xml:space="preserve"><value>Services available for purchase</value></data>
+  <data name="Ai.ServicesHeading" xml:space="preserve"><value>Configured AI services (credit cost)</value></data>
   <data name="Ai.Available" xml:space="preserve"><value>Available for purchase</value></data>
+  <data name="Ai.Configured" xml:space="preserve"><value>Configured</value></data>
+  <data name="Ai.Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Ai.Purchasable" xml:space="preserve"><value>Purchasable</value></data>
+  <data name="Ai.PurchasingClosed" xml:space="preserve"><value>Purchasing closed</value></data>
+  <data name="Ai.PurchasingClosedNote" xml:space="preserve"><value>AI credit purchasing is currently closed. The services and packages below are configured prices only; nothing can be bought until purchasing is reopened.</value></data>
   <data name="Ai.Cost" xml:space="preserve"><value>Cost in credits</value></data>
   <data name="Ai.Save" xml:space="preserve"><value>Save cost</value></data>
   <data name="Ai.UnbuiltHeading" xml:space="preserve"><value>Not yet built</value></data>

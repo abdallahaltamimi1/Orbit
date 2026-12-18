@@ -68,8 +68,13 @@
   <data name="Extensions.Quantity" xml:space="preserve"><value>الكمية لكل حزمة</value></data>
   <data name="Extensions.MaxPerOwner" xml:space="preserve"><value>الحد الأقصى لكل مالك</value></data>
   <data name="Ai.Title" xml:space="preserve"><value>تسعير الذكاء الاصطناعي</value></data>
-  <data name="Ai.ServicesHeading" xml:space="preserve"><value>الخدمات المتاحة للشراء</value></data>
+  <data name="Ai.ServicesHeading" xml:space="preserve"><value>خدمات الذكاء الاصطناعي المهيأة (تكلفة الرصيد)</value></data>
   <data name="Ai.Available" xml:space="preserve"><value>متاحة للشراء</value></data>
+  <data name="Ai.Configured" xml:space="preserve"><value>مهيأة</value></data>
+  <data name="Ai.Inactive" xml:space="preserve"><value>غير مفعّلة</value></data>
+  <data name="Ai.Purchasable" xml:space="preserve"><value>متاحة للشراء</value></data>
+  <data name="Ai.PurchasingClosed" xml:space="preserve"><value>الشراء مغلق</value></data>
+  <data name="Ai.PurchasingClosedNote" xml:space="preserve"><value>شراء رصيد الذكاء الاصطناعي مغلق حاليًا. الخدمات والباقات أدناه أسعار مهيأة فقط، ولا يمكن شراء أي منها حتى يُعاد فتح الشراء.</value></data>
   <data name="Ai.Cost" xml:space="preserve"><value>التكلفة بالرصيد</value></data>
   <data name="Ai.Save" xml:space="preserve"><value>حفظ التكلفة</value></data>
   <data name="Ai.UnbuiltHeading" xml:space="preserve"><value>خدمات غير مكتملة بعد</value></data>

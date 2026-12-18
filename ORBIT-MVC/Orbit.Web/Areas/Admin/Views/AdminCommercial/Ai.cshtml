@@ -6,13 +6,21 @@
 <div class="o-pagehead o-canvas-text"><div><h1>@L["Ai.Title"]</h1></div></div>
 @await Html.PartialAsync("_Nav")
 
+@* "Configured" (a price exists here) is not the same as "purchasable". Whether credits can actually be bought is
+   decided in code by CommercialAiCreditPurchasePolicy, so this page reads that same switch instead of implying it. *@
+@{ var purchasingOpen = Orbit.Web.Commercial.CommercialAiCreditPurchasePolicy.Enabled; }
+@if (!purchasingOpen)
+{
+    <div class="o-alert info" role="status">@OrbitIcons.Svg("info", "sm")<span>@L["Ai.PurchasingClosedNote"]</span></div>
+}
+
 <section class="o-stack" aria-labelledby="ai-services">
     <h2 id="ai-services" class="o-canvas-text">@L["Ai.ServicesHeading"]</h2>
     @foreach (var service in Model.Services)
     {
         <div class="o-card tight">
             <div class="o-row wrap o-top"><span class="o-grow"><bdi>@service.ServiceKey</bdi></span>
-                <span class="o-badge success">@L["Ai.Available"]</span></div>
+                <span class="o-badge success">@L["Ai.Configured"]</span></div>
             <form method="post" action="/admin/commercial/ai/service/@service.Id" class="o-row wrap o-top">
                 @Html.AntiForgeryToken()
                 <div class="o-field"><label class="o-label" for="cost-@service.Id">@L["Ai.Cost"]</label>
@@ -41,11 +49,17 @@
     {
         <div class="o-card tight">
             <div class="o-row wrap o-top"><span class="o-grow"><bdi>@pkg.Credits</bdi> @L["Ai.Credits"]</span>
-                <span class="o-badge @(pkg.IsActive ? "success" : "")">@(pkg.IsActive ? L["Ai.Available"] : L["Ai.NotAvailable"])</span></div>
+                <span class="o-row wrap">
+                    <span class="o-badge @(pkg.IsActive ? "success" : "")">@(pkg.IsActive ? L["Ai.Configured"] : L["Ai.Inactive"])</span>
+                    @if (pkg.IsActive)
+                    {
+                        <span class="o-badge @(purchasingOpen ? "success" : "warning")">@(purchasingOpen ? L["Ai.Purchasable"] : L["Ai.PurchasingClosed"])</span>
+                    }
+                </span></div>
             <form method="post" action="/admin/commercial/ai/package/@pkg.Id" class="o-row wrap o-top">
                 @Html.AntiForgeryToken()
                 <div class="o-field"><label class="o-label" for="price-@pkg.Id">@L["Ai.Price"]</label>
-                    <input id="price-@pkg.Id" class="o-input" type="number" min="0" step="0.01" name="priceDollars" value="@((pkg.PriceCents / 100m).ToString("0.00"))" required /></div>
+                    <input id="price-@pkg.Id" class="o-input" type="number" min="0" step="0.01" name="priceDollars" value="@((pkg.PriceCents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" required /></div>
                 <div class="o-field o-grow"><label class="o-label" for="preason-@pkg.Id">@L["Plans.Reason"]</label>
                     <input id="preason-@pkg.Id" class="o-input" type="text" name="reason" maxlength="500" required /></div>
                 <button type="submit" class="o-btn primary sm">@OrbitIcons.Svg("check", "sm") @L["Ai.Save"]</button>
