@@ -161,9 +161,10 @@ internal static class StudentAiLearningChecks
             LearningPracticeParser.Parse("MC|Which unit?|newtons|kilograms|metres|4|Think [S1]\nSHORT|What?|x|Think [S1]", 2).Count == 0 &&
             LearningPracticeParser.Parse("MC|Which unit?|newtons|kilograms|metres|1|Think\nSHORT|What?|x|Think", 2).Count == 0,
             "duplicate choices, a bad correct-choice number or a missing source marker are still rejected");
-        Verify.That(StudentAiLearningService.ShortAnswerMatches("F = m a", "F=ma") && StudentAiLearningService.ShortAnswerMatches("the force is newtons", "Newtons") &&
+        Verify.That(!StudentAiLearningService.ShortAnswerMatches("F = m a", "F=ma") && !StudentAiLearningService.ShortAnswerMatches("the force is newtons", "Newtons") &&
+            StudentAiLearningService.ShortAnswerMatches("Newtons", "newtons") &&
             !StudentAiLearningService.ShortAnswerMatches("joules", "newtons") && !StudentAiLearningService.ShortAnswerMatches("", "newtons"),
-            "short answers ignore case, spaces and punctuation but a wrong answer still fails");
+            "short answers use conservative exact grading so longer, possibly negated text cannot earn false credit");
         Verify.That(StudentAiLearningService.RemoveTopicEcho("اشرحلي القوى\n\n1. الفكرة", "اشرحلي القوى").StartsWith("1.") &&
             StudentAiLearningService.RemoveTopicEcho("1. الفكرة\n2. القوة", "اشرحلي القوى").StartsWith("1."),
             "a repeated topic title is removed from the explanation and real content is kept");

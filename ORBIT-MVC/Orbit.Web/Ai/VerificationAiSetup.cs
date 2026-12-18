@@ -1,9 +1,11 @@
 using System.Text.RegularExpressions;
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Orbit.Ai.Abstractions;
 using Orbit.Ai.Contracts;
 using Orbit.Ai.Rag;
 using Orbit.Ai.Security;
+using Orbit.Ai.Providers.Ollama;
 using Orbit.Web.Ai.TeacherStudio;
 
 namespace Orbit.Web.Ai;
@@ -42,6 +44,15 @@ public static class VerificationAiSetup
 
         if (real)
         {
+            var rawPath = configuration["Orbit:Ai:Verification:RawEvidencePath"];
+            if (!string.IsNullOrWhiteSpace(rawPath))
+            {
+                if (!Path.IsPathFullyQualified(rawPath) ||
+                    !Path.GetFullPath(rawPath).StartsWith(@"C:\Projects\ORBIT-Verification\phase529\", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Raw model evidence must stay in the isolated Phase 3 evidence directory.");
+                services.Replace(ServiceDescriptor.Singleton<IChatModelProvider>(sp =>
+                    new VerificationRecordingChatProvider(sp.GetRequiredService<OllamaProvider>(), rawPath)));
+            }
             // The real model stays registered. Only a bounded quota is added so verification cannot run unlimited requests.
             services.AddOptions<BoundedVerificationQuotaOptions>().BindConfiguration(BoundedVerificationQuotaOptions.SectionName)
                 .Validate(o => o.MaxRequestsPerUser is >= 1 and <= 1000 && o.MaxRequestsInTotal is >= 1 and <= 5000,
@@ -62,6 +73,25 @@ public static class VerificationAiSetup
         services.Add(descriptor);
         return services;
     }
+}
+
+/// <summary>Raw prompts and replies for the explicitly isolated real-model verification host only.</summary>
+public sealed class VerificationRecordingChatProvider(IChatModelProvider inner, string path) : IChatModelProvider
+{
+    private static readonly object Gate = new();
+    public string Name => inner.Name;
+    public bool IsLocal => inner.IsLocal;
+    public async Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken cancellationToken = default)
+    {
+        var response = await inner.ChatAsync(request, cancellationToken);
+        var record = JsonSerializer.Serialize(new { at = DateTimeOffset.UtcNow, request, response });
+        lock (Gate) File.AppendAllText(path, record + Environment.NewLine);
+        return response;
+    }
+    public IAsyncEnumerable<string> StreamAsync(ChatRequest request, CancellationToken cancellationToken = default)
+        => inner.StreamAsync(request, cancellationToken);
+    public Task<ProviderHealth> CheckHealthAsync(CancellationToken cancellationToken = default)
+        => inner.CheckHealthAsync(cancellationToken);
 }
 
 /// <summary>Allows every request. Verification only: it exists so successful chat answers can be tested while the real policy stays closed.</summary>
@@ -132,6 +162,14 @@ public sealed partial class ScriptedChatProvider : IChatModelProvider
         if (system.Contains("For a two-question student session", StringComparison.Ordinal))
             return Reply("MC|Which unit measures force?|newtons|kilograms|metres per second squared|1|Look for the unit of force.|Confusing force with mass. [S1]\n" +
                 "SHORT|What does force equal?|mass times acceleration|Read the equation in the source.|Confusing force with mass. [S1]");
+        if (asked.StartsWith("Solve these questions only from the approved sources", StringComparison.Ordinal))
+            return Reply("MC|newtons [S1]\nSHORT|mass times acceleration [S1]");
+        if (asked.StartsWith("Choose one correct option from the approved sources", StringComparison.Ordinal) ||
+            asked.StartsWith("اختر خيارا واحدا صحيحا من المصادر المعتمدة", StringComparison.Ordinal))
+            return Reply("newtons [S1]");
+        if (asked.StartsWith("Solve the following question from approved sources only", StringComparison.Ordinal) ||
+            asked.StartsWith("حل السؤال التالي من المصادر المعتمدة فقط", StringComparison.Ordinal))
+            return Reply("mass times acceleration [S1]");
         if (system.Contains("TASK: The student is stuck", StringComparison.Ordinal))
             return Reply("Think about how mass and acceleration relate to force. [S1]");
         if (system.Contains("TASK: Draft source-grounded teacher material", StringComparison.Ordinal))
@@ -139,11 +177,14 @@ public sealed partial class ScriptedChatProvider : IChatModelProvider
             if (question.Contains("SECTION_ONLY", StringComparison.Ordinal))
                 return Reply("Revised classroom explanation grounded in " + body + " [S1]");
             var keys = question.Contains("PREPARE lesson:", StringComparison.Ordinal)
-                ? TeacherStudioParser.PrepareKeys : TeacherStudioParser.CreateKeys;
+                ? TeacherStudioParser.PrepareAiKeys : TeacherStudioParser.CreateKeys;
             return Reply(string.Join("\n", keys.Select((key, index) =>
                 $"{index + 1}) {key}\n{body} Teacher-guided practice for this section. [S1]")));
         }
-        var reply = (body.Length > 240 ? body[..240] : body) + " [S1]";
+        var sample = body.Length > 240 ? body[..240] : body;
+        var reply = string.Join(" ", System.Text.RegularExpressions.Regex.Split(sample, @"(?<=[.!?؟])\s+")
+            .Where(part => !string.IsNullOrWhiteSpace(part))
+            .Select(part => part.Trim().TrimEnd('.', '!', '?', '؟') + " [S1]."));
         if (question.Contains("HTMLWORD")) reply += "\n<img src=x onerror=alert(1)> <b>bold</b> [S1]";
         return Reply(reply);
     }

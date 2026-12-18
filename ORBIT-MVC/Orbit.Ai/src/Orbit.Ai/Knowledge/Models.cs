@@ -121,6 +121,8 @@ public sealed class Chunk
     public int PageEnd { get; set; }
     public string? Heading { get; set; }
     public string Text { get; set; } = "";
+    /// <summary>JSON references to source page regions; null for chunks created before provenance was added.</summary>
+    public string? RegionMetadata { get; set; }
     public float[]? Embedding { get; set; }
 }
 

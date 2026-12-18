@@ -53,6 +53,13 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
             Exec("ALTER TABLE sources ADD COLUMN audience INTEGER NOT NULL DEFAULT 0");
             Exec("UPDATE sources SET audience = CASE WHEN school_kind IN ('CurriculumResource','EducationalMaterial') THEN 7 ELSE 3 END WHERE scope = 1");
         }
+        using var chunkColumns = _db.CreateCommand();
+        chunkColumns.CommandText = "PRAGMA table_info(chunks)";
+        using var chunkReader = chunkColumns.ExecuteReader();
+        var hasRegionMetadata = false;
+        while (chunkReader.Read()) hasRegionMetadata |= chunkReader.GetString(1) == "region_metadata";
+        chunkReader.Close();
+        if (!hasRegionMetadata) Exec("ALTER TABLE chunks ADD COLUMN region_metadata TEXT");
     }
 
     public async Task<KnowledgeSource?> GetSourceAsync(string sourceId, CancellationToken ct = default)
@@ -93,7 +100,7 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
             foreach (var ch in chunks)
             {
                 ch.Version = v.Number; ch.Id = $"{s.Id}:{v.Number}:{ch.Ordinal}";
-                Run(tx, "INSERT INTO chunks VALUES($id,$s,$v,$o,$ps,$pe,$h,$t,$e)", ("$id", ch.Id), ("$s", s.Id), ("$v", v.Number), ("$o", ch.Ordinal), ("$ps", ch.PageStart), ("$pe", ch.PageEnd), ("$h", ch.Heading), ("$t", ch.Text), ("$e", ch.Embedding is null ? null : MemoryMarshal.AsBytes(ch.Embedding.AsSpan()).ToArray()));
+                Run(tx, "INSERT INTO chunks(id,source_id,version,ordinal,page_start,page_end,heading,text,embedding,region_metadata) VALUES($id,$s,$v,$o,$ps,$pe,$h,$t,$e,$r)", ("$id", ch.Id), ("$s", s.Id), ("$v", v.Number), ("$o", ch.Ordinal), ("$ps", ch.PageStart), ("$pe", ch.PageEnd), ("$h", ch.Heading), ("$t", ch.Text), ("$e", ch.Embedding is null ? null : MemoryMarshal.AsBytes(ch.Embedding.AsSpan()).ToArray()), ("$r", ch.RegionMetadata));
             }
             Run(tx, "UPDATE meta SET value=value+1 WHERE key='revision'");
             tx.Commit();
@@ -134,13 +141,13 @@ public sealed class SqliteKnowledgeStore : IKnowledgeStore, IDisposable
             foreach (var (id, src) in readable)
             {
                 using var c = _db.CreateCommand();
-                c.CommandText = $"SELECT c.id,c.version,c.ordinal,c.page_start,c.page_end,c.heading,c.text{(includeEmbeddings ? ",c.embedding" : "")} FROM chunks c JOIN versions v ON v.source_id=c.source_id AND v.number=c.version WHERE c.source_id=$s AND v.is_active=1 ORDER BY c.ordinal";
+                c.CommandText = $"SELECT c.id,c.version,c.ordinal,c.page_start,c.page_end,c.heading,c.text,c.region_metadata{(includeEmbeddings ? ",c.embedding" : "")} FROM chunks c JOIN versions v ON v.source_id=c.source_id AND v.number=c.version WHERE c.source_id=$s AND v.is_active=1 ORDER BY c.ordinal";
                 c.Parameters.AddWithValue("$s", id);
                 using var r = c.ExecuteReader();
                 while (r.Read())
                 {
-                    var ch = new Chunk { Id = r.GetString(0), SourceId = id, Version = r.GetInt32(1), Ordinal = r.GetInt32(2), PageStart = r.GetInt32(3), PageEnd = r.GetInt32(4), Heading = r.IsDBNull(5) ? null : r.GetString(5), Text = r.GetString(6) };
-                    if (includeEmbeddings && !r.IsDBNull(7)) ch.Embedding = MemoryMarshal.Cast<byte, float>((byte[])r[7]).ToArray();
+                    var ch = new Chunk { Id = r.GetString(0), SourceId = id, Version = r.GetInt32(1), Ordinal = r.GetInt32(2), PageStart = r.GetInt32(3), PageEnd = r.GetInt32(4), Heading = r.IsDBNull(5) ? null : r.GetString(5), Text = r.GetString(6), RegionMetadata = r.IsDBNull(7) ? null : r.GetString(7) };
+                    if (includeEmbeddings && !r.IsDBNull(8)) ch.Embedding = MemoryMarshal.Cast<byte, float>((byte[])r[8]).ToArray();
                     result.Add((ch, src));
                 }
             }

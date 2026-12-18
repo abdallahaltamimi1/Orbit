@@ -5,19 +5,19 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Orbit.Web.Data;
 
-// Phase 5.2.9 fixture: builds the dedicated, isolated catalog used to verify ORBIT AI with the REAL local model (Ollama).
-// It refuses to run anywhere else, recreates ONLY that catalog from the real migration chain, and seeds fictional accounts
+// Task B Phase 3 fixture: builds a new, dedicated catalog used to verify ORBIT AI with the REAL local model (Ollama).
+// It refuses to run anywhere else, never overwrites an existing catalog, and seeds fictional accounts
 // (a platform admin, two schools with a manager each, teachers, students - including an independent teacher and student with
 // no school), a Grade 9 Physics curriculum tree for two editions, and switches the four AI features on in this catalog.
 // Passwords come from the environment and are never printed or stored. No book or other source is loaded here: the pilot
 // book is uploaded afterwards through the real Admin workflow (see tests/real-ai/).
-const string Database = OrbitAuthentication.Phase529RealAiDatabaseName;
-const string Instance = @"(localdb)\ORBIT_Phase529_RealAi_20261205";
+const string Database = OrbitAuthentication.TaskBPhase3RealAiDatabaseName;
+const string Instance = @"(localdb)\ORBIT_TaskB_Phase3_RealAi_20261214";
 if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") != "AreaMigrationTest" ||
     Environment.GetEnvironmentVariable("Orbit__AreaMigrationTest__Database") != Database ||
     Environment.GetEnvironmentVariable("Orbit__AreaMigrationTest__SqlInstance") != Instance ||
     Environment.GetEnvironmentVariable("Orbit__DevelopmentDatabase") is not null)
-    throw new InvalidOperationException("This fixture permits only the isolated Phase 5.2.9 real-model catalog.");
+    throw new InvalidOperationException("This fixture permits only the isolated Task B Phase 3 real-model catalog.");
 var password = Environment.GetEnvironmentVariable("ORBIT_UI_PASSWORD") ?? throw new InvalidOperationException("Missing fixture password.");
 var output = Environment.GetEnvironmentVariable("ORBIT_UI_FIXTURE_OUT") ?? throw new InvalidOperationException("Missing output path.");
 
@@ -27,7 +27,8 @@ await using var app = builder.Build();
 await using var scope = app.Services.CreateAsyncScope();
 var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
 if (db.Database.GetDbConnection().Database != Database) throw new InvalidOperationException("Wrong catalog.");
-await db.Database.EnsureDeletedAsync();
+if (await db.Database.CanConnectAsync())
+    throw new InvalidOperationException("The Phase 3 catalog already exists; the fixture will not overwrite it.");
 await db.Database.MigrateAsync();
 
 var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
@@ -133,7 +134,7 @@ File.WriteAllText(output, JsonSerializer.Serialize(new
     studentA = "student-a@example.test", studentA2 = "student-a2@example.test", studentB = "student-b@example.test",
     studentIndependent = "student-independent@example.test"
 }));
-Console.WriteLine("Phase 5.2.9 real-model fixture created.");
+Console.WriteLine("Task B Phase 3 real-model fixture created.");
 
 static void Require(IdentityResult result)
 {

@@ -133,6 +133,7 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
             {
                 Id = chunk.Id, SourceId = source.Id, Version = version.Number, Ordinal = chunk.Ordinal,
                 PageStart = chunk.PageStart, PageEnd = chunk.PageEnd, Heading = chunk.Heading, Text = chunk.Text,
+                RegionMetadata = chunk.RegionMetadata,
                 Embedding = chunk.Embedding is null ? null : MemoryMarshal.AsBytes(chunk.Embedding.AsSpan()).ToArray()
             });
         }
@@ -188,7 +189,7 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
             : await activeChunks.OrderBy(x => x.SourceId).ThenBy(x => x.Ordinal).Select(x => new AiKnowledgeChunk
             {
                 Id = x.Id, SourceId = x.SourceId, Version = x.Version, Ordinal = x.Ordinal, PageStart = x.PageStart,
-                PageEnd = x.PageEnd, Heading = x.Heading, Text = x.Text
+                PageEnd = x.PageEnd, Heading = x.Heading, Text = x.Text, RegionMetadata = x.RegionMetadata
             }).ToListAsync(ct);
 
         return rows.Select(row => (ToChunk(row), sourcesById[row.SourceId])).ToList();
@@ -284,7 +285,7 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
         return new Chunk
         {
             Id = row.Id, SourceId = row.SourceId, Version = row.Version, Ordinal = row.Ordinal, PageStart = row.PageStart,
-            PageEnd = row.PageEnd, Heading = row.Heading, Text = row.Text,
+            PageEnd = row.PageEnd, Heading = row.Heading, Text = row.Text, RegionMetadata = row.RegionMetadata,
             Embedding = row.Embedding is null ? null : MemoryMarshal.Cast<byte, float>(row.Embedding).ToArray()
         };
     }

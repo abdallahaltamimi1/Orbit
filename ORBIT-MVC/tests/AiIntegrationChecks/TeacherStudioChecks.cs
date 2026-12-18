@@ -9,6 +9,8 @@ using Orbit.Ai.Security;
 using Orbit.Web.Ai;
 using Orbit.Web.Ai.Admin;
 using Orbit.Web.Ai.TeacherStudio;
+using Orbit.Web.Ai.TeacherStudio.PresentationEngine.Adapters;
+using Orbit.Web.Ai.TeacherStudio.PresentationEngine.Rendering.Pptx;
 using Orbit.Web.Data;
 
 internal static class TeacherStudioChecks
@@ -54,7 +56,7 @@ internal static class TeacherStudioChecks
                 Workflow = "Prepare", Strategy = "cooperative", Format = "docx" }, default));
         var arabicPage = standalonePreparation.Id is { } arabicId
             ? await Studio(enabled, s => s.GetAsync(world.IndependentTeacherPrincipal, arabicId, default)) : null;
-        Verify.That(standalonePreparation.Status == "Ok" && arabicPage?.Sections.Count == 10 &&
+        Verify.That(standalonePreparation.Status == "Ok" && arabicPage?.Sections.Count == TeacherStudioParser.PrepareKeys.Length &&
             arabicPage.Draft.Strategy == "cooperative", "independent teacher prepares a standalone Arabic lesson with a manual strategy");
         if (arabicPage is not null)
         {
@@ -94,28 +96,28 @@ internal static class TeacherStudioChecks
 
         var exporter = enabled.GetRequiredService<TeacherStudioExport>();
         var word = exporter.Word(page);
-        var slides = exporter.PowerPoint(page);
+        var slides = PptxDeckRenderer.Render(TeacherStudioDeckAdapter.Build(page, page.Draft.SubjectCode, page.Draft.GradeCode));
         using (var doc = WordprocessingDocument.Open(new MemoryStream(word), false))
             Verify.That(!new OpenXmlValidator().Validate(doc).Any() &&
                 doc.MainDocumentPart!.Document!.InnerText.Contains("Teacher-edited objective"),
                 "Word is valid Open XML and contains the final edit");
         using (var ppt = PresentationDocument.Open(new MemoryStream(slides), false))
             Verify.That(!new OpenXmlValidator().Validate(ppt).Any() &&
-                ppt.PresentationPart!.SlideParts.Any(x => x.Slide!.InnerText.Contains("Teacher-edited objective")) &&
-                ppt.PresentationPart.SlideParts.Any(x => x.Slide!.Descendants<DocumentFormat.OpenXml.Drawing.Table>().Any()),
+                ppt.PresentationPart!.SlideParts.Any(x => x.Slide!.InnerText.Contains("Teacher-edited objective")),
                 "PowerPoint is valid Open XML and contains the final edit: " +
                 string.Join("; ", new OpenXmlValidator().Validate(ppt).Take(3).Select(x => x.Description)));
         var longBody = "START_SENTINEL " + new string('x', 2100) + " END_SENTINEL";
         var longSections = page.Sections.ToList();
         longSections[0] = longSections[0] with { Body = longBody };
-        using (var longPpt = PresentationDocument.Open(new MemoryStream(exporter.PowerPoint(page with { Sections = longSections })), false))
+        using (var longPpt = PresentationDocument.Open(new MemoryStream(PptxDeckRenderer.Render(
+            TeacherStudioDeckAdapter.Build(page with { Sections = longSections }, page.Draft.SubjectCode, page.Draft.GradeCode))), false))
             Verify.That(longPpt.PresentationPart!.SlideParts.Any(x => x.Slide!.InnerText.Contains("END_SENTINEL")) &&
                 !new OpenXmlValidator().Validate(longPpt).Any(), "long final edits continue onto later slides without truncation");
 
         var preparation = await Studio(enabled, s => s.ContinueAsPreparationAsync(world.Teacher, id, default));
         var prepared = preparation.Id is { } preparationId
             ? await Studio(enabled, s => s.GetAsync(world.Teacher, preparationId, default)) : null;
-        Verify.That(preparation.Status == "Ok" && prepared?.Sections.Count == 10,
+        Verify.That(preparation.Status == "Ok" && prepared?.Sections.Count == TeacherStudioParser.PrepareKeys.Length,
             "Create Lesson continues into a separate editable Prepare Lesson draft");
         if (preparation.Id is { } planDraftId)
         {

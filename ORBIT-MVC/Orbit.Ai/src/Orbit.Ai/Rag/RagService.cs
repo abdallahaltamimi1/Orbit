@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -44,37 +45,194 @@ public sealed partial class RagService
             var filter = new RetrievalFilter(request.Principal, request.Subject, request.GradeLevel, request.SourceIds,
                 request.CurriculumEditionId, request.GlobalOnly);
             var retrievalQuery = await MaybeTranslateQueryAsync(request with { Input = RetrievalText(request) }, lang, filter, ct);
+            var retrievalStarted = sw.Elapsed;
             var found = await _retriever.RetrieveAsync(retrievalQuery, filter, _opt.Rag.TopK, ct, request.Pages);
             // Chat: never mix two editions of the same material in one answer.
             if (request.SingleEdition) found = found with { Chunks = KeepOneEdition(found.Chunks) };
+            _log.LogInformation("AI retrieval task={Task} mode={Mode} sufficient={Sufficient} coverage={Coverage:F2} elapsedMs={ElapsedMs} chunks={Chunks}",
+                request.Task, found.Mode, found.Sufficient, found.TermCoverage,
+                (sw.Elapsed - retrievalStarted).TotalMilliseconds,
+                string.Join(",", found.Chunks.Select(c => $"{c.Chunk.Id}@{c.Chunk.PageStart}-{c.Chunk.PageEnd}:{c.Score:F2}")));
+            if (request.Task == EducationalTask.AnswerQuestion &&
+                SourceSignificantFiguresSolver.IsQuestion(request.Input) &&
+                !SourceSignificantFiguresSolver.TrySolve(request.Input, found.Chunks, out _))
+            {
+                // A translated question can retrieve the topic but miss the exact rule.
+                // Search the same authorized scope for the rule before calculating.
+                var sourceLanguage = found.Chunks.FirstOrDefault()?.Source.Language ?? lang;
+                var ruleFound = await _retriever.RetrieveAsync(
+                    SourceSignificantFiguresSolver.RuleQuery(sourceLanguage), filter, _opt.Rag.TopK, ct);
+                if (SourceSignificantFiguresSolver.TrySolve(request.Input, ruleFound.Chunks, out _))
+                    found = ruleFound;
+            }
+            if (request.Task == EducationalTask.AnswerQuestion &&
+                SourceSignificantFiguresSolver.TrySolve(request.Input, found.Chunks, out var figures))
+            {
+                var verifiedFigures = figures!;
+                var source = verifiedFigures.Source;
+                var citation = new Citation($"S{verifiedFigures.SourceNumber}", source.Source.Id, source.Source.Title,
+                    source.Chunk.Version, source.Chunk.PageStart, source.Chunk.PageEnd, source.Chunk.Heading,
+                    Excerpt(verifiedFigures.Evidence), true, source.Chunk.RegionMetadata);
+                var response = lang == "ar"
+                    ? $"عدد الأرقام المعنوية في {verifiedFigures.Measurement} هو {verifiedFigures.Count} [S{verifiedFigures.SourceNumber}]."
+                    : $"The measurement {verifiedFigures.Measurement} has {verifiedFigures.Count} significant figures [S{verifiedFigures.SourceNumber}].";
+                return new AiAnswer(AnswerStatus.Grounded, response, [citation], lang, null, sw.Elapsed,
+                    found.Mode, found.TermCoverage,
+                    ["The count was calculated deterministically using the cited leading-zero rule."]);
+            }
+            if (request.Task == EducationalTask.AnswerQuestion && SourceWorkPowerSolver.IsQuestion(request.Input))
+            {
+                var formulaFound = await _retriever.RetrieveAsync(
+                    "WF = F d P = WF / Δt الشغل يساوي التغير في الطاقة الحركية",
+                    filter, _opt.Rag.TopK, ct);
+                var proofSources = found.Chunks.Concat(formulaFound.Chunks)
+                    .DistinctBy(chunk => chunk.Chunk.Id).ToList();
+                if (SourceWorkPowerSolver.TrySolve(request.Input, proofSources, out var workProof))
+                {
+                    var proof = workProof!;
+                    Citation Cite(RetrievedChunk source, int number) => new($"S{number}", source.Source.Id,
+                        source.Source.Title, source.Chunk.Version, source.Chunk.PageStart, source.Chunk.PageEnd,
+                        source.Chunk.Heading, Excerpt(source.Chunk.Text), true, source.Chunk.RegionMetadata);
+                    var workCitations = new[] { Cite(proof.WorkSource, proof.WorkNumber),
+                        Cite(proof.PowerSource, proof.PowerNumber), Cite(proof.EnergySource, proof.EnergyNumber) }
+                        .DistinctBy(c => c.Marker).ToList();
+                    var answer = lang == "ar"
+                        ? $"إذا كانت القوة في اتجاه الإزاحة، فالشغل = {proof.Force} N × {proof.Distance} m = {proof.Work} J [S{proof.WorkNumber}]. " +
+                          $"القدرة = {proof.Work} J ÷ {proof.Time} s = {proof.Power} W [S{proof.PowerNumber}]. " +
+                          $"في الحالة نفسها، التغير في الطاقة الحركية يساوي الشغل: {proof.Work} J [S{proof.EnergyNumber}]."
+                        : $"If the force acts along the displacement, work = {proof.Force} N × {proof.Distance} m = {proof.Work} J [S{proof.WorkNumber}]. " +
+                          $"Power = {proof.Work} J / {proof.Time} s = {proof.Power} W [S{proof.PowerNumber}]. " +
+                          $"Under that condition, the kinetic-energy change equals the work: {proof.Work} J [S{proof.EnergyNumber}].";
+                    return new AiAnswer(AnswerStatus.Grounded, answer, workCitations, lang, null, sw.Elapsed,
+                        found.Mode, found.TermCoverage,
+                        ["The calculation is conditional on force acting along displacement; source formulas and arithmetic were verified."]);
+                }
+            }
+            IReadOnlyList<RetrievedChunk> speedSources = found.Chunks;
+            if (request.Task == EducationalTask.AnswerQuestion && SourceSpeedSolver.IsQuestion(request.Input) &&
+                !SourceConversionSolver.TryFindRelation("min", "s", speedSources, out _, out _))
+            {
+                var relationFound = await _retriever.RetrieveAsync("1 min = 60 s", filter, _opt.Rag.TopK, ct);
+                speedSources = speedSources.Concat(relationFound.Chunks)
+                    .DistinctBy(chunk => chunk.Chunk.Id).ToList();
+            }
+            if (request.Task == EducationalTask.AnswerQuestion &&
+                SourceSpeedSolver.TrySolve(request.Input, speedSources, out var speedProof))
+            {
+                var proof = speedProof!;
+                Citation Cite(RetrievedChunk source, int number) => new($"S{number}", source.Source.Id,
+                    source.Source.Title, source.Chunk.Version, source.Chunk.PageStart, source.Chunk.PageEnd,
+                    source.Chunk.Heading, Excerpt(source.Chunk.Text), true, source.Chunk.RegionMetadata);
+                var speedCitations = new[] { Cite(proof.ProblemSource, proof.ProblemNumber),
+                    Cite(proof.FormulaSource, proof.FormulaNumber) }.ToList();
+                if (proof.ConversionSource is not null)
+                    speedCitations.Add(Cite(proof.ConversionSource, proof.ConversionNumber));
+                speedCitations = speedCitations.DistinctBy(c => c.Marker).ToList();
+                var result = proof.Speed.ToString("0.############################", CultureInfo.InvariantCulture);
+                var conversionCitation = proof.ConversionSource is null ? "" : $" [S{proof.ConversionNumber}]";
+                var answer = lang == "ar"
+                    ? $"تذكر المسألة مسافة {proof.DistanceMetres} m وزمنًا {proof.TimeInputs} [S{proof.ProblemNumber}]. " +
+                      $"أحول الزمن إلى {proof.TimeSeconds} s{conversionCitation}، ثم أطبق علاقة السرعة = المسافة ÷ الزمن [S{proof.FormulaNumber}]: {proof.DistanceMetres} ÷ {proof.TimeSeconds} = {result} m/s [S{proof.ProblemNumber}][S{proof.FormulaNumber}]."
+                    : $"The source gives {proof.DistanceMetres} m over {proof.TimeInputs} [S{proof.ProblemNumber}]. " +
+                      $"I convert the time to {proof.TimeSeconds} s{conversionCitation} and apply its distance/time speed relation [S{proof.FormulaNumber}]: {proof.DistanceMetres} / {proof.TimeSeconds} = {result} m/s [S{proof.ProblemNumber}][S{proof.FormulaNumber}].";
+                return new AiAnswer(AnswerStatus.Grounded, answer, speedCitations, lang, null, sw.Elapsed,
+                    found.Mode, found.TermCoverage,
+                    ["The speed was calculated deterministically from cited problem data and a cited formula."]);
+            }
+            if (request.Task == EducationalTask.AnswerQuestion &&
+                SourceConversionSolver.TrySolve(request.Input, found.Chunks, out var verified))
+            {
+                var c = verified!;
+                var scientific = request.Input.Contains("الصورة العلمية", StringComparison.Ordinal) ||
+                    request.Input.Contains("scientific notation", StringComparison.OrdinalIgnoreCase);
+                var resultText = scientific ? ScientificFormat(c.Result.Value) :
+                    c.Result.Value.ToString("0.############################", CultureInfo.InvariantCulture);
+                var source = c.Source;
+                var citation = new Citation($"S{c.SourceNumber}", source.Source.Id, source.Source.Title,
+                    source.Chunk.Version, source.Chunk.PageStart, source.Chunk.PageEnd, source.Chunk.Heading,
+                    Excerpt(c.Evidence), true, source.Chunk.RegionMetadata);
+                var calculatedText = lang == "ar"
+                    ? $"باستخدام علاقة التحويل في المصدر، أحسب: {c.Input} {c.From} = {resultText} {c.To} [S{c.SourceNumber}]."
+                    : $"Using the source's unit relation, I calculate: {c.Input} {c.From} = {resultText} {c.To} [S{c.SourceNumber}].";
+                return new AiAnswer(AnswerStatus.Grounded, calculatedText, [citation], lang, null, sw.Elapsed,
+                    found.Mode, found.TermCoverage,
+                    ["The numeric result was calculated deterministically from the cited unit relation."]);
+            }
             if (!found.Sufficient)
+            {
+                _log.LogInformation("AI rejected at retrieval task={Task}", request.Task);
                 return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, null, sw.Elapsed, found.Mode, found.TermCoverage, Array.Empty<string>());
+            }
 
             // Data-residency boundary: private (non-curriculum) text may only reach a local provider.
             if (!_chat.IsLocal && found.Chunks.Any(c => c.Source.Scope != SourceScope.Curriculum))
                 return Fail(AnswerStatus.Rejected, "Private school material cannot be sent to an external AI provider.", found.Mode, found.TermCoverage);
 
             var messages = PromptBuilder.Build(request, lang, found.Chunks, _opt.Rag.MaxContextChars);
+            var generationStarted = sw.Elapsed;
             var reply = await _chat.ChatAsync(new ChatRequest(messages, request.Model, Temperature: request.Task == EducationalTask.PracticeQuestions ? 0.5 : 0.15, MaxOutputTokens: request.MaxOutputTokens), ct);
+            _log.LogInformation("AI generation task={Task} model={Model} elapsedMs={ElapsedMs} promptTokens={PromptTokens} outputTokens={OutputTokens} truncated={Truncated}",
+                request.Task, reply.Model, (sw.Elapsed - generationStarted).TotalMilliseconds, reply.PromptTokens, reply.OutputTokens, reply.Truncated);
 
             if (DeclinedByModel(reply.Text))
+            {
+                _log.LogInformation("AI rejected by model refusal task={Task}", request.Task);
                 return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage, new[] { "The model judged the retrieved sources insufficient." });
+            }
 
             var (text, cited) = ValidateCitations(reply.Text, found.Chunks.Count);
+            var claimsSupported = request.Task != EducationalTask.AnswerQuestion ||
+                await ClaimsSupportedAsync(text, request.Input, lang, found.Chunks, request.Model, ct);
+            if (!claimsSupported)
+            {
+                // One correction attempt can remove unsupported prose or select the right
+                // source region. The same independent validator checks the revised answer.
+                var correction = lang == "ar"
+                    ? "إجابتك السابقة لم تجتز التحقق من المصدر. أعد الإجابة بجملة أو جملتين فقط، مع استشهاد بعد كل جملة. اقتبس القاعدة العامة ذات الصلة من المصدر إن كانت تجيب عن السؤال، ولا تضف تفاصيل عن حالة السؤال لا يذكرها المصدر. استخدم الصيغ والأرقام الموثقة فقط. إذا لم تكف المصادر فأجب NO_ANSWER_IN_SOURCES فقط."
+                    : "Your previous answer failed source verification. Revise in one or two cited sentences. If a relevant general rule in the source answers the question, state that rule; omit scenario details absent from the source. Use only sourced formulas and verified numbers. If insufficient, reply only NO_ANSWER_IN_SOURCES.";
+                var revisedMessages = messages.Concat([
+                    new ChatMessage(ChatRole.Assistant, reply.Text),
+                    new ChatMessage(ChatRole.User, correction)
+                ]).ToList();
+                var revised = await _chat.ChatAsync(new ChatRequest(revisedMessages, request.Model,
+                    Temperature: 0, MaxOutputTokens: Math.Min(request.MaxOutputTokens ?? 500, 500)), ct);
+                if (!DeclinedByModel(revised.Text))
+                {
+                    var checkedRevision = ValidateCitations(revised.Text, found.Chunks.Count);
+                    if (await ClaimsSupportedAsync(checkedRevision.Text, request.Input, lang, found.Chunks, request.Model, ct))
+                    {
+                        reply = revised;
+                        (text, cited) = checkedRevision;
+                        claimsSupported = true;
+                    }
+                }
+                if (!claimsSupported)
+                {
+                    _log.LogInformation("AI rejected at claim support after correction task={Task}", request.Task);
+                    return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang),
+                        Array.Empty<Citation>(), lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage,
+                        new[] { "The generated answer was discarded because its cited passages did not verify every claim." });
+                }
+            }
             // Lexical grounding check: every sentence must be mostly made of words found in the chunks it cites (or in all retrieved chunks if it cites none).
             // Catches answers written from the model's own knowledge with decorative citations (observed with gemma3:4b on a question outside the book).
             // Formative question wording includes directions and choices, so word-overlap scoring would reject
             // sound questions. Retrieval, source authorization and citation validation still apply.
             var grounding = request.Task == EducationalTask.PracticeQuestions ? null : GroundingScore(text, found.Chunks, lang);
             if (grounding is { } g && g < (request.MinGroundingScore ?? _opt.Rag.MinGroundingScore))
+            {
+                _log.LogInformation("AI rejected at grounding task={Task} score={Score:F2} threshold={Threshold:F2}", request.Task, g, request.MinGroundingScore ?? _opt.Rag.MinGroundingScore);
                 return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage,
                     new[] { $"The generated answer was discarded: only {g:0.00} of its content is supported by the retrieved sources." }, g);
+            }
             var warnings = new List<string>();
             if (reply.Truncated) warnings.Add("The answer reached the length limit and may be cut off.");
             if (cited.Count == 0) warnings.Add("The model did not cite any source; sources are listed as related reading only.");
-            var citations = found.Chunks.Select((c, i) => new Citation($"S{i + 1}", c.Source.Id, c.Source.Title, c.Chunk.Version, c.Chunk.PageStart, c.Chunk.PageEnd, c.Chunk.Heading, Excerpt(c.Chunk.Text), cited.Contains(i + 1)))
+            var citations = found.Chunks.Select((c, i) => new Citation($"S{i + 1}", c.Source.Id, c.Source.Title, c.Chunk.Version, c.Chunk.PageStart, c.Chunk.PageEnd, c.Chunk.Heading, Excerpt(c.Chunk.Text), cited.Contains(i + 1), c.Chunk.RegionMetadata))
                 .Where(c => cited.Count == 0 || c.Cited).ToList();
             if (grounding is { } g2 && g2 < 0.55) warnings.Add($"Weak grounding ({g2:0.00}): verify against the cited pages.");
+            _log.LogInformation("AI accepted task={Task} citations={Citations} grounding={Grounding} totalMs={ElapsedMs}",
+                request.Task, cited.Count, grounding, sw.Elapsed.TotalMilliseconds);
             return new AiAnswer(AnswerStatus.Grounded, text, citations, lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage, warnings, grounding);
         }
         catch (AiProviderException ex)
@@ -138,6 +296,35 @@ public sealed partial class RagService
         return scores.Count == 0 ? null : scores.Average();
     }
 
+    private async Task<bool> ClaimsSupportedAsync(string answer, string question, string responseLanguage,
+        IReadOnlyList<RetrievedChunk> chunks, string? model, CancellationToken ct)
+    {
+        var languages = chunks.Select(c => c.Source.Language).Distinct().ToList();
+        if (languages.Count != 1) return false;
+        if (languages[0] == responseLanguage)
+            return ClaimSupport.HasSupportedClaims(answer, question, chunks);
+        var target = languages[0] == "ar" ? "Arabic" : languages[0] == "en" ? "English" : null;
+        if (target is null) return false;
+        var translated = await _chat.ChatAsync(new ChatRequest(
+        [
+            new ChatMessage(ChatRole.System, $"Translate the following answer into {target} for source verification only. Keep every [S#] marker, number, unit and equation exactly unchanged. Output only the translation."),
+            new ChatMessage(ChatRole.User, answer)
+        ], model, Temperature: 0, MaxOutputTokens: 900), ct);
+        if (!SameMarkersAndNumbers(answer, translated.Text)) return false;
+        return ClaimSupport.HasSupportedClaims(translated.Text, question, chunks);
+    }
+
+    [GeneratedRegex(@"(?<![\p{L}\p{N}])\d+(?:[.,٫]\d+)?(?:[eE][+-]?\d+)?")]
+    private static partial Regex NumberRx();
+
+    private static bool SameMarkersAndNumbers(string original, string translated)
+    {
+        static string[] Sorted(MatchCollection matches) => matches.Select(m => m.Value).Order(StringComparer.Ordinal).ToArray();
+        return Sorted(CleanMarkerRx().Matches(original)).SequenceEqual(Sorted(CleanMarkerRx().Matches(translated))) &&
+            Sorted(NumberRx().Matches(ArabicText.Normalize(original))).SequenceEqual(
+                Sorted(NumberRx().Matches(ArabicText.Normalize(translated))));
+    }
+
     /// <summary>Keeps only markers that map to real retrieved sources; invented markers are removed from the text.</summary>
     internal static (string Text, HashSet<int> Cited) ValidateCitations(string text, int sourceCount)
     {
@@ -162,6 +349,17 @@ public sealed partial class RagService
     }
 
     private static string Excerpt(string t) => t.Length <= 220 ? t : t[..220].TrimEnd() + "…";
+
+    private static string ScientificFormat(decimal value)
+    {
+        if (value == 0) return "0";
+        var mantissa = value;
+        var exponent = 0;
+        while (Math.Abs(mantissa) >= 10) { mantissa /= 10; exponent++; }
+        while (Math.Abs(mantissa) < 1) { mantissa *= 10; exponent--; }
+        return mantissa.ToString("0.############################", CultureInfo.InvariantCulture) +
+            " × 10^" + exponent.ToString(CultureInfo.InvariantCulture);
+    }
 
     /// <summary>
     /// Cross-lingual retrieval without a multilingual embedding model: when the question language differs from the language of

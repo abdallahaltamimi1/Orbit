@@ -39,6 +39,7 @@ public sealed class OllamaProvider : IChatModelProvider, IEmbeddingProvider
         var timeout = request.Timeout ?? _options.ChatTimeout;
         var sw = Stopwatch.StartNew();
         var remaining = await EnterAsync(timeout, cancellationToken);
+        var queueMs = sw.Elapsed.TotalMilliseconds;
         JsonDocument doc;
         try { doc = await SendAsync(() => new HttpRequestMessage(HttpMethod.Post, "api/chat") { Content = JsonContent.Create(body) }, remaining, model, cancellationToken, readBody: true); }
         finally { Gate.Release(); }
@@ -48,6 +49,8 @@ public sealed class OllamaProvider : IChatModelProvider, IEmbeddingProvider
         int? pt = root.TryGetProperty("prompt_eval_count", out var p) ? p.GetInt32() : null;
         int? ot = root.TryGetProperty("eval_count", out var o) ? o.GetInt32() : null;
         var truncated = root.TryGetProperty("done_reason", out var dr) && dr.GetString() == "length";
+        _log.LogInformation("AI provider model={Model} queueMs={QueueMs} totalMs={TotalMs} promptTokens={PromptTokens} outputTokens={OutputTokens} truncated={Truncated}",
+            model, queueMs, sw.Elapsed.TotalMilliseconds, pt, ot, truncated);
         return new ChatResponse(text.Trim(), model, Name, sw.Elapsed, pt, ot, truncated);
     }
 

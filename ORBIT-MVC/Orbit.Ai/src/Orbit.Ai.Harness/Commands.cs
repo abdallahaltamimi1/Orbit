@@ -54,6 +54,65 @@ public static class Commands
         return 0;
     }
 
+    public static async Task<int> Calculate(HarnessContext c)
+    {
+        var question = c.Cli.Positional[0];
+        var retrieved = await c.Get<Orbit.Ai.Retrieval.HybridRetriever>().RetrieveAsync(question,
+            new RetrievalFilter(c.Student, c.Cli.Get("subject"), c.Cli.Get("grade")), 5);
+        if (SourceWorkPowerSolver.IsQuestion(question))
+        {
+            var formulas = await c.Get<Orbit.Ai.Retrieval.HybridRetriever>().RetrieveAsync(
+                "WF = F d P = WF / Δt الشغل يساوي التغير في الطاقة الحركية",
+                new RetrievalFilter(c.Student, c.Cli.Get("subject"), c.Cli.Get("grade")), 5);
+            var proofSources = retrieved.Chunks.Concat(formulas.Chunks).DistinctBy(chunk => chunk.Chunk.Id).ToList();
+            if (SourceWorkPowerSolver.TrySolve(question, proofSources, out var work))
+            {
+                Console.WriteLine($"work={work!.Work} J power={work.Power} W deltaKE={work.Work} J " +
+                    $"sources=S{work.WorkNumber},S{work.PowerNumber},S{work.EnergyNumber}");
+                return 0;
+            }
+        }
+        if (SourceSpeedSolver.TrySolve(question, retrieved.Chunks, out var speed))
+        {
+            Console.WriteLine($"speed={speed!.Speed} m/s from {speed.DistanceMetres} m / {speed.TimeInputs} " +
+                $"problem=S{speed.ProblemNumber} formula=S{speed.FormulaNumber}");
+            return 0;
+        }
+        if (!retrieved.Sufficient || !SourceConversionSolver.TrySolve(question, retrieved.Chunks, out var solution))
+        { Console.WriteLine("no source-verified conversion"); return 3; }
+        Console.WriteLine($"{solution!.Input} {solution.From} = {solution.Result.Value} {solution.To} [S{solution.SourceNumber}] p.{solution.Source.Chunk.PageStart}-{solution.Source.Chunk.PageEnd}");
+        Console.WriteLine("evidence: " + solution.Evidence);
+        return 0;
+    }
+
+    public static async Task<int> Validate(HarnessContext c)
+    {
+        var question = c.Cli.Positional[0];
+        var answer = File.ReadAllText(c.Cli.Get("answer-file") ?? throw new ArgumentException("--answer-file required"));
+        var retrieved = await c.Get<Orbit.Ai.Retrieval.HybridRetriever>().RetrieveAsync(question,
+            new RetrievalFilter(c.Student, c.Cli.Get("subject"), c.Cli.Get("grade")), 5);
+        var supported = ClaimSupport.HasSupportedClaims(answer, question, retrieved.Chunks);
+        Console.WriteLine($"supported={supported} sufficient={retrieved.Sufficient}");
+        foreach (var sentence in System.Text.RegularExpressions.Regex.Split(answer, @"(?<=[.!?؟])\s+|\r?\n+")
+            .Where(sentence => !string.IsNullOrWhiteSpace(sentence)))
+            Console.WriteLine($"  claim={ClaimSupport.HasSupportedClaims(sentence, question, retrieved.Chunks)} {sentence}");
+        foreach (var chunk in retrieved.Chunks.Select((item, index) => (item, index)))
+        {
+            Console.WriteLine($"S{chunk.index + 1}: p.{chunk.item.Chunk.PageStart}-{chunk.item.Chunk.PageEnd}");
+            if (c.Cli.Has("verbose") && !string.IsNullOrWhiteSpace(chunk.item.Chunk.RegionMetadata))
+            {
+                using var metadata = System.Text.Json.JsonDocument.Parse(chunk.item.Chunk.RegionMetadata);
+                foreach (var region in metadata.RootElement.EnumerateArray())
+                {
+                    var start = region.GetProperty("TextStart").GetInt32();
+                    var length = region.GetProperty("TextLength").GetInt32();
+                    Console.WriteLine("    " + chunk.item.Chunk.Text.Substring(start, length));
+                }
+            }
+        }
+        return supported ? 0 : 3;
+    }
+
     public static async Task<int> Ask(HarnessContext c)
     {
         var task = (c.Cli.Get("task") ?? "answer") switch { "explain" => EducationalTask.Explain, "practice" => EducationalTask.PracticeQuestions, "hint" => EducationalTask.Hint, "summarize" => EducationalTask.Summarize, "plan" => EducationalTask.TeacherLessonPlan, _ => EducationalTask.AnswerQuestion };

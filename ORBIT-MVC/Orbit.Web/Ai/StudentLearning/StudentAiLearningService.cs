@@ -6,6 +6,7 @@ using Orbit.Ai.Knowledge;
 using Orbit.Ai.Rag;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai.Admin;
+using Orbit.Web.Ai.Entitlement;
 using Orbit.Web.Data;
 
 namespace Orbit.Web.Ai.StudentLearning;
@@ -18,7 +19,8 @@ public sealed record LearningPage(AiLearningSession Session, LearningState State
 /// this service resolves identity and source permissions again on every read and write.
 /// </summary>
 public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurriculumService curriculum,
-    IKnowledgeStore sources, RagService engine, IAiQuotaPolicy quota, IAiUsageLog usage, ILogger<StudentAiLearningService> log)
+    IKnowledgeStore sources, RagService engine, IAiQuotaPolicy quota, IAiUsageConfirmation confirmation,
+    IAiUsageLog usage, ILogger<StudentAiLearningService> log)
 {
     private static readonly HashSet<string> Modes = ["Smart", "FromScratch", "QuickReview", "Examples"];
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -215,15 +217,48 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
         if (page is null) return new("NotFound");
         if (!page.ContentAvailable) return new("SourcesChanged");
         if (page.Session.Stage != "Learn" || page.State.Explanation is null) return new("Invalid");
-        var (status, answer) = await AskAsync(who, page.Session, EducationalTask.PracticeQuestions,
-            PracticeRequest(page.Session.Topic, page.Session.Language), ct);
-        if (answer is null) return new(status);
-        var questions = LearningPracticeParser.Parse(answer.Text, 2);
-        if (questions.Count != 2) return new("InvalidModelOutput");
-        page.State.Questions = questions.ToList();
-        AddSources(page.State, answer);
-        page.Session.Stage = "Practice";
-        return await SaveAsync(page, ct);
+        for (var attempt = 1; attempt <= 2; attempt++)
+        {
+            var request = PracticeRequest(page.Session.Topic, page.Session.Language);
+            if (attempt == 2)
+                request += page.Session.Language == "ar"
+                    ? "\nتحقق من أن سطر MC يحتوي على سؤال وثلاثة خيارات ثم رقم الخيار الصحيح (1 أو 2 أو 3) قبل التلميح. غيّر الأسئلة إذا لم تكن الإجابة مؤكدة من المصدر."
+                    : "\nEnsure the MC line has a question, three choices, then the correct choice number (1, 2 or 3) before the hint. Use different questions if the source cannot verify the key.";
+            var (status, answer) = await AskAsync(who, page.Session, EducationalTask.PracticeQuestions, request, ct);
+            if (answer is null) return new(status);
+            var questions = LearningPracticeParser.Parse(answer.Text, 2);
+            if (questions.Count != 2)
+            {
+                log.LogInformation("Student practice format rejected on attempt {Attempt}", attempt);
+                continue;
+            }
+            if (questions.Any(q => PracticeKeyVerifier.VerifyCalculation(q) is false))
+            {
+                log.LogInformation("Student practice calculation key rejected on attempt {Attempt}", attempt);
+                continue;
+            }
+            var independent = questions.Where(q => PracticeKeyVerifier.VerifyCalculation(q) is null).ToList();
+            var keysVerified = true;
+            foreach (var question in independent)
+            {
+                var (verificationStatus, solved) = await AskAsync(who, page.Session, EducationalTask.AnswerQuestion,
+                    PracticeKeyVerifier.VerificationRequest(question, page.Session.Language), ct,
+                    retrievalQuery: question.Prompt);
+                if (solved is null || !PracticeKeyVerifier.VerifySingle(question, solved))
+                {
+                    log.LogInformation("Student practice key verification rejected on attempt {Attempt}: {Status}",
+                        attempt, verificationStatus);
+                    keysVerified = false;
+                    break;
+                }
+            }
+            if (!keysVerified) continue;
+            page.State.Questions = questions.ToList();
+            AddSources(page.State, answer);
+            page.Session.Stage = "Practice";
+            return await SaveAsync(page, ct);
+        }
+        return new("InvalidModelOutput");
     }
 
     public async Task<LearningResult> AnswerAsync(AiPrincipal who, Guid id, int number, string? answer, CancellationToken ct)
@@ -312,6 +347,8 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
         catch (Exception ex) { log.LogWarning(ex, "Student AI usage could not be recorded."); }
         if (answer.Status != AnswerStatus.Grounded) return (answer.Status.ToString(), null);
         if (!answer.Citations.Any(c => c.Cited)) return ("NoSources", null);
+        // Charged only now - after a real, independently-verified, cited result - never on the earlier pre-flight check.
+        await confirmation.ConfirmSuccessfulUseAsync(who, task, ct);
         return ("Ok", answer);
     }
 
@@ -375,6 +412,7 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
     /// </summary>
     public static string PracticeRequest(string topic, string language) => language == "ar"
         ? "أنشئ سؤالين تدريبيين عن هذا الموضوع: " + topic + "\n\n" +
+          "استخدم أسئلة مفاهيمية أو تعريفات يكون نص جوابها موجودًا في المصدر. لا تنشئ مسائل حسابية في هذه المجموعة.\n" +
           "اكتب سطرين فقط ولا شيء غيرهما، وبالعربية. السطر الأول سؤال اختيار من متعدد يبدأ بـ MC، والسطر الثاني سؤال إجابة قصيرة يبدأ بـ SHORT. افصل بين الحقول بالرمز | .\n" +
           "هذا مثال للشكل فقط، لموضوع مختلف، فلا تنسخ محتواه. اكتب أسئلتك أنت من النصوص المرفقة:\n" +
           "MC|ما وحدة قياس الكتلة في النظام الدولي؟|الكيلوغرام|المتر|الثانية|1|فكر في الوحدة التي تُقاس بها كمية المادة في الجسم|يخلط بعض الطلبة بين الكتلة والطول [S1]\n" +
@@ -382,6 +420,7 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
           "في سطر MC: الحقول بالترتيب هي السؤال ثم ثلاثة خيارات مختلفة ثم رقم الخيار الصحيح (1 أو 2 أو 3) ثم تلميح لا يذكر الجواب ثم فهم خاطئ شائع. " +
           "في سطر SHORT: السؤال ثم الجواب المتوقع (كلمات قليلة) ثم تلميح لا يذكر الجواب ثم فهم خاطئ شائع. في نهاية كل سطر ضع رمز المصدر مثل [S1]."
         : "Create two formative practice questions about this topic: " + topic + "\n\n" +
+          "Use conceptual or definition questions whose answer text appears in the source. Do not create calculation problems in this set.\n" +
           "Write exactly two lines and nothing else. Line 1 is a multiple-choice question starting with MC; line 2 is a short-answer question starting with SHORT. Separate the fields with the | symbol.\n" +
           "This example shows the layout only, for a different topic, so do not copy its content. Write your own questions from the sources:\n" +
           "MC|What is the SI unit of mass?|kilogram|metre|second|1|Think of the unit used for the amount of matter in an object|Some students confuse mass with length [S1]\n" +
@@ -390,16 +429,22 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
           "In the SHORT line: the question, the expected answer (a few words), a hint that does not give the answer, and a common misconception. End each line with a source marker such as [S1].";
 
     /// <summary>
-    /// A short answer is accepted when, ignoring case, spaces and punctuation, it equals the expected answer or contains it
-    /// (so "F = ma" and "force equals mass times acceleration" both pass for "F=ma"-style answers). Exact string equality
-    /// rejected correct answers written in a slightly different way.
+    /// Automatic grading is intentionally conservative. Only equivalent spelling/spacing or
+    /// identical numeric values are accepted; a longer sentence can negate a short key.
     /// </summary>
     public static bool ShortAnswerMatches(string given, string expected)
     {
-        string Squash(string s) => new string(s.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
-        var a = Squash(given);
-        var e = Squash(expected);
-        return a.Length > 0 && e.Length > 0 && (a == e || (e.Length >= 3 && a.Contains(e)));
+        static string Clean(string value) => string.Join(' ', Orbit.Ai.Text.ArabicText.Normalize(value)
+            .Replace('٫', '.').Trim().TrimEnd('.', '!', '؟', '?')
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        var a = Clean(given);
+        var e = Clean(expected);
+        if (a.Length == 0 || e.Length == 0) return false;
+        if (decimal.TryParse(a, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var av) &&
+            decimal.TryParse(e, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var ev)) return av == ev;
+        return a == e;
     }
 
     /// <summary>The model sometimes starts by repeating the student's own phrase as a title; that line adds nothing.</summary>

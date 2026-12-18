@@ -40,7 +40,8 @@ public sealed record AiRequest(
 public enum AnswerStatus { Grounded, NoRelevantSources, ProviderUnavailable, Timeout, Cancelled, ModelMissing, Rejected, Error }
 
 /// <param name="Cited">True when the generated text actually referenced this source marker; false for "related reading" attached by the system.</param>
-public sealed record Citation(string Marker, string SourceId, string SourceTitle, int Version, int PageStart, int PageEnd, string? Heading, string Excerpt, bool Cited);
+public sealed record Citation(string Marker, string SourceId, string SourceTitle, int Version, int PageStart, int PageEnd,
+    string? Heading, string Excerpt, bool Cited, string? RegionMetadata = null);
 
 public sealed record AiAnswer(
     AnswerStatus Status,

@@ -4,6 +4,7 @@ using Orbit.Ai.Contracts;
 using Orbit.Ai.Knowledge;
 using Orbit.Ai.Rag;
 using Orbit.Ai.Security;
+using Orbit.Web.Ai.Entitlement;
 using Orbit.Web.Resources;
 
 namespace Orbit.Web.Ai.Chat;
@@ -19,7 +20,7 @@ namespace Orbit.Web.Ai.Chat;
 /// engine's AccessPolicy filters the sources before anything is ranked. The platform admin's chat reads global sources only.
 /// </summary>
 public sealed class AiChatService(RagService engine, IKnowledgeStore knowledge, ChatConversationStore conversations, ChatNavigator navigator, ChatCapacity capacity,
-    IAiQuotaPolicy quota, IAiUsageLog usage, IOptions<ChatOptions> options, IStringLocalizer<ChatResource> text, ILogger<AiChatService> log)
+    IAiQuotaPolicy quota, IAiUsageConfirmation confirmation, IAiUsageLog usage, IOptions<ChatOptions> options, IStringLocalizer<ChatResource> text, ILogger<AiChatService> log)
 {
     public async Task<ChatReply> SendAsync(AiPrincipal who, string? conversationId, string message, CancellationToken ct)
     {
@@ -86,6 +87,8 @@ public sealed class AiChatService(RagService engine, IKnowledgeStore knowledge, 
             SingleEdition: true);                           // two curriculum editions never mix inside one answer
         var answer = await engine.AskAsync(request, ct);
         await RecordUsageAsync(who, answer);
+        // Charged only now - after a real, independently-verified result - never on the earlier pre-flight check.
+        if (answer.Status == AnswerStatus.Grounded) await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.Chat, ct);
 
         return answer.Status switch
         {

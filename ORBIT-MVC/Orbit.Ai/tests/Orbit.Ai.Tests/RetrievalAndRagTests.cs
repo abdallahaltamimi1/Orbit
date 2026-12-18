@@ -35,24 +35,22 @@ public class RetrievalAndRagTests
         Assert.Empty(chat.Requests); Assert.Empty(ans.Citations);
     }
 
-    [Fact] public async Task Grounded_answer_gets_citations_from_retrieval_metadata_not_model_text()
+    [Fact] public async Task Unsupported_claim_with_invented_marker_is_rejected()
     {
         var (_, r, _) = await T.SeedAsync();
         var chat = new FakeChat { Reply = _ => "الأرقام المعنوية تنتج من القياس [S1]. وهذه معلومة مختلقة [S7]." };
         var ans = await Rag(r, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟"));
-        Assert.Equal(AnswerStatus.Grounded, ans.Status);
-        Assert.DoesNotContain("[S7]", ans.Text);                 // invented marker stripped
-        var c = Assert.Single(ans.Citations);
-        Assert.Equal("phys", c.SourceId); Assert.True(c.Cited); Assert.Equal(1, c.Version); Assert.True(c.PageStart >= 1);
+        Assert.Equal(AnswerStatus.NoRelevantSources, ans.Status);
+        Assert.Empty(ans.Citations);
     }
 
-    [Fact] public async Task Uncited_answer_is_flagged_and_sources_are_listed_as_related()
+    [Fact] public async Task Uncited_answer_is_not_presented_as_source_grounded()
     {
         var (_, r, _) = await T.SeedAsync();
         var chat = new FakeChat { Reply = _ => "الأرقام المعنوية هي الأرقام التي تنتج من عملية القياس وتشمل رقما مقدرا واحدا." };
         var ans = await Rag(r, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟"));
-        Assert.Contains(ans.Warnings, w => w.Contains("did not cite"));
-        Assert.NotEmpty(ans.Citations); Assert.All(ans.Citations, c => Assert.False(c.Cited));
+        Assert.Equal(AnswerStatus.NoRelevantSources, ans.Status);
+        Assert.Empty(ans.Citations);
     }
 
     [Fact] public async Task Prompt_contains_only_authorised_text_and_marks_sources_as_data()
@@ -96,13 +94,29 @@ public class RetrievalAndRagTests
         Assert.Contains("exactly 4 practice questions", chat.Requests[^1].Messages[0].Content);
     }
 
+    [Fact] public async Task Source_verified_unit_conversion_is_calculated_without_model_guessing()
+    {
+        var (_, retrieval, _) = await T.SeedAsync(text:
+            "تحويل السرعة من km/h إلى m/s يستعمل العلاقة 1000 m = 1 km والعلاقة 1 h = 3600 s. " +
+            "العوامل المذكورة هي علاقات تحويل وحدات وليست إجابة جاهزة لأي سؤال جديد.");
+        var chat = new FakeChat { Reply = _ => "incorrect model answer" };
+        var retrieved = await retrieval.RetrieveAsync("حول سرعة 72 km/h إلى m/s", new RetrievalFilter(T.Student));
+        Assert.False(retrieved.Sufficient); // specific source-factor proof is stronger than broad term coverage
+        Assert.True(SourceConversionSolver.TrySolve("حول سرعة 72 km/h إلى m/s", retrieved.Chunks, out _));
+        var answer = await Rag(retrieval, chat).AskAsync(Ask("حول سرعة 72 km/h إلى m/s"));
+        Assert.Equal(AnswerStatus.Grounded, answer.Status);
+        Assert.Contains("20 m/s", answer.Text);
+        Assert.Single(answer.Citations);
+        Assert.Empty(chat.Requests);
+    }
+
     [Fact] public async Task Response_language_follows_the_question_unless_overridden()
     {
         var (_, r, _) = await T.SeedAsync(); var chat = new FakeChat();
         await Rag(r, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟"));
         Assert.Contains("Arabic", chat.Requests[^1].Messages[0].Content);
         await Rag(r, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟", lang: "en"));
-        Assert.Contains("Write the whole answer in English", chat.Requests[^1].Messages[0].Content);
+        Assert.Contains("Write the whole answer in English", chat.Requests[^2].Messages[0].Content);
     }
 
     [Theory]
@@ -132,10 +146,14 @@ public class RetrievalAndRagTests
     [Fact] public async Task English_question_against_arabic_source_is_translated_for_retrieval()
     {
         var (_, r, _) = await T.SeedAsync();
-        var chat = new FakeChat { Reply = req => req.Messages[0].Content.StartsWith("Translate") ? "ما هي الأرقام المعنوية؟" : "Answer [S1]" };
+        var chat = new FakeChat { Reply = req => req.Messages[0].Content.StartsWith("Translate the user's text")
+            ? "ما هي الأرقام المعنوية؟"
+            : req.Messages[0].Content.StartsWith("Translate the following answer")
+                ? "الأرقام المعنوية هي الأرقام التي تنتج من عملية القياس [S1]."
+                : "Significant figures are the digits produced by measurement [S1]." };
         var ans = await Rag(r, chat).AskAsync(Ask("What are significant figures?"));
         Assert.Equal(AnswerStatus.Grounded, ans.Status);
-        Assert.Equal(2, chat.Requests.Count);                       // translation call + answer call
+        Assert.Equal(3, chat.Requests.Count);                       // retrieval translation, answer, verification translation
         Assert.Contains("English", chat.Requests[1].Messages[0].Content);
     }
 
@@ -188,11 +206,9 @@ public class RefusalTests
         Assert.Equal(AnswerStatus.NoRelevantSources, ans.Status);
     }
 
-    [Fact] public async Task A_real_answer_that_merely_contains_a_negation_is_not_mistaken_for_a_refusal()
+    [Fact] public void Negation_inside_a_real_answer_is_not_a_model_refusal()
     {
-        var (_, r, _) = await T.SeedAsync();
-        var ans = await Rag(r, new FakeChat { Reply = _ => "لا توجد أرقام معنوية في الأصفار التي تقع يسار أول رقم غير صفري، وكذلك الأرقام المعنوية تنتج من القياس [S1]." }).AskAsync(Ask("ما هي الأرقام المعنوية؟"));
-        Assert.Equal(AnswerStatus.Grounded, ans.Status);
+        Assert.False(RagService.DeclinedByModel("لا توجد أرقام معنوية في الأصفار التي تقع يسار أول رقم غير صفري، وكذلك الأرقام المعنوية تنتج من القياس [S1]."));
     }
 
     [Fact] public async Task An_uploaded_document_cannot_close_its_data_block_or_add_instructions()
@@ -250,7 +266,9 @@ public class GroundingTests
     [Fact] public async Task Cross_language_answers_are_not_scored_because_a_lexical_comparison_would_be_meaningless()
     {
         var (_, r, _) = await T.SeedAsync();
-        var chat = new FakeChat { Reply = _ => "Significant figures come from the measurement process [S1]." };
+        var chat = new FakeChat { Reply = req => req.Messages[0].Content.StartsWith("Translate the following answer")
+            ? "الأرقام المعنوية هي الأرقام التي تنتج من عملية القياس [S1]."
+            : "Significant figures come from the measurement process [S1]." };
         var ans = await Rag(r, chat).AskAsync(new AiRequest(T.Student, EducationalTask.AnswerQuestion, "ما هي الأرقام المعنوية؟", ResponseLanguage: "en"));
         Assert.Equal(AnswerStatus.Grounded, ans.Status); Assert.Null(ans.GroundingScore);
     }

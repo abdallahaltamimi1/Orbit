@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Orbit.Web.Ai.Admin;
+using Orbit.Web.Ai.TeacherStudio;
 using Orbit.Web.Areas.Admin.Controllers;
 using Orbit.Web.Areas.School.Controllers;
 using Orbit.Web.Controllers;
@@ -75,6 +76,14 @@ internal static class AdminSecurityChecks
             new[] { "Generate", "Regenerate", "Prepare" }.All(name => teacherStudio.GetMethod(name)!
                 .GetCustomAttributes<EnableRateLimitingAttribute>().Any(a => a.PolicyName == "ai-chat")),
             "teacher AI is teacher-only, antiforgery protected and rate limited on model operations");
+        var lessonWorkspace = typeof(Orbit.Web.Controllers.TeacherLessonWorkspaceController);
+        var workspaceActions = lessonWorkspace.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+        Verify.That(lessonWorkspace.GetCustomAttributes<AuthorizeAttribute>(true).Any(a => a.Roles == "Teacher") &&
+            lessonWorkspace.GetCustomAttributes<RouteAttribute>().Any(r => r.Template == "teacher/lesson-workspace") &&
+            workspaceActions.Length == 3 && workspaceActions.All(m => m.GetCustomAttributes<HttpGetAttribute>().Any()) &&
+            lessonWorkspace.GetConstructors().Single().GetParameters().Select(p => p.ParameterType)
+                .SequenceEqual([typeof(TeacherStudioAccess), typeof(TeacherStudioService)]),
+            "teacher lesson workspace is teacher-only, read-only and uses the gated studio services");
         var resourceDependencies = typeof(Orbit.Web.Areas.Teacher.Controllers.TeacherDashboardController)
             .GetConstructors().SelectMany(c => c.GetParameters())
             .Where(p => p.ParameterType.Namespace?.StartsWith("Orbit.Web.Ai") == true).Select(p => p.ParameterType).ToList();
@@ -83,6 +92,7 @@ internal static class AdminSecurityChecks
         var leaking = allControllers.Where(t => !aiControllers.Contains(t) && t != typeof(SchoolAiKnowledgeController) &&
             t != typeof(AiChatController) && t != studentLearning && t != teacherStudio &&
             t != typeof(Orbit.Web.Controllers.TeacherLessonsController) && // Create Lesson pages: same TeacherStudioService, feature gate and server identity as the studio.
+            t != lessonWorkspace && // Read-only lists: TeacherStudioAccess gate and TeacherStudioService owner/school filter.
             t != typeof(Orbit.Web.Areas.Teacher.Controllers.TeacherDashboardController) && // My Resources reads the AI feature switch only.
             t != typeof(Orbit.Web.Areas.Student.Controllers.StudentController))
             .Where(t => t.GetConstructors().SelectMany(c => c.GetParameters()).Any(p =>
@@ -104,11 +114,12 @@ internal static class AdminSecurityChecks
         Verify.That(schoolOn.SelectMany(g => g.Items).Count(i => i.Href.EndsWith("/ai/knowledge")) == 1, "the school sidebar links to the knowledge base once the workspace is on");
         var (_, teacherOn) = WorkspaceNavigation.For("teacher", null, enrolled: false, teacherAiEnabled: true);
         var teacherLinks = teacherOn.SelectMany(g => g.Items).Select(i => i.Href).ToHashSet();
-        Verify.That(teacherLinks.Contains("/teacher/lessons"), "the teacher sidebar keeps the gated Create Lesson hub");
-        Verify.That(teacherLinks.Contains("/lesson-planner/lesson-planner.html") &&
-            teacherLinks.Contains("/teacher/resources") && teacherLinks.Contains("/channels/channels.html") &&
+        Verify.That(teacherLinks.Contains("/teacher/lesson-workspace") &&
+            !teacherLinks.Contains("/teacher/lessons") && !teacherLinks.Contains("/lesson-planner/lesson-planner.html"),
+            "the teacher sidebar has one Lessons entry for both workflows");
+        Verify.That(teacherLinks.Contains("/teacher/resources") && teacherLinks.Contains("/channels/channels.html") &&
             teacherLinks.Contains("/school-channels") && teacherLinks.Contains("/school-announcements"),
-            "the teacher sidebar keeps lesson creation, resources, channels, and announcements");
+            "the teacher sidebar keeps resources, channels, and announcements");
         Verify.That(!teacherLinks.Contains("/teacher/ai-studio") &&
             !teacherLinks.Contains("/teacher-studio/teacher-studio.html") &&
             !teacherLinks.Contains("/meetings"),

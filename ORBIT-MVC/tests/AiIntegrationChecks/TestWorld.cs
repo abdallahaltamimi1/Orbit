@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai;
+using Orbit.Web.Commercial;
 using Orbit.Web.Data;
 
 /// <summary>
@@ -19,8 +20,8 @@ internal sealed class TestWorld
     // The ONLY database these checks may touch. The values are constants on purpose: they cannot be redirected to
     // ORBIT_Development (or any other database) through arguments or environment variables.
     // Phase 5.2.4 uses its own dedicated instance so it can never collide with another agent's AI check database.
-    public const string SqlInstance = @"(localdb)\ORBIT_Phase527_Checks_20261205";
-    public const string DatabaseName = "ORBIT_Phase527_Checks_20261205";
+    public const string SqlInstance = @"(localdb)\ORBIT_AiJopacc_Integration_20261215";
+    public const string DatabaseName = "ORBIT_AiJopacc_Integration_20261215";
     private static readonly string ConnectionString =
         $"Server={SqlInstance};Database={DatabaseName};Integrated Security=true;TrustServerCertificate=true";
 
@@ -40,8 +41,8 @@ internal sealed class TestWorld
     public readonly Guid SuspendedAdmin = Guid.NewGuid();
 
     // Uploads are written here while a job waits (a throw-away folder, never inside the repository).
-    public static readonly string UploadFolder = Path.Combine(Path.GetTempPath(), "orbit-ai-checks-uploads");
-    public static readonly string OriginalFolder = Path.Combine(Path.GetTempPath(), "orbit-ai-remediation-originals");
+    public static readonly string UploadFolder = @"C:\Projects\ORBIT-Verification\phase529\phase3-check-uploads";
+    public static readonly string OriginalFolder = @"C:\Projects\ORBIT-Verification\phase529\phase3-check-originals";
 
     public ServiceProvider Services { get; private set; } = null!;
 
@@ -60,9 +61,11 @@ internal sealed class TestWorld
         services.AddHttpContextAccessor();
         services.AddScoped<PublicationClock>();
         services.AddScoped<SubscriptionEntitlements>();
-        services.AddSingleton<IWebHostEnvironment>(new TestEnvironment());   // the real web host provides this
+        var environment = new TestEnvironment();
+        services.AddSingleton<IWebHostEnvironment>(environment);   // the real web host provides this
         services.AddSingleton<IConfiguration>(configuration);   // the real web host registers this automatically
         services.AddDbContext<OrbitIdentityContext>(options => options.UseSqlServer(ConnectionString));
+        services.AddOrbitCommercialSystem(configuration, environment);
         services.AddOrbitAiIntegration(configuration);
         customize?.Invoke(services);   // a check may replace a service (for example the model) before the container is built
         // validateScopes catches the classic mistake of a long-lived (singleton) service holding a per-request one.
