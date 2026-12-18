@@ -116,14 +116,54 @@ public static partial class LessonCitations
     /// removed (provenance stays in the saved draft), markdown bold marks are dropped and every list line starts with "- " like the
     /// official template's own example. Line breaks and wording are otherwise unchanged.
     /// </summary>
-    public static string ForExport(string text)
+    public static string ForExport(string text) => Clean(text, null);
+
+    /// <summary>
+    /// True when every stored source of a draft carries its stable marker (drafts saved from AI core integration step 2 on). Only then can a
+    /// marker in the text be matched to an entry of the printed source list with certainty.
+    /// </summary>
+    public static bool HasStableMarkers(IReadOnlyList<TeacherStudioSource> sources) =>
+        sources.Count > 0 && sources.Select((source, i) => source.Marker == $"S{i + 1}").All(ok => ok);
+
+    /// <summary>
+    /// Text for an export that ALSO prints the draft's numbered source list (the Create Lesson Word file). A marker is kept only when it
+    /// names a source that is in that list, so every printed marker points at the right entry; any other marker is removed, never invented.
+    /// A draft saved before stable markers existed (<see cref=HasStableMarkers/> false) kept the engine's per-request numbers, which do
+    /// not reliably match its list positions: its markers are all removed (the list itself is still printed), never re-pointed by guess.
+    /// Otherwise the text is cleaned exactly like <see cref="ForExport"/>.
+    /// </summary>
+    public static string ForCitedExport(string text, IReadOnlyList<TeacherStudioSource> sources)
+    {
+        if (!HasStableMarkers(sources)) return ForExport(text);
+        var known = sources.Select(source => source.Marker!).ToHashSet();
+        return Clean(text, known);
+    }
+
+    /// <summary>One printed source line; with stable markers it starts with its marker ("[S2] Physics 9 · v1 · pp. 12–13").</summary>
+    public static string SourceLine(TeacherStudioSource source, bool withMarker) =>
+        (withMarker && source.Marker is { } marker ? $"[{marker}] " : "") + $"{source.Title} · v{source.Version} · pp. {source.PageStart}–{source.PageEnd}";
+
+    [GeneratedRegex(@"S?(\d+)")] private static partial Regex MarkerNumber();
+    [GeneratedRegex(@"\][ \t]+\[S")] private static partial Regex AdjacentMarkers();
+
+    private static string Clean(string text, IReadOnlySet<string>? keep)
     {
         if (string.IsNullOrEmpty(text)) return text;
-        var clean = AnyMarker().Replace(text, "");
-        clean = LooseMarkerList().Replace(clean, "");
+        // A marker list ("[S1, S3]" or "(S1, S3)") becomes the markers that are kept, written one by one ("[S1][S3]"), or nothing.
+        string Kept(Match match)
+        {
+            if (keep is null) return "";
+            var markers = MarkerNumber().Matches(match.Value).Select(m => "S" + m.Groups[1].Value).Distinct().Where(keep.Contains).ToList();
+            // The marker pattern takes the space before it; a kept marker gets exactly one back.
+            return markers.Count == 0 ? "" : " " + string.Concat(markers.Select(m => $"[{m}]"));
+        }
+        var clean = AnyMarker().Replace(text, Kept);
+        clean = LooseMarkerList().Replace(clean, Kept);
         clean = BoldMark().Replace(clean, "");
         clean = ListMark().Replace(clean, "$1- ");
         clean = SpaceBeforePunctuation().Replace(clean, "$1");
+        // Adjacent kept markers are written together ("[S1][S2]"), as the engine writes them.
+        if (keep is not null) clean = AdjacentMarkers().Replace(clean, "][S");
         return string.Join("\n", clean.Replace("\r", "").Split('\n').Select(line => line.TrimEnd()));
     }
 }

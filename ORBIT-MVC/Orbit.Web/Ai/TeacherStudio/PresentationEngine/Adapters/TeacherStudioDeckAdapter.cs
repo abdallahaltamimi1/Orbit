@@ -43,6 +43,9 @@ public static class TeacherStudioDeckAdapter
 
     private static SlideSpec SectionSlide(TeacherStudioSection section, bool arabic, int minutes)
     {
+        // Slides show clean text (step 2): ORBIT's internal citation markers stay in the draft and its Word export; the closing Sources
+        // slide still lists every cited passage.
+        section = section with { Body = LessonCitations.ForExport(section.Body) };
         var lines = Lines(section.Body);
         var notes = EmptyNotes(minutes);
         switch (section.Key)

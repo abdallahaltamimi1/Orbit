@@ -172,31 +172,73 @@ public sealed partial class ScriptedChatProvider : IChatModelProvider
             return Reply("mass times acceleration [S1]");
         if (system.Contains("TASK: The student is stuck", StringComparison.Ordinal))
             return Reply("Think about how mass and acceleration relate to force. [S1]");
-        if (system.Contains("TASK: Draft source-grounded teacher material", StringComparison.Ordinal))
+        if (system.Contains("TASK: Draft source-grounded teacher material", StringComparison.Ordinal) ||
+            system.Contains(Orbit.Ai.Rag.PromptBuilder.ArabicTeacherTask, StringComparison.Ordinal))
         {
-            // Source facts are cited sentence by sentence (each is checked against its source); the teaching sentence carries no marker,
-            // so the fixture never cites a source for something the source does not say.
-            // Real sentences only: contents-page fragments (dot leaders) are not facts a source can support.
+            // SCRIPTED VERIFICATION ONLY: this provider exercises ORBIT's parsing, validation, citation and export paths with fixed text. It says
+            // nothing about the quality of a real model's lesson.
+            // Source facts are cited sentence by sentence (each is checked against its source); a teaching sentence carries no marker, so the
+            // fixture never cites a source for something the source does not say. Real sentences only: contents-page fragments (dot
+            // leaders) are not facts a source can support.
             var allSentences = System.Text.RegularExpressions.Regex.Split(body, @"(?<=[.!?؟])\s+")
                 .Select(part => System.Text.RegularExpressions.Regex.Replace(part, @"\s+", " ").Trim()).Where(part => part.Length > 0).ToList();
             var realSentences = allSentences.Where(s => !s.Contains("....") && s.Split(' ').Count(w => w.Any(char.IsLetter)) >= 4).ToList();
-            var citedFacts = string.Join(" ", (realSentences.Count > 0 ? realSentences : allSentences).Select(part => part + " [S1]"));
+            var facts = realSentences.Count > 0 ? realSentences : allSentences;
+            var citedFacts = string.Join(" ", facts.Select(part => part + " [S1]"));
+            var arabic = system.Contains(Orbit.Ai.Rag.PromptBuilder.ArabicTeacherTask, StringComparison.Ordinal) ||
+                         system.Contains("Modern Standard Arabic", StringComparison.Ordinal);
+            var evidence = "Evidence:\n" + string.Join("\n", facts.Take(2).Select(fact => "- [S1] " + fact));
             if (question.Contains("SECTION_ONLY", StringComparison.Ordinal))
-                return Reply(citedFacts + " Revised classroom explanation for this section.");
-            var keys = question.Contains("PREPARE lesson:", StringComparison.Ordinal)
-                ? TeacherStudioParser.PrepareAiKeys : TeacherStudioParser.CreateKeys;
-            // A preparation requested in Arabic is answered in Arabic (the Phase 2C language guard refuses an English answer, without charge).
-            // One real source sentence stays cited in the first section (it is what the source verifier checks); the Arabic teaching text around
-            // it carries no marker, so the fixture never cites a source for something the source does not say.
-            if (question.Contains("PREPARE lesson:", StringComparison.Ordinal) && system.Contains("Modern Standard Arabic", StringComparison.Ordinal))
             {
-                const string arabicLine = "يوجه المعلم الطلبة إلى تطبيق نشاط الدرس على المثال المذكور في المصدر ضمن مجموعات ثنائية صغيرة.";
-                var fact = (realSentences.Count > 0 ? realSentences : allSentences).FirstOrDefault() ?? "";
-                return Reply(string.Join("\n", keys.Select((key, index) =>
-                    $"{index + 1}) {key}\n{arabicLine} {arabicLine} {arabicLine}{(index == 0 ? " " + fact + " [S1]" : "")}")));
+                // A preparation field (keyed contract): the field text without a label or markers, then its evidence list.
+                if (question.Contains("field only", StringComparison.Ordinal) || question.Contains("أعد كتابة الحقل", StringComparison.Ordinal))
+                    return Reply((arabic ? "- يطبق الطلبة نشاط المرحلة في مجموعات ثنائية بتوجيه من المعلم." : "- Pairs practise the stage activity with the teacher's guidance.") +
+                                 "\n" + evidence);
+                return Reply(citedFacts + " Revised classroom explanation for this section.");
             }
-            return Reply(string.Join("\n", keys.Select((key, index) =>
-                $"{index + 1}) {key}\n{citedFacts}\nTeacher-guided practice for this section.")));
+            var preparing = question.Contains("PREPARE lesson:", StringComparison.Ordinal) || question.Contains("تحضير درس:", StringComparison.Ordinal);
+            if (!preparing)
+                return Reply(string.Join("\n", TeacherStudioParser.CreateKeys.Select((key, index) =>
+                    $"{index + 1}) {key}\n{citedFacts}\nTeacher-guided practice for this section.")));
+
+            // Preparation. Fields that meet the deterministic educational rules (PreparationQuality) in the requested language.
+            // Verification triggers (they exist only in this scripted provider; the teacher types them as the lesson title):
+            //   LEGACYNUMBERED - answer in the earlier numbered shape ("1) Outcomes" ...) instead of keyed fields (backward compatibility);
+            //   UNSUPPORTED    - the plan states a quantity its sources do not contain (refused by the claim check);
+            //   NOSUPPORT      - the Explanation teacher action has no support / extension step (refused by PreparationQuality);
+            //   MISSINGFIELD   - one field is missing (unreadable); MISSINGONCE - only the first answer misses it (one internal retry);
+            //   CUTOFF         - the answer reaches the output limit (never accepted, even though it parses).
+            var retried = asked.Contains("your previous answer could not", StringComparison.Ordinal) || asked.Contains("تعذّر استخدام إجابتك السابقة", StringComparison.Ordinal);
+            string Field(string key) => (arabic, key) switch
+            {
+                (true, "Outcomes") => "- يحدد الطالب الكميات الفيزيائية المذكورة في مثال المصدر.\n- يفسر الطالب كيف تتغير الكميات المقيسة معا في مثال المصدر.",
+                (true, "ExplanationTeacher") => question.Contains("NOSUPPORT", StringComparison.Ordinal)
+                    ? "- يشرح المعلم نشاط الدرس بمثال من المصدر في مجموعات ثنائية."
+                    : "- يشرح المعلم نشاط الدرس بمثال من المصدر.\n- دعم: ورقة عمل موجهة للطلبة الذين يجدون صعوبة.\n- توسع: مثال أصعب للطلبة المتقدمين.",
+                (true, _) when key.EndsWith("Learner") => "- يطبق الطلبة نشاط الدرس على المثال في مجموعات ثنائية.",
+                (true, _) => "- يوجه المعلم نشاط الدرس على المثال في مجموعات ثنائية.",
+                (false, "Outcomes") => "- Identify the physical quantities named in the source example.\n- Explain how the measured quantities in the source example change together.",
+                (false, "ExplanationTeacher") => question.Contains("NOSUPPORT", StringComparison.Ordinal)
+                    ? "- Explain the lesson activity with a source example in pairs."
+                    : "- Explain the lesson activity with a source example.\n- Support: a guided worksheet for struggling students.\n- Extension: a harder example for advanced students.",
+                (false, _) when key.EndsWith("Learner") => "- Students carry out the lesson activity on the example in pairs.",
+                _ => "- Guide the lesson activity on the example in pairs."
+            };
+            if (question.Contains("LEGACYNUMBERED", StringComparison.Ordinal))
+            {
+                // The earlier numbered shape: one real source sentence is cited in the prior-knowledge section (what the claim check verifies).
+                // In Arabic it stays a short quotation inside Arabic text, so the section is still Arabic by the Phase 2C language rule.
+                var cited = arabic ? $"{Field("PriorKnowledge")}\n- {Field("PriorKnowledge")[2..]} {facts.FirstOrDefault()} [S1]" : $"{Field("PriorKnowledge")}\n{citedFacts}";
+                return Reply(string.Join("\n", TeacherStudioParser.PrepareAiKeys.Select((key, index) =>
+                    $"{index + 1}) {key}\n{(key == "PriorKnowledge" ? cited : Field(key))}")));
+            }
+            var skip = question.Contains("MISSINGFIELD", StringComparison.Ordinal) || (question.Contains("MISSINGONCE", StringComparison.Ordinal) && !retried)
+                ? "ClosingLearner" : null;
+            var unsupported = question.Contains("UNSUPPORTED", StringComparison.Ordinal) ? " The speed of light is 300 m/s." : "";
+            var fields = TeacherStudioParser.PrepareAiKeys.Where(key => key != skip)
+                .Select(key => $"{key}: {Field(key)}{(key == "EngagementTeacher" ? unsupported : "")}");
+            var answer = string.Join("\n", fields) + "\n" + evidence;
+            return question.Contains("CUTOFF", StringComparison.Ordinal) ? Reply(answer) with { Truncated = true } : Reply(answer);
         }
         var sample = body.Length > 240 ? body[..240] : body;
         var reply = string.Join(" ", System.Text.RegularExpressions.Regex.Split(sample, @"(?<=[.!?؟])\s+")

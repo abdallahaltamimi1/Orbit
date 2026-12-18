@@ -75,19 +75,26 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         IReadOnlyList<TeacherStudioSection> sections = [];
         for (var attempt = 1; attempt <= MaxAttempts; attempt++)
         {
-            var asked = attempt == 1 ? instruction : instruction + RetryReminder;
+            var prepare = input.Workflow == "Prepare";
+            var asked = attempt == 1 ? instruction : instruction + (prepare ? PrepareRetryReminder(input.Language) : RetryReminder);
             // Phase 2C localization: a preparation answer written in the wrong language is refused inside AskAsync, before it is charged.
-            Func<string, bool>? wrongLanguage = input.Workflow == "Prepare"
+            Func<string, bool>? wrongLanguage = prepare
                 ? text => PreparationContentLanguage.PrepareAnswerIsWrongLanguage(text, input.Language) : null;
-            (status, answer) = await AskAsync(who, identity.Value, input.Language, input.Topic.Trim(), asked, hint, maxTokens, input.Workflow == "Prepare" ? PrepareMinGrounding : null, ct, wrongLanguage);
+            // Step 2: a readable preparation must also meet the deterministic educational rules (PreparationQuality). Like the language rule,
+            // this is checked inside AskAsync BEFORE the credit confirmation, so a refused answer is never charged.
+            Func<string, string?>? quality = prepare ? text => PrepareQualityProblem(text, input.Language) : null;
+            (status, answer) = await AskAsync(who, identity.Value, input.Language, input.Topic.Trim(), asked, hint, maxTokens,
+                prepare ? PrepareMinGrounding : null, ct, wrongLanguage, quality, ownsStructure: prepare);
             // A wrong-language answer is NOT retried: the retry reminder is about unreadable structure, and the teacher gets the clear
-            // WrongLanguage message (not charged, not saved) instead. Only low grounding is retried, as before.
-            if (answer is null && status == GroundingLow && attempt < MaxAttempts) continue;
+            // WrongLanguage message (not charged, not saved) instead. Low grounding and a failed educational check are retried once.
+            if (answer is null && status is GroundingLow or QualityRejected && attempt < MaxAttempts) continue;
             if (status == GroundingLow) status = "NoRelevantSources";
+            if (status == QualityRejected) status = "InvalidModelOutput";
             // Never claim curriculum alignment without support: a custom title the approved textbooks do not cover produces no lesson.
             if (custom && answer is null && status is "NoRelevantSources" or "NoSources") status = "CustomNoSources";
             if (answer is null) return new(status);   // quota, sources and provider problems are not retried
-            sections = TeacherStudioParser.Parse(answer.Text, input.Workflow);
+            // A preparation cut off at the output limit may still parse (its last field simply ends early), so it is never accepted.
+            sections = prepare && Truncated(answer) ? [] : TeacherStudioParser.Parse(answer.Text, input.Workflow, input.Language);
             // The model never writes the four stage durations (see TeacherStudioParser.PrepareDurationKeys): once its 12 sections parse,
             // the official 5/20/15/5 split (scaled to the lesson's total minutes) is appended as the teacher-editable starting point.
             if (input.Workflow == "Prepare" && sections.Count == TeacherStudioParser.PrepareAiKeys.Length)
@@ -99,9 +106,15 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         if (answer is null) return new("InvalidModelOutput");
         // The model always writes every section; the ones the teacher did not tick are left out of the saved lesson.
         if (input.Workflow == "Create") sections = TeacherLessonOptions.KeepChosenSections(sections, input.Components);
-        var stamps = answer.Citations.Where(x => x.Cited).Select(x =>
-            new TeacherStudioSource(x.SourceId, x.Version, x.SourceTitle, x.PageStart, x.PageEnd)).Distinct().Take(20).ToList();
+        // Stable citation identifiers (step 2): the engine's per-request numbers become the draft's own S1, S2, ... in first-cited order, a
+        // marker the engine did not verify is removed, and each stored source carries its marker (see LessonCitations).
+        var (merged, markerMap) = LessonCitations.Merge([], answer.Citations, answer.Text);
+        // The verified evidence of a preparation is stored with the source it cites: provenance only, never exported.
+        var stamps = LessonCitations.AttachEvidence(merged, markerMap, answer.Evidence);
         if (stamps.Count == 0) return new("NoSources");
+        // Never cut the list silently: a lesson citing more passages than a draft can list is refused rather than saved with dangling markers.
+        if (stamps.Count > LessonCitations.MaxSources) return new("Limit");
+        sections = sections.Select(x => x with { Body = LessonCitations.Renumber(x.Body, markerMap) }).ToList();
         var draft = new TeacherAiDraft
         {
             Id = Guid.NewGuid(), TeacherUserId = owner,
@@ -242,26 +255,50 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         if (page is null) return new("NotFound");
         if (!page.SourcesReadable) return new("SourcesChanged");
         if (Convert.ToHexString(page.Draft.Version) != version) return new("Busy");
-        // A stage duration is a teacher-set number, not AI content: there is nothing for the model to "regenerate".
-        if (TeacherStudioParser.PrepareDurationKeys.Contains(key) || (page.Draft.Workflow == "Prepare" && key == "Reflection")) return new("Invalid");
+        // A stage duration is a teacher-set number and the self-reflection is the teacher's own record after teaching: neither is AI content,
+        // so there is nothing for the model to "regenerate" (and a model-written reflection would be fictional).
+        if (TeacherStudioParser.PrepareDurationKeys.Contains(key) || (page.Draft.Workflow == "Prepare" && TeacherStudioParser.PrepareTeacherKeys.Contains(key)))
+            return new("Invalid");
         var section = page.Sections.SingleOrDefault(x => x.Key == key);
         if (section is null) return new("Invalid");
-        var input = $"SECTION_ONLY for {page.Draft.Topic}: rewrite the {section.Heading} section only. " +
-            $"Teaching strategy: {StrategyWording(page.Draft.Strategy)}. Duration: {page.Draft.DurationMinutes} minutes. " +
-            "Keep it grounded in the selected curriculum sources.";
+        var prepare = page.Draft.Workflow == "Prepare";
+        // Create Lesson: the section request is unchanged. Prepare Lesson (step 2): the field keeps the keyed contract - no markers in the
+        // field, the facts it relies on in a separate evidence list - and an Arabic preparation is asked for entirely in Arabic.
+        var input = !prepare
+            ? $"SECTION_ONLY for {page.Draft.Topic}: rewrite the {section.Heading} section only. " +
+              $"Teaching strategy: {StrategyWording(page.Draft.Strategy)}. Duration: {page.Draft.DurationMinutes} minutes. " +
+              "Keep it grounded in the selected curriculum sources."
+            : page.Draft.Language == "ar"
+                ? $"SECTION_ONLY لدرس {page.Draft.Topic}: أعد كتابة الحقل {section.Heading} فقط. استراتيجية التدريس: {StrategyWording(page.Draft.Strategy)}. " +
+                  $"مدة الحصة {page.Draft.DurationMinutes} دقيقة. اعتمد على مصادر المنهاج المحددة فقط. اكتبه بالعربية الفصحى فقط، نقطتان قصيرتان على الأكثر، " +
+                  "دون تسمية ودون علامات [S#]، والرموز العلمية والوحدات كما وردت في المصادر. ثم اكتب سطر «Evidence:» وسطرًا أو سطرين «- [S#] حقيقة» منقولة حرفيًا من ذلك المصدر."
+                : $"SECTION_ONLY for {page.Draft.Topic}: rewrite the {section.Heading} field only. " +
+                  $"Teaching strategy: {StrategyWording(page.Draft.Strategy)}. Duration: {page.Draft.DurationMinutes} minutes. " +
+                  "Keep it grounded in the selected curriculum sources. Write it in English, at most 2 short '- ' points, without a label and without [S#] markers; " +
+                  "keep scientific symbols and units as the sources write them. Then write a line 'Evidence:' and 1 or 2 lines '- [S#] fact' copied from that source.";
         var identity = (page.Draft.GradeCode, page.Draft.SubjectCode, page.Draft.CurriculumEditionId);
         var sectionNode = await db.Set<AiCurriculumNode>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == page.Draft.CurriculumNodeId, ct);
-        // Phase 2C localization: a regenerated preparation section must be in the draft's SAVED language; otherwise it is refused uncharged.
-        Func<string, bool>? wrongLanguage = page.Draft.Workflow == "Prepare"
-            ? text => PreparationContentLanguage.CheckField(key, text.Trim(), page.Draft.Language).Verdict == FieldLanguageVerdict.Mismatch : null;
-        var (status, answer) = await AskAsync(who, identity, page.Draft.Language, page.Draft.Topic, input, await PageHintAsync(sectionNode, ct), SectionTokens, page.Draft.Workflow == "Prepare" ? PrepareMinGrounding : null, ct, wrongLanguage);
+        // Phase 2C localization: a regenerated preparation field must be in the draft's SAVED language; otherwise it is refused uncharged.
+        // Only the field is judged, not its evidence list (facts are copied in their source's own language).
+        Func<string, bool>? wrongLanguage = prepare
+            ? text => PreparationContentLanguage.CheckField(key, LessonCitations.WithoutEvidence(text).Trim(), page.Draft.Language).Verdict == FieldLanguageVerdict.Mismatch : null;
+        var (status, answer) = await AskAsync(who, identity, page.Draft.Language, page.Draft.Topic, input, await PageHintAsync(sectionNode, ct), SectionTokens,
+            prepare ? PrepareMinGrounding : null, ct, wrongLanguage, ownsStructure: prepare);
         if (status == GroundingLow) status = "NoRelevantSources";
         if (answer is null) return new(status);
-        var body = answer.Text.Trim();
-        if (body.Length is < 10 or > 4000) return new("InvalidModelOutput");
+        if (prepare && Truncated(answer)) return new("InvalidModelOutput");
+        // The regenerated text cites the engine's own numbers for THIS request; they are translated into the draft's existing list (same
+        // passage -> same number, new passage -> next number), so every marker in the draft keeps pointing at the right source.
+        var (merged, markerMap) = LessonCitations.Merge(page.Sources, answer.Citations, answer.Text);
+        if (merged.Count > LessonCitations.MaxSources) return new("Limit");
+        var stamps = LessonCitations.AttachEvidence(merged, markerMap, answer.Evidence);
+        // A preparation field ends where its evidence list begins; the evidence is stored with the sources, not in the field.
+        var body = LessonCitations.Renumber(prepare ? LessonCitations.WithoutEvidence(answer.Text) : answer.Text, markerMap).Trim();
+        // A model sometimes repeats the field's label ("Outcomes: ..."); the label is not part of the field's text.
+        if (prepare && body.StartsWith(key + ":", StringComparison.OrdinalIgnoreCase)) body = body[(key.Length + 1)..].Trim();
+        var maxLength = prepare ? TeacherStudioParser.MaxPrepareFieldLength : TeacherStudioParser.MaxNumberedSectionLength;
+        if (body.Length < 10 || body.Length > maxLength) return new("InvalidModelOutput");
         var sections = page.Sections.Select(x => x.Key == key ? x with { Body = body } : x).ToList();
-        var stamps = page.Sources.Concat(answer.Citations.Where(x => x.Cited).Select(x =>
-            new TeacherStudioSource(x.SourceId, x.Version, x.SourceTitle, x.PageStart, x.PageEnd))).Distinct().Take(20).ToList();
         if (!await SourcesReadableAsync(who, page.Draft, stamps, ct)) return new("SourcesChanged");
         page.Draft.SectionsJson = JsonSerializer.Serialize(sections, Json);
         page.Draft.SourcesJson = JsonSerializer.Serialize(stamps, Json);
@@ -373,6 +410,22 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         return (Of("Present"), Of("Absent"), Of("Late"));
     }
 
+    /// <summary>
+    /// The name printed in the official template's teacher line (step 2): the AUTHENTICATED teacher's own registered full name (their
+    /// TeacherRecord), falling back to the account's display name. Read only, and only for the signed-in teacher's own draft: when the
+    /// draft is not theirs, or no name is known, the result is null and the line stays blank - a name is never guessed or taken from
+    /// another account.
+    /// </summary>
+    public async Task<string?> ResolveTeacherNameAsync(AiPrincipal who, TeacherAiDraft draft, CancellationToken ct)
+    {
+        if (who.Role != AiRole.Teacher || !Guid.TryParse(who.UserId, out var teacher) || draft.TeacherUserId != teacher) return null;
+        var name = await db.Set<TeacherRecord>().AsNoTracking().Where(x => x.UserId == teacher)
+            .Select(x => x.FullName).FirstOrDefaultAsync(ct);
+        if (string.IsNullOrWhiteSpace(name))
+            name = await db.Users.AsNoTracking().Where(x => x.Id == teacher).Select(x => x.DisplayName).FirstOrDefaultAsync(ct);
+        return TeacherNameLine.Clean(name);
+    }
+
     /// <summary>A unit title typed by the teacher: one line, control characters removed, null when empty.</summary>
     private static string? CleanUnitTitle(string? title)
     {
@@ -384,6 +437,8 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
     private const string GroundingLow = "GroundingLow";
     /// <summary>Status for an answer refused because it is not in the preparation's language (never charged, never saved).</summary>
     private const string WrongLanguage = "WrongLanguage";
+    /// <summary>Internal status for a readable preparation that failed PreparationQuality (retried once, never charged, never saved).</summary>
+    private const string QualityRejected = "QualityRejected";
     private const double CustomTitleCoverage = 0.5;
     // The engine's default is 0.35. A preparation is mostly teaching logistics (timing, activities, reflection), which a book does not contain
     // word for word; measured with the real model, correct preparations scored about 0.23-0.31. Text that shares almost no wording with its sources is still discarded.
@@ -391,6 +446,27 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
     private const int CreateTokens = 2000, PrepareTokens = 2600, SectionTokens = 900, MaxAttempts = 2;
     private const string RetryReminder = " IMPORTANT: your previous answer could not be read. Answer again with exactly the numbered section headings requested, " +
         "as plain text, and keep every section shorter.";
+
+    /// <summary>The retry reminder of the keyed preparation contract, in the preparation's language (the whole Arabic request is Arabic).</summary>
+    private static string PrepareRetryReminder(string language) => language == "ar"
+        ? " مهم: تعذّر استخدام إجابتك السابقة. أعد الإجابة بالحقول العشرة المسماة فقط، كل تسمية مرة واحدة في بداية سطرها، وكل النص بالعربية الفصحى، " +
+          "مع نتاجين أو ثلاثة، و«دعم:» و«توسع:» في ExplanationTeacher، وحقائق Evidence منقولة حرفيًا من مصادرها."
+        : " IMPORTANT: your previous answer could not be used. Answer again with exactly the 10 labelled fields, each label once at the start of its own line, " +
+          "all field text in English, 2-3 outcomes, 'Support:' and 'Extension:' in ExplanationTeacher, and Evidence facts copied from their sources.";
+
+    /// <summary>The engine flags an answer that hit the output limit; such a preparation may end mid-field and is never saved.</summary>
+    private static bool Truncated(AiAnswer answer) =>
+        answer.Warnings.Any(warning => warning.Contains("length limit", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// The educational problem of a READABLE preparation answer, or null. An answer that cannot be read yet is left to the parser (it is
+    /// reported as unreadable exactly as before); only a complete set of ten fields is judged here.
+    /// </summary>
+    private static string? PrepareQualityProblem(string text, string language)
+    {
+        var sections = TeacherStudioParser.Parse(text, "Prepare", language);
+        return sections.Count == TeacherStudioParser.PrepareAiKeys.Length ? PreparationQuality.Problem(sections, language) : null;
+    }
 
     /// <summary>
     /// Which pages of which textbook to prefer for a lesson. An official lesson carries the printed pages its extraction read from the
@@ -412,12 +488,14 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
     private async Task<(string Status, AiAnswer? Answer)> AskAsync(AiPrincipal who,
         (string GradeCode, string SubjectCode, Guid EditionId) identity, string language,
         string topic, string instruction, PageHint hint, int maxTokens, double? minGrounding, CancellationToken ct,
-        Func<string, bool>? wrongLanguage = null)
+        Func<string, bool>? wrongLanguage = null, Func<string, string?>? quality = null, bool ownsStructure = false)
     {
         if (!await quota.TryConsumeAsync(who, EducationalTask.TeacherLessonPlan, ct)) return ("QuotaClosed", null);
         var answer = await engine.AskAsync(new AiRequest(who, EducationalTask.TeacherLessonPlan, instruction,
             Subject: identity.SubjectCode, GradeLevel: identity.GradeCode, ResponseLanguage: language,
-            CurriculumEditionId: identity.EditionId.ToString(), RetrievalQuery: topic, Pages: hint, MaxOutputTokens: maxTokens, MinGroundingScore: minGrounding), ct);
+            CurriculumEditionId: identity.EditionId.ToString(), RetrievalQuery: topic, Pages: hint, MaxOutputTokens: maxTokens, MinGroundingScore: minGrounding,
+            // A preparation's request names its exact keyed structure (step 2); Create Lesson keeps the engine's existing prompt.
+            RequestOwnsStructure: ownsStructure), ct);
         try
         {
             await usage.RecordAsync(new AiUsageEntry(who.UserId, who.SchoolId, who.Role,
@@ -438,6 +516,12 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         {
             log.LogWarning("Teacher lesson answer refused: not written in the requested language {Language}.", language);
             return (WrongLanguage, null);
+        }
+        // Step 2: the deterministic educational checks of a preparation, also before the credit confirmation (a refused answer is never charged).
+        if (quality?.Invoke(answer.Text) is { } problem)
+        {
+            log.LogWarning("Teacher preparation refused by the educational checks: {Problem}.", problem);
+            return (QualityRejected, null);
         }
         // Charged only now - after a real, independently-verified, cited result - never on the earlier pre-flight check.
         await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.TeacherLessonPlan, ct);

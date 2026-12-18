@@ -133,7 +133,7 @@ internal static class TeacherStudioChecks
             "revoked content cannot be regenerated");
     }
 
-    private static async Task<(Guid Lesson, Guid OtherLesson, string Source)> SeedAsync(TestWorld world)
+    internal static async Task<(Guid Lesson, Guid OtherLesson, string Source)> SeedAsync(TestWorld world)
     {
         async Task<Guid> Node(Guid? parent, string kind, string code) => Guid.Parse((await Run(world.Services,
             s => s.GetRequiredService<AiCurriculumService>().AddAsync(world.PlatformAdmin,
@@ -159,14 +159,14 @@ internal static class TeacherStudioChecks
         return (lesson, otherLesson, created.Value!);
     }
 
-    private static async Task<TResult> Studio<TResult>(IServiceProvider root, Func<TeacherStudioService, Task<TResult>> work) =>
+    internal static async Task<TResult> Studio<TResult>(IServiceProvider root, Func<TeacherStudioService, Task<TResult>> work) =>
         await Run(root, s => work(s.GetRequiredService<TeacherStudioService>()));
-    private static async Task<TResult> Run<TResult>(IServiceProvider root, Func<IServiceProvider, Task<TResult>> work)
+    internal static async Task<TResult> Run<TResult>(IServiceProvider root, Func<IServiceProvider, Task<TResult>> work)
     {
         await using var scope = root.CreateAsyncScope();
         return await work(scope.ServiceProvider);
     }
-    private static void Replace<T>(IServiceCollection services, T instance) where T : class
+    internal static void Replace<T>(IServiceCollection services, T instance) where T : class
     {
         foreach (var prior in services.Where(x => x.ServiceType == typeof(T)).ToList()) services.Remove(prior);
         services.AddSingleton(instance);

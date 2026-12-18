@@ -41,7 +41,9 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
     /// alone until a class-section picker is built (see docs/DEVELOPMENT-STATUS.md for the planned, owner-reviewed migration).
     /// </summary>
     public static readonly IReadOnlyList<string> InfoFields =
-        ["Topic", "Subject", "Grade", "GradeSection", "UnitTitle", "DurationMinutes", "PeriodCount", "PeriodOrder", "DeliveryDate", "AttendanceSummary"];
+        ["Topic", "Subject", "Grade", "GradeSection", "UnitTitle", "DurationMinutes", "PeriodCount", "PeriodOrder", "DeliveryDate", "AttendanceSummary",
+         // Optional (step 2): filled by a control tagged "orbit.TeacherName" if a template has one; otherwise see TeacherNameLine.
+         "TeacherName"];
 
     private const string TagPrefix = "orbit.";
 
@@ -124,6 +126,11 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
                 if (tag is null || !mapping.TryGetValue(tag, out var field) || !values.TryGetValue(field, out var text)) continue;
                 Replace(control, isolateMixedText && rightToLeft ? IsolateLeftToRightSpans(text) : text, rightToLeft);
             }
+            // The approved templates print the teacher label as plain text (no control): the authenticated teacher's name is written after
+            // it in this exported copy only. A template with its own TeacherName control was already filled above.
+            if (!Controls(document).Any(c => ControlTag(c) is { } tag && mapping.GetValueOrDefault(tag) == "TeacherName"))
+                if (values.TryGetValue("TeacherName", out var teacherName) && document.MainDocumentPart?.Document?.Body is { } body)
+                    TeacherNameLine.Apply(body, teacherName, rightToLeft);
             document.MainDocumentPart?.Document?.Save();
             foreach (var part in document.MainDocumentPart?.HeaderParts ?? []) part.Header?.Save();
             foreach (var part in document.MainDocumentPart?.FooterParts ?? []) part.Footer?.Save();
@@ -180,7 +187,8 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
     /// never invents a value to fill the gap; the template cell is simply left blank (see <see cref="InfoFields"/>).
     /// </summary>
     public static Dictionary<string, string> Values(TeacherStudioPage page, string subjectName, string gradeName, string? unitTitle,
-        string? sectionName = null, (byte Day, byte Period)? period = null, (int Present, int Absent, int Late)? attendance = null)
+        string? sectionName = null, (byte Day, byte Period)? period = null, (int Present, int Absent, int Late)? attendance = null,
+        string? teacherName = null)
     {
         var values = new Dictionary<string, string>
         {
@@ -193,9 +201,13 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
             // The real delivery date (set once, only when the teacher marks the lesson delivered - see TeacherAiDraft.DeliveredAt),
             // never the timetable's recurring weekly day: a schedule says "this class meets Mondays", not "it met on 2026-12-15".
             ["DeliveryDate"] = page.Draft.DeliveredAt is { } delivered ? delivered.ToString("yyyy-MM-dd") : "",
-            ["AttendanceSummary"] = attendance is { } a ? $"{a.Absent}/{a.Present + a.Absent + a.Late}" : ""
+            ["AttendanceSummary"] = attendance is { } a ? $"{a.Absent}/{a.Present + a.Absent + a.Late}" : "",
+            // The authenticated teacher's own name (TeacherStudioService.ResolveTeacherNameAsync), or blank - never guessed.
+            ["TeacherName"] = TeacherNameLine.Clean(teacherName) ?? ""
         };
-        foreach (var section in page.Sections) values[section.Key] = section.Body;
+        // The official form has no source list that could explain ORBIT's internal citation markers ("[S1]"), so the printed text has none
+        // (LessonCitations.ForExport). The saved draft keeps them as provenance. Wording, line breaks, formulas and units are unchanged.
+        foreach (var section in page.Sections) values[section.Key] = LessonCitations.ForExport(section.Body);
         return values;
     }
 

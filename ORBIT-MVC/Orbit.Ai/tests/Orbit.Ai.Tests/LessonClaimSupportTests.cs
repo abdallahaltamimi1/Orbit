@@ -257,6 +257,26 @@ public class LessonClaimSupportTests
         Assert.Equal("invented number", LessonClaimSupport.CheckSymbols("Force is measured in newtons in 10 steps. [S1]", "force", [source]));
     }
 
+    [Fact] public void The_section_ordinal_exemption_cannot_carry_a_scientific_number_past_the_checks()
+    {
+        // Step 2 review: the exemption removes only a 1-12 ordinal that starts the sentence and is followed by a word.
+        var source = Chunk("s1", "Force is measured in newtons. Mass is measured in kilograms.", "en");
+        // A quantity after an ordinal is still a quantity, and is refused when the source does not contain it.
+        Assert.Equal("unsupported quantity", LessonClaimSupport.CheckSymbols("11. Force equals 25 N for this cart. [S1]", "force", [source]));
+        // "10) kg ..." reads as a quantity, not a heading: the number is checked.
+        Assert.Equal("invented number", LessonClaimSupport.CheckSymbols("10) kg is the mass of the cart. [S1]", "force", [source]));
+        // Beyond twelve it is not a section ordinal of any ORBIT contract.
+        Assert.Equal("invented number", LessonClaimSupport.CheckSymbols("13) Students measure the force in newtons. [S1]", "force", [source]));
+        // A decimal at the start is a value, not an ordinal.
+        Assert.Equal("invented number", LessonClaimSupport.CheckSymbols("12.5 Force is measured in newtons. [S1]", "force", [source]));
+        // Two numbers: only the leading ordinal is exempt; an invented count later in the sentence is still refused.
+        Assert.Equal("invented number", LessonClaimSupport.CheckSymbols("9) ExplanationTeacher Force is measured in newtons by 35 students. [S1]", "force", [source]));
+        // An ordinal not at the start of the sentence is an ordinary number.
+        Assert.Equal("invented number", LessonClaimSupport.CheckSymbols("Force is measured in newtons: 11) times. [S1]", "force", [source]));
+        // A formula after an ordinal is still checked.
+        Assert.Equal("unsupported formula", LessonClaimSupport.CheckSymbols("3) Explanation F = m v [S1]", "force", [source]));
+    }
+
     [Fact] public async Task A_quoted_formula_copied_from_the_textbook_is_supported()
     {
         // The textbook's extracted text: "F = ma∑" (the ∑ of ∑F lands after the formula in the PDF text).

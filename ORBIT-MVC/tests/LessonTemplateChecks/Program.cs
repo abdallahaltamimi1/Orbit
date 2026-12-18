@@ -78,13 +78,16 @@ try
     var body = document.MainDocumentPart!.Document!.Body!;
     var plain = body.InnerText;
     Check(plain.Contains("نص Outcomes") && plain.Contains("سطر أول") && plain.Contains("القوة والتسارع"), "section text and lesson facts are placed into the controls");
-    Check(body.Descendants<Paragraph>().Count(p => p.InnerText == "سطر أول") == 1 && body.Descendants<Paragraph>().Count(p => p.InnerText == "سطر ثانٍ") == 1, "a multi-line value becomes one paragraph per line");
+    // Phase 2C (approved 2026-12-16) keeps the template's own paragraph and run, so a multi-line value is ONE paragraph with line breaks.
+    // Updated in AI core step 2: this check still expected the older one-paragraph-per-line output and stopped the run.
+    var multiLine = body.Descendants<Paragraph>().First(p => p.InnerText == "سطر أولسطر ثانٍ");
+    Check(multiLine.Descendants<Break>().Count() == 1 && string.Join("|", multiLine.Descendants<Text>().Select(x => x.Text)) == "سطر أول|سطر ثانٍ",
+        "a multi-line value keeps its lines (one line break between them) in the template's own paragraph");
     // BuildFixture pairs fields two per row and pads the last row with one empty, untagged cell when the field count is odd.
     var expectedCells = LessonPreparationTemplate.SectionFields.Count + LessonPreparationTemplate.SectionFields.Count % 2;
     Check(body.Descendants<Table>().Count() == 1 && body.Descendants<TableCell>().Count() == expectedCells, "the template's table and its cells are kept");
     Check(document.MainDocumentPart.HeaderParts.First().Header!.InnerText.Contains("الصف التاسع"), "a control in the page header is filled too");
     Check(body.Descendants<SectionProperties>().First().GetFirstChild<PageSize>()?.Orient?.Value == PageOrientationValues.Landscape, "page orientation is kept");
-    var multiLine = body.Descendants<Paragraph>().First(p => p.InnerText == "سطر أول");
     Check(multiLine.ParagraphProperties?.GetFirstChild<BiDi>() is not null && multiLine.Descendants<RunProperties>().First().GetFirstChild<RightToLeftText>() is not null, "Arabic text is right-to-left");
     Check(multiLine.Descendants<RunProperties>().First().GetFirstChild<RunFonts>()?.Ascii?.Value == "Arial" && multiLine.Descendants<RunProperties>().First().RunStyle is null, "the template's font is kept and the grey placeholder style is dropped");
     Check(!body.Descendants<ShowingPlaceholder>().Any(), "filled controls no longer show as placeholders");

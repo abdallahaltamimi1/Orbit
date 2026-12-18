@@ -168,7 +168,7 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         if (page is null) return NotFound();
         if (!page.SourcesReadable) return Conflict();
         if (format == "pdf") return View("Print", page);
-        if (format == "template") return await ExportTemplateAsync(page, allowMultipage, ct);
+        if (format == "template") return await ExportTemplateAsync(who, page, allowMultipage, ct);
         if (format == "pptx") return await ExportPowerPointAsync(page, ct);
         if (format != "docx") return NotFound();
         return File(exports.Word(page), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-{id:N}.docx");
@@ -188,7 +188,7 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     }
 
     /// <summary>The saved preparation placed into the official Word template as a NEW file. Only Prepare drafts, and only while the template is ready.</summary>
-    private async Task<IActionResult> ExportTemplateAsync(TeacherStudioPage page, bool allowMultipage, CancellationToken ct)
+    private async Task<IActionResult> ExportTemplateAsync(AiPrincipal who, TeacherStudioPage page, bool allowMultipage, CancellationToken ct)
     {
         if (page.Draft.Workflow != "Prepare") return NotFound();
         var (subject, grade) = await WhereAsync(page, ct);
@@ -196,7 +196,9 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         var (sectionName, period, attendance) = await DeliveryContextAsync(page.Draft, ct);
         // The template is chosen by the draft's SAVED language (never the current interface language), with no fallback to the other language
         // or to the old bilingual template; see LocalizedPreparationTemplates. One shared engine and one values dictionary serve both languages.
-        var values = LessonPreparationTemplate.Values(page, subject, grade, unitTitle, sectionName, period, attendance);
+        // The signed-in teacher's own registered name for the template's teacher line (blank when unknown; never another account's name).
+        var teacherName = await studio.ResolveTeacherNameAsync(who, page.Draft, ct);
+        var values = LessonPreparationTemplate.Values(page, subject, grade, unitTitle, sectionName, period, attendance, teacherName);
         if (configuration.GetValue<bool>("Orbit:TeacherStudio:PreparationTemplate:LocalizedExportEnabled"))
         {
             if (!PreparationLanguage.IsSupported(page.Draft.Language)) return BadRequest(text["Lesson.Export.Invalid"].Value);

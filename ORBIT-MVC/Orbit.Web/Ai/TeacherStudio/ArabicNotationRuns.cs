@@ -112,6 +112,7 @@ public static partial class ArabicNotationRuns
         if (!pieces.OfType<string>().Any(piece => Islands(piece).Count > 0)) return 0;
         var marked = 0;
         OpenXmlElement anchor = run;
+        var parts = new List<(Run Part, string? Piece)>();
         foreach (var piece in pieces)
         {
             var part = new Run(CloneProperties(run));
@@ -119,9 +120,13 @@ public static partial class ArabicNotationRuns
             else part.Append(new Text(piece) { Space = SpaceProcessingModeValues.Preserve });
             anchor.InsertAfterSelf(part);
             anchor = part;
-            if (piece is not null) marked += Split(part, piece);
+            parts.Add((part, piece));
         }
         run.Remove();
+        // Each line is split only after every line run is in place: Split replaces its run, so it must never be the anchor of the next line
+        // (AI core step 2 fix: an equation on any line but the last threw "The parent of this element is null" during an Arabic export).
+        foreach (var (part, piece) in parts)
+            if (piece is not null) marked += Split(part, piece);
         return marked;
     }
 

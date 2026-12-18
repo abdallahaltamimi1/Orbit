@@ -32,7 +32,9 @@ public static partial class LessonClaimSupport
     // A number written with a decimal part, or of two or more digits (after Arabic-Indic digits were converted).
     [GeneratedRegex(@"(?<![\p{L}\p{N}.,])\d+[.,٫]\d+|(?<![\p{L}\p{N}.,])\d{2,}(?![.,٫]?\d)")] private static partial Regex SignificantNumber();
     // A lesson timing right after a number ("5 minutes", "20 دقيقة"): logistics, not a curriculum number.
-    [GeneratedRegex(@"^\s*[\d٠-٩]{1,2}\s*[).:]\s+(?=[\p{L}*])")] private static partial Regex SectionOrdinal();
+    // A section ordinal: 1-12 (ASCII or Arabic-Indic) at the very start of the sentence, then ")", "." or ":", a space and a WORD. Not followed
+    // by a unit symbol ("10) kg") or another number, so a quantity written after a list number is still a quantity.
+    [GeneratedRegex(@"^\s*(?:1[0-2]|[1-9]|١[٠-٢]|[١-٩])\s*[).:]\s+(?=[\p{L}*])(?![A-Za-z]{1,3}(?![A-Za-z]))")] private static partial Regex SectionOrdinal();
     [GeneratedRegex(@"^\s*(?:min|minutes?|دقيقة|دقائق|دقيقتان|دقيقتين|د\b)", RegexOptions.IgnoreCase)] private static partial Regex TimingAfter();
 
     // Definitions, rules and relationships - the statements that need a source even without a marker. Deliberately NARROW: ordinary

@@ -32,11 +32,14 @@ public sealed class TeacherStudioExport
             foreach (var section in page.Sections)
             {
                 body.Append(WordParagraph(section.Heading, true, page.Draft.Language));
-                foreach (var line in section.Body.Split('\n')) body.Append(WordParagraph(line, false, page.Draft.Language));
+                // Step 2: a printed marker always matches an entry of the numbered Sources list below; unmatched (and legacy) markers are
+                // removed, never re-pointed (LessonCitations.ForCitedExport).
+                foreach (var line in LessonCitations.ForCitedExport(section.Body, page.Sources).Split('\n')) body.Append(WordParagraph(line, false, page.Draft.Language));
             }
             body.Append(WordParagraph(page.Draft.Language == "ar" ? "المصادر" : "Sources", true, page.Draft.Language));
+            var withMarkers = LessonCitations.HasStableMarkers(page.Sources);
             foreach (var source in page.Sources)
-                body.Append(WordParagraph($"{source.Title} · v{source.Version} · pp. {source.PageStart}–{source.PageEnd}", false, page.Draft.Language));
+                body.Append(WordParagraph(LessonCitations.SourceLine(source, withMarkers), false, page.Draft.Language));
             main.Document = new W.Document(body);
             main.Document.Save();
         }
