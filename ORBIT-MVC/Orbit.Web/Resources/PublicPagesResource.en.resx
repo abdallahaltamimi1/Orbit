@@ -46,11 +46,9 @@
   <data name="Pricing.SchoolFree" xml:space="preserve"><value>Free School</value></data>
   <data name="Pricing.SchoolPro" xml:space="preserve"><value>School Pro</value></data>
   <data name="Pricing.PriceSoon" xml:space="preserve"><value>Pricing coming soon</value></data>
-  <data name="Pricing.TeachersLimit" xml:space="preserve"><value>{0} teachers</value></data>
-  <data name="Pricing.StudentsLimit" xml:space="preserve"><value>{0} students</value></data>
-  <data name="Pricing.ClassesLimit" xml:space="preserve"><value>{0} classes</value></data>
-  <data name="Pricing.StudentsPerClass" xml:space="preserve"><value>{0} students per class</value></data>
-  <data name="Pricing.LearningLimits" xml:space="preserve"><value>{0} lessons · {1} labs · {2} assignments</value></data>
+  <data name="Pricing.LearningLimits" xml:space="preserve"><value>{0} labs · {1} assignments</value></data>
+  <data name="Pricing.PrivateChannelsOne" xml:space="preserve"><value>1 private channel</value></data>
+  <data name="Pricing.PrivateChannels" xml:space="preserve"><value>{0} private channels</value></data>
   <data name="Pricing.JobsLimit" xml:space="preserve"><value>{0} job opportunities per month</value></data>
   <data name="Pricing.Publishing" xml:space="preserve"><value>Publishing</value></data>
   <data name="Pricing.Planning" xml:space="preserve"><value>Planning</value></data>
@@ -86,6 +84,7 @@
   <data name="Pricing.PriceOnce" xml:space="preserve"><value>${0} (one-time)</value></data>
   <data name="Pricing.CreditsUsage" xml:space="preserve"><value>Cost per use, in credits:</value></data>
   <data name="Pricing.CreditsCost" xml:space="preserve"><value>{0} credits</value></data>
+  <data name="Pricing.NoQuantityLimitsNote" xml:space="preserve"><value>No plan limits how many teachers, students, school classes or lessons you have. The allowances shown on each plan (private channels, labs, assignments, job postings, storage and AI credits) are the only limits.</value></data>
   <data name="Pricing.FreeRetainedNote" xml:space="preserve"><value>Upgrading never removes any free benefit. Usage beyond School Premium's coverage threshold stays within free benefits and is never blocked.</value></data>
   <data name="AiService.Chat" xml:space="preserve"><value>AI chat question</value></data>
   <data name="AiService.Explain" xml:space="preserve"><value>Lesson explanation</value></data>

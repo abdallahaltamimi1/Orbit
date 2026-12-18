@@ -114,9 +114,8 @@
   <data name="Teacher.Dashboard.Interviews" xml:space="preserve"><value>مقابلات التوظيف</value></data>
   <data name="Teacher.Dashboard.PlanTitle" xml:space="preserve"><value>اشتراكك واستخدامك</value></data>
   <data name="Teacher.Dashboard.ViewPlans" xml:space="preserve"><value>عرض الخطط</value></data>
-  <data name="Teacher.Dashboard.UsageLessons" xml:space="preserve"><value>دروس هذا الشهر</value></data>
   <data name="Teacher.Dashboard.UsageLabs" xml:space="preserve"><value>مختبرات هذا الشهر</value></data>
-  <data name="Teacher.Dashboard.UsageClasses" xml:space="preserve"><value>القنوات</value></data>
+  <data name="Teacher.Dashboard.UsageClasses" xml:space="preserve"><value>القنوات الخاصة</value></data>
   <data name="Nav.TeacherStudio" xml:space="preserve"><value>استوديو القنوات</value></data>
   <data name="Nav.TeacherAiStudio" xml:space="preserve"><value>استوديو الدروس بالذكاء الاصطناعي</value></data>
   <data name="Nav.CreateLesson" xml:space="preserve"><value>مخطط الدروس</value></data>

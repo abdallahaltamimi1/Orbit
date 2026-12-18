@@ -23,7 +23,9 @@
     string DisplayPlanName(string planId, string fallback) => Orbit.Web.Commercial.PlanNames.Display(PublicT, planId, fallback);
     var plan = Model.Entitlement.Plan;
     var limits = new List<(string Label, object Value)>();
-    limits.Add((L["School.Plan.LimitLessons"].Value, plan.Limits.Lessons));
+    // Only real, enforced allowances are shown. There is no limit on lessons, teachers or students (owner decision
+    // 2026-12-18); a teacher's private-channel allowance (Free 1, Pro 10) is.
+    if (plan.OwnerKind == "Teacher") limits.Add((L["School.Plan.LimitPrivateChannels"].Value, plan.Limits.Classes));
     limits.Add((L["School.Plan.LimitLabs"].Value, plan.Limits.Labs));
     limits.Add((L["School.Plan.LimitAssignments"].Value, plan.Limits.Assignments));
     if (plan.Limits.Jobs is int jobs) limits.Add((L["School.Plan.LimitJobs"].Value, jobs));
@@ -69,6 +71,7 @@
             <div class="o-card tight o-limit"><span class="o-kpi-v o-num">@item.Value</span><span class="o-kpi-l">@item.Label</span></div>
         }
     </div>
+    <p class="o-sub o-canvas-text">@L["School.Plan.NoQuantityLimits"]</p>
 </section>
 
 <section class="o-card" aria-labelledby="pl-f">

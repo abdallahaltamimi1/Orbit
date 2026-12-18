@@ -699,14 +699,13 @@ async function main() {
     assert.equal((await postForm(admin, downgrade, { reason: 'Final verification downgrade',
       version: subscriptionVersion, confirmed: 'true' })).status(), 302, 'manual downgrade');
     assert.equal((await teacher.get(`/lesson-planner/${planId}`)).status(), 200, 'historical plan retained');
-    for (let index = 2; index <= 3; index++)
+    // Owner decision 2026-12-18: lesson publication has NO commercial monthly cap on any plan. The former Free cap was 3,
+    // so lessons 4 and 5 (published as a downgraded Free teacher) must now succeed and be recorded.
+    for (let index = 2; index <= 5; index++)
       assert.equal((await postForm(teacher, `/channel-workspace/${channelId}/posts`,
-        { kind: 'Lesson', title: `Free lesson ${index}`, body: 'Within approved Free limit' },
-        `/channel-workspace/${channelId}`)).status(), 302, 'Free lesson within quota');
-    assert.equal((await postForm(teacher, `/channel-workspace/${channelId}/posts`,
-      { kind: 'Lesson', title: 'Beyond Free limit', body: 'Should not publish' },
-      `/channel-workspace/${channelId}`)).status(), 403, 'new lesson blocked at Free limit');
-    assert.equal(sql(`SELECT COUNT(*) FROM dbo.SubscriptionUsageEvents WHERE ResourceKind='Lesson' AND ActorUserId='${teacherId}';`), '3');
+        { kind: 'Lesson', title: `Free lesson ${index}`, body: 'No commercial lesson cap' },
+        `/channel-workspace/${channelId}`)).status(), 302, 'Free lesson published (beyond the former cap of 3 from lesson 4)');
+    assert.equal(sql(`SELECT COUNT(*) FROM dbo.SubscriptionUsageEvents WHERE ResourceKind='Lesson' AND ActorUserId='${teacherId}';`), '5');
     const expiry = '2026-12-20T00:00:00.0000000+00:00';
     const beforeExpiry = '2026-12-19T23:59:59.9999999+00:00';
     const afterExpiry = '2026-12-20T00:00:00.0000001+00:00';
@@ -717,12 +716,12 @@ async function main() {
       `/channel-workspace/${channelId}`, { 'X-Orbit-Verification-UtcNow': instant });
     assert.equal((await boundaryLesson('before', beforeExpiry)).status(), 302,
       'Pro publication succeeds one tick before expiration');
-    assert.equal((await boundaryLesson('exact', expiry)).status(), 403,
-      'Free quota enforced at exact expiration');
-    assert.equal((await boundaryLesson('after', afterExpiry)).status(), 403,
-      'Free quota enforced one tick after expiration');
+    assert.equal((await boundaryLesson('exact', expiry)).status(), 302,
+      'lesson publication still allowed at exact expiration (no commercial lesson cap on Free)');
+    assert.equal((await boundaryLesson('after', afterExpiry)).status(), 302,
+      'lesson publication still allowed one tick after expiration (no commercial lesson cap on Free)');
     assert.equal(sql(`SELECT COUNT(*) FROM dbo.SubscriptionUsageEvents WHERE ResourceKind='Lesson' AND ActorUserId='${teacherId}';`),
-      '4', 'denied boundary publications create no usage events');
+      '8', 'every allowed boundary publication records exactly one usage event');
     const boundaryVersion = sql(`SELECT CONVERT(varchar(16),CONVERT(binary(8),Version),2)
       FROM dbo.Subscriptions WHERE TeacherUserId='${teacherId}';`);
     assert.equal((await postForm(admin, `/admin/subscriptions/teacher/${teacherId}/activate`,
@@ -731,18 +730,18 @@ async function main() {
     assert.equal((await boundaryLesson('renewed', afterExpiry)).status(), 302,
       'renewed Pro permits publication one tick after old expiration');
     assert.equal(sql(`SELECT COUNT(*) FROM dbo.SubscriptionUsageEvents WHERE ResourceKind='Lesson' AND ActorUserId='${teacherId}';`),
-      '5', 'renewed publication records exactly one event');
+      '9', 'renewed publication records exactly one event');
     const renewalStart = '2026-12-21T00:00:00.0000000+00:00';
     sql(`UPDATE dbo.Subscriptions SET ProActivatedAt='${renewalStart}',
       ProExpiresAt='2027-01-20T00:00:00+00:00' WHERE TeacherUserId='${teacherId}';`);
-    assert.equal((await boundaryLesson('renewal-before', '2026-12-20T23:59:59.9999999+00:00')).status(), 403,
-      'Free quota applies one tick before renewal start');
+    assert.equal((await boundaryLesson('renewal-before', '2026-12-20T23:59:59.9999999+00:00')).status(), 302,
+      'lesson publication allowed one tick before renewal start (no commercial lesson cap on Free)');
     assert.equal((await boundaryLesson('renewal-exact', renewalStart)).status(), 302,
       'Pro applies at exact renewal start');
     assert.equal((await boundaryLesson('renewal-after', '2026-12-21T00:00:00.0000001+00:00')).status(), 302,
       'Pro applies one tick after renewal start');
     assert.equal(sql(`SELECT COUNT(*) FROM dbo.SubscriptionUsageEvents WHERE ResourceKind='Lesson' AND ActorUserId='${teacherId}';`),
-      '7', 'renewal boundary records only allowed publications');
+      '12', 'renewal boundary records every allowed publication');
     const studentId = sql(`SELECT Id FROM dbo.AspNetUsers WHERE Email=N'${accounts[0].email}';`);
     const studentVersion = sql(`SELECT CONVERT(varchar(16),CONVERT(binary(8),Version),2) FROM dbo.AspNetUsers WHERE Id='${studentId}';`);
     const profileVersion = sql(`SELECT CONVERT(varchar(16),CONVERT(binary(8),Version),2) FROM dbo.UserProfiles WHERE UserId='${studentId}';`);

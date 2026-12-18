@@ -89,7 +89,9 @@
                         <div class="pricing-card-labels"><span class="orbit-plan-pill">@(isPaid ? L["Pricing.Pro"] : L["Pricing.Free"])</span>@if (hasValidPrice) { <span class="pricing-recommendation">@L["Pricing.Recommended"]</span> }</div>
                         <h2>@PlanDisplayName(plan.Id)</h2><p class="orbit-plan-price"><bdi>@PriceLabel(plan.Id)</bdi></p>
                         <ul>
-                            <li><span>@L["Pricing.LearningLimits", plan.Limits.Lessons, plan.Limits.Labs, plan.Limits.Assignments]</span></li>
+                            @* Only real, enforced allowances are listed: there is no limit on lessons, teachers or students. *@
+                            <li><span>@L["Pricing.LearningLimits", plan.Limits.Labs, plan.Limits.Assignments]</span></li>
+                            @if (plan.OwnerKind == "Teacher") { <li><span>@(plan.Limits.Classes == 1 ? L["Pricing.PrivateChannelsOne"] : L["Pricing.PrivateChannels", plan.Limits.Classes])</span></li> }
                             @if (plan.Limits.Jobs is int jobs) { <li><span>@L["Pricing.JobsLimit", jobs]</span></li> }
                             <li><span><bdi>@StorageLabel(plan.Limits.StorageBytes)</bdi> @L["Pricing.StorageSuffix"]</span></li>
                             @if (plan.Features.Publishing) { <li>@L["Pricing.Publishing"]</li> }
@@ -155,6 +157,7 @@
             </section>
         }
 
+        <p class="phase4-plan-note">@L["Pricing.NoQuantityLimitsNote"]</p>
         <p class="phase4-plan-note">@L["Pricing.FreeRetainedNote"]</p>
         <p class="phase4-plan-note">@L["Pricing.Note"]</p>
     </main>

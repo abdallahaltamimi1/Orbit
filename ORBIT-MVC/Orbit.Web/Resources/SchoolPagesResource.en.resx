@@ -518,11 +518,8 @@
   <data name="School.Plan.ExpiresOn" xml:space="preserve"><value>Paid subscription ends: {0}</value></data>
   <data name="School.Plan.FreeFallback" xml:space="preserve"><value>The free plan applies automatically when the paid subscription ends.</value></data>
   <data name="School.Plan.Limits" xml:space="preserve"><value>Plan limits</value></data>
-  <data name="School.Plan.LimitTeachers" xml:space="preserve"><value>Teachers</value></data>
-  <data name="School.Plan.LimitStudents" xml:space="preserve"><value>Students</value></data>
-  <data name="School.Plan.LimitClasses" xml:space="preserve"><value>Classes</value></data>
-  <data name="School.Plan.LimitPerClass" xml:space="preserve"><value>Students per class</value></data>
-  <data name="School.Plan.LimitLessons" xml:space="preserve"><value>Lessons</value></data>
+  <data name="School.Plan.LimitPrivateChannels" xml:space="preserve"><value>Private channels</value></data>
+  <data name="School.Plan.NoQuantityLimits" xml:space="preserve"><value>Your plan never limits how many teachers, students, school classes or lessons you have. The allowances above are the only limits.</value></data>
   <data name="School.Plan.LimitLabs" xml:space="preserve"><value>Labs</value></data>
   <data name="School.Plan.LimitAssignments" xml:space="preserve"><value>Assignments</value></data>
   <data name="School.Plan.LimitJobs" xml:space="preserve"><value>Vacancies</value></data>

@@ -2,6 +2,20 @@
 
 **2026-12-15 confirmation:** The owner reaffirmed Teacher Pro at $200/year, School Premium at $1,000/year, and recurring annual extension packages at ten times their monthly USD price (12 months for the price of 10, approximately 16.67% off). Free plans remain free. One-time AI credit packages have no annual discount. JoPACC Sandbox converts the configured USD price to JOD with the configured exchange rate; production payments remain disabled.
 
+**2026-12-18 policy alignment (owner decision, implemented in code the same day):**
+- **No commercial quantity limits** on teachers, students, school classes, or lessons. That now explicitly includes the
+  **monthly lesson-publication caps** (formerly Teacher Free 3, Teacher Pro 50, School Free 100, School Premium 1,000)
+  and the **students-per-private-channel caps** (formerly Free 20, Pro 100). Both were removed from the backend and
+  from every pricing/subscription page; the four catalog fields (`Teachers`, `Students`, `StudentsPerClass`,
+  `Lessons`) no longer exist. Authorization is unchanged: the plan must include publishing, the school (if any) must
+  permit the teacher, the join code and student role still gate private channels.
+- **Private channels:** Teacher Free keeps **1**, Teacher Pro keeps **10**. This **supersedes the earlier five-channel
+  figure** in the §2 table below (kept there with a note, not rewritten).
+- **Preserved:** monthly lab, assignment and job allowances; storage limits; AI credit limits; security controls,
+  rate/size limits and operational safeguards.
+- The pricing pages and subscription pages (Arabic and English) now list only real allowances and carry a one-line
+  statement that no plan limits teachers, students, school classes or lessons.
+
 **Status: documentation only, consolidating decisions the owner has already approved.** No code, database,
 migration, or UI was changed to produce this file. It is new and **uncommitted**, same as the Phase 1/2A audits it
 builds on ([sales/billing audit](MONETIZATION-SALES-BILLING-AUDIT-2026-12-14.md),
@@ -33,7 +47,7 @@ Annual = 2 months free (10× monthly price), on every paid plan.
 | Feature | Student | Teacher Free | Teacher Pro | School Free | School Premium |
 |---|---|---|---|---|---|
 | Storage | 500 MB | 1 GB | 20 GB | 5 GB | 250 GB |
-| Educational channels | View freely | 1 | 5 | N/A (covered via teacher benefits) | Covered teacher benefits |
+| Educational channels (private channels) | View freely | 1 | 10 *(was 5 - superseded 2026-12-18)* | N/A (covered via teacher benefits) | Covered teacher benefits |
 | Monthly AI credits | 50 | 100 | 1,000 | Individual allowances | 30,000 shared |
 | Student coverage | N/A | N/A | N/A | Free benefits | 500 |
 | Teacher coverage | N/A | N/A | N/A | Free benefits | 50 |
@@ -42,7 +56,8 @@ Annual = 2 months free (10× monthly price), on every paid plan.
 - **Classes, students, teachers, and manually created lessons must never carry a commercial quantity
   restriction.** This explicitly **supersedes** the numeric `Classes`/`StudentsPerClass`/`Lessons`/`Teachers`/
   `Students` ceilings currently hardcoded in `SubscriptionCatalog.cs` for all 4 existing plans (§9 flags this as
-  the one place new work must *remove* an existing restriction, not add one).
+  the one place new work must *remove* an existing restriction, not add one). **Done 2026-12-18:** that removal now
+  also covers monthly lesson-publication caps and students per private channel (see the note at the top of this file).
 - School Premium's "coverage" numbers (500 students / 50 teachers) are a **premium-benefit threshold** (e.g., where
   AI credit sharing or reporting depth might change), not a registration cap — a school is never blocked from
   registering more people than its coverage number.

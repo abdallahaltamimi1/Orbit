@@ -92,11 +92,14 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
         if (entitlement is not null)
         {
             var limits = entitlement.Plan.Limits;
-            usage.Add(new("Teacher.Dashboard.UsageLessons",
-                await entitlements.MonthlyUsage("Teacher", user.Id, SubscriptionResourceKind.Lesson, now, ct), limits.Lessons));
+            // No lessons tile: publishing lessons has no commercial quota (owner decision 2026-12-18).
             usage.Add(new("Teacher.Dashboard.UsageLabs",
                 await entitlements.MonthlyUsage("Teacher", user.Id, SubscriptionResourceKind.Lab, now, ct), limits.Labs));
-            usage.Add(new("Teacher.Dashboard.UsageClasses", channels.Count, limits.Classes));
+            // The allowance (Free 1, Pro 10) counts PRIVATE channels only, so count exactly what the limit counts
+            // (the same rule CanCreatePrivateChannel enforces) instead of every channel the teacher owns.
+            var privateChannels = await db.Set<EducationalChannel>().AsNoTracking().CountAsync(row =>
+                row.Kind == "Independent" && row.OwnerUserId == user.Id && row.IsPrivate && row.Status == "Active", ct);
+            usage.Add(new("Teacher.Dashboard.UsageClasses", privateChannels, limits.Classes));
         }
         var resources = await LessonPlannerAvailability.IsReady(db, dbOptions, ct) &&
             await LessonPlannerPhaseTwoAvailability.IsReady(db, ct)

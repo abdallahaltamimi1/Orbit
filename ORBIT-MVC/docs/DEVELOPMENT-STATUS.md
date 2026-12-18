@@ -5,6 +5,17 @@ documentation only — it grants no approval for migrations, pushes, merges, or 
 owner, per `AGENTS.md`). Update it instead of trusting an older doc's counts or status language; supersede it the
 same way (add a dated note, don't delete history) when it goes stale.
 
+## 2026-12-18: commercial policy alignment + AI priority recorded
+
+- **Commercial policy (owner decision):** no commercial quantity limits on teachers, students, school classes or lessons;
+  monthly lesson-publication caps and students-per-private-channel caps removed; Teacher Free keeps 1 private channel,
+  Teacher Pro keeps 10 (supersedes the earlier 5). Labs/assignments/jobs, storage, AI credits, authorization and
+  safeguards unchanged. Details: `COMMERCIAL-BUSINESS-RULES-2026-12-14.md` (2026-12-18 note).
+- **Phase E** (Development provisioning + acceptance) passed on 2026-12-18; `ORBIT_Development` is at 57/57 migrations.
+- **AI Core priority recorded** (not implemented): the AI ingestion worker is not gated by the AI feature switch — see
+  `AI-CORE-PRIORITIES-2026-12-18.md`. **Next implementation priority: integrate and extend the preserved
+  `educational-ai-phase1` work.**
+
 ## 2026-12-13 (latest): Prepare Lesson closed; Create Lesson presentation-engine proposal open — needs Codex
 
 **Prepare Lesson is closed** — see `docs/PREPARE-LESSON-PHASE-CLOSURE-20261213.md`. No further work is

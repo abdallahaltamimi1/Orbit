@@ -101,7 +101,29 @@ Check(SubscriptionCatalog.UtcMonthBounds(bounds.End.AddTicks(-1)).Start == bound
     "usage period changes at the exact UTC month boundary");
 Check(SubscriptionCatalog.ProExpiration(now, ProDuration.ThirtyDays) == now.AddDays(30),
     "manual activation duration");
-Console.WriteLine("20 subscription policy checks passed.");
+
+// ---- Owner decision 2026-12-18: no commercial quantity limits on teachers, students, school classes, students per
+// private channel, or lessons. Only private channels, labs, assignments, jobs and storage remain as allowances. ----
+Check(typeof(SubscriptionLimits).GetProperties().Select(property => property.Name).Order().SequenceEqual(
+        new[] { "Assignments", "Classes", "Jobs", "Labs", "StorageBytes" }),
+    "no plan limit exists for lessons, teachers, students or students per channel (only private channels, labs, assignments, jobs, storage)");
+const long gb = 1024L * 1024 * 1024;
+var teacherFree = SubscriptionCatalog.Get(SubscriptionCatalog.TeacherFreeId).Limits;
+var teacherPro = SubscriptionCatalog.Get(SubscriptionCatalog.TeacherProId).Limits;
+var schoolFree = SubscriptionCatalog.Get(SubscriptionCatalog.SchoolFreeId).Limits;
+var schoolPro = SubscriptionCatalog.Get(SubscriptionCatalog.SchoolProId).Limits;
+Check(teacherFree.Classes == 1 && teacherPro.Classes == 10,
+    "private channels: Teacher Free keeps 1, Teacher Pro keeps 10 (supersedes the earlier five-channel rule)");
+Check(teacherFree.Labs == 10 && teacherPro.Labs == 100 && schoolFree.Labs == 200 && schoolPro.Labs == 2000 &&
+      teacherFree.Assignments == 5 && teacherPro.Assignments == 50 && schoolFree.Assignments == 100 && schoolPro.Assignments == 1000,
+    "lab and assignment allowances are preserved on every plan");
+Check(teacherFree.Jobs is null && teacherPro.Jobs is null && schoolFree.Jobs == 3 && schoolPro.Jobs == 100,
+    "job allowances are preserved");
+Check(teacherFree.StorageBytes == 1 * gb && teacherPro.StorageBytes == 20 * gb &&
+      schoolFree.StorageBytes == 5 * gb && schoolPro.StorageBytes == 250 * gb &&
+      SubscriptionCatalog.StudentStorageBytes == 500L * 1024 * 1024,
+    "storage allowances are preserved (1 GB, 20 GB, 5 GB, 250 GB; students 500 MB)");
+Console.WriteLine("24 subscription policy checks passed.");
 
 static void Check(bool result, string label)
 {

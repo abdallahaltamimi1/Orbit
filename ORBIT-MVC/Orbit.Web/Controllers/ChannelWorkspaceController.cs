@@ -201,8 +201,8 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
         if (channel.IsPrivate && (code is null || channel.JoinCodeHash is null ||
             channel.JoinCodeExpiresAt <= DateTimeOffset.UtcNow ||
             !CodeMatches(code, channel.JoinCodeHash))) return BadRequest("كود الدعوة غير صالح أو منتهي.");
-        if (channel.IsPrivate && !await entitlements.CanJoinPrivateChannel(channel.OwnerUserId, id, ct))
-            return Conflict("بلغت القناة سعة الطلاب في باقة المعلم.");
+        if (channel.IsPrivate && !await entitlements.CanJoinPrivateChannel(channel.OwnerUserId, ct))
+            return Conflict("لا تسمح باقة المعلم بالانضمام إلى هذه القناة الخاصة.");
         if (membership is null) db.Add(new ChannelMembership { ChannelId = id, UserId = actor.Id,
             JoinedAt = DateTime.UtcNow });
         else { membership.Status = "Active"; membership.LeftAt = null; membership.JoinedAt = DateTime.UtcNow; }

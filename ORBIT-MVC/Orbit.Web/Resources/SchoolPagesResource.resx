@@ -518,11 +518,8 @@
   <data name="School.Plan.ExpiresOn" xml:space="preserve"><value>نهاية الاشتراك المدفوع: {0}</value></data>
   <data name="School.Plan.FreeFallback" xml:space="preserve"><value>تُعرض الباقة المجانية تلقائيًا إذا انتهى الاشتراك المدفوع.</value></data>
   <data name="School.Plan.Limits" xml:space="preserve"><value>حدود الباقة</value></data>
-  <data name="School.Plan.LimitTeachers" xml:space="preserve"><value>المعلمون</value></data>
-  <data name="School.Plan.LimitStudents" xml:space="preserve"><value>الطلاب</value></data>
-  <data name="School.Plan.LimitClasses" xml:space="preserve"><value>الصفوف</value></data>
-  <data name="School.Plan.LimitPerClass" xml:space="preserve"><value>الطلاب في الصف</value></data>
-  <data name="School.Plan.LimitLessons" xml:space="preserve"><value>الدروس</value></data>
+  <data name="School.Plan.LimitPrivateChannels" xml:space="preserve"><value>القنوات الخاصة</value></data>
+  <data name="School.Plan.NoQuantityLimits" xml:space="preserve"><value>لا تحدّ باقتك من عدد المعلمين أو الطلاب أو الصفوف المدرسية أو الدروس. والمخصصات أعلاه هي الحدود الوحيدة.</value></data>
   <data name="School.Plan.LimitLabs" xml:space="preserve"><value>المختبرات</value></data>
   <data name="School.Plan.LimitAssignments" xml:space="preserve"><value>الواجبات</value></data>
   <data name="School.Plan.LimitJobs" xml:space="preserve"><value>الوظائف</value></data>

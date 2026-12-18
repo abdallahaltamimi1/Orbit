@@ -46,11 +46,9 @@
   <data name="Pricing.SchoolFree" xml:space="preserve"><value>مدرسة مجانية</value></data>
   <data name="Pricing.SchoolPro" xml:space="preserve"><value>مدرسة احترافية</value></data>
   <data name="Pricing.PriceSoon" xml:space="preserve"><value>الأسعار قريبًا</value></data>
-  <data name="Pricing.TeachersLimit" xml:space="preserve"><value>{0} معلمًا</value></data>
-  <data name="Pricing.StudentsLimit" xml:space="preserve"><value>{0} طالبًا</value></data>
-  <data name="Pricing.ClassesLimit" xml:space="preserve"><value>{0} صفوف</value></data>
-  <data name="Pricing.StudentsPerClass" xml:space="preserve"><value>{0} طالبًا في الصف</value></data>
-  <data name="Pricing.LearningLimits" xml:space="preserve"><value>{0} دروس · {1} مختبرات · {2} واجبات</value></data>
+  <data name="Pricing.LearningLimits" xml:space="preserve"><value>{0} مختبرات · {1} واجبات</value></data>
+  <data name="Pricing.PrivateChannelsOne" xml:space="preserve"><value>قناة خاصة واحدة</value></data>
+  <data name="Pricing.PrivateChannels" xml:space="preserve"><value>{0} قنوات خاصة</value></data>
   <data name="Pricing.JobsLimit" xml:space="preserve"><value>{0} فرص تدريس شهريًا</value></data>
   <data name="Pricing.Publishing" xml:space="preserve"><value>النشر</value></data>
   <data name="Pricing.Planning" xml:space="preserve"><value>التخطيط</value></data>
@@ -86,6 +84,7 @@
   <data name="Pricing.PriceOnce" xml:space="preserve"><value>${0} (دفعة واحدة)</value></data>
   <data name="Pricing.CreditsUsage" xml:space="preserve"><value>تكلفة كل استخدام بالرصيد:</value></data>
   <data name="Pricing.CreditsCost" xml:space="preserve"><value>{0} رصيد</value></data>
+  <data name="Pricing.NoQuantityLimitsNote" xml:space="preserve"><value>لا تضع أي باقة حدًّا لعدد المعلمين أو الطلاب أو الصفوف المدرسية أو الدروس. والمخصصات الظاهرة في كل باقة (القنوات الخاصة والمختبرات والواجبات والوظائف والتخزين ورصيد الذكاء الاصطناعي) هي الحدود الوحيدة.</value></data>
   <data name="Pricing.FreeRetainedNote" xml:space="preserve"><value>الترقية لا تُفقد أي مزايا مجانية. وأي استخدام يتجاوز حد التغطية في باقة المدرسة المميزة يبقى ضمن المزايا المجانية ولا يُحظر.</value></data>
   <data name="AiService.Chat" xml:space="preserve"><value>سؤال للمحادثة الذكية</value></data>
   <data name="AiService.Explain" xml:space="preserve"><value>شرح درس</value></data>

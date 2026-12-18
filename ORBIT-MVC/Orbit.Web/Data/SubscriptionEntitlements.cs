@@ -120,26 +120,12 @@ public sealed class SubscriptionEntitlements(OrbitIdentityContext db, Publicatio
         var entitlement = schoolId.HasValue
             ? await SchoolTeacher(teacherUserId, schoolId.Value, now, ct)
             : await PersonalTeacher(teacherUserId, now, ct);
+        // Authorization only: the plan must include publishing and the school (if any) must permit this teacher to
+        // publish lessons. There is NO monthly count limit any more (owner decision 2026-12-18): publishing lessons
+        // is never a commercial quantity restriction. The serialization above is kept so publication stays
+        // correctly ordered against an administrator's downgrade or expiry.
         if (entitlement is null || !entitlement.Allows(SubscriptionFeature.LessonPublishing)) return null;
-        var (start, end) = SubscriptionCatalog.UtcMonthBounds(now);
-        var legacy = schoolId.HasValue
-            ? await (from post in db.Set<ChannelPost>().AsNoTracking()
-                     join owner in db.Set<EducationalChannel>().AsNoTracking() on post.ChannelId equals owner.Id
-                     where owner.Kind == "School" && owner.SchoolId == schoolId && post.Kind == "Lesson" &&
-                           post.CreatedAt >= start && post.CreatedAt < end &&
-                           !db.Set<SubscriptionUsageEvent>().Any(usage => usage.ResourceKind == "Lesson" &&
-                               usage.ResourceId == post.Id)
-                     select post.Id).CountAsync(ct)
-            : await (from post in db.Set<ChannelPost>().AsNoTracking()
-                     join owner in db.Set<EducationalChannel>().AsNoTracking() on post.ChannelId equals owner.Id
-                     where owner.Kind == "Independent" && owner.OwnerUserId == teacherUserId &&
-                           post.Kind == "Lesson" && post.CreatedAt >= start && post.CreatedAt < end &&
-                           !db.Set<SubscriptionUsageEvent>().Any(usage => usage.ResourceKind == "Lesson" &&
-                               usage.ResourceId == post.Id)
-                     select post.Id).CountAsync(ct);
-        var recorded = await MonthlyUsage(entitlement.OwnerKind, entitlement.OwnerId,
-            SubscriptionResourceKind.Lesson, now, ct);
-        return legacy + recorded < entitlement.Plan.Limits.Lessons ? now : null;
+        return now;
     }
 
     public async Task<bool> CanPublishJob(Guid schoolId, DateTimeOffset now, CancellationToken ct)
@@ -226,13 +212,13 @@ public sealed class SubscriptionEntitlements(OrbitIdentityContext db, Publicatio
         return count < plan.Plan.Limits.Classes;
     }
 
-    public async Task<bool> CanJoinPrivateChannel(Guid teacherUserId, Guid channelId, CancellationToken ct)
+    /// <summary>Whether the channel owner's plan still allows private channels at all. There is NO limit on how many
+    /// students may join (owner decision 2026-12-18) - who may join is decided only by the join code, the student
+    /// role and the channel's own rules in <c>ChannelWorkspaceController.Join</c>.</summary>
+    public async Task<bool> CanJoinPrivateChannel(Guid teacherUserId, CancellationToken ct)
     {
         var plan = await PersonalTeacher(teacherUserId, DateTimeOffset.UtcNow, ct);
-        if (plan is null || !plan.Allows(SubscriptionFeature.Classes)) return false;
-        var count = await db.Set<ChannelMembership>().AsNoTracking().CountAsync(row =>
-            row.ChannelId == channelId && row.Status == "Active" && row.LeftAt == null, ct);
-        return count < plan.Plan.Limits.StudentsPerClass;
+        return plan is not null && plan.Allows(SubscriptionFeature.Classes);
     }
 
     public async Task RecordPublication(string ownerKind, Guid ownerId, Guid actorId,
