@@ -2,7 +2,28 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<WorkspaceResource> L
+@inject IHtmlLocalizer<SharedResource> Shared
 @{
+    // The dashboard picker uses the same authorized plan list as the full planner.
+    if (Context.Request.Query["attach"] == "true" && Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+    {
+        Layout = null;
+        <div class="o-modal-h">
+            <h2>@L["Teacher.Home.Upload"]</h2>
+            <button type="button" class="o-iconbtn" data-o-close aria-label="@Shared["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+        </div>
+        <div class="o-modal-b">
+            <p class="o-muted">@L[Model.Count == 0 ? "Planner.Empty" : "Teacher.Home.Choose"]</p>
+            @foreach (var item in Model)
+            {
+                <a class="th-choice" href="/lesson-planner/@item.Id#upload-resource">
+                    @OrbitIcons.Svg("book") <span><bdi>@item.Title</bdi> · <bdi>@item.Subject</bdi></span>
+                </a>
+            }
+        </div>
+        <div class="o-modal-f"><a class="o-btn secondary" href="/lesson-planner/new">@L["Planner.New"]</a></div>
+        return;
+    }
     Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
     ViewData["Title"] = L["Planner.ListTitle"].Value;
     ViewData["Page"] = "lesson-planner";

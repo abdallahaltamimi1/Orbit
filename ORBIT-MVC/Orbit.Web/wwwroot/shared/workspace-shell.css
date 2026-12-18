@@ -177,6 +177,22 @@ body.orbit-shell-mounted #orbit-page > .bar {
   background: var(--ds-surface-2);
   border-color: var(--ds-border-strong);
 }
+/* On the teacher home, share the mobile navigation strip with the four account controls. */
+@media (max-width: 780px) {
+  body:has(.teacher-home) .orbit-workspace-topbar {
+    position: fixed;
+    z-index: 1191;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    padding: 0 var(--ds-s-3);
+    min-height: 68px;
+  }
+  body.orbit-menu-open:has(.teacher-home) .orbit-workspace-topbar { visibility: hidden; }
+  body:has(.teacher-home) .orbit-workspace-actions { gap: var(--ds-s-1); }
+  body:has(.teacher-home) .orbit-workspace-actions > a.orbit-language-link#orbit-language-button {
+    padding-inline: var(--ds-s-2);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .orbit-workspace-actions > button,
   .orbit-workspace-actions > a.orbit-language-link,

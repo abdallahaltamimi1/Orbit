@@ -454,4 +454,20 @@
   <data name="Exchange.RequestSubmitted" xml:space="preserve"><value>أُرسل طلبك. تُشارك بيانات التواصل بعد القبول.</value></data>
   <data name="Exchange.RequesterIneligible" xml:space="preserve"><value>لم يعد هذا الطالب مؤهلًا لإعلان المدرسة.</value></data>
   <data name="Student.AiLearning" xml:space="preserve"><value>التعلّم بالذكاء الاصطناعي</value></data>
+  <data name="Teacher.Home.Intro" xml:space="preserve"><value>مساحة عملك التعليمية في ORBIT</value></data>
+  <data name="Teacher.Home.AiTitle" xml:space="preserve"><value>خطط لدروسك بذكاء</value></data>
+  <data name="Teacher.Home.PlanTitle" xml:space="preserve"><value>خطط لدرسك القادم</value></data>
+  <data name="Teacher.Home.AiText" xml:space="preserve"><value>حضّر درسك بمساعدة الذكاء الاصطناعي أو اكتب خطتك بنفسك.</value></data>
+  <data name="Teacher.Home.PlanText" xml:space="preserve"><value>نظّم أهدافك وأنشطتك ومواردك في خطة درس خاصة بك.</value></data>
+  <data name="Teacher.Home.Manual" xml:space="preserve"><value>تحضير يدوي</value></data>
+  <data name="Teacher.Home.Saved" xml:space="preserve"><value>تحضيراتي</value></data>
+  <data name="Teacher.Home.Quick" xml:space="preserve"><value>إجراءات سريعة</value></data>
+  <data name="Teacher.Home.Upload" xml:space="preserve"><value>رفع مورد</value></data>
+  <data name="Teacher.Home.Weekly" xml:space="preserve"><value>الجدول الأسبوعي</value></data>
+  <data name="Teacher.Home.Work" xml:space="preserve"><value>مساحة التدريس</value></data>
+  <data name="Teacher.Home.Review" xml:space="preserve"><value>راجع التسليمات وقدّم ملاحظاتك.</value></data>
+  <data name="Teacher.Home.Upcoming" xml:space="preserve"><value>الاجتماعات القادمة</value></data>
+  <data name="Teacher.Home.Complete" xml:space="preserve"><value>استكمال الملف المهني</value></data>
+  <data name="Teacher.Home.Interviews" xml:space="preserve"><value>المقابلات</value></data>
+  <data name="Teacher.Home.Choose" xml:space="preserve"><value>اختر خطة الدرس التي تريد إرفاق الملف بها.</value></data>
 </root>

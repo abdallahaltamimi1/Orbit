@@ -90,6 +90,12 @@
   --ds-sidebar-indicator: var(--ds-brand-500);
   --ds-topbar-bg: transparent;
   --ds-topbar-border: transparent;
+  /* Teacher workspace: the banner keeps its contrast in both themes. */
+  --ds-teaching-canvas: #EEF3F8;
+  --ds-teaching-deep: #003C49;
+  --ds-teaching-teal: #087F83;
+  --ds-teaching-action: #D5FAFB;
+  --ds-teaching-spark: #FFE77C;
   /* "Space" surfaces: deep hero panels that are dark in both themes */
   --ds-space: var(--ds-navy);
   --ds-space-2: #1A2433;
@@ -144,6 +150,7 @@ html[lang="en"] {
 :root[data-theme="dark"],
 body[data-theme="dark"] {
   --ds-bg: #050507;
+  --ds-teaching-canvas: var(--ds-bg);
   --ds-surface: #0C1219;
   --ds-surface-2: #121A24;
   --ds-border: #223142;

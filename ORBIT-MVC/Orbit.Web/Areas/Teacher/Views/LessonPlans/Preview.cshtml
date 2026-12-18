@@ -87,7 +87,7 @@
             <form method="post" action="/lesson-planner/templates/from-plan/@Model.Id" class="planner-inline">@Html.AntiForgeryToken()
                 <label>@T["Planner.TemplateName"] <input name="name" required maxlength="160" /></label><button class="btn soft" type="submit">@T["Planner.SaveTemplate"]</button>
             </form>
-            <form method="post" enctype="multipart/form-data" action="/lesson-planner/@Model.Id/resources" class="planner-inline">@Html.AntiForgeryToken()
+            <form id="upload-resource" tabindex="-1" method="post" enctype="multipart/form-data" action="/lesson-planner/@Model.Id/resources" class="planner-inline">@Html.AntiForgeryToken()
                 <label>@T["Planner.Files"] <input name="files" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" multiple required /></label>
                 <button class="btn soft" type="submit">@T["Planner.Upload"]</button>
             </form>

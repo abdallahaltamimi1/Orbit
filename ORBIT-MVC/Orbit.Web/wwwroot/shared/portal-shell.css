@@ -274,6 +274,27 @@ html[dir="rtl"] #orbit-rail #orbit-logout svg {
   cursor: not-allowed;
 }
 
+/* Keep the teacher overview's collapse action alongside the wordmark. */
+@media (min-width: 781px) {
+  body:has(.teacher-home):not(.orbit-sidebar-collapsed) #orbit-rail #orbit-rail-collapse {
+    position: absolute;
+    inset-block-start: var(--ds-s-6);
+    inset-inline-end: var(--ds-s-4);
+  }
+  body:has(.teacher-home):not(.orbit-sidebar-collapsed) #orbit-rail .orbit-rail-brand {
+    width: fit-content;
+    font-size: var(--ds-fs-2xl);
+    letter-spacing: .02em;
+  }
+  body:has(.teacher-home) #orbit-rail .orbit-nav-link {
+    min-height: var(--ds-s-10);
+    padding-block: var(--ds-s-2);
+  }
+  body:has(.teacher-home) #orbit-rail .orbit-nav-heading {
+    margin-block-start: var(--ds-s-1);
+  }
+}
+
 /* ---- Collapsed rail (desktop) ---- */
 @media (min-width: 781px) {
   body.orbit-sidebar-collapsed #orbit-rail {

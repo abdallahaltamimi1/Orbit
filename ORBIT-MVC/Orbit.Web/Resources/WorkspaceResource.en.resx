@@ -454,4 +454,20 @@
   <data name="Exchange.RequestSubmitted" xml:space="preserve"><value>Your request was sent. Contact details are shared after acceptance.</value></data>
   <data name="Exchange.RequesterIneligible" xml:space="preserve"><value>This student is no longer eligible for the school listing.</value></data>
   <data name="Student.AiLearning" xml:space="preserve"><value>AI Learning</value></data>
+  <data name="Teacher.Home.Intro" xml:space="preserve"><value>Your teaching workspace in ORBIT</value></data>
+  <data name="Teacher.Home.AiTitle" xml:space="preserve"><value>Plan your lessons with AI</value></data>
+  <data name="Teacher.Home.PlanTitle" xml:space="preserve"><value>Plan your next lesson</value></data>
+  <data name="Teacher.Home.AiText" xml:space="preserve"><value>Start with a guided preparation or write your own lesson plan.</value></data>
+  <data name="Teacher.Home.PlanText" xml:space="preserve"><value>Organize your objectives, activities and resources in a private lesson plan.</value></data>
+  <data name="Teacher.Home.Manual" xml:space="preserve"><value>Plan manually</value></data>
+  <data name="Teacher.Home.Saved" xml:space="preserve"><value>My lesson plans</value></data>
+  <data name="Teacher.Home.Quick" xml:space="preserve"><value>Quick actions</value></data>
+  <data name="Teacher.Home.Upload" xml:space="preserve"><value>Upload resource</value></data>
+  <data name="Teacher.Home.Weekly" xml:space="preserve"><value>Weekly schedule</value></data>
+  <data name="Teacher.Home.Work" xml:space="preserve"><value>Teaching workspace</value></data>
+  <data name="Teacher.Home.Review" xml:space="preserve"><value>Review submissions and give feedback.</value></data>
+  <data name="Teacher.Home.Upcoming" xml:space="preserve"><value>Upcoming meetings</value></data>
+  <data name="Teacher.Home.Complete" xml:space="preserve"><value>Complete your profile</value></data>
+  <data name="Teacher.Home.Interviews" xml:space="preserve"><value>Interviews</value></data>
+  <data name="Teacher.Home.Choose" xml:space="preserve"><value>Choose a lesson plan to attach your file to.</value></data>
 </root>

@@ -1,0 +1,61 @@
+@model bool
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SharedResource> L
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["Lessons.Title"].Value;
+}
+@section Head {
+    <link rel="stylesheet" href="/teacher-lessons/workspace.css" />
+}
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <h1>@L["Lessons.Title"]</h1>
+        <p class="o-lead">@L["Lessons.Intro"]</p>
+    </div>
+</div>
+<div class="ls-grid">
+    <section class="o-card flat ls-card" aria-labelledby="ls-planner-title">
+        <span class="ls-icon" aria-hidden="true">@OrbitIcons.Svg("clipboard", "sm")</span>
+        <h2 id="ls-planner-title">@L["Lessons.Planner.Title"]</h2>
+        <p class="o-muted">@L["Lessons.Planner.Description"]</p>
+        <span class="o-badge brand">@OrbitIcons.Svg("shield", "sm") @L["Lessons.Private"]</span>
+        <div class="ls-actions">
+            @if (Model)
+            {
+                <a class="o-btn" href="/teacher/lessons/prepare">@OrbitIcons.Svg("plus", "sm") @L["Lessons.Planner.New"]</a>
+                <a class="o-btn secondary" href="/teacher/lesson-workspace/preparations">@L["Lessons.Planner.Saved"]</a>
+            }
+            else
+            {
+                <p class="o-muted ls-unavailable">@L["Lessons.Studio.Unavailable"]</p>
+            }
+        </div>
+    </section>
+    <section class="o-card flat ls-card" aria-labelledby="ls-studio-title">
+        <span class="ls-icon" aria-hidden="true">@OrbitIcons.Svg("presentation", "sm")</span>
+        <h2 id="ls-studio-title">@L["Lessons.Studio.Title"]</h2>
+        <p class="o-muted">@L["Lessons.Studio.Description"]</p>
+        <div class="ls-actions">
+            @if (Model)
+            {
+                <a class="o-btn" href="/teacher/lessons/create">@OrbitIcons.Svg("plus", "sm") @L["Lessons.Studio.New"]</a>
+                <a class="o-btn secondary" href="/teacher/lesson-workspace/studio">@L["Lessons.Studio.Saved"]</a>
+            }
+            else
+            {
+                <p class="o-muted ls-unavailable">@L["Lessons.Studio.Unavailable"]</p>
+            }
+        </div>
+    </section>
+    @* Lesson attachments and saved resources (/teacher/resources) are reached from Lessons now that the sidebar has no "My Resources". *@
+    <section class="o-card flat ls-card" aria-labelledby="ls-resources-title">
+        <span class="ls-icon" aria-hidden="true">@OrbitIcons.Svg("paperclip", "sm")</span>
+        <h2 id="ls-resources-title">@L["Lessons.Resources.Title"]</h2>
+        <p class="o-muted">@L["Lessons.Resources.Description"]</p>
+        <div class="ls-actions">
+            <a class="o-btn secondary" href="/teacher/resources">@L["Lessons.Resources.Open"]</a>
+        </div>
+    </section>
+</div>
