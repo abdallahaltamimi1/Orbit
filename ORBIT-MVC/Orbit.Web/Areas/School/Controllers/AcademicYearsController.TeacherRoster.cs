@@ -27,7 +27,7 @@ public sealed partial class AcademicYearsController
         if (!ModelState.IsValid || !input.Confirmed || string.IsNullOrWhiteSpace(input.Name))
             return BadRequest("راجع بيانات المعلم وأكّد إصدار الحساب.");
         if (!await entitlements.CanAddTeacher(schoolId, ct))
-            return Conflict("بلغت المدرسة حد المعلمين في باقتها.");
+            return Conflict("المدرسة غير متاحة لإضافة المعلم.");
 
         var email = input.Email.Trim();
         var name = input.Name.Trim();

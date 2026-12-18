@@ -2,7 +2,8 @@
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["School.Teachers.Title"].Value;
-    var years = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
+    var schoolId = ViewContext.RouteData.Values["schoolId"];
+    var years = $"/schools/{schoolId}/academic-years";
     var teachers = $"{years}/{Model.Year.Id}/teachers";
     var editable = Model.Year.Status != "Archived";
     var head = ("teachers", Model.Year, L["School.Teachers.Title"].Value);
@@ -36,7 +37,13 @@ else
                     <tr>
                         <td><span class="o-row"><span class="o-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(teacher.Name) ? "?" : teacher.Name.Trim()[..1])</span><b><bdi>@teacher.Name</bdi></b></span></td>
                         <td>@if (teacher.Status != "Active") { <span class="o-badge">@L["School.Teachers.StatusInactive"]</span> } else if (teacher.PendingFirstLogin) { <span class="o-badge warning dot">@L["School.Teachers.StatusPending"]</span> } else { <span class="o-badge success dot">@L["School.Teachers.StatusActive"]</span> }</td>
-                        <td class="actions"><a class="o-btn soft sm" href="@teachers/@teacher.Id">@L["School.Teachers.Manage"]</a></td>
+                        <td class="actions"><div class="o-row wrap">
+                            <a class="o-btn soft sm" href="@teachers/@teacher.Id">@L["School.Teachers.Manage"]</a>
+                            @if (teacher.Status == "Active")
+                            {
+                                <a class="o-btn soft sm" href="/schools/@schoolId/teachers/@teacher.Id/subscription-permissions">@L["School.Teacher.Permissions"]</a>
+                            }
+                        </div></td>
                     </tr>
                 }
             </tbody>

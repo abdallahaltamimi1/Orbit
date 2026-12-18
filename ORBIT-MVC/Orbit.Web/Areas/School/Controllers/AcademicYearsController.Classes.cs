@@ -283,7 +283,7 @@ public sealed partial class AcademicYearsController
             """).AnyAsync(ct))
             return NotFound();
 
-        // The plan's section limit counts only sections that will really be added to THIS grade.
+        // Count only sections that will really be added to this grade.
         var siblingNames = await db.Set<Section>().AsNoTracking()
             .Where(row => row.SchoolId == schoolId && row.AcademicYearId == yearId && row.GradeId == gradeId)
             .Select(row => row.NormalizedName).ToListAsync(ct);
@@ -291,7 +291,7 @@ public sealed partial class AcademicYearsController
             ? (siblingNames.Any(sibling => NormalizeSectionName(sibling) == NormalizeSectionName(custom)) ? 0 : 1)
             : selectedCodes.Count(code => !siblingNames.Any(sibling => NormalizeSectionName(sibling) == code));
         if (newCount > 0 && !await entitlements.CanAddSections(schoolId, yearId, newCount, ct))
-            return Conflict(Say("بلغت المدرسة حد الشعب في باقتها.", "The school has reached the section limit of its plan."));
+            return Conflict(Say("المدرسة أو السنة الدراسية غير متاحة لإضافة شعب.", "The school or academic year is unavailable for adding sections."));
 
         var created = 0;
         if (usesCustom && newCount == 1)

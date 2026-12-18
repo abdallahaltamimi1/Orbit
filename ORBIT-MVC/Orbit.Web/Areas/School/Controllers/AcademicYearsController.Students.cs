@@ -35,7 +35,7 @@ public sealed partial class AcademicYearsController
         var target = await ReadPlacementTarget(schoolId, yearId, input.GradeId, input.SectionId, ct);
         if (target is null) return BadRequest("الصف والشعبة غير متاحين في هذه السنة الدراسية.");
         if (!await entitlements.CanAddStudent(schoolId, yearId, input.SectionId, ct))
-            return Conflict("بلغت المدرسة حد الطلاب أو سعة الشعبة في باقتها.");
+            return Conflict("المدرسة أو الشعبة غير متاحة لإضافة الطالب.");
         if (await users.FindByEmailAsync(email) is not null || await users.FindByNameAsync(email) is not null)
             return Conflict("البريد الإلكتروني غير متاح لإصدار حساب جديد.");
         if (await (from member in db.Set<SchoolStudent>()
