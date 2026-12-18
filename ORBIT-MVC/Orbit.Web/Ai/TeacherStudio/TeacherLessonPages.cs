@@ -11,8 +11,10 @@ public sealed record TeacherDraftView(TeacherStudioPage Page, string SubjectName
     string? UnitTitle, string? SectionName = null, (byte Day, byte Period)? Period = null, (int Present, int Absent, int Late)? Attendance = null);
 
 /// <summary>
-/// One of the two lesson forms. <c>Template</c> is set only for Prepare Lesson. <c>Form</c> holds what the teacher typed before a failed
+/// One of the two lesson forms. <c>Template</c> (the status for the selected language) and <c>TemplatesByLanguage</c> (Arabic and English,
+/// so the page can follow the teacher's language choice) are set only for Prepare Lesson. <c>Form</c> holds what the teacher typed before a failed
 /// submission (or the defaults), so the page can show it again.
 /// </summary>
 public sealed record TeacherLessonFormPage(string Workflow, LessonCatalog Catalog, TeacherStudioFormState Form, string? Status,
-    PreparationTemplateStatus? Template, string DefaultLanguage);
+    PreparationTemplateStatus? Template, string DefaultLanguage,
+    IReadOnlyDictionary<string, PreparationTemplateStatus>? TemplatesByLanguage = null);

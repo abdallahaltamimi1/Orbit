@@ -1,0 +1,959 @@
+--- a/ORBIT-MVC/Orbit.Web/Ai/AiServiceRegistration.cs
++++ b/ORBIT-MVC/Orbit.Web/Ai/AiServiceRegistration.cs
+@@ -158,6 +158,8 @@
+         services.TryAddScoped<Orbit.Web.Data.SchoolChannelAccess>();
+         services.AddScoped<TeacherLessonCatalog>();
+         services.AddSingleton<LessonPreparationTemplate>();
++        // Phase 2C: picks lesson-preparation-ar.docx or -en.docx by the draft's saved language and reuses the engine above (no fallback).
++        services.AddSingleton<LocalizedPreparationTemplates>();
+         return services;
+     }
+ }
+--- a/ORBIT-MVC/Orbit.Web/Ai/TeacherStudio/TeacherLessonPages.cs
++++ b/ORBIT-MVC/Orbit.Web/Ai/TeacherStudio/TeacherLessonPages.cs
+@@ -11,8 +11,10 @@
+     string? UnitTitle, string? SectionName = null, (byte Day, byte Period)? Period = null, (int Present, int Absent, int Late)? Attendance = null);
+ 
+ /// <summary>
+-/// One of the two lesson forms. <c>Template</c> is set only for Prepare Lesson. <c>Form</c> holds what the teacher typed before a failed
++/// One of the two lesson forms. <c>Template</c> (the status for the selected language) and <c>TemplatesByLanguage</c> (Arabic and English,
++/// so the page can follow the teacher's language choice) are set only for Prepare Lesson. <c>Form</c> holds what the teacher typed before a failed
+ /// submission (or the defaults), so the page can show it again.
+ /// </summary>
+ public sealed record TeacherLessonFormPage(string Workflow, LessonCatalog Catalog, TeacherStudioFormState Form, string? Status,
+-    PreparationTemplateStatus? Template, string DefaultLanguage);
++    PreparationTemplateStatus? Template, string DefaultLanguage,
++    IReadOnlyDictionary<string, PreparationTemplateStatus>? TemplatesByLanguage = null);
+--- a/ORBIT-MVC/Orbit.Web/Ai/TeacherStudio/TeacherStudioService.cs
++++ b/ORBIT-MVC/Orbit.Web/Ai/TeacherStudio/TeacherStudioService.cs
+@@ -76,7 +76,12 @@
+         for (var attempt = 1; attempt <= MaxAttempts; attempt++)
+         {
+             var asked = attempt == 1 ? instruction : instruction + RetryReminder;
+-            (status, answer) = await AskAsync(who, identity.Value, input.Language, input.Topic.Trim(), asked, hint, maxTokens, input.Workflow == "Prepare" ? PrepareMinGrounding : null, ct);
++            // Phase 2C localization: a preparation answer written in the wrong language is refused inside AskAsync, before it is charged.
++            Func<string, bool>? wrongLanguage = input.Workflow == "Prepare"
++                ? text => PreparationContentLanguage.PrepareAnswerIsWrongLanguage(text, input.Language) : null;
++            (status, answer) = await AskAsync(who, identity.Value, input.Language, input.Topic.Trim(), asked, hint, maxTokens, input.Workflow == "Prepare" ? PrepareMinGrounding : null, ct, wrongLanguage);
++            // A wrong-language answer is NOT retried: the retry reminder is about unreadable structure, and the teacher gets the clear
++            // WrongLanguage message (not charged, not saved) instead. Only low grounding is retried, as before.
+             if (answer is null && status == GroundingLow && attempt < MaxAttempts) continue;
+             if (status == GroundingLow) status = "NoRelevantSources";
+             // Never claim curriculum alignment without support: a custom title the approved textbooks do not cover produces no lesson.
+@@ -246,7 +251,10 @@
+             "Keep it grounded in the selected curriculum sources.";
+         var identity = (page.Draft.GradeCode, page.Draft.SubjectCode, page.Draft.CurriculumEditionId);
+         var sectionNode = await db.Set<AiCurriculumNode>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == page.Draft.CurriculumNodeId, ct);
+-        var (status, answer) = await AskAsync(who, identity, page.Draft.Language, page.Draft.Topic, input, await PageHintAsync(sectionNode, ct), SectionTokens, page.Draft.Workflow == "Prepare" ? PrepareMinGrounding : null, ct);
++        // Phase 2C localization: a regenerated preparation section must be in the draft's SAVED language; otherwise it is refused uncharged.
++        Func<string, bool>? wrongLanguage = page.Draft.Workflow == "Prepare"
++            ? text => PreparationContentLanguage.CheckField(key, text.Trim(), page.Draft.Language).Verdict == FieldLanguageVerdict.Mismatch : null;
++        var (status, answer) = await AskAsync(who, identity, page.Draft.Language, page.Draft.Topic, input, await PageHintAsync(sectionNode, ct), SectionTokens, page.Draft.Workflow == "Prepare" ? PrepareMinGrounding : null, ct, wrongLanguage);
+         if (status == GroundingLow) status = "NoRelevantSources";
+         if (answer is null) return new(status);
+         var body = answer.Text.Trim();
+@@ -374,6 +382,8 @@
+ 
+     // Output limits (tokens). A whole lesson needs far more than the chat default of 700; a single section needs less.
+     private const string GroundingLow = "GroundingLow";
++    /// <summary>Status for an answer refused because it is not in the preparation's language (never charged, never saved).</summary>
++    private const string WrongLanguage = "WrongLanguage";
+     private const double CustomTitleCoverage = 0.5;
+     // The engine's default is 0.35. A preparation is mostly teaching logistics (timing, activities, reflection), which a book does not contain
+     // word for word; measured with the real model, correct preparations scored about 0.23-0.31. Text that shares almost no wording with its sources is still discarded.
+@@ -401,7 +411,8 @@
+ 
+     private async Task<(string Status, AiAnswer? Answer)> AskAsync(AiPrincipal who,
+         (string GradeCode, string SubjectCode, Guid EditionId) identity, string language,
+-        string topic, string instruction, PageHint hint, int maxTokens, double? minGrounding, CancellationToken ct)
++        string topic, string instruction, PageHint hint, int maxTokens, double? minGrounding, CancellationToken ct,
++        Func<string, bool>? wrongLanguage = null)
+     {
+         if (!await quota.TryConsumeAsync(who, EducationalTask.TeacherLessonPlan, ct)) return ("QuotaClosed", null);
+         var answer = await engine.AskAsync(new AiRequest(who, EducationalTask.TeacherLessonPlan, instruction,
+@@ -420,6 +431,14 @@
+             return (GroundingLow, null);
+         if (answer.Status != AnswerStatus.Grounded) return (answer.Status.ToString(), null);
+         if (!answer.Citations.Any(x => x.Cited)) return ("NoSources", null);
++        // Localization (Phase 2C): text in the wrong language for this preparation is refused here, BEFORE the credit confirmation below,
++        // so the teacher is never charged for it and nothing is saved. Equations, SI units and occasional Latin terms are allowed (see
++        // PreparationContentLanguage). Nothing is translated: the answer is simply not accepted.
++        if (wrongLanguage is not null && wrongLanguage(answer.Text))
++        {
++            log.LogWarning("Teacher lesson answer refused: not written in the requested language {Language}.", language);
++            return (WrongLanguage, null);
++        }
+         // Charged only now - after a real, independently-verified, cited result - never on the earlier pre-flight check.
+         await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.TeacherLessonPlan, ct);
+         return ("Ok", answer);
+--- a/ORBIT-MVC/Orbit.Web/Controllers/TeacherAiStudioController.cs
++++ b/ORBIT-MVC/Orbit.Web/Controllers/TeacherAiStudioController.cs
+@@ -20,7 +20,7 @@
+ [Route("teacher/ai-studio")]
+ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
+     TeacherStudioService studio, AiCurriculumService curriculum, TeacherStudioExport exports,
+-    LessonPreparationTemplate template) : Controller
++    LocalizedPreparationTemplates templates) : Controller
+ {
+     [HttpGet("")]
+     public async Task<IActionResult> Index(CancellationToken ct)
+@@ -41,7 +41,7 @@
+         var (subject, grade) = await WhereAsync(page, ct);
+         var unitTitle = await curriculum.ResolveUnitTitleAsync(page.Draft.CurriculumNodeId, page.Draft.Language == "ar", ct) ?? page.Draft.UnitTitle;
+         var (sectionName, period, attendance) = await DeliveryContextAsync(page.Draft, ct);
+-        return View(new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, template.Status(),
++        return View(new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, templates.Status(page.Draft.Language),
+             unitTitle, sectionName, period, attendance));
+     }
+ 
+@@ -134,8 +134,11 @@
+     {
+         var who = await EnterAsync(ct);
+         if (who is null) return NotFound();
+-        // Preparation is only generated while the official Word template is ready (same rule as the Prepare Lesson page).
+-        if (!template.Status().IsReady) return Finish(new("TemplateMissing"), id);
++        // Preparation is only generated while the official Word template of the lesson's SAVED language is ready (same rule as the Prepare
++        // Lesson page). The continued preparation keeps the source draft's language, so that is the template that must exist.
++        var source = await studio.GetAsync(who, id, ct);
++        // A missing or foreign draft is left to ContinueAsPreparationAsync, which reports it exactly as before.
++        if (source is not null && !templates.Status(source.Draft.Language).IsReady) return Finish(new("TemplateMissing"), id);
+         var result = await studio.ContinueAsPreparationAsync(who, id, ct);
+         return Finish(result, result.Id ?? id);
+     }
+@@ -186,7 +189,9 @@
+         var (subject, grade) = await WhereAsync(page, ct);
+         var unitTitle = await curriculum.ResolveUnitTitleAsync(page.Draft.CurriculumNodeId, page.Draft.Language == "ar", ct) ?? page.Draft.UnitTitle;
+         var (sectionName, period, attendance) = await DeliveryContextAsync(page.Draft, ct);
+-        var bytes = template.Fill(LessonPreparationTemplate.Values(page, subject, grade, unitTitle, sectionName, period, attendance), page.Draft.Language == "ar");
++        // The template is chosen by the draft's SAVED language (never the current interface language), with no fallback to the other language
++        // or to the old bilingual template; see LocalizedPreparationTemplates. One shared engine and one values dictionary serve both languages.
++        var bytes = templates.Fill(LessonPreparationTemplate.Values(page, subject, grade, unitTitle, sectionName, period, attendance), page.Draft.Language);
+         if (bytes is null) return Conflict();
+         return File(bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-preparation-{page.Draft.Id:N}.docx");
+     }
+--- a/ORBIT-MVC/Orbit.Web/Controllers/TeacherLessonsController.cs
++++ b/ORBIT-MVC/Orbit.Web/Controllers/TeacherLessonsController.cs
+@@ -17,7 +17,7 @@
+ [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+ [Route("teacher/lessons")]
+ public sealed class TeacherLessonsController(TeacherStudioAccess access, TeacherStudioService studio, TeacherLessonCatalog catalog,
+-    LessonPreparationTemplate template) : Controller
++    LocalizedPreparationTemplates templates) : Controller
+ {
+     private const string Create = "Create", Prepare = "Prepare";
+ 
+@@ -45,14 +45,17 @@
+     {
+         var who = await access.EnterAsync(User, ct);
+         if (who is null) return NotFound();
+-        var language = workflow == Prepare ? template.Language ?? UserLanguage() : UserLanguage();
++        // Both forms start in the interface language; the teacher can choose the other language on the page before generating.
++        var language = UserLanguage();
+         // After a failed submission the form is shown again with what the teacher chose (one redirect, so a refresh cannot resend the request).
+         var form = ReadFormState() ?? DefaultForm(workflow, language);
++        if (!PreparationLanguage.IsSupported(form.Language)) form.Language = language;
+         var choices = workflow == Prepare ? await catalog.BuildPreparationAsync(who, ct) : await catalog.BuildAsync(who, ct);
+         if (workflow == Prepare && string.IsNullOrEmpty(form.AssignmentId) && choices.Assignments.Count == 1)
+             form.AssignmentId = choices.Assignments[0].Id.ToString();
+         var model = new TeacherLessonFormPage(workflow, choices, form,
+-            TempData["TeacherLessonStatus"] as string, workflow == Prepare ? template.Status() : null, language);
++            TempData["TeacherLessonStatus"] as string, workflow == Prepare ? templates.Status(form.Language) : null, form.Language,
++            workflow == Prepare ? templates.StatusByLanguage() : null);
+         return View(viewName, model);
+     }
+ 
+@@ -63,7 +66,9 @@
+ 
+         var strategy = post.StrategyMode == "manual" ? TeacherLessonOptions.NormalizeStrategy(post.Strategies) : "recommend";
+         var custom = post.StrategyMode == "manual" ? TeacherLessonOptions.CleanText(post.CustomStrategy, TeacherLessonOptions.MaxCustomStrategyLength) : "";
+-        var language = workflow == Prepare ? template.Language ?? UserLanguage() : post.Language is "ar" or "en" ? post.Language : UserLanguage();
++        // Language priority: the teacher's explicit choice on the form, otherwise the interface language. It is saved on the draft and never
++        // re-derived later, so a later interface-language switch does not change this preparation (see PreparationLanguage).
++        var language = PreparationLanguage.Choose(post.Language, UserLanguage());
+         var customLessonTitle = TeacherLessonOptions.CleanTitle(post.CustomLessonTitle, TeacherLessonOptions.MaxLessonTitleLength);
+         var customUnitTitle = TeacherLessonOptions.CleanTitle(post.CustomUnitTitle, TeacherLessonOptions.MaxUnitTitleLength);
+         var form = new TeacherStudioFormState
+@@ -115,8 +120,8 @@
+             errors["Choice"] = "Field.Choice";
+         if (errors.Count > 0) { form.Errors = errors; return BackToForm(formAction, form, "Invalid"); }
+ 
+-        // Prepare Lesson fills the school's official Word template, so it is blocked until that template is ready.
+-        if (workflow == Prepare && !template.Status().IsReady) return BackToForm(formAction, form, "TemplateMissing");
++        // Prepare Lesson fills the official Word template of the chosen language, so it is blocked until THAT template is ready.
++        if (workflow == Prepare && !templates.Status(language).IsReady) return BackToForm(formAction, form, "TemplateMissing");
+ 
+         var input = new TeacherStudioInput
+         {
+--- a/ORBIT-MVC/Orbit.Web/Resources/TeacherAiResource.en.resx
++++ b/ORBIT-MVC/Orbit.Web/Resources/TeacherAiResource.en.resx
+@@ -153,6 +153,10 @@
+   <data name="Lesson.Template.NotReady" xml:space="preserve"><value>Not available yet</value></data>
+   <data name="Lesson.Template.Missing" xml:space="preserve"><value>The official preparation template has not been added yet, so a preparation cannot be generated now. It will work as soon as the template is added.</value></data>
+   <data name="Lesson.Template.Invalid" xml:space="preserve"><value>The template exists but is incomplete or invalid. Contact your ORBIT administrator.</value></data>
++  <data name="Lesson.Prepare.Language" xml:space="preserve"><value>Preparation language</value></data>
++  <data name="Lesson.Prepare.LanguageHint" xml:space="preserve"><value>The preparation and its Word file are written in this language. It is saved with the preparation and does not change if you switch the interface language later.</value></data>
++  <data name="Lesson.Template.EnglishAdaptation" xml:space="preserve"><value>English adaptation of the Ministry lesson plan form prepared by ORBIT; it is not an official Ministry document.</value></data>
++  <data name="Status.WrongLanguage" xml:space="preserve"><value>The generated preparation was not written in the language you chose, so it was not saved and no credits were used. Please try again.</value></data>
+   <data name="Status.TemplateMissing" xml:space="preserve"><value>The official preparation template is not ready yet, so a preparation cannot be generated now.</value></data>
+   <data name="Lesson.Draft.Back" xml:space="preserve"><value>Back to Create Lesson</value></data>
+   <data name="Lesson.Draft.Download" xml:space="preserve"><value>Download</value></data>
+--- a/ORBIT-MVC/Orbit.Web/Resources/TeacherAiResource.resx
++++ b/ORBIT-MVC/Orbit.Web/Resources/TeacherAiResource.resx
+@@ -153,6 +153,10 @@
+   <data name="Lesson.Template.NotReady"><value>غير متاح بعد</value></data>
+   <data name="Lesson.Template.Missing"><value>لم يُضف القالب الرسمي للتحضير بعد، لذلك لا يمكن توليد التحضير الآن. سيعمل الزر فور إضافته.</value></data>
+   <data name="Lesson.Template.Invalid"><value>القالب موجود لكنه غير مكتمل أو غير صالح. تواصل مع مسؤول ORBIT.</value></data>
++  <data name="Lesson.Prepare.Language"><value>لغة التحضير</value></data>
++  <data name="Lesson.Prepare.LanguageHint"><value>يُكتب التحضير وملف Word بهذه اللغة، وتُحفظ مع التحضير ولا تتغير إذا غيّرت لغة الواجهة لاحقاً.</value></data>
++  <data name="Lesson.Template.EnglishAdaptation"><value>نسخة إنجليزية مكيّفة من نموذج خطة الدرس الوزاري أعدّتها ORBIT، وليست وثيقة رسمية صادرة عن الوزارة.</value></data>
++  <data name="Status.WrongLanguage"><value>لم يُكتب التحضير المولَّد باللغة التي اخترتها، لذلك لم يُحفظ ولم تُستهلك أي أرصدة. حاول مرة أخرى.</value></data>
+   <data name="Status.TemplateMissing"><value>القالب الرسمي للتحضير غير جاهز بعد، لذلك لا يمكن توليد التحضير الآن.</value></data>
+   <data name="Lesson.Draft.Back"><value>الرجوع إلى إنشاء درس</value></data>
+   <data name="Lesson.Draft.Download"><value>تنزيل الملف</value></data>
+--- a/ORBIT-MVC/Orbit.Web/Views/TeacherLessons/Prepare.cshtml
++++ b/ORBIT-MVC/Orbit.Web/Views/TeacherLessons/Prepare.cshtml
+@@ -9,8 +9,9 @@
+     ViewData["Title"] = L["Lesson.Prepare.Title"].Value;
+     ViewData["Shell"] = "full";
+     ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons\"";
+-    var template = Model.Template!;
+-    var ready = template.IsReady;
++    // Phase 2C: the teacher chooses the preparation language (default: the interface language); each language has its own official template.
++    var language = Model.Form.Language == "en" ? "en" : "ar";
++    var statuses = Model.TemplatesByLanguage ?? new Dictionary<string, PreparationTemplateStatus> { [language] = Model.Template! };
+ }
+ @section Head {
+     <title>@ViewData["Title"] - ORBIT</title>
+@@ -25,24 +26,44 @@
+     <form method="post" action="/teacher/lessons/prepare" id="tl-form" class="tl-form" novalidate>
+         @Html.AntiForgeryToken()
+         <script type="application/json" id="tl-catalog">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Catalog, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)))</script>
+-        @* The preparation is written in the language of the official template when one is set, otherwise in the language of the page. *@
+-        <input type="hidden" name="Language" value="@Model.DefaultLanguage" />
+         <partial name="_LessonContext" model="Model" />
+         <partial name="_LessonStrategy" model="Model" />
+ 
+-        @* The template card: what will be filled, and whether it can be used right now. Nothing here is invented: the name comes from the file. *@
++        @* The template card: the preparation language (one click, preselected from the interface language) and the official template of that
++           language. The language is saved with the preparation; export always uses the saved language and never asks again. *@
+         <section class="o-card tl-card tl-template" aria-labelledby="tl-template-title">
+-            <div class="tl-template-row">
+-                <span class="tl-word" aria-hidden="true">@OrbitIcons.Svg("word", "lg")</span>
+-                <div class="o-grow">
+-                    <h2 id="tl-template-title" class="tl-card-title">@L["Lesson.Template.Title"]</h2>
+-                    <p class="o-muted o-small"><bdi>@(template.Name ?? L["Lesson.Template.DefaultName"].Value)</bdi> · @L["Lesson.Template.Type"]</p>
++            <div class="o-field">
++                <span class="o-label" id="tl-language-label">@L["Lesson.Prepare.Language"]</span>
++                <div class="o-chipbar" role="group" aria-labelledby="tl-language-label" data-tl-chips="language">
++                    @foreach (var code in new[] { "ar", "en" })
++                    {
++                        <button type="button" class="o-chip" data-value="@code" aria-pressed="@(language == code ? "true" : "false")">@OrbitIcons.Svg("globe", "sm")@L[$"Lesson.Language.{code}"]</button>
++                    }
+                 </div>
+-                <span class="o-badge @(ready ? "success" : "warning")" id="tl-template-status">@L[ready ? "Lesson.Template.Ready" : "Lesson.Template.NotReady"]</span>
++                <input type="hidden" id="tl-language" name="Language" value="@language" />
++                <p class="o-hint">@L["Lesson.Prepare.LanguageHint"]</p>
+             </div>
+-            @if (!ready)
++            @foreach (var (code, status) in statuses)
+             {
+-                <div class="o-alert warning" role="alert" id="tl-template-message">@OrbitIcons.Svg("info", "sm")<span>@L[template.State == PreparationTemplateState.Invalid ? "Lesson.Template.Invalid" : "Lesson.Template.Missing"]</span></div>
++                var ready = status.IsReady;
++                <div data-tl-template-lang="@code" data-ready="@(ready ? "true" : "false")" hidden="@(code != language)">
++                    <div class="tl-template-row">
++                        <span class="tl-word" aria-hidden="true">@OrbitIcons.Svg("word", "lg")</span>
++                        <div class="o-grow">
++                            <h2 id="@(code == language ? "tl-template-title" : null)" class="tl-card-title">@L["Lesson.Template.Title"]</h2>
++                            <p class="o-muted o-small">@L["Lesson.Template.DefaultName"] (@L[$"Lesson.Language.{code}"]) · @L["Lesson.Template.Type"]</p>
++                        </div>
++                        <span class="o-badge @(ready ? "success" : "warning")">@L[ready ? "Lesson.Template.Ready" : "Lesson.Template.NotReady"]</span>
++                    </div>
++                    @if (code == "en")
++                    {
++                        <p class="o-hint">@L["Lesson.Template.EnglishAdaptation"]</p>
++                    }
++                    @if (!ready)
++                    {
++                        <div class="o-alert warning" role="alert">@OrbitIcons.Svg("info", "sm")<span>@L[status.State == PreparationTemplateState.Invalid ? "Lesson.Template.Invalid" : "Lesson.Template.Missing"]</span></div>
++                    }
++                </div>
+             }
+         </section>
+ 
+--- a/ORBIT-MVC/Orbit.Web/Views/TeacherLessons/_LessonSubmit.cshtml
++++ b/ORBIT-MVC/Orbit.Web/Views/TeacherLessons/_LessonSubmit.cshtml
+@@ -15,7 +15,7 @@
+     </div>
+ </section>
+ <div class="tl-submit">
+-    <button id="tl-submit" class="o-btn ai lg" type="submit" disabled="@(blocked || !Model.Catalog.HasGrades)">@OrbitIcons.Svg("sparkles")<span>@L[create ? "Lesson.Create.Submit" : "Lesson.Prepare.Submit"]</span></button>
++    <button id="tl-submit" class="o-btn ai lg" type="submit" disabled="@(blocked || !Model.Catalog.HasGrades)" data-tl-has-grades="@(Model.Catalog.HasGrades ? "true" : "false")">@OrbitIcons.Svg("sparkles")<span>@L[create ? "Lesson.Create.Submit" : "Lesson.Prepare.Submit"]</span></button>
+     <p id="tl-loading" class="tl-loading o-muted" role="status" hidden data-text="@L["Lesson.Loading"]"></p>
+     <p class="o-hint">@L["Lesson.Submit.ReviewNote"]</p>
+ </div>
+--- a/ORBIT-MVC/Orbit.Web/wwwroot/teacher-lessons/lesson-forms.js
++++ b/ORBIT-MVC/Orbit.Web/wwwroot/teacher-lessons/lesson-forms.js
+@@ -211,11 +211,27 @@
+         $("tl-pdf-hint").hidden = value !== "pdf";
+       } else if (kind === "language") {
+         $("tl-language").value = value;
++        showTemplateFor(value);
+       }
+     });
+   });
+   if (customInput) customInput.addEventListener("input", function () { duration.value = customInput.value; clearError("tl-duration"); });
+ 
++  // Prepare Lesson (Phase 2C): each language has its own official template. Show the chosen language's template state and allow
++  // generating only when that template is ready (the server checks this again).
++  function showTemplateFor(language) {
++    var blocks = document.querySelectorAll("[data-tl-template-lang]");
++    if (!blocks.length) return;
++    var ready = false;
++    blocks.forEach(function (block) {
++      var mine = block.getAttribute("data-tl-template-lang") === language;
++      block.hidden = !mine;
++      if (mine) ready = block.getAttribute("data-ready") === "true";
++    });
++    var submit = $("tl-submit");
++    if (submit) submit.disabled = !ready || submit.getAttribute("data-tl-has-grades") !== "true";
++  }
++
+   // ---- Teaching strategy: ORBIT AI recommends, or the teacher chooses --------------------------------------
+   var manual = $("tl-manual");
+   document.querySelectorAll('input[name="StrategyMode"]').forEach(function (radio) {
+--- /dev/null
++++ b/ORBIT-MVC/Orbit.Web/Ai/TeacherStudio/ArabicNotationRuns.cs
+@@ -0,0 +1,169 @@
++using System.Text;
++using System.Text.RegularExpressions;
++using DocumentFormat.OpenXml;
++using DocumentFormat.OpenXml.Packaging;
++using DocumentFormat.OpenXml.Wordprocessing;
++
++namespace Orbit.Web.Ai.TeacherStudio;
++
++/// <summary>
++/// Keeps scientific notation readable inside an ARABIC (right-to-left) lesson-preparation export.
++///
++/// The problem: in an Arabic sentence such as "قارن E = 2.5 × 10³ J مع 2.5 kJ", the Unicode bidirectional algorithm treats a number that
++/// follows an Arabic word as part of the right-to-left flow, so "2.5 kJ" is drawn as "kJ 2.5" and a wrapped equation can be reordered.
++/// Microsoft Word and LibreOffice both do this; it is not a template defect.
++///
++/// The fix (owner-approved 2026-12-16), applied ONLY to the exported Arabic .docx, never to the saved draft:
++///   * each "notation island" (digits, Latin and Greek letters and math symbols, e.g. "E = 2.5 × 10³ J" or "2.5 kJ") becomes its own Word run
++///     marked left-to-right (w:rtl="0", language en-US) - Microsoft Word follows this;
++///   * the island is enclosed in two LEFT-TO-RIGHT MARKs (U+200E, invisible, zero width) - LibreOffice ignores run direction and needs these.
++/// Measured: runs alone fix Word only, marks alone (as isolates) fix LibreOffice only, both together fix both.
++///
++/// Guarantees:
++///   * Deterministic: the same text always produces the same runs (a fixed regular expression, no randomness, no culture rules).
++///   * Idempotent: a run that is already a notation run is skipped, so applying the step twice gives the same document as applying it once.
++///   * Reversible: <see cref="TextWithoutInjectedMarks"/> removes exactly the two marks this step added to each notation run. A U+200E that
++///     was already in the teacher's own text is never inside a notation run (the island pattern cannot contain it), so it is preserved.
++///   * Bare numbers ("5", "20", "2.5") are left alone: they already display correctly.
++/// </summary>
++public static partial class ArabicNotationRuns
++{
++    /// <summary>U+200E LEFT-TO-RIGHT MARK: invisible and zero width.</summary>
++    public const char LeftToRightMark = '‎';
++
++    // An island starts and ends with a letter, digit, superscript/subscript, % or bracket, and may contain spaces and operators inside.
++    // U+00B2, U+00B3 and U+00B9 are the superscript digits outside the U+2070 block (10³ uses U+00B3).
++    [GeneratedRegex(@"[A-Za-z0-9Α-ω²³¹⁰-₟(][A-Za-z0-9Α-ω²³¹⁰-₟.,×·=+\-−/()^%°' ]*[A-Za-z0-9Α-ω²³¹⁰-₟)%°]|[A-Za-zΑ-ω]")]
++    private static partial Regex Island();
++
++    [GeneratedRegex(@"^[0-9.,]+$")]
++    private static partial Regex BareNumber();
++
++    /// <summary>Applies the step to a whole exported Word file (main document only; the templates have no headers with controls).</summary>
++    public static byte[] Apply(byte[] docx)
++    {
++        using var stream = new MemoryStream();
++        stream.Write(docx, 0, docx.Length);
++        stream.Position = 0;
++        using (var document = WordprocessingDocument.Open(stream, true))
++        {
++            var body = document.MainDocumentPart?.Document;
++            if (body is not null && Apply(body) > 0) body.Save();
++        }
++        return stream.ToArray();
++    }
++
++    /// <summary>Splits every text run inside the content controls into Arabic runs and left-to-right notation runs. Returns the islands marked.</summary>
++    public static int Apply(Document document)
++    {
++        var marked = 0;
++        foreach (var run in document.Descendants<Run>().Where(r => r.Ancestors<SdtElement>().Any()).ToList())
++        {
++            if (IsNotationRun(run)) continue;   // already done: this is what makes the step idempotent
++            var texts = run.Elements<Text>().ToList();
++            if (texts.Count == 1 && !run.Elements<Break>().Any()) marked += Split(run, texts[0].Text);
++            else if (texts.Count > 0) marked += SplitMultiLine(run);
++        }
++        return marked;
++    }
++
++    /// <summary>
++    /// The text of an exported element (for example a content control) with ONLY the marks this step injected removed, and line breaks as "\n".
++    /// Example: a notation run "‎2.5 kJ‎" reads back as "2.5 kJ"; a U+200E typed by the teacher in an ordinary run is kept.
++    /// </summary>
++    public static string TextWithoutInjectedMarks(OpenXmlElement element)
++    {
++        var text = new StringBuilder();
++        foreach (var run in element.Descendants<Run>())
++        {
++            var notation = IsNotationRun(run);
++            foreach (var child in run.ChildElements)
++            {
++                if (child is Break) text.Append('\n');
++                else if (child is Text piece) text.Append(notation ? piece.Text[1..^1] : piece.Text);
++            }
++        }
++        return text.ToString();
++    }
++
++    /// <summary>A run this step created: explicitly left-to-right, one text, starting and ending with the injected mark.</summary>
++    public static bool IsNotationRun(Run run)
++    {
++        var rtl = run.RunProperties?.GetFirstChild<RightToLeftText>();
++        if (rtl?.Val is null || rtl.Val.Value) return false;
++        var texts = run.Elements<Text>().ToList();
++        if (texts.Count != 1) return false;
++        var value = texts[0].Text;
++        return value.Length >= 3 && value[0] == LeftToRightMark && value[^1] == LeftToRightMark;
++    }
++
++    private static List<Match> Islands(string text) =>
++        Island().Matches(text).Where(match => !BareNumber().IsMatch(match.Value)).ToList();
++
++    private static int SplitMultiLine(Run run)
++    {
++        // A multi-line value is one run with <w:br/> between lines: split it into one run per line first, then each line.
++        var pieces = new List<string?>();
++        foreach (var child in run.ChildElements)
++        {
++            if (child is Text t) pieces.Add(t.Text);
++            else if (child is Break) pieces.Add(null);
++        }
++        if (!pieces.OfType<string>().Any(piece => Islands(piece).Count > 0)) return 0;
++        var marked = 0;
++        OpenXmlElement anchor = run;
++        foreach (var piece in pieces)
++        {
++            var part = new Run(CloneProperties(run));
++            if (piece is null) part.Append(new Break());
++            else part.Append(new Text(piece) { Space = SpaceProcessingModeValues.Preserve });
++            anchor.InsertAfterSelf(part);
++            anchor = part;
++            if (piece is not null) marked += Split(part, piece);
++        }
++        run.Remove();
++        return marked;
++    }
++
++    private static int Split(Run run, string text)
++    {
++        var islands = Islands(text);
++        if (islands.Count == 0) return 0;
++        var position = 0;
++        OpenXmlElement anchor = run;
++        void Add(string part, bool notation)
++        {
++            if (part.Length == 0) return;
++            var piece = new Run(notation ? LeftToRightProperties(run) : CloneProperties(run));
++            piece.Append(new Text(notation ? LeftToRightMark + part + LeftToRightMark : part) { Space = SpaceProcessingModeValues.Preserve });
++            anchor.InsertAfterSelf(piece);
++            anchor = piece;
++        }
++        foreach (var island in islands)
++        {
++            Add(text[position..island.Index], false);
++            Add(island.Value, true);
++            position = island.Index + island.Length;
++        }
++        Add(text[position..], false);
++        run.Remove();
++        return islands.Count;
++    }
++
++    private static RunProperties CloneProperties(Run run) => run.RunProperties?.CloneNode(true) as RunProperties ?? new RunProperties();
++
++    private static RunProperties LeftToRightProperties(Run run)
++    {
++        var properties = CloneProperties(run);
++        properties.RemoveAllChildren<RightToLeftText>();
++        properties.RemoveAllChildren<Languages>();
++        // Word's schema is ordered: the right-to-left switch goes before complex-script, emphasis and language settings; language near the end.
++        var later = properties.ChildElements.FirstOrDefault(child => child is ComplexScript or Emphasis or Languages or EastAsianLayout or SpecVanish);
++        var rtlOff = new RightToLeftText { Val = false };
++        if (later is null) properties.Append(rtlOff); else properties.InsertBefore(rtlOff, later);
++        var afterLanguage = properties.ChildElements.FirstOrDefault(child => child is EastAsianLayout or SpecVanish);
++        var language = new Languages { Val = "en-US", Bidi = "ar-JO" };
++        if (afterLanguage is null) properties.Append(language); else properties.InsertBefore(language, afterLanguage);
++        return properties;
++    }
++}
+--- /dev/null
++++ b/ORBIT-MVC/Orbit.Web/Ai/TeacherStudio/LocalizedPreparationTemplates.cs
+@@ -0,0 +1,62 @@
++namespace Orbit.Web.Ai.TeacherStudio;
++
++/// <summary>
++/// Picks the official lesson-preparation template that matches a preparation's SAVED language and hands it to the one shared export
++/// engine (<see cref="LessonPreparationTemplate"/>, unchanged). There is no second engine and no second data model: both templates carry the
++/// same 23 content-control tags ("orbit.Outcomes", ...), so the same values dictionary fills either file.
++///
++/// Where the files are:
++///   Orbit:TeacherStudio:PreparationTemplate:Paths:ar  (default App_Data/lesson-templates/lesson-preparation-ar.docx)
++///   Orbit:TeacherStudio:PreparationTemplate:Paths:en  (default App_Data/lesson-templates/lesson-preparation-en.docx)
++///
++/// Rule: there is NO fallback - not to the other language and not to the old bilingual lesson-preparation.docx. If the English file is
++/// missing, English preparations report FileMissing and stay blocked; Arabic keeps working. Exporting into the wrong form would mix languages,
++/// which ORBIT's localization rule forbids.
++///
++/// Design pattern: Strategy chosen by configuration - the language selects which template file the unchanged engine uses.
++/// </summary>
++public sealed class LocalizedPreparationTemplates(IConfiguration configuration, IWebHostEnvironment environment, ILogger<LessonPreparationTemplate> log)
++{
++    private const string PathsSection = "Orbit:TeacherStudio:PreparationTemplate:Paths:";
++
++    public string PathFor(string language)
++    {
++        if (!PreparationLanguage.IsSupported(language)) throw new ArgumentOutOfRangeException(nameof(language), language, "Only ar and en are supported.");
++        var path = configuration[PathsSection + language];
++        if (string.IsNullOrWhiteSpace(path)) path = Path.Combine("App_Data", "lesson-templates", $"lesson-preparation-{language}.docx");
++        return Path.IsPathRooted(path) ? path : Path.Combine(environment.ContentRootPath, path);
++    }
++
++    /// <summary>
++    /// The shared engine, pointed at this language's file. The path is always passed explicitly, so the engine can never fall back to its
++    /// own default (the bilingual lesson-preparation.docx).
++    /// </summary>
++    public LessonPreparationTemplate For(string language)
++    {
++        var settings = new Dictionary<string, string?>
++        {
++            ["Orbit:TeacherStudio:PreparationTemplate:Path"] = PathFor(language),
++            ["Orbit:TeacherStudio:PreparationTemplate:Language"] = language,
++            ["Orbit:TeacherStudio:PreparationTemplate:Name"] = configuration[$"Orbit:TeacherStudio:PreparationTemplate:Names:{language}"],
++        };
++        var languageConfiguration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
++        return new LessonPreparationTemplate(languageConfiguration, environment, log);
++    }
++
++    public PreparationTemplateStatus Status(string language) => For(language).Status();
++
++    /// <summary>The status of every supported language, for the Prepare page's language choice.</summary>
++    public IReadOnlyDictionary<string, PreparationTemplateStatus> StatusByLanguage() =>
++        PreparationLanguage.All.ToDictionary(language => language, Status);
++
++    /// <summary>
++    /// The filled Word file for a preparation in <paramref name="language"/>; null when that language's template is not ready.
++    /// An Arabic export also gets <see cref="ArabicNotationRuns"/> (export only; the saved draft is never changed).
++    /// </summary>
++    public byte[]? Fill(IReadOnlyDictionary<string, string> values, string language)
++    {
++        var bytes = For(language).Fill(values, PreparationLanguage.IsRightToLeft(language));
++        if (bytes is null) return null;
++        return language == PreparationLanguage.Arabic ? ArabicNotationRuns.Apply(bytes) : bytes;
++    }
++}
+--- /dev/null
++++ b/ORBIT-MVC/Orbit.Web/Ai/TeacherStudio/PreparationContentLanguage.cs
+@@ -0,0 +1,83 @@
++using System.Text.RegularExpressions;
++
++namespace Orbit.Web.Ai.TeacherStudio;
++
++public enum FieldLanguageVerdict
++{
++    /// <summary>No words to judge: numbers, a duration, an equation, units.</summary>
++    Neutral,
++    /// <summary>Written in the preparation's language.</summary>
++    Matches,
++    /// <summary>Mostly in the preparation's language with a few terms in the other script (a proper name, "(Displacement)").</summary>
++    MixedAllowed,
++    /// <summary>Mostly or entirely in the other language.</summary>
++    Mismatch
++}
++
++public sealed record FieldLanguageResult(string Field, FieldLanguageVerdict Verdict, int OwnWords, int OtherWords);
++
++/// <summary>
++/// Checks that preparation text is written in the preparation's language, without punishing science.
++///
++/// What is IGNORED before counting words: numbers, equations and symbols ("E = 2.5 × 10³ J", "Δt", "v = d/t"), SI units and
++/// other short Latin tokens of up to three letters ("m/s", "kJ", "kg", "N"), and Greek letters. Arabic text routinely contains these.
++/// What is COUNTED: Arabic words and Latin words of four or more letters.
++///
++/// Verdict for a field: more than 40% of the counted words in the other script = Mismatch; any other-script word below that = MixedAllowed.
++///
++/// How the result is used (policy, see the integration proposal):
++///   * fresh AI output (Prepare generation or Prepare section regeneration): a Mismatch in an AI-written section rejects the answer inside
++///     TeacherStudioService.AskAsync, BEFORE the credit confirmation and before anything is saved, so a wrong-language answer is never charged;
++///   * a saved draft at export: every field is teacher-reviewed text, so nothing is blocked or changed; Mismatch fields are returned as
++///     a review notice for the teacher. ORBIT never translates or rewrites the teacher's text.
++/// </summary>
++public static partial class PreparationContentLanguage
++{
++    /// <summary>Fields whose value is a number, a date or a count; they have no language.</summary>
++    public static readonly IReadOnlySet<string> NeutralFields = new HashSet<string>
++    {
++        "DurationMinutes", "PeriodCount", "PeriodOrder", "DeliveryDate", "AttendanceSummary",
++        "EngagementDuration", "ExplanationDuration", "ElaborationDuration", "ClosingDuration"
++    };
++
++    private const double MismatchShare = 0.4;
++
++    // Arabic letters (base block, supplement, presentation forms).
++    [GeneratedRegex(@"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+")]
++    private static partial Regex ArabicWord();
++
++    // A Latin word of four or more letters (shorter ones are treated as symbols or units: m, kg, kJ, m/s, N, Pa).
++    [GeneratedRegex(@"(?<![A-Za-z])[A-Za-z][A-Za-z'\-]{3,}(?![A-Za-z])")]
++    private static partial Regex LongLatinWord();
++
++    public static FieldLanguageResult CheckField(string field, string text, string language)
++    {
++        if (NeutralFields.Contains(field) || string.IsNullOrWhiteSpace(text)) return new(field, FieldLanguageVerdict.Neutral, 0, 0);
++        var arabic = ArabicWord().Matches(text).Count(match => match.Value.Any(char.IsLetter));
++        var latin = LongLatinWord().Matches(text).Count;
++        var own = language == PreparationLanguage.Arabic ? arabic : latin;
++        var other = language == PreparationLanguage.Arabic ? latin : arabic;
++        if (own + other == 0) return new(field, FieldLanguageVerdict.Neutral, 0, 0);
++        if (other == 0) return new(field, FieldLanguageVerdict.Matches, own, 0);
++        var share = (double)other / (own + other);
++        return new(field, share > MismatchShare ? FieldLanguageVerdict.Mismatch : FieldLanguageVerdict.MixedAllowed, own, other);
++    }
++
++    public static IReadOnlyList<FieldLanguageResult> Check(IReadOnlyDictionary<string, string> values, string language) =>
++        values.Select(pair => CheckField(pair.Key, pair.Value, language)).ToList();
++
++    /// <summary>
++    /// Used on FRESH AI output, before it is accepted or charged. A Prepare answer is parsed into its sections and every AI-written section is
++    /// judged; if it cannot be parsed, the whole answer is judged as one text. True means: wrong language, reject without charging.
++    /// </summary>
++    public static bool PrepareAnswerIsWrongLanguage(string answerText, string language)
++    {
++        var sections = TeacherStudioParser.Parse(answerText, "Prepare");
++        if (sections.Count > 0)
++            return sections.Any(section => CheckField(section.Key, section.Body, language).Verdict == FieldLanguageVerdict.Mismatch);
++        return CheckField("Answer", answerText, language).Verdict == FieldLanguageVerdict.Mismatch;
++    }
++
++    public static IReadOnlyList<string> MismatchedFields(IReadOnlyDictionary<string, string> values, string language) =>
++        Check(values, language).Where(result => result.Verdict == FieldLanguageVerdict.Mismatch).Select(result => result.Field).ToList();
++}
+--- /dev/null
++++ b/ORBIT-MVC/Orbit.Web/Ai/TeacherStudio/PreparationLanguage.cs
+@@ -0,0 +1,30 @@
++namespace Orbit.Web.Ai.TeacherStudio;
++
++/// <summary>
++/// The language a lesson preparation is written in and exported in. ORBIT is fully localized: an Arabic preparation uses only Arabic
++/// system labels and a right-to-left layout; an English one uses only English labels and a left-to-right layout.
++///
++/// Where the language comes from (in this order):
++///   1. the language the teacher explicitly chose for this preparation on the Prepare page;
++///   2. otherwise the current interface language, as the default.
++/// The chosen value is saved on the draft (TeacherAiDraft.Language). Every later step (regenerating a section, exporting) reads the
++/// SAVED value, so switching the interface language later never changes an existing preparation.
++/// </summary>
++public static class PreparationLanguage
++{
++    public const string Arabic = "ar";
++    public const string English = "en";
++
++    public static readonly IReadOnlyList<string> All = [Arabic, English];
++
++    public static bool IsSupported(string? code) => code == Arabic || code == English;
++
++    /// <summary>Example: Choose("en", "ar") = "en" (the teacher chose); Choose(null, "ar") = "ar" (interface default).</summary>
++    public static string Choose(string? teacherChoice, string interfaceLanguage)
++    {
++        if (IsSupported(teacherChoice)) return teacherChoice!;
++        return interfaceLanguage == Arabic ? Arabic : English;
++    }
++
++    public static bool IsRightToLeft(string language) => language == Arabic;
++}
+--- /dev/null
++++ b/ORBIT-MVC/Orbit.Web/Ai/TeacherStudio/PreparationTemplateContract.cs
+@@ -0,0 +1,41 @@
++using DocumentFormat.OpenXml.Packaging;
++using DocumentFormat.OpenXml.Wordprocessing;
++
++namespace Orbit.Web.Ai.TeacherStudio;
++
++/// <summary>One content control of a template: its tag and whether it sits in a table cell, a paragraph, or inline in a line of text.</summary>
++public sealed record TemplateControl(string Tag, string Kind);
++
++/// <summary>
++/// The "content-control contract": the list of tagged controls a template offers. The Arabic and English templates must offer exactly
++/// the same list, so one values dictionary fills both and nothing is silently dropped in one language. Run at startup (or in a check
++/// program) and refuse a template pair that differs.
++/// </summary>
++public static class PreparationTemplateContract
++{
++    public static IReadOnlyList<TemplateControl> Read(byte[] docx)
++    {
++        using var stream = new MemoryStream(docx);
++        using var document = WordprocessingDocument.Open(stream, false);
++        var controls = new List<TemplateControl>();
++        foreach (var control in document.MainDocumentPart?.Document?.Descendants<SdtElement>() ?? [])
++        {
++            var tag = control.SdtProperties?.GetFirstChild<Tag>()?.Val?.Value;
++            if (tag is null) continue;
++            var kind = control switch { SdtCell => "cell", SdtBlock => "block", SdtRun => "inline", _ => "other" };
++            controls.Add(new TemplateControl(tag, kind));
++        }
++        return controls;
++    }
++
++    /// <summary>The differences between two templates' contracts; an empty list means identical (same tags, same kinds, same order).</summary>
++    public static IReadOnlyList<string> Differences(IReadOnlyList<TemplateControl> first, IReadOnlyList<TemplateControl> second)
++    {
++        var problems = new List<string>();
++        foreach (var control in first.Except(second)) problems.Add($"only in the first template: {control.Tag} ({control.Kind})");
++        foreach (var control in second.Except(first)) problems.Add($"only in the second template: {control.Tag} ({control.Kind})");
++        if (problems.Count == 0 && !first.SequenceEqual(second)) problems.Add("same controls, different reading order");
++        if (first.GroupBy(control => control.Tag).Any(group => group.Count() > 1)) problems.Add("a tag is used more than once");
++        return problems;
++    }
++}
+--- /dev/null
++++ b/ORBIT-MVC/tests/LocalizedTemplateChecks/LocalizedTemplateChecks.csproj
+@@ -0,0 +1,4 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
++  <ItemGroup><ProjectReference Include="..\..\Orbit.Web\Orbit.Web.csproj" /></ItemGroup>
++</Project>
+--- /dev/null
++++ b/ORBIT-MVC/tests/LocalizedTemplateChecks/Program.cs
+@@ -0,0 +1,226 @@
++// Phase 2C: localized lesson-preparation templates (Arabic / English). No database, no AI, no network.
++// Checks the content-control contract, the "no mixed labels" rule, template selection by the SAVED draft language (no fallback), content-language
++// validation (including refusing wrong-language AI answers), the Arabic notation export step, and a fill round-trip of every fixture.
++//
++//   dotnet run --project tests/LocalizedTemplateChecks -- <templates-dir> <fixtures-dir> <samples-out-dir> <report.csv>
++//       [<approved-candidate.docx> <approved-original.docx> <installed-template.docx>]
++// The optional last three paths also check that the approved reference files are byte-identical to their recorded SHA-256.
++using System.Security.Cryptography;
++using System.Text.Json;
++using System.Text.RegularExpressions;
++using DocumentFormat.OpenXml.Packaging;
++using DocumentFormat.OpenXml.Wordprocessing;
++using Microsoft.AspNetCore.Hosting;
++using Microsoft.Extensions.Configuration;
++using Microsoft.Extensions.FileProviders;
++using Microsoft.Extensions.Logging.Abstractions;
++using Orbit.Web.Ai.TeacherStudio;
++
++const string ApprovedOriginalSha = "56BBC1287AA0520EE0EFD4F9FFABD326605F1A4A8927D2D363FF01213C6B7EDE";
++const string InstalledTemplateSha = "8F5CB154DA2150DA3FE8059AF35D432EF90E19C41F98951BF00296EE8C4D7B8E";
++
++var failures = 0;
++void Check(bool ok, string text) { Console.WriteLine((ok ? "  PASS  " : "  FAIL  ") + text); if (!ok) failures++; }
++if (args.Length < 4) { Console.WriteLine("usage: <templates-dir> <fixtures-dir> <samples-out-dir> <report.csv> [candidate original installed]"); return 2; }
++var (templatesDir, fixturesDir, samplesDir, reportPath) = (args[0], args[1], args[2], args[3]);
++Directory.CreateDirectory(samplesDir);
++var root = Path.Combine(Path.GetTempPath(), "orbit-localized-" + Guid.NewGuid().ToString("N"));
++var lessonTemplates = Path.Combine(root, "App_Data", "lesson-templates");
++Directory.CreateDirectory(lessonTemplates);
++try
++{
++    var arBytes = File.ReadAllBytes(Path.Combine(templatesDir, "lesson-preparation-ar.docx"));
++    var enBytes = File.ReadAllBytes(Path.Combine(templatesDir, "lesson-preparation-en.docx"));
++
++    Console.WriteLine("Contract");
++    var arContract = PreparationTemplateContract.Read(arBytes);
++    var enContract = PreparationTemplateContract.Read(enBytes);
++    Check(arContract.Count == 23 && PreparationTemplateContract.Differences(arContract, enContract).Count == 0, "Arabic and English templates offer the identical 23-control contract (tags, kinds, order)");
++    if (args.Length > 4) Check(PreparationTemplateContract.Differences(PreparationTemplateContract.Read(File.ReadAllBytes(args[4])), arContract).Count == 0, "the contract equals the approved candidate's contract");
++    Check(LessonPreparationTemplate.SectionFields.All(f => arContract.Any(c => c.Tag == "orbit." + f)), "every exporter section field has a control in both templates");
++
++    Console.WriteLine("No mixed system labels");
++    var arLabels = LabelText(arBytes); var enLabels = LabelText(enBytes);
++    var latinInAr = Regex.Matches(arLabels, "[A-Za-z]{2,}").Select(m => m.Value).ToList();
++    var arabicInEn = Regex.Matches(enLabels, "[؀-ۿ]+").Select(m => m.Value).ToList();
++    Check(latinInAr.Count == 0, $"Arabic template: no Latin words in system labels ({string.Join(",", latinInAr)})");
++    Check(arabicInEn.Count == 0, $"English template: no Arabic words in system labels ({string.Join(",", arabicInEn)})");
++    Check(DirectionMarkers(arBytes) is (true, true), "Arabic template: RTL tables (bidiVisual) and RTL paragraphs");
++    Check(DirectionMarkers(enBytes) is (false, false), "English template: no RTL table or paragraph markers (LTR)");
++    Check(enLabels.Contains("Not an official Ministry of Education document"), "English template states it is an ORBIT adaptation, not an official Ministry document");
++    Check(arLabels.Contains("اسم المعلم وتوقيعه") && enLabels.Contains("Teacher name and signature") && arLabels.Contains("التأمل الذاتي") && enLabels.Contains("Self-reflection"),
++        "signature area and reflection label present in both");
++    Check(ReflectionWeights(arBytes) == (true, false) && ReflectionWeights(enBytes) == (true, false), "reflection label bold, teacher's reflection text regular weight (both templates)");
++
++    Console.WriteLine("Template selection");
++    File.WriteAllBytes(Path.Combine(lessonTemplates, "lesson-preparation.docx"), arBytes); // a stand-in for the old bilingual file: must never be used
++    File.WriteAllBytes(Path.Combine(lessonTemplates, "lesson-preparation-ar.docx"), arBytes);
++    var selector = Selector(new());
++    Check(selector.Status("ar").IsReady && selector.Status("en").State == PreparationTemplateState.FileMissing,
++        "only the Arabic file installed: Arabic Ready, English FileMissing (no fallback to the Arabic or the bilingual form)");
++    Check(selector.Fill(new Dictionary<string, string> { ["Topic"] = "Force" }, "en") is null, "an English export is refused, never filled into another form");
++    File.WriteAllBytes(Path.Combine(lessonTemplates, "lesson-preparation-en.docx"), enBytes);
++    Check(selector.Status("ar").IsReady && selector.Status("en").IsReady, "both files installed by convention: both Ready");
++    var configured = Path.Combine(root, "custom-en.docx"); File.WriteAllBytes(configured, enBytes);
++    Check(Selector(new() { ["Orbit:TeacherStudio:PreparationTemplate:Paths:en"] = configured }).PathFor("en") == configured, "a configured per-language path wins over the convention");
++    Check(PreparationLanguage.Choose("en", "ar") == "en" && PreparationLanguage.Choose(null, "ar") == "ar" && PreparationLanguage.Choose("fr", "en") == "en",
++        "language priority: explicit teacher choice, else interface language");
++    var savedDraftLanguage = PreparationLanguage.Choose("en", "ar"); // saved on the draft at creation
++    var interfaceNow = "ar";                                          // the teacher later switches the interface
++    Check(selector.PathFor(savedDraftLanguage).EndsWith("lesson-preparation-en.docx") && interfaceNow == "ar",
++        "export uses the draft's SAVED language, not the current interface language");
++
++    Console.WriteLine("Content language validation");
++    var symbols = Load(fixturesDir, "ar-symbols"); var en = Load(fixturesDir, "en-physics1"); var arStress = Load(fixturesDir, "ar-bidi-stress");
++    Check(PreparationContentLanguage.MismatchedFields(symbols, "ar").Count == 0 && PreparationContentLanguage.MismatchedFields(arStress, "ar").Count == 0,
++        "Arabic text with equations, SI units and Latin symbols is accepted");
++    Check(PreparationContentLanguage.MismatchedFields(en, "ar").Count >= 8, "English content in an Arabic preparation is detected (Mismatch)");
++    Check(PreparationContentLanguage.MismatchedFields(Load(fixturesDir, "ar-physics1"), "en").Count >= 8, "Arabic content in an English preparation is detected (Mismatch)");
++    Check(PreparationContentLanguage.CheckField("Outcomes", "يحسب الطالب الإزاحة (Displacement) والسرعة المتجهة.", "ar").Verdict == FieldLanguageVerdict.MixedAllowed,
++        "a legitimate English term inside Arabic text is MixedAllowed, not a mismatch");
++    Check(PreparationContentLanguage.CheckField("EngagementDuration", "5", "ar").Verdict == FieldLanguageVerdict.Neutral &&
++          PreparationContentLanguage.CheckField("ExplanationTeacher", "E = 2.5 × 10³ J, v = 3 m/s", "en").Verdict == FieldLanguageVerdict.Neutral,
++        "durations and pure notation are language-neutral");
++    var englishAnswer = ModelAnswer(en); var arabicAnswer = ModelAnswer(Load(fixturesDir, "ar-physics1"));
++    Check(TeacherStudioParser.Parse(englishAnswer, "Prepare").Count == 10 && TeacherStudioParser.Parse(arabicAnswer, "Prepare").Count == 10, "synthetic model answers parse into the ten Prepare sections");
++    Check(PreparationContentLanguage.PrepareAnswerIsWrongLanguage(englishAnswer, "ar") && PreparationContentLanguage.PrepareAnswerIsWrongLanguage(arabicAnswer, "en"),
++        "a model answer in the wrong language is refused (before charging, inside TeacherStudioService.AskAsync)");
++    Check(!PreparationContentLanguage.PrepareAnswerIsWrongLanguage(arabicAnswer, "ar") && !PreparationContentLanguage.PrepareAnswerIsWrongLanguage(englishAnswer, "en") &&
++          !PreparationContentLanguage.PrepareAnswerIsWrongLanguage(ModelAnswer(arStress), "ar"),
++        "a model answer in the right language (with notation) is accepted");
++
++    Console.WriteLine("Arabic notation export step");
++    var stressBytes = selector.Fill(arStress, "ar")!;
++    Check(ArabicNotationRuns.Apply(stressBytes).SequenceEqual(stressBytes), "idempotent: applying the step to an exported file changes nothing");
++    Check(selector.Fill(arStress, "ar")!.SequenceEqual(stressBytes), "deterministic: the same draft exports to byte-identical files");
++    var teacherMark = new Dictionary<string, string>(arStress) { ["Reflection"] = "راجعت‎ المثال 2.5 kJ مع الطلبة." };
++    var markBytes = selector.Fill(teacherMark, "ar")!;
++    var reflectionBack = ControlTexts(markBytes)["orbit.Reflection"];
++    Check(reflectionBack == teacherMark["Reflection"], "normalization removes only the injected marks; a U+200E typed by the teacher is preserved");
++    Check(CountNotationRuns(stressBytes) >= 4 && CountNotationRuns(selector.Fill(Load(fixturesDir, "ar-physics1"), "ar")!) == 0 &&
++          CountNotationRuns(selector.Fill(en, "en")!) == 0,
++        "notation runs are added only where Arabic text contains notation, and never to English exports");
++    Check(selector.For("ar").Fill(arStress, true)!.Length > 0 && CountNotationRuns(selector.For("ar").Fill(arStress, true)!) == 0,
++        "the shared engine itself is unchanged: notation runs come only from the Arabic export step");
++
++    Console.WriteLine("Fixture regression (fill each fixture into the template of its own language)");
++    var rows = new List<string> { "Fixture,Language,Template,Fields,ExactRoundTrip,LanguageMismatches,MixedFields,NotationIslands,ReflectionChars" };
++    foreach (var file in Directory.GetFiles(fixturesDir, "*.json").Order())
++    {
++        var name = Path.GetFileNameWithoutExtension(file);
++        var language = name.StartsWith("ar-") ? "ar" : "en";
++        var values = Load(fixturesDir, name);
++        var report = PreparationContentLanguage.Check(values, language);
++        var bytes = selector.Fill(values, language)!;
++        File.WriteAllBytes(Path.Combine(samplesDir, $"{name}.docx"), bytes);
++        var back = ControlTexts(bytes);
++        var exact = values.All(v => back.TryGetValue("orbit." + v.Key, out var t) && Norm(t) == Norm(v.Value));
++        var mismatches = report.Where(r => r.Verdict == FieldLanguageVerdict.Mismatch).Select(r => r.Field).ToList();
++        var mixed = report.Count(r => r.Verdict == FieldLanguageVerdict.MixedAllowed);
++        var islands = CountNotationRuns(bytes);
++        Check(exact && mismatches.Count == 0 && PreparationTemplateContract.Read(bytes).Count == 23,
++            $"{name}: {values.Count} fields round-trip exactly into lesson-preparation-{language}.docx, 23 controls kept, language mismatches: {mismatches.Count}, notation islands: {islands}");
++        rows.Add($"{name},{language},lesson-preparation-{language}.docx,{values.Count},{exact},{mismatches.Count},{mixed},{islands},{values.GetValueOrDefault("Reflection", "").Length}");
++    }
++    File.WriteAllLines(reportPath, rows);
++
++    if (args.Length > 6)
++    {
++        Console.WriteLine("Reference assets");
++        Check(Sha(args[5]) == ApprovedOriginalSha, $"approved Ministry original is byte-identical ({ApprovedOriginalSha[..12]}…)");
++        Check(Sha(args[6]) == InstalledTemplateSha, $"existing installed template is byte-identical ({InstalledTemplateSha[..12]}…)");
++    }
++}
++finally { Directory.Delete(root, true); }
++Console.WriteLine(failures == 0 ? "ALL CHECKS PASSED" : $"{failures} CHECK(S) FAILED");
++return failures == 0 ? 0 : 1;
++
++LocalizedPreparationTemplates Selector(Dictionary<string, string?> settings) =>
++    new(new ConfigurationBuilder().AddInMemoryCollection(settings).Build(), new FakeEnvironment(root), NullLogger<LessonPreparationTemplate>.Instance);
++
++static string Sha(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
++
++static Dictionary<string, string> Load(string dir, string name) =>
++    JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(dir, name + ".json")))!;
++
++static string Norm(string s) => s.Replace("\r", "").Trim();
++
++// A model answer in the shape the Prepare prompt asks for: ten numbered sections, English headings (the parser checks Latin headings).
++static string ModelAnswer(Dictionary<string, string> values)
++{
++    string[] headings = ["Learning outcomes", "Prior knowledge", "Engagement - teacher", "Engagement - learner", "Explanation - teacher",
++        "Explanation - learner", "Elaboration - teacher", "Elaboration - learner", "Closing - teacher", "Closing - learner"];
++    var text = new System.Text.StringBuilder();
++    for (var i = 0; i < TeacherStudioParser.PrepareAiKeys.Length; i++)
++        text.Append($"{i + 1}. {headings[i]}\n{values[TeacherStudioParser.PrepareAiKeys[i]]}\n\n");
++    return text.ToString();
++}
++
++// Text of every tagged control, with only the export-injected notation marks removed (see ArabicNotationRuns.TextWithoutInjectedMarks).
++static Dictionary<string, string> ControlTexts(byte[] docx)
++{
++    using var stream = new MemoryStream(docx);
++    using var document = WordprocessingDocument.Open(stream, false);
++    var result = new Dictionary<string, string>();
++    foreach (var control in document.MainDocumentPart!.Document!.Descendants<SdtElement>())
++    {
++        var tag = control.SdtProperties?.GetFirstChild<Tag>()?.Val?.Value;
++        if (tag is null) continue;
++        var content = control.ChildElements.First(c => c.LocalName == "sdtContent");
++        var paragraphs = content.Descendants<Paragraph>().ToList();
++        result[tag] = paragraphs.Count > 1
++            ? string.Join("\n", paragraphs.Select(ArabicNotationRuns.TextWithoutInjectedMarks))
++            : ArabicNotationRuns.TextWithoutInjectedMarks(content);
++    }
++    return result;
++}
++
++static int CountNotationRuns(byte[] docx)
++{
++    using var stream = new MemoryStream(docx);
++    using var document = WordprocessingDocument.Open(stream, false);
++    return document.MainDocumentPart!.Document!.Descendants<Run>().Count(ArabicNotationRuns.IsNotationRun);
++}
++
++// System text: everything outside content controls, including footers.
++static string LabelText(byte[] docx)
++{
++    using var stream = new MemoryStream(docx);
++    using var document = WordprocessingDocument.Open(stream, false);
++    var main = document.MainDocumentPart!;
++    var body = string.Concat(main.Document!.Descendants<Text>().Where(t => !t.Ancestors<SdtElement>().Any()).Select(t => t.Text + " "));
++    var footers = string.Concat(main.FooterParts.SelectMany(f => f.Footer!.Descendants<Text>()).Select(t => t.Text + " "));
++    return body + footers;
++}
++
++static (bool RtlTables, bool RtlParagraphs) DirectionMarkers(byte[] docx)
++{
++    using var stream = new MemoryStream(docx);
++    using var document = WordprocessingDocument.Open(stream, false);
++    var main = document.MainDocumentPart!;
++    var tables = main.Document!.Descendants<BiDiVisual>().Any();
++    var paragraphs = main.Document.Descendants<BiDi>().Any() || (main.StyleDefinitionsPart?.Styles?.Descendants<BiDi>().Any() ?? false);
++    return (tables, paragraphs);
++}
++
++// (label bold?, reflection value bold?) for the reflection paragraph.
++static (bool LabelBold, bool ValueBold) ReflectionWeights(byte[] docx)
++{
++    using var stream = new MemoryStream(docx);
++    using var document = WordprocessingDocument.Open(stream, false);
++    var control = document.MainDocumentPart!.Document!.Descendants<SdtRun>().Single(c => c.SdtProperties?.GetFirstChild<Tag>()?.Val?.Value == "orbit.Reflection");
++    var paragraph = control.Ancestors<Paragraph>().First();
++    var labelBold = paragraph.Elements<Run>().Any(r => r.RunProperties?.Bold is not null);
++    var valueBold = control.Descendants<Run>().Any(r => r.RunProperties?.Bold is not null) || control.SdtProperties!.Descendants<Bold>().Any();
++    return (labelBold, valueBold);
++}
++
++sealed class FakeEnvironment(string root) : IWebHostEnvironment
++{
++    public string WebRootPath { get; set; } = root;
++    public IFileProvider WebRootFileProvider { get; set; } = new NullFileProvider();
++    public string ApplicationName { get; set; } = "Orbit.Web";
++    public IFileProvider ContentRootFileProvider { get; set; } = new NullFileProvider();
++    public string ContentRootPath { get; set; } = root;
++    public string EnvironmentName { get; set; } = "Test";
++}

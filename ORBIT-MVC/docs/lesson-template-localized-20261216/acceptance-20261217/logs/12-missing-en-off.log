@@ -1,0 +1,8 @@
+host missing-en-off (pid 500) login page: 200
+Phase missing-en-off against https://localhost:5561 / (localdb)\ORBIT_LessonPrepAcceptance_20261217 / ORBIT_LessonPrepAcceptance_20261217
+  PASS  TPL-OFF-1  flag absent, English template missing: English export refused (409), no fallback file  [409]
+  PASS  TPL-OFF-2  Arabic export is unaffected  [200]
+  PASS  TPL-OFF-3  Prepare page reports English template unavailable, Arabic ready
+
+missing-en-off: 3 passed, 0 failed.
+host stopped

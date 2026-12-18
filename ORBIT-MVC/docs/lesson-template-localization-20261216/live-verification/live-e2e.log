@@ -1,0 +1,32 @@
+﻿
+== Prepare page: selection-first language choice, defaulting from the interface language ==
+  PASS  English interface: language chips shown, English preselected
+  PASS  Arabic interface: Arabic preselected
+  PASS  one template block per language with its own readiness
+  PASS  the English template is labelled as an ORBIT adaptation in both interface languages
+  PASS  en interface: one click switches to ar; the ar template block is shown
+  PASS  submit follows the ar template readiness (true)
+  PASS  ar interface: one click switches to en; the en template block is shown
+  PASS  submit follows the en template readiness (true)
+
+== English preparation: generated, saved with its language, exported with the English template ==
+  PASS  English preparation generated (scripted model) and opened
+  PASS  the draft is saved with Language = en
+  PASS  export (requested from the Arabic interface) succeeds
+  PASS  the file is the ENGLISH template (English labels, adaptation footer) although the interface is Arabic
+
+== Wrong-language AI output: refused before saving or charging ==
+  info  Arabic request with the English-only scripted model -> /teacher/lessons/prepare; status shown: لم يُكتب التحضير المولَّد باللغة التي اخترتها، لذلك لم يُحفظ ولم تُستهلك أي أرصدة. حاول مرة أخرى.
+  PASS  the English answer to an Arabic request is refused with the WrongLanguage message
+  PASS  no draft was saved
+  PASS  no credit transaction was written (0 before and after)
+  info  credit transactions: start 0, after English generation 0
+
+== Arabic export: the saved language selects the Arabic template; notation step applied ==
+  PASS  the English draft was duplicated through the app
+  PASS  export (requested from the English interface) succeeds
+  PASS  the file is the ARABIC template (Arabic labels only) although the interface is English
+  PASS  the Arabic notation step ran on the export (LTR notation runs with U+200E present)
+  PASS  the saved draft contains no injected marks (the step only changes the exported file)
+
+20 live checks passed.

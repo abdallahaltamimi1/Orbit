@@ -153,6 +153,7 @@
             {
                 var part = displaySections[i];
                 var isDuration = durationKeys.Contains(part.Key);
+                var isReflection = !create && part.Key == "Reflection";
                 if (stageHeadingBefore.TryGetValue(part.Key, out var stageHeading))
                 {
                     <h3 class="tl-stage-heading"><bdi>@stageHeading</bdi></h3>
@@ -193,8 +194,8 @@
                             <input type="hidden" name="sections[@i].Heading" value="@part.Heading" data-field="Heading" />
                             <p class="o-label">@label</p>
                         }
-                        <div class="o-field"><label class="o-label" for="tai-body-@i">@L["SectionContent"]</label><textarea id="tai-body-@i" class="o-textarea" name="sections[@i].Body" maxlength="4000" rows="7" data-field="Body" dir="auto" required>@part.Body</textarea></div>
-                        <div><button type="submit" class="o-btn secondary sm" form="tai-regen-@i">@OrbitIcons.Svg("refresh", "sm")@L["Regenerate"]</button></div>
+                        <div class="o-field"><label class="o-label" for="tai-body-@i">@L["SectionContent"]</label><textarea id="tai-body-@i" class="o-textarea" name="sections[@i].Body" maxlength="4000" rows="7" data-field="Body" dir="auto" required="@(!isReflection)">@part.Body</textarea></div>
+                        @if (!isReflection) { <div><button type="submit" class="o-btn secondary sm" form="tai-regen-@i">@OrbitIcons.Svg("refresh", "sm")@L["Regenerate"]</button></div> }
                     }
                 </section>
             }
@@ -204,7 +205,7 @@
         </form>
         @for (var i = 0; i < displaySections.Count; i++)
         {
-            @if (!durationKeys.Contains(displaySections[i].Key))
+            @if (!durationKeys.Contains(displaySections[i].Key) && (create || displaySections[i].Key != "Reflection"))
             {
                 <form id="tai-regen-@i" method="post" action="/teacher/ai-studio/@id/regenerate" data-ai-form>
                     @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="key" value="@displaySections[i].Key" />

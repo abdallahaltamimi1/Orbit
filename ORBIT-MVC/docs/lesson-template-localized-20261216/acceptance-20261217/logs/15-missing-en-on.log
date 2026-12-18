@@ -1,0 +1,7 @@
+host missing-en-on (pid 1391) login page: 200
+Phase missing-en-on against https://localhost:5561 / (localdb)\ORBIT_LessonPrepAcceptance_20261217 / ORBIT_LessonPrepAcceptance_20261217
+  PASS  TPL-ON-1  flag on, English template missing: English export refused (404 + message), no fallback file  [404 "The official preparation template has not been added yet, so a preparation cannot be generated now. "]
+  PASS  TPL-ON-2  Arabic export is unaffected by the missing English template  [200]
+
+missing-en-on: 2 passed, 0 failed.
+host stopped

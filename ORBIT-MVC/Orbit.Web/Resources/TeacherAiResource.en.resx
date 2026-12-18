@@ -153,6 +153,17 @@
   <data name="Lesson.Template.NotReady" xml:space="preserve"><value>Not available yet</value></data>
   <data name="Lesson.Template.Missing" xml:space="preserve"><value>The official preparation template has not been added yet, so a preparation cannot be generated now. It will work as soon as the template is added.</value></data>
   <data name="Lesson.Template.Invalid" xml:space="preserve"><value>The template exists but is incomplete or invalid. Contact your ORBIT administrator.</value></data>
+  <data name="Lesson.Export.Overflow.Title" xml:space="preserve"><value>This preparation needs more than one page</value></data>
+  <data name="Lesson.Export.Overflow.Message" xml:space="preserve"><value>Your saved preparation is unchanged. You can return to revise it, or download the complete document across multiple pages.</value></data>
+  <data name="Lesson.Export.Overflow.Revise" xml:space="preserve"><value>Review preparation</value></data>
+  <data name="Lesson.Export.Overflow.Download" xml:space="preserve"><value>Download all pages</value></data>
+  <data name="Lesson.Export.PaginationUnavailable" xml:space="preserve"><value>We could not verify the document's pagination. Try again later; it has not been changed.</value></data>
+  <data name="Lesson.Export.Invalid" xml:space="preserve"><value>The preparation document could not be validated and was not downloaded.</value></data>
+  <data name="Lesson.Export.Failed" xml:space="preserve"><value>The preparation document could not be created. Your saved preparation is unchanged.</value></data>
+  <data name="Lesson.Prepare.Language" xml:space="preserve"><value>Preparation language</value></data>
+  <data name="Lesson.Prepare.LanguageHint" xml:space="preserve"><value>The preparation and its Word file are written in this language. It is saved with the preparation and does not change if you switch the interface language later.</value></data>
+  <data name="Lesson.Template.EnglishAdaptation" xml:space="preserve"><value>English adaptation of the Ministry lesson plan form prepared by ORBIT; it is not an official Ministry document.</value></data>
+  <data name="Status.WrongLanguage" xml:space="preserve"><value>The generated preparation was not written in the language you chose, so it was not saved and no credits were used. Please try again.</value></data>
   <data name="Status.TemplateMissing" xml:space="preserve"><value>The official preparation template is not ready yet, so a preparation cannot be generated now.</value></data>
   <data name="Lesson.Draft.Back" xml:space="preserve"><value>Back to Create Lesson</value></data>
   <data name="Lesson.Draft.Download" xml:space="preserve"><value>Download</value></data>

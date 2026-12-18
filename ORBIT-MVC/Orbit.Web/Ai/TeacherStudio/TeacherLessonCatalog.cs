@@ -35,6 +35,22 @@ public sealed record LessonCatalog(IReadOnlyList<CatalogSubject> Subjects, IRead
 /// </summary>
 public sealed class TeacherLessonCatalog(OrbitIdentityContext db, AiCurriculumService curriculum, IKnowledgeStore sources, SchoolChannelAccess assignments)
 {
+    /// <summary>School preparation offers only curriculum that matches this teacher's active assignments.</summary>
+    public async Task<LessonCatalog> BuildPreparationAsync(AiPrincipal who, CancellationToken ct)
+    {
+        var catalog = await BuildAsync(who, ct);
+        // An independent teacher has no school assignment; keep the existing source-authorized choices.
+        if (string.IsNullOrWhiteSpace(who.SchoolId)) return catalog;
+        var gradeIds = catalog.Assignments.Where(row => row.GradeId is not null)
+            .Select(row => row.GradeId!.Value).ToHashSet();
+        var grades = catalog.Grades.Where(row => gradeIds.Contains(row.Id)).ToList();
+        var subjectCodes = grades.Select(row => row.Subject).ToHashSet();
+        var units = catalog.Units.Where(row => gradeIds.Contains(row.Parent)).ToList();
+        var unitIds = units.Select(row => row.Id).ToHashSet();
+        return new LessonCatalog(catalog.Subjects.Where(row => subjectCodes.Contains(row.Code)).ToList(), grades,
+            units, catalog.Lessons.Where(row => unitIds.Contains(row.Parent)).ToList(), catalog.Assignments);
+    }
+
     public async Task<LessonCatalog> BuildAsync(AiPrincipal who, CancellationToken ct)
     {
         var tree = await curriculum.ListAsync(ct);

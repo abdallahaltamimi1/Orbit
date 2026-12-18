@@ -156,6 +156,8 @@
       note.textContent = row.subjectCode ? note.getAttribute("data-subject-only") : note.getAttribute("data-no-match");
       note.hidden = false;
     });
+    if (catalog.assignments.length === 1 && !assignment.getAttribute("data-selected"))
+      choose(assignment, catalog.assignments[0].id);
   }
 
   // After a failed submission the choices come back from the server: select them again, top to bottom.
@@ -183,7 +185,10 @@
       if (lesson.querySelector('option[value="' + CUSTOM + '"]')) choose(lesson, CUSTOM);
     }
   }
-  if (assignment && assignment.getAttribute("data-selected")) assignment.value = assignment.getAttribute("data-selected");
+  if (assignment && assignment.getAttribute("data-selected")) {
+    assignment.value = assignment.getAttribute("data-selected");
+    refreshCombo(assignment);
+  }
   syncCustom();
 
   // ---- Chips: one value per group, kept in a hidden input -------------------------------------------------
@@ -206,10 +211,26 @@
         $("tl-pdf-hint").hidden = value !== "pdf";
       } else if (kind === "language") {
         $("tl-language").value = value;
+        showTemplateFor(value);
       }
     });
   });
   if (customInput) customInput.addEventListener("input", function () { duration.value = customInput.value; clearError("tl-duration"); });
+
+  // Prepare Lesson (Phase 2C): each language has its own official template. Show the chosen language's template state and allow
+  // generating only when that template is ready (the server checks this again).
+  function showTemplateFor(language) {
+    var blocks = document.querySelectorAll("[data-tl-template-lang]");
+    if (!blocks.length) return;
+    var ready = false;
+    blocks.forEach(function (block) {
+      var mine = block.getAttribute("data-tl-template-lang") === language;
+      block.hidden = !mine;
+      if (mine) ready = block.getAttribute("data-ready") === "true";
+    });
+    var submit = $("tl-submit");
+    if (submit) submit.disabled = !ready || submit.getAttribute("data-tl-has-grades") !== "true";
+  }
 
   // ---- Teaching strategy: ORBIT AI recommends, or the teacher chooses --------------------------------------
   var manual = $("tl-manual");

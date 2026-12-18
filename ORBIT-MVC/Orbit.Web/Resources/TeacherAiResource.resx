@@ -153,6 +153,17 @@
   <data name="Lesson.Template.NotReady"><value>غير متاح بعد</value></data>
   <data name="Lesson.Template.Missing"><value>لم يُضف القالب الرسمي للتحضير بعد، لذلك لا يمكن توليد التحضير الآن. سيعمل الزر فور إضافته.</value></data>
   <data name="Lesson.Template.Invalid"><value>القالب موجود لكنه غير مكتمل أو غير صالح. تواصل مع مسؤول ORBIT.</value></data>
+  <data name="Lesson.Export.Overflow.Title"><value>يحتاج هذا التحضير إلى أكثر من صفحة</value></data>
+  <data name="Lesson.Export.Overflow.Message"><value>لم يتغير التحضير المحفوظ. يمكنك العودة لمراجعته أو تنزيل المستند كاملاً على عدة صفحات.</value></data>
+  <data name="Lesson.Export.Overflow.Revise"><value>مراجعة التحضير</value></data>
+  <data name="Lesson.Export.Overflow.Download"><value>تنزيل جميع الصفحات</value></data>
+  <data name="Lesson.Export.PaginationUnavailable"><value>تعذر التحقق من عدد صفحات المستند. حاول مرة أخرى لاحقاً؛ لم يتم تغيير التحضير.</value></data>
+  <data name="Lesson.Export.Invalid"><value>تعذر التحقق من مستند التحضير، لذلك لم يُنزّل.</value></data>
+  <data name="Lesson.Export.Failed"><value>تعذر إنشاء مستند التحضير. لم يتغير التحضير المحفوظ.</value></data>
+  <data name="Lesson.Prepare.Language"><value>لغة التحضير</value></data>
+  <data name="Lesson.Prepare.LanguageHint"><value>يُكتب التحضير وملف Word بهذه اللغة، وتُحفظ مع التحضير ولا تتغير إذا غيّرت لغة الواجهة لاحقاً.</value></data>
+  <data name="Lesson.Template.EnglishAdaptation"><value>نسخة إنجليزية مكيّفة من نموذج خطة الدرس الوزاري أعدّتها ORBIT، وليست وثيقة رسمية صادرة عن الوزارة.</value></data>
+  <data name="Status.WrongLanguage"><value>لم يُكتب التحضير المولَّد باللغة التي اخترتها، لذلك لم يُحفظ ولم تُستهلك أي أرصدة. حاول مرة أخرى.</value></data>
   <data name="Status.TemplateMissing"><value>القالب الرسمي للتحضير غير جاهز بعد، لذلك لا يمكن توليد التحضير الآن.</value></data>
   <data name="Lesson.Draft.Back"><value>الرجوع إلى إنشاء درس</value></data>
   <data name="Lesson.Draft.Download"><value>تنزيل الملف</value></data>

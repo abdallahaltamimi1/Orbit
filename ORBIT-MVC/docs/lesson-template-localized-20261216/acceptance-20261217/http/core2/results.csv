@@ -1,0 +1,5 @@
+﻿"Id","Result","Check","Evidence"
+"CRD-09","PASS","duplicating drafts costs no credits","tx 4->4"
+"LANG-DB","PASS","an unsupported draft language cannot be persisted: the database CHECK constraint rejects it","The UPDATE statement conflicted with the CHECK constraint ""CK_TeacherStudioDrafts_Language""."
+"FLAG-01","PASS","flag absent: an overflowing draft downloads as before (no overflow page, no renderer)","200 34 ms"
+"FLAG-03","PASS","flag key absent on this host and the renderer temp root was never used","LocalizedExportEnabled not set"

@@ -151,19 +151,19 @@ public static partial class TeacherLessonOptions
         text.Append("Do not invent facts or citations. Include reasonable time allocation and differentiation. ");
         text.Append("Take facts, definitions and examples from the sources and reuse their own terms and wording. ");
         // A preparation follows the official four-stage lesson plan (Engagement, Explanation, Elaboration, Closing). Several sections
-        // (the stage actions, reflection) are easy to write in generic teaching words. Asking for the lesson's own concepts in every
+        // The stage actions are easy to write in generic teaching words. Asking for the lesson's own concepts in every
         // section keeps the whole document tied to the sources.
         if (input.Workflow == "Prepare")
-            text.Append("Write the ELEVEN preparation sections, following the four official lesson stages Engagement, Explanation, Elaboration and Closing: " +
+            text.Append("Write the TEN preparation sections, following the four official lesson stages Engagement, Explanation, Elaboration and Closing: " +
                         "1. Outcomes, 2. Prior knowledge, 3. Engagement (teacher action), 4. Engagement (learner action), " +
                         "5. Explanation (teacher action), 6. Explanation (learner action), " +
-                        "7. Elaboration (teacher action), 8. Elaboration (learner action), 9. Closing (teacher action), 10. Closing (learner action), 11. Reflection, " +
+                        "7. Elaboration (teacher action), 8. Elaboration (learner action), 9. Closing (teacher action), 10. Closing (learner action), " +
                         "and nothing else; do not write the lesson-content sections. In each stage's teacher-action section, weave in the teaching strategy or " +
                         "method used and any materials or resources needed; in the Explanation teacher-action section also say how it adapts to different " +
                         "student levels (differentiation); in the Closing teacher-action section also say how understanding is checked. " +
                         "Do not write separate strategy, materials, differentiation or assessment sections: the official template has no boxes for them. ");
         if (input.Workflow == "Prepare")
-            text.Append("In every section, including the stage actions and reflection, name the concrete concepts, quantities and units that the cited pages teach. ");
+            text.Append("In every section, including the stage actions, name the concrete concepts, quantities and units that the cited pages teach. Leave reflection to the teacher after delivery. ");
         // A small local model must finish every section inside its output limit, and the answer is read by a parser that expects plain numbered headings.
         text.Append("Format: plain text without markdown marks; put each section heading on its own line as a number and a name, for example '1. Objectives'. " +
                     "Keep every section short: at most four brief bullet points or sentences.");

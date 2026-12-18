@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -86,7 +87,30 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
     public byte[]? Fill(IReadOnlyDictionary<string, string> values, bool rightToLeft)
     {
         if (!Status().IsReady) return null;
-        var path = ConfiguredPath()!;
+        return FillAtPath(ConfiguredPath()!, values, rightToLeft, false);
+    }
+
+    /// <summary>Isolated localized export path. It is not used by the production controller until activation is approved.</summary>
+    public byte[]? FillLocalized(IReadOnlyDictionary<string, string> values, string language)
+    {
+        if (language is not ("ar" or "en")) return null;
+        var key = language == "ar" ? "ArPath" : "EnPath";
+        var configured = configuration[$"Orbit:TeacherStudio:PreparationTemplate:Localized:{key}"];
+        if (string.IsNullOrWhiteSpace(configured)) return null;
+        var path = Path.IsPathRooted(configured) ? configured : Path.Combine(environment.ContentRootPath, configured);
+        if (!File.Exists(path)) return null;
+        using (var source = WordprocessingDocument.Open(path, false))
+        {
+            var tags = Controls(source).Select(ControlTag).OfType<string>().ToList();
+            var expected = SectionFields.Concat(["Subject", "UnitTitle", "Topic", "PeriodCount", "GradeSection",
+                "AttendanceSummary", "PeriodOrder", "DeliveryDate"]).Select(field => TagPrefix + field).ToHashSet();
+            if (tags.Count != expected.Count || tags.Distinct().Count() != tags.Count || !expected.SetEquals(tags)) return null;
+        }
+        return FillAtPath(path, values, language == "ar", true);
+    }
+
+    private byte[] FillAtPath(string path, IReadOnlyDictionary<string, string> values, bool rightToLeft, bool isolateMixedText)
+    {
         var mapping = ReadMapping(path);
         using var stream = new MemoryStream();
         var original = File.ReadAllBytes(path);
@@ -98,7 +122,7 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
             {
                 var tag = ControlTag(control);
                 if (tag is null || !mapping.TryGetValue(tag, out var field) || !values.TryGetValue(field, out var text)) continue;
-                Replace(control, text, rightToLeft);
+                Replace(control, isolateMixedText && rightToLeft ? IsolateLeftToRightSpans(text) : text, rightToLeft);
             }
             document.MainDocumentPart?.Document?.Save();
             foreach (var part in document.MainDocumentPart?.HeaderParts ?? []) part.Header?.Save();
@@ -106,6 +130,45 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
         }
         return stream.ToArray();
     }
+
+    // Unicode directional isolates give embedded equations their own reading context without altering the
+    // teacher's saved draft. They are inserted only in the exported copy and can be removed to recover
+    // the original field value exactly. Word and LibreOffice both honor these standard Unicode controls.
+    private static string IsolateLeftToRightSpans(string value)
+    {
+        if (value.IndexOfAny(['\u2066', '\u2069']) >= 0) return value;
+        // A numeric or Latin-only value has no Arabic/LTR boundary to isolate; wrapping it can
+        // disturb small administrative cells such as the lesson-period count.
+        if (!value.Any(IsArabicLetter)) return value;
+        var result = new StringBuilder(value.Length + 8);
+        var index = 0;
+        while (index < value.Length)
+        {
+            if (IsArabicLetter(value[index])) { result.Append(value[index++]); continue; }
+            var start = index;
+            while (index < value.Length && !IsArabicLetter(value[index])) index++;
+            var segment = value[start..index];
+            var strong = -1;
+            for (var i = 0; i < segment.Length; i++)
+                if ((char.IsLetterOrDigit(segment[i]) && !IsArabicCodePoint(segment[i])) || segment[i] is '½' or '¼' or '¾')
+                { strong = i; break; }
+            if (strong < 0) { result.Append(segment); continue; }
+            while (strong > 0 && segment[strong - 1] is '(' or '[' or '{' or '+' or '-' or '−') strong--;
+            var end = segment.Length;
+            while (end > strong && (char.IsWhiteSpace(segment[end - 1]) || segment[end - 1] is '،' or '؛' or '؟')) end--;
+            result.Append(segment.AsSpan(0, strong));
+            result.Append('\u2066');
+            result.Append(segment.AsSpan(strong, end - strong));
+            result.Append('\u2069');
+            result.Append(segment.AsSpan(end));
+        }
+        return result.ToString();
+    }
+
+    private static bool IsArabicLetter(char value) => char.IsLetter(value) && IsArabicCodePoint(value);
+
+    private static bool IsArabicCodePoint(char value) =>
+        (value is >= '\u0600' and <= '\u06FF' or >= '\u0750' and <= '\u077F' or >= '\u08A0' and <= '\u08FF');
 
     /// <summary>
     /// The values to put into the template, from a saved Prepare draft (the teacher's reviewed text, not the model's first answer).
@@ -169,51 +232,59 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
         {
             case SdtBlock block:
                 var blockContent = block.SdtContentBlock ??= new SdtContentBlock();
-                var prototype = blockContent.Elements<Paragraph>().FirstOrDefault();
-                blockContent.RemoveAllChildren();
-                foreach (var line in lines) blockContent.Append(NewParagraph(prototype, line, rightToLeft));
+                var paragraph = blockContent.Elements<Paragraph>().FirstOrDefault();
+                if (paragraph is null) blockContent.Append(paragraph = new Paragraph());
+                foreach (var extra in blockContent.Elements<Paragraph>().Skip(1).ToList()) extra.Remove();
+                ReplaceParagraphText(paragraph, lines, rightToLeft);
                 break;
             case SdtRun run:
                 var runContent = run.SdtContentRun ??= new SdtContentRun();
-                var runProps = runContent.Descendants<Run>().FirstOrDefault()?.RunProperties;
-                runContent.RemoveAllChildren();
-                var lineRun = new Run();
-                if (runProps is not null) lineRun.Append(CleanRunProperties(runProps, rightToLeft));
-                for (var i = 0; i < lines.Length; i++)
-                {
-                    if (i > 0) lineRun.Append(new Break());
-                    lineRun.Append(new Text(lines[i]) { Space = SpaceProcessingModeValues.Preserve });
-                }
-                runContent.Append(lineRun);
+                var lineRun = runContent.Elements<Run>().FirstOrDefault();
+                if (lineRun is null) runContent.Append(lineRun = new Run());
+                foreach (var extra in runContent.Elements<Run>().Skip(1).ToList()) extra.Remove();
+                ReplaceRunText(lineRun, lines, rightToLeft);
                 break;
             case SdtCell cell:
                 var cellContent = cell.SdtContentCell;
                 var tableCell = cellContent?.Elements<TableCell>().FirstOrDefault();
                 if (tableCell is null) break;
-                var cellPrototype = tableCell.Elements<Paragraph>().FirstOrDefault();
-                foreach (var paragraph in tableCell.Elements<Paragraph>().ToList()) paragraph.Remove();
-                foreach (var line in lines) tableCell.Append(NewParagraph(cellPrototype, line, rightToLeft));
+                var cellParagraph = tableCell.Elements<Paragraph>().FirstOrDefault();
+                if (cellParagraph is null) tableCell.Append(cellParagraph = new Paragraph());
+                foreach (var extra in tableCell.Elements<Paragraph>().Skip(1).ToList()) extra.Remove();
+                ReplaceParagraphText(cellParagraph, lines, rightToLeft);
                 break;
         }
     }
 
-    /// <summary>A paragraph that looks like the template's own placeholder paragraph (style, alignment, font) but holds one line of the lesson.</summary>
-    private static Paragraph NewParagraph(Paragraph? prototype, string line, bool rightToLeft)
+    /// <summary>Keep the template's paragraph and run formatting while replacing only its text.</summary>
+    private static void ReplaceParagraphText(Paragraph paragraph, string[] lines, bool rightToLeft)
     {
-        var paragraph = new Paragraph();
-        var properties = prototype?.ParagraphProperties?.CloneNode(true) as ParagraphProperties;
+        var properties = paragraph.ParagraphProperties;
         if (rightToLeft && properties?.GetFirstChild<BiDi>() is null)
         {
-            properties ??= new ParagraphProperties();
+            properties ??= paragraph.PrependChild(new ParagraphProperties());
             InsertBiDi(properties);
         }
-        if (properties is not null) paragraph.Append(properties);
-        var runProps = prototype?.Descendants<Run>().FirstOrDefault()?.RunProperties;
-        var run = new Run();
-        if (runProps is not null || rightToLeft) run.Append(CleanRunProperties(runProps, rightToLeft));
-        run.Append(new Text(line) { Space = SpaceProcessingModeValues.Preserve });
-        paragraph.Append(run);
-        return paragraph;
+        var run = paragraph.Elements<Run>().FirstOrDefault();
+        if (run is null) paragraph.Append(run = new Run());
+        foreach (var extra in paragraph.Elements<Run>().Skip(1).ToList()) extra.Remove();
+        ReplaceRunText(run, lines, rightToLeft);
+    }
+
+    private static void ReplaceRunText(Run run, string[] lines, bool rightToLeft)
+    {
+        var properties = run.RunProperties;
+        foreach (var child in run.ChildElements.Where(child => child is not RunProperties).ToList()) child.Remove();
+        if (properties is not null || rightToLeft)
+        {
+            var clean = CleanRunProperties(properties, rightToLeft);
+            if (properties is null) run.PrependChild(clean); else run.ReplaceChild(clean, properties);
+        }
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (i > 0) run.Append(new Break());
+            run.Append(new Text(lines[i]) { Space = SpaceProcessingModeValues.Preserve });
+        }
     }
 
     private static RunProperties CleanRunProperties(RunProperties? source, bool rightToLeft)

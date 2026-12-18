@@ -15,7 +15,7 @@
     </div>
 </section>
 <div class="tl-submit">
-    <button id="tl-submit" class="o-btn ai lg" type="submit" disabled="@(blocked || !Model.Catalog.HasGrades)">@OrbitIcons.Svg("sparkles")<span>@L[create ? "Lesson.Create.Submit" : "Lesson.Prepare.Submit"]</span></button>
+    <button id="tl-submit" class="o-btn ai lg" type="submit" disabled="@(blocked || !Model.Catalog.HasGrades)" data-tl-has-grades="@(Model.Catalog.HasGrades ? "true" : "false")">@OrbitIcons.Svg("sparkles")<span>@L[create ? "Lesson.Create.Submit" : "Lesson.Prepare.Submit"]</span></button>
     <p id="tl-loading" class="tl-loading o-muted" role="status" hidden data-text="@L["Lesson.Loading"]"></p>
     <p class="o-hint">@L["Lesson.Submit.ReviewNote"]</p>
 </div>

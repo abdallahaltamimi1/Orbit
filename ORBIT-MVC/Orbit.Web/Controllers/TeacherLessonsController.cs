@@ -17,7 +17,7 @@ namespace Orbit.Web.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("teacher/lessons")]
 public sealed class TeacherLessonsController(TeacherStudioAccess access, TeacherStudioService studio, TeacherLessonCatalog catalog,
-    LessonPreparationTemplate template) : Controller
+    LocalizedPreparationTemplates templates) : Controller
 {
     private const string Create = "Create", Prepare = "Prepare";
 
@@ -45,11 +45,17 @@ public sealed class TeacherLessonsController(TeacherStudioAccess access, Teacher
     {
         var who = await access.EnterAsync(User, ct);
         if (who is null) return NotFound();
-        var language = workflow == Prepare ? template.Language ?? UserLanguage() : UserLanguage();
+        // Both forms start in the interface language; the teacher can choose the other language on the page before generating.
+        var language = UserLanguage();
         // After a failed submission the form is shown again with what the teacher chose (one redirect, so a refresh cannot resend the request).
         var form = ReadFormState() ?? DefaultForm(workflow, language);
-        var model = new TeacherLessonFormPage(workflow, await catalog.BuildAsync(who, ct), form,
-            TempData["TeacherLessonStatus"] as string, workflow == Prepare ? template.Status() : null, language);
+        if (!PreparationLanguage.IsSupported(form.Language)) form.Language = language;
+        var choices = workflow == Prepare ? await catalog.BuildPreparationAsync(who, ct) : await catalog.BuildAsync(who, ct);
+        if (workflow == Prepare && string.IsNullOrEmpty(form.AssignmentId) && choices.Assignments.Count == 1)
+            form.AssignmentId = choices.Assignments[0].Id.ToString();
+        var model = new TeacherLessonFormPage(workflow, choices, form,
+            TempData["TeacherLessonStatus"] as string, workflow == Prepare ? templates.Status(form.Language) : null, form.Language,
+            workflow == Prepare ? templates.StatusByLanguage() : null);
         return View(viewName, model);
     }
 
@@ -60,7 +66,9 @@ public sealed class TeacherLessonsController(TeacherStudioAccess access, Teacher
 
         var strategy = post.StrategyMode == "manual" ? TeacherLessonOptions.NormalizeStrategy(post.Strategies) : "recommend";
         var custom = post.StrategyMode == "manual" ? TeacherLessonOptions.CleanText(post.CustomStrategy, TeacherLessonOptions.MaxCustomStrategyLength) : "";
-        var language = workflow == Prepare ? template.Language ?? UserLanguage() : post.Language is "ar" or "en" ? post.Language : UserLanguage();
+        // Language priority: the teacher's explicit choice on the form, otherwise the interface language. It is saved on the draft and never
+        // re-derived later, so a later interface-language switch does not change this preparation (see PreparationLanguage).
+        var language = PreparationLanguage.Choose(post.Language, UserLanguage());
         var customLessonTitle = TeacherLessonOptions.CleanTitle(post.CustomLessonTitle, TeacherLessonOptions.MaxLessonTitleLength);
         var customUnitTitle = TeacherLessonOptions.CleanTitle(post.CustomUnitTitle, TeacherLessonOptions.MaxUnitTitleLength);
         var form = new TeacherStudioFormState
@@ -75,6 +83,7 @@ public sealed class TeacherLessonsController(TeacherStudioAccess access, Teacher
         };
 
         var errors = new Dictionary<string, string>();
+        var available = workflow == Prepare ? await catalog.BuildPreparationAsync(who, ct) : await catalog.BuildAsync(who, ct);
         // An official lesson is the default. A custom lesson is only used when the teacher chose no official one and typed a title.
         var official = post.NodeId is { } lessonId && lessonId != Guid.Empty;
         var isCustomLesson = !official && customLessonTitle.Length > 0;
@@ -84,7 +93,6 @@ public sealed class TeacherLessonsController(TeacherStudioAccess access, Teacher
         if (isCustomLesson)
         {
             // The grade (a Subject node of the curriculum) must be one this teacher may use, and an official unit must belong to it.
-            var available = await catalog.BuildAsync(who, ct);
             var grade = available.Grades.FirstOrDefault(row => row.Id == post.GradeId);
             if (grade is null) errors["GradeId"] = "Field.Grade";
             else curriculumNodeId = grade.Id;
@@ -95,6 +103,16 @@ public sealed class TeacherLessonsController(TeacherStudioAccess access, Teacher
             unitTitle = unit is not null ? (language == "ar" ? unit.Ar : unit.En) : customUnitTitle.Length > 0 ? customUnitTitle : null;
         }
         else if (title is null) errors["NodeId"] = "Field.NodeId";
+        if (workflow == Prepare)
+        {
+            if (official && !available.Lessons.Any(row => row.Id == post.NodeId)) errors["NodeId"] = "Field.NodeId";
+            var selectedGrade = official
+                ? available.Units.FirstOrDefault(row => row.Id == available.Lessons.FirstOrDefault(lesson => lesson.Id == post.NodeId)?.Parent)?.Parent
+                : post.GradeId;
+            if (!string.IsNullOrWhiteSpace(who.SchoolId) &&
+                !available.Assignments.Any(row => row.GradeId == selectedGrade && row.Id == post.AssignmentId))
+                errors["AssignmentId"] = "Field.Grade";
+        }
         if (post.DurationMinutes is < 10 or > 240) errors["DurationMinutes"] = "Field.Duration";
         if (post.StrategyMode == "manual" && strategy == "recommend" && custom.Length == 0) errors["Strategy"] = "Lesson.Error.Strategy";
         if (post.Format is not ("docx" or "pptx" or "pdf") || !TeacherLessonOptions.ComponentsAreValid(post.Components) ||
@@ -102,8 +120,8 @@ public sealed class TeacherLessonsController(TeacherStudioAccess access, Teacher
             errors["Choice"] = "Field.Choice";
         if (errors.Count > 0) { form.Errors = errors; return BackToForm(formAction, form, "Invalid"); }
 
-        // Prepare Lesson fills the school's official Word template, so it is blocked until that template is ready.
-        if (workflow == Prepare && !template.Status().IsReady) return BackToForm(formAction, form, "TemplateMissing");
+        // Prepare Lesson fills the official Word template of the chosen language, so it is blocked until THAT template is ready.
+        if (workflow == Prepare && !templates.Status(language).IsReady) return BackToForm(formAction, form, "TemplateMissing");
 
         var input = new TeacherStudioInput
         {

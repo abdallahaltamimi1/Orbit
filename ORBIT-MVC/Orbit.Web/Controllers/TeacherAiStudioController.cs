@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Localization;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Ai.Security;
@@ -10,8 +11,11 @@ using Orbit.Web.Ai.TeacherStudio;
 using Orbit.Web.Ai.TeacherStudio.PresentationEngine.Adapters;
 using Orbit.Web.Ai.TeacherStudio.PresentationEngine.Rendering.Pptx;
 using Orbit.Web.Data;
+using Orbit.Web.Resources;
 
 namespace Orbit.Web.Controllers;
+
+public sealed record PreparationOverflowView(Guid DraftId, string Language);
 
 /// <summary>Thin teacher-only routes; the service rechecks owner, school and citations on every operation.</summary>
 [Authorize(Roles = "Teacher")]
@@ -20,7 +24,8 @@ namespace Orbit.Web.Controllers;
 [Route("teacher/ai-studio")]
 public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     TeacherStudioService studio, AiCurriculumService curriculum, TeacherStudioExport exports,
-    LessonPreparationTemplate template) : Controller
+    LocalizedPreparationTemplates templates, LessonPreparationPagination pagination, IConfiguration configuration,
+    IStringLocalizer<TeacherAiResource> text) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken ct)
@@ -41,7 +46,7 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         var (subject, grade) = await WhereAsync(page, ct);
         var unitTitle = await curriculum.ResolveUnitTitleAsync(page.Draft.CurriculumNodeId, page.Draft.Language == "ar", ct) ?? page.Draft.UnitTitle;
         var (sectionName, period, attendance) = await DeliveryContextAsync(page.Draft, ct);
-        return View(new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, template.Status(),
+        return View(new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, templates.Status(page.Draft.Language),
             unitTitle, sectionName, period, attendance));
     }
 
@@ -134,8 +139,11 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     {
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
-        // Preparation is only generated while the official Word template is ready (same rule as the Prepare Lesson page).
-        if (!template.Status().IsReady) return Finish(new("TemplateMissing"), id);
+        // Preparation is only generated while the official Word template of the lesson's SAVED language is ready (same rule as the Prepare
+        // Lesson page). The continued preparation keeps the source draft's language, so that is the template that must exist.
+        var source = await studio.GetAsync(who, id, ct);
+        // A missing or foreign draft is left to ContinueAsPreparationAsync, which reports it exactly as before.
+        if (source is not null && !templates.Status(source.Draft.Language).IsReady) return Finish(new("TemplateMissing"), id);
         var result = await studio.ContinueAsPreparationAsync(who, id, ct);
         return Finish(result, result.Id ?? id);
     }
@@ -152,7 +160,7 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     }
 
     [HttpGet("{id:guid}/export/{format}")]
-    public async Task<IActionResult> Export(Guid id, string format, CancellationToken ct)
+    public async Task<IActionResult> Export(Guid id, string format, bool allowMultipage = false, CancellationToken ct = default)
     {
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
@@ -160,7 +168,7 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         if (page is null) return NotFound();
         if (!page.SourcesReadable) return Conflict();
         if (format == "pdf") return View("Print", page);
-        if (format == "template") return await ExportTemplateAsync(page, ct);
+        if (format == "template") return await ExportTemplateAsync(page, allowMultipage, ct);
         if (format == "pptx") return await ExportPowerPointAsync(page, ct);
         if (format != "docx") return NotFound();
         return File(exports.Word(page), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-{id:N}.docx");
@@ -180,15 +188,33 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     }
 
     /// <summary>The saved preparation placed into the official Word template as a NEW file. Only Prepare drafts, and only while the template is ready.</summary>
-    private async Task<IActionResult> ExportTemplateAsync(TeacherStudioPage page, CancellationToken ct)
+    private async Task<IActionResult> ExportTemplateAsync(TeacherStudioPage page, bool allowMultipage, CancellationToken ct)
     {
         if (page.Draft.Workflow != "Prepare") return NotFound();
         var (subject, grade) = await WhereAsync(page, ct);
         var unitTitle = await curriculum.ResolveUnitTitleAsync(page.Draft.CurriculumNodeId, page.Draft.Language == "ar", ct) ?? page.Draft.UnitTitle;
         var (sectionName, period, attendance) = await DeliveryContextAsync(page.Draft, ct);
-        var bytes = template.Fill(LessonPreparationTemplate.Values(page, subject, grade, unitTitle, sectionName, period, attendance), page.Draft.Language == "ar");
-        if (bytes is null) return Conflict();
-        return File(bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-preparation-{page.Draft.Id:N}.docx");
+        // The template is chosen by the draft's SAVED language (never the current interface language), with no fallback to the other language
+        // or to the old bilingual template; see LocalizedPreparationTemplates. One shared engine and one values dictionary serve both languages.
+        var values = LessonPreparationTemplate.Values(page, subject, grade, unitTitle, sectionName, period, attendance);
+        if (configuration.GetValue<bool>("Orbit:TeacherStudio:PreparationTemplate:LocalizedExportEnabled"))
+        {
+            if (!PreparationLanguage.IsSupported(page.Draft.Language)) return BadRequest(text["Lesson.Export.Invalid"].Value);
+            var bytes = templates.Fill(values, page.Draft.Language);
+            if (bytes is null) return NotFound(text["Lesson.Template.Missing"].Value);
+            var result = await pagination.VerifyAsync(bytes, ct);
+            if (result.State == PreparationPaginationState.InvalidContent) return BadRequest(text["Lesson.Export.Invalid"].Value);
+            if (result.State == PreparationPaginationState.VerificationUnavailable)
+                return StatusCode(503, text["Lesson.Export.PaginationUnavailable"].Value);
+            if (result.State == PreparationPaginationState.ExportFailure)
+                return StatusCode(500, text["Lesson.Export.Failed"].Value);
+            if (result.State == PreparationPaginationState.Overflow && !allowMultipage)
+                return View("PreparationOverflow", new PreparationOverflowView(page.Draft.Id, page.Draft.Language));
+            return File(bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-preparation-{page.Draft.Id:N}.docx");
+        }
+        var bytesLegacy = templates.For(page.Draft.Language).Fill(values, PreparationLanguage.IsRightToLeft(page.Draft.Language));
+        if (bytesLegacy is null) return Conflict();
+        return File(bytesLegacy, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-preparation-{page.Draft.Id:N}.docx");
     }
 
     /// <summary>
@@ -243,3 +269,4 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     // Feature gate, active teacher and unambiguous school: the same check the Create Lesson pages use.
     private Task<AiPrincipal?> EnterAsync(CancellationToken ct) => access.EnterAsync(User, ct);
 }
+

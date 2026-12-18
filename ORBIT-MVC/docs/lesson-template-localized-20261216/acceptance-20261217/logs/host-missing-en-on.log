@@ -1,0 +1,277 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: https://localhost:5561
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: AreaMigrationTest
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Projects\ORBIT\ORBIT-MVC\Orbit.Web
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (38ms) [Parameters=[@p='?' (Size = 10) (DbType = AnsiString), @p1='?' (Size = 1000), @p2='?' (Scale = 3) (DbType = DateTimeOffset)], CommandType='Text', CommandTimeout='30']
+      UPDATE [i]
+      SET [i].[Status] = @p,
+          [i].[ErrorMessage] = @p1,
+          [i].[FinishedAt] = @p2
+      FROM [ai].[IngestionJobs] AS [i]
+      WHERE [i].[Status] = 'Running'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (36ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM (
+                  SELECT 1 AS [Value] WHERE OBJECT_ID('dbo.SchoolAnnouncements','U') IS NOT NULL
+              ) AS [s]) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (6ms) [Parameters=[@p='?' (DbType = Int32)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [s].[Id]
+      FROM [dbo].[SchoolAnnouncements] AS [s]
+      WHERE [s].[Status] = 'Scheduled' AND [s].[ScheduledAt] <= CAST(SYSUTCDATETIME() AS datetimeoffset)
+      ORDER BY [s].[ScheduledAt]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [i].[Id], [i].[ChunkCount], [i].[CreatedAt], [i].[EmbeddedCount], [i].[ErrorMessage], [i].[FileName], [i].[FileSizeBytes], [i].[FinishedAt], [i].[RequestedByUserId], [i].[SourceId], [i].[StartedAt], [i].[Status], [i].[VersionNumber], [i].[Warnings]
+      FROM [ai].[IngestionJobs] AS [i]
+      WHERE [i].[Status] = 'Queued'
+      ORDER BY [i].[CreatedAt]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@retryDeadline='?' (Scale = 3) (DbType = DateTimeOffset)], CommandType='Text', CommandTimeout='30']
+      SELECT [i].[Id], [i].[ChunkCount], [i].[CreatedAt], [i].[EmbeddedCount], [i].[ErrorMessage], [i].[FileName], [i].[FileSizeBytes], [i].[FinishedAt], [i].[RequestedByUserId], [i].[SourceId], [i].[StartedAt], [i].[Status], [i].[VersionNumber], [i].[Warnings]
+      FROM [ai].[IngestionJobs] AS [i]
+      WHERE [i].[Status] = 'Failed' AND [i].[FinishedAt] < @retryDeadline
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (6ms) [Parameters=[@normalizedEmail='?' (Size = 256)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [a].[Id], [a].[AccessFailedCount], [a].[AccountStatus], [a].[ConcurrencyStamp], [a].[CreatedAt], [a].[DisplayName], [a].[Email], [a].[EmailConfirmed], [a].[LastRecoveryMailAt], [a].[LockoutEnabled], [a].[LockoutEnd], [a].[MustChangePassword], [a].[NormalizedEmail], [a].[NormalizedUserName], [a].[PasswordChangedAt], [a].[PasswordHash], [a].[PhoneNumber], [a].[PhoneNumberConfirmed], [a].[ProvisionedById], [a].[ProvisionedSchoolId], [a].[SecurityStamp], [a].[TwoFactorEnabled], [a].[UpdatedAt], [a].[UserName], [a].[Version]
+      FROM [dbo].[AspNetUsers] AS [a]
+      WHERE [a].[NormalizedEmail] = @normalizedEmail
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@user_Id='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT [a].[Id], [a].[ClaimType], [a].[ClaimValue], [a].[UserId]
+      FROM [dbo].[AspNetUserClaims] AS [a]
+      WHERE [a].[UserId] = @user_Id
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@userId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT [a0].[Name]
+      FROM [dbo].[AspNetUserRoles] AS [a]
+      INNER JOIN [dbo].[AspNetRoles] AS [a0] ON [a].[RoleId] = [a0].[Id]
+      WHERE [a].[UserId] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@normalizedName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [a].[Id], [a].[ConcurrencyStamp], [a].[Name], [a].[NormalizedName]
+      FROM [dbo].[AspNetRoles] AS [a]
+      WHERE [a].[NormalizedName] = @normalizedName
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@role_Id='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT [a].[ClaimType], [a].[ClaimValue]
+      FROM [dbo].[AspNetRoleClaims] AS [a]
+      WHERE [a].[RoleId] = @role_Id
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@userId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT [a0].[Name]
+      FROM [dbo].[AspNetUserRoles] AS [a]
+      INNER JOIN [dbo].[AspNetRoles] AS [a0] ON [a].[RoleId] = [a0].[Id]
+      WHERE [a].[UserId] = @userId
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@p='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [a].[Id], [a].[AccessFailedCount], [a].[AccountStatus], [a].[ConcurrencyStamp], [a].[CreatedAt], [a].[DisplayName], [a].[Email], [a].[EmailConfirmed], [a].[LastRecoveryMailAt], [a].[LockoutEnabled], [a].[LockoutEnd], [a].[MustChangePassword], [a].[NormalizedEmail], [a].[NormalizedUserName], [a].[PasswordChangedAt], [a].[PasswordHash], [a].[PhoneNumber], [a].[PhoneNumberConfirmed], [a].[ProvisionedById], [a].[ProvisionedSchoolId], [a].[SecurityStamp], [a].[TwoFactorEnabled], [a].[UpdatedAt], [a].[UserName], [a].[Version]
+      FROM [dbo].[AspNetUsers] AS [a]
+      WHERE [a].[Id] = @p
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[@ToString='?' (Size = 24) (DbType = AnsiString)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [ai].[FeatureSwitches] AS [f]
+              WHERE [f].[Feature] = @ToString AND [f].[IsEnabled] = CAST(1 AS bit)) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+warn: Microsoft.EntityFrameworkCore.Query[10102]
+      The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (12ms) [Parameters=[@p='?' (DbType = Int32), @userId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT DISTINCT TOP(@p) [s].[SchoolId]
+      FROM [dbo].[SchoolTeachers] AS [s]
+      INNER JOIN [dbo].[Teachers] AS [t] ON [s].[TeacherId] = [t].[Id]
+      INNER JOIN (
+          SELECT [s0].[Id]
+          FROM [dbo].[Schools] AS [s0]
+          WHERE [s0].[Status] = 'Approved'
+      ) AS [s1] ON [s].[SchoolId] = [s1].[Id]
+      WHERE [t].[UserId] = @userId AND [s].[Status] = 'Active'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@owner='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [dbo].[AspNetUsers] AS [a]
+              WHERE [a].[Id] = @owner AND [a].[AccountStatus] = 'Active') THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+warn: Microsoft.EntityFrameworkCore.Query[10102]
+      The query uses a row limiting operator ('Skip'/'Take') without an 'OrderBy' operator. This may lead to unpredictable results. If the 'Distinct' operator is used after 'OrderBy', then make sure to use the 'OrderBy' operator after 'Distinct' as the ordering would otherwise get erased.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (8ms) [Parameters=[@p='?' (DbType = Int32), @owner='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT DISTINCT TOP(@p) [s].[SchoolId]
+      FROM [dbo].[SchoolTeachers] AS [s]
+      INNER JOIN [dbo].[Teachers] AS [t] ON [s].[TeacherId] = [t].[Id]
+      INNER JOIN [dbo].[Schools] AS [s0] ON [s].[SchoolId] = [s0].[Id]
+      WHERE [t].[UserId] = @owner AND [s].[Status] = 'Active' AND [s0].[Status] = 'Approved'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (6ms) [Parameters=[@id='?' (DbType = Guid), @owner='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [t].[Id], [t].[CreatedAt], [t].[CurriculumEditionId], [t].[CurriculumNodeId], [t].[DeliveredAt], [t].[DurationMinutes], [t].[Format], [t].[GradeCode], [t].[Language], [t].[LessonPlanId], [t].[LessonSource], [t].[SchoolId], [t].[SectionId], [t].[SectionsJson], [t].[SourcesJson], [t].[Strategy], [t].[SubjectCode], [t].[TeacherUserId], [t].[Topic], [t].[UnitTitle], [t].[UpdatedAt], [t].[Version], [t].[Workflow]
+      FROM [ai].[TeacherStudioDrafts] AS [t]
+      WHERE [t].[Id] = @id AND [t].[TeacherUserId] = @owner
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (4ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[Id], [c].[Code], [c].[CreatedAt], [c].[ExtractionId], [c].[IsActive], [c].[Kind], [c].[NameAr], [c].[NameEn], [c].[ParentId], [c].[SortOrder], [c].[SourcePageEnd], [c].[SourcePageStart], [c].[UpdatedAt]
+      FROM [ai].[CurriculumNodes] AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (7ms) [Parameters=[@editionId='?' (DbType = Guid), @wantedIds1='?' (Size = 64) (DbType = AnsiString), @callerSchool='?' (DbType = Guid), @callerUser='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT [k].[Id], [k].[Audience], [k].[Authorization], [k].[BookType], [k].[CreatedAt], [k].[CurriculumEditionId], [k].[CurriculumNodeId], [k].[Edition], [k].[GradeLevel], [k].[IsRetired], [k].[Language], [k].[LicenseNote], [k].[OwnerSchoolId], [k].[OwnerUserId], [k].[Publisher], [k].[SchoolKind], [k].[Scope], [k].[Semester], [k].[Subject], [k].[Title], [k].[UpdatedAt]
+      FROM [ai].[KnowledgeSources] AS [k]
+      WHERE [k].[IsRetired] = CAST(0 AS bit) AND [k].[Authorization] = 'Authorized' AND [k].[CurriculumEditionId] = @editionId AND [k].[Id] = @wantedIds1 AND ([k].[Scope] IN ('Curriculum', 'TeacherOnly') OR [k].[OwnerSchoolId] = @callerSchool OR [k].[OwnerUserId] = @callerUser)
+      ORDER BY [k].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (12ms) [Parameters=[@sourceIds1='?' (Size = 64) (DbType = AnsiString)], CommandType='Text', CommandTimeout='30']
+      SELECT [k].[Id], [k].[SourceId], [k].[Version], [k].[Ordinal], [k].[PageStart], [k].[PageEnd], [k].[Heading], [k].[Text], [k].[RegionMetadata]
+      FROM [ai].[KnowledgeChunks] AS [k]
+      WHERE [k].[SourceId] = @sourceIds1 AND EXISTS (
+          SELECT 1
+          FROM [ai].[SourceVersions] AS [s]
+          WHERE [s].[SourceId] = [k].[SourceId] AND [s].[Number] = [k].[Version] AND [s].[IsActive] = CAST(1 AS bit))
+      ORDER BY [k].[SourceId], [k].[Ordinal]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[Id], [c].[Code], [c].[CreatedAt], [c].[ExtractionId], [c].[IsActive], [c].[Kind], [c].[NameAr], [c].[NameEn], [c].[ParentId], [c].[SortOrder], [c].[SourcePageEnd], [c].[SourcePageStart], [c].[UpdatedAt]
+      FROM [ai].[CurriculumNodes] AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[Id], [c].[Code], [c].[CreatedAt], [c].[ExtractionId], [c].[IsActive], [c].[Kind], [c].[NameAr], [c].[NameEn], [c].[ParentId], [c].[SortOrder], [c].[SourcePageEnd], [c].[SourcePageStart], [c].[UpdatedAt]
+      FROM [ai].[CurriculumNodes] AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (54ms) [Parameters=[p0='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT a.Id, a.SchoolId, a.AcademicYearId, a.SectionId, a.SubjectId, school.Name AS School,
+             year.Name AS AcademicYear, subject.Name AS Subject, grade.Name AS Grade, section.Name AS Section
+      FROM dbo.Teachers teacher
+      JOIN dbo.AspNetUsers account ON account.Id = teacher.UserId AND account.AccountStatus = 'Active'
+          AND account.MustChangePassword = 0
+      JOIN dbo.SchoolTeachers roster ON roster.TeacherId = teacher.Id AND roster.Status = 'Active'
+      JOIN dbo.TeachingAssignments a ON a.SchoolId = roster.SchoolId AND a.SchoolTeacherId = roster.Id AND a.Status = 'Active'
+      JOIN dbo.Schools school ON school.Id = a.SchoolId AND school.Status = 'Approved'
+      JOIN dbo.AcademicYears year ON year.SchoolId = a.SchoolId AND year.Id = a.AcademicYearId AND year.Status = 'Active'
+      JOIN dbo.SchoolSubjects subject ON subject.SchoolId = a.SchoolId AND subject.Id = a.SubjectId AND subject.Status = 'Active'
+      JOIN dbo.Sections section ON section.SchoolId = a.SchoolId AND section.AcademicYearId = a.AcademicYearId
+          AND section.Id = a.SectionId AND section.Status = 'Active'
+      JOIN dbo.Grades grade ON grade.SchoolId = section.SchoolId AND grade.Id = section.GradeId AND grade.Status = 'Active'
+      WHERE teacher.UserId = @p0
+      ORDER BY school.Name, year.Name, subject.Name, grade.Name, section.Name
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (7ms) [Parameters=[@assignmentId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [t].[Id], [t].[AcademicYearId], [t].[AssignmentId], [t].[DayNumber], [t].[PeriodNumber], [t].[RevisionId], [t].[SchoolId], [t].[SchoolTeacherId], [t].[SectionId], [t].[SubjectId], [t].[SubjectName], [t].[TeacherName]
+      FROM [dbo].[TimetableCells] AS [t]
+      WHERE [t].[AssignmentId] = @assignmentId AND [t].[RevisionId] IN (
+          SELECT [t0].[Id]
+          FROM [dbo].[TimetableRevisions] AS [t0]
+          WHERE [t0].[Published] = CAST(1 AS bit) AND [t0].[Current] = CAST(1 AS bit)
+      )
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [a].[Id], [a].[AccessFailedCount], [a].[AccountStatus], [a].[ConcurrencyStamp], [a].[CreatedAt], [a].[DisplayName], [a].[Email], [a].[EmailConfirmed], [a].[LastRecoveryMailAt], [a].[LockoutEnabled], [a].[LockoutEnd], [a].[MustChangePassword], [a].[NormalizedEmail], [a].[NormalizedUserName], [a].[PasswordChangedAt], [a].[PasswordHash], [a].[PhoneNumber], [a].[PhoneNumberConfirmed], [a].[ProvisionedById], [a].[ProvisionedSchoolId], [a].[SecurityStamp], [a].[TwoFactorEnabled], [a].[UpdatedAt], [a].[UserName], [a].[Version]
+      FROM [dbo].[AspNetUsers] AS [a]
+      WHERE [a].[Id] = @p
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@ToString='?' (Size = 24) (DbType = AnsiString)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [ai].[FeatureSwitches] AS [f]
+              WHERE [f].[Feature] = @ToString AND [f].[IsEnabled] = CAST(1 AS bit)) THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@p='?' (DbType = Int32), @userId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT DISTINCT TOP(@p) [s].[SchoolId]
+      FROM [dbo].[SchoolTeachers] AS [s]
+      INNER JOIN [dbo].[Teachers] AS [t] ON [s].[TeacherId] = [t].[Id]
+      INNER JOIN (
+          SELECT [s0].[Id]
+          FROM [dbo].[Schools] AS [s0]
+          WHERE [s0].[Status] = 'Approved'
+      ) AS [s1] ON [s].[SchoolId] = [s1].[Id]
+      WHERE [t].[UserId] = @userId AND [s].[Status] = 'Active'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@owner='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT CASE
+          WHEN EXISTS (
+              SELECT 1
+              FROM [dbo].[AspNetUsers] AS [a]
+              WHERE [a].[Id] = @owner AND [a].[AccountStatus] = 'Active') THEN CAST(1 AS bit)
+          ELSE CAST(0 AS bit)
+      END
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@p='?' (DbType = Int32), @owner='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT DISTINCT TOP(@p) [s].[SchoolId]
+      FROM [dbo].[SchoolTeachers] AS [s]
+      INNER JOIN [dbo].[Teachers] AS [t] ON [s].[TeacherId] = [t].[Id]
+      INNER JOIN [dbo].[Schools] AS [s0] ON [s].[SchoolId] = [s0].[Id]
+      WHERE [t].[UserId] = @owner AND [s].[Status] = 'Active' AND [s0].[Status] = 'Approved'
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@id='?' (DbType = Guid), @owner='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(2) [t].[Id], [t].[CreatedAt], [t].[CurriculumEditionId], [t].[CurriculumNodeId], [t].[DeliveredAt], [t].[DurationMinutes], [t].[Format], [t].[GradeCode], [t].[Language], [t].[LessonPlanId], [t].[LessonSource], [t].[SchoolId], [t].[SectionId], [t].[SectionsJson], [t].[SourcesJson], [t].[Strategy], [t].[SubjectCode], [t].[TeacherUserId], [t].[Topic], [t].[UnitTitle], [t].[UpdatedAt], [t].[Version], [t].[Workflow]
+      FROM [ai].[TeacherStudioDrafts] AS [t]
+      WHERE [t].[Id] = @id AND [t].[TeacherUserId] = @owner
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[Id], [c].[Code], [c].[CreatedAt], [c].[ExtractionId], [c].[IsActive], [c].[Kind], [c].[NameAr], [c].[NameEn], [c].[ParentId], [c].[SortOrder], [c].[SourcePageEnd], [c].[SourcePageStart], [c].[UpdatedAt]
+      FROM [ai].[CurriculumNodes] AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@editionId='?' (DbType = Guid), @wantedIds1='?' (Size = 64) (DbType = AnsiString), @callerSchool='?' (DbType = Guid), @callerUser='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT [k].[Id], [k].[Audience], [k].[Authorization], [k].[BookType], [k].[CreatedAt], [k].[CurriculumEditionId], [k].[CurriculumNodeId], [k].[Edition], [k].[GradeLevel], [k].[IsRetired], [k].[Language], [k].[LicenseNote], [k].[OwnerSchoolId], [k].[OwnerUserId], [k].[Publisher], [k].[SchoolKind], [k].[Scope], [k].[Semester], [k].[Subject], [k].[Title], [k].[UpdatedAt]
+      FROM [ai].[KnowledgeSources] AS [k]
+      WHERE [k].[IsRetired] = CAST(0 AS bit) AND [k].[Authorization] = 'Authorized' AND [k].[CurriculumEditionId] = @editionId AND [k].[Id] = @wantedIds1 AND ([k].[Scope] IN ('Curriculum', 'TeacherOnly') OR [k].[OwnerSchoolId] = @callerSchool OR [k].[OwnerUserId] = @callerUser)
+      ORDER BY [k].[Id]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@sourceIds1='?' (Size = 64) (DbType = AnsiString)], CommandType='Text', CommandTimeout='30']
+      SELECT [k].[Id], [k].[SourceId], [k].[Version], [k].[Ordinal], [k].[PageStart], [k].[PageEnd], [k].[Heading], [k].[Text], [k].[RegionMetadata]
+      FROM [ai].[KnowledgeChunks] AS [k]
+      WHERE [k].[SourceId] = @sourceIds1 AND EXISTS (
+          SELECT 1
+          FROM [ai].[SourceVersions] AS [s]
+          WHERE [s].[SourceId] = [k].[SourceId] AND [s].[Number] = [k].[Version] AND [s].[IsActive] = CAST(1 AS bit))
+      ORDER BY [k].[SourceId], [k].[Ordinal]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[Id], [c].[Code], [c].[CreatedAt], [c].[ExtractionId], [c].[IsActive], [c].[Kind], [c].[NameAr], [c].[NameEn], [c].[ParentId], [c].[SortOrder], [c].[SourcePageEnd], [c].[SourcePageStart], [c].[UpdatedAt]
+      FROM [ai].[CurriculumNodes] AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [c].[Id], [c].[Code], [c].[CreatedAt], [c].[ExtractionId], [c].[IsActive], [c].[Kind], [c].[NameAr], [c].[NameEn], [c].[ParentId], [c].[SortOrder], [c].[SourcePageEnd], [c].[SourcePageStart], [c].[UpdatedAt]
+      FROM [ai].[CurriculumNodes] AS [c]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[p0='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT a.Id, a.SchoolId, a.AcademicYearId, a.SectionId, a.SubjectId, school.Name AS School,
+             year.Name AS AcademicYear, subject.Name AS Subject, grade.Name AS Grade, section.Name AS Section
+      FROM dbo.Teachers teacher
+      JOIN dbo.AspNetUsers account ON account.Id = teacher.UserId AND account.AccountStatus = 'Active'
+          AND account.MustChangePassword = 0
+      JOIN dbo.SchoolTeachers roster ON roster.TeacherId = teacher.Id AND roster.Status = 'Active'
+      JOIN dbo.TeachingAssignments a ON a.SchoolId = roster.SchoolId AND a.SchoolTeacherId = roster.Id AND a.Status = 'Active'
+      JOIN dbo.Schools school ON school.Id = a.SchoolId AND school.Status = 'Approved'
+      JOIN dbo.AcademicYears year ON year.SchoolId = a.SchoolId AND year.Id = a.AcademicYearId AND year.Status = 'Active'
+      JOIN dbo.SchoolSubjects subject ON subject.SchoolId = a.SchoolId AND subject.Id = a.SubjectId AND subject.Status = 'Active'
+      JOIN dbo.Sections section ON section.SchoolId = a.SchoolId AND section.AcademicYearId = a.AcademicYearId
+          AND section.Id = a.SectionId AND section.Status = 'Active'
+      JOIN dbo.Grades grade ON grade.SchoolId = section.SchoolId AND grade.Id = section.GradeId AND grade.Status = 'Active'
+      WHERE teacher.UserId = @p0
+      ORDER BY school.Name, year.Name, subject.Name, grade.Name, section.Name
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (0ms) [Parameters=[@assignmentId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(1) [t].[Id], [t].[AcademicYearId], [t].[AssignmentId], [t].[DayNumber], [t].[PeriodNumber], [t].[RevisionId], [t].[SchoolId], [t].[SchoolTeacherId], [t].[SectionId], [t].[SubjectId], [t].[SubjectName], [t].[TeacherName]
+      FROM [dbo].[TimetableCells] AS [t]
+      WHERE [t].[AssignmentId] = @assignmentId AND [t].[RevisionId] IN (
+          SELECT [t0].[Id]
+          FROM [dbo].[TimetableRevisions] AS [t0]
+          WHERE [t0].[Published] = CAST(1 AS bit) AND [t0].[Current] = CAST(1 AS bit)
+      )

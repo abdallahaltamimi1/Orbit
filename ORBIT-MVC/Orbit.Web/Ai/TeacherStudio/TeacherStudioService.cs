@@ -8,14 +8,15 @@ using Orbit.Ai.Rag;
 using Orbit.Ai.Retrieval;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai.Admin;
+using Orbit.Web.Ai.Entitlement;
 using Orbit.Web.Data;
 
 namespace Orbit.Web.Ai.TeacherStudio;
 
 /// <summary>Creates private drafts through the shared, source-authorized RAG engine.</summary>
 public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumService curriculum,
-    IKnowledgeStore sources, RagService engine, IAiQuotaPolicy quota, IAiUsageLog usage,
-    SubscriptionEntitlements entitlements, SchoolChannelAccess assignments, ILogger<TeacherStudioService> log)
+    IKnowledgeStore sources, RagService engine, IAiQuotaPolicy quota, IAiUsageConfirmation confirmation,
+    IAiUsageLog usage, SubscriptionEntitlements entitlements, SchoolChannelAccess assignments, ILogger<TeacherStudioService> log)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -75,7 +76,12 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         for (var attempt = 1; attempt <= MaxAttempts; attempt++)
         {
             var asked = attempt == 1 ? instruction : instruction + RetryReminder;
-            (status, answer) = await AskAsync(who, identity.Value, input.Language, input.Topic.Trim(), asked, hint, maxTokens, input.Workflow == "Prepare" ? PrepareMinGrounding : null, ct);
+            // Phase 2C localization: a preparation answer written in the wrong language is refused inside AskAsync, before it is charged.
+            Func<string, bool>? wrongLanguage = input.Workflow == "Prepare"
+                ? text => PreparationContentLanguage.PrepareAnswerIsWrongLanguage(text, input.Language) : null;
+            (status, answer) = await AskAsync(who, identity.Value, input.Language, input.Topic.Trim(), asked, hint, maxTokens, input.Workflow == "Prepare" ? PrepareMinGrounding : null, ct, wrongLanguage);
+            // A wrong-language answer is NOT retried: the retry reminder is about unreadable structure, and the teacher gets the clear
+            // WrongLanguage message (not charged, not saved) instead. Only low grounding is retried, as before.
             if (answer is null && status == GroundingLow && attempt < MaxAttempts) continue;
             if (status == GroundingLow) status = "NoRelevantSources";
             // Never claim curriculum alignment without support: a custom title the approved textbooks do not cover produces no lesson.
@@ -237,7 +243,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         if (!page.SourcesReadable) return new("SourcesChanged");
         if (Convert.ToHexString(page.Draft.Version) != version) return new("Busy");
         // A stage duration is a teacher-set number, not AI content: there is nothing for the model to "regenerate".
-        if (TeacherStudioParser.PrepareDurationKeys.Contains(key)) return new("Invalid");
+        if (TeacherStudioParser.PrepareDurationKeys.Contains(key) || (page.Draft.Workflow == "Prepare" && key == "Reflection")) return new("Invalid");
         var section = page.Sections.SingleOrDefault(x => x.Key == key);
         if (section is null) return new("Invalid");
         var input = $"SECTION_ONLY for {page.Draft.Topic}: rewrite the {section.Heading} section only. " +
@@ -245,7 +251,10 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             "Keep it grounded in the selected curriculum sources.";
         var identity = (page.Draft.GradeCode, page.Draft.SubjectCode, page.Draft.CurriculumEditionId);
         var sectionNode = await db.Set<AiCurriculumNode>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == page.Draft.CurriculumNodeId, ct);
-        var (status, answer) = await AskAsync(who, identity, page.Draft.Language, page.Draft.Topic, input, await PageHintAsync(sectionNode, ct), SectionTokens, page.Draft.Workflow == "Prepare" ? PrepareMinGrounding : null, ct);
+        // Phase 2C localization: a regenerated preparation section must be in the draft's SAVED language; otherwise it is refused uncharged.
+        Func<string, bool>? wrongLanguage = page.Draft.Workflow == "Prepare"
+            ? text => PreparationContentLanguage.CheckField(key, text.Trim(), page.Draft.Language).Verdict == FieldLanguageVerdict.Mismatch : null;
+        var (status, answer) = await AskAsync(who, identity, page.Draft.Language, page.Draft.Topic, input, await PageHintAsync(sectionNode, ct), SectionTokens, page.Draft.Workflow == "Prepare" ? PrepareMinGrounding : null, ct, wrongLanguage);
         if (status == GroundingLow) status = "NoRelevantSources";
         if (answer is null) return new(status);
         var body = answer.Text.Trim();
@@ -262,13 +271,13 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         return new("Ok", id);
     }
 
-    /// <summary>Appends the four stage-duration sections (the official default, scaled to the lesson's total minutes) after the model's 12 sections.</summary>
+    /// <summary>Appends teacher-editable durations and an empty, teacher-owned reflection after the ten model sections.</summary>
     private static IReadOnlyList<TeacherStudioSection> AppendDefaultDurations(IReadOnlyList<TeacherStudioSection> sections, int totalMinutes)
     {
         var minutes = TeacherLessonOptions.DefaultStageMinutes(totalMinutes);
         var durations = TeacherStudioParser.PrepareDurationKeys
             .Select((key, i) => new TeacherStudioSection(key, key, minutes[i].ToString())).ToList();
-        return sections.Concat(durations).ToList();
+        return sections.Concat(durations).Append(new TeacherStudioSection("Reflection", "Reflection", "")).ToList();
     }
 
     /// <summary>
@@ -373,6 +382,8 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
 
     // Output limits (tokens). A whole lesson needs far more than the chat default of 700; a single section needs less.
     private const string GroundingLow = "GroundingLow";
+    /// <summary>Status for an answer refused because it is not in the preparation's language (never charged, never saved).</summary>
+    private const string WrongLanguage = "WrongLanguage";
     private const double CustomTitleCoverage = 0.5;
     // The engine's default is 0.35. A preparation is mostly teaching logistics (timing, activities, reflection), which a book does not contain
     // word for word; measured with the real model, correct preparations scored about 0.23-0.31. Text that shares almost no wording with its sources is still discarded.
@@ -400,7 +411,8 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
 
     private async Task<(string Status, AiAnswer? Answer)> AskAsync(AiPrincipal who,
         (string GradeCode, string SubjectCode, Guid EditionId) identity, string language,
-        string topic, string instruction, PageHint hint, int maxTokens, double? minGrounding, CancellationToken ct)
+        string topic, string instruction, PageHint hint, int maxTokens, double? minGrounding, CancellationToken ct,
+        Func<string, bool>? wrongLanguage = null)
     {
         if (!await quota.TryConsumeAsync(who, EducationalTask.TeacherLessonPlan, ct)) return ("QuotaClosed", null);
         var answer = await engine.AskAsync(new AiRequest(who, EducationalTask.TeacherLessonPlan, instruction,
@@ -419,6 +431,16 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             return (GroundingLow, null);
         if (answer.Status != AnswerStatus.Grounded) return (answer.Status.ToString(), null);
         if (!answer.Citations.Any(x => x.Cited)) return ("NoSources", null);
+        // Localization (Phase 2C): text in the wrong language for this preparation is refused here, BEFORE the credit confirmation below,
+        // so the teacher is never charged for it and nothing is saved. Equations, SI units and occasional Latin terms are allowed (see
+        // PreparationContentLanguage). Nothing is translated: the answer is simply not accepted.
+        if (wrongLanguage is not null && wrongLanguage(answer.Text))
+        {
+            log.LogWarning("Teacher lesson answer refused: not written in the requested language {Language}.", language);
+            return (WrongLanguage, null);
+        }
+        // Charged only now - after a real, independently-verified, cited result - never on the earlier pre-flight check.
+        await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.TeacherLessonPlan, ct);
         return ("Ok", answer);
     }
 
