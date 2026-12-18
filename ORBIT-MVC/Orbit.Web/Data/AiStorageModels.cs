@@ -88,6 +88,8 @@ public sealed class AiKnowledgeChunk
     public int PageEnd { get; set; }
     public string? Heading { get; set; }
     public string Text { get; set; } = "";
+    /// <summary>Nullable JSON page-region references; older chunks remain readable without it.</summary>
+    public string? RegionMetadata { get; set; }
     /// <summary>float32 numbers packed into bytes. Null when the version was stored without embeddings.</summary>
     public byte[]? Embedding { get; set; }
 }
@@ -228,6 +230,7 @@ internal static class AiStorageConfiguration
             row.Property(x => x.SourceId).HasMaxLength(64).IsUnicode(false).UseCollation(codeCollation);
             row.Property(x => x.Heading).HasMaxLength(400);
             row.Property(x => x.Text).HasColumnType("nvarchar(max)");
+            row.Property(x => x.RegionMetadata).HasColumnType("nvarchar(max)");
             row.Property(x => x.Embedding).HasColumnType("varbinary(max)");
             row.HasOne<AiSourceVersion>().WithMany().HasForeignKey(x => new { x.SourceId, x.Version }).OnDelete(DeleteBehavior.NoAction);
         });

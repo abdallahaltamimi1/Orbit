@@ -850,6 +850,9 @@ namespace Orbit.Web.Data.Migrations
                     b.Property<int>("PageStart")
                         .HasColumnType("int");
 
+                    b.Property<string>("RegionMetadata")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SourceId")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -2133,6 +2136,45 @@ namespace Orbit.Web.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.CommercialCurrencyRate", b =>
+                {
+                    b.Property<string>("FromCurrency")
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("ToCurrency")
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<decimal>("Rate")
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("UpdatedByAdminId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("FromCurrency", "ToCurrency");
+
+                    b.HasIndex("UpdatedByAdminId");
+
+                    b.ToTable("CommercialCurrencyRates", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_CommercialCurrencyRates_Positive", "[Rate] > 0");
+                        });
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.CommercialExtensionPackageDef", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2183,6 +2225,11 @@ namespace Orbit.Web.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("UpdatedByAdminId");
+
+                    b.HasIndex("Kind", "AppliesToOwnerKind", "Quantity")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CommercialExtensionPackageDefs_ActiveStorage")
+                        .HasFilter("[Kind] = 'Storage' AND [IsActive] = 1");
 
                     b.ToTable("CommercialExtensionPackageDefs", "dbo", t =>
                         {
@@ -2408,14 +2455,33 @@ namespace Orbit.Web.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<decimal?>("ChargedAmount")
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<string>("ChargedCurrency")
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
                     b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<decimal?>("ExchangeRateApplied")
+                        .HasColumnType("decimal(18,6)");
+
                     b.Property<string>("FailureReason")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("LastObservedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("LastObservedProviderStatus")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uniqueidentifier");
@@ -7543,6 +7609,15 @@ namespace Orbit.Web.Data.Migrations
                     b.HasOne("Orbit.Web.Data.OrbitUser", null)
                         .WithMany()
                         .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.CommercialCurrencyRate", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByAdminId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });

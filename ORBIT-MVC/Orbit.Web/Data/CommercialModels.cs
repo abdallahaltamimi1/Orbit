@@ -106,6 +106,28 @@ public sealed class CommercialPayment
     public string? FailureReason { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? CompletedAt { get; set; }
+
+    // --- JoPACC (or any future non-USD provider) support. All four stay null for a same-currency provider like
+    // Simulated. Set once, at ChargeAsync time, and never recomputed later - a refund or reconciliation check
+    // reads these back instead of converting again, so the amount actually sent to the provider can never drift
+    // from what is recorded here.
+    /// <summary>The exact amount actually sent to the provider, in <see cref="ChargedCurrency"/>, rounded the
+    /// way that currency requires (e.g. JOD to 3 decimal places, its fils subunit) - not ORBIT's own USD price.</summary>
+    public decimal? ChargedAmount { get; set; }
+    public string? ChargedCurrency { get; set; }
+    /// <summary>The CommercialCurrencyRate.Rate value used for this conversion, frozen at charge time (the admin-
+    /// configurable rate itself can change later; this column is the historical record of what rate this
+    /// particular payment actually used).</summary>
+    public decimal? ExchangeRateApplied { get; set; }
+
+    // --- Pending-payment reconciliation (JoPACC's CliQ push payment settles asynchronously; see
+    // JopaccPendingPaymentReconciler). These two columns only ever record what the provider's own status
+    // endpoint most recently reported - they are never used, by themselves, to decide Succeeded/Failed, because
+    // JoPACC's real status vocabulary is not yet documented. An Admin reviews this text directly (Admin >
+    // Commercial > Payments) and decides manually; only that manual decision calls ConfirmPendingAsync/
+    // FailPendingAsync, so a subscription is never activated from a guessed status mapping.
+    public string? LastObservedProviderStatus { get; set; }
+    public DateTimeOffset? LastObservedAt { get; set; }
 }
 
 /// <summary>Issued once a payment succeeds. Its lines are a frozen copy of the order's lines at that moment, so a
@@ -164,6 +186,22 @@ public sealed class CommercialAutoRenewPreference
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
+/// <summary>The admin-configurable exchange rate used to convert an ORBIT USD order total into the currency a
+/// non-USD provider (JoPACC: JOD) actually charges. Same shape and audit pattern as <see cref="CommercialPlanPrice"/>
+/// - an admin changes it the same way they change a plan price, and it is fully audited via CommercialAdminAudits.
+/// Changing this row only affects orders charged after the change; see CommercialPayment.ExchangeRateApplied for
+/// what a specific past payment actually used.</summary>
+public sealed class CommercialCurrencyRate
+{
+    public string FromCurrency { get; set; } = "";
+    public string ToCurrency { get; set; } = "";
+    /// <summary>Multiply an amount in FromCurrency by this to get ToCurrency (e.g. 1 USD * 0.708m = 0.708 JOD).</summary>
+    public decimal Rate { get; set; }
+    public Guid UpdatedByAdminId { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+    public byte[] Version { get; set; } = [];
+}
+
 /// <summary>Append-only audit of every admin commercial-configuration change and refund decision - the same
 /// pattern as SubscriptionAdminAudit, extended to the new commercial surfaces.</summary>
 public sealed class CommercialAdminAudit
@@ -201,6 +239,12 @@ internal static class CommercialModelConfiguration
                 table.HasCheckConstraint("CK_CommercialExtensionPackageDefs_Positive", "[Quantity] > 0 AND [MaxPerOwner] > 0");
             });
             row.HasKey(x => x.Id);
+            // Only one active storage package may sell a given capacity to the same owner audience.
+            // The filtered index keeps historical and deactivated definitions intact.
+            row.HasIndex(x => new { x.Kind, x.AppliesToOwnerKind, x.Quantity })
+                .HasDatabaseName("UX_CommercialExtensionPackageDefs_ActiveStorage")
+                .IsUnique()
+                .HasFilter("[Kind] = 'Storage' AND [IsActive] = 1");
             row.Property(x => x.Kind).HasMaxLength(8).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
             row.Property(x => x.AppliesToOwnerKind).HasMaxLength(6).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
             row.Property(x => x.Version).IsRowVersion();
@@ -267,7 +311,25 @@ internal static class CommercialModelConfiguration
             row.Property(x => x.Provider).HasMaxLength(20).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
             row.Property(x => x.Status).HasMaxLength(10).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
             row.Property(x => x.ProviderReference).HasMaxLength(64).IsRequired();
+            // JOD (JoPACC's only currency) needs 3 decimal places (its subunit is the fils, 1/1000 JOD) - wider
+            // than USD's 2, so this is decimal(18,3), not the (18,2) a USD-only amount would need.
+            row.Property(x => x.ChargedAmount).HasColumnType("decimal(18,3)");
+            row.Property(x => x.ChargedCurrency).HasMaxLength(3).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
+            row.Property(x => x.ExchangeRateApplied).HasColumnType("decimal(18,6)");
+            row.Property(x => x.LastObservedProviderStatus).HasMaxLength(200);
             row.HasOne<CommercialOrder>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<CommercialCurrencyRate>(row =>
+        {
+            row.ToTable("CommercialCurrencyRates", table =>
+                table.HasCheckConstraint("CK_CommercialCurrencyRates_Positive", "[Rate] > 0"));
+            row.HasKey(x => new { x.FromCurrency, x.ToCurrency });
+            row.Property(x => x.FromCurrency).HasMaxLength(3).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
+            row.Property(x => x.ToCurrency).HasMaxLength(3).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
+            row.Property(x => x.Rate).HasColumnType("decimal(18,6)");
+            row.Property(x => x.Version).IsRowVersion();
+            row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.UpdatedByAdminId).OnDelete(DeleteBehavior.NoAction);
         });
 
         builder.Entity<CommercialInvoice>(row =>
