@@ -83,13 +83,16 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             // Step 2: a readable preparation must also meet the deterministic educational rules (PreparationQuality). Like the language rule,
             // this is checked inside AskAsync BEFORE the credit confirmation, so a refused answer is never charged.
             Func<string, string?>? quality = prepare ? text => PrepareQualityProblem(text, input.Language) : null;
+            // Step 4: an answer that is not complete (it reached the output limit, or - Create Lesson - its last section stops mid-sentence)
+            // is refused inside AskAsync before the credit confirmation, and retried once like a failed educational check.
+            Func<AiAnswer, string?> complete = prepare ? LessonCompletion.PrepareProblem : LessonCompletion.CreateProblem;
             (status, answer) = await AskAsync(who, identity.Value, input.Language, input.Topic.Trim(), asked, hint, maxTokens,
-                prepare ? PrepareMinGrounding : null, ct, wrongLanguage, quality, ownsStructure: prepare);
+                prepare ? PrepareMinGrounding : null, ct, wrongLanguage, quality, ownsStructure: prepare, completeness: complete);
             // A wrong-language answer is NOT retried: the retry reminder is about unreadable structure, and the teacher gets the clear
             // WrongLanguage message (not charged, not saved) instead. Low grounding and a failed educational check are retried once.
-            if (answer is null && status is GroundingLow or QualityRejected && attempt < MaxAttempts) continue;
+            if (answer is null && status is GroundingLow or QualityRejected or Incomplete && attempt < MaxAttempts) continue;
             if (status == GroundingLow) status = "NoRelevantSources";
-            if (status == QualityRejected) status = "InvalidModelOutput";
+            if (status is QualityRejected or Incomplete) status = "InvalidModelOutput";
             // Never claim curriculum alignment without support: a custom title the approved textbooks do not cover produces no lesson.
             if (custom && answer is null && status is "NoRelevantSources" or "NoSources") status = "CustomNoSources";
             if (answer is null) return new(status);   // quota, sources and provider problems are not retried
@@ -282,9 +285,13 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         // Only the field is judged, not its evidence list (facts are copied in their source's own language).
         Func<string, bool>? wrongLanguage = prepare
             ? text => PreparationContentLanguage.CheckField(key, LessonCitations.WithoutEvidence(text).Trim(), page.Draft.Language).Verdict == FieldLanguageVerdict.Mismatch : null;
+        // Step 4: a regenerated section that reached the output limit, or (Create Lesson) visibly stops mid-sentence, is incomplete.
+        Func<AiAnswer, string?> complete = regenerated => LessonCompletion.ReachedLengthLimit(regenerated) ? "the answer reached the output limit"
+            : !prepare && LessonCompletion.UnfinishedEnding(regenerated.Text) ? "the section ends unfinished" : null;
         var (status, answer) = await AskAsync(who, identity, page.Draft.Language, page.Draft.Topic, input, await PageHintAsync(sectionNode, ct), SectionTokens,
-            prepare ? PrepareMinGrounding : null, ct, wrongLanguage, ownsStructure: prepare);
+            prepare ? PrepareMinGrounding : null, ct, wrongLanguage, ownsStructure: prepare, completeness: complete);
         if (status == GroundingLow) status = "NoRelevantSources";
+        if (status == Incomplete) status = "InvalidModelOutput";
         if (answer is null) return new(status);
         if (prepare && Truncated(answer)) return new("InvalidModelOutput");
         // The regenerated text cites the engine's own numbers for THIS request; they are translated into the draft's existing list (same
@@ -439,6 +446,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
     private const string WrongLanguage = "WrongLanguage";
     /// <summary>Internal status for a readable preparation that failed PreparationQuality (retried once, never charged, never saved).</summary>
     private const string QualityRejected = "QualityRejected";
+    private const string Incomplete = "Incomplete";
     private const double CustomTitleCoverage = 0.5;
     // The engine's default is 0.35. A preparation is mostly teaching logistics (timing, activities, reflection), which a book does not contain
     // word for word; measured with the real model, correct preparations scored about 0.23-0.31. Text that shares almost no wording with its sources is still discarded.
@@ -488,7 +496,8 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
     private async Task<(string Status, AiAnswer? Answer)> AskAsync(AiPrincipal who,
         (string GradeCode, string SubjectCode, Guid EditionId) identity, string language,
         string topic, string instruction, PageHint hint, int maxTokens, double? minGrounding, CancellationToken ct,
-        Func<string, bool>? wrongLanguage = null, Func<string, string?>? quality = null, bool ownsStructure = false)
+        Func<string, bool>? wrongLanguage = null, Func<string, string?>? quality = null, bool ownsStructure = false,
+        Func<AiAnswer, string?>? completeness = null)
     {
         if (!await quota.TryConsumeAsync(who, EducationalTask.TeacherLessonPlan, ct)) return ("QuotaClosed", null);
         var answer = await engine.AskAsync(new AiRequest(who, EducationalTask.TeacherLessonPlan, instruction,
@@ -516,6 +525,12 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         {
             log.LogWarning("Teacher lesson answer refused: not written in the requested language {Language}.", language);
             return (WrongLanguage, null);
+        }
+        // Step 4: completeness (output limit, unfinished last section), before the educational checks and the credit confirmation.
+        if (completeness?.Invoke(answer) is { } incomplete)
+        {
+            log.LogWarning("Teacher lesson answer refused as incomplete: {Problem}.", incomplete);
+            return (Incomplete, null);
         }
         // Step 2: the deterministic educational checks of a preparation, also before the credit confirmation (a refused answer is never charged).
         if (quality?.Invoke(answer.Text) is { } problem)

@@ -323,4 +323,47 @@ public class LessonClaimSupportTests
         public Task<EmbeddingResult> EmbedAsync(IReadOnlyList<string> inputs, string? model = null, CancellationToken ct = default) =>
             Task.FromResult(new EmbeddingResult(inputs.Select(_ => new float[] { 1, 0, 0 }).ToList(), "test", Name, TimeSpan.Zero));
     }
+
+    // ---- Step 4: proven false positives fixed without weakening the checks ---------------------------------------------
+
+    [Fact]
+    public void The_contract_s_Arabic_support_and_extension_labels_are_structure_not_content()
+    {
+        Assert.Equal("يوضح المعلم أن الصفر قد يكون معنويا", LessonClaimSupport.StripLabel("- دعم: يوضح المعلم أن الصفر قد يكون معنويا"));
+        Assert.Equal("مثال أصعب للطلبة", LessonClaimSupport.StripLabel("- توسع: مثال أصعب للطلبة"));
+        Assert.Equal("مثال أصعب", LessonClaimSupport.StripLabel("إثراء: مثال أصعب"));
+        Assert.Equal("a guided worksheet", LessonClaimSupport.StripLabel("- Support: a guided worksheet"));
+        // Only the contract's own labels: an ordinary Arabic word before a colon is content and stays.
+        Assert.Equal("القوة: مؤثر يغير حالة الجسم", LessonClaimSupport.StripLabel("القوة: مؤثر يغير حالة الجسم"));
+    }
+
+    [Fact]
+    public async Task An_Arabic_support_step_is_judged_on_its_claim_not_on_its_label()
+    {
+        // The same supported rule, once with the contract's «دعم:» label: both are judged alike (before Step 4 the label was an extra
+        // unsupported word in the Arabic sentence only).
+        const string fields = "ExplanationTeacher:\n- دعم: يعتمد عدد الأرقام المعنوية في القياس على مقدار أصغر تدريج يظهر على أداة القياس.\n";
+        var labelled = await Check(fields + GoodArabicEvidence, Arabic);
+        var plain = await Check(fields.Replace("دعم: ", "") + GoodArabicEvidence, Arabic);
+        Assert.Equal(plain.Supported, labelled.Supported);
+        Assert.True(labelled.Supported, labelled.Reason);
+        // Safety unchanged: an unsupported claim behind the label is still refused.
+        var wrong = await Check("ExplanationTeacher:\n- دعم: الصفر هو دايما رقم معنوي في كل قياس.\n" + GoodArabicEvidence, Arabic);
+        Assert.False(wrong.Supported);
+    }
+
+    [Fact]
+    public async Task Evidence_whose_formula_is_printed_in_another_passage_is_refused_as_a_wrong_citation()
+    {
+        IReadOnlyList<RetrievedChunk> chunks =
+        [
+            Chunk("p1", "A trolley on a track is pulled by a string and its motion is recorded by the students in a table.", "en"),
+            Chunk("p2", EnglishSource, "en")
+        ];
+        var verdict = await Check("Outcomes:\n- Apply the rule to a trolley.\nEvidence:\n- [S1] F = m a\n- [S2] Force is measured in newtons (N).", chunks);
+        Assert.False(verdict.Supported);
+        Assert.Equal("evidence: formula or quantity cites the wrong passage", verdict.Reason);
+        var invented = await Check("Outcomes:\n- Apply the rule.\nEvidence:\n- [S1] P = m v\n- [S2] Force is measured in newtons (N).", chunks);
+        Assert.Equal("evidence: unsupported formula", invented.Reason);
+    }
 }

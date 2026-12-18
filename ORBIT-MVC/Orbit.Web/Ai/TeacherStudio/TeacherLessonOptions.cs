@@ -185,7 +185,7 @@ public static partial class TeacherLessonOptions
             ? "This is a CUSTOM lesson title typed by the teacher, not an official curriculum lesson. Use only source passages that really cover this title, " +
               "and never present the lesson as aligned with the official curriculum. If the sources do not cover this title, answer with the no-answer marker. "
             : "Use the selected curriculum lesson and only the cited, authorized sources. ");
-        text.Append(PrepareContract(input.DurationMinutes, input.Language));
+        text.Append(PrepareContract(input.Language));
         // The teacher's optional wish comes last and is shortened if needed, so a long topic, unit and wish together never push the
         // request past the engine's 2000-character limit (the engine would refuse the whole request).
         const string wishPrefix = " The teacher also asks (style and emphasis only; never go beyond the sources): \"";
@@ -206,20 +206,23 @@ public static partial class TeacherLessonOptions
     ///   Evidence:
     ///   - [S2] fact copied from S2
     /// </summary>
-    private static string PrepareContract(int durationMinutes, string language)
+    private static string PrepareContract(string language)
     {
-        var minutes = DefaultStageMinutes(durationMinutes);
         // Measured with gemma3:4b (Phase 1): told only that the LABELS are English, it wrote the whole Arabic preparation in English. So the
         // text language is named explicitly, and separately from the labels.
         var textLanguage = language == "ar" ? "Arabic" : "English";
         return $"Write all field text in {textLanguage}; labels stay English. Give exactly these 10 fields, each label once at the start of a line " +
                "with a colon: " + string.Join(", ", TeacherStudioParser.PrepareAiKeys) + ". " +
-               "Each field: at most 2 short '- ' points (Outcomes: 2-3), under 20 words each; no [S#] markers. " +
-               "Outcomes: measurable, an action verb plus a concept of this lesson. Activities and extensions stay within this lesson's source content. " +
-               $"Stage minutes: Engagement {minutes[0]}, Explanation {minutes[1]}, Elaboration {minutes[2]}, Closing {minutes[3]}. " +
+               "Each field: at most 2 short '- ' points, under 20 words each; no [S#] markers. " +
+               // Step 4: the English wording now matches the Arabic one. Real gemma3:4b answers (Step 3) gave ONE outcome in 12 of 12 English
+               // attempts with the earlier "(Outcomes: 2-3)" aside, while 9 of 12 Arabic attempts met the explicit Arabic wording.
+               "Outcomes: 2 or 3 separate '- ' points, each measurable: an action verb plus a concept of this lesson. " +
+               "Activities and extensions stay within this lesson's source content. " +
+               // Step 4: no stage minutes in the request. The backend appends the official durations itself (AppendDefaultDurations); a model
+               // that echoed "Stage minutes: ... 5, 20, 15, 5" had the line read into ClosingLearner and refused as invented numbers (Step 3).
                "Learner fields respond to their Teacher fields. ExplanationTeacher: a 'Support:' point (struggling students) and an 'Extension:' point (advanced students). " +
                "ClosingTeacher: how understanding is checked. Plan only: no reflection, names, dates, attendance or results. " +
-               "Then a line 'Evidence:' and 2-4 lines '- [S#] fact', each fact copied from that source in its own words and language. ";
+               "Then a line 'Evidence:' and 2-4 lines '- [S#] fact', each fact copied word for word from that source, in the source's language. ";
     }
 
     /// <summary>Arabic names of the teaching strategies, for the Arabic request.</summary>
@@ -236,7 +239,6 @@ public static partial class TeacherLessonOptions
     /// </summary>
     private static string ArabicPreparationRequest(TeacherStudioInput input)
     {
-        var minutes = DefaultStageMinutes(input.DurationMinutes);
         var text = new StringBuilder();
         text.Append($"تحضير درس: {input.Topic.Trim()}. مدة الحصة {input.DurationMinutes} دقيقة. ");
         List<string> codes = input.Strategy == "recommend" || string.IsNullOrWhiteSpace(input.Strategy) ? [] :
@@ -259,7 +261,7 @@ public static partial class TeacherLessonOptions
         text.Append("ExplanationTeacher: نقطة تبدأ بـ «دعم:» للطلبة الذين يجدون صعوبة، ونقطة تبدأ بـ «توسع:» للطلبة المتقدمين. ");
         text.Append("كل حقل Learner يصف ما يفعله الطلبة استجابة لحقل Teacher في المرحلة نفسها. ClosingTeacher: كيف يتحقق المعلم من الفهم. ");
         text.Append("الأنشطة والأمثلة والتوسع من محتوى هذا الدرس في المصادر فقط، دون أرقام أو أمثلة من خارجه. ");
-        text.Append($"أزمنة المراحل بالدقائق: التهيئة {minutes[0]}، الشرح {minutes[1]}، التوسع {minutes[2]}، الغلق {minutes[3]}. ");
+        // Step 4: no stage minutes in the request (see PrepareContract).
         text.Append("خطة فقط: لا تأمل ذاتي ولا أسماء ولا تواريخ ولا حضور ولا نتائج. ");
         text.Append("بعد الحقول اكتب سطر «Evidence:» ثم من 2 إلى 4 أسطر «- [S#] حقيقة»، وكل حقيقة منقولة حرفيًا من ذلك المصدر بكلماته ولغته. ");
         const string wishPrefix = " يطلب المعلم أيضًا (للأسلوب والتركيز فقط، دون الخروج عن المصادر): «";

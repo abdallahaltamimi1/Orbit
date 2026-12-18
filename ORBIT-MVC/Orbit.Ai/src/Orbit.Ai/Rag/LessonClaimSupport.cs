@@ -15,8 +15,11 @@ public static partial class LessonClaimSupport
     [GeneratedRegex(@"\[S(\d+)\]")] private static partial Regex Marker();
     // A sentence ends at . ! ? ؟ followed by space (not inside 3.5), or at a line break.
     [GeneratedRegex(@"(?<=[.!?؟])\s+|\r?\n+")] private static partial Regex SentenceBreak();
-    // A field label written by the model at the start of a line ("Outcomes:", "**ExplanationTeacher:**"): structure, not content.
-    [GeneratedRegex(@"^[\s\-*•]*\**[A-Za-z]{3,30}\**\s*:\s*\**\s*")] private static partial Regex FieldLabel();
+    // A field label written by the model at the start of a line ("Outcomes:", "**ExplanationTeacher:**", "Support:"): structure, not content.
+    // Step 4: the Arabic labels the preparation contract itself asks for («دعم:» support step, «توسع:»/«إثراء:» extension step) are structure
+    // too. Before, only the Latin "Support:" was removed, so an Arabic support sentence was judged with the extra word «دعم» that no passage
+    // contains (an Arabic-only penalty found by replaying the Step 3 real answers).
+    [GeneratedRegex(@"^[\s\-*•]*\**(?:[A-Za-z]{3,30}|دعم|توسع|إثراء|اثراء)\**\s*:\s*\**\s*")] private static partial Regex FieldLabel();
     // A number followed by a physical unit. Lesson timings (minutes, دقائق) are deliberately NOT units here: they are teaching logistics.
     [GeneratedRegex(@"(?<![\p{L}\p{N}])\d+(?:[.,٫]\d+)?(?:\s*[×x]\s*10\^?[-−⁻]?\d+)?\s*(?:m/s²|m/s2|m/s\^2|m/s|km/h|kg|g|N|J|kJ|W|kW|Pa|cm|mm|km|m|s|h|°C|K|A|V|Ω|Hz|mL|L|نيوتن|كغ|كيلوغرام|غرام|جرام|م/ث²|م/ث|متر|سم|مم|كم|مل|ثانية|ثوان|ساعة|جول|واط|باسكال|كلفن|أمبير|فولت|هيرتز)(?![\p{L}])")]
     private static partial Regex Quantity();

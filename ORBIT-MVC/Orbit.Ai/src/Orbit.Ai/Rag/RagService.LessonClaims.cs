@@ -35,6 +35,22 @@ public sealed partial class RagService
     /// </summary>
     private async Task<IReadOnlyList<string>?> TranslateLinesAsync(IReadOnlyList<string> lines, string targetLanguage, string? model, CancellationToken ct)
     {
+        // Step 4: at most TranslationBatch lines per call. One call for a whole Create lesson (69 cited lines in the Step 3 real run) hit the
+        // 800-token cap after 36 lines, so a complete lesson was refused as "could not be compared". Every line is still checked exactly as before.
+        var result = new List<string>();
+        for (var start = 0; start < lines.Count; start += TranslationBatch)
+        {
+            var batch = await TranslateBatchAsync(lines.Skip(start).Take(TranslationBatch).ToList(), targetLanguage, model, ct);
+            if (batch is null) return null;
+            result.AddRange(batch);
+        }
+        return result;
+    }
+
+    private const int TranslationBatch = 12;
+
+    private async Task<IReadOnlyList<string>?> TranslateBatchAsync(IReadOnlyList<string> lines, string targetLanguage, string? model, CancellationToken ct)
+    {
         var target = targetLanguage == "ar" ? "Arabic" : targetLanguage == "en" ? "English" : null;
         if (target is null) return null;
         var numbered = string.Join("\n", lines.Select((line, i) => $"{i + 1}. {line}"));
@@ -44,7 +60,7 @@ public sealed partial class RagService
             new ChatMessage(ChatRole.System, $"Translate the user's numbered lines into {target} for source verification only. " +
                 "Return the same numbers, one line each, and keep every number, unit and formula unchanged. Output only the numbered lines."),
             new ChatMessage(ChatRole.User, numbered)
-        ], model, Temperature: 0, MaxOutputTokens: Math.Min(800, 60 * lines.Count + 60)), ct);
+        ], model, Temperature: 0, MaxOutputTokens: 90 * lines.Count + 60), ct);
         var translated = NumberedLines(reply.Text);
         var result = new List<string>();
         for (var i = 0; i < lines.Count; i++)

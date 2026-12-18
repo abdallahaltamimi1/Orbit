@@ -198,8 +198,18 @@ public sealed partial class ScriptedChatProvider : IChatModelProvider
             }
             var preparing = question.Contains("PREPARE lesson:", StringComparison.Ordinal) || question.Contains("تحضير درس:", StringComparison.Ordinal);
             if (!preparing)
-                return Reply(string.Join("\n", TeacherStudioParser.CreateKeys.Select((key, index) =>
-                    $"{index + 1}) {key}\n{citedFacts}\nTeacher-guided practice for this section.")));
+            {
+                // Create Lesson completion triggers (Step 4; scripted only):
+                //   CREATECUT     - the provider reports the output limit (Truncated) on a complete-looking answer;
+                //   CREATETAIL    - no provider signal, but the Summary stops mid-sentence ("..., and");
+                //   CREATECUTONCE - only the first attempt reaches the limit (the internal retry then succeeds).
+                var firstTry = !asked.Contains("IMPORTANT: your previous answer could not be read", StringComparison.Ordinal);
+                var create = string.Join("\n", TeacherStudioParser.CreateKeys.Select((key, index) =>
+                    $"{index + 1}) {key}\n{citedFacts}\nTeacher-guided practice for this section."));
+                if (question.Contains("CREATETAIL", StringComparison.Ordinal)) create += "\nStudents then compare their results with the textbook and";
+                var cut = question.Contains("CREATECUT", StringComparison.Ordinal) && (!question.Contains("CREATECUTONCE", StringComparison.Ordinal) || firstTry);
+                return cut ? Reply(create) with { Truncated = true } : Reply(create);
+            }
 
             // Preparation. Fields that meet the deterministic educational rules (PreparationQuality) in the requested language.
             // Verification triggers (they exist only in this scripted provider; the teacher types them as the lesson title):

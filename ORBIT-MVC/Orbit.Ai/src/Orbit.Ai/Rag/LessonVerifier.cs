@@ -92,7 +92,11 @@ public sealed partial class LessonVerifier(SourceSupport support,
         var symbolVerified = new bool[items.Count];
         for (var i = 0; i < items.Count; i++)
         {
-            if (LessonClaimSupport.CheckSymbols(items[i].Raw, topic, chunks) is { } symbolProblem) return Refuse(text, "evidence: " + symbolProblem);
+            if (LessonClaimSupport.CheckSymbols(items[i].Raw, topic, chunks) is { } symbolProblem)
+                // Step 4, diagnosis only (the evidence is refused either way): say when the formula or quantity IS in another passage of the
+                // lesson, i.e. the model cited the wrong passage - the most common Step 3 case ("F = ma" cited to S2 but printed in S3/S4).
+                return Refuse(text, LessonClaimSupport.CheckSymbols(items[i].Fact, topic, lessonChunks) is null
+                    ? "evidence: formula or quantity cites the wrong passage" : "evidence: " + symbolProblem);
             symbolVerified[i] = LessonClaimSupport.Sentences(items[i].Fact).Any(s => s.Contains('=')) || HasQuantity(items[i].Fact);
         }
         // A fact that is only a verified formula or quantity ("F = ma") has no wording to compare, so it is never sent for translation.

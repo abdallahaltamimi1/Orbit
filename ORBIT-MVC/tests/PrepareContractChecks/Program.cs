@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging.Abstractions;
+using Orbit.Ai.Rag;
 using Orbit.Web.Ai.TeacherStudio;
 using Orbit.Web.Data;
 
@@ -156,6 +157,42 @@ Check(PreparationQuality.Problem(Sections(With(english, "ExplanationTeacher", "-
 Check(PreparationQuality.Problem(Sections(With(english, "ClosingLearner", english["ClosingTeacher"])), "en")?.Contains("copies") == true &&
       PreparationQuality.Problem(Sections(With(english, "ElaborationLearner", "- Everyone sings a song together.")), "en")?.Contains("respond") == true,
     "a learner action that copies, or ignores, its teacher action is refused");
+
+// ---- Step 4: hardening (requests, Arabic outcomes, listening-only learners, completion) ---------------------------------------------
+Console.WriteLine("Step 4 hardening");
+Check(!enRequest.Contains("Stage minutes") && !Regex.IsMatch(enRequest, @"Engagement \d") && !arRequest.Contains("أزمنة المراحل") && !Regex.IsMatch(arRequest, @"التهيئة \d"),
+    "the Prepare requests no longer contain stage minutes (the backend appends the durations; a model echo was refused as invented numbers)");
+Check(enRequest.Contains("Outcomes: 2 or 3 separate '- ' points") && enRequest.Contains("copied word for word from that source, in the source's language") &&
+      arRequest.Contains("نتاجان أو ثلاثة") && arRequest.Contains("منقولة حرفيًا"),
+    "English and Arabic requests now state the same outcome and evidence rules");
+// Real gemma3:4b outcome texts from the Step 3 run (Work lesson, Arabic): three outcomes joined by commas in one sentence.
+var commaJoined = "سيوضح الطلاب مفهوم الشغل وقدرته، سيقيس الطلاب الشغل الناتج عن قوة في مسافة، سيقارن الطلاب بين الشغل والقدرة.";
+var commaJoined2 = "سيسجل الطلاب مفهوم الشغل كمقدار القوة مضروبًا في الإزاحة، وسيفهمون العلاقة بين الشغل والقدرة، وسيكونون قادرين على حساب القدرة في سيناريوهات محددة.";
+Check(PreparationQuality.Problem(Sections(With(arabic, "Outcomes", commaJoined)), "ar") is null &&
+      PreparationQuality.Problem(Sections(With(arabic, "Outcomes", commaJoined2)), "ar") is null,
+    "Arabic outcomes joined by commas are counted one by one (real Step 3 answers were counted as one)");
+Check(PreparationQuality.Problem(Sections(With(arabic, "Outcomes", "يحسب الطالب الشغل المبذول على الصندوق، والقدرة، والزمن.")), "ar")?.StartsWith("outcomes") == true &&
+      PreparationQuality.Problem(Sections(With(english, "Outcomes", "Students will calculate work and power.")), "en")?.StartsWith("outcomes") == true &&
+      PreparationQuality.Problem(Sections(With(arabic, "Outcomes", "سيوضح الطلاب مفهوم الشغل وقدرته، سيقيس، سيقارن.")), "ar")?.StartsWith("outcomes") == true,
+    "still refused: one outcome with a comma list of nouns, a single English outcome, and bare verbs after commas (fewer than 3 content words)");
+Check(PreparationQuality.Problem(Sections(With(arabic, "ExplanationLearner", "- يستمع الطالب لشرح المعلم حول الوحدات المركبة.\n- يستمع الطلاب إلى الأمثلة.")), "ar")?.Contains("listening") == true &&
+      PreparationQuality.Problem(Sections(With(english, "EngagementLearner", "- Students listen to the teacher's question about the cart example.")), "en")?.Contains("listening") == true,
+    "a learner action made only of listening is refused, in Arabic and English");
+Check(PreparationQuality.Problem(Sections(With(arabic, "ExplanationLearner", "- يستمع الطالب لشرح المعلم حول نشاط الدرس على المثال.\n- يطبق الطلبة نشاط الدرس على المثال في مجموعات ثنائية.")), "ar") is null,
+    "one listening point next to an active point is fine");
+// Completion (Create Lesson, provider-independent text check). Endings of the 4 real Step 3 Create answers are complete.
+foreach (var ending in new[] { "يطبق الطلاب مهارات حل المشكلات والأنشطة المستقبلية [S1].", "Students relate the system to other scientific fields. [S2]",
+                               "ما أهمية النظام الدولي للوحدات؟", "- Review: F = m a (Newton's second law).", "**Summary complete.**" })
+    Check(!LessonCompletion.UnfinishedEnding("Summary text.\n" + ending), $"complete ending accepted: \"{ending}\"");
+foreach (var ending in new[] { "Students then compare their results with the textbook and", "ثم يقارن الطلاب النتائج مع", "Key terms: force, mass,",
+                               "The unit of force (newton", "يلخص الطلاب «النقاط الرئيسية", "Next lesson:", "يراجع الطلاب الوحدات الأساسية و" })
+    Check(LessonCompletion.UnfinishedEnding("Summary text.\n" + ending), $"unfinished ending refused: \"{ending}\"");
+static AiAnswer Answer(string text, bool cut) => new(AnswerStatus.Grounded, text, [], "en", "test", TimeSpan.Zero, "x", 0,
+    cut ? ["The answer reached the length limit and may be cut off."] : []);
+Check(LessonCompletion.CreateProblem(Answer(create, false)) is null && LessonCompletion.CreateProblem(Answer(create, true)) is not null &&
+      LessonCompletion.CreateProblem(Answer(create + "\nThen students compare the units with", false)) is not null &&
+      LessonCompletion.CreateProblem(Answer("not a lesson", false)) is null && LessonCompletion.PrepareProblem(Answer(Keyed(english), true)) is not null,
+    "Create: the provider's length-limit signal or an unfinished Summary is incomplete; unreadable text is left to the parser; Prepare uses the provider signal");
 
 // ---- Citation export ---------------------------------------------------------------------------------------------------------------
 Console.WriteLine("Citations in exports");

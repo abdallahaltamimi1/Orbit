@@ -27,6 +27,7 @@ try
     await StudentAiLearningChecks.RunAsync(world);
     await TeacherStudioChecks.RunAsync(world);
     await PrepareStep2Checks.RunAsync(world);
+    await AiCoreStep4Checks.RunAsync(world);
     await CurriculumExtractionChecks.RunAsync(world);
     await AdminSecurityChecks.RunAsync();
 }
