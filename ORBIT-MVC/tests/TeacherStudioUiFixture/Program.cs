@@ -36,7 +36,7 @@ await db.Database.EnsureDeletedAsync();
 await db.Database.MigrateAsync();
 
 var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-foreach (var role in new[] { "Teacher", "Admin" }) Require(await roles.CreateAsync(new IdentityRole<Guid> { Id = Guid.NewGuid(), Name = role }));
+foreach (var role in new[] { "Teacher", "Admin", "Student" }) Require(await roles.CreateAsync(new IdentityRole<Guid> { Id = Guid.NewGuid(), Name = role }));
 var users = scope.ServiceProvider.GetRequiredService<UserManager<OrbitUser>>();
 async Task<Guid> AddUser(string name, string role)
 {
@@ -50,6 +50,9 @@ var admin = await AddUser("studio-admin", "Admin");
 var schoolTeacher = await AddUser("studio-school-teacher", "Teacher");
 var independentTeacher = await AddUser("studio-independent-teacher", "Teacher");
 var otherTeacher = await AddUser("studio-other-teacher", "Teacher");
+// Stage 3 (sharing): a student placed in the teacher's class 9A, and a student who is in no class.
+var classStudent = await AddUser("studio-class-student", "Student");
+var outsideStudent = await AddUser("studio-outside-student", "Student");
 var schoolA = new School { Id = Guid.NewGuid(), Name = "Fictional School A", NormalizedName = "FICTIONAL SCHOOL A",
     Type = "Public", Location = "Amman", Contact = "fictional", Status = "Approved" };
 var schoolB = new School { Id = Guid.NewGuid(), Name = "Fictional School B", NormalizedName = "FICTIONAL SCHOOL B",
@@ -163,7 +166,7 @@ db.Set<TimetableCell>().Add(cell);
 await db.SaveChangesAsync();
 
 var studentRecord = new StudentRecord
-{ Id = Guid.NewGuid(), FullName = "Fictional Student", CreatedAt = now.UtcDateTime, UpdatedAt = now.UtcDateTime };
+{ Id = Guid.NewGuid(), UserId = classStudent, FullName = "Fictional Student", CreatedAt = now.UtcDateTime, UpdatedAt = now.UtcDateTime };
 db.Set<StudentRecord>().Add(studentRecord);
 await db.SaveChangesAsync();
 var schoolStudent = new SchoolStudent
@@ -191,11 +194,26 @@ var attendance = new MonitoringRecord
 db.Set<MonitoringRecord>().Add(attendance);
 await db.SaveChangesAsync();
 
+// The teacher's own class channel for 9A (physics), the place a reviewed AI lesson is shared to and assignments are published in.
+db.Set<StudentRecord>().Add(new StudentRecord { Id = Guid.NewGuid(), UserId = outsideStudent, FullName = "Fictional Outside Student",
+    CreatedAt = now.UtcDateTime, UpdatedAt = now.UtcDateTime });
+var classChannel = new EducationalChannel
+{ Id = Guid.NewGuid(), SchoolId = schoolA.Id, AcademicYearId = academicYear.Id, SubjectId = physicsSubject.Id, OwnerUserId = schoolTeacher,
+    Kind = "School", NameEn = "Physics 9A", NameAr = "فيزياء ٩أ", IsPrivate = true, Status = "Active",
+    SchoolTargetKey = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Guid.NewGuid().ToString()))),
+    CreatedAt = now.UtcDateTime, UpdatedAt = now.UtcDateTime };
+db.Set<EducationalChannel>().Add(classChannel);
+await db.SaveChangesAsync();
+db.Set<ChannelSection>().Add(new ChannelSection { ChannelId = classChannel.Id, SchoolId = schoolA.Id, AcademicYearId = academicYear.Id,
+    SectionId = section9A.Id, SubjectId = physicsSubject.Id });
+await db.SaveChangesAsync();
+
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
 await File.WriteAllTextAsync(output, JsonSerializer.Serialize(new { lesson = lesson.Id,
     schoolTeacher = "studio-school-teacher@example.test", independentTeacher = "studio-independent-teacher@example.test",
     otherTeacher = "studio-other-teacher@example.test", assignmentId = assignment.Id, sectionId = section9A.Id,
-    academicYearId = academicYear.Id, subjectId = physicsSubject.Id }));
+    academicYearId = academicYear.Id, subjectId = physicsSubject.Id, channelId = classChannel.Id,
+    classStudent = "studio-class-student@example.test", outsideStudent = "studio-outside-student@example.test" }));
 Console.WriteLine("Phase 5.2.7 isolated teacher UI fixture created.");
 
 static void Require(IdentityResult result)

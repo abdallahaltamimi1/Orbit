@@ -198,4 +198,78 @@
   <data name="Field.Unit" xml:space="preserve"><value>اختر وحدة من القائمة.</value></data>
   <data name="Field.CustomLesson" xml:space="preserve"><value>اكتب عنوان درس من حرفين إلى 160 حرفاً.</value></data>
   <data name="Status.CustomNoSources" xml:space="preserve"><value>لا يغطي أي كتاب معتمد هذا العنوان، لذلك لم يكتب ORBIT درساً لا سند له. اختر أقرب درس رسمي أو غيّر العنوان.</value></data>
+  <data name="Status.Archived" xml:space="preserve"><value>هذه المسودة مؤرشفة. استعدها أولًا لتعديلها أو مشاركتها.</value></data>
+  <data name="Status.ArchivedOk" xml:space="preserve"><value>أُرشفت المسودة. يمكنك استعادتها من قائمة المسودات المؤرشفة.</value></data>
+  <data name="Status.RestoredOk" xml:space="preserve"><value>استُعيدت المسودة إلى المسودات النشطة.</value></data>
+  <data name="Status.DeletedOk" xml:space="preserve"><value>حُذفت المسودة نهائيًا.</value></data>
+  <data name="Status.ArchiveLimit" xml:space="preserve"><value>بلغت حد المسودات المؤرشفة (300). احذف بعض المسودات المؤرشفة أولًا.</value></data>
+  <data name="Lesson.Draft.Manage" xml:space="preserve"><value>إدارة المسودة</value></data>
+  <data name="Lesson.Draft.ArchivedBanner" xml:space="preserve"><value>هذه المسودة مؤرشفة: يمكنك قراءتها وتنزيلها، ولا يمكن تعديلها أو مشاركتها حتى تستعيدها.</value></data>
+  <data name="Lesson.Share.Title" xml:space="preserve"><value>مشاركة الدرس مع الطلبة</value></data>
+  <data name="Lesson.Share.Hint" xml:space="preserve"><value>تُرسل نسخة من الدرس المحفوظ إلى قناة أحد صفوفك كمنشور درس، ولا يراها إلا طلبة شُعب تلك القناة. تعديل المسودة أو أرشفتها أو حذفها لاحقًا لا يغير النسخة المشاركة.</value></data>
+  <data name="Lesson.Share.NoChannels" xml:space="preserve"><value>لا توجد لديك قناة صف نشطة تملكها في هذه المدرسة، لذلك لا يمكن مشاركة الدرس الآن.</value></data>
+  <data name="Lesson.Share.Open" xml:space="preserve"><value>مشاركة…</value></data>
+  <data name="Lesson.Share.Class" xml:space="preserve"><value>الصف (قناة الصف)</value></data>
+  <data name="Lesson.Share.Sections" xml:space="preserve"><value>أجزاء الدرس التي تُشارك</value></data>
+  <data name="Lesson.Share.SectionsHint" xml:space="preserve"><value>قسم التقويم غير محدد افتراضيًا لأنه قد يحتوي على إجابات كتبتها للمعلم. حدده فقط إن كان مناسبًا للطلبة.</value></data>
+  <data name="Lesson.Share.Include" xml:space="preserve"><value>مرفقات</value></data>
+  <data name="Lesson.Share.Slides" xml:space="preserve"><value>شرائح PowerPoint للأجزاء المحددة</value></data>
+  <data name="Lesson.Share.Questions" xml:space="preserve"><value>أسئلة التدريب ({0}) دون إجاباتها</value></data>
+  <data name="Lesson.Share.NoAnswers" xml:space="preserve"><value>لا تُشارك مفاتيح الإجابات وشروحاتها مع الطلبة أبدًا.</value></data>
+  <data name="Lesson.Share.SavedOnly" xml:space="preserve"><value>تُشارك آخر نسخة محفوظة. احفظ تعديلاتك قبل المشاركة.</value></data>
+  <data name="Lesson.Share.Approve" xml:space="preserve"><value>راجعت هذا المحتوى وأوافق على مشاركته مع طلبة هذا الصف.</value></data>
+  <data name="Lesson.Share.Submit" xml:space="preserve"><value>مشاركة</value></data>
+  <data name="Lesson.Share.OpenChannel" xml:space="preserve"><value>فتح قناة الصف</value></data>
+  <data name="Status.SharedOk" xml:space="preserve"><value>شُورك الدرس مع الصف.</value></data>
+  <data name="Status.ApprovalRequired" xml:space="preserve"><value>أكد أنك راجعت المحتوى قبل مشاركته.</value></data>
+  <data name="Status.ShareNothing" xml:space="preserve"><value>اختر جزءًا واحدًا على الأقل من الدرس للمشاركة.</value></data>
+  <data name="Status.PublishClosed" xml:space="preserve"><value>لا تسمح صلاحيات المدرسة أو الباقة بنشر دروس في القناة الآن.</value></data>
+  <data name="Status.StorageFull" xml:space="preserve"><value>لا تتوفر مساحة تخزين كافية لمرفق الشرائح. شارك الدرس دون الشرائح أو اطلب من المدرسة توفير مساحة.</value></data>
+  <data name="Lesson.Assess.Title" xml:space="preserve"><value>الأسئلة وأنشطة التعلم</value></data>
+  <data name="Lesson.Assess.Generate" xml:space="preserve"><value>توليد أسئلة</value></data>
+  <data name="Lesson.Assess.AddQuestion" xml:space="preserve"><value>إضافة سؤال</value></data>
+  <data name="Lesson.Assess.AddActivity" xml:space="preserve"><value>إضافة نشاط</value></data>
+  <data name="Lesson.Assess.Hint" xml:space="preserve"><value>يكتب ORBIT أسئلة اختيار من متعدد وإجابة قصيرة من مصادر الدرس المعتمدة، ولا يضيف سؤالًا إلا بعد التحقق من إجابته من المصدر. أسئلة الصح والخطأ تضيفها أنت. الأنشطة مأخوذة من نص الدرس نفسه. راجع كل عنصر وعدّله قبل استخدامه.</value></data>
+  <data name="Lesson.Assess.Empty" xml:space="preserve"><value>لا توجد أسئلة أو أنشطة بعد.</value></data>
+  <data name="Lesson.Assess.Questions" xml:space="preserve"><value>الأسئلة ({0})</value></data>
+  <data name="Lesson.Assess.Activities" xml:space="preserve"><value>أنشطة التعلم ({0})</value></data>
+  <data name="Lesson.Assess.Type.mcq" xml:space="preserve"><value>اختيار من متعدد</value></data>
+  <data name="Lesson.Assess.Type.tf" xml:space="preserve"><value>صح أم خطأ</value></data>
+  <data name="Lesson.Assess.Type.short" xml:space="preserve"><value>إجابة قصيرة</value></data>
+  <data name="Lesson.Assess.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Lesson.Assess.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Lesson.Assess.DeleteConfirm" xml:space="preserve"><value>حذف هذا العنصر من الأسئلة والأنشطة؟</value></data>
+  <data name="Lesson.Assess.Correct" xml:space="preserve"><value>الإجابة الصحيحة</value></data>
+  <data name="Lesson.Assess.Answer" xml:space="preserve"><value>الإجابة:</value></data>
+  <data name="Lesson.Assess.True" xml:space="preserve"><value>صح</value></data>
+  <data name="Lesson.Assess.False" xml:space="preserve"><value>خطأ</value></data>
+  <data name="Lesson.Assess.TeacherOnly" xml:space="preserve"><value>الإجابات والشروحات للمعلم فقط: لا تظهر للطلبة في الدرس المشارك ولا في الواجب.</value></data>
+  <data name="Lesson.Assess.Minutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Lesson.Assess.ImportActivities" xml:space="preserve"><value>إضافة أنشطة الدرس</value></data>
+  <data name="Lesson.Assess.Use" xml:space="preserve"><value>استخدامها مع الطلبة</value></data>
+  <data name="Lesson.Assess.UsePlanner" xml:space="preserve"><value>عند إرسال التحضير إلى مخطط الدروس تُنقل ورقة العمل (دون إجابات) ومفتاح الإجابة إليه.</value></data>
+  <data name="Lesson.Assess.UseAssignment" xml:space="preserve"><value>أنشئ واجبًا من ورقة العمل في قناة أحد صفوفك. يحتوي الواجب على الأسئلة والأنشطة فقط، وتراجعه قبل نشره.</value></data>
+  <data name="Lesson.Assess.QuestionDialog" xml:space="preserve"><value>سؤال</value></data>
+  <data name="Lesson.Assess.TypeLabel" xml:space="preserve"><value>نوع السؤال</value></data>
+  <data name="Lesson.Assess.Prompt" xml:space="preserve"><value>نص السؤال</value></data>
+  <data name="Lesson.Assess.Options" xml:space="preserve"><value>الخيارات (اثنان على الأقل)</value></data>
+  <data name="Lesson.Assess.Option" xml:space="preserve"><value>الخيار {0}</value></data>
+  <data name="Lesson.Assess.CorrectOption" xml:space="preserve"><value>الخيار الصحيح</value></data>
+  <data name="Lesson.Assess.Explanation" xml:space="preserve"><value>شرح للمعلم (اختياري)</value></data>
+  <data name="Lesson.Assess.ActivityDialog" xml:space="preserve"><value>نشاط تعلم</value></data>
+  <data name="Lesson.Assess.ActivityTitle" xml:space="preserve"><value>عنوان النشاط</value></data>
+  <data name="Lesson.Assess.ActivityMinutes" xml:space="preserve"><value>المدة بالدقائق</value></data>
+  <data name="Lesson.Assess.ActivitySteps" xml:space="preserve"><value>الخطوات (خطوة في كل سطر)</value></data>
+  <data name="Status.AssessmentOk" xml:space="preserve"><value>أُضيفت أسئلة تحققت إجاباتها من المصادر. راجعها وعدّلها قبل استخدامها.</value></data>
+  <data name="Status.AssessmentPartial" xml:space="preserve"><value>أُضيفت بعض الأسئلة فقط: لم يُضف سؤال لم يمكن تأكيد إجابته من المصادر.</value></data>
+  <data name="Status.AssessmentSaved" xml:space="preserve"><value>حُفظت الأسئلة والأنشطة.</value></data>
+  <data name="Status.AssessmentUnconfirmed" xml:space="preserve"><value>لم يمكن تأكيد إجابات الأسئلة المولَّدة من المصادر، لذلك لم يُضف أي سؤال ولم تُستهلك أي أرصدة. حاول مرة أخرى أو أضف الأسئلة بنفسك.</value></data>
+  <data name="Status.QuestionInvalid" xml:space="preserve"><value>تحقق من السؤال: يلزم نص السؤال وإجابة صحيحة، وخياران مختلفان على الأقل مع تحديد الخيار الصحيح لسؤال الاختيار من متعدد.</value></data>
+  <data name="Status.ActivityInvalid" xml:space="preserve"><value>تحقق من النشاط: يلزم العنوان والمدة (1 إلى 240 دقيقة) والخطوات.</value></data>
+  <data name="Status.NoActivities" xml:space="preserve"><value>لم يُعثر على أنشطة في نص الدرس لإضافتها.</value></data>
+  <data name="Lessons.Drafts.Archive" xml:space="preserve"><value>أرشفة</value></data>
+  <data name="Lessons.Drafts.Restore" xml:space="preserve"><value>استعادة</value></data>
+  <data name="Lessons.Drafts.Delete" xml:space="preserve"><value>حذف نهائي</value></data>
+  <data name="Lessons.Drafts.DeleteTitle" xml:space="preserve"><value>حذف المسودة نهائيًا؟</value></data>
+  <data name="Lessons.Drafts.DeleteConfirm" xml:space="preserve"><value>ستُحذف مسودة «{0}» ولا يمكن استعادتها. ما شاركته مع الطلبة، وما أنشأته منها في مخطط الدروس أو الواجبات، يبقى كما هو.</value></data>
 </root>

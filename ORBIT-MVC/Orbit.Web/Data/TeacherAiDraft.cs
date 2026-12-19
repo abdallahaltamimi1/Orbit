@@ -42,6 +42,11 @@ public sealed class TeacherAiDraft
     public DateTimeOffset? DeliveredAt { get; set; }
     public string SectionsJson { get; set; } = "[]";
     public string SourcesJson { get; set; } = "[]";
+    /// <summary>Teacher-editable questions (with their answer key) and learning activities; null until the teacher generates or adds them.
+    /// The answer key never leaves the teacher's own pages (see TeacherAssessment).</summary>
+    public string? AssessmentJson { get; set; }
+    /// <summary>Set while the draft is archived: hidden from the active list, read-only, and not counted against the active-draft limit.</summary>
+    public DateTimeOffset? ArchivedAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public byte[] Version { get; set; } = [];
@@ -61,6 +66,7 @@ internal static class TeacherAiDraftConfiguration
                 table.HasCheckConstraint("CK_TeacherStudioDrafts_Format", "[Format] IN ('docx','pptx','pdf')");
                 table.HasCheckConstraint("CK_TeacherStudioDrafts_Duration", "[DurationMinutes] BETWEEN 10 AND 240");
                 table.HasCheckConstraint("CK_TeacherStudioDrafts_JsonSize", "DATALENGTH([SectionsJson]) <= 131072 AND DATALENGTH([SourcesJson]) <= 32768");
+                table.HasCheckConstraint("CK_TeacherStudioDrafts_AssessmentSize", "[AssessmentJson] IS NULL OR DATALENGTH([AssessmentJson]) <= 131072");
             });
             row.HasKey(x => x.Id);
             row.HasIndex(x => new { x.TeacherUserId, x.UpdatedAt });
@@ -78,6 +84,8 @@ internal static class TeacherAiDraftConfiguration
             row.Property(x => x.CreatedAt).HasColumnType("datetimeoffset(3)");
             row.Property(x => x.UpdatedAt).HasColumnType("datetimeoffset(3)");
             row.Property(x => x.DeliveredAt).HasColumnType("datetimeoffset(3)");
+            row.Property(x => x.AssessmentJson).HasColumnType("nvarchar(max)");
+            row.Property(x => x.ArchivedAt).HasColumnType("datetimeoffset(3)");
             row.Property(x => x.Version).IsRowVersion();
             row.HasOne<OrbitUser>().WithMany().HasForeignKey(x => x.TeacherUserId).OnDelete(DeleteBehavior.NoAction);
             row.HasOne<School>().WithMany().HasForeignKey(x => x.SchoolId).OnDelete(DeleteBehavior.NoAction);

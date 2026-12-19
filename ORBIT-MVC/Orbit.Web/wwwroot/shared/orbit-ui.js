@@ -58,10 +58,12 @@
   function showFlash() {
     try {
       const raw = sessionStorage.getItem(FLASH);
-      if (!raw) return;
-      sessionStorage.removeItem(FLASH);
-      const { message, tone } = JSON.parse(raw);
-      if (message) toast(message, { tone });
+      // No early return: the server-rendered [data-o-toast] messages below must show even when there is no stored flash.
+      if (raw) {
+        sessionStorage.removeItem(FLASH);
+        const { message, tone } = JSON.parse(raw);
+        if (message) toast(message, { tone });
+      }
     } catch { /* ignore */ }
     doc.querySelectorAll("[data-o-toast]").forEach((el) => {
       toast(el.textContent.trim(), { tone: el.dataset.tone || "info" });

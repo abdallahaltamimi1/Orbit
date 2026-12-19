@@ -101,7 +101,8 @@ public sealed class TeacherLessonPlansTool(RecordScopes scopes, IOptions<RecordO
         var db = scopes.Db;
         var plans = await db.Set<LessonPlan>().AsNoTracking().Where(p => p.TeacherId == c.UserId && p.DeletedAt == null)
             .Select(p => new { p.Id, p.Title, p.Subject, p.GradeLevel, p.Status, p.UpdatedAt }).ToListAsync(ct);
-        var drafts = await db.Set<TeacherAiDraft>().AsNoTracking().Where(d => d.TeacherUserId == c.UserId && d.SchoolId == school)
+        // Archived drafts are not active work; a database without the draft migration simply has no AI drafts to list.
+        var drafts = !await Orbit.Web.Ai.TeacherStudio.TeacherStudioAccess.SchemaReadyAsync(db, ct) ? [] : await db.Set<TeacherAiDraft>().AsNoTracking().Where(d => d.TeacherUserId == c.UserId && d.SchoolId == school && d.ArchivedAt == null)
             .Select(d => new { d.Id, d.Topic, d.Workflow, d.UpdatedAt }).ToListAsync(ct);
         var rows = plans.Select(p => (Title: p.Title, Kind: c.T("خطة درس", "Lesson plan"), Detail: $"{p.Subject} {p.GradeLevel}".Trim(),
                     Status: p.Status == "Ready" ? c.T("جاهزة", "Ready") : c.T("مسودة", "Draft"), Code: p.Status, p.UpdatedAt, Href: $"/lesson-planner/{p.Id}"))

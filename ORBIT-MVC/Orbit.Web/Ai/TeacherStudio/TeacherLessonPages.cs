@@ -8,7 +8,8 @@ namespace Orbit.Web.Ai.TeacherStudio;
 /// until the underlying real fact exists.
 /// </summary>
 public sealed record TeacherDraftView(TeacherStudioPage Page, string SubjectName, string GradeName, PreparationTemplateStatus Template,
-    string? UnitTitle, string? SectionName = null, (byte Day, byte Period)? Period = null, (int Present, int Absent, int Late)? Attendance = null);
+    string? UnitTitle, string? SectionName = null, (byte Day, byte Period)? Period = null, (int Present, int Absent, int Late)? Attendance = null,
+    IReadOnlyList<LessonShareTarget>? ShareTargets = null, Guid? SharedChannelId = null);
 
 /// <summary>
 /// One of the two lesson forms. <c>Template</c> (the status for the selected language) and <c>TemplatesByLanguage</c> (Arabic and English,

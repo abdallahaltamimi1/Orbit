@@ -19,16 +19,19 @@ public sealed class TeacherLessonWorkspaceController(TeacherStudioAccess studioA
     }
 
     [HttpGet("preparations")]
-    public Task<IActionResult> Preparations(CancellationToken ct) => SavedAsync("Prepare", ct);
+    public Task<IActionResult> Preparations(string? view, CancellationToken ct) => SavedAsync("Prepare", view == "archived", ct);
 
     [HttpGet("studio")]
-    public Task<IActionResult> Studio(CancellationToken ct) => SavedAsync("Create", ct);
+    public Task<IActionResult> Studio(string? view, CancellationToken ct) => SavedAsync("Create", view == "archived", ct);
 
-    private async Task<IActionResult> SavedAsync(string workflow, CancellationToken ct)
+    private async Task<IActionResult> SavedAsync(string workflow, bool archived, CancellationToken ct)
     {
         var who = await studioAccess.EnterAsync(User, ct);
         if (who is null) return NotFound();
         ViewData["Workflow"] = workflow;
-        return View("Saved", (await studio.ListAsync(who, ct)).Where(x => x.Workflow == workflow).ToList());
+        ViewData["Archived"] = archived;
+        ViewData["Status"] = TempData["TeacherStudioStatus"] as string;
+        var drafts = archived ? await studio.ListArchivedAsync(who, ct) : await studio.ListAsync(who, ct);
+        return View("Saved", drafts.Where(x => x.Workflow == workflow).ToList());
     }
 }

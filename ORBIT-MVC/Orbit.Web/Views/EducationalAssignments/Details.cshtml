@@ -18,7 +18,7 @@
     <p>@T[assignment.Status == "Draft" ? "Assignment.Draft" : assignment.Status == "Published" ? "Assignment.Published" : "Assignment.Closed"]</p>
     <p>@T["Assignment.Due"] <time datetime="@assignment.DueAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(assignment.DueAt).Replace('T', ' ')</time> · @T["Review.Amman"]</p>
     <h2>@T["Assignment.Instructions"]</h2>
-    <p style="white-space: pre-wrap; overflow-wrap: anywhere">@assignment.Instructions</p>
+    <p dir="auto" style="white-space: pre-wrap; overflow-wrap: anywhere">@assignment.Instructions</p>
     @if (Model.SelectedSections.Count > 0)
     {
         <h2>@T["Assignment.Targets"]</h2>

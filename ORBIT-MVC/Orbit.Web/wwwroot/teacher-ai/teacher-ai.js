@@ -78,3 +78,19 @@
     requestAnimationFrame(() => setTimeout(() => { if (!cancelled) HTMLFormElement.prototype.submit.call(form); }, 30));
   }));
 })();
+
+// Question dialog: show only the answer fields of the chosen type (multiple choice, true/false, short answer). The shared dialog
+// fills the fields from the edit button (data-o-set-*) and then announces orbit:open, so the visible group follows the stored type.
+(() => {
+  const form = document.querySelector("[data-tl-question]");
+  if (!form) return;
+  const type = form.querySelector("[data-tl-qtype]");
+  const sync = () => form.querySelectorAll("[data-tl-for]").forEach(group => {
+    const on = group.dataset.tlFor === type.value;
+    group.hidden = !on;
+    group.querySelectorAll("input, select, textarea").forEach(field => { field.disabled = !on; });
+  });
+  type.addEventListener("change", sync);
+  form.closest("dialog")?.addEventListener("orbit:open", sync);
+  sync();
+})();

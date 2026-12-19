@@ -198,4 +198,78 @@
   <data name="Field.Unit" xml:space="preserve"><value>Choose a unit from the list.</value></data>
   <data name="Field.CustomLesson" xml:space="preserve"><value>Type a lesson title of 2 to 160 characters.</value></data>
   <data name="Status.CustomNoSources" xml:space="preserve"><value>No approved textbook covers this title, so ORBIT did not write an unsupported lesson. Choose the closest official lesson or change the title.</value></data>
+  <data name="Status.Archived" xml:space="preserve"><value>This draft is archived. Restore it first to edit or share it.</value></data>
+  <data name="Status.ArchivedOk" xml:space="preserve"><value>Draft archived. You can restore it from the archived list.</value></data>
+  <data name="Status.RestoredOk" xml:space="preserve"><value>Draft restored to your active drafts.</value></data>
+  <data name="Status.DeletedOk" xml:space="preserve"><value>Draft deleted permanently.</value></data>
+  <data name="Status.ArchiveLimit" xml:space="preserve"><value>You have reached the archived draft limit (300). Delete some archived drafts first.</value></data>
+  <data name="Lesson.Draft.Manage" xml:space="preserve"><value>Manage draft</value></data>
+  <data name="Lesson.Draft.ArchivedBanner" xml:space="preserve"><value>This draft is archived: you can read and download it, but not edit or share it until you restore it.</value></data>
+  <data name="Lesson.Share.Title" xml:space="preserve"><value>Share the lesson with students</value></data>
+  <data name="Lesson.Share.Hint" xml:space="preserve"><value>A copy of the saved lesson goes to one of your class channels as a lesson post, visible only to students in that channel's class sections. Editing, archiving or deleting the draft later does not change the shared copy.</value></data>
+  <data name="Lesson.Share.NoChannels" xml:space="preserve"><value>You have no active class channel of your own in this school, so the lesson cannot be shared yet.</value></data>
+  <data name="Lesson.Share.Open" xml:space="preserve"><value>Share…</value></data>
+  <data name="Lesson.Share.Class" xml:space="preserve"><value>Class (class channel)</value></data>
+  <data name="Lesson.Share.Sections" xml:space="preserve"><value>Lesson parts to share</value></data>
+  <data name="Lesson.Share.SectionsHint" xml:space="preserve"><value>The assessment part is not selected by default because it may contain answers written for the teacher. Select it only if it suits students.</value></data>
+  <data name="Lesson.Share.Include" xml:space="preserve"><value>Attachments</value></data>
+  <data name="Lesson.Share.Slides" xml:space="preserve"><value>PowerPoint slides of the selected parts</value></data>
+  <data name="Lesson.Share.Questions" xml:space="preserve"><value>Practice questions ({0}) without their answers</value></data>
+  <data name="Lesson.Share.NoAnswers" xml:space="preserve"><value>Answer keys and their explanations are never shared with students.</value></data>
+  <data name="Lesson.Share.SavedOnly" xml:space="preserve"><value>The last saved version is shared. Save your edits before sharing.</value></data>
+  <data name="Lesson.Share.Approve" xml:space="preserve"><value>I have reviewed this content and approve sharing it with the students of this class.</value></data>
+  <data name="Lesson.Share.Submit" xml:space="preserve"><value>Share</value></data>
+  <data name="Lesson.Share.OpenChannel" xml:space="preserve"><value>Open the class channel</value></data>
+  <data name="Status.SharedOk" xml:space="preserve"><value>The lesson was shared with the class.</value></data>
+  <data name="Status.ApprovalRequired" xml:space="preserve"><value>Confirm that you reviewed the content before sharing it.</value></data>
+  <data name="Status.ShareNothing" xml:space="preserve"><value>Choose at least one part of the lesson to share.</value></data>
+  <data name="Status.PublishClosed" xml:space="preserve"><value>Your school's permissions or plan do not allow publishing lessons in the channel right now.</value></data>
+  <data name="Status.StorageFull" xml:space="preserve"><value>There is not enough storage for the slides. Share the lesson without slides, or ask your school for more storage.</value></data>
+  <data name="Lesson.Assess.Title" xml:space="preserve"><value>Questions and learning activities</value></data>
+  <data name="Lesson.Assess.Generate" xml:space="preserve"><value>Generate questions</value></data>
+  <data name="Lesson.Assess.AddQuestion" xml:space="preserve"><value>Add question</value></data>
+  <data name="Lesson.Assess.AddActivity" xml:space="preserve"><value>Add activity</value></data>
+  <data name="Lesson.Assess.Hint" xml:space="preserve"><value>ORBIT writes multiple-choice and short-answer questions from the lesson's approved sources and adds a question only after its answer is confirmed from the source. True/false questions are added by you. Activities are taken from the lesson's own text. Review and edit every item before using it.</value></data>
+  <data name="Lesson.Assess.Empty" xml:space="preserve"><value>No questions or activities yet.</value></data>
+  <data name="Lesson.Assess.Questions" xml:space="preserve"><value>Questions ({0})</value></data>
+  <data name="Lesson.Assess.Activities" xml:space="preserve"><value>Learning activities ({0})</value></data>
+  <data name="Lesson.Assess.Type.mcq" xml:space="preserve"><value>Multiple choice</value></data>
+  <data name="Lesson.Assess.Type.tf" xml:space="preserve"><value>True or false</value></data>
+  <data name="Lesson.Assess.Type.short" xml:space="preserve"><value>Short answer</value></data>
+  <data name="Lesson.Assess.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Lesson.Assess.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Lesson.Assess.DeleteConfirm" xml:space="preserve"><value>Remove this item from the questions and activities?</value></data>
+  <data name="Lesson.Assess.Correct" xml:space="preserve"><value>Correct answer</value></data>
+  <data name="Lesson.Assess.Answer" xml:space="preserve"><value>Answer:</value></data>
+  <data name="Lesson.Assess.True" xml:space="preserve"><value>True</value></data>
+  <data name="Lesson.Assess.False" xml:space="preserve"><value>False</value></data>
+  <data name="Lesson.Assess.TeacherOnly" xml:space="preserve"><value>Answers and explanations are for the teacher only: students never see them in a shared lesson or an assignment.</value></data>
+  <data name="Lesson.Assess.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Lesson.Assess.ImportActivities" xml:space="preserve"><value>Add the lesson's activities</value></data>
+  <data name="Lesson.Assess.Use" xml:space="preserve"><value>Use with students</value></data>
+  <data name="Lesson.Assess.UsePlanner" xml:space="preserve"><value>Sending the preparation to the lesson planner carries the worksheet (without answers) and the answer key into it.</value></data>
+  <data name="Lesson.Assess.UseAssignment" xml:space="preserve"><value>Create an assignment from the worksheet in one of your class channels. It contains only the questions and activities, and you review it before publishing.</value></data>
+  <data name="Lesson.Assess.QuestionDialog" xml:space="preserve"><value>Question</value></data>
+  <data name="Lesson.Assess.TypeLabel" xml:space="preserve"><value>Question type</value></data>
+  <data name="Lesson.Assess.Prompt" xml:space="preserve"><value>Question text</value></data>
+  <data name="Lesson.Assess.Options" xml:space="preserve"><value>Options (at least two)</value></data>
+  <data name="Lesson.Assess.Option" xml:space="preserve"><value>Option {0}</value></data>
+  <data name="Lesson.Assess.CorrectOption" xml:space="preserve"><value>Correct option</value></data>
+  <data name="Lesson.Assess.Explanation" xml:space="preserve"><value>Teacher explanation (optional)</value></data>
+  <data name="Lesson.Assess.ActivityDialog" xml:space="preserve"><value>Learning activity</value></data>
+  <data name="Lesson.Assess.ActivityTitle" xml:space="preserve"><value>Activity title</value></data>
+  <data name="Lesson.Assess.ActivityMinutes" xml:space="preserve"><value>Duration in minutes</value></data>
+  <data name="Lesson.Assess.ActivitySteps" xml:space="preserve"><value>Steps (one per line)</value></data>
+  <data name="Status.AssessmentOk" xml:space="preserve"><value>Questions with source-confirmed answers were added. Review and edit them before use.</value></data>
+  <data name="Status.AssessmentPartial" xml:space="preserve"><value>Only some questions were added: any question whose answer could not be confirmed from the sources was left out.</value></data>
+  <data name="Status.AssessmentSaved" xml:space="preserve"><value>Questions and activities saved.</value></data>
+  <data name="Status.AssessmentUnconfirmed" xml:space="preserve"><value>The generated answers could not be confirmed from the sources, so no question was added and nothing was charged. Try again or add the questions yourself.</value></data>
+  <data name="Status.QuestionInvalid" xml:space="preserve"><value>Check the question: it needs its text and a correct answer, and a multiple-choice question needs at least two different options with the correct one selected.</value></data>
+  <data name="Status.ActivityInvalid" xml:space="preserve"><value>Check the activity: it needs a title, a duration (1 to 240 minutes) and steps.</value></data>
+  <data name="Status.NoActivities" xml:space="preserve"><value>No activities were found in the lesson text to add.</value></data>
+  <data name="Lessons.Drafts.Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Lessons.Drafts.Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Lessons.Drafts.Delete" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="Lessons.Drafts.DeleteTitle" xml:space="preserve"><value>Delete this draft permanently?</value></data>
+  <data name="Lessons.Drafts.DeleteConfirm" xml:space="preserve"><value>The draft "{0}" will be deleted and cannot be recovered. Anything you already shared with students, or created from it in the lesson planner or assignments, stays as it is.</value></data>
 </root>
