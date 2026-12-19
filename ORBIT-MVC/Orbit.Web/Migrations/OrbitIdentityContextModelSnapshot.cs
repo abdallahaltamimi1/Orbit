@@ -18,7 +18,7 @@ namespace Orbit.Web.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("dbo")
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -6438,6 +6438,12 @@ namespace Orbit.Web.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTimeOffset?>("ArchivedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<string>("AssessmentJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset(3)");
 
@@ -6551,6 +6557,8 @@ namespace Orbit.Web.Data.Migrations
 
                     b.ToTable("TeacherStudioDrafts", "ai", t =>
                         {
+                            t.HasCheckConstraint("CK_TeacherStudioDrafts_AssessmentSize", "[AssessmentJson] IS NULL OR DATALENGTH([AssessmentJson]) <= 131072");
+
                             t.HasCheckConstraint("CK_TeacherStudioDrafts_Duration", "[DurationMinutes] BETWEEN 10 AND 240");
 
                             t.HasCheckConstraint("CK_TeacherStudioDrafts_Format", "[Format] IN ('docx','pptx','pdf')");

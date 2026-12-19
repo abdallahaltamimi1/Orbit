@@ -24,7 +24,7 @@ public sealed partial class EducationalAssignmentsController(OrbitIdentityContex
     private static readonly TimeZoneInfo DeadlineZone = TimeZoneInfo.FindSystemTimeZoneById(DeadlineZoneId);
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(Guid channelId, Guid? worksheetPlanId, CancellationToken ct)
+    public async Task<IActionResult> Index(Guid channelId, Guid? worksheetPlanId, Guid? worksheetDraftId, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Challenge();
         var teacher = User.IsInRole("Teacher");
@@ -42,6 +42,16 @@ public sealed partial class EducationalAssignmentsController(OrbitIdentityContex
                 row.Id == worksheetPlanId.Value && row.TeacherId == actor && row.DeletedAt == null, ct);
             if (plan is null) return NotFound();
             worksheet = LessonWorksheetAssignmentDraft.FromPlan(plan);
+            if (worksheet is null) return NotFound();
+        }
+        else if (worksheetDraftId.HasValue)
+        {
+            // A Teacher AI draft's worksheet: only the teacher's own, active (not archived) draft; the answer key is never part of it.
+            if (!teacher || !channel.Writable || !await Orbit.Web.Ai.TeacherStudio.TeacherStudioAccess.SchemaReadyAsync(db, ct)) return NotFound();
+            var draft = await db.Set<TeacherAiDraft>().AsNoTracking().SingleOrDefaultAsync(row =>
+                row.Id == worksheetDraftId.Value && row.TeacherUserId == actor && row.ArchivedAt == null, ct);
+            if (draft is null) return NotFound();
+            worksheet = LessonWorksheetAssignmentDraft.FromAiDraft(draft);
             if (worksheet is null) return NotFound();
         }
         return View(new AssignmentList(channel, items, targets, worksheet));

@@ -16,6 +16,14 @@ try
         Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
         return Verify.Failures.Count == 0 ? 0 : 1;
     }
+    if (args.Contains("--teacher-workflow"))
+    {
+        // Stage 3 only: the records world (school, classes, channel, students) and the teacher workflow checks on top of it.
+        await RecordsChecks.RunAsync(world);
+        await TeacherWorkflowChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
     await SchemaChecksAsync(world);
     await StoreChecks.RunAsync(world);
     await StoreChecks.RetrievalAsync(world);
@@ -32,6 +40,7 @@ try
     await AiCoreStep6Checks.RunAsync();
     await CurriculumExtractionChecks.RunAsync(world);
     await RecordsChecks.RunAsync(world);
+    await TeacherWorkflowChecks.RunAsync(world);
     await AdminSecurityChecks.RunAsync();
 }
 catch (Exception ex)

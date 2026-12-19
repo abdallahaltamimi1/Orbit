@@ -1,0 +1,11 @@
+@* The shared interaction components (modal, drawer, popover, confirmation, toast, wizard): their localized texts and orbit-ui.js.
+   Used by _OrbitWorkspaceLayout and by pages that keep their own _OrbitLayout frame (for example the saved-lesson page). *@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<SharedResource> UiL
+@{
+    string[] uiKeys = ["Close", "Cancel", "Confirm", "ConfirmTitle", "Next", "Back", "Working", "Saved", "StepOf", "Yes", "No", "Err400", "Err401", "Err403", "Err404", "Err409", "Err429", "Err500", "ErrNet"];
+    var ui = uiKeys.ToDictionary(key => char.ToLowerInvariant(key[0]) + key[1..], key => UiL["Ui." + key].Value);
+}
+<script id="o-ui-i18n" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(ui, new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace("<", "\\u003c"))</script>
+<script src="/shared/orbit-ui.js"></script>

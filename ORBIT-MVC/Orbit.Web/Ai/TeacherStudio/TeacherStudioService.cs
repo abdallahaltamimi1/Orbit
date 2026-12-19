@@ -14,7 +14,7 @@ using Orbit.Web.Data;
 namespace Orbit.Web.Ai.TeacherStudio;
 
 /// <summary>Creates private drafts through the shared, source-authorized RAG engine.</summary>
-public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumService curriculum,
+public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurriculumService curriculum,
     IKnowledgeStore sources, RagService engine, IAiQuotaPolicy quota, IAiUsageConfirmation confirmation,
     IAiUsageLog usage, SubscriptionEntitlements entitlements, SchoolChannelAccess assignments, ILogger<TeacherStudioService> log)
 {
@@ -24,8 +24,8 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
     {
         if (!Guid.TryParse(who.UserId, out var owner)) return Task.FromResult(new List<TeacherAiDraft>());
         Guid? schoolId = Guid.TryParse(who.SchoolId, out var school) ? school : null;
-        return db.Set<TeacherAiDraft>().AsNoTracking().Where(x => x.TeacherUserId == owner && x.SchoolId == schoolId)
-            .OrderByDescending(x => x.UpdatedAt).Take(100).ToListAsync(ct);
+        return db.Set<TeacherAiDraft>().AsNoTracking().Where(x => x.TeacherUserId == owner && x.SchoolId == schoolId && x.ArchivedAt == null)
+            .OrderByDescending(x => x.UpdatedAt).Take(MaxActiveDrafts).ToListAsync(ct);
     }
 
     public async Task<TeacherStudioPage?> GetAsync(AiPrincipal who, Guid id, CancellationToken ct)
@@ -61,7 +61,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         var identity = await curriculum.ResolveIdentityAsync(input.NodeId, ct);
         if (identity is null) return new("InvalidCurriculum");
         var unitTitle = custom ? CleanUnitTitle(input.UnitTitle) : null;
-        if (await db.Set<TeacherAiDraft>().CountAsync(x => x.TeacherUserId == owner, ct) >= 100) return new("Limit");
+        if (await ActiveCountAsync(owner, ct) >= MaxActiveDrafts) return new("Limit");
         input.UnitTitle = unitTitle;   // cleaned once here, so the instruction and the stored draft always agree
         var instruction = TeacherLessonOptions.BuildInstruction(input);
         // The approved sources are searched with the lesson title (an official lesson name, or the title the teacher typed).
@@ -144,6 +144,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
     {
         var page = await GetAsync(who, id, ct);
         if (page is null) return new("NotFound");
+        if (page.Draft.ArchivedAt is not null) return new("Archived");
         if (!page.SourcesReadable) return new("SourcesChanged");
         if (Convert.ToHexString(page.Draft.Version) != version || !TeacherStudioParser.Valid(sections, page.Draft.Workflow))
             return new("InvalidOrBusy");
@@ -165,7 +166,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         var page = await GetAsync(who, id, ct);
         if (page is null) return new("NotFound");
         if (!page.SourcesReadable) return new("SourcesChanged");
-        if (await db.Set<TeacherAiDraft>().CountAsync(x => x.TeacherUserId == page.Draft.TeacherUserId, ct) >= 100)
+        if (await ActiveCountAsync(page.Draft.TeacherUserId, ct) >= MaxActiveDrafts)
             return new("Limit");
         var source = page.Draft;
         var copy = new TeacherAiDraft
@@ -187,6 +188,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
     {
         var page = await GetAsync(who, id, ct);
         if (page is null || page.Draft.Workflow != "Create") return new("NotFound");
+        if (page.Draft.ArchivedAt is not null) return new("Archived");
         if (!page.SourcesReadable) return new("SourcesChanged");
         return await GenerateAsync(who, new TeacherStudioInput
         {
@@ -201,8 +203,28 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
     {
         var page = await GetAsync(who, id, ct);
         if (page is null || page.Draft.Workflow != "Prepare") return new("NotFound");
+        if (page.Draft.ArchivedAt is not null) return new("Archived");
         if (!page.SourcesReadable) return new("SourcesChanged");
-        if (page.Draft.LessonPlanId is { } existing) return new("Ok", existing);
+        // The teacher-reviewed questions travel with the preparation: students' worksheet (no answers) and the teacher-only answer key,
+        // which the existing worksheet-to-assignment flow of the lesson planner then uses.
+        var assessment = TeacherAssessment.Read(page.Draft.AssessmentJson);
+        var arabicPlan = page.Draft.Language == "ar";
+        string? worksheet = assessment.IsEmpty ? null : assessment.StudentWorksheet(arabicPlan);
+        string? answerKey = assessment.Questions.Count == 0 ? null : assessment.AnswerKey(arabicPlan);
+        if (page.Draft.LessonPlanId is { } existing)
+        {
+            // Already in the planner: only an empty worksheet is filled, so nothing the teacher wrote there is overwritten.
+            var linked = await db.Set<LessonPlan>().SingleOrDefaultAsync(x => x.Id == existing && x.TeacherId == page.Draft.TeacherUserId && x.DeletedAt == null, ct);
+            if (linked is not null && worksheet is not null && string.IsNullOrWhiteSpace(linked.Worksheet))
+            {
+                linked.Worksheet = worksheet;
+                linked.AnswerKey = string.IsNullOrWhiteSpace(linked.AnswerKey) ? answerKey : linked.AnswerKey;
+                linked.UpdatedAt = DateTimeOffset.UtcNow;
+                try { await db.SaveChangesAsync(ct); }
+                catch (DbUpdateConcurrencyException) { return new("Busy"); }
+            }
+            return new("Ok", existing);
+        }
         var owner = page.Draft.TeacherUserId;
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await SourcesReadableAsync(who, page.Draft, page.Sources, ct)) return new("SourcesChanged");
@@ -213,11 +235,11 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         // A draft saved before the four-stage redesign still has the old ten flat sections; a current one has the four stages instead
         // (strategy/materials/assessment are folded into the stage text, per the owner-approved official template - see TeacherLessonOptions).
         var legacyShape = page.Sections.Any(x => x.Key == "TeacherActivity");
-        string activities, strategies, materials, assessment, studentNeeds;
+        string activities, strategies, materials, assessmentText, studentNeeds;
         if (legacyShape)
         {
             activities = Part("TeacherActivity") + "\n" + Part("StudentActivity") + "\n" + Part("Timing");
-            strategies = Part("Strategies"); materials = Part("Materials"); assessment = Part("Assessment");
+            strategies = Part("Strategies"); materials = Part("Materials"); assessmentText = Part("Assessment");
             studentNeeds = Part("Differentiation");
         }
         else
@@ -231,7 +253,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
                 Stage("Closing", "ClosingTeacher", "ClosingLearner", "ClosingDuration"));
             // No longer separate sections (folded into the stage text above, including differentiation - the Explanation teacher
             // action already covers it): left for the teacher to add here if they still want a dedicated note.
-            strategies = ""; materials = ""; assessment = ""; studentNeeds = "";
+            strategies = ""; materials = ""; assessmentText = ""; studentNeeds = "";
         }
         if (activities.Length > 8000) return new("Limit");
         var plan = new LessonPlan
@@ -242,7 +264,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             Objectives = Part("Outcomes"), PriorLearning = Part("PriorKnowledge"),
             Strategies = strategies, Materials = materials,
             Activities = activities,
-            Assessment = assessment, StudentNeeds = studentNeeds,
+            Assessment = assessmentText, StudentNeeds = studentNeeds, Worksheet = worksheet, AnswerKey = answerKey,
             // Teacher reflection is intentionally left for the teacher to complete after teaching.
             Status = "Draft", CreatedAt = DateTimeOffset.UtcNow, UpdatedAt = DateTimeOffset.UtcNow
         };
@@ -258,6 +280,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
     {
         var page = await GetAsync(who, id, ct);
         if (page is null) return new("NotFound");
+        if (page.Draft.ArchivedAt is not null) return new("Archived");
         if (!page.SourcesReadable) return new("SourcesChanged");
         if (Convert.ToHexString(page.Draft.Version) != version) return new("Busy");
         // A stage duration is a teacher-set number and the self-reflection is the teacher's own record after teaching: neither is AI content,
@@ -375,6 +398,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
         if (who.Role != AiRole.Teacher || !Guid.TryParse(who.UserId, out var owner)) return new("NotFound");
         var draft = await db.Set<TeacherAiDraft>().SingleOrDefaultAsync(x => x.Id == id && x.TeacherUserId == owner, ct);
         if (draft is null || draft.SchoolId?.ToString() != who.SchoolId || draft.Workflow != "Prepare") return new("NotFound");
+        if (draft.ArchivedAt is not null) return new("Archived");
         if (draft.DeliveredAt is null)
         {
             draft.DeliveredAt = DateTimeOffset.UtcNow;

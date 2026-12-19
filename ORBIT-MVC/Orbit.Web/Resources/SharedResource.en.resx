@@ -201,4 +201,17 @@
   <data name="Lessons.Studio.Unavailable" xml:space="preserve"><value>Lesson creation becomes available when Teacher Studio is enabled.</value></data>
   <data name="Lessons.Planner.Empty" xml:space="preserve"><value>No preparation documents yet.</value></data>
   <data name="Lessons.Studio.Empty" xml:space="preserve"><value>No created lessons yet.</value></data>
+  <data name="Lessons.Drafts.Views" xml:space="preserve"><value>Draft views</value></data>
+  <data name="Lessons.Drafts.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Lessons.Drafts.Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="Lessons.Drafts.ArchivedEmpty" xml:space="preserve"><value>No archived drafts.</value></data>
+  <data name="Lessons.Drafts.ArchivedHint" xml:space="preserve"><value>Archived drafts are read-only and do not count toward your active draft limit. Restore a draft to edit it.</value></data>
+  <data name="Lessons.Drafts.ArchivedBadge" xml:space="preserve"><value>Archived</value></data>
+  <data name="Lessons.Drafts.Actions" xml:space="preserve"><value>Actions for {0}</value></data>
+  <data name="Lessons.Drafts.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Lessons.Drafts.Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Lessons.Drafts.Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Lessons.Drafts.Delete" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="Lessons.Drafts.DeleteTitle" xml:space="preserve"><value>Delete this draft permanently?</value></data>
+  <data name="Lessons.Drafts.DeleteConfirm" xml:space="preserve"><value>The draft "{0}" will be deleted and cannot be recovered. Anything you already shared with students, or created from it in the lesson planner or assignments, stays as it is.</value></data>
 </root>

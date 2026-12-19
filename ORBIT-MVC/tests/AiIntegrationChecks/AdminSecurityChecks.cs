@@ -73,7 +73,7 @@ internal static class AdminSecurityChecks
         Verify.That(teacherStudio.GetCustomAttributes<AuthorizeAttribute>(true).Any(a => a.Roles == "Teacher") &&
             teacherStudio.GetCustomAttributes<AutoValidateAntiforgeryTokenAttribute>(true).Any() &&
             teacherStudio.GetCustomAttributes<RouteAttribute>().Any(r => r.Template == "teacher/ai-studio") &&
-            new[] { "Generate", "Regenerate", "Prepare" }.All(name => teacherStudio.GetMethod(name)!
+            new[] { "Generate", "Regenerate", "Prepare", "GenerateAssessment" }.All(name => teacherStudio.GetMethod(name)!
                 .GetCustomAttributes<EnableRateLimitingAttribute>().Any(a => a.PolicyName == "ai-chat")),
             "teacher AI is teacher-only, antiforgery protected and rate limited on model operations");
         var lessonWorkspace = typeof(Orbit.Web.Controllers.TeacherLessonWorkspaceController);

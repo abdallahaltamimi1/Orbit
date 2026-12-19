@@ -123,8 +123,9 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
         var items = await OwnedResources(user.Id).ToListAsync(ct);
         var principal = await aiPrincipals.ResolveAsync(User, ct);
         Guid? currentSchool = Guid.TryParse(principal.SchoolId, out var school) ? school : null;
-        var aiDrafts = principal.Role == AiRole.Teacher && await aiFeatures.IsEnabledAsync(AiFeature.TeacherLessonStudio, ct)
-            ? await db.Set<TeacherAiDraft>().AsNoTracking().Where(x => x.TeacherUserId == user.Id && x.SchoolId == currentSchool)
+        var aiDrafts = principal.Role == AiRole.Teacher && await aiFeatures.IsEnabledAsync(AiFeature.TeacherLessonStudio, ct) &&
+            await Orbit.Web.Ai.TeacherStudio.TeacherStudioAccess.SchemaReadyAsync(db, ct)
+            ? await db.Set<TeacherAiDraft>().AsNoTracking().Where(x => x.TeacherUserId == user.Id && x.SchoolId == currentSchool && x.ArchivedAt == null)
                 .OrderByDescending(x => x.UpdatedAt).Take(100).ToListAsync(ct)
             : [];
         return View(new TeacherResourcesPage(items, aiDrafts));

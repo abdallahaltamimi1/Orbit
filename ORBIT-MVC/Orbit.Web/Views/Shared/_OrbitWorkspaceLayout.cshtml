@@ -12,8 +12,6 @@
     ViewData["BodyAttributes"] = " class=\"ds-canvas\"";
     ViewData["AssetBase"] = Context.Request.Path.Value + Context.Request.QueryString.Value;
     var pageClass = ViewData["PageClass"] as string;
-    string[] uiKeys = ["Close", "Cancel", "Confirm", "ConfirmTitle", "Next", "Back", "Working", "Saved", "StepOf", "Yes", "No", "Err400", "Err401", "Err403", "Err404", "Err409", "Err429", "Err500", "ErrNet"];
-    var ui = uiKeys.ToDictionary(key => char.ToLowerInvariant(key[0]) + key[1..], key => UiL["Ui." + key].Value);
 }
 @section Head {
     <meta charset="utf-8" />
@@ -31,6 +29,5 @@
         @RenderBody()
     </main>
 </div>
-<script id="o-ui-i18n" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(ui, new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace("<", "\\u003c"))</script>
-<script src="/shared/orbit-ui.js"></script>
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />
 @await RenderSectionAsync("Scripts", required: false)

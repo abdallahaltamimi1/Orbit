@@ -230,6 +230,7 @@ public static class AiServiceRegistration
         AddChat(services);
         services.AddScoped<StudentAiLearningService>();
         services.AddScoped<TeacherStudioService>();
+        services.AddScoped<TeacherLessonSharing>();
         services.AddSingleton<TeacherStudioExport>();
         // Create Lesson / Prepare Lesson pages: shared entry check, curriculum choices, and the official Word template filler.
         services.AddScoped<TeacherStudioAccess>();

@@ -201,4 +201,17 @@
   <data name="Lessons.Studio.Unavailable" xml:space="preserve"><value>يتاح إنشاء الحصص عند تفعيل الاستوديو التعليمي للمعلم.</value></data>
   <data name="Lessons.Planner.Empty" xml:space="preserve"><value>لا توجد تحضيرات محفوظة بعد.</value></data>
   <data name="Lessons.Studio.Empty" xml:space="preserve"><value>لا توجد حصص منشأة بعد.</value></data>
+  <data name="Lessons.Drafts.Views" xml:space="preserve"><value>عرض المسودات</value></data>
+  <data name="Lessons.Drafts.Active" xml:space="preserve"><value>النشطة</value></data>
+  <data name="Lessons.Drafts.Archived" xml:space="preserve"><value>المؤرشفة</value></data>
+  <data name="Lessons.Drafts.ArchivedEmpty" xml:space="preserve"><value>لا توجد مسودات مؤرشفة.</value></data>
+  <data name="Lessons.Drafts.ArchivedHint" xml:space="preserve"><value>المسودات المؤرشفة للقراءة فقط ولا تُحسب ضمن حد المسودات النشطة. استعد المسودة لتعديلها.</value></data>
+  <data name="Lessons.Drafts.ArchivedBadge" xml:space="preserve"><value>مؤرشفة</value></data>
+  <data name="Lessons.Drafts.Actions" xml:space="preserve"><value>إجراءات {0}</value></data>
+  <data name="Lessons.Drafts.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Lessons.Drafts.Archive" xml:space="preserve"><value>أرشفة</value></data>
+  <data name="Lessons.Drafts.Restore" xml:space="preserve"><value>استعادة</value></data>
+  <data name="Lessons.Drafts.Delete" xml:space="preserve"><value>حذف نهائي</value></data>
+  <data name="Lessons.Drafts.DeleteTitle" xml:space="preserve"><value>حذف المسودة نهائيًا؟</value></data>
+  <data name="Lessons.Drafts.DeleteConfirm" xml:space="preserve"><value>ستُحذف مسودة «{0}» ولا يمكن استعادتها. ما شاركته مع الطلبة، وما أنشأته منها في مخطط الدروس أو الواجبات، يبقى كما هو.</value></data>
 </root>

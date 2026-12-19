@@ -71,9 +71,11 @@
             @foreach (var file in files)
             {
                 var isImage = file.ContentType.StartsWith("image/", StringComparison.Ordinal);
+                // A lesson shared from the Teacher AI studio may carry its slides (.pptx); every other file is an image or a PDF.
+                var fileKind = isImage ? "IMG" : file.Name.EndsWith(".pptx", StringComparison.OrdinalIgnoreCase) ? "PPTX" : "PDF";
                 var fileUrl = $"{postUrl}/files/{file.Id}";
                 <li class="cf-file">
-                    <span class="cf-file-icon @(isImage ? "is-image" : "is-pdf")" aria-hidden="true">@(isImage ? "IMG" : "PDF")</span>
+                    <span class="cf-file-icon @(isImage ? "is-image" : "is-pdf")" aria-hidden="true">@fileKind</span>
                     <span class="cf-file-text">
                         <bdi class="cf-file-name">@file.Name</bdi>
                         <span class="o-muted o-xs" dir="ltr">@ChannelFeedFormat.FileSize(file.Size)</span>

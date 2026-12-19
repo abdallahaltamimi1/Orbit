@@ -23,7 +23,7 @@ public sealed record PreparationOverflowView(Guid DraftId, string Language);
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("teacher/ai-studio")]
 public sealed class TeacherAiStudioController(TeacherStudioAccess access,
-    TeacherStudioService studio, AiCurriculumService curriculum, TeacherStudioExport exports,
+    TeacherStudioService studio, TeacherLessonSharing sharing, AiCurriculumService curriculum, TeacherStudioExport exports,
     LocalizedPreparationTemplates templates, LessonPreparationPagination pagination, IConfiguration configuration,
     IStringLocalizer<TeacherAiResource> text) : Controller
 {
@@ -46,8 +46,12 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         var (subject, grade) = await WhereAsync(page, ct);
         var unitTitle = await curriculum.ResolveUnitTitleAsync(page.Draft.CurriculumNodeId, page.Draft.Language == "ar", ct) ?? page.Draft.UnitTitle;
         var (sectionName, period, attendance) = await DeliveryContextAsync(page.Draft, ct);
+        // The teacher's own class channels: share targets (Create lessons) and where a worksheet can become an assignment (both kinds).
+        var targets = page.Draft.ArchivedAt is null ? await sharing.TargetsAsync(who, ct) : [];
+        // TempData returns a GUID-shaped string as a Guid, so it is read through ToString().
+        Guid? shared = Guid.TryParse(TempData["TeacherStudioShared"]?.ToString(), out var channel) ? channel : null;
         return View(new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, templates.Status(page.Draft.Language),
-            unitTitle, sectionName, period, attendance));
+            unitTitle, sectionName, period, attendance, targets, shared));
     }
 
     [HttpPost("{id:guid}/deliver")]
@@ -146,6 +150,150 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         if (source is not null && !templates.Status(source.Draft.Language).IsReady) return Finish(new("TemplateMissing"), id);
         var result = await studio.ContinueAsPreparationAsync(who, id, ct);
         return Finish(result, result.Id ?? id);
+    }
+
+    /// <summary>Archive / restore keep the teacher where they were (the draft page or the saved-lessons list); the toast says what happened.</summary>
+    [HttpPost("{id:guid}/archive")]
+    public async Task<IActionResult> Archive(Guid id, string version, string? back, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        return FinishManaged(await studio.ArchiveAsync(who, id, version ?? "", ct), id, back);
+    }
+
+    [HttpPost("{id:guid}/restore")]
+    public async Task<IActionResult> Restore(Guid id, string version, string? back, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        return FinishManaged(await studio.RestoreAsync(who, id, version ?? "", ct), id, back);
+    }
+
+    /// <summary>Permanent: the page asks for confirmation first (shared confirmation dialog), and the form must say it was confirmed.</summary>
+    [HttpPost("{id:guid}/delete")]
+    public async Task<IActionResult> Delete(Guid id, string version, bool confirmed, string? back, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        if (!confirmed) return BadRequest();
+        var result = await studio.DeleteAsync(who, id, version ?? "", ct);
+        // The draft page no longer exists after a delete, so the teacher goes back to the list it came from.
+        return FinishManaged(result, id, back);
+    }
+
+    /// <summary>Only the two saved-lesson lists are accepted as a return place, never a free URL.</summary>
+    private IActionResult FinishManaged(TeacherStudioResult result, Guid id, string? back)
+    {
+        if (result.Status == "NotFound") return NotFound();
+        if (result.Status == "Busy") return Conflict();
+        TempData["TeacherStudioStatus"] = result.Status;
+        return back switch
+        {
+            "studio" => Redirect("/teacher/lesson-workspace/studio"),
+            "studio-archived" => Redirect("/teacher/lesson-workspace/studio?view=archived"),
+            "preparations" => Redirect("/teacher/lesson-workspace/preparations"),
+            "preparations-archived" => Redirect("/teacher/lesson-workspace/preparations?view=archived"),
+            _ => result.Status == "DeletedOk" ? Redirect("/teacher/lesson-workspace") : RedirectToAction(nameof(Draft), new { id })
+        };
+    }
+
+    /// <summary>
+    /// Shares the saved Create lesson with one of the teacher's own class channels. The dialog requires the teacher to confirm they reviewed
+    /// it; the service checks that again, plus the channel, the publication entitlement and the saved version the teacher was looking at.
+    /// </summary>
+    [HttpPost("{id:guid}/share")]
+    [RequestSizeLimit(16 * 1024)]
+    public async Task<IActionResult> Share(Guid id, Guid channelId, string version, List<string>? sections, bool includeSlides,
+        bool includeQuestions, bool approved, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        var page = await studio.GetAsync(who, id, ct);
+        if (page is null) return NotFound();
+        var (subject, grade) = await WhereAsync(page, ct);
+        var result = await sharing.ShareAsync(who, id,
+            new LessonShareRequest(channelId, version ?? "", sections ?? [], includeSlides, includeQuestions, approved), subject, grade, ct);
+        if (result.Status == "SharedOk") TempData["TeacherStudioShared"] = result.Id?.ToString();
+        return Finish(result, id);
+    }
+
+    /// <summary>Generates questions (keys confirmed from the sources) and, when there are none yet, adds the lesson's own activities.</summary>
+    [HttpPost("{id:guid}/assessment/generate")]
+    [EnableRateLimiting("ai-chat")]
+    public async Task<IActionResult> GenerateAssessment(Guid id, string version, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        return FinishAt(await studio.GenerateAssessmentAsync(who, id, version ?? "", ct), id, AssessmentAnchor);
+    }
+
+    [HttpPost("{id:guid}/assessment/activities")]
+    public async Task<IActionResult> ImportActivities(Guid id, string version, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        return FinishAt(await studio.ImportActivitiesAsync(who, id, version ?? "", ct), id, AssessmentAnchor);
+    }
+
+    /// <summary>
+    /// Adds or edits one question. A multiple-choice question sends up to four option fields and the number of the correct one; empty
+    /// options are dropped and the correct number is moved with them (an empty correct option is refused).
+    /// </summary>
+    [HttpPost("{id:guid}/assessment/question")]
+    [RequestSizeLimit(16 * 1024)]
+    public async Task<IActionResult> SaveQuestion(Guid id, string version, string? itemId, string type, string prompt,
+        string? opt1, string? opt2, string? opt3, string? opt4, int? correct, string? tf, string? shortAnswer, string? explanation, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        var question = BuildQuestion(itemId ?? "", type ?? "", prompt ?? "", [opt1, opt2, opt3, opt4], correct, tf, shortAnswer, explanation);
+        if (question is null) return FinishAt(new("QuestionInvalid"), id, AssessmentAnchor);
+        return FinishAt(await studio.SaveQuestionAsync(who, id, version ?? "", question, ct), id, AssessmentAnchor);
+    }
+
+    /// <summary>The posted question fields as a question, or null when the correct option is missing.</summary>
+    [NonAction]
+    public static TeacherQuestion? BuildQuestion(string itemId, string type, string prompt, string?[] options, int? correct, string? tf,
+        string? shortAnswer, string? explanation)
+    {
+        if (type == "mcq")
+        {
+            var kept = options.Select((text, i) => (Text: text?.Trim() ?? "", Number: i + 1)).Where(x => x.Text.Length > 0).ToList();
+            var position = kept.FindIndex(x => x.Number == correct);
+            if (position < 0) return null;
+            return new TeacherQuestion(itemId, type, prompt, kept.Select(x => x.Text).ToList(), (position + 1).ToString(), explanation);
+        }
+        if (type == "tf") return new TeacherQuestion(itemId, type, prompt, [], tf ?? "", explanation);
+        return new TeacherQuestion(itemId, type, prompt, [], shortAnswer ?? "", explanation);
+    }
+
+    [HttpPost("{id:guid}/assessment/activity")]
+    [RequestSizeLimit(16 * 1024)]
+    public async Task<IActionResult> SaveActivity(Guid id, string version, string? itemId, string title, int minutes, string steps, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        return FinishAt(await studio.SaveActivityAsync(who, id, version ?? "", new TeacherActivity(itemId ?? "", title ?? "", minutes, steps ?? ""), ct),
+            id, AssessmentAnchor);
+    }
+
+    [HttpPost("{id:guid}/assessment/{itemId}/delete")]
+    public async Task<IActionResult> DeleteAssessmentItem(Guid id, string itemId, string version, bool confirmed, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        if (!confirmed) return BadRequest();
+        return FinishAt(await studio.DeleteAssessmentItemAsync(who, id, version ?? "", itemId, ct), id, AssessmentAnchor);
+    }
+
+    private const string AssessmentAnchor = "tl-assessment";
+
+    private IActionResult FinishAt(TeacherStudioResult result, Guid id, string anchor)
+    {
+        if (result.Status == "NotFound") return NotFound();
+        if (result.Status is "Busy" or "InvalidOrBusy") return Conflict();
+        TempData["TeacherStudioStatus"] = result.Status;
+        return RedirectToAction(nameof(Draft), null, new { id }, anchor);
     }
 
     [HttpPost("{id:guid}/planner")]
