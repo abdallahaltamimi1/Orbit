@@ -53,4 +53,18 @@
   <data name="Ui.SignedOut" xml:space="preserve"><value>انتهت جلستك أو لا تملك صلاحية. سجّل الدخول من جديد.</value></data>
   <data name="Ui.Cancelled" xml:space="preserve"><value>تم إيقاف الطلب.</value></data>
   <data name="Ui.ServerError" xml:space="preserve"><value>حدث خطأ في الخادم ولم يتغير أي شيء. حاول مجددًا.</value></data>
+  <data name="Status.NoMore" xml:space="preserve"><value>لا يوجد المزيد لعرضه لهذه الإجابة.</value></data>
+  <data name="Records.ShowMore" xml:space="preserve"><value>عرض المزيد</value></data>
+  <data name="Ui.FromRecords" xml:space="preserve"><value>من سجلاتك في ORBIT</value></data>
+  <data name="Ui.FromSources" xml:space="preserve"><value>من مصادر التعلم المعتمدة</value></data>
+  <data name="Ui.ShowMore" xml:space="preserve"><value>عرض المزيد</value></data>
+  <data name="Ui.Choose" xml:space="preserve"><value>اختر واحدًا</value></data>
+  <data name="Suggest.Records.PlatformAdmin.1" xml:space="preserve"><value>كم مدرسة بانتظار المراجعة؟</value></data>
+  <data name="Suggest.Records.PlatformAdmin.2" xml:space="preserve"><value>اعرض الحسابات الموقوفة</value></data>
+  <data name="Suggest.Records.SchoolAdmin.1" xml:space="preserve"><value>مين أكثر الطلاب غيابًا هالشهر؟</value></data>
+  <data name="Suggest.Records.SchoolAdmin.2" xml:space="preserve"><value>اعرض المعلمين وشعبهم</value></data>
+  <data name="Suggest.Records.Teacher.1" xml:space="preserve"><value>شو جدولي يوم الأحد؟</value></data>
+  <data name="Suggest.Records.Teacher.2" xml:space="preserve"><value>أي واجبات لسا بدها تصحيح؟</value></data>
+  <data name="Suggest.Records.Student.1" xml:space="preserve"><value>شو الواجبات اللي لازم أسلمها؟</value></data>
+  <data name="Suggest.Records.Student.2" xml:space="preserve"><value>كيف مستواي بالامتحانات؟</value></data>
 </root>

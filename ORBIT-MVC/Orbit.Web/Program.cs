@@ -50,6 +50,8 @@ builder.Services.AddOptions<SubmissionUploadLimits>().BindConfiguration("Orbit:S
 builder.Services.AddOrbitAiIntegration(builder.Configuration);
 // Local owner use has no commercial quota; this opt-in cannot start outside Development.
 builder.Services.AddDevelopmentAiIfRequested(builder.Configuration, builder.Environment);
+// Role-Based AI (records answers): may be switched on only in Development and AreaMigrationTest; production keeps it off.
+builder.Services.CheckAiRecordsEnvironment(builder.Configuration, builder.Environment);
 // Isolated verification stand-ins (allow quota + scripted model): only in the AreaMigrationTest environment, otherwise start-up fails.
 builder.Services.AddVerificationAiIfRequested(builder.Configuration, builder.Environment);
 // AI Phase 4 step 3: wires AI quota to the commercial AI-credit ledger. Opt-in, isolated-catalog-only (see CreditAwareAiSetup).

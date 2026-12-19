@@ -20,7 +20,8 @@ namespace Orbit.Web.Ai.Chat;
 /// engine's AccessPolicy filters the sources before anything is ranked. The platform admin's chat reads global sources only.
 /// </summary>
 public sealed class AiChatService(RagService engine, IKnowledgeStore knowledge, ChatConversationStore conversations, ChatNavigator navigator, ChatCapacity capacity,
-    IAiQuotaPolicy quota, IAiUsageConfirmation confirmation, IAiUsageLog usage, IOptions<ChatOptions> options, IStringLocalizer<ChatResource> text, ILogger<AiChatService> log)
+    IAiQuotaPolicy quota, IAiUsageConfirmation confirmation, IAiUsageLog usage, IOptions<ChatOptions> options, IStringLocalizer<ChatResource> text, ILogger<AiChatService> log,
+    Records.RecordAssistant records)
 {
     public async Task<ChatReply> SendAsync(AiPrincipal who, string? conversationId, string message, CancellationToken ct)
     {
@@ -55,7 +56,7 @@ public sealed class AiChatService(RagService engine, IKnowledgeStore knowledge, 
             // A cancelled request leaves no trace; everything else is kept so the transcript matches what the person saw.
             if (reply.Status != ChatStatus.Cancelled)
                 conversations.Add(conversation, new ChatTurn(true, question, ChatStatus.Answered, [], []),
-                    new ChatTurn(false, reply.Text, reply.Status, reply.Citations, reply.Links));
+                    new ChatTurn(false, reply.Text, reply.Status, reply.Citations, reply.Links, reply.Kind, reply.Records));
             return reply;
         }
         catch (OperationCanceledException)
@@ -81,6 +82,22 @@ public sealed class AiChatService(RagService engine, IKnowledgeStore knowledge, 
         if (!await quota.TryConsumeAsync(who, EducationalTask.Chat, ct))
             return new ChatReply(conversation.Id, ChatStatus.QuotaClosed, text["Status.QuotaClosed"].Value, [], links);
 
+        // Role-Based AI: a question about the person's own records is answered from those records (read-only tools, re-checked scope);
+        // everything else continues to the knowledge path below, unchanged.
+        if (records.Available(who.Role) && RecordContextFor(who, question) is { } context)
+        {
+            var query = await records.RouteAsync(context, question, ct);
+            if (query is not null)
+            {
+                var recordAnswer = await records.AnswerAsync(context, query, question, ct);
+                conversation.LastRecordQuery = recordAnswer.View.HasMore ? recordAnswer.Query : null;
+                await usage.RecordAsync(new AiUsageEntry(who.UserId, who.SchoolId, who.Role, EducationalTask.Chat, AnswerStatus.Grounded, null, TimeSpan.Zero, 0, DateTimeOffset.UtcNow), ct);
+                await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.Chat, ct);
+                var recordLinks = recordAnswer.View.Links.Concat(links.Where(l => recordAnswer.View.Links.All(x => x.Href != l.Href))).Take(6).ToList();
+                return new ChatReply(conversation.Id, ChatStatus.Answered, recordAnswer.Text, [], recordLinks, ChatKinds.Records, recordAnswer.View);
+            }
+        }
+
         var request = new AiRequest(who, EducationalTask.Chat, question,
             History: conversations.HistoryForModel(conversation),
             GlobalOnly: who.Role == AiRole.PlatformAdmin,   // the ORBIT admin's chat never shows a school's private material
@@ -101,6 +118,39 @@ public sealed class AiChatService(RagService engine, IKnowledgeStore knowledge, 
             // Unavailable, missing model, bad response: the person only sees a friendly sentence, never the provider's message.
             _ => new ChatReply(conversation.Id, ChatStatus.Unavailable, text["Status.Unavailable"].Value, [], links)
         };
+    }
+
+    /// <summary>
+    /// "Show more": the next page of the conversation's last records answer. No model is involved (the page is shown as it is), and the tool
+    /// re-checks the person's scope, so a permission that changed since the first page applies at once.
+    /// </summary>
+    public async Task<ChatReply> MoreAsync(AiPrincipal who, string conversationId, CancellationToken ct)
+    {
+        var conversation = conversations.Find(conversationId, who);
+        if (conversation?.LastRecordQuery is not { } last || !records.Available(who.Role) || RecordContextFor(who, "") is not { } context)
+            return Plain(conversationId, ChatStatus.Rejected, text["Status.NoMore"].Value);
+        if (!conversations.TryBeginTurn(conversation)) return Plain(conversation.Id, ChatStatus.Busy, text["Status.Busy"].Value);
+        try
+        {
+            var next = last with { Arguments = last.Arguments with { Page = last.Arguments.Page + 1 } };
+            var answer = await records.AnswerAsync(context with { Language = last.Language }, next, null, ct);
+            conversation.LastRecordQuery = answer.View.HasMore ? answer.Query : null;
+            var reply = new ChatReply(conversation.Id, ChatStatus.Answered, answer.Text, [], [], ChatKinds.Records, answer.View);
+            conversations.Add(conversation, new ChatTurn(true, text["Records.ShowMore"].Value, ChatStatus.Answered, [], []),
+                new ChatTurn(false, reply.Text, reply.Status, [], [], reply.Kind, reply.Records));
+            return reply;
+        }
+        finally { conversations.EndTurn(conversation); }
+    }
+
+    /// <summary>The server-resolved caller of a record tool. The answer language follows the question (Arabic letters) or the interface.</summary>
+    private static Records.RecordContext? RecordContextFor(AiPrincipal who, string question)
+    {
+        if (!Guid.TryParse(who.UserId, out var userId)) return null;
+        var letters = question.Count(char.IsLetter);
+        var arabic = letters > 0 ? question.Count(ch => ch is >= '؀' and <= 'ۿ') * 2 >= letters
+            : System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        return new Records.RecordContext(who, userId, Guid.TryParse(who.SchoolId, out var school) ? school : null, arabic ? "ar" : "en", DateTime.UtcNow);
     }
 
     /// <summary>One usage row (who, when, what kind, how long). The question and the answer are never stored.</summary>

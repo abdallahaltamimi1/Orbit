@@ -94,6 +94,12 @@ public sealed class HostedProviderOptions
 public sealed class OllamaOptions
 {
     public string BaseUrl { get; set; } = "http://localhost:11434";
+    /// <summary>
+    /// Hosts other than this machine that may receive protected data (school material, system records): a server under the school's own
+    /// control, reached over https. Bare host names or IP addresses only. Empty by default: only loopback is trusted, and a private network
+    /// address is never trusted by itself (see <see cref="Security.ProviderLocality"/>).
+    /// </summary>
+    public List<string> TrustedLocalHosts { get; set; } = [];
     /// <summary>Default generation model. Selected from the benchmark; override per environment.</summary>
     public string ChatModel { get; set; } = "gemma3:4b";
     /// <summary>Embedding model. Empty means "not configured": retrieval falls back to lexical search.</summary>

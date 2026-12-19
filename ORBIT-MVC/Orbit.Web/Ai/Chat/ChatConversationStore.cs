@@ -24,6 +24,8 @@ public sealed class ChatConversation
     /// </summary>
     public long KnowledgeRevision { get; init; }
     public List<ChatTurn> Turns { get; } = [];
+    /// <summary>The last records query of this conversation (tool, words, page), so "show more" re-runs it for the next page. Re-checked on every run.</summary>
+    public Records.RecordQuery? LastRecordQuery { get; set; }
     public bool Busy { get; set; }
 }
 

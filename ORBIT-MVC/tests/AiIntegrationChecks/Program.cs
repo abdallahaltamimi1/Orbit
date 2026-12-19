@@ -31,6 +31,7 @@ try
     await AiCoreStep5Checks.RunAsync(world);
     await AiCoreStep6Checks.RunAsync();
     await CurriculumExtractionChecks.RunAsync(world);
+    await RecordsChecks.RunAsync(world);
     await AdminSecurityChecks.RunAsync();
 }
 catch (Exception ex)
