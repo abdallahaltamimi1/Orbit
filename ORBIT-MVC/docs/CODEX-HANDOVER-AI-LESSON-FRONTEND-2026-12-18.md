@@ -1,4 +1,4 @@
-# Handover to Codex — AI lesson pages after AI core integration (Steps 1–4), updated 2026-12-19
+# Handover to Codex — AI lesson pages after AI core integration (Steps 1–5), updated 2026-12-19
 
 Backend baseline: branch `ai/core-integration`, commit `82b0eac` plus the **uncommitted Step 4 hardening** (not merged, not pushed; see `AI-CORE-STEP4-HARDENING-2026-12-18.md`). **No frontend file was changed by the AI core
 work.** This document lists what the pages should show and what the backend already provides. Every user-facing string goes in
@@ -6,6 +6,29 @@ work.** This document lists what the pages should show and what the backend alre
 
 Pages concerned: `Views/TeacherAiStudio/Index.cshtml` (form), `Draft.cshtml` (draft page), `Print.cshtml` (print/PDF view),
 `PreparationOverflow.cshtml` (Word export overflow step). Controller: `Controllers/TeacherAiStudioController.cs`.
+
+## 0b. Step 6 (free-tier providers): nothing for the frontend
+
+Free-tier hosted providers (Gemini, Groq, OpenRouter) are server configuration only and are off by default. API keys live in server
+environment variables or user secrets, never in pages. A provider refusing for quota shows the existing `ProviderUnavailable` status;
+a refused paid call shows the existing `Error`/`Rejected` status. Do not show provider or model names to teachers.
+
+## 0a. What changed for the frontend in Step 5 (provider-independent architecture)
+
+- **Nothing visible yet.** The provider (local Ollama today) is chosen by server configuration; pages never know or show which vendor
+  answered, and **no API key or provider credential ever reaches the browser**.
+- **A hosted provider is blocked without approval.** If an administrator configures one without textbook-transmission approval, the
+  teacher gets the existing `Rejected` status; the page needs no special message.
+- **Structured output (when switched on) gives the same draft:** fields, markers and sources are exactly as before, and a malformed
+  structured answer arrives as the existing `Error` status.
+- **Generation lifecycle (designed, not built; Step 5 report §5).** Plan the pages for it now:
+  - the form POST will redirect to a **job status page** instead of waiting;
+  - progress steps Queued → Retrieving → Writing (attempt n of 2) → Checking → Saving → Done/Failed;
+  - polling `GET …/jobs/{id}` every 3–5 s;
+  - a **Cancel** button;
+  - a hidden `RequestId` on every generate/regenerate/prepare form (a duplicate submit returns the same job);
+  - at most one running job per teacher, so the page shows "you already have a lesson being written" with a link to it.
+  Until then, keep the honest multi-minute progress state on the synchronous POST (§3).
 
 ## 0. What changed for the frontend in Step 4 (AI-first phase)
 
@@ -140,4 +163,5 @@ from a Create draft (a new generation, same cost as a new preparation); say so o
 - [ ] Teacher-name hint near the official form export.
 - [ ] Field rendering preserves LTR notation inside Arabic.
 - [ ] Regenerate hidden on durations and Reflection.
+- [ ] Prepare for the job status page (Step 5 §5): RequestId field, progress steps, cancel, one active job per teacher.
 - [ ] Statuses: all keys already exist except the proposed `QualityRejected` and `Incomplete` (and `CreditsExhausted`, deferred with the credit design).
