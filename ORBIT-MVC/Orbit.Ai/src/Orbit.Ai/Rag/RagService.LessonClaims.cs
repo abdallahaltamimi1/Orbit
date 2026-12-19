@@ -19,8 +19,8 @@ public sealed partial class RagService
         // Passages of non-curriculum sources never go to a non-local embedding provider (see EmbeddingPrivacy); the check then falls back to
         // its lexical comparison, which is stricter, never to skipping a check.
         var embeddings = EmbeddingPrivacy.MayEmbed(_embeddings, chunks.Select(c => c.Source.Scope)) ? _embeddings : null;
-        var verifier = new LessonVerifier(new SourceSupport(embeddings, _opt.Ollama.EmbeddingModel),
-            (lines, target, token) => TranslateLinesAsync(lines, target, request.Model, token));
+        var verifier = new LessonVerifier(new SourceSupport(embeddings, _embeddings?.DefaultModel),
+            (lines, target, token) => TranslateLinesAsync(lines, target, request.Model, request.Task.ToString(), token));
         var minEvidence = request.Input.StartsWith("SECTION_ONLY", StringComparison.Ordinal) ? 1 : 2;
         var verdict = await verifier.VerifyAsync(text, request.RetrievalQuery ?? request.Input, chunks, minEvidence, ct, request.Pages);
         _log.LogInformation("AI lesson verification task={Task} supported={Supported} reason={Reason} statements={Statements} embedded={Embedded} " +
@@ -33,14 +33,14 @@ public sealed partial class RagService
     /// Translates a few short lines into the sources' language for checking only. Returns null when a line is missing or a number changed
     /// (then the caller refuses: a check that cannot be done is never skipped).
     /// </summary>
-    private async Task<IReadOnlyList<string>?> TranslateLinesAsync(IReadOnlyList<string> lines, string targetLanguage, string? model, CancellationToken ct)
+    private async Task<IReadOnlyList<string>?> TranslateLinesAsync(IReadOnlyList<string> lines, string targetLanguage, string? model, string purpose, CancellationToken ct)
     {
         // Step 4: at most TranslationBatch lines per call. One call for a whole Create lesson (69 cited lines in the Step 3 real run) hit the
         // 800-token cap after 36 lines, so a complete lesson was refused as "could not be compared". Every line is still checked exactly as before.
         var result = new List<string>();
         for (var start = 0; start < lines.Count; start += TranslationBatch)
         {
-            var batch = await TranslateBatchAsync(lines.Skip(start).Take(TranslationBatch).ToList(), targetLanguage, model, ct);
+            var batch = await TranslateBatchAsync(lines.Skip(start).Take(TranslationBatch).ToList(), targetLanguage, model, purpose, ct);
             if (batch is null) return null;
             result.AddRange(batch);
         }
@@ -49,7 +49,7 @@ public sealed partial class RagService
 
     private const int TranslationBatch = 12;
 
-    private async Task<IReadOnlyList<string>?> TranslateBatchAsync(IReadOnlyList<string> lines, string targetLanguage, string? model, CancellationToken ct)
+    private async Task<IReadOnlyList<string>?> TranslateBatchAsync(IReadOnlyList<string> lines, string targetLanguage, string? model, string purpose, CancellationToken ct)
     {
         var target = targetLanguage == "ar" ? "Arabic" : targetLanguage == "en" ? "English" : null;
         if (target is null) return null;
@@ -60,7 +60,7 @@ public sealed partial class RagService
             new ChatMessage(ChatRole.System, $"Translate the user's numbered lines into {target} for source verification only. " +
                 "Return the same numbers, one line each, and keep every number, unit and formula unchanged. Output only the numbered lines."),
             new ChatMessage(ChatRole.User, numbered)
-        ], model, Temperature: 0, MaxOutputTokens: 90 * lines.Count + 60), ct);
+        ], model, Temperature: 0, MaxOutputTokens: 90 * lines.Count + 60, Purpose: purpose), ct);
         var translated = NumberedLines(reply.Text);
         var result = new List<string>();
         for (var i = 0; i < lines.Count; i++)

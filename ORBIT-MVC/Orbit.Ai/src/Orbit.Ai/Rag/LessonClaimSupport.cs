@@ -38,15 +38,40 @@ public static partial class LessonClaimSupport
     // A section ordinal: 1-12 (ASCII or Arabic-Indic) at the very start of the sentence, then ")", "." or ":", a space and a WORD. Not followed
     // by a unit symbol ("10) kg") or another number, so a quantity written after a list number is still a quantity.
     [GeneratedRegex(@"^\s*(?:1[0-2]|[1-9]|١[٠-٢]|[١-٩])\s*[).:]\s+(?=[\p{L}*])(?![A-Za-z]{1,3}(?![A-Za-z]))")] private static partial Regex SectionOrdinal();
-    [GeneratedRegex(@"^\s*(?:min|minutes?|دقيقة|دقائق|دقيقتان|دقيقتين|د\b)", RegexOptions.IgnoreCase)] private static partial Regex TimingAfter();
+    // Applied to ArabicText.Normalize(text) (ة -> ه, ئ -> ي, Arabic-Indic digits -> ASCII, Latin lower-cased, NFKC folds no-break spaces):
+    // the minute words are therefore written in their NORMALIZED form. An optional range ("10-15 دقيقة") may stand between number and word.
+    [GeneratedRegex(@"^\s*(?:[-–—~]\s*\d{1,3}\s*)?(?:minutes?\b|mins?\b|دقيقه|دقايق|دقيقتان|دقيقتين|د(?!\p{L}))")] private static partial Regex TimingAfter();
+    // A clause about motion, rates or measured physical quantities (normalized text, optional و/ب/ال prefixes): a duration there is a
+    // scientific value ("travels 900 m in 15 minutes", «يقطع مسافة خلال 15 دقيقة»), never a lesson timing, and must be printed in the sources.
+    [GeneratedRegex(@"\b(?:speed|velocity|travel\w*|mov(?:e|es|ed|ing)|covers?|covered|distance|rate|per|accelerat\w*|falls?|fell)\b|(?:^|\s)(?:و|ب|ف|ال|بال|وال|فال)?(?:سرعه|مسافه|يقطع|تقطع|قطع|يتحرك|تتحرك|تحرك|يسقط|تسقط|معدل|لكل|تسارع)(?:\s|$)")]
+    private static partial Regex PhysicalContext();
+    // Clause boundaries for the timing decision: Arabic and Latin punctuation, brackets, a colon, a line break; a period or comma only when
+    // a space or the end follows (so "2.5" and "2,5" stay whole).
+    [GeneratedRegex(@"[،؛;:()\[\]\n•]|[.!?؟](?=\s|$)|,(?=\s)")] private static partial Regex ClauseBreak();
+
+    /// <summary>
+    /// A lesson timing: a whole number of minutes from 1 to 180, followed by a minute word, in a clause (of normalized text) that states no
+    /// measured quantity and no motion or rate. Anything else is a value and must be printed in the sources.
+    /// </summary>
+    internal static bool IsLessonTiming(string normalizedClause, Match number, bool clauseHasQuantity) =>
+        !clauseHasQuantity && !PhysicalContext().IsMatch(" " + normalizedClause + " ") &&
+        int.TryParse(number.Value, out var minutes) && minutes is >= 1 and <= 180 &&
+        TimingAfter().IsMatch(normalizedClause[(number.Index + number.Length)..]);
 
     // Definitions, rules and relationships - the statements that need a source even without a marker. Deliberately NARROW: ordinary
     // classroom instructions ("استخدم الوحدات المناسبة", "ما هي أهمية ...؟", "students apply the rules") are not matched.
-    [GeneratedRegex(@"\b(?:is|are)\s+(?:defined|called|measured|equal|proportional|the\s+(?:unit|number|ratio|product|sum|rate))\b|\bdefined\s+as\b|\bequals?\b|\bmeans\b|\bproportional\b|\bmeasured\s+in\b|\bunit\s+of\b|\b(?:is|are)\s+(?:always|never)\b",
+    // Step 2 (2026-12-19): a sentence is a claim because of WHAT it asserts, never because it names a law or a concept. Naming a law
+    // ("explain each law", «يربط الطالب بين قانون نيوتن الثاني وتطبيقه») is a teaching action; stating its content ("the law states that",
+    // «ينص القانون على أن»), or reporting an assertion inside an instruction ("students explain that ...", «يوضح المعلم أن ...»), is a claim
+    // and is verified. The same rule in both languages.
+    [GeneratedRegex(@"\b(?:is|are)\s+(?:defined|called|measured|equal|proportional|the\s+(?:unit|number|ratio|product|sum|rate))\b|\bdefined\s+as\b|\bequals?\b|\bmeans\b|\bproportional\b|\bmeasured\s+in\b|\bunit\s+of\b|\b(?:is|are)\s+(?:always|never)\b" +
+        @"|\bstat(?:e|es|ed|ing)\s+that\b|\b(?:explain|show|note|recall|conclude|demonstrate|emphasi[sz]e|highlight|remind|reali[sz]e|learn|understand|observe|discover|prove)(?:s|es|d|ed|ing)?\s+(?:\w+\s+){0,3}?that\b",
         RegexOptions.IgnoreCase)]
     private static partial Regex EnglishScience();
     // Applied to ArabicText.Normalize(text): hamza and teh-marbuta are already unified (بأنه -> بانه, وحدة -> وحده).
-    [GeneratedRegex(@"(?:^|\s)(?:يعرف|تعرف|تعريف)\s+ب|(?:^|\s)(?:بانه|بانها)(?:\s|$)|(?:^|\s)(?:يساوي|تساوي|يسمي|تسمي|يتناسب|تتناسب|قانون|دايما|ابدا)(?:\s|$)|(?:يقاس|تقاس)\s+ب|وحده\s+قياس|\S\s+(?:هو|هي)\s+\S")]
+    [GeneratedRegex(@"(?:^|\s)(?:يعرف|تعرف|تعريف)\s+ب|(?:^|\s)(?:بانه|بانها)(?:\s|$)|(?:^|\s)(?:يساوي|تساوي|يسمي|تسمي|يتناسب|تتناسب|دايما|ابدا)(?:\s|$)|(?:يقاس|تقاس)(?:\s+\S+){0,2}?\s+ب|وحده\s+قياس|\S\s+(?:هو|هي)\s+\S" +
+        @"|(?:^|\s)(?:ي|ت)?نص(?:\s+\S+){0,3}?\s+علي(?:\s|$)" +
+        @"|(?:^|\s)(?:يوضح|توضح|يبين|تبين|يستنتج|تستنتج|يذكر|تذكر|يوكد|توكد|يثبت|تثبت|يلاحظ|تلاحظ|نلاحظ|يشرح|تشرح|يدرك|تدرك|يكتشف|تكتشف)(?:\s+\S+){0,3}?\s+(?:ان|بان)(?:\s|$)")]
     private static partial Regex ArabicScience();
 
     // Words that frame a teaching sentence but carry no curriculum fact ("students will be able to define", "يتوقع من الطالب أن يوضح").
@@ -102,27 +127,43 @@ public static partial class LessonClaimSupport
         var evidence = markers.Count > 0 ? markers : Enumerable.Range(1, sources.Count).ToList();
         var cite = string.Concat(evidence.Select(n => $"[S{n}]"));
         var rest = plain;
+        // Arithmetic between quantities ("6 N ÷ 2 kg = 3 m/s²", "72 km/h = 20 m/s") is not a symbolic formula: it is evaluated (P5) and must be
+        // right; its "=" and operators are then removed so the formula check does not read "kg = 3" as a formula. Its quantities stay and
+        // are still checked below: each must be printed in the sources.
+        foreach (var equality in CalculationCheck.NumericEqualities(rest).Reverse())
+        {
+            if (equality.Problem is { } calculation) return calculation;
+            rest = rest[..equality.Index] + " " + string.Join(" ; ", equality.Quantities) + " " + rest[(equality.Index + equality.Length)..];
+        }
         foreach (var pattern in new[] { Formula(), AnyEquation() })
             foreach (Match formula in pattern.Matches(rest))
             {
                 if (!formula.Value.Any(char.IsLetter)) continue;
-                if (!ClaimSupport.HasSupportedClaims(OneLine(formula.Value) + " " + cite, topic, sources)) return "unsupported formula";
+                // A formula written in brackets ("related (F = m a).") is read without the bracket that closes the sentence's own parenthesis.
+                if (!ClaimSupport.HasSupportedClaims(OneLine(BalancedFormula(formula.Value)) + " " + cite, topic, sources)) return "unsupported formula";
                 rest = rest.Replace(formula.Value, " ");
             }
         foreach (Match quantity in Quantity().Matches(rest))
             if (!ClaimSupport.HasSupportedClaims(OneLine(quantity.Value) + " " + cite, topic, sources)) return "unsupported quantity";
 
         // The ordinal that numbers a section heading ("10) ExplanationLearner") is layout, not a claim; every other number is still checked.
-        var normalized = ArabicText.Normalize(SectionOrdinal().Replace(rest, ""));
+        var body = SectionOrdinal().Replace(rest, "");
         // Allowed: numbers printed in the passages, in the lesson title, in verified evidence, and the passages' own page numbers.
         var pages = evidence.SelectMany(n => Enumerable.Range(sources[n - 1].Chunk.PageStart,
             Math.Max(1, sources[n - 1].Chunk.PageEnd - sources[n - 1].Chunk.PageStart + 1)).Select(p => p.ToString()));
         var allowed = NumbersIn(topic).Concat(evidence.SelectMany(n => NumbersIn(sources[n - 1].Chunk.Text)))
             .Concat((extraEvidence ?? []).SelectMany(NumbersIn)).Concat(pages).ToHashSet();
-        foreach (Match number in SignificantNumber().Matches(normalized))
+        // Judged clause by clause: a lesson timing ("15 دقيقة تنفيذ التجربة") is logistics; the same number in a clause about a measured
+        // quantity or a motion is a value.
+        foreach (var clause in ClauseBreak().Split(body))
         {
-            if (TimingAfter().IsMatch(normalized[(number.Index + number.Length)..])) continue;
-            if (!allowed.Contains(Canonical(number.Value))) return "invented number";
+            var normalized = ArabicText.Normalize(clause);
+            var hasQuantity = Quantity().IsMatch(clause);
+            foreach (Match number in SignificantNumber().Matches(normalized))
+            {
+                if (IsLessonTiming(normalized, number, hasQuantity)) continue;
+                if (!allowed.Contains(Canonical(number.Value))) return "invented number";
+            }
         }
         return null;
     }
@@ -169,6 +210,22 @@ public static partial class LessonClaimSupport
     public static List<string> Sentences(string text) => SentenceSpans(text).Select(s => text.Substring(s.Start, s.Length)).ToList();
 
     /// <summary>One line, without the sentence punctuation that <see cref="ClaimSupport"/> would split on, and without list marks.</summary>
+    /// <summary>
+    /// A formula match without trailing brackets that do not belong to it: an unmatched ")" (the formula was written inside parentheses,
+    /// "(F = m a)") or a "(" that opens the next words. Brackets the formula itself opens and closes ("P = W / (t)") are kept.
+    /// </summary>
+    public static string BalancedFormula(string formula)
+    {
+        var value = formula.TrimEnd();
+        while (value.Length > 0)
+        {
+            var last = value[^1];
+            if (last == '(' || (last == ')' && value.Count(c => c == ')') > value.Count(c => c == '('))) value = value[..^1].TrimEnd();
+            else break;
+        }
+        return value;
+    }
+
     private static string OneLine(string text) =>
         Regex.Replace(Regex.Replace(text, @"^[\s\-*•–]+", ""), @"[.!?؟:;؛]+(?=\s|$)|\s+", " ").Trim();
 }

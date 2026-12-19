@@ -92,7 +92,7 @@ internal static class PrepareStep2Checks
         // ---- Refusals: none of them is saved, none is charged ----
         var drafts = await Drafts();
         var (unsupported, _, unsupportedCharge) = await Generate(Prepare("UNSUPPORTED", "en"));
-        Verify.That(unsupported.Status == "NoRelevantSources" && unsupportedCharge == 0,
+        Verify.That(unsupported.Status == "Rejected" && unsupportedCharge == 0,
             $"an unsupported scientific claim (an invented quantity) is refused by the claim check, uncharged (status {unsupported.Status})");
         var (noSupport, _, noSupportCharge) = await Generate(Prepare("NOSUPPORT", "en"));
         Verify.That(noSupport.Status == "InvalidModelOutput" && noSupportCharge == 0,

@@ -82,9 +82,12 @@ public class RetrievalAndRagTests
         var chat = new FakeChat { IsLocal = false };
         var ans = await Rag(r, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟"));
         Assert.Equal(AnswerStatus.Rejected, ans.Status); Assert.Empty(chat.Requests);
-        // curriculum material is public and may use an external provider
+        // Step 5: curriculum (textbook) material reaches an external provider only after explicit approval; private material never does.
         var (_, r2, _) = await T.SeedAsync();
-        Assert.Equal(AnswerStatus.Grounded, (await Rag(r2, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟"))).Status);
+        Assert.Equal(AnswerStatus.Rejected, (await Rag(r2, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟"))).Status);
+        Assert.Empty(chat.Requests);
+        var approved = new RagService(r2, chat, T.Opts(o => o.Providers.HostedTextbookTransmissionApproved = true), NullLogger<RagService>.Instance);
+        Assert.Equal(AnswerStatus.Grounded, (await approved.AskAsync(Ask("ما هي الأرقام المعنوية؟"))).Status);
     }
 
     [Fact] public async Task Hint_and_practice_tasks_instruct_the_model_appropriately()

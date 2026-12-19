@@ -91,7 +91,9 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             // A wrong-language answer is NOT retried: the retry reminder is about unreadable structure, and the teacher gets the clear
             // WrongLanguage message (not charged, not saved) instead. Low grounding and a failed educational check are retried once.
             if (answer is null && status is GroundingLow or QualityRejected or Incomplete && attempt < MaxAttempts) continue;
-            if (status == GroundingLow) status = "NoRelevantSources";
+            // Sources WERE found; the generated lesson failed verification. That is a refusal, not "no relevant sources" (which tells the
+            // teacher to ask for sources to be approved, and turned a custom title into CustomNoSources).
+            if (status == GroundingLow) status = "Rejected";
             if (status is QualityRejected or Incomplete) status = "InvalidModelOutput";
             // Never claim curriculum alignment without support: a custom title the approved textbooks do not cover produces no lesson.
             if (custom && answer is null && status is "NoRelevantSources" or "NoSources") status = "CustomNoSources";
@@ -290,7 +292,7 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             : !prepare && LessonCompletion.UnfinishedEnding(regenerated.Text) ? "the section ends unfinished" : null;
         var (status, answer) = await AskAsync(who, identity, page.Draft.Language, page.Draft.Topic, input, await PageHintAsync(sectionNode, ct), SectionTokens,
             prepare ? PrepareMinGrounding : null, ct, wrongLanguage, ownsStructure: prepare, completeness: complete);
-        if (status == GroundingLow) status = "NoRelevantSources";
+        if (status == GroundingLow) status = "Rejected";   // a regenerated field that failed verification (sources were found)
         if (status == Incomplete) status = "InvalidModelOutput";
         if (answer is null) return new(status);
         if (prepare && Truncated(answer)) return new("InvalidModelOutput");
@@ -504,7 +506,10 @@ public sealed class TeacherStudioService(OrbitIdentityContext db, AiCurriculumSe
             Subject: identity.SubjectCode, GradeLevel: identity.GradeCode, ResponseLanguage: language,
             CurriculumEditionId: identity.EditionId.ToString(), RetrievalQuery: topic, Pages: hint, MaxOutputTokens: maxTokens, MinGroundingScore: minGrounding,
             // A preparation's request names its exact keyed structure (step 2); Create Lesson keeps the engine's existing prompt.
-            RequestOwnsStructure: ownsStructure), ct);
+            RequestOwnsStructure: ownsStructure,
+            // Step 5: a whole preparation may be returned as schema-enforced JSON by a capable provider when structured output is switched on;
+            // the engine converts it to the same keyed text before every check. A regenerated single field stays text (SECTION_ONLY).
+            StructuredFields: ownsStructure && !instruction.StartsWith("SECTION_ONLY", StringComparison.Ordinal) ? TeacherStudioParser.PrepareAiKeys : null), ct);
         try
         {
             await usage.RecordAsync(new AiUsageEntry(who.UserId, who.SchoolId, who.Role,

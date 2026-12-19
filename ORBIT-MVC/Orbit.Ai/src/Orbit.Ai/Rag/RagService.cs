@@ -168,13 +168,42 @@ public sealed partial class RagService
                 return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, null, sw.Elapsed, found.Mode, found.TermCoverage, Array.Empty<string>());
             }
 
-            // Data-residency boundary: private (non-curriculum) text may only reach a local provider.
-            if (!_chat.IsLocal && found.Chunks.Any(c => c.Source.Scope != SourceScope.Curriculum))
+            // P2: neighbouring pieces of the same textbook text (the chunker repeats an overlap tail) become ONE passage before numbering, so a
+            // sentence never appears under two passage numbers. Exact text only; see PassageMerger for the rules.
+            found = found with { Chunks = PassageMerger.Merge(found.Chunks).Chunks };
+
+            // Data-residency boundary: private (non-curriculum) text may only reach a local provider. Step 5: judged for the provider that
+            // will actually answer THIS task (a task can be routed to another provider by configuration).
+            var purpose = request.Task.ToString();
+            var local = _chat.IsLocalFor(purpose);
+            if (!local && found.Chunks.Any(c => c.Source.Scope != SourceScope.Curriculum))
                 return Fail(AnswerStatus.Rejected, "Private school material cannot be sent to an external AI provider.", found.Mode, found.TermCoverage);
+            // Step 5: textbook (curriculum) passages go to a hosted provider only after that has been explicitly approved.
+            if (!local && found.Chunks.Count > 0 && !_opt.Providers.HostedTextbookTransmissionApproved)
+                return Fail(AnswerStatus.Rejected, "Textbook passages may not be sent to an external AI provider until this has been approved.", found.Mode, found.TermCoverage);
 
             var messages = PromptBuilder.Build(request, lang, found.Chunks, _opt.Rag.MaxContextChars);
             var generationStarted = sw.Elapsed;
-            var reply = await _chat.ChatAsync(new ChatRequest(messages, request.Model, Temperature: request.Task == EducationalTask.PracticeQuestions ? 0.5 : 0.15, MaxOutputTokens: request.MaxOutputTokens), ct);
+            // Step 5: structured output for keyed documents, only when switched on and only from a provider that enforces schemas.
+            var structuredFields = _opt.Providers.StructuredOutput && request.StructuredFields is { Count: > 0 } fields &&
+                                   _chat.CapabilitiesFor(purpose).StructuredOutput == StructuredOutputSupport.JsonSchema ? fields : null;
+            // The instruction describes the text format; a structured request says once, at the end of its own last user message (no extra
+            // turn), that the JSON schema's format wins.
+            if (structuredFields is not null) messages = WithFormatNote(messages, KeyedDocument.FormatNote(lang));
+            var reply = await _chat.ChatAsync(new ChatRequest(messages, request.Model, Temperature: request.Task == EducationalTask.PracticeQuestions ? 0.5 : 0.15,
+                MaxOutputTokens: request.MaxOutputTokens, Schema: structuredFields is null ? null : KeyedDocument.Schema(structuredFields), Purpose: purpose), ct);
+            if (structuredFields is not null && reply.Structured)
+            {
+                // The JSON becomes the same keyed text a text provider writes; everything below checks it exactly as before. JSON that cannot be
+                // read is refused here (never repaired, never passed on raw), before any usage is confirmed by the caller.
+                if (KeyedDocument.ToText(reply.Text, structuredFields) is not { } keyed)
+                {
+                    _log.LogInformation("AI rejected: structured output could not be read task={Task} truncated={Truncated}", request.Task, reply.Truncated);
+                    return new AiAnswer(AnswerStatus.Error, PromptBuilder.UnavailableMessage(lang), Array.Empty<Citation>(), lang, reply.Model, sw.Elapsed,
+                        found.Mode, found.TermCoverage, new[] { "The structured answer could not be read." });
+                }
+                reply = reply with { Text = keyed };
+            }
             _log.LogInformation("AI generation task={Task} model={Model} elapsedMs={ElapsedMs} promptTokens={PromptTokens} outputTokens={OutputTokens} truncated={Truncated}",
                 request.Task, reply.Model, (sw.Elapsed - generationStarted).TotalMilliseconds, reply.PromptTokens, reply.OutputTokens, reply.Truncated);
 
@@ -223,7 +252,7 @@ public sealed partial class RagService
                     new ChatMessage(ChatRole.User, correction)
                 ]).ToList();
                 var revised = await _chat.ChatAsync(new ChatRequest(revisedMessages, request.Model,
-                    Temperature: 0, MaxOutputTokens: Math.Min(request.MaxOutputTokens ?? 500, 500)), ct);
+                    Temperature: 0, MaxOutputTokens: Math.Min(request.MaxOutputTokens ?? 500, 500), Purpose: purpose), ct);
                 if (!DeclinedByModel(revised.Text))
                 {
                     var checkedRevision = ValidateCitations(revised.Text, found.Chunks.Count);
@@ -274,6 +303,7 @@ public sealed partial class RagService
                 AiErrorKind.Cancelled => Fail(AnswerStatus.Cancelled, ""),
                 AiErrorKind.ModelNotFound => Fail(AnswerStatus.ModelMissing, PromptBuilder.UnavailableMessage(lang), warn: ex.Message),
                 AiErrorKind.Rejected => Fail(AnswerStatus.Rejected, ex.Message),
+                AiErrorKind.RateLimited => Fail(AnswerStatus.ProviderUnavailable, PromptBuilder.UnavailableMessage(lang), warn: "The AI provider is limiting requests."),
                 _ => Fail(AnswerStatus.Error, PromptBuilder.UnavailableMessage(lang), warn: ex.Message)
             };
         }
@@ -283,6 +313,15 @@ public sealed partial class RagService
     /// What retrieval searches for. A follow-up such as "and the second one?" has no topic of its own, so the previous user
     /// question is searched together with it. Only a short, bounded piece of history is used.
     /// </summary>
+    /// <summary>The messages with <paramref name="note"/> added to the end of the last user message (a new user message only if there is none).</summary>
+    internal static IReadOnlyList<ChatMessage> WithFormatNote(IReadOnlyList<ChatMessage> messages, string note)
+    {
+        var last = -1;
+        for (var i = 0; i < messages.Count; i++) if (messages[i].Role == ChatRole.User) last = i;
+        if (last < 0) return [.. messages, new ChatMessage(ChatRole.User, note)];
+        return messages.Select((m, i) => i == last ? m with { Content = m.Content.TrimEnd() + "\n\n" + note } : m).ToList();
+    }
+
     internal static string RetrievalText(AiRequest request)
     {
         if (!string.IsNullOrWhiteSpace(request.RetrievalQuery)) return request.RetrievalQuery;
@@ -338,7 +377,7 @@ public sealed partial class RagService
         [
             new ChatMessage(ChatRole.System, $"Translate the following answer into {target} for source verification only. Keep every [S#] marker, number, unit and equation exactly unchanged. Output only the translation."),
             new ChatMessage(ChatRole.User, answer)
-        ], model, Temperature: 0, MaxOutputTokens: 900), ct);
+        ], model, Temperature: 0, MaxOutputTokens: 900, Purpose: nameof(EducationalTask.AnswerQuestion)), ct);
         if (!SameMarkersAndNumbers(answer, translated.Text)) return false;
         return ClaimSupport.HasSupportedClaims(translated.Text, question, chunks);
     }
@@ -397,7 +436,7 @@ public sealed partial class RagService
     private async Task<string> MaybeTranslateQueryAsync(AiRequest r, string lang, RetrievalFilter filter, CancellationToken ct)
     {
         // A multilingual embedding model bridges languages itself (measured: English questions hit the Arabic textbook 11/11), so skip the extra model call.
-        if (!string.IsNullOrWhiteSpace(_opt.Ollama.EmbeddingModel)) return r.Input;
+        if (!string.IsNullOrWhiteSpace(_embeddings?.DefaultModel)) return r.Input;
         var inputLang = ArabicText.ArabicRatio(r.Input) >= 0.4 ? "ar" : "en";
         var sources = await _retriever.SourceLanguagesAsync(filter, ct);
         if (sources.Count == 0 || sources.Contains(inputLang)) return r.Input;
@@ -409,7 +448,7 @@ public sealed partial class RagService
                 new ChatMessage(ChatRole.System, $"Translate the user's text into {(target == "ar" ? "Arabic" : "English")}. Output ONLY the translation, nothing else."),
                 new ChatMessage(ChatRole.User, r.Input)
             };
-            var t = await _chat.ChatAsync(new ChatRequest(prompt, r.Model, 0, 80, TimeSpan.FromSeconds(60)), ct);
+            var t = await _chat.ChatAsync(new ChatRequest(prompt, r.Model, 0, 80, TimeSpan.FromSeconds(60), Purpose: r.Task.ToString()), ct);
             return string.IsNullOrWhiteSpace(t.Text) ? r.Input : t.Text;
         }
         catch (AiProviderException ex) when (ex.Kind != AiErrorKind.Cancelled) { return r.Input; }

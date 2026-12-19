@@ -58,7 +58,8 @@ public static partial class PreparationQuality
             if (learnerPoints.Count > 0 && learnerPoints.All(point => ListeningOnly().IsMatch(point.Trim())))
                 return $"actions: {stage} learner action is only listening";
             var teacherTerms = SourceSupport.ContentTerms(teacher);
-            if (!SourceSupport.ContentTerms(learner).Any(term => teacherTerms.Any(t => SourceSupport.StemsMatch(t, term))))
+            // P4: same word family (ActionTermMatching) as well as the engine's stem match.
+            if (!SourceSupport.ContentTerms(learner).Any(term => teacherTerms.Any(t => SourceSupport.StemsMatch(t, term) || ActionTermMatching.SameWord(t, term))))
                 return $"actions: {stage} learner action does not respond to the teacher action";
         }
         return null;

@@ -56,13 +56,21 @@ public class LessonClaimSupportTests
         Assert.Equal(2, verdict.Evidence[1].Source);
     }
 
-    [Fact] public async Task A_correct_arabic_paraphrase_is_supported_by_its_cited_passage()
+    // P1: evidence must be a quotation of a retrieved passage. A reworded fact (here "على أصغر" without "مقدار", and a rephrased rule) is refused;
+    // the same facts quoted are accepted. Before P1 the paraphrase was accepted on word coverage.
+    [Fact] public async Task A_reworded_evidence_fact_is_refused_and_the_quoted_fact_is_accepted()
     {
         var plan = "Outcomes: - يحدد الطالب عدد الأرقام المعنوية.\n" +
                    "ExplanationTeacher: - يوضح المعلم أن عدد الأرقام المعنوية في القياس يعتمد على أصغر تدريج يظهر على أداة القياس.\n" +
                    "Evidence:\n- [S1] يعتمد عدد الأرقام المعنوية في القياس على أصغر تدريج يظهر على أداة القياس\n" +
                    "- [S1] جميع الأرقام غير الصفرية الظاهرة في القياس أرقام معنوية والصفر قد يكون معنويا أو غير معنوي";
-        Assert.True((await Check(plan, Arabic)).Supported);
+        var reworded = await Check(plan, Arabic);
+        Assert.False(reworded.Supported);
+        Assert.Equal("evidence is not an exact quotation of a retrieved passage", reworded.Reason);
+        var quoted = plan[..plan.IndexOf("Evidence:", StringComparison.Ordinal)] +
+                     "Evidence:\n- [S1] يعتمد عدد الأرقام المعنوية في القياس على مقدار أصغر تدريج يظهر على أداة القياس\n" +
+                     "- [S1] تعد جميع الأرقام غير الصفرية التي تظهر في القياس أرقاما معنوية، أما الصفر فربما يكون معنويا أو غير معنوي";
+        Assert.True((await Check(quoted, Arabic)).Supported);
     }
 
     [Fact] public async Task An_incorrect_scientific_claim_in_a_field_is_refused_even_with_good_evidence()
@@ -98,14 +106,16 @@ public class LessonClaimSupportTests
         Assert.True((await Check("ExplanationTeacher: - Write F = m a on the board.\n" + EnglishEvidence, English)).Supported);
     }
 
-    [Fact] public async Task Evidence_citing_the_wrong_passage_is_refused()
+    // P1: a verbatim quotation cited to the wrong passage is re-attributed by ORBIT to the passage that contains it (before P1: refused).
+    [Fact] public async Task A_quotation_cited_to_the_wrong_passage_is_resolved_to_its_true_passage()
     {
         var plan = "Outcomes: - يحدد الطالب عدد الأرقام المعنوية.\nEvidence:\n" +
                    "- [S2] يعتمد عدد الأرقام المعنوية في القياس على مقدار أصغر تدريج يظهر على أداة القياس\n" +
                    "- [S2] نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه";
         var verdict = await Check(plan, Arabic);
-        Assert.False(verdict.Supported);
-        Assert.Equal("evidence cites the wrong passage", verdict.Reason);
+        Assert.True(verdict.Supported, verdict.Reason);
+        Assert.Equal([1, 2], verdict.Evidence.Select(e => e.Source).ToArray());
+        Assert.Contains("[S1] يعتمد", verdict.Text);
     }
 
     [Fact] public async Task Short_statements_are_never_verified_automatically()
@@ -125,8 +135,10 @@ public class LessonClaimSupportTests
     [Fact] public async Task Too_little_evidence_or_evidence_without_a_source_is_refused()
     {
         Assert.Equal("too little evidence", (await Check("Outcomes: - X.\nEvidence:\n- [S1] Force is measured in newtons (N).", English)).Reason);
+        // P1: an exact quotation needs no marker (ORBIT assigns it); a line that is neither marked nor a quotation is still refused.
+        Assert.True((await Check("Outcomes: - X.\nEvidence:\n- Force is measured in newtons.\n- [S1] Force equals mass times acceleration.", English)).Supported);
         Assert.Equal("an evidence line without a valid source",
-            (await Check("Outcomes: - X.\nEvidence:\n- Force is measured in newtons.\n- [S1] Force equals mass times acceleration.", English)).Reason);
+            (await Check("Outcomes: - X.\nEvidence:\n- Force is measured in kilonewtons per metre.\n- [S1] Force equals mass times acceleration.", English)).Reason);
     }
 
     [Fact] public async Task Semantic_similarity_alone_never_accepts_a_statement_in_the_same_language()
@@ -146,16 +158,18 @@ public class LessonClaimSupportTests
         Assert.False((await Check(plan, Arabic, verifier: Verifier())).Supported);   // no embeddings: an English definition cannot be linked
     }
 
-    [Fact] public async Task Foreign_evidence_lines_are_translated_in_one_short_call_and_a_failed_translation_refuses()
+    // P1: evidence is copied in the source's language; a translated fact is not a quotation and is refused without spending a translation call
+    // (before P1 it was translated and compared). Translations are still used for the plan's own statements.
+    [Fact] public async Task Foreign_evidence_lines_are_refused_as_not_quotations_and_never_translated()
     {
         var calls = 0;
         var plan = "Outcomes: - Identify significant figures.\nEvidence:\n- [S1] The number of significant figures depends on the smallest division.\n" +
                    "- [S2] نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه";
         var translated = Verifier(translate: lines => { calls++; return ["يعتمد عدد الأرقام المعنوية في القياس على مقدار أصغر تدريج يظهر على أداة القياس"]; });
         var verdict = await Check(plan, Arabic, verifier: translated);
-        Assert.True(verdict.Supported, verdict.Reason);
-        Assert.Equal(1, calls); Assert.Equal(1, verdict.Translations);
-        Assert.False((await Check(plan, Arabic, verifier: Verifier(translate: _ => null))).Supported);
+        Assert.False(verdict.Supported);
+        Assert.Equal("evidence is not an exact quotation of a retrieved passage", verdict.Reason);
+        Assert.Equal(0, calls);
     }
 
     // ---- Inline format (Create Lesson) -------------------------------------------------------------------------------
@@ -353,7 +367,7 @@ public class LessonClaimSupportTests
     }
 
     [Fact]
-    public async Task Evidence_whose_formula_is_printed_in_another_passage_is_refused_as_a_wrong_citation()
+    public async Task A_formula_cited_to_the_wrong_passage_is_resolved_by_its_symbols_and_an_invented_one_refused()
     {
         IReadOnlyList<RetrievedChunk> chunks =
         [
@@ -361,9 +375,60 @@ public class LessonClaimSupportTests
             Chunk("p2", EnglishSource, "en")
         ];
         var verdict = await Check("Outcomes:\n- Apply the rule to a trolley.\nEvidence:\n- [S1] F = m a\n- [S2] Force is measured in newtons (N).", chunks);
-        Assert.False(verdict.Supported);
-        Assert.Equal("evidence: formula or quantity cites the wrong passage", verdict.Reason);
+        // P1: "F = m a" is printed only in S2, so the citation is resolved to S2 (before P1: refused as a wrong citation).
+        Assert.True(verdict.Supported, verdict.Reason);
+        Assert.Equal(2, verdict.Evidence[0].Source);
         var invented = await Check("Outcomes:\n- Apply the rule.\nEvidence:\n- [S1] P = m v\n- [S2] Force is measured in newtons (N).", chunks);
         Assert.Equal("evidence: unsupported formula", invented.Reason);
+    }
+
+    // ---- P1: deterministic citation resolution ------------------------------------------------------------------------
+
+    [Fact] public void Extraction_noise_is_ignored_but_rewording_is_not()
+    {
+        const string passage = "يتناسب تسار ع الجسم طرديًا مع القوة المحصلة المؤثرة فيه، ونعبر عنه رياضيا بالعلاقة الآتية.";
+        Assert.True(QuoteResolver.Matches(QuoteResolver.Key("«يتناسب تسارع الجسم طرديا مع القوة المحصلة المؤثرة فيه»").Key, passage));
+        Assert.False(QuoteResolver.Matches(QuoteResolver.Key("يتناسب تسارع الجسم عكسيا مع القوة المحصلة المؤثرة فيه").Key, passage));
+        Assert.False(QuoteResolver.Matches(QuoteResolver.Key("Acceleration is proportional to the net force").Key, passage));
+    }
+
+    [Fact] public void A_left_out_parenthetical_is_allowed_but_never_a_left_out_negation()
+    {
+        Assert.True(QuoteResolver.Matches(QuoteResolver.Key("نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه").Key, ArabicExample));
+        const string rule = "الأصفار في نهاية الرقم الصحيح دون وجود فاصلة عشرية ليست أرقاما معنوية في القياس.";
+        Assert.False(QuoteResolver.Matches(QuoteResolver.Key("الأصفار في نهاية الرقم الصحيح أرقاما معنوية في القياس").Key, rule));
+        Assert.False(QuoteResolver.Matches(QuoteResolver.Key("الأصفار في نهاية الرقم الصحيح دون وجود فاصلة عشرية أرقاما معنوية").Key, rule));
+    }
+
+    [Fact] public async Task An_ambiguous_quotation_is_never_guessed()
+    {
+        IReadOnlyList<RetrievedChunk> twice = [Chunk("x1", ArabicRule, "ar"), Chunk("x2", ArabicRule + " نص إضافي", "ar"), Chunk("x3", ArabicExample, "ar")];
+        const string quote = "يعتمد عدد الأرقام المعنوية في القياس على مقدار أصغر تدريج يظهر على أداة القياس";
+        var example = "- [S3] نتيجة القياس تضمنت رقما مؤكدا قرئ من تدريج المسطرة مباشرة ورقما تقديريا مشكوكا فيه";
+        var ambiguous = await Check($"Outcomes: - X.\nEvidence:\n- {quote}\n{example}", twice);
+        Assert.Equal("evidence quotation matches several passages", ambiguous.Reason);
+        var cited = await Check($"Outcomes: - X.\nEvidence:\n- [S2] {quote}\n{example}", twice);
+        Assert.True(cited.Supported, cited.Reason);
+        Assert.Equal(2, cited.Evidence[0].Source);
+    }
+
+    [Fact] public async Task A_valid_quotation_never_proves_the_plans_own_claims()
+    {
+        var plan = "ExplanationTeacher: - الأصفار في القياس هي دائما أرقام معنوية.\n" + GoodArabicEvidence;
+        var verdict = await Check(plan, Arabic);
+        Assert.False(verdict.Supported);
+        Assert.StartsWith("unsupported scientific statement", verdict.Reason);
+    }
+
+    [Fact] public void Extraction_noise_inside_the_passage_is_skipped_but_distant_text_is_never_stitched()
+    {
+        // Real Grade 9 extraction: a neighbouring column ("فيها صفرا") and the English term sit inside the sentence; the clean quotation resolves.
+        const string noisy = "عندما تكون القوة المحصلة المؤثرة تعرف القوة Force بأنها مؤثر قد يغير حالة الجسم الحركية أو فيها صفرا شكله أو كليهما، فمثلا عندما أدفع جسما.";
+        Assert.True(QuoteResolver.Matches(QuoteResolver.Key("تعرف القوة بأنها مؤثر قد يغير حالة الجسم الحركية أو شكله أو كليهما.").Key, noisy));
+        // A changed word is not noise: «كلاهما معا» is not in the passage.
+        Assert.False(QuoteResolver.Matches(QuoteResolver.Key("تعرف القوة بأنها مؤثر قد يغير حالة الجسم الحركية أو شكله أو كلاهما معا").Key, noisy));
+        // Two true fragments far apart in a passage are not one quotation.
+        var far = "القوة المحصلة تساوي صفرا عندما يكون الجسم ساكنا. " + string.Concat(Enumerable.Repeat("نص طويل عن موضوع آخر في الكتاب المدرسي. ", 4)) + "ويتحرك الجسم بتسارع ثابت في خط مستقيم.";
+        Assert.False(QuoteResolver.Matches(QuoteResolver.Key("القوة المحصلة تساوي صفرا ويتحرك الجسم بتسارع ثابت في خط مستقيم").Key, far));
     }
 }

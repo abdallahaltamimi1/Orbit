@@ -3,6 +3,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Orbit.Ai.Abstractions;
 using Orbit.Ai.Ingestion;
 using Orbit.Ai.Knowledge;
+using Orbit.Ai.Providers;
+using Orbit.Ai.Providers.Hosted;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Orbit.Ai.Providers.Ollama;
 using Orbit.Ai.Rag;
 using Orbit.Ai.Retrieval;
@@ -19,8 +23,11 @@ public static class OrbitAiServiceCollectionExtensions
     {
         services.AddOptions<AiOptions>().Configure(o => configure?.Invoke(o));
         services.AddHttpClient<OllamaProvider>();
-        services.AddSingleton<IChatModelProvider>(sp => sp.GetRequiredService<OllamaProvider>());
+        // Step 5: the chat provider is chosen by configuration (Orbit:Ai:Providers). The default is the local Ollama provider, unchanged.
+        // Retrieval embeddings stay local (Ollama) on purpose: evidence checking must not depend on the generation provider.
+        services.AddSingleton<IChatModelProvider>(sp => ChatProviderSelection.Build(sp, sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>().Value.Providers));
         services.AddSingleton<IEmbeddingProvider>(sp => sp.GetRequiredService<OllamaProvider>());
+        AddHostedChatProviders(services, configure);
         if (storePath is not null) services.AddSingleton<IKnowledgeStore>(_ => new SqliteKnowledgeStore(storePath, requireAuthorizedSources));
         services.AddSingleton<IDocumentTextExtractor, PdfTextExtractor>();
         services.AddSingleton<IDocumentTextExtractor, PlainTextExtractor>();
@@ -28,6 +35,37 @@ public static class OrbitAiServiceCollectionExtensions
         services.AddSingleton<HybridRetriever>();
         services.AddSingleton<RagService>();
         return services;
+    }
+
+    /// <summary>
+    /// Step 6: every entry of Orbit:Ai:Providers:Hosted becomes a keyed <see cref="IChatModelProvider"/> under its name. Registering does not
+    /// contact anyone and does not select it: selection still needs HostedAllowed (and textbook passages need their own approval). The key is
+    /// read at call time from the host's configuration (user secrets, environment variables) under the entry's ApiKeySetting, or from the
+    /// environment variable of that name when no configuration is registered.
+    /// </summary>
+    private static void AddHostedChatProviders(IServiceCollection services, Action<AiOptions>? configure)
+    {
+        var preview = new AiOptions();
+        configure?.Invoke(preview);
+        foreach (var name in preview.Providers.Hosted.Keys)
+        {
+            var key = name;
+            services.AddHttpClient("orbit-ai-hosted-" + key);
+            services.AddKeyedSingleton<IChatModelProvider>(key, (sp, _) =>
+            {
+                var options = sp.GetRequiredService<IOptions<AiOptions>>().Value.Providers.Hosted[key];
+                var configuration = sp.GetService<IConfiguration>();
+                Func<string?> apiKey = () => string.IsNullOrWhiteSpace(options.ApiKeySetting) ? null
+                    : configuration?[options.ApiKeySetting] ?? Environment.GetEnvironmentVariable(options.ApiKeySetting);
+                var http = sp.GetRequiredService<IHttpClientFactory>().CreateClient("orbit-ai-hosted-" + key);
+                return options.Kind switch
+                {
+                    HostedProviderOptions.GeminiKind => new GeminiChatProvider(key, http, options, apiKey, sp.GetRequiredService<ILogger<GeminiChatProvider>>()),
+                    HostedProviderOptions.OpenAiCompatibleKind => new OpenAiCompatibleChatProvider(key, http, options, apiKey, sp.GetRequiredService<ILogger<OpenAiCompatibleChatProvider>>()),
+                    _ => throw new InvalidOperationException($"Orbit:Ai:Providers:Hosted:{key}:Kind must be 'gemini' or 'openai-compatible'.")
+                };
+            });
+        }
     }
 
     public static IServiceCollection AddOrbitAi(this IServiceCollection services, IConfiguration configuration, string? storePath = null, bool requireAuthorizedSources = true)

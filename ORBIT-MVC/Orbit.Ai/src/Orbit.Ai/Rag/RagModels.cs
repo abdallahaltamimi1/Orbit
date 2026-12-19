@@ -41,7 +41,13 @@ public sealed record AiRequest(
     /// fields), so the engine's own task text must not repeat or contradict it and the Arabic teacher rules are used. False (the default)
     /// keeps every existing prompt exactly as it was - in particular Create Lesson, whose seven-section structure lives in the engine.
     /// </summary>
-    bool RequestOwnsStructure = false);
+    bool RequestOwnsStructure = false,
+    /// <summary>
+    /// Step 5. The keyed fields of a structured teacher document (Prepare Lesson). When set, and structured output is switched on
+    /// (Orbit:Ai:Providers:StructuredOutput) and the provider for this task enforces JSON schemas, the provider is asked for JSON that
+    /// <see cref="KeyedDocument"/> converts back into the same keyed text. Otherwise nothing changes: the request is answered in text.
+    /// </summary>
+    IReadOnlyList<string>? StructuredFields = null);
 
 public enum AnswerStatus { Grounded, NoRelevantSources, ProviderUnavailable, Timeout, Cancelled, ModelMissing, Rejected, Error }
 

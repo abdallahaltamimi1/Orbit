@@ -31,7 +31,7 @@ public sealed class IngestionService
         var doc = await Task.Run(() => extractor.Extract(content, fileName), ct);
         if (doc.PageCount == 0) throw new AiProviderException(AiErrorKind.Rejected, "ingestion", "No extractable text was found (scanned PDFs need OCR).");
 
-        var embeddingModel = string.IsNullOrWhiteSpace(_all.Ollama.EmbeddingModel) || _embeddings is null ? null : _all.Ollama.EmbeddingModel;
+        var embeddingModel = string.IsNullOrWhiteSpace(_embeddings?.DefaultModel) ? null : _embeddings.DefaultModel;
         // Private (non-curriculum) text is never sent to a non-local embedding provider: the version is stored without vectors instead.
         var privacySkipped = embeddingModel is not null && !EmbeddingPrivacy.MayEmbed(_embeddings, [source.Scope]);
         if (privacySkipped) embeddingModel = null;

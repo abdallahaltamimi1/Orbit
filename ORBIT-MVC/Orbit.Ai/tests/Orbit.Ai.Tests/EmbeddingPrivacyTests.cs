@@ -60,7 +60,8 @@ public class EmbeddingPrivacyTests
         var store = new SqliteKnowledgeStore(":memory:");
         var result = await Ingest(store, hosted).IngestAsync(T.Admin, T.Source("textbook"), T.Text(T.ArabicPhysics), "textbook.txt");
         Assert.True(hosted.Calls > 0 && result.EmbeddedCount > 0);
-        Assert.Equal("m", result.Version.EmbeddingModel);
+        // Step 5: the version records the embedding PROVIDER's model (for Ollama this is the configured Orbit:Ai:Ollama:EmbeddingModel).
+        Assert.Equal("test", result.Version.EmbeddingModel);
     }
 
     [Fact] public async Task An_in_house_provider_still_embeds_a_private_school_document()

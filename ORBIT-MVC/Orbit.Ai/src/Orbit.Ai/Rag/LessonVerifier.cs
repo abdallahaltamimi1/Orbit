@@ -80,11 +80,25 @@ public sealed partial class LessonVerifier(SourceSupport support,
         var evidenceText = ItemOnSameLine().Replace(text[(label.Index + label.Length)..], "\n- ");
         foreach (var line in evidenceText.Split('\n').Select(l => l.Trim()).Where(l => l.Any(char.IsLetter)))
         {
-            var markers = LessonClaimSupport.Markers(line, chunks.Count);
-            if (markers.Count == 0) return Refuse(text, "an evidence line without a valid source");
-            if (markers.Any(n => !InLesson(chunks[n - 1], lesson))) return Refuse(text, "evidence outside the selected lesson");
+            var cited = LessonClaimSupport.Markers(line, chunks.Count);
             var fact = Regex.Replace(LessonClaimSupport.WithoutMarkers(line), @"^[\s\-*•–]+", "").Trim();
-            items.Add((markers, fact, line));
+            // P1: ORBIT resolves the quotation itself; the model's passage number is only a hint (see QuoteResolver).
+            var resolution = QuoteResolver.Resolve(fact, chunks, n => InLesson(chunks[n - 1], lesson), cited);
+            if (resolution.Kind == QuoteResolver.Kind.Unmatched && SymbolOnly(fact)) resolution = ResolveBySymbols(fact, topic, chunks, lesson, cited);
+            switch (resolution.Kind)
+            {
+                case QuoteResolver.Kind.Unmatched when SymbolOnly(fact):
+                    return Refuse(text, "evidence: " + (LessonClaimSupport.CheckSymbols(line, topic, chunks) ?? "unsupported formula or quantity"));
+                case QuoteResolver.Kind.Unmatched:
+                    return Refuse(text, cited.Count == 0 ? "an evidence line without a valid source" : "evidence is not an exact quotation of a retrieved passage");
+                case QuoteResolver.Kind.OutsideLesson:
+                    return Refuse(text, "evidence outside the selected lesson");
+                case QuoteResolver.Kind.Unreadable:
+                    return Refuse(text, "evidence quotes unreadable source text");
+                case QuoteResolver.Kind.Ambiguous:
+                    return Refuse(text, "evidence quotation matches several passages");
+            }
+            items.Add(([resolution.Passage], fact, $"- [S{resolution.Passage}] {fact}"));
         }
         if (items.Count < minEvidence) return Refuse(text, "too little evidence");
 
@@ -129,6 +143,8 @@ public sealed partial class LessonVerifier(SourceSupport support,
         foreach (var sentence in LessonClaimSupport.Sentences(body))
         {
             if (LessonClaimSupport.CheckSymbols(sentence, topic, lessonChunks, verifiedFacts) is { } problem) return Refuse(text, "field: " + problem);
+            // P5: numbers printed in the book can still be combined wrongly (conversions, F = m a, W = F d, v = d / t, P = W / t).
+            if (CalculationCheck.Problem(sentence) is { } calculation) return Refuse(text, "field: " + calculation);
             if (LessonClaimSupport.IsScientificStatement(sentence)) statements.Add(LessonClaimSupport.StripLabel(sentence));
         }
         if (await FirstUnsupportedStatementAsync(statements, sourceLanguage, lessonChunks, verifiedFacts, ct) is not null)
@@ -149,6 +165,7 @@ public sealed partial class LessonVerifier(SourceSupport support,
         {
             var sentence = text.Substring(start, length);
             if (LessonClaimSupport.CheckSymbols(sentence, topic, chunks) is { } problem) return Refuse(text, problem);
+            if (CalculationCheck.Problem(sentence) is { } calculation) return Refuse(text, calculation);   // P5
             var markers = LessonClaimSupport.Markers(sentence, chunks.Count);
             var plain = LessonClaimSupport.StripLabel(LessonClaimSupport.WithoutMarkers(sentence));
             var scientific = LessonClaimSupport.IsScientificStatement(sentence);
@@ -234,6 +251,24 @@ public sealed partial class LessonVerifier(SourceSupport support,
         var watch = Stopwatch.StartNew();
         try { return await support.ScoreAsync(items, ct); }
         finally { semanticTime += watch.Elapsed; }
+    }
+
+    /// <summary>A fact that is only a formula or quantity ("F = m a", "6 N"): too short to be a quotation, resolved by its symbols instead.</summary>
+    private bool SymbolOnly(string fact) =>
+        SourceSupport.ContentTerms(fact).Count < support.Limits.MinContentTerms && (fact.Contains('=') || HasQuantity(fact));
+
+    /// <summary>
+    /// P1 for a formula/quantity-only fact: the passages of the lesson whose printed symbols support it (the strict CheckSymbols rule). The cited
+    /// passage is kept when it is one of them; otherwise exactly one must match.
+    /// </summary>
+    private static QuoteResolver.Resolution ResolveBySymbols(string fact, string topic, IReadOnlyList<RetrievedChunk> chunks, Retrieval.PageHint? lesson, IReadOnlyCollection<int> cited)
+    {
+        var supporting = Enumerable.Range(1, chunks.Count)
+            .Where(n => InLesson(chunks[n - 1], lesson) && LessonClaimSupport.CheckSymbols($"[S{n}] {fact}", topic, chunks) is null).ToList();
+        if (supporting.Count == 0) return new(QuoteResolver.Kind.Unmatched, 0);
+        var citedTrue = supporting.Where(cited.Contains).ToList();
+        if (citedTrue.Count > 0) return new(QuoteResolver.Kind.Resolved, citedTrue[0]);
+        return supporting.Count == 1 ? new(QuoteResolver.Kind.Resolved, supporting[0]) : new(QuoteResolver.Kind.Ambiguous, 0);
     }
 
     [GeneratedRegex(@"\d\s*(?:kg|g|N|J|W|Pa|cm|mm|km|m|s|h|mL|L|m/s|نيوتن|كغ|غرام|سم|مم|كم|متر|مل|ثانية|جول|واط)(?![\p{L}])")] private static partial Regex QuantityHint();

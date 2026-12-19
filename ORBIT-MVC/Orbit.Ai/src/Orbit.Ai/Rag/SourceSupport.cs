@@ -80,6 +80,21 @@ public sealed class SourceSupport(IEmbeddingProvider? embeddings, string? embedd
         return null;
     }
 
+    /// <summary>
+    /// "condition" when the rest of the quotation's own sentence holds a condition the quotation leaves out: a condition word
+    /// (without, except, unless, دون, بدون, إلا, عدا) or «ما لم» ("as long as ... not", i.e. unless). Quoting "a moving body keeps moving
+    /// at a constant speed" from "... unless a net force acts on it" changes the law, so it is refused.
+    /// </summary>
+    public static string? DroppedCondition(string statement, string before, string after)
+    {
+        var statementWords = Words(statement);
+        var condition = MeaningClasses.First(c => c.Name == "condition").Words;
+        static bool Unless(string[] words) => words.Zip(words.Skip(1)).Any(pair => pair.First == "ما" && pair.Second == "لم");
+        var rest = Words(before).Concat(Words(after)).ToArray();
+        var dropped = (rest.Any(condition.Contains) && !statementWords.Any(condition.Contains)) || (Unless(rest) && !Unless(statementWords));
+        return dropped ? "condition" : null;
+    }
+
     private const int WindowWords = 30, WindowStride = 15;
     private static readonly ConcurrentDictionary<string, (string[] Windows, float[][] Vectors)> WindowCache = new();
 
@@ -159,7 +174,13 @@ public sealed class SourceSupport(IEmbeddingProvider? embeddings, string? embedd
             }
             // The best window, and every other window of the passages that shares most of the statement's words, must agree.
             var aligned = passages.SelectMany(passage => windows[passage.Key].Windows).Where(w => LexicalCoverage(terms, w) >= AlignedCoverage).Prepend(bestWindow);
-            var conflict = bestPassage >= 0 ? aligned.Select(w => Conflicts(statement, terms, w)).FirstOrDefault(c => c is not null) : null;
+            // An exact quotation is compared with its own whole source sentence instead: a fixed 30-word window can cut that sentence before
+            // its own negation or condition (Groq 2026-12-19: Newton's first law quoted word for word, «... ما لم تؤثر فيه قوة محصلة», was
+            // refused because one window ended before «ما لم»). The sentence is also checked for a condition the quotation leaves out.
+            var quoted = passages.Select(passage => QuoteResolver.QuotedSentence(statement, passage.Text)).FirstOrDefault(q => q is not null);
+            var conflict = bestPassage < 0 ? null
+                : quoted is { } q ? Conflicts(statement, terms, q.Sentence) ?? DroppedCondition(statement, q.Before, q.After)
+                : aligned.Select(w => Conflicts(statement, terms, w)).FirstOrDefault(c => c is not null);
             scores.Add(new Score(terms.Count, lexical, statementVectors is null ? null : semanticBest, bestWindow, bestPassage, conflict is not null, conflict));
         }
         return scores;

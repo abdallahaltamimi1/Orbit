@@ -194,6 +194,28 @@ Check(LessonCompletion.CreateProblem(Answer(create, false)) is null && LessonCom
       LessonCompletion.CreateProblem(Answer("not a lesson", false)) is null && LessonCompletion.PrepareProblem(Answer(Keyed(english), true)) is not null,
     "Create: the provider's length-limit signal or an unfinished Summary is incomplete; unreadable text is left to the parser; Prepare uses the provider signal");
 
+// ---- P4: word families in the learner/teacher pairing rule -----------------------------------------------------------------------
+Console.WriteLine("P4 learner/teacher word families");
+foreach (var (x, y) in new[] { ("convert", "conversion"), ("calculate", "calculation"), ("measure", "measurement"), ("discuss", "discussion"), ("observe", "observation") })
+    Check(ActionTermMatching.SameWord(ArabicTextStem(x), ArabicTextStem(y)), $"same English word family: {x} / {y}");
+foreach (var (x, y) in new[] { ("يحول", "تحويل"), ("يناقش", "مناقشة"), ("يقيس", "قياس"), ("يحسب", "حساب") })
+    Check(ActionTermMatching.SameWord(ArabicTextStem(x), ArabicTextStem(y)), $"same Arabic word family: {x} / {y}");
+foreach (var (x, y) in new[] { ("conversion", "conversation"), ("convert", "concert"), ("measure", "treasure"), ("سؤال", "مسافة"), ("يحول", "يقيس"), ("قياس", "قيادة"), ("force", "forest") })
+    Check(!ActionTermMatching.SameWord(ArabicTextStem(x), ArabicTextStem(y)), $"different words stay different: {x} / {y}");
+// Recorded Groq answers (Step 6 live run): responsive learner actions that were refused before P4.
+Check(PreparationQuality.Problem(Sections(With(With(english, "ElaborationTeacher", "- Guide practice converting km to m using prefixes.\n- Facilitate group activity converting mg to g."),
+        "ElaborationLearner", "- Perform conversion calculations in pairs.\n- Explain conversion steps to the class.")), "en") is null,
+    "a recorded responsive pair (converting / conversion) now passes");
+Check(PreparationQuality.Problem(Sections(With(With(arabic, "ElaborationTeacher", "- يوجه المعلم الطلبة إلى تحويل الوحدات باستخدام البادئات."),
+        "ElaborationLearner", "- يحول الطلبة القياسات من الكيلومتر إلى المتر في مجموعات.")), "ar") is null,
+    "Arabic: «تحويل» / «يحول» is the same activity");
+Check(PreparationQuality.Problem(Sections(With(english, "ElaborationLearner", "- Everyone sings a song together.")), "en")?.Contains("respond") == true &&
+      PreparationQuality.Problem(Sections(With(arabic, "ElaborationLearner", "- ينشد الطلبة نشيدا جماعيا.")), "ar")?.Contains("respond") == true,
+    "unrelated learner actions are still refused (English and Arabic)");
+Check(PreparationQuality.Problem(Sections(With(With(english, "EngagementTeacher", "- Show a short video of scientists using SI worldwide."),
+        "EngagementLearner", "- Discuss why a common measurement system is useful.")), "en")?.Contains("respond") == true,
+    "a pair related only in meaning (SI / measurement system) is still refused: P4 is morphology, not similarity");
+
 // ---- Citation export ---------------------------------------------------------------------------------------------------------------
 Console.WriteLine("Citations in exports");
 TeacherStudioSource Src(string marker, int page) => new("book", 1, "Physics 9", page, page + 1, marker);
@@ -332,6 +354,8 @@ finally { Directory.Delete(root, true); }
 
 Console.WriteLine(failures == 0 ? $"ALL {passed} CHECKS PASSED" : $"{failures} CHECK(S) FAILED, {passed} passed");
 return failures == 0 ? 0 : 1;
+
+static string ArabicTextStem(string word) => Orbit.Ai.Text.ArabicText.Tokenize(word, dropStopWords: false).Single();
 
 sealed class FakeEnvironment(string root) : IWebHostEnvironment
 {
