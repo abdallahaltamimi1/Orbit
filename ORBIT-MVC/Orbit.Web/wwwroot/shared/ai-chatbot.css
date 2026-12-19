@@ -114,3 +114,20 @@ html[dir="rtl"] .oc-send svg { transform: scaleX(-1); }
 @keyframes oc-bounce { 0%, 80%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-4px); opacity: 1; } }
 @keyframes oc-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--oc-ai) 60%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
 @media (prefers-reduced-motion: reduce) { .oc *, .oc { animation: none; transition: none; } }
+
+/* Role-Based AI: records answers (from the person's own ORBIT records) and the label telling them apart from source-based answers. */
+.oc-origin { align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: var(--ds-surface-2); color: var(--ds-muted); font-size: 11px; font-weight: 600; }
+.oc-origin.records { background: var(--ds-info-soft); color: var(--ds-info); }
+.oc-records { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.oc-facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; }
+.oc-facts dt { color: var(--ds-muted); }
+.oc-facts dd { margin: 0; font-weight: 600; color: var(--ds-ink); font-variant-numeric: tabular-nums; }
+.oc-table-wrap { max-inline-size: 100%; overflow-x: auto; border: 1px solid var(--ds-border); border-radius: 8px; }
+.oc-table-wrap:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.oc-table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.oc-table caption { padding: 6px 8px; text-align: start; font-weight: 600; color: var(--ds-ink); }
+.oc-table th, .oc-table td { padding: 5px 8px; text-align: start; border-block-start: 1px solid var(--ds-border); white-space: nowrap; }
+.oc-table th { background: var(--ds-surface-2); color: var(--ds-muted); font-weight: 600; }
+.oc-records-note { margin: 0; color: var(--ds-muted); font-size: 12px; }
+.oc-choice { cursor: pointer; font: inherit; }
+.oc-choice:focus-visible, .oc-more:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }

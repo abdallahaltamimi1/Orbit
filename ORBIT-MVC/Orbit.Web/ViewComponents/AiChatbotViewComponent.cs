@@ -35,6 +35,9 @@ public sealed class AiChatbotViewComponent(AiFeatureService features, IAiPrincip
         // Every "Ui.*" text goes to the browser as one small dictionary, so the script contains no hard-coded wording.
         var ui = text.GetAllStrings().Where(s => s.Name.StartsWith("Ui.")).ToDictionary(s => s.Name[3..], s => s.Value);
         var suggestions = Enumerable.Range(1, SuggestionCount).Select(n => text[$"Suggest.{who.Role}.{n}"].Value).ToList();
+        // Role-Based AI: where records answers are on, two suggestions ask about the person's own records.
+        if (HttpContext.RequestServices.GetService<Ai.Records.RecordAssistant>() is { } records && records.Available(who.Role))
+            suggestions = [text[$"Suggest.Records.{who.Role}.1"].Value, text[$"Suggest.Records.{who.Role}.2"].Value, suggestions[0]];
         return View(new AiChatbotModel(who.Role.ToString(), text["Chat.Greeting"].Value, suggestions, ui, options.Value.MaxMessageChars));
     }
 }

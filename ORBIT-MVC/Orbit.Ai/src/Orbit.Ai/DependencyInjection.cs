@@ -22,7 +22,9 @@ public static class OrbitAiServiceCollectionExtensions
     public static IServiceCollection AddOrbitAi(this IServiceCollection services, Action<AiOptions>? configure = null, string? storePath = null, bool requireAuthorizedSources = true)
     {
         services.AddOptions<AiOptions>().Configure(o => configure?.Invoke(o));
-        services.AddHttpClient<OllamaProvider>();
+        // AI endpoints are called directly and never follow redirects: a trusted endpoint must not be able to hand a request (and the
+        // protected data in it) on to another address, and a local endpoint is not routed through a system proxy.
+        services.AddHttpClient<OllamaProvider>().ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false });
         // Step 5: the chat provider is chosen by configuration (Orbit:Ai:Providers). The default is the local Ollama provider, unchanged.
         // Retrieval embeddings stay local (Ollama) on purpose: evidence checking must not depend on the generation provider.
         services.AddSingleton<IChatModelProvider>(sp => ChatProviderSelection.Build(sp, sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>().Value.Providers));
@@ -50,7 +52,7 @@ public static class OrbitAiServiceCollectionExtensions
         foreach (var name in preview.Providers.Hosted.Keys)
         {
             var key = name;
-            services.AddHttpClient("orbit-ai-hosted-" + key);
+            services.AddHttpClient("orbit-ai-hosted-" + key).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
             services.AddKeyedSingleton<IChatModelProvider>(key, (sp, _) =>
             {
                 var options = sp.GetRequiredService<IOptions<AiOptions>>().Value.Providers.Hosted[key];

@@ -123,6 +123,56 @@
     message.append(box);
   }
 
+  /**
+   * A records answer: the figures the server computed, the rows as a table, and the paging notice. Everything is plain text built with
+   * textContent (never HTML). Choice buttons (an ambiguous class or student name) send the choice as the next message.
+   */
+  function renderRecords(message, records) {
+    if (!records) return;
+    const box = make("div", "oc-records");
+    if (records.facts?.length) {
+      const facts = make("dl", "oc-facts");
+      for (const fact of records.facts) { facts.append(make("dt", "", fact.label)); facts.append(make("dd", "", fact.value)); }
+      box.append(facts);
+    }
+    if (records.columns?.length && records.rows?.length) {
+      const wrap = make("div", "oc-table-wrap");
+      wrap.tabIndex = 0;
+      const table = make("table", "oc-table");
+      if (records.title) table.append(make("caption", "", records.title));
+      const head = make("tr");
+      for (const column of records.columns) { const th = make("th", "", column); th.scope = "col"; head.append(th); }
+      const thead = make("thead");
+      thead.append(head);
+      table.append(thead);
+      const body = make("tbody");
+      for (const row of records.rows) { const tr = make("tr"); for (const cell of row) tr.append(make("td", "", cell)); body.append(tr); }
+      table.append(body);
+      wrap.append(table);
+      box.append(wrap);
+    }
+    if (records.scope) box.append(make("p", "oc-records-note", records.scope));
+    if (records.notice) box.append(make("p", "oc-records-note", records.notice));
+    if (records.options?.length) {
+      const row = make("div", "oc-linkrow");
+      row.setAttribute("aria-label", ui.Choose);
+      for (const option of records.options) {
+        const button = make("button", "oc-link oc-choice", option);
+        button.type = "button";
+        button.addEventListener("click", () => send(option));
+        row.append(button);
+      }
+      box.append(row);
+    }
+    if (records.hasMore) {
+      const more = make("button", "oc-retry oc-more", ui.ShowMore);
+      more.type = "button";
+      more.addEventListener("click", () => { for (const b of list.querySelectorAll(".oc-more")) b.remove(); showMore(); });
+      box.append(more);
+    }
+    message.append(box);
+  }
+
   function addUser(text) {
     const message = make("div", "oc-msg user");
     message.append(make("div", "oc-bubble", text));
@@ -131,11 +181,15 @@
   }
 
   /** An assistant message. kind: "ok" (an answer) or "error" (a problem, drawn in the error colour). */
-  function addAssistant({ text, citations, links, kind = "ok", retry = false }) {
+  function addAssistant({ text, citations, links, kind = "ok", retry = false, answerKind = null, records = null }) {
     const message = make("div", `oc-msg ai${kind === "error" ? " error" : ""}`);
+    // Which kind of answer this is: the person's own ORBIT records, or the approved learning sources.
+    if (kind !== "error" && answerKind === "records") message.append(make("span", "oc-origin records", ui.FromRecords));
+    else if (kind !== "error" && citations?.length) message.append(make("span", "oc-origin", ui.FromSources));
     const bubble = make("div", "oc-bubble");
     fillBubble(bubble, text, citations);
     message.append(bubble);
+    renderRecords(message, records);
     renderCitations(message, citations);
     renderLinks(message, links);
     if (retry) {
@@ -247,7 +301,30 @@
     const failed = ["Unavailable", "Timeout", "Error", "Busy", "QuotaClosed", "Rejected"].includes(data.status);
     const canRetry = ["Unavailable", "Timeout", "Error", "Busy"].includes(data.status);
     if (data.status === "Cancelled") return addNote(ui.Cancelled);
-    addAssistant({ text: data.text, citations: data.citations, links: data.links, kind: failed ? "error" : "ok", retry: canRetry });
+    addAssistant({ text: data.text, citations: data.citations, links: data.links, kind: failed ? "error" : "ok", retry: canRetry, answerKind: data.kind, records: data.records });
+  }
+
+  /** The next page of the last records answer (the server re-checks the person's permissions for every page). */
+  async function showMore() {
+    if (pending || !conversationId) return;
+    addUser(ui.ShowMore);
+    const typing = showTyping();
+    const controller = new AbortController();
+    setPending(controller);
+    try {
+      const response = await fetch(`/ai/chat/conversations/${encodeURIComponent(conversationId)}/more`, {
+        method: "POST", credentials: "same-origin", signal: controller.signal,
+        headers: { "RequestVerificationToken": token, "X-Requested-With": "XMLHttpRequest" }
+      });
+      typing.remove();
+      await handleResponse(response);
+    } catch (error) {
+      typing.remove();
+      if (error?.name === "AbortError") addNote(ui.Cancelled);
+      else addAssistant({ text: ui.NetworkError, kind: "error" });
+    } finally {
+      setPending(null);
+    }
   }
 
   /** "New conversation": forget the server copy, clear the screen, start again from the greeting. */
@@ -280,7 +357,8 @@
       const data = await response.json();
       for (const turn of data.turns) {
         if (turn.fromUser) { addUser(turn.text); userMessages += 1; }
-        else addAssistant({ text: turn.text, citations: turn.citations, links: turn.links, kind: ["Answered", "NoSources"].includes(turn.status) ? "ok" : "error" });
+        else addAssistant({ text: turn.text, citations: turn.citations, links: turn.links, kind: ["Answered", "NoSources"].includes(turn.status) ? "ok" : "error",
+          answerKind: turn.kind, records: turn.records ? { ...turn.records, hasMore: false } : null });
       }
       if (userMessages > 0) suggestions.hidden = true;
     } catch { /* offline: the greeting is enough */ }

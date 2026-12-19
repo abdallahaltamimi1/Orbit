@@ -49,6 +49,8 @@ public sealed class AiOptionsValidator(IOptions<AiFeatureOptions> feature) : IVa
         else if (url.UserInfo.Length > 0)
             problems.Add("Orbit:Ai:Ollama:BaseUrl must not contain a user name or password. Credentials never belong in configuration.");
 
+        foreach (var entry in ollama.TrustedLocalHosts)
+            if (Orbit.Ai.Security.ProviderLocality.EntryProblem(entry) is { } trustProblem) problems.Add("Orbit:Ai:Ollama:TrustedLocalHosts: " + trustProblem + ".");
         if (string.IsNullOrWhiteSpace(ollama.ChatModel)) problems.Add("Orbit:Ai:Ollama:ChatModel is required.");
         if (ollama.MaxConcurrentRequests is < 1 or > 8) problems.Add("Orbit:Ai:Ollama:MaxConcurrentRequests must be between 1 and 8.");
         if (ollama.ChatTimeout < TimeSpan.FromSeconds(1) || ollama.ChatTimeout > TimeSpan.FromMinutes(15))
@@ -158,6 +160,40 @@ public static class AiServiceRegistration
         services.AddSingleton<ChatCapacity>();
         services.AddScoped<ChatNavigator>();
         services.AddScoped<AiChatService>();
+        AddRecords(services);
+    }
+
+    /// <summary>
+    /// Role-Based AI: read-only record tools (one class each), the role-to-tool registry and the assistant that routes and words answers.
+    /// Off unless Orbit:Ai:Records:Enabled is set, which start-up allows only in Development and AreaMigrationTest (see Program.cs).
+    /// </summary>
+    private static void AddRecords(IServiceCollection services)
+    {
+        services.AddOptions<Records.RecordOptions>().BindConfiguration(Records.RecordOptions.SectionName)
+            .Validate(o => o.PageSize is >= 5 and <= 50, "Orbit:Ai:Records:PageSize must be between 5 and 50.").ValidateOnStart();
+        services.TryAddScoped<SchoolChannelAccess>();
+        services.AddScoped<Records.RecordScopes>();
+        foreach (var tool in new[]
+                 {
+                     typeof(Records.PlatformOverviewTool), typeof(Records.PlatformSchoolsTool), typeof(Records.PlatformSchoolSummaryTool), typeof(Records.PlatformAccountsTool), typeof(Records.PlatformSystemTool),
+                     typeof(Records.SchoolOverviewTool), typeof(Records.SchoolTeachersTool), typeof(Records.SchoolClassesTool), typeof(Records.SchoolStudentsTool),
+                     typeof(Records.SchoolAttendanceTool), typeof(Records.SchoolTimetableTool), typeof(Records.SchoolStudentResultsTool),
+                     typeof(Records.TeacherClassesTool), typeof(Records.TeacherScheduleTool), typeof(Records.TeacherLessonPlansTool), typeof(Records.TeacherAssignmentsTool),
+                     typeof(Records.TeacherRosterTool), typeof(Records.TeacherStudentProgressTool),
+                     typeof(Records.StudentScheduleTool), typeof(Records.StudentSubjectsTool), typeof(Records.StudentAssignmentsTool), typeof(Records.StudentMaterialsTool),
+                     typeof(Records.StudentProgressTool)
+                 })
+            services.AddScoped(typeof(Records.IRecordTool), tool);
+        services.AddScoped<Records.RecordToolRegistry>();
+        services.AddScoped<Records.RecordAssistant>();
+    }
+
+    /// <summary>Start-up guard: records answers may be switched on only in Development and the isolated AreaMigrationTest environment.</summary>
+    public static IServiceCollection CheckAiRecordsEnvironment(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        if (configuration.GetValue<bool>(Records.RecordOptions.SectionName + ":Enabled") && !environment.IsDevelopment() && !environment.IsEnvironment("AreaMigrationTest"))
+            throw new InvalidOperationException(Records.RecordOptions.SectionName + ":Enabled is permitted only in Development and AreaMigrationTest.");
+        return services;
     }
 
     /// <summary>

@@ -29,10 +29,12 @@ public sealed class OllamaProvider : IChatModelProvider, IEmbeddingProvider
     }
 
     public string Name => ProviderName;
-    public bool IsLocal => true; // loopback/LAN Ollama; a remote Ollama must be wrapped by a different provider type
+    // Decided from the configured address, never assumed: loopback, or a host explicitly trusted over https (ProviderLocality). An
+    // untrusted Ollama is treated like a hosted provider: every privacy guard applies to it.
+    public bool IsLocal => Security.ProviderLocality.IsTrustedLocal(_options.BaseUrl, _options.TrustedLocalHosts);
     public string DefaultModel => _options.EmbeddingModel;
     /// <summary>Ollama enforces a JSON schema through its "format" field (Ollama 0.5 and later), streams, and reports tokens and the stop reason.</summary>
-    public ProviderCapabilities Capabilities { get; } = new(IsLocal: true, StructuredOutputSupport.JsonSchema, Streaming: true, ReportsTokenUsage: true, ReportsTruncation: true);
+    public ProviderCapabilities Capabilities => new(IsLocal, StructuredOutputSupport.JsonSchema, Streaming: true, ReportsTokenUsage: true, ReportsTruncation: true);
 
     public async Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken cancellationToken = default)
     {

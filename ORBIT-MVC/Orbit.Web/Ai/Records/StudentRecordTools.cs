@@ -1,0 +1,204 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Orbit.Ai.Security;
+using Orbit.Web.Ai.Chat;
+using Orbit.Web.Data;
+
+namespace Orbit.Web.Ai.Records;
+
+/// <summary>
+/// Student tools: the student's OWN records only. The scope is the student's current enrollment and single current placement in the
+/// active year of their school (re-read on every call). Results are released ones only; drafts, answer keys and other students are never read.
+/// </summary>
+public sealed class StudentScheduleTool(RecordScopes scopes) : RecordTool("student.schedule", AiRole.Student,
+    "The student's own published weekly class timetable, optionally for one day.",
+    new RecordParameter("day", "a weekday name, e.g. Sunday or الأحد (optional)"))
+{
+    private sealed record Cell(int DayNumber, int PeriodNumber, string SubjectName, string TeacherName);
+    private sealed record DayOption(int Day, string Label);
+
+    public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
+    {
+        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        var cells = await scopes.Db.Database.SqlQuery<Cell>($"""
+            SELECT CAST(cell.DayNumber AS int) AS DayNumber, CAST(cell.PeriodNumber AS int) AS PeriodNumber, cell.SubjectName, cell.TeacherName
+            FROM dbo.TimetableRevisions revision
+            JOIN dbo.TimetableCells cell ON cell.RevisionId = revision.Id AND cell.SchoolId = revision.SchoolId AND cell.SectionId = revision.SectionId
+            WHERE revision.SchoolId = {me.SchoolId} AND revision.AcademicYearId = {me.YearId} AND revision.SectionId = {me.SectionId}
+              AND revision.Published = 1 AND revision.[Current] = 1
+            ORDER BY cell.DayNumber, cell.PeriodNumber
+            """).ToListAsync(ct);
+        if (a["day"] is { } day)
+        {
+            var days = Enumerable.Range(0, 5).Select(d => new DayOption(d, RecordScopes.Day(d, true) + " " + RecordScopes.Day(d, false))).ToList();
+            var (match, _) = RecordArgs.Resolve(day, days, o => o.Label);
+            if (match is null) return RecordArgs.AskChoice(c, "اليوم", "day", days.Select(d => RecordScopes.Day(d.Day, c.Arabic)));
+            cells = cells.Where(x => x.DayNumber == match.Day).ToList();
+        }
+        return RecordOutcome.Ok(new RecordResult(Name, "جدولي الأسبوعي", "My weekly timetable",
+            [new("day", "اليوم", "Day"), new("period", "الحصة", "Period", RecordValueKind.Number), new("subject", "المادة", "Subject"), new("teacher", "المعلم", "Teacher", RecordValueKind.Person)],
+            cells.Select(x => (IReadOnlyDictionary<string, string>)new Dictionary<string, string>
+            {
+                ["day"] = RecordScopes.Day(x.DayNumber, c.Arabic), ["period"] = RecordArgs.Number(x.PeriodNumber), ["subject"] = x.SubjectName, ["teacher"] = x.TeacherName
+            }).ToList(),
+            [new("class", "شعبتي", "My class", $"{me.Grade} {me.Section}", RecordValueKind.Text), new("periods", "عدد الحصص", "Periods", RecordArgs.Number(cells.Count))],
+            cells.Count, 1, Math.Max(1, cells.Count), [new ChatLink(c.T("جدولي", "My timetable"), "/student-dashboard/timetable")]));
+    }
+}
+
+public sealed class StudentSubjectsTool(RecordScopes scopes) : RecordTool("student.subjects", AiRole.Student,
+    "The subjects the student studies this year in their class, with each subject's teacher.")
+{
+    private sealed record Row(string Subject, string Teacher);
+
+    public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
+    {
+        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        var rows = await scopes.Db.Database.SqlQuery<Row>($"""
+            SELECT subject.Name AS Subject, t.FullName AS Teacher
+            FROM dbo.TeachingAssignments x
+            JOIN dbo.SchoolSubjects subject ON subject.Id = x.SubjectId AND subject.SchoolId = x.SchoolId AND subject.Status = 'Active'
+            JOIN dbo.SchoolTeachers r ON r.Id = x.SchoolTeacherId AND r.SchoolId = x.SchoolId AND r.Status = 'Active'
+            JOIN dbo.Teachers t ON t.Id = r.TeacherId
+            WHERE x.SchoolId = {me.SchoolId} AND x.AcademicYearId = {me.YearId} AND x.SectionId = {me.SectionId} AND x.Status = 'Active'
+            ORDER BY subject.Name
+            """).ToListAsync(ct);
+        return RecordOutcome.Ok(new RecordResult(Name, "موادي", "My subjects",
+            [new("subject", "المادة", "Subject"), new("teacher", "المعلم", "Teacher", RecordValueKind.Person)],
+            rows.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["subject"] = r.Subject, ["teacher"] = r.Teacher }).ToList(),
+            [new("class", "شعبتي", "My class", $"{me.Grade} {me.Section}", RecordValueKind.Text), new("subjects", "عدد المواد", "Subjects", RecordArgs.Number(rows.Count))],
+            rows.Count, 1, Math.Max(1, rows.Count), [new ChatLink(c.T("جدولي", "My timetable"), "/student-dashboard/timetable")]));
+    }
+}
+
+public sealed class StudentAssignmentsTool(RecordScopes scopes, IOptions<RecordOptions> options) : RecordTool("student.assignments", AiRole.Student,
+    "The student's own assignments: due dates, whether each was submitted (or late) and the released result.",
+    new RecordParameter("status", "pending, submitted or graded (optional)"), new RecordParameter("search", "words of an assignment title (optional)"))
+{
+    public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
+    {
+        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        var db = scopes.Db;
+        var channels = scopes.Channels.StudentChannels(c.UserId, c.UtcNow);
+        var assignments = await db.Set<EducationalAssignment>().AsNoTracking()
+            .Where(x => x.SchoolId == me.SchoolId && x.Status != "Draft" && channels.Contains(x.ChannelId)
+                        && db.Set<AssignmentSection>().Any(s => s.AssignmentId == x.Id && s.SectionId == me.SectionId && s.ChannelId == x.ChannelId))
+            .Select(x => new
+            {
+                x.Id, x.ChannelId, x.Title, x.DueAt, x.MaximumScore,
+                Submission = db.Set<AssignmentSubmission>().Where(s => s.AssignmentId == x.Id && s.StudentId == me.StudentId).Select(s => new { s.SubmittedAt, s.Late }).FirstOrDefault()
+            }).OrderByDescending(x => x.DueAt).ToListAsync(ct);
+        var released = (await RecordQueries.ReleasedAssignmentsAsync(db, me.SchoolId, me.StudentId, ct)).ToDictionary(r => r.AssignmentId);
+        var rows = assignments.Select(x => (x.Id, x.ChannelId, x.Title, Due: RecordScopes.LocalDate(x.DueAt),
+                State: released.ContainsKey(x.Id) ? "graded" : x.Submission is null ? "pending" : "submitted", Late: x.Submission?.Late ?? false,
+                Result: released.TryGetValue(x.Id, out var r) ? RecordQueries.Result(r.Score, r.MaximumScore) : "-")).ToList();
+        var all = rows;   // the figures count every assignment, whatever filter the question asked for
+        string? filterAr = null, filterEn = null;
+        if (a["status"] is { } status)
+        {
+            var key = RecordArgs.Key(status);
+            string? want = key.Contains("grad") || key.Contains("result") || key.Contains(RecordArgs.Key("علام")) || key.Contains(RecordArgs.Key("نتيج")) ? "graded"
+                : key.Contains("submit") || key.Contains(RecordArgs.Key("سلمت")) || key.Contains(RecordArgs.Key("مسلم")) ? "submitted"
+                : key.Contains("pend") || key.Contains("due") || key.Contains(RecordArgs.Key("مطلوب")) || key.Contains(RecordArgs.Key("متبقي")) ? "pending" : null;
+            if (want is not null)
+            {
+                rows = rows.Where(r => r.State == want).ToList();
+                (filterAr, filterEn) = want switch
+                {
+                    "graded" => ("المعروض: الواجبات المصححة فقط", "Showing: graded assignments only"),
+                    "submitted" => ("المعروض: الواجبات المسلّمة بانتظار التصحيح فقط", "Showing: submitted, not yet graded"),
+                    _ => ("المعروض: الواجبات التي لم تُسلّم بعد فقط", "Showing: not submitted yet only")
+                };
+            }
+        }
+        if (a["search"] is { } search) rows = rows.Where(r => RecordArgs.Key(r.Title).Contains(RecordArgs.Key(search), StringComparison.Ordinal)).ToList();
+        string Show(string state, bool late) => state switch
+        {
+            "graded" => c.T("صُحّح وأُعلنت النتيجة", "Graded"),
+            "submitted" => late ? c.T("سُلّم متأخرًا", "Submitted late") : c.T("سُلّم", "Submitted"),
+            _ => c.T("لم يُسلّم بعد", "Not submitted")
+        };
+        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
+        return RecordOutcome.Ok(new RecordResult(Name, "واجباتي", "My assignments",
+            [new("title", "الواجب", "Assignment"), new("due", "موعد التسليم", "Due", RecordValueKind.Date), new("status", "الحالة", "Status", RecordValueKind.Status),
+             new("result", "النتيجة", "Result", RecordValueKind.Number)],
+            page.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["title"] = r.Title, ["due"] = r.Due, ["status"] = Show(r.State, r.Late), ["result"] = r.Result }).ToList(),
+            [new("assignments", "كل واجباتي", "All my assignments", RecordArgs.Number(all.Count)),
+             new("pending", "لم تُسلّم بعد", "Not submitted yet", RecordArgs.Number(all.Count(r => r.State == "pending"))),
+             new("graded", "مصححة", "Graded", RecordArgs.Number(all.Count(r => r.State == "graded")))],
+            total, number, options.Value.PageSize,
+            page.Take(3).Select(r => new ChatLink(r.Title, $"/school-channels/{r.ChannelId}/assignments/{r.Id}")).ToList(), filterAr, filterEn));
+    }
+}
+
+public sealed class StudentMaterialsTool(RecordScopes scopes, IOptions<RecordOptions> options) : RecordTool("student.materials", AiRole.Student,
+    "Learning materials shared with the student's classes: lesson plans shared by teachers and lesson posts in class channels.",
+    new RecordParameter("search", "words of a title (optional)"))
+{
+    public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
+    {
+        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        var db = scopes.Db;
+        var channels = await scopes.Channels.StudentChannels(c.UserId, c.UtcNow).ToListAsync(ct);
+        var active = await db.Set<EducationalChannel>().AsNoTracking().Where(x => channels.Contains(x.Id) && x.Status == "Active" && x.Kind == "School")
+            .Select(x => new { x.Id, x.NameEn, x.NameAr }).ToListAsync(ct);
+        var ids = active.Select(x => x.Id).ToList();
+        string Channel(Guid id) => active.First(x => x.Id == id) is var ch && c.Arabic && !string.IsNullOrWhiteSpace(ch.NameAr) ? ch.NameAr! : active.First(x => x.Id == id).NameEn;
+        var plans = await (from share in db.Set<LessonPlanShare>().AsNoTracking()
+                           join plan in db.Set<LessonPlan>().AsNoTracking() on share.LessonPlanId equals plan.Id
+                           where ids.Contains(share.ChannelId) && share.RevokedAt == null && plan.Status == "Ready" && plan.DeletedAt == null
+                           select new { share.Id, share.ChannelId, plan.Title, share.SharedAt }).ToListAsync(ct);
+        var posts = await db.Set<ChannelPost>().AsNoTracking().Where(p => ids.Contains(p.ChannelId) && p.Kind == "Lesson" && p.DeletedAt == null && !p.IsHidden)
+            .Select(p => new { p.Id, p.ChannelId, p.Title, p.CreatedAt }).ToListAsync(ct);
+        var rows = plans.Select(p => (Title: p.Title, Kind: c.T("خطة درس", "Lesson plan"), Channel: Channel(p.ChannelId), Date: p.SharedAt, Href: $"/lesson-planner/shared/{p.Id}"))
+            .Concat(posts.Select(p => (Title: p.Title, Kind: c.T("درس في القناة", "Channel lesson"), Channel: Channel(p.ChannelId), Date: p.CreatedAt, Href: $"/channel-workspace/{p.ChannelId}")))
+            .OrderByDescending(r => r.Date).ToList();
+        if (a["search"] is { } search) rows = rows.Where(r => RecordArgs.Key(r.Title + r.Channel).Contains(RecordArgs.Key(search), StringComparison.Ordinal)).ToList();
+        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
+        return RecordOutcome.Ok(new RecordResult(Name, "موادي التعليمية", "My learning materials",
+            [new("title", "العنوان", "Title"), new("kind", "النوع", "Type", RecordValueKind.Status), new("channel", "القناة", "Channel"), new("date", "التاريخ", "Date", RecordValueKind.Date)],
+            page.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["title"] = r.Title, ["kind"] = r.Kind, ["channel"] = r.Channel, ["date"] = RecordScopes.LocalDate(r.Date) }).ToList(),
+            [new("materials", "عدد المواد", "Materials", RecordArgs.Number(total))], total, number, options.Value.PageSize,
+            page.Take(3).Select(r => new ChatLink(r.Title, r.Href)).ToList()));
+    }
+}
+
+public sealed class StudentProgressTool(RecordScopes scopes) : RecordTool("student.progress", AiRole.Student,
+    "The student's own educational progress: published exam marks, released assignment results, attendance totals and completed AI learning sessions.",
+    new RecordParameter("from", "start date yyyy-MM-dd for attendance (optional)"), new RecordParameter("to", "end date yyyy-MM-dd (optional)"))
+{
+    public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
+    {
+        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        var db = scopes.Db;
+        var marks = await RecordQueries.PublishedMarksAsync(db, me.SchoolId, me.EnrollmentId, ct);
+        var released = await RecordQueries.ReleasedAssignmentsAsync(db, me.SchoolId, me.StudentId, ct);
+        var (from, to, _) = RecordArgs.Dates(a["from"], a["to"], c.UtcNow, defaultDays: 366);
+        var attendance = (await RecordQueries.AttendanceAsync(db, me.SchoolId, me.YearId, from, to, ct)).Where(r => r.EnrollmentId == me.EnrollmentId).ToList();
+        var sessions = await db.Set<AiLearningSession>().AsNoTracking().CountAsync(s => s.StudentUserId == c.UserId && s.SchoolId == me.SchoolId && s.CompletedAt != null, ct);
+        var recorded = marks.Where(m => m.State == "Recorded" && m.Score is not null && m.MaximumScore > 0).ToList();
+        var rows = marks.Select(x => (Kind: c.T("اختبار", "Exam"), x.Subject, x.Title, Result: x.State == "Recorded" ? RecordQueries.Result(x.Score, x.MaximumScore) : RecordQueries.MarkState(x.State, c.Arabic),
+                Date: x.PublishedAt is { } p ? RecordScopes.LocalDate(p) : "-"))
+            .Concat(released.Select(x => (Kind: c.T("واجب", "Assignment"), x.Subject, x.Title, Result: RecordQueries.Result(x.Score, x.MaximumScore), Date: RecordScopes.LocalDate(x.ReleasedAt))))
+            .ToList();
+        var facts = new List<RecordFact>
+        {
+            new("exams", "اختبارات معلنة", "Published exams", RecordArgs.Number(marks.Count)),
+            new("assignments", "واجبات معلنة النتيجة", "Graded assignments", RecordArgs.Number(released.Count)),
+            new("present", "أيام الحضور", "Present", RecordArgs.Number(attendance.Count(r => r.Classification == "Present"))),
+            new("absent", "أيام الغياب", "Absent", RecordArgs.Number(attendance.Count(r => r.Classification == "Absent"))),
+            new("late", "مرات التأخر", "Late", RecordArgs.Number(attendance.Count(r => r.Classification == "Late"))),
+            new("ai_sessions", "جلسات تعلم ذكي مكتملة", "Completed AI learning sessions", RecordArgs.Number(sessions))
+        };
+        if (recorded.Count > 0)
+            facts.Insert(1, new("exam_average", "متوسط نسب الاختبارات", "Average exam percentage",
+                RecordArgs.Number(Math.Round(recorded.Average(m => m.Score!.Value / m.MaximumScore * 100), 1)) + "%"));
+        return RecordOutcome.Ok(new RecordResult(Name, "تقدمي الدراسي", "My progress",
+            [new("kind", "النوع", "Type", RecordValueKind.Status), new("subject", "المادة", "Subject"), new("title", "العنوان", "Title"),
+             new("result", "النتيجة", "Result", RecordValueKind.Number), new("date", "تاريخ الإعلان", "Released", RecordValueKind.Date)],
+            rows.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["kind"] = r.Kind, ["subject"] = r.Subject, ["title"] = r.Title, ["result"] = r.Result, ["date"] = r.Date }).ToList(),
+            facts, rows.Count, 1, Math.Max(1, rows.Count),
+            [new ChatLink(c.T("نتائج الاختبارات", "Exam results"), "/student/exam-results"), new ChatLink(c.T("التعلم الذكي", "AI learning"), "/student/ai-learning")],
+            $"فترة الحضور {RecordArgs.Date(from)} – {RecordArgs.Date(to)}", $"Attendance period {RecordArgs.Date(from)} – {RecordArgs.Date(to)}"));
+    }
+}

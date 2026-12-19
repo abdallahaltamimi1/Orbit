@@ -44,9 +44,25 @@ public sealed class AiChatController(IAiPrincipalResolver principals, AiFeatureS
 
         // RequestAborted: when the person presses Stop (the browser aborts the request), the model call is cancelled too.
         var reply = await chat.SendAsync(who, input.ConversationId, input.Message ?? "", ct);
-        var body = new { conversationId = reply.ConversationId, status = reply.Status.ToString(), text = reply.Text, citations = reply.Citations, links = reply.Links };
+        var body = Body(reply);
         return reply.Status == ChatStatus.Busy ? StatusCode(StatusCodes.Status409Conflict, body) : Ok(body);
     }
+
+    /// <summary>The next page of the conversation's last records answer (re-checked like the first page).</summary>
+    [HttpPost("conversations/{id}/more")]
+    public async Task<IActionResult> More(string id, CancellationToken ct)
+    {
+        var entry = await EnterAsync(ct);
+        if (entry.Who is not { } who) return entry.Denied!;
+        var reply = await chat.MoreAsync(who, id, ct);
+        return reply.Status == ChatStatus.Busy ? StatusCode(StatusCodes.Status409Conflict, Body(reply)) : Ok(Body(reply));
+    }
+
+    private static object Body(ChatReply reply) => new
+    {
+        conversationId = reply.ConversationId, status = reply.Status.ToString(), text = reply.Text, citations = reply.Citations, links = reply.Links,
+        kind = reply.Kind, records = reply.Records
+    };
 
     /// <summary>The messages of the person's own conversation, so the widget can show it again after a page change.</summary>
     [HttpGet("conversations/{id}")]
@@ -63,7 +79,7 @@ public sealed class AiChatController(IAiPrincipalResolver principals, AiFeatureS
             conversations.Remove(id, who);
             return NotFound();
         }
-        var turns = conversations.Snapshot(conversation).Select(t => new { fromUser = t.FromUser, status = t.Status.ToString(), text = t.Text, citations = t.Citations, links = t.Links });
+        var turns = conversations.Snapshot(conversation).Select(t => new { fromUser = t.FromUser, status = t.Status.ToString(), text = t.Text, citations = t.Citations, links = t.Links, kind = t.Kind, records = t.Records });
         return Ok(new { conversationId = conversation.Id, turns });
     }
 

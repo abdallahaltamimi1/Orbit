@@ -33,8 +33,17 @@ public sealed record ChatCitation(string Marker, string Title, int Version, int 
 public sealed record ChatLink(string Label, string Href);
 
 /// <summary>One message as stored and shown. <see cref="Text"/> is plain text: the browser never treats it as HTML.</summary>
-public sealed record ChatTurn(bool FromUser, string Text, ChatStatus Status, IReadOnlyList<ChatCitation> Citations, IReadOnlyList<ChatLink> Links);
+/// <para><see cref="Kind"/> tells the two kinds of answer apart: "knowledge" (from approved learning sources, with citations) and "records"
+/// (from the person's own ORBIT records, with a table). <see cref="Records"/> is set only for a records answer.</para>
+public sealed record ChatTurn(bool FromUser, string Text, ChatStatus Status, IReadOnlyList<ChatCitation> Citations, IReadOnlyList<ChatLink> Links,
+    string Kind = ChatKinds.Knowledge, Records.RecordView? Records = null);
+
+public static class ChatKinds
+{
+    public const string Knowledge = "knowledge";
+    public const string Records = "records";
+}
 
 /// <summary>What the browser receives after sending a message.</summary>
 public sealed record ChatReply(string ConversationId, ChatStatus Status, string Text,
-    IReadOnlyList<ChatCitation> Citations, IReadOnlyList<ChatLink> Links);
+    IReadOnlyList<ChatCitation> Citations, IReadOnlyList<ChatLink> Links, string Kind = ChatKinds.Knowledge, Records.RecordView? Records = null);
