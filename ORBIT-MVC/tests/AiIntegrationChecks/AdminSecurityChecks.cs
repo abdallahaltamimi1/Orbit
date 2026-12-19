@@ -117,9 +117,9 @@ internal static class AdminSecurityChecks
         Verify.That(teacherLinks.Contains("/teacher/lesson-workspace") &&
             !teacherLinks.Contains("/teacher/lessons") && !teacherLinks.Contains("/lesson-planner/lesson-planner.html"),
             "the teacher sidebar has one Lessons entry for both workflows");
-        Verify.That(teacherLinks.Contains("/teacher/resources") && teacherLinks.Contains("/channels/channels.html") &&
-            teacherLinks.Contains("/school-channels") && teacherLinks.Contains("/school-announcements"),
-            "the teacher sidebar keeps resources, channels, and announcements");
+        Verify.That(teacherLinks.Contains("/teacher/channels") && teacherLinks.Contains("/school-announcements") &&
+            !teacherLinks.Contains("/channels/channels.html") && !teacherLinks.Contains("/school-channels"),
+            "the teacher sidebar has one Educational Channels entry (school and independent) and school announcements; resources are reached from Lessons");
         Verify.That(!teacherLinks.Contains("/teacher/ai-studio") &&
             !teacherLinks.Contains("/teacher-studio/teacher-studio.html") &&
             !teacherLinks.Contains("/meetings"),

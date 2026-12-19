@@ -31,7 +31,10 @@ public sealed class IngestionService
         var doc = await Task.Run(() => extractor.Extract(content, fileName), ct);
         if (doc.PageCount == 0) throw new AiProviderException(AiErrorKind.Rejected, "ingestion", "No extractable text was found (scanned PDFs need OCR).");
 
-        var embeddingModel = string.IsNullOrWhiteSpace(_all.Ollama.EmbeddingModel) || _embeddings is null ? null : _all.Ollama.EmbeddingModel;
+        var embeddingModel = string.IsNullOrWhiteSpace(_embeddings?.DefaultModel) ? null : _embeddings.DefaultModel;
+        // Private (non-curriculum) text is never sent to a non-local embedding provider: the version is stored without vectors instead.
+        var privacySkipped = embeddingModel is not null && !EmbeddingPrivacy.MayEmbed(_embeddings, [source.Scope]);
+        if (privacySkipped) embeddingModel = null;
         var versions = await _store.ListVersionsAsync(source.Id, ct);
         var current = versions.FirstOrDefault(v => v.IsActive);
         if (current is not null && current.ContentHash == doc.ContentHash && current.EmbeddingModel == embeddingModel)
@@ -62,7 +65,9 @@ public sealed class IngestionService
                 foreach (var c in chunks) c.Embedding = null; embedded = 0; embeddingModel = null;
             }
         }
-        else warnings.Add("No embedding model configured; retrieval for this version is lexical only.");
+        else warnings.Add(privacySkipped
+            ? "Embeddings were not created: this source is private and the embedding provider is not local, so retrieval for this version is lexical only."
+            : "No embedding model configured; retrieval for this version is lexical only.");
 
         var version = new SourceVersion { ContentHash = doc.ContentHash, PageCount = doc.PageCount, EmbeddingModel = embeddingModel, Notes = notes };
         version = await _store.AddVersionAsync(source, version, chunks, ct);

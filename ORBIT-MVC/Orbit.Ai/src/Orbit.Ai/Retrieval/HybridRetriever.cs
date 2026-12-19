@@ -70,11 +70,13 @@ public sealed class HybridRetriever
 
         // ---- vector ----
         var vec = new double[n]; var mode = "lexical";
-        if (_embeddings is not null && !string.IsNullOrWhiteSpace(_opt.Ollama.EmbeddingModel) && readable.Any(r => r.Chunk.Embedding is not null))
+        // The query is only sent to an embedding provider that may also see the sources being searched (see EmbeddingPrivacy).
+        if (_embeddings is not null && !string.IsNullOrWhiteSpace(EmbeddingModel) && readable.Any(r => r.Chunk.Embedding is not null) &&
+            EmbeddingPrivacy.MayEmbed(_embeddings, readable.Select(r => r.Source.Scope)))
         {
             try
             {
-                var q = (await _embeddings.EmbedAsync(new[] { query }, _opt.Ollama.EmbeddingModel, ct)).Vectors[0];
+                var q = (await _embeddings.EmbedAsync(new[] { query }, EmbeddingModel, ct)).Vectors[0];
                 for (var i = 0; i < n; i++) if (readable[i].Chunk.Embedding is { } e && e.Length == q.Length) vec[i] = Math.Max(0, Cosine(q, e));
                 mode = "hybrid";
             }
@@ -117,9 +119,12 @@ public sealed class HybridRetriever
         return readable.Select(r => r.Language).Distinct().ToList();
     }
 
+    /// <summary>The configured embedding model ("" = none: lexical retrieval only). Step 5: read from the provider, not from Ollama options.</summary>
+    private string EmbeddingModel => _embeddings?.DefaultModel ?? "";
+
     private double VectorThreshold()
     {
-        var name = _opt.Ollama.EmbeddingModel.Split(':')[0];
+        var name = EmbeddingModel.Split(':')[0];
         return _opt.Rag.VectorThresholds.TryGetValue(name, out var t) ? t : _opt.Rag.MinVectorSimilarity;
     }
 

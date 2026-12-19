@@ -39,7 +39,7 @@ internal static class TeacherStudioChecks
         var closed = await Studio(world.Services, s => s.GenerateAsync(world.Teacher, input, default));
         Verify.That(closed.Status == "QuotaClosed", "production quota blocks teacher generation");
         var created = await Studio(enabled, s => s.GenerateAsync(world.Teacher, input, default));
-        Verify.That(created.Status == "Ok" && created.Id.HasValue, "school teacher generates a cited, structured lesson");
+        Verify.That(created.Status == "Ok" && created.Id.HasValue, $"school teacher generates a cited, structured lesson (status {created.Status})");
         if (created.Id is not { } id) return;
         var page = await Studio(enabled, s => s.GetAsync(world.Teacher, id, default));
         Verify.That(page is { SourcesReadable: true } && page.Sections.Count == 7 && page.Sources.Any(x => x.SourceId == sourceId),
@@ -57,7 +57,8 @@ internal static class TeacherStudioChecks
         var arabicPage = standalonePreparation.Id is { } arabicId
             ? await Studio(enabled, s => s.GetAsync(world.IndependentTeacherPrincipal, arabicId, default)) : null;
         Verify.That(standalonePreparation.Status == "Ok" && arabicPage?.Sections.Count == TeacherStudioParser.PrepareKeys.Length &&
-            arabicPage.Draft.Strategy == "cooperative", "independent teacher prepares a standalone Arabic lesson with a manual strategy");
+            arabicPage.Draft.Strategy == "cooperative",
+            $"independent teacher prepares a standalone Arabic lesson with a manual strategy (status {standalonePreparation.Status}, sections {arabicPage?.Sections.Count})");
         if (arabicPage is not null)
         {
             var arabicWord = enabled.GetRequiredService<TeacherStudioExport>().Word(arabicPage);
@@ -132,7 +133,7 @@ internal static class TeacherStudioChecks
             "revoked content cannot be regenerated");
     }
 
-    private static async Task<(Guid Lesson, Guid OtherLesson, string Source)> SeedAsync(TestWorld world)
+    internal static async Task<(Guid Lesson, Guid OtherLesson, string Source)> SeedAsync(TestWorld world)
     {
         async Task<Guid> Node(Guid? parent, string kind, string code) => Guid.Parse((await Run(world.Services,
             s => s.GetRequiredService<AiCurriculumService>().AddAsync(world.PlatformAdmin,
@@ -158,14 +159,14 @@ internal static class TeacherStudioChecks
         return (lesson, otherLesson, created.Value!);
     }
 
-    private static async Task<TResult> Studio<TResult>(IServiceProvider root, Func<TeacherStudioService, Task<TResult>> work) =>
+    internal static async Task<TResult> Studio<TResult>(IServiceProvider root, Func<TeacherStudioService, Task<TResult>> work) =>
         await Run(root, s => work(s.GetRequiredService<TeacherStudioService>()));
-    private static async Task<TResult> Run<TResult>(IServiceProvider root, Func<IServiceProvider, Task<TResult>> work)
+    internal static async Task<TResult> Run<TResult>(IServiceProvider root, Func<IServiceProvider, Task<TResult>> work)
     {
         await using var scope = root.CreateAsyncScope();
         return await work(scope.ServiceProvider);
     }
-    private static void Replace<T>(IServiceCollection services, T instance) where T : class
+    internal static void Replace<T>(IServiceCollection services, T instance) where T : class
     {
         foreach (var prior in services.Where(x => x.ServiceType == typeof(T)).ToList()) services.Remove(prior);
         services.AddSingleton(instance);

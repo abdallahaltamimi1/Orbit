@@ -67,7 +67,9 @@ public class RetrievalAndRagTests
 
     [Fact] public async Task Students_cannot_use_teacher_lesson_plans()
     {
-        var (_, r, _) = await T.SeedAsync(); var chat = new FakeChat();
+        // A real cited sentence: a one-word "نص [S1]" no longer counts as a verified source statement (Educational AI Phase 1).
+        var (_, r, _) = await T.SeedAsync();
+        var chat = new FakeChat { Reply = _ => "الأرقام المعنوية هي الأرقام التي تنتج من عملية القياس وتشمل رقما مقدرا واحدا [S1]." };
         var ans = await Rag(r, chat).AskAsync(Ask("الأرقام المعنوية", T.Student, EducationalTask.TeacherLessonPlan));
         Assert.Equal(AnswerStatus.Rejected, ans.Status); Assert.Empty(chat.Requests);
         var ok = await Rag(r, chat).AskAsync(Ask("الأرقام المعنوية", T.Teacher, EducationalTask.TeacherLessonPlan));
@@ -80,9 +82,12 @@ public class RetrievalAndRagTests
         var chat = new FakeChat { IsLocal = false };
         var ans = await Rag(r, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟"));
         Assert.Equal(AnswerStatus.Rejected, ans.Status); Assert.Empty(chat.Requests);
-        // curriculum material is public and may use an external provider
+        // Step 5: curriculum (textbook) material reaches an external provider only after explicit approval; private material never does.
         var (_, r2, _) = await T.SeedAsync();
-        Assert.Equal(AnswerStatus.Grounded, (await Rag(r2, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟"))).Status);
+        Assert.Equal(AnswerStatus.Rejected, (await Rag(r2, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟"))).Status);
+        Assert.Empty(chat.Requests);
+        var approved = new RagService(r2, chat, T.Opts(o => o.Providers.HostedTextbookTransmissionApproved = true), NullLogger<RagService>.Instance);
+        Assert.Equal(AnswerStatus.Grounded, (await approved.AskAsync(Ask("ما هي الأرقام المعنوية؟"))).Status);
     }
 
     [Fact] public async Task Hint_and_practice_tasks_instruct_the_model_appropriately()

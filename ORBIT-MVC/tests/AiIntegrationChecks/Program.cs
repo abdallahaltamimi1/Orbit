@@ -26,6 +26,10 @@ try
     await ChatChecks.RunAsync(world);
     await StudentAiLearningChecks.RunAsync(world);
     await TeacherStudioChecks.RunAsync(world);
+    await PrepareStep2Checks.RunAsync(world);
+    await AiCoreStep4Checks.RunAsync(world);
+    await AiCoreStep5Checks.RunAsync(world);
+    await AiCoreStep6Checks.RunAsync();
     await CurriculumExtractionChecks.RunAsync(world);
     await AdminSecurityChecks.RunAsync();
 }

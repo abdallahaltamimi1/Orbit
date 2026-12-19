@@ -57,6 +57,49 @@ public sealed class AiOptionsValidator(IOptions<AiFeatureOptions> feature) : IVa
             problems.Add("Orbit:Ai:Ollama:EmbedTimeout must be between 1 second and 5 minutes.");
         if (ollama.ContextTokens is < 512 or > 32768) problems.Add("Orbit:Ai:Ollama:ContextTokens must be between 512 and 32768.");
         if (ollama.MaxOutputTokens is < 16 or > 4096) problems.Add("Orbit:Ai:Ollama:MaxOutputTokens must be between 16 and 4096.");
+        // Step 5: provider selection. Names only (no secrets live in these options). Anything other than the built-in local "ollama" may send
+        // prompts off the server, so it needs the explicit HostedAllowed switch; textbook passages additionally need HostedTextbookTransmissionApproved
+        // (enforced per request by the engine).
+        var providers = options.Providers;
+        foreach (var (setting, provider) in new[] { ("Orbit:Ai:Providers:Chat", providers.Chat) }
+                     .Concat(providers.Routes.Select(route => ($"Orbit:Ai:Providers:Routes:{route.Key}", route.Value))))
+        {
+            if (string.IsNullOrWhiteSpace(provider) || !System.Text.RegularExpressions.Regex.IsMatch(provider, "^[a-z][a-z0-9-]{1,30}$"))
+                problems.Add($"{setting} must be a provider name such as 'ollama' (lower-case letters, digits and '-').");
+            else if (provider != AiProviderOptions.OllamaName && !providers.HostedAllowed)
+                problems.Add($"{setting} selects '{provider}'. Providers other than the local 'ollama' need Orbit:Ai:Providers:HostedAllowed=true, which requires approval.");
+        }
+        // Step 6: hosted entries. No secret may live in these options; ApiKeySetting is the NAME of a user secret / environment variable.
+        if (providers.ExternalBudgetUsd < 0) problems.Add("Orbit:Ai:Providers:ExternalBudgetUsd cannot be negative.");
+        foreach (var (hostedName, hosted) in providers.Hosted)
+        {
+            var prefix = $"Orbit:Ai:Providers:Hosted:{hostedName}";
+            if (!System.Text.RegularExpressions.Regex.IsMatch(hostedName, "^[a-z][a-z0-9-]{1,30}$") || hostedName == AiProviderOptions.OllamaName)
+                problems.Add($"{prefix}: the name must be lower-case letters, digits and '-', and not 'ollama'.");
+            if (hosted.Kind is not (HostedProviderOptions.GeminiKind or HostedProviderOptions.OpenAiCompatibleKind))
+                problems.Add($"{prefix}:Kind must be 'gemini' or 'openai-compatible'.");
+            if (!Uri.TryCreate(hosted.BaseUrl, UriKind.Absolute, out var hostedUrl) || hostedUrl.Scheme != Uri.UriSchemeHttps || hostedUrl.UserInfo.Length > 0 || hostedUrl.Query.Length > 0)
+                problems.Add($"{prefix}:BaseUrl must be an https address without credentials or query string.");
+            if (string.IsNullOrWhiteSpace(hosted.Model)) problems.Add($"{prefix}:Model is required.");
+            if (!System.Text.RegularExpressions.Regex.IsMatch(hosted.ApiKeySetting, "^[A-Za-z_][A-Za-z0-9_:]{2,80}$") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(hosted.ApiKeySetting, "(API_?KEY|ApiKey)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                problems.Add($"{prefix}:ApiKeySetting must be the NAME of a user secret or environment variable ending in API_KEY (never the key itself).");
+            if (providers.ExternalBudgetUsd == 0 && !hosted.RequireFreeModel)
+                problems.Add($"{prefix}:RequireFreeModel must stay true while Orbit:Ai:Providers:ExternalBudgetUsd is 0.");
+            if (hosted.Timeout < TimeSpan.FromSeconds(5) || hosted.Timeout > TimeSpan.FromMinutes(15)) problems.Add($"{prefix}:Timeout must be between 5 seconds and 15 minutes.");
+            if (hosted.MaxRetries is < 0 or > 3) problems.Add($"{prefix}:MaxRetries must be between 0 and 3.");
+            if (hosted.MinRequestIntervalMs is < 0 or > 120000) problems.Add($"{prefix}:MinRequestIntervalMs must be between 0 and 120000.");
+            // G1/G2 settings.
+            if (hosted.ReasoningEffort is not ("" or "low" or "medium" or "high")) problems.Add($"{prefix}:ReasoningEffort must be empty, low, medium or high.");
+            if (hosted.MaxTokensParameter is not ("max_tokens" or "max_completion_tokens")) problems.Add($"{prefix}:MaxTokensParameter must be max_tokens or max_completion_tokens.");
+            if (hosted.ReasoningTokenAllowance is < 0 or > 16000) problems.Add($"{prefix}:ReasoningTokenAllowance must be between 0 and 16000.");
+            if (hosted.TokensPerMinute is < 0 or > 10_000_000) problems.Add($"{prefix}:TokensPerMinute must be between 0 and 10000000.");
+            if (hosted.Headers.Keys.Any(h => h.Contains("auth", StringComparison.OrdinalIgnoreCase) || h.Contains("key", StringComparison.OrdinalIgnoreCase)))
+                problems.Add($"{prefix}:Headers may not carry credentials.");
+        }
+        foreach (var task in providers.Routes.Keys)
+            if (!Enum.TryParse<Orbit.Ai.Rag.EducationalTask>(task, ignoreCase: true, out _))
+                problems.Add($"Orbit:Ai:Providers:Routes has an unknown task '{task}'.");
         if (rag.TopK is < 1 or > 20) problems.Add("Orbit:Ai:Rag:TopK must be between 1 and 20.");
         if (rag.MaxContextChars is < 500 or > 20000) problems.Add("Orbit:Ai:Rag:MaxContextChars must be between 500 and 20000.");
         if (rag.ChunkTargetChars is < 200 or > 4000) problems.Add("Orbit:Ai:Rag:ChunkTargetChars must be between 200 and 4000.");
