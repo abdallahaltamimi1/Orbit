@@ -6,6 +6,7 @@
 @inject IStringLocalizer<SharedResource> S
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Recruitment"] = true;
     ViewData["Title"] = L["School.Invite.Title"].Value;
     var teachers = $"/schools/{Model.SchoolId}/academic-years/{Model.YearId}/teachers";
     var root = $"{teachers}/invitations";
@@ -25,14 +26,14 @@
 else
 {
     <div class="o-tablewrap">
-        <table class="o-table">
+        <table class="o-table hire-table">
             <thead><tr><th>@L["School.Invite.Teacher"]</th><th>@L["School.Common.Status"]</th><th class="actions"><span class="o-sr-only">@L["School.Common.Actions"]</span></th></tr></thead>
             <tbody>
                 @foreach (var invitation in Model.Invitations)
                 {
                     <tr>
-                        <td><b><bdi>@invitation.Label</bdi></b></td>
-                        <td><span class="o-badge @(invitation.Status == "Pending" ? "warning dot" : "")">@invitation.StatusLabel</span></td>
+                        <td data-label="@L["School.Invite.Teacher"].Value"><b><bdi>@invitation.Label</bdi></b></td>
+                        <td data-label="@L["School.Common.Status"].Value"><partial name="~/Views/Shared/_HiringStatus.cshtml" model='@($"Invite.{invitation.Status}")' /></td>
                         <td class="actions">
                             @if (invitation.Status == "Pending")
                             {

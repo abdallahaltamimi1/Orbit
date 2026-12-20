@@ -8,6 +8,7 @@
 @inject IStringLocalizer<SharedResource> S
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["CareerHome"] = true;
     ViewData["Title"] = S["Nav.AcademicDashboard"].Value;
     var home = ViewData["Home"] as Orbit.Web.Controllers.AccountController.SchoolHome;
 }
@@ -132,8 +133,18 @@
         </details>
     </div>
 
-    <section class="o-card o-c-12" aria-labelledby="rec-h">
-        <div class="o-card-h"><h2 id="rec-h">@L["School.Home.Recruitment"]</h2><a class="o-link o-small" href="@root/opportunities">@L["School.Home.ManageVacancies"]</a></div>
+    <section class="o-card o-c-12 hire-home" aria-labelledby="rec-h">
+        <div class="o-card-h">
+            <h2 id="rec-h">@L["School.Home.Recruitment"]</h2>
+            <div class="o-row wrap">
+                @if (home.Year is not null)
+                {
+                    <a class="o-btn secondary sm" href="@yearRoot/teachers/invitations">@OrbitIcons.Svg("mail", "sm")@L["School.Invite.Title"]</a>
+                }
+                <a class="o-btn secondary sm" href="/meetings?schoolId=@school.Id">@OrbitIcons.Svg("calendar","sm")@S["Nav.Interviews"]</a>
+                <a class="o-btn sm" href="@root/opportunities">@OrbitIcons.Svg("briefcase","sm")@L["School.Home.ManageVacancies"]</a>
+            </div>
+        </div>
         <div class="o-pipe">
             <div><b>@home.NewApplications</b><span>@L["School.Home.PipeNew"]</span></div>
             <div><b>@home.Shortlisted</b><span>@L["School.Home.PipeShortlisted"]</span></div>
@@ -149,7 +160,7 @@
             <ul class="o-list o-small o-top">
                 @foreach (var vacancy in home.Vacancies)
                 {
-                    <li><div class="o-grow"><b>@vacancy.Title</b><div class="o-xs o-muted">@L["School.Home.Applicants", vacancy.Applicants]</div></div><a class="o-btn soft sm" href="@root/opportunities/@vacancy.Id">@L["School.Home.Open"]</a></li>
+                    <li><div class="o-grow"><a class="hire-title" href="@root/opportunities/@vacancy.Id"><bdi>@vacancy.Title</bdi></a><div class="o-xs o-muted">@L["School.Home.Applicants", vacancy.Applicants]</div></div><a class="o-btn soft sm" href="@root/opportunities/@vacancy.Id">@L["School.Home.Open"]</a></li>
                 }
             </ul>
         }

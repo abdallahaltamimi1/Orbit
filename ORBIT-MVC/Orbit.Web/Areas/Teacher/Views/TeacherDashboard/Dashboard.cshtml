@@ -6,6 +6,7 @@
 @inject Orbit.Web.Ai.TeacherStudio.TeacherStudioAccess Studio
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["CareerHome"] = true;
     ViewData["Title"] = L["Teacher.Dashboard.Title"].Value;
     ViewData["PageClass"] = "teacher-home";
     var canPrepare = await Studio.EnterAsync(User, Context.RequestAborted) is not null;
@@ -122,8 +123,9 @@
         </a>
         <a class="o-btn soft" href="/jobs/jobs.html">@L["Nav.TeachingOpportunities"] @OrbitIcons.Svg("arrow", "sm o-i-flip")</a>
         <div class="th-career">
-            <a href="/applications/applications.html">@L["Nav.MyApplications"]</a>
-            <a href="/meetings">@L["Teacher.Home.Interviews"]</a>
+            <a href="/applications/applications.html">@OrbitIcons.Svg("file","sm")@L["Nav.MyApplications"]</a>
+            <a href="/meetings">@OrbitIcons.Svg("calendar","sm")@L["Teacher.Home.Interviews"]</a>
+            <a href="/account/teacher-invitations">@OrbitIcons.Svg("mail","sm")@Shared["Nav.Invitations"]</a>
         </div>
     </section>
 </div>

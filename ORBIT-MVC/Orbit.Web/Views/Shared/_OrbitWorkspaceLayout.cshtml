@@ -9,8 +9,10 @@
     Layout = "_OrbitLayout";
     ViewData["Shell"] = "full";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
-    ViewData["BodyAttributes"] = " class=\"ds-canvas\"";
     ViewData["AssetBase"] = Context.Request.Path.Value + Context.Request.QueryString.Value;
+    var recruitment = ViewData["Recruitment"] is true;
+    var hiringShell = recruitment || ViewData["CareerHome"] is true;
+    ViewData["BodyAttributes"] = hiringShell ? " class=\"ds-canvas hiring-shell\"" : " class=\"ds-canvas\"";
     var pageClass = ViewData["PageClass"] as string;
 }
 @section Head {
@@ -21,11 +23,12 @@
     <link rel="stylesheet" href="/shared/tokens.css" />
     <link rel="stylesheet" href="/shared/orbit-components.css" />
     @await RenderSectionAsync("Head", required: false)
+    @if (hiringShell) { <link rel="stylesheet" href="/shared/hiring.css" asp-append-version="true" /> }
 }
 <div id="orbit-page" class="orbit-content">
     @* The skip link sits in its own landmark so accessibility checkers do not report it as content outside a landmark. *@
     <nav aria-label="@UiL["Ui.SkipToContent"]"><a class="o-skip" href="#main-content">@UiL["Ui.SkipToContent"]</a></nav>
-    <main id="main-content" class="o-page@(string.IsNullOrEmpty(pageClass) ? "" : " " + pageClass)">
+    <main id="main-content" class="o-page@(recruitment ? " hiring" : "")@(string.IsNullOrEmpty(pageClass) ? "" : " " + pageClass)">
         @RenderBody()
     </main>
 </div>

@@ -1,3 +1,4 @@
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @* School vacancies list (manager of the school). Model: JobsPage with SchoolId; ViewData["Subjects"] feeds the create modal. *@
 @using Orbit.Web.Controllers
 @using Microsoft.AspNetCore.Mvc.Localization
@@ -9,6 +10,7 @@
 @model RecruitmentController.JobsPage
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Recruitment"] = true;
     ViewData["Title"] = SP["School.Recruit.Title"].Value;
     var schoolId = Model.SchoolId!.Value;
     var root = $"/schools/{schoolId}/opportunities";
@@ -18,6 +20,7 @@
 <div class="o-pagehead o-canvas-text">
     <div><h1>@SP["School.Recruit.Title"]</h1><p class="o-lead">@SP["School.Recruit.Subtitle"]</p></div>
     <div class="o-row wrap">
+        <a class="o-btn secondary" href="/teacher-directory/teacher-directory.html?schoolId=@schoolId">@OrbitIcons.Svg("search", "sm")@T["Directory.Title"]</a>
         <a class="o-btn secondary" href="/meetings?schoolId=@schoolId">@OrbitIcons.Svg("video", "sm")@L["Jobs.Meetings"]</a>
         <button class="o-btn" type="button" data-o-open="#vacancy-new">@OrbitIcons.Svg("plus", "sm")@SP["School.Recruit.New"]</button>
     </div>
@@ -30,16 +33,16 @@
 else
 {
     <div class="o-tablewrap">
-        <table class="o-table">
+        <table class="o-table hire-table">
             <thead><tr><th>@SP["School.Recruit.ColTitle"]</th><th>@SP["School.Recruit.ColSubject"]</th><th>@SP["School.Recruit.ColLocation"]</th><th>@SP["School.Recruit.ColEmployment"]</th><th>@SP["School.Recruit.ColStatus"]</th><th class="actions"><span class="o-sr-only">@SP["School.Common.Actions"]</span></th></tr></thead>
             <tbody>
                 @foreach (var job in Model.Items)
                 {
                     <tr>
-                        <td><b><bdi>@job.Title</bdi></b></td><td>@job.Subject</td><td>@job.Location</td>
-                        <td>@L[job.Employment switch { "FullTime" => "Jobs.FullTime", "PartTime" => "Jobs.PartTime", _ => "Jobs.Contract" }]</td>
-                        <td><span class="o-badge @(job.Status == "Published" ? "success dot" : job.Status == "Draft" ? "warning" : "")">@L[job.Status switch { "Published" => "Jobs.Published", "Draft" => "Jobs.Draft", _ => "Jobs.Closed" }]</span></td>
-                        <td class="actions"><a class="o-btn soft sm" href="@root/@job.Id">@L["Jobs.Details"]</a></td>
+                        <td data-label="@SP["School.Recruit.ColTitle"].Value"><a class="hire-title" href="@root/@job.Id"><bdi>@job.Title</bdi></a></td><td data-label="@SP["School.Recruit.ColSubject"].Value">@job.Subject</td><td data-label="@SP["School.Recruit.ColLocation"].Value">@job.Location</td>
+                        <td data-label="@SP["School.Recruit.ColEmployment"].Value">@L[job.Employment switch { "FullTime" => "Jobs.FullTime", "PartTime" => "Jobs.PartTime", _ => "Jobs.Contract" }]</td>
+                        <td data-label="@SP["School.Recruit.ColStatus"].Value"><partial name="~/Views/Shared/_HiringStatus.cshtml" model="job.Status" /></td>
+                        <td class="actions"><a class="o-btn soft sm" href="@root/@job.Id">@L["Jobs.Details"]<span class="o-sr-only"> — @job.Title</span></a></td>
                     </tr>
                 }
             </tbody>

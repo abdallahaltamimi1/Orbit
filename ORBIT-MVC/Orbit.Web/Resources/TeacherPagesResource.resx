@@ -1012,4 +1012,16 @@
   <data name="ChannelHub.PrivateUnavailable" xml:space="preserve"><value>غير متاحة في باقتك الحالية.</value></data>
   <data name="ChannelHub.ViewPlans" xml:space="preserve"><value>عرض الباقات</value></data>
   <data name="ChannelHub.Owner" xml:space="preserve"><value>مالك القناة</value></data>
+  <data name="Invite.Approve" xml:space="preserve"><value>الموافقة على ربط الحساب</value></data>
+  <data name="Invite.Decline" xml:space="preserve"><value>رفض الدعوة</value></data>
+  <data name="Invite.Empty" xml:space="preserve"><value>لا توجد دعوات من المدارس.</value></data>
+  <data name="Invite.Note" xml:space="preserve"><value>راجع دعوة كل مدرسة لربط حسابك كمعلم.</value></data>
+  <data name="Invite.Account" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Invite.Pending" xml:space="preserve"><value>معلقة</value></data>
+  <data name="Invite.Approved" xml:space="preserve"><value>مقبولة</value></data>
+  <data name="Invite.Declined" xml:space="preserve"><value>مرفوضة</value></data>
+  <data name="Invite.Cancelled" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="Profile.Visibility" xml:space="preserve"><value>الظهور والإشعارات</value></data>
+  <data name="Career.SaveError" xml:space="preserve"><value>تعذّر إكمال العملية</value></data>
+  <data name="Career.Applied" xml:space="preserve"><value>تاريخ التقديم</value></data>
 </root>

@@ -4,64 +4,109 @@
 @inject IHtmlLocalizer<PublicPagesResource> L
 @model RecruitmentController.JobsPage
 @{
-    Layout = "_OrbitLayout";
-    ViewData["Shell"] = "rail";
-    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
-    ViewData["BodyAttributes"] = "";
-    ViewData["AssetBase"] = "/jobs/jobs.html";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Recruitment"] = true;
     ViewData["Title"] = L["Jobs.Heading"].Value;
     var root = Model.SchoolId is Guid school ? $"/schools/{school}/opportunities" : "/jobs/jobs.html";
     string PageUrl(int page) => $"{root}?page={page}&search={Uri.EscapeDataString(Model.Search ?? "")}&subject={Uri.EscapeDataString(Model.Subject ?? "")}&location={Uri.EscapeDataString(Model.Location ?? "")}&grade={Uri.EscapeDataString(Model.Grade ?? "")}&maxExperience={Model.MaxExperience}";
 }
-@section Head {
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>@L["Jobs.Title"]</title>
-    <script src="/shared/public-appearance.js"></script>
-    <link rel="stylesheet" href="/shared/tokens.css" />
-    <link rel="stylesheet" href="/shared/experience.css" />
-    <link rel="stylesheet" href="/shared/portal-shell.css" />
-    <link rel="stylesheet" href="/shared/forms.css" />
-    <link rel="stylesheet" href="/shared/ui-improvements.css" />
-    <link rel="stylesheet" href="/shared/final-polish.css" />
-    <link rel="stylesheet" href="/shared/role-themes.css" />
-    <link rel="stylesheet" href="/jobs/jobs.css" />
-    <link rel="stylesheet" href="/jobs/phase4.css" />
-    <script src="/shared/language-control.js" defer></script>
+
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> S
+@if (!WorkspaceShell.Active(User, Context))
+{
+    <header class="hire-public">
+        <a class="hire-title" href="/hompage/hompage.html" dir="ltr">◉ ORBIT</a>
+        <nav aria-label="@L["Common.Navigation"]"><a href="/hompage/hompage.html">@L["Common.Home"]</a><a href="/pricing/pricing.html">@L["Common.Pricing"]</a>@if (User.Identity?.IsAuthenticated == true) { <a href="/account">@L["Pricing.Account"]</a> } else { <a href="/login">@L["Common.Login"]</a> }
+            <a class="o-btn secondary sm" href="/culture?culture=@OrbitCulture.Other&amp;returnUrl=@Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString.Value)" lang="@OrbitCulture.Other">@S["Shell.LanguageButton"]</a>
+        </nav>
+    </header>
 }
-<div id="orbit-page" class="orbit-content" data-orbit-page="jobs">
-    <header class="bar phase4-public-nav"><a class="logo" href="/hompage/hompage.html">◉ ORBIT</a><nav aria-label="@L["Common.Navigation"]"><a href="/hompage/hompage.html">@L["Common.Home"]</a><a href="/pricing/pricing.html">@L["Common.Pricing"]</a>@if (User.Identity?.IsAuthenticated == true) { <a href="/account">@L["Pricing.Account"]</a> } else { <a href="/login">@L["Common.Login"]</a> }</nav></header>
-    <main class="wrap">
-        <a class="orbit-top-back" href="/hompage/hompage.html">@L["Common.BackHome"]</a>
+<header class="o-pagehead">
+    <div>
+        <nav class="o-crumbs" aria-label="@L["Common.Navigation"]"><a href="/hompage/hompage.html">@L["Common.BackHome"]</a></nav>
         <h1>@L["Jobs.Heading"]</h1>
-        <section class="hero jobs-hero" aria-labelledby="jobs-hero-title"><div class="jobs-hero-copy"><span class="jobs-hero-kicker">@L["Jobs.Kicker"]</span><h2 id="jobs-hero-title">@L["Jobs.Hero"]</h2><p>@L["Jobs.HeroBody"]</p></div><span class="jobs-hero-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17h34v23H7zM15 17v-5a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v5M7 26h34M20 26v3h8v-3"/><path d="M14 40V29m20 11V29"/></svg></span></section>
-        <p class="role-banner">@(Model.SchoolId.HasValue ? L["Jobs.ManageNotice"] : L["Jobs.PublicNotice"])</p>
-        @if (Model.SchoolId is Guid schoolId)
-        {
-            <p class="phase4-manager-actions"><a class="btn soft" href="/school-management/school-management.html?schoolId=@schoolId">@L["Jobs.ManageSchool"]</a><a class="btn" href="@root/create">@L["Jobs.Create"]</a><a class="btn soft" href="/meetings?schoolId=@schoolId">@L["Jobs.Meetings"]</a></p>
-        }
-        else
-        {
-            <section class="jobs-filters-panel" aria-labelledby="jobs-filter-title">
-                <div class="jobs-filters-heading"><div><span class="jobs-section-kicker">@L["Jobs.Browse"]</span><h2 id="jobs-filter-title">@L["Jobs.Find"]</h2></div><a class="btn soft" href="/jobs/jobs.html">@L["Jobs.Clear"]</a></div>
-                <form class="filters" method="get" action="@root">
-                    <label><span>@L["Jobs.SearchLabel"]</span><input name="search" type="search" maxlength="150" value="@Model.Search" placeholder="@L["Jobs.SearchPlaceholder"]" /></label>
-                    <label><span>@L["Jobs.Subject"]</span><input name="subject" maxlength="100" value="@Model.Subject" placeholder="@L["Jobs.Subject"]" /></label>
-                    <label><span>@L["Jobs.Location"]</span><input name="location" maxlength="100" value="@Model.Location" placeholder="@L["Jobs.LocationPlaceholder"]" /></label>
-                    <label><span>@L["Jobs.Grade"]</span><input name="grade" maxlength="50" value="@Model.Grade" placeholder="@L["Jobs.Grade"]" /></label>
-                    <label><span>@L["Jobs.MaxExperience"]</span><input name="maxExperience" type="number" min="0" max="60" value="@Model.MaxExperience" placeholder="@L["Jobs.All"]" /></label>
-                    <button class="btn" type="submit">@L["Jobs.Search"]</button>
-                </form>
-            </section>
-        }
-        <div class="jobs-results-tools"><span id="jobs-count" role="status">@L["Jobs.Count", Model.Items.Count]</span>@if (User.IsInRole("Teacher")) { <a class="btn soft" href="/applications/applications.html">@L["Jobs.MyApplications"]</a> }</div>
-        <div class="grid" id="job-results">
-            @if (Model.Items.Count == 0) { <p class="empty">@L["Jobs.Empty"]</p> }
-            @foreach (var job in Model.Items)
-            {
-                <article class="card job-card"><div class="job-card-heading"><span class="job-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h16v11H4zM8 8.5V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2.5M4 12h16M10 12v1.5h4V12"/></svg></span><span class="pill">@L[job.Status switch { "Published" => "Jobs.Published", "Draft" => "Jobs.Draft", _ => "Jobs.Closed" }]</span></div><h2>@job.Title</h2><p class="job-card-school"><span>@job.School</span><span>@job.Location</span></p><div class="job-meta"><span><b>@L["Jobs.Subject"]</b> @job.Subject</span><span><b>@L["Jobs.Employment"]</b> @L[job.Employment switch { "FullTime" => "Jobs.FullTime", "PartTime" => "Jobs.PartTime", _ => "Jobs.Contract" }]</span></div><div class="job-card-actions"><a class="btn soft" href="@(Model.SchoolId.HasValue ? $"{root}/{job.Id}" : $"{root}?id={job.Id}")">@L["Jobs.Details"]</a></div></article>
-            }
+        <p class="o-lead">@(Model.SchoolId.HasValue ? L["Jobs.ManageNotice"] : L["Jobs.PublicNotice"])</p>
+    </div>
+    @if (User.IsInRole("Teacher"))
+    {
+        <a class="o-btn secondary" href="/applications/applications.html">@OrbitIcons.Svg("file","sm")@L["Jobs.MyApplications"]</a>
+    }
+</header>
+@if (Model.SchoolId is Guid schoolId)
+{
+    <div class="o-row wrap">
+        <a class="o-btn secondary" href="/school-management/school-management.html?schoolId=@schoolId">@L["Jobs.ManageSchool"]</a>
+        <a class="o-btn" href="@root/create">@L["Jobs.Create"]</a>
+        <a class="o-btn secondary" href="/meetings?schoolId=@schoolId">@L["Jobs.Meetings"]</a>
+    </div>
+}
+else
+{
+
+    <form class="o-card hire-filters" method="get" action="@root" role="search"
+          data-other="@L["Jobs.Custom"].Value" data-any="@L["Jobs.All"].Value" data-choices="@L["Jobs.ShowChoices"].Value">
+        <div class="hire-query">
+            <div class="o-search">
+                <label class="o-sr-only" for="job-search">@L["Jobs.SearchLabel"]</label>
+                @OrbitIcons.Svg("search","sm")
+                <input class="o-input" id="job-search" name="search" type="search" maxlength="150" value="@Model.Search" placeholder="@L["Jobs.SearchPlaceholder"]" />
+            </div>
+            <button type="submit" class="o-btn">@L["Jobs.Search"]</button>
         </div>
-        @await Html.PartialAsync("~/Views/Recruitment/_Pages.cshtml", (Model.Page > 1 ? PageUrl(Model.Page - 1) : null, Model.HasNext ? PageUrl(Model.Page + 1) : null))
-    </main>
+        <div class="hire-options">
+            <div class="o-field"><label for="job-subject">@L["Jobs.Subject"]</label>
+                <input class="o-input" id="job-subject" name="subject" maxlength="100" value="@Model.Subject" placeholder="@L["Jobs.All"]" /></div>
+            <div class="o-field"><label for="job-location">@L["Jobs.Location"]</label>
+                <input class="o-input" id="job-location" name="location" maxlength="100" value="@Model.Location" placeholder="@L["Jobs.All"]" /></div>
+            <div class="o-field"><label for="job-grade">@L["Jobs.Grade"]</label>
+                <input class="o-input" id="job-grade" name="grade" maxlength="50" value="@Model.Grade" placeholder="@L["Jobs.All"]" /></div>
+            <div class="o-field"><label for="job-years">@L["Jobs.FilterYears"]</label>
+                <input class="o-input" id="job-years" name="maxExperience" type="number" min="0" max="60" value="@Model.MaxExperience" placeholder="@L["Jobs.All"]" /></div>
+        </div>
+        <div class="o-row wrap">
+            <span class="o-sub o-grow" data-help hidden>@L["Jobs.FilterHelp"]</span>
+            <a class="o-link o-small" href="/jobs/jobs.html">@L["Jobs.Clear"]</a>
+        </div>
+    </form>
+}
+<div class="o-row wrap">
+    <h2 class="o-grow">@L["Jobs.Browse"]</h2>
+    <span id="jobs-count" class="o-small o-muted" role="status">@L["Jobs.Count", Model.Items.Count]</span>
 </div>
+<div class="hire-jobs" id="job-results">
+    @if (Model.Items.Count == 0)
+    {
+        var filtered = Model.Page > 1 || Model.MaxExperience.HasValue || new[] { Model.Search, Model.Subject, Model.Location, Model.Grade }.Any(v => !string.IsNullOrWhiteSpace(v));
+        <section class="o-state" role="status">
+            <h3>@L[filtered ? "Jobs.Empty" : "Jobs.NoneOpen"]</h3>
+            @if (filtered)
+            {
+                <p>@L["Jobs.EmptyHint"]</p>
+                <a class="o-btn secondary" href="@root">@L["Jobs.Clear"]</a>
+            }
+        </section>
+    }
+    @foreach (var job in Model.Items)
+    {
+        var link = Model.SchoolId.HasValue ? $"{root}/{job.Id}" : $"{root}?id={job.Id}";
+        var created = EducationalAssignmentsController.LocalDeadline(job.CreatedAt)[..10];
+        <article class="hire-post" data-subject="@job.Subject" data-location="@job.Location">
+            <span class="hire-mark" aria-hidden="true">@(string.IsNullOrWhiteSpace(job.School) ? "" : System.Globalization.StringInfo.GetNextTextElement(job.School.Trim()))</span>
+            <div class="hire-summary">
+                <h3><a class="hire-title" href="@link"><bdi>@job.Title</bdi></a></h3>
+                <p><bdi>@job.School</bdi> <span aria-hidden="true">·</span> <bdi>@job.Location</bdi></p>
+                <ul class="hire-meta">
+                    <li><bdi>@job.Subject</bdi></li>
+                    <li>@L[job.Employment switch { "FullTime" => "Jobs.FullTime", "PartTime" => "Jobs.PartTime", _ => "Jobs.Contract" }]</li>
+                    @if (Model.SchoolId.HasValue) { <li><partial name="~/Views/Shared/_HiringStatus.cshtml" model="job.Status" /></li> }
+                </ul>
+            </div>
+            <div class="hire-post-end">
+                <span class="o-sub">@L["Jobs.V.Posted"] <time datetime="@created" dir="ltr">@created</time></span>
+                <a class="o-btn soft" href="@link">@L["Jobs.Details"]<span class="o-sr-only"> — @job.Title</span></a>
+            </div>
+        </article>
+    }
+</div>
+@await Html.PartialAsync("~/Views/Recruitment/_Pages.cshtml", (Model.Page > 1 ? PageUrl(Model.Page - 1) : null, Model.HasNext ? PageUrl(Model.Page + 1) : null))
+@section Scripts { <script src="/jobs/vacancies.js" asp-append-version="true" defer></script> }
