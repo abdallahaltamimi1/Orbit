@@ -136,11 +136,12 @@ public static class WorkspaceNavigation
         ]),
         new("NavGroup.Career",
         [
-            new("/account-profile/account-profile.html", "Nav.Profile", "profile", "^/account"),
-            new("/teacher-profile/teacher-profile.html", "Nav.Portfolio", "profile", "^/teacher-profile/"),
+            new("/account-profile/account-profile.html", "Nav.Profile", "profile", "^/account(?!/teacher-invitations|/teaching-profile)"),
+            new("/teacher-profile/teacher-profile.html", "Nav.Portfolio", "profile", "^/teacher-profile/", "^/account/teaching-profile"),
             new("/jobs/jobs.html", "Nav.TeachingOpportunities", "jobs", "^/jobs"),
             new("/applications/applications.html", "Nav.MyApplications", "jobs", "^/applications/"),
             new("/meetings/learning", "Nav.Meetings", "video", "^/meetings/learning"),
+            new("/meetings", "Nav.Interviews", "video", "^/meetings$", "^/meetings/interviews"),
             new("/account/teacher-invitations", "Nav.Invitations", "users", "^/account/teacher-invitations")
         ]),
         new("NavGroup.General",
@@ -212,8 +213,8 @@ public static class WorkspaceNavigation
             ]),
             new("NavGroup.Recruitment",
             [
-                new($"{s}/opportunities", "Nav.JobOpportunities", "jobs", "^/schools/[^/]+/opportunities", "^/jobs"),
-                new($"/teacher-directory/teacher-directory.html?schoolId={id}", "Nav.TeacherDiscovery", "profile", "^/teacher-directory/"),
+                new($"{s}/opportunities", "Nav.JobOpportunities", "jobs", "^/schools/[^/]+/opportunities", "^/jobs", "^/applications/"),
+                new($"/teacher-directory/teacher-directory.html?schoolId={id}", "Nav.TeacherDiscovery", "profile", "^/teacher-directory/", "^/teacher-profile/"),
                 new($"/meetings?schoolId={id}", "Nav.Interviews", "video", "^/meetings(?:$|\\?)", "^/meetings/interviews")
             ]),
             new("NavGroup.General",

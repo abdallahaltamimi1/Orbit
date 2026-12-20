@@ -113,7 +113,8 @@ internal static class AdminSecurityChecks
         var (_, schoolOn) = WorkspaceNavigation.For("school", Guid.NewGuid(), enrolled: false, schoolAiEnabled: true);
         Verify.That(schoolOn.SelectMany(g => g.Items).Count(i => i.Href.EndsWith("/ai/knowledge")) == 1, "the school sidebar links to the knowledge base once the workspace is on");
         var (_, teacherOn) = WorkspaceNavigation.For("teacher", null, enrolled: false, teacherAiEnabled: true);
-        var teacherLinks = teacherOn.SelectMany(g => g.Items).Select(i => i.Href).ToHashSet();
+        var teacherItems = teacherOn.SelectMany(g => g.Items).ToList();
+        var teacherLinks = teacherItems.Select(i => i.Href).ToHashSet();
         Verify.That(teacherLinks.Contains("/teacher/lesson-workspace") &&
             !teacherLinks.Contains("/teacher/lessons") && !teacherLinks.Contains("/lesson-planner/lesson-planner.html"),
             "the teacher sidebar has one Lessons entry for both workflows");
@@ -121,9 +122,13 @@ internal static class AdminSecurityChecks
             !teacherLinks.Contains("/channels/channels.html") && !teacherLinks.Contains("/school-channels"),
             "the teacher sidebar has one Educational Channels entry (school and independent) and school announcements; resources are reached from Lessons");
         Verify.That(!teacherLinks.Contains("/teacher/ai-studio") &&
-            !teacherLinks.Contains("/teacher-studio/teacher-studio.html") &&
-            !teacherLinks.Contains("/meetings"),
-            "the teacher sidebar omits redundant studio and interview links");
+            !teacherLinks.Contains("/teacher-studio/teacher-studio.html"),
+            "the teacher sidebar omits redundant studio links");
+        Verify.That(teacherItems.Count(i => i.Href == "/meetings") == 1 &&
+            teacherItems.Any(i => i.Href == "/meetings" && i.Key == "Nav.Interviews") &&
+            teacherItems.Count(i => i.Href == "/meetings/learning") == 1 &&
+            teacherItems.Any(i => i.Href == "/meetings/learning" && i.Key == "Nav.Meetings"),
+            "the teacher sidebar links once each to recruitment interviews and educational meetings");
         foreach (var role in new[] { "student", "teacher", "admin" })
         {
             var (_, groups) = WorkspaceNavigation.For(role, Guid.NewGuid(), enrolled: true, schoolAiEnabled: true);

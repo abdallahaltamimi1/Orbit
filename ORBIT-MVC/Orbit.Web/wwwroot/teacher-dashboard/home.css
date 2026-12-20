@@ -120,7 +120,7 @@ main .th-work h2 { margin-block-end: var(--ds-s-2); }
 .th-row + .th-row, .th-file + .th-file { border-block-start: 1px solid var(--th-line); }
 .th-row > svg:last-child { color: var(--ds-muted); transform: rotate(var(--th-turn)); }
 .th-target, .th-file, .th-profile h2 a, .th-progress { text-decoration: none; color: inherit; }
-.th-target { font-weight: 700; }
+.th-target { display: inline-block; min-block-size: 1.625rem; font-weight: 700; }
 .th-target::after { content: ""; position: absolute; inset: 0; }
 .th-detail { position: relative; color: var(--ds-link); text-underline-offset: 3px; }
 .th-row p { color: var(--ds-muted); font-size: var(--ds-fs-sm); }

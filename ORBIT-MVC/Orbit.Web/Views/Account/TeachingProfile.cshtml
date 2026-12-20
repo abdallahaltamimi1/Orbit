@@ -3,27 +3,42 @@
 @using Orbit.Web.Resources
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<TeacherPagesResource> T
-@{ Layout = "_AccountLayout"; ViewData["Title"] = T["Profile.Edit"].Value; }
-<h1>@T["Profile.Edit"]</h1>
-<form action="/account/teaching-profile" method="post" enctype="multipart/form-data">
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Recruitment"] = true;
+    ViewData["Title"] = T["Profile.Edit"].Value;
+}
+<header class="o-pagehead">
+    <h1>@T["Profile.Edit"]</h1>
+    <a class="o-btn secondary" href="/teacher-profile/teacher-profile.html">@T["Profile.Back"]</a>
+</header>
+<form class="hire-split hire-edit" action="/account/teaching-profile" method="post" enctype="multipart/form-data">
     @Html.AntiForgeryToken()
-    <div asp-validation-summary="All" role="alert"></div>
-    <input asp-for="Version" type="hidden" />
-    <p><label asp-for="Bio">@T["Profile.About"]</label><textarea asp-for="Bio" rows="4" maxlength="3000"></textarea></p>
-    <p><label asp-for="PrimarySubjectId">@T["Profile.Specialization"]</label><select asp-for="PrimarySubjectId"><option value="">@T["Profile.SelectSubject"]</option>@foreach (var subject in (IEnumerable<SubjectCatalogEntry>)ViewBag.Subjects) { <option value="@subject.Id">@(OrbitCulture.Code == "ar" ? subject.NameAr : subject.NameEn)</option> }</select></p>
-    <p><label asp-for="Qualification">@T["Profile.Qualifications"]</label><textarea asp-for="Qualification" rows="3" maxlength="800"></textarea></p>
-    <p><label asp-for="Education">@T["Profile.Education"]</label><textarea asp-for="Education" rows="3" maxlength="1000"></textarea></p>
-    <p><label asp-for="ExperienceYears">@T["Profile.ExperienceYears"]</label><input asp-for="ExperienceYears" type="number" min="0" max="60" /></p>
-    <p><label asp-for="Positions">@T["Profile.Positions"]</label><textarea asp-for="Positions" rows="3" maxlength="1000"></textarea></p>
-    <p><label asp-for="Certifications">@T["Profile.Certifications"]</label><textarea asp-for="Certifications" rows="3" maxlength="2000"></textarea></p>
-    <p><label asp-for="Skills">@T["Profile.Skills"]</label><textarea asp-for="Skills" rows="3" maxlength="1000"></textarea></p>
-    <p><label for="cv">@T["Profile.CvUpload"]</label><input id="cv" name="cv" type="file" accept="application/pdf,.pdf" /></p>
-    @if (Model.HasCv) { <p><a href="/teacher-profile/cv">@T["Profile.CvDownload"]</a> <label><input type="checkbox" name="removeCv" value="true" /> @T["Profile.CvRemove"]</label></p> }
-    <p><label><input asp-for="Available" /> @T["Profile.Available"]</label></p>
-    <p><label><input asp-for="ShareWithSchools" /> @T["Profile.ShareSchools"]</label></p>
-    <p><label><input asp-for="ShareCV" /> @T["Profile.ShareCv"]</label></p>
-    <p><label><input asp-for="NotifyInterest" /> @T["Profile.NotifyInterest"]</label></p>
-    <button type="submit">@T["Profile.Save"]</button>
+    <div class="o-card o-stack">
+        <div asp-validation-summary="All" role="alert"></div>
+        <input asp-for="Version" type="hidden" />
+        <p><label class="o-label" asp-for="Bio">@T["Profile.About"]</label><textarea class="o-textarea" dir="auto" asp-for="Bio" rows="4" maxlength="3000"></textarea></p>
+        <p><label class="o-label" asp-for="PrimarySubjectId">@T["Profile.Specialization"]</label><select class="o-select" asp-for="PrimarySubjectId"><option value="">@T["Profile.SelectSubject"]</option>@foreach (var subject in (IEnumerable<SubjectCatalogEntry>)ViewBag.Subjects) { <option value="@subject.Id">@(OrbitCulture.Code == "ar" ? subject.NameAr : subject.NameEn)</option> }</select></p>
+        <p><label class="o-label" asp-for="Qualification">@T["Profile.Qualifications"]</label><textarea class="o-textarea" dir="auto" asp-for="Qualification" rows="3" maxlength="800"></textarea></p>
+        <p><label class="o-label" asp-for="Education">@T["Profile.Education"]</label><textarea class="o-textarea" dir="auto" asp-for="Education" rows="3" maxlength="1000"></textarea></p>
+        <p><label class="o-label" asp-for="ExperienceYears">@T["Profile.ExperienceYears"]</label><input class="o-input" asp-for="ExperienceYears" type="number" min="0" max="60" /></p>
+        <p><label class="o-label" asp-for="Positions">@T["Profile.Positions"]</label><textarea class="o-textarea" dir="auto" asp-for="Positions" rows="3" maxlength="1000"></textarea></p>
+        <p><label class="o-label" asp-for="Certifications">@T["Profile.Certifications"]</label><textarea class="o-textarea" dir="auto" asp-for="Certifications" rows="3" maxlength="2000"></textarea></p>
+        <p><label class="o-label" asp-for="Skills">@T["Profile.Skills"]</label><textarea class="o-textarea" dir="auto" asp-for="Skills" rows="3" maxlength="1000"></textarea></p>
+    </div>
+    <aside class="o-stack">
+        <div class="o-card o-stack hire-cv">
+            <p><label class="o-label" for="cv">@T["Profile.CvUpload"]</label><input id="cv" name="cv" type="file" accept="application/pdf,.pdf" /></p>
+            @if (Model.HasCv) { <p><a class="o-link" href="/teacher-profile/cv">@T["Profile.CvDownload"]</a> <label><input type="checkbox" name="removeCv" value="true" /> @T["Profile.CvRemove"]</label></p> }
+        </div>
+        <fieldset class="o-card hire-permissions">
+            <legend>@T["Profile.Visibility"]</legend>
+            <p><label><input asp-for="Available" /> @T["Profile.Available"]</label></p>
+            <p><label><input asp-for="ShareWithSchools" /> @T["Profile.ShareSchools"]</label></p>
+            <p><label><input asp-for="ShareCV" /> @T["Profile.ShareCv"]</label></p>
+            <p><label><input asp-for="NotifyInterest" /> @T["Profile.NotifyInterest"]</label></p>
+        </fieldset>
+        <button class="o-btn" type="submit">@OrbitIcons.Svg("check","sm")@T["Profile.Save"]</button>
+    </aside>
 </form>
-<p><a href="/teacher-profile/teacher-profile.html">@T["Profile.Back"]</a></p>
 

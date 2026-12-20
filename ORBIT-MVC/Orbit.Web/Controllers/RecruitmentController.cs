@@ -320,14 +320,14 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
         join school in db.Set<School>() on job.SchoolId equals school.Id
         join subject in db.Set<SubjectCatalogEntry>() on job.SubjectId equals subject.Id
         orderby job.CreatedAt descending, job.Id descending
-        select new JobCard(job.Id, job.Title, school.Name, subject.NameAr ?? subject.NameEn, job.Location, job.Employment, job.Status, job.CreatedAt);
+        select new JobCard(job.Id, job.Title, school.Name, Models.OrbitCulture.IsRtl ? subject.NameAr ?? subject.NameEn : subject.NameEn, job.Location, job.Employment, job.Status, job.CreatedAt);
 
     private Task<JobDetail?> JobDetails(IQueryable<RecruitmentOpportunity> jobs, Guid id, CancellationToken ct) =>
         (from job in jobs
          join school in db.Set<School>() on job.SchoolId equals school.Id
          join subject in db.Set<SubjectCatalogEntry>() on job.SubjectId equals subject.Id
          where job.Id == id
-         select new JobDetail(job, school.Name, subject.NameAr ?? subject.NameEn)).AsNoTracking().SingleOrDefaultAsync(ct);
+         select new JobDetail(job, school.Name, Models.OrbitCulture.IsRtl ? subject.NameAr ?? subject.NameEn : subject.NameEn)).AsNoTracking().SingleOrDefaultAsync(ct);
 
     private IQueryable<ApplicationCard> ApplicationCards(IQueryable<RecruitmentApplication> rows, bool oldestFirst = false)
     {
@@ -352,8 +352,8 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
     }
 
     private Task<List<SubjectOption>> Subjects(Guid? selected, CancellationToken ct) =>
-        db.Set<SubjectCatalogEntry>().Where(row => row.IsActive || row.Id == selected).OrderBy(row => row.NameAr ?? row.NameEn)
-            .Select(row => new SubjectOption(row.Id, row.NameAr ?? row.NameEn)).ToListAsync(ct);
+        db.Set<SubjectCatalogEntry>().Where(row => row.IsActive || row.Id == selected).OrderBy(row => Models.OrbitCulture.IsRtl ? row.NameAr ?? row.NameEn : row.NameEn)
+            .Select(row => new SubjectOption(row.Id, Models.OrbitCulture.IsRtl ? row.NameAr ?? row.NameEn : row.NameEn)).ToListAsync(ct);
 
     private Task<List<AuditLine>> History(Guid school, Guid job, Guid? application, Guid? interview, CancellationToken ct) =>
         (from audit in db.Set<RecruitmentAudit>()

@@ -207,4 +207,15 @@
   <data name="Jobs.V.Applicant" xml:space="preserve"><value>المتقدم</value></data>
   <data name="Jobs.V.ViewApplication" xml:space="preserve"><value>عرض الطلب</value></data>
   <data name="Jobs.V.MoreActions" xml:space="preserve"><value>المزيد من الإجراءات</value></data>
+  <data name="Jobs.Custom" xml:space="preserve"><value>إدخال قيمة أخرى…</value></data>
+  <data name="Jobs.ShowChoices" xml:space="preserve"><value>عرض الخيارات</value></data>
+  <data name="Jobs.FilterHelp" xml:space="preserve"><value>الاقتراحات من الفرص المعروضة في هذه الصفحة. يمكنك أيضًا إدخال قيمة أخرى.</value></data>
+  <data name="Jobs.EmptyHint" xml:space="preserve"><value>جرّب بحثًا أوسع أو امسح عوامل التصفية لعرض جميع الفرص.</value></data>
+  <data name="Jobs.NoneOpen" xml:space="preserve"><value>لا توجد فرص تدريس مفتوحة حاليًا.</value></data>
+  <data name="Jobs.FilterYears" xml:space="preserve"><value>الحد الأقصى للخبرة (بالسنوات)</value></data>
+  <data name="Jobs.FilterStats" xml:space="preserve"><value>اختر حالة لتصفية المتقدمين.</value></data>
+  <data name="Jobs.ProfileCV" xml:space="preserve"><value>السيرة الذاتية</value></data>
+  <data name="Jobs.Latest" xml:space="preserve"><value>أحدث الأنشطة التعليمية</value></data>
+  <data name="Jobs.NoRecord" xml:space="preserve"><value>لم تُضف معلومات مهنية بعد.</value></data>
+  <data name="Jobs.ReviewCandidate" xml:space="preserve"><value>مراجعة الطلب</value></data>
 </root>

@@ -3,42 +3,122 @@
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<WorkspaceResource> L
 @inject IHtmlLocalizer<TeacherPagesResource> T
+@inject IHtmlLocalizer<PublicPagesResource> P
 @{
-    Layout = "_WorkspaceLayout";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Recruitment"] = true;
     ViewData["Title"] = L["TeacherProfile.Title"].Value;
     ViewData["Page"] = "teacher-profile";
+    var subject = OrbitCulture.IsRtl ? Model.SubjectAr ?? Model.SubjectEn : Model.SubjectEn ?? Model.SubjectAr;
+    var names = Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    string Initial(string name) => System.Globalization.StringInfo.GetNextTextElement(name).ToUpperInvariant();
+    var initials = names.Length == 0 ? "?" : Initial(names[0]) + (names.Length > 1 ? Initial(names[^1]) : "");
+    // The source is free text. Preserve its order and never infer dates or employers.
+    string[] Lines(string? value) => (value ?? "").Split(['\r','\n'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    var history = new[] { (Key: "Profile.Positions", Entries: Lines(Model.Positions)),
+                          (Key: "Profile.Education", Entries: Lines(Model.Education)) };
+    var certificates = Lines(Model.Certifications);
+    var skills = (Model.Skills ?? "").Split([',','،',';','؛','\n','\r'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 }
-@section WorkspaceHead { <link rel="stylesheet" href="/teacher-dashboard/teacher-workspace.css" /> }
-<div class="tw-page tw-profile-page">
-    <header class="tw-profile-header">
-        <span class="tw-profile-avatar" aria-hidden="true">@System.Globalization.StringInfo.GetNextTextElement(Model.FullName.Trim())</span>
-        <div><h1><bdi>@Model.FullName</bdi></h1>@if (!string.IsNullOrWhiteSpace(Model.SubjectAr) || !string.IsNullOrWhiteSpace(Model.SubjectEn)) { <p>@(OrbitCulture.Code == "ar" ? Model.SubjectAr ?? Model.SubjectEn : Model.SubjectEn ?? Model.SubjectAr)</p> }</div>
+<article class="o-card portfolio">
+    <header class="portfolio-head">
+        <span class="portfolio-avatar" aria-hidden="true">@initials</span>
+        <div class="portfolio-name">
+            <span class="o-sub">@L["TeacherProfile.Title"]</span>
+            <h1><bdi>@Model.FullName</bdi></h1>
+            <div class="portfolio-headline">
+                @if (!string.IsNullOrWhiteSpace(subject)) { <strong><bdi>@subject</bdi></strong> }
+                @if (Model.ExperienceYears.HasValue) { <span>@T["Profile.Experience", Model.ExperienceYears]</span> }
+            </div>
+        </div>
+        <div class="portfolio-actions">
+            @if (User.IsInRole("Teacher"))
+            {
+                <a class="o-btn" href="/account/teaching-profile">@OrbitIcons.Svg("edit","sm")@T["Profile.Edit"]</a>
+                <a class="o-link" href="/teacher-dashboard/teacher-dashboard.html">@T["Profile.Dashboard"]</a>
+            }
+            else if (User.IsInRole("School"))
+            {
+                <a class="o-btn secondary" href="/teacher-directory/teacher-directory.html?schoolId=@Model.SchoolId">@T["Directory.Title"]</a>
+            }
+        </div>
     </header>
-    @if (User.IsInRole("Teacher"))
-    {
-        <div class="tw-row tw-profile-actions"><a class="tw-button" href="/account/teaching-profile">@T["Profile.Edit"]</a><a href="/teacher-dashboard/teacher-dashboard.html">@T["Profile.Dashboard"]</a></div>
-    }
-    <div class="tw-profile-grid">
+    <div class="portfolio-grid">
         <div>
-            @if (!string.IsNullOrWhiteSpace(Model.Bio)) { <section class="tw-panel"><h2>@T["Profile.About"]</h2><p class="tw-profile-prose">@Model.Bio</p></section> }
-            <section class="tw-panel" aria-labelledby="public-channels"><h2 id="public-channels">@T["Profile.PublicChannels"]</h2>
-                @if (Model.PublicChannels.Count == 0) { <p class="tw-muted">@T["Profile.NoneChannels"]</p> }
-                else { <ul class="tw-profile-list">@foreach (var channel in Model.PublicChannels) { var name = OrbitCulture.Code == "ar" ? channel.NameAr ?? channel.NameEn : channel.NameEn; var description = OrbitCulture.Code == "ar" ? channel.DescriptionAr ?? channel.DescriptionEn : channel.DescriptionEn ?? channel.DescriptionAr; <li><div><h3><a href="/channel-workspace/@channel.Id">@name</a></h3>@if (!string.IsNullOrWhiteSpace(description)) { <p>@description</p> }</div><a href="/channel-workspace/@channel.Id">@T["Profile.ViewChannel"]</a></li> }</ul> }
-            </section>
-            <section class="tw-panel" aria-labelledby="public-posts"><h2 id="public-posts">@T["Profile.PublicPosts"]</h2>
-                @if (Model.Contributions.Count == 0) { <p class="tw-muted">@T["Profile.NonePosts"]</p> }
-                else { <ul class="tw-profile-list">@foreach (var post in Model.Contributions) { <li><div><h3><a href="/channel-workspace/@post.ChannelId#post-@post.Id">@post.Title</a></h3><small>@T[$"Profile.PostType.{post.Kind}"] · <time datetime="@post.CreatedAt.ToString("O")">@post.CreatedAt.ToLocalTime().ToString("d")</time></small></div></li> }</ul> }
+            @if (!string.IsNullOrWhiteSpace(Model.Bio))
+            {
+                <section><h2>@T["Profile.About"]</h2><p class="o-prewrap"><bdi>@Model.Bio</bdi></p></section>
+            }
+            @foreach (var group in history.Where(g => g.Entries.Length > 0))
+            {
+                <section>
+                    <h2>@T[group.Key]</h2>
+                    <ol class="portfolio-track">
+                        @foreach (var line in group.Entries) { <li><bdi>@line</bdi></li> }
+                    </ol>
+                </section>
+            }
+            @if (history.All(g => g.Entries.Length == 0) && string.IsNullOrWhiteSpace(Model.Bio) && string.IsNullOrWhiteSpace(Model.Qualification))
+            {
+                <p class="o-muted">@P["Jobs.NoRecord"]</p>
+            }
+            <section class="portfolio-work">
+                <h2>@P["Jobs.Latest"]</h2>
+                <h3 id="public-channels">@T["Profile.PublicChannels"]</h3>
+                @if (Model.PublicChannels.Count == 0) { <p class="o-sub">@T["Profile.NoneChannels"]</p> }
+                else
+                {
+                    <ul class="o-list">
+                    @foreach (var channel in Model.PublicChannels)
+                    {
+                        var name = OrbitCulture.IsRtl ? channel.NameAr ?? channel.NameEn : channel.NameEn;
+                        var description = OrbitCulture.IsRtl ? channel.DescriptionAr ?? channel.DescriptionEn : channel.DescriptionEn ?? channel.DescriptionAr;
+                        <li><div class="o-grow">
+                            <a class="hire-title" href="/channel-workspace/@channel.Id"><bdi>@name</bdi></a>
+                            @if (!string.IsNullOrWhiteSpace(description)) { <p><bdi>@description</bdi></p> }
+                        </div><a class="o-btn soft sm" href="/channel-workspace/@channel.Id">@T["Profile.ViewChannel"]</a></li>
+                    }
+                    </ul>
+                }
+                <h3 id="public-posts">@T["Profile.PublicPosts"]</h3>
+                @if (Model.Contributions.Count == 0) { <p class="o-sub">@T["Profile.NonePosts"]</p> }
+                else
+                {
+                    <ul class="o-list">
+                    @foreach (var post in Model.Contributions)
+                    {
+                        <li><a class="hire-title o-grow" href="/channel-workspace/@post.ChannelId#post-@post.Id"><bdi>@post.Title</bdi></a>
+                            <span class="o-sub">@T[$"Profile.PostType.{post.Kind}"] · <time datetime="@post.CreatedAt.ToString("O")">@post.CreatedAt.ToLocalTime().ToString("d")</time></span></li>
+                    }
+                    </ul>
+                }
             </section>
         </div>
-        <aside><section class="tw-panel"><h2>@T["Profile.Qualifications"]</h2>
-            @if (!string.IsNullOrWhiteSpace(Model.Qualification)) { <p>@Model.Qualification</p> }
-            @if (Model.ExperienceYears is not null) { <p>@T["Profile.Experience", Model.ExperienceYears]</p> }
-            @if (!string.IsNullOrWhiteSpace(Model.Education)) { <h3>@T["Profile.Education"]</h3><p>@Model.Education</p> }
-            @if (!string.IsNullOrWhiteSpace(Model.Positions)) { <h3>@T["Profile.Positions"]</h3><p>@Model.Positions</p> }
-            @if (!string.IsNullOrWhiteSpace(Model.Certifications)) { <h3>@T["Profile.Certifications"]</h3><p>@Model.Certifications</p> }
-            @if (!string.IsNullOrWhiteSpace(Model.Skills)) { <h3>@T["Profile.Skills"]</h3><p>@Model.Skills</p> }
-            @if (Model.HasCv) { <p><a href="/teacher-profile/cv@(User.IsInRole("School") ? $"?id={Model.Id}&schoolId={Model.SchoolId}" : "")">@T["Profile.CvDownload"]</a></p> }
-            <p class="tw-muted">@T["Profile.PrivateNote"]</p>
-        </section></aside>
+        <aside>
+            @if (Model.HasCv)
+            {
+                <section>
+                    <h2>@P["Jobs.ProfileCV"]</h2>
+                    <a class="o-btn soft" href="/teacher-profile/cv@(User.IsInRole("School") ? $"?id={Model.Id}&schoolId={Model.SchoolId}" : "")">@OrbitIcons.Svg("file","sm")@T["Profile.CvDownload"] · PDF</a>
+                </section>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Qualification))
+            {
+                <section><h2>@T["Profile.Qualifications"]</h2><p class="o-prewrap"><bdi>@Model.Qualification</bdi></p></section>
+            }
+            @if (certificates.Length > 0)
+            {
+                <section><h2>@T["Profile.Certifications"]</h2>
+                    <ul class="portfolio-credentials">@foreach (var line in certificates) { <li><bdi>@line</bdi></li> }</ul>
+                </section>
+            }
+            @if (skills.Length > 0)
+            {
+                <section><h2>@T["Profile.Skills"]</h2>
+                    <ul class="portfolio-skills">@foreach (var skill in skills) { <li><bdi>@skill</bdi></li> }</ul>
+                </section>
+            }
+            <p class="o-sub">@T["Profile.PrivateNote"]</p>
+        </aside>
     </div>
-</div>
+</article>

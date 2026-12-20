@@ -8,7 +8,8 @@
 @model RecruitmentController.MeetingPage
 @{
     var school = User.IsInRole("School");
-    Layout = school ? "~/Views/Shared/_OrbitWorkspaceLayout.cshtml" : "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Recruitment"] = true;
     ViewData["Title"] = T["Career.Meetings"].Value;
     string PageUrl(int page) => $"/meetings?schoolId={Model.SchoolId}&status={Model.Status}&page={page}";
 }
@@ -35,15 +36,15 @@
     else
     {
         <div class="o-tablewrap">
-            <table class="o-table">
+            <table class="o-table hire-table">
                 <thead><tr><th>@SP["School.Recruit.ColInterview"]</th><th>@SP["School.Recruit.ColTeacher"]</th><th>@SP["School.Recruit.ColWhen"]</th><th>@SP["School.Recruit.ColStatus"]</th><th class="actions"><span class="o-sr-only">@SP["School.Common.Actions"]</span></th></tr></thead>
                 <tbody>
                     @foreach (var item in Model.Interviews)
                     {
                         <tr>
-                            <td><b><bdi>@item.Job</bdi></b></td><td><bdi>@item.Teacher</bdi></td>
-                            <td class="o-num"><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T', ' ')</time> · @T["Review.Amman"]</td>
-                            <td><span class="o-badge @(item.Status == "Scheduled" ? "info dot" : item.Status == "Completed" ? "success" : "")">@T[$"Career.Status.{item.Status}"]</span></td>
+                            <td data-label="@SP["School.Recruit.ColInterview"].Value"><b><bdi>@item.Job</bdi></b></td><td data-label="@SP["School.Recruit.ColTeacher"].Value"><bdi>@item.Teacher</bdi></td>
+                            <td data-label="@SP["School.Recruit.ColWhen"].Value" class="o-num"><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T', ' ')</time> · @T["Review.Amman"]</td>
+                            <td data-label="@SP["School.Recruit.ColStatus"].Value"><partial name="~/Views/Shared/_HiringStatus.cshtml" model="item.Status" /></td>
                             <td class="actions"><a class="o-btn soft sm" href="/meetings/interviews/@item.Id">@SP["School.Common.Open"]</a></td>
                         </tr>
                     }
@@ -59,26 +60,38 @@
 }
 else
 {
-    <h1>@T["Career.Meetings"]</h1>
-    <p><a href="/meetings/learning">@SR["Meetings.Title"]</a></p>
-    <h2>@T["Career.RecruitmentInterviews"]</h2>
-    <form method="get" action="/meetings">
+    <header class="o-pagehead">
+        <h1>@T["Career.Meetings"]</h1>
+        <div class="o-row wrap">
+            <a class="o-btn secondary" href="/applications/applications.html">@T["Career.MyApplications"]</a>
+            <a class="o-btn secondary" href="/meetings/learning">@SR["Meetings.Title"]</a>
+        </div>
+    </header>
+    <form class="o-card o-toolbar" method="get" action="/meetings">
         @if (Model.SchoolId.HasValue) { <input name="SchoolId" type="hidden" value="@Model.SchoolId" /> }
-        <label>@T["Career.Status"] <select name="Status">
+        <h2 class="o-grow">@T["Career.RecruitmentInterviews"]</h2>
+        <label class="o-field">@T["Career.Status"] <select class="o-select" name="Status">
             <option value="">@T["Career.All"]</option>
             @foreach (var status in new[] { "Scheduled", "Completed", "Cancelled" }) { <option value="@status" selected="@(Model.Status == status)">@T[$"Career.Status.{status}"]</option> }
         </select></label>
-        <button class="btn soft">@T["Career.Filter"]</button>
+        <button class="o-btn">@T["Career.Filter"]</button>
     </form>
-    @if (Model.Interviews.Count == 0) { <p>@T["Career.None"]</p> }
-    <div class="grid">
+    @if (Model.Interviews.Count == 0) { <p class="o-card o-state">@T["Career.None"]</p> }
+    <div class="o-stack">
         @foreach (var item in Model.Interviews)
         {
-            <article class="card" style="overflow-wrap:anywhere">
-                <h3><a href="/meetings/interviews/@item.Id">@T["Career.Interview"] · @item.Job</a></h3>
-                <p>@item.Teacher · @item.School · @T[$"Career.Status.{item.Status}"]</p>
-                <time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T',' ')</time> · @T["Review.Amman"]
-                <p><a href="/applications/@item.ApplicationId">@T["Career.Application"]</a> · <a href="/jobs/jobs.html?id=@item.OpportunityId">@T["Career.Opportunity"]</a></p>
+            <article class="o-card hire-row">
+                <span class="o-ico">@OrbitIcons.Svg("calendar")</span>
+                <div class="o-grow">
+                    <h3><a class="hire-title" href="/meetings/interviews/@item.Id">@T["Career.Interview"] · <bdi>@item.Job</bdi></a></h3>
+                    <p><bdi>@item.Teacher</bdi> · <bdi>@item.School</bdi></p>
+                    <p class="o-small o-muted"><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T',' ')</time> · @T["Review.Amman"]</p>
+                </div>
+                <partial name="~/Views/Shared/_HiringStatus.cshtml" model="item.Status" />
+                <div class="o-row wrap">
+                    <a class="o-link" href="/applications/@item.ApplicationId">@T["Career.Application"]</a>
+                    <a class="o-link" href="/jobs/jobs.html?id=@item.OpportunityId">@T["Career.Opportunity"]</a>
+                </div>
             </article>
         }
     </div>

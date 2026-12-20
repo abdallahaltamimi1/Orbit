@@ -3,6 +3,7 @@
 @inject IHtmlLocalizer<AdminPagesResource> L
 @inject IStringLocalizer<SharedResource> S
 @{
+    ViewData["Recruitment"] = true;
     ViewData["Title"] = S["Nav.AdminRecruitment"].Value;
     var filtered = !string.IsNullOrWhiteSpace(Model.Search) || Model.Status is not null;
     string PageUrl(int page) => Url.Action("Index", "AdminRecruitment", new { area = "Admin", search = Model.Search, status = Model.Status, page })!;
@@ -27,7 +28,7 @@
     </div>
 </section>
 
-<form class="o-toolbar" method="get" action="/admin/recruitment" role="search">
+<form class="o-toolbar o-card" method="get" action="/admin/recruitment" role="search">
     <div class="o-search">
         <label class="o-sr-only" for="rec-search">@L["Rec.SearchLabel"]</label>
         @OrbitIcons.Svg("search", "sm")
@@ -50,18 +51,18 @@
 else
 {
     <div class="o-tablewrap">
-        <table class="o-table">
+        <table class="o-table hire-table">
             <caption class="o-sr-only">@S["Nav.AdminRecruitment"]</caption>
             <thead><tr><th scope="col">@L["Rec.ColVacancy"]</th><th scope="col">@L["Rec.ColSchool"]</th><th scope="col">@L["Common.Status"]</th><th scope="col">@L["Rec.ColApplications"]</th><th scope="col">@L["Common.Created"]</th></tr></thead>
             <tbody>
                 @foreach (var row in Model.Rows)
                 {
                     <tr>
-                        <td><bdi>@row.Title</bdi></td>
-                        <td><a class="o-link" href="/admin/schools/@row.SchoolId"><bdi>@row.School</bdi></a></td>
-                        <td>@await Html.PartialAsync("_Badge", new AdminStatus("Job", row.Status))</td>
-                        <td class="o-num">@row.Applications</td>
-                        <td class="o-num o-nowrap">@row.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd")</td>
+                        <td data-label="@L["Rec.ColVacancy"].Value"><bdi>@row.Title</bdi></td>
+                        <td data-label="@L["Rec.ColSchool"].Value"><a class="o-link" href="/admin/schools/@row.SchoolId"><bdi>@row.School</bdi></a></td>
+                        <td data-label="@L["Common.Status"].Value"><partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" /></td>
+                        <td data-label="@L["Rec.ColApplications"].Value" class="o-num">@row.Applications</td>
+                        <td data-label="@L["Common.Created"].Value" class="o-num o-nowrap">@row.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd")</td>
                     </tr>
                 }
             </tbody>

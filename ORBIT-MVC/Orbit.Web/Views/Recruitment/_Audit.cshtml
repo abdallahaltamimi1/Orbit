@@ -3,14 +3,21 @@
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<PublicPagesResource> L
 @using System.Text.Json
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @model List<RecruitmentController.AuditLine>
 @functions {
     private string Summary(string snapshot)
     {
         using var document = JsonDocument.Parse(snapshot);
         var row = document.RootElement;
-        var statusKey = row.GetProperty("Status").GetString() switch { "Draft" => "Jobs.Draft", "Published" => "Jobs.Published", _ => "Jobs.Closed" };
-        var status = L[statusKey].Value;
+        var key = row.GetProperty("Status").GetString();
+        var status = key switch
+        {
+            "Draft" or "Published" or "Closed" => L[$"Jobs.{key}"].Value,
+            "Pending" or "Review" or "Shortlisted" or "Accepted" or "Rejected"
+                or "Scheduled" or "Completed" or "Cancelled" => T[$"Career.Status.{key}"].Value,
+            _ => key ?? ""
+        };
         if (!row.TryGetProperty("StartAt", out var start)) return status;
         var end = row.GetProperty("EndAt").GetDateTimeOffset();
         return $"{status} · {EducationalAssignmentsController.LocalDeadline(start.GetDateTimeOffset()).Replace('T',' ')} – {EducationalAssignmentsController.LocalDeadline(end).Replace('T',' ')}";

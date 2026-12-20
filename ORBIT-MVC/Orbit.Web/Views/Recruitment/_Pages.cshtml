@@ -4,9 +4,9 @@
 @inject IHtmlLocalizer<PublicPagesResource> L
 @if (Model.Previous is not null || Model.Next is not null)
 {
-    <nav aria-label="@L["Jobs.Pages"]">
-        @if (Model.Previous is not null) { <a href="@Model.Previous">@L["Jobs.Previous"]</a> }
-        @if (Model.Next is not null) { <a href="@Model.Next">@L["Jobs.Next"]</a> }
+    <nav class="o-row wrap" aria-label="@L["Jobs.Pages"]">
+        @if (Model.Previous is not null) { <a class="o-btn secondary" href="@Model.Previous">@L["Jobs.Previous"]</a> }
+        @if (Model.Next is not null) { <a class="o-btn secondary" href="@Model.Next">@L["Jobs.Next"]</a> }
     </nav>
 }
 
