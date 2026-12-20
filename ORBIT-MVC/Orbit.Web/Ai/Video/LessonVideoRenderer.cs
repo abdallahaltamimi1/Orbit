@@ -88,7 +88,7 @@ public sealed class FfmpegTool(IOptions<VideoOptions> options)
     }
 }
 
-/// <summary>The end of one rendering: success, or a short outcome code for the job ("NarrationUnavailable", "RenderFailed", ...).</summary>
+/// <summary>The end of one rendering: success ("Ok", or "Silent" when made without narration), or a short outcome code for the job ("NarrationUnavailable", "RenderFailed", ...).</summary>
 public sealed record VideoRenderResult(bool Succeeded, string Outcome, double Seconds = 0);
 
 /// <summary>
@@ -142,7 +142,7 @@ public sealed class LessonVideoRenderer(ISpeechSynthesizer speech, FfmpegTool ff
 
             // 3. Composition. UTF-8 without a byte-order mark: both libass and WebVTT readers expect plain UTF-8.
             var utf8 = new UTF8Encoding(false);
-            await File.WriteAllTextAsync(Path.Combine(work, "video.ass"), VideoComposer.Ass(script, timings, settings.Width, settings.Height, settings.FontName), utf8, ct);
+            await File.WriteAllTextAsync(Path.Combine(work, "video.ass"), VideoComposer.Ass(script, timings, settings.Width, settings.Height, settings.FontName, narrated: speak), utf8, ct);
             await File.WriteAllTextAsync(Path.Combine(output, "captions.vtt"), VideoComposer.Captions(script, timings), utf8, ct);
 
             // 4. One FFmpeg run.
@@ -172,7 +172,9 @@ public sealed class LessonVideoRenderer(ISpeechSynthesizer speech, FfmpegTool ff
             }
             Directory.CreateDirectory(storage.Root);
             Directory.Move(output, storage.Folder(videoId));
-            return new(true, "Ok", probed.Seconds);
+            // "Silent": a captioned video made without narration (no voice for the language, AllowSilentVideo on). The job keeps this
+            // outcome, so every list can say the video has no audio.
+            return new(true, speak ? "Ok" : "Silent", probed.Seconds);
         }
         finally
         {

@@ -53,6 +53,20 @@ public sealed class RecordScopes(OrbitIdentityContext db, SchoolAccess schools, 
     public sealed record StudentScope(Guid StudentId, Guid SchoolId, Guid YearId, Guid EnrollmentId, Guid SectionId, string Grade, string Section);
 
     /// <summary>The student's own current enrollment and single current placement in the active year of their school; null otherwise.</summary>
+    /// <summary>
+    /// A student's access to their OWN personal AI lessons. Unlike school records, these do not need a school: an independent student
+    /// learns with ORBIT too. Re-checked on every call: the Student role, an active account and a student profile. The sessions are then
+    /// read with the same rule as the learning page (StudentAiLearningService.HistoryAsync): this user, and the school the request runs in
+    /// (none for an independent student), so an enrolled student never sees lessons made under another school.
+    /// </summary>
+    public async Task<bool> PersonalLearnerAsync(RecordContext c, CancellationToken ct) =>
+        c.Who.Role == AiRole.Student && Guid.TryParse(c.Who.UserId, out var user) && user == c.UserId &&
+        await db.Database.SqlQuery<int>($"""
+            SELECT 1 AS [Value] FROM dbo.Students student
+            JOIN dbo.AspNetUsers account ON account.Id = student.UserId AND account.AccountStatus = 'Active'
+            WHERE student.UserId = {c.UserId}
+            """).AnyAsync(ct);
+
     public async Task<StudentScope?> StudentAsync(RecordContext c, CancellationToken ct)
     {
         if (c.Who.Role != AiRole.Student || c.SchoolId is not { } school) return null;
