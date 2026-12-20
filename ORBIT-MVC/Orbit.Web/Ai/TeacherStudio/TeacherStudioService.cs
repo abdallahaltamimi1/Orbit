@@ -43,8 +43,14 @@ public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurr
         return new TeacherStudioPage(draft, sections, stamps, readable, null);
     }
 
-    public async Task<TeacherStudioResult> GenerateAsync(AiPrincipal who, TeacherStudioInput input, CancellationToken ct)
+    /// <param name="draftId">Optional id for the new draft, chosen in advance by a background AI job (see AiJob.ResultId). When a draft
+    /// with this id already exists for this teacher, the earlier run already saved (and charged) it: it is returned as is, nothing is
+    /// generated or charged again. Requests from the page pass nothing and get a new id, exactly as before.</param>
+    public async Task<TeacherStudioResult> GenerateAsync(AiPrincipal who, TeacherStudioInput input, CancellationToken ct, Guid? draftId = null)
     {
+        if (draftId is { } existingId && Guid.TryParse(who.UserId, out var caller) &&
+            await db.Set<TeacherAiDraft>().AsNoTracking().AnyAsync(x => x.Id == existingId && x.TeacherUserId == caller, ct))
+            return new("Ok", existingId);
         if (who.Role != AiRole.Teacher || !Guid.TryParse(who.UserId, out var owner) ||
             input.Language is not ("ar" or "en") || input.Workflow is not ("Create" or "Prepare") ||
             input.Format is not ("docx" or "pptx" or "pdf") || input.DurationMinutes is < 10 or > 240 ||
@@ -122,7 +128,7 @@ public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurr
         sections = sections.Select(x => x with { Body = LessonCitations.Renumber(x.Body, markerMap) }).ToList();
         var draft = new TeacherAiDraft
         {
-            Id = Guid.NewGuid(), TeacherUserId = owner,
+            Id = draftId ?? Guid.NewGuid(), TeacherUserId = owner,
             SchoolId = Guid.TryParse(who.SchoolId, out var school) ? school : null,
             CurriculumNodeId = input.NodeId, CurriculumEditionId = identity.Value.EditionId,
             GradeCode = identity.Value.GradeCode, SubjectCode = identity.Value.SubjectCode,
