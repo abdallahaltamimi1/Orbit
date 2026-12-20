@@ -7,6 +7,7 @@
 @inject IStringLocalizer<TeacherAiResource> TeacherLabels
 @inject IStringLocalizer<StudentAiResource> StudentLabels
 @inject AiFeatureService Features
+@inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
 @{
     var teacher = User.IsInRole("Teacher");
     var feature = teacher ? AiFeature.TeacherLessonStudio : AiFeature.StudentLearning;
@@ -35,9 +36,17 @@
         var label = teacher ? TeacherLabels["Status." + error] : StudentLabels["Status." + error];
         if (!label.ResourceNotFound) labels[error] = label.Value;
     }
+    var video = VideoSettings.Value.Enabled;
+    if (video)
+    {
+        string[] videoKeys = ["TeacherLessonVideo", "StudentLessonVideo", "Script", "Narration", "Rendering", "Checking",
+            "NoLesson", "EmptyLesson", "NarrationFailed", "RenderFailed", "NoVoice", "Play", "Cost", "Background",
+            "Pending", "Failed", "Invalid", "RetryLater"];
+        foreach (var key in videoKeys) labels["Video" + key] = L["Video." + key].Value;
+    }
     var owner = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 }
-<section class="aj-panel" id="ai-jobs" aria-label="@L["Job.Title"]" data-owner="@owner" data-price="@price" hidden>
+<section class="aj-panel" id="ai-jobs" aria-label="@L["Job.Title"]" data-owner="@owner" data-video="@(video ? "true" : "false")" data-price="@price" hidden>
     @Html.AntiForgeryToken()
     <div class="aj-heading">
         <strong tabindex="-1">@L["Job.Title"]</strong>

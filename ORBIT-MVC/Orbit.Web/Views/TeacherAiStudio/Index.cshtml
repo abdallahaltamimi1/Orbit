@@ -4,9 +4,12 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherAiResource> L
+@inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> VideoText
 @{
+    var videoStudio = VideoSettings.Value.Enabled && Context.Request.Query["studio"] == "video";
     Layout = "_OrbitLayout";
-    ViewData["Title"] = L["Title"].Value;
+    ViewData["Title"] = videoStudio ? VideoText["Video.Title"].Value : L["Title"].Value;
     ViewData["Shell"] = "full";
     ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-ai\"";
     var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
@@ -20,13 +23,26 @@
     <title>@ViewData["Title"] · ORBIT</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script src="/shared/public-appearance.js"></script>
+    @if (videoStudio) { <partial name="_VideoStudioHead" /> }
     <link rel="stylesheet" href="/teacher-ai/teacher-ai.css" />
     <script src="/teacher-ai/teacher-ai.js" defer></script>
+}
+@if (videoStudio)
+{
+    var choices = Model.Drafts.Where(d => d.Workflow == "Create" && d.ArchivedAt is null)
+        .Select(d => new VideoLessonChoice(d.Id, d.Topic, d.Language, d.UpdatedAt)).ToList();
+    <partial name="_VideoStudio" model="new VideoStudioPage(true, choices)" />
+    return;
 }
 <main id="main-content" class="tai-page" data-working="@L["Working"]" data-cancel="@L["Cancel"]">
     <header class="tai-hero">
         <partial name="_StudyIllustration" />
-        <span class="tai-eyebrow">ORBIT AI</span><h1>@L["Title"]</h1><p>@L["Intro"]</p></header>
+        <span class="tai-eyebrow">ORBIT AI</span><h1>@L["Title"]</h1><p>@L["Intro"]</p>
+        @if (VideoSettings.Value.Enabled)
+        {
+            <a href="/teacher/ai-studio?studio=video" class="o-btn secondary">@OrbitIcons.Svg("video", "sm") @VideoText["Video.Title"]</a>
+        }
+    </header>
     <div class="tai-grid">
         <section class="tai-card tai-composer" aria-labelledby="tai-new">
             <h2 id="tai-new">@L["Create"] / @L["Prepare"]</h2>

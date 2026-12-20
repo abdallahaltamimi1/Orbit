@@ -27,6 +27,10 @@
   }).observe(panel);
 
   const prefix = 'orbit.jobs.' + panel.dataset.owner + '.';
+  const videoKind = kind => kind === 'TeacherLessonVideo' || kind === 'StudentLessonVideo';
+  const jobName = job => videoKind(job.kind) ? text['Video' + job.kind] : text[job.kind];
+  const studio = document.querySelector('[data-video-studio]');
+  if (studio) studio.querySelector('[data-vs-activity]').append(panel);
   const active = job => job.status === 'Queued' || job.status === 'Running';
   const time = new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: 'short', timeStyle: 'medium' });
   let jobs = [], busy = false, timer, revision = 0, delay = 1500;
@@ -46,7 +50,14 @@
     catch { return memory.get(key); }
   }
 
-  function reason(code) {
+  function reason(code, video = false) {
+    if (video) {
+      if (code === 'NarrationUnavailable') return text.VideoNoVoice;
+      if (code === 'InvalidCurriculum') return text.VideoInvalid;
+      if (text['Video' + code]) return text['Video' + code];
+      if (!['Limit', 'NotFound', 'AccessChanged', 'SourcesChanged', 'AlreadyRunning', 'NotRetryable', 'KeyReused'].includes(code))
+        return text.VideoRetryLater;
+    }
     switch (code) {
       case 'SourcesChanged': return text.SourcesChanged;
       case 'NotFound': case 'AccessChanged': return text.Unavailable;
@@ -70,7 +81,7 @@
     const data = response.headers.get('content-type')?.includes('application/json') ? await response.json() : null;
     if (!response.ok || !data) {
       const code = data?.status || ({ 400: 'Invalid', 404: 'NotFound', 429: 'Limit' })[response.status];
-      const error = new Error(response.redirected ? text.Unavailable : reason(code));
+      const error = new Error(response.redirected ? text.Unavailable : reason(code, !!studio));
       error.localized = true;
       throw error;
     }
@@ -79,6 +90,10 @@
 
   function label(job) {
     if (active(job) && !job.canCancel) return text.Cancelling;
+    if (videoKind(job.kind)) {
+      if (job.status === 'Failed') return text.VideoFailed;
+      if (job.status === 'Running' && text['Video' + job.stage]) return text['Video' + job.stage];
+    }
     if (job.status === 'Running' && job.stage === 'Starting') return text.Starting;
     if (job.status === 'Completed' && job.outcome === 'LessonFallback') return text.LessonFallback;
     return text[job.status];
@@ -92,23 +107,25 @@
   }
 
   function jobRow(job) {
+    const video = videoKind(job.kind);
     const row = element('div', 'aj-row', '');
     row.dataset.id = job.id;
     row.dataset.status = job.status;
     const info = element('div', 'aj-info', '');
     const status = label(job) + (active(job) ? ' · ' + job.progress + '%' : '');
-    info.append(element('b', '', text[job.kind] + ' · ' + status));
+    info.append(element('b', '', jobName(job) + ' · ' + status));
     const attempt = text.Attempt.replace('{0}', job.attempt).replace('{1}', job.maxAttempts);
     info.append(element('span', 'aj-meta', time.format(new Date(job.createdAt)) + (job.attempt ? ' · ' + attempt : '')));
     if (active(job)) {
       const bar = document.createElement('progress');
       bar.max = 100;
       bar.value = job.progress;
-      bar.setAttribute('aria-label', text[job.kind]);
-      info.append(bar, element('span', '', job.canCancel ? text.Background : text.Pending));
+      bar.setAttribute('aria-label', jobName(job));
+      const hint = job.canCancel ? 'Background' : 'Pending';
+      info.append(bar, element('span', '', text[video ? 'Video' + hint : hint]));
     }
-    if (job.status === 'Failed') info.append(element('span', '', reason(job.errorCode)));
-    if (job.canRetry) info.append(element('span', 'aj-meta', panel.dataset.price));
+    if (job.status === 'Failed') info.append(element('span', '', reason(job.errorCode, video)));
+    if (job.canRetry) info.append(element('span', 'aj-meta', video ? text.VideoCost : panel.dataset.price));
     row.append(info);
     if (job.canCancel || job.canRetry) {
       const button = element('button', 'o-btn secondary', job.canCancel ? text.Cancel : text.Retry);
@@ -116,8 +133,9 @@
       button.dataset.action = job.canCancel ? 'cancel' : 'retry';
       row.append(button);
     } else if (job.resultUrl && job.status === 'Completed') {
-      const link = element('a', 'o-btn', text.Open);
-      link.href = job.resultUrl;
+      const link = element('a', 'o-btn', video ? text.VideoPlay : text.Open);
+      const home = job.kind === 'TeacherLessonVideo' ? '/teacher/ai-studio' : '/student/ai-learning';
+      link.href = video ? home + '?studio=video&watch=' + job.id : job.resultUrl;
       row.append(link);
     }
     return row;
@@ -147,9 +165,12 @@
     const visible = [], past = [];
     for (const job of jobs) {
       if (active(job)) remember('watch.' + job.id, '1');
-
+      if (studio && videoKind(job.kind) && job.status === 'Completed') {
+        remember('watch.' + job.id, null);
+        continue;
+      }
       if (active(job) || read('watch.' + job.id)) visible.push(job);
-      else past.push(job);
+      else if (!studio || (videoKind(job.kind) && job.canRetry)) past.push(job);
     }
     const message = notice || (offline && (onLessons || visible.length) ? text.Offline : '');
     const showHistory = onLessons && past.length > 0;
@@ -161,7 +182,11 @@
     updateRows(current, visible);
     updateRows(recent, showHistory ? past : []);
     if (!visible.some(job => !active(job))) completed.hidden = true;
-    const summary = visible.map(job => text[job.kind] + ' · ' + label(job)).join(' / ');
+    if (studio) {
+      const videos = jobs.filter(job => job.kind === studio.dataset.kind);
+      studio.dispatchEvent(new CustomEvent('orbit:videos', { detail: { videos, offline, busy } }));
+    }
+    const summary = visible.map(job => jobName(job) + ' · ' + label(job)).join(' / ');
     if (announce.textContent !== summary) announce.textContent = summary;
   }
 
@@ -180,10 +205,10 @@
       // without stealing focus or forcing the user away from their current work.
       const finished = list.find(job => !active(job) && jobs.some(old => old.id === job.id && active(old)));
       if (finished && panel.getBoundingClientRect().bottom < 0) {
-        completed.textContent = text[finished.kind] + ' · ' + label(finished);
+        completed.textContent = jobName(finished) + ' · ' + label(finished);
         completed.hidden = false;
       }
-      jobs = list;
+      jobs = list.filter(job => !videoKind(job.kind) || panel.dataset.video === 'true');
       offline = false;
       delay = 1500;
     } catch {
@@ -206,7 +231,10 @@
     }
     let input;
     if (form.dataset.jobInput) input = await request(form.dataset.jobInput, data);
-    if (kind === 'StudentLesson') {
+    if (videoKind(kind)) {
+      const field = kind === 'TeacherLessonVideo' ? 'draftId' : 'sessionId';
+      input = { [field]: data.get('lesson') };
+    } else if (kind === 'StudentLesson') {
       input = { sessionId: input?.sessionId || form.dataset.sessionId, length: data.get('length') };
     } else if (form.dataset.preparation) {
       input = JSON.parse(form.dataset.preparation);
@@ -225,6 +253,8 @@
     remember(slot, key + '::' + Date.now());
     const job = await request('/ai/jobs', body, key);
     remember(slot, key + ':' + job.id + ':' + Date.now());
+    // The API deliberately omits job inputs. Keep only the source ID, never the title or lesson text.
+    if (videoKind(kind)) remember('source.' + job.id, data.get('lesson'));
     return job;
   }
 
@@ -258,6 +288,7 @@
   }
 
   document.querySelectorAll('form[data-job]').forEach((form, index) => {
+    if (videoKind(form.dataset.job)) return;
     const hint = element('p', 'aj-price', panel.dataset.price);
     hint.id = 'aj-price-' + index;
     const button = form.querySelector('[data-sa-generate]') || form.querySelector('[type="submit"]');
@@ -272,6 +303,7 @@
     const form = event.target;
     if (!form.dataset.job || event.defaultPrevented) return;
     event.preventDefault();
+    if (form.hasAttribute('data-video-form') && form.querySelector('[type=submit]').disabled) return;
     run(() => submit(form), form);
   });
   panel.addEventListener('click', event => {
