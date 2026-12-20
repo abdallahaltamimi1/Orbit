@@ -20,11 +20,6 @@
   src: url('../student-dashboard/assets/Inter.ttf');
   font-display: swap;
 }
-@font-face {
-  font-family: AboutEnglishHeading;
-  src: url('../student-dashboard/assets/PlusJakartaSans.ttf');
-  font-display: swap;
-}
 body:has(#orbit-page[data-orbit-page="about"]) {
   background: var(--orbit-canvas);
   color: var(--orbit-ink);
@@ -979,7 +974,7 @@ body:has(#orbit-page[data-orbit-page="about"]) #orbit-site-footer .orbit-footer-
   color: #6bdfcd;
 }
 body:has(#orbit-page[data-orbit-page="about"]) #orbit-site-footer h2 {
-  font-family: AboutHeading,AboutEnglishHeading,sans-serif;
+  font-family: var(--ds-font-display);
   font-size: 18px;
 }
 html[lang="en"] body:has(#orbit-page[data-orbit-page="about"]) #orbit-site-footer {

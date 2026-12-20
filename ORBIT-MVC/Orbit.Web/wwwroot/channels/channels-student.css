@@ -480,11 +480,6 @@ body:is(.student-channels, .teacher-channels)
   }
 }
 /* Student channels refinement; teacher workflows retain their current presentation. */
-@font-face {
-  font-family: ChannelEnglishHeading;
-  src: url('../student-dashboard/assets/PlusJakartaSans.ttf');
-  font-display: swap;
-}
 body:is(.student-channels, .teacher-channels) #orbit-page[data-orbit-page="channels"] {
   --orbit-ink: var(--orbit-green-900);
   --orbit-muted: var(--orbit-green-700);
@@ -517,7 +512,7 @@ html[lang="en"]
   body:is(.student-channels, .teacher-channels)
   #orbit-page[data-orbit-page="channels"]
   :is(h1, h2) {
-  font-family: ChannelEnglishHeading,sans-serif;
+  font-family: var(--ds-font-display);
 }
 html[lang="en"]
   body:is(.student-channels, .teacher-channels)

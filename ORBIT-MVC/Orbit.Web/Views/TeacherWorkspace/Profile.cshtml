@@ -21,7 +21,7 @@
     var skills = (Model.Skills ?? "").Split([',','،',';','؛','\n','\r'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 }
 <article class="o-card portfolio">
-    <header class="portfolio-head">
+    <header class="portfolio-head meridian-banner">
         <span class="portfolio-avatar" aria-hidden="true">@initials</span>
         <div class="portfolio-name">
             <span class="o-sub">@L["TeacherProfile.Title"]</span>
@@ -31,6 +31,7 @@
                 @if (Model.ExperienceYears.HasValue) { <span>@T["Profile.Experience", Model.ExperienceYears]</span> }
             </div>
         </div>
+        <partial name="_PlanArtwork" model='@("portfolio")' />
         <div class="portfolio-actions">
             @if (User.IsInRole("Teacher"))
             {

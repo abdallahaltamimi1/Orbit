@@ -1,4 +1,4 @@
-@import url("./orbit-tokens.css");
+@import url("/shared/orbit-tokens.css");
 
 /* ORBIT workspace top bar — approved Phase 2 design: language, theme, notifications and account actions.
    The sidebar itself is shared/portal-shell.css. Colours come only from --ds-* tokens (light and Deep Space dark). */
@@ -204,10 +204,10 @@ body.orbit-shell-mounted #orbit-page > .bar {
 }
 
 /* Shared study pages use the workspace font and canvas, including standalone MVC views. */
-body:is(.student-ai,.teacher-ai,.teacher-lessons) {
+body:is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page)) {
   margin: 0;
   background-color: var(--ds-bg);
-  font: 400 1rem/1.55 var(--ds-font-body);
+  font: 400 var(--ds-fs-md)/var(--ds-lh-body) var(--ds-font-body);
   color: var(--ds-ink);
 }
 :is(.sa-page,.tai-page,.tl-page) {
@@ -227,7 +227,7 @@ body:is(.student-ai,.teacher-ai,.teacher-lessons) {
   margin: 0;
 }
 :is(.sa-page,.tai-page) :is(.sa-hero,.tai-hero) h1 {
-  font-size: clamp(1.8rem,3vw,2.5rem);
+  font-size: var(--ds-fs-3xl);
   margin: .25rem 0;
   letter-spacing: normal;
 }
@@ -243,11 +243,11 @@ body:is(.student-ai,.teacher-ai,.teacher-lessons) {
 }
 
 @media(max-width:780px) {
-  body.orbit-shell-mounted:has(> .orbit-workspace-topbar):is(.student-ai,.teacher-ai,.teacher-lessons) { padding-top:0; }
-  body.orbit-shell-mounted:has(> .orbit-workspace-topbar):is(.student-ai,.teacher-ai,.teacher-lessons)::before { display:none; }
-  :is(.student-ai,.teacher-ai,.teacher-lessons) .orbit-workspace-topbar { padding-inline:4.25rem .75rem; min-height:68px; }
-  :is(.student-ai,.teacher-ai,.teacher-lessons) #orbit-mobile-toggle { position:absolute; }
-  :is(.student-ai,.teacher-ai,.teacher-lessons).orbit-menu-open #orbit-mobile-toggle { position:fixed; }
+  body.orbit-shell-mounted:has(> .orbit-workspace-topbar):is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page)) { padding-top:0; }
+  body.orbit-shell-mounted:has(> .orbit-workspace-topbar):is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page))::before { display:none; }
+  :is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page)) .orbit-workspace-topbar { padding-inline:4.25rem .75rem; min-height:68px; }
+  :is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page)) #orbit-mobile-toggle { position:absolute; }
+  :is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page)).orbit-menu-open #orbit-mobile-toggle { position:fixed; }
 }
 
 /* Leave the saved global collapse setting untouched while the lesson occupies the screen. */

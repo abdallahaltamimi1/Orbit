@@ -32,11 +32,12 @@
     var needsAttention = unpublished > 0 || home.TeachersWithoutAssignments > 0 || home.NewApplications > 0 || home.UpcomingInterviews > 0;
 }
 
-<div class="o-pagehead o-canvas-text">
+<div class="school-welcome meridian-banner">
     <div class="o-row">
         <span class="o-logo" aria-hidden="true">@initial@if (home.HasLogo) { <img src="/schools/@school.Id/logo" alt="" data-o-hide-on-error /> }</span>
         <div><span class="o-eyebrow">@L["School.Home.Eyebrow"]</span><h1><bdi>@school.Name</bdi></h1></div>
     </div>
+    <partial name="_PlanArtwork" model='@("school")' />
     <div class="o-row wrap">
         @if (Model.Count > 1)
         {

@@ -16,11 +16,11 @@
     <link rel="stylesheet" href="/teacher-dashboard/home.css" asp-append-version="true" />
 }
 <header class="th-welcome">
-    <h1><span aria-hidden="true">👋</span> @L["Teacher.Dashboard.Welcome"] <bdi>@Model.DisplayName</bdi></h1>
+    <h1>@L["Teacher.Dashboard.Welcome"] <bdi>@Model.DisplayName</bdi></h1>
     <p>@L["Teacher.Home.Intro"]</p>
 </header>
 
-<section class="th-hero" aria-labelledby="planning-title">
+<section class="th-hero meridian-banner" aria-labelledby="planning-title">
     <div class="th-copy">
         @if (canPrepare)
         {
@@ -45,7 +45,7 @@
             }
         </div>
     </div>
-    <partial name="_PlanArtwork" />
+    <partial name="_PlanArtwork" model='@("teacher")' />
 </section>
 
 <nav class="o-card th-tools" aria-labelledby="quick-title">

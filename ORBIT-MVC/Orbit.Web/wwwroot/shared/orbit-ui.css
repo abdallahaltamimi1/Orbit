@@ -5,8 +5,8 @@
 /* ---- Page frame (School and Admin workspaces) ---- */
 .o-page { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-s-5); max-width: 1240px; margin-inline: auto; padding: var(--ds-s-4) clamp(16px, 3vw, 38px) var(--ds-s-12); font-family: var(--ds-font-body); color: var(--ds-ink); }
 .o-page.narrow { max-width: 880px; }
-.o-page h1 { margin: 0; font: 600 var(--ds-fs-3xl) / 1.25 var(--ds-font-display); color: var(--ds-ink); }
-.o-page h2 { margin: 0; font: 600 var(--ds-fs-lg) / 1.4 var(--ds-font-display); color: var(--ds-ink); }
+.o-page h1 { margin: 0; font: var(--ds-fw-display) var(--ds-fs-3xl) / var(--ds-lh-display) var(--ds-font-display); color: var(--ds-ink); }
+.o-page h2 { margin: 0; font: var(--ds-fw-display) var(--ds-fs-xl) / var(--ds-lh-display) var(--ds-font-display); color: var(--ds-ink); }
 .o-page h3 { margin: 0; font: 600 var(--ds-fs-md) / 1.4 var(--ds-font-body); color: var(--ds-ink); }
 .o-page p { margin: 0; }
 .o-skip { position: absolute; inset-block-start: -48px; inset-inline-start: 16px; z-index: 1500; padding: 10px 16px; border-radius: var(--ds-r-md); background: var(--ds-primary); color: var(--ds-on-primary); font-weight: 600; text-decoration: none; }
@@ -36,7 +36,7 @@
 .o-card.o-kpi { display: flex; align-items: center; gap: var(--ds-s-4); padding: var(--ds-s-4) var(--ds-s-5); }
 .o-kpi .o-ico { width: 48px; height: 48px; }
 .o-kpi-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.o-kpi-v { color: var(--ds-primary); font: 600 var(--ds-fs-3xl) / 1.15 var(--ds-font-display); font-variant-numeric: tabular-nums; }
+.o-kpi-v { color: var(--ds-primary-ink); font: var(--ds-fw-display) var(--ds-fs-3xl) / 1.15 var(--ds-font-display); font-variant-numeric: tabular-nums; }
 .o-kpi-l { color: var(--ds-ink); font-size: var(--ds-fs-sm); }
 .o-kpi-d { color: var(--ds-muted); font-size: var(--ds-fs-xs); }
 a.o-card.o-kpi, a.o-card.o-kpi:hover { text-decoration: none; }
@@ -93,7 +93,7 @@ dialog.o-modal::backdrop { background: var(--ds-overlay); }
 :root[data-theme="dark"] dialog.o-modal, body[data-theme="dark"] dialog.o-modal { box-shadow: var(--ds-shadow-3), 0 0 40px color-mix(in srgb, var(--ds-brand) 7%, transparent); }
 .o-modal > form, .o-modal > .o-modal-form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .o-modal-h { display: flex; align-items: center; gap: var(--ds-s-3); padding: var(--ds-s-5) var(--ds-s-6) var(--ds-s-3); }
-.o-modal-h h2 { flex: 1; margin: 0; font: 600 var(--ds-fs-lg) / 1.4 var(--ds-font-display); }
+.o-modal-h h2 { flex: 1; margin: 0; font: var(--ds-fw-display) var(--ds-fs-xl) / var(--ds-lh-display) var(--ds-font-display); }
 .o-modal-b { display: flex; flex-direction: column; gap: var(--ds-s-4); padding: var(--ds-s-3) var(--ds-s-6); overflow-y: auto; }
 .o-modal-f { display: flex; align-items: center; justify-content: flex-end; gap: var(--ds-s-2); padding: var(--ds-s-4) var(--ds-s-6) var(--ds-s-5); border-block-start: 1px solid var(--ds-border); }
 .o-modal-f .o-grow { flex: 1; }

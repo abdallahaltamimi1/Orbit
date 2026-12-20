@@ -14,11 +14,6 @@
   src: url('../student-dashboard/assets/Inter.ttf');
   font-display: swap;
 }
-@font-face {
-  font-family: StudentWorkspaceEnglishHeading;
-  src: url('../student-dashboard/assets/PlusJakartaSans.ttf');
-  font-display: swap;
-}
 body.student-workspace {
   --student-space: 24px;
   --orbit-accent: var(--orbit-green-800);
@@ -36,7 +31,7 @@ body.student-workspace #orbit-page :is(h1, h2, h3) {
   letter-spacing: normal;
 }
 html[lang="en"] body.student-workspace #orbit-page :is(h1, h2, h3) {
-  font-family: StudentWorkspaceEnglishHeading,sans-serif;
+  font-family: var(--ds-font-display);
 }
 body.student-workspace #orbit-page :is(.wrap, .main) {
   max-width: 1320px;
@@ -683,7 +678,7 @@ body.student-workspace #orbit-page #student-explore .student-tile-copy strong {
   color: var(--orbit-ink);
 }
 html[lang="en"] body.student-workspace #orbit-page #student-explore .student-tile-copy strong {
-  font-family: StudentWorkspaceEnglishHeading,sans-serif;
+  font-family: var(--ds-font-display);
 }
 body.student-workspace #orbit-page #student-explore .student-tile-copy small {
   display: block;

@@ -91,14 +91,17 @@ as rules yet.
 
 ## 4. Visual identity
 
-The approved **Aqua & Teal** identity is unchanged and non-negotiable:
+The approved **First Light, Meridian Edition** identity applies across roles and replaces the earlier palette:
 
 | Role | Color |
 |---|---|
-| Primary | `#4FA3A5` |
-| Accent | `#85CED1` |
-| Light background | `#DCE8EB` |
-| Deep Space (dark surfaces/sidebar) | `#121A24` |
+| Primary | `#006C68` |
+| Accent | `#4DDFCA` |
+| Light background | `#EFF4F8` |
+| Marine navigation selection | `#0C3150` |
+| Daylight surface / sidebar | `#FFFFFF` |
+| Deep Space sky / sidebar / surface | `#050507` / `#090E14` / `#0E1B2D` |
+| Assistant action, day / night | `#285BA5` / `#9FC5FF` |
 
 - **Light mode:** white sidebar. **Dark mode:** Deep Space sidebar. (Both already implemented via
   `--ds-sidebar-bg`.)

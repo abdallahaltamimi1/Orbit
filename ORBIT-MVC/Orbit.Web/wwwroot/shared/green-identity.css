@@ -1,4 +1,4 @@
-/* ORBIT legacy identity bridge (Aqua & Teal). Presentation only; routes and workflows stay intact.
+/* ORBIT legacy identity bridge (First Light, Meridian Edition). Presentation only; routes and workflows stay intact.
    EVERY value in this file is an alias of the tokens in orbit-tokens.css, the single source of truth. Old pages were written with the
    --identity-*, --orbit-* and --orbit-green-* names; keeping those names pointing at the shared tokens re-themes them without editing
    them. Do not put colours here: change orbit-tokens.css instead. (The file keeps its historical name; the ramp is now teal.)

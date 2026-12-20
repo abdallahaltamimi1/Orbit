@@ -1,24 +1,24 @@
 /* Typography only. Existing colors, layouts and motion remain owned by their stylesheets. */
 body {
   --orbit-type-title: 30px;
-  --orbit-type-section: 22px;
+  --orbit-type-section: var(--ds-fs-xl);
   --orbit-type-card: 18px;
   --orbit-type-secondary: 14px;
   --orbit-type-meta: 13px;
 }
 html[lang="ar"] body {
-  --orbit-font: OrbitAuditArabic,'Segoe UI',Tahoma,sans-serif;
-  --orbit-font-heading: OrbitAuditHeading,'Segoe UI',Tahoma,sans-serif;
+  --orbit-font: var(--ds-font-body);
+  --orbit-font-heading: var(--ds-font-display);
 }
 html[lang="en"] body {
-  --orbit-font: OrbitAuditEnglish,Arial,sans-serif;
-  --orbit-font-heading: OrbitAuditEnglishHeading,Arial,sans-serif;
+  --orbit-font: var(--ds-font-body);
+  --orbit-font-heading: var(--ds-font-display);
 }
 /* The same locally bundled faces are already used in the product. */
 body #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]) {
   font-family: var(--orbit-font) !important;
   font-size: 16px;
-  line-height: 1.75;
+  line-height: var(--ds-lh-body);
 }
 body #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]) :is(h1, h2, h3, h4) {
   font-family: var(--orbit-font-heading) !important;
@@ -51,7 +51,7 @@ body
   #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"])
   :is(.helper-text, .input-message, .recruit-hint) {
   font-size: 14px !important;
-  line-height: 1.75;
+  line-height: var(--ds-lh-body);
 }
 /* Readable supporting copy; numerical KPIs and diagram labels retain their scale. */
 body
@@ -88,7 +88,7 @@ body
     .forgot-password
   ) {
   font-size: 14px !important;
-  line-height: 1.75;
+  line-height: var(--ds-lh-body);
 }
 body #orbit-page[data-orbit-page="login"] .login-heading h2 {
   font-size: 28px;
@@ -131,7 +131,7 @@ body #orbit-page #orbit-site-footer .orbit-footer-logo small {
 body:has(#admin-app) {
   font-family: var(--orbit-font);
   font-size: 16px;
-  line-height: 1.75;
+  line-height: var(--ds-lh-body);
 }
 body :is(#admin-app, .admin-dialog) :is(h1, h2, h3) {
   font-family: var(--orbit-font-heading);
@@ -145,7 +145,7 @@ body #admin-app h1 {
   font-size: 30px;
 }
 body #admin-app h2 {
-  font-size: 22px;
+  font-size: var(--ds-fs-xl);
 }
 body #admin-app :is(.nav-link, .button, .text-link, .breadcrumbs, .topbar-actions) {
   font-size: 15px;
@@ -173,7 +173,7 @@ body
   #admin-app
   :is(.page-heading p, .panel p, .empty-state, .notification-row, .attention-row, td, th) {
   font-size: 15px;
-  line-height: 1.75;
+  line-height: var(--ds-lh-body);
 }
 body :is(#admin-app, .admin-dialog, .access-card) :is(input, select, textarea) {
   font-size: 16px;
@@ -182,7 +182,7 @@ body :is(#admin-app, .admin-dialog, .access-card) :is(input, select, textarea) {
 body .admin-dialog {
   font-family: var(--orbit-font);
   font-size: 16px;
-  line-height: 1.75;
+  line-height: var(--ds-lh-body);
 }
 body .admin-dialog :is(label, .button) {
   font-size: 15px;

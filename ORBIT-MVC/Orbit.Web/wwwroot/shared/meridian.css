@@ -1,0 +1,73 @@
+/* First Light. Loaded last by both MVC shells so older pages use the same local faces. */
+body {
+  font-family: var(--ds-font-body);
+  line-height: var(--ds-lh-body);
+  color: var(--ds-ink);
+  background-color: var(--ds-bg);
+}
+body :where(input, textarea, button, select) { font-family: var(--ds-font-body); }
+body #orbit-page :is(h1, h2), body main :is(h1, h2), body dialog h2 {
+  font-family: var(--ds-font-display);
+  font-weight: var(--ds-fw-display);
+  line-height: var(--ds-lh-display);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+:lang(en) #orbit-page :is(h1, h2) { letter-spacing: -.025em; }
+body #orbit-page main.o-page h1 { font-size: var(--ds-fs-3xl); }
+body #orbit-page main.o-page h2 { font-size: var(--ds-fs-xl); }
+body #orbit-page main.o-page .th-hero h2 { font-size: var(--ds-fs-3xl); }
+body #orbit-page main.o-page .o-lead { font-size: var(--ds-fs-md); line-height: var(--ds-lh-body); }
+body :where(a,button,summary,input,select,textarea):focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: var(--ds-s-1);
+}
+@media (max-width: 700px) {
+  body #orbit-page main.o-page h1, body #orbit-page main.o-page .th-hero h2 { font-size: var(--ds-fs-2xl); }
+}
+.meridian-art {
+  display: block;
+  flex: none;
+  width: 40%;
+  max-block-size: 216px;
+  pointer-events: none;
+  background: url("./ds/stars-a.svg") center / 720px 540px;
+}
+.meridian-banner {
+  --ds-focus: var(--ds-white);
+  --ds-primary: var(--ds-teaching-action);
+  --ds-primary-hover: var(--ds-white);
+  --ds-primary-active: var(--ds-orbit-light);
+  --ds-on-primary: var(--ds-navy);
+  --ds-link: var(--ds-orbit-light);
+  --ds-link-hover: var(--ds-white);
+  --meridian-end: right;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-s-4);
+  border-radius: var(--ds-r-lg);
+  padding: var(--ds-s-5) var(--ds-s-8);
+  background: linear-gradient(to var(--meridian-end),var(--ds-space),var(--ds-teaching-teal));
+  color: var(--ds-space-ink);
+}
+[dir="rtl"] .meridian-banner { --meridian-end: left; }
+[data-theme="dark"] .meridian-banner {
+  background: linear-gradient(to var(--meridian-end),var(--ds-space) 30%,var(--ds-orbit-glow));
+  box-shadow: inset 0 0 0 1px var(--ds-space-line);
+}
+.meridian-banner > :not(svg) { min-inline-size: 0; }
+.meridian-banner :is(h1,h2,.o-eyebrow,.o-sub,.portfolio-headline strong) { color: inherit; }
+.meridian-banner .o-eyebrow, .meridian-banner .o-sub { color: var(--ds-orbit-light); }
+.meridian-banner .o-link { color: var(--ds-link); }
+.meridian-banner .o-link:hover { color: var(--ds-link-hover); }
+.meridian-banner .meridian-art { margin-block: calc(-1 * var(--ds-s-4)); }
+.school-welcome .meridian-art { max-height: 160px; width: 30%; }
+.school-welcome .o-logo { flex-shrink: 0; }
+.portfolio .meridian-art { width: 26%; max-height: 144px; }
+.portfolio .portfolio-head { border-end-start-radius: 0; border-end-end-radius: 0; }
+@media (max-width: 760px) {
+  .meridian-banner { flex-wrap: wrap; padding: var(--ds-s-4); }
+  .meridian-banner .meridian-art { width: 100%; max-height: 132px; margin: 0; order: -1; }
+  .meridian-banner .portfolio-actions { justify-items: start; }
+}

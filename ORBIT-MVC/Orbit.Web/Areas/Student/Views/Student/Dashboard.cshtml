@@ -29,28 +29,28 @@
 <div id="orbit-page" class="orbit-content sd-page">
     <main id="main-content" class="sd-main">
         <section class="sd-center" aria-labelledby="sd-title">
-            @* Only the head and shoulders of the robot show; the picture fades out at the bottom. Decorative, so no alt text. *@
-            <div class="sd-robot" aria-hidden="true">
-                <img src="assets/orbit-robot.png" width="1145" height="1374" alt="" fetchpriority="high" />
-            </div>
-            <h1 id="sd-title" class="sd-title o-canvas-text">@L["Student.Dashboard.Greeting"] <bdi>@firstName</bdi></h1>
-            <p class="sd-sub o-canvas-text">@L["Student.Dashboard.ReadyPrompt"]</p>
+            <div class="meridian-banner sd-intro">
+                <partial name="_PlanArtwork" model='@("student")' />
+                <div class="sd-prompt">
+                    <h1 id="sd-title" class="sd-title">@L["Student.Dashboard.Greeting"] <bdi>@firstName</bdi></h1>
+                    <p class="sd-sub">@L["Student.Dashboard.ReadyPrompt"]</p>
 
-            @* AI learning resolves the curriculum edition after the student chooses a subject; the lesson library remains available while AI is off. *@
-            <form id="student-search-form" class="sd-form" role="search" action="@(aiLearningEnabled ? "/student/ai-learning" : "/lessons/lessons.html")" method="get" data-ai-entry="@(aiLearningEnabled ? "true" : "false")" data-ai-loading="@L["Student.Home.AiOpening"]" data-ai-cancelled="@L["Student.Home.AiCancelled"]" data-ai-error="@L["Student.Home.AiOpenError"]">
-                <div class="sd-search">
-                    <label class="o-sr-only" for="student-search">@L["Student.Dashboard.SearchLabel"]</label>
-                    <textarea id="student-search" name="@(aiLearningEnabled ? "topic" : "search")" rows="1" maxlength="150" autocomplete="off" aria-describedby="student-search-hint" placeholder="@L["Student.Dashboard.SearchPlaceholder"]"></textarea>
-                    <button class="o-btn icon sd-search-btn" type="submit" aria-label="@L["Common.Search"]"><svg class="o-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></button>
+                    @* AI learning resolves the curriculum edition after the student chooses a subject; the lesson library remains available while AI is off. *@
+                    <form id="student-search-form" class="sd-form" role="search" action="@(aiLearningEnabled ? "/student/ai-learning" : "/lessons/lessons.html")" method="get" data-ai-entry="@(aiLearningEnabled ? "true" : "false")" data-ai-loading="@L["Student.Home.AiOpening"]" data-ai-cancelled="@L["Student.Home.AiCancelled"]" data-ai-error="@L["Student.Home.AiOpenError"]">
+                        <div class="sd-search">
+                            <label class="o-sr-only" for="student-search">@L["Student.Dashboard.SearchLabel"]</label>
+                            <textarea id="student-search" name="@(aiLearningEnabled ? "topic" : "search")" rows="1" maxlength="150" autocomplete="off" aria-describedby="student-search-hint" placeholder="@L["Student.Dashboard.SearchPlaceholder"]"></textarea>
+                            <button class="o-btn icon sd-search-btn" type="submit" aria-label="@L["Common.Search"]"><svg class="o-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></button>
+                        </div>
+                        <p id="student-search-hint" class="o-sr-only">@L[aiLearningEnabled ? "Student.Home.AiHint" : "Student.Home.SearchHint"]</p>
+                        @if (aiLearningEnabled)
+                        {
+                            <p id="student-search-status" class="sd-status" role="status" hidden></p>
+                            <button id="student-search-cancel" class="o-btn soft sm" type="button" hidden>@L["Student.Home.AiCancel"]</button>
+                        }
+                    </form>
                 </div>
-                <p id="student-search-hint" class="o-sr-only">@L[aiLearningEnabled ? "Student.Home.AiHint" : "Student.Home.SearchHint"]</p>
-                @if (aiLearningEnabled)
-                {
-                    <p id="student-search-status" class="sd-status" role="status" hidden></p>
-                    <button id="student-search-cancel" class="o-btn soft sm" type="button" hidden>@L["Student.Home.AiCancel"]</button>
-                }
-            </form>
-
+            </div>
             <nav class="sd-tiles" aria-label="@L["Student.Home.Shortcuts"]">
                 <a class="sd-tile sd-tile-learn" href="/lessons/lessons.html">
                     <svg class="o-i sd-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>
