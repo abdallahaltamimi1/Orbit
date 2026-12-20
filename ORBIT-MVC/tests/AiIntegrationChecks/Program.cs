@@ -16,6 +16,22 @@ try
         Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
         return Verify.Failures.Count == 0 ? 0 : 1;
     }
+    if (args.Contains("--piper"))
+    {
+        // Real Piper narration (needs C:\Projects\ORBIT-tools\piper-2023.11.14-2); writes samples under ai-video-20261220\piper-samples.
+        await PiperChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--video"))
+    {
+        // Educational video only (real FFmpeg; writes test videos and frames under C:\Projects\ORBIT-Verification\ai-video-20261220).
+        await VideoChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
     if (args.Contains("--jobs"))
     {
         // AI Job service only (fast focused run); the full run below includes it too.
@@ -52,6 +68,8 @@ try
     await TeacherWorkflowChecks.RunAsync(world);
     await StudentLessonChecks.RunAsync(world);
     await AiJobChecks.RunAsync(world);
+    await VideoChecks.RunAsync(world);
+    await PiperChecks.RunAsync(world);
     await AdminSecurityChecks.RunAsync();
 }
 catch (Exception ex)

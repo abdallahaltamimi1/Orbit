@@ -95,7 +95,8 @@ internal static class AdminSecurityChecks
             t != lessonWorkspace && // Read-only lists: TeacherStudioAccess gate and TeacherStudioService owner/school filter.
             t != typeof(Orbit.Web.Areas.Teacher.Controllers.TeacherDashboardController) && // My Resources reads the AI feature switch only.
             t != typeof(Orbit.Web.Areas.Student.Controllers.StudentController) &&
-            t != typeof(Orbit.Web.Controllers.AiJobsController)) // AI Job service: AI gate, teacher/student roles, owner-only jobs (AiJobChecks).
+            t != typeof(Orbit.Web.Controllers.AiJobsController) && // AI Job service: AI gate, teacher/student roles, owner-only jobs (AiJobChecks).
+            t != typeof(Orbit.Web.Controllers.LessonVideosController)) // Lesson videos: AI and video gates, owner-only streaming (VideoChecks).
             .Where(t => t.GetConstructors().SelectMany(c => c.GetParameters()).Any(p =>
                 p.ParameterType.Namespace is { } ns && (ns.StartsWith("Orbit.Web.Ai") || ns.StartsWith("Orbit.Ai"))))
             .Select(t => t.Name).ToList();
