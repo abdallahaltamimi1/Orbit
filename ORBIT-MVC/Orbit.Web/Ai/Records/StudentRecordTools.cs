@@ -213,9 +213,11 @@ public sealed class StudentLessonsTool(RecordScopes scopes, IOptions<RecordOptio
 {
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        // Personal lessons need no school enrolment (independent students have them too): the learner's own scope, not the school one.
+        if (!await scopes.PersonalLearnerAsync(c, ct)) return NoAccess(c);
+        var school = c.SchoolId;
         var sessions = await scopes.Db.Set<AiLearningSession>().AsNoTracking()
-            .Where(s => s.StudentUserId == c.UserId && s.SchoolId == me.SchoolId)
+            .Where(s => s.StudentUserId == c.UserId && s.SchoolId == school)
             .OrderByDescending(s => s.LastActivityAt).Take(100).ToListAsync(ct);
         var rows = sessions.Select(s => (Session: s, Progress: Orbit.Web.Ai.StudentLearning.StudentAiLearningService.Progress(s))).ToList();
         if (a["search"] is { } search) rows = rows.Where(r => RecordArgs.Key(r.Session.Topic).Contains(RecordArgs.Key(search), StringComparison.Ordinal)).ToList();

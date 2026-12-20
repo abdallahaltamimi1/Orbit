@@ -35,7 +35,10 @@ public static class VideoComposer
         return timings;
     }
 
-    public static string Ass(VideoScript script, IReadOnlyList<SceneTiming> timings, int width, int height, string font)
+    /// <summary>The label every scene of a video without narration carries, so the file says so wherever it is played or downloaded.</summary>
+    public static string SilentLabel(string language) => language == "ar" ? "بدون تعليق صوتي" : "No narration";
+
+    public static string Ass(VideoScript script, IReadOnlyList<SceneTiming> timings, int width, int height, string font, bool narrated = true)
     {
         var arabic = script.Language == "ar";
         var sb = new StringBuilder();
@@ -53,6 +56,7 @@ public static class VideoComposer
         Style("Node", 26, OrbitDeckTheme.Navy, -1);
         Style("Edge", 22, OrbitDeckTheme.Slate, 0);
         Style("Shape", 20, OrbitDeckTheme.White, 0);
+        Style("Note", 22, OrbitDeckTheme.Slate, -1);
         sb.AppendLine().AppendLine("[Events]").AppendLine("Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text");
 
         for (var i = 0; i < script.Scenes.Count; i++)
@@ -68,6 +72,8 @@ public static class VideoComposer
             var done = (int)Math.Round(width * (i + 1) / (double)script.Scenes.Count);
             c.Shape(0, height - 10, width, 10, OrbitDeckTheme.Border, t.Start, fade: false);
             c.Shape(arabic ? width - done : 0, height - 10, done, 10, OrbitDeckTheme.Primary, t.Start, fade: false);
+            // No licensed voice for the language (AllowSilentVideo): a fixed "no narration" label on every scene, at the reading-start corner.
+            if (!narrated) c.Text("Note", SilentLabel(script.Language), arabic ? width - 40 : 40, height - 22, t.Start, align: arabic ? 3 : 1);
             switch (scene.Visual)
             {
                 case VideoVisual.Flow: Flow(c, scene); break;

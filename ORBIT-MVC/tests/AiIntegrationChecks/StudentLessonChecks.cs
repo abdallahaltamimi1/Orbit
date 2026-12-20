@@ -130,6 +130,27 @@ internal static class StudentLessonChecks
         Verify.That(otherTool.Result is null || !RecordsChecks.Column(otherTool, "title").Contains("force mass acceleration"),
             "another student's assistant never lists them");
 
+        // ---- Independent students (no school): their own lessons too, and only theirs (live gap found 2026-12-20) ----------------
+        Task Sql(string sql, params object[] args) => Run(world.Services, async s => { await s.GetRequiredService<OrbitIdentityContext>().Database.ExecuteSqlRawAsync(sql, args); return 0; });
+        var own = await L(s => s.StartLessonAsync(world.Independent, subject, "independent force lesson", "Smart", "en", "short", default));
+        var independentTool = await RecordsChecks.ToolAsync(enabled, world.IndependentStudent, "Student", "student.lessons");
+        var independentTitles = RecordsChecks.Column(independentTool, "title").ToList();
+        Verify.That(own.SessionId is { } ownId && independentTool.Result is not null && independentTitles.Contains("independent force lesson") &&
+            independentTool.Result.Links.Any(l => l.Href == $"/student/ai-learning/{ownId}"),
+            $"an independent student's assistant lists their own personal lessons with resume links (lesson {own.Status}, rows {independentTitles.Count})");
+        Verify.That(!independentTitles.Contains("force mass acceleration") &&
+            !RecordsChecks.Column(await RecordsChecks.ToolAsync(enabled, world.StudentA, "Student", "student.lessons"), "title").Contains("independent force lesson"),
+            "an independent student never sees a school student's lessons, and the school student never sees theirs");
+        await Sql("UPDATE dbo.AspNetUsers SET AccountStatus='Suspended' WHERE Id={0}", world.IndependentStudent);
+        try
+        {
+            var suspended = await RecordsChecks.ToolAsync(enabled, world.IndependentStudent, "Student", "student.lessons");
+            Verify.That(suspended.Result is null, "a suspended independent student's assistant lists nothing");
+        }
+        finally { await Sql("UPDATE dbo.AspNetUsers SET AccountStatus='Active' WHERE Id={0}", world.IndependentStudent); }
+        var asTeacher = await RecordsChecks.ToolAsync(enabled, world.IndependentTeacher, "Teacher", "student.lessons");
+        Verify.That(asTeacher.Result is null, "the personal-lessons tool is not offered to a teacher");
+
         // ---- Deletion -----------------------------------------------------------------------------------------------------------
         var deleted = await L(s => s.DeleteAsync(student, id, default));
         Verify.That(deleted.Status == "Deleted" && await L(s => s.GetAsync(student, id, default)) is null &&

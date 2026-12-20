@@ -51,6 +51,15 @@ internal static class VideoChecks
         }
     }
 
+    /// <summary>The temporary "option C" deployment: an English voice only, Arabic videos silent with captions.</summary>
+    private sealed class EnglishOnlyVoice : ISpeechSynthesizer
+    {
+        private readonly ToneVoice tone = new();
+        public bool CanSpeak(string language) => language == "en";
+        public Task SynthesizeAsync(string text, string language, string wavPath, CancellationToken ct) =>
+            language == "en" ? tone.SynthesizeAsync(text, language, wavPath, ct) : throw new InvalidOperationException("no voice for " + language);
+    }
+
     private sealed class ChargeLog : IAiUsageConfirmation
     {
         public int Count;
@@ -177,6 +186,19 @@ internal static class VideoChecks
             var silentDone = await Row(silentJob);
             Verify.That(silentDone.Status == "Completed" && storage.Exists(silentDone.ResultId),
                 "when the deployment allows it, a silent captioned video is made instead");
+            Verify.That(silentDone.Outcome == "Silent" && File.Exists(storage.CaptionsPath(silentDone.ResultId)) &&
+                        (await File.ReadAllTextAsync(storage.CaptionsPath(silentDone.ResultId))).Any(ch => ch is >= '\u0600' and <= '\u06FF'),
+                $"a silent video is recorded as such (outcome {silentDone.Outcome}, not Ok) and keeps its Arabic captions");
+        }
+        using (var optionC = Build(charges, new EnglishOnlyVoice(), Settings(silent: true)))
+        {
+            var silentArabicJob = (await J(optionC, s => s.SubmitAsync(teacher, TeacherLessonVideoJobHandler.KindName, "video-key-oc01", For(arabic), default))).Job!.Id;
+            var narratedEnglishJob = (await J(optionC, s => s.SubmitAsync(teacher, TeacherLessonVideoJobHandler.KindName, "video-key-oc02", For(english), default))).Job!.Id;
+            await optionC.GetRequiredService<AiJobProcessor>().RunAsync(silentArabicJob, default);
+            await optionC.GetRequiredService<AiJobProcessor>().RunAsync(narratedEnglishJob, default);
+            var (silentArabicDone, narratedEnglishDone) = (await Row(silentArabicJob), await Row(narratedEnglishJob));
+            Verify.That(silentArabicDone is { Status: "Completed", Outcome: "Silent" } && narratedEnglishDone is { Status: "Completed", Outcome: "Ok" },
+                $"with an English voice only, Arabic videos are made silent (labelled) while English stays narrated ({silentArabicDone.Outcome}/{narratedEnglishDone.Outcome})");
         }
 
         // ---- Cancellation while narrating ----
@@ -285,6 +307,11 @@ internal static class VideoChecks
         var ass = VideoComposer.Ass(script, VideoComposer.Timings(script, script.Scenes.Select(_ => (double?)4).ToList()), 1280, 720, "Arial");
         Verify.That(ass.Contains("\\p1") && ass.Contains("\\fscx80\\fscy80\\t(") && !ass.Contains("{S1}") && ass.Contains("Encoding"),
             "the composition draws shapes (boxes, arrows), scales equations in, and never lets lesson text act as a formatting tag");
+        var silentAss = VideoComposer.Ass(script, VideoComposer.Timings(script, script.Scenes.Select(_ => (double?)null).ToList()), 1280, 720, "Arial", narrated: false);
+        var label = VideoComposer.SilentLabel(script.Language);
+        Verify.That(!ass.Contains(label) && silentAss.Split('\n').Count(line => line.StartsWith("Dialogue:") && line.Contains(label)) == script.Scenes.Count &&
+                    VideoComposer.SilentLabel("ar") == "بدون تعليق صوتي" && VideoComposer.SilentLabel("en") == "No narration",
+            "a video without narration says so on every scene (\"بدون تعليق صوتي\" / \"No narration\"); a narrated one does not");
         Verify.That(VideoComposer.IsolateLatinRuns("الجواب: 3 m/s²") == "الجواب: \u20663 m/s²\u2069" &&
                     VideoComposer.IsolateLatinRuns("سطر\\Nآخر") == "سطر\\Nآخر",
             "in Arabic text a mixed Latin/number run keeps its own order (\"3 m/s²\" is not shown as \"m/s² 3\"); line breaks are untouched");
