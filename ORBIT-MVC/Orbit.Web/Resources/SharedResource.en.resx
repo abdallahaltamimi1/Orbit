@@ -246,4 +246,78 @@
   <data name="Job.Changed" xml:space="preserve"><value>This request has changed. Check its latest status.</value></data>
   <data name="Job.Temporary" xml:space="preserve"><value>The service couldn’t finish this lesson. Please try again later.</value></data>
   <data name="Job.Dismiss" xml:space="preserve"><value>Dismiss notification</value></data>
+  <data name="Video.Title" xml:space="preserve"><value>Video studio</value></data>
+  <data name="Video.Nav" xml:space="preserve"><value>Educational video</value></data>
+  <data name="Video.Open" xml:space="preserve"><value>Open video studio</value></data>
+  <data name="Video.TeacherIntro" xml:space="preserve"><value>Turn saved lesson slides into a private video with captions.</value></data>
+  <data name="Video.StudentIntro" xml:space="preserve"><value>Watch a personal lesson at your pace with narration and captions.</value></data>
+  <data name="Video.TeacherBack" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Video.StudentBack" xml:space="preserve"><value>Personal lessons</value></data>
+  <data name="Video.New" xml:space="preserve"><value>Create video</value></data>
+  <data name="Video.Choose" xml:space="preserve"><value>Saved lesson</value></data>
+  <data name="Video.Change" xml:space="preserve"><value>Choose another lesson</value></data>
+  <data name="Video.Review" xml:space="preserve"><value>Open lesson</value></data>
+  <data name="Video.PowerPoint" xml:space="preserve"><value>PowerPoint</value></data>
+  <data name="Video.Assessment" xml:space="preserve"><value>Questions and activities</value></data>
+  <data name="Video.Quiz" xml:space="preserve"><value>Go to quiz</value></data>
+  <data name="Video.Results" xml:space="preserve"><value>View results</value></data>
+  <data name="Video.Slides" xml:space="preserve"><value>Lesson slides</value></data>
+  <data name="Video.Scenes" xml:space="preserve"><value>Personal lesson</value></data>
+  <data name="Video.Settings" xml:space="preserve"><value>Video settings</value></data>
+  <data name="Video.Language" xml:space="preserve"><value>Lesson language</value></data>
+  <data name="Video.Voice" xml:space="preserve"><value>Narration</value></data>
+  <data name="Video.Auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Video.Evaluation" xml:space="preserve"><value>Evaluation only</value></data>
+  <data name="Video.EvalNote" xml:space="preserve"><value>Arabic Piper narration is for evaluation only. Pronunciation may be inaccurate.</value></data>
+  <data name="Video.Silent" xml:space="preserve"><value>Without narration</value></data>
+  <data name="Video.SilentNote" xml:space="preserve"><value>No voice is available for this language. The video will have captions only.</value></data>
+  <data name="Video.Unavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Video.NoVoice" xml:space="preserve"><value>No narration is available for this lesson. Choose a lesson in another supported language.</value></data>
+  <data name="Video.AutoNote" xml:space="preserve"><value>The saved lesson determines the language and voice.</value></data>
+  <data name="Video.CC" xml:space="preserve"><value>Captions</value></data>
+  <data name="Video.Included" xml:space="preserve"><value>Included</value></data>
+  <data name="Video.Ar" xml:space="preserve"><value>Arabic</value></data>
+  <data name="Video.En" xml:space="preserve"><value>English</value></data>
+  <data name="Video.Cost" xml:space="preserve"><value>No AI credits required</value></data>
+  <data name="Video.Private" xml:space="preserve"><value>Only you</value></data>
+  <data name="Video.Library" xml:space="preserve"><value>Recent videos</value></data>
+  <data name="Video.RecentHint" xml:space="preserve"><value>Completed videos from your 20 most recent requests.</value></data>
+  <data name="Video.Empty" xml:space="preserve"><value>Your finished videos will appear here.</value></data>
+  <data name="Video.Loading" xml:space="preserve"><value>Checking your recent videos…</value></data>
+  <data name="Video.LoadError" xml:space="preserve"><value>Couldn’t load recent videos. Reconnecting…</value></data>
+  <data name="Video.NoTeacher" xml:space="preserve"><value>Start with saved lesson content</value></data>
+  <data name="Video.NoStudent" xml:space="preserve"><value>Start with a personal lesson</value></data>
+  <data name="Video.TeacherHelp" xml:space="preserve"><value>Create lesson content first. Lesson preparations cannot be converted to video.</value></data>
+  <data name="Video.StudentHelp" xml:space="preserve"><value>Complete a personal lesson request to make your first video.</value></data>
+  <data name="Video.CreateLesson" xml:space="preserve"><value>Create lesson content</value></data>
+  <data name="Video.StartLesson" xml:space="preserve"><value>Start a personal lesson</value></data>
+  <data name="Video.Missing" xml:space="preserve"><value>This lesson is outside your recent list. Select a saved lesson.</value></data>
+  <data name="Video.Play" xml:space="preserve"><value>Watch video</value></data>
+  <data name="Video.Download" xml:space="preserve"><value>Download MP4</value></data>
+  <data name="Video.Vtt" xml:space="preserve"><value>Download captions</value></data>
+  <data name="Video.Back" xml:space="preserve"><value>Back to studio</value></data>
+  <data name="Video.PlayerError" xml:space="preserve"><value>This video could not be played. Reload the player or choose another video.</value></data>
+  <data name="Video.PlayerMissing" xml:space="preserve"><value>This video is outside your recent requests or no longer available.</value></data>
+  <data name="Video.Reload" xml:space="preserve"><value>Reload player</value></data>
+  <data name="Video.CaptionsError" xml:space="preserve"><value>Captions could not be loaded.</value></data>
+  <data name="Video.CaptionToggle" xml:space="preserve"><value>Show captions</value></data>
+  <data name="Video.Saved" xml:space="preserve"><value>Last updated</value></data>
+  <data name="Video.Ready" xml:space="preserve"><value>Your video is ready to watch.</value></data>
+  <data name="Video.Processing" xml:space="preserve"><value>A video for this lesson is in progress.</value></data>
+  <data name="Video.NoScript" xml:space="preserve"><value>Enable JavaScript to create and play videos.</value></data>
+  <data name="Video.TeacherLessonVideo" xml:space="preserve"><value>Lesson video</value></data>
+  <data name="Video.StudentLessonVideo" xml:space="preserve"><value>Personal lesson video</value></data>
+  <data name="Video.Script" xml:space="preserve"><value>Preparing scenes</value></data>
+  <data name="Video.Narration" xml:space="preserve"><value>Preparing audio and captions</value></data>
+  <data name="Video.Rendering" xml:space="preserve"><value>Rendering video</value></data>
+  <data name="Video.Checking" xml:space="preserve"><value>Checking playback</value></data>
+  <data name="Video.Background" xml:space="preserve"><value>Your video will keep processing if you leave this page.</value></data>
+  <data name="Video.Pending" xml:space="preserve"><value>Cancellation requested. A video that finishes first will still be saved.</value></data>
+  <data name="Video.NoLesson" xml:space="preserve"><value>Choose a saved lesson with content.</value></data>
+  <data name="Video.EmptyLesson" xml:space="preserve"><value>This lesson has no scenes to render. Choose another lesson.</value></data>
+  <data name="Video.NarrationFailed" xml:space="preserve"><value>Audio processing failed. Try again later.</value></data>
+  <data name="Video.RenderFailed" xml:space="preserve"><value>Video processing failed. Try again later.</value></data>
+  <data name="Video.Failed" xml:space="preserve"><value>Video could not be created</value></data>
+  <data name="Video.Invalid" xml:space="preserve"><value>Choose an available saved lesson with readable sources.</value></data>
+  <data name="Video.RetryLater" xml:space="preserve"><value>Check lesson availability before trying again.</value></data>
 </root>

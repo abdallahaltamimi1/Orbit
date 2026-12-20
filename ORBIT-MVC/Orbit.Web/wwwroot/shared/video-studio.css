@@ -1,0 +1,114 @@
+/* Keep the studio inside the lesson workspace. Only the cover and player use a fixed dark surface. */
+.vs-page {
+  box-sizing: border-box;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  color: var(--ds-ink);
+  font: 400 1rem/1.6 var(--ds-font-body);
+  overflow-wrap: anywhere;
+}
+.vs-page [hidden] { display: none; }
+.vs-page :focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
+.vs-page h1, .vs-page h2 { font: 600 1.2rem/1.45 var(--ds-font-display); margin: 0; }
+.vs-page h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.vs-heading, .vs-watch-head, .vs-actions, .vs-label, .vs-links {
+  display: flex;
+  align-items: center;
+  gap: .75rem 1rem;
+  flex-wrap: wrap;
+}
+.vs-heading { margin-block: .5rem 1.25rem; }
+.vs-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(19rem, 1fr);
+  gap: clamp(1.25rem, 2.5vw, 2.25rem);
+  padding: clamp(1rem, 2vw, 1.65rem);
+  align-items: center;
+}
+.vs-source, .vs-settings { min-inline-size: 0; }
+.vs-cover {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-items: end;
+  min-block-size: clamp(15rem, 23vw, 21rem);
+  padding: clamp(1.15rem, 2.4vw, 2rem);
+  background: linear-gradient(115deg, var(--ds-navy) 15%, var(--ds-teaching-deep));
+  border-radius: var(--ds-r-md);
+}
+.vs-art { position: absolute; inline-size: 100%; inset-block-start: 0; color: var(--ds-brand-300); z-index: -1; }
+[dir="rtl"] .vs-art { transform: scaleX(-1); }
+[dir="rtl"] .vs-play-symbol { transform-box: fill-box; transform-origin: center; transform: scaleX(-1); }
+.vs-cover-text { max-inline-size: 58%; text-align: start; }
+.vs-cover-text span, .vs-links a, .vs-facts dt, .vs-actions label { display: inline-flex; align-items: center; gap: .45rem; }
+.vs-cover-text span { color: var(--ds-brand-300); font-weight: 600; font-size: var(--ds-fs-sm); }
+.vs-cover-text strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-block-start: .45rem;
+  font: 600 clamp(1.35rem, 2.35vw, 2.1rem)/1.3 var(--ds-font-display);
+  color: var(--ds-white);
+  text-align: match-parent;
+}
+.vs-links { padding-block-start: .8rem; gap: .4rem 1.1rem; }
+.vs-links a, .vs-label a { color: var(--ds-link); font-weight: 600; font-size: var(--ds-fs-sm); text-decoration: none; min-block-size: 28px; }
+.vs-links a:hover, .vs-label a:hover { text-decoration: underline; }
+.vs-settings { display: grid; gap: .85rem; }
+.vs-settings select { text-overflow: ellipsis; }
+.vs-label, .vs-watch-head { justify-content: space-between; }
+.vs-facts { margin: 0; display: grid; gap: .55rem; border-block: 1px solid var(--ds-border); padding-block: .9rem; }
+.vs-facts div { display: flex; justify-content: space-between; gap: .75rem; font-size: var(--ds-fs-sm); }
+.vs-facts dt, .vs-note, .vs-settings small { color: var(--ds-muted); }
+.vs-facts dd { font-weight: 600; text-align: end; margin: 0; }
+.vs-settings small { text-align: center; }
+.vs-note { font-size: var(--ds-fs-sm); margin: 0; }
+.vs-warning { background: var(--ds-warning-soft); color: var(--ds-ink); padding: .6rem; border-radius: var(--ds-r-sm); }
+.vs-library { margin-block-start: 1.75rem; }
+.vs-library > p { margin-block: .2rem 1rem; font-size: var(--ds-fs-sm); }
+.vs-status { border: 1px dashed var(--ds-border-strong); padding: 1.3rem; text-align: center; border-radius: var(--ds-r-md); }
+.vs-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.vs-item {
+  display: grid;
+  gap: .2rem;
+  border: 0;
+  color: inherit;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: start;
+  font: inherit;
+}
+.vs-item bdi { font-weight: 600; }
+.vs-item time { color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.vs-thumb { position: relative; border-radius: var(--ds-r-md); margin-block-end: .45rem; overflow: hidden; background: var(--ds-navy); aspect-ratio: 16/9; }
+.vs-thumb video { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.vs-thumb svg { position: absolute; inset: 0; inline-size: 2.7rem; margin: auto; fill: var(--ds-navy); stroke: var(--ds-brand-300); }
+.vs-thumb path { fill: var(--ds-white); stroke: none; }
+.vs-item:hover .vs-thumb, .vs-item[aria-current] .vs-thumb { box-shadow: 0 0 0 3px var(--ds-primary); }
+.vs-duration:not(:empty) { position: absolute; inset-block-end: .5rem; inset-inline-end: .5rem; background: var(--ds-navy); color: var(--ds-white); padding: .1rem .4rem; border-radius: var(--ds-r-sm); font-size: var(--ds-fs-sm); }
+.vs-watch { display: grid; gap: 1rem; }
+.vs-watch > video { inline-size: 100%; max-block-size: 60vh; aspect-ratio: 16/9; background: var(--ds-navy); border-radius: var(--ds-r-md); }
+.vs-actions label { margin-inline-end: auto; font-size: var(--ds-fs-sm); min-block-size: 40px; }
+.vs-actions input { inline-size: 1.15rem; block-size: 1.15rem; accent-color: var(--ds-primary); }
+@media(max-width: 1050px) {
+  .vs-work { grid-template-columns: minmax(0, 1fr); }
+  .vs-cover { min-block-size: 12rem; }
+  .vs-art { inline-size: min(85%, 26rem); inset-inline-end: 0; }
+}
+@media(max-width: 560px) {
+  .vs-heading { gap: .55rem; }
+  .vs-work, .vs-watch { padding: .85rem; }
+  .vs-cover { min-block-size: 10rem; padding: 1rem; }
+  .vs-art { inline-size: 100%; }
+  .vs-cover-text { max-inline-size: 100%; padding-block-start: 45%; }
+  .vs-links { gap: .3rem .85rem; }
+  .vs-actions { gap: .35rem; justify-content: space-between; }
+  .vs-actions label { flex-basis: 100%; }
+  .vs-actions a { white-space: normal; line-height: 1.4; padding-inline: .55rem; }
+  .vs-watch-head { align-items: start; }
+  .vs-watch-head h2 { font-size: 1rem; }
+}

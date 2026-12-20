@@ -105,7 +105,11 @@ async function finished(page, id) {
   await page.waitForURL(url => url.pathname === href);
   return href;
 }
-(async () => {
+
+// The video suite uses the same guarded Phase527 sign-in, job and accessibility helpers.
+module.exports = { switchView, login, check, go, chooseLesson, queue, row, finished, lesson, problems, posts };
+
+if (require.main === module) (async () => {
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   try {
     const teacher = await login(browser, 'Teacher', 'en', 'light', 1440);

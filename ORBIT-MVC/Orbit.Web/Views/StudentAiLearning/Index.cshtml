@@ -3,9 +3,12 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<StudentAiResource> L
+@inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> VideoText
 @{
+    var videoStudio = VideoSettings.Value.Enabled && Context.Request.Query["studio"] == "video";
     Layout = "_OrbitLayout";
-    ViewData["Title"] = L["Title"].Value;
+    ViewData["Title"] = videoStudio ? VideoText["Video.Title"].Value : L["Title"].Value;
     ViewData["Shell"] = "full";
     ViewData["BodyAttributes"] = " class=\"ds-canvas student-ai\"";
     var recent = Model.History.FirstOrDefault(x => x.CompletedAt is null);
@@ -19,9 +22,18 @@
     <title>@ViewData["Title"] · ORBIT</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script src="/shared/public-appearance.js"></script>
+    @if (videoStudio) { <partial name="_VideoStudioHead" /> }
     <link rel="stylesheet" href="/student-ai/student-ai.css" />
     <script src="/student-ai/student-ai.js" defer></script>
     <script src="/student-ai/lesson-player.js" defer></script>
+}
+@if (videoStudio)
+{
+    var choices = Model.History.Where(session => Model.Progress(session) is not null)
+        .Select(session => new VideoLessonChoice(session.Id, session.Topic, session.Language, session.LastActivityAt,
+            session.Stage switch { "Learn" or "Practice" => "sa-quiz", "Master" => "sa-results", _ => null })).ToList();
+    <partial name="_VideoStudio" model="new VideoStudioPage(false, choices)" />
+    return;
 }
 <main id="main-content" class="sa-page" data-sa-working="@L["Working"]" data-sa-cancel="@L["CancelRequest"]">
     <header class="sa-hero o-canvas-text">
@@ -32,6 +44,11 @@
         <p>@L["Intro"]</p>
         @if (Model.VerifiedGrade is { } grade)
         { <p class="sa-context">@L["VerifiedGrade", grade]</p> }
+
+        @if (VideoSettings.Value.Enabled)
+        {
+            <a href="/student/ai-learning?studio=video" class="o-btn secondary">@OrbitIcons.Svg("video", "sm") @VideoText["Video.Title"]</a>
+        }
     </header>
 
     @if (Model.Status is { } status && status != "Ok")
