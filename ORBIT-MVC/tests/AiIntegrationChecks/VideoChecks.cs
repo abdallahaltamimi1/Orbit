@@ -307,6 +307,13 @@ internal static class VideoChecks
         var ass = VideoComposer.Ass(script, VideoComposer.Timings(script, script.Scenes.Select(_ => (double?)4).ToList()), 1280, 720, "Arial");
         Verify.That(ass.Contains("\\p1") && ass.Contains("\\fscx80\\fscy80\\t(") && !ass.Contains("{S1}") && ass.Contains("Encoding"),
             "the composition draws shapes (boxes, arrows), scales equations in, and never lets lesson text act as a formatting tag");
+        var shortHeading = VideoComposer.Heading("Newton's second law");
+        var longHeading = VideoComposer.Heading("الوحدات الأساسية والوحدات المشتقة في النظام الدولي للوحدات المستخدمة في القياس");
+        var hugeHeading = VideoComposer.Heading(string.Join(' ', Enumerable.Repeat("measurement units and quantities", 8)));
+        Verify.That(shortHeading is { Size: null, Y: 28 } && !shortHeading.Text.Contains("\\N") &&
+                    longHeading.Size == 30 && longHeading.Text.Split("\\N").Length == 2 &&
+                    hugeHeading.Text.Split("\\N").Length == 2 && hugeHeading.Text.EndsWith('…'),
+            "a scene heading always fits the header band: one line at full size, a long one on two smaller lines, never three (live bug 2026-12-21)");
         var silentAss = VideoComposer.Ass(script, VideoComposer.Timings(script, script.Scenes.Select(_ => (double?)null).ToList()), 1280, 720, "Arial", narrated: false);
         var label = VideoComposer.SilentLabel(script.Language);
         Verify.That(!ass.Contains(label) && silentAss.Split('\n').Count(line => line.StartsWith("Dialogue:") && line.Contains(label)) == script.Scenes.Count &&

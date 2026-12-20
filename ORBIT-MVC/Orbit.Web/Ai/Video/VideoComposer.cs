@@ -35,6 +35,21 @@ public static class VideoComposer
         return timings;
     }
 
+    /// <summary>
+    /// The scene heading inside the 104-pixel header band: one line at the heading size (44); a longer heading is re-wrapped at a smaller
+    /// size (one line at 34, or two lines at 30) so it stays inside the band (a second line used to fall below it, white text on the light page); a heading that still
+    /// needs more than two lines keeps two and ends with an ellipsis.
+    /// </summary>
+    public static (string Text, int? Size, double Y) Heading(string text)
+    {
+        var one = Wrap(text, 48);
+        if (!one.Contains("\\N", StringComparison.Ordinal)) return (one, null, 28);
+        var lines = Wrap(text, 62).Split("\\N");
+        if (lines.Length == 1) return (lines[0], 34, 32);   // one smaller line, kept in the middle of the band
+        var two = lines.Length <= 2 ? string.Join("\\N", lines) : lines[0] + "\\N" + lines[1].TrimEnd() + "…";
+        return (two, 30, 14);
+    }
+
     /// <summary>The label every scene of a video without narration carries, so the file says so wherever it is played or downloaded.</summary>
     public static string SilentLabel(string language) => language == "ar" ? "بدون تعليق صوتي" : "No narration";
 
@@ -67,7 +82,8 @@ public static class VideoComposer
             var c = new Canvas(sb, t, end, width, height, arabic);
             // Header band and heading.
             c.Shape(0, 0, width, 104, OrbitDeckTheme.Primary, t.Start, fade: false);
-            c.Text("Heading", Wrap(scene.Heading, 48), arabic ? width - 64 : 64, 28, t.Start, align: arabic ? 9 : 7);
+            var (heading, headingSize, headingY) = Heading(scene.Heading);
+            c.Text("Heading", heading, arabic ? width - 64 : 64, headingY, t.Start, align: arabic ? 9 : 7, size: headingSize);
             // Progress bar: how far through the video this scene is.
             var done = (int)Math.Round(width * (i + 1) / (double)script.Scenes.Count);
             c.Shape(0, height - 10, width, 10, OrbitDeckTheme.Border, t.Start, fade: false);
