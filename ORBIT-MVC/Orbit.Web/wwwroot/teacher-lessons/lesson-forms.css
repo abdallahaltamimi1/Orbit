@@ -49,13 +49,12 @@
 .tl-radio { padding: var(--ds-s-3); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); }
 .tl-radio:has(input:checked) { border-color: var(--ds-primary); background: var(--ds-primary-soft); }
 .tl-manual { display: grid; gap: var(--ds-s-3); }
-.tl-manual[hidden], .tl-loading[hidden], .o-error[hidden], .o-hint[hidden] { display: none; }
+.tl-manual[hidden], .o-error[hidden], .o-hint[hidden] { display: none; }
 .tl-template-row { display: flex; align-items: center; gap: var(--ds-s-4); }
 .tl-template-row .o-muted { margin: 2px 0 0; }
 .tl-word { display: grid; place-items: center; flex: none; inline-size: 48px; block-size: 48px; border-radius: var(--ds-r-md); background: var(--ds-info-soft); color: var(--ds-info); }
 .tl-submit { display: grid; justify-items: center; gap: var(--ds-s-2); padding-block: var(--ds-s-2) var(--ds-s-6); }
 .tl-submit .o-btn { inline-size: min(100%, 420px); }
-.tl-loading { margin: 0; }
 
 @media (max-width: 900px) {
   .tl-selectors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -95,3 +94,78 @@
 .tl-use { display: grid; gap: var(--ds-s-2); padding-block-start: var(--ds-s-3); border-block-start: 1px solid var(--ds-border); }
 /* The question dialog hides the answer fields of the other types; the hidden attribute must win over the groups' own display. */
 [data-tl-for][hidden] { display: none; }
+
+.tl-page { inline-size: min(100%,1180px); }
+.tl-hub-head { justify-items: start; text-align: start; padding-block-start: .5rem; }
+.tl-hub-head h1 { font-size: clamp(1.8rem,3vw,2.5rem); }
+.tl-hub-icon { display:none; }
+.tl-choices { max-inline-size: none; }
+.tl-choice { justify-items: start; text-align: start; }
+.tl-choice p { max-inline-size: 44ch; }
+.tl-choice-art { inline-size: 4.5rem; block-size: 4.5rem; border-radius: var(--ds-r-lg); }
+.tl-choice-art .o-i { inline-size: 2rem; block-size: 2rem; }
+.tl-choice:focus-within { border-color: var(--ds-primary); }
+.tl-card-title { color: var(--ds-primary-ink); }
+.tl-component:has(input:checked), .tl-options li:has(input:checked) { background: var(--ds-primary-soft); }
+.tl-component { padding: .6rem; border-radius: var(--ds-r-md); }
+.tl-form > .tl-card:first-child { border-block-start: 4px solid var(--ds-primary); }
+.tl-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; padding: .65rem; background: var(--ds-surface); border-radius: var(--ds-r-lg); border: 1px solid var(--ds-border); }
+.tl-tools a { font-weight: 600; font-size: .92rem; color: var(--ds-link); text-underline-offset: .25em; padding-block: .45rem; }
+#tl-preview { inline-size: min(48rem,94vw); }
+#tl-preview h3 { color: var(--ds-primary-ink); margin-block: 1.4rem .4rem; }
+#tl-preview p { white-space: pre-wrap; line-height: 1.85; margin: 0; }
+.tl-section { border-inline-start: 3px solid var(--ds-primary); }
+.tl-section:focus-within { box-shadow: var(--ds-shadow-2); }
+.tl-actions [data-tl-download] { min-inline-size: 7rem; }
+.tl-items > li { padding: 1rem; background: var(--ds-surface-2); border-radius: var(--ds-r-md); }
+.tl-share-group { padding-block: .8rem; }
+.tl-answer { color: var(--ds-success); }
+
+/* Preparation keeps the assignment, choices, optional notes and final action in reading order. */
+body.tl-prepare.teacher-lessons { background-color:color-mix(in srgb,var(--ds-bg) 65%,var(--ds-surface) 35%); }
+.tl-prepare .tl-page { padding-block-start:clamp(1rem,2vw,1.75rem); }
+.tl-prepare .tl-head { margin-block-end:0; }
+.tl-prepare .tl-form > * { min-inline-size:0; }
+.tl-prepare .tl-selectors { grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); }
+#tl-matched:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; gap:.25rem .85rem; font-weight:600; color:var(--ds-primary-ink); font-size:.92rem; }
+#tl-matched button { text-decoration:underline; text-underline-offset:.2em; }
+.tl-prepare .tl-template-row { padding-block-start:.9rem; border-block-start:1px solid var(--ds-border); gap:.75rem; }
+.tl-prepare .tl-template .o-hint { margin-block:.5rem 0; }
+.tl-form .tl-instructions { padding:0; }
+.tl-instructions summary { cursor:pointer; font-weight:600; padding:1rem 1.25rem; color:var(--ds-primary-ink); border-radius:inherit; }
+.tl-instructions summary::marker { color:var(--ds-primary); }
+.tl-instructions .o-field { padding:0 1.25rem 1.25rem; }
+.tl-prepare .tl-submit {
+  align-items:center;
+  background:var(--ds-surface);
+  border:1px solid var(--ds-border);
+  border-radius:var(--ds-r-lg);
+  box-shadow:var(--ds-shadow-2);
+  gap:.8rem;
+  padding:1.2rem;
+}
+.tl-prepare .tl-submit p { margin:0; }
+.tl-prepare #tl-submit { inline-size:100%; min-height:3.25rem; padding:.85rem 1.4rem; font-size:1rem; }
+@media(min-width:1080px) {
+  .tl-prepare #tl-form { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .tl-prepare [aria-labelledby="tl-context-title"]:has(#tl-matched:not([hidden])) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);
+    align-items:start;
+  }
+  .tl-prepare [aria-labelledby="tl-context-title"] > :is(.tl-custom,.o-field:not(.tl-assignment)) { grid-column:1/-1; }
+  .tl-prepare .tl-selectors { grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); }
+  .tl-prepare #tl-form .tl-card { gap:.8rem; }
+  .tl-prepare .tl-radios .tl-radio { padding-block:1rem; }
+  .tl-prepare #tl-form > :is(.tl-submit,.tl-instructions,[aria-labelledby="tl-context-title"]) { grid-column:1/-1; }
+  .tl-prepare .tl-submit { grid-template-columns:minmax(0,1fr) auto; justify-items:start; padding-inline-end:1.25rem; }
+  .tl-prepare #tl-submit { grid-column:2; grid-row:1 / span 2; align-self:center; min-width:18rem; }
+  .tl-prepare .tl-submit p { grid-column:1; max-inline-size:54ch; }
+  .tl-prepare .tl-submit .aj-price { font-weight:600; }
+}
+@media(max-width:600px) {
+  .tl-prepare .tl-card { padding:1rem; }
+  .tl-prepare .tl-submit { text-align:center; grid-template-columns:minmax(0,1fr); }
+  .tl-prepare #tl-submit { min-inline-size:0; white-space:normal; height:auto; line-height:1.35; padding-inline:.7rem; }
+  .tl-prepare .tl-template-row { display:grid; grid-template-columns:auto 1fr; }
+  .tl-prepare .tl-template-row > :last-child { grid-column:2; justify-self:start; }
+}

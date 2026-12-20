@@ -214,4 +214,36 @@
   <data name="Lessons.Drafts.Delete" xml:space="preserve"><value>Delete permanently</value></data>
   <data name="Lessons.Drafts.DeleteTitle" xml:space="preserve"><value>Delete this draft permanently?</value></data>
   <data name="Lessons.Drafts.DeleteConfirm" xml:space="preserve"><value>The draft "{0}" will be deleted and cannot be recovered. Anything you already shared with students, or created from it in the lesson planner or assignments, stays as it is.</value></data>
+  <data name="Job.Title" xml:space="preserve"><value>Lesson activity</value></data>
+  <data name="Job.TeacherLesson" xml:space="preserve"><value>Lesson draft</value></data>
+  <data name="Job.StudentLesson" xml:space="preserve"><value>Personal lesson</value></data>
+  <data name="Job.Sending" xml:space="preserve"><value>Submitting your request…</value></data>
+  <data name="Job.Queued" xml:space="preserve"><value>Queued</value></data>
+  <data name="Job.Running" xml:space="preserve"><value>Generating</value></data>
+  <data name="Job.Starting" xml:space="preserve"><value>Starting</value></data>
+  <data name="Job.Cancelling" xml:space="preserve"><value>Cancellation requested</value></data>
+  <data name="Job.Completed" xml:space="preserve"><value>Ready</value></data>
+  <data name="Job.LessonFallback" xml:space="preserve"><value>Explanation ready</value></data>
+  <data name="Job.Failed" xml:space="preserve"><value>Generation failed</value></data>
+  <data name="Job.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Job.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Job.Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Job.Open" xml:space="preserve"><value>Open result</value></data>
+  <data name="Job.Recent" xml:space="preserve"><value>Recent requests</value></data>
+  <data name="Job.Background" xml:space="preserve"><value>You can leave this page. Your lesson will keep generating.</value></data>
+  <data name="Job.Pending" xml:space="preserve"><value>If the lesson finishes first, the result will be saved and normal credit use applies.</value></data>
+  <data name="Job.NoCost" xml:space="preserve"><value>This request uses no AI credits.</value></data>
+  <data name="Job.Cost" xml:space="preserve"><value>AI credits per saved result — {0}. Failed and cancelled jobs use no credits.</value></data>
+  <data name="Job.Attempt" xml:space="preserve"><value>Attempt {0} of {1}</value></data>
+  <data name="Job.Invalid" xml:space="preserve"><value>Check your lesson choices and try again.</value></data>
+  <data name="Job.SourcesChanged" xml:space="preserve"><value>Choose a lesson with available curriculum sources.</value></data>
+  <data name="Job.TemplateMissing" xml:space="preserve"><value>The approved template is unavailable in this language.</value></data>
+  <data name="Job.QuotaClosed" xml:space="preserve"><value>Check your AI credit balance or usage limit before trying again.</value></data>
+  <data name="Job.Limit" xml:space="preserve"><value>Too many requests. Please wait and try again.</value></data>
+  <data name="Job.Unavailable" xml:space="preserve"><value>This request is unavailable. Refresh the page to check access.</value></data>
+  <data name="Job.Network" xml:space="preserve"><value>We couldn’t confirm the request. Check your connection and retry with the same choices.</value></data>
+  <data name="Job.Offline" xml:space="preserve"><value>Status updates paused. Reconnecting…</value></data>
+  <data name="Job.Changed" xml:space="preserve"><value>This request has changed. Check its latest status.</value></data>
+  <data name="Job.Temporary" xml:space="preserve"><value>The service couldn’t finish this lesson. Please try again later.</value></data>
+  <data name="Job.Dismiss" xml:space="preserve"><value>Dismiss notification</value></data>
 </root>

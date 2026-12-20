@@ -41,6 +41,16 @@ public sealed class TeacherLessonsController(TeacherStudioAccess access, Teacher
     [RequestSizeLimit(16 * 1024)]
     public Task<IActionResult> PrepareSubmit(LessonFormPost post, CancellationToken ct) => SubmitAsync(Prepare, nameof(PrepareForm), post, ct);
 
+    // Validate and normalize the planner exactly as for the standard form, without starting generation.
+    [HttpPost("{workflow}/job-input")]
+    [RequestSizeLimit(16 * 1024)]
+    public Task<IActionResult> JobInput(string workflow, LessonFormPost post, CancellationToken ct) => workflow switch
+    {
+        "prepare" => SubmitAsync(Prepare, nameof(PrepareForm), post, ct, inputOnly: true),
+        "create" => SubmitAsync(Create, nameof(CreateForm), post, ct, inputOnly: true),
+        _ => Task.FromResult<IActionResult>(NotFound())
+    };
+
     private async Task<IActionResult> FormAsync(string workflow, string viewName, CancellationToken ct)
     {
         var who = await access.EnterAsync(User, ct);
@@ -59,7 +69,7 @@ public sealed class TeacherLessonsController(TeacherStudioAccess access, Teacher
         return View(viewName, model);
     }
 
-    private async Task<IActionResult> SubmitAsync(string workflow, string formAction, LessonFormPost post, CancellationToken ct)
+    private async Task<IActionResult> SubmitAsync(string workflow, string formAction, LessonFormPost post, CancellationToken ct, bool inputOnly = false)
     {
         var who = await access.EnterAsync(User, ct);
         if (who is null) return NotFound();
@@ -118,10 +128,12 @@ public sealed class TeacherLessonsController(TeacherStudioAccess access, Teacher
         if (post.Format is not ("docx" or "pptx" or "pdf") || !TeacherLessonOptions.ComponentsAreValid(post.Components) ||
             post.StrategyMode is not ("recommend" or "manual") || post.Strategies.Any(code => TeacherLessonOptions.Strategies.All(x => x.Code != code)))
             errors["Choice"] = "Field.Choice";
+        if (inputOnly && errors.Count > 0) return BadRequest(new { status = "Invalid", errors });
         if (errors.Count > 0) { form.Errors = errors; return BackToForm(formAction, form, "Invalid"); }
 
         // Prepare Lesson fills the official Word template of the chosen language, so it is blocked until THAT template is ready.
-        if (workflow == Prepare && !templates.Status(language).IsReady) return BackToForm(formAction, form, "TemplateMissing");
+        if (workflow == Prepare && !templates.Status(language).IsReady)
+            return inputOnly ? BadRequest(new { status = "TemplateMissing" }) : BackToForm(formAction, form, "TemplateMissing");
 
         var input = new TeacherStudioInput
         {
@@ -132,6 +144,7 @@ public sealed class TeacherLessonsController(TeacherStudioAccess access, Teacher
             // The base marker tells the service the teacher chose the parts (even none), so unticked parts are left out.
             Components = workflow == Create ? [TeacherLessonOptions.ComponentsBase, .. post.Components.Where(code => code != TeacherLessonOptions.ComponentsBase)] : []
         };
+        if (inputOnly) return Ok(input);
         var result = await studio.GenerateAsync(who, input, ct);
         if (result.Id is { } id)
         {

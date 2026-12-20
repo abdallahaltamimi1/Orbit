@@ -64,7 +64,8 @@ public class PedagogicalClassificationTests
 
     [Fact] public async Task Formula_and_number_protections_still_apply_inside_teaching_actions()
     {
-        Assert.Equal("field: unsupported formula", (await Verify("- يربط الطالب قانون نيوتن الثاني بالعلاقة a = F / m.")).Reason);
+        // a = m / F is not the book's F = m a rearranged (a = F / m is, and is accepted since 2026-12-20: see FormulaEquivalenceTests).
+        Assert.Equal("field: unsupported formula", (await Verify("- يربط الطالب قانون نيوتن الثاني بالعلاقة a = m / F.")).Reason);
         Assert.Equal("field: invented number", (await Verify("- يربط الطالب قانون نيوتن الثاني بتجربة من 47 محاولة.")).Reason);
     }
 }

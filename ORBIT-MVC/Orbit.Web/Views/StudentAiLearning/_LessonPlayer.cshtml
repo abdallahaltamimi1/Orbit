@@ -1,0 +1,172 @@
+@* The student lesson player: one scene of the personal lesson at a time (progress, previous / next, a scene list), each scene
+   rendered from the shared lesson model by its layout. Lesson text is in the LESSON's language and direction (lang/dir on each scene
+   body), independent of the interface. Without JavaScript every scene is shown in order. Help on a scene (simpler explanation,
+   a question to the tutor) is sent to the server, which answers from the same approved sources. *@
+@model Orbit.Web.Models.StudentAiSessionPage
+@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Ai.StudentLearning
+@using Orbit.Web.Ai.TeacherStudio.PresentationEngine.Model
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<StudentAiResource> L
+@{
+    var lesson = Model.Lesson!;
+    var id = Model.Session.Id;
+    var scenes = lesson.Scenes;
+    var lang = lesson.Language;
+    var dir = lang == "ar" ? "rtl" : "ltr";
+    var cites = (IReadOnlyList<LearningCitation>)lesson.Citations;
+    var help = Model.SceneHelp ?? new Dictionary<string, SceneHelp>();
+    var canAsk = Model.Session.Stage != "Discover";
+    // Use the same display label for the outline, mobile picker, scene and assistant.
+    string Heading(SlideSpec slide)
+    {
+        if (slide.WorkedExample is { } example && !LessonExampleView.HasSolution(example))
+            return lang == "ar" ? L["Player.ConceptAr"].Value : L["Player.Concept"].Value;
+        if (slide.Layout == SlideLayout.Title)
+            return lang == "ar" ? L["Player.OpeningAr"].Value : L["Player.Opening"].Value;
+        var heading = PersonalLessonBuilder.Heading(slide);
+        if (heading.Equals(Model.Session.Topic, StringComparison.OrdinalIgnoreCase))
+            return lang == "ar" ? L["Player.ConceptAr"].Value : L["Player.Concept"].Value;
+        return heading;
+    }
+    IHtmlContent T(string text) => LessonText.Render(text, cites);
+}
+<section class="o-card sa-player" id="sa-player" tabindex="-1" aria-labelledby="sa-player-title" data-sa-player
+         data-sa-position="/student/ai-learning/@id/position" data-sa-start="@Model.SceneIndex" data-sa-of="@L["SceneOf"].Value">
+    <div class="sa-player-head">
+        <div class="sa-player-title-row">
+            <h2 id="sa-player-title">@L["PersonalLesson"]</h2>
+            @if (lesson.IsStructured) { <span class="o-badge success">@L["Lesson.Structured"]</span> }
+            else { <span class="o-badge warning">@L["Lesson.FallbackBadge"]</span> }
+            <span class="o-badge">@L[lang == "ar" ? "Lesson.LangAr" : "Lesson.LangEn"]</span>
+            <span class="o-badge">@L["Lesson.Minutes", lesson.Deck.Meta.DurationMinutes]</span>
+        </div>
+        @if (!lesson.IsStructured)
+        {
+            <div class="o-alert warning" role="note">
+                <span>@L["Lesson.FallbackNote"]</span>
+                @if (Model.Session.Stage == "Learn")
+                {
+                    <form method="post" action="/student/ai-learning/@id/lesson" data-job="StudentLesson" data-session-id="@id" data-sa-working="@L["WorkingLesson"]">@Html.AntiForgeryToken()
+                        <input type="hidden" name="length" value="@lesson.Length" />
+                        <button class="o-btn ai sm" type="submit">@L["Lesson.TryFull"]</button></form>
+                }
+            </div>
+        }
+        <p class="sa-scene-count" aria-live="polite" data-sa-count>@L["SceneOf", Model.SceneIndex + 1, scenes.Count]</p>
+        <div class="sa-progress-bar" aria-hidden="true"><span data-sa-bar style="--p:@((Model.SceneIndex + 1) * 100 / scenes.Count)%"></span></div>
+        <label class="sa-jump">@L["SceneList"]
+            <select class="o-select" data-sa-jump>
+                @for (var i = 0; i < scenes.Count; i++)
+                { <option value="@i" lang="@lang" dir="@dir">@(i + 1) · @Heading(scenes[i])</option> }
+            </select>
+        </label>
+        <ol class="sa-scene-list" aria-label="@L["SceneList"]">
+            @for (var i = 0; i < scenes.Count; i++)
+            {
+                <li><a href="#scene-@scenes[i].Id" data-sa-goto="@i" aria-current="@(i == Model.SceneIndex ? "step" : null)"><span class="sa-dot-number">@(i + 1)</span><span class="sa-dot-label" lang="@lang" dir="@dir">@Heading(scenes[i])</span></a></li>
+            }
+        </ol>
+    </div>
+
+    @for (var i = 0; i < scenes.Count; i++)
+    {
+        var scene = scenes[i];
+        var sceneId = scene.Id ?? $"scene-{i + 1}";
+        var heading = Heading(scene);
+        var purpose = scene.WorkedExample is { } problem && !LessonExampleView.HasSolution(problem) ? "concept" : scene.Meta?.Purpose ?? "concept";
+        var turns = Model.Turns.Where(t => t.SceneId == sceneId).ToList();
+        <article class="sa-scene sa-scene-@scene.Layout.ToString().ToLowerInvariant()" id="scene-@sceneId" data-sa-scene="@i" data-scene-id="@sceneId"
+                 data-scene-purpose="@purpose" aria-labelledby="scene-@sceneId-h">
+            <div class="sa-scene-body" lang="@lang" dir="@dir">
+                <h3 id="scene-@sceneId-h">@T(heading)</h3>
+                @switch (scene.Layout)
+                {
+                    case SlideLayout.Title:
+                        @if (scene.Title!.HookQuestion.Length > 0) { <p class="sa-hook">@T(scene.Title.HookQuestion)</p> }
+                        else { <p class="sa-hook">@T(scene.Title.Heading)</p> }
+                        break;
+                    case SlideLayout.ObjectivesGrid:
+                        <ul class="sa-objectives">
+                            @foreach (var objective in scene.ObjectivesGrid!.Objectives)
+                            { <li>@OrbitIcons.Svg("check", "sm")<span>@T(objective.Text)</span></li> }
+                        </ul>
+                        break;
+                    case SlideLayout.Section:
+                        @foreach (var paragraph in scene.Section!.Paragraphs) { <p>@T(paragraph)</p> }
+                        break;
+                    case SlideLayout.Flowchart:
+                        <partial name="_ScienceDiagram" model="scene" />
+                        break;
+                    case SlideLayout.ConceptTable:
+                        <div class="sa-table-wrap"><table class="sa-table">
+                            <thead><tr>@foreach (var cell in scene.ConceptTable!.Rows[0]) { <th scope="col">@T(cell)</th> }</tr></thead>
+                            <tbody>@foreach (var row in scene.ConceptTable.Rows.Skip(1)) { <tr>@foreach (var cell in row) { <td>@T(cell)</td> }</tr> }</tbody>
+                        </table></div>
+                        break;
+                    case SlideLayout.WorkedExample:
+                        <partial name="_LessonExample" model="new LessonExampleView(scene.WorkedExample!, lang, cites)" />
+                        break;
+                    case SlideLayout.Activity:
+                        <ol class="sa-activity">
+                            @foreach (var step in scene.Activity!.Steps) { <li>@T(step)</li> }
+                        </ol>
+                        break;
+                    case SlideLayout.Summary:
+                        <ul class="sa-summary">
+                            @foreach (var point in scene.Summary!.Points) { <li>@OrbitIcons.Svg("sparkles", "sm")<span>@T(point)</span></li> }
+                        </ul>
+                        break;
+                }
+            </div>
+            @if (help.TryGetValue(sceneId, out var simpler))
+            {
+                <div class="sa-help">
+                    <h4>@L["Simpler"]</h4>
+                    <div class="sa-generated" lang="@lang" dir="auto">@LessonText.Render(simpler.Text, simpler.Citations)</div>
+                    <partial name="_StudentAiCitations" model="(IReadOnlyList<LearningCitation>)simpler.Citations" />
+                </div>
+            }
+            @foreach (var turn in turns)
+            {
+                <div class="sa-turn"><p class="sa-question" dir="auto">@turn.Question</p>
+                    <div class="sa-generated" dir="auto">@LessonText.Render(turn.Answer, turn.Citations)</div>
+                    <partial name="_StudentAiCitations" model="(IReadOnlyList<LearningCitation>)turn.Citations" /></div>
+            }
+            @if (canAsk)
+            {
+                <div class="sa-scene-actions" role="group" aria-label="@L["Player.Help"]">
+                    <strong>@OrbitIcons.Svg("sparkles", "sm") @L["Player.Help"]</strong>
+                    <form method="post" action="/student/ai-learning/@id/scene/@sceneId/simpler" data-sa-working="@L["WorkingSimpler"]">@Html.AntiForgeryToken()
+                        <button class="o-btn secondary" type="submit">@OrbitIcons.Svg("refresh", "sm") @L["Scene.Simpler"]</button></form>
+                    <button class="o-btn ai" type="button" data-o-open="#sa-ask-dialog" data-o-set-scene="@sceneId" data-o-set-heading="@heading">@OrbitIcons.Svg("comment", "sm") @L["Scene.Ask"]</button>
+                </div>
+            }
+        </article>
+    }
+
+    <nav class="sa-player-nav" aria-label="@L["SceneNav"]">
+        <button class="o-btn secondary" type="button" data-sa-prev><span aria-hidden="true">@(System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "→" : "←")</span> @L["Scene.Previous"]</button>
+        <button class="o-btn" type="button" data-sa-next>@L["Scene.Next"] <span aria-hidden="true">@(System.Globalization.CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "←" : "→")</span></button>
+    </nav>
+    <div id="sa-sources" tabindex="-1"><partial name="_StudentAiCitations" model="cites" /></div>
+</section>
+
+@if (canAsk)
+{
+    <dialog id="sa-ask-dialog" class="o-modal" aria-labelledby="sa-ask-title">
+        <form method="post" data-o-action="/student/ai-learning/@id/scene/{scene}/ask" action="/student/ai-learning/@id/scene/@(scenes[0].Id ?? "title")/ask" data-sa-working="@L["Working"]">
+            @Html.AntiForgeryToken()
+            <div class="o-modal-h"><h2 id="sa-ask-title">@L["Scene.AskTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <p class="o-muted">@L["Scene.AskAbout"] <bdi data-o-bind="heading"></bdi></p>
+                <label class="o-label" for="sa-ask-question">@L["FollowUp"]</label>
+                <textarea id="sa-ask-question" class="o-textarea" name="question" rows="3" minlength="2" maxlength="500" required dir="auto" placeholder="@L["FollowUpHint"]"></textarea>
+                <p class="o-hint">@L["Scene.AskHint"]</p>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@L["Scene.Cancel"]</button><button class="o-btn ai" type="submit">@L["Ask"]</button></div>
+        </form>
+    </dialog>
+}

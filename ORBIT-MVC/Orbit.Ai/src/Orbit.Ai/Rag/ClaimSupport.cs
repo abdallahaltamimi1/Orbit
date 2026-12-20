@@ -104,6 +104,24 @@ public static partial class ClaimSupport
         return calculated == stated && decimal.TryParse(number, out var parsed) && parsed == stated;
     }
 
+    /// <summary>
+    /// The formulas printed in a source passage, as "symbol = right side". The right side stops at punctuation, a bracket, another "=",
+    /// Arabic text or an ordinary word of four or more letters, so "WF = F d في وحدة الزمن" gives "WF = F d". A piece that is not a clean
+    /// formula is simply not equivalent to anything (FormulaEquivalence returns null for it).
+    /// </summary>
+    internal static IEnumerable<string> EvidenceFormulas(string evidence)
+    {
+        foreach (Match match in SourceFormula().Matches(evidence))
+        {
+            // A sentence end ("F = ma. The ...") or an ordinary word ("F = m a where ...") ends the formula.
+            var right = Regex.Replace(match.Groups["right"].Value, @"[.!?](?:\s.*)?$|\s\p{Ll}{4,}.*$", "").Trim();
+            if (right.Length > 0) yield return match.Groups["left"].Value + " = " + right;
+        }
+    }
+
+    [GeneratedRegex(@"(?<left>(?<![\p{L}\p{N}])[\p{L}Δ][\p{L}\p{N}]{0,7})\s*=\s*(?<right>[^=\n\r،,;:؛()\[\]\u0600-\u06FF]+)")]
+    private static partial Regex SourceFormula();
+
     private static bool HasUnverifiedEquation(string text, string evidence)
     {
         var at = text.IndexOf('=');
@@ -120,6 +138,9 @@ public static partial class ClaimSupport
         var compact = Compact(lastLeftTerm + "=" + right);
         var sourceCompact = Compact(evidence);
         if (sourceCompact.Contains(compact, StringComparison.OrdinalIgnoreCase)) return false;
+        // The same relationship rearranged ("a = F / m" where the source prints "F = ma") is supported too; anything that is not an
+        // exact algebraic equivalent of a formula printed in the source is still refused (see FormulaEquivalence).
+        if (FormulaEquivalence.EquivalentToAny(lastLeftTerm + " = " + right, EvidenceFormulas(evidence))) return false;
         return !ScientificCalculator.TryEvaluate(left, out var l) ||
                !ScientificCalculator.TryEvaluate(right, out var r) || l != r;
     }

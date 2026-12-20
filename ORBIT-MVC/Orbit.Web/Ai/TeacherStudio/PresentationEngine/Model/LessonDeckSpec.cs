@@ -25,7 +25,11 @@ public sealed record SlideNotes(
     IReadOnlyList<string>? ModelAnswers = null,
     IReadOnlyList<Citation>? References = null);
 
-/// <summary>One slide. Exactly one of the Layout-named properties is non-null, matching <see cref="Layout"/>.</summary>
+/// <summary>
+/// One slide or scene. Exactly one of the Layout-named properties is non-null, matching <see cref="Layout"/>.
+/// The model is renderer-independent: the PowerPoint renderer and the student lesson player (HTML) both read it, and later
+/// narration, animation and quizzes attach to scenes through <see cref="Id"/> and <see cref="Meta"/> (null for teacher decks).
+/// </summary>
 public sealed record SlideSpec(
     SlideLayout Layout,
     SlideNotes Notes,
@@ -39,7 +43,23 @@ public sealed record SlideSpec(
     ActivityContent? Activity = null,
     AssessmentContent? Assessment = null,
     SummaryContent? Summary = null,
-    SectionContent? Section = null);
+    SectionContent? Section = null,
+    string? Id = null,
+    SceneMeta? Meta = null);
+
+/// <summary>
+/// Structured, renderer-independent facts about one scene, for the student lesson player now and for narration, animation and quiz
+/// integration later. <c>Purpose</c> is the scene's role (hook, objectives, concept, diagram, example, activity, summary or explanation);
+/// <c>SourceMarkers</c> are the citation markers its text uses; <c>EstimatedSeconds</c> is reading time. <c>Narration</c>,
+/// <c>Animation</c> and <c>QuizItemIds</c> are reserved for the video and quiz stages and stay empty until then.
+/// </summary>
+public sealed record SceneMeta(
+    string Purpose,
+    IReadOnlyList<string> SourceMarkers,
+    int EstimatedSeconds,
+    string? Narration = null,
+    string? Animation = null,
+    IReadOnlyList<string>? QuizItemIds = null);
 
 public enum SlideLayout
 {

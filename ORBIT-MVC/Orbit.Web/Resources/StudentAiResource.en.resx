@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>AI Learning</value></data>
   <data name="Welcome" xml:space="preserve"><value>What would you like to learn?</value></data>
-  <data name="Intro" xml:space="preserve"><value>Choose a lesson from the approved curriculum and type a topic. ORBIT builds your lesson from the approved textbook, then guides you step by step.</value></data>
+  <data name="Intro" xml:space="preserve"><value>Choose a lesson from your textbook. Add a topic if you want to focus on one idea.</value></data>
   <data name="Topic" xml:space="preserve"><value>Learning topic</value></data>
   <data name="TopicHint" xml:space="preserve"><value>Describe a topic, or leave this blank to use the selected lesson.</value></data>
   <data name="Mode" xml:space="preserve"><value>Learning mode</value></data>
@@ -92,4 +92,75 @@
   <data name="WorkingExample" xml:space="preserve"><value>ORBIT is finding a solved example in the approved textbook. This can take up to a minute.</value></data>
   <data name="Status.NoExample" xml:space="preserve"><value>ORBIT could not find a solved example for this topic in the approved textbook. You can continue with practice.</value></data>
   <data name="DefaultHint" xml:space="preserve"><value>Re-read the explanation and the cited textbook pages, then try again.</value></data>
+  <data name="PersonalLesson" xml:space="preserve"><value>Your personal lesson</value></data>
+  <data name="Lesson.Structured" xml:space="preserve"><value>Complete structured lesson</value></data>
+  <data name="Lesson.FallbackBadge" xml:space="preserve"><value>Simple explanation (fallback)</value></data>
+  <data name="Lesson.LangAr" xml:space="preserve"><value>Arabic</value></data>
+  <data name="Lesson.LangEn" xml:space="preserve"><value>English</value></data>
+  <data name="Lesson.Minutes" xml:space="preserve"><value>About {0} min</value></data>
+  <data name="Lesson.FallbackNote" xml:space="preserve"><value>The complete structured lesson could not be made this time, so ORBIT shows one verified explanation from the sources instead. You can try to create the complete lesson again.</value></data>
+  <data name="Lesson.TryFull" xml:space="preserve"><value>Create the complete lesson</value></data>
+  <data name="WorkingLesson" xml:space="preserve"><value>ORBIT is writing your lesson from the approved sources… this can take a minute.</value></data>
+  <data name="SceneOf" xml:space="preserve"><value>Scene {0} of {1}</value></data>
+  <data name="SceneList" xml:space="preserve"><value>Lesson scenes</value></data>
+  <data name="SceneNav" xml:space="preserve"><value>Scene navigation</value></data>
+  <data name="Purpose.hook" xml:space="preserve"><value>Opening</value></data>
+  <data name="Purpose.objectives" xml:space="preserve"><value>Objectives</value></data>
+  <data name="Purpose.concept" xml:space="preserve"><value>Concept</value></data>
+  <data name="Purpose.diagram" xml:space="preserve"><value>Diagram</value></data>
+  <data name="Purpose.example" xml:space="preserve"><value>Worked example</value></data>
+  <data name="Purpose.activity" xml:space="preserve"><value>Activity</value></data>
+  <data name="Purpose.summary" xml:space="preserve"><value>Summary</value></data>
+  <data name="Purpose.explanation" xml:space="preserve"><value>Explanation</value></data>
+  <data name="Example.GivenAr" xml:space="preserve"><value>المعطيات</value></data>
+  <data name="Example.GivenEn" xml:space="preserve"><value>Given</value></data>
+  <data name="Example.FindAr" xml:space="preserve"><value>المطلوب</value></data>
+  <data name="Example.FindEn" xml:space="preserve"><value>Find</value></data>
+  <data name="Example.AnswerAr" xml:space="preserve"><value>الجواب:</value></data>
+  <data name="Example.AnswerEn" xml:space="preserve"><value>Answer:</value></data>
+  <data name="WorkingSimpler" xml:space="preserve"><value>ORBIT is writing a simpler explanation of this scene…</value></data>
+  <data name="Scene.Simpler" xml:space="preserve"><value>Explain this scene more simply</value></data>
+  <data name="Scene.Ask" xml:space="preserve"><value>Ask about this scene</value></data>
+  <data name="Scene.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Scene.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Scene.AskTitle" xml:space="preserve"><value>A question about the scene</value></data>
+  <data name="Scene.AskAbout" xml:space="preserve"><value>Scene:</value></data>
+  <data name="Scene.AskHint" xml:space="preserve"><value>ORBIT answers only from the lesson's approved sources, and the question and answer are saved in your learning history.</value></data>
+  <data name="Scene.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Step.Select" xml:space="preserve"><value>Choose lesson</value></data>
+  <data name="Step.Lesson" xml:space="preserve"><value>Personal lesson</value></data>
+  <data name="Step.Video" xml:space="preserve"><value>Educational video</value></data>
+  <data name="Step.Quiz" xml:space="preserve"><value>Quiz</value></data>
+  <data name="Step.Results" xml:space="preserve"><value>Results and feedback</value></data>
+  <data name="Soon" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="NextSteps" xml:space="preserve"><value>Next steps</value></data>
+  <data name="VideoSoon" xml:space="preserve"><value>This lesson will become an educational video in an upcoming stage.</value></data>
+  <data name="QuizIntro" xml:space="preserve"><value>Short practice questions whose answers ORBIT checked against the sources.</value></data>
+  <data name="WorkingPractice" xml:space="preserve"><value>ORBIT is preparing practice questions and checking their answers…</value></data>
+  <data name="Setup.Title" xml:space="preserve"><value>Set up your lesson</value></data>
+  <data name="Setup.Language" xml:space="preserve"><value>Lesson language</value></data>
+  <data name="Setup.Length" xml:space="preserve"><value>Lesson length</value></data>
+  <data name="Setup.Length.short" xml:space="preserve"><value>Short</value></data>
+  <data name="Setup.Length.standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="Setup.Hint" xml:space="preserve"><value>The lesson language is independent of the interface language. The lesson is written only from your grade's approved books.</value></data>
+  <data name="Setup.Generate" xml:space="preserve"><value>Create the lesson</value></data>
+  <data name="MyLessons" xml:space="preserve"><value>My lessons</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete this lesson permanently?</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>The lesson "{0}" will be deleted with your questions and progress in it, and cannot be recovered.</value></data>
+  <data name="DeleteLabel" xml:space="preserve"><value>Delete lesson {0}</value></data>
+  <data name="Status.LessonReady" xml:space="preserve"><value>Your personal lesson is ready.</value></data>
+  <data name="Status.LessonFallback" xml:space="preserve"><value>The complete lesson could not be made, so a verified explanation is shown instead.</value></data>
+  <data name="Status.LessonIncomplete" xml:space="preserve"><value>The complete lesson could not be made this time; the current explanation stays as it is. Try again later.</value></data>
+  <data name="Status.Deleted" xml:space="preserve"><value>The lesson was deleted.</value></data>
+  <data name="Player.Focus"><value>Focus mode</value></data>
+  <data name="Player.Exit"><value>Exit focus mode</value></data>
+  <data name="Player.Concept"><value>Concept explanation</value></data>
+  <data name="Player.Help"><value>Lesson assistant</value></data>
+  <data name="Player.SolutionEn"><value>Solution steps</value></data>
+  <data name="Player.SolutionAr"><value>خطوات الحل</value></data>
+  <data name="Player.Review"><value>Review lesson</value></data>
+  <data name="Player.ConceptAr"><value>شرح المفهوم</value></data>
+  <data name="Player.Opening"><value>Opening</value></data>
+  <data name="Player.OpeningAr"><value>البداية</value></data>
 </root>

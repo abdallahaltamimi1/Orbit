@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>التعلّم بالذكاء الاصطناعي</value></data>
   <data name="Welcome" xml:space="preserve"><value>ماذا تريد أن تتعلّم اليوم؟</value></data>
-  <data name="Intro" xml:space="preserve"><value>اختر درسًا من المنهج المعتمد واكتب موضوعك. يجهّز أوربت درسك من الكتاب المعتمد، ثم يرافقك خطوة بخطوة.</value></data>
+  <data name="Intro" xml:space="preserve"><value>اختر درسًا من كتابك. يمكنك إضافة موضوع للتركيز على فكرة محددة.</value></data>
   <data name="Topic" xml:space="preserve"><value>موضوع التعلّم</value></data>
   <data name="TopicHint" xml:space="preserve"><value>اكتب موضوعًا، أو اترك الحقل فارغًا لاستخدام الدرس المختار.</value></data>
   <data name="Mode" xml:space="preserve"><value>نمط التعلّم</value></data>
@@ -92,4 +92,75 @@
   <data name="WorkingExample" xml:space="preserve"><value>يبحث أوربت عن مثال محلول في الكتاب المعتمد. قد يستغرق ذلك حتى دقيقة.</value></data>
   <data name="Status.NoExample" xml:space="preserve"><value>لم يجد أوربت مثالًا محلولًا لهذا الموضوع في الكتاب المعتمد. يمكنك المتابعة إلى التدريب.</value></data>
   <data name="DefaultHint" xml:space="preserve"><value>أعد قراءة الشرح وصفحات الكتاب المذكورة، ثم حاول مجددًا.</value></data>
+  <data name="PersonalLesson" xml:space="preserve"><value>درسك الشخصي</value></data>
+  <data name="Lesson.Structured" xml:space="preserve"><value>درس كامل منظّم</value></data>
+  <data name="Lesson.FallbackBadge" xml:space="preserve"><value>شرح مبسّط (بديل)</value></data>
+  <data name="Lesson.LangAr" xml:space="preserve"><value>العربية</value></data>
+  <data name="Lesson.LangEn" xml:space="preserve"><value>الإنجليزية</value></data>
+  <data name="Lesson.Minutes" xml:space="preserve"><value>نحو {0} دقيقة</value></data>
+  <data name="Lesson.FallbackNote" xml:space="preserve"><value>تعذّر إنشاء الدرس الكامل المنظّم هذه المرة، لذلك يعرض ORBIT شرحًا واحدًا موثّقًا من المصادر بدلًا منه. يمكنك محاولة إنشاء الدرس الكامل مرة أخرى.</value></data>
+  <data name="Lesson.TryFull" xml:space="preserve"><value>إنشاء الدرس الكامل</value></data>
+  <data name="WorkingLesson" xml:space="preserve"><value>يكتب ORBIT درسك من المصادر المعتمدة… قد يستغرق ذلك دقيقة.</value></data>
+  <data name="SceneOf" xml:space="preserve"><value>المشهد {0} من {1}</value></data>
+  <data name="SceneList" xml:space="preserve"><value>مشاهد الدرس</value></data>
+  <data name="SceneNav" xml:space="preserve"><value>التنقل بين المشاهد</value></data>
+  <data name="Purpose.hook" xml:space="preserve"><value>البداية</value></data>
+  <data name="Purpose.objectives" xml:space="preserve"><value>الأهداف</value></data>
+  <data name="Purpose.concept" xml:space="preserve"><value>مفهوم</value></data>
+  <data name="Purpose.diagram" xml:space="preserve"><value>رسم توضيحي</value></data>
+  <data name="Purpose.example" xml:space="preserve"><value>مثال محلول</value></data>
+  <data name="Purpose.activity" xml:space="preserve"><value>نشاط</value></data>
+  <data name="Purpose.summary" xml:space="preserve"><value>الخلاصة</value></data>
+  <data name="Purpose.explanation" xml:space="preserve"><value>شرح</value></data>
+  <data name="Example.GivenAr" xml:space="preserve"><value>المعطيات</value></data>
+  <data name="Example.GivenEn" xml:space="preserve"><value>Given</value></data>
+  <data name="Example.FindAr" xml:space="preserve"><value>المطلوب</value></data>
+  <data name="Example.FindEn" xml:space="preserve"><value>Find</value></data>
+  <data name="Example.AnswerAr" xml:space="preserve"><value>الجواب:</value></data>
+  <data name="Example.AnswerEn" xml:space="preserve"><value>Answer:</value></data>
+  <data name="WorkingSimpler" xml:space="preserve"><value>يكتب ORBIT شرحًا أبسط لهذا المشهد…</value></data>
+  <data name="Scene.Simpler" xml:space="preserve"><value>اشرح هذا المشهد بطريقة أبسط</value></data>
+  <data name="Scene.Ask" xml:space="preserve"><value>اسأل عن هذا المشهد</value></data>
+  <data name="Scene.Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Scene.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Scene.AskTitle" xml:space="preserve"><value>سؤال عن المشهد</value></data>
+  <data name="Scene.AskAbout" xml:space="preserve"><value>المشهد:</value></data>
+  <data name="Scene.AskHint" xml:space="preserve"><value>يجيب ORBIT من مصادر الدرس المعتمدة فقط، ويُحفظ السؤال والجواب في سجل تعلّمك.</value></data>
+  <data name="Scene.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Step.Select" xml:space="preserve"><value>اختيار الدرس</value></data>
+  <data name="Step.Lesson" xml:space="preserve"><value>الدرس الشخصي</value></data>
+  <data name="Step.Video" xml:space="preserve"><value>الفيديو التعليمي</value></data>
+  <data name="Step.Quiz" xml:space="preserve"><value>الاختبار</value></data>
+  <data name="Step.Results" xml:space="preserve"><value>النتائج والملاحظات</value></data>
+  <data name="Soon" xml:space="preserve"><value>قريبًا</value></data>
+  <data name="NextSteps" xml:space="preserve"><value>الخطوات التالية</value></data>
+  <data name="VideoSoon" xml:space="preserve"><value>سيصبح هذا الدرس فيديو تعليميًا في مرحلة قادمة.</value></data>
+  <data name="QuizIntro" xml:space="preserve"><value>أسئلة تدريب قصيرة تحقّق ORBIT من إجاباتها من المصادر.</value></data>
+  <data name="WorkingPractice" xml:space="preserve"><value>يعدّ ORBIT أسئلة التدريب ويتحقق من إجاباتها…</value></data>
+  <data name="Setup.Title" xml:space="preserve"><value>إعداد درسك</value></data>
+  <data name="Setup.Language" xml:space="preserve"><value>لغة الدرس</value></data>
+  <data name="Setup.Length" xml:space="preserve"><value>طول الدرس</value></data>
+  <data name="Setup.Length.short" xml:space="preserve"><value>قصير</value></data>
+  <data name="Setup.Length.standard" xml:space="preserve"><value>عادي</value></data>
+  <data name="Setup.Hint" xml:space="preserve"><value>لغة الدرس مستقلة عن لغة الواجهة. يُكتب الدرس من الكتب المعتمدة لصفّك فقط.</value></data>
+  <data name="Setup.Generate" xml:space="preserve"><value>إنشاء الدرس</value></data>
+  <data name="MyLessons" xml:space="preserve"><value>دروسي</value></data>
+  <data name="Delete" xml:space="preserve"><value>حذف نهائي</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>حذف الدرس نهائيًا؟</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>سيُحذف درس «{0}» مع أسئلتك وتقدّمك فيه، ولا يمكن استعادته.</value></data>
+  <data name="DeleteLabel" xml:space="preserve"><value>حذف درس {0}</value></data>
+  <data name="Status.LessonReady" xml:space="preserve"><value>درسك الشخصي جاهز.</value></data>
+  <data name="Status.LessonFallback" xml:space="preserve"><value>تعذّر إنشاء الدرس الكامل، فعُرض شرح موثّق بديل.</value></data>
+  <data name="Status.LessonIncomplete" xml:space="preserve"><value>لم ينجح إنشاء الدرس الكامل هذه المرة، وبقي الشرح الحالي كما هو. حاول مرة أخرى لاحقًا.</value></data>
+  <data name="Status.Deleted" xml:space="preserve"><value>حُذف الدرس.</value></data>
+  <data name="Player.Focus"><value>وضع التركيز</value></data>
+  <data name="Player.Exit"><value>إنهاء وضع التركيز</value></data>
+  <data name="Player.Concept"><value>Concept explanation</value></data>
+  <data name="Player.Help"><value>مساعد الدرس</value></data>
+  <data name="Player.SolutionEn"><value>Solution steps</value></data>
+  <data name="Player.SolutionAr"><value>خطوات الحل</value></data>
+  <data name="Player.Review"><value>مراجعة الدرس</value></data>
+  <data name="Player.ConceptAr"><value>شرح المفهوم</value></data>
+  <data name="Player.Opening"><value>Opening</value></data>
+  <data name="Player.OpeningAr"><value>البداية</value></data>
 </root>

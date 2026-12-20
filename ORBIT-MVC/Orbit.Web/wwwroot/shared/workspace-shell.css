@@ -19,7 +19,9 @@ body.orbit-shell-mounted #orbit-page > .bar {
   justify-content: flex-end;
   gap: var(--ds-s-3);
   min-height: var(--ds-topbar-h);
-  padding: var(--ds-s-3) clamp(16px, 3vw, 38px) 0;
+  padding: var(--ds-s-2) clamp(16px, 3vw, 38px);
+  background: var(--ds-surface);
+  border-block-end: 1px solid var(--ds-border);
 }
 .orbit-workspace-actions {
   display: flex;
@@ -199,4 +201,64 @@ body.orbit-shell-mounted #orbit-page > .bar {
   .orbit-workspace-actions summary {
     transition: none;
   }
+}
+
+/* Shared study pages use the workspace font and canvas, including standalone MVC views. */
+body:is(.student-ai,.teacher-ai,.teacher-lessons) {
+  margin: 0;
+  background-color: var(--ds-bg);
+  font: 400 1rem/1.55 var(--ds-font-body);
+  color: var(--ds-ink);
+}
+:is(.sa-page,.tai-page,.tl-page) {
+  overflow-wrap: anywhere;
+  padding-block-end: 5rem;
+}
+:is(.sa-page,.tai-page,.tl-page) :is(h1,h2,h3) { line-height: 1.35; }
+:is(.sa-hero,.tai-hero) .study-art {
+  float: inline-end;
+  width: min(27%, 16rem);
+  color: var(--ds-primary-ink);
+}
+:is(.sa-page,.tai-page) :is(.sa-hero,.tai-hero) {
+  display: flow-root;
+  text-align: start;
+  padding: 0;
+  margin: 0;
+}
+:is(.sa-page,.tai-page) :is(.sa-hero,.tai-hero) h1 {
+  font-size: clamp(1.8rem,3vw,2.5rem);
+  margin: .25rem 0;
+  letter-spacing: normal;
+}
+:is(.sa-page,.tai-page) :is(.sa-hero,.tai-hero) p { margin: .4rem 0; max-width: 62ch; }
+:is(.sa-tree-row,.tai-tree-row):has(button) {
+  background: var(--ds-primary-soft);
+  border-radius: var(--ds-r-md);
+  padding-block: .65rem;
+}
+:is(.sa-tree-row,.tai-tree-row) button { flex-shrink: 0; }
+@media(max-width:680px) {
+  :is(.sa-hero,.tai-hero) .study-art { display:none; }
+}
+
+@media(max-width:780px) {
+  body.orbit-shell-mounted:has(> .orbit-workspace-topbar):is(.student-ai,.teacher-ai,.teacher-lessons) { padding-top:0; }
+  body.orbit-shell-mounted:has(> .orbit-workspace-topbar):is(.student-ai,.teacher-ai,.teacher-lessons)::before { display:none; }
+  :is(.student-ai,.teacher-ai,.teacher-lessons) .orbit-workspace-topbar { padding-inline:4.25rem .75rem; min-height:68px; }
+  :is(.student-ai,.teacher-ai,.teacher-lessons) #orbit-mobile-toggle { position:absolute; }
+  :is(.student-ai,.teacher-ai,.teacher-lessons).orbit-menu-open #orbit-mobile-toggle { position:fixed; }
+}
+
+/* Leave the saved global collapse setting untouched while the lesson occupies the screen. */
+body.orbit-shell-mounted.student-ai.sa-focused { padding-inline-start:0; padding-top:0; }
+body.student-ai.sa-focused :is(#orbit-rail,#orbit-mobile-toggle,.orbit-workspace-topbar) { display:none; }
+body.student-ai.sa-focused::before { display:none; }
+
+body:is(.teacher-lessons,.teacher-ai,.student-ai):has(.oc) .orbit-workspace-actions { margin-inline-end:3.25rem; }
+@media(max-width:380px) {
+  body:is(.teacher-lessons,.teacher-ai,.student-ai) .orbit-workspace-actions { gap:.18rem; }
+  body:is(.teacher-lessons,.teacher-ai,.student-ai) .orbit-workspace-actions :is(button,a.orbit-language-link,summary) { padding-inline:.25rem; min-width:34px; }
+  body:is(.teacher-lessons,.teacher-ai,.student-ai) #orbit-mobile-toggle { inset-inline-start:6px; }
+  body:is(.teacher-lessons,.teacher-ai,.student-ai) .orbit-workspace-actions > a.orbit-language-link { padding-inline:.3rem; font-size:.8rem; }
 }

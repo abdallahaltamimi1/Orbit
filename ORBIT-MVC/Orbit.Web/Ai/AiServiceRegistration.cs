@@ -145,6 +145,33 @@ public static class AiServiceRegistration
             services.AddHostedService<AiIngestionWorker>();
     }
 
+    /// <summary>
+    /// Background AI jobs (AI Job service): slow generations run outside the web request, with idempotency, cancellation, time limits
+    /// and recovery after a restart. Each kind of work is one <see cref="Jobs.IAiJobHandler"/> that reuses its existing workflow service.
+    /// </summary>
+    private static void AddJobs(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<Jobs.AiJobOptions>().BindConfiguration(Jobs.AiJobOptions.SectionName)
+            .Validate(o => o.MaxConcurrentJobs is >= 1 and <= 8 && o.MaxOpenJobsPerUser is >= 1 and <= 20 && o.MaxOpenJobsPerSchool is >= 1 and <= 200 &&
+                           o.MaxDuration >= TimeSpan.FromSeconds(1) && o.MaxDuration <= TimeSpan.FromHours(2) &&
+                           o.HeartbeatInterval >= TimeSpan.FromMilliseconds(100) && o.StaleAfter > o.HeartbeatInterval * 2 &&
+                           o.PollInterval >= TimeSpan.FromMilliseconds(100) && o.PollInterval <= TimeSpan.FromMinutes(5) &&
+                           o.MaxAttempts is >= 1 and <= 10 && o.RetentionDays is >= 1 and <= 365,
+                "Orbit:Ai:Jobs limits are out of range (concurrent 1-8, open per user 1-20, per school 1-200, duration up to 2 hours, " +
+                "StaleAfter more than two heartbeats, attempts 1-10, retention 1-365 days).")
+            .ValidateOnStart();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<Jobs.AiJobSignal>();
+        services.AddSingleton<Jobs.AiJobProcessor>();
+        services.AddScoped<Jobs.AiJobIdentity>();
+        services.AddScoped<Jobs.AiJobService>();
+        services.AddScoped<Jobs.IAiJobHandler, Jobs.TeacherLessonJobHandler>();
+        services.AddScoped<Jobs.IAiJobHandler, Jobs.StudentLessonJobHandler>();
+        // Same rule as the ingestion worker: only where a database is configured.
+        if (configuration["Orbit:DevelopmentDatabase"] is not null || configuration["Orbit:AreaMigrationTest:Database"] is not null)
+            services.AddHostedService<Jobs.AiJobWorker>();
+    }
+
     /// <summary>The floating chatbot (Phase 5.2.5). It reuses the engine, the principal resolver, the quota policy and the usage log registered above.</summary>
     private static void AddChat(IServiceCollection services)
     {
@@ -181,7 +208,7 @@ public static class AiServiceRegistration
                      typeof(Records.TeacherClassesTool), typeof(Records.TeacherScheduleTool), typeof(Records.TeacherLessonPlansTool), typeof(Records.TeacherAssignmentsTool),
                      typeof(Records.TeacherRosterTool), typeof(Records.TeacherStudentProgressTool),
                      typeof(Records.StudentScheduleTool), typeof(Records.StudentSubjectsTool), typeof(Records.StudentAssignmentsTool), typeof(Records.StudentMaterialsTool),
-                     typeof(Records.StudentProgressTool)
+                     typeof(Records.StudentProgressTool), typeof(Records.StudentLessonsTool)
                  })
             services.AddScoped(typeof(Records.IRecordTool), tool);
         services.AddScoped<Records.RecordToolRegistry>();
@@ -230,6 +257,7 @@ public static class AiServiceRegistration
         AddChat(services);
         services.AddScoped<StudentAiLearningService>();
         services.AddScoped<TeacherStudioService>();
+        AddJobs(services, configuration);
         services.AddScoped<TeacherLessonSharing>();
         services.AddSingleton<TeacherStudioExport>();
         // Create Lesson / Prepare Lesson pages: shared entry check, curriculum choices, and the official Word template filler.

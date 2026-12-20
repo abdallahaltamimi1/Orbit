@@ -202,3 +202,40 @@ public sealed class StudentProgressTool(RecordScopes scopes) : RecordTool("stude
             $"فترة الحضور {RecordArgs.Date(from)} – {RecordArgs.Date(to)}", $"Attendance period {RecordArgs.Date(from)} – {RecordArgs.Date(to)}"));
     }
 }
+
+/// <summary>
+/// Stage 4: the student's OWN saved personal lessons (AI learning sessions) with where to resume. Read-only; topic, kind, progress
+/// and date only - never the lesson text, the tutor's answers or practice keys.
+/// </summary>
+public sealed class StudentLessonsTool(RecordScopes scopes, IOptions<RecordOptions> options) : RecordTool("student.lessons", AiRole.Student,
+    "The student's own saved personal AI lessons with their progress and a link to continue each one.",
+    new RecordParameter("search", "words of a lesson topic (optional)"))
+{
+    public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
+    {
+        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        var sessions = await scopes.Db.Set<AiLearningSession>().AsNoTracking()
+            .Where(s => s.StudentUserId == c.UserId && s.SchoolId == me.SchoolId)
+            .OrderByDescending(s => s.LastActivityAt).Take(100).ToListAsync(ct);
+        var rows = sessions.Select(s => (Session: s, Progress: Orbit.Web.Ai.StudentLearning.StudentAiLearningService.Progress(s))).ToList();
+        if (a["search"] is { } search) rows = rows.Where(r => RecordArgs.Key(r.Session.Topic).Contains(RecordArgs.Key(search), StringComparison.Ordinal)).ToList();
+        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
+        string Kind((AiLearningSession Session, Orbit.Web.Ai.StudentLearning.LessonProgress? Progress) r) =>
+            r.Progress is null ? c.T("جلسة تعلّم", "Learning session")
+            : r.Progress.Kind == Orbit.Web.Ai.StudentLearning.PersonalLesson.Structured ? c.T("درس كامل", "Complete lesson") : c.T("شرح بديل", "Fallback explanation");
+        string Where((AiLearningSession Session, Orbit.Web.Ai.StudentLearning.LessonProgress? Progress) r) =>
+            r.Session.CompletedAt is not null ? c.T("مكتمل", "Completed")
+            : r.Progress is { } p ? c.T($"المشهد {p.Scene} من {p.Scenes}", $"Scene {p.Scene} of {p.Scenes}") : c.T("قيد التعلم", "In progress");
+        return RecordOutcome.Ok(new RecordResult(Name, "دروسي", "My lessons",
+            [new("title", "الموضوع", "Topic"), new("kind", "النوع", "Type", RecordValueKind.Status), new("progress", "التقدم", "Progress", RecordValueKind.Status),
+             new("updated", "آخر نشاط", "Last activity", RecordValueKind.Date)],
+            page.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string>
+            {
+                ["title"] = r.Session.Topic, ["kind"] = Kind(r), ["progress"] = Where(r), ["updated"] = RecordScopes.LocalDate(r.Session.LastActivityAt)
+            }).ToList(),
+            [new("lessons", "عدد الدروس", "Lessons", RecordArgs.Number(total)),
+             new("completed", "المكتملة", "Completed", RecordArgs.Number(rows.Count(r => r.Session.CompletedAt is not null)))],
+            total, number, options.Value.PageSize,
+            page.Take(3).Select(r => new ChatLink(r.Session.Topic, $"/student/ai-learning/{r.Session.Id}")).ToList()));
+    }
+}

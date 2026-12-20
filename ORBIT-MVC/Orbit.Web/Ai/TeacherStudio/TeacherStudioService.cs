@@ -43,8 +43,14 @@ public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurr
         return new TeacherStudioPage(draft, sections, stamps, readable, null);
     }
 
-    public async Task<TeacherStudioResult> GenerateAsync(AiPrincipal who, TeacherStudioInput input, CancellationToken ct)
+    /// <param name="draftId">Optional id for the new draft, chosen in advance by a background AI job (see AiJob.ResultId). When a draft
+    /// with this id already exists for this teacher, the earlier run already saved (and charged) it: it is returned as is, nothing is
+    /// generated or charged again. Requests from the page pass nothing and get a new id, exactly as before.</param>
+    public async Task<TeacherStudioResult> GenerateAsync(AiPrincipal who, TeacherStudioInput input, CancellationToken ct, Guid? draftId = null)
     {
+        if (draftId is { } existingId && Guid.TryParse(who.UserId, out var caller) &&
+            await db.Set<TeacherAiDraft>().AsNoTracking().AnyAsync(x => x.Id == existingId && x.TeacherUserId == caller, ct))
+            return new("Ok", existingId);
         if (who.Role != AiRole.Teacher || !Guid.TryParse(who.UserId, out var owner) ||
             input.Language is not ("ar" or "en") || input.Workflow is not ("Create" or "Prepare") ||
             input.Format is not ("docx" or "pptx" or "pdf") || input.DurationMinutes is < 10 or > 240 ||
@@ -122,7 +128,7 @@ public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurr
         sections = sections.Select(x => x with { Body = LessonCitations.Renumber(x.Body, markerMap) }).ToList();
         var draft = new TeacherAiDraft
         {
-            Id = Guid.NewGuid(), TeacherUserId = owner,
+            Id = draftId ?? Guid.NewGuid(), TeacherUserId = owner,
             SchoolId = Guid.TryParse(who.SchoolId, out var school) ? school : null,
             CurriculumNodeId = input.NodeId, CurriculumEditionId = identity.Value.EditionId,
             GradeCode = identity.Value.GradeCode, SubjectCode = identity.Value.SubjectCode,
@@ -136,6 +142,9 @@ public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurr
         if (!await SourcesReadableAsync(who, draft, stamps, ct)) return new("SourcesChanged");
         db.Add(draft);
         await db.SaveChangesAsync(ct);
+        // Charged once, only now: the answer was verified, parsed, accepted AND saved. Charging inside AskAsync (before parsing) billed
+        // an answer the parser could not read, and billed it again on the retry (readiness audit B2).
+        await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.TeacherLessonPlan, ct);
         return new("Ok", draft.Id);
     }
 
@@ -337,6 +346,8 @@ public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurr
         page.Draft.UpdatedAt = DateTimeOffset.UtcNow;
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return new("Busy"); }
+        // Charged only after the regenerated field was accepted and saved (see GenerateAsync).
+        await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.TeacherLessonPlan, ct);
         return new("Ok", id);
     }
 
@@ -567,8 +578,8 @@ public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurr
             log.LogWarning("Teacher preparation refused by the educational checks: {Problem}.", problem);
             return (QualityRejected, null);
         }
-        // Charged only now - after a real, independently-verified, cited result - never on the earlier pre-flight check.
-        await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.TeacherLessonPlan, ct);
+        // Not charged here: the caller charges once, after the answer is parsed, accepted and saved (a verified answer can still be
+        // unreadable, cite too many sources, or lose its sources before saving).
         return ("Ok", answer);
     }
 

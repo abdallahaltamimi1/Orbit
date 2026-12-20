@@ -272,4 +272,7 @@
   <data name="Lessons.Drafts.Delete" xml:space="preserve"><value>حذف نهائي</value></data>
   <data name="Lessons.Drafts.DeleteTitle" xml:space="preserve"><value>حذف المسودة نهائيًا؟</value></data>
   <data name="Lessons.Drafts.DeleteConfirm" xml:space="preserve"><value>ستُحذف مسودة «{0}» ولا يمكن استعادتها. ما شاركته مع الطلبة، وما أنشأته منها في مخطط الدروس أو الواجبات، يبقى كما هو.</value></data>
+  <data name="Draft.Preview"><value>معاينة الدرس</value></data>
+  <data name="Draft.Edit"><value>تعديل المحتوى</value></data>
+  <data name="Lesson.Assignment.Edit"><value>تعديل المادة والصف</value></data>
 </root>

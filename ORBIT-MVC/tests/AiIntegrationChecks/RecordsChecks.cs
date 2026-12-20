@@ -84,7 +84,7 @@ internal static class RecordsChecks
         return await scope.ServiceProvider.GetRequiredService<IAiPrincipalResolver>().ResolveAsync(TestWorld.SignedIn(user, role), default);
     }
 
-    private static async Task<RecordOutcome> ToolAsync(IServiceProvider root, Guid user, string role, string tool, params (string Name, string Value)[] args)
+    internal static async Task<RecordOutcome> ToolAsync(IServiceProvider root, Guid user, string role, string tool, params (string Name, string Value)[] args)
     {
         var who = await WhoAsync(root, user, role);
         await using var scope = root.CreateAsyncScope();
@@ -95,8 +95,8 @@ internal static class RecordsChecks
         return await found.RunAsync(context, new RecordArguments(args.ToDictionary(a => a.Name, a => a.Value)), default);
     }
 
-    private static IEnumerable<string> Column(RecordOutcome o, string key) => o.Result?.Rows.Select(r => r.GetValueOrDefault(key, "")) ?? [];
-    private static string? Fact(RecordOutcome o, string key) => o.Result?.Facts.FirstOrDefault(f => f.Key == key)?.Value;
+    internal static IEnumerable<string> Column(RecordOutcome o, string key) => o.Result?.Rows.Select(r => r.GetValueOrDefault(key, "")) ?? [];
+    internal static string? Fact(RecordOutcome o, string key) => o.Result?.Facts.FirstOrDefault(f => f.Key == key)?.Value;
     private static bool Denied(RecordOutcome o) => o.Result is null && (o.ClarificationEn ?? "").Contains("not available for your account", StringComparison.Ordinal);
     private static string All(RecordOutcome o) => o.Result is null ? (o.ClarificationEn ?? "") + string.Join("|", o.Options ?? [])
         : string.Join("|", o.Result.Rows.SelectMany(r => r.Values).Concat(o.Result.Facts.Select(f => f.Value)).Append(o.Result.TitleEn));

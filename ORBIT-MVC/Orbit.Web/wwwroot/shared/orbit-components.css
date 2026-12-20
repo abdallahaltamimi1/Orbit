@@ -244,3 +244,15 @@ body[data-theme="dark"] .o-canvas-text {
   .o-billing-list > li { flex-wrap: wrap; }
   .o-billing-list > li > .o-grow { flex-basis: 100%; }
 }
+
+.o-table tbody tr:hover, .o-table tbody tr:focus-within { background: var(--ds-primary-soft); }
+.o-table td { font-variant-numeric: tabular-nums; }
+.o-table th { font-size: .8125rem; padding-block: .8rem; }
+.o-modal .o-modal-h, .o-modal .o-modal-f { background: var(--ds-surface-2); }
+.o-modal .o-modal-b { overscroll-behavior: contain; }
+.o-state { text-wrap: pretty; }
+.o-alert { line-height: 1.55; }
+.o-btn:not(.sm) { min-block-size: 2.75rem; }
+.o-btn:disabled { cursor: not-allowed; }
+:is(.o-input,.o-select,.o-textarea):focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+@media (pointer:coarse) { .o-iconbtn, .o-btn.sm { min-inline-size: 2.5rem; min-block-size: 2.5rem; } }

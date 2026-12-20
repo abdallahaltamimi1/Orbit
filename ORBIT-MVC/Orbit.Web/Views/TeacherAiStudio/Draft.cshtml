@@ -104,6 +104,22 @@
     @if (!lesson.SourcesReadable) { <div class="o-alert warning" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L["SourcesChanged"]</span></div> }
     else
     {
+        <nav class="tl-tools" aria-label="@L["Lesson.Hub.Title"]">
+            <button type="button" class="o-btn" data-o-open="#tl-preview">@OrbitIcons.Svg("book", "sm")@L["Draft.Preview"]</button>
+            <a href="#tl-content">@L["Draft.Edit"]</a>
+            <a href="#tl-downloads-title">@L["Lesson.Draft.Download"]</a>
+            <a href="#tl-assessment">@L["Lesson.Assess.Title"]</a>
+            <a href="#tl-manage-title">@L["Lesson.Draft.Manage"]</a>
+        </nav>
+        <dialog class="o-modal" id="tl-preview" aria-labelledby="tl-preview-heading">
+            <div class="o-modal-h"><h2 id="tl-preview-heading">@L["Draft.Preview"]</h2>
+                <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b" tabindex="0" lang="@lesson.Draft.Language" dir="@(arabicLesson ? "rtl" : "ltr")">
+                <h2><bdi>@lesson.Draft.Topic</bdi></h2>
+                <div data-tl-preview></div>
+            </div>
+        </dialog>
         @if (!create)
         {
             @* Attendance and a real delivery date only ever come from here: marking delivery is the one real, teacher-set fact that
@@ -151,7 +167,13 @@
                 <form method="post" action="/teacher/ai-studio/@id/duplicate">@Html.AntiForgeryToken()<button type="submit" class="o-btn ghost">@L["Duplicate"]</button></form>
                 @if (create && template.IsReady && !archived)
                 {
-                    <form method="post" action="/teacher/ai-studio/@id/prepare" data-ai-form>@Html.AntiForgeryToken()<button type="submit" class="o-btn soft">@OrbitIcons.Svg("clipboard", "sm")@L["Prepare"]</button></form>
+                    var draft = lesson.Draft;
+                    var preparation = System.Text.Json.JsonSerializer.Serialize(new {
+                        nodeId = draft.CurriculumNodeId, draft.Topic, draft.LessonSource, draft.UnitTitle,
+                        draft.DurationMinutes, draft.Language, workflow = "Prepare", draft.Strategy, format = "docx"
+                    });
+                    <form method="post" action="/teacher/ai-studio/@id/prepare" data-ai-form data-job="TeacherLesson"
+                          data-preparation="@preparation" data-readable="@(lesson.SourcesReadable ? "true" : "false")">@Html.AntiForgeryToken()<button type="submit" class="o-btn soft">@OrbitIcons.Svg("clipboard", "sm")@L["Prepare"]</button></form>
                 }
                 @if (!create && !archived)
                 {
@@ -289,7 +311,7 @@
                 </div>
             }
         </section>
-        <form method="post" action="/teacher/ai-studio/@id/save" class="tai-edit-form tl-form">
+        <form method="post" action="/teacher/ai-studio/@id/save" id="tl-content" class="tai-edit-form tl-form">
             @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
             <fieldset class="tl-fieldset" disabled="@archived">
             <div class="tl-sections" data-sections>

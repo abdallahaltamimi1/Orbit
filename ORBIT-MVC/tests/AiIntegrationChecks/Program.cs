@@ -16,11 +16,20 @@ try
         Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
         return Verify.Failures.Count == 0 ? 0 : 1;
     }
+    if (args.Contains("--jobs"))
+    {
+        // AI Job service only (fast focused run); the full run below includes it too.
+        await AiJobChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
     if (args.Contains("--teacher-workflow"))
     {
         // Stage 3 only: the records world (school, classes, channel, students) and the teacher workflow checks on top of it.
         await RecordsChecks.RunAsync(world);
         await TeacherWorkflowChecks.RunAsync(world);
+        if (args.Contains("--student-lessons")) await StudentLessonChecks.RunAsync(world);
         Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
         return Verify.Failures.Count == 0 ? 0 : 1;
     }
@@ -41,6 +50,8 @@ try
     await CurriculumExtractionChecks.RunAsync(world);
     await RecordsChecks.RunAsync(world);
     await TeacherWorkflowChecks.RunAsync(world);
+    await StudentLessonChecks.RunAsync(world);
+    await AiJobChecks.RunAsync(world);
     await AdminSecurityChecks.RunAsync();
 }
 catch (Exception ex)
@@ -72,9 +83,9 @@ static async Task SchemaChecksAsync(TestWorld world)
             $"the whole chain applied ({applied.Count} migrations) with nothing pending, and the textbook metadata migration is part of it");
         var tables = await db.Database.SqlQueryRaw<string>(
             "SELECT TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'ai' ORDER BY TABLE_NAME").ToListAsync();
-        Verify.That(tables.SequenceEqual(["AdminAudit", "CreditLedgers", "CreditPackages", "CreditTransactions", "CurriculumExtractions", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
+        Verify.That(tables.SequenceEqual(["AdminAudit", "AiJobs", "CreditLedgers", "CreditPackages", "CreditTransactions", "CurriculumExtractions", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
                 "KnowledgeSources", "LearningSessions", "OriginalDocuments", "QuotaRules", "ServicePricing", "SourceVersions", "StoreRevision", "TeacherStudioDrafts", "UsageLog"]),
-            "the 'ai' schema contains exactly the eighteen AI and commercial credit tables");
+            "the 'ai' schema contains exactly the nineteen AI and commercial credit tables (AiJobs added by the AI Job service)");
         Verify.That(await db.Database.SqlQueryRaw<int>("SELECT CAST(Revision AS int) AS [Value] FROM ai.StoreRevision").SingleAsync() == 0,
             "the revision row is seeded by the migration");
         Verify.That(await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM ai.FeatureSwitches WHERE IsEnabled = 0").SingleAsync() == 4,

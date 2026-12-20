@@ -111,7 +111,7 @@ db.Set<AiKnowledgeChunk>().AddRange(
     new AiKnowledgeChunk { Id = "phase527-fictional-physics-6", SourceId = sourceId, Version = 1, Ordinal = 5,
         PageStart = 6, PageEnd = 6, Heading = "Closing check and self-reflection prompts",
         Text = "To close the lesson, ask students to calculate the acceleration of a 5 kilogram object pushed with a 10 newton force, and to explain in their own words why a heavier object accelerates less under the same force. Teachers can reflect afterward on whether students could link force, mass and acceleration confidently or still confused the three quantities." });
-foreach (var row in await db.Set<AiFeatureSwitch>().Where(x => x.Feature == "TeacherLessonStudio" || x.Feature == "Chatbot").ToListAsync())
+foreach (var row in await db.Set<AiFeatureSwitch>().Where(x => x.Feature == "TeacherLessonStudio" || x.Feature == "Chatbot" || x.Feature == "StudentLearning").ToListAsync())
 { row.IsEnabled = true; row.UpdatedByUserId = admin; row.UpdatedAt = now; }
 await db.SaveChangesAsync();
 

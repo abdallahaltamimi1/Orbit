@@ -22,6 +22,13 @@
             <select id="tl-assignment" name="AssignmentId" class="o-select" data-o-combo data-selected="@form.AssignmentId" data-o-combo-empty="@L["Lesson.Combo.Empty"]" aria-describedby="tl-assignment-note">
                 <option value="">@L["Lesson.ChooseAssignment"]</option>
             </select>
+            @if (Model.Workflow == "Prepare")
+            {
+                <div id="tl-matched" hidden>
+                    <span dir="auto"></span>
+                    <button type="button" class="o-btn ghost sm" aria-controls="tl-subject tl-grade">@L["Lesson.Assignment.Edit"]</button>
+                </div>
+            }
             <p id="tl-assignment-note" class="o-hint" role="status" hidden data-no-match="@L["Lesson.Assignment.NoMatch"]" data-subject-only="@L["Lesson.Assignment.SubjectOnly"]"></p>
         </div>
     }

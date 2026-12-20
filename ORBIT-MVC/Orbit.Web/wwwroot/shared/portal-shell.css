@@ -145,10 +145,10 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
 }
 #orbit-rail .orbit-nav-heading,
 #orbit-rail .orbit-nav-group > p {
-  margin: var(--ds-s-3) 0 2px;
-  padding: 6px 10px 2px;
-  color: var(--ds-sidebar-muted);
-  font: 400 var(--ds-fs-xs) / 1.5 var(--ds-font-body);
+  margin: var(--ds-s-3) 0 4px;
+  padding: 10px 14px 3px;
+  color: var(--ds-muted);
+  font: 600 var(--ds-fs-xs) / 1.5 var(--ds-font-body);
   letter-spacing: .04em;
 }
 #orbit-rail .orbit-nav-heading:first-child {
@@ -418,3 +418,12 @@ html[dir="rtl"] #orbit-rail #orbit-logout svg {
     padding: 0;
   }
 }
+
+#orbit-rail .orbit-nav-heading:not(:first-child),
+#orbit-rail .orbit-nav-group + .orbit-nav-group {
+  border-block-start: 1px solid var(--ds-sidebar-line);
+}
+#orbit-rail .orbit-nav-link.is-current {
+  font-weight: 700;
+}
+#orbit-rail .orbit-nav-link.is-current svg { color: var(--ds-primary-ink); }

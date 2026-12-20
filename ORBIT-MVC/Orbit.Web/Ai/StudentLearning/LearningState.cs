@@ -18,6 +18,12 @@ public sealed class LearningState
     /// <summary>One solved example taken from the approved sources (asked for on demand from the Learn stage).</summary>
     public string? WorkedExample { get; set; }
     public List<LearningCitation> WorkedExampleCitations { get; set; } = [];
+    /// <summary>The personal lesson (structured scenes, or the clearly labelled fallback). Null for sessions made before Stage 4.</summary>
+    public PersonalLesson? Lesson { get; set; }
+    /// <summary>The scene the student last had open: where "continue" resumes.</summary>
+    public int SceneIndex { get; set; }
+    /// <summary>Simpler explanations asked for on single scenes, by scene id.</summary>
+    public Dictionary<string, SceneHelp> SceneHelp { get; set; } = [];
 }
 
 public sealed record LearningCitation(string Marker, string SourceTitle, int Version, int PageStart, int PageEnd);
@@ -25,7 +31,8 @@ public sealed record LearningSourceStamp(string SourceId, int Version);
 public sealed record LearningQuestion(int Number, string Kind, string Prompt, List<string> Options,
     string CorrectAnswer, string Hint, string Misconception);
 public sealed record LearningAttempt(int Number, string GivenAnswer, bool Correct, DateTimeOffset At);
-public sealed record LearningTurn(string Question, string Answer, List<LearningCitation> Citations);
+/// <summary>A tutor question and its answer; SceneId is the lesson scene it was asked about (null for questions about the whole topic).</summary>
+public sealed record LearningTurn(string Question, string Answer, List<LearningCitation> Citations, string? SceneId = null);
 
 /// <summary>Rejects malformed model output instead of showing a question with a missing or exposed answer.</summary>
 public static partial class LearningPracticeParser

@@ -9,33 +9,69 @@
     ViewData["Shell"] = "full";
     ViewData["BodyAttributes"] = " class=\"ds-canvas student-ai\"";
     var id = Model.Session.Id;
-    var stages = new[] { "Discover", "Learn", "Practice", "Understand", "Experiment", "Master" };
+    var steps = new[] { "Lesson", "Video", "Quiz", "Results" };
+    var currentStep = Model.Session.Stage == "Experiment" ? 4 : Math.Max(2, Model.Step);
     var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
 }
 @section Head {
+    <title>@ViewData["Title"] · ORBIT</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script src="/shared/public-appearance.js"></script>
     <link rel="stylesheet" href="/student-ai/student-ai.css" />
     <script src="/student-ai/student-ai.js" defer></script>
+    <script src="/student-ai/lesson-player.js" defer></script>
 }
 <main id="main-content" class="sa-page" data-sa-working="@L["Working"]" data-sa-cancel="@L["CancelRequest"]">
     <header class="sa-session-head o-canvas-text">
-        <a class="sa-back" href="/student/ai-learning">← @L["Title"]</a>
-        <span class="sa-eyebrow">✦ @L[$"Mode.{Model.Session.Mode}"]</span>
+        <a class="sa-back" href="/student/ai-learning"><span aria-hidden="true">@(arabic ? "→" : "←")</span> @L["Title"]</a>
+        @if (Model.ContentAvailable && Model.Lesson is not null)
+        {
+            <button type="button" hidden class="o-btn secondary sm sa-focus-toggle" data-sa-focus
+                    data-enter="@L["Player.Focus"]" data-exit="@L["Player.Exit"]">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path d="M3 8V3H8M12 3H17V8M17 12V17H12M8 17H3V12" />
+                </svg>
+                <span>@L["Player.Focus"]</span>
+            </button>
+        }
         <h1><bdi>@Model.Session.Topic</bdi></h1>
         @* Readable curriculum, grade and subject; the raw codes are only a fallback when the node cannot be found. *@
         @if (Model.Curriculum is { } where)
-        { <p class="sa-muted"><bdi>@where.Path(arabic)</bdi></p>
-          <p class="sa-context"><bdi>@L["Grade"]: @where.Grade(arabic)</bdi> · <bdi>@L["Subject"]: @where.Subject(arabic)</bdi></p> }
+        { <p class="sa-muted"><bdi>@where.Path(arabic)</bdi></p> }
         else
         { <p class="sa-muted">@Model.Session.GradeCode · @Model.Session.SubjectCode</p> }
     </header>
-    <ol class="sa-steps" aria-label="@L["Progress"]">
-        @foreach (var stage in stages)
-        {
-            <li class="@(stage == Model.Session.Stage ? "current" : "")">@L[$"Stage.{stage}"]</li>
-        }
-    </ol>
+    @if (Model.ContentAvailable && Model.Lesson is not null)
+    {
+        <nav aria-label="@L["Progress"]">
+            <ol class="sa-steps sa-flow-steps">
+                @for (var s = 0; s < steps.Length; s++)
+                {
+                    var step = steps[s];
+                    var number = s + 2;
+                    var state = step == "Video" ? "soon" : number < currentStep ? "done" : number == currentStep ? "current" : "";
+                    var target = step switch
+                    {
+                        "Lesson" => "#sa-player",
+                        "Quiz" when Model.Session.Stage == "Experiment" => "#sa-finish",
+                        "Quiz" when Model.Session.Stage == "Learn" || Model.Questions.Count > 0 => "#sa-quiz",
+                        "Results" when Model.Session.Stage == "Master" => "#sa-results",
+                        _ => null
+                    };
+                    <li class="@state" aria-current="@(number == currentStep ? "step" : null)">
+                        @if (target is not null)
+                        {
+                            <a href="@target"><span class="sa-step-number" aria-hidden="true">@(state == "done" ? "✓" : (s + 1).ToString())</span>@L[$"Step.{step}"]</a>
+                        }
+                        else
+                        {
+                            <span class="sa-unavailable"><span class="sa-step-number" aria-hidden="true">@(s + 1)</span>@L[$"Step.{step}"]@if (step == "Video") { <small>@L["Soon"]</small> }</span>
+                        }
+                    </li>
+                }
+            </ol>
+        </nav>
+    }
 
     @if (Model.Status is { } status && status != "Ok")
     { <div class="sa-alert" role="alert">@L[$"Status.{status}"]</div> }
@@ -48,17 +84,44 @@
     {
         @if (Model.Session.Stage == "Discover")
         {
-            @* Normally the explanation is generated when the session starts. A session still at Discover means that attempt
-               failed (the reason is shown above), so the student can retry without choosing the lesson again. *@
-            <section class="o-card sa-stage-card"><span class="sa-eyebrow">01 / @L["Stage.Discover"]</span>
+            @* Discover sessions may still be generating. The tracker shows active jobs and the API deduplicates a second attempt. *@
+            <section class="o-card sa-stage-card"><span class="sa-eyebrow">@L["Stage.Discover"]</span>
                 <h2>@L["Stage.Learn"]</h2><p>@L["RetryIntro"]</p>
-                <form method="post" action="/student/ai-learning/@id/explain" data-sa-working="@L["WorkingExplain"]">@Html.AntiForgeryToken()
+                <form method="post" action="/student/ai-learning/@id/lesson" data-job="StudentLesson" data-session-id="@id" data-sa-working="@L["WorkingLesson"]">@Html.AntiForgeryToken()
+                    <input type="hidden" name="length" value="standard" />
                     <button class="o-btn ai" type="submit">@L["RetryExplain"]</button></form>
             </section>
         }
-        @if (Model.Explanation is not null)
+        @if (Model.Lesson is not null)
         {
-            <section class="o-card sa-stage-card"><span class="sa-eyebrow">02 / @L["Stage.Learn"]</span>
+            @if (Model.Questions.Count > 0)
+            {
+                <details class="sa-review">
+                    <summary>@L["Player.Review"]</summary>
+                    <partial name="_LessonPlayer" model="Model" />
+                </details>
+            }
+            else
+            {
+                <partial name="_LessonPlayer" model="Model" />
+            }
+            @if (Model.Session.Stage == "Learn")
+            {
+                <section class="o-card sa-next" id="sa-quiz" tabindex="-1" aria-labelledby="sa-next-title">
+                    <div>
+                        <h2 id="sa-next-title">@L["Step.Quiz"]</h2>
+                        <p class="sa-muted">@L["QuizIntro"]</p>
+                    </div>
+                    <form method="post" action="/student/ai-learning/@id/practice" data-sa-working="@L["WorkingPractice"]">
+                        @Html.AntiForgeryToken()
+                        <button class="o-btn ai" type="submit">@L["GeneratePractice"]</button>
+                    </form>
+                </section>
+            }
+        }
+        else if (Model.Explanation is not null)
+        {
+            <section class="o-card sa-stage-card"><span class="sa-eyebrow">@L["Stage.Learn"]</span>
                 <h2>@L["Explanation"]</h2><div class="sa-generated" dir="auto">@Model.Explanation</div>
                 <partial name="_StudentAiCitations" model="Model.ExplanationCitations" />
                 @if (Model.WorkedExample is not null)
@@ -91,9 +154,18 @@
                 }
             </section>
         }
+        @if (Model.Session.Stage == "Master")
+        {
+            <section class="o-card sa-stage-card" id="sa-results" tabindex="-1"><h2>@L["Step.Results"]</h2>
+                <p class="sa-score">@L["PracticeScore", Model.Session.CorrectCount, Model.Questions.Count, Model.Session.AttemptCount]</p>
+                <h3>@L["Summary"]</h3><div class="sa-generated" dir="auto">@Orbit.Web.Models.LessonText.Render(Model.Summary ?? "", Model.SummaryCitations, summary: true)</div>
+                <div id="sa-summary-sources"><partial name="_StudentAiCitations" model="Model.SummaryCitations" /></div>
+                @if (Model.Session.CorrectCount < Model.Questions.Count) { <p>@L["ReviewMore"]</p> }
+            </section>
+        }
         @if (Model.Questions.Count > 0)
         {
-            <section class="o-card sa-stage-card"><span class="sa-eyebrow">03 / @L["Stage.Practice"]</span>
+            <section class="o-card sa-stage-card" id="sa-quiz" tabindex="-1">
                 <h2>@L["Stage.Practice"]</h2><p class="sa-muted">@L["PracticeIntro"]</p>
                 @foreach (var question in Model.Questions)
                 {
@@ -143,7 +215,7 @@
         }
         @if (Model.Session.Stage == "Experiment")
         {
-            <section class="o-card sa-stage-card"><span class="sa-eyebrow">05 / @L["Stage.Experiment"]</span><h2>@L["Experiment"]</h2>
+            <section class="o-card sa-stage-card" id="sa-finish" tabindex="-1"><h2>@L["Experiment"]</h2>
                 @if (Model.LabHref is { } lab)
                 { <p>@L["ExperimentTip"]</p><a class="o-btn secondary" href="@lab">@L["Lab"]</a> }
                 else { <p>@L["NoLab"]</p> }
@@ -151,14 +223,7 @@
                     <button class="o-btn ai" type="submit">@L["Finish"]</button></form>
             </section>
         }
-        @if (Model.Session.Stage == "Master")
-        {
-            <section class="o-card sa-stage-card"><span class="sa-eyebrow">06 / @L["Stage.Master"]</span>
-                <h2>@L["Summary"]</h2><div class="sa-generated" dir="auto">@Model.Summary</div>
-                <partial name="_StudentAiCitations" model="Model.SummaryCitations" />
-                <p class="sa-score">@L["PracticeScore", Model.Session.CorrectCount, Model.Questions.Count, Model.Session.AttemptCount]</p>
-                @if (Model.Session.CorrectCount < Model.Questions.Count) { <p>@L["ReviewMore"]</p> }
-            </section>
-        }
+
     }
 </main>
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />
