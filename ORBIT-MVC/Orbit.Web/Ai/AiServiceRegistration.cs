@@ -181,7 +181,7 @@ public static class AiServiceRegistration
                      typeof(Records.TeacherClassesTool), typeof(Records.TeacherScheduleTool), typeof(Records.TeacherLessonPlansTool), typeof(Records.TeacherAssignmentsTool),
                      typeof(Records.TeacherRosterTool), typeof(Records.TeacherStudentProgressTool),
                      typeof(Records.StudentScheduleTool), typeof(Records.StudentSubjectsTool), typeof(Records.StudentAssignmentsTool), typeof(Records.StudentMaterialsTool),
-                     typeof(Records.StudentProgressTool)
+                     typeof(Records.StudentProgressTool), typeof(Records.StudentLessonsTool)
                  })
             services.AddScoped(typeof(Records.IRecordTool), tool);
         services.AddScoped<Records.RecordToolRegistry>();

@@ -64,7 +64,7 @@ internal static class AdminSecurityChecks
             studentLearning.GetCustomAttributes<AutoValidateAntiforgeryTokenAttribute>(true).Any() &&
             studentLearning.GetCustomAttributes<RouteAttribute>().Any(r => r.Template == "student/ai-learning"),
             "student learning is student-only, antiforgery protected and isolated under its own route");
-        var generatedActions = new[] { "Explain", "FollowUp", "Practice", "Simpler", "Complete" };
+        var generatedActions = new[] { "Explain", "FollowUp", "Practice", "Simpler", "Complete", "Lesson", "SceneSimpler", "SceneAsk" };
         Verify.That(generatedActions.All(name => studentLearning.GetMethod(name)!
             .GetCustomAttributes<EnableRateLimitingAttribute>().Any(a => a.PolicyName == "ai-chat")) &&
             !studentLearning.GetCustomAttributes<EnableRateLimitingAttribute>().Any(),

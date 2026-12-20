@@ -60,7 +60,7 @@ public class NumericEqualityTests
     [Theory]
     [InlineData("- The cart accelerates (6 N ÷ 2 kg = 4 m/s²) [S1].", "incorrect calculation")]
     [InlineData("- Exit ticket: (9 N ÷ 3 kg = 3 m/s²) [S1].", "unsupported quantity")]          // right arithmetic, values not in the book
-    [InlineData("- They calculate a = F/m for each trial [S1].", "unsupported formula")]        // a symbolic formula the book does not print
+    [InlineData("- They calculate a = m/F for each trial [S1].", "unsupported formula")]        // not the book's F = m a rearranged (a = F/m is accepted)
     [InlineData("- Recall that 1 N = 1 kg·m/s² [S1].", "unsupported formula")]                 // printed only in words
     public void Wrong_or_unsupported_arithmetic_is_still_refused(string sentence, string expected) =>
         Assert.Equal(expected, LessonClaimSupport.CheckSymbols(sentence, "Newton", Sources)?.Split(" (")[0]);

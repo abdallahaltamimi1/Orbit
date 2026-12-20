@@ -7,6 +7,7 @@ using Orbit.Ai.Rag;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai;
 using Orbit.Web.Ai.Admin;
+using Orbit.Web.Ai.Entitlement;
 using Orbit.Web.Ai.StudentLearning;
 using Orbit.Web.Data;
 using Orbit.Web.Models;
@@ -19,10 +20,12 @@ internal static class StudentAiLearningChecks
         Verify.Section("Student AI: gated, persistent learning with source and owner boundaries");
         var (firstEdition, firstSubject, secondSubject, sourceId, chemistrySubject) = await SeedAsync(world);
 
+        var charges = new ChargeLog();
         using var enabled = TestWorld.BuildServices(true, customize: services =>
         {
             Replace<IAiQuotaPolicy>(services, new VerificationQuotaPolicy());
             Replace<IChatModelProvider>(services, new ScriptedChatProvider());
+            Replace<IAiUsageConfirmation>(services, charges);
         });
         Verify.That(!await Run(enabled, s => s.GetRequiredService<AiFeatureService>()
             .IsEnabledAsync(AiFeature.StudentLearning, default)), "student learning begins switched off");
@@ -58,8 +61,13 @@ internal static class StudentAiLearningChecks
             learned.State.Sources.All(x => x.SourceId == sourceId), "the explanation has citations from the chosen approved edition only");
         Verify.That((await Learning(enabled, s => s.FollowUpAsync(independent, id, "Can you explain force?", default))).Status == "Ok",
             "follow-up questions remain in the lesson");
+        var chargesBeforePractice = charges.Tasks.Count;
         Verify.That((await Learning(enabled, s => s.PracticeAsync(independent, id, default))).Status == "Ok",
             "the learner can request formative practice");
+        // Readiness audit B2: the question set and the internal checks of its keys were each charged; now one accepted set = one charge.
+        var practiceCharges = charges.Tasks.Skip(chargesBeforePractice).ToList();
+        Verify.That(practiceCharges.Count == 1 && practiceCharges[0] == EducationalTask.PracticeQuestions,
+            $"an accepted practice set is charged exactly once, as PracticeQuestions (charges: {string.Join(",", practiceCharges)})");
         var practice = await Learning(enabled, s => s.GetAsync(independent, id, default));
         Verify.That(practice?.State.Questions.Count == 2 && practice.Session.Stage == "Practice", "one MC and one short question persist");
         var browserModel = StudentAiSessionPage.From(practice!, null);
@@ -199,7 +207,7 @@ internal static class StudentAiLearningChecks
             "revoked material cannot be used on a follow-up");
     }
 
-    private static async Task<(Guid Edition, Guid Subject, Guid OtherSubject, string Source, Guid Chemistry)> SeedAsync(TestWorld w)
+    internal static async Task<(Guid Edition, Guid Subject, Guid OtherSubject, string Source, Guid Chemistry)> SeedAsync(TestWorld w)
     {
         async Task<Guid> Node(Guid? parent, string kind, string code, string name) => Guid.Parse((await Run(w.Services,
             s => s.GetRequiredService<AiCurriculumService>().AddAsync(w.PlatformAdmin,
@@ -246,6 +254,17 @@ internal static class StudentAiLearningChecks
     {
         await using var scope = root.CreateAsyncScope();
         return await action(scope.ServiceProvider);
+    }
+
+    /// <summary>Records every credit confirmation, so a check can count what a workflow charged.</summary>
+    private sealed class ChargeLog : IAiUsageConfirmation
+    {
+        public List<EducationalTask> Tasks { get; } = [];
+        public Task ConfirmSuccessfulUseAsync(AiPrincipal principal, EducationalTask task, CancellationToken ct = default)
+        {
+            lock (Tasks) Tasks.Add(task);
+            return Task.CompletedTask;
+        }
     }
 
     private static void Replace<T>(IServiceCollection services, T instance) where T : class

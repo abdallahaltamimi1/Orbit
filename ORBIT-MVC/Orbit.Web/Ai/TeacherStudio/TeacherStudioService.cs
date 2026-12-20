@@ -136,6 +136,9 @@ public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurr
         if (!await SourcesReadableAsync(who, draft, stamps, ct)) return new("SourcesChanged");
         db.Add(draft);
         await db.SaveChangesAsync(ct);
+        // Charged once, only now: the answer was verified, parsed, accepted AND saved. Charging inside AskAsync (before parsing) billed
+        // an answer the parser could not read, and billed it again on the retry (readiness audit B2).
+        await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.TeacherLessonPlan, ct);
         return new("Ok", draft.Id);
     }
 
@@ -337,6 +340,8 @@ public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurr
         page.Draft.UpdatedAt = DateTimeOffset.UtcNow;
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return new("Busy"); }
+        // Charged only after the regenerated field was accepted and saved (see GenerateAsync).
+        await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.TeacherLessonPlan, ct);
         return new("Ok", id);
     }
 
@@ -567,8 +572,8 @@ public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurr
             log.LogWarning("Teacher preparation refused by the educational checks: {Problem}.", problem);
             return (QualityRejected, null);
         }
-        // Charged only now - after a real, independently-verified, cited result - never on the earlier pre-flight check.
-        await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.TeacherLessonPlan, ct);
+        // Not charged here: the caller charges once, after the answer is parsed, accepted and saved (a verified answer can still be
+        // unreadable, cite too many sources, or lose its sources before saving).
         return ("Ok", answer);
     }
 

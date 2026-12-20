@@ -170,6 +170,39 @@ public sealed partial class ScriptedChatProvider : IChatModelProvider
         if (asked.StartsWith("Solve the following question from approved sources only", StringComparison.Ordinal) ||
             asked.StartsWith("حل السؤال التالي من المصادر المعتمدة فقط", StringComparison.Ordinal))
             return Reply("mass times acceleration [S1]");
+        // Stage 4 personal lesson (SCRIPTED VERIFICATION ONLY: it exercises the keyed parser, the scene mapping and the player with fixed
+        // text made of the first source's own sentences; it says nothing about a real model's lessons). "LESSONFAIL" in the topic returns
+        // text that is not a lesson, to exercise the labelled fallback.
+        if (asked.StartsWith("Write a personal lesson for a student", StringComparison.Ordinal))
+        {
+            if (question.Contains("LESSONFAIL", StringComparison.Ordinal)) return Reply("Force is measured in newtons [S1].");
+            var lessonArabic = system.Contains("Modern Standard Arabic", StringComparison.Ordinal);
+            if (lessonArabic)
+                return Reply(string.Join("\n",
+                    "HOOK: لماذا تتحرك العربة الفارغة أسرع من العربة الممتلئة عند دفعهما بالقوة نفسها؟ [S1]",
+                    "OBJECTIVE: أن تربط بين القوة والكتلة والتسارع. [S1]",
+                    "OBJECTIVE: أن تعرف وحدة قياس القوة. [S1]",
+                    "CONCEPT: القانون الثاني لنيوتن | القوة تساوي الكتلة مضروبة في التسارع، وتكتب F = m a. [S1]",
+                    "CONCEPT: وحدات القياس | تقاس القوة بالنيوتن، والكتلة بالكيلوغرام، والتسارع بالمتر لكل ثانية مربعة. [S1]",
+                    "STEPS: قوة مؤثرة > تسارع الجسم > تغير سرعته [S1]",
+                    "TABLE: الكمية | الوحدة",
+                    "ROW: القوة | نيوتن (N)",
+                    "ROW: الكتلة | كيلوغرام (kg)",
+                    "SUMMARY: القوة تساوي الكتلة في التسارع. [S1]",
+                    "SUMMARY: تقاس القوة بالنيوتن. [S1]"));
+            var sentences = System.Text.RegularExpressions.Regex.Split(body, @"(?<=[.!?])\s+").Select(s => s.Trim())
+                .Where(s => s.Split(' ').Count(w => w.Any(char.IsLetter)) >= 4).Take(3).ToList();
+            if (sentences.Count == 0) return Reply("NO_ANSWER_IN_SOURCES");
+            string S(int i) => sentences[Math.Min(i, sentences.Count - 1)].TrimEnd('.') + " [S1]";
+            return Reply(string.Join("\n",
+                "HOOK: " + S(0), "OBJECTIVE: " + S(0), "OBJECTIVE: " + S(1),
+                "CONCEPT: Newton's second law | " + S(0), "CONCEPT: Units | " + S(1),
+                "STEPS: force > mass > acceleration [S1]",
+                "TABLE: Quantity | Unit", "ROW: force | newtons",
+                "EXAMPLE_GIVEN: " + S(0), "EXAMPLE_FIND: " + S(1), "EXAMPLE_STEP: " + S(0), "EXAMPLE_STEP: force = mass x acceleration [S1]", "EXAMPLE_ANSWER: " + S(1),
+                "ACTIVITY: Compare masses | " + S(2) + "; " + S(0),
+                "SUMMARY: " + S(0), "SUMMARY: " + S(1)));
+        }
         if (system.Contains("TASK: The student is stuck", StringComparison.Ordinal))
             return Reply("Think about how mass and acceleration relate to force. [S1]");
         if (system.Contains("TASK: Draft source-grounded teacher material", StringComparison.Ordinal) ||

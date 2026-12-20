@@ -101,12 +101,13 @@ internal static class PrepareStep2Checks
         Verify.That(cutOff.Status == "InvalidModelOutput", $"a preparation that reached the output limit is never accepted (status {cutOff.Status})");
         var (missing, _, missingCharge) = await Generate(Prepare("MISSINGFIELD", "en"));
         Verify.That(missing.Status == "InvalidModelOutput", $"a preparation with a missing field is refused as unreadable (status {missing.Status})");
-        // Unchanged behaviour, recorded (credits are not part of step 2): an unreadable answer that passed verification was charged before
-        // parsing, before and after this step.
-        Console.WriteLine($"  INFO  unreadable answer attempts charged: {missingCharge} (pre-existing rule, unchanged)");
+        // Readiness audit B2 (fixed 2026-12-20): an answer that passed verification but cannot be read was charged before parsing, once per
+        // attempt. The charge now happens only after the draft is saved.
+        Verify.That(missingCharge == 0, $"an unreadable preparation is never charged, on either attempt (charged {missingCharge})");
         Verify.That(await Drafts() == drafts, "no refused preparation was saved");
-        var (missingOnce, _, _) = await Generate(Prepare("MISSINGONCE", "en"));
-        Verify.That(missingOnce.Status == "Ok", "a missing field in the first answer is recovered by the one internal retry");
+        var (missingOnce, _, missingOnceCharge) = await Generate(Prepare("MISSINGONCE", "en"));
+        Verify.That(missingOnce.Status == "Ok" && missingOnceCharge == 1,
+            $"a missing field in the first answer is recovered by the one internal retry and charged exactly once (charged {missingOnceCharge})");
 
         // ---- Regenerating one keyed field ----
         if (englishPage is not null)

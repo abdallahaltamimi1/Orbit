@@ -21,6 +21,7 @@ try
         // Stage 3 only: the records world (school, classes, channel, students) and the teacher workflow checks on top of it.
         await RecordsChecks.RunAsync(world);
         await TeacherWorkflowChecks.RunAsync(world);
+        if (args.Contains("--student-lessons")) await StudentLessonChecks.RunAsync(world);
         Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
         return Verify.Failures.Count == 0 ? 0 : 1;
     }
@@ -41,6 +42,7 @@ try
     await CurriculumExtractionChecks.RunAsync(world);
     await RecordsChecks.RunAsync(world);
     await TeacherWorkflowChecks.RunAsync(world);
+    await StudentLessonChecks.RunAsync(world);
     await AdminSecurityChecks.RunAsync();
 }
 catch (Exception ex)

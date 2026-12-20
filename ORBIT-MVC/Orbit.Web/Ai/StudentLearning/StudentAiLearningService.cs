@@ -18,7 +18,7 @@ public sealed record LearningPage(AiLearningSession Session, LearningState State
 /// A persistent lesson around the shared RAG engine. The browser supplies only a topic, a curriculum node and answers;
 /// this service resolves identity and source permissions again on every read and write.
 /// </summary>
-public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurriculumService curriculum,
+public sealed partial class StudentAiLearningService(OrbitIdentityContext db, AiCurriculumService curriculum,
     IKnowledgeStore sources, RagService engine, IAiQuotaPolicy quota, IAiUsageConfirmation confirmation,
     IAiUsageLog usage, ILogger<StudentAiLearningService> log)
 {
@@ -224,7 +224,8 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
                 request += page.Session.Language == "ar"
                     ? "\nتحقق من أن سطر MC يحتوي على سؤال وثلاثة خيارات ثم رقم الخيار الصحيح (1 أو 2 أو 3) قبل التلميح. غيّر الأسئلة إذا لم تكن الإجابة مؤكدة من المصدر."
                     : "\nEnsure the MC line has a question, three choices, then the correct choice number (1, 2 or 3) before the hint. Use different questions if the source cannot verify the key.";
-            var (status, answer) = await AskAsync(who, page.Session, EducationalTask.PracticeQuestions, request, ct);
+            // Not charged per attempt: an answer whose questions cannot be read or whose keys are not confirmed is never billed.
+            var (status, answer) = await AskAsync(who, page.Session, EducationalTask.PracticeQuestions, request, ct, confirm: false);
             if (answer is null) return new(status);
             var questions = LearningPracticeParser.Parse(answer.Text, 2);
             if (questions.Count != 2)
@@ -243,7 +244,7 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
             {
                 var (verificationStatus, solved) = await AskAsync(who, page.Session, EducationalTask.AnswerQuestion,
                     PracticeKeyVerifier.VerificationRequest(question, page.Session.Language), ct,
-                    retrievalQuery: question.Prompt);
+                    retrievalQuery: question.Prompt, confirm: false);   // an internal check of the key, never billed on its own
                 if (solved is null || !PracticeKeyVerifier.VerifySingle(question, solved))
                 {
                     log.LogInformation("Student practice key verification rejected on attempt {Attempt}: {Status}",
@@ -256,7 +257,10 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
             page.State.Questions = questions.ToList();
             AddSources(page.State, answer);
             page.Session.Stage = "Practice";
-            return await SaveAsync(page, ct);
+            var saved = await SaveAsync(page, ct);
+            // Charged once, only for the accepted and saved question set (readiness audit B2).
+            if (saved.Status == "Ok") await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.PracticeQuestions, ct);
+            return saved;
         }
         return new("InvalidModelOutput");
     }
@@ -290,7 +294,7 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
         if (page.Session.Stage != "Understand" || page.State.Attempts.All(x => x.Correct)) return new("Invalid");
         var (status, answer) = await AskAsync(who, page.Session, EducationalTask.Hint,
             "Give a simpler explanation or alternative example about " + page.Session.Topic +
-            ". Do not solve the practice question or give its final answer.", ct);
+            ". Do not solve the practice question or give its final answer.", ct, confirm: false);
         if (answer is null) return new(status);
         var current = page.State.Questions.FirstOrDefault(q => page.State.Attempts.Any(a => a.Number == q.Number && !a.Correct) &&
             page.State.Attempts.All(a => a.Number != q.Number || !a.Correct));
@@ -300,7 +304,10 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
             return new("AnswerRevealed");
         page.State.AlternativeExplanation = answer.Text[..Math.Min(answer.Text.Length, 1500)];
         AddSources(page.State, answer);
-        return await SaveAsync(page, ct);
+        var result = await SaveAsync(page, ct);
+        // Charged only for a hint that did not reveal the answer and was saved.
+        if (result.Status == "Ok") await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.Hint, ct);
+        return result;
     }
 
     public async Task<LearningResult> ExperimentAsync(AiPrincipal who, Guid id, CancellationToken ct)
@@ -330,15 +337,17 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
         return await SaveAsync(page, ct);
     }
 
+    /// <param name="confirm">False when the caller must still check the answer's structure: it then confirms (charges) only after that
+    /// check passes, so a refused answer is never charged.</param>
     private async Task<(string Status, AiAnswer? Answer)> AskAsync(AiPrincipal who, AiLearningSession session,
         EducationalTask task, string input, CancellationToken ct, IReadOnlyList<ChatMessage>? history = null,
-        string? retrievalQuery = null)
+        string? retrievalQuery = null, int? maxTokens = null, bool confirm = true)
     {
         if (!await quota.TryConsumeAsync(who, task, ct)) return ("QuotaClosed", null);
         var answer = await engine.AskAsync(new AiRequest(who, task, input,
             Subject: session.SubjectCode, GradeLevel: session.GradeCode, ResponseLanguage: session.Language,
             Count: 2, CurriculumEditionId: session.CurriculumEditionId.ToString(), History: history,
-            RetrievalQuery: retrievalQuery ?? session.Topic), ct);
+            RetrievalQuery: retrievalQuery ?? session.Topic, MaxOutputTokens: maxTokens), ct);
         try
         {
             await usage.RecordAsync(new AiUsageEntry(who.UserId, who.SchoolId, who.Role, task, answer.Status,
@@ -348,7 +357,7 @@ public sealed class StudentAiLearningService(OrbitIdentityContext db, AiCurricul
         if (answer.Status != AnswerStatus.Grounded) return (answer.Status.ToString(), null);
         if (!answer.Citations.Any(c => c.Cited)) return ("NoSources", null);
         // Charged only now - after a real, independently-verified, cited result - never on the earlier pre-flight check.
-        await confirmation.ConfirmSuccessfulUseAsync(who, task, ct);
+        if (confirm) await confirmation.ConfirmSuccessfulUseAsync(who, task, ct);
         return ("Ok", answer);
     }
 
