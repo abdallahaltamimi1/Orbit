@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<SharedResource> L
+@inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["Lessons.Title"].Value;
@@ -58,4 +59,15 @@
             <a class="o-btn secondary" href="/teacher/resources">@L["Lessons.Resources.Open"]</a>
         </div>
     </section>
+    @if (Model && VideoSettings.Value.Enabled)
+    {
+        <section class="o-card flat ls-card" aria-labelledby="ls-video-title">
+            <span class="ls-icon" aria-hidden="true">@OrbitIcons.Svg("video", "sm")</span>
+            <h2 id="ls-video-title">@L["Video.Title"]</h2>
+            <p class="o-muted">@L["Video.TeacherIntro"]</p>
+            <div class="ls-actions">
+                <a class="o-btn secondary" href="/teacher/ai-studio?studio=video">@L["Video.Open"]</a>
+            </div>
+        </section>
+    }
 </div>

@@ -5,6 +5,8 @@
 @using Orbit.Web.Ai.TeacherStudio
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherAiResource> L
+@inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> VideoText
 @{
     var lesson = Model.Page;
     Layout = "_OrbitLayout";
@@ -106,6 +108,10 @@
     {
         <nav class="tl-tools" aria-label="@L["Lesson.Hub.Title"]">
             <button type="button" class="o-btn" data-o-open="#tl-preview">@OrbitIcons.Svg("book", "sm")@L["Draft.Preview"]</button>
+            @if (create && !archived && lesson.SourcesReadable && VideoSettings.Value.Enabled)
+            {
+                <a href="/teacher/ai-studio?studio=video&amp;lesson=@id" data-tl-download>@OrbitIcons.Svg("video", "sm") @VideoText["Video.Nav"]</a>
+            }
             <a href="#tl-content">@L["Draft.Edit"]</a>
             <a href="#tl-downloads-title">@L["Lesson.Draft.Download"]</a>
             <a href="#tl-assessment">@L["Lesson.Assess.Title"]</a>

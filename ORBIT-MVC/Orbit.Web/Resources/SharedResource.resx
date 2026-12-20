@@ -246,4 +246,78 @@
   <data name="Job.Changed" xml:space="preserve"><value>تغيّرت حالة الطلب. راجع آخر تحديث.</value></data>
   <data name="Job.Temporary" xml:space="preserve"><value>تعذّر على الخدمة إكمال الدرس. حاول لاحقًا.</value></data>
   <data name="Job.Dismiss" xml:space="preserve"><value>إغلاق الإشعار</value></data>
+  <data name="Video.Title" xml:space="preserve"><value>استوديو الفيديو</value></data>
+  <data name="Video.Nav" xml:space="preserve"><value>فيديو تعليمي</value></data>
+  <data name="Video.Open" xml:space="preserve"><value>فتح استوديو الفيديو</value></data>
+  <data name="Video.TeacherIntro" xml:space="preserve"><value>حوّل شرائح درس محفوظ إلى فيديو خاص مع نص متزامن.</value></data>
+  <data name="Video.StudentIntro" xml:space="preserve"><value>شاهد درسك الشخصي بالسرعة التي تناسبك مع التعليق الصوتي والنص المتزامن.</value></data>
+  <data name="Video.TeacherBack" xml:space="preserve"><value>الدروس</value></data>
+  <data name="Video.StudentBack" xml:space="preserve"><value>دروسي الشخصية</value></data>
+  <data name="Video.New" xml:space="preserve"><value>إنشاء الفيديو</value></data>
+  <data name="Video.Choose" xml:space="preserve"><value>الدرس المحفوظ</value></data>
+  <data name="Video.Change" xml:space="preserve"><value>اختيار درس آخر</value></data>
+  <data name="Video.Review" xml:space="preserve"><value>فتح الدرس</value></data>
+  <data name="Video.PowerPoint" xml:space="preserve"><value>باوربوينت</value></data>
+  <data name="Video.Assessment" xml:space="preserve"><value>الأسئلة والأنشطة</value></data>
+  <data name="Video.Quiz" xml:space="preserve"><value>الانتقال إلى الاختبار</value></data>
+  <data name="Video.Results" xml:space="preserve"><value>عرض النتائج</value></data>
+  <data name="Video.Slides" xml:space="preserve"><value>شرائح الدرس</value></data>
+  <data name="Video.Scenes" xml:space="preserve"><value>درس شخصي</value></data>
+  <data name="Video.Settings" xml:space="preserve"><value>إعدادات الفيديو</value></data>
+  <data name="Video.Language" xml:space="preserve"><value>لغة الدرس</value></data>
+  <data name="Video.Voice" xml:space="preserve"><value>التعليق الصوتي</value></data>
+  <data name="Video.Auto" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="Video.Evaluation" xml:space="preserve"><value>للتقييم فقط</value></data>
+  <data name="Video.EvalNote" xml:space="preserve"><value>التعليق العربي بصوت بايبر مخصّص للتقييم فقط. قد تكون بعض الكلمات غير دقيقة النطق.</value></data>
+  <data name="Video.Silent" xml:space="preserve"><value>بدون تعليق صوتي</value></data>
+  <data name="Video.SilentNote" xml:space="preserve"><value>لا يتوفر صوت لهذه اللغة. سيُنشأ الفيديو مع النص المتزامن فقط.</value></data>
+  <data name="Video.Unavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Video.NoVoice" xml:space="preserve"><value>لا يتوفر تعليق صوتي لهذا الدرس. اختر درسًا بلغة أخرى مدعومة.</value></data>
+  <data name="Video.AutoNote" xml:space="preserve"><value>تتحدد اللغة والصوت حسب الدرس المحفوظ.</value></data>
+  <data name="Video.CC" xml:space="preserve"><value>النص المتزامن</value></data>
+  <data name="Video.Included" xml:space="preserve"><value>مضمّن</value></data>
+  <data name="Video.Ar" xml:space="preserve"><value>العربية</value></data>
+  <data name="Video.En" xml:space="preserve"><value>الإنجليزية</value></data>
+  <data name="Video.Cost" xml:space="preserve"><value>لا يستهلك رصيد الذكاء الاصطناعي</value></data>
+  <data name="Video.Private" xml:space="preserve"><value>خاص بك</value></data>
+  <data name="Video.Library" xml:space="preserve"><value>الفيديوهات الأخيرة</value></data>
+  <data name="Video.RecentHint" xml:space="preserve"><value>الفيديوهات المكتملة ضمن آخر ٢٠ طلبًا لك.</value></data>
+  <data name="Video.Empty" xml:space="preserve"><value>ستظهر فيديوهاتك المكتملة هنا.</value></data>
+  <data name="Video.Loading" xml:space="preserve"><value>جارٍ البحث عن فيديوهاتك الأخيرة…</value></data>
+  <data name="Video.LoadError" xml:space="preserve"><value>تعذّر تحميل الفيديوهات الأخيرة. جارٍ إعادة الاتصال…</value></data>
+  <data name="Video.NoTeacher" xml:space="preserve"><value>ابدأ بمحتوى درس محفوظ</value></data>
+  <data name="Video.NoStudent" xml:space="preserve"><value>ابدأ بدرس شخصي</value></data>
+  <data name="Video.TeacherHelp" xml:space="preserve"><value>أنشئ محتوى درس أولًا. لا يمكن تحويل نماذج تحضير الدروس إلى فيديو.</value></data>
+  <data name="Video.StudentHelp" xml:space="preserve"><value>أنشئ درسًا شخصيًا لتتمكن من إنشاء أول فيديو لك.</value></data>
+  <data name="Video.CreateLesson" xml:space="preserve"><value>إنشاء محتوى درس</value></data>
+  <data name="Video.StartLesson" xml:space="preserve"><value>بدء درس شخصي</value></data>
+  <data name="Video.Missing" xml:space="preserve"><value>هذا الدرس خارج قائمتك الأخيرة. اختر درسًا محفوظًا.</value></data>
+  <data name="Video.Play" xml:space="preserve"><value>مشاهدة الفيديو</value></data>
+  <data name="Video.Download" xml:space="preserve"><value>تنزيل MP4</value></data>
+  <data name="Video.Vtt" xml:space="preserve"><value>تنزيل النص المتزامن</value></data>
+  <data name="Video.Back" xml:space="preserve"><value>العودة إلى الاستوديو</value></data>
+  <data name="Video.PlayerError" xml:space="preserve"><value>تعذّر تشغيل الفيديو. أعد تحميل المشغّل أو اختر فيديو آخر.</value></data>
+  <data name="Video.PlayerMissing" xml:space="preserve"><value>هذا الفيديو خارج طلباتك الأخيرة أو لم يعد متاحًا.</value></data>
+  <data name="Video.Reload" xml:space="preserve"><value>إعادة تحميل المشغّل</value></data>
+  <data name="Video.CaptionsError" xml:space="preserve"><value>تعذّر تحميل النص المتزامن.</value></data>
+  <data name="Video.CaptionToggle" xml:space="preserve"><value>إظهار النص المتزامن</value></data>
+  <data name="Video.Saved" xml:space="preserve"><value>آخر تحديث</value></data>
+  <data name="Video.Ready" xml:space="preserve"><value>الفيديو جاهز للمشاهدة.</value></data>
+  <data name="Video.Processing" xml:space="preserve"><value>يجري إنشاء فيديو لهذا الدرس.</value></data>
+  <data name="Video.NoScript" xml:space="preserve"><value>فعّل جافاسكربت لإنشاء الفيديوهات وتشغيلها.</value></data>
+  <data name="Video.TeacherLessonVideo" xml:space="preserve"><value>فيديو الدرس</value></data>
+  <data name="Video.StudentLessonVideo" xml:space="preserve"><value>فيديو الدرس الشخصي</value></data>
+  <data name="Video.Script" xml:space="preserve"><value>جارٍ إعداد المشاهد</value></data>
+  <data name="Video.Narration" xml:space="preserve"><value>جارٍ إعداد الصوت والنص المتزامن</value></data>
+  <data name="Video.Rendering" xml:space="preserve"><value>جارٍ إنتاج الفيديو</value></data>
+  <data name="Video.Checking" xml:space="preserve"><value>جارٍ التحقق من التشغيل</value></data>
+  <data name="Video.Background" xml:space="preserve"><value>سيستمر إعداد الفيديو إذا غادرت الصفحة.</value></data>
+  <data name="Video.Pending" xml:space="preserve"><value>طُلب الإلغاء. إذا اكتمل الفيديو أولًا فسيُحفظ.</value></data>
+  <data name="Video.NoLesson" xml:space="preserve"><value>اختر درسًا يتضمن محتوى محفوظًا.</value></data>
+  <data name="Video.EmptyLesson" xml:space="preserve"><value>لا يتضمن هذا الدرس مشاهد قابلة للتحويل إلى فيديو. اختر درسًا آخر.</value></data>
+  <data name="Video.NarrationFailed" xml:space="preserve"><value>تعذّر إعداد الصوت. حاول مجددًا لاحقًا.</value></data>
+  <data name="Video.RenderFailed" xml:space="preserve"><value>تعذّر إنتاج الفيديو. حاول مجددًا لاحقًا.</value></data>
+  <data name="Video.Failed" xml:space="preserve"><value>تعذّر إنشاء الفيديو</value></data>
+  <data name="Video.Invalid" xml:space="preserve"><value>اختر درسًا محفوظًا تتوفر مصادره للقراءة.</value></data>
+  <data name="Video.RetryLater" xml:space="preserve"><value>تحقّق من توفر الدرس قبل إعادة المحاولة.</value></data>
 </root>

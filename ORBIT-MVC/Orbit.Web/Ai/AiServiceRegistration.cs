@@ -167,6 +167,21 @@ public static class AiServiceRegistration
         services.AddScoped<Jobs.AiJobService>();
         services.AddScoped<Jobs.IAiJobHandler, Jobs.TeacherLessonJobHandler>();
         services.AddScoped<Jobs.IAiJobHandler, Jobs.StudentLessonJobHandler>();
+        // Educational video (one more job kind per role): verified lesson scenes -> local narration -> FFmpeg. Off unless Orbit:Ai:Video:Enabled.
+        services.AddOptions<Video.VideoOptions>().BindConfiguration(Video.VideoOptions.SectionName)
+            .Validate(o => o.Width is >= 320 and <= 1920 && o.Height is >= 240 and <= 1080 && o.MaxScenes is >= 1 and <= 60 &&
+                           o.MaxNarrationChars is >= 100 and <= 4000 && !string.IsNullOrWhiteSpace(o.FontName) &&
+                           o.Voices.Keys.All(k => k is "ar" or "en") && o.Voices.Values.All(v => v.Engine is "sapi" or "piper" &&
+                               v.LengthScale is >= 0.5 and <= 2.0 && v.SentenceSilence is >= 0 and <= 2.0),
+                "Orbit:Ai:Video settings are out of range (size up to 1920x1080, 1-60 scenes, voices only for 'ar'/'en' with engine 'sapi' or 'piper', " +
+                "LengthScale 0.5-2, SentenceSilence 0-2 s).")
+            .ValidateOnStart();
+        services.AddSingleton<Video.VideoStorage>();
+        services.AddSingleton<Video.FfmpegTool>();
+        services.AddSingleton<Video.ISpeechSynthesizer, Video.ConfiguredSpeechSynthesizer>();
+        services.AddScoped<Video.LessonVideoRenderer>();
+        services.AddScoped<Jobs.IAiJobHandler, Video.TeacherLessonVideoJobHandler>();
+        services.AddScoped<Jobs.IAiJobHandler, Video.StudentLessonVideoJobHandler>();
         // Same rule as the ingestion worker: only where a database is configured.
         if (configuration["Orbit:DevelopmentDatabase"] is not null || configuration["Orbit:AreaMigrationTest:Database"] is not null)
             services.AddHostedService<Jobs.AiJobWorker>();

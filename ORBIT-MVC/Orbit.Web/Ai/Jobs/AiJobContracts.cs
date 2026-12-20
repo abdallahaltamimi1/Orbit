@@ -72,6 +72,15 @@ public interface IAiJobHandler
     Task<bool> ResultExistsAsync(AiJob job, CancellationToken ct);
 }
 
+/// <summary>
+/// For handlers whose result is a file kept only as long as its job (a video): called just before an expired job row is deleted, so no
+/// orphan file stays behind. Results stored elsewhere (a draft, a session) belong to their owner and are never deleted with the job.
+/// </summary>
+public interface IAiJobResultCleanup
+{
+    Task DeleteResultAsync(AiJob job, CancellationToken ct);
+}
+
 /// <summary>Shared JSON settings for job input: camelCase, case-insensitive reading, nothing else.</summary>
 internal static class AiJobJson
 {

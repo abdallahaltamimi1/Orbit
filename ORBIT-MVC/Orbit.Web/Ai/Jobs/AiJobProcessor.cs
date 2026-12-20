@@ -164,8 +164,18 @@ public sealed class AiJobProcessor(IServiceScopeFactory scopes, AiFeatureGate ga
             .SetProperty(x => x.Status, AiJobStatus.Cancelled).SetProperty(x => x.Stage, "Cancelled")
             .SetProperty(x => x.ErrorCode, "Cancelled").SetProperty(x => x.FinishedAt, now), ct);
         var expired = now.AddDays(-options.Value.RetentionDays);
-        await db.Set<AiJob>().Where(x => x.FinishedAt != null && x.FinishedAt < expired &&
-            (x.Status == AiJobStatus.Completed || x.Status == AiJobStatus.Failed || x.Status == AiJobStatus.Cancelled)).ExecuteDeleteAsync(ct);
+        var old = db.Set<AiJob>().Where(x => x.FinishedAt != null && x.FinishedAt < expired &&
+            (x.Status == AiJobStatus.Completed || x.Status == AiJobStatus.Failed || x.Status == AiJobStatus.Cancelled));
+        // A result that lives only as long as its job (a video file) is removed first, so nothing is left without an owner record.
+        foreach (var job in await old.AsNoTracking().ToListAsync(ct))
+            if (services.GetServices<IAiJobHandler>().FirstOrDefault(h => h.Kind == job.Kind) is IAiJobResultCleanup cleanup)
+            {
+                try { await cleanup.DeleteResultAsync(job, ct); }
+                catch (Exception ex) { log.LogWarning(ex, "AI job {JobId}: its result could not be removed; the job is kept for the next pass.", job.Id); continue; }
+                await db.Set<AiJob>().Where(x => x.Id == job.Id).ExecuteDeleteAsync(ct);
+            }
+        var fileKinds = services.GetServices<IAiJobHandler>().Where(h => h is IAiJobResultCleanup).Select(h => h.Kind).ToList();
+        await old.Where(x => !fileKinds.Contains(x.Kind)).ExecuteDeleteAsync(ct);
     }
 
     private (string Status, string Stage, string? Error) Stopped(bool cancelledByOwner, CancellationToken stoppingToken) =>

@@ -3,9 +3,13 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<StudentAiResource> L
+@inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> VideoText
 @{
+    var videoEnabled = VideoSettings.Value.Enabled && Model.ContentAvailable && Model.Lesson is not null;
+    var videoStudio = videoEnabled && Context.Request.Query["studio"] == "video";
     Layout = "_OrbitLayout";
-    ViewData["Title"] = Model.Session.Topic;
+    ViewData["Title"] = videoStudio ? VideoText["Video.Title"].Value : Model.Session.Topic;
     ViewData["Shell"] = "full";
     ViewData["BodyAttributes"] = " class=\"ds-canvas student-ai\"";
     var id = Model.Session.Id;
@@ -17,9 +21,19 @@
     <title>@ViewData["Title"] · ORBIT</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script src="/shared/public-appearance.js"></script>
+    @if (videoStudio) { <partial name="_VideoStudioHead" /> }
     <link rel="stylesheet" href="/student-ai/student-ai.css" />
     <script src="/student-ai/student-ai.js" defer></script>
     <script src="/student-ai/lesson-player.js" defer></script>
+}
+@if (videoStudio)
+{
+    var next = Model.Session.Stage == "Master" ? "sa-results" :
+        Model.Session.Stage == "Experiment" ? "sa-finish" :
+        Model.Session.Stage == "Learn" || Model.Questions.Count > 0 ? "sa-quiz" : null;
+    var choice = new VideoLessonChoice(id, Model.Session.Topic, Model.Session.Language, Model.Session.LastActivityAt, next);
+    <partial name="_VideoStudio" model="new VideoStudioPage(false, new[] { choice }, true)" />
+    return;
 }
 <main id="main-content" class="sa-page" data-sa-working="@L["Working"]" data-sa-cancel="@L["CancelRequest"]">
     <header class="sa-session-head o-canvas-text">
@@ -49,10 +63,11 @@
                 {
                     var step = steps[s];
                     var number = s + 2;
-                    var state = step == "Video" ? "soon" : number < currentStep ? "done" : number == currentStep ? "current" : "";
+                    var state = step == "Video" ? (videoEnabled ? "" : "soon") : number < currentStep ? "done" : number == currentStep ? "current" : "";
                     var target = step switch
                     {
                         "Lesson" => "#sa-player",
+                        "Video" when videoEnabled => $"/student/ai-learning/{id}?studio=video",
                         "Quiz" when Model.Session.Stage == "Experiment" => "#sa-finish",
                         "Quiz" when Model.Session.Stage == "Learn" || Model.Questions.Count > 0 => "#sa-quiz",
                         "Results" when Model.Session.Stage == "Master" => "#sa-results",
