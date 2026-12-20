@@ -5,6 +5,12 @@
   dialog?.querySelectorAll('[data-node]').forEach(button => button.addEventListener('click', () => {
     document.querySelector('#tai-node-id').value = button.dataset.node;
     document.querySelector('#tai-selected').textContent = button.dataset.label;
+    const topic = document.querySelector('#tai-topic');
+    // Keep the teacher's custom title when switching lessons.
+    if (!topic.value.trim() || topic.value === topic.dataset.suggested) {
+      topic.value = button.dataset.topic.slice(0, topic.maxLength);
+      topic.dataset.suggested = topic.value;
+    }
     const nodeError = document.querySelector('#tai-node-error');
     if (nodeError) nodeError.hidden = true;
     dialog.close();
@@ -58,7 +64,7 @@
       form.querySelector('[data-explorer-open]')?.focus();
       return;
     }
-    if (!form.reportValidity()) return;
+    if (!form.reportValidity() || form.dataset.job) return;
     event.preventDefault();
     form.dataset.submitting = 'true';
     form.setAttribute('aria-busy', 'true');
@@ -94,3 +100,17 @@
   form.closest("dialog")?.addEventListener("orbit:open", sync);
   sync();
 })();
+
+// Read the current field order and unsaved edits without sending lesson content anywhere.
+document.querySelector('[data-o-open="#tl-preview"]')?.addEventListener('click', () => {
+  const preview = document.querySelector('[data-tl-preview]');
+  preview.replaceChildren();
+  document.querySelectorAll('#tl-content [data-section]').forEach(section => {
+    const heading = document.createElement('h3');
+    heading.textContent = section.querySelector('[data-field="Heading"]').value;
+    const body = document.createElement('p');
+    body.textContent = section.querySelector('[data-field="Body"]').value;
+    preview.append(heading, body);
+  });
+  preview.parentElement.scrollTop = 0;
+});

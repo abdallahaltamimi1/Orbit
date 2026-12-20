@@ -18,7 +18,8 @@
         document.querySelector('#sa-auto-note')?.remove();
         if (needMessage) needMessage.hidden = true;
         dialog.close();
-        document.querySelector('#sa-topic')?.focus();
+        document.querySelector('.sa-facts').hidden = false;
+        document.querySelector('[data-sa-setup]')?.focus();
       });
     });
   }
@@ -31,11 +32,11 @@
     if (dialog) { dialog.showModal(); dialog.querySelector('[data-sa-node]')?.focus(); }
   });
 
-  // Every action that calls the AI shows a loading message with a cancel link, and can only be sent once.
+  // Only synchronous tutor actions use this loading state. Lesson generation uses the shared job tracker.
   const page = document.querySelector('.sa-page');
-  const aiAction = /\/(start|explain|example|follow-up|practice|simpler|complete)$/;
+  const aiAction = /\/(explain|example|follow-up|practice|simpler|complete|ask)$/;
   document.querySelectorAll('form[action^="/student/ai-learning/"]').forEach(form => {
-    if (!aiAction.test(form.action)) return;
+    if (form.dataset.job || !aiAction.test(form.action)) return;
     form.addEventListener('submit', event => {
       if (event.defaultPrevented) return;
       if (form.dataset.submitting) { event.preventDefault(); return; }
@@ -65,6 +66,7 @@
       loading.className = 'sa-loading';
       loading.append(spinner, message, cancel);
       form.append(loading);
+      loading.scrollIntoView({ block: "nearest" });
       // Allow one paint before navigation, so a slow model call has visible feedback.
       requestAnimationFrame(() => setTimeout(() => {
         if (!cancelled) HTMLFormElement.prototype.submit.call(form);

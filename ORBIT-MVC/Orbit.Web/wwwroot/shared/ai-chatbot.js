@@ -79,6 +79,7 @@
     for (const line of String(text).split(/\n+/)) {
       if (!line.trim()) continue;
       const paragraph = make("p");
+      paragraph.dir = "auto";
       for (const part of line.split(/(\[S\d+\])/)) {
         const marker = /^\[(S\d+)\]$/.exec(part)?.[1];
         if (marker && known.has(marker)) {
@@ -175,7 +176,9 @@
 
   function addUser(text) {
     const message = make("div", "oc-msg user");
-    message.append(make("div", "oc-bubble", text));
+    const bubble = make("div", "oc-bubble", text);
+    bubble.dir = "auto";
+    message.append(bubble);
     list.append(message);
     scrollToEnd();
   }
@@ -215,6 +218,7 @@
     for (const question of config.suggestions) {
       const chip = make("button", "oc-chip", question);
       chip.type = "button";
+      chip.dir = "auto";
       chip.addEventListener("click", () => send(question));
       suggestions.append(chip);
     }

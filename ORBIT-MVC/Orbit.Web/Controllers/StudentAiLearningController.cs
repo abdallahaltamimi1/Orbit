@@ -52,6 +52,24 @@ public sealed class StudentAiLearningController(AiFeatureService features, IAiPr
     /// CPU-only computer, so it has the same rate limit as the other model calls. If the explanation fails the student lands
     /// on the session page with the reason and a retry button; if the choice itself is not valid they return to the start page.
     /// </summary>
+    // The job API needs an owned session ID. Reuse the existing Discover step without generating a lesson.
+    [HttpPost("sessions")]
+    [EnableRateLimiting("ai-chat")]
+    [RequestSizeLimit(16 * 1024)]
+    public async Task<IActionResult> CreateSession(Guid nodeId, string? topic, string? mode, string? lessonLanguage, string? length, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        if (!PersonalLessonBuilder.Lengths.Contains(length ?? "standard")) return BadRequest(new { status = "Invalid" });
+        var result = await learning.CreateAsync(who, nodeId, topic, mode, LessonLanguage(lessonLanguage), ct);
+        return result.Status == "Ok" && result.SessionId is { } id
+            ? Ok(new { sessionId = id })
+            : BadRequest(new { status = result.Status });
+    }
+
+    private static string LessonLanguage(string? choice) => choice is "ar" or "en"
+        ? choice : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "en" : "ar";
+
     [HttpPost("start")]
     [EnableRateLimiting("ai-chat")]
     [RequestSizeLimit(16 * 1024)]
@@ -60,7 +78,7 @@ public sealed class StudentAiLearningController(AiFeatureService features, IAiPr
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
         // The lesson language is the student's choice in the setup dialog, independent of the interface language (default: the interface's).
-        var language = lessonLanguage is "ar" or "en" ? lessonLanguage : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "en" : "ar";
+        var language = LessonLanguage(lessonLanguage);
         var result = await learning.StartLessonAsync(who, nodeId, topic, mode, language, length ?? "standard", ct);
         if (result.Status == "Busy") return StatusCode(StatusCodes.Status409Conflict);
         if (result.Status != "Ok") TempData["StudentAiStatus"] = result.Status;

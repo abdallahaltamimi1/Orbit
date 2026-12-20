@@ -24,6 +24,32 @@
     <div class="o-alert warning" role="status">@OrbitIcons.Svg("info", "sm")<span>@L["Overview.MasterOff"]</span></div>
 }
 
+<section class="o-card ai-usage" aria-labelledby="usage-h">
+    <div class="o-card-h"><h2 id="usage-h">@L["Usage.Title"]</h2></div>
+    <p class="o-muted o-small">@string.Format(L["Usage.Lead"].Value, usage.Days)</p>
+    <div class="o-grid">
+        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.Total</span><span class="o-kpi-l">@L["Usage.Total"]</span></span></div>
+        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.Failures</span><span class="o-kpi-l">@L["Usage.Failures"]</span></span></div>
+        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.AverageMilliseconds</span><span class="o-kpi-l">@L["Usage.Average"]</span></span></div>
+    </div>
+    @if (usage.Total == 0)
+    {
+        <p class="o-muted o-top">@L["Usage.Empty"]</p>
+    }
+    else
+    {
+        <div class="o-grid o-top">
+            @foreach (var (title, rows) in new[] { (L["Usage.ByRole"].Value, usage.ByRole), (L["Usage.ByTask"].Value, usage.ByTask), (L["Usage.ByStatus"].Value, usage.ByStatus) })
+            {
+                <div class="o-c-4">
+                    <h3>@title</h3>
+                    <ul class="o-list">@foreach (var row in rows) { <li><bdi>@row.Name</bdi><meter min="0" max="@Math.Max(1, usage.Total)" value="@row.Count" aria-hidden="true"></meter><span class="o-num">@row.Count</span></li> }</ul>
+                </div>
+            }
+        </div>
+    }
+</section>
+
 <div class="o-grid">
     <section class="o-card o-c-6" aria-labelledby="cfg-h">
         <div class="o-card-h"><h2 id="cfg-h">@L["Config.Title"]</h2></div>
@@ -86,32 +112,6 @@
             </tbody>
         </table>
     </div>
-</section>
-
-<section class="o-card" aria-labelledby="usage-h">
-    <div class="o-card-h"><h2 id="usage-h">@L["Usage.Title"]</h2></div>
-    <p class="o-muted o-small">@string.Format(L["Usage.Lead"].Value, usage.Days)</p>
-    <div class="o-grid">
-        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.Total</span><span class="o-kpi-l">@L["Usage.Total"]</span></span></div>
-        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.Failures</span><span class="o-kpi-l">@L["Usage.Failures"]</span></span></div>
-        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.AverageMilliseconds</span><span class="o-kpi-l">@L["Usage.Average"]</span></span></div>
-    </div>
-    @if (usage.Total == 0)
-    {
-        <p class="o-muted o-top">@L["Usage.Empty"]</p>
-    }
-    else
-    {
-        <div class="o-grid o-top">
-            @foreach (var (title, rows) in new[] { (L["Usage.ByRole"].Value, usage.ByRole), (L["Usage.ByTask"].Value, usage.ByTask), (L["Usage.ByStatus"].Value, usage.ByStatus) })
-            {
-                <div class="o-c-4">
-                    <h3>@title</h3>
-                    <ul class="o-list">@foreach (var row in rows) { <li><bdi>@row.Name</bdi> <span class="o-num">@row.Count</span></li> }</ul>
-                </div>
-            }
-        </div>
-    }
 </section>
 
 <section class="o-card" aria-labelledby="audit-h">

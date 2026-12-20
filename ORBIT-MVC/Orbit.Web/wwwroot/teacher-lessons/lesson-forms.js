@@ -3,7 +3,7 @@
      curriculum and the teacher's own teaching assignments. Nothing is hardcoded here.
    - The official unit and lesson are the default. When the official list has no match (or no entries) the teacher can type a unit and
      lesson title instead; those two boxes are only shown then. The server checks everything again.
-   - Chips (duration, format, language) and the strategy switch, a short validation step, and a busy state while the AI works.
+   - Chips (duration, format, language) and the strategy switch, validation before handing off to the shared job tracker.
    The server validates everything again; this script only makes choosing easy. */
 (function () {
   "use strict";
@@ -139,6 +139,29 @@
 
   // The teaching assignment (optional) fills subject and grade from the curriculum entry that matches it by catalog subject and grade
   // level. When only the subject matches the teacher chooses the grade; when nothing matches the teacher chooses both.
+  // Hide only an exact match. Keep the real controls enabled so the same values post to MVC.
+  var matched = $("tl-matched");
+  function showAssignmentSummary() {
+    if (!matched) return;
+    var row = catalog.assignments.find(function (item) { return item.id === assignment.value; });
+    var exact = row && row.gradeId && catalog.grades.find(function (item) {
+      return item.id === row.gradeId && item.id === grade.value && item.subject === subject.value;
+    });
+    var compact = !!exact && $("tl-grade-error").hidden;
+    subject.closest(".o-field").hidden = compact;
+    grade.closest(".o-field").hidden = compact;
+    matched.hidden = !compact;
+    if (compact) matched.querySelector("span").textContent =
+      subject.selectedOptions[0].textContent + " · " + grade.selectedOptions[0].textContent;
+  }
+  if (matched) {
+    matched.querySelector("button").addEventListener("click", function () {
+      matched.hidden = true;
+      subject.closest(".o-field").hidden = false;
+      grade.closest(".o-field").hidden = false;
+      $("tl-subject").focus();
+    });
+  }
   if (assignment) {
     var note = $("tl-assignment-note");
     setOptions(assignment, catalog.assignments, function (row) { return row.id; }, function (row) { return row.label; }, assignment.options[0].textContent);
@@ -156,6 +179,7 @@
       note.textContent = row.subjectCode ? note.getAttribute("data-subject-only") : note.getAttribute("data-no-match");
       note.hidden = false;
     });
+    assignment.addEventListener("change", showAssignmentSummary);
     if (catalog.assignments.length === 1 && !assignment.getAttribute("data-selected"))
       choose(assignment, catalog.assignments[0].id);
   }
@@ -190,6 +214,7 @@
     refreshCombo(assignment);
   }
   syncCustom();
+  showAssignmentSummary();
 
   // ---- Chips: one value per group, kept in a hidden input -------------------------------------------------
   var duration = $("tl-duration"), customWrap = $("tl-custom-wrap"), customInput = $("tl-custom-minutes");
@@ -256,9 +281,7 @@
     if (control) control.setAttribute("aria-invalid", "false");
   }
 
-  var busy = false;
   form.addEventListener("submit", function (event) {
-    if (busy) { event.preventDefault(); return; }
     var firstInvalid = null;
     if (!customLessonField.hidden) {
       // A typed lesson: a grade must be chosen and the title needs at least two characters.
@@ -286,20 +309,5 @@
       firstInvalid.focus();
       return;
     }
-    busy = true;
-    var button = $("tl-submit");
-    button.setAttribute("aria-busy", "true");
-    var loading = $("tl-loading");
-    loading.textContent = loading.getAttribute("data-text");
-    loading.hidden = false;
-  });
-  // Coming back with the browser's Back button must not leave the form stuck in its busy state.
-  window.addEventListener("pageshow", function (event) {
-    if (!event.persisted) return;
-    busy = false;
-    var button = $("tl-submit");
-    if (button) button.removeAttribute("aria-busy");
-    var loading = $("tl-loading");
-    if (loading) loading.hidden = true;
   });
 })();

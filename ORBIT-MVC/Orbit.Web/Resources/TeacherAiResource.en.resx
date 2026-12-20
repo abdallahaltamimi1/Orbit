@@ -272,4 +272,7 @@
   <data name="Lessons.Drafts.Delete" xml:space="preserve"><value>Delete permanently</value></data>
   <data name="Lessons.Drafts.DeleteTitle" xml:space="preserve"><value>Delete this draft permanently?</value></data>
   <data name="Lessons.Drafts.DeleteConfirm" xml:space="preserve"><value>The draft "{0}" will be deleted and cannot be recovered. Anything you already shared with students, or created from it in the lesson planner or assignments, stays as it is.</value></data>
+  <data name="Draft.Preview"><value>Lesson preview</value></data>
+  <data name="Draft.Edit"><value>Edit content</value></data>
+  <data name="Lesson.Assignment.Edit"><value>Edit subject and grade</value></data>
 </root>

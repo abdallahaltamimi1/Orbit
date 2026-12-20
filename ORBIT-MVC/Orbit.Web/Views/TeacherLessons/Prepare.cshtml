@@ -8,7 +8,7 @@
     Layout = "_OrbitLayout";
     ViewData["Title"] = L["Lesson.Prepare.Title"].Value;
     ViewData["Shell"] = "full";
-    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons\"";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons tl-prepare\"";
     // Phase 2C: the teacher chooses the preparation language (default: the interface language); each language has its own official template.
     var language = Model.Form.Language == "en" ? "en" : "ar";
     var statuses = Model.TemplatesByLanguage ?? new Dictionary<string, PreparationTemplateStatus> { [language] = Model.Template! };
@@ -23,7 +23,7 @@
 }
 <main id="main-content" class="tl-page">
     <partial name="_LessonHeader" model="Model" />
-    <form method="post" action="/teacher/lessons/prepare" id="tl-form" class="tl-form" novalidate>
+    <form method="post" action="/teacher/lessons/prepare" id="tl-form" data-job="TeacherLesson" data-job-input="/teacher/lessons/prepare/job-input" class="tl-form" novalidate>
         @Html.AntiForgeryToken()
         <script type="application/json" id="tl-catalog">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Catalog, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)))</script>
         <partial name="_LessonContext" model="Model" />
@@ -31,7 +31,7 @@
 
         @* The template card: the preparation language (one click, preselected from the interface language) and the official template of that
            language. The language is saved with the preparation; export always uses the saved language and never asks again. *@
-        <section class="o-card tl-card tl-template" aria-labelledby="tl-template-title">
+        <section class="o-card tl-card tl-template" aria-labelledby="tl-language-label">
             <div class="o-field">
                 <span class="o-label" id="tl-language-label">@L["Lesson.Prepare.Language"]</span>
                 <div class="o-chipbar" role="group" aria-labelledby="tl-language-label" data-tl-chips="language">
@@ -46,11 +46,11 @@
             @foreach (var (code, status) in statuses)
             {
                 var ready = status.IsReady;
-                <div data-tl-template-lang="@code" data-ready="@(ready ? "true" : "false")" hidden="@(code != language)">
+                <div data-tl-template-lang="@code" role="status" data-ready="@(ready ? "true" : "false")" hidden="@(code != language)">
                     <div class="tl-template-row">
                         <span class="tl-word" aria-hidden="true">@OrbitIcons.Svg("word", "lg")</span>
                         <div class="o-grow">
-                            <h2 id="@(code == language ? "tl-template-title" : null)" class="tl-card-title">@L["Lesson.Template.Title"]</h2>
+                            <h2 class="tl-card-title">@L["Lesson.Template.Title"]</h2>
                             <p class="o-muted o-small">@L["Lesson.Template.DefaultName"] (@L[$"Lesson.Language.{code}"]) · @L["Lesson.Template.Type"]</p>
                         </div>
                         <span class="o-badge @(ready ? "success" : "warning")">@L[ready ? "Lesson.Template.Ready" : "Lesson.Template.NotReady"]</span>

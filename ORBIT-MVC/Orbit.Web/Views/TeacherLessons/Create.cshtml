@@ -24,7 +24,7 @@
 }
 <main id="main-content" class="tl-page">
     <partial name="_LessonHeader" model="Model" />
-    <form method="post" action="/teacher/lessons/create" id="tl-form" class="tl-form" novalidate>
+    <form method="post" action="/teacher/lessons/create" id="tl-form" data-job="TeacherLesson" data-job-input="/teacher/lessons/create/job-input" class="tl-form" novalidate>
         @Html.AntiForgeryToken()
         <script type="application/json" id="tl-catalog">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Catalog, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)))</script>
         <partial name="_LessonContext" model="Model" />

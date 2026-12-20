@@ -39,3 +39,6 @@
   .o-pagehead:has(.o-rowactions) { flex-wrap: wrap; }
   .o-pagehead:has(.o-rowactions) > * { min-inline-size: 0; max-inline-size: 100%; }
 }
+
+.school-ai-filter a { justify-content:center; flex:1 1 auto; }
+.school-ai-filter { margin-block:.4rem; }

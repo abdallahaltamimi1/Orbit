@@ -1,0 +1,39 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@using Orbit.Web.Models
+@model LessonExampleView
+@inject IHtmlLocalizer<StudentAiResource> L
+@{
+    var example = Model.Example;
+    var ar = Model.Language == "ar";
+}
+@if (LessonExampleView.HasSolution(example))
+{
+    <dl class="sa-worked">
+        <div><dt>@L[ar ? "Example.GivenAr" : "Example.GivenEn"]</dt><dd>@LessonText.Render(example.Given, Model.Sources)</dd></div>
+        <div><dt>@L[ar ? "Example.FindAr" : "Example.FindEn"]</dt><dd>@LessonText.Render(example.Find, Model.Sources)</dd></div>
+    </dl>
+    <h4 class="sa-solution-title">@L[ar ? "Player.SolutionAr" : "Player.SolutionEn"]</h4>
+    <ol class="sa-worked-steps">
+        @foreach (var step in example.Steps)
+        {
+            <li>
+                @if (step.IsFormula)
+                { <bdi class="sa-formula" dir="ltr">@LessonText.Formula(step.Text, Model.Sources)</bdi> }
+                else
+                { @LessonText.Render(step.Text, Model.Sources) }
+            </li>
+        }
+    </ol>
+    <p class="sa-answer"><strong>@L[ar ? "Example.AnswerAr" : "Example.AnswerEn"]</strong> @LessonText.Render(example.Answer, Model.Sources)</p>
+}
+else
+{
+    @foreach (var line in Model.ConceptLines())
+    {
+        @if (example.Steps.Any(step => step.IsFormula && step.Text == line))
+        { <p><bdi class="sa-formula" dir="ltr">@LessonText.Formula(line, Model.Sources)</bdi></p> }
+        else
+        { <p>@LessonText.Render(line, Model.Sources)</p> }
+    }
+}

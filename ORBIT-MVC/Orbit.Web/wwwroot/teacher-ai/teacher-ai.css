@@ -16,3 +16,16 @@
 /* Messages next to the field they belong to (inside the lesson form). */
 .tai-error{margin:0;color:var(--ds-danger);font-size:.88rem;font-weight:600}.tai-error[hidden]{display:none}
 .tai-composer input[aria-invalid=true]{border-color:var(--ds-danger)}
+
+.tai-hero + .tai-grid { margin-block-start: 1.4rem; }
+.tai-card { border-radius: var(--ds-r-lg); box-shadow: var(--ds-shadow-1); }
+.tai-choice label { flex: 1 1 10rem; display:flex; align-items:center; gap:.5rem; }
+.tai-choice label:has(:checked) { background:var(--ds-primary-soft); border-color:var(--ds-primary); color:var(--ds-primary-ink); }
+.tai-fields > div { min-width:0; align-content:start; }
+.tai-composer :is(input:not([type=radio]),select) { border-color:var(--ds-border-strong); }
+.tai-drafts a { padding: .85rem; border-radius: var(--ds-r-md); background:var(--ds-surface-2); }
+.tai-drafts li + li { border:0; margin-block-start:.7rem; }
+.tai-drafts a:hover { background: var(--ds-primary-soft); }
+#tai-selected { margin:0; font-size:.9rem; }
+.tai-button.ai { min-height: 3rem; }
+@media(max-width:1050px) { .tai-grid { grid-template-columns:minmax(0,1fr); } }

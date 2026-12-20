@@ -1,0 +1,20 @@
+@using Orbit.Web.Ai.TeacherStudio.PresentationEngine.Model
+@model SlideSpec
+@* Only decorate a source-linked sequence from the lesson builder. Never infer labels, data points or additional steps. *@
+@if (Model.Flowchart is { } flow)
+{
+    var illustrated = Model.Citations is { Count: > 0 } && flow.Nodes.Count is >= 3 and <= 6;
+    <ol class="@(illustrated ? "sa-flow" : "sa-activity")" aria-label="@flow.Heading">
+        @foreach (var node in flow.Nodes)
+        {
+            <li>
+                @if (illustrated)
+                {
+                    <partial name="_FlowConnector" />
+                    <partial name="_ScienceSymbol" model="node.Label" />
+                }
+                <span>@node.Label</span>
+            </li>
+        }
+    </ol>
+}
