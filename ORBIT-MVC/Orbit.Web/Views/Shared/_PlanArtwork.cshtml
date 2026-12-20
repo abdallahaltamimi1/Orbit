@@ -1,0 +1,80 @@
+@* A single decorative scene per page. No instructional or learner data is encoded here. *@
+@model string
+@{
+    // SVG numbers must keep an ASCII minus sign even when the request culture is Arabic.
+    string Number(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+<svg class="meridian-art" aria-hidden="true" focusable="false" viewBox="0 0 540 280" fill="none">
+    <defs>
+        <radialGradient id="orbit-world" cx=".33" cy=".03" r=".95">
+            <stop stop-color="var(--ds-orbit-light)" />
+            <stop offset=".22" stop-color="var(--ds-accent)" />
+            <stop offset=".62" stop-color="var(--ds-orbit-sea)" />
+            <stop offset="1" stop-color="var(--ds-navy)" />
+        </radialGradient>
+        <radialGradient id="orbit-halo">
+            <stop stop-color="var(--ds-orbit-halo)" stop-opacity=".46" />
+            <stop offset="1" stop-color="var(--ds-orbit-glow)" stop-opacity="0" />
+        </radialGradient>
+        <clipPath id="orbit-horizon"><circle r="81" /></clipPath>
+    </defs>
+    <g transform="translate(278 121)">
+        <circle r="172" fill="url(#orbit-halo)" />
+        <g stroke="var(--ds-accent)" opacity=".65">
+            <circle r="113" stroke-dasharray="1 6" />
+            <circle r="97" stroke-width=".6" />
+            <ellipse rx="233" ry="58" transform="rotate(-21)" />
+            <ellipse rx="210" ry="44" transform="rotate(-21)" stroke-dasharray="4 4" />
+        </g>
+        <circle r="81" fill="url(#orbit-world)" />
+        <g clip-path="url(#orbit-horizon)" transform="rotate(-23)" stroke="var(--ds-orbit-light)" opacity=".35">
+            @for (var y = -96; y <= 96; y += 6)
+            {
+                <path d="M-110 @Number(y) q50 -18 104 3t125 -6" />
+            }
+        </g>
+        <path d="M-217 84a233 58 -21 0 0 434 -168" stroke="var(--ds-orbit-light)" stroke-width="1.8" />
+        <circle cx="178" cy="-103" r="7" fill="var(--ds-teaching-spark)" />
+        <circle cx="-179" cy="33" r="5" fill="var(--ds-orbit-light)" />
+    </g>
+    @if (Model == "school")
+    {
+        <g transform="translate(278 114)" fill="var(--ds-navy)" stroke="var(--ds-accent)" stroke-width="2">
+            <path d="M-119 70V22L-68 5V-10H68V5L119 22V70Z" />
+            <path d="M-72-13A72 72 0 0 1 72-13Z" fill="var(--ds-brand)" />
+            <path d="M-52-13A52 72 0 0 1 52-13ZM-22-13A22 72 0 0 1 22-13ZM0-86V-103" fill="none" />
+            <circle r="4" cy="-101" fill="var(--ds-teaching-spark)" />
+            <path d="M-79-13H79V-5H-79ZM-20 70V35A20 20 0 0 1 20 35V70" fill="var(--ds-orbit-light)" />
+        </g>
+    }
+    @if (Model == "student")
+    {
+        <image href="/student-dashboard/assets/orbit-robot.png" x="200" y="26" width="156" height="180" />
+    }
+    @if (Model == "portfolio")
+    {
+        <g transform="translate(274 135) rotate(-9)" stroke="var(--ds-orbit-light)" stroke-width="2" stroke-linejoin="round">
+            <path d="M-83 0V48Q0 116 83 48V0Z" fill="var(--ds-navy)" />
+            <path d="M0 -78L135 -15L0 42L-135 -15Z" fill="var(--ds-brand-700)" />
+            <path d="M0-14L105 8V71M99 84L105 68L111 84Z" stroke="var(--ds-teaching-spark)" stroke-width="4" />
+        </g>
+    }
+    else
+    {
+        <g transform="translate(278 235)">
+            @foreach (var side in new[] { -1, 1 })
+            {
+                <g transform="scale(@Number(side) 1)">
+                    @for (var page = 0; page < 7; page++)
+                    {
+                        <path d="M0 2 Q48 @Number(-14 - page * 7) 142 @Number(-2 - page * 11) l-15 22 Q56 @Number(-2 - page * 5) 0 9Z" fill="var(--ds-navy)" stroke="var(--ds-accent)" />
+                    }
+                    <path d="M0 0Q48 -69 116 -74L104 -44Q55 -41 0 0" fill="var(--ds-orbit-light)" />
+                    <path d="M0 0Q40 -69 84 -85Q77 -76 72 -64Q39 -47 0 0" fill="var(--ds-accent)" />
+                </g>
+            }
+            <path d="M0-25Q1-6 17-5Q1-4 0 15Q-1-4-17-5Q-1-6 0-25" fill="var(--ds-teaching-spark)" />
+        </g>
+    }
+    <path d="M114 58q1 13 11 14q-10 1-11 14q-1-13-11-14q10-1 11-14M405 132q1 12 10 13q-9 1-10 13q-1-12-10-13q9-1 10-13" fill="var(--ds-teaching-spark)" />
+</svg>

@@ -2,13 +2,13 @@
 @import url("/shared/audit-foundations.css");
 @import url("/shared/green-identity.css");
 :root {
-  --orbit-font: OrbitAuditArabic,'Segoe UI',Tahoma,Arial,sans-serif;
-  --orbit-font-heading: OrbitAuditHeading,'Segoe UI',Tahoma,Arial,sans-serif;
+  --orbit-font: var(--ds-font-body);
+  --orbit-font-heading: var(--ds-font-display);
   --orbit-type-body: 16px;
   --orbit-type-label: 15px;
   --orbit-type-control: 16px;
   --orbit-type-nav: 15px;
-  --orbit-line: 1.75;
+  --orbit-line: var(--ds-lh-body);
   --orbit-midnight: var(--orbit-green-900);
   --orbit-blue: var(--orbit-green-400);
   --orbit-turquoise: var(--orbit-green-600);

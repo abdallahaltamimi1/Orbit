@@ -3,15 +3,14 @@ body:has(.teacher-home) { margin: 0; background-color: var(--ds-teaching-canvas)
 main.teacher-home {
     --th-line: color-mix(in srgb, var(--ds-border) 68%, var(--ds-surface));
     --th-accent: var(--ds-primary-ink);
-    --th-angle: 108deg;
     --th-turn: -90deg;
     scroll-margin-block-start: var(--ds-s-16);
     gap: var(--ds-s-4);
-    padding-block-start: var(--ds-s-2);
+    padding-block-start: var(--ds-s-5);
     overflow-wrap: anywhere;
 }
-[dir="rtl"] .teacher-home { --th-angle: 252deg; --th-turn: 90deg; }
-html[data-theme="light"] .teacher-home { --th-accent: var(--ds-teaching-teal); }
+[dir="rtl"] .teacher-home { --th-turn: 90deg; }
+html[data-theme="light"] .teacher-home { --th-accent: var(--ds-primary-ink); }
 .teacher-home :is(a, button, summary):focus-visible, .th-choice:focus-visible {
     outline: 3px solid var(--ds-focus);
     outline-offset: 2px;
@@ -21,40 +20,10 @@ html[data-theme="light"] .teacher-home { --th-accent: var(--ds-teaching-teal); }
     --ds-border: var(--ds-sidebar-line);
     --ds-shadow-1: 0 2px 6px color-mix(in srgb, var(--ds-space) 6%, transparent);
 }
-main .th-welcome h1 { font-family: var(--ds-font-body); font-weight: 750; line-height: 1.45; }
-main .th-welcome h1 span { display: inline-block; font-size: var(--ds-fs-2xl); vertical-align: middle; }
-.th-welcome p { color: var(--ds-muted); font-size: var(--ds-fs-lg); line-height: 1.6; }
-main.teacher-home h2 { font: 650 var(--ds-fs-xl)/1.45 var(--ds-font-body); }
 
-/* The decorative artwork mirrors with the layout, while the text follows the document language. */
-.th-hero {
-    --ds-focus: var(--ds-white);
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ds-s-4);
-    padding: var(--ds-s-5) clamp(var(--ds-s-6), 4vw, var(--ds-s-16));
-    border-radius: var(--ds-r-xl);
-    background: linear-gradient(var(--th-angle), var(--ds-teaching-deep) 16%, color-mix(in srgb, var(--ds-teaching-deep) 75%, var(--ds-teaching-teal)) 60%, var(--ds-teaching-teal));
-    color: var(--ds-white);
-    overflow: hidden;
-}
-.th-hero::before, .th-hero::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset-inline-end: -8%;
-    inset-block-end: -75%;
-    width: 62%;
-    height: 120%;
-    background: linear-gradient(var(--th-angle), transparent 20%, color-mix(in srgb, var(--ds-brand-300) 19%, transparent));
-    border-radius: 50%;
-    transform: rotate(16deg);
-}
-.th-hero::after { inset-inline-end: -18%; inset-block-end: -60%; opacity: .6; }
-[dir="rtl"] .th-hero::before, [dir="rtl"] .th-hero::after { transform: rotate(-16deg); }
+.th-welcome p { color: var(--ds-muted); font-size: var(--ds-fs-md); line-height: var(--ds-lh-body); }
+
+
 .th-mark {
     display: inline-flex;
     align-items: center;
@@ -67,7 +36,7 @@ main.teacher-home h2 { font: 650 var(--ds-fs-xl)/1.45 var(--ds-font-body); }
 }
 .teacher-home .th-hero h2 { margin-block: var(--ds-s-1); font-size: var(--ds-fs-3xl); color: inherit; }
 .th-hero p { line-height: 1.6; color: var(--ds-brand-50); }
-.th-art { width: 34%; max-height: 184px; margin-block: calc(-1 * var(--ds-s-3)); margin-inline-end: 5%; filter: saturate(1.55); }
+
 .th-actions {
     --ds-primary: var(--ds-teaching-action);
     --ds-on-primary: var(--ds-teaching-deep);
@@ -83,7 +52,6 @@ main.teacher-home h2 { font: 650 var(--ds-fs-xl)/1.45 var(--ds-font-body); }
 }
 .th-actions a { min-width: 10rem; font-size: var(--ds-fs-md); min-height: 44px; }
 .th-tools {
-    --ds-border-strong: var(--ds-border);
     display: grid;
     grid-template-columns: auto repeat(4,minmax(0,1fr));
     align-items: center;
@@ -157,14 +125,14 @@ main .th-work h2 { margin-block-end: var(--ds-s-2); }
     .th-profile h2 { font-size: var(--ds-fs-lg); }
     .th-tools { grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--ds-s-2); }
     .th-tools h2 { grid-column: 1/-1; }
-    .th-art { margin-inline-end: 0; width: 28%; }
+
     .th-hero { padding-inline: var(--ds-s-6); }
     .th-actions a { min-width: auto; font-size: var(--ds-fs-sm); }
 }
 @media (min-width: 781px) and (max-width: 950px), (max-width: 690px) {
     .th-grid { grid-template-columns: minmax(0,1fr); }
     .th-tools { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .th-art { display: none; }
+
     .th-profile { display: grid; grid-template-columns: 1fr 1fr; }
     .th-profile > div:first-child { grid-column: 1/-1; }
     .th-progress { grid-row: 2/4; text-align: center; }
@@ -178,7 +146,7 @@ main .th-work h2 { margin-block-end: var(--ds-s-2); }
     main.teacher-home { gap: var(--ds-s-3); }
     .th-hero { padding: var(--ds-s-4); border-radius: var(--ds-r-lg); }
     .th-copy { width: 100%; }
-    .th-welcome h1 bdi { display: block; }
+    .th-welcome h1 bdi { overflow-wrap: anywhere; }
     .th-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ds-s-2); }
     .th-actions a { height: auto; white-space: normal; padding: var(--ds-s-2); text-align: center; line-height: 1.4; }
     .th-hero p { font-size: var(--ds-fs-sm); }

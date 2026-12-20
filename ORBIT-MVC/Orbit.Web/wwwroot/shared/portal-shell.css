@@ -1,8 +1,8 @@
-@import url("./orbit-tokens.css");
+@import url("/shared/orbit-tokens.css");
 
 /* ORBIT shared sidebar ("rail") — approved Phase 2 design.
    One stylesheet for the server-rendered rail (WorkspaceRail view component) and the client-built rail in portal-shell.js,
-   which use the same markup. Colours come only from --ds-* tokens (light: dark-green sidebar; dark: near-black "Deep Space").
+   which use the same markup. Colours come only from --ds-* tokens (light: white sidebar; dark: near-black "Deep Space").
    This file replaces the former layered overrides; page stylesheets must not restyle #orbit-rail. */
 
 /* ---- Page coexistence: the rail is fixed, the page shifts by its width ---- */
@@ -147,9 +147,9 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
 #orbit-rail .orbit-nav-group > p {
   margin: var(--ds-s-3) 0 4px;
   padding: 10px 14px 3px;
-  color: var(--ds-muted);
+  color: var(--ds-sidebar-muted);
   font: 600 var(--ds-fs-xs) / 1.5 var(--ds-font-body);
-  letter-spacing: .04em;
+  letter-spacing: normal;
 }
 #orbit-rail .orbit-nav-heading:first-child {
   margin-top: 0;
@@ -169,7 +169,7 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   background: transparent;
   color: var(--ds-sidebar-ink);
   text-decoration: none;
-  font: 500 var(--ds-fs-sm) / 1.5 var(--ds-font-body);
+  font: 500 var(--ds-fs-control) / 1.5 var(--ds-font-body);
   transition: background-color .15s, color .15s;
 }
 #orbit-rail .orbit-nav-link svg {
@@ -187,6 +187,7 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   color: var(--ds-sidebar-active-ink);
   font-weight: 600;
 }
+#orbit-rail .orbit-nav-link.is-current svg { color: var(--ds-sidebar-indicator); }
 #orbit-rail .notification-badge {
   margin-inline-start: auto;
   padding: 1px 6px;
@@ -274,23 +275,23 @@ html[dir="rtl"] #orbit-rail #orbit-logout svg {
   cursor: not-allowed;
 }
 
-/* Keep the teacher overview's collapse action alongside the wordmark. */
+/* Keep the collapse action alongside the wordmark. */
 @media (min-width: 781px) {
-  body:has(.teacher-home):not(.orbit-sidebar-collapsed) #orbit-rail #orbit-rail-collapse {
+  body.orbit-shell-mounted:not(.orbit-sidebar-collapsed) #orbit-rail #orbit-rail-collapse {
     position: absolute;
-    inset-block-start: var(--ds-s-6);
+    inset-block-start: var(--ds-s-5);
     inset-inline-end: var(--ds-s-4);
   }
-  body:has(.teacher-home):not(.orbit-sidebar-collapsed) #orbit-rail .orbit-rail-brand {
+  body.orbit-shell-mounted:not(.orbit-sidebar-collapsed) #orbit-rail .orbit-rail-brand {
     width: fit-content;
-    font-size: var(--ds-fs-2xl);
-    letter-spacing: .02em;
+    font-size: var(--ds-fs-xl);
+    letter-spacing: .1em;
   }
-  body:has(.teacher-home) #orbit-rail .orbit-nav-link {
+  body.orbit-shell-mounted #orbit-rail .orbit-nav-link {
     min-height: var(--ds-s-10);
     padding-block: var(--ds-s-2);
   }
-  body:has(.teacher-home) #orbit-rail .orbit-nav-heading {
+  body.orbit-shell-mounted #orbit-rail .orbit-nav-heading {
     margin-block-start: var(--ds-s-1);
   }
 }
@@ -423,7 +424,3 @@ html[dir="rtl"] #orbit-rail #orbit-logout svg {
 #orbit-rail .orbit-nav-group + .orbit-nav-group {
   border-block-start: 1px solid var(--ds-sidebar-line);
 }
-#orbit-rail .orbit-nav-link.is-current {
-  font-weight: 700;
-}
-#orbit-rail .orbit-nav-link.is-current svg { color: var(--ds-primary-ink); }

@@ -1,60 +1,31 @@
-/* ORBIT shared product system. Homepage and its hero remain frozen. */
-@font-face {
-  font-family: OrbitAuditArabic;
-  src: url('../student-dashboard/assets/IBMPlexSansArabic-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: OrbitAuditArabic;
-  src: url('../student-dashboard/assets/IBMPlexSansArabic-SemiBold.ttf') format('truetype');
-  font-weight: 600 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: OrbitAuditHeading;
-  src: url('../student-dashboard/assets/Alexandria.ttf') format('truetype');
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: OrbitAuditEnglish;
-  src: url('../student-dashboard/assets/Inter.ttf') format('truetype');
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: OrbitAuditEnglishHeading;
-  src: url('../student-dashboard/assets/PlusJakartaSans.ttf') format('truetype');
-  font-weight: 200 800;
-  font-display: swap;
-}
+@import url("/shared/orbit-tokens.css");
+
 body:has(#orbit-page[data-orbit-page]:not([data-orbit-page="hompage"])) {
-  --orbit-font: OrbitAuditArabic,sans-serif;
-  --orbit-font-heading: OrbitAuditHeading,sans-serif;
+  --orbit-font: var(--ds-font-body);
+  --orbit-font-heading: var(--ds-font-display);
   --orbit-type-body: 16px;
   --orbit-type-label: 15px;
   --orbit-type-control: 15px;
   --orbit-type-nav: 15px;
-  --orbit-line: 1.75;
+  --orbit-line: var(--ds-lh-body);
   --orbit-radius: 14px;
   --orbit-control-radius: 10px;
   --orbit-space-unit: 8px;
   --orbit-transition: 180ms ease-out;
   font-family: var(--orbit-font);
   font-size: 16px;
-  line-height: 1.75;
+  line-height: var(--ds-lh-body);
 }
 html[lang="en"] body:has(#orbit-page[data-orbit-page]:not([data-orbit-page="hompage"])) {
-  --orbit-font: OrbitAuditEnglish,sans-serif;
-  --orbit-font-heading: OrbitAuditEnglishHeading,sans-serif;
+  --orbit-font: var(--ds-font-body);
+  --orbit-font-heading: var(--ds-font-display);
 }
 body #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]) {
-  --orbit-font: inherit;
+  --orbit-font: var(--ds-font-body);
   --purple: var(--orbit-accent);
   font-family: var(--orbit-font,OrbitAuditArabic,sans-serif);
   font-size: 16px;
-  line-height: 1.75;
+  line-height: var(--ds-lh-body);
   --text: var(--orbit-ink);
   --muted: var(--orbit-muted);
   --line: var(--orbit-border);
@@ -70,7 +41,7 @@ body #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]) {
   font-size: 30px;
 }
 #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]) h2 {
-  font-size: 22px;
+  font-size: var(--ds-fs-xl);
 }
 #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]) h3 {
   font-size: 18px;

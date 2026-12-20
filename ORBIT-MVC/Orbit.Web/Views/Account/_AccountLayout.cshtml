@@ -24,6 +24,7 @@
         <script src="/shared/workspace-shell.js"></script>
     }
     @if (User.Identity?.IsAuthenticated == true) { <link rel="stylesheet" href="/shared/account-notifications.css" /> }
+    <link rel="stylesheet" href="/shared/meridian.css" asp-append-version="true" />
 </head>
 <body class="@(shell ? "orbit-shell-mounted" : null)">
     @if (shell)

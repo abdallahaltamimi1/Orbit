@@ -22,11 +22,6 @@
 <div id="orbit-page" class="orbit-content" data-orbit-page="login">
       <main class="login-page">
         <section class="login-visual">
-          <div class="stars"></div>
-
-          <div class="planet planet-one"></div>
-          <div class="planet planet-two"></div>
-
           <a href="../hompage/hompage.html" class="login-logo">
             <span class="logo-icon"
               ><svg viewBox="0 0 32 32" fill="none">
@@ -38,6 +33,7 @@
             <span>ORBIT</span>
           </a>
 
+          <partial name="_PlanArtwork" model='@("login")' />
           <div class="visual-content">
             <span class="visual-badge">✦ @L["Login.Badge"]</span>
 
@@ -45,12 +41,7 @@
 
             <p>@L["Login.HeroBody"]</p>
 
-            <div class="learning-orbit">
-              <div class="orbit-ring">
-                <span class="orbit-dot"></span>
-                <div class="orbit-center">✦</div>
-              </div>
-            </div>
+
           </div>
 
           <p class="visual-footer">@L["Login.Footer"]</p>

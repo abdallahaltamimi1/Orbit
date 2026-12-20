@@ -4,19 +4,8 @@
   background:var(--ds-surface);
   border-block-end:1px solid var(--ds-border);
 }
-.hiring-shell #orbit-rail .orbit-nav-heading,
-.hiring-shell #orbit-rail .orbit-nav-group > p {
-  margin-block-end:4px;
-  padding:10px 14px 3px;
-  color:var(--ds-muted);
-  font-weight:600;
-}
-.hiring-shell #orbit-rail .orbit-nav-heading:not(:first-child),
-.hiring-shell #orbit-rail .orbit-nav-group + .orbit-nav-group { border-block-start:1px solid var(--ds-sidebar-line); }
-.hiring-shell #orbit-rail .orbit-nav-link.is-current { font-weight:700; }
-.hiring-shell #orbit-rail .orbit-nav-link.is-current svg { color:var(--ds-primary-ink); }
 .hiring .o-table tbody tr:is(:hover,:focus-within) { background:var(--ds-primary-soft); }
-.hiring .o-table th { font-size:.8125rem; padding-block:.8rem; }
+.hiring .o-table th { font-size:var(--ds-fs-sm); padding-block:var(--ds-s-3); }
 .hiring .o-modal :is(.o-modal-h,.o-modal-f) { background:var(--ds-surface-2); }
 .hiring .o-modal .o-modal-b { overscroll-behavior:contain; }
 .hiring .o-state { text-wrap:pretty; }
@@ -55,7 +44,7 @@
 /* Hiring pages share the workspace shell, tokens and accessible form controls. */
 body.hiring-shell { margin:0; }
 body.ds-canvas:has(.hiring) {
-  background-color:color-mix(in srgb,var(--ds-bg) 65%,var(--ds-surface));
+  background-color:var(--ds-bg);
 }
 .o-page.hiring {
   padding-block:clamp(1rem,2.3vw,2rem) 6rem;
@@ -76,7 +65,7 @@ body.ds-canvas:has(.hiring) {
 .hiring .o-btn { min-height:2.7rem; padding-block:.55rem; }
 .hiring .o-btn.sm { min-height:2.3rem; padding-block:.4rem; }
 .hiring .o-badge { padding-block:.24rem; }
-.hiring :is(.o-link,.o-crumbs a,.hire-public a:not(.o-btn),.hire-prose a:not(.o-btn)) { color:var(--ds-primary-ink); text-decoration:underline; text-underline-offset:.2em; }
+.hiring .o-link, .hiring :is(.o-crumbs a,.hire-public a:not(.o-btn),.hire-prose a:not(.o-btn)) { color:var(--ds-primary-ink); text-decoration:underline; text-underline-offset:.2em; }
 .hiring :is(a,button,input,textarea,select):focus-visible { outline:3px solid var(--ds-focus); outline-offset:3px; }
 .hire-title { color:var(--ds-primary-ink); font-weight:650; text-decoration:none; }
 .hire-title:hover { text-decoration:underline; text-underline-offset:.2em; }
@@ -218,7 +207,7 @@ body.ds-canvas:has(.hiring) {
 
 /* A single professional profile with a distinct reading column and credentials. */
 .hiring .portfolio { padding:0; }
-.portfolio-head { display:flex; align-items:center; gap:1.4rem; flex-wrap:wrap; padding:clamp(1.25rem,3vw,2.5rem); background:linear-gradient(115deg,var(--ds-primary-soft),var(--ds-surface)); border-start-start-radius:inherit; border-start-end-radius:inherit; border-block-end:1px solid var(--ds-border); }
+.portfolio-head { display:flex; align-items:center; gap:var(--ds-s-4); flex-wrap:wrap; padding:var(--ds-s-5);  border-start-start-radius:inherit; border-start-end-radius:inherit; border-block-end:1px solid var(--ds-border); }
 .portfolio-avatar { display:grid; place-items:center; aspect-ratio:1; width:clamp(5rem,8vw,7rem); border:4px solid var(--ds-surface); border-radius:50%; box-shadow:var(--ds-shadow-2); background:var(--ds-primary); color:var(--ds-on-primary); font-size:2rem; font-weight:650; }
 .portfolio-name { flex:1 1 14rem; }
 .hiring .portfolio-name h1 { margin:.2rem 0; font-size:clamp(1.6rem,2.6vw,2.35rem); }

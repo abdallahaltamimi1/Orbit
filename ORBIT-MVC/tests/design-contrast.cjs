@@ -32,6 +32,14 @@ const ratio = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x,
 
 // [foreground token, background token, minimum ratio, what it is]
 const pairs = [
+  ['--ds-sidebar-indicator', '--ds-sidebar-active-bg', 3, 'selected navigation marker'],
+  ['--ds-teaching-deep', '--ds-teaching-action', 4.5, 'teacher dashboard action'],
+  ['--ds-navy', '--ds-teaching-action', 4.5, 'illustrated action'],
+  ['--ds-orbit-light', '--ds-teaching-teal', 4.5, 'illustrated panel link'],
+  ['--ds-orbit-light', '--ds-orbit-glow', 4.5, 'night panel link'],
+  ['--ds-space-ink', '--ds-teaching-teal', 4.5, 'illustrated panel text'],
+  ['--ds-on-primary', '--ds-ai', 4.5, 'AI action'],
+  ['--ds-focus', '--ds-surface-2', 3, 'focus on secondary surface'],
   ['--ds-ink', '--ds-bg', 4.5, 'body text on the page'], ['--ds-ink', '--ds-surface', 4.5, 'body text on a card'], ['--ds-ink', '--ds-surface-2', 4.5, 'text on a quiet surface'],
   ['--ds-muted', '--ds-bg', 4.5, 'secondary text on the page'], ['--ds-muted', '--ds-surface', 4.5, 'secondary text on a card'], ['--ds-muted', '--ds-surface-2', 4.5, 'secondary text on a quiet surface'],
   ['--ds-faint', '--ds-surface', 4.5, 'hint text on a card'], ['--ds-faint', '--ds-bg', 4.5, 'hint text on the page'],
@@ -52,15 +60,13 @@ const pairs = [
 let failures = 0;
 for (const [themeName, theme] of [['light', light], ['dark', dark]]) {
   for (const [fg, bg, minimum, what] of pairs) {
-    // --ds-brand (#4FA3A5) is deliberately not checked: it is 2.95:1 on white, so it is only used for decoration that is always
-    // accompanied by text or a darker border (sidebar indicator, chart fills), never as the only carrier of meaning.
     const value = ratio(toRgb(resolve(theme, fg)), toRgb(resolve(theme, bg)));
     const ok = value >= minimum;
     if (!ok) { failures++; console.error(`FAIL ${themeName}: ${what} (${fg} on ${bg}) ${value.toFixed(2)} < ${minimum}`); }
   }
 }
 // The approved palette values must stay as approved.
-const approved = { '--ds-brand-500': '#4FA3A5', '--ds-brand-300': '#85CED1', '--ds-sky': '#DCE8EB', '--ds-navy': '#121A24', '--ds-white': '#FFFFFF' };
+const approved = { '--ds-brand-500': '#006C68', '--ds-brand-300': '#4DDFCA', '--ds-sky': '#EFF4F8', '--ds-navy': '#0C3150', '--ds-white': '#FFFFFF' };
 for (const [name, value] of Object.entries(approved)) if (resolve(light, name).toUpperCase() !== value) { failures++; console.error(`FAIL approved palette: ${name} must be ${value}`); }
 console.log(`${pairs.length * 2} contrast pairs checked (light and dark), ${failures} failure(s)`);
 process.exit(failures === 0 ? 0 : 1);

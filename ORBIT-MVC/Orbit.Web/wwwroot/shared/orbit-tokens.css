@@ -1,56 +1,67 @@
-/* ORBIT design tokens - the SINGLE source of truth for the visual identity (Aqua & Teal, approved by the owner).
-   Change a colour here and the whole platform follows; pages and components never hardcode colours.
+/* First Light, Meridian Edition. Approved brand colours live here only.
+   Use the semantic role, including its paired foreground, in every view.
+   Keep both themes in sync with tests/design-contrast.cjs. */
 
-   How this file is organised (read it top to bottom):
-     1. PALETTE   - the raw brand colours and the teal ramp. Only this section contains hex values for the brand.
-     2. SEMANTIC  - names that say what a colour is FOR (surface, ink, primary, success ...). Light theme first, then dark.
-     3. SHAPE     - spacing, radius, type scale, layout sizes and shadows (they do not change with the theme).
-
-   Rules for everybody (people and AI agents): use the semantic --ds-* tokens in CSS, Razor views and scripts. Never write a colour
-   such as #4FA3A5 or rgb(...) in a page or component; if a needed colour is missing, add a semantic token here first.
-   Legacy --orbit-* and --identity-* variables are only aliases of these tokens (see green-identity.css and tokens.css).
-
-   Approved palette:  Primary #4FA3A5  .  Accent #85CED1  .  Light background #DCE8EB  .  Deep navy #121A24  .  Light surface #FFFFFF.
-   #4FA3A5 on white is only 2.95:1, so the brand colour is used for fills, indicators and decoration, and a DARKER step of the same ramp
-   (--ds-primary, --ds-primary-ink) carries white text and links. Every text pair below is checked >= 4.5:1 and every control border
-   >= 3:1 in both themes (tests/design-contrast.cjs). Dark theme is "Deep Space": near-black space, navy surfaces, aqua accents. */
-
+@font-face {
+  font-family: OrbitAuditArabic;
+  src: url('../student-dashboard/assets/IBMPlexSansArabic-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: OrbitAuditArabic;
+  src: url('../student-dashboard/assets/IBMPlexSansArabic-SemiBold.ttf') format('truetype');
+  font-weight: 600 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: OrbitAuditHeading;
+  src: url('../student-dashboard/assets/Alexandria.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: OrbitAuditEnglish;
+  src: url('../student-dashboard/assets/Inter.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
 :root {
   /* ===== 1. PALETTE ===== */
-  --ds-brand-50: #EFF7F8;
-  --ds-brand-100: #DDEEF0;
-  --ds-brand-200: #BFE3E5;
-  --ds-brand-300: #85CED1;   /* approved Accent */
-  --ds-brand-400: #67B9BC;
-  --ds-brand-500: #4FA3A5;   /* approved Primary (brand) */
-  --ds-brand-600: #368183;   /* darkest step that still carries white text at 4.5:1 */
-  --ds-brand-700: #2B6B6E;   /* text and links on white and on the light background */
-  --ds-brand-800: #24585B;
-  --ds-brand-900: #1B4244;
-  --ds-brand-925: #142F31;
-  --ds-brand-950: #0C1F21;
-  --ds-navy: #121A24;        /* approved Deep navy */
-  --ds-sky: #DCE8EB;         /* approved Light background */
+  --ds-brand-50: #F1FCFA;
+  --ds-brand-100: #D8F4ED;
+  --ds-brand-200: #9BEEDC;
+  --ds-brand-300: #4DDFCA;   /* approved Accent */
+  --ds-brand-400: #14AD9E;
+  --ds-brand-500: #006C68;   /* approved Primary (brand) */
+  --ds-brand-600: #00605B;
+  --ds-brand-700: #005955;   /* text and links on white and on the light background */
+  --ds-brand-800: #044F4C;
+  --ds-brand-900: #083F43;
+  --ds-brand-925: #083538;
+  --ds-brand-950: #082635;
+  --ds-navy: #0C3150;        /* approved Deep navy */
+  --ds-sky: #EFF4F8;         /* approved Light background */
   --ds-white: #FFFFFF;       /* approved Light surface */
 
   /* ===== 2. SEMANTIC - LIGHT THEME ===== */
   /* Page and surfaces */
   --ds-bg: var(--ds-sky);
   --ds-surface: var(--ds-white);
-  --ds-surface-2: #F1F6F8;
-  --ds-border: #C3D4DA;
-  --ds-border-strong: #6A8591;
+  --ds-surface-2: #EDF3F9;
+  --ds-border: #CBDCE8;
+  --ds-border-strong: #627F96;
   /* Text */
-  --ds-ink: var(--ds-navy);
-  --ds-muted: #3F505E;
+  --ds-ink: #0C2944;
+  --ds-muted: #435B71;
   --ds-faint: #4F6270;
-  --ds-link: var(--ds-brand-700);
+  --ds-link: #005E67;
   --ds-link-hover: var(--ds-brand-900);
   /* Brand and actions */
   --ds-brand: var(--ds-brand-500);          /* decoration, indicators, chart fills (never small text) */
   --ds-accent: var(--ds-brand-300);
-  --ds-primary: var(--ds-brand-600);        /* button fill: white text 4.5:1 */
-  --ds-primary-hover: var(--ds-brand-700);
+  --ds-primary: var(--ds-brand-500);
+  --ds-primary-hover: var(--ds-brand-600);
   --ds-primary-active: var(--ds-brand-800);
   --ds-on-primary: var(--ds-white);
   --ds-primary-ink: var(--ds-brand-700);    /* teal text on white or on the light background */
@@ -61,13 +72,13 @@
   /* Interaction states */
   --ds-hover-bg: #EAF2F4;
   --ds-selected-bg: var(--ds-brand-100);
-  --ds-focus: var(--ds-brand-700);
-  --ds-focus-ring: 0 0 0 3px rgb(79 163 165 / 45%);
-  --ds-overlay: rgb(18 26 36 / 55%);
+  --ds-focus: #005A62;
+  --ds-focus-ring: 0 0 0 3px rgb(0 90 98 / 45%);
+  --ds-overlay: rgb(12 49 80 / 55%);
   /* AI (the assistant, AI pages): the accent family, one step bluer than the primary */
-  --ds-ai: #1F6F86;
-  --ds-ai-soft: #E0F1F5;
-  --ds-ai-ink: #1A6277;
+  --ds-ai: #285BA5;
+  --ds-ai-soft: #E4EEFF;
+  --ds-ai-ink: #224D92;
   /* Status colours */
   --ds-success: #176E49;
   --ds-success-soft: #E1F4EA;
@@ -81,45 +92,49 @@
   --ds-gold-ink: #7A4B00;
   /* Sidebar and top bar (light: white sidebar) */
   --ds-sidebar-bg: var(--ds-white);
-  --ds-sidebar-ink: var(--ds-navy);
-  --ds-sidebar-muted: #44586A;
-  --ds-sidebar-line: #D3E0E4;
-  --ds-sidebar-hover: #EAF2F4;
-  --ds-sidebar-active-bg: var(--ds-brand-100);
-  --ds-sidebar-active-ink: var(--ds-brand-800);
-  --ds-sidebar-indicator: var(--ds-brand-500);
-  --ds-topbar-bg: transparent;
-  --ds-topbar-border: transparent;
+  --ds-sidebar-ink: #163652;
+  --ds-sidebar-muted: #475D73;
+  --ds-sidebar-line: #CADCE8;
+  --ds-sidebar-hover: var(--ds-surface-2);
+  --ds-sidebar-active-bg: var(--ds-navy);
+  --ds-sidebar-active-ink: var(--ds-white);
+  --ds-sidebar-indicator: #68E9D8;
+  --ds-topbar-bg: var(--ds-surface);
+  --ds-topbar-border: var(--ds-border);
   /* Teacher workspace: the banner keeps its contrast in both themes. */
-  --ds-teaching-canvas: #EEF3F8;
-  --ds-teaching-deep: #003C49;
-  --ds-teaching-teal: #087F83;
-  --ds-teaching-action: #D5FAFB;
-  --ds-teaching-spark: #FFE77C;
+  --ds-teaching-canvas: var(--ds-bg);
+  --ds-teaching-deep: #0B365B;
+  --ds-teaching-teal: #13628C;
+  --ds-teaching-action: var(--ds-brand-300);
+  --ds-teaching-spark: #FFE48E;
   /* "Space" surfaces: deep hero panels that are dark in both themes */
-  --ds-space: var(--ds-navy);
-  --ds-space-2: #1A2433;
-  --ds-space-ink: #E3EEF1;
+  --ds-space: #091D37;
+  --ds-orbit-light: #A5FFF1;
+  --ds-orbit-sea: #1973A1;
+  --ds-orbit-halo: #59EAD1;
+  --ds-orbit-glow: #124C7A;
+  --ds-space-2: #0E1B2D;
+  --ds-space-ink: #E9F6FF;
   --ds-space-muted: #A4B8C2;
   --ds-space-line: rgb(227 238 241 / 14%);
   --ds-fresh: var(--ds-brand-300);          /* bright accent on a space surface */
   --ds-fresh-ink: var(--ds-navy);
   /* Elevation (navy-tinted, subtle) */
-  --ds-shadow-1: 0 1px 2px rgb(18 26 36 / 6%);
-  --ds-shadow-2: 0 4px 14px rgb(18 26 36 / 8%);
-  --ds-shadow-3: 0 16px 40px rgb(18 26 36 / 16%);
-  /* Student home (student-dashboard/student-home.css): a soft aqua wash and three tinted shortcut tiles.
+  --ds-shadow-1: 0 1px 2px rgb(12 49 80 / 6%);
+  --ds-shadow-2: 0 4px 14px rgb(12 49 80 / 8%);
+  --ds-shadow-3: 0 16px 40px rgb(12 49 80 / 16%);
+  /* Student home (student-dashboard/student-home.css): a neutral canvas and three tinted shortcut tiles.
      Not brand colours. In dark mode the backdrop is transparent so the Deep Space star canvas shows through. */
-  --ds-home-bg-top: #E2F4F7;
-  --ds-home-bg-bottom: #F4FAFB;
+  --ds-home-bg-top: var(--ds-bg);
+  --ds-home-bg-bottom: var(--ds-bg);
   --ds-home-wave: rgb(255 255 255 / 60%);
-  --ds-home-tile-bg: rgb(255 255 255 / 82%);
+  --ds-home-tile-bg: var(--ds-surface);
   --ds-home-tile-border: rgb(195 212 218 / 55%);
-  --ds-home-tile-shadow: 0 8px 22px rgb(18 26 36 / 8%);
-  --ds-home-tile-active-bg: #DFF4F5;
-  --ds-home-tile-active-border: var(--ds-brand-300);
-  --ds-home-tile-lab-bg: #EFEBFA;
-  --ds-home-lab-icon: #8B6FD6;
+  --ds-home-tile-shadow: 0 8px 22px rgb(12 49 80 / 8%);
+  --ds-home-tile-active-bg: var(--ds-primary-soft);
+  --ds-home-tile-active-border: var(--ds-primary);
+  --ds-home-tile-lab-bg: var(--ds-ai-soft);
+  --ds-home-lab-icon: var(--ds-ai-ink);
 
   /* ===== 3. SHAPE ===== */
   /* Spacing (4px base) */
@@ -130,8 +145,11 @@
   --ds-fs-xs: 12px; --ds-fs-sm: 14px; --ds-fs-md: 16px; --ds-fs-lg: 18px; --ds-fs-xl: 20px; --ds-fs-2xl: 24px; --ds-fs-3xl: 30px; --ds-fs-4xl: 38px;
   --ds-fw-regular: 400; --ds-fw-medium: 500; --ds-fw-semibold: 600; --ds-fw-bold: 700;
   --ds-lh-tight: 1.25; --ds-lh-body: 1.6;
-  /* Fonts: files already shipped (audit-foundations.css): IBM Plex Sans Arabic, Inter, Alexandria. Weights 400/600 only for Plex. */
-  --ds-font-body: OrbitAuditArabic, "Segoe UI", Tahoma, sans-serif;
+  /* Fonts: locally bundled assets: IBM Plex Sans Arabic, Inter, Alexandria. Weights 400/600 only for Plex. */
+  --ds-fw-display: 550;
+  --ds-lh-display: var(--ds-lh-body);
+  --ds-fs-control: var(--ds-fs-md);
+  --ds-font-body: OrbitAuditArabic, OrbitAuditEnglish, "Segoe UI", Tahoma, sans-serif;
   --ds-font-display: OrbitAuditHeading, OrbitAuditArabic, sans-serif;
   /* Motion: use these for every transition so one change slows or removes animation everywhere (reduced motion is honoured below). */
   --ds-dur-fast: .15s; --ds-dur-base: .25s; --ds-ease: cubic-bezier(.2, .7, .2, 1);
@@ -141,9 +159,12 @@
   --ds-topbar-h: 64px;
 }
 
-html[lang="en"] {
-  --ds-font-body: OrbitAuditEnglish, "Segoe UI", system-ui, sans-serif;
-  --ds-font-display: OrbitAuditHeading, OrbitAuditEnglish, sans-serif;
+html:lang(en) {
+  --ds-fw-display: 660;
+  --ds-lh-display: var(--ds-lh-tight);
+  --ds-fs-control: var(--ds-fs-sm);
+  --ds-font-body: OrbitAuditEnglish, OrbitAuditArabic, "Segoe UI", system-ui, sans-serif;
+  --ds-font-display: OrbitAuditEnglish, OrbitAuditHeading, sans-serif;
 }
 
 /* ===== 2. SEMANTIC - DARK THEME (Deep Space) ===== */
@@ -151,34 +172,34 @@ html[lang="en"] {
 body[data-theme="dark"] {
   --ds-bg: #050507;
   --ds-teaching-canvas: var(--ds-bg);
-  --ds-surface: #0C1219;
-  --ds-surface-2: #121A24;
-  --ds-border: #223142;
-  --ds-border-strong: #5E7587;
-  --ds-ink: #EAF2F5;
-  --ds-muted: #9FB1BC;
+  --ds-surface: #0E1B2D;
+  --ds-surface-2: #16283F;
+  --ds-border: #273D54;
+  --ds-border-strong: #7288A0;
+  --ds-ink: #EDF6FF;
+  --ds-muted: #B1C3D7;
   --ds-faint: #8599A5;
-  --ds-link: var(--ds-brand-300);
+  --ds-link: #75EAD8;
   --ds-link-hover: #B5E3E5;
-  --ds-brand: var(--ds-brand-500);
+  --ds-brand: #50D9C3;
   --ds-accent: var(--ds-brand-300);
-  --ds-primary: var(--ds-brand-500);        /* fill with navy text: 5.9:1 */
-  --ds-primary-hover: var(--ds-brand-300);
-  --ds-primary-active: #A5DDE0;
-  --ds-on-primary: var(--ds-navy);
-  --ds-primary-ink: var(--ds-brand-300);
-  --ds-primary-soft: #0F2A2D;
-  --ds-primary-soft-ink: #A5DDE0;
+  --ds-primary: var(--ds-brand-300);
+  --ds-primary-hover: #80EAD8;
+  --ds-primary-active: #B2FFF1;
+  --ds-on-primary: var(--ds-brand-950);
+  --ds-primary-ink: #69E3CE;
+  --ds-primary-soft: #0C363C;
+  --ds-primary-soft-ink: #91EDDC;
   --ds-disabled-bg: #151D27;
   --ds-disabled-ink: #7C8F9B;
   --ds-hover-bg: #141D28;
-  --ds-selected-bg: #0F2A2D;
-  --ds-focus: var(--ds-brand-300);
-  --ds-focus-ring: 0 0 0 3px rgb(133 206 209 / 45%);
+  --ds-selected-bg: var(--ds-primary-soft);
+  --ds-focus: var(--ds-link);
+  --ds-focus-ring: 0 0 0 3px rgb(117 234 216 / 45%);
   --ds-overlay: rgb(0 0 0 / 72%);
-  --ds-ai: var(--ds-brand-300);
-  --ds-ai-soft: #0E2630;
-  --ds-ai-ink: #9EDDE6;
+  --ds-ai: #9FC5FF;
+  --ds-ai-soft: #1B345C;
+  --ds-ai-ink: #B8D7FF;
   --ds-success: #5BD69A;
   --ds-success-soft: #0D2A1D;
   --ds-warning: #F5CB7A;
@@ -190,28 +211,28 @@ body[data-theme="dark"] {
   --ds-gold-soft: #2A2110;
   --ds-gold-ink: #FBD38D;
   --ds-sidebar-bg: #090E14;
-  --ds-sidebar-ink: #E3ECF0;
-  --ds-sidebar-muted: #93A6B1;
+  --ds-sidebar-ink: #E8F3FF;
+  --ds-sidebar-muted: #ADBFD5;
   --ds-sidebar-line: rgb(147 166 177 / 16%);
   --ds-sidebar-hover: #121B25;
-  --ds-sidebar-active-bg: #0F2A2D;
-  --ds-sidebar-active-ink: #A5DDE0;
+  --ds-sidebar-active-bg: #163D56;
+  --ds-sidebar-active-ink: #93F8E9;
   --ds-sidebar-indicator: var(--ds-brand-300);
-  --ds-space: #090E14;
-  --ds-space-2: #0C1219;
-  --ds-fresh: var(--ds-brand-500);
+  --ds-space: #081429;
+  --ds-space-2: var(--ds-surface);
+  --ds-fresh: var(--ds-brand-300);
   --ds-shadow-1: 0 1px 2px rgb(0 0 0 / 50%);
   --ds-shadow-2: 0 4px 14px rgb(0 0 0 / 45%);
   --ds-shadow-3: 0 16px 40px rgb(0 0 0 / 65%);
-  /* Student home (night): transparent backdrop over the star canvas, dark glass tiles, violet laboratory accent */
+  /* Student home (night): transparent backdrop over the star canvas, dark glass tiles, blue laboratory accent */
   --ds-home-bg-top: transparent;
   --ds-home-bg-bottom: transparent;
   --ds-home-wave: transparent;
-  --ds-home-tile-bg: rgb(12 18 25 / 82%);
+  --ds-home-tile-bg: var(--ds-surface);
   --ds-home-tile-border: var(--ds-border);
   --ds-home-tile-shadow: 0 8px 22px rgb(0 0 0 / 50%);
-  --ds-home-tile-active-bg: #0F2A2D;
-  --ds-home-tile-active-border: var(--ds-brand-500);
-  --ds-home-tile-lab-bg: #1A1530;
-  --ds-home-lab-icon: #B7A4F5;
+  --ds-home-tile-active-bg: var(--ds-primary-soft);
+  --ds-home-tile-active-border: var(--ds-brand-300);
+  --ds-home-tile-lab-bg: var(--ds-ai-soft);
+  --ds-home-lab-icon: var(--ds-ai-ink);
 }
