@@ -81,7 +81,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         var teacher = await CurrentTeacher();
         if (teacher is null) return Forbid();
         if (!ModelState.IsValid || input.Status is not ("Draft" or "Ready"))
-            return BadRequest("راجع حقول التحضير.");
+            return BadRequest(Say("راجع حقول التحضير.", "Check the lesson plan fields (required fields, and stage minutes that add up to each session)."));
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         await entitlements.GetOrCreateForUpdate("Teacher", teacher.Id, ct);
@@ -92,7 +92,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         {
             plan = await OwnPlan(id.Value, teacher.Id).SingleOrDefaultAsync(ct) ?? null!;
             if (plan is null) return NotFound();
-            if (!ValidVersion(input.Version, plan.Version)) return Conflict("تغيّر التحضير. أعد تحميل الصفحة.");
+            if (!ValidVersion(input.Version, plan.Version)) return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page."));
         }
         else
         {
@@ -104,7 +104,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         // An expired assignment remains an optional historical reference on an existing draft.
         if (input.TeachingAssignmentId != plan.TeachingAssignmentId && input.TeachingAssignmentId.HasValue &&
             !(await channelAccess.Assignments(teacher.Id, ct)).Any(row => row.Id == input.TeachingAssignmentId.Value))
-            return BadRequest("التكليف التدريسي غير متاح لك حاليًا.");
+            return BadRequest(Say("التكليف التدريسي غير متاح لك حاليًا.", "This teaching assignment is not available to you now."));
 
         if (input.TeachingAssignmentId.HasValue)
         {
@@ -144,8 +144,8 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
             foreach (var share in activeShares) share.RevokedAt = now;
         }
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّر التحضير. أعد تحميل الصفحة."); }
-        catch (DbUpdateException) { return Conflict("تعذّر حفظ التحضير. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page.")); }
+        catch (DbUpdateException) { return Conflict(Say("تعذّر حفظ التحضير. أعد تحميل الصفحة.", "The lesson plan could not be saved. Reload the page.")); }
         return RedirectToAction(nameof(Preview), new { id = plan.Id });
     }
 
@@ -192,7 +192,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         if (personal is null || !personal.Allows(SubscriptionFeature.Productivity)) return Forbid();
         var source = await OwnPlan(id, teacher.Id).AsNoTracking().SingleOrDefaultAsync(ct);
         if (source is null) return NotFound();
-        if (!ValidVersion(version, source.Version)) return Conflict("تغيّر التحضير. أعد تحميل الصفحة.");
+        if (!ValidVersion(version, source.Version)) return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page."));
         if (source.TeachingAssignmentId is Guid assignmentId)
         {
             var schoolId = (await channelAccess.Assignments(teacher.Id, ct))
@@ -226,7 +226,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
             }));
         }
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
-        catch (DbUpdateException) { return Conflict("تعذّر نسخ التحضير. أعد تحميل الصفحة."); }
+        catch (DbUpdateException) { return Conflict(Say("تعذّر نسخ التحضير. أعد تحميل الصفحة.", "The lesson plan could not be copied. Reload the page.")); }
         return RedirectToAction(nameof(Preview), new { id = copy.Id });
     }
 
@@ -257,10 +257,10 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         if (!await SchemaReady(ct)) return Unavailable();
         var teacher = await CurrentTeacher();
         if (teacher is null) return Forbid();
-        if (!confirmed) return BadRequest("أكّد حذف التحضير.");
+        if (!confirmed) return BadRequest(Say("أكّد حذف التحضير.", "Confirm deleting the lesson plan."));
         var plan = await OwnPlan(id, teacher.Id).SingleOrDefaultAsync(ct);
         if (plan is null) return NotFound();
-        if (!ValidVersion(version, plan.Version)) return Conflict("تغيّر التحضير. أعد تحميل الصفحة.");
+        if (!ValidVersion(version, plan.Version)) return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var now = DateTimeOffset.UtcNow;
         plan.DeletedAt = now;
@@ -269,7 +269,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
             .Where(row => row.LessonPlanId == id && row.RevokedAt == null).ToListAsync(ct);
         foreach (var share in shares) share.RevokedAt = now;
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّر التحضير. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page.")); }
         return RedirectToAction(nameof(Index));
     }
 
@@ -279,7 +279,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         if (!await SchemaReady(ct)) return Unavailable();
         var teacher = await CurrentTeacher();
         if (teacher is null) return Forbid();
-        if (!confirmed || channelId == Guid.Empty) return BadRequest("اختر قناة وأكّد المشاركة.");
+        if (!confirmed || channelId == Guid.Empty) return BadRequest(Say("اختر قناة وأكّد المشاركة.", "Choose a channel and confirm sharing."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var channel = await EligibleChannels(teacher.Id).SingleOrDefaultAsync(row => row.Id == channelId, ct);
         if (channel is null || !channel.SchoolId.HasValue) return NotFound();
@@ -295,16 +295,16 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         if (schoolPlan is null || !schoolPlan.Allows(SubscriptionFeature.Planning)) return Forbid();
         var plan = await OwnPlan(id, teacher.Id).SingleOrDefaultAsync(ct);
         if (plan is null) return NotFound();
-        if (!ValidVersion(version, plan.Version)) return Conflict("تغيّر التحضير. أعد تحميل الصفحة.");
-        if (plan.Status != "Ready") return Conflict("اجعل التحضير جاهزًا قبل المشاركة.");
+        if (!ValidVersion(version, plan.Version)) return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page."));
+        if (plan.Status != "Ready") return Conflict(Say("اجعل التحضير جاهزًا قبل المشاركة.", "Mark the lesson plan as Ready before sharing it."));
         if (await db.Set<LessonPlanShare>().AnyAsync(row => row.LessonPlanId == id &&
             row.ChannelId == channelId && row.RevokedAt == null, ct))
-            return Conflict("التحضير مشارك مع هذه القناة بالفعل.");
+            return Conflict(Say("التحضير مشارك مع هذه القناة بالفعل.", "The lesson plan is already shared with this channel."));
         db.Add(new LessonPlanShare { Id = Guid.NewGuid(), LessonPlanId = id,
             ChannelId = channelId, SharedById = teacher.Id, SharedAt = DateTimeOffset.UtcNow });
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّرت المشاركة. أعد تحميل الصفحة."); }
-        catch (DbUpdateException) { return Conflict("تعذّر إنشاء المشاركة. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Say("تغيّرت المشاركة. أعد تحميل الصفحة.", "The share changed. Reload the page.")); }
+        catch (DbUpdateException) { return Conflict(Say("تعذّر إنشاء المشاركة. أعد تحميل الصفحة.", "The share could not be created. Reload the page.")); }
         return RedirectToAction(nameof(Preview), new { id });
     }
 
@@ -314,15 +314,15 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         if (!await SchemaReady(ct)) return Unavailable();
         var teacher = await CurrentTeacher();
         if (teacher is null) return Forbid();
-        if (!confirmed) return BadRequest("أكّد إلغاء المشاركة.");
+        if (!confirmed) return BadRequest(Say("أكّد إلغاء المشاركة.", "Confirm removing the share."));
         if (!await OwnPlan(id, teacher.Id).AnyAsync(ct)) return NotFound();
         var share = await db.Set<LessonPlanShare>()
             .SingleOrDefaultAsync(row => row.Id == shareId && row.LessonPlanId == id && row.RevokedAt == null, ct);
         if (share is null) return NotFound();
-        if (!ValidVersion(version, share.Version)) return Conflict("تغيّرت المشاركة. أعد تحميل الصفحة.");
+        if (!ValidVersion(version, share.Version)) return Conflict(Say("تغيّرت المشاركة. أعد تحميل الصفحة.", "The share changed. Reload the page."));
         share.RevokedAt = DateTimeOffset.UtcNow;
         try { await db.SaveChangesAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّرت المشاركة. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Say("تغيّرت المشاركة. أعد تحميل الصفحة.", "The share changed. Reload the page.")); }
         return RedirectToAction(nameof(Preview), new { id });
     }
 
@@ -346,4 +346,8 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
     private static bool ValidVersion(string? value, byte[] actual) =>
         value is { Length: 16 } && value.All(Uri.IsHexDigit) &&
         string.Equals(value, Convert.ToHexString(actual), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Picks the Arabic or English text for a server message (same helper as the academic-year controllers).</summary>
+    private static string Say(string arabic, string english) =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? arabic : english;
 }

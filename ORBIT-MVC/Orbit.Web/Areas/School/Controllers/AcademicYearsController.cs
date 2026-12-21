@@ -33,18 +33,18 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
         var normalized = name.Normalize(NormalizationForm.FormKC).ToLowerInvariant();
         if (!ModelState.IsValid || name.Length is < 1 or > 100 || normalized.Length > 100 ||
             input.StartDate is null || input.EndDate is null || input.EndDate <= input.StartDate)
-            return BadRequest("Invalid academic year name or dates.");
+            return BadRequest(Say("اسم السنة الدراسية أو تواريخها غير صالحة.", "Invalid academic year name or dates."));
         var rows = await ReadYears(schoolId, ct);
         var old = input.Id is Guid id ? rows.SingleOrDefault(row => row.Id == id) : null;
         if (input.Id is not null && old is null) return NotFound();
         if (old is not null && (old.Status == "Archived" || Convert.ToHexString(old.Version) != input.Version))
-            return Conflict("The year is archived or changed. Reload and retry.");
+            return Conflict(Say("السنة مؤرشفة أو تغيّرت. أعد تحميل الصفحة وحاول مجددًا.", "The year is archived or changed. Reload and retry."));
         if (old?.Status == "Active" && (old.Name != name ||
             (old.StartDate != input.StartDate || old.EndDate != input.EndDate) && !input.Confirmed))
-            return Conflict("An active year name is read-only. Confirm any date change.");
+            return Conflict(Say("اسم السنة النشطة للقراءة فقط. أكّد أي تغيير في التواريخ.", "An active year name is read-only. Confirm any date change."));
         if (rows.Any(row => row.Id != input.Id && (row.NormalizedName == normalized ||
             row.Status != "Archived" && row.StartDate <= input.EndDate && input.StartDate <= row.EndDate)))
-            return Conflict("The name already exists or overlaps another non-archived year.");
+            return Conflict(Say("الاسم مستخدم أو تتداخل التواريخ مع سنة أخرى غير مؤرشفة.", "The name already exists or overlaps another non-archived year."));
 
         if (old is null)
         {
@@ -65,7 +65,7 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
                     StartDate = {input.StartDate}, EndDate = {input.EndDate}, UpdatedAt = SYSUTCDATETIME()
                 WHERE SchoolId = {schoolId} AND Id = {old.Id} AND Version = {old.Version}
                 """, ct);
-            if (updated != 1) return Conflict("The year changed. Reload and retry.");
+            if (updated != 1) return Conflict(Say("تغيّرت السنة. أعد تحميل الصفحة وحاول مجددًا.", "The year changed. Reload and retry."));
         }
         await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(Index), new { schoolId });
@@ -79,7 +79,7 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
         var candidate = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
         if (candidate is null) return NotFound();
         if (!confirmed || candidate.Status != "Upcoming" || Convert.ToHexString(candidate.Version) != version)
-            return Conflict("Confirm activation of the current upcoming year.");
+            return Conflict(Say("أكّد تفعيل السنة القادمة الحالية.", "Confirm activation of the current upcoming year."));
         // Activation archives the current year, and archived years are read-only: promotion (Active source -> Upcoming target) and
         // promotion corrections become impossible. So a new year is activated only once every student still enrolled in the current
         // year has a promotion decision (promote, repeat, graduate or exclude). A school with no enrolled students is not blocked.
@@ -188,17 +188,17 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
         var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
         if (year is null) return NotFound();
-        if (year.Status == "Archived") return Conflict("السنة المؤرشفة للقراءة فقط.");
+        if (year.Status == "Archived") return Conflict(Say("السنة المؤرشفة للقراءة فقط.", "Archived years are read-only."));
         var reason = input.Reason?.Trim();
         var isMove = input.EnrollmentId.HasValue;
         if (!ModelState.IsValid || !input.Confirmed || input.SectionId == Guid.Empty || input.GradeId == Guid.Empty ||
             (isMove ? input.SchoolStudentId.HasValue || string.IsNullOrEmpty(reason) ||
                 input.Version is not { Length: 16 } || !input.Version.All(Uri.IsHexDigit)
                 : input.SchoolStudentId is null || input.SchoolStudentId == Guid.Empty))
-            return BadRequest("راجع بيانات التسجيل وأكّد العملية.");
+            return BadRequest(Say("راجع بيانات التسجيل وأكّد العملية.", "Check the enrollment details and confirm."));
 
         var target = await ReadPlacementTarget(schoolId, yearId, input.GradeId, input.SectionId, ct);
-        if (target is null) return BadRequest("الصف والشعبة غير متاحين في هذه السنة الدراسية.");
+        if (target is null) return BadRequest(Say("الصف والشعبة غير متاحين في هذه السنة الدراسية.", "The grade and section are not available in this academic year."));
 
         var enrollmentId = input.EnrollmentId ?? Guid.NewGuid();
         Guid? previous = null;
@@ -212,7 +212,7 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
             if (enrollment is null) return NotFound();
             if (enrollment.Status != "Enrolled" || enrollment.EndedAt is not null ||
                 Convert.ToHexString(enrollment.Version) != input.Version)
-                return Conflict("التسجيل مغلق أو تغيّر. أعد تحميل الصفحة.");
+                return Conflict(Say("التسجيل مغلق أو تغيّر. أعد تحميل الصفحة.", "The enrollment is closed or has changed. Reload the page."));
 
             var latest = await db.Database.SqlQuery<PlacementState>($"""
                 SELECT TOP (1) Id, SectionId, EffectiveFrom, EffectiveTo
@@ -224,7 +224,7 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
             {
                 if (latest.EffectiveFrom >= now || latest.EffectiveTo > now ||
                     latest.EffectiveTo is null && latest.SectionId == target.Id)
-                    return Conflict("الشعبة لم تتغير أو توجد شعبة مجدولة.");
+                    return Conflict(Say("الشعبة لم تتغير أو توجد شعبة مجدولة.", "The section did not change, or a section change is already scheduled."));
                 previous = latest.Id;
                 if (latest.EffectiveTo is null)
                     await db.Database.ExecuteSqlInterpolatedAsync($"""
@@ -245,13 +245,13 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
                 """).SingleOrDefaultAsync(ct);
             if (student == Guid.Empty) return NotFound();
             if (await PromotionRules.Graduates(db, schoolId, year.StartDate).ContainsAsync(student, ct))
-                return Conflict("توجد حالة تخرّج سارية لهذا الطالب.");
+                return Conflict(Say("توجد حالة تخرّج سارية لهذا الطالب.", "This student already has an active graduation record."));
             if (await db.Database.SqlQuery<int>($"""
                 SELECT 1 AS [Value] FROM dbo.StudentEnrollments
                 WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId}
                   AND (StudentId = {student} OR SchoolStudentId = {input.SchoolStudentId})
                 """).AnyAsync(ct))
-                return Conflict("الطالب مسجل بالفعل في هذه السنة الدراسية.");
+                return Conflict(Say("الطالب مسجل بالفعل في هذه السنة الدراسية.", "The student is already enrolled in this academic year."));
             await db.Database.ExecuteSqlInterpolatedAsync($"""
                 INSERT dbo.StudentEnrollments (Id, SchoolId, AcademicYearId, SchoolStudentId, StudentId, EnrolledAt)
                 VALUES ({enrollmentId}, {schoolId}, {yearId}, {input.SchoolStudentId}, {student}, {now})
