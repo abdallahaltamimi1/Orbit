@@ -64,6 +64,15 @@ public sealed class AiChatController(IAiPrincipalResolver principals, AiFeatureS
         kind = reply.Kind, records = reply.Records
     };
 
+    /// <summary>The caller's saved conversation history (owner-only): id, title (first question), dates and message count.</summary>
+    [HttpGet("conversations")]
+    public async Task<IActionResult> History(CancellationToken ct)
+    {
+        var entry = await EnterAsync(ct);
+        if (entry.Who is not { } who) return entry.Denied!;
+        return Ok(new { conversations = conversations.History(who).Select(c => new { id = c.Id, title = c.Title, createdAt = c.CreatedAt, lastUsedAt = c.LastUsedAt, messages = c.Messages }) });
+    }
+
     /// <summary>The caller's most recent conversation (for a new tab with no conversation id); 404 when there is none.</summary>
     [HttpGet("conversations/latest")]
     public async Task<IActionResult> Latest(CancellationToken ct)
@@ -94,7 +103,7 @@ public sealed class AiChatController(IAiPrincipalResolver principals, AiFeatureS
         return Ok(new { conversationId = conversation.Id, turns });
     }
 
-    /// <summary>"New conversation": forgets the conversation on the server. (POST, not DELETE, so the normal anti-forgery form rules apply.)</summary>
+    /// <summary>Explicit deletion by the owner of one saved conversation. (POST, not DELETE, so the normal anti-forgery form rules apply.)</summary>
     [HttpPost("conversations/{id}/delete")]
     public async Task<IActionResult> Delete(string id, CancellationToken ct)
     {

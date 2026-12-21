@@ -239,15 +239,28 @@ internal static class ChatChecks
             "a new tab resumes the owner's latest conversation, never someone else's");
         Verify.That(await Controller(chat, TestWorld.SignedIn(w.StudentA, "Student"), c => c.Latest(default)) is OkObjectResult or NotFoundResult,
             "GET ai/chat/conversations/latest answers for a signed-in person");
+        var history = restarted.History(w.Teacher);
+        Verify.That(history.Any(h => h.Id == idle.ConversationId && h.Title.Length > 0 && h.Messages == 2) && restarted.History(w.Student).All(h => h.Id != idle.ConversationId),
+            "the owner's conversation history lists it with a title from the first question; nobody else's history does");
+        Verify.That(await Controller(chat, TestWorld.SignedIn(w.StudentA, "Student"), c => c.History(default)) is OkObjectResult,
+            "GET ai/chat/conversations returns the signed-in person's own history");
         clock.Advance(TimeSpan.FromDays(31));
-        var gone = new ChatConversationStore(Microsoft.Extensions.Options.Options.Create(new ChatOptions()), clock, persistence);
-        Verify.That(gone.Find(idle.ConversationId, w.Teacher) is null, "after 30 days without use the stored conversation is no longer returned");
-        await Send(chat, w.Teacher, null, QGlobal);   // starting a conversation trims expired stored conversations
+        var later = new ChatConversationStore(Microsoft.Extensions.Options.Options.Create(new ChatOptions()), clock, persistence);
+        Verify.That(later.Find(idle.ConversationId, w.Teacher) is not null, "with no approved retention policy nothing is deleted silently: still there after 31 days");
+        var policy = new ChatConversationPersistence(chat.GetRequiredService<IServiceScopeFactory>(),
+            Microsoft.Extensions.Options.Options.Create(new ChatOptions { PersistDays = 30 }), clock, chat.GetRequiredService<Microsoft.Extensions.Logging.ILogger<ChatConversationPersistence>>());
+        var withPolicy = new ChatConversationStore(Microsoft.Extensions.Options.Options.Create(new ChatOptions { PersistDays = 30 }), clock, policy);
+        Verify.That(withPolicy.Find(idle.ConversationId, w.Teacher) is null, "an explicitly configured 30-day policy hides it");
+        withPolicy.Start(w.Teacher);   // starting a conversation applies the configured policy
         Verify.That(await Run<Orbit.Web.Data.OrbitIdentityContext, bool>(chat, db => db.Set<Orbit.Web.Data.ChatConversationRecord>().AnyAsync(x => x.Id == idle.ConversationId)) == false,
-            "and the expired row is deleted from ai.ChatConversations");
+            "and deletes the expired row, only because that policy was configured");
         var ids = new List<string>();
         for (var i = 0; i < 4; i++) ids.Add((await Send(chat, w.SchoolManager, null, QGlobal)).ConversationId);
-        Verify.That(store.Find(ids[0], w.SchoolManager) is null && ids.Skip(1).All(id => store.Find(id, w.SchoolManager) is not null), "a person keeps at most 3 conversations (the oldest is dropped)");
+        Verify.That(ids.All(id => store.Find(id, w.SchoolManager) is not null), "starting new conversations keeps the earlier ones: all 4 can be reopened (memory holds 3, storage keeps all)");
+        Verify.That(ids.All(id => store.History(w.SchoolManager).Any(h => h.Id == id)), "and all 4 appear in the person's history");
+        store.Remove(ids[0], w.SchoolManager);
+        Verify.That(store.Find(ids[0], w.SchoolManager) is null && store.History(w.SchoolManager).All(h => h.Id != ids[0]) && store.Find(ids[1], w.SchoolManager) is not null,
+            "explicit deletion removes exactly that conversation and leaves the others");
         Verify.That((await Send(chat, w.Teacher, "no-such-conversation", QGlobal)).ConversationId != "no-such-conversation", "an unknown conversation id is replaced by a new conversation");
 
         // A change of who may read what (here: the school manager changes a source's audience) must not let earlier answers live on.

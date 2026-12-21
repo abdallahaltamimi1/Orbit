@@ -36,7 +36,8 @@ public sealed class ChatConversation
 /// Retention rules (the answer to "what happens to my chat?"):
 ///  * a conversation belongs to the person (and role, and school) it was started with; anybody or anything else gets "not found";
 ///  * in memory it is dropped after 30 idle minutes or 4 hours, and reloaded from the database for its owner when needed;
-///    the stored copy is deleted on "new conversation", on a knowledge-permission change, and after PersistDays (default 30);
+///    the stored copy stays until its owner deletes it (or a knowledge-permission change makes its answers unshowable);
+///    an automatic retention period exists only when explicitly configured (ChatOptions.PersistDays);
 ///  * at most a few conversations per person and a bounded number of messages per conversation are kept;
 ///  * the browser only remembers an opaque conversation id (never the messages), so signing in as someone else in the same
 ///    tab shows nothing of the previous person.
@@ -56,17 +57,13 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
     public ChatConversation Start(AiPrincipal owner, long knowledgeRevision = 0)
     {
         ChatConversation started;
-        var dropped = new List<string>();
         lock (_gate)
         {
             var now = clock.GetUtcNow();
             RemoveExpired(now);
             var mine = _conversations.Values.Where(c => c.OwnerUserId == owner.UserId).OrderBy(c => c.LastUsedAt).ThenBy(c => c.Sequence).ToList();
             foreach (var surplus in mine.Take(Math.Max(0, mine.Count - _options.MaxConversationsPerUser + 1)))
-            {
                 _conversations.Remove(surplus.Id);
-                dropped.Add(surplus.Id);
-            }
 
             var conversation = new ChatConversation
             {
@@ -78,11 +75,15 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
             _conversations[conversation.Id] = conversation;
             started = conversation;
         }
-        foreach (var id in dropped) persistence?.Delete(id, owner.UserId);
+        // Conversations dropped from MEMORY stay saved: memory is only a working copy. Stored ones are deleted only by their owner
+        // (or an explicitly configured retention policy, see ChatOptions.PersistDays / MaxStoredConversationsPerUser).
         persistence?.Save(started, []);
-        persistence?.Trim(owner.UserId, _options.MaxConversationsPerUser, started.Id);
+        persistence?.Trim(owner.UserId, started.Id);
         return started;
     }
+
+    /// <summary>The caller's saved conversations, newest first (titles, dates, message counts). Empty without persistence.</summary>
+    public IReadOnlyList<ChatConversationPersistence.HistoryItem> History(AiPrincipal caller) => persistence?.History(caller) ?? [];
 
     /// <summary>The caller's most recent conversation (memory first, then the stored copy), for a new tab with no conversation id.</summary>
     public ChatConversation? Latest(AiPrincipal caller)

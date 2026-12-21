@@ -334,11 +334,7 @@
   /** "New conversation": forget the server copy, clear the screen, start again from the greeting. */
   function newConversation() {
     pending?.abort();
-    if (conversationId) {
-      fetch(`/ai/chat/conversations/${encodeURIComponent(conversationId)}/delete`, {
-        method: "POST", credentials: "same-origin", headers: { "RequestVerificationToken": token, "X-Requested-With": "XMLHttpRequest" }
-      }).catch(() => { /* the server forgets it after a while anyway */ });
-    }
+    // A new conversation keeps the previous one saved (conversation history); deleting is a separate, explicit action.
     conversationId = null;
     store.set(KEY_CONVERSATION, null);
     showGreeting();

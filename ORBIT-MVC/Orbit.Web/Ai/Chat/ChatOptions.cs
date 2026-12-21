@@ -24,8 +24,17 @@ public sealed class ChatOptions
     /// <summary>Keep a durable copy of each conversation in ai.ChatConversations (owner-only), so it survives a restart or a new tab.</summary>
     public bool PersistConversations { get; set; } = true;
 
-    /// <summary>How long a stored conversation is kept after its last use, in days.</summary>
-    public int PersistDays { get; set; } = 30;
+    /// <summary>
+    /// Retention of stored conversations, in days after last use. 0 (the default) = kept until the owner deletes them: no automatic
+    /// deletion unless an explicitly approved policy sets a number here.
+    /// </summary>
+    public int PersistDays { get; set; }
+
+    /// <summary>Most stored conversations kept per person (oldest beyond it are deleted). 0 (the default) = no limit.</summary>
+    public int MaxStoredConversationsPerUser { get; set; }
+
+    /// <summary>Most conversations listed in the history (newest first).</summary>
+    public int HistoryPageSize { get; set; } = 50;
     /// <summary>Chat requests being answered at the same moment on this server. More are told to wait.</summary>
     public int MaxActiveRequests { get; set; } = 8;
     /// <summary>Messages one person may send per minute (the rate limiter in Program.cs).</summary>
