@@ -1,3 +1,4 @@
+@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
 @* Teacher "Educational Channels" page (/teacher/channels): school, independent and joined channels on one page.
    Data and permissions come from EducationalChannelsController (read-only, same rules as /school-channels and /channel-workspace).
    Every change posts to the existing endpoints. Shared ORBIT components (o-card, o-btn, o-search, o-select, o-pop menu,
@@ -217,14 +218,14 @@
                                 <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false"
                                         aria-label="@T["ChannelList.MoreActions", channel.Name]">@OrbitIcons.Svg("more")</button>
                                 <div class="o-menu" role="menu">
-                                    <a role="menuitem" href="/school-channels/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @T[manageLabel]</a>
-                                    <a role="menuitem" href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("comment", "sm") @T["Channel.Posts"]</a>
-                                    <a role="menuitem" href="/school-channels/@channel.Id/assignments">@OrbitIcons.Svg("clipboard", "sm") @T["Channel.Assignments"]</a>
+                                    <a role="menuitem" orbit-channel-link href="/school-channels/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @T[manageLabel]</a>
+                                    <a role="menuitem" orbit-channel-link href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("comment", "sm") @T["Channel.Posts"]</a>
+                                    <a role="menuitem" orbit-channel-link href="/school-channels/@channel.Id/assignments">@OrbitIcons.Svg("clipboard", "sm") @T["Channel.Assignments"]</a>
                                 </div>
                             </div>
                         </div>
                         <div class="sc-body">
-                            <h3 class="sc-name" id="ec-name-@key"><a href="/school-channels/@channel.Id" title="@channel.Name"><bdi>@channel.Name</bdi></a></h3>
+                            <h3 class="sc-name" id="ec-name-@key"><a orbit-channel-link href="/school-channels/@channel.Id" title="@channel.Name"><bdi>@channel.Name</bdi></a></h3>
                             <p class="sc-school"><bdi>@channel.School</bdi></p>
                             @if (!string.IsNullOrWhiteSpace(channel.Description))
                             {
@@ -240,7 +241,7 @@
                             </ul>
                         </div>
                         <div class="sc-foot">
-                            <a class="sc-go" href="/school-channels/@channel.Id" aria-describedby="ec-name-@key">@T[manageLabel] @OrbitIcons.Svg("arrow", "sm")</a>
+                            <a class="sc-go" orbit-channel-link href="/school-channels/@channel.Id" aria-describedby="ec-name-@key">@T[manageLabel] @OrbitIcons.Svg("arrow", "sm")</a>
                         </div>
                     </li>
                 }
@@ -260,7 +261,7 @@
                                 <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false"
                                         aria-label="@T["ChannelList.MoreActions", channel.Name]">@OrbitIcons.Svg("more")</button>
                                 <div class="o-menu" role="menu">
-                                    <a role="menuitem" href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @L["Channels.Open"]</a>
+                                    <a role="menuitem" orbit-channel-link href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @L["Channels.Open"]</a>
                                     @if (channel.IsOwner)
                                     {
                                         <button role="menuitem" type="button" data-o-open="#tc-manage-@key">@OrbitIcons.Svg("settings", "sm") @L["Channels.Manage"]</button>
@@ -270,7 +271,7 @@
                             </div>
                         </div>
                         <div class="sc-body">
-                            <h3 class="sc-name" id="ec-name-@key"><a href="/channel-workspace/@channel.Id" title="@channel.Name"><bdi>@channel.Name</bdi></a></h3>
+                            <h3 class="sc-name" id="ec-name-@key"><a orbit-channel-link href="/channel-workspace/@channel.Id" title="@channel.Name"><bdi>@channel.Name</bdi></a></h3>
                             @if (!string.IsNullOrWhiteSpace(channel.Description))
                             {
                                 <p class="sc-desc"><bdi>@channel.Description</bdi></p>
@@ -292,7 +293,7 @@
                                 <span>@OrbitIcons.Svg("users", "sm") <strong class="o-num">@channel.StudentCount</strong> @L["Channels.Students"]</span>
                                 <span>@OrbitIcons.Svg("list", "sm") <strong class="o-num">@channel.PostCount</strong> @L["Channels.Posts"]</span>
                             </span>
-                            <a class="sc-go" href="/channel-workspace/@channel.Id" aria-describedby="ec-name-@key">@L["Channels.Open"] @OrbitIcons.Svg("arrow", "sm")</a>
+                            <a class="sc-go" orbit-channel-link href="/channel-workspace/@channel.Id" aria-describedby="ec-name-@key">@L["Channels.Open"] @OrbitIcons.Svg("arrow", "sm")</a>
                         </div>
                     </li>
                 }
@@ -478,7 +479,7 @@
                 }
             </div>
             <div class="o-modal-f">
-                <a class="o-btn" href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @L["Channels.Open"]</a>
+                <a class="o-btn" orbit-channel-link href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @L["Channels.Open"]</a>
                 <button type="button" class="o-btn secondary" data-o-close>@L["Channels.Close"]</button>
             </div>
         </dialog>

@@ -1081,4 +1081,27 @@
   <data name="Career.AppliedAt" xml:space="preserve"><value>Applied on</value></data>
   <data name="Career.ScheduledOnly" xml:space="preserve"><value>Scheduled interviews</value></data>
   <data name="Career.AppliedDetails" xml:space="preserve"><value>Details shared with this application</value></data>
+  <data name="Class.PlansUnavailable" xml:space="preserve"><value>Lesson plans are unavailable. Try again later.</value></data>
+  <data name="Class.PlansEmpty" xml:space="preserve"><value>No lesson plans have been shared in this channel yet.</value></data>
+  <data name="Exam.Title" xml:space="preserve"><value>My exams</value></data>
+  <data name="Exam.Empty" xml:space="preserve"><value>No exams have been assigned to you.</value></data>
+  <data name="Exam.Term" xml:space="preserve"><value>Semester</value></data>
+  <data name="Exam.Max" xml:space="preserve"><value>Maximum score</value></data>
+  <data name="Exam.State" xml:space="preserve"><value>Status</value></data>
+  <data name="Exam.Score" xml:space="preserve"><value>Score</value></data>
+  <data name="Exam.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Exam.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Exam.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Exam.Submitted" xml:space="preserve"><value>Submitted for review</value></data>
+  <data name="Exam.Unrecorded" xml:space="preserve"><value>Not recorded</value></data>
+  <data name="Exam.Recorded" xml:space="preserve"><value>Scored</value></data>
+  <data name="Exam.Missing" xml:space="preserve"><value>Missing</value></data>
+  <data name="Exam.Absent" xml:space="preserve"><value>Absent</value></data>
+  <data name="Exam.EnterScore" xml:space="preserve"><value>Score if marked as scored</value></data>
+  <data name="Exam.Save" xml:space="preserve"><value>Save status</value></data>
+  <data name="Exam.Correction" xml:space="preserve"><value>Corrected status</value></data>
+  <data name="Exam.Reason" xml:space="preserve"><value>Reason for correction</value></data>
+  <data name="Exam.Request" xml:space="preserve"><value>Request correction</value></data>
+  <data name="Exam.Confirm" xml:space="preserve"><value>I recorded a status for each student and confirm submission for review.</value></data>
+  <data name="Exam.Submit" xml:space="preserve"><value>Submit for review</value></data>
 </root>

@@ -1081,4 +1081,27 @@
   <data name="Career.AppliedAt" xml:space="preserve"><value>تاريخ التقديم</value></data>
   <data name="Career.ScheduledOnly" xml:space="preserve"><value>المقابلات المجدولة</value></data>
   <data name="Career.AppliedDetails" xml:space="preserve"><value>البيانات المُشاركة مع هذا الطلب</value></data>
+  <data name="Class.PlansUnavailable" xml:space="preserve"><value>خطط الدروس غير متاحة حاليًا. حاول مرة أخرى لاحقًا.</value></data>
+  <data name="Class.PlansEmpty" xml:space="preserve"><value>لا توجد خطط دروس مشتركة في هذه القناة بعد.</value></data>
+  <data name="Exam.Title" xml:space="preserve"><value>امتحاناتي</value></data>
+  <data name="Exam.Empty" xml:space="preserve"><value>لا توجد امتحانات مسندة إليك.</value></data>
+  <data name="Exam.Term" xml:space="preserve"><value>الفصل</value></data>
+  <data name="Exam.Max" xml:space="preserve"><value>الدرجة القصوى</value></data>
+  <data name="Exam.State" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Exam.Score" xml:space="preserve"><value>الدرجة</value></data>
+  <data name="Exam.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Exam.Open" xml:space="preserve"><value>مفتوح</value></data>
+  <data name="Exam.Published" xml:space="preserve"><value>منشور</value></data>
+  <data name="Exam.Submitted" xml:space="preserve"><value>تم التسليم للمراجعة</value></data>
+  <data name="Exam.Unrecorded" xml:space="preserve"><value>لم تُسجل</value></data>
+  <data name="Exam.Recorded" xml:space="preserve"><value>درجة</value></data>
+  <data name="Exam.Missing" xml:space="preserve"><value>مفقود</value></data>
+  <data name="Exam.Absent" xml:space="preserve"><value>غائب</value></data>
+  <data name="Exam.EnterScore" xml:space="preserve"><value>الدرجة عند اختيار «درجة»</value></data>
+  <data name="Exam.Save" xml:space="preserve"><value>حفظ الحالة</value></data>
+  <data name="Exam.Correction" xml:space="preserve"><value>الحالة المصححة</value></data>
+  <data name="Exam.Reason" xml:space="preserve"><value>سبب التصحيح</value></data>
+  <data name="Exam.Request" xml:space="preserve"><value>طلب تصحيح</value></data>
+  <data name="Exam.Confirm" xml:space="preserve"><value>أؤكد تسجيل حالة لكل طالب وتسليم الدرجات للمراجعة</value></data>
+  <data name="Exam.Submit" xml:space="preserve"><value>تسليم للمراجعة</value></data>
 </root>

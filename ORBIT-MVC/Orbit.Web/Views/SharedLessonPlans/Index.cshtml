@@ -1,17 +1,18 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.TeacherPagesResource> Texts
 @model Orbit.Web.Controllers.SharedLessonPlansController.SharedLessonPlanList
 @{
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "خطط الدروس";
+    ViewData["Title"] = Texts["Channel.Plans"].Value;
 }
 <p><a href="/school-channels/@Model.ChannelId">@Model.ChannelName</a></p>
-<h1>خطط الدروس</h1>
+<h1>@Texts["Channel.Plans"]</h1>
 @if (!Model.Available)
 {
-    <section class="card"><p role="status">خطط الدروس غير متاحة حاليًا. حاول مرة أخرى لاحقًا.</p></section>
+    <section class="card"><p role="status">@Texts["Class.PlansUnavailable"]</p></section>
 }
 else if (Model.Plans.Count == 0)
 {
-    <section class="card"><p>لا توجد خطط دروس مشتركة في هذه القناة بعد.</p></section>
+    <section class="card"><p>@Texts["Class.PlansEmpty"]</p></section>
 }
 else
 {

@@ -1,3 +1,4 @@
+@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
 @model Orbit.Web.Controllers.SchoolChannelsController.ChannelDetails
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
@@ -8,14 +9,14 @@
     var card = Model.Channel;
     var listing = Model.Manager ? $"/school-channels?schoolId={card.SchoolId}" : "/school-channels";
 }
-<p><a href="@(User.IsInRole("Teacher") ? "/teacher/channels?tab=school" : listing)">@T["Channel.Title"]</a></p>
+<p><a orbit-channel-link href="@(User.IsInRole("Teacher") ? "/teacher/channels?tab=school" : listing)">@T["Channel.Title"]</a></p>
 <article class="card">
     <h1>@card.Name</h1>
     <p>@card.School · @card.Year · @card.Subject</p>
     <p>@card.Owner</p>
     <p>@card.Description</p>
-    <p><a class="btn" href="/channel-workspace/@card.Id">@T["Channel.Posts"]</a></p>
-    @if (!Model.Manager) { <p><a class="btn soft" href="/school-channels/@card.Id/assignments">@T["Channel.Assignments"]</a></p> }
+    <p><a class="btn" orbit-channel-link href="/channel-workspace/@card.Id">@T["Channel.Posts"]</a></p>
+    @if (!Model.Manager) { <p><a class="btn soft" orbit-channel-link href="/school-channels/@card.Id/assignments">@T["Channel.Assignments"]</a></p> }
     @if (User.IsInRole("Student")) { <p><a class="btn soft" href="/school-channels/@card.Id/lesson-plans">@T["Channel.Plans"]</a></p> }
     @if (card.YearStatus == "Archived" || card.Status == "Archived") { <p>@T["Channel.Archived"]</p> }
     @if (Model.Targets.Count > 0) { <ul>@foreach (var target in Model.Targets) { <li>@target</li> }</ul> }

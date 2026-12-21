@@ -1,3 +1,4 @@
+@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
 @* "About the channel" panel. It is drawn twice by the channel page: as a side panel on desktop and inside a dialog on small screens.
    It shows only a member COUNT, never a list of names, so it is safe for every role that may open the channel. *@
 @using Microsoft.AspNetCore.Mvc.Localization
@@ -26,10 +27,10 @@
     <div class="cf-about-actions">
         @if (channel.Kind == "School")
         {
-            <a class="o-btn secondary sm" href="/school-channels/@channel.Id">@OrbitIcons.Svg("info", "sm") @T["Channel.SchoolDetails"]</a>
+            <a class="o-btn secondary sm" orbit-channel-link href="/school-channels/@channel.Id">@OrbitIcons.Svg("info", "sm") @T["Channel.SchoolDetails"]</a>
             @if (info.CanOpenSettings)
             {
-                <a class="o-btn soft sm" href="/school-channels/@channel.Id">@OrbitIcons.Svg("settings", "sm") @T["ChannelUi.Settings"]</a>
+                <a class="o-btn soft sm" orbit-channel-link href="/school-channels/@channel.Id">@OrbitIcons.Svg("settings", "sm") @T["ChannelUi.Settings"]</a>
             }
         }
         @if (channel.Kind == "Independent" && User.IsInRole("Student") && Model.Grant.CanInteract)

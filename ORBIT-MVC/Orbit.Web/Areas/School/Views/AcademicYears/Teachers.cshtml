@@ -10,6 +10,10 @@
 }
 <partial name="_YearHead" model="head" />
 
+@if (editable)
+{
+    <p class="o-sub">@L["School.Teachers.Options"]</p>
+}
 <div class="o-toolbar">
     <form method="get" action="@teachers" class="o-toolbar o-grow" role="search">
         <div class="o-search"><label class="o-sr-only" for="te-search">@L["School.Teachers.SearchLabel"]</label>@OrbitIcons.Svg("search", "sm")<input id="te-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="160" placeholder="@L["School.Teachers.SearchLabel"]" /></div>

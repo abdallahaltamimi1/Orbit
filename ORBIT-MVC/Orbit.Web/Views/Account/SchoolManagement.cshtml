@@ -32,7 +32,7 @@
     var readyTeachers = home.Teachers > 0 && home.TeachersWithoutAssignments == 0;
     var readyTimetables = totalSections > 0 && unpublished == 0;
     var readyCount = new[] { readyYear, readySections, readyTeachers, readyTimetables }.Count(done => done);
-    var needsAttention = !readyYear || unpublished > 0 || home.TeachersWithoutAssignments > 0 || home.NewApplications > 0 || home.UpcomingInterviews > 0;
+    var needsAttention = readyCount < 4 || home.NewApplications > 0 || home.UpcomingInterviews > 0;
 }
 
 <div class="school-welcome meridian-banner">
@@ -57,9 +57,9 @@
 
 <section class="o-grid" aria-label="@L["School.Home.Eyebrow"]">
     <a class="o-card o-kpi o-c-3" href="@Y("roster")"><span class="o-ico">@OrbitIcons.Svg("grad", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@home.Students</span><span class="o-kpi-l">@L["School.Home.Students"]</span><span class="o-kpi-d">@L["School.Home.StudentsHint"]</span></span></a>
-    <a class="o-card o-kpi o-c-3" href="@Y("teachers")"><span class="o-ico">@OrbitIcons.Svg("users", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@home.Teachers</span><span class="o-kpi-l">@L["School.Home.Teachers"]</span><span class="o-kpi-d">@(home.TeachersWithoutAssignments > 0 ? L["School.Home.TeachersHint", home.TeachersWithoutAssignments] : L["School.Home.TeachersAllAssigned"])</span></span></a>
+    <a class="o-card o-kpi o-c-3" href="@Y("teachers")"><span class="o-ico">@OrbitIcons.Svg("users", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@home.Teachers</span><span class="o-kpi-l">@L["School.Home.Teachers"]</span><span class="o-kpi-d">@(!readyYear ? L["School.Home.NoYear"] : home.Teachers == 0 ? L["School.Home.NoTeachers"] : home.TeachersWithoutAssignments > 0 ? L["School.Home.TeachersHint", home.TeachersWithoutAssignments] : L["School.Home.TeachersAllAssigned"])</span></span></a>
     <a class="o-card o-kpi o-c-3" href="@Y("sections")"><span class="o-ico">@OrbitIcons.Svg("layers", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@home.Sections</span><span class="o-kpi-l">@L["School.Home.Sections"]</span><span class="o-kpi-d">@L["School.Home.SectionsHint", home.Grades]</span></span></a>
-    <a class="o-card o-kpi o-c-3" href="@Y("timetables")"><span class="o-ico">@OrbitIcons.Svg("clock", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@home.PublishedSections<span class="o-muted o-kpi-of"> / @totalSections</span></span><span class="o-kpi-l">@L["School.Home.Timetables"]</span><span class="o-kpi-d">@(unpublished > 0 ? L["School.Home.TimetablesHint", unpublished] : L["School.Home.TimetablesDone"])</span></span></a>
+    <a class="o-card o-kpi o-c-3" href="@Y("timetables")"><span class="o-ico">@OrbitIcons.Svg("clock", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@home.PublishedSections<span class="o-muted o-kpi-of"> / @totalSections</span></span><span class="o-kpi-l">@L["School.Home.Timetables"]</span><span class="o-kpi-d">@(!readyYear ? L["School.Home.NoYear"] : totalSections == 0 ? L["School.Home.WaitSections"] : unpublished > 0 ? L["School.Home.TimetablesHint", unpublished] : L["School.Home.TimetablesDone"])</span></span></a>
 
     <div class="o-c-8 o-stack-lg">
         <section class="o-card@(needsAttention ? " o-attn" : "")" aria-labelledby="attn-h">
@@ -75,17 +75,25 @@
                     {
                         <li><span class="o-badge warning dot">@L["School.Home.TagYear"]</span><span class="o-grow">@L["School.Home.MsgNoYear"]</span><a class="o-btn soft sm" href="@yearsPage">@L["School.Home.Open"]</a></li>
                     }
-                    @if (unpublished > 0)
+                    @if (readyYear && !readySections)
+                    {
+                        <li><span class="o-badge warning dot">@L["School.Years.Sections"]</span><span class="o-grow">@L["School.Home.NoSections"]</span><a class="o-btn soft sm" href="@Y("sections")">@L["School.Home.Open"]</a></li>
+                    }
+                    @if (readyYear && home.Teachers == 0)
+                    {
+                        <li><span class="o-badge warning dot">@L["School.Home.TagTeachers"]</span><span class="o-grow">@L["School.Home.StaffStep"]</span><a class="o-btn soft sm" href="@Y("teachers")">@L["School.Home.Open"]</a></li>
+                    }
+                    @if (readyYear && unpublished > 0)
                     {
                         <li><span class="o-badge warning dot">@L["School.Home.TagTimetable"]</span><span class="o-grow">@L["School.Home.MsgTimetable", unpublished]</span><a class="o-btn soft sm" href="@Y("timetables")">@L["School.Home.Open"]</a></li>
                     }
-                    @if (home.TeachersWithoutAssignments > 0)
+                    @if (readyYear && home.TeachersWithoutAssignments > 0)
                     {
-                        <li><span class="o-badge warning dot">@L["School.Home.TagTeachers"]</span><span class="o-grow">@L["School.Home.MsgTeachers", home.TeachersWithoutAssignments]</span><a class="o-btn soft sm" href="@Y("teachers")">@L["School.Home.Assign"]</a></li>
+                        <li><span class="o-badge warning dot">@L["School.Home.TagTeachers"]</span><span class="o-grow">@L["School.Home.MsgTeachers", home.TeachersWithoutAssignments]</span><a class="o-btn soft sm" href="@Y("teachers")">@L["School.Home.Open"]</a></li>
                     }
                     @if (home.NewApplications > 0)
                     {
-                        <li><span class="o-badge info dot">@L["School.Home.TagHiring"]</span><span class="o-grow">@L["School.Home.MsgApplications", home.NewApplications]</span><a class="o-btn soft sm" href="@root/opportunities">@L["School.Home.Review"]</a></li>
+                        <li><span class="o-badge info dot">@L["School.Home.TagHiring"]</span><span class="o-grow">@L["School.Home.MsgApplications", home.NewApplications]</span><a class="o-btn soft sm" href="@root/opportunities">@L["School.Home.Vacancies"]</a></li>
                     }
                     @if (home.UpcomingInterviews > 0)
                     {
@@ -97,7 +105,11 @@
 
         <section class="o-card" aria-labelledby="tt-h">
             <div class="o-card-h"><h2 id="tt-h">@L["School.Home.TimetablesTitle"]</h2><a class="o-link o-small" href="@Y("timetables")">@L["School.Home.Open"]</a></div>
-            @if (home.Timetables.Count == 0)
+            @if (!readyYear)
+            {
+                <div class="o-state"><p>@L["School.Home.NoYear"]</p><a class="o-btn secondary sm" href="@yearsPage">@L["School.Years.Title"]</a></div>
+            }
+            else if (home.Timetables.Count == 0)
             {
                 <div class="o-state"><p>@L["School.Home.NoSections"]</p><a class="o-btn secondary sm" href="@Y("sections")">@L["School.Home.CreateSections"]</a></div>
             }
@@ -123,8 +135,9 @@
             <div class="o-card-h"><h2 id="qa-h">@L["School.Home.QuickActions"]</h2></div>
             <div class="o-chipbar">
                 <a class="o-action" href="@root/academic-years" data-o-open="#year-dialog">@OrbitIcons.Svg("plus", "sm")@L["School.Home.ActionYear"]</a>
+                <a class="o-action" href="@Y("sections")">@OrbitIcons.Svg("layers", "sm")@L["School.Years.Sections"]</a>
                 <a class="o-action" href="@Y("roster")">@OrbitIcons.Svg("grad", "sm")@L["School.Home.ActionStudents"]</a>
-                <a class="o-action" href="@Y("teachers")">@OrbitIcons.Svg("users", "sm")@L["School.Home.ActionTeachers"]</a>
+                <a class="o-action" href="@Y("teachers")">@OrbitIcons.Svg("users", "sm")@L["School.Years.Teachers"]</a>
                 <a class="o-action" href="@Y("timetables")">@OrbitIcons.Svg("clock", "sm")@L["School.Home.ActionTimetables"]</a>
                 <a class="o-action" href="@root/opportunities">@OrbitIcons.Svg("briefcase", "sm")@L["School.Home.ActionVacancy"]</a>
                 <a class="o-action" href="/meetings?schoolId=@school.Id">@OrbitIcons.Svg("video", "sm")@L["School.Home.ActionInterviews"]</a>
@@ -133,10 +146,10 @@
         <details class="o-fold" open>
             <summary>@OrbitIcons.Svg("check", "sm")<span>@L["School.Home.Readiness"]</span><span class="o-badge @(readyCount == 4 ? "success" : "warning")">@readyCount / 4</span><span class="o-chev">@OrbitIcons.Svg("down", "sm")</span></summary>
             <div class="o-fold-b">
-                <div class="o-todo@(readyYear ? " done" : "")"><span class="o-tick">@if (readyYear) { @OrbitIcons.Svg("check") }</span><span class="o-grow">@L["School.Home.ReadyYear"]</span></div>
-                <div class="o-todo@(readySections ? " done" : "")"><span class="o-tick">@if (readySections) { @OrbitIcons.Svg("check") }</span><span class="o-grow">@L["School.Home.ReadySections", home.Grades, home.Sections]</span></div>
-                <div class="o-todo@(readyTeachers ? " done" : "")"><span class="o-tick">@if (readyTeachers) { @OrbitIcons.Svg("check") }</span><span class="o-grow">@L["School.Home.ReadyTeachers"]</span></div>
-                <div class="o-todo@(readyTimetables ? " done" : "")"><span class="o-tick">@if (readyTimetables) { @OrbitIcons.Svg("check") }</span><span class="o-grow">@(unpublished > 0 ? L["School.Home.ReadyTimetablesLeft", unpublished] : L["School.Home.ReadyTimetables"])</span></div>
+                <div class="o-todo@(readyYear ? " done" : "")"><span class="o-tick">@if (readyYear) { @OrbitIcons.Svg("check") }</span><a class="o-link o-grow" href="@yearsPage">@L["School.Home.ReadyYear"]</a></div>
+                <div class="o-todo@(readySections ? " done" : "")"><span class="o-tick">@if (readySections) { @OrbitIcons.Svg("check") }</span><a class="o-link o-grow" href="@Y("sections")">@L["School.Home.ReadySections", home.Grades, home.Sections]</a></div>
+                <div class="o-todo@(readyTeachers ? " done" : "")"><span class="o-tick">@if (readyTeachers) { @OrbitIcons.Svg("check") }</span><a class="o-link o-grow" href="@Y("teachers")">@L["School.Home.ReadyTeachers"]</a></div>
+                <div class="o-todo@(readyTimetables ? " done" : "")"><span class="o-tick">@if (readyTimetables) { @OrbitIcons.Svg("check") }</span><a class="o-link o-grow" href="@Y("timetables")">@(unpublished > 0 ? L["School.Home.ReadyTimetablesLeft", unpublished] : L["School.Home.ReadyTimetables"])</a></div>
             </div>
         </details>
     </div>

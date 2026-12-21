@@ -13,6 +13,19 @@ assert.ok(read('Views/TeacherWorkspace/Profile.cshtml').includes('/account/teach
 assert.ok(read('Areas/Teacher/Views/TeacherInvitations/Inbox.cshtml').includes('item.Status == "Pending"'));
 assert.ok(read('Views/Recruitment/Interview.cshtml').includes('status is "Scheduled" or "Cancelled" or "Completed"'));
 
+// Every first-render link on the teacher journey must carry filters without waiting for JavaScript.
+for (const file of [
+  'Views/EducationalChannels/Index', 'Views/ChannelWorkspace/Details', 'Views/Shared/Channel/_ChannelAbout',
+  'Views/SchoolChannels/Details', 'Views/EducationalAssignments/Index', 'Views/EducationalAssignments/Details',
+  'Areas/Teacher/Views/TeacherAssignments/Submissions', 'Areas/Teacher/Views/TeacherAssignments/SubmissionReview'
+]) {
+  const view = read(file + '.cshtml');
+  assert.ok(view.includes('@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web'), file);
+  assert.ok(view.includes('orbit-channel-link href='), file);
+}
+const renderer = read('TagHelpers/TeacherChannelLinkTagHelper.cs');
+assert.ok(renderer.includes('["tab", "schoolId", "yearId", "visibility", "search", "page"]'));
+assert.ok(!renderer.includes('returnUrl'));
 const run = require('node:vm');
 const navigation = read('wwwroot/educational-channels/teacher-navigation.js');
 const home = 'https://example.test';

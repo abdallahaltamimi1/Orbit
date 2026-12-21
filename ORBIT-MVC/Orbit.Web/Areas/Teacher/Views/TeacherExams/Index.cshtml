@@ -1,10 +1,23 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.TeacherPagesResource> Texts
 @model IReadOnlyList<Orbit.Web.Data.ExamAssessment>
 @{
     Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
-    ViewData["Title"] = "الامتحانات";
+    ViewData["Title"] = Texts["Exam.Title"].Value;
 }
-<div class="lesson-planner-mvc" dir="rtl"><h1>امتحاناتي</h1>
-    @if (Model.Count == 0) { <p>لا توجد امتحانات مسندة إليك.</p> }
+<div class="o-stack">
+    <div class="o-pagehead o-canvas-text"><h1>@Texts["Exam.Title"]</h1></div>
+    @if (Model.Count == 0)
+    {
+        <div class="o-card o-state"><p>@Texts["Exam.Empty"]</p></div>
+    }
     @foreach (var exam in Model)
-    { <article class="planner-card"><h2><a href="/teacher/exams/@exam.Id">@exam.Title</a></h2><p>الفصل @exam.SemesterNumber · @exam.ScheduledAt.ToString("yyyy-MM-dd") · @exam.State</p></article> }
+    {
+        <article class="o-card o-stack">
+            <div class="o-card-h">
+                <h2><a class="o-link" href="/teacher/exams/@exam.Id"><bdi>@exam.Title</bdi></a></h2>
+                <span class="o-badge">@Texts["Exam." + exam.State]</span>
+            </div>
+            <p class="o-sub">@Texts["Exam.Term"] @exam.SemesterNumber · <time dir="ltr">@exam.ScheduledAt.ToString("yyyy-MM-dd")</time></p>
+        </article>
+    }
 </div>

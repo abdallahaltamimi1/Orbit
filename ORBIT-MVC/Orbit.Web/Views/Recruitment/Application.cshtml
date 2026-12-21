@@ -80,6 +80,10 @@ else
 
 @if (Model.Manager)
 {
+    @if (row.Status == "Accepted")
+    {
+        <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@SP["School.Recruit.AfterAcceptance"] <a class="o-link" href="/schools/@row.SchoolId/academic-years">@SP["School.Years.Title"]</a></span></div>
+    }
     @if (open)
     {
         <dialog id="decision-dialog" class="o-modal" aria-labelledby="decision-t">

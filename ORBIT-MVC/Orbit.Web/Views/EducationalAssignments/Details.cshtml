@@ -1,3 +1,4 @@
+@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
 @using Orbit.Web.Controllers
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
@@ -11,7 +12,7 @@
     var root = $"/school-channels/{channel.ChannelId}/assignments";
     var action = $"{root}/{assignment.Id}";
 }
-<p><a href="@root">@T["Assignment.Title"]</a></p>
+<p><a orbit-channel-link href="@root">@T["Assignment.Title"]</a></p>
 <article class="card">
     <h1>@assignment.Title</h1>
     <p>@channel.Channel · @channel.Subject · @channel.Year</p>
@@ -53,7 +54,7 @@
 
 @if (User.IsInRole("Teacher"))
 {
-    <p><a class="btn soft" href="@action/submissions">@T["Review.Submissions"]</a></p>
+    <p><a class="btn soft" orbit-channel-link href="@action/submissions">@T["Review.Submissions"]</a></p>
 }
 else
 {

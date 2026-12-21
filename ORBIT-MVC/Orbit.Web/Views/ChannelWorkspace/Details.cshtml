@@ -1,3 +1,4 @@
+@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
 @* Channel details page: compact header, content tabs, post feed, and an About panel.
    Posts, comments, likes and files all use the existing /channel-workspace/... endpoints; only the screen changed.
    Create / edit / delete / attach / report open the shared modals (shared/orbit-ui.js). Behaviour: shared/channel-feed.js. *@
@@ -36,7 +37,7 @@
 <div class="cf" data-cf-page data-channel-id="@channel.Id"
      data-msg-required="@T["ChannelUi.Required"]" data-msg-failed="@T["ChannelUi.ActionFailed"]">
 
-    <nav class="o-crumbs" aria-label="@T["ChannelUi.Breadcrumb"]"><a href="@backUrl">@T["Channel.Title"]</a></nav>
+    <nav class="o-crumbs" aria-label="@T["ChannelUi.Breadcrumb"]"><a orbit-channel-link href="@backUrl">@T["Channel.Title"]</a></nav>
 
     @* ---------- Header ---------- *@
     <header class="cf-hero">
@@ -55,7 +56,7 @@
             <button type="button" class="o-btn secondary sm" data-o-open="#cf-about">@OrbitIcons.Svg("info", "sm") @T["ChannelUi.Details"]</button>
             @if (info.CanOpenSettings)
             {
-                <a class="o-btn soft sm" href="/school-channels/@channel.Id">@OrbitIcons.Svg("settings", "sm") @T["ChannelUi.Settings"]</a>
+                <a class="o-btn soft sm" orbit-channel-link href="/school-channels/@channel.Id">@OrbitIcons.Svg("settings", "sm") @T["ChannelUi.Settings"]</a>
             }
         </div>
     </header>
@@ -70,7 +71,7 @@
         </div>
         @if (info.HasAssignments)
         {
-            <a class="o-tab cf-tab-link" href="/school-channels/@channel.Id/assignments">@T["Channel.Assignments"] @OrbitIcons.Svg("arrow", "sm")</a>
+            <a class="o-tab cf-tab-link" orbit-channel-link href="/school-channels/@channel.Id/assignments">@T["Channel.Assignments"] @OrbitIcons.Svg("arrow", "sm")</a>
         }
     </div>
 

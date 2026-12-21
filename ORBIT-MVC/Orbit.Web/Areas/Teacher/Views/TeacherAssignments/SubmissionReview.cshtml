@@ -1,3 +1,4 @@
+@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
 @using Orbit.Web.Controllers
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
@@ -8,7 +9,7 @@
     ViewData["Title"] = T["Review.Student"].Value;
     var root = $"/school-channels/{Model.ChannelId}/assignments/{Model.Submission.AssignmentId}/submissions";
 }
-<p><a href="@(root + Microsoft.AspNetCore.Http.QueryString.Create("filter", Context.Request.Query["filter"].ToString()))">@T["Review.Submissions"]</a></p>
+<p><a orbit-channel-link href="@(root + Microsoft.AspNetCore.Http.QueryString.Create("filter", Context.Request.Query["filter"].ToString()))">@T["Review.Submissions"]</a></p>
 <h1 style="overflow-wrap:anywhere">@Model.Name</h1>
 @await Html.PartialAsync("~/Views/EducationalAssignments/_SubmissionReceipt.cshtml", (Model.Submission, Model.Attachments, $"{root}/{Model.Submission.Id}"))
 

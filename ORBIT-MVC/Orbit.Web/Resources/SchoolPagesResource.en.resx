@@ -789,4 +789,22 @@
   <data name="Announcements.Count" xml:space="preserve"><value>shown</value></data>
   <data name="Announcements.EmptyHint" xml:space="preserve"><value>New announcements from your school will appear here.</value></data>
   <data name="Announcements.Recent" xml:space="preserve"><value>Announcements</value></data>
+  <data name="School.Home.NoTeachers" xml:space="preserve"><value>No teachers yet</value></data>
+  <data name="School.Home.WaitSections" xml:space="preserve"><value>Add sections first</value></data>
+  <data name="School.Home.StaffStep" xml:space="preserve"><value>Invite teachers or create their accounts, then assign subjects and sections.</value></data>
+  <data name="School.Home.Vacancies" xml:space="preserve"><value>View openings</value></data>
+  <data name="School.List.PendingStatus" xml:space="preserve"><value>Pending approval</value></data>
+  <data name="School.List.RejectedStatus" xml:space="preserve"><value>Rejected</value></data>
+  <data name="School.List.InactiveStatus" xml:space="preserve"><value>Access unavailable</value></data>
+  <data name="School.Years.Prepare" xml:space="preserve"><value>Before changing years, record a promotion decision for every enrolled student. You cannot correct these decisions after archiving the current year.</value></data>
+  <data name="School.Years.Decisions" xml:space="preserve"><value>Review promotions</value></data>
+  <data name="School.Years.First" xml:space="preserve"><value>Make {0} the active academic year for this school?</value></data>
+  <data name="School.Years.Change" xml:space="preserve"><value>Activating {0} archives {1} and makes it read-only. Check all promotion decisions now. They cannot be corrected after activation.</value></data>
+  <data name="School.Grades.Scope" xml:space="preserve"><value>Grades belong to the school. Add sections for this academic year before enrolling students or building timetables.</value></data>
+  <data name="School.Roster.Options" xml:space="preserve"><value>Invite students with an ORBIT account. Enroll students already linked to the school. Add or import new students only once.</value></data>
+  <data name="School.Roster.NoPlacementAvailable" xml:space="preserve"><value>No placements are available. Check the year and its active grades and sections. Archived years are read-only.</value></data>
+  <data name="School.Teachers.Options" xml:space="preserve"><value>Invite teachers who already use ORBIT. Issue accounts only for new users. Open a teacher to assign subjects and sections.</value></data>
+  <data name="School.Recruit.AfterAcceptance" xml:space="preserve"><value>Acceptance does not link a teacher account. If the teacher is not linked, choose the academic year, open Teachers and send a link invitation.</value></data>
+  <data name="School.Eval.CorrectionDraft" xml:space="preserve"><value>Correction draft</value></data>
+  <data name="School.Eval.Unmarked" xml:space="preserve"><value>Not evaluated</value></data>
 </root>

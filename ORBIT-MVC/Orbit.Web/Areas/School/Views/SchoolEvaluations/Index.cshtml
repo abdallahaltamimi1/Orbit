@@ -3,6 +3,14 @@
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["School.Eval.Title"].Value;
+    string StateLabel(string? state, DateTimeOffset? releasedAt, bool corrected) => L[state switch
+    {
+        "Draft" when releasedAt.HasValue => "School.Eval.CorrectionDraft",
+        "Draft" => "School.Eval.Draft",
+        "Published" when corrected => "School.Eval.CorrectedState",
+        "Published" => "School.Eval.Published",
+        _ => "School.Eval.Unmarked"
+    }].Value;
     var selectors = new[] {
         ("YearId", L["School.Eval.Year"].Value, Model.Filters.YearId, Model.Years),
         ("SectionId", L["School.Eval.Section"].Value, Model.Filters.SectionId, Model.Sections),
@@ -55,7 +63,7 @@ else
                         <td>@item.Assignment</td>
                         <td>@item.Teacher</td>
                         <td class="o-num"><bdi>@item.Score.ToString("0.##") / @item.MaximumScore.ToString("0.##")</bdi></td>
-                        <td><span class="o-badge @(item.State == "Published" ? "success" : item.State == "Draft" ? "" : "info")">@EducationalAssignmentsController.EvaluationStatus(item.State, item.ReleasedAt, item.Corrected)</span></td>
+                        <td><span class="o-badge @(item.State == "Published" ? "success" : item.State == "Draft" ? "" : "info")">@StateLabel(item.State, item.ReleasedAt, item.Corrected)</span></td>
                         <td class="actions"><button class="o-btn ghost sm" type="button" data-o-open="#eval-@n">@L["School.Eval.Details"]</button></td>
                     </tr>
                 }
@@ -74,7 +82,7 @@ else
                     <dt>@L["School.Eval.Teacher"]</dt><dd>@item.Teacher</dd>
                     <dt>@L["School.Eval.Year"]</dt><dd>@item.Year</dd>
                     <dt>@L["School.Eval.Score"]</dt><dd class="o-num"><bdi>@item.Score.ToString("0.##") / @item.MaximumScore.ToString("0.##")</bdi></dd>
-                    <dt>@L["School.Eval.Status"]</dt><dd>@EducationalAssignmentsController.EvaluationStatus(item.State, item.ReleasedAt, item.Corrected)</dd>
+                    <dt>@L["School.Eval.Status"]</dt><dd>@StateLabel(item.State, item.ReleasedAt, item.Corrected)</dd>
                     <dt>@L["School.Eval.Updated"]</dt><dd><time datetime="@item.UpdatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.UpdatedAt).Replace('T', ' ')</time> · @L["School.Promo.AmmanTime"]</dd>
                 </dl>
                 <div><h3>@L["School.Eval.Feedback"]</h3><p class="o-prewrap o-small">@item.Feedback</p></div>

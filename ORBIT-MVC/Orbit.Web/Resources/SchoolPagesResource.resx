@@ -789,4 +789,22 @@
   <data name="Announcements.Count" xml:space="preserve"><value>معروض</value></data>
   <data name="Announcements.EmptyHint" xml:space="preserve"><value>ستظهر هنا إعلانات مدرستك الجديدة.</value></data>
   <data name="Announcements.Recent" xml:space="preserve"><value>الإعلانات</value></data>
+  <data name="School.Home.NoTeachers" xml:space="preserve"><value>لا يوجد معلمون بعد</value></data>
+  <data name="School.Home.WaitSections" xml:space="preserve"><value>أضف الشعب أولاً</value></data>
+  <data name="School.Home.StaffStep" xml:space="preserve"><value>ادعُ المعلمين أو أنشئ حساباتهم، ثم أسند إليهم المواد والشعب.</value></data>
+  <data name="School.Home.Vacancies" xml:space="preserve"><value>عرض الشواغر</value></data>
+  <data name="School.List.PendingStatus" xml:space="preserve"><value>بانتظار الموافقة</value></data>
+  <data name="School.List.RejectedStatus" xml:space="preserve"><value>مرفوضة</value></data>
+  <data name="School.List.InactiveStatus" xml:space="preserve"><value>الوصول غير متاح</value></data>
+  <data name="School.Years.Prepare" xml:space="preserve"><value>قبل الانتقال إلى العام التالي، سجّل قرار ترفيع لكل طالب مسجّل. لا يمكن تصحيح القرارات بعد أرشفة العام الحالي.</value></data>
+  <data name="School.Years.Decisions" xml:space="preserve"><value>مراجعة الترفيعات</value></data>
+  <data name="School.Years.First" xml:space="preserve"><value>هل تريد اعتماد {0} عامًا دراسيًا نشطًا لهذه المدرسة؟</value></data>
+  <data name="School.Years.Change" xml:space="preserve"><value>سيؤدي تفعيل {0} إلى أرشفة {1} وجعله للقراءة فقط. راجع قرارات الترفيع الآن، إذ لا يمكن تصحيحها بعد التفعيل.</value></data>
+  <data name="School.Grades.Scope" xml:space="preserve"><value>الصفوف تخص المدرسة. أضف شعب هذا العام الدراسي قبل تسجيل الطلاب أو إعداد الجداول.</value></data>
+  <data name="School.Roster.Options" xml:space="preserve"><value>ادعُ من لديه حساب في ORBIT، وسجّل الطلاب المرتبطين بالمدرسة. أضف الطلاب الجدد أو استورد بياناتهم مرة واحدة فقط.</value></data>
+  <data name="School.Roster.NoPlacementAvailable" xml:space="preserve"><value>لا تتوفر أماكن للتسجيل. راجع العام الدراسي والصفوف والشعب النشطة. الأعوام المؤرشفة للقراءة فقط.</value></data>
+  <data name="School.Teachers.Options" xml:space="preserve"><value>ادعُ المعلمين الذين يستخدمون ORBIT، وأصدر حسابات للمستخدمين الجدد فقط. افتح ملف المعلم لإسناد المواد والشعب.</value></data>
+  <data name="School.Recruit.AfterAcceptance" xml:space="preserve"><value>قبول الطلب لا يربط حساب المعلم بالمدرسة. إذا لم يكن الحساب مرتبطًا، فاختر العام الدراسي وافتح المعلمين ثم أرسل دعوة ربط.</value></data>
+  <data name="School.Eval.CorrectionDraft" xml:space="preserve"><value>مسودة تصحيح</value></data>
+  <data name="School.Eval.Unmarked" xml:space="preserve"><value>لم يُقيّم</value></data>
 </root>

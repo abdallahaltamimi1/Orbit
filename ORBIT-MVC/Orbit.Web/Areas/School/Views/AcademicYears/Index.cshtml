@@ -2,6 +2,7 @@
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["School.Years.Title"].Value;
+    var activeYear = Model.FirstOrDefault(row => row.Status == "Active");
     var root = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
 }
 <div class="o-pagehead o-canvas-text">
@@ -9,6 +10,13 @@
     <button class="o-btn" type="button" data-o-open="#year-new">@OrbitIcons.Svg("plus", "sm")@L["School.Years.New"]</button>
 </div>
 
+@if (activeYear is not null && Model.Any(row => row.Status == "Upcoming"))
+{
+    <div class="o-alert info">
+        @OrbitIcons.Svg("info", "sm")
+        <span>@L["School.Years.Prepare"] <a class="o-link" href="/schools/@ViewContext.RouteData.Values["schoolId"]/promotions">@L["School.Years.Decisions"]</a></span>
+    </div>
+}
 @if (Model.Count == 0)
 {
     <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("calendar")</span><h3>@L["School.Years.Empty"]</h3><p>@L["School.Years.EmptyText"]</p><button class="o-btn" type="button" data-o-open="#year-new">@OrbitIcons.Svg("plus", "sm")@L["School.Years.New"]</button></div></div>
@@ -38,8 +46,11 @@ else
                         <button class="o-btn secondary sm" type="button" data-o-open="#year-edit-@year.Id">@OrbitIcons.Svg("edit", "sm")@L["School.Common.Edit"]</button>
                         @if (year.Status == "Upcoming")
                         {
+                            var confirmation = activeYear is null
+                                ? L.GetString("School.Years.First", year.Name).Value
+                                : L.GetString("School.Years.Change", year.Name, activeYear.Name).Value;
                             <form method="post" action="@root/@year.Id/activate" data-o-async data-o-success="@L["School.Years.Activated"].Value"
-                                  data-o-confirm="@L["School.Years.ActivateText"].Value" data-o-confirm-title="@L.GetString("School.Years.ActivateTitle", year.Name).Value" data-o-confirm-ok="@L["School.Years.ActivateOk"].Value">
+                                  data-o-confirm="@confirmation" data-o-confirm-title="@L.GetString("School.Years.ActivateTitle", year.Name).Value" data-o-confirm-ok="@L["School.Years.ActivateOk"].Value">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="version" value="@Convert.ToHexString(year.Version)" />
                                 <input type="hidden" name="confirmed" value="true" />

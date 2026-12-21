@@ -27,7 +27,7 @@
         <article class="o-card o-stack" aria-labelledby="school-@school.Id">
             <div class="o-card-h">
                 <span class="o-row"><span class="o-logo o-logo-sm" aria-hidden="true">@(string.IsNullOrWhiteSpace(school.Name) ? "S" : school.Name.Trim()[..1])</span><h2 id="school-@school.Id"><bdi>@school.Name</bdi></h2></span>
-                <span class="o-badge @(open ? "success dot" : "warning dot")">@(open ? L["School.Common.ActiveM"] : school.Status)</span>
+                <span class="o-badge @(open ? "success dot" : "warning dot")">@L[open ? "School.Common.ActiveM" : school.Status == "Pending" ? "School.List.PendingStatus" : school.Status == "Rejected" ? "School.List.RejectedStatus" : "School.List.InactiveStatus"]</span>
             </div>
             @if (!open)
             {

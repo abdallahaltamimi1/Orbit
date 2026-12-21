@@ -40,7 +40,7 @@ else
                 @if (writable && Model.Sources.Count > 0) { <button class="o-btn secondary" type="button" data-o-open="#copy-dialog">@L["School.Timetable.CopyFrom"]</button> }
                 @if (writable) { <button type="button" class="o-btn secondary" id="preview-draft">@OrbitIcons.Svg("eye", "sm")@L["School.Timetable.Preview"]</button> }
             </div></div>
-        @if (writable && Model.Assignments.Count == 0) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Timetable.NoTeachingHint"]</span></div> }
+        @if (writable && Model.Assignments.Count == 0) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Timetable.NoTeachingHint"] <a class="o-link" href="@root/@Model.Year.Id/teachers">@L["School.Years.Teachers"]</a></span></div> }
         <form action="@url/@(section.Id)" method="post" id="draft-form" data-o-async data-o-success="@L["School.Timetable.DraftSaved"].Value"
               data-empty="@L["School.Timetable.EmptyPeriod"].Value" data-edited="@L["School.Timetable.Edited"].Value">
             @Html.AntiForgeryToken()

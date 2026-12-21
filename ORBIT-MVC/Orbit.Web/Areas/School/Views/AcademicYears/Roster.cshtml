@@ -51,9 +51,13 @@
         </div>
     }
 </div>
-@if (!canWrite)
+@if (canWrite)
 {
-    <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Roster.NoDestinations"] <a class="o-link" href="@years/@yearId/sections">@L["School.Roster.CreateSections"]</a></span></div>
+    <p class="o-sub">@L["School.Roster.Options"]</p>
+}
+else
+{
+    <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Roster.NoPlacementAvailable"] <a class="o-link" href="@years/@yearId/sections">@L["School.Years.Sections"]</a></span></div>
 }
 
 @if (Model.Rows.Count == 0)

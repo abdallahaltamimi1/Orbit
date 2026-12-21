@@ -1,3 +1,4 @@
+@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
 @using Orbit.Web.Controllers
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
@@ -24,8 +25,8 @@
     if (selected.Key == null) { selected = groups[0]; }
 }
 <nav class="o-crumbs" aria-label="@T["Assignment.Title"]">
-    <a href="/school-channels/@assignment.ChannelId/assignments">@T["Assignment.Title"]</a>
-    <span aria-hidden="true">/</span><a href="@root">@T["Review.Back"]</a>
+    <a orbit-channel-link href="/school-channels/@assignment.ChannelId/assignments">@T["Assignment.Title"]</a>
+    <span aria-hidden="true">/</span><a orbit-channel-link href="@root">@T["Review.Back"]</a>
 </nav>
 <header class="o-pagehead o-canvas-text">
     <div>
@@ -40,7 +41,7 @@
         {
             var current = group.Key == selected.Key;
             <a class="o-btn @(current ? "" : "secondary")" aria-current="@(current ? "page" : null)"
-               href="@root/submissions?filter=@group.Key">@T[group.Label, group.Items.Count]</a>
+               orbit-channel-link href="@root/submissions?filter=@group.Key">@T[group.Label, group.Items.Count]</a>
         }
     </nav>
     @if (published.Count > 0)
@@ -62,7 +63,7 @@ else if (selected.Items.Count == 0)
     {
         <li class="o-row wrap" style="overflow-wrap:anywhere">
             <div class="o-card o-row wrap o-grow">
-            <h2><a class="o-link" href="@root/submissions/@item.Id?filter=@selected.Key">@item.Name</a></h2>
+            <h2><a class="o-link" orbit-channel-link href="@root/submissions/@item.Id?filter=@selected.Key">@item.Name</a></h2>
             <p>@T[item.Late ? "Review.Late" : "Review.OnTime"] · <time datetime="@item.SubmittedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.SubmittedAt).Replace('T', ' ')</time> · @T["Review.Amman"]</p>
             <p>@(item.AttachmentCount == 1 ? T["Review.OneFile"] : T["Review.Attachments", item.AttachmentCount])</p>
             @{

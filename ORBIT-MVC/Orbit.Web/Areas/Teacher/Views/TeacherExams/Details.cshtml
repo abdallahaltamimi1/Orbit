@@ -1,38 +1,41 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.TeacherPagesResource> Texts
 @model Orbit.Web.Areas.Teacher.Controllers.TeacherExamsController.MarkPage
 @{
     Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
     ViewData["Title"] = Model.Assessment.Title;
     var exam = Model.Assessment;
 }
-<div class="lesson-planner-mvc" dir="rtl"><p><a href="/teacher/exams">امتحاناتي</a></p><h1>@exam.Title</h1>
-    <p>الفصل @exam.SemesterNumber · الدرجة القصوى @exam.MaximumScore · @exam.State</p>
+<div class="o-stack">
+    <p><a class="o-link" href="/teacher/exams">@Texts["Exam.Title"]</a></p>
+    <h1><bdi>@exam.Title</bdi></h1>
+    <p>@Texts["Exam.Term"] @exam.SemesterNumber · @Texts["Exam.Max"] @exam.MaximumScore · @Texts["Exam." + exam.State]</p>
     @foreach (var student in Model.Roster)
     {
         var mark = Model.Marks.FirstOrDefault(x => x.EnrollmentId == student.EnrollmentId);
-        <section class="planner-card"><h2>@student.Name</h2><p>الحالة: @(mark?.State ?? "لم تُسجل") · الدرجة: @mark?.Score</p>
+        <section class="o-card o-stack"><h2>@student.Name</h2><p>@Texts["Exam.State"]: @Texts["Exam." + (mark?.State ?? "Unrecorded")] · @Texts["Exam.Score"]: @mark?.Score</p>
             @if (exam.State == "Open")
             {
-                <form method="post" action="/teacher/exams/@exam.Id/marks/@student.EnrollmentId">@Html.AntiForgeryToken()
+                <form class="o-stack" method="post" action="/teacher/exams/@exam.Id/marks/@student.EnrollmentId">@Html.AntiForgeryToken()
                     <input type="hidden" name="version" value="@(mark is null ? "" : Convert.ToHexString(mark.Version))" />
-                    <label>الحالة <select name="state"><option value="Recorded">درجة</option><option value="Missing">مفقود</option><option value="Absent">غائب</option></select></label>
-                    <label>الدرجة عند اختيار «درجة» <input name="score" type="number" min="0" max="@exam.MaximumScore" step="0.01" value="@mark?.Score" /></label>
-                    <button>حفظ الحالة</button>
+                    <label>@Texts["Exam.State"] <select class="o-select" name="state"><option value="Recorded">@Texts["Exam.Recorded"]</option><option value="Missing">@Texts["Exam.Missing"]</option><option value="Absent">@Texts["Exam.Absent"]</option></select></label>
+                    <label>@Texts["Exam.EnterScore"] <input class="o-input" name="score" type="number" min="0" max="@exam.MaximumScore" step="0.01" value="@mark?.Score" /></label>
+                    <button class="o-btn" type="submit">@Texts["Exam.Save"]</button>
                 </form>
             }
             @if (exam.State == "Published" && mark is not null)
             {
-                <form method="post" action="/teacher/exams/@exam.Id/marks/@mark.Id/correction">@Html.AntiForgeryToken()
-                    <label>الحالة المصححة <select name="state"><option value="Recorded">درجة</option><option value="Missing">مفقود</option><option value="Absent">غائب</option></select></label>
-                    <label>الدرجة <input name="score" type="number" min="0" max="@exam.MaximumScore" step="0.01" /></label>
-                    <label>سبب التصحيح <textarea name="reason" required maxlength="500"></textarea></label><button>طلب تصحيح</button>
+                <form class="o-stack" method="post" action="/teacher/exams/@exam.Id/marks/@mark.Id/correction">@Html.AntiForgeryToken()
+                    <label>@Texts["Exam.Correction"] <select class="o-select" name="state"><option value="Recorded">@Texts["Exam.Recorded"]</option><option value="Missing">@Texts["Exam.Missing"]</option><option value="Absent">@Texts["Exam.Absent"]</option></select></label>
+                    <label>@Texts["Exam.Score"] <input class="o-input" name="score" type="number" min="0" max="@exam.MaximumScore" step="0.01" /></label>
+                    <label>@Texts["Exam.Reason"] <textarea class="o-input" name="reason" required maxlength="500"></textarea></label><button class="o-btn" type="submit">@Texts["Exam.Request"]</button>
                 </form>
             }
         </section>
     }
     @if (exam.State == "Open")
     {
-        <form method="post" action="/teacher/exams/@exam.Id/submit">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(exam.Version)" />
-            <label><input type="checkbox" name="confirmed" value="true" required /> أؤكد تسجيل حالة لكل طالب وتسليم الدرجات للمراجعة</label><button>تسليم للمراجعة</button>
+        <form class="o-stack" method="post" action="/teacher/exams/@exam.Id/submit">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(exam.Version)" />
+            <label><input type="checkbox" name="confirmed" value="true" required /> @Texts["Exam.Confirm"]</label><button class="o-btn" type="submit">@Texts["Exam.Submit"]</button>
         </form>
     }
 </div>
