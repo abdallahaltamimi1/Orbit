@@ -110,13 +110,10 @@ public sealed class ProfileDetailsController(OrbitIdentityContext db, UserManage
         var target = await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == owner && x.AccountStatus == "Active", ct);
         if (target is null) return false;
         var targetIsStudent = await users.IsInRoleAsync(target, "Student");
-        var shared = from mine in db.Set<SchoolMembership>()
-                     join theirs in db.Set<SchoolMembership>() on mine.SchoolId equals theirs.SchoolId
-                     join school in db.Set<School>() on mine.SchoolId equals school.Id
-                     where mine.UserId == viewer && mine.Status == "Active" && theirs.UserId == owner && theirs.Status == "Active" &&
-                           school.Status == "Approved" && (!targetIsStudent || mine.MembershipRole != "Student")
-                     select mine.Id;
-        if (await shared.AnyAsync(ct)) return true;
+        // Same approved school, by the links the application maintains: a manager's membership, a teacher's active school link and
+        // a student's enrolled school link (students created by the roster import or one by one have no membership row).
+        var viewerLinks = await SchoolLinksAsync(viewer, ct); var ownerLinks = await SchoolLinksAsync(owner, ct);
+        if (viewerLinks.Any(m => ownerLinks.Any(t => t.School == m.School) && (!targetIsStudent || m.Kind != "Student"))) return true;
         // School managers see teachers who are available and share their profile with schools (the teacher directory rule).
         if (!User.IsInRole("School")) return false;
         var manages = await (from mine in db.Set<SchoolMembership>()
@@ -124,6 +121,24 @@ public sealed class ProfileDetailsController(OrbitIdentityContext db, UserManage
                              where mine.UserId == viewer && mine.Status == "Active" && mine.MembershipRole == "Manager" && school.Status == "Approved"
                              select mine.Id).AnyAsync(ct);
         return manages && await db.Set<TeacherRecord>().AnyAsync(x => x.UserId == owner && x.Available && x.ShareWithSchools, ct);
+    }
+
+    /// <summary>The approved schools a person belongs to and how (Manager, Teacher or Student).</summary>
+    private async Task<List<(Guid School, string Kind)>> SchoolLinksAsync(Guid userId, CancellationToken ct)
+    {
+        var approved = db.Set<School>().Where(school => school.Status == "Approved").Select(school => school.Id);
+        var memberships = await db.Set<SchoolMembership>().AsNoTracking()
+            .Where(m => m.UserId == userId && m.Status == "Active" && m.EndedAt == null && approved.Contains(m.SchoolId))
+            .Select(m => new { m.SchoolId, m.MembershipRole }).ToListAsync(ct);
+        var teaching = await (from link in db.Set<SchoolTeacher>().AsNoTracking()
+                              join teacher in db.Set<TeacherRecord>().AsNoTracking() on link.TeacherId equals teacher.Id
+                              where teacher.UserId == userId && link.Status == "Active" && approved.Contains(link.SchoolId)
+                              select link.SchoolId).ToListAsync(ct);
+        var enrolled = await (from link in db.Set<SchoolStudent>().AsNoTracking()
+                              join student in db.Set<StudentRecord>().AsNoTracking() on link.StudentId equals student.Id
+                              where student.UserId == userId && link.Status == "Enrolled" && approved.Contains(link.SchoolId)
+                              select link.SchoolId).ToListAsync(ct);
+        return [.. memberships.Select(m => (m.SchoolId, m.MembershipRole)), .. teaching.Select(id => (id, "Teacher")), .. enrolled.Select(id => (id, "Student"))];
     }
 
     internal static string? ImageType(ReadOnlySpan<byte> bytes) =>
