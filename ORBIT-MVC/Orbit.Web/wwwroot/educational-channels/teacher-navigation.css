@@ -1,0 +1,32 @@
+/* Loaded only on teacher channel, assignment and review routes. */
+@media (max-width: 780px) {
+    /* The shell already reserves the first row for the menu at mobile widths. */
+    body.orbit-shell-mounted:not(.orbit-menu-open) .oc[data-state="closed"] {
+        position: fixed;
+        inset-block: 12px auto;
+        inset-inline-end: var(--ds-s-3);
+        /* Above the fixed header background (1190), below the menu toggle (1200). */
+        z-index: 1191;
+    }
+    body.orbit-shell-mounted .oc-launcher {
+        inline-size: 44px;
+        block-size: 44px;
+    }
+    body.orbit-shell-mounted .oc-launcher svg {
+        inline-size: 22px;
+        block-size: 22px;
+    }
+}
+@media (max-width: 540px) {
+    .ec-wrap .ec-tabs {
+        flex-direction: column;
+        overflow: visible;
+    }
+    .ec-wrap .ec-tabs .ec-tab {
+        flex: none;
+        justify-content: space-between;
+        text-align: start;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}

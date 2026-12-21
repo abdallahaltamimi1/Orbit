@@ -12,6 +12,7 @@
     ViewData["Recruitment"] = true;
     ViewData["Title"] = T["Career.TeacherApplication"].Value;
     var row = Model.Application;
+    var pageQuery = int.TryParse(Context.Request.Query["page"], out var number) && number > 1 ? $"?page={number}" : "";
     var job = Model.Manager ? $"/schools/{row.SchoolId}/opportunities/{row.OpportunityId}" : $"/jobs/jobs.html?id={row.OpportunityId}";
     var open = Model.Manager && !RecruitmentController.Terminal(row.Status);
 }
@@ -38,7 +39,7 @@ else
 {
     <header class="o-pagehead">
         <div>
-            <nav class="o-crumbs" aria-label="@T["Career.MyApplications"]"><a href="/applications/applications.html">@T["Career.MyApplications"]</a></nav>
+            <nav class="o-crumbs" aria-label="@T["Career.MyApplications"]"><a href="@($"/applications/applications.html{pageQuery}")">@T["Career.MyApplications"]</a></nav>
             <h1><a class="hire-title" href="@job"><bdi>@Model.Job</bdi></a></h1>
             <div class="o-row wrap o-top"><partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" /><bdi>@Model.School</bdi> · <bdi>@row.TeacherName</bdi></div>
         </div>
@@ -47,8 +48,13 @@ else
 }
 <div class="hire-split">
     <section class="o-card" aria-labelledby="app-d">
-        <div class="o-card-h"><h2 id="app-d">@T["Career.TeacherApplication"]</h2></div>
+        <div class="o-card-h"><h2 id="app-d">@T[Model.Manager ? "Career.TeacherApplication" : "Career.AppliedDetails"]</h2></div>
         <dl class="o-def">
+            @if (!Model.Manager)
+            {
+                <dt>@T["Career.AppliedAt"]</dt>
+                <dd><time dir="ltr" datetime="@row.CreatedAt.ToString("O")">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T',' ')</time> · @T["Review.Amman"]</dd>
+            }
             <dt>@T["Career.Specialization"]</dt><dd>@row.SubjectName</dd>
             <dt>@T["Career.Years"]</dt><dd class="o-num">@row.ExperienceYears</dd>
             <dt>@T["Career.Qualifications"]</dt><dd class="o-prewrap">@row.Qualification</dd>

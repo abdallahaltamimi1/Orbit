@@ -49,8 +49,9 @@
             <p><label class="o-label" for="cv">@T["Profile.CvUpload"]</label><input id="cv" name="cv" type="file" accept="application/pdf,.pdf" /></p>
             @if (Model.HasCv) { <p><a class="o-link" href="/teacher-profile/cv">@T["Profile.CvDownload"]</a> <label><input type="checkbox" name="removeCv" value="true" /> @T["Profile.CvRemove"]</label></p> }
         </div>
-        <fieldset class="o-card hire-permissions">
+        <fieldset class="o-card hire-permissions" id="profile-visibility" tabindex="-1">
             <legend>@T["Profile.Visibility"]</legend>
+            <p class="o-sub">@T["Profile.AudienceHelp"]</p>
             <p><label><input asp-for="Available" /> @T["Profile.Available"]</label></p>
             <p><label><input asp-for="ShareWithSchools" /> @T["Profile.ShareSchools"]</label></p>
             <p><label><input asp-for="ShareCV" /> @T["Profile.ShareCv"]</label></p>

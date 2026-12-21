@@ -8,12 +8,15 @@
 {
     <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("briefcase")</span><p>@L["Jobs.NoApplications"]</p></div>
 }
+@{
+    var pageQuery = ViewData["ApplicationListPage"] is int number && number > 1 ? $"?page={number}" : "";
+}
 @foreach (var row in Model)
 {
     <article class="o-card hire-row">
         <span class="o-ico">@OrbitIcons.Svg("file")</span>
         <div class="o-grow">
-            <h2><a class="hire-title" href="/applications/@row.Id"><bdi>@row.Job</bdi></a></h2>
+            <h2><a class="hire-title" href="/applications/@(row.Id)@pageQuery"><bdi>@row.Job</bdi></a></h2>
             <p><bdi>@row.School</bdi> · <bdi>@row.Teacher</bdi></p>
         </div>
         <div class="o-small o-muted">
@@ -21,6 +24,6 @@
             <div><time datetime="@row.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T',' ')</time> · @L["Jobs.AmmanTime"]</div>
         </div>
         <partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" />
-        <a class="o-btn soft" href="/applications/@row.Id">@L["Jobs.ViewApplication"]<span class="o-sr-only"> — @row.Job</span></a>
+        <a class="o-btn soft" href="/applications/@(row.Id)@pageQuery">@L["Jobs.ViewApplication"]<span class="o-sr-only"> — @row.Job</span></a>
     </article>
 }

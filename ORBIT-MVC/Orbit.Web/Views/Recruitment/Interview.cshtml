@@ -11,6 +11,12 @@
     ViewData["Recruitment"] = true;
     ViewData["Title"] = T["Career.Interview"].Value;
     var row = Model.Interview;
+    var list = "/meetings";
+    var status = Context.Request.Query["status"].ToString();
+    var filters = Microsoft.AspNetCore.Http.QueryString.Empty;
+    if (status is "Scheduled" or "Cancelled" or "Completed") filters = filters.Add("status", status);
+    if (int.TryParse(Context.Request.Query["page"], out var number) && number > 1) filters = filters.Add("page", number.ToString());
+    list += filters.ToString();
     var action = $"/applications/{row.ApplicationId}/interviews/{row.Id}";
     var active = row.Status == "Scheduled" && !RecruitmentController.Terminal(Model.ApplicationStatus);
 }
@@ -43,7 +49,7 @@ else
 {
     <header class="o-pagehead">
         <div>
-            <nav class="o-crumbs" aria-label="@T["Career.Meetings"]"><a href="/meetings">@T["Career.Meetings"]</a></nav>
+            <nav class="o-crumbs" aria-label="@T["Career.Meetings"]"><a href="@list">@T["Career.RecruitmentInterviews"]</a></nav>
             <h1><bdi>@Model.Job</bdi></h1>
             <div class="o-row wrap o-top"><partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" /><span class="o-badge">@T[$"Career.Mode.{row.Mode}"]</span><bdi>@Model.School</bdi></div>
         </div>

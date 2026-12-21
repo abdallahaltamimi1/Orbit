@@ -143,3 +143,16 @@ html[dir="rtl"] .cf-send .o-i { transform: scaleX(-1); }
 
 /* The assignments link arrow points to the reading direction. */
 html[dir="rtl"] .cf-tab-link .o-i { transform: scaleX(-1); }
+
+/* Keep assignments visible alongside the feed filters at phone and zoom widths. */
+@media (max-width: 980px) {
+    body:has(> #orbit-rail[data-workspace="teacher"]) .cf-tabs {
+        flex-wrap: wrap;
+        gap: var(--ds-s-2);
+        overflow: visible;
+    }
+    body:has(> #orbit-rail[data-workspace="teacher"]) .cf-tablist {
+        flex-wrap: wrap;
+        gap: var(--ds-s-2) var(--ds-s-4);
+    }
+}

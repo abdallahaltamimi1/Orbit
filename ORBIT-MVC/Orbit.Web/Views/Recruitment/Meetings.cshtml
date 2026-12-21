@@ -61,7 +61,7 @@
 else
 {
     <header class="o-pagehead">
-        <h1>@T["Career.Meetings"]</h1>
+        <h1>@T["Career.RecruitmentInterviews"]</h1>
         <div class="o-row wrap">
             <a class="o-btn secondary" href="/applications/applications.html">@T["Career.MyApplications"]</a>
             <a class="o-btn secondary" href="/meetings/learning">@SR["Meetings.Title"]</a>
@@ -69,7 +69,7 @@ else
     </header>
     <form class="o-card o-toolbar" method="get" action="/meetings">
         @if (Model.SchoolId.HasValue) { <input name="SchoolId" type="hidden" value="@Model.SchoolId" /> }
-        <h2 class="o-grow">@T["Career.RecruitmentInterviews"]</h2>
+        <h2 class="o-grow">@T["Career.Filter"]</h2>
         <label class="o-field">@T["Career.Status"] <select class="o-select" name="Status">
             <option value="">@T["Career.All"]</option>
             @foreach (var status in new[] { "Scheduled", "Completed", "Cancelled" }) { <option value="@status" selected="@(Model.Status == status)">@T[$"Career.Status.{status}"]</option> }
@@ -83,7 +83,7 @@ else
             <article class="o-card hire-row">
                 <span class="o-ico">@OrbitIcons.Svg("calendar")</span>
                 <div class="o-grow">
-                    <h3><a class="hire-title" href="/meetings/interviews/@item.Id">@T["Career.Interview"] · <bdi>@item.Job</bdi></a></h3>
+                    <h3><a class="hire-title" href="/meetings/interviews/@item.Id?page=@Model.Page&amp;status=@Model.Status">@T["Career.Interview"] · <bdi>@item.Job</bdi></a></h3>
                     <p><bdi>@item.Teacher</bdi> · <bdi>@item.School</bdi></p>
                     <p class="o-small o-muted"><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T',' ')</time> · @T["Review.Amman"]</p>
                 </div>

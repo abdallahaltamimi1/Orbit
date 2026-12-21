@@ -12,6 +12,10 @@
     <div><h1>@S["Nav.Invitations"]</h1><p class="o-lead">@T["Invite.Note"]</p></div>
     <a class="o-btn secondary" href="/account">@OrbitIcons.Svg("user","sm")@T["Invite.Account"]</a>
 </header>
+<section class="o-card o-stack">
+    <h2>@T["Career.PendingLinks", Model.Count(item => item.Status == "Pending")]</h2>
+    <p>@T["Career.FromSchool"] <a class="o-link" href="/applications/applications.html">@T["Career.MyApplications"]</a></p>
+</section>
 @if (Model.Count == 0)
 {
     <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("mail")</span><p>@T["Invite.Empty"]</p></div>

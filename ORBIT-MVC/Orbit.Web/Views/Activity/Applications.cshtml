@@ -7,11 +7,13 @@
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Recruitment"] = true;
     ViewData["Title"] = T["Career.MyApplications"].Value;
+    ViewData["ApplicationListPage"] = Model.Page;
     const string root = "/applications/applications.html";
 }
 <header class="o-pagehead">
     <h1>@T["Career.MyApplications"]</h1>
     <div class="o-row wrap">
+        <a class="o-btn soft" href="/meetings?status=Scheduled">@T["Career.ScheduledOnly"]</a>
         <a class="o-btn secondary" href="/meetings">@OrbitIcons.Svg("calendar","sm")@T["Career.Interviews"]</a>
         <a class="o-btn" href="/jobs/jobs.html">@OrbitIcons.Svg("briefcase","sm")@T["Career.Opportunities"]</a>
     </div>

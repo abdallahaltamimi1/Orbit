@@ -96,10 +96,19 @@
             </section>
         </div>
         <aside>
+            @if (User.IsInRole("Teacher"))
+            {
+                <section class="o-stack">
+                    <h2>@T["Profile.Audience"]</h2>
+                    <p>@T["Profile.AudienceHelp"]</p>
+                    <a class="o-link" href="/account/teaching-profile#profile-visibility">@T["Profile.VisibilityLink"]</a>
+                </section>
+            }
             @if (Model.HasCv)
             {
                 <section>
                     <h2>@P["Jobs.ProfileCV"]</h2>
+                    @if (User.IsInRole("Teacher")) { <p class="o-small">@T["Profile.PrivateCv"]</p> }
                     <a class="o-btn soft" href="/teacher-profile/cv@(User.IsInRole("School") ? $"?id={Model.Id}&schoolId={Model.SchoolId}" : "")">@OrbitIcons.Svg("file","sm")@T["Profile.CvDownload"] · PDF</a>
                 </section>
             }

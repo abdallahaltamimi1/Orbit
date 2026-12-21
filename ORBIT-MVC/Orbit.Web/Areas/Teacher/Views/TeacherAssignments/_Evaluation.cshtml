@@ -18,6 +18,10 @@
     }
     <p>@T[evaluation?.State == "Draft" ? "Review.Draft" : corrected ? "Review.Corrected" : evaluation?.State == "Published" ? "Review.Published" : "Review.NotEvaluated"]</p>
     <p>@T["Assignment.MaximumScore"] <bdi>@Model.MaximumScore.ToString("0.##")</bdi></p>
+    @if (evaluation is { State: "Draft", ReleasedAt: not null })
+    {
+        <p class="o-alert info">@T["Class.Correction"]</p>
+    }
     @if (Model.CanEvaluate)
     {
         <form method="post" action="@url">

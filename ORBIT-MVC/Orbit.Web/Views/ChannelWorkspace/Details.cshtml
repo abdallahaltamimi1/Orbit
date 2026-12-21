@@ -21,13 +21,17 @@
     var canManageAnyPost = Model.Posts.Any(post => Model.Grant.Writable && (post.AuthorId == Model.ActorId || Model.Grant.CanModerate));
     var backUrl = channel.Kind == "School" && !User.IsInRole("Student") && !User.IsInRole("Teacher")
         ? $"/school-channels?schoolId={channel.SchoolId}" : channel.Kind == "School" ? "/school-channels" : "/channel-workspace";
+    if (User.IsInRole("Teacher"))
+    {
+        backUrl = channel.Kind == "School" ? "/teacher/channels?tab=school" : "/teacher/channels?tab=independent";
+    }
     var channelBase = $"/channel-workspace/{channel.Id}";
     var lessonCount = Model.Posts.Count(post => post.Kind == "Lesson");
     var announcementCount = Model.Posts.Count(post => post.Kind == "Announcement");
     var postsWithFilesCount = Model.Posts.Count(post => Model.Files.Any(file => file.PostId == post.Id));
 }
 @section Head {
-    <link rel="stylesheet" href="/shared/channel-feed.css" />
+    <link rel="stylesheet" href="/shared/channel-feed.css" asp-append-version="true" />
 }
 <div class="cf" data-cf-page data-channel-id="@channel.Id"
      data-msg-required="@T["ChannelUi.Required"]" data-msg-failed="@T["ChannelUi.ActionFailed"]">

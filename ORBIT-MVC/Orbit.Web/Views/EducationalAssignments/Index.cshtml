@@ -9,7 +9,13 @@
     var channel = Model.Context;
     var root = $"/school-channels/{channel.ChannelId}/assignments";
 }
-<p><a href="/school-channels/@channel.ChannelId">@channel.Channel</a></p>
+<nav class="o-row wrap" aria-label="@T["Channel.Title"]">
+    <a href="/school-channels/@channel.ChannelId">@channel.Channel</a>
+    @if (User.IsInRole("Teacher"))
+    {
+        <a href="/channel-workspace/@channel.ChannelId">@T["Channel.Posts"]</a>
+    }
+</nav>
 <h1>@T["Assignment.Title"]</h1>
 <p>@channel.Subject · @channel.Year</p>
 @if (channel.Archived) { <p>@T["Assignment.Archived"]</p> }
@@ -32,6 +38,10 @@
             <h2><a href="@root/@assignment.Id">@assignment.Title</a></h2>
             <p>@T[assignment.Status == "Draft" ? "Assignment.Draft" : assignment.Status == "Published" ? "Assignment.Published" : "Assignment.Closed"]</p>
             <p>@T["Assignment.Due"] <time datetime="@assignment.DueAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(assignment.DueAt).Replace('T', ' ')</time> · @T["Review.Amman"]</p>
+            @if (User.IsInRole("Teacher") && assignment.Status is "Published" or "Closed")
+            {
+                <a class="btn soft" href="@root/@assignment.Id/submissions">@T["Review.Submissions"]<span class="o-sr-only"> @assignment.Title</span></a>
+            }
         </article>
     }
 </div>

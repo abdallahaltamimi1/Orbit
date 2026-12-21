@@ -279,6 +279,7 @@ else
             <form class="o-card o-stack hire-editor" method="post" action="/jobs/@job.Id/apply">
                 @Html.AntiForgeryToken()
                 <h2>@T["Career.TeacherApplication"]</h2>
+                <p class="o-sub">@T["Career.ConsentNote"]</p>
                 <div class="o-field"><label class="o-label" for="hire-message">@L["Jobs.Message"]</label>
                     <textarea class="o-textarea" id="hire-message" name="Message" maxlength="2000" rows="5" dir="auto"></textarea></div>
                 <label class="hire-check"><input name="Consent" value="true" type="checkbox" required /> @L["Jobs.Consent"]</label>

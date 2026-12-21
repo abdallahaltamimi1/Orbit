@@ -4,23 +4,65 @@
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @model EducationalAssignmentsController.SubmissionRoster
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = T["Review.Submissions"].Value;
     var assignment = Model.Assignment;
     var root = $"/school-channels/{assignment.ChannelId}/assignments/{assignment.Id}";
+    // The roster contract contains submitted work only. Never infer absences from channel membership.
+    var items = Model.Items;
+    var published = items.Where(item => item.State == "Published" && item.ReleasedAt.HasValue && item.Score.HasValue)
+        .Select(item => item.Score!.Value).ToList();
+    var groups = new[]
+    {
+        (Key: "all", Label: "Class.Submitted", Items: items),
+        (Key: "pending", Label: "Class.Unreviewed", Items: items.Where(item => item.State == null).ToList()),
+        (Key: "draft", Label: "Class.Drafts", Items: items.Where(item => item.State == "Draft").ToList()),
+        (Key: "released", Label: "Class.Published", Items: items.Where(item => item.State == "Published" && item.ReleasedAt.HasValue).ToList()),
+        (Key: "late", Label: "Class.Late", Items: items.Where(item => item.Late).ToList())
+    };
+    var selected = groups.FirstOrDefault(group => group.Key == Context.Request.Query["filter"].ToString());
+    if (selected.Key == null) { selected = groups[0]; }
 }
-<p><a href="@root">@T["Review.Back"]</a></p>
-<h1>@T["Review.Submissions"]</h1>
-<h2>@assignment.Title</h2>
+<nav class="o-crumbs" aria-label="@T["Assignment.Title"]">
+    <a href="/school-channels/@assignment.ChannelId/assignments">@T["Assignment.Title"]</a>
+    <span aria-hidden="true">/</span><a href="@root">@T["Review.Back"]</a>
+</nav>
+<header class="o-pagehead o-canvas-text">
+    <div>
+        <h1>@T["Review.Submissions"]</h1>
+        <p class="o-lead"><bdi>@assignment.Title</bdi></p>
+        <p class="o-small">@T["Assignment.Due"] <time dir="ltr" datetime="@assignment.DueAt.ToString("O")">@EducationalAssignmentsController.LocalDeadline(assignment.DueAt).Replace('T',' ')</time> · @T["Review.Amman"]</p>
+    </div>
+</header>
+<section class="o-card o-stack" aria-label="@T["Class.Review"]">
+    <nav class="o-row wrap" aria-label="@T["Class.Review"]">
+        @foreach (var group in groups)
+        {
+            var current = group.Key == selected.Key;
+            <a class="o-btn @(current ? "" : "secondary")" aria-current="@(current ? "page" : null)"
+               href="@root/submissions?filter=@group.Key">@T[group.Label, group.Items.Count]</a>
+        }
+    </nav>
+    @if (published.Count > 0)
+    {
+        <strong>@T["Class.Average", published.Average().ToString("0.##"), assignment.MaximumScore.ToString("0.##"), published.Count]</strong>
+    }
+    <p class="o-muted o-small">@T["Class.Scope"]</p>
+</section>
 @if (Model.Items.Count == 0)
 {
     <p>@T["Review.None"]</p>
 }
-<ul class="grid">
-    @foreach (var item in Model.Items)
+else if (selected.Items.Count == 0)
+{
+    <p class="o-card o-state">@T["Class.NoMatch"]</p>
+}
+<ul class="o-list">
+    @foreach (var item in selected.Items)
     {
-        <li class="card" style="overflow-wrap:anywhere">
-            <h3><a href="@root/submissions/@item.Id">@item.Name</a></h3>
+        <li class="o-row wrap" style="overflow-wrap:anywhere">
+            <div class="o-card o-row wrap o-grow">
+            <h2><a class="o-link" href="@root/submissions/@item.Id?filter=@selected.Key">@item.Name</a></h2>
             <p>@T[item.Late ? "Review.Late" : "Review.OnTime"] · <time datetime="@item.SubmittedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.SubmittedAt).Replace('T', ' ')</time> · @T["Review.Amman"]</p>
             <p>@(item.AttachmentCount == 1 ? T["Review.OneFile"] : T["Review.Attachments", item.AttachmentCount])</p>
             @{
@@ -33,12 +75,13 @@
                     _ => "Review.NotEvaluated"
                 };
             }
-            <p>@T[status]
+            <p class="o-row wrap"><span class="o-badge @(status is "Review.Published" or "Review.Corrected" ? "success" : "brand")">@T[status]</span>
                 @if (item.Score.HasValue)
                 {
                     <bdi>@item.Score.Value.ToString("0.##") / @assignment.MaximumScore.ToString("0.##")</bdi>
                 }
             </p>
+            </div>
         </li>
     }
 </ul>

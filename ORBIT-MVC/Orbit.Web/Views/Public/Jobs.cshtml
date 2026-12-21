@@ -29,7 +29,10 @@
     </div>
     @if (User.IsInRole("Teacher"))
     {
-        <a class="o-btn secondary" href="/applications/applications.html">@OrbitIcons.Svg("file","sm")@L["Jobs.MyApplications"]</a>
+        <div class="o-row wrap">
+            <a class="o-btn secondary" href="/teacher-profile/teacher-profile.html">@OrbitIcons.Svg("user","sm")@S["Nav.Portfolio"]</a>
+            <a class="o-btn secondary" href="/applications/applications.html">@OrbitIcons.Svg("file","sm")@L["Jobs.MyApplications"]</a>
+        </div>
     }
 </header>
 @if (Model.SchoolId is Guid schoolId)

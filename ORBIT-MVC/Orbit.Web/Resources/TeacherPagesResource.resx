@@ -1061,4 +1061,24 @@
   <data name="Flow.Copies" xml:space="preserve"><value>افتح قناة مدرسية للعثور على نسخ الدروس المشتركة.</value></data>
   <data name="Flow.ChannelStudio" xml:space="preserve"><value>قنوات التدريس المستقلة</value></data>
   <data name="Flow.Teach" xml:space="preserve"><value>أدِر المنشورات من قنواتك وافتح الدروس للتخطيط وإعداد مواد التدريس.</value></data>
+  <data name="Class.Submitted" xml:space="preserve"><value>التسليمات · {0}</value></data>
+  <data name="Class.Unreviewed" xml:space="preserve"><value>لم تُقيّم · {0}</value></data>
+  <data name="Class.Drafts" xml:space="preserve"><value>تقييمات مسودة · {0}</value></data>
+  <data name="Class.Late" xml:space="preserve"><value>متأخرة · {0}</value></data>
+  <data name="Class.Published" xml:space="preserve"><value>منشورة · {0}</value></data>
+  <data name="Class.Average" xml:space="preserve"><value>متوسط العلامات المنشورة · {0} من {1} · العدد {2}</value></data>
+  <data name="Class.Scope" xml:space="preserve"><value>تظهر هنا الأعمال المُسلّمة فقط. قائمة الصف الكاملة غير متاحة، لذلك لا يمكن تحديد الطلاب الذين لم يسلّموا.</value></data>
+  <data name="Class.NoMatch" xml:space="preserve"><value>لا توجد تسليمات تطابق هذه التصفية.</value></data>
+  <data name="Class.Review" xml:space="preserve"><value>تصفية التسليمات</value></data>
+  <data name="Class.Correction" xml:space="preserve"><value>هذا التصحيح مسودة. انشره بعد المراجعة.</value></data>
+  <data name="Profile.Audience" xml:space="preserve"><value>ظهور الملف للمدارس</value></data>
+  <data name="Profile.AudienceHelp" xml:space="preserve"><value>يمكن للمدارس العثور على ملفك عند تفعيل التفرغ للفرص وإظهار الملف للمدارس. مشاركة السيرة الذاتية خيار مستقل.</value></data>
+  <data name="Profile.PrivateCv" xml:space="preserve"><value>يمكنك تنزيل سيرتك الذاتية هنا. راجع إعدادات ملفك لمعرفة خيارات ظهورها للمدارس.</value></data>
+  <data name="Profile.VisibilityLink" xml:space="preserve"><value>مراجعة إعدادات المشاركة</value></data>
+  <data name="Career.ConsentNote" xml:space="preserve"><value>تتطلب كل عملية تقديم موافقة مستقلة ولا تغيّر إعدادات ظهور ملفك.</value></data>
+  <data name="Career.FromSchool" xml:space="preserve"><value>ربط الحساب بالمدرسة مستقل عن طلبات التوظيف.</value></data>
+  <data name="Career.PendingLinks" xml:space="preserve"><value>دعوات بانتظار القرار · {0}</value></data>
+  <data name="Career.AppliedAt" xml:space="preserve"><value>تاريخ التقديم</value></data>
+  <data name="Career.ScheduledOnly" xml:space="preserve"><value>المقابلات المجدولة</value></data>
+  <data name="Career.AppliedDetails" xml:space="preserve"><value>البيانات المُشاركة مع هذا الطلب</value></data>
 </root>

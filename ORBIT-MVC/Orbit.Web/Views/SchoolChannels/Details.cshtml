@@ -8,7 +8,7 @@
     var card = Model.Channel;
     var listing = Model.Manager ? $"/school-channels?schoolId={card.SchoolId}" : "/school-channels";
 }
-<p><a href="@listing">@T["Channel.Title"]</a></p>
+<p><a href="@(User.IsInRole("Teacher") ? "/teacher/channels?tab=school" : listing)">@T["Channel.Title"]</a></p>
 <article class="card">
     <h1>@card.Name</h1>
     <p>@card.School · @card.Year · @card.Subject</p>

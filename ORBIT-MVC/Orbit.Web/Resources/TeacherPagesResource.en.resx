@@ -1061,4 +1061,24 @@
   <data name="Flow.Copies" xml:space="preserve"><value>Open a school channel to find shared copies of lessons.</value></data>
   <data name="Flow.ChannelStudio" xml:space="preserve"><value>Independent teaching channels</value></data>
   <data name="Flow.Teach" xml:space="preserve"><value>Manage posts from your channels. Open Lessons for planning and teaching materials.</value></data>
+  <data name="Class.Submitted" xml:space="preserve"><value>Submitted work · {0}</value></data>
+  <data name="Class.Unreviewed" xml:space="preserve"><value>Not evaluated · {0}</value></data>
+  <data name="Class.Drafts" xml:space="preserve"><value>Draft evaluations · {0}</value></data>
+  <data name="Class.Late" xml:space="preserve"><value>Late · {0}</value></data>
+  <data name="Class.Published" xml:space="preserve"><value>Published · {0}</value></data>
+  <data name="Class.Average" xml:space="preserve"><value>Average of published scores · {0} out of {1} · Count {2}</value></data>
+  <data name="Class.Scope" xml:space="preserve"><value>Only submitted work is listed. The full class roster is unavailable, so missing students cannot be identified here.</value></data>
+  <data name="Class.NoMatch" xml:space="preserve"><value>No submissions match this filter.</value></data>
+  <data name="Class.Review" xml:space="preserve"><value>Filter submissions</value></data>
+  <data name="Class.Correction" xml:space="preserve"><value>This correction is a draft. Release it separately after review.</value></data>
+  <data name="Profile.Audience" xml:space="preserve"><value>School visibility</value></data>
+  <data name="Profile.AudienceHelp" xml:space="preserve"><value>Schools can find your profile when you turn on availability and profile visibility. Sharing your CV is a separate choice.</value></data>
+  <data name="Profile.PrivateCv" xml:space="preserve"><value>Your CV download here is for you. Review school visibility in your profile settings.</value></data>
+  <data name="Profile.VisibilityLink" xml:space="preserve"><value>Review sharing settings</value></data>
+  <data name="Career.ConsentNote" xml:space="preserve"><value>Each application asks for consent separately. Your profile visibility settings stay unchanged.</value></data>
+  <data name="Career.FromSchool" xml:space="preserve"><value>School account links are separate from job applications.</value></data>
+  <data name="Career.PendingLinks" xml:space="preserve"><value>Invitations awaiting a decision · {0}</value></data>
+  <data name="Career.AppliedAt" xml:space="preserve"><value>Applied on</value></data>
+  <data name="Career.ScheduledOnly" xml:space="preserve"><value>Scheduled interviews</value></data>
+  <data name="Career.AppliedDetails" xml:space="preserve"><value>Details shared with this application</value></data>
 </root>
