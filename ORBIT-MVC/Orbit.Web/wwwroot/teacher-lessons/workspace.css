@@ -7,6 +7,18 @@
 .ls-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); margin-block-start: auto; padding-block-start: var(--ds-s-4); }
 .ls-text-link { color: var(--ds-link); text-underline-offset: 3px; }
 .ls-unavailable { max-inline-size: 32ch; }
+.ls-grid .ls-card { min-inline-size: 0; min-block-size: 0; overflow-wrap: anywhere; }
+.ls-actions, .ls-actions .o-btn { max-inline-size: 100%; }
+.ls-actions .o-btn { min-inline-size: 0; white-space: normal; text-align: center; height: auto; }
+.ls-actions[hidden], .ls-actions:not(:has(*)) { display: none; }
+.ls-preparation { border-block-start: 1px solid var(--ds-border); padding-block-start: var(--ds-s-3); }
+.ls-preparation h3 { margin: 0; flex-basis: 100%; font-size: var(--ds-fs-md); }
+.ls-manual .ls-studio { grid-column: 1 / -1; }
+@media (min-width: 761px) { .ls-manual .ls-studio { grid-row: 2; } }
+@media (max-width: 480px) {
+  .ls-actions, .ls-actions .o-btn { inline-size: 100%; }
+  .ls-grid .ls-card { padding: var(--ds-s-4); }
+}
 .ls-saved { display: grid; gap: var(--ds-s-3); max-inline-size: 960px; margin: 0; padding: 0; list-style: none; }
 .ls-saved li { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ds-s-3); }
 .ls-saved a { margin-inline-end: auto; color: var(--ds-link); text-underline-offset: 3px; }

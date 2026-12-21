@@ -9,7 +9,7 @@
     ViewData["Title"] = L["Lessons.Title"].Value;
 }
 @section Head {
-    <link rel="stylesheet" href="/teacher-lessons/workspace.css" />
+    <link rel="stylesheet" href="/teacher-lessons/workspace.css" asp-append-version="true" />
 }
 <div class="o-pagehead o-canvas-text">
     <div>
@@ -17,19 +17,20 @@
         <p class="o-lead">@L["Lessons.Intro"]</p>
     </div>
 </div>
-<div class="ls-grid">
+<div class="ls-grid @(Model ? "" : "ls-manual")">
     <section class="o-card flat ls-card" aria-labelledby="ls-planner-title">
         <span class="ls-icon" aria-hidden="true">@OrbitIcons.Svg("clipboard", "sm")</span>
         <h2 id="ls-planner-title">@L["Lessons.Planner.Title"]</h2>
         <p class="o-muted">@T[Model ? "Plans.Both" : "Plans.ManualOnly"]</p>
         <div class="ls-actions">
             <a class="o-btn @(Model ? "secondary" : "")" href="/lesson-planner/new">@OrbitIcons.Svg("plus", "sm")@T["Plans.Manual"]</a>
-            <a class="ls-text-link" href="/lesson-planner/lesson-planner.html">@T["Planner.MyPlans"]</a>
+            <a class="o-btn secondary" href="/lesson-planner/lesson-planner.html">@T["Planner.MyPlans"]</a>
         </div>
         <span class="o-badge brand">@OrbitIcons.Svg("shield", "sm") @L["Lessons.Private"]</span>
-        <div class="ls-actions">
+        <div class="ls-actions ls-preparation" hidden="@(!Model)">
             @if (Model)
             {
+                <h3>@L["Lessons.Planner.Ai"]</h3>
                 <a class="o-btn" href="/teacher/lessons/prepare">@OrbitIcons.Svg("plus", "sm") @T["Plans.Prepare"]</a>
                 <a class="o-btn secondary" href="/teacher/lesson-workspace/preparations">@L["Lessons.Planner.Saved"]</a>
             }
@@ -39,7 +40,7 @@
             }
         </div>
     </section>
-    <section class="o-card flat ls-card" aria-labelledby="ls-studio-title">
+    <section class="o-card flat ls-card ls-studio" aria-labelledby="ls-studio-title">
         <span class="ls-icon" aria-hidden="true">@OrbitIcons.Svg("presentation", "sm")</span>
         <h2 id="ls-studio-title">@L["Lessons.Studio.Title"]</h2>
         <p class="o-muted">@L["Lessons.Studio.Description"]</p>
