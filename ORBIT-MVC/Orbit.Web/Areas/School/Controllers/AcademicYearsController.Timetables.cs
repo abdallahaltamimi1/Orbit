@@ -123,7 +123,9 @@ public sealed partial class AcademicYearsController
         var busy = otherSlots.Select(x => (x.SchoolTeacherId, x.DayNumber, x.PeriodNumber)).ToHashSet();
         var conflict = cells.FirstOrDefault(x => busy.Contains((x.SchoolTeacherId, x.DayNumber, x.PeriodNumber)));
         if (conflict is not null)
-            return Conflict($"المعلم {conflict.TeacherName} لديه حصة في شعبة أخرى يوم {TimetableDays[conflict.DayNumber]}، الفترة {conflict.PeriodNumber}.");
+            return Conflict(Orbit.Web.ServerText.Say(
+                $"المعلم {conflict.TeacherName} لديه حصة في شعبة أخرى يوم {TimetableDays[conflict.DayNumber]}، الفترة {conflict.PeriodNumber}.",
+                $"{conflict.TeacherName} already teaches another class on {TimetableDaysEnglish[conflict.DayNumber]}, period {conflict.PeriodNumber}."));
 
         var superseded = publishing ? publication : draft;
         if (superseded is not null)
@@ -170,6 +172,7 @@ public sealed partial class AcademicYearsController
             """).ToListAsync(ct);
 
     public static readonly string[] TimetableDays = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس"];
+    public static readonly string[] TimetableDaysEnglish = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"];
 
 
 

@@ -44,9 +44,14 @@ public sealed class TeacherWorkspaceController(OrbitIdentityContext db, SchoolAc
                            select new PublicContribution(channel.Id, post.Id, post.Title, post.Kind, post.CreatedAt))
             .Take(6).ToListAsync(ct);
         var hasCv = await db.Set<TeacherCv>().AnyAsync(item => item.TeacherId == profile.Id, ct);
+        // This page is shown only to the owner or to a school manager for an available teacher who shares with schools: the same
+        // people the photo route (/people/{id}/photo) allows, so the photo and title can be shown here.
+        var title = await db.Set<UserProfile>().AsNoTracking().Where(x => x.UserId == profile.UserId).Select(x => x.ProfessionalTitle).SingleOrDefaultAsync(ct);
+        var photo = await db.Set<UserPhoto>().AsNoTracking().Where(x => x.UserId == profile.UserId).Select(x => (DateTime?)x.UploadedAt).SingleOrDefaultAsync(ct);
         return View(new ProfileModel(profile.Id, schoolId, profile.FullName, profile.SubjectAr, profile.SubjectEn,
             profile.Qualification, profile.ExperienceYears, profile.Bio, profile.Education, profile.Positions,
-            profile.Certifications, profile.Skills, hasCv && (owner || profile.ShareCV), channels, posts));
+            profile.Certifications, profile.Skills, hasCv && (owner || profile.ShareCV), channels, posts,
+            title, photo is DateTime at ? ProfileDetailsController.PhotoUrl(profile.UserId, at) : null));
     }
 
     [Authorize(Roles = "Teacher,School")]
@@ -80,10 +85,13 @@ public sealed class TeacherWorkspaceController(OrbitIdentityContext db, SchoolAc
         if (query?.Length > 160) return BadRequest();
 
         var teachers = await db.Database.SqlQuery<DirectoryEntry>($"""
-            SELECT teacher.Id, teacher.FullName, subject.NameAr AS SubjectAr, subject.NameEn AS SubjectEn, teacher.ExperienceYears
+            SELECT teacher.Id, teacher.FullName, subject.NameAr AS SubjectAr, subject.NameEn AS SubjectEn, teacher.ExperienceYears,
+                account.Id AS UserId, profile.ProfessionalTitle, photo.UploadedAt AS PhotoUploadedAt
             FROM dbo.Teachers teacher
             JOIN dbo.AspNetUsers account ON account.Id = teacher.UserId AND account.AccountStatus = 'Active'
             LEFT JOIN dbo.SubjectCatalog subject ON subject.Id = teacher.PrimarySubjectId
+            LEFT JOIN dbo.UserProfiles profile ON profile.UserId = teacher.UserId
+            LEFT JOIN dbo.UserPhotos photo ON photo.UserId = teacher.UserId
             WHERE teacher.Available = 1 AND teacher.ShareWithSchools = 1
                 AND ({query} IS NULL OR {query} = N'' OR CHARINDEX({query}, teacher.FullName) > 0
                     OR CHARINDEX({query}, subject.NameAr) > 0 OR CHARINDEX({query}, subject.NameEn) > 0)
@@ -100,7 +108,13 @@ public sealed class TeacherWorkspaceController(OrbitIdentityContext db, SchoolAc
     public sealed record ProfileModel(Guid Id, Guid? SchoolId, string FullName, string? SubjectAr, string? SubjectEn,
         string? Qualification, byte? ExperienceYears, string? Bio, string? Education, string? Positions,
         string? Certifications, string? Skills, bool HasCv,
-        IReadOnlyList<PublicChannel> PublicChannels, IReadOnlyList<PublicContribution> Contributions);
-    public sealed record DirectoryEntry(Guid Id, string FullName, string? SubjectAr, string? SubjectEn, byte? ExperienceYears);
+        IReadOnlyList<PublicChannel> PublicChannels, IReadOnlyList<PublicContribution> Contributions,
+        string? ProfessionalTitle = null, string? PhotoUrl = null);
+    /// <summary>A directory row lists only available teachers who share with schools, whom the manager may also see in photo.</summary>
+    public sealed record DirectoryEntry(Guid Id, string FullName, string? SubjectAr, string? SubjectEn, byte? ExperienceYears,
+        Guid UserId, string? ProfessionalTitle, DateTime? PhotoUploadedAt)
+    {
+        public string? PhotoUrl => PhotoUploadedAt is DateTime at ? ProfileDetailsController.PhotoUrl(UserId, at) : null;
+    }
     public sealed record DirectoryModel(Guid SchoolId, string? Query, IReadOnlyList<DirectoryEntry> Teachers);
 }

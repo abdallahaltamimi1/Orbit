@@ -132,7 +132,7 @@ public sealed class ProfileDetailsController(OrbitIdentityContext db, UserManage
         : bytes.Length >= 12 && bytes[..4].SequenceEqual("RIFF"u8) && bytes[8..12].SequenceEqual("WEBP"u8) ? "image/webp"
         : null;
 
-    private static string PhotoUrl(Guid userId, DateTime uploadedAt) => $"/people/{userId}/photo?v={uploadedAt.Ticks}";
+    internal static string PhotoUrl(Guid userId, DateTime uploadedAt) => $"/people/{userId}/photo?v={uploadedAt.Ticks}";
 
     private async Task<OrbitUser?> ActiveUserAsync()
     {
