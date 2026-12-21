@@ -24,6 +24,15 @@
   const sendButton = root.querySelector("#oc-send");
   const stopButton = root.querySelector("#oc-stop");
   const minimizeButton = root.querySelector('[data-oc="minimize"]');
+  const newButton = root.querySelector('[data-oc="new"]');
+  const historyButton = root.querySelector('[data-oc="history"]');
+  const historyView = root.querySelector("#oc-history");
+  const historyRows = historyView.querySelector("ul");
+  const historyStatus = historyView.querySelector('[role="status"]');
+  const backButton = historyView.querySelector("button");
+  const body = root.querySelector(".oc-body");
+  let loading = false;
+  let initialized = false;
   const token = root.querySelector('input[name="__RequestVerificationToken"]')?.value ?? "";
 
   const KEY_STATE = "orbit.chat.state";
@@ -50,6 +59,10 @@
 
   /* ---------- panel state: closed, open, minimized ---------- */
   function setState(state, { focus = true } = {}) {
+    if (state !== "closed" && !initialized) {
+      initialized = true;
+      restoreConversation();
+    }
     root.dataset.state = state;
     panel.hidden = state === "closed";
     launcher.setAttribute("aria-expanded", String(state !== "closed"));
@@ -59,7 +72,7 @@
     minimizeButton.title = label;
     store.set(KEY_STATE, state);
     if (!focus) return;
-    if (state === "open") { input.focus(); scrollToEnd(); }
+    if (state === "open") { (historyView.hidden ? input : backButton).focus(); scrollToEnd(); }
     else if (state === "closed") launcher.focus();
     else minimizeButton.focus();
   }
@@ -247,7 +260,12 @@
     root.setAttribute("aria-busy", String(controller !== null));
     refreshSendButton();
   }
-  function refreshSendButton() { sendButton.disabled = pending !== null || input.value.trim().length === 0; }
+  function refreshSendButton() {
+    newButton.disabled = historyButton.disabled = pending !== null || loading;
+    backButton.disabled = loading;
+    input.readOnly = loading;
+    sendButton.disabled = pending !== null || loading || input.value.trim().length === 0;
+  }
   function autosize() { input.style.blockSize = "auto"; input.style.blockSize = Math.min(input.scrollHeight, 120) + "px"; }
 
   input.addEventListener("input", () => { autosize(); refreshSendButton(); });
@@ -261,7 +279,7 @@
   /* ---------- talking to the server ---------- */
   async function send(rawText, { repeat = false } = {}) {
     const text = String(rawText).trim();
-    if (pending || !text || text.length > config.maxChars) return;   // duplicate submissions and empty messages stop here
+    if (pending || loading || !text || text.length > config.maxChars) return;   // duplicate submissions and empty messages stop here
     lastQuestion = text;
     if (!repeat) {
       addUser(text);
@@ -310,7 +328,7 @@
 
   /** The next page of the last records answer (the server re-checks the person's permissions for every page). */
   async function showMore() {
-    if (pending || !conversationId) return;
+    if (pending || loading || !conversationId) return;
     addUser(ui.ShowMore);
     const typing = showTyping();
     const controller = new AbortController();
@@ -331,40 +349,134 @@
     }
   }
 
-  /** "New conversation": forget the server copy, clear the screen, start again from the greeting. */
-  function newConversation() {
-    pending?.abort();
-    // A new conversation keeps the previous one saved (conversation history); deleting is a separate, explicit action.
-    conversationId = null;
-    store.set(KEY_CONVERSATION, null);
+  // Serialize list, transcript and delete requests with the existing composer.
+  // The server checks ownership and source access again when a thread opens.
+  async function historyRequest(path = "", deleting = false) {
+    const response = await fetch("/ai/chat/conversations" + path, {
+      method: deleting ? "POST" : "GET", cache: "no-store", redirect: "error",
+      headers: { "X-Requested-With": "XMLHttpRequest", ...(deleting ? { RequestVerificationToken: token } : {}) },
+      signal: AbortSignal.timeout(15000)
+    });
+    if (response.status === 429) throw new Error(ui.TooMany);
+    if (response.status === 404 && !deleting) return null;
+    if (!response.ok) throw new Error();
+    return deleting ? null : response.json();
+  }
+
+  async function withHistory(action) {
+    if (pending || loading) return;
+    loading = true;
+    refreshSendButton();
+    historyStatus.textContent = ui.HistoryLoading;
+    historyRows.inert = true;
+    try {
+      await action();
+    } catch (error) {
+      const message = error.message === ui.TooMany ? ui.TooMany : ui.HistoryFailed;
+      if (historyView.hidden) {
+        conversationId = null;
+        addNote(message);
+      } else historyStatus.textContent = message;
+    } finally {
+      historyRows.inert = false;
+      loading = false;
+      refreshSendButton();
+      if (!historyView.hidden && root.dataset.state === "open") backButton.focus();
+    }
+  }
+
+  function selectConversation(id) {
+    conversationId = id;
+    // An explicit new chat stays blank across navigation. A fresh tab resumes latest.
+    store.set(KEY_CONVERSATION, id ?? "");
     showGreeting();
+    lastQuestion = "";
     input.value = "";
     autosize();
-    refreshSendButton();
-    input.focus();
   }
-  root.querySelector('[data-oc="new"]').addEventListener("click", newConversation);
 
-  /** After a page change: ask the server for the person's own conversation. If it is gone or not theirs, start fresh.
-   *  A new tab (no id yet) asks for the person's latest stored conversation instead. */
-  async function restoreConversation() {
-    showGreeting();
-    const path = conversationId ? encodeURIComponent(conversationId) : "latest";
-    try {
-      const response = await fetch(`/ai/chat/conversations/${path}`, {
-        credentials: "same-origin", headers: { "X-Requested-With": "XMLHttpRequest" }
-      });
-      if (!response.ok) { conversationId = null; store.set(KEY_CONVERSATION, null); return; }
-      const data = await response.json();
-      conversationId = data.conversationId;
-      store.set(KEY_CONVERSATION, conversationId);
-      for (const turn of data.turns) {
-        if (turn.fromUser) { addUser(turn.text); userMessages += 1; }
-        else addAssistant({ text: turn.text, citations: turn.citations, links: turn.links, kind: ["Answered", "NoSources"].includes(turn.status) ? "ok" : "error",
-          answerKind: turn.kind, records: turn.records ? { ...turn.records, hasMore: false } : null });
+  function showChat() {
+    historyView.hidden = true;
+    body.hidden = form.hidden = false;
+    historyButton.setAttribute("aria-expanded", "false");
+    if (root.dataset.state === "open") {
+      input.focus();
+      scrollToEnd();
+    }
+  }
+
+  async function transcript(id, initial = false) {
+    const data = await historyRequest("/" + encodeURIComponent(id));
+    if (!data) {
+      if (id === conversationId) selectConversation(null);
+      if (!initial) {
+        await listHistory();
+        historyStatus.textContent = ui.HistoryMissing;
       }
-      if (userMessages > 0) suggestions.hidden = true;
-    } catch { /* offline: the greeting is enough */ }
+      return;
+    }
+    selectConversation(data.conversationId);
+    for (const turn of data.turns) {
+      if (turn.fromUser) { addUser(turn.text); userMessages += 1; }
+      else addAssistant({ text: turn.text, citations: turn.citations, links: turn.links, kind: ["Answered", "NoSources"].includes(turn.status) ? "ok" : "error",
+        answerKind: turn.kind, records: turn.records ? { ...turn.records, hasMore: false } : null });
+    }
+    suggestions.hidden = userMessages > 0;
+    if (!initial) showChat();
+    else scrollToEnd();
+  }
+
+  async function listHistory() {
+    const { conversations } = await historyRequest();
+    historyRows.replaceChildren();
+    historyStatus.textContent = conversations.length ? "" : ui.HistoryEmpty;
+    const dates = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { dateStyle: "medium", timeStyle: "short" });
+    for (const item of conversations) {
+      const row = make("li", "oc-thread");
+      const open = make("button", "oc-thread-open");
+      const date = make("time", "", dates.format(new Date(item.lastUsedAt)));
+      date.dateTime = item.lastUsedAt;
+      open.append(make("bdi", "", item.title), date);
+      if (item.id === conversationId) open.setAttribute("aria-current", "true");
+      open.addEventListener("click", () => withHistory(() => transcript(item.id)));
+      const remove = make("button", "oc-thread-delete", ui.HistoryDelete);
+      remove.setAttribute("aria-label", ui.HistoryDelete + " — " + item.title);
+      remove.addEventListener("click", () => {
+        if (!window.confirm(ui.HistoryConfirm + "\n" + item.title)) return;
+        withHistory(async () => {
+          await historyRequest("/" + encodeURIComponent(item.id) + "/delete", true);
+          if (item.id === conversationId) selectConversation(null);
+          row.remove();
+          historyStatus.textContent = historyRows.childElementCount ? ui.HistoryDeleted : ui.HistoryEmpty;
+        });
+      });
+      row.append(open, remove);
+      historyRows.append(row);
+    }
+  }
+
+  historyButton.addEventListener("click", () => {
+    if (root.dataset.state === "minimized") setState("open", { focus: false });
+    if (!historyView.hidden) return showChat();
+    historyButton.setAttribute("aria-expanded", "true");
+    historyRows.replaceChildren();
+    historyView.hidden = false;
+    body.hidden = form.hidden = true;
+    backButton.focus();
+    withHistory(listHistory);
+  });
+  backButton.addEventListener("click", showChat);
+  newButton.addEventListener("click", () => {
+    selectConversation(null);
+    if (root.dataset.state === "minimized") setState("open", { focus: false });
+    showChat();
+    refreshSendButton();
+  });
+
+  function restoreConversation() {
+    showGreeting();
+    if (conversationId !== "") withHistory(() => transcript(conversationId || "latest", true));
+    else conversationId = null;
   }
 
   // Citation markers in an answer jump to the matching source entry.
@@ -382,7 +494,6 @@
   });
 
   /* ---------- start ---------- */
-  restoreConversation();
   const saved = store.get(KEY_STATE);
   setState(saved === "open" || saved === "minimized" ? saved : "closed", { focus: false });
   refreshSendButton();

@@ -8,7 +8,7 @@
     var config = System.Text.Json.JsonSerializer.Serialize(new { greeting = Model.Greeting, suggestions = Model.Suggestions, ui = Model.Ui, maxChars = Model.MaxMessageChars },
         new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace("<", "\\u003c");
 }
-<link rel="stylesheet" href="/shared/ai-chatbot.css" />
+<link rel="stylesheet" href="/shared/ai-chatbot.css" asp-append-version="true" />
 <div id="orbit-chat" class="oc" data-state="closed" data-role="@Model.Role">
     @Html.AntiForgeryToken()
     <button type="button" id="oc-launcher" class="oc-launcher" aria-expanded="false" aria-controls="oc-panel" aria-label="@Ui("Open")" title="@Ui("Open")">
@@ -20,11 +20,22 @@
             <span class="oc-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-35 12 12)" /><circle cx="12" cy="12" r="3" /></svg></span>
             <div class="oc-headtext"><h2 id="oc-title">@Ui("Title")</h2><p>@Ui("Subtitle")</p></div>
             <div class="oc-actions">
+                <button type="button" class="oc-iconbtn" data-oc="history" title="@Ui("History")" aria-label="@Ui("History")" aria-expanded="false" aria-controls="oc-history">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v5h5M3.5 9a9 9 0 1 1 .5 7M12 7v5l3 2"/></svg>
+                </button>
                 <button type="button" class="oc-iconbtn" data-oc="new" title="@Ui("NewConversation")" aria-label="@Ui("NewConversation")"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button>
                 <button type="button" class="oc-iconbtn" data-oc="minimize" title="@Ui("Minimize")" aria-label="@Ui("Minimize")"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14" /></svg></button>
                 <button type="button" class="oc-iconbtn" data-oc="close" title="@Ui("Close")" aria-label="@Ui("Close")"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
             </div>
         </header>
+        <section class="oc-history" id="oc-history" aria-labelledby="oc-history-title" hidden>
+            <header>
+                <h3 id="oc-history-title">@Ui("History")</h3>
+                <button type="button" data-oc="back">@Ui("HistoryBack")</button>
+            </header>
+            <p role="status"></p>
+            <ul></ul>
+        </section>
         <div class="oc-body">
             <div class="oc-messages" id="oc-messages" role="log" aria-live="polite" aria-label="@Ui("Messages")" tabindex="0"></div>
             <div class="oc-suggestions" id="oc-suggestions"></div>
@@ -40,4 +51,4 @@
     </section>
     <script id="oc-config" type="application/json">@Html.Raw(config)</script>
 </div>
-<script src="/shared/ai-chatbot.js" defer></script>
+<script src="/shared/ai-chatbot.js" asp-append-version="true" defer></script>

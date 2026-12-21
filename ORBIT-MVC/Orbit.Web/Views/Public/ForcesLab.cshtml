@@ -4,7 +4,7 @@
     Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
     ViewData["BodyAttributes"] = "";
-    ViewData["AssetBase"] = "/quiz/quiz.html";
+    ViewData["AssetBase"] = "/lab/forces.html";
 }
 @section Head {
     <meta name="orbit-learning-token" content="@LearningAntiforgery.GetAndStoreTokens(Context).RequestToken" />
@@ -17,8 +17,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>ORBIT | مختبر القوى</title>
-    <link rel="stylesheet" href="./quiz.css" />
-    <script src="./quiz.js" defer></script>
+    <link rel="stylesheet" href="/quiz/quiz.css" asp-append-version="true" />
+    <script src="/quiz/quiz.js" asp-append-version="true" defer></script>
     <script src="../shared/config.js"></script>
     <script src="../shared/recruitment-service.js"></script>
     <script src="../shared/profiles.js"></script>

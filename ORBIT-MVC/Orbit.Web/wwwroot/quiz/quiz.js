@@ -9,9 +9,7 @@ const ORBIT_ROUTES = {
   "lessons.html": "../lessons/lessons.html",
   "lesson.html": "../lesson/lesson.html",
   "practice.html": "../practice/practice.html",
-  "lab.html": "../lab/lab.html",
-  "quiz.html": "../quiz/quiz.html",
-  "result.html": "../result/result.html",
+  "lab.html": "../lab/forces.html",
   "achievements.html": "../achievements/achievements.html",
   "exchange.html": "../exchange/exchange.html",
   "login.html": "../login/login.html",
@@ -46,7 +44,7 @@ function parsed(k) {
   }
 }
 const progressKey = "orbit.mvc.quiz." + document.getElementById("orbit-page").dataset.progressOwner;
-// Practice, quiz, result and achievements are Student-only, so the server always supplies the owner there. The public forces
+// Practice and achievements are Student-only, so the server always supplies the owner there. The public forces
 // lab (/lab/forces.html) shares this script: without an owner it only runs the simulation, with no XP, saving or sample data.
 const signedInStudent = Boolean(document.getElementById("orbit-page").dataset.progressOwner);
 const prefs = parsed("orbit.student.v1") || {};
@@ -58,13 +56,16 @@ let state = Object.assign(
     name: "",
     xp: 0,
     done: [],
-    quiz: null,
   },
   { lang: prefs.lang || "ar", theme: document.documentElement.dataset.theme || "light" },
 );
 state.lang = ["ar", "en"].includes(state.lang) ? state.lang : "en";
 state.done = Array.isArray(state.done) ? state.done : [];
 const page = document.getElementById("orbit-page").dataset.orbitPage;
+function earnedBadgeCount() {
+  const count = ["lesson", "practice", "lab"].filter(id => state.done.includes(id)).length;
+  return count + Number(count === 3);
+}
 const t = (en, ar) => (state.lang === "ar" ? ar : en);
 const esc = (s) =>
   String(s).replace(
@@ -119,7 +120,7 @@ function dashboard() {
       "",
       t("2 new", "2 جديدة"),
       "violet",
-      9 + Number(state.done.includes("quiz")),
+      earnedBadgeCount(),
       t("badges unlocked", "شارات مكتسبة"),
     ],
   ]
@@ -131,7 +132,6 @@ function dashboard() {
 <div class="columns"><div class="stack"><section class="card"><div class="card-title"><h2>${t("What to do next", "ماذا تفعل الآن؟")}</h2><span class="pill gold">ϟ 80 XP ${t("available", "متاحة")}</span></div><div class="muted">${t("Sorted by what matters today.", "مرتبة حسب الأولوية اليوم.")}</div>
 <div class="task ${state.done.includes("homework") ? "" : "late"}">${icon("◴", "rose")}<div class="task-text"><h3>${t("Maths worksheet 5", "ورقة الرياضيات 5")}</h3><p>${state.done.includes("homework") ? t("Submitted — well done!", "تم التسليم — أحسنت!") : t("Was due yesterday, you can still submit", "كان موعدها أمس، ما زال بإمكانك التسليم")}</p></div><span class="pill gold">ϟ 30 XP</span>${btn(t("Finish now", "أكمل الآن"), "../practice/practice.html?task=homework")}</div>
 <div class="task">${icon("▤", "orange")}<div class="task-text"><h3>${t("Homework 3: Newton’s second law", "الواجب 3: قانون نيوتن الثاني")}</h3><p>${t("Physics, Grade 9A, due tomorrow", "الفيزياء، الصف 9A، موعده غدًا")}</p></div><span class="pill gold">ϟ 50 XP</span>${btn(t("Start", "ابدأ"), "../practice/practice.html")}</div>
-<div class="task">${icon("♜", "blue")}<div class="task-text"><h3>${t("Quiz: forces", "اختبار: القوى")}</h3><p>${state.quiz ? t("Your result is ready", "نتيجتك جاهزة") : t("Test what you have learned", "اختبر ما تعلمته")}</p></div>${btn(t("Open", "افتح"), state.quiz ? "../result/result.html" : "../quiz/quiz.html", "outline")}</div>
 <div class="task">${icon("♙", "mint")}<div class="task-text"><h3>${t("Homework 2 was graded: 82%", "تم تقييم الواجب 2: ‏82%")}</h3><p>${t("Mr. Khaled left you a note", "ترك لك الأستاذ خالد ملاحظة")}</p></div><button class="btn outline" data-action="feedback">${t("See result", "عرض النتيجة")}</button></div></section>
 <section class="card"><div class="card-title"><h2>${t("Pick up where you left off", "تابع من حيث توقفت")}</h2><a class="link" href="../lessons/lessons.html">${t("All lessons", "جميع الدروس")}</a></div><div class="lesson-grid">${lessonTile(t("Newton’s laws", "قوانين نيوتن"), t("Intermediate level", "المستوى المتوسط"), "⚛", 60, "../lesson/lesson.html", t("3 of 5 parts", "3 من 5 أجزاء"), 20)}${lessonTile(t("Reading force graphs", "قراءة منحنيات القوى"), t("Beginner level", "المستوى المبتدئ"), "⌁", 25, "../lesson/lesson.html?topic=graphs", t("1 of 4 parts", "1 من 4 أجزاء"), 35)}</div><div class="lab-banner">${icon("♧")}<div class="task-text"><h3>${t("Try the lab: force and acceleration", "جرّب المختبر: القوة والتسارع")}</h3><p>${t("Change the mass and watch what happens. 5 minutes", "غيّر الكتلة وراقب ما يحدث. 5 دقائق")}</p></div><span class="pill green">ϟ 15 XP</span>${btn(t("Try the lab", "جرّب المختبر"), "../lab/lab.html")}</div></section></div>
 <div class="stack right-stack"><section class="card"><div class="card-title"><h2>${t("Class leaderboard", "متصدرو الصف")}</h2><small class="muted">${t("This week", "هذا الأسبوع")}</small></div>${[
@@ -167,9 +167,9 @@ function initials() {
       .toUpperCase(),
   );
 }
-const stages = ["class-details", "lesson", "practice", "lab", "quiz", "result"];
+const stages = ["class-details", "lesson", "practice", "lab"];
 function cycleNav() {
-  return `<nav class="cycle-nav">${stages.map((s, i) => `<a href="${orbitRoute(s + ".html")}" class="${page === s ? "active" : ""}">${i + 1}. ${[t("Class", "الصف"), t("Lesson", "الدرس"), t("Practice", "التدريب"), t("Lab", "المختبر"), t("Quiz", "الاختبار"), t("Result", "النتيجة")][i]}</a>`).join("")}</nav>`;
+  return `<nav class="cycle-nav">${stages.map((s, i) => `<a href="${orbitRoute(s + ".html")}" class="${page === s ? "active" : ""}">${i + 1}. ${[t("Class", "الصف"), t("Lesson", "الدرس"), t("Practice", "التدريب"), t("Lab", "المختبر")][i]}</a>`).join("")}</nav>`;
 }
 function contentPage() {
   let body = "",
@@ -194,34 +194,7 @@ function contentPage() {
   }
   if (page === "lab") {
     title = t("Interactive lab: force & acceleration", "مختبر تفاعلي: القوة والتسارع");
-    body = `<section class="card reading"><p>${t("Keep force constant and increase mass. Observe how acceleration changes.", "ثبّت القوة وزد الكتلة. راقب تغير التسارع.")}</p><label for="mass">${t("Mass", "الكتلة")} <output id="mass-value">2 kg</output></label><input class="form-field" id="mass" type="range" min="1" max="10" value="2"><label for="force">${t("Net force", "القوة المحصلة")} <output id="force-value">10 N</output></label><input class="form-field" id="force" type="range" min="0" max="50" value="10"><p dir="ltr" id="accel">a = 10 ÷ 2 = 5.00 m/s²</p><div class="sim"><div class="sim-block" id="sim-block">2 kg</div></div><p><button class="btn" data-action="simulate">${t("Run experiment", "شغّل التجربة")}</button> ${btn(t("Take the quiz", "ابدأ الاختبار"), "../quiz/quiz.html", "outline")}</p></section>`;
-  }
-  if (page === "quiz") {
-    title = t("Quiz: forces", "اختبار: القوى");
-    const qs = [
-      [
-        t("What is the SI unit of force?", "ما وحدة القوة في النظام الدولي؟"),
-        [t("Newton", "نيوتن"), t("Kilogram", "كيلوغرام"), t("Metre", "متر")],
-      ],
-      [
-        t(
-          "10 N acting on 2 kg produces acceleration of…",
-          "قوة 10 نيوتن على كتلة 2 كغ تنتج تسارعًا قدره…",
-        ),
-        ["20 m/s²", "5 m/s²", "2 m/s²"],
-      ],
-      [
-        t("If net force is zero, acceleration is…", "إذا كانت القوة المحصلة صفرًا، فإن التسارع…"),
-        [t("Zero", "صفر"), t("Increasing", "متزايد"), t("Always 10", "دائمًا 10")],
-      ],
-    ];
-    body = `<form id="quiz-form" class="card reading">${qs.map((q, i) => `<fieldset class="question"><legend>${i + 1}. ${q[0]}</legend>${q[1].map((a, j) => `<label><input type="radio" name="q${i}" value="${j}" required> ${a}</label>`).join("")}</fieldset>`).join("")}<button class="btn" type="submit">${t("Submit quiz", "سلّم الاختبار")}</button></form>`;
-  }
-  if (page === "result") {
-    title = t("Your result", "نتيجتك");
-    body = state.quiz
-      ? `<section class="card reading"><span class="pill green">${t("Quiz completed", "اكتمل الاختبار")}</span><h1>${state.quiz.score}%</h1><p>${t(`You answered ${state.quiz.correct} of 3 questions correctly.`, `أجبت بشكل صحيح عن ${state.quiz.correct} من 3 أسئلة.`)}</p><p>${t("Answers: Newton · 5 m/s² · Zero acceleration. Review the lesson and try again whenever you want.", "الإجابات: نيوتن · 5 م/ث² · تسارع صفر. راجع الدرس وأعد المحاولة متى أردت.")}</p>${btn(t("Back to Physics class", "العودة لصف الفيزياء"), "../class-details/class-details.html")} ${btn(t("Try again", "حاول مجددًا"), "../quiz/quiz.html", "outline")}</section>`
-      : `<div class="card empty">${t("Complete the quiz to see your result.", "أكمل الاختبار لعرض نتيجتك.")} ${btn(t("Start quiz", "ابدأ الاختبار"), "../quiz/quiz.html")}</div>`;
+    body = `<section class="card reading"><p>${t("Keep force constant and increase mass. Observe how acceleration changes.", "ثبّت القوة وزد الكتلة. راقب تغير التسارع.")}</p><label for="mass">${t("Mass", "الكتلة")} <output id="mass-value">2 kg</output></label><input class="form-field" id="mass" type="range" min="1" max="10" value="2"><label for="force">${t("Net force", "القوة المحصلة")} <output id="force-value">10 N</output></label><input class="form-field" id="force" type="range" min="0" max="50" value="10"><p dir="ltr" id="accel">a = 10 ÷ 2 = 5.00 m/s²</p><div class="sim"><div class="sim-block" id="sim-block">2 kg</div></div><p><button class="btn" data-action="simulate">${t("Run experiment", "شغّل التجربة")}</button></p></section>`;
   }
   if (page === "achievements") {
     title = t("Your achievements", "إنجازاتك");
@@ -252,24 +225,16 @@ function contentPage() {
           "../lab/forces.html",
         ],
         [
-          "quiz",
-          "Check your understanding",
-          "اختبر فهمك",
-          "Complete the forces quiz.",
-          "أكمل اختبار القوى.",
-          "../quiz/quiz.html",
-        ],
-        [
           "all",
           "Learning journey",
           "رحلة التعلّم",
-          "Complete all four learning activities.",
-          "أكمل الأنشطة التعليمية الأربعة.",
+          "Complete all three learning activities.",
+          "أكمل الأنشطة التعليمية الثلاثة.",
           "../student-dashboard/student-dashboard.html#learning-details",
         ],
       ].map((x) => ({
         x,
-        done: x[0] === "all" ? ["lesson", "practice", "lab", "quiz"].every(earned) : earned(x[0]),
+        done: x[0] === "all" ? ["lesson", "practice", "lab"].every(earned) : earned(x[0]),
       }));
     body = `<section class="card student-earned-achievements"><p>${items.filter((i) => i.done).length} / ${items.length} ${t("achievements earned from your saved learning", "إنجازات مكتسبة من تعلّمك المحفوظ")}</p><div class="student-achievement-list">${items.map(({ x, done }) => `<article class="student-achievement-row ${done ? "is-earned" : "is-pending"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><div><h2>${t(x[1], x[2])}</h2><p>${t(x[3], x[4])}</p><span>${done ? t("Earned", "مكتسب") : t("Not earned yet", "لسّه ما اكتسبته")}</span></div><a class="btn outline" href="${x[5]}">${done ? t("Review activity", "راجع النشاط") : t("Start activity", "ابدأ النشاط")}</a></article>`).join("")}</div></section>`;
   }
@@ -440,7 +405,7 @@ function bindForms() {
     try {
       ({ correct: ok } = await OrbitLearningApi.request("practice", { kind: homework ? "homework" : "practice", answer: Number(document.getElementById("answer").value) }));
       const summary = await OrbitLearningApi.request("summary");
-      state.xp = summary.xp; state.done = summary.done; state.quiz = summary.quiz;
+      state.xp = summary.xp; state.done = summary.done;
     } catch {
       feedback.textContent = t("Could not save your answer. Try again.", "تعذّر حفظ إجابتك. جرّب مرة ثانية.");
       return;
@@ -451,16 +416,6 @@ function bindForms() {
           "Try again. Divide both sides by 3, or use a = F / m.",
           "حاول مجددًا. اقسم الطرفين على 3، أو استخدم a = F / m.",
         );
-  });
-  document.getElementById("quiz-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const data = new FormData(e.target);
-    try {
-      await OrbitLearningApi.request("quiz", { answers: [0, 1, 2].map(i => Number(data.get("q" + i))) });
-      location.href = "../result/result.html";
-    } catch {
-      toast(t("Could not submit the quiz. Try again.", "تعذّر تسليم الاختبار. جرّب مرة ثانية."));
-    }
   });
 }
 
@@ -646,7 +601,7 @@ dashboard = () =>
     ["♨", "amber", "5", t("day streak", "أيام متتالية")],
     ["ϟ", "violet", state.xp.toLocaleString(), "XP"],
     ["◎", "mint", db.joined.length, t("channels joined", "قنواتك")],
-    ["♙", "pink", 9 + Number(state.done.includes("quiz")), t("badges earned", "شارات مكتسبة")],
+    ["♙", "pink", earnedBadgeCount(), t("badges earned", "شارات مكتسبة")],
   ]
     .map(
       (x) =>
@@ -1086,11 +1041,11 @@ render = () => {
     }
   }
 };
-if (!signedInStudent) render();
+if (page === "quiz" || page === "result") location.replace("/lab/forces.html");
+else if (!signedInStudent) render();
 else OrbitLearningApi.request("summary").then(summary => {
   state.xp = summary.xp;
   state.done = summary.done;
-  state.quiz = summary.quiz;
   render();
 }).catch(() => {
   document.getElementById("app").textContent = t("Could not load learning progress. Try again.", "تعذّر تحميل التقدم. جرّب مرة ثانية.");

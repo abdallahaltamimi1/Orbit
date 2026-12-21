@@ -67,4 +67,13 @@
   <data name="Suggest.Records.Teacher.2" xml:space="preserve"><value>Which assignments still need grading?</value></data>
   <data name="Suggest.Records.Student.1" xml:space="preserve"><value>What assignments do I still have to submit?</value></data>
   <data name="Suggest.Records.Student.2" xml:space="preserve"><value>How am I doing in my exams?</value></data>
+  <data name="Ui.History" xml:space="preserve"><value>Conversation history</value></data>
+  <data name="Ui.HistoryBack" xml:space="preserve"><value>Back to chat</value></data>
+  <data name="Ui.HistoryEmpty" xml:space="preserve"><value>No saved conversations yet.</value></data>
+  <data name="Ui.HistoryLoading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Ui.HistoryDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Ui.HistoryDeleted" xml:space="preserve"><value>Conversation deleted.</value></data>
+  <data name="Ui.HistoryConfirm" xml:space="preserve"><value>Permanently delete this conversation?</value></data>
+  <data name="Ui.HistoryMissing" xml:space="preserve"><value>This conversation is no longer available.</value></data>
+  <data name="Ui.HistoryFailed" xml:space="preserve"><value>Could not update the conversation history. Reopen history to try again.</value></data>
 </root>

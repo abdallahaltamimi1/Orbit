@@ -165,3 +165,28 @@ html[dir="rtl"] .oc-send svg { transform: scaleX(-1); }
 @media(max-width:780px) {
   :is(.teacher-lessons,.teacher-ai,.student-ai) .oc[data-state="closed"] { inset-inline-end:10px; }
 }
+
+/* Saved conversations share the panel and its keyboard navigation. */
+.oc[data-state="minimized"] .oc-history { display: none; }
+.oc-history { overflow-y: auto; overscroll-behavior: contain; padding: 12px; }
+.oc-history header, .oc-thread { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.oc-history header { flex-wrap: wrap; }
+.oc-history h3 { margin: 0; font: inherit; font-weight: var(--ds-fw-bold); color: inherit; }
+.oc-history [role="status"]:empty { margin: 0; }
+.oc-history ul { list-style: none; padding: 0; margin: 12px 0; }
+.oc-thread { border-block-start: 1px solid var(--ds-border); padding-block: 6px; }
+.oc-history button {
+  cursor: pointer; background: transparent; border: 0; border-radius: var(--ds-r-sm); color: var(--ds-link);
+  padding: 8px; min-block-size: 40px; font: inherit; text-align: start;
+}
+.oc-history button:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 1px; }
+.oc-history .oc-thread-open { min-inline-size: 0; flex: 1; overflow-wrap: anywhere; color: var(--ds-ink); }
+.oc-thread time { display: block; font-size: var(--ds-fs-sm); margin-block-start: 3px; }
+.oc-history .oc-thread-delete { color: var(--ds-danger); }
+.oc-history button[aria-current], .oc-history button:hover { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.oc-head button:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 420px) {
+  .oc-head { padding-inline: 8px; gap: 5px; }
+  .oc-head .oc-avatar { display: none; }
+  .oc-actions .oc-iconbtn { inline-size: 31px; }
+}

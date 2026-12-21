@@ -8,6 +8,7 @@
 @inject IStringLocalizer<SharedResource> S
 @{
     Layout = "_ProfileLayout";
+    ViewData["OwnProfile"] = true;
     ViewData["Title"] = L["Profile.Title"].Value;
     var admin = User.IsInRole("Admin");
     var school = User.IsInRole("School");

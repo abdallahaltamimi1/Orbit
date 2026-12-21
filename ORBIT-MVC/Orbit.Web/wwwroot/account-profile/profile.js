@@ -77,7 +77,11 @@
         remove.type = "button";
         remove.textContent = "×";
         remove.setAttribute("aria-label", list.dataset.remove + " " + value);
-        remove.addEventListener("click", () => {
+        file.addEventListener("change", () => {
+    byId("filename").textContent = file.files[0]?.name || "";
+    photo.querySelector('[role="alert"]').textContent = "";
+  });
+  remove.addEventListener("click", () => {
           values.splice(index, 1);
           skills.value = values.join("\n");
           skills.dispatchEvent(new Event("input", { bubbles: true }));
@@ -121,4 +125,124 @@
     check();
   }
   page.querySelector(".validation-summary-errors")?.focus();
+})();
+
+// Only self-profile pages render the controls. A directory visitor must never
+// see their own photo or title on somebody else's portfolio.
+(() => {
+  const details = document.getElementById("pf-details");
+  if (!details) return;
+  const byId = id => document.getElementById("pf-" + id);
+  const photo = byId("photo"), title = byId("title");
+  const file = byId("file"), headline = byId("headline");
+  const remove = byId("remove"), retry = byId("retry"), refresh = byId("refresh");
+  const editPhoto = byId("edit-photo"), editTitle = byId("edit-title");
+  const image = byId("image"), outcome = details.querySelector(".pf-outcome");
+  const token = details.querySelector('input[name="__RequestVerificationToken"]').value;
+  const labels = details.dataset;
+  let profile;
+
+  function render() {
+    const url = profile.photoUrl;
+    if (!url || image.getAttribute("src") !== url) {
+      image.hidden = true;
+      if (url) image.src = url;
+      else image.removeAttribute("src");
+    }
+    document.dispatchEvent(new CustomEvent("orbit:account-photo", { detail: url }));
+    remove.hidden = !url;
+    file.accept = profile.photoTypes.join(",");
+    editPhoto.hidden = false;
+    editTitle.hidden = !profile.canEditTitle;
+    editTitle.setAttribute("aria-label", profile.title ? profile.title + " — " + editTitle.title : editTitle.querySelector("span").textContent);
+    headline.maxLength = profile.titleMaxLength;
+    byId("subtitle").textContent = profile.title || "";
+  }
+  image.onload = () => { image.hidden = !profile.photoUrl; };
+  image.onerror = () => { image.hidden = true; };
+
+  async function load() {
+    retry.hidden = true;
+    outcome.textContent = "";
+    try {
+      const response = await fetch("/account/profile-details", {
+        cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000)
+      });
+      if (!response.ok) throw new Error();
+      profile = await response.json();
+      render();
+    } catch {
+      outcome.textContent = labels.failed;
+      retry.hidden = false;
+    }
+  }
+
+  function open(dialog) {
+    outcome.textContent = "";
+    dialog.querySelector('[role="alert"]').textContent = "";
+    file.value = "";
+    byId("filename").textContent = "";
+    headline.value = profile.title || "";
+    refresh.hidden = true;
+    dialog.showModal();
+  }
+
+  async function save(dialog, path, body) {
+    const error = dialog.querySelector('[role="alert"]');
+    const controls = dialog.querySelectorAll("button, input");
+    error.textContent = "";
+    dialog.setAttribute("aria-busy", "true");
+    controls.forEach(control => control.disabled = true);
+    try {
+      const response = await fetch(path, {
+        method: "POST", body, redirect: "error", signal: AbortSignal.timeout(30000),
+        headers: { RequestVerificationToken: token, "X-Requested-With": "XMLHttpRequest" }
+      });
+      if (response.status === 409 && dialog === title) {
+        error.textContent = labels.conflict;
+        refresh.hidden = false;
+        return;
+      }
+      const data = await response.json();
+      if (!response.ok) {
+        error.textContent = data.error || labels.failed;
+        return;
+      }
+      Object.assign(profile, data);
+      render();
+      dialog.close();
+      outcome.textContent = labels.saved;
+    } catch {
+      error.textContent = labels.failed;
+    } finally {
+      dialog.removeAttribute("aria-busy");
+      controls.forEach(control => control.disabled = false);
+    }
+  }
+
+  for (const dialog of [photo, title]) {
+    dialog.addEventListener("cancel", event => {
+      if (dialog.hasAttribute("aria-busy")) event.preventDefault();
+    });
+    dialog.querySelector("form").addEventListener("submit", event => {
+      event.preventDefault();
+      if (dialog.hasAttribute("aria-busy")) return;
+      const data = new FormData(event.target);
+      if (dialog === title) data.set("Version", profile.version);
+      else if (!file.files[0]?.size || file.files[0].size > profile.photoMaxBytes) {
+        dialog.querySelector('[role="alert"]').textContent = labels.invalid;
+        return;
+      }
+      save(dialog, event.target.action, data);
+    });
+  }
+  remove.addEventListener("click", () => {
+    if (window.confirm(remove.dataset.question)) save(photo, "/account/photo/delete");
+  });
+  editPhoto.addEventListener("click", () => open(photo));
+  editTitle.addEventListener("click", () => open(title));
+  retry.addEventListener("click", load);
+  refresh.addEventListener("click", () => location.reload());
+  // The shared workspace initializes the two account avatars on DOMContentLoaded.
+  document.addEventListener("DOMContentLoaded", load, { once: true });
 })();

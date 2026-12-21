@@ -262,3 +262,5 @@ body:is(.teacher-lessons,.teacher-ai,.student-ai):has(.oc) .orbit-workspace-acti
   body:is(.teacher-lessons,.teacher-ai,.student-ai) #orbit-mobile-toggle { inset-inline-start:6px; }
   body:is(.teacher-lessons,.teacher-ai,.student-ai) .orbit-workspace-actions > a.orbit-language-link { padding-inline:.3rem; font-size:.8rem; }
 }
+
+.orbit-workspace-actions .top-avatar img { inline-size: 100%; block-size: 100%; border-radius: inherit; object-fit: cover; }

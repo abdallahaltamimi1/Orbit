@@ -533,4 +533,19 @@
   <data name="Personal.Credentials" xml:space="preserve"><value>التعليم والمؤهلات</value></data>
   <data name="Personal.BioTip" xml:space="preserve"><value>صف أسلوبك في التدريس والفئات التي تدرّسها.</value></data>
   <data name="Personal.ReadyCV" xml:space="preserve"><value>السيرة الذاتية مرفقة</value></data>
+  <data name="Identity.Photo" xml:space="preserve"><value>الصورة الشخصية</value></data>
+  <data name="Identity.Choose" xml:space="preserve"><value>اختر صورة جديدة</value></data>
+  <data name="Identity.PhotoHelp" xml:space="preserve"><value>PNG أو JPEG أو WebP بحجم لا يتجاوز ٢ ميغابايت.</value></data>
+  <data name="Identity.Confirm" xml:space="preserve"><value>هل تريد إزالة صورتك الشخصية؟</value></data>
+  <data name="Identity.Remove" xml:space="preserve"><value>إزالة الصورة</value></data>
+  <data name="Identity.Upload" xml:space="preserve"><value>حفظ الصورة</value></data>
+  <data name="Identity.Title" xml:space="preserve"><value>المسمى المهني</value></data>
+  <data name="Identity.Edit" xml:space="preserve"><value>تعديل المسمى المهني</value></data>
+  <data name="Identity.Add" xml:space="preserve"><value>إضافة مسمى مهني</value></data>
+  <data name="Identity.Clear" xml:space="preserve"><value>اترك الحقل فارغًا لإزالة المسمى المهني.</value></data>
+  <data name="Identity.Saved" xml:space="preserve"><value>تم تحديث الملف الشخصي.</value></data>
+  <data name="Identity.Failed" xml:space="preserve"><value>تعذّر تحديث بيانات الملف الشخصي. حاول مجددًا.</value></data>
+  <data name="Identity.Conflict" xml:space="preserve"><value>تغيّر ملفك الشخصي في مكان آخر. أعد تحميل الصفحة قبل التعديل مجددًا.</value></data>
+  <data name="Identity.Refresh" xml:space="preserve"><value>إعادة تحميل الملف الشخصي</value></data>
+  <data name="Identity.Retry" xml:space="preserve"><value>حاول مجددًا</value></data>
 </root>

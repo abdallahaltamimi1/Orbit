@@ -20,10 +20,10 @@
     @if (shell)
     {
         <link rel="stylesheet" href="/shared/portal-shell.css" />
-        <link rel="stylesheet" href="/shared/workspace-shell.css" />
+        <link rel="stylesheet" href="/shared/workspace-shell.css" asp-append-version="true" />
         <link rel="stylesheet" href="/shared/orbit-components.css" asp-append-version="true" />
         @if (trackJobs) { <link rel="stylesheet" href="/shared/ai-jobs.css" asp-append-version="true" /> }
-        <script src="/shared/workspace-shell.js"></script>
+        <script src="/shared/workspace-shell.js" asp-append-version="true"></script>
         @if (User.IsInRole("Teacher") && (Context.Request.Path.StartsWithSegments("/teacher/channels") ||
             Context.Request.Path.StartsWithSegments("/channel-workspace") || Context.Request.Path.StartsWithSegments("/school-channels")))
         {

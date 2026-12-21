@@ -67,4 +67,13 @@
   <data name="Suggest.Records.Teacher.2" xml:space="preserve"><value>أي واجبات لسا بدها تصحيح؟</value></data>
   <data name="Suggest.Records.Student.1" xml:space="preserve"><value>شو الواجبات اللي لازم أسلمها؟</value></data>
   <data name="Suggest.Records.Student.2" xml:space="preserve"><value>كيف مستواي بالامتحانات؟</value></data>
+  <data name="Ui.History" xml:space="preserve"><value>سجل المحادثات</value></data>
+  <data name="Ui.HistoryBack" xml:space="preserve"><value>العودة للمحادثة</value></data>
+  <data name="Ui.HistoryEmpty" xml:space="preserve"><value>لا توجد محادثات محفوظة بعد.</value></data>
+  <data name="Ui.HistoryLoading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
+  <data name="Ui.HistoryDelete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Ui.HistoryDeleted" xml:space="preserve"><value>تم حذف المحادثة.</value></data>
+  <data name="Ui.HistoryConfirm" xml:space="preserve"><value>هل تريد حذف هذه المحادثة نهائيًا؟</value></data>
+  <data name="Ui.HistoryMissing" xml:space="preserve"><value>هذه المحادثة لم تعد متاحة.</value></data>
+  <data name="Ui.HistoryFailed" xml:space="preserve"><value>تعذّر تحديث سجل المحادثات. افتح السجل مجددًا للمحاولة.</value></data>
 </root>

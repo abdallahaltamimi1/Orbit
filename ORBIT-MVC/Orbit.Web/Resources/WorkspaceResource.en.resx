@@ -533,4 +533,19 @@
   <data name="Personal.Credentials" xml:space="preserve"><value>Education and qualifications</value></data>
   <data name="Personal.BioTip" xml:space="preserve"><value>Describe your teaching approach and the learners you work with.</value></data>
   <data name="Personal.ReadyCV" xml:space="preserve"><value>CV attached</value></data>
+  <data name="Identity.Photo" xml:space="preserve"><value>Profile photo</value></data>
+  <data name="Identity.Choose" xml:space="preserve"><value>Choose a new photo</value></data>
+  <data name="Identity.PhotoHelp" xml:space="preserve"><value>PNG, JPEG or WebP, up to 2 MB.</value></data>
+  <data name="Identity.Confirm" xml:space="preserve"><value>Remove your profile photo?</value></data>
+  <data name="Identity.Remove" xml:space="preserve"><value>Remove photo</value></data>
+  <data name="Identity.Upload" xml:space="preserve"><value>Save photo</value></data>
+  <data name="Identity.Title" xml:space="preserve"><value>Professional title</value></data>
+  <data name="Identity.Edit" xml:space="preserve"><value>Edit professional title</value></data>
+  <data name="Identity.Add" xml:space="preserve"><value>Add professional title</value></data>
+  <data name="Identity.Clear" xml:space="preserve"><value>Leave blank to remove your title.</value></data>
+  <data name="Identity.Saved" xml:space="preserve"><value>Profile updated.</value></data>
+  <data name="Identity.Failed" xml:space="preserve"><value>Could not update profile details. Please try again.</value></data>
+  <data name="Identity.Conflict" xml:space="preserve"><value>Your profile changed elsewhere. Reload before editing again.</value></data>
+  <data name="Identity.Refresh" xml:space="preserve"><value>Reload profile</value></data>
+  <data name="Identity.Retry" xml:space="preserve"><value>Try again</value></data>
 </root>
