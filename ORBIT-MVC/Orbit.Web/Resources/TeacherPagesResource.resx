@@ -859,6 +859,8 @@
     <value>أؤكد عرض التقييم للطالب</value>
   </data>
   <data name="Directory.View" xml:space="preserve"><value>استكشف الملف المهني</value></data>
+  <data name="Directory.Invite" xml:space="preserve"><value>دعوة للانضمام إلى مدرستي</value></data>
+  <data name="Directory.InviteConfirm" xml:space="preserve"><value>إرسال دعوة لهذا المعلم للانضمام إلى مدرستك في هذه السنة الدراسية؟ يمكنه القبول أو الرفض.</value></data>
   <data name="Directory.Query" xml:space="preserve"><value>الاسم أو التخصص</value></data>
   <data name="Directory.None" xml:space="preserve"><value>لا توجد ملفات متاحة مطابقة.</value></data>
   <data name="Directory.Search" xml:space="preserve"><value>بحث</value></data>

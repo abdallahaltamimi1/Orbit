@@ -859,6 +859,8 @@
     <value>I confirm this evaluation will be visible to the student</value>
   </data>
   <data name="Directory.View" xml:space="preserve"><value>View professional profile</value></data>
+  <data name="Directory.Invite" xml:space="preserve"><value>Invite to my school</value></data>
+  <data name="Directory.InviteConfirm" xml:space="preserve"><value>Send this teacher an invitation to join your school this academic year? They can accept or decline.</value></data>
   <data name="Directory.Query" xml:space="preserve"><value>Name or specialization</value></data>
   <data name="Directory.None" xml:space="preserve"><value>No matching available profiles.</value></data>
   <data name="Directory.Search" xml:space="preserve"><value>Search</value></data>

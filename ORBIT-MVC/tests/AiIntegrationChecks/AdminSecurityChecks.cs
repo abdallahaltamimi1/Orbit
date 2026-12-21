@@ -138,9 +138,8 @@ internal static class AdminSecurityChecks
             "the teacher sidebar omits redundant studio links");
         Verify.That(teacherItems.Count(i => i.Href == "/meetings") == 1 &&
             teacherItems.Any(i => i.Href == "/meetings" && i.Key == "Nav.Interviews") &&
-            teacherItems.Count(i => i.Href == "/meetings/learning") == 1 &&
-            teacherItems.Any(i => i.Href == "/meetings/learning" && i.Key == "Nav.Meetings"),
-            "the teacher sidebar links once each to recruitment interviews and educational meetings");
+            !teacherItems.Any(i => i.Href == "/meetings/learning" || i.Key == "Nav.Meetings"),
+            "the teacher sidebar links once to recruitment interviews and has no general Meetings item (owner decision 2026-12-22)");
         foreach (var role in new[] { "student", "teacher", "admin" })
         {
             var (_, groups) = WorkspaceNavigation.For(role, Guid.NewGuid(), enrolled: true, schoolAiEnabled: true);

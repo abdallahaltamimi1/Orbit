@@ -48,10 +48,13 @@ public sealed class TeacherWorkspaceController(OrbitIdentityContext db, SchoolAc
         // people the photo route (/people/{id}/photo) allows, so the photo and title can be shown here.
         var title = await db.Set<UserProfile>().AsNoTracking().Where(x => x.UserId == profile.UserId).Select(x => x.ProfessionalTitle).SingleOrDefaultAsync(ct);
         var photo = await db.Set<UserPhoto>().AsNoTracking().Where(x => x.UserId == profile.UserId).Select(x => (DateTime?)x.UploadedAt).SingleOrDefaultAsync(ct);
+        // A school manager may invite this (discoverable) teacher to the school's active year.
+        var inviteYear = owner || schoolId is null ? null : await db.Set<AcademicYear>().AsNoTracking()
+            .Where(year => year.SchoolId == schoolId && year.Status == "Active").Select(year => (Guid?)year.Id).FirstOrDefaultAsync(ct);
         return View(new ProfileModel(profile.Id, schoolId, profile.FullName, profile.SubjectAr, profile.SubjectEn,
             profile.Qualification, profile.ExperienceYears, profile.Bio, profile.Education, profile.Positions,
             profile.Certifications, profile.Skills, hasCv && (owner || profile.ShareCV), channels, posts,
-            title, photo is DateTime at ? ProfileDetailsController.PhotoUrl(profile.UserId, at) : null));
+            title, photo is DateTime at ? ProfileDetailsController.PhotoUrl(profile.UserId, at) : null, inviteYear));
     }
 
     [Authorize(Roles = "Teacher,School")]
@@ -109,7 +112,7 @@ public sealed class TeacherWorkspaceController(OrbitIdentityContext db, SchoolAc
         string? Qualification, byte? ExperienceYears, string? Bio, string? Education, string? Positions,
         string? Certifications, string? Skills, bool HasCv,
         IReadOnlyList<PublicChannel> PublicChannels, IReadOnlyList<PublicContribution> Contributions,
-        string? ProfessionalTitle = null, string? PhotoUrl = null);
+        string? ProfessionalTitle = null, string? PhotoUrl = null, Guid? InviteYearId = null);
     /// <summary>A directory row lists only available teachers who share with schools, whom the manager may also see in photo.</summary>
     public sealed record DirectoryEntry(Guid Id, string FullName, string? SubjectAr, string? SubjectEn, byte? ExperienceYears,
         Guid UserId, string? ProfessionalTitle, DateTime? PhotoUploadedAt)

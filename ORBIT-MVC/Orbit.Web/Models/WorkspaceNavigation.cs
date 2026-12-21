@@ -95,8 +95,7 @@ public static class WorkspaceNavigation
                 new("/student-dashboard/student-dashboard.html", "Nav.Home", "home", @"^/student-dashboard/student-dashboard\.html$"),
                 new("/lessons/lessons.html", "Nav.Learn", "learn", "^/lessons?/", "^/practice/", "^/quiz/", "^/result/"),
                 new("/lab/lab.html", "Nav.Lab", "lab", "^/(lab|car-lab)/"),
-                new("/channels/channels.html", "Nav.MyChannels", "channel", "^/channel-workspace", "^/channels?/"),
-                new("/meetings/learning", "Nav.Meetings", "video", "^/meetings/learning")
+                new("/channels/channels.html", "Nav.MyChannels", "channel", "^/channel-workspace", "^/channels?/")
             ]),
             new("NavGroup.Channels", enrolled
                 ? [new("/exchange/exchange.html", "Nav.Exchange", "exchange", "^/exchange"),
@@ -140,7 +139,6 @@ public static class WorkspaceNavigation
             new("/teacher-profile/teacher-profile.html", "Nav.Portfolio", "profile", "^/teacher-profile/", "^/account/teaching-profile"),
             new("/jobs/jobs.html", "Nav.TeachingOpportunities", "jobs", "^/jobs"),
             new("/applications/applications.html", "Nav.MyApplications", "jobs", "^/applications/"),
-            new("/meetings/learning", "Nav.Meetings", "video", "^/meetings/learning"),
             new("/meetings", "Nav.Interviews", "video", "^/meetings$", "^/meetings/interviews"),
             new("/account/teacher-invitations", "Nav.Invitations", "users", "^/account/teacher-invitations")
         ]),
@@ -208,8 +206,7 @@ public static class WorkspaceNavigation
                 new($"{s}/academic-monitoring", "Nav.Monitoring", "learn", "^/schools/[^/]+/academic-monitoring"),
                 new($"{s}/evaluations", "Nav.Evaluations", "award", "^/schools/[^/]+/evaluations"),
                 new($"/school-channels?schoolId={id}", "Nav.SchoolChannels", "channel", "^/school-channels", "^/channel-workspace"),
-                new("/school-announcements", "Nav.SchoolAnnouncements", "bell", "^/school-announcements"),
-                new("/meetings/learning", "Nav.Meetings", "video", "^/meetings/learning")
+                new("/school-announcements", "Nav.SchoolAnnouncements", "bell", "^/school-announcements")
             ]),
             new("NavGroup.Recruitment",
             [
