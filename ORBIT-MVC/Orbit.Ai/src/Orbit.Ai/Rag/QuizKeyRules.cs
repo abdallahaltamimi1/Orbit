@@ -19,7 +19,7 @@ internal static partial class QuizKeyRules
     private static readonly (Regex Pattern, string Replacement)[] Spellings =
     [
         (new Regex(@"كيلو\s+(?:غرام|جرام)|كيلوجرام"), "كيلوغرام"),
-        (new Regex(@"(?<![\p{L}])(?:ال)?جرام"), "غرام"),
+        (new Regex(@"(?<=(?<![\p{L}])(?:و|ف)?(?:ب|ل|ك)?(?:ال)?)جرام"), "غرام"),
         (new Regex(@"\bkilogramme(s?)\b", RegexOptions.IgnoreCase), "kilogram$1"),
         (new Regex(@"\bgramme(s?)\b", RegexOptions.IgnoreCase), "gram$1"),
         (new Regex(@"\bmeter(s?)\b", RegexOptions.IgnoreCase), "metre$1"),
@@ -37,7 +37,7 @@ internal static partial class QuizKeyRules
     private static readonly HashSet<string> FramingWords = new(StringComparer.Ordinal)
     {
         "يعتبر", "تعتبر", "يعد", "تعد", "تعريف", "يعرف", "تعرف", "يسمي", "تسمي", "التاليه", "التالي", "تالي", "يمكن", "تظل", "يظل", "يبقي", "تبقي",
-        "العلاقه", "علاقه", "يصف", "تصف", "يوضح", "توضح", "ماذا", "يحدث", "ينص", "تنص", "علي", "الي", "ان",
+        "العلاقه", "علاقه", "يصف", "تصف", "يوضح", "توضح", "ماذا", "يحدث", "ينص", "تنص", "علي", "الي", "ان", "اي", "باي", "لاي", "فاي",
         "definition", "defined", "called", "considered", "following", "remains", "remain", "relationship", "describes", "describe", "happens"
     };
 
@@ -62,7 +62,28 @@ internal static partial class QuizKeyRules
     public static List<string> KeyTerms(string text) =>
         ArabicText.Tokenize(WithoutFraming(Prepare(text))).Where(t => t.Length >= 3 || char.IsDigit(t[0])).Where(t => !LessonClaimSupport.IsFramingTerm(t)).ToList();
 
-    private static List<string> TextTerms(string text) => ArabicText.Tokenize(Prepare(text), dropStopWords: false);
+    /// <summary>
+    /// The book's words as stems, with the alternative stem of words that begin with «و» or «ال»: the shared light stemmer strips a leading
+    /// «و» as if it were "and", so «وحدات» becomes «حد» while «الوحدات» becomes «وحد». Both stems are offered, so the same word always
+    /// matches itself (the statement side is stemmed once, by the shared stemmer).
+    /// </summary>
+    private static List<string> TextTerms(string text)
+    {
+        var result = new List<string>();
+        foreach (Match m in Regex.Matches(Prepare(text), @"[\p{L}\p{N}]+"))
+        {
+            var w = m.Value;
+            if (w.Length < 2 && !char.IsDigit(w[0])) continue;
+            result.Add(ArabicText.Stem(w));
+            if (w.StartsWith("ال", StringComparison.Ordinal) && w.Length > 4) result.Add(ArabicText.Stem(w[2..]));
+            if (w.StartsWith('و') && w.Length > 3) result.Add(ArabicText.Stem("ال" + w));
+            // Several attached prefixes at once («وبالجرام» = و + ب + ال + جرام): the remainder after all of them.
+            if (CliticPrefix().Match(w) is { Success: true, Length: > 0 } p && w.Length - p.Length >= 3) result.Add(ArabicText.Stem(w[p.Length..]));
+        }
+        return result;
+    }
+
+    [GeneratedRegex(@"^(?:و|ف)?(?:ب|ل|ك)?(?:ال)?")] private static partial Regex CliticPrefix();
 
     public static bool Match(string a, string b) =>
         a == b || (Math.Min(a.Length, b.Length) >= 5 && Math.Abs(a.Length - b.Length) <= 1 &&
@@ -82,6 +103,8 @@ internal static partial class QuizKeyRules
 
     public static List<string> Sentences(string text) =>
         SentenceBreak().Split(text).Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
+
+    public static IEnumerable<string> Clauses(string sentence) => ClauseBreak().Split(sentence).Select(c => c.Trim()).Where(c => c.Length > 0);
 
     private static string Compact(string t) => new(ArabicText.Normalize(t).Where(char.IsLetterOrDigit).ToArray());
 
@@ -103,12 +126,26 @@ internal static partial class QuizKeyRules
     /// <summary>
     /// The correct option itself must be printed in the quote: every one of its content words (framing removed) and every number.
     /// </summary>
-    public static bool AnswerInQuote(string answer, string quote)
+    public static bool AnswerInQuote(string answer, string quote) => Printed(answer, [], quote);
+
+    /// <summary>
+    /// The option's words and numbers are all in <paramref name="text"/>, with <paramref name="alsoTerms"/>. A number written as a word
+    /// («سبعة», "seven", «التاسع عشر») is compared by VALUE with the digits and number words of the text, never by spelling, so «عشرة» (10)
+    /// is not found in «التاسع عشر» (19).
+    /// </summary>
+    private static bool Printed(string option, IReadOnlyList<string> alsoTerms, string text)
     {
-        var terms = KeyTerms(answer);
-        var numbers = Numbers(answer);
-        if (terms.Count == 0 && numbers.Count == 0) return false;
-        return terms.All(t => Covered(t, quote)) && numbers.IsSubsetOf(Numbers(quote));
+        var values = NumberWords(option);
+        var terms = KeyTerms(option).Where(t => NumberWords(t).Count == 0 && !t.All(char.IsDigit)).ToList();
+        var numbers = Numbers(option);
+        if (terms.Count == 0 && numbers.Count == 0 && values.Count == 0) return false;
+        var textValues = NumberWords(text);
+        foreach (var n in Numbers(text)) if (int.TryParse(n, out var v)) textValues.Add(v);
+        var textNumbers = Numbers(text);
+        // A digit is found as the same digits, or (small whole numbers) as the same value written in words («7» = «سبع»).
+        bool NumberFound(string n) => textNumbers.Contains(n) || (int.TryParse(n, out var v) && v <= 20 && textValues.Contains(v));
+        return terms.All(t => Covered(t, text)) && numbers.All(NumberFound) && values.IsSubsetOf(textValues) &&
+               alsoTerms.All(t => Covered(t, text));
     }
 
     /// <summary>
@@ -138,13 +175,7 @@ internal static partial class QuizKeyRules
     /// A sentence states "stem + option" when the option's own words and numbers are all in it (exact, after spelling unification) and so are
     /// the stem's words that the book prints (<paramref name="stemTerms"/>: the stem words the quote covers).
     /// </summary>
-    public static bool Restates(string option, IReadOnlyList<string> stemTerms, string sentence)
-    {
-        var terms = KeyTerms(option);
-        var numbers = Numbers(option);
-        if (terms.Count == 0 && numbers.Count == 0) return false;
-        return terms.All(t => Covered(t, sentence)) && numbers.IsSubsetOf(Numbers(sentence)) && stemTerms.All(t => Covered(t, sentence));
-    }
+    public static bool Restates(string option, IReadOnlyList<string> stemTerms, string sentence) => Printed(option, stemTerms, sentence);
 
     // ---- F3: numerical questions -----------------------------------------------------------------------------------------------------
 

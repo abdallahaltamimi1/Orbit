@@ -213,4 +213,62 @@ public class QuizCheckTests
         var check = await CheckAsync(falseStatement, Chat("false", UnitsQuote), book: UnitsBook, query: "وحدات قياس الكتلة والزمن");
         Assert.True(check.Confirmed, check.Reason);
     }
+
+    // ---- F2: a wrong option is "also correct" only when the book prints its own words with the question's words ------------------
+
+    [Fact]
+    public async Task F2_a_distractor_sharing_only_a_short_stem_with_the_book_is_not_taken_as_printed()
+    {
+        // «الوحدوي» shares only the short stem «وحد» with «الوحدات»: it is a different word.
+        var question = new QuizCandidate("q", QuizKind.MultipleChoice, "ar", "ما الكميات الأساسية في النظام الدولي؟",
+            ["الطول والكتلة والزمن", "الوحدوي", "البادئات"], "1",
+            "الكميات الأساسية في النظام الدولي هي الطول ووحدته المتر والكتلة ووحدتها الكيلوغرام والزمن ووحدته الثانية");
+        var check = await CheckAsync(question, Chat("1", "الكميات الأساسية في النظام الدولي هي الطول ووحدته المتر"), query: "الكميات الأساسية في النظام الدولي");
+        Assert.True(check.Confirmed, check.Reason);
+    }
+
+    [Fact]
+    public async Task F2_a_second_answer_the_book_prints_with_the_question_is_refused()
+    {
+        // Both «المتر» and «الكيلوغرام» are printed with «وحده» in the same sentence of the book: two defensible answers.
+        var question = new QuizCandidate("q", QuizKind.MultipleChoice, "ar", "ما وحدة الكتلة في النظام الدولي؟",
+            ["الكيلوغرام", "المتر", "الأمبير"], "1",
+            "الكميات الأساسية في النظام الدولي هي الطول ووحدته المتر والكتلة ووحدتها الكيلوغرام والزمن ووحدته الثانية");
+        var check = await CheckAsync(question, Chat("1", "الكميات الأساسية في النظام الدولي هي الطول ووحدته المتر"), query: "وحدة الكتلة في النظام الدولي");
+        Assert.Equal("a wrong option is also printed with the question's words", check.Reason);
+    }
+
+    [Fact]
+    public async Task F2_a_distractor_in_another_spelling_is_still_found()
+    {
+        // The book prints «بالجرام» (gram) as a metric mass unit too; the distractor is written «الغرام»: the same unit, a second correct answer.
+        const string book = "الدرس الأول: الكتلة. في النظام المتري تقاس الكتلة بالكيلو غرام وبالجرام، ويقاس الطول بالمتر. وتقاس المسافات الكبيرة بالكيلومتر.";
+        const string quote = "في النظام المتري تقاس الكتلة بالكيلو غرام وبالجرام";
+        var question = new QuizCandidate("q", QuizKind.MultipleChoice, "ar", "بأي مما يلي تقاس الكتلة في النظام المتري؟", ["الكيلوغرام", "الغرام", "الثانية"], "1", quote);
+        var check = await CheckAsync(question, Chat("1", quote), book: book, query: "وحدة الكتلة في النظام المتري");
+        Assert.Equal("a wrong option is also printed with the question's words", check.Reason);
+    }
+
+    [Fact]
+    public void F2_exact_word_matching_rules()
+    {
+        Assert.True(QuizKeyRules.Match("كيلوغرام", "كيلوغرام"));
+        Assert.False(QuizKeyRules.Match("وحدو", "وحد"));                  // short stems are never stretched
+        Assert.False(QuizKeyRules.Match("اول", "اولي"));
+        Assert.True(QuizKeyRules.Covered("كيلوغرام", "والكيلو غرام (kg) للكتلة"));   // spelling unified on the book side
+        Assert.True(QuizKeyRules.Restates("الجرام", ["كتل"], "يعتمد الغرام (g) للكتلة"));
+        Assert.False(QuizKeyRules.Restates("المتر", ["كتل"], "المتر للمسافة"));        // the option without the question's word
+    }
+
+    [Fact]
+    public void F2_number_words_are_compared_by_value()
+    {
+        Assert.False(QuizKeyRules.Restates("عشرة", QuizKeyRules.KeyTerms("الوحدات"), "في القرن التاسع عشر اعتمدت وحدات القياس"));   // 19 is not 10
+        Assert.True(QuizKeyRules.Restates("تسعة عشر", QuizKeyRules.KeyTerms("الوحدات"), "في القرن التاسع عشر اعتمدت وحدات القياس"));
+        Assert.True(QuizKeyRules.AnswerInQuote("سبعة", "وهي سبع وحدات تستخدم في قياس الكميات"));
+        Assert.True(QuizKeyRules.AnswerInQuote("7", "وهي سبع وحدات"));
+        Assert.False(QuizKeyRules.AnswerInQuote("خمسة", "وهي سبع وحدات"));
+        Assert.Contains(19, QuizKeyRules.NumberWords("القرن التاسع عشر"));
+        Assert.DoesNotContain(10, QuizKeyRules.NumberWords("القرن التاسع عشر"));
+    }
 }

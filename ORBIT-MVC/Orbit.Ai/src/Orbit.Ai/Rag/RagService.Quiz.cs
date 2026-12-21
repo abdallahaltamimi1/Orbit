@@ -148,14 +148,17 @@ public sealed partial class RagService
         // A true statement / correction: restated by the quote (QuizKeyRules.StatementProblem) AND supported under the calibrated rule.
         async Task<string?> StatementCheck(string statement) =>
             QuizKeyRules.StatementProblem(statement, q.Quote, window) ?? (await Calibrated(statement) ? null : "statement not supported by the quote's passage");
-        // The same standard both ways: another option is a second correct answer when a sentence FULLY restates it (otherwise the
-        // 80% rule would let the wrong option slip into the very sentence that proves the right one).
-        async Task<bool> AnySentence(string statement)
+        // F2. Is a statement printed by the book? Any sentence of ANY retrieved passage that holds all its claim words (exact stems, unit
+        // spellings unified, framing words left out). Exact matching keeps a different word from passing for a printed one («وحدوي» is not
+        // «الوحدات»); searching every passage, not only the quote's, finds a second correct answer wherever the book prints it.
+        var bookSentences = chunks.SelectMany(c => QuizKeyRules.Sentences(c.Chunk.Text)).ToList();
+        // A true/false statement is one claim: it is "printed" when one CLAUSE holds all its words, the same unit as QuizKeyRules.StatementProblem
+        // (a list «الكيلوغرام للكتلة، والثانية للزمن» does not print «الكيلوغرام للزمن»).
+        var bookClauses = bookSentences.SelectMany(QuizKeyRules.Clauses).ToList();
+        bool AnySentence(string statement)
         {
-            var terms = SourceSupport.ContentTerms(statement);
-            foreach (var sentence in Sentences(anchor.Chunk.Text))
-                if (SourceSupport.LexicalCoverage(terms, sentence) >= 0.999 && await SupportedBy(statement, sentence)) return true;
-            return false;
+            var terms = QuizKeyRules.KeyTerms(statement);
+            return terms.Count >= 2 && bookClauses.Any(clause => terms.All(t => QuizKeyRules.Covered(t, clause)));
         }
 
         if (q.Kind == QuizKind.MultipleChoice)
@@ -168,9 +171,11 @@ public sealed partial class RagService
             if (QuizKeyRules.KeyTerms(inSource[0]).FirstOrDefault(t => !QuizKeyRules.Covered(t, window)) is { } missing)
                 return No("question word not in the quote's passage");
             if (!await Calibrated(inSource[0] + " " + inSource[correct])) return No("question with its answer not supported by the quote's passage");
+            // C. No wrong option is printed together with the stem's book words (the stem words the quote prints) in one sentence.
+            var stemBookTerms = QuizKeyRules.KeyTerms(inSource[0]).Where(t => QuizKeyRules.Covered(t, q.Quote)).ToList();
             for (var i = 1; i <= q.Options.Count; i++)
-                if (i != correct && OptionInPassage(inSource[i], anchor.Chunk.Text) && await AnySentence(inSource[0] + " " + inSource[i]))
-                    return No("a wrong option is also supported");
+                if (i != correct && bookSentences.Any(sentence => QuizKeyRules.Restates(inSource[i], stemBookTerms, sentence)))
+                    return No("a wrong option is also printed with the question's words");
         }
         else if (q.Key == "true")
         {
@@ -182,7 +187,7 @@ public sealed partial class RagService
             if (!ControlledChange(inSource[0], inSource[1])) return No("false statement is not a small change of the corrected one");
             // The false statement must contradict the passage, not merely be unproven: either it is not supported at all (a negation or
             // absolute word the passage lacks makes it unsupported), or the words / numbers that make it false are absent from the passage.
-            if (await AnySentence(inSource[0]) && !FalsePartAbsent(inSource[0], inSource[1], anchor.Chunk.Text)) return No("false statement is supported");
+            if (AnySentence(inSource[0]) && !FalsePartAbsent(inSource[0], inSource[1], anchor.Chunk.Text)) return No("false statement is supported");
         }
 
         // D. An independent solver, in the source's language, by option number or true/false, with its own anchored quote.
