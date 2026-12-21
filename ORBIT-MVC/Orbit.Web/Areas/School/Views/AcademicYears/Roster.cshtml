@@ -26,6 +26,10 @@
     <a class="o-tab" href="@years/@yearId/timetables">@L["School.Years.Timetables"]</a>
 </nav>
 
+@if (TempData["RosterImportError"] is string importError)
+{
+    <div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert", "sm")<span><bdi>@importError</bdi></span></div>
+}
 <div class="o-toolbar">
     <form method="get" action="@roster" class="o-toolbar o-grow" role="search">
         <div class="o-search"><label class="o-sr-only" for="ro-search">@L["School.Roster.SearchLabel"]</label>@OrbitIcons.Svg("search", "sm")<input id="ro-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="160" placeholder="@L["School.Roster.SearchLabel"]" /></div>

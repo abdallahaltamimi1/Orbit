@@ -17,7 +17,7 @@ public sealed partial class AcademicYearsController
     public async Task<IActionResult> IssueTeacher(Guid schoolId, Guid yearId, IssueTeacherInput input,
         [FromServices] RoleManager<IdentityRole<Guid>> roleManager, CancellationToken ct)
     {
-        if (!Request.IsHttps) return BadRequest(Orbit.Web.ServerText.Say("استخدم اتصالًا آمنًا لإصدار الحساب.", "Use a secure connection to issue the account."));
+        if (!CredentialChannel.Allowed(HttpContext)) return BadRequest(Orbit.Web.ServerText.Say("استخدم اتصالًا آمنًا لإصدار الحساب.", "Use a secure connection to issue the account."));
         if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Forbid();
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();

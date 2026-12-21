@@ -675,6 +675,20 @@
   <data name="School.Roster.ImportFailed" xml:space="preserve"><value>Student registration could not be completed.</value></data>
   <data name="School.Roster.ImportRow" xml:space="preserve"><value>Row {0} cannot be registered. Check the account and school roster.</value></data>
   <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>The school or section in row {0} is unavailable for adding the student.</value></data>
+  <data name="School.Roster.ImportInsecure" xml:space="preserve"><value>Use a secure (HTTPS) connection to create student accounts.</value></data>
+  <data name="School.Roster.ImportNoFile" xml:space="preserve"><value>Choose an Excel workbook (.xlsx) of at most 1 MB.</value></data>
+  <data name="School.Roster.ImportUnreadable" xml:space="preserve"><value>The file could not be read as an Excel workbook. Save it as .xlsx and try again.</value></data>
+  <data name="School.Roster.ImportFormula" xml:space="preserve"><value>The workbook contains formulas. Paste the values only and try again.</value></data>
+  <data name="School.Roster.ImportHeader" xml:space="preserve"><value>The first row must contain the columns Name, Email, Grade, Section, in that order.</value></data>
+  <data name="School.Roster.ImportEmpty" xml:space="preserve"><value>The workbook has no student rows.</value></data>
+  <data name="School.Roster.ImportTooMany" xml:space="preserve"><value>Row {0}: a workbook can add at most 100 students.</value></data>
+  <data name="School.Roster.ImportRowName" xml:space="preserve"><value>Row {0}: enter the student's full name (2 to 160 characters).</value></data>
+  <data name="School.Roster.ImportRowEmail" xml:space="preserve"><value>Row {0}: the e-mail address is not valid.</value></data>
+  <data name="School.Roster.ImportRowGrade" xml:space="preserve"><value>Row {0}: the grade must be a number from 1 to 12.</value></data>
+  <data name="School.Roster.ImportRowSection" xml:space="preserve"><value>Row {0}: the section must be one letter from A to Z.</value></data>
+  <data name="School.Roster.ImportNoSection" xml:space="preserve"><value>Row {0}: grade {1} section {2} does not exist in this academic year. Create it under Sections first.</value></data>
+  <data name="School.Roster.ImportExisting" xml:space="preserve"><value>Row {0}: an account with this e-mail already exists. Remove the row or add the existing student from the roster.</value></data>
+  <data name="School.Roster.ImportNameExists" xml:space="preserve"><value>Row {0}: a student with this name is already registered in the school.</value></data>
   <data name="School.Roster.Invitations" xml:space="preserve"><value>Invite existing students</value></data>
   <data name="School.Roster.InviteHelp" xml:space="preserve"><value>Invite an existing student account into this school and year. The student must accept before enrollment. Accepting a transfer ends their prior active enrollment while preserving its records.</value></data>
   <data name="School.Roster.Back" xml:space="preserve"><value>Back to roster</value></data>
