@@ -315,7 +315,24 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         var page = await studio.GetAsync(who, id, ct);
         if (page is null) return NotFound();
         if (!page.SourcesReadable) return Conflict();
-        if (format == "pdf") return View("Print", page);
+        if (format == "pdf")
+        {
+            // A real PDF file of the lesson (its Word export converted by the document renderer); the printable page stays the fallback
+            // on a machine without the renderer.
+            var lessonPdf = await pagination.ConvertToPdfAsync(exports.Word(page), ct);
+            return lessonPdf is null ? View("Print", page) : File(lessonPdf, "application/pdf", $"orbit-lesson-{id:N}.pdf");
+        }
+        if (format == "template-pdf")
+        {
+            // The official Ministry preparation form as PDF: exactly the Word file of the template export, converted (whole, every page).
+            var form = await ExportTemplateAsync(who, page, true, ct);
+            if (form is not FileContentResult word) return form;
+            var formPdf = await pagination.ConvertToPdfAsync(word.FileContents, ct);
+            return formPdf is null
+                ? StatusCode(503, Orbit.Web.ServerText.Say("تصدير PDF يتطلب محوّل المستندات (LibreOffice) على الخادم، وهو غير مُعدّ. نزّل ملف Word بدلًا من ذلك.",
+                    "PDF export needs the document renderer (LibreOffice) on the server, which is not configured. Download the Word file instead."))
+                : File(formPdf, "application/pdf", $"orbit-lesson-preparation-{id:N}.pdf");
+        }
         if (format == "template") return await ExportTemplateAsync(who, page, allowMultipage, ct);
         if (format == "pptx") return await ExportPowerPointAsync(page, ct);
         if (format != "docx") return NotFound();

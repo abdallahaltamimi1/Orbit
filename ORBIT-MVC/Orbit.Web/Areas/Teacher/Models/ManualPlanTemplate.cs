@@ -20,13 +20,21 @@ public static class ManualPlanTemplate
     {
         var sessions = Math.Clamp(input.SessionCount, 1, 4);
         var rows = input.StageRows.Where(r => r.Session >= 1 && r.Session <= sessions).ToList();
-        string Label(int session) => sessions == 1 ? "" : (arabic ? $"الحصة {session}: " : $"Session {session}: ");
+        // One stage cell: each session's lines (strategy as its readable label, materials, tool, assessment), duplicates removed; when every
+        // session says the same thing it is printed once, without session labels.
+        string Cell(Func<LessonStageRow, IEnumerable<string>> lines, params string[] stages)
+        {
+            var bySession = Enumerable.Range(1, sessions).Select(session => rows.Where(r => r.Session == session && stages.Contains(r.Stage))
+                .SelectMany(lines).Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim()).Distinct().ToList()).ToList();
+            if (bySession.All(l => l.Count == 0)) return "";
+            if (sessions == 1 || bySession.All(l => l.SequenceEqual(bySession[0]))) return string.Join("\n", bySession[0]);
+            return string.Join("\n", bySession.Select((l, i) => l.Count == 0 ? "" : (arabic ? $"الحصة {i + 1}: " : $"Session {i + 1}: ") + string.Join(" · ", l))
+                .Where(x => x.Length > 0));
+        }
         string Join(IEnumerable<string> parts) => string.Join("\n", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim()));
-        string Teacher(params string[] stages) => Join(rows.Where(r => stages.Contains(r.Stage)).Select(r =>
-            Label(r.Session) + Join([r.Strategy, Prefix(arabic ? "المواد: " : "Materials: ", r.Materials), Prefix(arabic ? "الأداة: " : "Tool: ", r.Tool),
-                Prefix(arabic ? "التقويم: " : "Assessment: ", r.Assessment)]).Replace("\n", " · ")).Where(t => t.Length > Label(1).Length || sessions == 1));
-        string Learner(params string[] stages) => Join(rows.Where(r => stages.Contains(r.Stage) && !string.IsNullOrWhiteSpace(r.Outcomes))
-            .Select(r => Label(r.Session) + r.Outcomes.Trim()));
+        string Teacher(params string[] stages) => Cell(r => [Prefix(arabic ? "الاستراتيجية: " : "Strategy: ", StrategyLabel(r.Strategy, arabic)),
+            Prefix(arabic ? "المواد: " : "Materials: ", r.Materials), Prefix(arabic ? "الأداة: " : "Tool: ", r.Tool), Prefix(arabic ? "التقويم: " : "Assessment: ", r.Assessment)], stages);
+        string Learner(params string[] stages) => Cell(r => [r.Outcomes], stages);
         string Minutes(params string[] stages) { var m = rows.Where(r => r.Session == 1 && stages.Contains(r.Stage)).Sum(r => r.Minutes); return m > 0 ? m.ToString() : ""; }
 
         var values = new Dictionary<string, string>
@@ -46,6 +54,17 @@ public static class ManualPlanTemplate
         };
         return values;
     }
+
+    private static readonly Dictionary<string, (string Ar, string En)> Strategies = new()
+    {
+        ["cooperative"] = ("التعلم التعاوني", "Cooperative learning"), ["inquiry"] = ("التعلم بالاستقصاء", "Inquiry learning"),
+        ["problems"] = ("حل المشكلات", "Problem solving"), ["direct"] = ("التدريس المباشر", "Direct instruction"),
+        ["flipped"] = ("الصف المقلوب", "Flipped classroom")
+    };
+
+    /// <summary>A stage strategy saved as one of the planner's codes is printed as its label; the teacher's own text is printed as written.</summary>
+    private static string StrategyLabel(string? strategy, bool arabic) =>
+        strategy is { } code && Strategies.TryGetValue(code.Trim(), out var label) ? (arabic ? label.Ar : label.En) : strategy ?? "";
 
     private static string Prefix(string label, string? text) => string.IsNullOrWhiteSpace(text) ? "" : label + text.Trim();
     private static string Fallback(string value, string? fallback) => string.IsNullOrWhiteSpace(value) ? (fallback ?? "").Trim() : value;

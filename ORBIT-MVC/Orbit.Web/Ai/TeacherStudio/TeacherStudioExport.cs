@@ -40,6 +40,13 @@ public sealed class TeacherStudioExport
             var withMarkers = LessonCitations.HasStableMarkers(page.Sources);
             foreach (var source in page.Sources)
                 body.Append(WordParagraph(LessonCitations.SourceLine(source, withMarkers), false, page.Draft.Language));
+            // A4 portrait with 2 cm margins (the school paper size; without this Word and LibreOffice fall back to US Letter), and a
+            // right-to-left section for an Arabic lesson.
+            // Schema order inside w:sectPr: page size, margins, then the bidi flag.
+            var pageSetup = new W.SectionProperties(new W.PageSize { Width = 11906U, Height = 16838U },
+                new W.PageMargin { Top = 1134, Bottom = 1134, Left = 1134U, Right = 1134U, Header = 709U, Footer = 709U, Gutter = 0U });
+            if (page.Draft.Language == "ar") pageSetup.Append(new W.BiDi());
+            body.Append(pageSetup);
             main.Document = new W.Document(body);
             main.Document.Save();
         }

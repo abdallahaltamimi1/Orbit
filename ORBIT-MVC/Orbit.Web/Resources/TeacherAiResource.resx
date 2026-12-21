@@ -168,6 +168,7 @@
   <data name="Lesson.Draft.Back"><value>الرجوع إلى إنشاء درس</value></data>
   <data name="Lesson.Draft.Download"><value>تنزيل الملف</value></data>
   <data name="Lesson.Draft.Template"><value>تنزيل نموذج التحضير (Word)</value></data>
+  <data name="Lesson.Draft.TemplatePdf" xml:space="preserve"><value>النموذج الرسمي (PDF)</value></data>
   <data name="Lesson.Draft.PlainWord"><value>Word عادي (بدون القالب)</value></data>
   <data name="Lesson.Draft.MoreFormats"><value>صيغ أخرى</value></data>
   <data name="Lesson.Draft.Hint"><value>التنزيل يستخدم آخر نسخة محفوظة، لذلك احفظ تعديلاتك أولًا.</value></data>

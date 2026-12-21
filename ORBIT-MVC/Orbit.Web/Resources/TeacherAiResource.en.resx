@@ -168,6 +168,7 @@
   <data name="Lesson.Draft.Back" xml:space="preserve"><value>Back to Create Lesson</value></data>
   <data name="Lesson.Draft.Download" xml:space="preserve"><value>Download</value></data>
   <data name="Lesson.Draft.Template" xml:space="preserve"><value>Download preparation (Word template)</value></data>
+  <data name="Lesson.Draft.TemplatePdf" xml:space="preserve"><value>Official form (PDF)</value></data>
   <data name="Lesson.Draft.PlainWord" xml:space="preserve"><value>Plain Word (without the template)</value></data>
   <data name="Lesson.Draft.MoreFormats" xml:space="preserve"><value>Other formats</value></data>
   <data name="Lesson.Draft.Hint" xml:space="preserve"><value>Downloads use the last saved version, so save your edits first.</value></data>

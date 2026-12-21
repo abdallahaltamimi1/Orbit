@@ -1,3 +1,4 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Settings
 @* The saved lesson: preview, edit, regenerate one section, save, and download. Used by Create Lesson Content and Prepare Lesson (and the original studio).
    Built from the shared o-* components; the class names tai-page, tai-edit-form, tai-number and the data-* hooks are what teacher-ai.js looks for. *@
 @model Orbit.Web.Ai.TeacherStudio.TeacherDraftView
@@ -178,6 +179,10 @@
                 @if (!create && template.IsReady)
                 {
                     <a class="o-btn lg" href="/teacher/ai-studio/@id/export/template" data-tl-download>@OrbitIcons.Svg("word", "sm")@L["Lesson.Draft.Template"]</a>
+                    @if (System.IO.File.Exists(Settings["Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath"]))
+                    {
+                        <a class="o-btn secondary" href="/teacher/ai-studio/@id/export/template-pdf" data-tl-download>@OrbitIcons.Svg("file", "sm")@L["Lesson.Draft.TemplatePdf"]</a>
+                    }
                 }
                 @foreach (var code in formats)
                 {
