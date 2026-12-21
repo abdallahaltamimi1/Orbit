@@ -675,6 +675,11 @@
   <data name="School.Roster.ImportFailed" xml:space="preserve"><value>Student registration could not be completed.</value></data>
   <data name="School.Roster.ImportRow" xml:space="preserve"><value>Row {0} cannot be registered. Check the account and school roster.</value></data>
   <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>The school or section in row {0} is unavailable for adding the student.</value></data>
+  <data name="School.Roster.ReissueTitle" xml:space="preserve"><value>Temporary password</value></data>
+  <data name="School.Roster.ReissueHelp" xml:space="preserve"><value>This student has not signed in with their own password yet. If the temporary password was lost or its download expired, issue a new one. The previous temporary password stops working.</value></data>
+  <data name="School.Roster.ReissueAction" xml:space="preserve"><value>Issue a new temporary password</value></data>
+  <data name="School.Roster.ReissueConfirm" xml:space="preserve"><value>Issue a new temporary password? The previous one will stop working.</value></data>
+  <data name="School.Roster.ReissueDone" xml:space="preserve"><value>A new temporary password was issued for {0}:</value></data>
   <data name="School.Roster.ImportDone" xml:space="preserve"><value>{0} students were created and enrolled. Their temporary passwords are ready:</value></data>
   <data name="School.Roster.ImportDownload" xml:space="preserve"><value>Download the temporary passwords (CSV, one download, 10 minutes)</value></data>
   <data name="School.Roster.ImportInsecure" xml:space="preserve"><value>Use a secure (HTTPS) connection to create student accounts.</value></data>

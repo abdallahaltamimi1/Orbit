@@ -675,6 +675,11 @@
   <data name="School.Roster.ImportFailed" xml:space="preserve"><value>تعذر إكمال تسجيل الطلبة.</value></data>
   <data name="School.Roster.ImportRow" xml:space="preserve"><value>تعذر تسجيل الصف {0}. راجع الحساب وسجل المدرسة.</value></data>
   <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>المدرسة أو شعبة الصف {0} غير متاحة لإضافة الطالب.</value></data>
+  <data name="School.Roster.ReissueTitle" xml:space="preserve"><value>كلمة المرور المؤقتة</value></data>
+  <data name="School.Roster.ReissueHelp" xml:space="preserve"><value>لم يسجّل هذا الطالب الدخول بكلمة مرور خاصة به بعد. إذا فُقدت كلمة المرور المؤقتة أو انتهت مدة تنزيلها، أصدر كلمة جديدة. تتوقف كلمة المرور المؤقتة السابقة عن العمل.</value></data>
+  <data name="School.Roster.ReissueAction" xml:space="preserve"><value>إصدار كلمة مرور مؤقتة جديدة</value></data>
+  <data name="School.Roster.ReissueConfirm" xml:space="preserve"><value>إصدار كلمة مرور مؤقتة جديدة؟ ستتوقف الكلمة السابقة عن العمل.</value></data>
+  <data name="School.Roster.ReissueDone" xml:space="preserve"><value>تم إصدار كلمة مرور مؤقتة جديدة للطالب {0}:</value></data>
   <data name="School.Roster.ImportDone" xml:space="preserve"><value>تم إنشاء {0} من حسابات الطلبة وتسجيلهم. كلمات المرور المؤقتة جاهزة:</value></data>
   <data name="School.Roster.ImportDownload" xml:space="preserve"><value>تنزيل كلمات المرور المؤقتة (CSV، تنزيل واحد خلال 10 دقائق)</value></data>
   <data name="School.Roster.ImportInsecure" xml:space="preserve"><value>استخدم اتصالًا آمنًا (HTTPS) لإنشاء حسابات الطلبة.</value></data>

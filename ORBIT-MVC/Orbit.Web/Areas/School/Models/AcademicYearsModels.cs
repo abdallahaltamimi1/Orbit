@@ -61,7 +61,8 @@ Orbit.Web.Areas.School.Models.AcademicYears
 
     public sealed record StudentYear(string Name, string Status, DateTime EnrolledAt);
 
-    public sealed record StudentDetailsPage(string FullName, string StudentCode, IReadOnlyList<StudentYear> Years, Guid SchoolId, Guid YearId);
+    public sealed record StudentDetailsPage(string FullName, string StudentCode, IReadOnlyList<StudentYear> Years, Guid SchoolId, Guid YearId,
+        Guid EnrollmentId = default, bool CanReissue = false);
 
     public sealed class IssueTeacherInput
     {

@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -104,9 +106,10 @@ public sealed partial class AcademicYearsController
             join record in db.Set<StudentRecord>().AsNoTracking() on enrollment.StudentId equals record.Id
             join member in db.Set<SchoolStudent>().AsNoTracking() on enrollment.SchoolStudentId equals member.Id
             where enrollment.SchoolId == schoolId && enrollment.AcademicYearId == yearId && enrollment.Id == enrollmentId
-            select new { enrollment.StudentId, record.FullName, member.StudentCode })
+            select new { enrollment.StudentId, record.FullName, member.StudentCode, record.UserId, member.Status })
             .SingleOrDefaultAsync(ct);
         if (student is null) return NotFound();
+        var account = student.UserId is Guid accountId ? await users.FindByIdAsync(accountId.ToString()) : null;
 
         var years = await (
             from enrollment in db.Set<StudentEnrollment>().AsNoTracking()
@@ -115,7 +118,44 @@ public sealed partial class AcademicYearsController
             orderby year.StartDate descending, enrollment.Id descending
             select new StudentYear(year.Name, enrollment.Status, enrollment.EnrolledAt))
             .ToListAsync(ct);
-        return View(new StudentDetailsPage(student.FullName, student.StudentCode, years, schoolId, yearId));
+        return View(new StudentDetailsPage(student.FullName, student.StudentCode, years, schoolId, yearId, enrollmentId,
+            CanReissue(account, schoolId, student.Status)));
+    }
+
+    /// <summary>
+    /// A temporary password can be issued again only for an account this school created, for a student enrolled here, who has not
+    /// yet chosen their own password (MustChangePassword). A manager can never take over an account the student already uses.
+    /// </summary>
+    private static bool CanReissue(OrbitUser? account, Guid schoolId, string memberStatus) =>
+        account is { AccountStatus: "Active", MustChangePassword: true } && account.ProvisionedSchoolId == schoolId && memberStatus == "Enrolled";
+
+    [HttpPost("{yearId:guid}/roster/{enrollmentId:guid}/reissue")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> ReissueTemporaryPassword(Guid schoolId, Guid yearId, Guid enrollmentId, bool confirmed,
+        [FromServices] Microsoft.Extensions.Caching.Memory.IMemoryCache cache, CancellationToken ct)
+    {
+        if (!CredentialChannel.Allowed(HttpContext)) return BadRequest(Say("استخدم اتصالًا آمنًا لإصدار كلمة مرور مؤقتة.", "Use a secure connection to issue a temporary password."));
+        if (!confirmed || !Guid.TryParse(users.GetUserId(User), out var actor) || !await Allowed(schoolId, ct)) return Forbid();
+        var student = await (
+            from enrollment in db.Set<StudentEnrollment>().AsNoTracking()
+            join record in db.Set<StudentRecord>().AsNoTracking() on enrollment.StudentId equals record.Id
+            join member in db.Set<SchoolStudent>().AsNoTracking() on enrollment.SchoolStudentId equals member.Id
+            where enrollment.SchoolId == schoolId && enrollment.AcademicYearId == yearId && enrollment.Id == enrollmentId
+            select new { record.FullName, record.UserId, member.Status }).SingleOrDefaultAsync(ct);
+        if (student?.UserId is not Guid accountId) return NotFound();
+        var account = await users.FindByIdAsync(accountId.ToString());
+        if (!CanReissue(account, schoolId, student.Status))
+            return Conflict(Say("لا يمكن إصدار كلمة مرور مؤقتة لهذا الحساب: اختار الطالب كلمة مروره أو لم تُنشئه المدرسة.",
+                "A temporary password cannot be issued for this account: the student has chosen their own password or the account was not created by this school."));
+        var password = "Aa1!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
+        // The reset token path also renews the security stamp, which signs out any session started with the old temporary password.
+        var reset = await users.ResetPasswordAsync(account!, await users.GeneratePasswordResetTokenAsync(account!), password);
+        if (!reset.Succeeded) return Conflict(Say("تعذّر إصدار كلمة المرور المؤقتة.", "The temporary password could not be issued."));
+        var csv = "\uFEFFEmail,TemporaryPassword\r\n\"" + SafeCsv(account!.Email ?? "").Replace("\"", "\"\"") + "\",\"" + password + "\"\r\n";
+        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+        cache.Set(CredentialsKey(token), new IssuedCredentials(actor, schoolId, yearId, Encoding.UTF8.GetBytes(csv)), TimeSpan.FromMinutes(10));
+        TempData["RosterReissued"] = student.FullName + "|" + token;
+        return LocalRedirect($"/schools/{schoolId}/academic-years/{yearId}/roster/{enrollmentId}");
     }
 
 

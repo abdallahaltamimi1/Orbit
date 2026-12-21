@@ -109,6 +109,15 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
         return RedirectToAction(nameof(Index), new { schoolId });
     }
 
+    /// <summary>The student roster without a chosen year opens the active year's roster (or the year list when no year is active).</summary>
+    [HttpGet("roster")]
+    public async Task<IActionResult> CurrentRoster(Guid schoolId, CancellationToken ct)
+    {
+        if (!await Allowed(schoolId, ct)) return Forbid();
+        var active = (await ReadYears(schoolId, ct)).FirstOrDefault(year => year.Status == "Active");
+        return LocalRedirect(active is null ? $"/schools/{schoolId}/academic-years" : $"/schools/{schoolId}/academic-years/{active.Id}/roster");
+    }
+
     [HttpGet("{yearId:guid}/roster")]
     public async Task<IActionResult> Roster(Guid schoolId, Guid yearId, string? search, string? status, Guid? sectionId, int page, CancellationToken ct)
     {
@@ -306,7 +315,9 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
     private Task<List<YearRow>> ReadYears(Guid schoolId, CancellationToken ct) =>
         db.Set<AcademicYear>().AsNoTracking()
             .Where(year => year.SchoolId == schoolId)
-            .OrderByDescending(year => year.StartDate).ThenBy(year => year.Id)
+            // The active year first, then upcoming, then archived years; newest first within each.
+            .OrderBy(year => year.Status == "Active" ? 0 : year.Status == "Archived" ? 2 : 1)
+            .ThenByDescending(year => year.StartDate).ThenBy(year => year.Id)
             .Select(year => new YearRow(year.Id, year.Name, year.NormalizedName, year.StartDate, year.EndDate, year.Status, year.Version))
             .ToListAsync(ct);
 
