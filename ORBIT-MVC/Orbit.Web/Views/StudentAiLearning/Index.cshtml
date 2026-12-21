@@ -234,10 +234,10 @@
 </main>
 
 <partial name="~/Views/Shared/Ui/_UiScript.cshtml" />
-<dialog class="sa-dialog" id="sa-explorer" aria-labelledby="sa-explorer-title">
-    <div class="sa-dialog-head"><div><span class="sa-eyebrow">ORBIT</span><h2 id="sa-explorer-title">@L["Explorer"]</h2></div>
-        <button type="button" class="o-btn secondary" data-sa-close>@L["Close"]</button></div>
-    <p class="sa-muted">@L["ExplorerHint"]</p>
+<dialog class="o-modal lg sa-dialog" id="sa-explorer" aria-labelledby="sa-explorer-title">
+    <div class="o-modal-h"><div class="o-grow"><span class="sa-eyebrow">ORBIT</span><h2 id="sa-explorer-title">@L["Explorer"]</h2></div>
+        <button type="button" class="o-iconbtn" data-sa-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-modal-b"><p class="sa-muted">@L["ExplorerHint"]</p>
     <div class="sa-tree" role="list">
         @foreach (var row in Model.Curriculum.Where(x => x.Node.IsActive))
         {
@@ -250,5 +250,5 @@
                 { <span class="sa-muted sa-not-ready">@L["NotReadyBadge"]</span> }
             </div>
         }
-    </div>
+    </div></div>
 </dialog>

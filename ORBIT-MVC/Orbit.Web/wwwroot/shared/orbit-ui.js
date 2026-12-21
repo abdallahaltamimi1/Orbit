@@ -1,6 +1,6 @@
 /* ORBIT interaction components — modal-first standard (Phase 3.4 / 3.5). Markup contract: docs/ORBIT-UI.md.
    Progressive enhancement: every form and link keeps working without this script (plain post / plain navigation).
-   Nothing here reads or stores an account, role or session; it only drives dialogs, drawers, popovers, confirmations,
+   Nothing here reads or stores an account, role or session; it only drives dialogs, popovers, confirmations,
    toasts and wizards that the server already rendered. User-visible strings come from #o-ui-i18n (localized by the server). */
 (() => {
   "use strict";
@@ -71,7 +71,7 @@
     });
   }
 
-  /* ---------- Modal, drawer ---------- */
+  /* ---------- Modal ---------- */
   const lastTrigger = new WeakMap();
 
   function applyBindings(dialog, trigger) {

@@ -90,10 +90,10 @@
         </section>
     </div>
 </main>
-<dialog id="tai-explorer" class="tai-dialog" aria-labelledby="tai-explorer-title">
-    <div class="tai-dialog-head"><h2 id="tai-explorer-title">@L["Explorer"]</h2><button type="button" class="tai-button secondary" data-explorer-close>@L["Close"]</button></div>
-    <div class="tai-tree">@foreach (var row in Model.Curriculum.Where(x => x.Node.IsActive)) {
+<dialog id="tai-explorer" class="o-modal lg tai-dialog" aria-labelledby="tai-explorer-title">
+    <div class="o-modal-h"><h2 id="tai-explorer-title">@L["Explorer"]</h2><button type="button" class="o-iconbtn" data-explorer-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-modal-b"><div class="tai-tree">@foreach (var row in Model.Curriculum.Where(x => x.Node.IsActive)) {
         <div class="tai-tree-row" style="--level:@row.Depth"><span><bdi>@(ar ? row.Node.NameAr : row.Node.NameEn)</bdi></span>
         @if (row.Node.Kind == "Lesson") { <button type="button" class="tai-button small" data-node="@row.Node.Id" data-topic="@(ar ? row.Node.NameAr : row.Node.NameEn)" data-label="@(ar ? row.PathAr : row.PathEn)">@L["Choose"]</button> }</div>
-    }</div>
+    }</div></div>
 </dialog>

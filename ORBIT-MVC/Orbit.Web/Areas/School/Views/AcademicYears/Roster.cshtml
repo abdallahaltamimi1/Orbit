@@ -187,7 +187,7 @@ else
 
 @foreach (var row in Model.Rows.Where(row => Model.History.Contains(row.Id)))
 {
-    <dialog id="history-@row.Id" class="o-drawer" aria-labelledby="history-t-@row.Id">
+    <dialog id="history-@row.Id" class="o-modal lg" aria-labelledby="history-t-@row.Id">
         <div class="o-modal-h"><h2 id="history-t-@row.Id">@L["School.Roster.HistoryTitle", row.FullName]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
         <div class="o-modal-b">
             <ul class="o-list">

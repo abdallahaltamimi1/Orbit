@@ -236,7 +236,7 @@
     }
     @if (Model.History.Count > 0)
     {
-        <dialog id="job-history" class="o-drawer lg" aria-labelledby="job-history-t">
+        <dialog id="job-history" class="o-modal lg" aria-labelledby="job-history-t">
             <div class="o-modal-h"><h2 id="job-history-t">@L["Jobs.AuditHeading"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
             <div class="o-modal-b"><partial name="_Audit" model="Model.History" /></div>
             <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Close"]</button></div>

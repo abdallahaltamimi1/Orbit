@@ -180,16 +180,16 @@
 </section>
 
 <section id="overlays" class="ds-section">
-    <h2>Modal, drawer, confirmation and wizard</h2>
+    <h2>Modal, confirmation and wizard</h2>
     <p class="o-lead">Modal first: create, edit, confirm and multi-step flows open in a dialog on top of the list instead of a new page. Escape and the backdrop close them; focus returns to the button.</p>
     <div class="o-card o-stack-lg">
         <div class="ds-demo">
             <button class="o-btn" type="button" data-o-open="#ds-modal">Open modal</button>
-            <button class="o-btn secondary" type="button" data-o-open="#ds-drawer">Open drawer</button>
+            <button class="o-btn secondary" type="button" data-o-open="#ds-drawer">Open detail modal</button>
             <button class="o-btn secondary" type="button" data-o-open="#ds-wizard">Open wizard</button>
             <form method="get" action="/design-system" data-o-confirm="This is the standard confirmation dialog." data-o-confirm-title="Delete this item?" data-o-confirm-tone="danger"><button class="o-btn danger" type="submit">Confirmation</button></form>
         </div>
-        <code class="ds-code" tabindex="0">&lt;button class="o-btn" data-o-open="#id"&gt;Open&lt;/button&gt;  &lt;dialog id="id" class="o-modal"&gt;...&lt;/dialog&gt;   (class "o-drawer" for a side panel, "o-modal lg" + data-o-wizard for steps)
+        <code class="ds-code" tabindex="0">&lt;button class="o-btn" data-o-open="#id"&gt;Open&lt;/button&gt;  &lt;dialog id="id" class="o-modal"&gt;...&lt;/dialog&gt;   (class "o-modal lg" for long content or steps)
 &lt;form data-o-confirm="Message" data-o-confirm-tone="danger"&gt;...  (see docs/ORBIT-UI.md for every option)</code>
     </div>
 </section>
@@ -300,9 +300,9 @@
     </form>
 </dialog>
 
-<dialog id="ds-drawer" class="o-drawer" aria-labelledby="ds-drawer-t">
-    <div class="o-modal-h"><h2 id="ds-drawer-t">Drawer title</h2><button class="o-iconbtn" type="button" data-o-close aria-label="Close">@OrbitIcons.Svg("x")</button></div>
-    <div class="o-modal-b"><p class="o-muted">A drawer holds detail or a long form beside the list.</p></div>
+<dialog id="ds-drawer" class="o-modal lg" aria-labelledby="ds-drawer-t">
+    <div class="o-modal-h"><h2 id="ds-drawer-t">Detail modal</h2><button class="o-iconbtn" type="button" data-o-close aria-label="Close">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-modal-b"><p class="o-muted">A centered modal presents details and longer forms.</p></div>
     <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>Close</button></div>
 </dialog>
 

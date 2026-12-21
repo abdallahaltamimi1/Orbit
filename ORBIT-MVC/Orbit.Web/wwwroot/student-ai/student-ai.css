@@ -73,10 +73,7 @@
 .sa-alert { border: 1px solid var(--ds-ai); border-radius: .75rem; padding: .9rem 1rem; background: var(--ds-ai-soft); color: var(--ds-ai-ink); }
 .sa-loading { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; color: var(--ds-ai-ink); }
 .sa-loading a { color: inherit; text-decoration: underline; }
-.sa-dialog { width: min(760px, calc(100vw - 1.5rem)); max-height: min(85vh, 820px); border: 1px solid var(--ds-border); border-radius: 1rem; padding: 1.25rem; color: var(--ds-ink); background: var(--ds-surface); box-shadow: 0 24px 72px #0007; }
-.sa-dialog::backdrop { background: #02060fc4; }
-.sa-dialog-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
-.sa-tree { max-height: min(55vh, 520px); overflow-y: auto; display: grid; gap: .3rem; }
+.sa-tree { display: grid; gap: .3rem; }
 .sa-tree-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-inline-start: min(calc(var(--level) * 1.1rem), 6rem); border-inline-start: 2px solid var(--ds-border); padding: .4rem .65rem; min-width: 0; }
 .sa-tree-row span { overflow-wrap: anywhere; }
 .sa-session-head { display: grid; gap: .3rem; padding-block: 1rem; }

@@ -62,8 +62,6 @@ html[dir="rtl"] .a-next .o-i, html[dir="rtl"] .a-sep .o-i, html[dir="rtl"] .a-ar
 .o-alert.o-modal-error { display: none; }
 .o-alert.o-modal-error.on { display: flex; }
 
-/* Drawer forms fill the drawer so the footer sits at the bottom (the shared rule only covers .o-modal). */
-.o-drawer > form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .o-table td .o-cell-main { min-width: 180px; }
 
 .ai-usage .o-list li { display:grid; grid-template-columns:minmax(0,1fr) 30% auto; align-items:center; gap:.65rem; padding-block:.4rem; }

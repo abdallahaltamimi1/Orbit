@@ -107,7 +107,7 @@
 
 @if (edit is not null && Model.Status != "Archived")
 {
-    <dialog id="user-edit" class="o-drawer" aria-labelledby="user-edit-t">
+    <dialog id="user-edit" class="o-modal lg" aria-labelledby="user-edit-t">
         <form method="post" action="/admin/users/@Model.Id/edit" data-o-async data-o-success="@L["Users.DoneEdit"].Value">
             @Html.AntiForgeryToken()
             <input type="hidden" name="Id" value="@Model.Id" />

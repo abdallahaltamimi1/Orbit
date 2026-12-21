@@ -74,7 +74,7 @@ else
     @foreach (var item in Model.Items)
     {
         m++;
-        <dialog id="eval-@m" class="o-drawer" aria-labelledby="eval-t-@m">
+        <dialog id="eval-@m" class="o-modal lg" aria-labelledby="eval-t-@m">
             <div class="o-modal-h"><h2 id="eval-t-@m"><bdi>@item.Student</bdi></h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
             <div class="o-modal-b">
                 <dl class="o-def">
