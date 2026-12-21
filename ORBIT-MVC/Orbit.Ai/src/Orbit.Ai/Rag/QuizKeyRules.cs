@@ -181,29 +181,30 @@ internal static partial class QuizKeyRules
 
     private static readonly Dictionary<string, Regex[]> Relations = new()
     {
+        // Matched against ArabicText.Normalize(passage), which is lower-case: every pattern ignores case.
         ["F = m a"] =
         [
-            new(@"(?:∑\s*)?\bF\s*=\s*m\s*[×x·*]?\s*a\b"),
-            new(@"القوه\s+(?:المحصله\s+)?(?:=|تساوي|يساوي)\s+(?:حاصل\s+ضرب\s+)?الكتله\s*(?:[×x·*]|في|و)\s*التسارع"),
+            new(@"(?:∑\s*)?\bf\s*=\s*m\s*[×x·*]?\s*a\b", RegexOptions.IgnoreCase),
+            new(@"القوه\s+(?:المحصله\s+)?(?:=|تساوي|يساوي)\s+(?:حاصل\s+ضرب\s+)?الكتله\s*(?:[×x·*]|في|و)\s*التسارع", RegexOptions.IgnoreCase),
             new(@"\bnet force\s+(?:=|equals|is equal to)\s+mass\s+(?:times|×|multiplied by)\s+acceleration", RegexOptions.IgnoreCase),
             new(@"\bforce\s+(?:=|equals|is equal to)\s+mass\s+(?:times|×|multiplied by)\s+acceleration", RegexOptions.IgnoreCase),
         ],
         ["W = F d"] =
         [
-            new(@"\bW\s*=\s*F\s*[×x·*]?\s*(?:d|Δ\s*x|s)\b"),
-            new(@"الشغل\s+(?:=|يساوي)\s+(?:حاصل\s+ضرب\s+)?القوه\s*(?:[×x·*]|في)\s*(?:الازاحه|المسافه)"),
+            new(@"\bw\s*=\s*f\s*[×x·*]?\s*(?:d|Δ\s*x|s)\b", RegexOptions.IgnoreCase),
+            new(@"الشغل\s+(?:=|يساوي)\s+(?:حاصل\s+ضرب\s+)?القوه\s*(?:[×x·*]|في)\s*(?:الازاحه|المسافه)", RegexOptions.IgnoreCase),
             new(@"\bwork\s+(?:=|equals)\s+force\s+(?:times|×)\s+(?:distance|displacement)", RegexOptions.IgnoreCase),
         ],
         ["v = d / t"] =
         [
-            new(@"\bv\s*=\s*(?:d|Δ\s*x|s)\s*/\s*(?:t|Δ\s*t)\b"),
-            new(@"السرعه\s+(?:المتوسطه\s+)?(?:=|تساوي)\s+المسافه\s*(?:/|÷|مقسومه\s+علي)\s*الزمن"),
+            new(@"\bv\s*=\s*(?:d|Δ\s*x|s)\s*/\s*(?:t|Δ\s*t)\b", RegexOptions.IgnoreCase),
+            new(@"السرعه\s+(?:المتوسطه\s+)?(?:=|تساوي)\s+المسافه\s*(?:/|÷|مقسومه\s+علي)\s*الزمن", RegexOptions.IgnoreCase),
             new(@"\b(?:average\s+)?speed\s+(?:=|equals)\s+distance\s+(?:/|÷|divided by)\s+time", RegexOptions.IgnoreCase),
         ],
         ["P = W / t"] =
         [
-            new(@"\bP\s*=\s*W\s*/\s*(?:t|Δ\s*t)\b"),
-            new(@"القدره\s+(?:=|تساوي)\s+الشغل\s*(?:/|÷|مقسوما?\s+علي)\s*الزمن"),
+            new(@"\bp\s*=\s*w\s*/\s*(?:t|Δ\s*t)\b", RegexOptions.IgnoreCase),
+            new(@"القدره\s+(?:=|تساوي)\s+الشغل\s*(?:/|÷|مقسوما?\s+علي)\s*الزمن", RegexOptions.IgnoreCase),
             new(@"\bpower\s+(?:=|equals)\s+work\s+(?:/|÷|divided by)\s+time", RegexOptions.IgnoreCase),
         ],
     };
@@ -212,9 +213,12 @@ internal static partial class QuizKeyRules
     public static string? RelationPrinted(string relation, string passage)
     {
         if (!Relations.TryGetValue(relation, out var patterns)) return null;
-        var text = ArabicText.Normalize(passage);
-        foreach (var pattern in patterns)
-            if (pattern.Match(text) is { Success: true } m) return m.Value.Trim();
+        // The book's own sentence is returned (shown to the student as evidence), not the normalised text the pattern was matched on.
+        foreach (var sentence in Sentences(passage))
+        {
+            var text = ArabicText.Normalize(sentence);
+            if (patterns.Any(p => p.IsMatch(text))) return sentence.Length <= 300 ? sentence : sentence[..300].TrimEnd() + "…";
+        }
         return null;
     }
 

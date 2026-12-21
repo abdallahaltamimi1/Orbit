@@ -101,16 +101,56 @@ public class QuizCheckTests
         Assert.False((await CheckAsync(falseStatement with { Corrected = null }, Chat("false", Significant))).Confirmed);
     }
 
+    // ---- F3: numerical questions are computed by ORBIT and anchored to the relation the book prints -------------------------------
+
+    private const string NewtonBook = "الدرس الثاني: القانون الثاني لنيوتن. يعبر عن القانون الثاني لنيوتن بالعلاقة F = ma∑ حيث تتناسب القوة المحصلة مع التسارع. " +
+                                      "ويستخدم القانون لحساب تسارع جسم تؤثر فيه قوة محصلة.";
+    private const string NewtonQuery = "القانون الثاني لنيوتن القوة المحصلة التسارع";
+
+    private static Task<QuizCheck> Num(string prompt, string key, string book = NewtonBook, string quote = "F = ma∑") =>
+        CheckAsync(new QuizCandidate("n", QuizKind.Numerical, "ar", prompt, [], key, quote), Chat("1", quote), book: book, query: NewtonQuery);
+
     [Fact]
-    public async Task Numerical_keys_are_computed_by_ORBIT_not_believed()
+    public async Task F3_a_correct_numerical_key_is_kept_with_the_printed_relation_as_evidence()
     {
-        var question = new QuizCandidate("n", QuizKind.Numerical, "ar", "تؤثر قوة محصلة مقدارها 6 N في جسم كتلته 2 kg. ما تسارعه؟", [], "3 m/s²", RandomError);
-        var right = await CheckAsync(question, Chat("1", RandomError));
-        Assert.True(right.Confirmed, right.Reason);
-        Assert.Equal("calculation F = m a", right.Reason);
-        Assert.False((await CheckAsync(question with { Key = "4 m/s²" }, Chat("1", RandomError))).Confirmed);
-        Assert.False((await CheckAsync(question with { Prompt = "ما وحدة القوة؟" , Key = "1 N" }, Chat("1", RandomError))).Confirmed);   // nothing to compute
-        Assert.False((await CheckAsync(question with { Quote = "قوة محصلة مقدارها ستة نيوتن" }, Chat("1", RandomError))).Confirmed);     // no anchor in the book
+        var check = await Num("جسم كتلته 2 kg يتأثر بقوة محصلة مقدارها 10 N. ما تسارعه؟", "5 m/s²");
+        Assert.True(check.Confirmed, check.Reason);
+        Assert.Equal("calculation F = m a", check.Reason);
+        Assert.Contains("F = ma", check.Evidence!.Quote);   // the book's own printed relation, even when extraction appended a stray symbol
+    }
+
+    [Fact]
+    public async Task F3_the_relation_in_words_counts_too()
+    {
+        const string book = "الدرس الثاني: القانون الثاني لنيوتن. القوة المحصلة تساوي الكتلة × التسارع. ويستخدم القانون لحساب التسارع.";
+        Assert.True((await Num("جسم كتلته 2 kg يتأثر بقوة محصلة مقدارها 10 N. ما تسارعه؟", "5 m/s²", book: book)).Confirmed);
+    }
+
+    [Theory]
+    [InlineData("جسم كتلته 2 kg يتأثر بقوة محصلة مقدارها 10 N. ما تسارعه؟", "4 m/s²", "calculation disagrees with the key")]       // wrong number
+    [InlineData("جسم كتلته 2 kg يتأثر بقوة محصلة مقدارها 10 N. ما تسارعه؟", "5 kg", "no calculation ORBIT can check")]                  // wrong unit / dimension
+    [InlineData("جسمان كتلتاهما 2 kg و 3 kg تؤثر قوة محصلة مقدارها 10 N. ما التسارع؟", "5 m/s²", "no calculation ORBIT can check")]    // ambiguous variables
+    [InlineData("جسم كتلته 2 kg يتأثر بقوة مقدارها 10 N. ما تسارعه؟", "5 m/s²", "the question does not say the force is the net force")] // condition missing
+    [InlineData("جسم كتلته 2 kg يتأثر بقوة محصلة مقدارها 10 N. ما تسارعه؟", "500 cm/s²", "no calculation ORBIT can check")]   // unit outside the table: nothing evaluated
+    public async Task F3_numerical_keys_that_are_wrong_ambiguous_or_unconditioned_are_refused(string prompt, string key, string reason) =>
+        Assert.Equal(reason, (await Num(prompt, key)).Reason);
+
+    [Fact]
+    public async Task F3_a_relation_the_lesson_does_not_print_is_refused()
+    {
+        // Correct physics, but this book never states F = m a: the numerical question has no textbook grounding.
+        var check = await Num("جسم كتلته 2 kg يتأثر بقوة محصلة مقدارها 10 N. ما تسارعه؟", "5 m/s²", book: T.ArabicPhysics);
+        Assert.False(check.Confirmed);
+    }
+
+    [Fact]
+    public void F3_speed_needs_average_or_constant_and_relations_are_recognised()
+    {
+        Assert.NotNull(QuizKeyRules.MissingCondition("v = d / t", "قطع عداء 100 m في 20 s. ما سرعته؟"));
+        Assert.Null(QuizKeyRules.MissingCondition("v = d / t", "قطع عداء 100 m في 20 s. ما سرعته المتوسطة؟"));
+        Assert.NotNull(QuizKeyRules.RelationPrinted("W = F d", "الشغل = القوة × الإزاحة"));
+        Assert.NotNull(QuizKeyRules.RelationPrinted("P = W / t", "P = W / t"));
+        Assert.Null(QuizKeyRules.RelationPrinted("F = m a", "تتسارع الأجسام عندما تؤثر فيها قوة"));
     }
 
     private static readonly Dictionary<string, string> English = new()

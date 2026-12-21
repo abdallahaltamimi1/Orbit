@@ -82,18 +82,11 @@ public sealed partial class RagService
     {
         QuizCheck No(string reason) => new(q.Id, false, reason);
 
+        if (q.Kind == QuizKind.Numerical) return NumericalCheck(q, chunks);
+
         // A. The anchor quote, word for word in the full text of one authorized passage, in the source's language.
         if (Anchor(q.Quote, chunks) is not { } anchor) return No("quote not found in the sources");
         var evidence = Evidence(anchor, q.Quote);
-
-        if (q.Kind == QuizKind.Numerical)
-        {
-            // Computed, not believed: the relation must actually be evaluated and agree with the key; the student is graded the same way.
-            var (verdict, detail) = CalculationCheck.Verify(q.Prompt + " " + q.Key);
-            return verdict == CalculationCheck.Verdict.Consistent && CalculationCheck.SameQuantity(q.Key, q.Key)
-                ? new QuizCheck(q.Id, true, "calculation " + detail, evidence)
-                : No(verdict == CalculationCheck.Verdict.Inconsistent ? "calculation disagrees with the key" : "no calculation ORBIT can check");
-        }
 
         int correct;
         var lines = new List<string> { q.Prompt };
@@ -199,6 +192,31 @@ public sealed partial class RagService
         if (Anchor(solved.Value.Quote, chunks) is null) return No("independent solve quote not found");
         var explained = explanationIndex >= 0 && await StatementCheck(inSource[explanationIndex]) is null;
         return new QuizCheck(q.Id, true, "confirmed", evidence, explained);
+    }
+
+    /// <summary>
+    /// F3. A numerical question is computed, not believed, and anchored to the RELATION the book prints (not to a sentence of words):
+    ///   1. ORBIT evaluates the calculation: exactly one quantity of each dimension of one known relation, the stated answer included, with
+    ///      units converted to SI and a 2% tolerance (CalculationCheck.Verify); "nothing checked" is never accepted;
+    ///   2. the answer is one quantity with its unit;
+    ///   3. the condition under which the relation holds is stated in the question (net force for F = m a; average or constant speed for
+    ///      v = d / t);
+    ///   4. one of the lesson's retrieved passages prints the relation (formula or words). A unit conversion needs the model's quote instead.
+    /// </summary>
+    private static QuizCheck NumericalCheck(QuizCandidate q, IReadOnlyList<RetrievedChunk> chunks)
+    {
+        QuizCheck No(string reason) => new(q.Id, false, reason);
+        var (verdict, relation) = CalculationCheck.Verify(q.Prompt + " " + q.Key);
+        if (verdict == CalculationCheck.Verdict.Inconsistent) return No("calculation disagrees with the key");
+        if (verdict != CalculationCheck.Verdict.Consistent || relation is null) return No("no calculation ORBIT can check");
+        if (!CalculationCheck.SameQuantity(q.Key, q.Key)) return No("the answer is not one quantity with its unit");
+        if (relation == "conversion")
+            return Anchor(q.Quote, chunks) is { } quoted ? new QuizCheck(q.Id, true, "calculation conversion", Evidence(quoted, q.Quote)) : No("quote not found in the sources");
+        if (QuizKeyRules.MissingCondition(relation, q.Prompt) is { } condition) return No(condition);
+        foreach (var chunk in chunks)
+            if (QuizKeyRules.RelationPrinted(relation, chunk.Chunk.Text) is { } printed)
+                return new QuizCheck(q.Id, true, "calculation " + relation, Evidence(chunk, printed));
+        return No("the relation is not printed in the lesson's passages");
     }
 
     [GeneratedRegex(@"(?im)^\s*ANSWER\s*[:：]\s*(?<a>.+?)\s*$")] private static partial Regex SolveAnswerRx();
