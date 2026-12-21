@@ -130,6 +130,9 @@ a.o-card:hover { border-color: var(--ds-primary); box-shadow: var(--ds-shadow-2)
 /* ---- Tables ---- */
 .o-tablewrap { overflow-x: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); background: var(--ds-surface); }
 .o-table { width: 100%; border-collapse: collapse; font-size: var(--ds-fs-sm); }
+@media (max-width: 600px) {
+  .o-tablewrap .o-table { min-inline-size: 560px; }
+}
 .o-table th { padding: 10px var(--ds-s-4); background: var(--ds-surface-2); color: var(--ds-muted); font-size: var(--ds-fs-xs); font-weight: 600; text-align: start; white-space: nowrap; }
 .o-table td { padding: 12px var(--ds-s-4); border-block-start: 1px solid var(--ds-border); vertical-align: middle; }
 .o-table tbody tr:hover { background: var(--ds-surface-2); }

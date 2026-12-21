@@ -76,7 +76,7 @@ a.o-card.o-kpi, a.o-card.o-kpi:hover { text-decoration: none; }
   .o-toolbar .o-field { flex: 1 1 180px; }
 }
 @media (max-width: 420px) {
-  .o-toolbar > .o-end .o-btn { flex: 1 1 130px; }
+  .o-toolbar > .o-end .o-btn { flex: 1 1 130px; min-height: 64px; }
   .o-toolbar > .o-toolbar.o-grow > .o-btn { flex: 1 1 100%; }
 }
 .o-formgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-4); }
@@ -112,6 +112,16 @@ dialog.o-modal::backdrop { background: var(--ds-overlay); }
 .o-modal-b { display: flex; flex-direction: column; gap: var(--ds-s-4); padding: var(--ds-s-3) var(--ds-s-6); overflow-y: auto; }
 .o-modal-f { display: flex; align-items: center; justify-content: flex-end; gap: var(--ds-s-2); padding: var(--ds-s-4) var(--ds-s-6) var(--ds-s-5); border-block-start: 1px solid var(--ds-border); }
 .o-modal-f .o-grow { flex: 1; }
+dialog.o-modal :is(.o-modal-h, .o-modal-b, .o-modal-f) { min-inline-size: 0; }
+dialog.o-modal .o-modal-f { flex-wrap: wrap; }
+dialog.o-modal .o-modal-f .o-btn { max-inline-size: 100%; white-space: normal; text-align: center; }
+dialog.o-modal input[type="file"] { box-sizing: border-box; max-inline-size: 100%; min-block-size: 44px; padding: var(--ds-s-1); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-md); background: var(--ds-surface); color: var(--ds-ink); font: inherit; }
+dialog.o-modal input[type="file"]::file-selector-button { min-block-size: 34px; margin-inline-end: var(--ds-s-2); padding-inline: var(--ds-s-3); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-sm); background: var(--ds-surface-2); color: var(--ds-ink); font: inherit; cursor: pointer; }
+dialog.o-modal input[type="file"]:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+@media (max-width: 480px) {
+  dialog.o-modal .o-modal-f .o-btn { flex: 1 1 140px; }
+  dialog.o-modal .o-modal-h, dialog.o-modal .o-modal-b, dialog.o-modal .o-modal-f { padding-inline: var(--ds-s-4); }
+}
 .o-modal-msg { margin: 0; color: var(--ds-muted); line-height: 1.6; }
 .o-modal-error { display: none; }
 .o-modal-error.on { display: flex; }
