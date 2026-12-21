@@ -2,43 +2,62 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<WorkspaceResource> L
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@inject IHtmlLocalizer<SharedResource> Shared
+@inject IHtmlLocalizer<TeacherAiResource> Studio
 @{
-    Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["Teacher.Resources.Title"].Value;
-    ViewData["Page"] = "teacher-resources";
 }
-@section WorkspaceHead { <link rel="stylesheet" href="/teacher-dashboard/teacher-workspace.css" /> }
-<div class="tw-page">
-    <header class="tw-heading">
-        <div><h1>@L["Teacher.Resources.Title"]</h1><p>@L["Teacher.Resources.Description"]</p></div>
-        <a class="tw-button" href="/lesson-planner/lesson-planner.html">@L["Planner.ListTitle"]</a>
-    </header>
-    @if (Model.Files.Count == 0 && Model.AiDrafts.Count == 0)
+<header class="o-pagehead o-canvas-text">
+    <div>
+        <a class="o-link" href="/teacher/lesson-workspace">@Shared["Lessons.Title"]</a>
+        <h1>@L["Teacher.Resources.Title"]</h1>
+        <p class="o-lead">@T["Flow.AttachHelp"]</p>
+    </div>
+    <a class="o-btn secondary" href="/lesson-planner/lesson-planner.html">@T["Flow.Manual"]</a>
+</header>
+<section class="o-card o-stack" aria-labelledby="resource-files">
+    <h2 id="resource-files">@T["Flow.Files"]</h2>
+    @if (Model.Files.Count == 0)
     {
-        <section class="tw-panel tw-empty"><h2>@L["Teacher.Resources.EmptyTitle"]</h2><p>@L["Teacher.Resources.EmptyText"]</p><a class="tw-button" href="/lesson-planner/new">@L["Planner.New"]</a></section>
+        <p class="o-muted">@L["Teacher.Resources.EmptyText"]</p>
+        <div><a class="o-btn" href="/lesson-planner/new">@L["Planner.New"]</a></div>
     }
     else
     {
-        <section class="tw-panel" aria-label="@L["Teacher.Resources.Title"]">
-            <ul class="tw-list">
-            @foreach (var file in Model.Files)
-            {
-                <li><div><strong>@file.DisplayName</strong><small><time datetime="@file.UploadedAt.ToString("O")">@file.UploadedAt.ToLocalTime().ToString("d")</time></small></div><div class="tw-row"><a href="/lesson-planner/@file.PlanId">@L["Planner.Preview"]</a><a href="/lesson-planner/@file.PlanId/resources/@file.Id">@L["Teacher.Resources.Download"]</a></div></li>
-            }
-            </ul>
-        </section>
+        <ul class="o-list">
+        @foreach (var file in Model.Files)
+        {
+            <li class="o-row wrap">
+                <div class="o-grow"><strong><bdi>@file.DisplayName</bdi></strong>
+                    <time class="o-muted o-small" datetime="@file.UploadedAt.ToString("O")">@file.UploadedAt.ToLocalTime().ToString("d")</time>
+                </div>
+                <a class="o-link" href="/lesson-planner/@file.PlanId">@L["Planner.Preview"]<span class="o-sr-only"> @file.DisplayName</span></a>
+                <a class="o-btn secondary" href="/lesson-planner/@file.PlanId/resources/@file.Id">@OrbitIcons.Svg("download", "sm")@L["Teacher.Resources.Download"]<span class="o-sr-only"> @file.DisplayName</span></a>
+            </li>
+        }
+        </ul>
     }
-    @if (Model.AiDrafts.Count > 0)
-    {
-        <section class="tw-panel" aria-label="@L["Nav.TeacherAiStudio"]">
-            <h2>@L["Nav.TeacherAiStudio"]</h2>
-            <ul class="tw-list">
-            @foreach (var draft in Model.AiDrafts)
-            {
-                <li><div><strong><bdi>@draft.Topic</bdi></strong><small>@draft.Workflow · @draft.UpdatedAt.ToLocalTime().ToString("d")</small></div>
-                    <a href="/teacher/ai-studio/@draft.Id">@L["Planner.Preview"]</a></li>
-            }
-            </ul>
-        </section>
-    }
-</div>
+</section>
+@if (Model.AiDrafts.Count > 0)
+{
+    <section class="o-card o-stack" aria-labelledby="resource-drafts">
+        <h2 id="resource-drafts">@L["Nav.TeacherAiStudio"]</h2>
+        <ul class="o-list">
+        @foreach (var draft in Model.AiDrafts)
+        {
+            <li class="o-row wrap">
+                <a class="o-link o-grow" href="/teacher/ai-studio/@draft.Id?from=resources"><bdi>@draft.Topic</bdi></a>
+                <span class="o-badge">@Studio[draft.Workflow]</span>
+                <time class="o-muted o-small" datetime="@draft.UpdatedAt.ToString("O")">@draft.UpdatedAt.ToLocalTime().ToString("d")</time>
+            </li>
+        }
+        </ul>
+    </section>
+}
+<section class="o-card o-stack">
+    <h2>@T["Flow.Shared"]</h2>
+    <p>@T["Flow.Copies"]</p>
+    <div><a class="o-link" href="/teacher/channels?tab=school">@T["Flow.Classes"]</a></div>
+</section>

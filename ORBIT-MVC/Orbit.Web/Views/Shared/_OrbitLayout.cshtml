@@ -1,3 +1,4 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.SharedResource> TeacherShellText
 @{
     // Opt-in workspace shell: a view or role layout sets ViewData["Shell"] to "full" (sidebar + top bar) or "rail" (sidebar only).
     // It renders only for an authenticated Student, Teacher or School account; everyone else gets the page exactly as before.
@@ -31,6 +32,10 @@
 @Html.Raw("<body" + bodyAttributes + ">")
     @if (shell)
     {
+        @if (User.IsInRole("Teacher") && ViewData["TeacherSkip"] is true)
+        {
+            <nav aria-label="@TeacherShellText["Ui.SkipToContent"]"><a class="o-skip" href="#main-content">@TeacherShellText["Ui.SkipToContent"]</a></nav>
+        }
         @await Component.InvokeAsync("WorkspaceRail")
         if (shellMode == "full")
         {

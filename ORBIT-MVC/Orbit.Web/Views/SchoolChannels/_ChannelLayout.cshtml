@@ -2,10 +2,11 @@
     Layout = "_OrbitLayout";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
     ViewData["Shell"] = "full";
+    ViewData["TeacherSkip"] = true;
     var shellOn = WorkspaceShell.Active(User, Context);
     var role = User.IsInRole("School") ? "school" : User.IsInRole("Teacher") ? "teacher" : "student";
     ViewData["BodyAttributes"] = $" data-orbit-role=\"{role}\"";
-    ViewData["AssetBase"] = "/school-channels";
+    ViewData["AssetBase"] = role == "teacher" ? Context.Request.Path + Context.Request.QueryString.Value : "/school-channels";
 }
 @section Head {
     <meta charset="utf-8" />
@@ -20,6 +21,6 @@
 }
 <div id="orbit-page" class="orbit-content" data-orbit-page="school-channels">
     @if (!shellOn) { <header class="bar"><a class="logo" href="/">◉ ORBIT</a></header> }
-    <main class="wrap">@RenderBody()</main>
+    <main id="main-content" class="wrap">@RenderBody()</main>
 </div>
 

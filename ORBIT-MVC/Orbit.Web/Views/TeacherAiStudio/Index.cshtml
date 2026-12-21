@@ -11,6 +11,7 @@
     Layout = "_OrbitLayout";
     ViewData["Title"] = videoStudio ? VideoText["Video.Title"].Value : L["Title"].Value;
     ViewData["Shell"] = "full";
+    ViewData["TeacherSkip"] = true;
     ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-ai\"";
     var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     // After a failed submission the form shows again with what the teacher typed and one message per wrong field.
@@ -35,6 +36,10 @@
     return;
 }
 <main id="main-content" class="tai-page" data-working="@L["Working"]" data-cancel="@L["Cancel"]">
+    <nav class="o-crumbs" aria-label="@VideoText["Lessons.Title"]">
+        <a href="/teacher/lesson-workspace">@VideoText["Lessons.Title"]</a>
+        <span aria-hidden="true">/</span><span aria-current="page">@L["Title"]</span>
+    </nav>
     <header class="tai-hero">
         <partial name="_StudyIllustration" />
         <span class="tai-eyebrow">ORBIT AI</span><h1>@L["Title"]</h1><p>@L["Intro"]</p>

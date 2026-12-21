@@ -35,12 +35,12 @@
         <div class="th-actions">
             @if (canPrepare)
             {
-                <a class="o-btn" href="/teacher/lessons/prepare">@OrbitIcons.Svg("plus") @Shared["Lessons.Planner.New"]</a>
+                <a class="o-btn" href="/teacher/lessons/prepare">@OrbitIcons.Svg("plus") @T["Flow.Prepare"]</a>
                 <a class="o-btn secondary" href="/lesson-planner/new">@L["Teacher.Home.Manual"]</a>
             }
             else
             {
-                <a class="o-btn" href="/lesson-planner/new">@OrbitIcons.Svg("plus") @Shared["Lessons.Planner.New"]</a>
+                <a class="o-btn" href="/lesson-planner/new">@OrbitIcons.Svg("plus") @T["Plans.Manual"]</a>
                 <a class="o-btn secondary" href="/lesson-planner/lesson-planner.html">@L["Teacher.Home.Saved"]</a>
             }
         </div>
@@ -50,8 +50,8 @@
 
 <nav class="o-card th-tools" aria-labelledby="quick-title">
     <h2 id="quick-title">@L["Teacher.Home.Quick"]</h2>
-    <a class="o-btn secondary" href="/lesson-planner/lesson-planner.html">@OrbitIcons.Svg("book") @L["Planner.ListTitle"]</a>
-    <button class="o-btn secondary" type="button" data-o-open="#th-upload" data-o-url="/lesson-planner/lesson-planner.html?attach=true" aria-haspopup="dialog">@OrbitIcons.Svg("upload") @L["Teacher.Home.Upload"]</button>
+    <a class="o-btn secondary" href="/teacher/lesson-workspace">@OrbitIcons.Svg("book") @Shared["Lessons.Title"]</a>
+    <button class="o-btn secondary" type="button" data-o-open="#th-upload" data-o-url="/lesson-planner/lesson-planner.html?attach=true" aria-haspopup="dialog">@OrbitIcons.Svg("upload") @T["Flow.Attach"]</button>
     <a class="o-btn secondary" href="/channel-workspace?create=true">@OrbitIcons.Svg("users") @L["Teacher.Dashboard.CreateChannel"]</a>
     <a class="o-btn secondary" href="/teacher-dashboard/timetable">@OrbitIcons.Svg("calendar") @L["Teacher.Home.Weekly"]</a>
 </nav>
@@ -63,7 +63,7 @@
         <div class="th-row">
             @OrbitIcons.Svg("clipboard", "lg")
             <div>
-                <a class="th-target" href="/teacher-dashboard/timetable">@L["Teacher.Dashboard.Assignments"]</a>
+                <a class="th-target" href="/teacher-dashboard/timetable">@T["Flow.Timetable"]</a>
                 @if (Model.Assignments.Count == 0) { <p>@L["Teacher.Dashboard.NoAssignments"]</p> }
                 @foreach (var a in Model.Assignments.Take(4))
                 {
@@ -75,7 +75,8 @@
         <div class="th-row">
             @OrbitIcons.Svg("layers", "lg")
             <div>
-                <a class="th-target" href="/channel-workspace">@L["Teacher.Dashboard.Channels"]</a>
+                <a class="th-target" href="/teacher/channels?tab=independent">@T["Flow.Independent"]</a>
+                @if (Model.Channels.Count > 0) { <p>@T["Flow.Learners", Model.Learners]</p> }
                 @if (Model.Channels.Count == 0) { <p>@L["Teacher.Dashboard.NoChannels"]</p> }
                 @foreach (var channel in Model.Channels.Take(3))
                 {
@@ -87,8 +88,8 @@
         <div class="th-row">
             @OrbitIcons.Svg("check", "lg")
             <div>
-                <a class="th-target" href="/school-channels">@L["Teacher.Dashboard.ReviewTitle"]</a>
-                <p>@L["Teacher.Home.Review"]</p>
+                <a class="th-target" href="/teacher/channels?tab=school">@T["Flow.Classes"]</a>
+                <p>@T["Flow.Review"]</p>
             </div>
             @OrbitIcons.Svg("down")
         </div>

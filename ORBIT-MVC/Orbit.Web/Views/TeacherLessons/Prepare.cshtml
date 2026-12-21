@@ -8,6 +8,7 @@
     Layout = "_OrbitLayout";
     ViewData["Title"] = L["Lesson.Prepare.Title"].Value;
     ViewData["Shell"] = "full";
+    ViewData["TeacherSkip"] = true;
     ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons tl-prepare\"";
     // Phase 2C: the teacher chooses the preparation language (default: the interface language); each language has its own official template.
     var language = Model.Form.Language == "en" ? "en" : "ar";

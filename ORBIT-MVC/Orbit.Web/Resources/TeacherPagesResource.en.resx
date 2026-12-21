@@ -1045,4 +1045,20 @@
   <data name="Career.Check" xml:space="preserve"><value>Review your qualifications and return to the opportunity to check whether you can apply.</value></data>
   <data name="Career.Return" xml:space="preserve"><value>Return to teaching opportunity</value></data>
   <data name="Career.Review" xml:space="preserve"><value>Review professional profile</value></data>
+  <data name="Flow.Attach" xml:space="preserve"><value>Attach to a plan</value></data>
+  <data name="Flow.Timetable" xml:space="preserve"><value>Teaching schedule</value></data>
+  <data name="Flow.Independent" xml:space="preserve"><value>Independent channels</value></data>
+  <data name="Flow.Learners" xml:space="preserve"><value>Active learners across your independent channels · {0}</value></data>
+  <data name="Flow.Classes" xml:space="preserve"><value>School channels and assignments</value></data>
+  <data name="Flow.Review" xml:space="preserve"><value>Choose a channel, then open Assignments to review submissions.</value></data>
+  <data name="Flow.Manual" xml:space="preserve"><value>Manual lesson plans</value></data>
+  <data name="Flow.Prepare" xml:space="preserve"><value>Ministry preparation</value></data>
+  <data name="Flow.Slides" xml:space="preserve"><value>PowerPoint and downloads</value></data>
+  <data name="Flow.Files" xml:space="preserve"><value>Plan attachments</value></data>
+  <data name="Flow.VideoIdeas" xml:space="preserve"><value>Video search suggestions</value></data>
+  <data name="Flow.AttachHelp" xml:space="preserve"><value>Open the original plan to manage its attachments or share it with a class.</value></data>
+  <data name="Flow.Shared" xml:space="preserve"><value>Class posts</value></data>
+  <data name="Flow.Copies" xml:space="preserve"><value>Open a school channel to find shared copies of lessons.</value></data>
+  <data name="Flow.ChannelStudio" xml:space="preserve"><value>Independent teaching channels</value></data>
+  <data name="Flow.Teach" xml:space="preserve"><value>Manage posts from your channels. Open Lessons for planning and teaching materials.</value></data>
 </root>

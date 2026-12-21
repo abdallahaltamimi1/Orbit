@@ -30,6 +30,7 @@
 }
 @section WorkspaceHead { <link rel="stylesheet" href="/lesson-planner/lesson-planner-mvc.css" /> }
 <div class="lesson-planner-mvc">
+    <a class="o-link" href="/teacher/lesson-workspace">@Shared["Lessons.Title"]</a>
     <header class="planner-head"><div><h1>@L["Planner.ListTitle"]</h1><p>@L["Planner.ListText"]</p></div><div class="planner-actions"><a class="btn soft" href="/lesson-planner/templates">@L["Planner.Templates"]</a><a class="btn" href="/lesson-planner/new">@L["Planner.New"]</a></div></header>
     @if (Model.Count == 0)
     {

@@ -3,11 +3,13 @@
 @using Orbit.Web.Ai.TeacherStudio
 @using Orbit.Web.Resources
 @model Orbit.Web.Ai.TeacherStudio.TeacherLessonFormPage
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @inject IHtmlLocalizer<TeacherAiResource> L
 @{
     Layout = "_OrbitLayout";
     ViewData["Title"] = L["Lesson.Create.Title"].Value;
     ViewData["Shell"] = "full";
+    ViewData["TeacherSkip"] = true;
     ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons\"";
     var form = Model.Form;
     var format = form.Format is "docx" or "pdf" ? form.Format : "pptx";
@@ -39,7 +41,7 @@
                     {
                         var hint = code is "visuals" or "experiments" or "videos";
                         <div class="tl-component">
-                            <label class="o-check"><input type="checkbox" name="Components" value="@code" checked="@form.Components.Contains(code)" @(hint ? $"aria-describedby=tl-hint-{code}" : "") />@L[$"Lesson.Component.{code}"]</label>
+                            <label class="o-check"><input type="checkbox" name="Components" value="@code" checked="@form.Components.Contains(code)" @(hint ? $"aria-describedby=tl-hint-{code}" : "") />@(code == "videos" ? T["Flow.VideoIdeas"] : L[$"Lesson.Component.{code}"])</label>
                             @if (hint) { <span class="o-hint" id="tl-hint-@code">@L[$"Lesson.Component.{code}.Hint"]</span> }
                         </div>
                     }

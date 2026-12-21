@@ -2,11 +2,16 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @model Orbit.Web.Ai.TeacherStudio.TeacherLessonFormPage
+@inject IHtmlLocalizer<SharedResource> Shared
 @inject IHtmlLocalizer<TeacherAiResource> L
 @{
     var create = Model.Workflow == "Create";
 }
-<nav class="o-crumbs" aria-label="@L["Lesson.Hub.Title"]"><a href="/teacher/lessons">@L["Lesson.Back"]</a><span aria-hidden="true">/</span><span aria-current="page">@L[create ? "Lesson.Create.Title" : "Lesson.Prepare.Title"]</span></nav>
+<nav class="o-crumbs" aria-label="@Shared["Lessons.Title"]">
+    <a href="/teacher/lesson-workspace">@Shared["Lessons.Title"]</a>
+    <span aria-hidden="true">/</span>
+    <a href="@(create ? "/teacher/lesson-workspace/studio" : "/teacher/lesson-workspace/preparations")">@Shared[create ? "Lessons.Studio.Saved" : "Lessons.Planner.Saved"]</a>
+    <span aria-hidden="true">/</span><span aria-current="page">@L[create ? "Lesson.Create.Title" : "Lesson.Prepare.Title"]</span></nav>
 <header class="o-pagehead tl-head o-canvas-text">
     <div class="tl-head-title">
         <span class="tl-head-icon" aria-hidden="true">@OrbitIcons.Svg(create ? "presentation" : "clipboard", "lg")</span>

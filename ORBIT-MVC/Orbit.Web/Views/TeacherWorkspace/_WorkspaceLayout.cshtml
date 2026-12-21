@@ -2,6 +2,7 @@
     Layout = "_OrbitLayout";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
     ViewData["Shell"] = "full";
+    ViewData["TeacherSkip"] = true;
     var shellOn = WorkspaceShell.Active(User, Context);
 }
 @section Head {
@@ -16,7 +17,7 @@
 }
 <div id="orbit-page" class="orbit-content" data-orbit-page="@ViewData["Page"]">
     @if (!shellOn) { <header class="bar"><a class="logo" href="/">◉ ORBIT</a><nav><a href="/account">الحساب</a>@if (!User.IsInRole("Admin")) { <a href="/settings/settings.html">الإعدادات</a> }</nav></header> }
-    <main class="wrap">
+    <main id="main-content" class="wrap">
         @RenderBody()
     </main>
 </div>

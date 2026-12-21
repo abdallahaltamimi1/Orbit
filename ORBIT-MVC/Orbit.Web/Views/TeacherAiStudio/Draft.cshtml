@@ -4,6 +4,7 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Ai.TeacherStudio
 @using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @inject IHtmlLocalizer<TeacherAiResource> L
 @inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
 @inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> VideoText
@@ -12,6 +13,7 @@
     Layout = "_OrbitLayout";
     ViewData["Title"] = lesson.Draft.Topic;
     ViewData["Shell"] = "full";
+    ViewData["TeacherSkip"] = true;
     ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons teacher-ai\"";
     var id = lesson.Draft.Id;
     var version = Convert.ToHexString(lesson.Draft.Version);
@@ -19,6 +21,9 @@
     // An archived draft is read-only (the service refuses edits too): it can be read, downloaded, duplicated, restored or deleted.
     var archived = lesson.Draft.ArchivedAt is not null;
     var back = create ? "studio" : "preparations";
+    var fromResources = Context.Request.Query["from"] == "resources";
+    var listUrl = fromResources ? "/teacher/resources" : "/teacher/lesson-workspace/" + back + (archived ? "?view=archived" : "");
+    var listTitle = fromResources ? "Lessons.Resources.Title" : create ? "Lessons.Studio.Saved" : "Lessons.Planner.Saved";
     string[] successStatuses = ["ArchivedOk", "RestoredOk", "SharedOk", "AssessmentOk", "AssessmentPartial", "AssessmentSaved"];
     var shareTargets = Model.ShareTargets ?? [];
     var canShare = create && !archived && lesson.SourcesReadable;
@@ -63,7 +68,10 @@
     <script src="/teacher-ai/teacher-ai.js" asp-append-version="true" defer></script>
 }
 <main id="main-content" class="tai-page tl-page" data-working="@L["Working"]" data-cancel="@L["Cancel"]" data-save-first="@L["SaveFirst"]" data-save-first-download="@L["Lesson.Draft.SaveFirstDownload"]">
-    <nav class="o-crumbs" aria-label="@L["Lesson.Hub.Title"]"><a href="/teacher/lessons">@L["Lesson.Back"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@lesson.Draft.Topic</bdi></span></nav>
+    <nav class="o-crumbs" aria-label="@VideoText["Lessons.Title"]">
+        <a href="/teacher/lesson-workspace">@VideoText["Lessons.Title"]</a>
+        <span aria-hidden="true">/</span><a href="@listUrl">@VideoText[listTitle]</a>
+        <span aria-hidden="true">/</span><span aria-current="page"><bdi>@lesson.Draft.Topic</bdi></span></nav>
     <header class="o-pagehead tl-head o-canvas-text">
         <div class="tl-head-title">
             <span class="tl-head-icon" aria-hidden="true">@OrbitIcons.Svg(create ? "presentation" : "clipboard", "lg")</span>
@@ -119,7 +127,8 @@
                 <a href="/teacher/ai-studio?studio=video&amp;lesson=@id" data-tl-download>@OrbitIcons.Svg("video", "sm") @VideoText["Video.Nav"]</a>
             }
             <a href="#tl-content">@L["Draft.Edit"]</a>
-            <a href="#tl-downloads-title">@L["Lesson.Draft.Download"]</a>
+            <a href="#tl-downloads-title">@(create ? T["Flow.Slides"] : L["Lesson.Draft.Download"])</a>
+            @if (canShare) { <a href="#tl-share-title">@L["Lesson.Share.Title"]</a> }
             <a href="#tl-assessment">@L["Lesson.Assess.Title"]</a>
             <a href="#tl-manage-title">@L["Lesson.Draft.Manage"]</a>
         </nav>
@@ -196,7 +205,7 @@
                 {
                     <form method="post" action="/teacher/ai-studio/@id/planner">@Html.AntiForgeryToken()<button type="submit" class="o-btn ghost">@L["Lesson.Draft.Planner"]</button></form>
                 }
-                <a class="o-btn ghost" href="/teacher/lessons">@L["Lesson.Draft.NewLesson"]</a>
+                <a class="o-btn ghost" href="@(create ? "/teacher/lessons/create" : "/teacher/lessons/prepare")">@VideoText[create ? "Lessons.Studio.New" : "Lessons.Planner.New"]</a>
             </div>
         </section>
 
@@ -486,7 +495,7 @@
         <div class="o-row wrap tl-actions">
             <form method="post" action="/teacher/ai-studio/@id/@(archived ? "restore" : "archive")">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><button type="submit" class="o-btn secondary">@OrbitIcons.Svg(archived ? "refresh" : "layers", "sm")@L[archived ? "Lessons.Drafts.Restore" : "Lessons.Drafts.Archive"]</button></form>
             <form method="post" action="/teacher/ai-studio/@id/delete" data-o-confirm="@string.Format(L["Lessons.Drafts.DeleteConfirm"].Value, lesson.Draft.Topic)" data-o-confirm-title="@L["Lessons.Drafts.DeleteTitle"].Value" data-o-confirm-ok="@L["Lessons.Drafts.Delete"].Value" data-o-confirm-tone="danger">
-                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="back" value="@back" /><input type="hidden" name="confirmed" value="true" />
+                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="back" value="@(archived ? back + "-archived" : back)" /><input type="hidden" name="confirmed" value="true" />
                 <button type="submit" class="o-btn danger">@OrbitIcons.Svg("trash", "sm")@L["Lessons.Drafts.Delete"]</button>
             </form>
         </div>

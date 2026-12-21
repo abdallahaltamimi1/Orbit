@@ -1045,4 +1045,20 @@
   <data name="Career.Check" xml:space="preserve"><value>راجع مؤهلاتك ثم عُد إلى الفرصة للتحقق من إمكانية التقديم.</value></data>
   <data name="Career.Return" xml:space="preserve"><value>العودة إلى فرصة التدريس</value></data>
   <data name="Career.Review" xml:space="preserve"><value>مراجعة الملف المهني</value></data>
+  <data name="Flow.Attach" xml:space="preserve"><value>إرفاق ملف بخطة</value></data>
+  <data name="Flow.Timetable" xml:space="preserve"><value>جدول التدريس</value></data>
+  <data name="Flow.Independent" xml:space="preserve"><value>القنوات المستقلة</value></data>
+  <data name="Flow.Learners" xml:space="preserve"><value>المتعلمون النشطون في قنواتك المستقلة · {0}</value></data>
+  <data name="Flow.Classes" xml:space="preserve"><value>القنوات المدرسية والواجبات</value></data>
+  <data name="Flow.Review" xml:space="preserve"><value>اختر قناة ثم افتح الواجبات لمراجعة تسليمات الطلاب.</value></data>
+  <data name="Flow.Manual" xml:space="preserve"><value>خطط الدروس اليدوية</value></data>
+  <data name="Flow.Prepare" xml:space="preserve"><value>التحضير الوزاري</value></data>
+  <data name="Flow.Slides" xml:space="preserve"><value>بوربوينت والتنزيلات</value></data>
+  <data name="Flow.Files" xml:space="preserve"><value>مرفقات الخطط</value></data>
+  <data name="Flow.VideoIdeas" xml:space="preserve"><value>اقتراحات للبحث عن فيديوهات</value></data>
+  <data name="Flow.AttachHelp" xml:space="preserve"><value>افتح الخطة الأصلية لإدارة مرفقاتها أو مشاركتها مع صف.</value></data>
+  <data name="Flow.Shared" xml:space="preserve"><value>منشورات الصف</value></data>
+  <data name="Flow.Copies" xml:space="preserve"><value>افتح قناة مدرسية للعثور على نسخ الدروس المشتركة.</value></data>
+  <data name="Flow.ChannelStudio" xml:space="preserve"><value>قنوات التدريس المستقلة</value></data>
+  <data name="Flow.Teach" xml:space="preserve"><value>أدِر المنشورات من قنواتك وافتح الدروس للتخطيط وإعداد مواد التدريس.</value></data>
 </root>

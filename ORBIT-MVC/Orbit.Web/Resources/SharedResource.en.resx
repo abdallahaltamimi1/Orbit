@@ -195,7 +195,7 @@
   <data name="Lessons.Planner.Saved" xml:space="preserve"><value>Previous preparations</value></data>
   <data name="Lessons.Planner.Ai" xml:space="preserve"><value>Prepare with AI assistance</value></data>
   <data name="Lessons.Studio.Title" xml:space="preserve"><value>Lesson Studio</value></data>
-  <data name="Lessons.Studio.Description" xml:space="preserve"><value>Create teaching content you can present to students through the authorized workflow.</value></data>
+  <data name="Lessons.Studio.Description" xml:space="preserve"><value>Create a lesson, download a PowerPoint presentation or prepare questions for your class.</value></data>
   <data name="Lessons.Studio.New" xml:space="preserve"><value>Create New Lesson</value></data>
   <data name="Lessons.Studio.Saved" xml:space="preserve"><value>Previous lessons</value></data>
   <data name="Lessons.Studio.Unavailable" xml:space="preserve"><value>AI lesson creation is unavailable. You can still plan lessons manually.</value></data>

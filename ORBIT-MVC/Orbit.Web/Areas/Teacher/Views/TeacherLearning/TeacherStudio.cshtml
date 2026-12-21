@@ -1,6 +1,8 @@
 @model IReadOnlyList<Orbit.Web.Areas.Teacher.Models.TeacherLearning.ChannelCard>
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@inject IHtmlLocalizer<SharedResource> Shared
 @inject IHtmlLocalizer<WorkspaceResource> L
 @{
     Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
@@ -13,17 +15,21 @@
 <div class="wp-page">
     <section class="wp-hero" aria-labelledby="studio-title">
         <span class="wp-hero-eyebrow">@L["Studio.Eyebrow"]</span>
-        <h1 id="studio-title">@L["Studio.Title"]</h1>
+        <h1 id="studio-title">@T["Flow.ChannelStudio"]</h1>
         <p>@L["Studio.HeroText"]</p>
         <div class="wp-actions">
-            <a class="wp-btn" href="/channel-workspace">@L["Studio.CreateChannel"]</a>
+            <a class="wp-btn" href="/channel-workspace?create=true">@L["Studio.CreateChannel"]</a>
             <a class="wp-btn soft" href="/lesson-planner/lesson-planner.html">@L["Studio.PlanLesson"]</a>
             <a class="wp-btn soft" href="/school-channels">@L["Studio.SchoolChannels"]</a>
         </div>
     </section>
     <section class="wp-panel" style="margin-block-start:18px" aria-labelledby="owned-channels">
         <div class="wp-section-head"><h2 id="owned-channels">@L["Studio.Owned"]</h2></div>
-        <p class="wp-muted">@L["Studio.PublishingUnavailable"]</p>
+        <p class="wp-muted">@T["Flow.Teach"]</p>
+        <div class="wp-actions">
+            <a class="wp-btn soft" href="/teacher/channels?tab=independent">@T["Flow.Independent"]</a>
+            <a class="wp-btn soft" href="/teacher/lesson-workspace">@Shared["Lessons.Title"]</a>
+        </div>
         @if (Model.Count == 0) { <p class="wp-empty">@L["Studio.None"]</p> }
         <div class="wp-grid">
             @foreach (var channel in Model)

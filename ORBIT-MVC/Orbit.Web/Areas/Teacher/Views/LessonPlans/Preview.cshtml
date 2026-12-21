@@ -9,6 +9,13 @@
 }
 @section WorkspaceHead { <link rel="stylesheet" href="/lesson-planner/lesson-planner-mvc.css" /> }
 <div class="lesson-planner-mvc">
+    @if (Model.IsOwner)
+    {
+        <nav class="planner-actions no-print" aria-label="@T["Planner.MyPlans"]">
+            <a href="/lesson-planner/lesson-planner.html">@T["Planner.MyPlans"]</a>
+            <a href="#plan-sharing">@T["Planner.Share"]</a>
+        </nav>
+    }
     <header class="planner-head"><div><h1>@Model.Title</h1><p>@Model.Subject · @Model.Topic · @Model.GradeLevel · @Model.DurationMinutes @T["Planner.Minutes"]</p></div>
         <div class="planner-actions no-print"><button class="btn soft" type="button" data-planner-print>@T["Planner.Pdf"]</button>
         @if (Model.IsOwner) { <a class="btn soft" href="/lesson-planner/@Model.Id/edit">@T["Planner.Edit"]</a><a class="btn soft" href="/lesson-planner/@Model.Id/export.json">@T["Planner.Json"]</a> }</div>
@@ -92,7 +99,7 @@
                 <button class="btn soft" type="submit">@T["Planner.Upload"]</button>
             </form>
         </section>
-        <section class="planner-card no-print" aria-label="@T["Planner.Share"]">
+        <section class="planner-card no-print" id="plan-sharing" tabindex="-1" aria-label="@T["Planner.Share"]">
             <h2>@T["Planner.Share"]</h2>
             <p>@T["Planner.ShareHelp"]</p>
             @if (Model.Status == "Ready" && Model.Channels.Count > 0)
