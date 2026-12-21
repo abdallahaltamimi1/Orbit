@@ -299,11 +299,17 @@ public sealed partial class RagService
     /// <summary>Letters and digits only, Arabic letter forms unified: spacing, punctuation and tashkeel do not decide a verbatim quote.</summary>
     private static string Compact(string text) => new(ArabicText.Normalize(text).Where(char.IsLetterOrDigit).ToArray());
 
+    /// <summary>
+    /// The passage that holds the quote word for word. The book prints English glosses and symbols in brackets after Arabic terms
+    /// («الوحدات الأساسية (Basic Units):», «الكيلو غرام (kg)»); a quote may leave such a bracketed Latin gloss out (it repeats the term),
+    /// but it can never add or change one: the quote must still be a substring of the book with or without its glosses.
+    /// </summary>
     private static RetrievedChunk? Anchor(string quote, IReadOnlyList<RetrievedChunk> chunks)
     {
         if (SourceSupport.ContentTerms(quote).Count < MinQuoteTerms) return null;
         var needle = Compact(quote);
-        return needle.Length == 0 ? null : chunks.FirstOrDefault(c => Compact(c.Chunk.Text).Contains(needle, StringComparison.Ordinal));
+        return needle.Length == 0 ? null : chunks.FirstOrDefault(c => Compact(c.Chunk.Text).Contains(needle, StringComparison.Ordinal) ||
+            Compact(QuizKeyRules.WithoutLatinGlosses(c.Chunk.Text)).Contains(needle, StringComparison.Ordinal));
     }
 
     private static QuizEvidence Evidence(RetrievedChunk chunk, string quote)

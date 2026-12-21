@@ -343,4 +343,37 @@ public class QuizCheckTests
             "الكميات الأساسية في النظام الدولي هي الطول ووحدته المتر والكتلة ووحدتها الكيلوغرام والزمن ووحدته الثانية");
         Assert.False((await CheckAsync(longList, Chat("true", "الكميات الأساسية في النظام الدولي هي الطول ووحدته المتر"), query: "الكميات الأساسية في النظام الدولي")).Confirmed);
     }
+
+    // ---- Found by the F7 run: a quote may leave out the book's bracketed English gloss, never add or change one ---------------------
+
+    private const string GlossBook = "الدرس الأول: الوحدات. الوحدات الأساسية (Basic Units): وحدات يمكن أن يشتق منها سائر الوحدات، وهي سبع وحدات تستخدم في قياس الكميات. " +
+                                     "الوحدات المشتقة (Derived Units): وحدات مشتقة من الوحدات الأساسية.";
+
+    [Fact]
+    public async Task Gloss_a_quote_without_the_books_bracketed_english_gloss_is_found()
+    {
+        const string quote = "الوحدات الأساسية وحدات يمكن أن يشتق منها سائر الوحدات";
+        var question = new QuizCandidate("q", QuizKind.MultipleChoice, "ar", "ما الوحدات التي يشتق منها سائر الوحدات؟",
+            ["الوحدات المشتقة", "الوحدات الأساسية", "الوحدات الدولية"], "2", quote);
+        var check = await CheckAsync(question, Chat("2", quote), book: GlossBook, query: "الوحدات الأساسية والمشتقة");
+        Assert.True(check.Confirmed, check.Reason);
+    }
+
+    [Theory]
+    [InlineData("الوحدات الأساسية (Derived Units): وحدات يمكن أن يشتق منها سائر الوحدات")]   // a changed gloss
+    [InlineData("الوحدات الأساسية (kg) وحدات يمكن أن يشتق منها سائر الوحدات")]               // an added symbol
+    [InlineData("الوحدات الأساسية وحدات يشتق منها كل الوحدات")]                                // changed Arabic words
+    public async Task Gloss_a_quote_that_adds_or_changes_anything_is_not_found(string quote)
+    {
+        var question = new QuizCandidate("q", QuizKind.MultipleChoice, "ar", "ما الوحدات التي يشتق منها سائر الوحدات؟",
+            ["الوحدات المشتقة", "الوحدات الأساسية", "الوحدات الدولية"], "2", quote);
+        Assert.Equal("quote not found in the sources", (await CheckAsync(question, Chat("2", quote), book: GlossBook, query: "الوحدات الأساسية والمشتقة")).Reason);
+    }
+
+    [Fact]
+    public void Word_forms_the_verb_prefix_and_the_adverbial_alif()
+    {
+        Assert.True(QuizKeyRules.AnswerInQuote("تناسب طردي", "يتناسب تسارع الجسم طرديا مع القوة المحصلة"));
+        Assert.False(QuizKeyRules.AnswerInQuote("تناسب عكسي", "يتناسب تسارع الجسم طرديا مع القوة المحصلة"));
+    }
 }

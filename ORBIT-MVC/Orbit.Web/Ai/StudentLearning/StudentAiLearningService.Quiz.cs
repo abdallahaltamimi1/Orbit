@@ -172,30 +172,37 @@ public sealed partial class StudentAiLearningService
     /// the anchor every key is checked against. The example shows the layout only.
     /// </summary>
     public static string QuizRequest(string topic, string language) => language == "ar"
-        ? "أنشئ اختبارًا قصيرًا عن هذا الموضوع: " + topic + "\n\n" +
-          "اكتب ستة أسطر فقط ولا شيء غيرها، بالعربية: ثلاثة أسئلة اختيار من متعدد (MC)، وسؤالي صح أو خطأ (TF) أحدهما على الأقل عبارة خاطئة، " +
-          "وسؤالًا حسابيًا واحدًا (NUM) فقط إذا كانت المقاطع تحتوي على علاقة حسابية (القوة = الكتلة × التسارع، الشغل = القوة × المسافة، " +
-          "السرعة = المسافة ÷ الزمن، القدرة = الشغل ÷ الزمن، أو تحويل وحدات)؛ وإلا فاكتب سؤال MC رابعًا. افصل الحقول بالرمز | .\n" +
-          "في آخر كل سطر اكتب QUOTE: ثم رمز المصدر مثل [S1] ثم جملة منسوخة حرفيًا من ذلك المقطع بلغته الأصلية، تثبت الجواب. لا تغيّر فيها أي كلمة.\n" +
-          "الأشكال (مثال للشكل فقط لموضوع مختلف):\n" +
-          "MC|ما وحدة قياس الكتلة في النظام الدولي؟|المتر|الكيلوغرام|الثانية|الأمبير|2|الكيلوغرام هو وحدة الكتلة الأساسية|QUOTE: [S1] جملة من المقطع\n" +
+        ? "أنشئ اختبارًا قصيرًا عن هذا الموضوع من المقاطع المرفقة فقط: " + topic + "\n\n" +
+          "اكتب ستة أسطر فقط بالعربية: ثلاثة MC، واثنين TF أحدهما على الأقل خاطئ، وسطر NUM واحد فقط إذا كانت المقاطع تكتب العلاقة نفسها (مثل F = ma)، وإلا فسؤال MC رابع. افصل الحقول بـ | .\n" +
+          "القواعد:\n" +
+          "1. اختم كل سطر بـ QUOTE: [S#] ثم جملة كاملة واحدة من المقطع (ست كلمات على الأقل) منسوخة حرفيًا بلغتها مع ما بين الأقواس، دون ترجمة أو تصحيح أو دمج جملتين.\n" +
+          "2. هذه الجملة تنص على الجواب مباشرة؛ لا استنتاج ولا عكس حالة مذكورة.\n" +
+          "3. خيار واحد فقط صحيح؛ لا خياران بالمعنى نفسه، ولا خيار خاطئ تنص عليه المقاطع.\n" +
+          "4. لا شيء من خارج المقاطع.\n" +
+          "5. عبارة TF الخاطئة جملة من المقطع غُيّرت فيها كلمة أو رقم واحد فقط، ثم الجملة الصحيحة.\n" +
+          "6. في NUM: اذكر \"القوة المحصلة\" مع F = ma، وكل رقم مع وحدته، والجواب رقم مع وحدته.\n" +
+          "7. لا حقول إضافية.\n" +
+          "الأشكال (للشكل فقط، موضوع آخر):\n" +
+          "MC|ما وحدة قياس الكتلة في النظام الدولي؟|المتر|الكيلوغرام|الثانية|الأمبير|2|الكيلوغرام وحدة الكتلة الأساسية|QUOTE: [S1] جملة من المقطع\n" +
           "TF|وحدة قياس الزمن هي الثانية|true|الثانية من الوحدات الأساسية|QUOTE: [S1] جملة من المقطع\n" +
-          "TF|وحدة قياس الطول هي الكيلوغرام|false|وحدة قياس الطول هي المتر|الكيلوغرام وحدة للكتلة لا للطول|QUOTE: [S1] جملة من المقطع\n" +
-          "NUM|تؤثر قوة محصلة مقدارها 6 N في جسم كتلته 2 kg. ما تسارعه؟|3 m/s²|التسارع يساوي القوة مقسومة على الكتلة|QUOTE: [S1] جملة من المقطع\n" +
-          "في سطر TF الخاطئ: العبارة الخاطئة، ثم false، ثم العبارة الصحيحة نفسها بعد تصحيح جزء صغير منها، ثم الشرح. اكتب أسئلتك أنت من النصوص المرفقة."
-        : "Create a short quiz about this topic: " + topic + "\n\n" +
-          "Write exactly six lines and nothing else, in English: three multiple-choice questions (MC), two true/false statements (TF) with at least " +
-          "one false statement, and one numerical question (NUM) only if the passages contain a calculation relation (force = mass × acceleration, " +
-          "work = force × distance, speed = distance ÷ time, power = work ÷ time, or a unit conversion); otherwise a fourth MC. Separate the fields with |.\n" +
-          "End every line with QUOTE: then the source marker such as [S1] then one sentence copied word for word from that passage IN THE " +
-          "PASSAGE'S OWN LANGUAGE (do not translate it) that proves the answer. Do not change a single word of it.\n" +
-          "Layouts (example of the format only, for a different topic):\n" +
+          "TF|وحدة قياس الطول هي الكيلوغرام|false|وحدة قياس الطول هي المتر|الكيلوغرام وحدة للكتلة|QUOTE: [S1] جملة من المقطع\n" +
+          "NUM|تؤثر قوة محصلة مقدارها 6 N في جسم كتلته 2 kg. ما تسارعه؟|3 m/s²|التسارع يساوي القوة المحصلة مقسومة على الكتلة|QUOTE: [S1] جملة من المقطع"
+        : "Create a short quiz about this topic, only from the attached passages: " + topic + "\n\n" +
+          "Write exactly six lines, in English: three MC, two TF (at least one false), and one NUM only if the passages print the relation itself " +
+          "(e.g. F = ma), otherwise a fourth MC. Separate fields with |.\n" +
+          "Rules:\n" +
+          "1. End each line with QUOTE: [S#] then ONE complete passage sentence (6+ words) copied exactly in the passage's own language, brackets included; never translate, correct or join sentences.\n" +
+          "2. That sentence states the answer directly; no reasoning steps, no reversed cases.\n" +
+          "3. Exactly one option is correct; no two options with the same meaning; no wrong option the passages state.\n" +
+          "4. Nothing from outside the passages.\n" +
+          "5. A false TF is a passage sentence with ONE word or number changed; then give the true sentence.\n" +
+          "6. NUM: say \"net force\" for F = ma, give every number with its unit, answer as a number with its unit.\n" +
+          "7. No extra fields.\n" +
+          "Layouts (format only, another topic):\n" +
           "MC|What is the SI unit of mass?|metre|kilogram|second|ampere|2|The kilogram is the base unit of mass|QUOTE: [S1] sentence from the passage\n" +
           "TF|The SI unit of time is the second|true|The second is a base unit|QUOTE: [S1] sentence from the passage\n" +
-          "TF|The SI unit of length is the kilogram|false|The SI unit of length is the metre|The kilogram measures mass, not length|QUOTE: [S1] sentence from the passage\n" +
-          "NUM|A net force of 6 N acts on a 2 kg body. What is its acceleration?|3 m/s²|Acceleration equals force divided by mass|QUOTE: [S1] sentence from the passage\n" +
-          "In a false TF line: the false statement, then false, then the same statement with the small part corrected, then the explanation. " +
-          "Write your own questions from the attached passages.";
+          "TF|The SI unit of length is the kilogram|false|The SI unit of length is the metre|The kilogram measures mass|QUOTE: [S1] sentence from the passage\n" +
+          "NUM|A net force of 6 N acts on a 2 kg body. What is its acceleration?|3 m/s²|Divide the net force by the mass|QUOTE: [S1] sentence from the passage";
 }
 
 /// <summary>Reads the quiz lines the model writes (see <see cref="StudentAiLearningService.QuizRequest"/>). Unreadable lines are dropped.</summary>
@@ -203,6 +210,7 @@ public static partial class QuizParser
 {
     [GeneratedRegex(@"^\s*QUOTE\s*[:：]\s*(?:\[S\d+\]\s*)?", RegexOptions.IgnoreCase)] private static partial Regex QuotePrefix();
     [GeneratedRegex(@"\s*\[S\d+\]\s*")] private static partial Regex Markers();
+    [GeneratedRegex(@"QUOTE\s*[:：]", RegexOptions.IgnoreCase)] private static partial Regex QuoteToken();
 
     public static IReadOnlyList<QuizCandidate> Parse(string text, string language)
     {
@@ -212,6 +220,14 @@ public static partial class QuizParser
         {
             var line = raw.TrimStart('-', '*', '•', ' ');
             var fields = line.Split('|').Select(f => f.Trim()).ToList();
+            // F6 (fourth layout, real gemma4:12b output): "...|explanation [S1] QUOTE: [S1] sentence" without the "|" before QUOTE. The last
+            // field is split at the literal token, only when it occurs exactly once (two QUOTE: tokens are ambiguous and the line is dropped).
+            if (fields.Count >= 4 && !QuotePrefix().IsMatch(fields[^1]) && QuoteToken().Matches(fields[^1]) is { Count: 1 } token)
+            {
+                var last = fields[^1];
+                fields[^1] = last[..token[0].Index].Trim();
+                fields.Add(last[token[0].Index..].Trim());
+            }
             if (fields.Count < 5 || !QuotePrefix().IsMatch(fields[^1])) { if (fields.Count >= 3) Dropped++; continue; }
             var quote = QuotePrefix().Replace(fields[^1], "").Trim().Trim('"', '“', '”', '«', '»');
             string Clean(string f) => Markers().Replace(f, " ").Trim();

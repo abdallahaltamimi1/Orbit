@@ -79,11 +79,18 @@ internal static partial class QuizKeyRules
             if (w.StartsWith('و') && w.Length > 3) result.Add(ArabicText.Stem("ال" + w));
             // Several attached prefixes at once («وبالجرام» = و + ب + ال + جرام): the remainder after all of them.
             if (CliticPrefix().Match(w) is { Success: true, Length: > 0 } p && w.Length - p.Length >= 3) result.Add(ArabicText.Stem(w[p.Length..]));
+            // Two word forms the shared stemmer keeps apart: the verb prefix «ي» («يتناسب» / «تناسب») and the adverbial «ا» («طرديا» / «طردي»).
+            if (w.Length >= 5 && w[0] == 'ي' && ArabicText.ArabicRatio(w) > 0) result.Add(ArabicText.Stem(w[1..]));
+            if (w.Length >= 5 && w[^1] == 'ا' && ArabicText.ArabicRatio(w) > 0) result.Add(ArabicText.Stem(w[..^1]));
         }
         return result;
     }
 
     [GeneratedRegex(@"^(?:و|ف)?(?:ب|ل|ك)?(?:ال)?")] private static partial Regex CliticPrefix();
+    [GeneratedRegex(@"\(\s*[A-Za-z][A-Za-z0-9\s'’.\-]*\)\s*:?")] private static partial Regex LatinGloss();
+
+    /// <summary>The text without bracketed Latin glosses and symbols such as «(Basic Units):» or «(kg)».</summary>
+    public static string WithoutLatinGlosses(string text) => LatinGloss().Replace(text, " ");
 
     public static bool Match(string a, string b) =>
         a == b || (Math.Min(a.Length, b.Length) >= 5 && Math.Abs(a.Length - b.Length) <= 1 &&

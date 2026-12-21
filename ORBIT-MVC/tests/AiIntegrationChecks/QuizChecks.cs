@@ -153,6 +153,9 @@ internal static class QuizChecks
     /// <summary>F6: exactly the extra-field layouts seen in real output are read; malformed or ambiguous lines are dropped.</summary>
     private static void ParserChecks()
     {
+        var longest = new string('x', 200);   // the longest topic a session accepts
+        Verify.That(StudentAiLearningService.QuizRequest(longest, "en").Length <= 2000 && StudentAiLearningService.QuizRequest(longest, "ar").Length <= 2000,
+            $"the quiz request stays within the engine's 2000-character input limit (en {StudentAiLearningService.QuizRequest(longest, "en").Length}, ar {StudentAiLearningService.QuizRequest(longest, "ar").Length})");
         const string q = "QUOTE: [S1] Force is measured in newtons";
         var accepted = QuizParser.Parse(string.Join("\n",
             $"TF|Force is measured in newtons|true|Force is not measured in kilograms|The newton is the unit of force|{q}",
@@ -170,7 +173,13 @@ internal static class QuizChecks
             $"NUM|What is the acceleration?|5 m/s²|twenty|50 m/s²|1|Divide|{q}",                              // an option is not a quantity
             $"MC|Force is measured in|newtons|kilograms|1|{q}",                                                // too few options
             "TF|Force is measured in newtons|true|The newton is the unit of force"), "en");                   // no quote
-        Verify.That(refused.Count == 0 && QuizParser.Dropped == 7, $"malformed or ambiguous lines are dropped and counted ({refused.Count} read, {QuizParser.Dropped} dropped)");
+        var refusedDropped = QuizParser.Dropped;
+        var joined = QuizParser.Parse(string.Join("\n",
+            "MC|Force is measured in|newtons|kilograms|seconds|1|The unit of force is the newton [S1] QUOTE: [S1] Force is measured in newtons",
+            "MC|Force is measured in|newtons|kilograms|seconds|1|See QUOTE: [S1] one QUOTE: [S1] Force is measured in newtons"), "en");
+        Verify.That(joined.Count == 1 && joined[0] is { Quote: "Force is measured in newtons", Explanation: "The unit of force is the newton" },
+            "a QUOTE written in the explanation's field (no '|' before it) is split off once; two QUOTE tokens are ambiguous and dropped");
+        Verify.That(refused.Count == 0 && refusedDropped == 7, $"malformed or ambiguous lines are dropped and counted ({refused.Count} read, {refusedDropped} dropped)");
     }
 
     private static Task<(Guid RoleId, bool Created)> GrantStudentRole(TestWorld world) => Run(world.Services, async s =>
