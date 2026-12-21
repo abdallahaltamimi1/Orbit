@@ -2,5 +2,8 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Settings
 @{
     // A browser parameter cannot activate the unfinished API. StudentLearning is already gated by the controller.
-    ViewData["QuizPreview"] = Host.IsDevelopment() && Settings["Orbit:StudentQuizPreview"] == "true";
+    // The quiz preview is shown only when the quiz API itself is on (Orbit:Ai:StudentQuizzes:Enabled), so a quiz control never
+    // leads to a 404. Both switches are off unless configured: AI quizzes are not ready.
+    ViewData["QuizPreview"] = Host.IsDevelopment() && Settings["Orbit:StudentQuizPreview"] == "true" &&
+                              Orbit.Web.Ai.StudentLearning.StudentQuizSwitch.Enabled(Settings);
 }

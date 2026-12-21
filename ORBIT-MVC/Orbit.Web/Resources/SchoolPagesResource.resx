@@ -7,6 +7,8 @@
     <data name="School.Home.Eyebrow" xml:space="preserve"><value>مساحة المدرسة</value></data>
   <data name="School.Home.ActiveYear" xml:space="preserve"><value>السنة النشطة: {0}</value></data>
   <data name="School.Home.NoYear" xml:space="preserve"><value>لا توجد سنة دراسية نشطة</value></data>
+  <data name="School.Home.TagYear" xml:space="preserve"><value>السنة الدراسية</value></data>
+  <data name="School.Home.MsgNoYear" xml:space="preserve"><value>أنشئ سنة دراسية أو فعّلها قبل إدارة الطلاب والشعب والمعلمين والجداول.</value></data>
   <data name="School.Home.NoSchools" xml:space="preserve"><value>لا توجد مدارس معتمدة متاحة لإدارتها.</value></data>
   <data name="School.Home.SwitchSchool" xml:space="preserve"><value>المدرسة</value></data>
   <data name="School.Home.Students" xml:space="preserve"><value>طلاب</value></data>

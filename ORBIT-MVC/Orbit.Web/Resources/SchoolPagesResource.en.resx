@@ -7,6 +7,8 @@
     <data name="School.Home.Eyebrow" xml:space="preserve"><value>School workspace</value></data>
   <data name="School.Home.ActiveYear" xml:space="preserve"><value>Active year: {0}</value></data>
   <data name="School.Home.NoYear" xml:space="preserve"><value>No active academic year</value></data>
+  <data name="School.Home.TagYear" xml:space="preserve"><value>Academic year</value></data>
+  <data name="School.Home.MsgNoYear" xml:space="preserve"><value>Create or activate an academic year before managing students, sections, teachers and timetables.</value></data>
   <data name="School.Home.NoSchools" xml:space="preserve"><value>No approved schools are available to manage.</value></data>
   <data name="School.Home.SwitchSchool" xml:space="preserve"><value>School</value></data>
   <data name="School.Home.Students" xml:space="preserve"><value>Students</value></data>

@@ -80,6 +80,21 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
         if (candidate is null) return NotFound();
         if (!confirmed || candidate.Status != "Upcoming" || Convert.ToHexString(candidate.Version) != version)
             return Conflict("Confirm activation of the current upcoming year.");
+        // Activation archives the current year, and archived years are read-only: promotion (Active source -> Upcoming target) and
+        // promotion corrections become impossible. So a new year is activated only once every student still enrolled in the current
+        // year has a promotion decision (promote, repeat, graduate or exclude). A school with no enrolled students is not blocked.
+        var undecided = await db.Database.SqlQuery<int>($"""
+            SELECT COUNT(*) AS [Value]
+            FROM dbo.StudentEnrollments enrollment
+            JOIN dbo.AcademicYears activeYear ON activeYear.Id = enrollment.AcademicYearId AND activeYear.SchoolId = enrollment.SchoolId
+            WHERE enrollment.SchoolId = {schoolId} AND activeYear.Status = 'Active' AND enrollment.Status = 'Enrolled'
+              AND NOT EXISTS (SELECT 1 FROM dbo.PromotionDecisions decision
+                              WHERE decision.SchoolId = enrollment.SchoolId AND decision.SourceEnrollmentId = enrollment.Id)
+            """).SingleAsync(ct);
+        if (undecided > 0)
+            return Conflict(Say(
+                $"لا يمكن تفعيل السنة الجديدة قبل ترفيع الطلاب: {undecided} طالبًا في السنة الحالية بلا قرار ترفيع. أكمل الترفيع من صفحة ترفيع الطلاب أولًا، لأن تفعيل السنة يؤرشف السنة الحالية ويجعلها للقراءة فقط.",
+                $"Promote students before activating the new year: {undecided} students in the current year have no promotion decision. Complete promotion first, because activation archives the current year and makes it read-only."));
         await db.Database.ExecuteSqlInterpolatedAsync($"""
             UPDATE dbo.AcademicYears
             SET Status = 'Archived', ArchivedAt = SYSUTCDATETIME(), UpdatedAt = SYSUTCDATETIME()
