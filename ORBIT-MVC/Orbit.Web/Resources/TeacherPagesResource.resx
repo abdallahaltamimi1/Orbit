@@ -1069,6 +1069,10 @@
   <data name="Class.Average" xml:space="preserve"><value>متوسط العلامات المنشورة · {0} من {1} · العدد {2}</value></data>
   <data name="Class.Scope" xml:space="preserve"><value>تظهر هنا الأعمال المُسلّمة فقط. قائمة الصف الكاملة غير متاحة، لذلك لا يمكن تحديد الطلاب الذين لم يسلّموا.</value></data>
   <data name="Class.NoMatch" xml:space="preserve"><value>لا توجد تسليمات تطابق هذه التصفية.</value></data>
+  <data name="Class.NotSubmitted" xml:space="preserve"><value>لم يسلّموا · {0}</value></data>
+  <data name="Class.ScopeFull" xml:space="preserve"><value>موجّه إلى {0} طالبًا في الشعب المستهدفة · سلّم {1} · لم يسلّم {2}.</value></data>
+  <data name="Class.NoneMissing" xml:space="preserve"><value>سلّم جميع الطلاب الموجّه إليهم هذا الواجب.</value></data>
+  <data name="Review.NotSubmitted" xml:space="preserve"><value>لم يسلّم</value></data>
   <data name="Class.Review" xml:space="preserve"><value>تصفية التسليمات</value></data>
   <data name="Class.Correction" xml:space="preserve"><value>هذا التصحيح مسودة. انشره بعد المراجعة.</value></data>
   <data name="Profile.Audience" xml:space="preserve"><value>ظهور الملف للمدارس</value></data>

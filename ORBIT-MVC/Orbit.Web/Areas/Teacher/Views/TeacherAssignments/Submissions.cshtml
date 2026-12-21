@@ -9,7 +9,8 @@
     ViewData["Title"] = T["Review.Submissions"].Value;
     var assignment = Model.Assignment;
     var root = $"/school-channels/{assignment.ChannelId}/assignments/{assignment.Id}";
-    // The roster contract contains submitted work only. Never infer absences from channel membership.
+    // Submitted work, plus (for a published assignment) the authorized students with no submission. The missing list comes from the
+    // server, from the sections the assignment targets; never infer absences from channel membership here.
     var items = Model.Items;
     var published = items.Where(item => item.State == "Published" && item.ReleasedAt.HasValue && item.Score.HasValue)
         .Select(item => item.Score!.Value).ToList();
@@ -21,6 +22,8 @@
         (Key: "released", Label: "Class.Published", Items: items.Where(item => item.State == "Published" && item.ReleasedAt.HasValue).ToList()),
         (Key: "late", Label: "Class.Late", Items: items.Where(item => item.Late).ToList())
     };
+    var missing = Model.NotSubmitted;
+    var showMissing = missing is not null && Context.Request.Query["filter"].ToString() == "missing";
     var selected = groups.FirstOrDefault(group => group.Key == Context.Request.Query["filter"].ToString());
     if (selected.Key == null) { selected = groups[0]; }
 }
@@ -43,13 +46,32 @@
             <a class="o-btn @(current ? "" : "secondary")" aria-current="@(current ? "page" : null)"
                orbit-channel-link href="@root/submissions?filter=@group.Key">@T[group.Label, group.Items.Count]</a>
         }
+        @if (missing is not null)
+        {
+            <a class="o-btn @(showMissing ? "" : "secondary")" aria-current="@(showMissing ? "page" : null)"
+               orbit-channel-link href="@root/submissions?filter=missing">@T["Class.NotSubmitted", missing.Count]</a>
+        }
     </nav>
     @if (published.Count > 0)
     {
         <strong>@T["Class.Average", published.Average().ToString("0.##"), assignment.MaximumScore.ToString("0.##"), published.Count]</strong>
     }
-    <p class="o-muted o-small">@T["Class.Scope"]</p>
+    <p class="o-muted o-small">@(missing is null ? T["Class.Scope"] : T["Class.ScopeFull", Model.Expected ?? 0, Model.Expected - missing.Count ?? 0, missing.Count])</p>
 </section>
+@if (showMissing)
+{
+    if (missing!.Count == 0)
+    {
+        <p class="o-card o-state">@T["Class.NoneMissing"]</p>
+    }
+    <ul class="o-list">
+        @foreach (var name in missing)
+        {
+            <li class="o-row wrap" style="overflow-wrap:anywhere"><div class="o-card o-row wrap o-grow"><h2><bdi>@name</bdi></h2><p><span class="o-badge brand">@T["Review.NotSubmitted"]</span></p></div></li>
+        }
+    </ul>
+    return;
+}
 @if (Model.Items.Count == 0)
 {
     <p>@T["Review.None"]</p>

@@ -1069,6 +1069,10 @@
   <data name="Class.Average" xml:space="preserve"><value>Average of published scores · {0} out of {1} · Count {2}</value></data>
   <data name="Class.Scope" xml:space="preserve"><value>Only submitted work is listed. The full class roster is unavailable, so missing students cannot be identified here.</value></data>
   <data name="Class.NoMatch" xml:space="preserve"><value>No submissions match this filter.</value></data>
+  <data name="Class.NotSubmitted" xml:space="preserve"><value>Not submitted · {0}</value></data>
+  <data name="Class.ScopeFull" xml:space="preserve"><value>Addressed to {0} students in the targeted sections · {1} submitted · {2} not submitted.</value></data>
+  <data name="Class.NoneMissing" xml:space="preserve"><value>Every student this assignment is addressed to has submitted.</value></data>
+  <data name="Review.NotSubmitted" xml:space="preserve"><value>Not submitted</value></data>
   <data name="Class.Review" xml:space="preserve"><value>Filter submissions</value></data>
   <data name="Class.Correction" xml:space="preserve"><value>This correction is a draft. Release it separately after review.</value></data>
   <data name="Profile.Audience" xml:space="preserve"><value>School visibility</value></data>

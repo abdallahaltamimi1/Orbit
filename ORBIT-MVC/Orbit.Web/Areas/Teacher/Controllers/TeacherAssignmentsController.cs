@@ -149,7 +149,21 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
                                evaluation == null ? null : evaluation.ReleasedAt,
                                evaluation != null && db.Set<AssignmentEvaluationAudit>().Any(a => a.EvaluationId == evaluation.Id && a.Action == "Corrected")))
             .ToListAsync(ct);
-        return View(new SubmissionRoster(assignment, items));
+        // Authorized audience: students whose current placement is in a section this assignment targets. This is the same rule that
+        // decides which students can see the assignment (TargetedToStudent / SchoolChannelAccess.StudentChannelSections), so the
+        // missing list never relies on channel membership. A draft is not addressed to anyone yet.
+        if (assignment.Status == "Draft") return View(new SubmissionRoster(assignment, items));
+        var targets = await db.Set<AssignmentSection>().AsNoTracking()
+            .Where(target => target.AssignmentId == id && target.ChannelId == channelId).Select(target => target.SectionId).ToListAsync(ct);
+        var audience = (await access.StudentChannelSections(null, now, channelId).ToListAsync(ct))
+            .Where(row => targets.Contains(row.SectionId)).Select(row => row.UserId).Distinct().ToList();
+        var submitted = await ReadableSubmissions(channelId, id, actor, true, now).Select(row => row.StudentId).Distinct().ToListAsync(ct);
+        var missing = await (from student in db.Set<StudentRecord>().AsNoTracking()
+                             join account in db.Users.AsNoTracking() on student.UserId equals account.Id
+                             where audience.Contains(account.Id) && !submitted.Contains(student.Id)
+                             orderby account.DisplayName
+                             select account.DisplayName ?? student.FullName).ToListAsync(ct);
+        return View(new SubmissionRoster(assignment, items, missing, audience.Count));
     }
 
     [Authorize(Roles = "Teacher")]

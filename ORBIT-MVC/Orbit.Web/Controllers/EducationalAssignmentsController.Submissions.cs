@@ -227,7 +227,9 @@ public sealed partial class EducationalAssignmentsController
         List<AttachmentInfo> Attachments, bool Writable, SubmissionUploadLimits Limits, ReleasedResult? Result);
     public sealed record MySubmission(Guid AssignmentId, string Title, DateTimeOffset SubmittedAt, bool Late);
     public sealed record SubmissionSummary(Guid Id, string Name, DateTimeOffset SubmittedAt, bool Late, int AttachmentCount, decimal? Score, string? State, DateTimeOffset? ReleasedAt, bool Corrected);
-    public sealed record SubmissionRoster(EducationalAssignment Assignment, List<SubmissionSummary> Items);
+    /// <param name="NotSubmitted">Authorized students (placed in a section the assignment targets) with no submission; null for a draft.</param>
+    /// <param name="Expected">How many students the assignment is addressed to; null for a draft.</param>
+    public sealed record SubmissionRoster(EducationalAssignment Assignment, List<SubmissionSummary> Items, List<string>? NotSubmitted = null, int? Expected = null);
     public sealed record SubmissionReviewPage(Guid ChannelId, string Name, AssignmentSubmission Submission, List<AttachmentInfo> Attachments,
         decimal MaximumScore, AssignmentEvaluation? Evaluation, List<EvaluationRevision> History, bool CanEvaluate);
 }
