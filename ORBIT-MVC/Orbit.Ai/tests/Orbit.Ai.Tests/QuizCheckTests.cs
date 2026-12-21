@@ -344,6 +344,72 @@ public class QuizCheckTests
         Assert.False((await CheckAsync(longList, Chat("true", "الكميات الأساسية في النظام الدولي هي الطول ووحدته المتر"), query: "الكميات الأساسية في النظام الدولي")).Confirmed);
     }
 
+    // ---- S1, S2, S4: performance without changing a verdict -----------------------------------------------------------------------
+
+    private static async Task<(IReadOnlyList<QuizCheck> Checks, FakeChat Chat)> CheckManyAsync(IReadOnlyList<QuizCandidate> candidates, FakeChat chat,
+        IEmbeddingProvider? embedder = null, string language = "ar", int? enough = null)
+    {
+        var (_, retriever, _) = await T.SeedAsync(emb: embedder);
+        var rag = new RagService(retriever, chat, T.Opts(), NullLogger<RagService>.Instance, embedder);
+        var request = new AiRequest(T.Student, EducationalTask.AnswerQuestion, "الخطأ العشوائي والأرقام المعنوية", ResponseLanguage: language,
+            RetrievalQuery: "الخطأ العشوائي تكرار القياس الأرقام المعنوية");
+        return (await rag.CheckQuizAsync(request, candidates, default, enough), chat);
+    }
+
+    private static QuizCandidate TrueSignificant(string id) =>
+        new(id, QuizKind.TrueFalse, "ar", "الأرقام المعنوية هي الأرقام التي تنتج من عملية القياس", [], "true", Significant);
+
+    [Fact]
+    public async Task S1_every_solver_call_starts_with_the_same_system_prompt_and_passages()
+    {
+        var chat = new FakeChat { Reply = r => r.Messages[^1].Content.Contains("1. القياس") ? "ANSWER: 1\nQUOTE: [S1] " + Significant : "ANSWER: true\nQUOTE: [S1] " + Significant };
+        var (checks, _) = await CheckManyAsync([Mc(), TrueSignificant("t")], chat);
+        Assert.All(checks, c => Assert.True(c.Confirmed, c.Reason));
+        var solver = chat.Requests.Where(r => r.Messages[0].Content.StartsWith("أجب من المقاطع")).ToList();
+        Assert.Equal(2, solver.Count);
+        Assert.Equal(solver[0].Messages[0].Content, solver[1].Messages[0].Content);                     // one system prompt for both kinds
+        var prefix = solver[0].Messages[1].Content[..solver[0].Messages[1].Content.IndexOf("\n\n", StringComparison.Ordinal)];
+        Assert.StartsWith(prefix, solver[1].Messages[1].Content);                                          // the same passages first
+    }
+
+    [Fact]
+    public async Task S2_english_questions_are_translated_together_and_a_failed_batch_falls_back_per_question()
+    {
+        var chat = Chat("1", Significant, English);
+        var (checks, _) = await CheckManyAsync([Mc(language: "en") with { Id = "a" }, Mc(language: "en") with { Id = "b" }], chat, new PairEmbedder(English), "en");
+        Assert.All(checks, c => Assert.True(c.Confirmed, c.Reason));
+        Assert.Equal(1, chat.Requests.Count(r => r.Messages[0].Content.StartsWith("Translate the user's numbered lines")));   // one call for both
+
+        // The translator drops a number in question b's lines: the joint call is refused, then each question is translated alone,
+        // and only b is left out.
+        var broken = new FakeChat
+        {
+            Reply = r =>
+            {
+                var system = r.Messages[0].Content;
+                if (system.StartsWith("Translate the user's numbered lines"))
+                    return string.Join("\n", Regex.Matches(r.Messages[^1].Content, @"(?m)^(\d+)\.\s*(.+)$")
+                        .Select(m => $"{m.Groups[1].Value}. {(m.Groups[2].Value.Contains("process 7") ? "الأرقام المعنوية هي الأرقام التي تنتج من عملية" : English.GetValueOrDefault(m.Groups[2].Value.Trim(), m.Groups[2].Value.Trim()))}"));
+                if (system.StartsWith("Translate the user")) return r.Messages[^1].Content;
+                return "ANSWER: 1\nQUOTE: [S1] " + Significant;
+            }
+        };
+        var withNumber = Mc(language: "en") with { Id = "b", Prompt = "Significant figures are the figures that result from the process 7 of" };
+        var (mixed, _) = await CheckManyAsync([Mc(language: "en") with { Id = "a" }, withNumber], broken, new PairEmbedder(English), "en");
+        Assert.True(mixed[0].Confirmed, mixed[0].Reason);
+        Assert.Equal("translation failed", mixed[1].Reason);
+    }
+
+    [Fact]
+    public async Task S4_the_solver_stops_when_enough_questions_are_verified()
+    {
+        var chat = Chat("true", Significant);
+        var (checks, _) = await CheckManyAsync([TrueSignificant("a"), TrueSignificant("b"), TrueSignificant("c")], chat, enough: 2);
+        Assert.Equal(2, checks.Count(c => c.Confirmed));
+        Assert.Equal("not checked: enough verified questions", checks[2].Reason);
+        Assert.Equal(2, chat.Requests.Count(r => r.Messages[0].Content.StartsWith("أجب من المقاطع")));
+    }
+
     // ---- Found by the F7 run: a quote may leave out the book's bracketed English gloss, never add or change one ---------------------
 
     private const string GlossBook = "الدرس الأول: الوحدات. الوحدات الأساسية (Basic Units): وحدات يمكن أن يشتق منها سائر الوحدات، وهي سبع وحدات تستخدم في قياس الكميات. " +

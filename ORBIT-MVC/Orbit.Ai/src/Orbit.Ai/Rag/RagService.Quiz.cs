@@ -42,7 +42,10 @@ public sealed partial class RagService
 {
     private const int MinQuoteTerms = 3;
 
-    public async Task<IReadOnlyList<QuizCheck>> CheckQuizAsync(AiRequest request, IReadOnlyList<QuizCandidate> candidates, CancellationToken ct = default)
+    /// <param name="enough">S4: stop asking the independent solver once this many questions are confirmed (the rest are reported as not
+    /// checked). Null checks every candidate.</param>
+    public async Task<IReadOnlyList<QuizCheck>> CheckQuizAsync(AiRequest request, IReadOnlyList<QuizCandidate> candidates, CancellationToken ct = default,
+        int? enough = null)
     {
         IReadOnlyList<QuizCheck> All(string reason) => candidates.Select(c => new QuizCheck(c.Id, false, reason)).ToList();
         if (request.Principal.Role == AiRole.Anonymous || candidates.Count == 0) return All("not allowed");
@@ -60,29 +63,103 @@ public sealed partial class RagService
             return All("sources may not be sent to this provider");
         var support = new SourceSupport(EmbeddingPrivacy.MayEmbed(_embeddings, chunks.Select(c => c.Source.Scope)) ? _embeddings : null, _embeddings?.DefaultModel);
 
-        var results = new List<QuizCheck>();
-        foreach (var candidate in candidates)
+        // S2. Questions in another language than the book: all their check lines are translated together (the translator still batches
+        // 12 lines per call). If any batch is refused, each question is translated on its own again, so one unreadable line never sinks
+        // another question: every question keeps its own verification.
+        var translations = new Dictionary<string, IReadOnlyList<string>?>();
+        var cross = candidates.Where(c => c.Language != sourceLanguage && c.Kind != QuizKind.Numerical && support.SemanticAvailable)
+            .Select(c => (Candidate: c, Lines: CheckLines(c).Lines)).Where(x => x.Lines is not null).ToList();
+        if (cross.Count > 0)
         {
-            QuizCheck result;
-            try { result = await CheckOneAsync(request, candidate, chunks, sourceLanguage, support, ct); }
+            var all = cross.SelectMany(x => x.Lines!).ToList();
+            var together = await TranslateLinesAsync(all, sourceLanguage, request.Model, "QuizCheck", ct, numberWords: true);
+            var at = 0;
+            foreach (var (candidate, lines) in cross)
+            {
+                translations[candidate.Id] = together?.Skip(at).Take(lines!.Count).ToList()
+                    ?? await TranslateLinesAsync(lines!, sourceLanguage, request.Model, "QuizCheck", ct, numberWords: true);
+                at += lines!.Count;
+            }
+        }
+
+        // Phase 1: every deterministic check (and the embedding-assisted ones) for every candidate. Phase 2 (S1): the independent solver
+        // for the survivors, back to back, with one identical system prompt and the same passages, so the model reuses its prompt cache.
+        var results = new QuizCheck?[candidates.Count];
+        var pending = new List<(int Index, PendingSolve Solve)>();
+        for (var i = 0; i < candidates.Count; i++)
+        {
+            try
+            {
+                var (done, solve) = await CheckOneAsync(candidates[i], chunks, sourceLanguage, support, translations.GetValueOrDefault(candidates[i].Id), ct);
+                if (done is not null) results[i] = done; else pending.Add((i, solve!));
+            }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _log.LogWarning(ex, "Quiz question check failed.");
-                result = new QuizCheck(candidate.Id, false, "check failed");
+                results[i] = new QuizCheck(candidates[i].Id, false, "check failed");
             }
-            _log.LogInformation("AI quiz check kind={Kind} language={Language} source={Source} confirmed={Confirmed} reason={Reason}",
-                candidate.Kind, candidate.Language, sourceLanguage, result.Confirmed, result.Reason);
-            results.Add(result);
         }
-        return results;
+        var confirmed = results.Count(r => r?.Confirmed == true);
+        foreach (var (index, solve) in pending)
+        {
+            var q = candidates[index];
+            if (enough is { } target && confirmed >= target) { results[index] = new QuizCheck(q.Id, false, "not checked: enough verified questions"); continue; }
+            try
+            {
+                var solved = await SolveAsync(request, q.Kind, solve.Asked, chunks, sourceLanguage, ct);
+                results[index] = solved is null ? new QuizCheck(q.Id, false, "independent solve unreadable")
+                    : solved.Value.Answer != solve.Correct ? new QuizCheck(q.Id, false, "independent solve disagrees with the key")
+                    : Anchor(solved.Value.Quote, chunks) is null ? new QuizCheck(q.Id, false, "independent solve quote not found")
+                    : new QuizCheck(q.Id, true, "confirmed", solve.Evidence, solve.ExplanationVerified);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _log.LogWarning(ex, "Quiz independent solve failed.");
+                results[index] = new QuizCheck(q.Id, false, "check failed");
+            }
+            if (results[index]!.Confirmed) confirmed++;
+        }
+        for (var i = 0; i < candidates.Count; i++)
+            _log.LogInformation("AI quiz check kind={Kind} language={Language} source={Source} confirmed={Confirmed} reason={Reason}",
+                candidates[i].Kind, candidates[i].Language, sourceLanguage, results[i]!.Confirmed, results[i]!.Reason);
+        return results.Select(r => r!).ToList();
     }
 
-    private async Task<QuizCheck> CheckOneAsync(AiRequest request, QuizCandidate q, IReadOnlyList<RetrievedChunk> chunks, string sourceLanguage,
-        SourceSupport support, CancellationToken ct)
-    {
-        QuizCheck No(string reason) => new(q.Id, false, reason);
+    /// <summary>What the independent solver must confirm for a question that passed every other check.</summary>
+    private sealed record PendingSolve(IReadOnlyList<string> Asked, int Correct, QuizEvidence Evidence, bool ExplanationVerified);
 
-        if (q.Kind == QuizKind.Numerical) return NumericalCheck(q, chunks);
+    /// <summary>The lines a question is checked on (stem, options, correction, explanation), or the reason it cannot be checked.</summary>
+    private static (List<string>? Lines, int Correct, int ExplanationIndex, string? Invalid) CheckLines(QuizCandidate q)
+    {
+        int correct;
+        var lines = new List<string> { q.Prompt };
+        if (q.Kind == QuizKind.MultipleChoice)
+        {
+            if (q.Options.Count is < 2 or > 4 || !int.TryParse(q.Key, out correct) || correct < 1 || correct > q.Options.Count ||
+                q.Options.Select(Compact).Distinct().Count() != q.Options.Count) return (null, 0, -1, "invalid multiple-choice question");
+            lines.AddRange(q.Options);
+        }
+        else
+        {
+            if (q.Key is not ("true" or "false")) return (null, 0, -1, "invalid true/false key");
+            correct = q.Key == "true" ? 1 : 0;
+            if (q.Key == "false")
+            {
+                if (string.IsNullOrWhiteSpace(q.Corrected) || Compact(q.Corrected) == Compact(q.Prompt)) return (null, 0, -1, "false statement without its correction");
+                lines.Add(q.Corrected!);
+            }
+        }
+        var explanationIndex = -1;
+        if (!string.IsNullOrWhiteSpace(q.Explanation)) { explanationIndex = lines.Count; lines.Add(q.Explanation!); }
+        return (lines, correct, explanationIndex, null);
+    }
+
+    private async Task<(QuizCheck? Done, PendingSolve? Solve)> CheckOneAsync(QuizCandidate q, IReadOnlyList<RetrievedChunk> chunks, string sourceLanguage,
+        SourceSupport support, IReadOnlyList<string>? pretranslated, CancellationToken ct)
+    {
+        (QuizCheck?, PendingSolve?) No(string reason) => (new QuizCheck(q.Id, false, reason), null);
+
+        if (q.Kind == QuizKind.Numerical) return (NumericalCheck(q, chunks), null);
 
         // A. The anchor quote, word for word in the full text of one authorized passage, in the source's language. F5: a quote under three
         // content words is reported as too short (the minimum stays), not as "not found".
@@ -90,35 +167,17 @@ public sealed partial class RagService
         if (Anchor(q.Quote, chunks) is not { } anchor) return No("quote not found in the sources");
         var evidence = Evidence(anchor, q.Quote);
 
-        int correct;
-        var lines = new List<string> { q.Prompt };
-        if (q.Kind == QuizKind.MultipleChoice)
-        {
-            if (q.Options.Count is < 2 or > 4 || !int.TryParse(q.Key, out correct) || correct < 1 || correct > q.Options.Count ||
-                q.Options.Select(Compact).Distinct().Count() != q.Options.Count) return No("invalid multiple-choice question");
-            lines.AddRange(q.Options);
-        }
-        else
-        {
-            if (q.Key is not ("true" or "false")) return No("invalid true/false key");
-            correct = q.Key == "true" ? 1 : 0;
-            if (q.Key == "false")
-            {
-                if (string.IsNullOrWhiteSpace(q.Corrected) || Compact(q.Corrected) == Compact(q.Prompt)) return No("false statement without its correction");
-                lines.Add(q.Corrected!);
-            }
-        }
-
         // The explanation, when given, is checked like the answer (translated in the same batch); it is shown only if supported.
-        var explanationIndex = -1;
-        if (!string.IsNullOrWhiteSpace(q.Explanation)) { explanationIndex = lines.Count; lines.Add(q.Explanation!); }
+        var (checkLines, correct, explanationIndex, invalid) = CheckLines(q);
+        if (invalid is not null) return No(invalid);
+        var lines = checkLines!;
 
         // In the source's language: translated for checking only, each line linked back to its original.
         var inSource = lines;
         if (q.Language != sourceLanguage)
         {
             if (!support.SemanticAvailable) return No("translation cannot be linked without embeddings");
-            if (await TranslateLinesAsync(lines, sourceLanguage, request.Model, "QuizCheck", ct, numberWords: true) is not { } translated) return No("translation failed");
+            if (pretranslated is not { } translated || translated.Count != lines.Count) return No("translation failed");
             var links = await support.ScoreAsync(lines.Select((line, i) => (line,
                 (IReadOnlyList<SourceSupport.Passage>)[SourceSupport.Passage.FromText(translated[i])])).ToList(), ct);
             if (links.Where((_, i) => i != explanationIndex).Any(l => l.Semantic is not { } s || s < support.Limits.SemanticCrossLanguage))
@@ -199,15 +258,11 @@ public sealed partial class RagService
             if (AnySentence(inSource[0]) && !FalsePartAbsent(inSource[0], inSource[1], anchor.Chunk.Text)) return No("false statement is supported");
         }
 
-        // D. An independent solver, in the source's language, by option number or true/false, with its own anchored quote.
+        // D (phase 2). The independent solver, in the source's language, by option number or true/false, with its own anchored quote.
         // Only the stem and the options (never the explanation or the corrected statement, which would give the answer away).
         var asked = inSource.Take(q.Kind == QuizKind.MultipleChoice ? 1 + q.Options.Count : 1).ToList();
-        var solved = await SolveAsync(request, q.Kind, asked, chunks, sourceLanguage, ct);
-        if (solved is null) return No("independent solve unreadable");
-        if (solved.Value.Answer != correct) return No("independent solve disagrees with the key");
-        if (Anchor(solved.Value.Quote, chunks) is null) return No("independent solve quote not found");
         var explained = explanationIndex >= 0 && await StatementCheck(inSource[explanationIndex]) is null;
-        return new QuizCheck(q.Id, true, "confirmed", evidence, explained);
+        return (null, new PendingSolve(asked, correct, evidence, explained));
     }
 
     /// <summary>
@@ -270,13 +325,16 @@ public sealed partial class RagService
         var task = kind == QuizKind.MultipleChoice
             ? lines[0] + "\n" + string.Join("\n", lines.Skip(1).Select((o, i) => $"{i + 1}. {o}"))
             : (arabic ? "العبارة: " : "Statement: ") + lines[0];
+        // S1. ONE system prompt for both kinds (per language), and the passages first in the user message: every solver call of a quiz
+        // starts with the same tokens, so the local model reuses its prompt cache. The kind-specific instruction comes last, with the task.
         var rules = arabic
-            ? (kind == QuizKind.MultipleChoice
-                ? "أجب من المقاطع المرفقة فقط. اكتب سطرين فقط: ANSWER: رقم الخيار الصحيح، ثم QUOTE: جملة منسوخة حرفيًا من المقطع الذي يثبت الجواب."
-                : "قرر من المقاطع المرفقة فقط هل العبارة صحيحة أم خاطئة. اكتب سطرين فقط: ANSWER: true أو false، ثم QUOTE: جملة منسوخة حرفيًا من المقطع الذي يثبت قرارك.")
-            : (kind == QuizKind.MultipleChoice
-                ? "Answer only from the passages. Write exactly two lines: ANSWER: the number of the correct option, then QUOTE: a sentence copied word for word from the passage that proves it."
-                : "Decide only from the passages whether the statement is true or false. Write exactly two lines: ANSWER: true or false, then QUOTE: a sentence copied word for word from the passage that proves it.");
+            ? "أجب من المقاطع المرفقة فقط. اكتب سطرين فقط: ANSWER: ثم الجواب، ثم QUOTE: جملة منسوخة حرفيًا من المقطع الذي يثبت الجواب. " +
+              "إذا كان السؤال بخيارات مرقمة فالجواب رقم الخيار فقط (مثل ANSWER: 2). إذا كان عبارة فالجواب true أو false فقط."
+            : "Answer only from the passages. Write exactly two lines: ANSWER: then the answer, then QUOTE: a sentence copied word for word from the passage that proves it. " +
+              "For a question with numbered options the answer is the option number only (e.g. ANSWER: 2). For a statement it is true or false only.";
+        task += "\n" + (kind == QuizKind.MultipleChoice
+            ? (arabic ? "اكتب بعد ANSWER: رقم الخيار الصحيح فقط، لا نصه." : "After ANSWER: write only the number of the correct option, not its text.")
+            : (arabic ? "الجواب هو true إذا كانت العبارة صحيحة أو false إذا كانت خاطئة." : "The answer is true if the statement is correct or false if it is wrong."));
         var reply = await _chat.ChatAsync(new ChatRequest(
         [
             new ChatMessage(ChatRole.System, rules),

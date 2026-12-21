@@ -173,13 +173,16 @@ public sealed partial class ScriptedChatProvider : IChatModelProvider
                 $"MC|Newton's second law states that force equals|mass times acceleration|mass divided by acceleration|mass plus acceleration|1|Force is the product of mass and acceleration|{Q("Newton's second law states that force equals mass times acceleration")}"));
         }
         // The quiz's independent solver: the option (or statement) printed in the passages, with a sentence of the book.
-        if (system.StartsWith("Answer only from the passages", StringComparison.Ordinal) || system.StartsWith("Decide only from the passages", StringComparison.Ordinal))
+        if (system.StartsWith("Answer only from the passages", StringComparison.Ordinal))
         {
             var lines = asked.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
             var passages = asked.ToLowerInvariant();
             const string quote = "QUOTE: [S1] Force is measured in newtons";
-            if (lines.LastOrDefault()?.StartsWith("Statement: ", StringComparison.Ordinal) == true)
-                return Reply($"ANSWER: {(passages.Contains(lines[^1]["Statement: ".Length..].ToLowerInvariant() + " and") || passages.Contains(lines[^1]["Statement: ".Length..].ToLowerInvariant() + ".") ? "true" : "false")}\n{quote}");
+            if (lines.LastOrDefault(l => l.StartsWith("Statement: ", StringComparison.Ordinal)) is { } statementLine)
+            {
+                var statement = statementLine["Statement: ".Length..].ToLowerInvariant();
+                return Reply($"ANSWER: {(passages.Contains(statement + " and") || passages.Contains(statement + ".") ? "true" : "false")}\n{quote}");
+            }
             var options = lines.Select((l, i) => (l, i)).Where(x => System.Text.RegularExpressions.Regex.IsMatch(x.l, @"^\d\. ")).ToList();
             if (options.Count == 0) return Reply("I cannot tell.");
             var stem = lines[options[0].i - 1].ToLowerInvariant();

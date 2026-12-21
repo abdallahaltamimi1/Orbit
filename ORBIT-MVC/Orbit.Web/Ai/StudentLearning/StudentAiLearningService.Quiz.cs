@@ -32,7 +32,8 @@ public sealed record QuizAttemptQuestion(string Id, string Kind, string Prompt, 
 public sealed partial class StudentAiLearningService
 {
     public const int QuizSize = 5, QuizMinimum = 3, QuizMaxAttempts = 20, QuizAnswerLength = 60;
-    private const int QuizGenerationRounds = 2, QuizTokens = 1600;
+    // S3: the quiz is written from the best three passages (prompt processing dominates generation time on CPU); the checks still see all.
+    private const int QuizGenerationRounds = 2, QuizTokens = 1600, QuizPassages = 3;
 
     /// <summary>Generates a new quiz (replacing the current one) with the pre-chosen id (the AI job's result id: exactly once).</summary>
     public async Task<LearningResult> GenerateQuizAsync(AiPrincipal who, Guid id, Guid quizId, CancellationToken ct)
@@ -43,17 +44,20 @@ public sealed partial class StudentAiLearningService
         if (page.State.Lesson is null && page.State.Explanation is null) return new("NoLesson");
         if (page.State.Quiz?.Id == quizId.ToString("N")) return new("QuizReady", id);   // already made by an earlier run of this job
         var language = page.Session.Language;
+        // S3: steer retrieval to the pages the lesson itself cited (its own evidence), not to other lessons of the book.
+        var pages = LessonPages(page.State);
         var confirmed = new List<LearningQuizQuestion>();
         for (var round = 1; round <= QuizGenerationRounds && confirmed.Count < QuizSize; round++)
         {
             // Not charged here (confirm: false): only a saved quiz is charged, once, below.
             var (status, answer) = await AskAsync(who, page.Session, EducationalTask.PracticeQuestions,
-                QuizRequest(page.Session.Topic, language), ct, maxTokens: QuizTokens, confirm: false);
+                QuizRequest(page.Session.Topic, language), ct, maxTokens: QuizTokens, confirm: false, pages: pages, maxPassages: QuizPassages);
             if (answer is null) { if (round == 1) return new(status); break; }
             var candidates = QuizParser.Parse(answer.Text, language)
                 .Where(c => !confirmed.Any(q => QuizParser.SameQuestion(q.Prompt, c.Prompt))).ToList();
             if (candidates.Count == 0) { log.LogInformation("Quiz round {Round}: no readable question", round); continue; }
-            var checks = await engine.CheckQuizAsync(CheckRequest(who, page.Session), candidates, ct);
+            // S4: the solver stops once the quiz has enough verified questions; a second round is generated only when it has not.
+            var checks = await engine.CheckQuizAsync(CheckRequest(who, page.Session, pages), candidates, ct, enough: QuizSize - confirmed.Count);
             foreach (var (candidate, check) in candidates.Zip(checks))
             {
                 if (!check.Confirmed || check.Evidence is not { } e || confirmed.Count >= QuizSize) continue;
@@ -163,9 +167,18 @@ public sealed partial class StudentAiLearningService
         q.Kind == "mcq" && int.TryParse(q.Key, out var n) && n >= 1 && n <= q.Options.Count ? q.Options[n - 1] : q.Key;
 
     /// <summary>The same retrieval scope as the lesson's own requests (subject, grade, edition, topic), for the key checks.</summary>
-    private static AiRequest CheckRequest(AiPrincipal who, AiLearningSession session) =>
+    private static AiRequest CheckRequest(AiPrincipal who, AiLearningSession session, Orbit.Ai.Retrieval.PageHint? pages = null) =>
         new(who, EducationalTask.AnswerQuestion, session.Topic, Subject: session.SubjectCode, GradeLevel: session.GradeCode,
-            ResponseLanguage: session.Language, Count: 2, CurriculumEditionId: session.CurriculumEditionId.ToString(), RetrievalQuery: session.Topic);
+            ResponseLanguage: session.Language, Count: 2, CurriculumEditionId: session.CurriculumEditionId.ToString(), RetrievalQuery: session.Topic,
+            Pages: pages);
+
+    /// <summary>The page range the lesson's own citations cover in its (single) source, as a retrieval preference; null when unknown.</summary>
+    private static Orbit.Ai.Retrieval.PageHint? LessonPages(LearningState state)
+    {
+        var cited = state.Lesson?.Citations ?? state.ExplanationCitations;
+        if (cited.Count == 0 || state.Sources.Select(s => s.SourceId).Distinct().Count() != 1) return null;
+        return new Orbit.Ai.Retrieval.PageHint(state.Sources[0].SourceId, cited.Min(c => c.PageStart), cited.Max(c => c.PageEnd));
+    }
 
     /// <summary>
     /// The quiz request. The quote is copied from the passages in THEIR language (the original book), whatever the quiz language: it is

@@ -346,13 +346,13 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
     /// check passes, so a refused answer is never charged.</param>
     private async Task<(string Status, AiAnswer? Answer)> AskAsync(AiPrincipal who, AiLearningSession session,
         EducationalTask task, string input, CancellationToken ct, IReadOnlyList<ChatMessage>? history = null,
-        string? retrievalQuery = null, int? maxTokens = null, bool confirm = true)
+        string? retrievalQuery = null, int? maxTokens = null, bool confirm = true, Orbit.Ai.Retrieval.PageHint? pages = null, int? maxPassages = null)
     {
         if (!await quota.TryConsumeAsync(who, task, ct)) return ("QuotaClosed", null);
         var answer = await engine.AskAsync(new AiRequest(who, task, input,
             Subject: session.SubjectCode, GradeLevel: session.GradeCode, ResponseLanguage: session.Language,
             Count: 2, CurriculumEditionId: session.CurriculumEditionId.ToString(), History: history,
-            RetrievalQuery: retrievalQuery ?? session.Topic, MaxOutputTokens: maxTokens), ct);
+            RetrievalQuery: retrievalQuery ?? session.Topic, MaxOutputTokens: maxTokens, Pages: pages, MaxPassages: maxPassages), ct);
         try
         {
             await usage.RecordAsync(new AiUsageEntry(who.UserId, who.SchoolId, who.Role, task, answer.Status,
