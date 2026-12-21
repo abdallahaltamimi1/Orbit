@@ -66,7 +66,9 @@ public sealed class RecordAssistant(RecordToolRegistry registry, IChatModelProvi
         var text = RecordText.Deterministic(result, context.Language);
         var worded = false;
         // An empty result (decided by the query) is stated by the server: the model is not asked, so it can never claim emptiness or invent rows.
-        if (question is not null && !result.IsEmpty && (result.Rows.Count > 0 || result.Facts.Count > 0) && chat.IsLocalFor(Purpose))
+        // ModelWording off: the server's exact plain answer is shown without a second model call (the model still chose the tool and
+        // its arguments). With gemma4:12b on CPU the wording was refused by the validator for most answers, so this halves the wait.
+        if (options.Value.ModelWording && question is not null && !result.IsEmpty && (result.Rows.Count > 0 || result.Facts.Count > 0) && chat.IsLocalFor(Purpose))
         {
             try
             {

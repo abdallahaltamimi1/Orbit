@@ -109,6 +109,12 @@ public sealed class RecordOptions
     public bool Enabled { get; set; }
     /// <summary>Rows per page. A larger result is paged, and the reply says so.</summary>
     public int PageSize { get; set; } = 25;
+
+    /// <summary>
+    /// Let the model write the wording of a records answer (placeholders only, checked by RecordAnswerValidator, plain result when refused).
+    /// Off = the server's exact plain answer is shown with no second model call; the model still routes the question. Default on.
+    /// </summary>
+    public bool ModelWording { get; set; } = true;
 }
 
 /// <summary>Helpers every tool uses to resolve the person's words against their OWN options, and to page results.</summary>
