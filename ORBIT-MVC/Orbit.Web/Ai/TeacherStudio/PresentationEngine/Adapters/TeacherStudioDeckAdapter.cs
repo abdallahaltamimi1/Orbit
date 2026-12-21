@@ -64,8 +64,12 @@ public static class TeacherStudioDeckAdapter
                 var questions = lines.Select(line => new AssessmentQuestion(line)).ToList();
                 return new SlideSpec(SlideLayout.Assessment, notes,
                     Assessment: new AssessmentContent(section.Heading, questions));
-            default: // Introduction, Concepts, Examples, and any other/custom key: no real table/flowchart/
-                     // worked-example structure exists in free text, so render it honestly as paragraphs.
+            default: // Introduction, Concepts, Examples, and any other/custom key. A native table or worked example is used ONLY when the
+                     // text itself already has that shape (see ConceptRows / WorkedExample); otherwise it is rendered honestly as paragraphs.
+                if (WorkedExample(section, arabic) is { } worked)
+                    return new SlideSpec(SlideLayout.WorkedExample, notes, WorkedExample: worked);
+                if (ConceptRows(section.Body, arabic) is { } table)
+                    return new SlideSpec(SlideLayout.ConceptTable, notes, ConceptTable: table with { Heading = section.Heading });
                 return new SlideSpec(SlideLayout.Section, notes,
                     Section: new SectionContent(section.Heading, Paragraphs(section.Body)));
         }
@@ -95,5 +99,60 @@ public static class TeacherStudioDeckAdapter
         if (blocks.Count > 1) return blocks;
         var lines = body.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
         return lines.Count > 0 ? lines : [body.Trim()];
+    }
+
+    // ---- Structure already present in the text (never invented) -------------------------------------------------------------------
+
+    /// <summary>"Term (English gloss): definition" at the start of a line, e.g. «الكمية الفيزيائية (Physical Quantity): كل جزء ...».</summary>
+    private static readonly Regex TermLine = new(@"^(?<term>[^:：.؟?!\n]{2,60}?)\s*(?<gloss>\([A-Za-z][A-Za-z ,'\-]{1,40}\))?\s*[:：]\s*(?<def>.{6,})$", RegexOptions.Compiled);
+    /// <summary>A printed relation such as "V = l × w × h" or "F = ma": Latin symbols on both sides of one equals sign.</summary>
+    private static readonly Regex Relation = new(@"(?<![A-Za-z])(?:[A-Za-zΔ][A-Za-z0-9]?\s*=\s*[A-Za-zΔπ0-9][A-Za-z0-9 ×·*/+\-πΔ²³]{0,30})", RegexOptions.Compiled);
+    private static readonly Regex ExampleMarker = new(@"^(?:مثال|Example)\s*[0-9]*\s*[:：]\s*", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Regex SolutionMarker = new(@"(?:الحل|Solution)\s*[:：]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Regex FindMarker = new(@"(?:المطلوب|Find)\s*[:：]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// A native, editable concept table when at least two lines of the section are written as "term: definition". The rows are
+    /// those lines exactly (term, then definition); other lines stay out of the table, and a printed relation becomes the callout.
+    /// </summary>
+    internal static ConceptTableContent? ConceptRows(string body, bool arabic)
+    {
+        var lines = body.Replace("\r", "").Split('\n').Select(l => LeadingMarker.Replace(l.Trim(), "").Trim()).Where(l => l.Length > 0).ToList();
+        var rows = new List<IReadOnlyList<string>>();
+        foreach (var line in lines)
+            if (TermLine.Match(line) is { Success: true } m && !m.Groups["term"].Value.Contains('=') && m.Groups["term"].Value.Split(' ').Length <= 6)
+                rows.Add([(m.Groups["term"].Value.Trim() + (m.Groups["gloss"].Success ? " " + m.Groups["gloss"].Value : "")).Trim(), m.Groups["def"].Value.Trim()]);
+        if (rows.Count < 2) return null;
+        var relation = lines.Select(l => Relation.Match(l)).FirstOrDefault(m => m.Success)?.Value.Trim();
+        var header = arabic ? new[] { "المفهوم", "التعريف" } : new[] { "Concept", "Definition" };
+        return new ConceptTableContent("", "", [header, .. rows],
+            relation is null ? null : (arabic ? "العلاقة" : "Relation"), relation);
+    }
+
+    /// <summary>
+    /// A worked-example slide when the section itself writes one: an example statement, then "الحل:" / "Solution:". The statement is
+    /// the Given box, an explicit "المطلوب:" / "Find:" part the Find box, each sentence of the solution a step (a step with a printed
+    /// relation is shown as a formula), and the last step the answer. Only the first example of the section is used.
+    /// </summary>
+    internal static WorkedExampleContent? WorkedExample(TeacherStudioSection section, bool arabic)
+    {
+        var text = section.Body.Replace("\r", "");
+        var solution = SolutionMarker.Match(text);
+        if (!solution.Success) return null;
+        var statement = text[..solution.Index];
+        var start = statement.LastIndexOf(arabic ? "مثال" : "Example", StringComparison.OrdinalIgnoreCase);
+        if (start < 0) return null;
+        statement = ExampleMarker.Replace(statement[start..].Trim(), "").Trim();
+        var rest = text[(solution.Index + solution.Length)..];
+        var next = Regex.Match(rest, @"\n\s*(?:-|\*|•)?\s*(?:مثال|Example)", RegexOptions.IgnoreCase);
+        if (next.Success) rest = rest[..next.Index];
+        var find = "";
+        if (FindMarker.Match(statement) is { Success: true } f) { find = statement[(f.Index + f.Length)..].Trim(); statement = statement[..f.Index].Trim(); }
+        var steps = Regex.Split(rest.Trim(), @"(?<=[.؛;])\s+|\n+").Select(x => LeadingMarker.Replace(x.Trim(), "").Trim()).Where(x => x.Length > 1)
+            .Select(x => new WorkedStep(x, Relation.IsMatch(x) && x.Length <= 60)).ToList();
+        if (statement.Length < 8 || steps.Count == 0) return null;
+        var answer = steps[^1].Text;
+        return new WorkedExampleContent(section.Heading, statement, find,
+            steps.Count > 1 ? steps[..^1] : [], answer);
     }
 }

@@ -62,10 +62,13 @@ public static class SlideRenderers
     {
         tree.Append(Filled("Circle", D.ShapeTypeValues.Ellipse, In(8.6), In(0.8), In(4.2), In(4.2), OrbitDeckTheme.PrimaryDark));
         tree.Append(Icon(part, c.IconName, IconTint.White, In(10.2), In(2.4), In(1.4)));
-        tree.Append(TextBox("Topic", In(0.8), In(2.6), In(7.4), In(1.3),
-            new List<Para> { Tx(c.Heading, bold: true) }, 40, OrbitDeckTheme.White, rtl, rtl ? "r" : "l"));
-        tree.Append(TextBox("TopicEn", In(0.8), In(3.7), In(7.4), In(0.5),
-            new List<Para> { Tx(c.EnglishSubheading) }, 16, OrbitDeckTheme.Accent, false, "l"));
+        // A long topic wraps: the size steps down and the box is tall enough for two lines, so the subtitle below is never covered.
+        var topicSize = c.Heading.Length <= 22 ? 40 : c.Heading.Length <= 40 ? 32 : 26;
+        tree.Append(TextBox("Topic", In(0.8), In(1.9), In(7.4), In(1.8),
+            new List<Para> { Tx(c.Heading, bold: true) }, topicSize, OrbitDeckTheme.White, rtl, rtl ? "r" : "l"));
+        var subRtl = rtl && c.EnglishSubheading.Any(ch => ch is >= '\u0600' and <= '\u06FF');
+        tree.Append(TextBox("TopicEn", In(0.8), In(3.85), In(7.4), In(0.5),
+            new List<Para> { Tx(c.EnglishSubheading) }, 16, OrbitDeckTheme.Accent, subRtl, subRtl ? "r" : "l"));
         tree.Append(TextBox("Hook", In(0.8), In(4.5), In(7.4), In(1.3),
             new List<Para> { Tx(c.HookQuestion) }, 15, "CFE3E5", rtl, rtl ? "r" : "l"));
     }
@@ -142,11 +145,13 @@ public static class SlideRenderers
     private static void RenderWorkedExample(P.ShapeTree tree, WorkedExampleContent c, bool rtl)
     {
         Heading(tree, c.Heading, rtl, false);
-        tree.Append(Filled("GivenBox", D.ShapeTypeValues.RoundRectangle, MarginX, In(1.6), In(5.7), In(1.0), OrbitDeckTheme.White));
-        tree.Append(TextBox("Given", MarginX + In(0.2), In(1.75), In(5.3), In(0.7),
+        // Reading order: the given statement comes first, so it sits on the right in a right-to-left slide.
+        long givenX = rtl ? In(6.9) : MarginX, findX = rtl ? MarginX : In(6.9);
+        tree.Append(Filled("GivenBox", D.ShapeTypeValues.RoundRectangle, givenX, In(1.6), In(5.7), In(1.0), OrbitDeckTheme.White));
+        tree.Append(TextBox("Given", givenX + In(0.2), In(1.75), In(5.3), In(0.7),
             new List<Para> { Tx(c.Given) }, 13, OrbitDeckTheme.Navy, rtl, rtl ? "r" : "l"));
-        tree.Append(Filled("FindBox", D.ShapeTypeValues.RoundRectangle, In(6.9), In(1.6), In(5.7), In(1.0), OrbitDeckTheme.White));
-        tree.Append(TextBox("Find", In(7.1), In(1.75), In(5.3), In(0.7),
+        tree.Append(Filled("FindBox", D.ShapeTypeValues.RoundRectangle, findX, In(1.6), In(5.7), In(1.0), OrbitDeckTheme.White));
+        tree.Append(TextBox("Find", findX + In(0.2), In(1.75), In(5.3), In(0.7),
             new List<Para> { Tx(c.Find) }, 13, OrbitDeckTheme.Navy, rtl, rtl ? "r" : "l"));
         var y0 = In(2.9);
         for (var i = 0; i < c.Steps.Count; i++)
@@ -160,7 +165,7 @@ public static class SlideRenderers
                 step.IsFormula ? false : rtl, step.IsFormula ? "l" : (rtl ? "r" : "l")));
         }
         tree.Append(Filled("Answer", D.ShapeTypeValues.RoundRectangle, MarginX, In(6.0), In(SlideWIn) - 2 * MarginX, In(0.85), OrbitDeckTheme.PrimaryDark,
-            textColorHex: OrbitDeckTheme.White, text: c.Answer, textSizePt: 16, rtl: false));
+            textColorHex: OrbitDeckTheme.White, text: c.Answer, textSizePt: 16, rtl: rtl && c.Answer.Any(ch => ch is >= '\u0600' and <= '\u06FF'))); // a formula answer stays LTR; an Arabic sentence follows the slide direction
     }
 
     private static void RenderRealLifeScene(P.ShapeTree tree, SlidePart part, RealLifeSceneContent c, bool rtl)
