@@ -221,6 +221,15 @@ internal static class RecordsChecks
         var forces = assignments.Result?.Rows.FirstOrDefault(r => r["title"] == "Forces worksheet");
         Verify.That(forces is not null && forces["submitted"] == "2" && forces["to_review"] == "1" && forces["released"] == "1", "assignments with submissions, to review and released, counted by the database");
         Verify.That(Column(await ToolAsync(s, w.TeacherA2, "Teacher", "teacher.assignments"), "title").Count() == 0, "another teacher's assignments are not listed");
+        var handIn = await ToolAsync(s, w.TeacherA, "Teacher", "teacher.assignment_roster", ("assignment", "Forces"));
+        Verify.That(Column(handIn, "name").OrderBy(x => x).SequenceEqual(["Lina Haddad", "Omar Khaled"]) && Fact(handIn, "addressed") == "2" && Fact(handIn, "missing") == "0" &&
+                    Column(handIn, "state").Count(x => x.Contains("released")) == 1,
+            "assignment roster: everyone the assignment is addressed to (its targeted section), with submitted / released states");
+        Verify.That((await ToolAsync(s, w.TeacherA, "Teacher", "teacher.assignment_roster", ("assignment", "Forces"), ("state", "missing"))).Result?.Rows.Count == 0,
+            "the 'not submitted' filter lists nobody when everyone has submitted");
+        Verify.That(Column(await ToolAsync(s, w.TeacherA2, "Teacher", "teacher.assignment_roster", ("assignment", "Forces")), "name").Count() == 0,
+            "another teacher cannot read the roster of an assignment that is not theirs");
+        Verify.That((await ToolAsync(s, w.StudentA, "Student", "teacher.assignment_roster", ("assignment", "Forces"))).Result is null, "a student cannot use the assignment roster tool");
         var roster = await ToolAsync(s, w.TeacherA, "Teacher", "teacher.roster", ("section", "Grade 9 A"));
         Verify.That(Column(roster, "name").OrderBy(x => x).SequenceEqual(["Lina Haddad", "Omar Khaled"]), "students of one own class");
         var progress = await ToolAsync(s, w.TeacherA, "Teacher", "teacher.student_progress", ("student", "Lina"));

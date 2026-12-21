@@ -222,7 +222,7 @@ public static class AiServiceRegistration
                      typeof(Records.PlatformOverviewTool), typeof(Records.PlatformSchoolsTool), typeof(Records.PlatformSchoolSummaryTool), typeof(Records.PlatformAccountsTool), typeof(Records.PlatformSystemTool),
                      typeof(Records.SchoolOverviewTool), typeof(Records.SchoolTeachersTool), typeof(Records.SchoolClassesTool), typeof(Records.SchoolStudentsTool),
                      typeof(Records.SchoolAttendanceTool), typeof(Records.SchoolTimetableTool), typeof(Records.SchoolStudentResultsTool),
-                     typeof(Records.TeacherClassesTool), typeof(Records.TeacherScheduleTool), typeof(Records.TeacherLessonPlansTool), typeof(Records.TeacherAssignmentsTool),
+                     typeof(Records.TeacherClassesTool), typeof(Records.TeacherScheduleTool), typeof(Records.TeacherLessonPlansTool), typeof(Records.TeacherAssignmentsTool), typeof(Records.TeacherAssignmentRosterTool),
                      typeof(Records.TeacherRosterTool), typeof(Records.TeacherStudentProgressTool),
                      typeof(Records.StudentScheduleTool), typeof(Records.StudentSubjectsTool), typeof(Records.StudentAssignmentsTool), typeof(Records.StudentMaterialsTool),
                      typeof(Records.StudentProgressTool), typeof(Records.StudentLessonsTool)

@@ -226,3 +226,64 @@ public sealed class TeacherStudentProgressTool(RecordScopes scopes) : RecordTool
             rows.Count, 1, Math.Max(1, rows.Count), [new ChatLink(c.T("المتابعة الأكاديمية", "Academic monitoring"), $"/schools/{school}/academic-monitoring")]));
     }
 }
+
+/// <summary>
+/// Who an assignment is addressed to and who has not submitted: the students placed in a section the assignment targets (the same
+/// rule that makes it visible to a student, never channel membership), each with submitted / late / not submitted / result released.
+/// Only the teacher's own class channels and published or closed assignments; names and states only, never submission text.
+/// </summary>
+public sealed class TeacherAssignmentRosterTool(RecordScopes scopes, IOptions<RecordOptions> options) : RecordTool("teacher.assignment_roster", AiRole.Teacher,
+    "For one of the teacher's own assignments: every student it is addressed to, who submitted, who submitted late, and who has not submitted.",
+    new RecordParameter("assignment", "words of the assignment title as the user wrote them"),
+    new RecordParameter("state", "missing, submitted or all (optional, default all)"))
+{
+    private static readonly (string Code, string Ar, string En)[] States =
+        [("missing", "لم يسلّم", "Not submitted"), ("submitted", "سلّم", "Submitted"), ("all", "الكل", "All")];
+
+    public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
+    {
+        if ((await scopes.TeacherAsync(c, ct)).Count == 0 || c.SchoolId is not { } school) return NoAccess(c);
+        var (state, askState) = AdminLabels.Pick(c, States, a["state"], "الحالة", "state");
+        if (askState is not null) return askState;
+        var db = scopes.Db;
+        var channels = scopes.Channels.TeacherChannels(c.UserId);
+        var mine = await db.Set<EducationalAssignment>().AsNoTracking()
+            .Where(x => x.SchoolId == school && channels.Contains(x.ChannelId) && x.Status != "Draft")
+            .OrderByDescending(x => x.DueAt).Select(x => new { x.Id, x.ChannelId, x.Title, x.DueAt }).ToListAsync(ct);
+        var matches = a["assignment"] is { } words ? mine.Where(x => RecordArgs.Key(x.Title).Contains(RecordArgs.Key(words), StringComparison.Ordinal)).ToList() : mine;
+        if (matches.Count != 1) return RecordArgs.AskChoice(c, "الواجب", "assignment", (matches.Count == 0 ? mine : matches).Select(x => x.Title));
+        var assignment = matches[0];
+        var targets = await db.Set<AssignmentSection>().AsNoTracking()
+            .Where(t => t.AssignmentId == assignment.Id && t.ChannelId == assignment.ChannelId).Select(t => t.SectionId).ToListAsync(ct);
+        var audience = (await scopes.Channels.StudentChannelSections(null, c.UtcNow, assignment.ChannelId).ToListAsync(ct))
+            .Where(r => targets.Contains(r.SectionId)).Select(r => r.UserId).Distinct().ToList();
+        var students = await (from student in db.Set<StudentRecord>().AsNoTracking()
+                              join account in db.Users.AsNoTracking() on student.UserId equals account.Id
+                              where audience.Contains(account.Id)
+                              select new { student.Id, Name = account.DisplayName ?? student.FullName }).ToListAsync(ct);
+        var submissions = await db.Set<AssignmentSubmission>().AsNoTracking().Where(s => s.AssignmentId == assignment.Id)
+            .Select(s => new { s.StudentId, s.Late, Released = db.Set<AssignmentEvaluation>().Any(e => e.SubmissionId == s.Id && e.State == "Published") })
+            .ToListAsync(ct);
+        var rows = students.Select(s =>
+        {
+            var sub = submissions.FirstOrDefault(x => x.StudentId == s.Id);
+            var code = sub is null ? "missing" : sub.Released ? "released" : sub.Late ? "late" : "submitted";
+            return (s.Name, Code: code);
+        }).Where(r => state is null or "all" || (state == "missing") == (r.Code == "missing"))
+          .OrderBy(r => r.Code == "missing" ? 0 : 1).ThenBy(r => r.Name, StringComparer.Ordinal).ToList();
+        var missing = students.Count(s => submissions.All(x => x.StudentId != s.Id));
+        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
+        string Show(string code) => code switch
+        {
+            "missing" => c.T("لم يسلّم", "Not submitted"), "late" => c.T("سلّم متأخرًا", "Submitted late"),
+            "released" => c.T("سلّم · النتيجة معلنة", "Submitted · result released"), _ => c.T("سلّم", "Submitted")
+        };
+        return RecordOutcome.Ok(new RecordResult(Name, "قائمة تسليم الواجب", "Assignment roster",
+            [new("name", "الطالب", "Student", RecordValueKind.Person), new("state", "الحالة", "State", RecordValueKind.Status)],
+            page.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["name"] = r.Name, ["state"] = Show(r.Code) }).ToList(),
+            [new("assignment", "الواجب", "Assignment", assignment.Title, RecordValueKind.Text), new("addressed", "الموجّه إليهم", "Addressed to", RecordArgs.Number(students.Count)),
+             new("submitted", "سلّموا", "Submitted", RecordArgs.Number(students.Count - missing)), new("missing", "لم يسلّموا", "Not submitted", RecordArgs.Number(missing))],
+            total, number, options.Value.PageSize,
+            [new ChatLink(assignment.Title, $"/school-channels/{assignment.ChannelId}/assignments/{assignment.Id}/submissions?filter=missing")]));
+    }
+}
