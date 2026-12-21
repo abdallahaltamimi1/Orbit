@@ -169,6 +169,10 @@ internal static partial class QuizKeyRules
         return null;
     }
 
+    /// <summary>Both words stand in one clause of the quote that has at most four content words (a tight pairing such as «الكيلو غرام للكتلة»).</summary>
+    public static bool TightClause(IReadOnlyList<string> terms, string quote) =>
+        Clauses(quote).Any(clause => terms.All(t => Covered(t, clause)) && ArabicText.Tokenize(Prepare(clause)).Count(w => w.Length >= 3) <= 4);
+
     // ---- F2: is another option (or a false statement) stated by the book? ---------------------------------------------------------------
 
     /// <summary>

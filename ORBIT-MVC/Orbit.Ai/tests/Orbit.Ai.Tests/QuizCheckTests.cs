@@ -311,4 +311,36 @@ public class QuizCheckTests
         Assert.Contains(19, QuizKeyRules.NumberWords("القرن التاسع عشر"));
         Assert.DoesNotContain(10, QuizKeyRules.NumberWords("القرن التاسع عشر"));
     }
+
+    // ---- F4: a number may be written as a word in the check translation, never changed; F5: honest reasons ---------------------------
+
+    [Theory]
+    [InlineData("Which system was adopted in the 19th century?", "أي نظام تم اعتماده في القرن التاسع عشر؟", true)]
+    [InlineData("There are seven basic units", "هناك 7 وحدات أساسية", true)]
+    [InlineData("A force of 6 N [S1]", "قوة مقدارها 6 N [S1]", true)]
+    [InlineData("in the 19th century", "في القرن العشرين", false)]          // 19 became 20
+    [InlineData("a length of 3.5 m", "طول مقداره 3 m", false)]               // a number changed
+    [InlineData("100 m", "مئة متر", false)]                                  // beyond the word table: digits required
+    [InlineData("A force of 6 N [S1]", "قوة مقدارها 6 N [S2]", false)]       // marker changed
+    public void F4_numbers_survive_translation_as_digits_or_as_the_same_value_in_words(string original, string translated, bool expected) =>
+        Assert.Equal(expected, RagService.SameMarkersAndNumberValues(original, translated));
+
+    [Fact]
+    public async Task F5_a_short_quote_is_reported_as_too_short_not_as_missing()
+    {
+        var question = new QuizCandidate("q", QuizKind.MultipleChoice, "ar", "ما الأرقام المعنوية؟", ["أرقام القياس", "البادئات", "الأخطاء"], "1", "الأرقام المعنوية");
+        Assert.Equal("quote too short (fewer than three content words)", (await CheckAsync(question, Chat("1", Significant))).Reason);
+    }
+
+    [Fact]
+    public async Task F1_a_two_word_claim_needs_a_tight_clause_of_the_quote()
+    {
+        // «الكيلوغرام … الكتلة» stand together in the short clause «والكيلو غرام (kg) للكتلة».
+        var correctedOk = new QuizCandidate("f", QuizKind.TrueFalse, "ar", "الكيلوغرام يستخدم لقياس المسافة", [], "false", UnitsQuote, Corrected: "الكيلوغرام يستخدم لقياس الكتلة");
+        Assert.True((await CheckAsync(correctedOk, Chat("false", UnitsQuote), book: UnitsBook, query: "وحدات قياس الكتلة والزمن")).Confirmed);
+        // In a long one-clause list the same two words are not a tight pairing: refused.
+        var longList = new QuizCandidate("t", QuizKind.TrueFalse, "ar", "الطول وحدته الكيلوغرام", [], "true",
+            "الكميات الأساسية في النظام الدولي هي الطول ووحدته المتر والكتلة ووحدتها الكيلوغرام والزمن ووحدته الثانية");
+        Assert.False((await CheckAsync(longList, Chat("true", "الكميات الأساسية في النظام الدولي هي الطول ووحدته المتر"), query: "الكميات الأساسية في النظام الدولي")).Confirmed);
+    }
 }

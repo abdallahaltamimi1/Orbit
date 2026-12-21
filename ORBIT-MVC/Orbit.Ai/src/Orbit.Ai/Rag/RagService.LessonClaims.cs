@@ -33,14 +33,15 @@ public sealed partial class RagService
     /// Translates a few short lines into the sources' language for checking only. Returns null when a line is missing or a number changed
     /// (then the caller refuses: a check that cannot be done is never skipped).
     /// </summary>
-    private async Task<IReadOnlyList<string>?> TranslateLinesAsync(IReadOnlyList<string> lines, string targetLanguage, string? model, string purpose, CancellationToken ct)
+    private async Task<IReadOnlyList<string>?> TranslateLinesAsync(IReadOnlyList<string> lines, string targetLanguage, string? model, string purpose, CancellationToken ct,
+        bool numberWords = false)
     {
         // Step 4: at most TranslationBatch lines per call. One call for a whole Create lesson (69 cited lines in the Step 3 real run) hit the
         // 800-token cap after 36 lines, so a complete lesson was refused as "could not be compared". Every line is still checked exactly as before.
         var result = new List<string>();
         for (var start = 0; start < lines.Count; start += TranslationBatch)
         {
-            var batch = await TranslateBatchAsync(lines.Skip(start).Take(TranslationBatch).ToList(), targetLanguage, model, purpose, ct);
+            var batch = await TranslateBatchAsync(lines.Skip(start).Take(TranslationBatch).ToList(), targetLanguage, model, purpose, ct, numberWords);
             if (batch is null) return null;
             result.AddRange(batch);
         }
@@ -49,7 +50,8 @@ public sealed partial class RagService
 
     private const int TranslationBatch = 12;
 
-    private async Task<IReadOnlyList<string>?> TranslateBatchAsync(IReadOnlyList<string> lines, string targetLanguage, string? model, string purpose, CancellationToken ct)
+    private async Task<IReadOnlyList<string>?> TranslateBatchAsync(IReadOnlyList<string> lines, string targetLanguage, string? model, string purpose, CancellationToken ct,
+        bool numberWords = false)
     {
         var target = targetLanguage == "ar" ? "Arabic" : targetLanguage == "en" ? "English" : null;
         if (target is null) return null;
@@ -65,7 +67,7 @@ public sealed partial class RagService
         var result = new List<string>();
         for (var i = 0; i < lines.Count; i++)
         {
-            if (!translated.TryGetValue(i + 1, out var line) || !SameMarkersAndNumbers(lines[i], line)) return null;
+            if (!translated.TryGetValue(i + 1, out var line) || !(numberWords ? SameMarkersAndNumberValues(lines[i], line) : SameMarkersAndNumbers(lines[i], line))) return null;
             result.Add(line);
         }
         return result;

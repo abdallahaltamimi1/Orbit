@@ -84,7 +84,9 @@ public sealed partial class RagService
 
         if (q.Kind == QuizKind.Numerical) return NumericalCheck(q, chunks);
 
-        // A. The anchor quote, word for word in the full text of one authorized passage, in the source's language.
+        // A. The anchor quote, word for word in the full text of one authorized passage, in the source's language. F5: a quote under three
+        // content words is reported as too short (the minimum stays), not as "not found".
+        if (SourceSupport.ContentTerms(q.Quote).Count < MinQuoteTerms) return No("quote too short (fewer than three content words)");
         if (Anchor(q.Quote, chunks) is not { } anchor) return No("quote not found in the sources");
         var evidence = Evidence(anchor, q.Quote);
 
@@ -116,7 +118,7 @@ public sealed partial class RagService
         if (q.Language != sourceLanguage)
         {
             if (!support.SemanticAvailable) return No("translation cannot be linked without embeddings");
-            if (await TranslateLinesAsync(lines, sourceLanguage, request.Model, "QuizCheck", ct) is not { } translated) return No("translation failed");
+            if (await TranslateLinesAsync(lines, sourceLanguage, request.Model, "QuizCheck", ct, numberWords: true) is not { } translated) return No("translation failed");
             var links = await support.ScoreAsync(lines.Select((line, i) => (line,
                 (IReadOnlyList<SourceSupport.Passage>)[SourceSupport.Passage.FromText(translated[i])])).ToList(), ct);
             if (links.Where((_, i) => i != explanationIndex).Any(l => l.Semantic is not { } s || s < support.Limits.SemanticCrossLanguage))
@@ -139,8 +141,22 @@ public sealed partial class RagService
             await SupportedBy(QuizKeyRules.Prepare(statement), QuizKeyRules.Prepare(window)) ||
             await SupportedBy(QuizKeyRules.WithoutFramingText(statement), QuizKeyRules.Prepare(window));
         // A true statement / correction: restated by the quote (QuizKeyRules.StatementProblem) AND supported under the calibrated rule.
-        async Task<string?> StatementCheck(string statement) =>
-            QuizKeyRules.StatementProblem(statement, q.Quote, window) ?? (await Calibrated(statement) ? null : "statement not supported by the quote's passage");
+        async Task<string?> StatementCheck(string statement)
+        {
+            if (QuizKeyRules.StatementProblem(statement, q.Quote, window) is { } problem) return problem;
+            if (await Calibrated(statement)) return null;
+            // A two-word claim («الكيلوغرام … الكتلة») is below the calibrated rule's three-word minimum. It is accepted only when both words
+            // stand together in ONE short clause of the quote (at most four content words: «والكيلو غرام (kg) للكتلة») and the quote raises no
+            // negation / absolute / condition conflict with it. Longer claims never take this path.
+            var terms = QuizKeyRules.KeyTerms(statement);
+            if (terms.Count == 2 && QuizKeyRules.TightClause(terms, q.Quote))
+            {
+                var score = (await support.ScoreAsync([(QuizKeyRules.Prepare(statement),
+                    (IReadOnlyList<SourceSupport.Passage>)[SourceSupport.Passage.FromText(QuizKeyRules.Prepare(q.Quote))])], ct))[0];
+                if (score.Conflict is null && !score.PolarityMismatch) return null;
+            }
+            return "statement not supported by the quote's passage";
+        }
         // F2. Is a statement printed by the book? Any sentence of ANY retrieved passage that holds all its claim words (exact stems, unit
         // spellings unified, framing words left out). Exact matching keeps a different word from passing for a printed one («وحدوي» is not
         // «الوحدات»); searching every passage, not only the quote's, finds a second correct answer wherever the book prints it.
@@ -217,6 +233,29 @@ public sealed partial class RagService
             if (QuizKeyRules.RelationPrinted(relation, chunk.Chunk.Text) is { } printed)
                 return new QuizCheck(q.Id, true, "calculation " + relation, Evidence(chunk, printed));
         return No("the relation is not printed in the lesson's passages");
+    }
+
+    /// <summary>
+    /// F4. The translation check for quiz questions: markers identical; every number kept, either as the same digits or (whole numbers up
+    /// to 20) as the same value written in words («19th» = «التاسع عشر», "7" = «سبعة»). Any other change of a number refuses the line.
+    /// </summary>
+    internal static bool SameMarkersAndNumberValues(string original, string translated)
+    {
+        static string[] Sorted(MatchCollection matches) => matches.Select(m => m.Value).Order(StringComparer.Ordinal).ToArray();
+        if (!Sorted(CleanMarkerRx().Matches(original)).SequenceEqual(Sorted(CleanMarkerRx().Matches(translated)))) return false;
+        var a = NumberRx().Matches(ArabicText.Normalize(original)).Select(m => m.Value).ToList();
+        var b = NumberRx().Matches(ArabicText.Normalize(translated)).Select(m => m.Value).ToList();
+        var wordsInA = QuizKeyRules.NumberWords(original);
+        var wordsInB = QuizKeyRules.NumberWords(translated);
+        bool Kept(string n, List<string> other, HashSet<int> words)
+        {
+            if (other.Remove(n)) return true;
+            return int.TryParse(n, out var v) && v <= 20 && words.Contains(v);
+        }
+        var bRemaining = b.ToList();
+        foreach (var n in a) if (!Kept(n, bRemaining, wordsInB)) return false;
+        foreach (var n in bRemaining) if (!(int.TryParse(n, out var v) && v <= 20 && wordsInA.Contains(v))) return false;
+        return true;
     }
 
     [GeneratedRegex(@"(?im)^\s*ANSWER\s*[:：]\s*(?<a>.+?)\s*$")] private static partial Regex SolveAnswerRx();
