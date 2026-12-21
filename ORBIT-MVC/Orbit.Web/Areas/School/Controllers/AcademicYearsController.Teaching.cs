@@ -52,10 +52,10 @@ public sealed partial class AcademicYearsController
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
         if (catalogIds is null || catalogIds.Length is < 1 or > 50 || catalogIds.Contains(Guid.Empty) ||
             catalogIds.Distinct().Count() != catalogIds.Length)
-            return BadRequest("اختر مادة واحدة أو أكثر من الدليل.");
+            return BadRequest(Orbit.Web.ServerText.Say("اختر مادة واحدة أو أكثر من الدليل.", "Choose one or more subjects from the catalog."));
         var catalog = await db.Set<Orbit.Web.Data.SubjectCatalogEntry>().AsNoTracking()
             .Where(row => catalogIds.Contains(row.Id) && row.IsActive).ToListAsync(ct);
-        if (catalog.Count != catalogIds.Length) return BadRequest("إحدى المواد غير متاحة في الدليل.");
+        if (catalog.Count != catalogIds.Length) return BadRequest(Orbit.Web.ServerText.Say("إحدى المواد غير متاحة في الدليل.", "One of the subjects is not available in the catalog."));
         var existing = await db.Database.SqlQuery<SubjectIdentityRow>($"""
             SELECT CatalogSubjectId, NormalizedName FROM dbo.SchoolSubjects WHERE SchoolId = {schoolId}
             """).ToListAsync(ct);
@@ -76,7 +76,7 @@ public sealed partial class AcademicYearsController
                 !newNames.Add(normalized) || customNames.Any(row =>
                     new[] { row.Name, row.NameAr, row.NameEn }.Where(value => !string.IsNullOrWhiteSpace(value))
                     .Any(value => aliases.Contains(NormalizeSubjectName(value!)))))
-                return Conflict("مادة معتمدة مسبقًا أو اسم مستخدم في المدرسة.");
+                return Conflict(Orbit.Web.ServerText.Say("مادة معتمدة مسبقًا أو اسم مستخدم في المدرسة.", "A subject is already adopted or the name is used in the school."));
         }
         foreach (var subject in catalog)
         {
@@ -96,16 +96,16 @@ public sealed partial class AcademicYearsController
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
-        if (!await CustomSubjectFieldsAvailable(ct)) return Conflict("تتطلب المادة المخصصة تحديث قاعدة البيانات المعتمد.");
+        if (!await CustomSubjectFieldsAvailable(ct)) return Conflict(Orbit.Web.ServerText.Say("تتطلب المادة المخصصة تحديث قاعدة البيانات المعتمد.", "A custom subject needs the approved database update."));
         var name = input.Name?.Trim() ?? "";
         var translated = input.TranslatedName?.Trim();
         var description = input.Description?.Trim();
         if (!ModelState.IsValid || name.Length is < 1 or > 160 ||
             NormalizeSubjectName(name).Length > 160 ||
             translated?.Length > 160 || description?.Length > 250)
-            return BadRequest("راجع اسم المادة ووصفها.");
+            return BadRequest(Orbit.Web.ServerText.Say("راجع اسم المادة ووصفها.", "Check the subject name and description."));
         if (await SubjectNameExists(schoolId, null, name, translated, ct))
-            return Conflict("اسم المادة مستخدم بالفعل في المدرسة.");
+            return Conflict(Orbit.Web.ServerText.Say("اسم المادة مستخدم بالفعل في المدرسة.", "This subject name is already used in the school."));
         var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
         db.Add(new Orbit.Web.Data.SchoolSubject
         {
@@ -124,22 +124,22 @@ public sealed partial class AcademicYearsController
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
-        if (!await CustomSubjectFieldsAvailable(ct)) return Conflict("تتطلب المادة المخصصة تحديث قاعدة البيانات المعتمد.");
+        if (!await CustomSubjectFieldsAvailable(ct)) return Conflict(Orbit.Web.ServerText.Say("تتطلب المادة المخصصة تحديث قاعدة البيانات المعتمد.", "A custom subject needs the approved database update."));
         var subject = await db.Set<Orbit.Web.Data.SchoolSubject>()
             .SingleOrDefaultAsync(row => row.SchoolId == schoolId && row.Id == subjectId, ct);
         if (subject is null) return NotFound();
         if (subject.CatalogSubjectId is not null) return Forbid();
         if (!ValidVersion(version) || Convert.ToHexString(subject.Version) != version)
-            return Conflict("تغيرت المادة. أعد تحميل الصفحة.");
+            return Conflict(Orbit.Web.ServerText.Say("تغيرت المادة. أعد تحميل الصفحة.", "The subject changed. Reload the page."));
         var name = input.Name?.Trim() ?? "";
         var translated = input.TranslatedName?.Trim();
         var description = input.Description?.Trim();
         if (!ModelState.IsValid || name.Length is < 1 or > 160 ||
             NormalizeSubjectName(name).Length > 160 ||
             translated?.Length > 160 || description?.Length > 250)
-            return BadRequest("راجع اسم المادة ووصفها.");
+            return BadRequest(Orbit.Web.ServerText.Say("راجع اسم المادة ووصفها.", "Check the subject name and description."));
         if (await SubjectNameExists(schoolId, subjectId, name, translated, ct))
-            return Conflict("اسم المادة مستخدم بالفعل في المدرسة.");
+            return Conflict(Orbit.Web.ServerText.Say("اسم المادة مستخدم بالفعل في المدرسة.", "This subject name is already used in the school."));
         var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
         subject.Name = name;
         subject.NormalizedName = NormalizeSubjectName(name);
@@ -148,7 +148,7 @@ public sealed partial class AcademicYearsController
         subject.Description = description;
         subject.UpdatedAt = DateTime.UtcNow;
         try { await db.SaveChangesAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيرت المادة. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Orbit.Web.ServerText.Say("تغيرت المادة. أعد تحميل الصفحة.", "The subject changed. Reload the page.")); }
         await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(Subjects), new { schoolId });
     }
@@ -187,20 +187,20 @@ public sealed partial class AcademicYearsController
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
-        if (!ModelState.IsValid || !confirmed || !ValidVersion(version)) return BadRequest("أكّد تغيير حالة المادة وأعد تحميل الصفحة عند الحاجة.");
+        if (!ModelState.IsValid || !confirmed || !ValidVersion(version)) return BadRequest(Orbit.Web.ServerText.Say("أكّد تغيير حالة المادة وأعد تحميل الصفحة عند الحاجة.", "Confirm changing the subject status, and reload the page if needed."));
         var subject = await db.Database.SqlQuery<SubjectStatusRow>($"""
             SELECT Id, Name, Status, Version FROM dbo.SchoolSubjects WHERE SchoolId = {schoolId} AND Id = {subjectId}
             """).SingleOrDefaultAsync(ct);
         if (subject is null) return NotFound();
         var status = archive ? "Archived" : "Active";
         if (Convert.ToHexString(subject.Version) != version || subject.Status == status)
-            return Conflict("حالة المادة تغيّرت. أعد تحميل الصفحة.");
+            return Conflict(Orbit.Web.ServerText.Say("حالة المادة تغيّرت. أعد تحميل الصفحة.", "The subject status changed. Reload the page."));
         if (archive && await db.Database.SqlQuery<int>($"""
             SELECT 1 AS [Value] FROM dbo.TeachingAssignments a
             JOIN dbo.AcademicYears y ON y.SchoolId = a.SchoolId AND y.Id = a.AcademicYearId
             WHERE a.SchoolId = {schoolId} AND a.SubjectId = {subjectId} AND a.Status = 'Active' AND y.Status <> 'Archived'
             """).AnyAsync(ct))
-            return Conflict("لا يمكن أرشفة مادة لها تكليفات تدريس نشطة.");
+            return Conflict(Orbit.Web.ServerText.Say("لا يمكن أرشفة مادة لها تكليفات تدريس نشطة.", "A subject with active teaching assignments cannot be archived."));
         await db.Database.ExecuteSqlInterpolatedAsync($"""
             UPDATE dbo.SchoolSubjects SET Status = {status}, UpdatedAt = SYSUTCDATETIME()
             WHERE SchoolId = {schoolId} AND Id = {subjectId} AND Version = {subject.Version}
@@ -272,13 +272,13 @@ public sealed partial class AcademicYearsController
         var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
         var teacher = await ReadTeacher(schoolId, teacherId, ct);
         if (year is null || teacher is null) return NotFound();
-        if (year.Status == "Archived") return Conflict("السنة المؤرشفة للقراءة فقط.");
+        if (year.Status == "Archived") return Conflict(Orbit.Web.ServerText.Say("السنة المؤرشفة للقراءة فقط.", "Archived years are read-only."));
         var reason = input.Reason?.Trim();
         if (!ModelState.IsValid || !input.Confirmed ||
             (input.AssignmentId.HasValue && (!ValidVersion(input.Version) || string.IsNullOrEmpty(reason))) ||
             (input.Retire && !input.AssignmentId.HasValue))
-            return BadRequest("راجع بيانات التكليف وأكّد العملية.");
-        if (!input.Retire && teacher.Status != "Active") return Conflict("المعلم غير نشط في المدرسة.");
+            return BadRequest(Orbit.Web.ServerText.Say("راجع بيانات التكليف وأكّد العملية.", "Check the assignment details and confirm."));
+        if (!input.Retire && teacher.Status != "Active") return Conflict(Orbit.Web.ServerText.Say("المعلم غير نشط في المدرسة.", "The teacher is not active in the school."));
 
         AssignmentState? old = null;
         if (input.AssignmentId is Guid id)
@@ -289,12 +289,12 @@ public sealed partial class AcademicYearsController
                 """).SingleOrDefaultAsync(ct);
             if (old is null) return NotFound();
             if (old.Status != "Active" || Convert.ToHexString(old.Version) != input.Version)
-                return Conflict("التكليف تغيّر أو أُنهي. أعد تحميل الصفحة.");
+                return Conflict(Orbit.Web.ServerText.Say("التكليف تغيّر أو أُنهي. أعد تحميل الصفحة.", "The assignment changed or ended. Reload the page."));
             if (await HasClassDependencyTable("TimetableCells", ct) && await db.Database.SqlQuery<int>($"""
                 SELECT 1 AS [Value] FROM dbo.TimetableCells
                 WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId} AND AssignmentId = {id}
                 """).AnyAsync(ct))
-                return Conflict("التكليف مرتبط بجدول دراسي. لا يمكن تعديله هنا.");
+                return Conflict(Orbit.Web.ServerText.Say("التكليف مرتبط بجدول دراسي. لا يمكن تعديله هنا.", "The assignment is linked to a timetable and cannot be changed here."));
         }
 
         if (!input.Retire)
@@ -307,13 +307,13 @@ public sealed partial class AcademicYearsController
                   AND s.Id = {input.SectionId} AND s.GradeId = {input.GradeId}
                   AND s.Status = 'Active' AND g.Status = 'Active' AND subject.Status = 'Active'
                 """).AnyAsync(ct))
-                return BadRequest("اختر مادة معتمدة وصفًا وشعبة نشطة في هذه السنة.");
+                return BadRequest(Orbit.Web.ServerText.Say("اختر مادة معتمدة وصفًا وشعبة نشطة في هذه السنة.", "Choose an adopted subject and an active section in this year."));
             if (await db.Database.SqlQuery<int>($"""
                 SELECT 1 AS [Value] FROM dbo.TeachingAssignments
                 WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId}
                   AND SectionId = {input.SectionId} AND SubjectId = {input.SubjectId} AND Status = 'Active'
                 """).AnyAsync(ct))
-                return Conflict("يوجد بالفعل معلم أساسي لهذه المادة والشعبة.");
+                return Conflict(Orbit.Web.ServerText.Say("يوجد بالفعل معلم أساسي لهذه المادة والشعبة.", "This subject and section already have a main teacher."));
         }
         if (old is not null)
         {

@@ -14,7 +14,7 @@ public sealed partial class AdminInsightsController
         timeout.CancelAfter(TimeSpan.FromSeconds(3));
         db.Database.SetCommandTimeout(3);
         try { if (!await ActiveAdmin(timeout.Token)) return Forbid(); }
-        catch (Exception) when (!ct.IsCancellationRequested) { return StatusCode(503, "Health check unavailable."); }
+        catch (Exception) when (!ct.IsCancellationRequested) { return StatusCode(503, Orbit.Web.ServerText.Say("فحص الحالة غير متاح.", "Health check unavailable.")); }
         if (!UseLanguage(lang)) return BadRequest();
         return View(await Probe(db, timeout.Token, ct));
     }

@@ -75,7 +75,7 @@ public sealed class CommercialCheckoutController(
     public async Task<IActionResult> BuyCreditsTeacher(Guid creditPackageId, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var userId)) return Forbid();
-        if (!CommercialAiCreditPurchasePolicy.Enabled) return Conflict("AI credit purchasing is not available.");
+        if (!CommercialAiCreditPurchasePolicy.Enabled) return Conflict(Orbit.Web.ServerText.Say("شراء رصيد الذكاء الاصطناعي غير متاح.", "AI credit purchasing is not available."));
         var order = await orderSvc.CreateAiCreditOrderAsync("Teacher", userId, userId, creditPackageId, DateTimeOffset.UtcNow, ct);
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
@@ -85,7 +85,7 @@ public sealed class CommercialCheckoutController(
     public async Task<IActionResult> BuyCreditsSchool(Guid schoolId, Guid creditPackageId, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var userId) || !await schools.IsManagerAsync(schoolId, userId, ct)) return Forbid();
-        if (!CommercialAiCreditPurchasePolicy.Enabled) return Conflict("AI credit purchasing is not available.");
+        if (!CommercialAiCreditPurchasePolicy.Enabled) return Conflict(Orbit.Web.ServerText.Say("شراء رصيد الذكاء الاصطناعي غير متاح.", "AI credit purchasing is not available."));
         var order = await orderSvc.CreateAiCreditOrderAsync("School", schoolId, userId, creditPackageId, DateTimeOffset.UtcNow, ct);
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
@@ -95,7 +95,7 @@ public sealed class CommercialCheckoutController(
     public async Task<IActionResult> BuyCreditsStudent(Guid creditPackageId, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var userId)) return Forbid();
-        if (!CommercialAiCreditPurchasePolicy.Enabled) return Conflict("AI credit purchasing is not available.");
+        if (!CommercialAiCreditPurchasePolicy.Enabled) return Conflict(Orbit.Web.ServerText.Say("شراء رصيد الذكاء الاصطناعي غير متاح.", "AI credit purchasing is not available."));
         var order = await orderSvc.CreateAiCreditOrderAsync("Student", userId, userId, creditPackageId, DateTimeOffset.UtcNow, ct);
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
@@ -113,7 +113,7 @@ public sealed class CommercialCheckoutController(
             var order = await orderSvc.CreateExtensionOrderAsync("Teacher", userId, userId, packageDefId, quantity, interval, DateTimeOffset.UtcNow, ct);
             return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
         }
-        catch (InvalidOperationException) { return Conflict("This extension package is not available."); }
+        catch (InvalidOperationException) { return Conflict(Orbit.Web.ServerText.Say("حزمة الإضافة هذه غير متاحة.", "This extension package is not available.")); }
     }
 
     [HttpPost("extensions/school/{schoolId:guid}/{packageDefId:guid}")]
@@ -127,7 +127,7 @@ public sealed class CommercialCheckoutController(
             var order = await orderSvc.CreateExtensionOrderAsync("School", schoolId, userId, packageDefId, quantity, interval, DateTimeOffset.UtcNow, ct);
             return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
         }
-        catch (InvalidOperationException) { return Conflict("This extension package is not available."); }
+        catch (InvalidOperationException) { return Conflict(Orbit.Web.ServerText.Say("حزمة الإضافة هذه غير متاحة.", "This extension package is not available.")); }
     }
 
     [HttpPost("extensions/student/{packageDefId:guid}")]
@@ -141,7 +141,7 @@ public sealed class CommercialCheckoutController(
             var order = await orderSvc.CreateExtensionOrderAsync("Student", userId, userId, packageDefId, quantity, interval, DateTimeOffset.UtcNow, ct);
             return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
         }
-        catch (InvalidOperationException) { return Conflict("This extension package is not available."); }
+        catch (InvalidOperationException) { return Conflict(Orbit.Web.ServerText.Say("حزمة الإضافة هذه غير متاحة.", "This extension package is not available.")); }
     }
 
     /// <summary>The self-service "cancel automatic renewal" / "resume automatic renewal" control. Never cuts
@@ -181,9 +181,9 @@ public sealed class CommercialCheckoutController(
         if (order is null || !await OwnsAsync(order.OwnerKind, order.OwnerId, ct)) return Forbid();
         var lines = await orderSvc.LinesAsync(orderId, ct);
         if (order.Status is "Draft" or "PendingPayment" && CommercialAiCreditPurchasePolicy.HasUnavailableCredit(lines))
-            return Conflict("AI credit purchasing is not available.");
+            return Conflict(Orbit.Web.ServerText.Say("شراء رصيد الذكاء الاصطناعي غير متاح.", "AI credit purchasing is not available."));
         if (order.Status is "Draft" or "PendingPayment" && await checkout.HasUnavailableExtensionAsync(lines, ct))
-            return Conflict("This extension package is no longer purchasable.");
+            return Conflict(Orbit.Web.ServerText.Say("لم تعد حزمة الإضافة هذه متاحة للشراء.", "This extension package is no longer purchasable."));
         // The test-scenario selector below only ever renders outside Production AND only when the registered
         // provider actually implements ISimulatedPaymentTestControl - a real provider (JopaccSandbox included)
         // has no such method, so showing the picker against it would be misleading: it would look like a live

@@ -17,32 +17,32 @@ public sealed partial class AcademicYearsController
     public async Task<IActionResult> IssueStudent(Guid schoolId, Guid yearId, IssueStudentInput input,
         [FromServices] RoleManager<IdentityRole<Guid>> roleManager, CancellationToken ct)
     {
-        if (!Request.IsHttps) return BadRequest("استخدم اتصالًا آمنًا لإصدار الحساب.");
+        if (!Request.IsHttps) return BadRequest(Orbit.Web.ServerText.Say("استخدم اتصالًا آمنًا لإصدار الحساب.", "Use a secure connection to issue the account."));
         if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Forbid();
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
         var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
         if (year is null) return NotFound();
-        if (year.Status == "Archived") return Conflict("السنة المؤرشفة للقراءة فقط.");
+        if (year.Status == "Archived") return Conflict(Orbit.Web.ServerText.Say("السنة المؤرشفة للقراءة فقط.", "Archived years are read-only."));
         if (!ModelState.IsValid || !input.Confirmed || string.IsNullOrWhiteSpace(input.Name))
-            return BadRequest("راجع بيانات الطالب وأكّد إصدار الحساب.");
+            return BadRequest(Orbit.Web.ServerText.Say("راجع بيانات الطالب وأكّد إصدار الحساب.", "Check the student details and confirm issuing the account."));
 
         var email = input.Email.Trim();
         var name = input.Name.Trim();
         if (string.Equals(email, OrbitAuthentication.DevelopmentAdminEmail, StringComparison.OrdinalIgnoreCase))
-            return Conflict("البريد الإلكتروني غير متاح لإصدار حساب جديد.");
+            return Conflict(Orbit.Web.ServerText.Say("البريد الإلكتروني غير متاح لإصدار حساب جديد.", "This e-mail cannot be used for a new account."));
         var target = await ReadPlacementTarget(schoolId, yearId, input.GradeId, input.SectionId, ct);
-        if (target is null) return BadRequest("الصف والشعبة غير متاحين في هذه السنة الدراسية.");
+        if (target is null) return BadRequest(Orbit.Web.ServerText.Say("الصف والشعبة غير متاحين في هذه السنة الدراسية.", "The grade and section are not available in this academic year."));
         if (!await entitlements.CanAddStudent(schoolId, yearId, input.SectionId, ct))
-            return Conflict("المدرسة أو الشعبة غير متاحة لإضافة الطالب.");
+            return Conflict(Orbit.Web.ServerText.Say("المدرسة أو الشعبة غير متاحة لإضافة الطالب.", "The school or section is not available for adding the student."));
         if (await users.FindByEmailAsync(email) is not null || await users.FindByNameAsync(email) is not null)
-            return Conflict("البريد الإلكتروني غير متاح لإصدار حساب جديد.");
+            return Conflict(Orbit.Web.ServerText.Say("البريد الإلكتروني غير متاح لإصدار حساب جديد.", "This e-mail cannot be used for a new account."));
         if (await (from member in db.Set<SchoolStudent>()
                    join record in db.Set<StudentRecord>() on member.StudentId equals record.Id
                    where member.SchoolId == schoolId && record.FullName == name
                    select member.Id).AnyAsync(ct))
-            return Conflict("يوجد سجل بهذا الاسم في المدرسة. راجع هوية الطالب قبل إصدار حساب آخر.");
+            return Conflict(Orbit.Web.ServerText.Say("يوجد سجل بهذا الاسم في المدرسة. راجع هوية الطالب قبل إصدار حساب آخر.", "A record with this name already exists in the school. Check the student's identity before issuing another account."));
 
         var password = "Aa1!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
         var user = new OrbitUser
@@ -67,11 +67,11 @@ public sealed partial class AcademicYearsController
         {
             if (!await roleManager.RoleExistsAsync("Student") &&
                 !(await roleManager.CreateAsync(new IdentityRole<Guid> { Id = Guid.NewGuid(), Name = "Student" })).Succeeded)
-                return Conflict("تعذر تجهيز دور الطالب. أعد المحاولة.");
+                return Conflict(Orbit.Web.ServerText.Say("تعذر تجهيز دور الطالب. أعد المحاولة.", "The student role could not be prepared. Try again."));
             var created = await users.CreateAsync(user, password);
-            if (!created.Succeeded) return Conflict("تعذر إصدار الحساب. راجع بيانات الطالب.");
+            if (!created.Succeeded) return Conflict(Orbit.Web.ServerText.Say("تعذر إصدار الحساب. راجع بيانات الطالب.", "The account could not be issued. Check the student details."));
             if (!(await users.AddToRoleAsync(user, "Student")).Succeeded)
-                return Conflict("تعذر تعيين دور الطالب.");
+                return Conflict(Orbit.Web.ServerText.Say("تعذر تعيين دور الطالب.", "The student role could not be assigned."));
 
             var now = await db.Database.SqlQuery<DateTime>($"SELECT CAST(SYSUTCDATETIME() AS datetime2(3)) AS [Value]").SingleAsync(ct);
             enrollment.EnrolledAt = now;
@@ -86,11 +86,11 @@ public sealed partial class AcademicYearsController
         }
         catch (DbUpdateException error) when (error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 or 1205 })
         {
-            return Conflict("تغيّرت بيانات التسجيل أثناء الحفظ. أعد تحميل الصفحة.");
+            return Conflict(Orbit.Web.ServerText.Say("تغيّرت بيانات التسجيل أثناء الحفظ. أعد تحميل الصفحة.", "The enrollment changed while saving. Reload the page."));
         }
         catch (Microsoft.Data.SqlClient.SqlException error) when (error.Number == 1205)
         {
-            return Conflict("تغيّرت بيانات التسجيل أثناء الحفظ. أعد تحميل الصفحة.");
+            return Conflict(Orbit.Web.ServerText.Say("تغيّرت بيانات التسجيل أثناء الحفظ. أعد تحميل الصفحة.", "The enrollment changed while saving. Reload the page."));
         }
         return View("IssuedStudent", new IssuedStudent(email, password, schoolId, yearId));
     }

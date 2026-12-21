@@ -80,7 +80,7 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
         var schoolId = await visible.Where(row => row.Id == id).Select(row => row.SchoolId).SingleOrDefaultAsync(ct);
         if (schoolId is null) return NotFound();
         if (!ModelState.IsValid || input.Version is not { Length: 16 } || !input.Version.All(Uri.IsHexDigit))
-            return BadRequest("أعد تحميل بيانات القناة.");
+            return BadRequest(Orbit.Web.ServerText.Say("أعد تحميل بيانات القناة.", "Reload the channel details."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockSchool(schoolId.Value, ct)) return NotFound();
         var channel = await visible.SingleOrDefaultAsync(row => row.Id == id, ct);
@@ -88,7 +88,7 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
         if (channel.Status != "Active" || Convert.ToHexString(channel.Version) != input.Version ||
             !await db.Set<AcademicYear>().AnyAsync(row => row.SchoolId == schoolId && row.Id == channel.AcademicYearId &&
                 row.Status == "Active", ct))
-            return Conflict("القناة للقراءة فقط أو تغيّرت. أعد تحميلها.");
+            return Conflict(Orbit.Web.ServerText.Say("القناة للقراءة فقط أو تغيّرت. أعد تحميلها.", "The channel is read-only or changed. Reload it."));
 
         var now = DateTime.UtcNow;
         if (manager)
@@ -96,7 +96,7 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
             var reason = Clean(input.Reason);
             if (input.Operation != "transfer" || !input.Confirmed || reason is null ||
                 !(await TransferCandidates(id, ct)).Any(row => row.Id == input.NewOwnerId))
-                return BadRequest("اختر معلمًا مؤهلًا لجميع الشعب وأكّد النقل مع ذكر السبب.");
+                return BadRequest(Orbit.Web.ServerText.Say("اختر معلمًا مؤهلًا لجميع الشعب وأكّد النقل مع ذكر السبب.", "Choose a teacher qualified for all the sections and confirm the transfer with a reason."));
             db.Add(new ChannelOwnershipChange
             {
                 Id = Guid.NewGuid(), ChannelId = id, FromUserId = channel.OwnerUserId,
@@ -111,7 +111,7 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
         }
         else
         {
-            return BadRequest("أدخل اسم القناة.");
+            return BadRequest(Orbit.Web.ServerText.Say("أدخل اسم القناة.", "Enter the channel name."));
         }
         channel.UpdatedAt = now;
         await db.SaveChangesAsync(ct);

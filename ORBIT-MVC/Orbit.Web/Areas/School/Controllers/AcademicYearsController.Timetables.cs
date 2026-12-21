@@ -48,7 +48,7 @@ public sealed partial class AcademicYearsController
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
         if (!ModelState.IsValid || input.Operation is not ("save" or "copy" or "publish"))
-            return BadRequest("بيانات الجدول غير صالحة.");
+            return BadRequest(Orbit.Web.ServerText.Say("بيانات الجدول غير صالحة.", "The timetable data is not valid."));
         var year = (await ReadYears(schoolId, ct)).SingleOrDefault(x => x.Id == yearId);
         var section = await db.Set<Section>().SingleOrDefaultAsync(
             x => x.SchoolId == schoolId && x.AcademicYearId == yearId && x.Id == sectionId, ct);
@@ -56,7 +56,7 @@ public sealed partial class AcademicYearsController
         var gradeActive = await db.Set<Grade>().AnyAsync(
             x => x.SchoolId == schoolId && x.Id == section.GradeId && x.Status == "Active", ct);
         if (year.Status == "Archived" || section.Status != "Active" || !gradeActive)
-            return Conflict("الجدول المؤرشف للقراءة فقط.");
+            return Conflict(Orbit.Web.ServerText.Say("الجدول المؤرشف للقراءة فقط.", "An archived timetable is read-only."));
 
         var publishing = input.Operation == "publish";
         var current = await CurrentTimetables(schoolId, yearId)
@@ -64,9 +64,9 @@ public sealed partial class AcademicYearsController
         var draft = current.SingleOrDefault(x => !x.Published);
         var publication = current.SingleOrDefault(x => x.Published);
         if (input.DraftId != draft?.Id || (publishing && input.PublicationId != publication?.Id))
-            return Conflict("تغيّر الجدول منذ فتح الصفحة. أعد تحميله.");
+            return Conflict(Orbit.Web.ServerText.Say("تغيّر الجدول منذ فتح الصفحة. أعد تحميله.", "The timetable changed since the page was opened. Reload it."));
         if (publishing && (draft is null || !input.Confirmed || year.Status != "Active"))
-            return BadRequest("يتطلب النشر سنة نشطة ومسودة محفوظة وتأكيدًا صريحًا.");
+            return BadRequest(Orbit.Web.ServerText.Say("يتطلب النشر سنة نشطة ومسودة محفوظة وتأكيدًا صريحًا.", "Publishing needs an active year, a saved draft and explicit confirmation."));
 
         var options = await ReadTimetableAssignments(schoolId, yearId, sectionId, ct);
         var assignmentIds = input.Slots;
@@ -80,20 +80,20 @@ public sealed partial class AcademicYearsController
         {
             if (!input.Confirmed || !await CurrentTimetables(schoolId, yearId).AnyAsync(x =>
                 x.Id == input.SourceId && x.SectionId != sectionId && !x.Published, ct))
-                return BadRequest("اختر مسودة حالية من هذه السنة وأكّد استبدال المسودة.");
+                return BadRequest(Orbit.Web.ServerText.Say("اختر مسودة حالية من هذه السنة وأكّد استبدال المسودة.", "Choose a current draft from this year and confirm replacing the draft."));
             var destinationAssignments = options.ToDictionary(x => x.SubjectId);
             assignmentIds = new Guid?[35];
             foreach (var cell in await ReadTimetableCells(input.SourceId, ct))
             {
                 if (!destinationAssignments.TryGetValue(cell.SubjectId, out var assignment))
-                    return Conflict("لا يوجد تكليف نشط لإحدى مواد المسودة في الشعبة المستهدفة.");
+                    return Conflict(Orbit.Web.ServerText.Say("لا يوجد تكليف نشط لإحدى مواد المسودة في الشعبة المستهدفة.", "One of the draft's subjects has no active assignment in the target section."));
                 assignmentIds[cell.DayNumber * 7 + cell.PeriodNumber - 1] = assignment.Id;
             }
         }
-        if (assignmentIds.Length != 35) return BadRequest("يجب تحديد الفترات الخمس والثلاثين.");
+        if (assignmentIds.Length != 35) return BadRequest(Orbit.Web.ServerText.Say("يجب تحديد الفترات الخمس والثلاثين.", "All thirty-five periods must be set."));
         var byId = options.ToDictionary(x => x.Id);
         if (assignmentIds.Any(id => id.HasValue && !byId.ContainsKey(id.Value)))
-            return BadRequest("يوجد تكليف غير نشط أو لا ينتمي إلى الشعبة المحددة.");
+            return BadRequest(Orbit.Web.ServerText.Say("يوجد تكليف غير نشط أو لا ينتمي إلى الشعبة المحددة.", "An assignment is not active or does not belong to the selected section."));
 
         var replacement = new TimetableRevision
         {

@@ -62,7 +62,7 @@ public sealed partial class RecruitmentController
         if (!school.HasValue) return NotFound();
         if (!ModelState.IsValid || input.Operation is not ("schedule" or "cancel" or "complete") ||
             (!id.HasValue && input.Operation != "schedule"))
-            return Error(400, "بيانات المقابلة غير صالحة.");
+            return Error(400, Orbit.Web.ServerText.Say("بيانات المقابلة غير صالحة.", "The interview details are not valid."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockSchool(school.Value, ct) || await Manager(school.Value, ct) is not Guid actor) return Forbid();
         var application = await Applications.SingleAsync(a => a.Id == applicationId && a.SchoolId == school, ct);
@@ -84,13 +84,13 @@ public sealed partial class RecruitmentController
         switch (input.Operation)
         {
             case "schedule":
-                if (id.HasValue && reason.Length == 0) return Error(400, "أدخل سبب إعادة الجدولة.");
+                if (id.HasValue && reason.Length == 0) return Error(400, Orbit.Web.ServerText.Say("أدخل سبب إعادة الجدولة.", "Enter the reason for rescheduling."));
                 if (!TryStart(input.Start, out var start) || start <= now || input.Duration is not (>= 15 and <= 180))
-                    return Error(400, "اختر موعدًا مستقبليًا بتوقيت عمّان ومدة بين ١٥ و١٨٠ دقيقة.");
+                    return Error(400, Orbit.Web.ServerText.Say("اختر موعدًا مستقبليًا بتوقيت عمّان ومدة بين ١٥ و١٨٠ دقيقة.", "Choose a future time (Amman time) and a duration between 15 and 180 minutes."));
                 var location = Clean(input.Location);
                 var url = Clean(input.ExternalUrl);
                 if (input.Mode is not ("Online" or "InPerson") || (input.Mode == "Online" ? !SecureLink(url) : location.Length == 0))
-                    return Error(400, "أدخل رابط HTTPS صالحًا أو موقعًا للمقابلة الحضورية.");
+                    return Error(400, Orbit.Web.ServerText.Say("أدخل رابط HTTPS صالحًا أو موقعًا للمقابلة الحضورية.", "Enter a valid HTTPS link or a location for an in-person interview."));
                 var end = start.AddMinutes(input.Duration.Value);
                 if (id.HasValue && row.StartAt == start && row.EndAt == end && row.Mode == input.Mode &&
                     row.Location == (input.Mode == "InPerson" ? location : "") &&
@@ -105,15 +105,15 @@ public sealed partial class RecruitmentController
                             join account in db.Users on teacher.UserId equals account.Id
                             where teacher.Id == application.TeacherId && account.AccountStatus == "Active" && !account.MustChangePassword
                             select teacher.Id).AnyAsync(ct))
-                    return Error(409, "حساب المتقدّم غير متاح لجدولة مقابلة.");
+                    return Error(409, Orbit.Web.ServerText.Say("حساب المتقدّم غير متاح لجدولة مقابلة.", "The applicant's account is not available for scheduling an interview."));
                 if (await (from meeting in Interviews
                            join applicant in Applications on meeting.ApplicationId equals applicant.Id
                            where applicant.TeacherId == application.TeacherId && meeting.Id != row.Id && meeting.Status == "Scheduled" &&
                                meeting.StartAt < end && meeting.EndAt > start
-                           select meeting.Id).AnyAsync(ct)) return Error(409, "يتعارض الموعد مع مقابلة أخرى للمتقدّم.");
+                           select meeting.Id).AnyAsync(ct)) return Error(409, Orbit.Web.ServerText.Say("يتعارض الموعد مع مقابلة أخرى للمتقدّم.", "The time conflicts with another interview of the applicant."));
 
                 now = DateTimeOffset.UtcNow;
-                if (start <= now) return Error(400, "اختر موعدًا مستقبليًا.");
+                if (start <= now) return Error(400, Orbit.Web.ServerText.Say("اختر موعدًا مستقبليًا.", "Choose a future time."));
                 row.Mode = input.Mode;
                 row.Location = input.Mode == "InPerson" ? location : "";
                 row.ExternalUrl = input.Mode == "Online" ? url : "";
@@ -124,12 +124,12 @@ public sealed partial class RecruitmentController
                 action = id.HasValue ? "InterviewRescheduled" : "InterviewScheduled";
                 break;
             case "cancel":
-                if (reason.Length == 0) return Error(400, "أدخل سبب إلغاء المقابلة.");
+                if (reason.Length == 0) return Error(400, Orbit.Web.ServerText.Say("أدخل سبب إلغاء المقابلة.", "Enter the reason for cancelling the interview."));
                 row.Status = "Cancelled";
                 action = "InterviewCancelled";
                 break;
             default:
-                if (row.EndAt > now) return Error(409, "يمكن إكمال المقابلة بعد موعد انتهائها.");
+                if (row.EndAt > now) return Error(409, Orbit.Web.ServerText.Say("يمكن إكمال المقابلة بعد موعد انتهائها.", "The interview can be completed after its end time."));
                 row.Status = "Completed";
                 action = "InterviewCompleted";
                 break;

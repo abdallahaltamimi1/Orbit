@@ -170,8 +170,8 @@ public sealed class AcademicMonitoringController(OrbitIdentityContext db, School
             var existing = await Visible(schoolId, actor).AsTracking().SingleOrDefaultAsync(r => r.Id == id, ct);
             if (existing is null) return NotFound();
             if (!actor.Manager && existing.CreatedById != actor.Id) return Forbid();
-            if (!await Writable(existing, ct)) return Error(409, "السجل للقراءة فقط.");
-            if (input.Version != Convert.ToHexString(existing.Version)) return Error(409, "تغيّر السجل. أعد تحميل الصفحة.");
+            if (!await Writable(existing, ct)) return Error(409, Orbit.Web.ServerText.Say("السجل للقراءة فقط.", "The record is read-only."));
+            if (input.Version != Convert.ToHexString(existing.Version)) return Error(409, Orbit.Web.ServerText.Say("تغيّر السجل. أعد تحميل الصفحة.", "The record changed. Reload the page."));
             row = existing;
         }
         else
@@ -182,7 +182,7 @@ public sealed class AcademicMonitoringController(OrbitIdentityContext db, School
             if (!actor.Manager || input.TeachingAssignmentId.HasValue)
                 placements = placements.Where(p => teaching.Any(t => t.AcademicYearId == p.AcademicYearId && t.SectionId == p.SectionId));
             var placement = await placements.SingleOrDefaultAsync(p => p.Id == input.PlacementId, ct);
-            if (placement is null) return Error(400, "اختر طالبًا بتوزيع نشط وتكليفًا صالحًا في الشعبة نفسها.");
+            if (placement is null) return Error(400, Orbit.Web.ServerText.Say("اختر طالبًا بتوزيع نشط وتكليفًا صالحًا في الشعبة نفسها.", "Choose a student with an active placement and a valid assignment in the same section."));
             var subject = await teaching.Select(t => (Guid?)t.SubjectId).SingleOrDefaultAsync(ct);
             row = new MonitoringRecord
             {
@@ -202,7 +202,7 @@ public sealed class AcademicMonitoringController(OrbitIdentityContext db, School
             _ => false
         };
         if (!ModelState.IsValid || !valid || notes.Length > 2000)
-            return Error(400, "اختر التصنيف المناسب أو اكتب ملاحظة لا تتجاوز ٢٠٠٠ حرف.");
+            return Error(400, Orbit.Web.ServerText.Say("اختر التصنيف المناسب أو اكتب ملاحظة لا تتجاوز ٢٠٠٠ حرف.", "Choose the right classification or write a note of up to 2000 characters."));
         db.Add(new MonitoringAudit
         {
             Id = Guid.NewGuid(), RecordId = row.Id, ActorId = actor.Id, OccurredAt = now,
@@ -220,7 +220,7 @@ public sealed class AcademicMonitoringController(OrbitIdentityContext db, School
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Error(409, "تغيّر السجل. أعد تحميل الصفحة.");
+            return Error(409, Orbit.Web.ServerText.Say("تغيّر السجل. أعد تحميل الصفحة.", "The record changed. Reload the page."));
         }
         TempData["MonitoringMessage"] = "تم حفظ السجل.";
         return RedirectToAction(nameof(Details), new { schoolId, id = row.Id });

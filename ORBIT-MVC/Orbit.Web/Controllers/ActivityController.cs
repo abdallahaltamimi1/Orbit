@@ -73,7 +73,7 @@ public sealed class ActivityController(OrbitIdentityContext db, NotificationRead
         return RedirectToAction(nameof(Notifications));
     }
 
-    private IActionResult PreferenceConflict() => Conflict("تغيّرت التفضيلات. أعد تحميل الصفحة.");
+    private IActionResult PreferenceConflict() => Conflict(Orbit.Web.ServerText.Say("تغيّرت التفضيلات. أعد تحميل الصفحة.", "The preferences changed. Reload the page."));
 
     private IQueryable<OrbitNotification> Owned(Guid user) => notifications.Owned(user, User.IsInRole("School"));
 

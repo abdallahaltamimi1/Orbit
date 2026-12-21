@@ -55,7 +55,7 @@ public sealed class SharedLessonPlansController(OrbitIdentityContext db,
         if (!await LessonPlannerAvailability.IsReady(db, options, ct))
         {
             Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-            return Content("عرض تحضيرات الدروس غير متاح حاليًا. حاول مرة أخرى لاحقًا.");
+            return Content(Orbit.Web.ServerText.Say("عرض تحضيرات الدروس غير متاح حاليًا. حاول مرة أخرى لاحقًا.", "Viewing lesson preparations is not available right now. Try again later."));
         }
         var student = await users.GetUserAsync(User);
         if (student is not { AccountStatus: "Active" }) return Forbid();

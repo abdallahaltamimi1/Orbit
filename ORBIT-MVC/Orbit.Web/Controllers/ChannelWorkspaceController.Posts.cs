@@ -114,14 +114,14 @@ public sealed partial class ChannelWorkspaceController
         var actor = await Actor();
         if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
-        if (!ValidPost(kind, title, body)) return BadRequest("بيانات المنشور غير صالحة.");
+        if (!ValidPost(kind, title, body)) return BadRequest(Orbit.Web.ServerText.Say("بيانات المنشور غير صالحة.", "The post details are not valid."));
         if (kind == "Lesson" && await db.Database.SqlQueryRaw<int>("""
             SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.__EFMigrationsHistory
                 WHERE MigrationId = N'20261201211321_LessonChannelPublication') THEN 1 ELSE 0 END AS [Value]
-            """).SingleAsync(ct) != 1) return StatusCode(503, "نشر الدروس غير متاح حتى تكتمل ترقية القاعدة.");
+            """).SingleAsync(ct) != 1) return StatusCode(503, Orbit.Web.ServerText.Say("نشر الدروس غير متاح حتى تكتمل ترقية القاعدة.", "Publishing lessons is not available until the database update is complete."));
         files ??= [];
         var uploads = await ReadFiles(files, ct);
-        if (uploads is null) return BadRequest("نوع المرفق أو حجمه غير صالح.");
+        if (uploads is null) return BadRequest(Orbit.Web.ServerText.Say("نوع المرفق أو حجمه غير صالح.", "The attachment type or size is not valid."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(id, ct)) return NotFound();
         var grant = await Grant(id, actor, ct);
@@ -130,14 +130,14 @@ public sealed partial class ChannelWorkspaceController
         var storageOwnerId = grant.Channel.SchoolId ?? actor.Id;
         if (uploads.Count > 0 && !await entitlements.CanUploadFile(storageOwnerKind, storageOwnerId,
             uploads.Sum(file => (long)file.Size), DateTimeOffset.UtcNow, ct))
-            return BadRequest("تجاوزت مساحة التخزين المتاحة.");
+            return BadRequest(Orbit.Web.ServerText.Say("تجاوزت مساحة التخزين المتاحة.", "The available storage was exceeded."));
         var now = publicationClock.UtcNow;
         if (kind == "Lesson")
         {
             if (!User.IsInRole("Teacher")) return StatusCode(403);
             var publicationTime = await entitlements.CanPublishLesson(actor.Id, grant.Channel, now, ct);
             if (!publicationTime.HasValue)
-                return StatusCode(403, "لا تسمح الباقة أو صلاحيات المدرسة بنشر درس جديد.");
+                return StatusCode(403, Orbit.Web.ServerText.Say("لا تسمح الباقة أو صلاحيات المدرسة بنشر درس جديد.", "Your plan or the school's permissions do not allow publishing a new lesson."));
             now = publicationTime.Value;
         }
         var post = new ChannelPost { Id = Guid.NewGuid(), ChannelId = id, AuthorId = actor.Id,
@@ -161,7 +161,7 @@ public sealed partial class ChannelWorkspaceController
         if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
         reason = reason?.Trim();
-        if (string.IsNullOrWhiteSpace(reason) || reason.Length > 500) return BadRequest("سبب البلاغ مطلوب (حتى 500 حرف).");
+        if (string.IsNullOrWhiteSpace(reason) || reason.Length > 500) return BadRequest(Orbit.Web.ServerText.Say("سبب البلاغ مطلوب (حتى 500 حرف).", "A report reason is required (up to 500 characters)."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(id, ct)) return NotFound();
         if (await Grant(id, actor, ct) is null) return NotFound();
@@ -169,7 +169,7 @@ public sealed partial class ChannelWorkspaceController
             x.Id == postId && x.ChannelId == id && x.DeletedAt == null && !x.IsHidden, ct);
         if (post is null) return NotFound();
         if (await db.Set<ChannelPostReport>().AnyAsync(x => x.PostId == postId && x.ReporterId == actor.Id, ct))
-            return Conflict("أبلغت عن هذا المنشور من قبل.");
+            return Conflict(Orbit.Web.ServerText.Say("أبلغت عن هذا المنشور من قبل.", "You have already reported this post."));
         db.Add(new ChannelPostReport { Id = Guid.NewGuid(), PostId = postId, ReporterId = actor.Id,
             Reason = reason, CreatedAt = DateTimeOffset.UtcNow });
         post.UpdatedAt = DateTimeOffset.UtcNow;
@@ -193,12 +193,12 @@ public sealed partial class ChannelWorkspaceController
         var post = await db.Set<ChannelPost>().SingleOrDefaultAsync(x => x.Id == postId &&
             x.ChannelId == id && x.DeletedAt == null && !x.IsHidden, ct);
         if (post is null || (post.AuthorId != actor.Id && !grant.CanModerate)) return NotFound();
-        if (Convert.ToHexString(post.Version) != version) return Conflict("تغير المنشور. أعد تحميل الصفحة.");
+        if (Convert.ToHexString(post.Version) != version) return Conflict(Orbit.Web.ServerText.Say("تغير المنشور. أعد تحميل الصفحة.", "The post changed. Reload the page."));
         if (post.Kind == "Lesson" && kind != "Lesson" || post.Kind != "Lesson" && kind == "Lesson")
-            return BadRequest("لا يمكن تغيير نوع الدرس بعد نشره.");
+            return BadRequest(Orbit.Web.ServerText.Say("لا يمكن تغيير نوع الدرس بعد نشره.", "A lesson's type cannot be changed after it is published."));
         post.Kind = kind; post.Title = title.Trim(); post.Body = body.Trim(); post.UpdatedAt = DateTimeOffset.UtcNow;
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغير المنشور. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Orbit.Web.ServerText.Say("تغير المنشور. أعد تحميل الصفحة.", "The post changed. Reload the page.")); }
         return RedirectToAction(nameof(Details), new { id });
     }
 

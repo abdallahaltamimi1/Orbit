@@ -119,7 +119,7 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
         // bind to 0 and zero out a real price.
         if (!ModelState.IsValid) { TempData["CommercialError"] = "Enter valid numeric prices."; return RedirectToAction(nameof(Plans)); }
         if (planId is not (SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId))
-            return BadRequest("Only paid plans have an editable price.");
+            return BadRequest(Orbit.Web.ServerText.Say("سعر الخطط المدفوعة فقط قابل للتعديل.", "Only paid plans have an editable price."));
         if (!TryDollarsToCents(monthlyDollars, out var monthlyCents) || !TryDollarsToCents(annualDollars, out var annualCents))
         {
             TempData["CommercialError"] = "Enter a valid non-negative price in whole cents (e.g. 20.00).";

@@ -77,7 +77,7 @@ public sealed class TeacherSubscriptionPermissionsController(
             .SingleOrDefaultAsync(x => x.SchoolTeacherId == teacherId, ct);
         if (row is null && input.Version != "none" || row is not null &&
             !string.Equals(Convert.ToHexString(row.Version), input.Version, StringComparison.OrdinalIgnoreCase))
-            return Conflict("تغيرت الصلاحيات. أعد تحميل الصفحة.");
+            return Conflict(Orbit.Web.ServerText.Say("تغيرت الصلاحيات. أعد تحميل الصفحة.", "The permissions changed. Reload the page."));
         if (row is null)
         {
             row = new SchoolTeacherSubscriptionPermission { SchoolTeacherId = teacherId };
@@ -95,8 +95,8 @@ public sealed class TeacherSubscriptionPermissionsController(
         row.UpdatedByUserId = managerId;
         row.UpdatedAt = DateTimeOffset.UtcNow;
         try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيرت الصلاحيات. أعد تحميل الصفحة."); }
-        catch (DbUpdateException) { return Conflict("تعذر حفظ الصلاحيات. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Orbit.Web.ServerText.Say("تغيرت الصلاحيات. أعد تحميل الصفحة.", "The permissions changed. Reload the page.")); }
+        catch (DbUpdateException) { return Conflict(Orbit.Web.ServerText.Say("تعذر حفظ الصلاحيات. أعد تحميل الصفحة.", "The permissions could not be saved. Reload the page.")); }
         return Redirect($"/schools/{schoolId}/teachers/{teacherId}/subscription-permissions");
     }
 

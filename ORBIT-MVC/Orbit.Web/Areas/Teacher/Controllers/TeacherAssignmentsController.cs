@@ -356,7 +356,7 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
         score >= minimum && score <= maximum && decimal.Round(score, 2) == score;
 
     private IActionResult EvaluationConflict() =>
-        EvaluationError(409, "تغيّر التقييم. أعد تحميل الصفحة قبل المحاولة مجددًا.");
+        EvaluationError(409, Orbit.Web.ServerText.Say("تغيّر التقييم. أعد تحميل الصفحة قبل المحاولة مجددًا.", "The evaluation changed. Reload the page before trying again."));
 
     private IActionResult EvaluationError(int status, string message)
     {

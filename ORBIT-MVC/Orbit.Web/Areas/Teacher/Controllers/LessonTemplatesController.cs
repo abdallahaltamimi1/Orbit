@@ -20,7 +20,7 @@ public sealed class LessonTemplatesController(OrbitIdentityContext db, DbContext
         await LessonPlannerAvailability.IsReady(db, options, ct) &&
         await LessonPlannerPhaseTwoAvailability.IsReady(db, ct);
 
-    private IActionResult Unavailable() => StatusCode(503, "قوالب تحضير الدروس غير متاحة حاليًا.");
+    private IActionResult Unavailable() => StatusCode(503, Orbit.Web.ServerText.Say("قوالب تحضير الدروس غير متاحة حاليًا.", "Lesson preparation templates are not available right now."));
     private async Task<OrbitUser?> Teacher() =>
         (await users.GetUserAsync(User)) is { AccountStatus: "Active" } teacher ? teacher : null;
 
@@ -114,7 +114,7 @@ public sealed class LessonTemplatesController(OrbitIdentityContext db, DbContext
         if (!ModelState.IsValid || string.IsNullOrWhiteSpace(name)) return BadRequest();
         var row = await Mine(id, teacher.Id).SingleOrDefaultAsync(ct);
         if (row is null) return NotFound();
-        if (!SameVersion(version, row.Version)) return Conflict("تغيّر القالب. أعد تحميل الصفحة.");
+        if (!SameVersion(version, row.Version)) return Conflict(Orbit.Web.ServerText.Say("تغيّر القالب. أعد تحميل الصفحة.", "The template changed. Reload the page."));
         row.Name = name.Trim(); row.Title = input.Title.Trim(); row.Subject = input.Subject.Trim();
         row.Topic = input.Topic.Trim(); row.GradeLevel = input.GradeLevel.Trim();
         row.DurationMinutes = input.DurationMinutes; row.Objectives = input.Objectives.Trim();
@@ -125,7 +125,7 @@ public sealed class LessonTemplatesController(OrbitIdentityContext db, DbContext
         LessonPlannerManualMapping.Write(input, row);
         row.UpdatedAt = DateTimeOffset.UtcNow;
         try { await db.SaveChangesAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّر القالب. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Orbit.Web.ServerText.Say("تغيّر القالب. أعد تحميل الصفحة.", "The template changed. Reload the page.")); }
         return RedirectToAction(nameof(Index));
     }
 
@@ -135,13 +135,13 @@ public sealed class LessonTemplatesController(OrbitIdentityContext db, DbContext
         if (!await Ready(ct)) return Unavailable();
         var teacher = await Teacher();
         if (teacher is null) return Forbid();
-        if (!confirmed) return BadRequest("أكّد حذف القالب.");
+        if (!confirmed) return BadRequest(Orbit.Web.ServerText.Say("أكّد حذف القالب.", "Confirm deleting the template."));
         var row = await Mine(id, teacher.Id).SingleOrDefaultAsync(ct);
         if (row is null) return NotFound();
-        if (!SameVersion(version, row.Version)) return Conflict("تغيّر القالب. أعد تحميل الصفحة.");
+        if (!SameVersion(version, row.Version)) return Conflict(Orbit.Web.ServerText.Say("تغيّر القالب. أعد تحميل الصفحة.", "The template changed. Reload the page."));
         db.Remove(row);
         try { await db.SaveChangesAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّر القالب. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Orbit.Web.ServerText.Say("تغيّر القالب. أعد تحميل الصفحة.", "The template changed. Reload the page.")); }
         return RedirectToAction(nameof(Index));
     }
 

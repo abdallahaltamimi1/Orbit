@@ -247,7 +247,7 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
         var school = await ManagedApplicationSchool(id, ct);
         if (!school.HasValue) return NotFound();
         if (!ModelState.IsValid || input.Status is not ("Review" or "Shortlisted" or "Accepted" or "Rejected") || !input.Confirmed)
-            return Error(400, "اختر الحالة وأكّد القرار.");
+            return Error(400, Orbit.Web.ServerText.Say("اختر الحالة وأكّد القرار.", "Choose the status and confirm the decision."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockSchool(school.Value, ct) || await Manager(school.Value, ct) is not Guid actor) return Forbid();
         var row = await Applications.SingleAsync(a => a.Id == id && a.SchoolId == school, ct);

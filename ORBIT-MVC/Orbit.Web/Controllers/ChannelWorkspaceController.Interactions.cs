@@ -120,7 +120,7 @@ public sealed partial class ChannelWorkspaceController
         if (!await Ready(ct)) return StatusCode(503);
         if (files.Count == 0) return BadRequest();
         var uploaded = await ReadFiles(files, ct);
-        if (uploaded is null) return BadRequest("المرفق غير مسموح.");
+        if (uploaded is null) return BadRequest(Orbit.Web.ServerText.Say("المرفق غير مسموح.", "The attachment is not allowed."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(id, ct)) return NotFound();
         var grant = await Grant(id, actor, ct);
@@ -131,7 +131,7 @@ public sealed partial class ChannelWorkspaceController
         var limits = uploadOptions.Value;
         var existing = await db.Set<ChannelPostFile>().Where(x => x.PostId == postId).Select(x => x.Size).ToListAsync(ct);
         if (existing.Count + uploaded.Count > limits.FileCount || existing.Sum() + uploaded.Sum(x => x.Size) > limits.TotalBytes)
-            return BadRequest("تجاوزت حدود المرفقات.");
+            return BadRequest(Orbit.Web.ServerText.Say("تجاوزت حدود المرفقات.", "The attachment limits were exceeded."));
         db.AddRange(uploaded.Select(file => new ChannelPostFile { Id = file.Id, PostId = postId,
             DisplayName = file.DisplayName, ContentType = file.ContentType, Size = file.Size,
             Content = file.Content, UploadedAt = DateTimeOffset.UtcNow }));

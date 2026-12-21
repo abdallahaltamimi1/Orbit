@@ -30,12 +30,12 @@ public sealed class LessonResourcesController(OrbitIdentityContext db, DbContext
         if (!await OwnPlan(planId, teacher.Id).AnyAsync(ct)) return NotFound();
         var limits = uploadOptions.Value;
         if (files.Count is 0 || files.Count > limits.FileCount || files.Sum(file => file.Length) > limits.TotalBytes)
-            return BadRequest("تحقق من عدد المرفقات وحجمها.");
+            return BadRequest(Orbit.Web.ServerText.Say("تحقق من عدد المرفقات وحجمها.", "Check the number and size of the attachments."));
         var added = new List<LessonPlanResource>();
         foreach (var file in files)
         {
             var upload = await SubmissionUploads.Read(file, limits, ct);
-            if (upload is null) return BadRequest("صيغة المرفق أو حجمه غير مسموح به.");
+            if (upload is null) return BadRequest(Orbit.Web.ServerText.Say("صيغة المرفق أو حجمه غير مسموح به.", "The attachment format or size is not allowed."));
             added.Add(new LessonPlanResource
             {
                 Id = Guid.NewGuid(), LessonPlanId = planId, DisplayName = upload.DisplayName,
@@ -51,10 +51,10 @@ public sealed class LessonResourcesController(OrbitIdentityContext db, DbContext
         var current = await db.Set<LessonPlanResource>().Where(row => row.LessonPlanId == planId)
             .Select(row => row.Size).ToListAsync(ct);
         if (current.Count + added.Count > limits.FileCount || current.Sum() + added.Sum(file => file.Size) > limits.TotalBytes)
-            return BadRequest("تجاوزت حدود موارد التحضير.");
+            return BadRequest(Orbit.Web.ServerText.Say("تجاوزت حدود موارد التحضير.", "The lesson resource limits were exceeded."));
         db.AddRange(added);
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
-        catch (DbUpdateException) { return Conflict("تعذّر حفظ الموارد. أعد المحاولة."); }
+        catch (DbUpdateException) { return Conflict(Orbit.Web.ServerText.Say("تعذّر حفظ الموارد. أعد المحاولة.", "The resources could not be saved. Try again.")); }
         return Redirect($"/lesson-planner/{planId}");
     }
 
@@ -65,7 +65,7 @@ public sealed class LessonResourcesController(OrbitIdentityContext db, DbContext
         if (!await Ready(ct)) return StatusCode(503);
         var teacher = await users.GetUserAsync(User);
         if (teacher is not { AccountStatus: "Active" }) return Forbid();
-        if (!confirmed) return BadRequest("أكّد حذف المورد.");
+        if (!confirmed) return BadRequest(Orbit.Web.ServerText.Say("أكّد حذف المورد.", "Confirm deleting the resource."));
         if (!await OwnPlan(planId, teacher.Id).AnyAsync(ct)) return NotFound();
         var row = await db.Set<LessonPlanResource>()
             .SingleOrDefaultAsync(file => file.Id == resourceId && file.LessonPlanId == planId, ct);

@@ -64,12 +64,12 @@ public sealed partial class EducationalAssignmentsController
         if (!ModelState.IsValid || string.IsNullOrWhiteSpace(text) || text.Length > 8000 ||
             input.Files.Count > limits.FileCount || input.Files.Sum(file => file.Length) > limits.TotalBytes ||
             input.Remove.Length > 10 || input.Remove.Distinct().Count() != input.Remove.Length)
-            return SubmissionError(400, "تحقق من نص التسليم وحدود المرفقات.");
+            return SubmissionError(400, Orbit.Web.ServerText.Say("تحقق من نص التسليم وحدود المرفقات.", "Check the submission text and the attachment limits."));
         var uploads = new List<SubmissionAttachment>();
         foreach (var file in input.Files)
         {
             var upload = await SubmissionUploads.Read(file, limits, ct);
-            if (upload is null) return SubmissionError(400, "صيغة المرفق أو حجمه غير مسموح به.");
+            if (upload is null) return SubmissionError(400, Orbit.Web.ServerText.Say("صيغة المرفق أو حجمه غير مسموح به.", "The attachment format or size is not allowed."));
             uploads.Add(upload);
         }
 
@@ -82,7 +82,7 @@ public sealed partial class EducationalAssignmentsController
             .SingleOrDefaultAsync(row => row.Id == id, ct);
         if (assignment is null) return NotFound();
         if (assignment.Status != "Published" || !await IsActive(assignment, ct))
-            return SubmissionError(409, "التسليم غير متاح لهذا الواجب.");
+            return SubmissionError(409, Orbit.Web.ServerText.Say("التسليم غير متاح لهذا الواجب.", "Submission is not available for this assignment."));
         var student = await Students(actor).SingleAsync(ct);
         var current = await db.Set<AssignmentSubmission>().SingleOrDefaultAsync(
             row => row.AssignmentId == id && row.StudentId == student, ct);
@@ -91,16 +91,16 @@ public sealed partial class EducationalAssignmentsController
 
         var attachments = await Attachments(current, ct);
         if (input.Remove.Any(key => attachments.All(file => file.Id != key)))
-            return SubmissionError(400, "أحد المرفقات المحددة غير صالح.");
+            return SubmissionError(400, Orbit.Web.ServerText.Say("أحد المرفقات المحددة غير صالح.", "One of the selected attachments is not valid."));
         var retained = attachments.Where(file => !input.Remove.Contains(file.Id)).ToList();
         if (retained.Count + uploads.Count > limits.FileCount ||
             retained.Sum(file => file.Size) + uploads.Sum(file => file.Size) > limits.TotalBytes)
-            return SubmissionError(400, "تجاوزت المرفقات العدد أو الحجم الإجمالي المسموح به.");
+            return SubmissionError(400, Orbit.Web.ServerText.Say("تجاوزت المرفقات العدد أو الحجم الإجمالي المسموح به.", "The attachments exceed the allowed number or total size."));
 
         var storageDelta = uploads.Sum(file => (long)file.Size) -
             attachments.Where(file => input.Remove.Contains(file.Id)).Sum(file => (long)file.Size);
         if (!await entitlements.CanUploadFile("Student", actor, storageDelta, DateTimeOffset.UtcNow, ct))
-            return SubmissionError(400, "تجاوزت مساحة التخزين المتاحة لحسابك.");
+            return SubmissionError(400, Orbit.Web.ServerText.Say("تجاوزت مساحة التخزين المتاحة لحسابك.", "You have exceeded the storage available to your account."));
 
         var now = DateTimeOffset.UtcNow;
         if (current is null)
@@ -115,7 +115,7 @@ public sealed partial class EducationalAssignmentsController
         else
         {
             if (!CanEditSubmission(now, assignment.DueAt))
-                return SubmissionError(409, "انتهى الموعد المسموح لتعديل التسليم.");
+                return SubmissionError(409, Orbit.Web.ServerText.Say("انتهى الموعد المسموح لتعديل التسليم.", "The time allowed for editing the submission has ended."));
             db.Entry(current).Property(row => row.UpdatedAt).IsModified = true;
         }
         var changed = current.Text != text || uploads.Count > 0 || input.Remove.Length > 0;
@@ -207,7 +207,7 @@ public sealed partial class EducationalAssignmentsController
 
     private static bool CanEditSubmission(DateTimeOffset now, DateTimeOffset deadline) => now < deadline;
 
-    private IActionResult StaleSubmission() => SubmissionError(409, "تغيّر التسليم. أعد تحميل الصفحة وحاول مجددًا.");
+    private IActionResult StaleSubmission() => SubmissionError(409, Orbit.Web.ServerText.Say("تغيّر التسليم. أعد تحميل الصفحة وحاول مجددًا.", "The submission changed. Reload the page and try again."));
     private IActionResult SubmissionError(int status, string message)
     {
         Response.StatusCode = status;

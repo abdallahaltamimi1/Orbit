@@ -357,7 +357,7 @@ public sealed partial class AccountController(
             WHERE UserId = {id} AND Version = {version} AND EXISTS
                 (SELECT 1 FROM dbo.AspNetUsers WHERE Id={id} AND AccountStatus='Active' AND MustChangePassword=0)
             """, ct);
-        return updated == 1 ? RedirectToAction(nameof(Profile)) : Conflict("تغيّر الملف الشخصي. أعد تحميل الصفحة.");
+        return updated == 1 ? RedirectToAction(nameof(Profile)) : Conflict(Orbit.Web.ServerText.Say("تغيّر الملف الشخصي. أعد تحميل الصفحة.", "The profile changed. Reload the page."));
     }
 
     public sealed record ProfileRow(string? Address, string? Contact, string? Location, byte[] Version);

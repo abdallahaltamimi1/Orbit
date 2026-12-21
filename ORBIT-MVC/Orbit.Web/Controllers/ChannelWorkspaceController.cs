@@ -152,7 +152,7 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
         var personal = await entitlements.PersonalTeacher(actor.Id, DateTimeOffset.UtcNow, ct);
         if (personal is null || !personal.Allows(SubscriptionFeature.Publishing) ||
             privateChannel && !await entitlements.CanCreatePrivateChannel(actor.Id, ct))
-            return StatusCode(403, "لا تسمح الباقة بإنشاء هذه القناة.");
+            return StatusCode(403, Orbit.Web.ServerText.Say("لا تسمح الباقة بإنشاء هذه القناة.", "Your plan does not allow creating this channel."));
         var code = privateChannel ? NewCode() : null;
         var channel = new EducationalChannel { Id = Guid.NewGuid(), OwnerUserId = actor.Id, Kind = "Independent",
             StandaloneSubjectId = subjectId, NameEn = name.Trim(), NameAr = name.Trim(), DescriptionAr = description?.Trim(),
@@ -194,15 +194,15 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
         if (!await Lock(id, ct)) return NotFound();
         var channel = await db.Set<EducationalChannel>().SingleOrDefaultAsync(x => x.Id == id && x.Status == "Active", ct);
         if (channel is null) return NotFound();
-        if (channel.Kind == "School") return BadRequest("عضوية قنوات المدرسة تتبع التسجيل المدرسي.");
+        if (channel.Kind == "School") return BadRequest(Orbit.Web.ServerText.Say("عضوية قنوات المدرسة تتبع التسجيل المدرسي.", "School channel membership follows school enrollment."));
         if (channel.Kind != "Independent") return NotFound();
         var membership = await db.Set<ChannelMembership>().SingleOrDefaultAsync(x => x.ChannelId == id && x.UserId == actor.Id, ct);
         if (membership is { Status: "Active", LeftAt: null }) return RedirectToAction(nameof(Details), new { id });
         if (channel.IsPrivate && (code is null || channel.JoinCodeHash is null ||
             channel.JoinCodeExpiresAt <= DateTimeOffset.UtcNow ||
-            !CodeMatches(code, channel.JoinCodeHash))) return BadRequest("كود الدعوة غير صالح أو منتهي.");
+            !CodeMatches(code, channel.JoinCodeHash))) return BadRequest(Orbit.Web.ServerText.Say("كود الدعوة غير صالح أو منتهي.", "The invitation code is not valid or has expired."));
         if (channel.IsPrivate && !await entitlements.CanJoinPrivateChannel(channel.OwnerUserId, ct))
-            return Conflict("لا تسمح باقة المعلم بالانضمام إلى هذه القناة الخاصة.");
+            return Conflict(Orbit.Web.ServerText.Say("لا تسمح باقة المعلم بالانضمام إلى هذه القناة الخاصة.", "The teacher's plan does not allow joining this private channel."));
         if (membership is null) db.Add(new ChannelMembership { ChannelId = id, UserId = actor.Id,
             JoinedAt = DateTime.UtcNow });
         else { membership.Status = "Active"; membership.LeftAt = null; membership.JoinedAt = DateTime.UtcNow; }
@@ -219,7 +219,7 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
         if (!confirmed) return BadRequest();
         var channel = await db.Set<EducationalChannel>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
         if (channel is null) return NotFound();
-        if (channel.Kind == "School") return BadRequest("عضوية قنوات المدرسة تتبع التسجيل المدرسي.");
+        if (channel.Kind == "School") return BadRequest(Orbit.Web.ServerText.Say("عضوية قنوات المدرسة تتبع التسجيل المدرسي.", "School channel membership follows school enrollment."));
         var membership = await db.Set<ChannelMembership>().SingleOrDefaultAsync(x => x.ChannelId == id &&
             x.UserId == actor.Id && x.Status == "Active" && x.LeftAt == null, ct);
         if (membership is null) return NotFound();
