@@ -76,9 +76,9 @@
   --ds-focus-ring: 0 0 0 3px var(--ds-focus);
   --ds-overlay: rgb(16 47 59 / 55%);
   /* AI (the assistant, AI pages): the accent family, one step bluer than the primary */
-  --ds-ai: #275898;
-  --ds-ai-soft: #E6F0FF;
-  --ds-ai-ink: #224788;
+  --ds-ai: var(--ds-primary);
+  --ds-ai-soft: var(--ds-primary-soft);
+  --ds-ai-ink: var(--ds-primary-soft-ink);
   /* Status colours */
   --ds-success: #116444;
   --ds-success-soft: #E2F6EB;
@@ -196,9 +196,9 @@ body[data-theme="dark"] {
   --ds-focus: var(--ds-link);
   --ds-focus-ring: 0 0 0 3px var(--ds-focus);
   --ds-overlay: rgb(0 0 0 / 72%);
-  --ds-ai: #A5CEFF;
-  --ds-ai-soft: #193D5D;
-  --ds-ai-ink: #C2DEFF;
+  --ds-ai: var(--ds-primary);
+  --ds-ai-soft: var(--ds-primary-soft);
+  --ds-ai-ink: var(--ds-primary-soft-ink);
   --ds-success: #7FE3AF;
   --ds-success-soft: #143D30;
   --ds-warning: #FFD589;

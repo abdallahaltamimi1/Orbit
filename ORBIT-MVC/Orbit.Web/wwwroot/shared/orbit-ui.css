@@ -60,7 +60,9 @@ a.o-card.o-kpi, a.o-card.o-kpi:hover { text-decoration: none; }
 .o-bars i { display: block; width: 100%; max-width: 46px; border-radius: 6px 6px 2px 2px; background: var(--ds-primary); opacity: .85; }
 
 /* ---- Toolbar, filters, form grid, definition rows ---- */
-.o-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ds-s-3); }
+.o-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
+.o-toolbar :is(.o-field, .o-search, .o-end) { align-self: center; }
+.o-toolbar :is(.o-input, .o-select, .o-btn) { min-height: 44px; }
 .o-toolbar .o-search { flex: 1 1 260px; }
 .o-toolbar .o-field { flex: 0 1 200px; }
 .o-toolbar .o-end { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
