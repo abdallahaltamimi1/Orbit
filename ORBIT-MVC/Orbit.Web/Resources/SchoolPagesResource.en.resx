@@ -675,6 +675,8 @@
   <data name="School.Roster.ImportFailed" xml:space="preserve"><value>Student registration could not be completed.</value></data>
   <data name="School.Roster.ImportRow" xml:space="preserve"><value>Row {0} cannot be registered. Check the account and school roster.</value></data>
   <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>The school or section in row {0} is unavailable for adding the student.</value></data>
+  <data name="School.Roster.ImportDone" xml:space="preserve"><value>{0} students were created and enrolled. Their temporary passwords are ready:</value></data>
+  <data name="School.Roster.ImportDownload" xml:space="preserve"><value>Download the temporary passwords (CSV, one download, 10 minutes)</value></data>
   <data name="School.Roster.ImportInsecure" xml:space="preserve"><value>Use a secure (HTTPS) connection to create student accounts.</value></data>
   <data name="School.Roster.ImportNoFile" xml:space="preserve"><value>Choose an Excel workbook (.xlsx) of at most 1 MB.</value></data>
   <data name="School.Roster.ImportUnreadable" xml:space="preserve"><value>The file could not be read as an Excel workbook. Save it as .xlsx and try again.</value></data>

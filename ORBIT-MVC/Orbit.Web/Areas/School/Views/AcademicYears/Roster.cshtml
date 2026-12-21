@@ -26,6 +26,10 @@
     <a class="o-tab" href="@years/@yearId/timetables">@L["School.Years.Timetables"]</a>
 </nav>
 
+@if (TempData["RosterImportDone"] is string importDone && importDone.Split('|') is [var importedCount, var importToken])
+{
+    <div class="o-alert success" role="status">@OrbitIcons.Svg("check", "sm")<span>@L["School.Roster.ImportDone", importedCount] <a class="o-link" href="@roster/import/credentials/@importToken">@L["School.Roster.ImportDownload"]</a></span></div>
+}
 @if (TempData["RosterImportError"] is string importError)
 {
     <div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert", "sm")<span><bdi>@importError</bdi></span></div>

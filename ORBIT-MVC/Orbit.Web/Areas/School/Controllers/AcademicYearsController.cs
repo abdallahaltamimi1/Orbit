@@ -152,10 +152,12 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
             .OrderByDescending(row => row.EffectiveFrom).ThenByDescending(row => row.Id)
             .Select(row => new PlacementHistory(row.EnrollmentId, row.GradeNameSnapshot, row.SectionNameSnapshot,
                 row.EffectiveFrom, row.EffectiveTo, row.Reason)).ToListAsync(ct);
-        var filterSections = await db.Set<Section>().AsNoTracking()
-            .Where(row => row.SchoolId == schoolId && row.AcademicYearId == yearId)
-            .OrderBy(row => row.Name).ThenBy(row => row.Id)
-            .Select(row => new RosterSectionFilter(row.Id, row.Name)).ToListAsync(ct);
+        // Section letters repeat across grades (Grade 7 A, Grade 8 A): the filter names the grade too.
+        var filterSections = await (from section in db.Set<Section>().AsNoTracking()
+                                    join grade in db.Set<Grade>().AsNoTracking() on section.GradeId equals grade.Id
+                                    where section.SchoolId == schoolId && section.AcademicYearId == yearId
+                                    orderby grade.NumericLevel, grade.Name, section.Name, section.Id
+                                    select new RosterSectionFilter(section.Id, grade.Name + " · " + section.Name)).ToListAsync(ct);
         var students = new List<RosterStudent>();
         var destinations = new List<PlacementTarget>();
         if (year.Status != "Archived")

@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
 using Orbit.Web.Data;
 using Orbit.Web.Resources;
@@ -16,7 +17,7 @@ public sealed partial class AcademicYearsController
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> ImportStudents(Guid schoolId, Guid yearId, IFormFile? workbook, bool confirmed,
         [FromServices] RoleManager<IdentityRole<Guid>> roleManager,
-        [FromServices] IStringLocalizer<SchoolPagesResource> text, CancellationToken ct)
+        [FromServices] IStringLocalizer<SchoolPagesResource> text, [FromServices] IMemoryCache cache, CancellationToken ct)
     {
         // A refusal goes back to the roster page with a localized reason (a browser form post), or as plain text (script / async).
         IActionResult Fail(int status, string message)
@@ -93,9 +94,32 @@ public sealed partial class AcademicYearsController
         foreach (var item in issued)
             csv.Append('"').Append(SafeCsv(item.Email).Replace("\"", "\"\""))
                 .Append("\",\"").Append(item.Password).Append("\"\r\n");
+        var bytes = Encoding.UTF8.GetBytes(csv.ToString());
         Response.Headers.CacheControl = "no-store";
-        return File(Encoding.UTF8.GetBytes(csv.ToString()), "text/csv; charset=utf-8", "orbit-student-import-credentials.csv");
+        if (Request.Headers.XRequestedWith == "XMLHttpRequest")
+            return File(bytes, "text/csv; charset=utf-8", "orbit-student-import-credentials.csv");
+        // A browser upload returns to the roster, which then lists the new students (a file answer left the old page on screen).
+        // The temporary passwords stay downloadable once, for this manager only, for 10 minutes.
+        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+        cache.Set(CredentialsKey(token), new IssuedCredentials(actor, schoolId, yearId, bytes), TimeSpan.FromMinutes(10));
+        TempData["RosterImportDone"] = issued.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + token;
+        return LocalRedirect($"/schools/{schoolId}/academic-years/{yearId}/roster");
     }
+
+    [HttpGet("{yearId:guid}/roster/import/credentials/{token}")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> ImportCredentials(Guid schoolId, Guid yearId, string token, [FromServices] IMemoryCache cache, CancellationToken ct)
+    {
+        if (!await Allowed(schoolId, ct) || !Guid.TryParse(users.GetUserId(User), out var actor)) return Forbid();
+        if (token.Length != 32 || !cache.TryGetValue(CredentialsKey(token), out IssuedCredentials? issued) || issued is null ||
+            issued.ActorId != actor || issued.SchoolId != schoolId || issued.YearId != yearId) return NotFound();
+        cache.Remove(CredentialsKey(token));
+        Response.Headers.CacheControl = "no-store";
+        return File(issued.Csv, "text/csv; charset=utf-8", "orbit-student-import-credentials.csv");
+    }
+
+    private static string CredentialsKey(string token) => "roster-import-credentials:" + token.ToUpperInvariant();
+    private sealed record IssuedCredentials(Guid ActorId, Guid SchoolId, Guid YearId, byte[] Csv);
 
     /// <summary>
     /// Temporary passwords are only sent over HTTPS. The one exception is the local Development (or isolated AreaMigrationTest) app reached from this same machine

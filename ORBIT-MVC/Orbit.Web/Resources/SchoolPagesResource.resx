@@ -675,6 +675,8 @@
   <data name="School.Roster.ImportFailed" xml:space="preserve"><value>تعذر إكمال تسجيل الطلبة.</value></data>
   <data name="School.Roster.ImportRow" xml:space="preserve"><value>تعذر تسجيل الصف {0}. راجع الحساب وسجل المدرسة.</value></data>
   <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>المدرسة أو شعبة الصف {0} غير متاحة لإضافة الطالب.</value></data>
+  <data name="School.Roster.ImportDone" xml:space="preserve"><value>تم إنشاء {0} من حسابات الطلبة وتسجيلهم. كلمات المرور المؤقتة جاهزة:</value></data>
+  <data name="School.Roster.ImportDownload" xml:space="preserve"><value>تنزيل كلمات المرور المؤقتة (CSV، تنزيل واحد خلال 10 دقائق)</value></data>
   <data name="School.Roster.ImportInsecure" xml:space="preserve"><value>استخدم اتصالًا آمنًا (HTTPS) لإنشاء حسابات الطلبة.</value></data>
   <data name="School.Roster.ImportNoFile" xml:space="preserve"><value>اختر ملف Excel بصيغة ‎.xlsx‎ لا يزيد حجمه عن 1 ميغابايت.</value></data>
   <data name="School.Roster.ImportUnreadable" xml:space="preserve"><value>تعذّرت قراءة الملف كملف Excel. احفظه بصيغة ‎.xlsx‎ وحاول مرة أخرى.</value></data>
