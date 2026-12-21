@@ -109,9 +109,10 @@ static async Task SchemaChecksAsync(TestWorld world)
             $"the whole chain applied ({applied.Count} migrations) with nothing pending, and the textbook metadata migration is part of it");
         var tables = await db.Database.SqlQueryRaw<string>(
             "SELECT TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'ai' ORDER BY TABLE_NAME").ToListAsync();
-        Verify.That(tables.SequenceEqual(["AdminAudit", "AiJobs", "CreditLedgers", "CreditPackages", "CreditTransactions", "CurriculumExtractions", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
-                "KnowledgeSources", "LearningQuizAttempts", "LearningSessions", "OriginalDocuments", "QuotaRules", "ServicePricing", "SourceVersions", "StoreRevision", "TeacherStudioDrafts", "UsageLog"]),
-            "the 'ai' schema contains exactly the twenty AI and commercial credit tables (AiJobs: AI Job service; LearningQuizAttempts: AI quizzes)");
+        Verify.That(tables.SequenceEqual(new[] { "AdminAudit", "AiJobs", "CreditLedgers", "CreditPackages", "CreditTransactions", "CurriculumExtractions", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
+                "KnowledgeSources", "LearningQuizAttempts", "LearningSessions", "OriginalDocuments", "QuotaRules", "ServicePricing", "SourceVersions", "StoreRevision", "TeacherStudioDrafts", "UsageLog"}
+                .Append("ChatConversations").Order(StringComparer.Ordinal)),
+            "the 'ai' schema contains exactly the twenty-one AI and commercial credit tables (AiJobs: AI Job service; LearningQuizAttempts: AI quizzes; ChatConversations: persistent assistant conversations)");
         Verify.That(await db.Database.SqlQueryRaw<int>("SELECT CAST(Revision AS int) AS [Value] FROM ai.StoreRevision").SingleAsync() == 0,
             "the revision row is seeded by the migration");
         Verify.That(await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM ai.FeatureSwitches WHERE IsEnabled = 0").SingleAsync() == 4,

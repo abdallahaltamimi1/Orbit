@@ -222,12 +222,29 @@ internal static class ChatChecks
         Verify.That(store.Find(first.ConversationId, w.Student) is not null, "another student cannot delete it");
         Verify.That(await Controller(chat, student, c => c.Delete(first.ConversationId, default)) is NoContentResult && store.Find(first.ConversationId, w.Student) is null, "'New conversation' (delete) forgets it on the server");
 
+        // Persistence (ai.ChatConversations): memory is only the working copy; the stored copy is owner-only and bounded in time.
+        clock.Advance(TimeSpan.FromSeconds(1));   // distinct last-use times (the manual clock otherwise gives every conversation the same instant)
         var idle = await Send(chat, w.Teacher, null, QGlobal);
         clock.Advance(TimeSpan.FromMinutes(31));
-        Verify.That(store.Find(idle.ConversationId, w.Teacher) is null, "a conversation is forgotten after 30 idle minutes");
-        var long1 = await Send(chat, w.Teacher, null, QGlobal);
-        for (var i = 0; i < 9; i++) { clock.Advance(TimeSpan.FromMinutes(29)); await Send(chat, w.Teacher, long1.ConversationId, QGlobal); }
-        Verify.That(store.Find(long1.ConversationId, w.Teacher) is null, "and never lives longer than 4 hours, however active");
+        var reloaded = store.Find(idle.ConversationId, w.Teacher);
+        Verify.That(reloaded is not null && store.Snapshot(reloaded).Count == 2,
+            "after 30 idle minutes a conversation leaves memory but is reloaded from storage for its owner, with its messages");
+        Verify.That(store.Find(idle.ConversationId, w.Student) is null && store.Find(idle.ConversationId, w.Teacher with { SchoolId = w.SchoolB.ToString() }) is null,
+            "the stored copy is still invisible to anyone else, or to the same account in another school");
+        var persistence = chat.GetRequiredService<ChatConversationPersistence>();
+        var restarted = new ChatConversationStore(Microsoft.Extensions.Options.Options.Create(new ChatOptions()), clock, persistence);
+        Verify.That(restarted.Find(idle.ConversationId, w.Teacher) is { } survived && restarted.Snapshot(survived).Count == 2,
+            "a conversation survives an application restart (a new store over the same database)");
+        Verify.That(restarted.Latest(w.Teacher)?.Id == idle.ConversationId && restarted.Latest(w.OtherSchoolStudent)?.Id != idle.ConversationId,
+            "a new tab resumes the owner's latest conversation, never someone else's");
+        Verify.That(await Controller(chat, TestWorld.SignedIn(w.StudentA, "Student"), c => c.Latest(default)) is OkObjectResult or NotFoundResult,
+            "GET ai/chat/conversations/latest answers for a signed-in person");
+        clock.Advance(TimeSpan.FromDays(31));
+        var gone = new ChatConversationStore(Microsoft.Extensions.Options.Options.Create(new ChatOptions()), clock, persistence);
+        Verify.That(gone.Find(idle.ConversationId, w.Teacher) is null, "after 30 days without use the stored conversation is no longer returned");
+        await Send(chat, w.Teacher, null, QGlobal);   // starting a conversation trims expired stored conversations
+        Verify.That(await Run<Orbit.Web.Data.OrbitIdentityContext, bool>(chat, db => db.Set<Orbit.Web.Data.ChatConversationRecord>().AnyAsync(x => x.Id == idle.ConversationId)) == false,
+            "and the expired row is deleted from ai.ChatConversations");
         var ids = new List<string>();
         for (var i = 0; i < 4; i++) ids.Add((await Send(chat, w.SchoolManager, null, QGlobal)).ConversationId);
         Verify.That(store.Find(ids[0], w.SchoolManager) is null && ids.Skip(1).All(id => store.Find(id, w.SchoolManager) is not null), "a person keeps at most 3 conversations (the oldest is dropped)");

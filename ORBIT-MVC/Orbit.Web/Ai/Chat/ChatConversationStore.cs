@@ -30,18 +30,19 @@ public sealed class ChatConversation
 }
 
 /// <summary>
-/// Keeps chat conversations in the server's MEMORY only - nothing is written to the database or to disk.
+/// Keeps chat conversations in the server's memory, with a durable copy in ai.ChatConversations when persistence is on
+/// (<see cref="ChatOptions.PersistConversations"/>, default on; see <see cref="ChatConversationPersistence"/>).
 ///
 /// Retention rules (the answer to "what happens to my chat?"):
 ///  * a conversation belongs to the person (and role, and school) it was started with; anybody or anything else gets "not found";
-///  * it is forgotten after 30 idle minutes, after 4 hours at most, when the person starts a new conversation, and when the
-///    application restarts;
+///  * in memory it is dropped after 30 idle minutes or 4 hours, and reloaded from the database for its owner when needed;
+///    the stored copy is deleted on "new conversation", on a knowledge-permission change, and after PersistDays (default 30);
 ///  * at most a few conversations per person and a bounded number of messages per conversation are kept;
 ///  * the browser only remembers an opaque conversation id (never the messages), so signing in as someone else in the same
 ///    tab shows nothing of the previous person.
 /// Because it is memory, this is correct for ONE web server. Several servers would need a shared store - see the AI docs.
 /// </summary>
-public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimeProvider clock)
+public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimeProvider clock, ChatConversationPersistence? persistence = null)
 {
     private readonly object _gate = new();
     private readonly Dictionary<string, ChatConversation> _conversations = new();
@@ -54,13 +55,18 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
     /// <summary>Starts a new, empty conversation for this person. Old or surplus conversations of theirs are dropped first.</summary>
     public ChatConversation Start(AiPrincipal owner, long knowledgeRevision = 0)
     {
+        ChatConversation started;
+        var dropped = new List<string>();
         lock (_gate)
         {
             var now = clock.GetUtcNow();
             RemoveExpired(now);
             var mine = _conversations.Values.Where(c => c.OwnerUserId == owner.UserId).OrderBy(c => c.LastUsedAt).ThenBy(c => c.Sequence).ToList();
             foreach (var surplus in mine.Take(Math.Max(0, mine.Count - _options.MaxConversationsPerUser + 1)))
+            {
                 _conversations.Remove(surplus.Id);
+                dropped.Add(surplus.Id);
+            }
 
             var conversation = new ChatConversation
             {
@@ -70,8 +76,30 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
                 KnowledgeRevision = knowledgeRevision
             };
             _conversations[conversation.Id] = conversation;
-            return conversation;
+            started = conversation;
         }
+        foreach (var id in dropped) persistence?.Delete(id, owner.UserId);
+        persistence?.Save(started, []);
+        persistence?.Trim(owner.UserId, _options.MaxConversationsPerUser, started.Id);
+        return started;
+    }
+
+    /// <summary>The caller's most recent conversation (memory first, then the stored copy), for a new tab with no conversation id.</summary>
+    public ChatConversation? Latest(AiPrincipal caller)
+    {
+        lock (_gate)
+        {
+            RemoveExpired(clock.GetUtcNow());
+            var inMemory = _conversations.Values.Where(c => IsOwnedBy(c, caller)).OrderByDescending(c => c.LastUsedAt).ThenByDescending(c => c.Sequence).FirstOrDefault();
+            if (inMemory is not null) return inMemory;
+        }
+        return Remember(persistence?.Latest(caller, Interlocked.Increment(ref _nextSequence)));
+    }
+
+    private ChatConversation? Remember(ChatConversation? loaded)
+    {
+        if (loaded is null) return null;
+        lock (_gate) { return _conversations.TryGetValue(loaded.Id, out var existing) ? existing : _conversations[loaded.Id] = loaded; }
     }
 
     /// <summary>
@@ -84,8 +112,11 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
         lock (_gate)
         {
             RemoveExpired(clock.GetUtcNow());
-            return _conversations.TryGetValue(id, out var found) && IsOwnedBy(found, caller) ? found : null;
+            if (_conversations.TryGetValue(id, out var found)) return IsOwnedBy(found, caller) ? found : null;
         }
+        // Not in memory (restart, idle eviction, another tab): the stored copy, again only for its owner.
+        var loaded = Remember(persistence?.Load(id, caller, Interlocked.Increment(ref _nextSequence)));
+        return loaded is not null && IsOwnedBy(loaded, caller) ? loaded : null;
     }
 
     public void Remove(string? id, AiPrincipal caller)
@@ -94,6 +125,7 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
         {
             if (id is not null && _conversations.TryGetValue(id, out var found) && IsOwnedBy(found, caller)) _conversations.Remove(id);
         }
+        if (id is not null && caller.Role != AiRole.Anonymous) persistence?.Delete(id, caller.UserId);
     }
 
     /// <summary>Marks the conversation as "being answered". False when it already is, which stops duplicate submissions.</summary>
@@ -121,6 +153,7 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
             if (surplus > 0) conversation.Turns.RemoveRange(0, surplus);
             conversation.LastUsedAt = clock.GetUtcNow();
         }
+        persistence?.Save(conversation, Snapshot(conversation));
     }
 
     /// <summary>A copy of the messages, safe to read while another request changes the conversation.</summary>

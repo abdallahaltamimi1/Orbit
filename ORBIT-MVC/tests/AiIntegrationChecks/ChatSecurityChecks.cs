@@ -25,15 +25,15 @@ internal static class ChatSecurity
         Verify.That(!type.GetCustomAttributes<AllowAnonymousAttribute>(inherit: true).Any() && !type.GetMethods().Any(m => m.GetCustomAttributes<AllowAnonymousAttribute>().Any()), "nothing is anonymous");
 
         var actions = type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Where(m => typeof(Task<IActionResult>).IsAssignableFrom(m.ReturnType)).ToList();
-        Verify.That(actions.Count == 4 && actions.All(a => a.GetCustomAttributes<HttpMethodAttribute>().Any()), "four actions (send, transcript, delete, show more), each naming its HTTP verb");
+        Verify.That(actions.Count == 5 && actions.All(a => a.GetCustomAttributes<HttpMethodAttribute>().Any()), "five actions (send, latest, transcript, delete, show more), each naming its HTTP verb");
         Verify.That(actions.Where(a => a.Name is "Send" or "Delete" or "More").All(a => a.GetCustomAttributes<HttpPostAttribute>().Any()) &&
-                    actions.Single(a => a.Name == "Transcript").GetCustomAttributes<HttpGetAttribute>().Any(), "changing actions are POST only; reading is GET");
+                    actions.Where(a => a.Name is "Transcript" or "Latest").All(a => a.GetCustomAttributes<HttpGetAttribute>().Any()), "changing actions are POST only; reading (transcript, latest) is GET");
         Verify.That(actions.Single(a => a.Name == "Send").GetCustomAttributes<MaxRequestBodyAttribute>().Any(), "the message endpoint refuses oversized bodies with 413 before reading them");
         Verify.That(typeof(ChatMessageInput).GetProperties().Select(p => p.Name).OrderBy(n => n).SequenceEqual(["ConversationId", "Message"]),
             "the browser can send only a conversation id and a message: no role, school or user fields exist");
 
         var source = File.ReadAllText(Path.Combine(FindFolder("Orbit.Web", "Controllers"), "AiChatController.cs"));
-        Verify.That(Regex.Matches(source, @"await EnterAsync\(ct\)").Count == 4, "every action starts with the feature + identity guard");
+        Verify.That(Regex.Matches(source, @"await EnterAsync\(ct\)").Count == 5, "every action starts with the feature + identity guard");
 
         var script = File.ReadAllText(Path.Combine(FindFolder("Orbit.Web", "wwwroot", "shared"), "ai-chatbot.js"));
         // Strip comments first: the file explains the rule in words.

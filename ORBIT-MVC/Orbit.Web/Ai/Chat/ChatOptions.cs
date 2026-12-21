@@ -20,6 +20,12 @@ public sealed class ChatOptions
     public int MaxAgeMinutes { get; set; } = 240;
     /// <summary>Conversations one person may keep at once (the oldest is dropped).</summary>
     public int MaxConversationsPerUser { get; set; } = 3;
+
+    /// <summary>Keep a durable copy of each conversation in ai.ChatConversations (owner-only), so it survives a restart or a new tab.</summary>
+    public bool PersistConversations { get; set; } = true;
+
+    /// <summary>How long a stored conversation is kept after its last use, in days.</summary>
+    public int PersistDays { get; set; } = 30;
     /// <summary>Chat requests being answered at the same moment on this server. More are told to wait.</summary>
     public int MaxActiveRequests { get; set; } = 8;
     /// <summary>Messages one person may send per minute (the rate limiter in Program.cs).</summary>

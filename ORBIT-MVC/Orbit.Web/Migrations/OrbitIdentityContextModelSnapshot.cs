@@ -2186,6 +2186,65 @@ namespace Orbit.Web.Data.Migrations
                     b.ToTable("ChannelSections", "dbo");
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.ChatConversationRecord", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<long>("KnowledgeRevision")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("LastRecordQueryJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("LastUsedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<string>("OwnerUserId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("SchoolId")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)")
+                        .UseCollation("Latin1_General_100_BIN2");
+
+                    b.Property<string>("TurnsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LastUsedAt")
+                        .HasDatabaseName("IX_ChatConversations_LastUsed");
+
+                    b.HasIndex("OwnerUserId", "LastUsedAt")
+                        .HasDatabaseName("IX_ChatConversations_Owner_LastUsed");
+
+                    b.ToTable("ChatConversations", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_ChatConversations_Dates", "[LastUsedAt] >= [CreatedAt]");
+
+                            t.HasCheckConstraint("CK_ChatConversations_TurnsSize", "DATALENGTH([TurnsJson]) <= 4194304");
+                        });
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.CommercialAdminAudit", b =>
                 {
                     b.Property<Guid>("Id")

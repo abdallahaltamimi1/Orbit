@@ -64,6 +64,17 @@ public sealed class AiChatController(IAiPrincipalResolver principals, AiFeatureS
         kind = reply.Kind, records = reply.Records
     };
 
+    /// <summary>The caller's most recent conversation (for a new tab with no conversation id); 404 when there is none.</summary>
+    [HttpGet("conversations/latest")]
+    public async Task<IActionResult> Latest(CancellationToken ct)
+    {
+        var entry = await EnterAsync(ct);
+        if (entry.Who is not { } who) return entry.Denied!;
+        var conversation = conversations.Latest(who);
+        if (conversation is null) return NotFound();
+        return await Transcript(conversation.Id, ct);
+    }
+
     /// <summary>The messages of the person's own conversation, so the widget can show it again after a page change.</summary>
     [HttpGet("conversations/{id}")]
     public async Task<IActionResult> Transcript(string id, CancellationToken ct)

@@ -349,16 +349,19 @@
   }
   root.querySelector('[data-oc="new"]').addEventListener("click", newConversation);
 
-  /** After a page change: ask the server for the person's own conversation. If it is gone or not theirs, start fresh. */
+  /** After a page change: ask the server for the person's own conversation. If it is gone or not theirs, start fresh.
+   *  A new tab (no id yet) asks for the person's latest stored conversation instead. */
   async function restoreConversation() {
     showGreeting();
-    if (!conversationId) return;
+    const path = conversationId ? encodeURIComponent(conversationId) : "latest";
     try {
-      const response = await fetch(`/ai/chat/conversations/${encodeURIComponent(conversationId)}`, {
+      const response = await fetch(`/ai/chat/conversations/${path}`, {
         credentials: "same-origin", headers: { "X-Requested-With": "XMLHttpRequest" }
       });
       if (!response.ok) { conversationId = null; store.set(KEY_CONVERSATION, null); return; }
       const data = await response.json();
+      conversationId = data.conversationId;
+      store.set(KEY_CONVERSATION, conversationId);
       for (const turn of data.turns) {
         if (turn.fromUser) { addUser(turn.text); userMessages += 1; }
         else addAssistant({ text: turn.text, citations: turn.citations, links: turn.links, kind: ["Answered", "NoSources"].includes(turn.status) ? "ok" : "error",

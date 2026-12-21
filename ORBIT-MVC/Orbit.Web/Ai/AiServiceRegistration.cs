@@ -199,7 +199,8 @@ public static class AiServiceRegistration
                 "Orbit:Ai:Chat limits are out of range (message 50-2000 characters, history 0-12 messages, idle 1-240 minutes, ...).")
             .ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
-        services.AddSingleton<ChatConversationStore>();   // in-memory only: see ChatConversationStore for the retention rules
+        services.AddSingleton<ChatConversationPersistence>();   // durable owner-only copy in ai.ChatConversations (PersistConversations)
+        services.AddSingleton<ChatConversationStore>();   // working copy in memory: see ChatConversationStore for the retention rules
         services.AddSingleton<ChatCapacity>();
         services.AddScoped<ChatNavigator>();
         services.AddScoped<AiChatService>();
