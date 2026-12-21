@@ -252,8 +252,31 @@ public sealed class CommercialCheckoutController(
         if (order is null || !await OwnsAsync(order.OwnerKind, order.OwnerId, ct)) return Forbid();
         var payment = await db.Set<CommercialPayment>().AsNoTracking().SingleOrDefaultAsync(x => x.OrderId == orderId, ct);
         var invoice = await db.Set<CommercialInvoice>().AsNoTracking().SingleOrDefaultAsync(x => x.OrderId == orderId, ct);
+        ViewData["DemoSettle"] = DemoSettleAllowed(payment);
         return View(new ResultPage(order, payment, invoice));
     }
+
+    /// <summary>
+    /// Demo only: the owner settles their OWN pending payment of the SIMULATED provider (the "Payment pending" test scenario), so a
+    /// demonstration never stays stuck in an unrecoverable pending state. Refused in Production, for any real provider, for anything
+    /// but a pending simulated payment, and for anyone but the order's owner. Uses the same settle paths a real provider callback uses.
+    /// </summary>
+    [HttpPost("checkout/{orderId:guid}/demo-settle")]
+    public async Task<IActionResult> DemoSettle(Guid orderId, string? outcome, CancellationToken ct)
+    {
+        if (outcome is not ("succeed" or "fail")) return BadRequest();
+        var order = await db.Set<CommercialOrder>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == orderId, ct);
+        if (order is null || !await OwnsAsync(order.OwnerKind, order.OwnerId, ct)) return Forbid();
+        var payment = await db.Set<CommercialPayment>().AsNoTracking().SingleOrDefaultAsync(x => x.OrderId == orderId, ct);
+        if (!DemoSettleAllowed(payment)) return NotFound();
+        if (outcome == "succeed") await checkout.ConfirmPendingAsync(orderId, DateTimeOffset.UtcNow, ct);
+        else await checkout.FailPendingAsync(orderId, "Demo payment marked as failed by its owner.", DateTimeOffset.UtcNow, ct);
+        return RedirectToAction(nameof(Result), new { orderId });
+    }
+
+    private bool DemoSettleAllowed(CommercialPayment? payment) =>
+        !env.IsProduction() && provider is Orbit.Web.Commercial.Payments.Simulation.SimulatedPaymentProvider &&
+        payment is { Provider: Orbit.Web.Commercial.Payments.PaymentProviderSelection.Simulated, Status: "Pending" };
 
     [HttpGet("/invoices/{invoiceId:guid}")]
     public async Task<IActionResult> Invoice(Guid invoiceId, CancellationToken ct)

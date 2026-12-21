@@ -23,6 +23,15 @@
 else if (pending)
 {
     <div class="o-alert info"><span>@OrbitIcons.Svg("clock", "sm")</span><span>@Model.Order.Status</span></div>
+    @if (ViewData["DemoSettle"] is true)
+    {
+        @* Demo provider only (never shown for a real provider or in Production): settle the pending demo payment. *@
+        <p class="o-muted o-small">@L["School.Plan.DemoSettleNote"]</p>
+        <form method="post" action="/commercial/checkout/@Model.Order.Id/demo-settle" class="o-row wrap">@Html.AntiForgeryToken()
+            <button class="o-btn" type="submit" name="outcome" value="succeed">@L["School.Plan.DemoSettleSucceed"]</button>
+            <button class="o-btn soft" type="submit" name="outcome" value="fail">@L["School.Plan.DemoSettleFail"]</button>
+        </form>
+    }
 }
 else
 {

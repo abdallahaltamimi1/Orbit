@@ -553,6 +553,9 @@
   <data name="School.Plan.Pay" xml:space="preserve"><value>ادفع</value></data>
   <data name="School.Plan.PaymentSucceeded" xml:space="preserve"><value>تم استلام الدفعة وتفعيل الباقة.</value></data>
   <data name="School.Plan.PaymentFailed" xml:space="preserve"><value>تعذّر إتمام الدفع. لم يُخصم أي مبلغ.</value></data>
+  <data name="School.Plan.DemoSettleNote" xml:space="preserve"><value>هذا مزوّد الدفع التجريبي. يمكنك إنهاء هذه الدفعة التجريبية المعلّقة الآن.</value></data>
+  <data name="School.Plan.DemoSettleSucceed" xml:space="preserve"><value>إتمام الدفعة التجريبية</value></data>
+  <data name="School.Plan.DemoSettleFail" xml:space="preserve"><value>اعتبار الدفعة التجريبية فاشلة</value></data>
   <data name="School.Plan.Invoice.Title" xml:space="preserve"><value>فاتورة</value></data>
   <data name="School.Plan.Invoice.Issued" xml:space="preserve"><value>تاريخ الإصدار</value></data>
   <data name="School.Plan.Invoice.Total" xml:space="preserve"><value>الإجمالي المدفوع</value></data>
