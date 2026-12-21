@@ -174,6 +174,26 @@ public static partial class TeacherStudioParser
     // Words a heading must contain, in English, when the model wrote it in Latin letters. It stops an answer written for the OTHER workflow
     // (seven Create sections given to a ten-section Prepare request) from being filed under the wrong keys just because the numbers fit.
     private static readonly string[][] CreateWords = [["objective", "outcome"], ["introduction", "prior"], ["concept"], ["example"], ["activit"], ["assess"], ["summary"]];
+
+    /// <summary>The Arabic names of the <see cref="CreateKeys"/> sections (same order).</summary>
+    public static readonly string[] CreateHeadingsArabic = ["الأهداف", "التمهيد والتعلم القبلي", "المفاهيم", "الأمثلة", "الأنشطة", "التقويم", "الخلاصة"];
+
+    /// <summary>
+    /// An Arabic Create lesson keeps the heading the model wrote, and the model often writes the standard section names in English
+    /// ("Objectives", "Introduction and Prior Knowledge"). Such a heading - Latin letters only and one of that section's standard English
+    /// names - is shown with the section's Arabic name. A heading a teacher wrote in Arabic, or any other wording, is kept as it is.
+    /// </summary>
+    public static IReadOnlyList<TeacherStudioSection> LocalizeHeadings(IReadOnlyList<TeacherStudioSection> sections, string workflow, string? language)
+    {
+        if (workflow == "Prepare" || language != "ar") return sections;
+        return sections.Select(section =>
+        {
+            var index = Array.IndexOf(CreateKeys, section.Key);
+            if (index < 0 || section.Heading.Any(c => c is >= '\u0600' and <= '\u06FF')) return section;
+            var heading = section.Heading.ToLowerInvariant();
+            return heading.Length > 0 && CreateWords[index].Any(heading.Contains) ? section with { Heading = CreateHeadingsArabic[index] } : section;
+        }).ToList();
+    }
     // One entry per model-generated preparation section; reflection and durations are excluded.
     private static readonly string[][] PrepareWords =
     [

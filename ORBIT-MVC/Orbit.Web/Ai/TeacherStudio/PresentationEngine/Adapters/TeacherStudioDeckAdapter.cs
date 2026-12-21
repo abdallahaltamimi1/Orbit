@@ -36,7 +36,7 @@ public static class TeacherStudioDeckAdapter
 
     private static SlideSpec TitleSlide(Orbit.Web.Data.TeacherAiDraft draft, string subject, string grade, bool arabic)
     {
-        var subheading = $"{grade} · {subject} · {draft.DurationMinutes} min";
+        var subheading = arabic ? $"{grade} · {subject} · {draft.DurationMinutes} دقيقة" : $"{grade} · {subject} · {draft.DurationMinutes} min";
         var content = new TitleContent(draft.Topic, subheading, "", NeutralIcon);
         return new SlideSpec(SlideLayout.Title, EmptyNotes(draft.DurationMinutes), Title: content);
     }
@@ -78,7 +78,10 @@ public static class TeacherStudioDeckAdapter
     private static SlideSpec SourcesSlide(IReadOnlyList<TeacherStudioSource> sources, bool arabic, int minutes)
     {
         var heading = arabic ? "المصادر" : "Sources";
-        var lines = sources.Select(s => $"{s.Title} · v{s.Version} · pp. {s.PageStart}–{s.PageEnd}").ToList();
+        // Arabic uses words and the Arabic comma: "v1 · pp." was read aloud letter by letter, and "1 · pp" as a product («في»).
+        var lines = sources.Select(s => arabic
+            ? (s.PageStart == s.PageEnd ? $"{s.Title}، الإصدار {s.Version}، الصفحة {s.PageStart}" : $"{s.Title}، الإصدار {s.Version}، الصفحات {s.PageStart} إلى {s.PageEnd}")
+            : $"{s.Title} · v{s.Version} · pp. {s.PageStart}–{s.PageEnd}").ToList();
         return new SlideSpec(SlideLayout.Section, EmptyNotes(minutes), Section: new SectionContent(heading, lines));
     }
 

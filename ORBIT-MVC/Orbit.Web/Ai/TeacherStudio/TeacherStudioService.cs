@@ -40,7 +40,8 @@ public sealed partial class TeacherStudioService(OrbitIdentityContext db, AiCurr
         var stamps = JsonSerializer.Deserialize<List<TeacherStudioSource>>(draft.SourcesJson, Json) ?? [];
         if (!TeacherStudioParser.Valid(sections, draft.Workflow)) return null;
         var readable = await SourcesReadableAsync(who, draft, stamps, ct);
-        return new TeacherStudioPage(draft, sections, stamps, readable, null);
+        // Saved Arabic lessons whose headings the model wrote in English are shown, exported and narrated with the Arabic names.
+        return new TeacherStudioPage(draft, TeacherStudioParser.LocalizeHeadings(sections, draft.Workflow, draft.Language), stamps, readable, null);
     }
 
     /// <param name="draftId">Optional id for the new draft, chosen in advance by a background AI job (see AiJob.ResultId). When a draft

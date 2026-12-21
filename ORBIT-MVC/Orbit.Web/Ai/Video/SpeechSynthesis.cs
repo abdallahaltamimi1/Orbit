@@ -96,6 +96,16 @@ internal static class SapiSpeech
             foreach (dynamic token in voice.GetVoices())
                 if (string.Equals((string)token.GetAttribute("Name"), voiceName, StringComparison.OrdinalIgnoreCase) ||
                     string.Equals((string)token.GetDescription(), voiceName, StringComparison.OrdinalIgnoreCase)) { chosen = token; break; }
+            // Voices added through Windows "Language.TextToSpeech" features (for example Microsoft Naayf, Arabic) are registered only
+            // in the OneCore list, which classic SAPI does not enumerate by default; SAPI can still drive them through their token.
+            if (chosen is null)
+            {
+                dynamic oneCore = Activator.CreateInstance(Type.GetTypeFromProgID("SAPI.SpObjectTokenCategory")!)!;
+                oneCore.SetId(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech_OneCore\Voices", false);
+                foreach (dynamic token in oneCore.EnumerateTokens())
+                    if (string.Equals((string)token.GetAttribute("Name"), voiceName, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals((string)token.GetDescription(), voiceName, StringComparison.OrdinalIgnoreCase)) { chosen = token; break; }
+            }
             if (chosen is null) throw new InvalidOperationException("The configured SAPI voice is not installed.");
             voice.Voice = chosen;
             dynamic format = stream.Format;

@@ -28,6 +28,13 @@ internal static class TeacherStudioChecks
         var feature = await Run(enabled, s => s.GetRequiredService<AiFeatureService>()
             .IsEnabledAsync(AiFeature.TeacherLessonStudio, default));
         Verify.That(!feature, "teacher AI starts switched off");
+        // Arabic Create lessons: standard English section names written by the model are shown with the Arabic names; other headings stay.
+        var named = TeacherStudioParser.LocalizeHeadings([new("Objectives", "Objectives", "x"), new("Introduction", "Introduction and Prior Knowledge", "x"),
+            new("Concepts", "مفاهيم الدرس", "x"), new("Examples", "Worked problems", "x")], "Create", "ar");
+        Verify.That(named[0].Heading == "الأهداف" && named[1].Heading == "التمهيد والتعلم القبلي" && named[2].Heading == "مفاهيم الدرس" &&
+            named[3].Heading == "Worked problems" &&
+            TeacherStudioParser.LocalizeHeadings([new("Objectives", "Objectives", "x")], "Create", "en")[0].Heading == "Objectives",
+            "Arabic Create lessons show Arabic names for standard English headings; teacher wording and English lessons are unchanged");
         await Run(world.Services, s => s.GetRequiredService<AiFeatureService>()
             .SetAsync(world.PlatformAdmin, AiFeature.TeacherLessonStudio, true, default));
         using (var off = TestWorld.BuildServices(false))
