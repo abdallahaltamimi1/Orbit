@@ -13,6 +13,8 @@
     ViewData["Shell"] = "full";
     ViewData["BodyAttributes"] = " class=\"ds-canvas student-ai\"";
     var id = Model.Session.Id;
+    var quizPreview = ViewData["QuizPreview"] is true && Model.ContentAvailable && Model.Lesson is not null;
+    var practiceId = quizPreview ? "sa-practice" : "sa-quiz";
     var steps = new[] { "Lesson", "Video", "Quiz", "Results" };
     var currentStep = Model.Session.Stage == "Experiment" ? 4 : Math.Max(2, Model.Step);
     var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
@@ -25,6 +27,8 @@
     <link rel="stylesheet" href="/student-ai/student-ai.css" />
     <script src="/student-ai/student-ai.js" defer></script>
     <script src="/student-ai/lesson-player.js" defer></script>
+    @if (quizPreview && !videoStudio)
+    { <script src="/student-ai/quiz.js" asp-append-version="true" defer></script> }
 }
 @if (videoStudio)
 {
@@ -68,6 +72,7 @@
                     {
                         "Lesson" => "#sa-player",
                         "Video" when videoEnabled => $"/student/ai-learning/{id}?studio=video",
+                        "Quiz" when quizPreview => "#sa-quiz",
                         "Quiz" when Model.Session.Stage == "Experiment" => "#sa-finish",
                         "Quiz" when Model.Session.Stage == "Learn" || Model.Questions.Count > 0 => "#sa-quiz",
                         "Results" when Model.Session.Stage == "Master" => "#sa-results",
@@ -89,7 +94,10 @@
     }
 
     @if (Model.Status is { } status && status != "Ok")
-    { <div class="sa-alert" role="alert">@L[$"Status.{status}"]</div> }
+    {
+        var success = status is "LessonReady" or "LessonFallback";
+        <div class="o-alert @(success ? "success" : "warning")" role="@(success ? "status" : "alert")">@L[$"Status.{status}"]</div>
+    }
     @if (!Model.ContentAvailable)
     {
         <section class="o-card"><p class="sa-alert" role="alert">@L["Status.SourcesChanged"]</p>
@@ -120,11 +128,15 @@
             {
                 <partial name="_LessonPlayer" model="Model" />
             }
+            @if (quizPreview)
+            {
+                <partial name="_Quiz" model="Model" />
+            }
             @if (Model.Session.Stage == "Learn")
             {
-                <section class="o-card sa-next" id="sa-quiz" tabindex="-1" aria-labelledby="sa-next-title">
+                <section class="o-card sa-next" id="@practiceId" tabindex="-1" aria-labelledby="sa-next-title">
                     <div>
-                        <h2 id="sa-next-title">@L["Step.Quiz"]</h2>
+                        <h2 id="sa-next-title">@L[quizPreview ? "Stage.Practice" : "Step.Quiz"]</h2>
                         <p class="sa-muted">@L["QuizIntro"]</p>
                     </div>
                     <form method="post" action="/student/ai-learning/@id/practice" data-sa-working="@L["WorkingPractice"]">
@@ -180,7 +192,7 @@
         }
         @if (Model.Questions.Count > 0)
         {
-            <section class="o-card sa-stage-card" id="sa-quiz" tabindex="-1">
+            <section class="o-card sa-stage-card" id="@practiceId" tabindex="-1">
                 <h2>@L["Stage.Practice"]</h2><p class="sa-muted">@L["PracticeIntro"]</p>
                 @foreach (var question in Model.Questions)
                 {

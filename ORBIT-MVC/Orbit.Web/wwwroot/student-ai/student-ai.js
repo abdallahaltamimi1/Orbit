@@ -1,4 +1,29 @@
 (() => {
+  // The shared assistant mounts only for eligible accounts. Reuse its own open and focus behavior.
+  const assistant = document.querySelector('[data-sa-assistant]');
+  const launcher = document.getElementById('oc-launcher');
+  if (assistant && launcher) {
+    assistant.hidden = false;
+    assistant.addEventListener('click', () => launcher.click());
+  }
+
+  // The library and creation shortcuts share a lesson picker but open different sections.
+  document.querySelectorAll('[data-o-open="#sa-practice"]').forEach(opener => {
+    opener.addEventListener('click', () => {
+      const history = opener.hasAttribute('data-sa-history');
+      document.querySelectorAll('#sa-practice a[href$="#sa-quiz"], #sa-practice a[href$="#sq-history"]').forEach(link => {
+        link.hash = history ? 'sq-history' : 'sa-quiz';
+      });
+    });
+  });
+
+  const videos = document.querySelector('[data-sa-videos]');
+  if (videos) {
+    document.addEventListener('orbit:student-jobs', ({ detail }) => {
+      videos.textContent = detail.offline || detail.busy ? '' : '(' + detail.videoCount + ')';
+    });
+  }
+
   const dialog = document.querySelector('#sa-explorer');
   const open = document.querySelector('[data-sa-open]');
   const nodeField = document.querySelector('#sa-node-id');

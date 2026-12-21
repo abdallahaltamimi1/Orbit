@@ -163,4 +163,91 @@
   <data name="Player.ConceptAr"><value>شرح المفهوم</value></data>
   <data name="Player.Opening"><value>Opening</value></data>
   <data name="Player.OpeningAr"><value>البداية</value></data>
+  <data name="Workspace.Tools" xml:space="preserve"><value>أدوات التعلّم</value></data>
+  <data name="Workspace.Lesson" xml:space="preserve"><value>درس جديد</value></data>
+  <data name="Workspace.Assistant" xml:space="preserve"><value>المساعد الذكي</value></data>
+  <data name="Workspace.Quizzes" xml:space="preserve"><value>الاختبارات · معاينة</value></data>
+  <data name="Workspace.Library" xml:space="preserve"><value>مكتبتي وتقدّمي</value></data>
+  <data name="Workspace.Slides" xml:space="preserve"><value>شرائح الدروس</value></data>
+  <data name="Workspace.Export" xml:space="preserve"><value>اختر درسًا لعرض شرائحه في وضع التركيز. تصدير ملف PowerPoint غير متاح للطلاب حاليًا.</value></data>
+  <data name="Workspace.ChooseQuiz" xml:space="preserve"><value>معاينة للتطوير. اختر درسًا لإنشاء اختبار أو عرض نتائجه ومحاولاته السابقة. تتبع الأسئلة لغة الدرس.</value></data>
+  <data name="Workspace.ChoosePractice" xml:space="preserve"><value>اختر درسًا للتدرّب أو لمراجعة إجاباتك.</value></data>
+  <data name="Workspace.NeedLesson" xml:space="preserve"><value>أنشئ درسًا أولًا. سيظهر هنا عندما يصبح جاهزًا.</value></data>
+  <data name="Workspace.Optional" xml:space="preserve"><value>(اختياري)</value></data>
+  <data name="Workspace.Completed" xml:space="preserve"><value>جلسات مكتملة</value></data>
+  <data name="Workspace.Videos" xml:space="preserve"><value>الفيديوهات الأخيرة</value></data>
+  <data name="Workspace.Recent" xml:space="preserve"><value>آخر ٣٠ جلسة كحد أقصى. يظهر عند كل موضوع أين توقفت.</value></data>
+  <data name="Workspace.PracticeRecord" xml:space="preserve"><value>التدريب · {0} صحيحة · {1} إجابات مُرسلة</value></data>
+  <data name="Quiz.History" xml:space="preserve"><value>سجل الاختبارات</value></data>
+  <data name="Quiz.Preview" xml:space="preserve"><value>معاينة للتطوير</value></data>
+  <data name="Quiz.Configure" xml:space="preserve"><value>إعداد اختبار</value></data>
+  <data name="Quiz.Topic" xml:space="preserve"><value>الدرس</value></data>
+  <data name="Quiz.Language" xml:space="preserve"><value>لغة الأسئلة</value></data>
+  <data name="Quiz.Format" xml:space="preserve"><value>يحدد محتوى الكتاب ما يمكن التحقق منه من أسئلة الاختيار من متعدد والصواب والخطأ والمسائل العددية.</value></data>
+  <data name="Quiz.QuizCost" xml:space="preserve"><value>تُخصم أرصدة الذكاء الاصطناعي عند حفظ الاختبار فقط. لا تُخصم أرصدة عند الفشل.</value></data>
+  <data name="Quiz.Replace" xml:space="preserve"><value>يستبدل الاختبار الجديد الأسئلة الحالية. تبقى درجاتك السابقة في السجل.</value></data>
+  <data name="Quiz.Generate" xml:space="preserve"><value>إنشاء اختبار</value></data>
+  <data name="Quiz.New" xml:space="preserve"><value>اختبار جديد</value></data>
+  <data name="Quiz.Confirm" xml:space="preserve"><value>تأكيد الإنشاء</value></data>
+  <data name="Quiz.QuizWorking" xml:space="preserve"><value>جارٍ إعداد الأسئلة والتحقق منها بالرجوع إلى الكتاب…</value></data>
+  <data name="Quiz.QuizSaved" xml:space="preserve"><value>تم حفظ الاختبار</value></data>
+  <data name="Quiz.QuizFailed" xml:space="preserve"><value>تعذّر إنشاء الاختبار</value></data>
+  <data name="Quiz.QuizUnconfirmed" xml:space="preserve"><value>لم نتمكن من التحقق من عدد كافٍ من الأسئلة. لم تُخصم أرصدة. حاول مجددًا.</value></data>
+  <data name="Quiz.NoLesson" xml:space="preserve"><value>أكمل إنشاء الدرس أولًا.</value></data>
+  <data name="Quiz.Credits" xml:space="preserve"><value>رصيد الذكاء الاصطناعي غير كافٍ. تحقّق من رصيدك قبل المحاولة مجددًا.</value></data>
+  <data name="Quiz.Loading" xml:space="preserve"><value>جارٍ تحميل الاختبار…</value></data>
+  <data name="Quiz.Empty" xml:space="preserve"><value>لا يوجد اختبار لهذا الدرس بعد.</value></data>
+  <data name="Quiz.Unavailable" xml:space="preserve"><value>هذا الاختبار غير متاح. ارجع إلى مكتبتك لاختيار درس آخر.</value></data>
+  <data name="Quiz.Error" xml:space="preserve"><value>تعذّر تحميل الاختبار. حاول مجددًا.</value></data>
+  <data name="Quiz.Retry" xml:space="preserve"><value>إعادة المحاولة</value></data>
+  <data name="Quiz.Verified" xml:space="preserve"><value>تم التحقق من {0} من أصل {1} أسئلة.</value></data>
+  <data name="Quiz.Record" xml:space="preserve"><value>المحاولات · {0}   أفضل نتيجة · {1}</value></data>
+  <data name="Quiz.Start" xml:space="preserve"><value>بدء الاختبار</value></data>
+  <data name="Quiz.Retake" xml:space="preserve"><value>إعادة الاختبار</value></data>
+  <data name="Quiz.Starting" xml:space="preserve"><value>جارٍ بدء المحاولة…</value></data>
+  <data name="Quiz.Answered" xml:space="preserve"><value>أجبت عن {0} من {1}</value></data>
+  <data name="Quiz.Question" xml:space="preserve"><value>السؤال {0} من {1}</value></data>
+  <data name="Quiz.Nav" xml:space="preserve"><value>الأسئلة</value></data>
+  <data name="Quiz.Done" xml:space="preserve"><value>تمت الإجابة</value></data>
+  <data name="Quiz.Skipped" xml:space="preserve"><value>بدون إجابة</value></data>
+  <data name="Quiz.mcq" xml:space="preserve"><value>اختيار من متعدد</value></data>
+  <data name="Quiz.tf" xml:space="preserve"><value>صواب أم خطأ</value></data>
+  <data name="Quiz.num" xml:space="preserve"><value>إجابة عددية</value></data>
+  <data name="Quiz.true" xml:space="preserve"><value>صواب</value></data>
+  <data name="Quiz.false" xml:space="preserve"><value>خطأ</value></data>
+  <data name="Quiz.NumberHint" xml:space="preserve"><value>أدخل عددًا مع وحدة القياس أو بدونها. الحد الأقصى 60 حرفًا.</value></data>
+  <data name="Quiz.Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Quiz.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Quiz.Review" xml:space="preserve"><value>مراجعة الإجابات</value></data>
+  <data name="Quiz.Change" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Quiz.Missing" xml:space="preserve"><value>تُحسب الأسئلة بدون إجابة كإجابات خاطئة.</value></data>
+  <data name="Quiz.Submit" xml:space="preserve"><value>إرسال الإجابات</value></data>
+  <data name="Quiz.Submitting" xml:space="preserve"><value>جارٍ إرسال الإجابات…</value></data>
+  <data name="Quiz.Invalid" xml:space="preserve"><value>راجع إجاباتك وحاول مجددًا. الحد الأقصى لكل إجابة 60 حرفًا.</value></data>
+  <data name="Quiz.Busy" xml:space="preserve"><value>يجري إرسال محاولة بالفعل. راجع السجل قبل المحاولة مجددًا.</value></data>
+  <data name="Quiz.Limit" xml:space="preserve"><value>بلغت الحد الأقصى للمحاولات في هذا الاختبار.</value></data>
+  <data name="Quiz.Unknown" xml:space="preserve"><value>تعذّر تأكيد الإرسال. راجع السجل قبل إعادة المحاولة.</value></data>
+  <data name="Quiz.Score" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Quiz.Correct" xml:space="preserve"><value>صحيح</value></data>
+  <data name="Quiz.Incorrect" xml:space="preserve"><value>غير صحيح</value></data>
+  <data name="Quiz.Given" xml:space="preserve"><value>إجابتك</value></data>
+  <data name="Quiz.Key" xml:space="preserve"><value>الإجابة الصحيحة</value></data>
+  <data name="Quiz.Correction" xml:space="preserve"><value>العبارة المصححة</value></data>
+  <data name="Quiz.Relation" xml:space="preserve"><value>القانون</value></data>
+  <data name="Quiz.Explanation" xml:space="preserve"><value>التفسير</value></data>
+  <data name="Quiz.Evidence" xml:space="preserve"><value>الدليل من الكتاب</value></data>
+  <data name="Quiz.Pages" xml:space="preserve"><value>الإصدار {0} · الصفحات {1}</value></data>
+  <data name="Quiz.Passage" xml:space="preserve"><value>قراءة السياق</value></data>
+  <data name="Quiz.NoHistory" xml:space="preserve"><value>ستظهر درجاتك بعد إرسال الإجابات.</value></data>
+  <data name="Quiz.Attempt" xml:space="preserve"><value>اختبار {0} · محاولة {1}</value></data>
+  <data name="Quiz.LoadHistory" xml:space="preserve"><value>جارٍ تحميل المحاولات السابقة…</value></data>
+  <data name="Quiz.HistoryError" xml:space="preserve"><value>تعذّر تحميل المحاولات السابقة.</value></data>
+  <data name="Quiz.Refresh" xml:space="preserve"><value>تحديث السجل</value></data>
+  <data name="Quiz.More" xml:space="preserve"><value>عرض المزيد</value></data>
+  <data name="Workspace.Files" xml:space="preserve"><value>ملفات PowerPoint الأخيرة</value></data>
+  <data name="Workspace.NoFiles" xml:space="preserve"><value>لم تُحفظ أي عروض بعد.</value></data>
+  <data name="Workspace.NoDownload" xml:space="preserve"><value>التنزيل غير متاح</value></data>
+  <data name="Workspace.Download" xml:space="preserve"><value>تنزيل PowerPoint</value></data>
+  <data name="Quiz.Background" xml:space="preserve"><value>يمكنك مغادرة هذه الصفحة أثناء التحقق من الأسئلة.</value></data>
+  <data name="Quiz.Paused" xml:space="preserve"><value>تعذّر تحديث حالة الاختبار. جارٍ استعادة الاتصال…</value></data>
 </root>

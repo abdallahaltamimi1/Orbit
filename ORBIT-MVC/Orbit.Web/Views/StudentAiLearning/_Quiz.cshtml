@@ -1,0 +1,47 @@
+@model StudentAiSessionPage
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<StudentAiResource> L
+@{
+    var labels = L.GetAllStrings(includeParentCultures: true)
+        .Where(entry => entry.Name.StartsWith("Quiz.", StringComparison.Ordinal))
+        .ToDictionary(entry => entry.Name[5..], entry => entry.Value);
+    labels["SourcesChanged"] = L["Status.SourcesChanged"].Value;
+}
+<section class="o-card sa-stack sa-quiz" id="sa-quiz" tabindex="-1" aria-labelledby="sq-title"
+         data-sa-quiz="/student/ai-learning/@Model.Session.Id/quiz">
+    <script type="application/json" id="sq-labels">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(labels))</script>
+    <div class="sa-links">
+        @OrbitIcons.Svg("list")
+        <h2 id="sq-title">@L["Step.Quiz"] · <bdi>@Model.Session.Topic</bdi></h2>
+        <span class="o-badge warning">@L["Quiz.Preview"]</span>
+    </div>
+    <p id="sq-status" role="status"></p>
+    <p id="sq-error" class="o-alert danger" role="alert" hidden></p>
+    <div id="sq-body" class="sa-stack"></div>
+    <div id="sq-create" hidden>
+        <button type="button" class="o-btn secondary" data-o-open="#sq-config">@OrbitIcons.Svg("sparkles") <span></span></button>
+        <dialog class="o-modal" id="sq-config" aria-labelledby="sq-config-title">
+            <div class="o-modal-h">
+                <h2 id="sq-config-title">@L["Quiz.Configure"]</h2>
+                <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b sa-stack">
+                <strong>@L["Quiz.Topic"] · <bdi>@Model.Session.Topic</bdi></strong>
+                <p>@L["Quiz.Language"] · @L[Model.Lesson!.Language == "ar" ? "Lesson.LangAr" : "Lesson.LangEn"]</p>
+                <p>@L["Quiz.Format"]</p>
+                <p id="sq-replace" class="o-alert warning">@L["Quiz.Replace"]</p>
+                <p id="sq-cost">@L["Quiz.QuizCost"]</p>
+            </div>
+            <form class="o-modal-f" method="post" data-job="StudentQuiz" data-session-id="@Model.Session.Id">
+                @Html.AntiForgeryToken()
+                <button type="button" class="o-btn secondary" data-o-close>@L["Scene.Cancel"]</button>
+                <button type="submit" class="o-btn" aria-describedby="sq-cost">@L["Quiz.Confirm"]</button>
+            </form>
+        </dialog>
+    </div>
+    <details id="sq-history" class="sa-citations">
+        <summary>@L["Quiz.History"]</summary>
+        <div class="sa-stack" data-history></div>
+    </details>
+    <noscript>@L["Quiz.Unavailable"]</noscript>
+</section>

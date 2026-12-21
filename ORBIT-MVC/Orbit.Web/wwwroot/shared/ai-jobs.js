@@ -89,6 +89,11 @@
   }
 
   function label(job) {
+    if (job.kind === 'StudentQuiz') {
+      if (job.status === 'Completed') return job.outcome === 'QuizReady' ? text.QuizSaved : text.Unavailable;
+      if (job.status === 'Failed') return text.QuizFailed;
+      if (job.status === 'Running' && job.canCancel) return text.QuizWorking;
+    }
     if (active(job) && !job.canCancel) return text.Cancelling;
     if (videoKind(job.kind)) {
       if (job.status === 'Failed') return text.VideoFailed;
@@ -112,27 +117,30 @@
     row.dataset.id = job.id;
     row.dataset.status = job.status;
     const info = element('div', 'aj-info', '');
-    const status = label(job) + (active(job) ? ' · ' + job.progress + '%' : '');
+    const quiz = job.kind === 'StudentQuiz';
+    // Student generation reports stage markers, not a measured percentage of work.
+    const measured = !job.kind.startsWith('Student') && Number.isFinite(job.progress) && job.progress >= 0 && job.progress <= 100;
+    const status = label(job) + (active(job) && measured ? ' · ' + job.progress + '%' : '');
     info.append(element('b', '', jobName(job) + ' · ' + status));
     const attempt = text.Attempt.replace('{0}', job.attempt).replace('{1}', job.maxAttempts);
     info.append(element('span', 'aj-meta', time.format(new Date(job.createdAt)) + (job.attempt ? ' · ' + attempt : '')));
     if (active(job)) {
       const bar = document.createElement('progress');
       bar.max = 100;
-      bar.value = job.progress;
+      if (measured) bar.value = job.progress;
       bar.setAttribute('aria-label', jobName(job));
       const hint = job.canCancel ? 'Background' : 'Pending';
-      info.append(bar, element('span', '', text[video ? 'Video' + hint : hint]));
+      info.append(bar, element('span', '', quiz ? text.QuizBackground : text[video ? 'Video' + hint : hint]));
     }
     if (job.status === 'Failed') info.append(element('span', '', reason(job.errorCode, video)));
-    if (job.canRetry) info.append(element('span', 'aj-meta', video ? text.VideoCost : panel.dataset.price));
+    if (job.canRetry) info.append(element('span', 'aj-meta', quiz ? text.QuizCost : video ? text.VideoCost : panel.dataset.price));
     row.append(info);
     if (job.canCancel || job.canRetry) {
       const button = element('button', 'o-btn secondary', job.canCancel ? text.Cancel : text.Retry);
       button.type = 'button';
       button.dataset.action = job.canCancel ? 'cancel' : 'retry';
       row.append(button);
-    } else if (job.resultUrl && job.status === 'Completed') {
+    } else if (job.resultUrl && job.status === 'Completed' && (!quiz || job.outcome === 'QuizReady')) {
       const link = element('a', 'o-btn', video ? text.VideoPlay : text.Open);
       const home = job.kind === 'TeacherLessonVideo' ? '/teacher/ai-studio' : '/student/ai-learning';
       link.href = video ? home + '?studio=video&watch=' + job.id : job.resultUrl;
@@ -186,6 +194,13 @@
       const videos = jobs.filter(job => job.kind === studio.dataset.kind);
       studio.dispatchEvent(new CustomEvent('orbit:videos', { detail: { videos, offline, busy } }));
     }
+    if (document.querySelector('[data-sa-videos], [data-sa-quiz]')) {
+      // Only share the current lesson's quiz job. The tracker also works when browser storage is blocked.
+      const session = document.querySelector('[data-sa-quiz] [data-session-id]')?.dataset.sessionId;
+      const quizJob = session && jobs.find(job => job.kind === 'StudentQuiz' && read('source.' + job.id) === session);
+      const videos = jobs.filter(job => job.kind === 'StudentLessonVideo' && job.status === 'Completed' && job.resultUrl);
+      document.dispatchEvent(new CustomEvent('orbit:student-jobs', { detail: { quizJob, videoCount: videos.length, offline, busy } }));
+    }
     const summary = visible.map(job => jobName(job) + ' · ' + label(job)).join(' / ');
     if (announce.textContent !== summary) announce.textContent = summary;
   }
@@ -208,7 +223,10 @@
         completed.textContent = jobName(finished) + ' · ' + label(finished);
         completed.hidden = false;
       }
-      jobs = list.filter(job => !videoKind(job.kind) || panel.dataset.video === 'true');
+      jobs = list.filter(job => {
+        if (job.kind === 'StudentQuiz') return !!text.StudentQuiz;
+        return !videoKind(job.kind) || panel.dataset.video === 'true';
+      });
       offline = false;
       delay = 1500;
     } catch {
@@ -234,6 +252,8 @@
     if (videoKind(kind)) {
       const field = kind === 'TeacherLessonVideo' ? 'draftId' : 'sessionId';
       input = { [field]: data.get('lesson') };
+    } else if (kind === 'StudentQuiz' && text.StudentQuiz) {
+      input = { sessionId: form.dataset.sessionId };
     } else if (kind === 'StudentLesson') {
       input = { sessionId: input?.sessionId || form.dataset.sessionId, length: data.get('length') };
     } else if (form.dataset.preparation) {
@@ -255,6 +275,7 @@
     remember(slot, key + ':' + job.id + ':' + Date.now());
     // The API deliberately omits job inputs. Keep only the source ID, never the title or lesson text.
     if (videoKind(kind)) remember('source.' + job.id, data.get('lesson'));
+    if (kind === 'StudentQuiz') remember('source.' + job.id, input.sessionId);
     return job;
   }
 
@@ -288,7 +309,7 @@
   }
 
   document.querySelectorAll('form[data-job]').forEach((form, index) => {
-    if (videoKind(form.dataset.job)) return;
+    if (videoKind(form.dataset.job) || form.dataset.job === 'StudentQuiz') return;
     const hint = element('p', 'aj-price', panel.dataset.price);
     hint.id = 'aj-price-' + index;
     const button = form.querySelector('[data-sa-generate]') || form.querySelector('[type="submit"]');
@@ -303,6 +324,7 @@
     const form = event.target;
     if (!form.dataset.job || event.defaultPrevented) return;
     event.preventDefault();
+    if (form.dataset.job === 'StudentQuiz' && (!text.StudentQuiz || busy)) return;
     if (form.hasAttribute('data-video-form') && form.querySelector('[type=submit]').disabled) return;
     run(() => submit(form), form);
   });

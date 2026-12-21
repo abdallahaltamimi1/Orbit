@@ -1,0 +1,6 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Host
+@inject Microsoft.Extensions.Configuration.IConfiguration Settings
+@{
+    // A browser parameter cannot activate the unfinished API. StudentLearning is already gated by the controller.
+    ViewData["QuizPreview"] = Host.IsDevelopment() && Settings["Orbit:StudentQuizPreview"] == "true";
+}

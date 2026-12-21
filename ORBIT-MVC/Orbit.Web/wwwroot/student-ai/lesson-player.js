@@ -12,6 +12,7 @@
         document.body.classList.toggle('sa-focused', enabled);
         focusButton.querySelector('span').textContent = enabled ? focusButton.dataset.exit : focusButton.dataset.enter;
       };
+      if (new URLSearchParams(location.search).get('present') === '1') setFocusMode(true);
       focusButton.addEventListener('click', () => setFocusMode(!document.body.classList.contains('sa-focused')));
       document.addEventListener('keydown', event => {
         if (event.key !== 'Escape' || event.defaultPrevented || !document.body.classList.contains('sa-focused')) return;

@@ -163,4 +163,91 @@
   <data name="Player.ConceptAr"><value>شرح المفهوم</value></data>
   <data name="Player.Opening"><value>Opening</value></data>
   <data name="Player.OpeningAr"><value>البداية</value></data>
+  <data name="Workspace.Tools" xml:space="preserve"><value>Learning tools</value></data>
+  <data name="Workspace.Lesson" xml:space="preserve"><value>New lesson</value></data>
+  <data name="Workspace.Assistant" xml:space="preserve"><value>AI assistant</value></data>
+  <data name="Workspace.Quizzes" xml:space="preserve"><value>Quizzes · Preview</value></data>
+  <data name="Workspace.Library" xml:space="preserve"><value>My library and progress</value></data>
+  <data name="Workspace.Slides" xml:space="preserve"><value>Lesson slides</value></data>
+  <data name="Workspace.Export" xml:space="preserve"><value>Choose a lesson to present its slides in focus mode. PowerPoint file export is unavailable for students.</value></data>
+  <data name="Workspace.ChooseQuiz" xml:space="preserve"><value>Development preview. Choose a lesson to create a quiz or see its scores and previous attempts. Questions follow the lesson language.</value></data>
+  <data name="Workspace.ChoosePractice" xml:space="preserve"><value>Choose a lesson to practise or review your work.</value></data>
+  <data name="Workspace.NeedLesson" xml:space="preserve"><value>Create a lesson first. It will appear here when it’s ready.</value></data>
+  <data name="Workspace.Optional" xml:space="preserve"><value>(optional)</value></data>
+  <data name="Workspace.Completed" xml:space="preserve"><value>Sessions completed</value></data>
+  <data name="Workspace.Videos" xml:space="preserve"><value>Recent videos</value></data>
+  <data name="Workspace.Recent" xml:space="preserve"><value>Up to 30 recent sessions. Each topic shows where you left off.</value></data>
+  <data name="Workspace.PracticeRecord" xml:space="preserve"><value>Practice · {0} correct · {1} answers submitted</value></data>
+  <data name="Quiz.History" xml:space="preserve"><value>Quiz history</value></data>
+  <data name="Quiz.Preview" xml:space="preserve"><value>Development preview</value></data>
+  <data name="Quiz.Configure" xml:space="preserve"><value>Set up a quiz</value></data>
+  <data name="Quiz.Topic" xml:space="preserve"><value>Lesson</value></data>
+  <data name="Quiz.Language" xml:space="preserve"><value>Question language</value></data>
+  <data name="Quiz.Format" xml:space="preserve"><value>The textbook determines which multiple-choice, true/false and numerical questions can be verified.</value></data>
+  <data name="Quiz.QuizCost" xml:space="preserve"><value>Only saved quizzes use AI credits. Failed requests use none.</value></data>
+  <data name="Quiz.Replace" xml:space="preserve"><value>A new quiz replaces the current questions. Your previous scores stay in history.</value></data>
+  <data name="Quiz.Generate" xml:space="preserve"><value>Create quiz</value></data>
+  <data name="Quiz.New" xml:space="preserve"><value>New quiz</value></data>
+  <data name="Quiz.Confirm" xml:space="preserve"><value>Confirm creation</value></data>
+  <data name="Quiz.QuizWorking" xml:space="preserve"><value>Preparing and checking questions against the textbook…</value></data>
+  <data name="Quiz.QuizSaved" xml:space="preserve"><value>Quiz saved</value></data>
+  <data name="Quiz.QuizFailed" xml:space="preserve"><value>Quiz generation failed</value></data>
+  <data name="Quiz.QuizUnconfirmed" xml:space="preserve"><value>Too few questions could be verified. No credits were used. Try again.</value></data>
+  <data name="Quiz.NoLesson" xml:space="preserve"><value>Finish creating the lesson first.</value></data>
+  <data name="Quiz.Credits" xml:space="preserve"><value>You don’t have enough AI credits. Check your balance before trying again.</value></data>
+  <data name="Quiz.Loading" xml:space="preserve"><value>Loading quiz…</value></data>
+  <data name="Quiz.Empty" xml:space="preserve"><value>There’s no quiz for this lesson yet.</value></data>
+  <data name="Quiz.Unavailable" xml:space="preserve"><value>This quiz is unavailable. Return to your library to choose another lesson.</value></data>
+  <data name="Quiz.Error" xml:space="preserve"><value>Couldn’t load the quiz. Try again.</value></data>
+  <data name="Quiz.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Quiz.Verified" xml:space="preserve"><value>{0} of {1} questions could be verified.</value></data>
+  <data name="Quiz.Record" xml:space="preserve"><value>Attempts · {0}   Best score · {1}</value></data>
+  <data name="Quiz.Start" xml:space="preserve"><value>Start quiz</value></data>
+  <data name="Quiz.Retake" xml:space="preserve"><value>Retake quiz</value></data>
+  <data name="Quiz.Starting" xml:space="preserve"><value>Starting your attempt…</value></data>
+  <data name="Quiz.Answered" xml:space="preserve"><value>Answered {0} of {1}</value></data>
+  <data name="Quiz.Question" xml:space="preserve"><value>Question {0} of {1}</value></data>
+  <data name="Quiz.Nav" xml:space="preserve"><value>Questions</value></data>
+  <data name="Quiz.Done" xml:space="preserve"><value>Answered</value></data>
+  <data name="Quiz.Skipped" xml:space="preserve"><value>Unanswered</value></data>
+  <data name="Quiz.mcq" xml:space="preserve"><value>Multiple choice</value></data>
+  <data name="Quiz.tf" xml:space="preserve"><value>True or false</value></data>
+  <data name="Quiz.num" xml:space="preserve"><value>Numerical answer</value></data>
+  <data name="Quiz.true" xml:space="preserve"><value>True</value></data>
+  <data name="Quiz.false" xml:space="preserve"><value>False</value></data>
+  <data name="Quiz.NumberHint" xml:space="preserve"><value>Enter a number, with or without its unit. Up to 60 characters.</value></data>
+  <data name="Quiz.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Quiz.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Quiz.Review" xml:space="preserve"><value>Review answers</value></data>
+  <data name="Quiz.Change" xml:space="preserve"><value>Edit</value></data>
+  <data name="Quiz.Missing" xml:space="preserve"><value>Unanswered questions count as incorrect.</value></data>
+  <data name="Quiz.Submit" xml:space="preserve"><value>Submit answers</value></data>
+  <data name="Quiz.Submitting" xml:space="preserve"><value>Submitting answers…</value></data>
+  <data name="Quiz.Invalid" xml:space="preserve"><value>Check your answers and try again. Each must be 60 characters or fewer.</value></data>
+  <data name="Quiz.Busy" xml:space="preserve"><value>An attempt is already being submitted. Check history before trying again.</value></data>
+  <data name="Quiz.Limit" xml:space="preserve"><value>You’ve reached the attempt limit for this quiz.</value></data>
+  <data name="Quiz.Unknown" xml:space="preserve"><value>Couldn’t confirm submission. Check history before trying again.</value></data>
+  <data name="Quiz.Score" xml:space="preserve"><value>Score</value></data>
+  <data name="Quiz.Correct" xml:space="preserve"><value>Correct</value></data>
+  <data name="Quiz.Incorrect" xml:space="preserve"><value>Incorrect</value></data>
+  <data name="Quiz.Given" xml:space="preserve"><value>Your answer</value></data>
+  <data name="Quiz.Key" xml:space="preserve"><value>Correct answer</value></data>
+  <data name="Quiz.Correction" xml:space="preserve"><value>Corrected statement</value></data>
+  <data name="Quiz.Relation" xml:space="preserve"><value>Formula</value></data>
+  <data name="Quiz.Explanation" xml:space="preserve"><value>Explanation</value></data>
+  <data name="Quiz.Evidence" xml:space="preserve"><value>Textbook evidence</value></data>
+  <data name="Quiz.Pages" xml:space="preserve"><value>Version {0} · Pages {1}</value></data>
+  <data name="Quiz.Passage" xml:space="preserve"><value>Read in context</value></data>
+  <data name="Quiz.NoHistory" xml:space="preserve"><value>Your scores will appear after submission.</value></data>
+  <data name="Quiz.Attempt" xml:space="preserve"><value>Quiz {0} · Attempt {1}</value></data>
+  <data name="Quiz.LoadHistory" xml:space="preserve"><value>Loading previous attempts…</value></data>
+  <data name="Quiz.HistoryError" xml:space="preserve"><value>Couldn’t load previous attempts.</value></data>
+  <data name="Quiz.Refresh" xml:space="preserve"><value>Refresh history</value></data>
+  <data name="Quiz.More" xml:space="preserve"><value>Show more</value></data>
+  <data name="Workspace.Files" xml:space="preserve"><value>Recent PowerPoint files</value></data>
+  <data name="Workspace.NoFiles" xml:space="preserve"><value>No presentations saved yet.</value></data>
+  <data name="Workspace.NoDownload" xml:space="preserve"><value>Download unavailable</value></data>
+  <data name="Workspace.Download" xml:space="preserve"><value>Download PowerPoint</value></data>
+  <data name="Quiz.Background" xml:space="preserve"><value>You can leave this page while ORBIT checks the questions.</value></data>
+  <data name="Quiz.Paused" xml:space="preserve"><value>Unable to refresh quiz progress. Reconnecting…</value></data>
 </root>

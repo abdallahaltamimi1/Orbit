@@ -36,6 +36,13 @@
         var label = teacher ? TeacherLabels["Status." + error] : StudentLabels["Status." + error];
         if (!label.ResourceNotFound) labels[error] = label.Value;
     }
+    if (!teacher && ViewData["QuizPreview"] is true)
+    {
+        labels["StudentQuiz"] = StudentLabels["Step.Quiz"].Value;
+        foreach (var code in new[] { "QuizUnconfirmed", "NoLesson", "QuizCost", "QuizWorking", "QuizFailed", "QuizSaved", "Background" })
+        { labels[code == "Background" ? "QuizBackground" : code] = StudentLabels["Quiz." + code].Value; }
+    }
+    if (!teacher) labels["InsufficientCredits"] = StudentLabels["Quiz.Credits"].Value;
     var video = VideoSettings.Value.Enabled;
     if (video)
     {

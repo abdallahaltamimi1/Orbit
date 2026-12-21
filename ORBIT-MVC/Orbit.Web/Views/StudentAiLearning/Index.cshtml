@@ -11,7 +11,14 @@
     ViewData["Title"] = videoStudio ? VideoText["Video.Title"].Value : L["Title"].Value;
     ViewData["Shell"] = "full";
     ViewData["BodyAttributes"] = " class=\"ds-canvas student-ai\"";
-    var recent = Model.History.FirstOrDefault(x => x.CompletedAt is null);
+    var lessons = Model.History.Select(session => (Session: session, Progress: Model.Progress(session))).ToList();
+    var ready = lessons.Where(item => item.Progress is not null).ToList();
+    var recent = lessons.FirstOrDefault(item => item.Session.CompletedAt is null);
+    var completed = lessons.Count(item => item.Session.CompletedAt is not null);
+    var preview = ViewData["QuizPreview"] is true;
+    // The current student service supplies lesson slides only. Render files only when
+    // the host supplies an owner-filtered list, with an authorized local download link.
+    var presentations = ViewData["StudentPresentations"] as IReadOnlyList<(string Title, DateTimeOffset CreatedAt, string? DownloadUrl)>;
     var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     // A lesson can start only when at least one choice has an approved textbook behind it.
     var canStart = Model.HasReadyChoice;
@@ -29,7 +36,7 @@
 }
 @if (videoStudio)
 {
-    var choices = Model.History.Where(session => Model.Progress(session) is not null)
+    var choices = ready.Select(item => item.Session)
         .Select(session => new VideoLessonChoice(session.Id, session.Topic, session.Language, session.LastActivityAt,
             session.Stage switch { "Learn" or "Practice" => "sa-quiz", "Master" => "sa-results", _ => null })).ToList();
     <partial name="_VideoStudio" model="new VideoStudioPage(false, choices)" />
@@ -45,21 +52,75 @@
         @if (Model.VerifiedGrade is { } grade)
         { <p class="sa-context">@L["VerifiedGrade", grade]</p> }
 
+    </header>
+    <nav class="sa-tools" aria-label="@L["Workspace.Tools"]">
+        <a class="o-btn" href="#sa-new">@OrbitIcons.Svg("book") @L["Workspace.Lesson"]</a>
+        <button type="button" class="o-btn secondary" data-sa-assistant hidden aria-controls="oc-panel">@OrbitIcons.Svg("sparkles") @L["Workspace.Assistant"]</button>
+        <button type="button" class="o-btn secondary" data-o-open="#sa-slides">@OrbitIcons.Svg("presentation") <span>PowerPoint<small class="sa-muted">@L["Workspace.Slides"]</small></span></button>
         @if (VideoSettings.Value.Enabled)
         {
-            <a href="/student/ai-learning?studio=video" class="o-btn secondary">@OrbitIcons.Svg("video", "sm") @VideoText["Video.Title"]</a>
+            <a href="/student/ai-learning?studio=video" class="o-btn secondary">@OrbitIcons.Svg("video") @VideoText["Video.Title"]</a>
         }
-    </header>
+        <button type="button" class="o-btn secondary" data-o-open="#sa-practice">@OrbitIcons.Svg("list") @L[preview ? "Workspace.Quizzes" : "Stage.Practice"]</button>
+        <a class="o-btn secondary" href="#sa-history">@OrbitIcons.Svg("chart") @L["Workspace.Library"]</a>
+    </nav>
+    @foreach (var tool in new[] { "slides", "practice" })
+    {
+        var slides = tool == "slides";
+        <dialog id="sa-@tool" class="o-modal" aria-labelledby="sa-@tool-title">
+            <div class="o-modal-h">
+                <h2 id="sa-@tool-title">@L[slides ? "Workspace.Slides" : preview ? "Workspace.Quizzes" : "Stage.Practice"]</h2>
+                <button class="o-iconbtn" type="button" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button>
+            </div>
+            <div class="o-modal-b sa-stack">
+                <p>@L[slides ? "Workspace.Export" : preview ? "Workspace.ChooseQuiz" : "Workspace.ChoosePractice"]</p>
+                @if (slides && presentations is not null)
+                {
+                    <h3>@L["Workspace.Files"]</h3>
+                    @if (presentations.Count == 0) { <p class="sa-muted">@L["Workspace.NoFiles"]</p> }
+                    @foreach (var file in presentations.OrderByDescending(x => x.CreatedAt).Take(20))
+                    {
+                        <div class="sa-history-link">
+                            <strong><bdi>@file.Title</bdi> · <time dir="ltr">@file.CreatedAt.ToString("yyyy-MM-dd")</time></strong>
+                            @if (Url.IsLocalUrl(file.DownloadUrl))
+                            {
+                                <a class="o-btn secondary sm" href="@file.DownloadUrl" download>@OrbitIcons.Svg("download", "sm") @L["Workspace.Download"] <span class="o-sr-only">@file.Title</span></a>
+                            }
+                            else { <span>@L["Workspace.NoDownload"]</span> }
+                        </div>
+                    }
+                    <h3>@L["Workspace.Slides"]</h3>
+                }
+                @if (ready.Count == 0) { <p class="sa-muted">@L["Workspace.NeedLesson"]</p> }
+                @foreach (var item in ready)
+                {
+                    var lesson = item.Session;
+                    var target = slides ? "?present=1#sa-player" : preview ? "#sa-quiz" : lesson.Stage switch
+                    {
+                        "Master" => "#sa-results", "Experiment" => "#sa-finish", _ => "#sa-quiz"
+                    };
+                    <a class="sa-history-link" href="/student/ai-learning/@lesson.Id@target">
+                        <strong><bdi>@lesson.Topic</bdi></strong>
+                        <span>@L[item.Progress!.Language == "ar" ? "Lesson.LangAr" : "Lesson.LangEn"] · <time dir="ltr">@lesson.LastActivityAt.ToString("yyyy-MM-dd")</time></span>
+                    </a>
+                }
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@L["Close"]</button></div>
+        </dialog>
+    }
 
     @if (Model.Status is { } status && status != "Ok")
-    { <div class="sa-alert" role="alert">@L[$"Status.{status}"]</div> }
+    {
+        var saved = status == "Deleted";
+        <div class="o-alert @(saved ? "success" : "warning")" role="@(saved ? "status" : "alert")">@L[$"Status.{status}"]</div>
+    }
     @if (!Model.HasChoices)
     { <div class="sa-alert" role="alert">@L["NoCurriculum"]</div> }
     else if (!canStart)
     { <div class="sa-alert" role="alert">@L["Status.SourcesUnavailable"]</div> }
 
     <section class="sa-start o-card" aria-labelledby="sa-new">
-        <div class="sa-card-heading"><span class="sa-orbit" aria-hidden="true">@OrbitIcons.Svg("book")</span><h2 id="sa-new">@L["NewSession"]</h2></div>
+        <div class="sa-card-heading"><span class="sa-orbit" aria-hidden="true">@OrbitIcons.Svg("book")</span><h2 id="sa-new" tabindex="-1">@L["NewSession"]</h2></div>
         <form method="post" action="/student/ai-learning/start" id="sa-start-form" data-job="StudentLesson" data-job-input="/student/ai-learning/sessions" data-sa-need="@L["NeedChoice"]" data-sa-working="@L["Building"]">
             @Html.AntiForgeryToken()
             @* The chosen curriculum, grade and subject are always visible. Selection is automatic when only one lesson is ready. *@
@@ -77,7 +138,7 @@
                 { <button type="button" class="o-btn secondary sa-explorer-button" data-sa-open>@OrbitIcons.Svg("layers", "sm") @L["Explorer"]</button> }
             </div>
             <input type="hidden" name="nodeId" id="sa-node-id" value="@selected?.NodeId" />
-            <label for="sa-topic">@L["Topic"]</label>
+            <label for="sa-topic">@L["Topic"] <span class="sa-muted">@L["Workspace.Optional"]</span></label>
             <div class="sa-composer">
                 <textarea id="sa-topic" name="topic" maxlength="200" rows="2" placeholder="@L["TopicHint"]">@Model.RequestedTopic</textarea>
                 @* Opens the lesson setup dialog (language, depth, length); without JavaScript the form submits with the defaults. *@
@@ -105,36 +166,49 @@
         </form>
     </section>
 
-    @if (recent is not null)
-    {
+    <section class="o-card sa-stack" aria-labelledby="sa-history">
+        <div class="sa-card-heading"><span class="sa-orbit">@OrbitIcons.Svg("chart")</span><h2 id="sa-history" tabindex="-1">@L["Workspace.Library"]</h2></div>
+        <p class="sa-muted">@L["Workspace.Recent"]</p>
         <div class="sa-overview">
+        @if (recent.Session is not null)
+        {
             <section class="o-card" aria-labelledby="sa-continue">
-                <h2 id="sa-continue">@L["Continue"]</h2>
-                @{ var resume = Model.Progress(recent); }
-                <a class="sa-history-link" href="/student/ai-learning/@recent.Id">
-                    <strong><bdi>@recent.Topic</bdi></strong>
-                    <span>@(resume is null ? L[$"Stage.{recent.Stage}"] : L["SceneOf", resume.Scene, resume.Scenes]) · @recent.LastActivityAt.ToString("yyyy-MM-dd")</span>
+                <h3 id="sa-continue">@L["Continue"]</h3>
+                @{ var resume = recent.Progress; }
+                <a class="sa-history-link" href="/student/ai-learning/@recent.Session.Id">
+                    <strong><bdi>@recent.Session.Topic</bdi></strong>
+                    <span>@(resume is null ? L[$"Stage.{recent.Session.Stage}"] : L["SceneOf", resume.Scene, resume.Scenes]) · <time dir="ltr">@recent.Session.LastActivityAt.ToString("yyyy-MM-dd")</time></span>
                 </a>
                 @if (resume is not null)
                 { <progress class="sa-resume" aria-labelledby="sa-continue" value="@resume.Scene" max="@resume.Scenes"></progress> }
             </section>
-            <section class="o-card" aria-labelledby="sa-progress">
-                <h2 id="sa-progress">@L["Progress"]</h2>
-                <p class="sa-progress-number">@Model.History.Count(x => x.CompletedAt is not null)<span> / @Model.History.Count</span></p>
-                <p class="sa-muted">@L["Completed"]</p>
+        }
+            <section class="sa-totals" aria-labelledby="sa-progress">
+                <h3 id="sa-progress">@L["Progress"]</h3>
+                <p class="sa-progress-number"><bdi dir="ltr">@completed / @lessons.Count</bdi></p>
+                <p>@L["Workspace.Completed"]</p>
             </section>
         </div>
-    }
-
-    <section class="o-card" aria-labelledby="sa-history">
-        <h2 id="sa-history">@L["MyLessons"]</h2>
+        <div class="sa-links">
+            <button class="o-btn secondary" type="button" data-o-open="#sa-slides">@OrbitIcons.Svg("presentation", "sm") @L["Workspace.Slides"] (@ready.Count)</button>
+            @if (VideoSettings.Value.Enabled)
+            {
+                <a class="o-btn secondary" href="/student/ai-learning?studio=video">@OrbitIcons.Svg("video", "sm") @L["Workspace.Videos"] <span data-sa-videos></span></a>
+            }
+            @if (preview)
+            {
+                <button class="o-btn secondary" type="button" data-o-open="#sa-practice" data-sa-history>@OrbitIcons.Svg("list", "sm") @L["Quiz.History"]</button>
+            }
+        </div>
+        <h3>@L["MyLessons"]</h3>
         @if (Model.History.Count == 0) { <p class="sa-muted">@L["NoHistory"]</p> }
         else
         {
             <ul class="sa-history">
-                @foreach (var session in Model.History)
+                @foreach (var item in lessons)
                 {
-                    var progress = Model.Progress(session);
+                    var session = item.Session;
+                    var progress = item.Progress;
                     <li class="sa-history-row"><a class="sa-history-link" href="/student/ai-learning/@session.Id">
                         <strong><bdi>@session.Topic</bdi></strong>
                         <span>
@@ -143,7 +217,9 @@
                                 <span class="o-badge @(progress.Kind == "Structured" ? "success" : "warning")">@L[progress.Kind == "Structured" ? "Lesson.Structured" : "Lesson.FallbackBadge"]</span>
                                 <text>@L[progress.Language == "ar" ? "Lesson.LangAr" : "Lesson.LangEn"] · @L["SceneOf", progress.Scene, progress.Scenes] · </text>
                             }
-                            @L[$"Mode.{session.Mode}"] · @L[$"Stage.{session.Stage}"] · @session.LastActivityAt.ToString("yyyy-MM-dd")
+                            @if (session.CompletedAt is not null) { <span class="o-badge success">@L["Completed"]</span> }
+                            @if (session.AttemptCount > 0) { <span>@L["Workspace.PracticeRecord", session.CorrectCount, session.AttemptCount] · </span> }
+                            @L[$"Mode.{session.Mode}"] · @L[$"Stage.{session.Stage}"] · <time dir="ltr">@session.LastActivityAt.ToString("yyyy-MM-dd")</time>
                         </span>
                     </a>
                     <form method="post" action="/student/ai-learning/@session.Id/delete" data-o-confirm="@string.Format(L["DeleteConfirm"].Value, session.Topic)"

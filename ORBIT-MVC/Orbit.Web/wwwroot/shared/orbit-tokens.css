@@ -27,6 +27,11 @@
   font-display: swap;
 }
 :root {
+  /* Student learning workspace, scoped by student-ai.css. */
+  --ds-study-aqua: #4FA3A5;
+  --ds-study-day: #DCE8EB;
+  --ds-study-night: #121A24;
+  --ds-study-accent: #85CED1;
   /* ===== 1. PALETTE ===== */
   --ds-brand-50: #F1FCFA;
   --ds-brand-100: #D8F4ED;
