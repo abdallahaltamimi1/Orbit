@@ -31,12 +31,14 @@ internal static class RegistrationModelConfiguration
                 table.HasCheckConstraint("CK_UserProfiles_Address_Nonblank", "[Address] IS NULL OR LEN(LTRIM(RTRIM([Address]))) > 0");
                 table.HasCheckConstraint("CK_UserProfiles_Contact_Nonblank", "[Contact] IS NULL OR LEN(LTRIM(RTRIM([Contact]))) > 0");
                 table.HasCheckConstraint("CK_UserProfiles_Location_Nonblank", "[Location] IS NULL OR LEN(LTRIM(RTRIM([Location]))) > 0");
+                table.HasCheckConstraint("CK_UserProfiles_ProfessionalTitle_Nonblank", "[ProfessionalTitle] IS NULL OR LEN(LTRIM(RTRIM([ProfessionalTitle]))) > 0");
             });
             profile.HasKey(x => x.UserId);
             profile.HasOne<OrbitUser>().WithOne().HasForeignKey<UserProfile>(x => x.UserId).OnDelete(DeleteBehavior.NoAction);
             profile.Property(x => x.Address).HasMaxLength(300);
             profile.Property(x => x.Contact).HasMaxLength(200);
             profile.Property(x => x.Location).HasMaxLength(200);
+            profile.Property(x => x.ProfessionalTitle).HasMaxLength(120);
             profile.Property(x => x.CreatedAt).HasColumnType("datetime2(3)").HasDefaultValueSql("SYSUTCDATETIME()");
             profile.Property(x => x.UpdatedAt).HasColumnType("datetime2(3)").HasDefaultValueSql("SYSUTCDATETIME()");
             profile.Property(x => x.Version).IsRowVersion();

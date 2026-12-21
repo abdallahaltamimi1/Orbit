@@ -307,8 +307,11 @@ internal static class AiJobChecks
             Verify.That(all.IndexOf(quizzes) == all.IndexOf(jobs) + 1, "LearningQuizAttempts comes right after AiJobs");
             await Additive(quizzes, "ai.LearningQuizAttempts");
             var conversations = all.Single(name => name.EndsWith("_ChatConversations"));
-            Verify.That(all[^1] == conversations && all.IndexOf(conversations) == all.IndexOf(quizzes) + 1, "ChatConversations is the newest migration, right after LearningQuizAttempts");
+            Verify.That(all.IndexOf(conversations) == all.IndexOf(quizzes) + 1, "ChatConversations comes right after LearningQuizAttempts");
             await Additive(conversations, "ai.ChatConversations");
+            var photos = all.Single(name => name.EndsWith("_ProfilePhotoAndTitle"));
+            Verify.That(all[^1] == photos && all.IndexOf(photos) == all.IndexOf(conversations) + 1, "ProfilePhotoAndTitle is the newest migration, right after ChatConversations");
+            await Additive(photos, "dbo.UserPhotos");
             await migrator.MigrateAsync();
             Verify.That(!(await db.Database.GetPendingMigrationsAsync()).Any(), "the whole chain is applied again afterwards");
         }

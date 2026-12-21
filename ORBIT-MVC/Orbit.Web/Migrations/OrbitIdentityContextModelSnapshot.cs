@@ -7297,6 +7297,37 @@ namespace Orbit.Web.Data.Migrations
                     b.ToTable("TimetableRevisions", "dbo");
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.UserPhoto", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<int>("Size")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserPhotos", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_UserPhotos_ContentType", "[ContentType] IN ('image/png', 'image/jpeg', 'image/webp')");
+
+                            t.HasCheckConstraint("CK_UserPhotos_Size", "[Size] BETWEEN 1 AND 2097152");
+                        });
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.UserProfile", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -7319,6 +7350,10 @@ namespace Orbit.Web.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("ProfessionalTitle")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(3)")
@@ -7339,6 +7374,8 @@ namespace Orbit.Web.Data.Migrations
                             t.HasCheckConstraint("CK_UserProfiles_Contact_Nonblank", "[Contact] IS NULL OR LEN(LTRIM(RTRIM([Contact]))) > 0");
 
                             t.HasCheckConstraint("CK_UserProfiles_Location_Nonblank", "[Location] IS NULL OR LEN(LTRIM(RTRIM([Location]))) > 0");
+
+                            t.HasCheckConstraint("CK_UserProfiles_ProfessionalTitle_Nonblank", "[ProfessionalTitle] IS NULL OR LEN(LTRIM(RTRIM([ProfessionalTitle]))) > 0");
                         });
                 });
 
@@ -9200,6 +9237,15 @@ namespace Orbit.Web.Data.Migrations
                         .WithMany()
                         .HasForeignKey("SchoolId", "AcademicYearId", "SectionId")
                         .HasPrincipalKey("SchoolId", "AcademicYearId", "Id")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.UserPhoto", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithOne()
+                        .HasForeignKey("Orbit.Web.Data.UserPhoto", "UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });
