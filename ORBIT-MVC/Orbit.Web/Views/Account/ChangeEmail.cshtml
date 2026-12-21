@@ -1,13 +1,30 @@
 @model Orbit.Web.Controllers.AccountController.ChangeEmailInput
-@{ Layout = "_AccountLayout"; ViewData["Title"] = "تغيير البريد الإلكتروني"; }
-<h1>تغيير البريد الإلكتروني</h1>
-@if (ViewData["CurrentEmail"] is string email) { <p>البريد الحالي <bdi>@email</bdi></p> }
-<p>سيبقى البريد الحالي فعالًا حتى تؤكّد العنوان الجديد. افتح رابط التأكيد وأنت مسجّل الدخول إلى حسابك.</p>
-<form method="post" action="/account/change-email">
-    @Html.AntiForgeryToken()
-    <div asp-validation-summary="All" role="alert"></div>
-    <label asp-for="Email">البريد الجديد</label><input asp-for="Email" type="email" autocomplete="email" maxlength="256" dir="ltr" required />
-    <label asp-for="CurrentPassword">كلمة المرور الحالية</label><input asp-for="CurrentPassword" type="password" autocomplete="current-password" required />
-    <button type="submit">طلب رابط التأكيد</button>
-</form>
-
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<WorkspaceResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    Layout = "_ProfileLayout";
+    ViewData["Title"] = L["Profile.ChangeEmail"].Value;
+}
+<section class="o-card pf-form">
+    <h1>@L["Profile.ChangeEmail"]</h1>
+    @if (ViewData["CurrentEmail"] is string current) { <p>@L["Personal.Email"] · <bdi>@current</bdi></p> }
+    <p class="o-sub">@L["Personal.EmailHelp"]</p>
+    <form method="post" action="/account/change-email" class="o-stack">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+        <div class="o-field">
+            <label class="o-label" asp-for="Email">@L["Personal.NewEmail"]</label>
+            <input class="o-input" asp-for="Email" type="email" maxlength="256" autocomplete="email" dir="ltr" required />
+        </div>
+        <div class="o-field">
+            <label class="o-label" asp-for="CurrentPassword">@L["Personal.CurrentPassword"]</label>
+            <input class="o-input" asp-for="CurrentPassword" type="password" autocomplete="current-password" required maxlength="256" />
+        </div>
+        <div class="pf-buttons">
+            <button type="submit" class="o-btn">@L["Personal.Send"]</button>
+            <a class="o-btn ghost" href="/account">@S["Ui.Cancel"]</a>
+        </div>
+    </form>
+</section>

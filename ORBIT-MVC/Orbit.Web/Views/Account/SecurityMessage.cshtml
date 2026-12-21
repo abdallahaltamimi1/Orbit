@@ -1,6 +1,23 @@
 @model string
-@{ Layout = "_AccountLayout"; ViewData["Title"] = "أمان الحساب"; }
-<h1>أمان الحساب</h1>
-<p role="status">@Model</p>
-<p><a href="@(User.Identity?.IsAuthenticated == true ? "/account" : "/login")">@(User.Identity?.IsAuthenticated == true ? "العودة إلى الحساب" : "تسجيل الدخول")</a></p>
-
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<WorkspaceResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    Layout = signedIn ? "_ProfileLayout" : "_AccountLayout";
+    ViewData["Title"] = L["Personal.Security"].Value;
+    // The mail endpoints return plain text. Preserve unknown server messages verbatim.
+    var message = Model switch
+    {
+        "إذا كان الطلب صالحًا وكانت خدمة البريد متاحة، فستصلك تعليمات المتابعة." => L["Personal.MessageMail"].Value,
+        "الرابط غير صالح أو منتهي الصلاحية. اطلب رابطًا جديدًا." => L["Personal.MessageInvalid"].Value,
+        "تم تأكيد البريد الإلكتروني الجديد." => L["Personal.MessageConfirmed"].Value,
+        _ => Model
+    };
+}
+<section class="@(signedIn ? "o-card pf-form" : null)">
+    <h1>@L["Personal.Security"]</h1>
+    <p role="status" dir="auto">@message</p>
+    <a class="@(signedIn ? "o-link" : null)" href="@(signedIn ? "/account" : "/login")">@S[signedIn ? "Error.MyAccount" : "Error.SignIn"]</a>
+</section>

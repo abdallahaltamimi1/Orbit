@@ -469,4 +469,68 @@
   <data name="Teacher.Home.Complete" xml:space="preserve"><value>Complete your profile</value></data>
   <data name="Teacher.Home.Interviews" xml:space="preserve"><value>Interviews</value></data>
   <data name="Teacher.Home.Choose" xml:space="preserve"><value>Choose a lesson plan to attach your file to.</value></data>
+  <data name="Personal.Manager" xml:space="preserve"><value>School administrator</value></data>
+  <data name="Personal.Details" xml:space="preserve"><value>Personal information</value></data>
+  <data name="Personal.Name" xml:space="preserve"><value>Full name</value></data>
+  <data name="Personal.Role" xml:space="preserve"><value>Account role</value></data>
+  <data name="Personal.Email" xml:space="preserve"><value>Sign-in email</value></data>
+  <data name="Personal.AdminRole" xml:space="preserve"><value>Platform permissions are managed separately.</value></data>
+  <data name="Personal.Managed" xml:space="preserve"><value>An administrator manages your name and role.</value></data>
+  <data name="Personal.Enrollment" xml:space="preserve"><value>My school and class</value></data>
+  <data name="Personal.Teaching" xml:space="preserve"><value>Current teaching assignments</value></data>
+  <data name="Personal.Separate" xml:space="preserve"><value>Schools review your professional details separately from this private account.</value></data>
+  <data name="Personal.ViewPortfolio" xml:space="preserve"><value>View portfolio</value></data>
+  <data name="Personal.Private" xml:space="preserve"><value>Personal profile</value></data>
+  <data name="Personal.Security" xml:space="preserve"><value>Account security</value></data>
+  <data name="Personal.Year" xml:space="preserve"><value>Academic year</value></data>
+  <data name="Personal.Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Personal.Section" xml:space="preserve"><value>Section</value></data>
+  <data name="Personal.SchoolManaged" xml:space="preserve"><value>The school manages these details.</value></data>
+  <data name="Personal.Contact" xml:space="preserve"><value>Contact information</value></data>
+  <data name="Personal.Location" xml:space="preserve"><value>Location</value></data>
+  <data name="Personal.Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Personal.Save" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Personal.CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="Personal.NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="Personal.ConfirmPassword" xml:space="preserve"><value>Confirm new password</value></data>
+  <data name="Personal.Length" xml:space="preserve"><value>Use at least 10 characters.</value></data>
+  <data name="Personal.Mismatch" xml:space="preserve"><value>The passwords do not match.</value></data>
+  <data name="Personal.SavePassword" xml:space="preserve"><value>Save password</value></data>
+  <data name="Personal.NewEmail" xml:space="preserve"><value>New email address</value></data>
+  <data name="Personal.Send" xml:space="preserve"><value>Request confirmation link</value></data>
+  <data name="Personal.EmailHelp" xml:space="preserve"><value>Your current address stays active until you confirm the new one. Open the link while signed in.</value></data>
+  <data name="Personal.Confirm" xml:space="preserve"><value>Confirm new email</value></data>
+  <data name="Personal.TeacherView" xml:space="preserve"><value>Teaching profile</value></data>
+  <data name="Personal.BackChannels" xml:space="preserve"><value>Back to my channels</value></data>
+  <data name="Personal.NoChannels" xml:space="preserve"><value>No teaching channels are available to view.</value></data>
+  <data name="Personal.Channels" xml:space="preserve"><value>Teaching channels</value></data>
+  <data name="Personal.JoinedChannel" xml:space="preserve"><value>Private channel you joined</value></data>
+  <data name="Personal.PublicChannel" xml:space="preserve"><value>Public channel</value></data>
+  <data name="Personal.CvConflict" xml:space="preserve"><value>Choose a new CV or remove the current one. Select only one action.</value></data>
+  <data name="Personal.TeachingDetails" xml:space="preserve"><value>Teaching profile</value></data>
+  <data name="Personal.Background" xml:space="preserve"><value>Education and experience</value></data>
+  <data name="Personal.Unavailable" xml:space="preserve"><value>Could not load school details.</value></data>
+  <data name="Personal.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Personal.Loading" xml:space="preserve"><value>Loading school details…</value></data>
+  <data name="Personal.ContactFailed" xml:space="preserve"><value>Could not load contact details.</value></data>
+  <data name="Personal.MessageMail" xml:space="preserve"><value>If the request is valid and email delivery is available, you will receive instructions by email.</value></data>
+  <data name="Personal.MessageInvalid" xml:space="preserve"><value>This link is invalid or has expired. Request a new link.</value></data>
+  <data name="Personal.MessageConfirmed" xml:space="preserve"><value>Your new email address has been confirmed.</value></data>
+  <data name="Personal.Availability" xml:space="preserve"><value>Available for opportunities</value></data>
+  <data name="Personal.Discovery" xml:space="preserve"><value>Profile sharing with schools</value></data>
+  <data name="Personal.CvConsent" xml:space="preserve"><value>CV sharing with schools</value></data>
+  <data name="Personal.On" xml:space="preserve"><value>On</value></data>
+  <data name="Personal.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Personal.SwitchError" xml:space="preserve"><value>Could not load sharing preferences.</value></data>
+  <data name="Personal.LineHelp" xml:space="preserve"><value>Use one line per entry, most recent first.</value></data>
+  <data name="Personal.SkillsHelp" xml:space="preserve"><value>Separate skills with commas or new lines.</value></data>
+  <data name="Personal.RemoveSkill" xml:space="preserve"><value>Remove skill</value></data>
+  <data name="Personal.Upload" xml:space="preserve"><value>Choose a PDF</value></data>
+  <data name="Personal.Replace" xml:space="preserve"><value>Replace PDF</value></data>
+  <data name="Personal.ClearFile" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="Personal.UploadTip" xml:space="preserve"><value>PDF up to 5 MB. Changes take effect when you save.</value></data>
+  <data name="Personal.AddCv" xml:space="preserve"><value>Add a CV</value></data>
+  <data name="Personal.Credentials" xml:space="preserve"><value>Education and qualifications</value></data>
+  <data name="Personal.BioTip" xml:space="preserve"><value>Describe your teaching approach and the learners you work with.</value></data>
+  <data name="Personal.ReadyCV" xml:space="preserve"><value>CV attached</value></data>
 </root>

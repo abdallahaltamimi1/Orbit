@@ -2,17 +2,23 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<WorkspaceResource> L
-@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = L["Notifications.Preferences"].Value; }
-<div class="o-pagehead"><h1>@L["Notifications.Preferences"]</h1></div>
-<form method="post" action="/account/notification-preferences" class="o-stack">
-    @Html.AntiForgeryToken()
-    <input asp-for="Version" type="hidden" />
-    <fieldset class="o-stack" style="border:0;margin:0;padding:0">
-        <legend class="o-label">@L["Notifications.PrefOptional"]</legend>
-        <label class="o-check"><input asp-for="Academic" /> @L["Notifications.PrefAcademic"]</label>
-        <label class="o-check"><input asp-for="Recruitment" /> @L["Notifications.PrefRecruitment"]</label>
-        <label class="o-check"><input asp-for="Interviews" /> @L["Notifications.PrefInterviews"]</label>
-    </fieldset>
-    <p class="o-small o-muted">@L["Notifications.PrefSecurity"]</p>
-    <button type="submit" class="o-btn">@L["Notifications.PrefSave"]</button>
-</form>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> S
+@{ Layout = "~/Views/Account/_ProfileLayout.cshtml"; ViewData["Title"] = L["Notifications.Preferences"].Value; }
+<section class="o-card pf-form">
+    <h1>@L["Notifications.Preferences"]</h1>
+    <form method="post" action="/account/notification-preferences" class="o-stack" data-o-async>
+        @Html.AntiForgeryToken()
+        <input asp-for="Version" type="hidden" />
+        <fieldset class="pf-choices">
+            <legend>@L["Notifications.PrefOptional"]</legend>
+            <label>@OrbitIcons.Svg("book")<span>@L["Notifications.PrefAcademic"]</span><input asp-for="Academic" /></label>
+            <label>@OrbitIcons.Svg("briefcase")<span>@L["Notifications.PrefRecruitment"]</span><input asp-for="Recruitment" /></label>
+            <label>@OrbitIcons.Svg("calendar")<span>@L["Notifications.PrefInterviews"]</span><input asp-for="Interviews" /></label>
+        </fieldset>
+        <p class="pf-protected">@OrbitIcons.Svg("shield")@L["Notifications.PrefSecurity"]</p>
+        <div class="pf-buttons">
+            <button type="submit" class="o-btn">@L["Notifications.PrefSave"]</button>
+            <a class="o-btn ghost" href="/account">@S["Ui.Cancel"]</a>
+        </div>
+    </form>
+</section>

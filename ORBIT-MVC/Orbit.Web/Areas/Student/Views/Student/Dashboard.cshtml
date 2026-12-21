@@ -4,6 +4,15 @@
 @inject IHtmlLocalizer<WorkspaceResource> L
 @inject IHtmlLocalizer<SharedResource> S
 @{
+    if (Context.Request.Query["profileCard"] == "school")
+    {
+        // Only the signed-in user's placements, already filtered by this dashboard.
+        Layout = null;
+        var placements = Model.Enrollments.Select(row =>
+            (row.School, row.AcademicYear, row.Grade, row.Section, (string?)null)).ToList();
+        <partial name="~/Views/Shared/_ProfilePlacements.cshtml" model="placements" />
+        return;
+    }
     Layout = "_OrbitLayout";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
     // ds-canvas gives the shared Deep Space star background in dark mode (it does nothing in light mode).

@@ -15,14 +15,14 @@
 /* ---- launcher -------------------------------------------------------------------------------------------------- */
 .oc-launcher {
   position: relative; display: grid; place-items: center; box-sizing: border-box; inline-size: 58px; block-size: 58px; padding: 0;
-  border: 1px solid color-mix(in srgb, var(--oc-ai) 55%, transparent); border-radius: 50%; cursor: pointer;
-  background: var(--ds-ai); color: var(--oc-user-ink);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .35), 0 0 0 4px color-mix(in srgb, var(--ds-primary) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ds-primary) 55%, transparent); border-radius: 50%; cursor: pointer;
+  background: var(--ds-primary); color: var(--ds-on-primary);
+  box-shadow: var(--ds-shadow-2), 0 0 0 4px color-mix(in srgb, var(--ds-primary) 22%, transparent);
   transition: transform .15s ease, box-shadow .15s ease;
 }
-.oc-launcher:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0, 0, 0, .4), 0 0 0 5px color-mix(in srgb, var(--oc-ai) 28%, transparent); }
+.oc-launcher:hover { transform: translateY(-2px); box-shadow: var(--ds-shadow-2), 0 0 0 5px color-mix(in srgb, var(--ds-primary) 28%, transparent); }
 .oc-launcher svg { inline-size: 28px; block-size: 28px; }
-.oc-dot { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--oc-ai); border: 2px solid var(--ds-bg); animation: oc-pulse 2.4s ease-in-out infinite; }
+.oc-dot { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; inline-size: 12px; block-size: 12px; border-radius: 50%; background: var(--ds-fresh); border: 2px solid var(--ds-bg); animation: oc-pulse 2.4s ease-in-out infinite; }
 .oc-launcher:focus-visible, .oc-iconbtn:focus-visible, .oc-send:focus-visible, .oc-stop:focus-visible, .oc-chip:focus-visible,
 .oc textarea:focus-visible, .oc-messages:focus-visible, .oc-link:focus-visible, .oc-retry:focus-visible, .oc-cite-btn:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
 

@@ -1,10 +1,16 @@
-@{ Layout = "_AccountLayout"; ViewData["Title"] = "تأكيد البريد الإلكتروني"; }
-<h1>تأكيد البريد الإلكتروني</h1>
-<form method="post" action="/account/confirm-email-change" data-security-link>
-    @Html.AntiForgeryToken()
-    <input name="Id" type="hidden" />
-    <input name="Token" type="hidden" />
-    <button type="submit">تأكيد البريد الجديد</button>
-</form>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.WorkspaceResource> L
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.SharedResource> S
+@{ Layout = "_ProfileLayout"; ViewData["Title"] = L["Personal.Confirm"].Value; }
+<section class="o-card pf-form">
+    <h1>@L["Personal.Confirm"]</h1>
+    <form method="post" action="/account/confirm-email-change" data-security-link>
+        @Html.AntiForgeryToken()
+        <input name="Id" type="hidden" />
+        <input name="Token" type="hidden" />
+        <div class="pf-buttons">
+            <button class="o-btn" type="submit">@L["Personal.Confirm"]</button>
+            <a class="o-btn ghost" href="/account">@S["Ui.Cancel"]</a>
+        </div>
+    </form>
+</section>
 <script src="/shared/account-security-link.js" defer></script>
-

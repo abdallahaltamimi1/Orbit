@@ -1,0 +1,7 @@
+@model string
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.WorkspaceResource> L
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.SharedResource> S
+<nav class="pf-tabs" aria-label="@L["Profile.Title"]">
+    <a href="/account" aria-current="@(Model == "account" ? "page" : null)">@OrbitIcons.Svg("user","sm")@L["Personal.Private"]</a>
+    <a href="/teacher-profile/teacher-profile.html" aria-current="@(Model == "portfolio" ? "page" : null)">@OrbitIcons.Svg("briefcase","sm")@S["Nav.Portfolio"]</a>
+</nav>

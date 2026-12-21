@@ -3,8 +3,28 @@
 @using Orbit.Web.Resources
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<TeacherPagesResource> T
+@inject IStringLocalizer<WorkspaceResource> L
+@inject IStringLocalizer<SharedResource> S
+@inject IStringLocalizer<PublicPagesResource> P
 @{
-    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    if (Context.Request.Method == "GET" && Context.Request.Query["profileCard"] == "sharing")
+    {
+        // This teacher-only GET already reads the saved record. Do not include form fields or versions here.
+        Layout = null;
+        var preferences = new[] { ("Personal.Availability", Model.Available), ("Personal.Discovery", Model.ShareWithSchools),
+                                  ("Personal.CvConsent", Model.ShareCV) };
+        <dl class="pf-saved" data-pf-result>
+            @foreach (var (key, enabled) in preferences)
+            {
+                <div>
+                    <dt>@L[key]</dt>
+                    <dd class="o-badge @(enabled ? "success" : "")">@L[enabled ? "Personal.On" : "Personal.Off"]</dd>
+                </div>
+            }
+        </dl>
+        return;
+    }
+    Layout = "~/Views/Account/_ProfileLayout.cshtml";
     ViewData["Recruitment"] = true;
     ViewData["Title"] = T["Profile.Edit"].Value;
     var savePath = "/account/teaching-profile";
@@ -21,7 +41,7 @@
 }
 <header class="o-pagehead">
     <h1>@T["Profile.Edit"]</h1>
-    <a class="o-btn secondary" href="/teacher-profile/teacher-profile.html">@T["Profile.Back"]</a>
+    @if (vacancy != null) { <a class="o-btn secondary" href="/teacher-profile/teacher-profile.html">@T["Profile.Back"]</a> }
 </header>
 @if (vacancy != null)
 {
@@ -30,34 +50,69 @@
         <p>@T["Career.Required"] @T["Career.Optional"]</p>
     </div>
 }
-<form class="hire-split hire-edit" action="@savePath" method="post" enctype="multipart/form-data">
+<form class="pf-grid pf-editor" action="@savePath" method="post" enctype="multipart/form-data" data-profile-editor>
     @Html.AntiForgeryToken()
-    <div class="o-card o-stack">
-        <div asp-validation-summary="All" role="alert"></div>
-        <input asp-for="Version" type="hidden" />
-        <p><label class="o-label" asp-for="Bio">@T["Profile.About"]</label><textarea class="o-textarea" dir="auto" asp-for="Bio" rows="4" maxlength="3000"></textarea></p>
-        <p><label class="o-label" asp-for="PrimarySubjectId">@T["Profile.Specialization"]</label><select class="o-select" asp-for="PrimarySubjectId"><option value="">@T["Profile.SelectSubject"]</option>@foreach (var subject in (IEnumerable<SubjectCatalogEntry>)ViewBag.Subjects) { <option value="@subject.Id">@(OrbitCulture.Code == "ar" ? subject.NameAr : subject.NameEn)</option> }</select></p>
-        <p><label class="o-label" asp-for="Qualification">@T["Profile.Qualifications"]</label><textarea class="o-textarea" dir="auto" asp-for="Qualification" rows="3" maxlength="800"></textarea></p>
-        <p><label class="o-label" asp-for="Education">@T["Profile.Education"]</label><textarea class="o-textarea" dir="auto" asp-for="Education" rows="3" maxlength="1000"></textarea></p>
-        <p><label class="o-label" asp-for="ExperienceYears">@T["Profile.ExperienceYears"]</label><input class="o-input" asp-for="ExperienceYears" type="number" min="0" max="60" /></p>
-        <p><label class="o-label" asp-for="Positions">@T["Profile.Positions"]</label><textarea class="o-textarea" dir="auto" asp-for="Positions" rows="3" maxlength="1000"></textarea></p>
-        <p><label class="o-label" asp-for="Certifications">@T["Profile.Certifications"]</label><textarea class="o-textarea" dir="auto" asp-for="Certifications" rows="3" maxlength="2000"></textarea></p>
-        <p><label class="o-label" asp-for="Skills">@T["Profile.Skills"]</label><textarea class="o-textarea" dir="auto" asp-for="Skills" rows="3" maxlength="1000"></textarea></p>
+    <input asp-for="Version" type="hidden" />
+    <div class="pf-stack">
+        <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+        <section class="o-card pf-panel">
+            <h2>@OrbitIcons.Svg("book")@L["Personal.TeachingDetails"]</h2>
+            <div class="pf-fields">
+                <p><label class="o-label" asp-for="PrimarySubjectId">@T["Profile.Specialization"]</label><select class="o-select" asp-for="PrimarySubjectId"><option value="">@T["Profile.SelectSubject"]</option>@foreach (var subject in (IEnumerable<SubjectCatalogEntry>)ViewBag.Subjects) { <option value="@subject.Id">@(OrbitCulture.Code == "ar" ? subject.NameAr : subject.NameEn)</option> }</select></p>
+                <p><label class="o-label" asp-for="ExperienceYears">@T["Profile.ExperienceYears"]</label><input class="o-input" asp-for="ExperienceYears" type="number" min="0" max="60" /></p>
+            </div>
+            <p><label class="o-label" asp-for="Bio">@T["Profile.About"]</label><textarea class="o-textarea" dir="auto" asp-for="Bio" aria-describedby="bio-help" rows="4" maxlength="3000"></textarea></p>
+            <p class="o-sub" id="bio-help">@L["Personal.BioTip"]</p>
+            <p><label class="o-label" asp-for="Skills">@T["Profile.Skills"]</label><textarea class="o-textarea" dir="auto" asp-for="Skills" rows="2" maxlength="1000" aria-describedby="skills-help"></textarea></p>
+            <p class="o-sub" id="skills-help">@L["Personal.SkillsHelp"]</p>
+            <ul class="pf-tags pf-skill-list" data-remove="@L["Personal.RemoveSkill"]" hidden></ul>
+        </section>
+        <section class="o-card pf-panel">
+            <h2>@OrbitIcons.Svg("grad")@L["Personal.Background"]</h2>
+            <p class="o-sub" id="line-help">@L["Personal.LineHelp"]</p>
+            <p><label class="o-label" asp-for="Qualification">@T["Profile.Qualifications"]</label><textarea class="o-textarea" dir="auto" asp-for="Qualification" rows="2" maxlength="800"></textarea></p>
+            <p><label class="o-label" asp-for="Education">@T["Profile.Education"]</label><textarea class="o-textarea" dir="auto" asp-for="Education" rows="2" aria-describedby="line-help" maxlength="1000"></textarea></p>
+            <p><label class="o-label" asp-for="Positions">@T["Profile.Positions"]</label><textarea class="o-textarea" dir="auto" asp-for="Positions" rows="2" aria-describedby="line-help" maxlength="1000"></textarea></p>
+            <p><label class="o-label" asp-for="Certifications">@T["Profile.Certifications"]</label><textarea class="o-textarea" dir="auto" asp-for="Certifications" rows="2" aria-describedby="line-help" maxlength="2000"></textarea></p>
+        </section>
     </div>
-    <aside class="o-stack">
-        <div class="o-card o-stack hire-cv">
-            <p><label class="o-label" for="cv">@T["Profile.CvUpload"]</label><input id="cv" name="cv" type="file" accept="application/pdf,.pdf" /></p>
-            @if (Model.HasCv) { <p><a class="o-link" href="/teacher-profile/cv">@T["Profile.CvDownload"]</a> <label><input type="checkbox" name="removeCv" value="true" /> @T["Profile.CvRemove"]</label></p> }
-        </div>
-        <fieldset class="o-card hire-permissions" id="profile-visibility" tabindex="-1">
+    <aside class="pf-stack">
+        <section class="o-card pf-panel pf-document" id="profile-cv" tabindex="-1">
+            <h2>@OrbitIcons.Svg("file")@P["Jobs.ProfileCV"]</h2>
+            @if (Model.HasCv)
+            {
+                <a class="pf-download" href="/teacher-profile/cv">
+                    <span class="pf-pdf" dir="ltr">PDF</span>@T["Profile.CvDownload"]@OrbitIcons.Svg("download")
+                </a>
+            }
+            <label class="pf-picker" for="cv">
+                @OrbitIcons.Svg("upload")
+                <strong>@L[Model.HasCv ? "Personal.Replace" : "Personal.Upload"]</strong>
+                <span class="o-sub" id="cv-rule">@L["Personal.UploadTip"]</span>
+                <input data-invalid="@T["Profile.CvInvalid"]" data-conflict="@L["Personal.CvConflict"]"
+                       id="cv" name="cv" type="file" accept="application/pdf,.pdf" aria-describedby="cv-rule cv-error" />
+            </label>
+            <div class="pf-selection" hidden>
+                <bdi aria-live="polite"></bdi>
+                <button type="button" class="o-btn ghost sm">@OrbitIcons.Svg("x","sm")@L["Personal.ClearFile"]</button>
+            </div>
+            <p id="cv-error" role="alert" class="pf-error"></p>
+            @if (Model.HasCv)
+            {
+                <label class="pf-remove"><input type="checkbox" name="removeCv" value="true" />@T["Profile.CvRemove"]</label>
+            }
+        </section>
+        <fieldset class="o-card pf-panel pf-permissions pf-choices" id="profile-visibility" tabindex="-1">
             <legend>@T["Profile.Visibility"]</legend>
             <p class="o-sub">@T["Profile.AudienceHelp"]</p>
-            <p><label><input asp-for="Available" /> @T["Profile.Available"]</label></p>
-            <p><label><input asp-for="ShareWithSchools" /> @T["Profile.ShareSchools"]</label></p>
-            <p><label><input asp-for="ShareCV" /> @T["Profile.ShareCv"]</label></p>
-            <p><label><input asp-for="NotifyInterest" /> @T["Profile.NotifyInterest"]</label></p>
+            <label><span>@T["Profile.Available"]</span><input asp-for="Available" /></label>
+            <label><span>@T["Profile.ShareSchools"]</span><input asp-for="ShareWithSchools" /></label>
+            <label><span>@T["Profile.ShareCv"]</span><input asp-for="ShareCV" /></label>
+            <label><span>@T["Profile.NotifyInterest"]</span><input asp-for="NotifyInterest" /></label>
         </fieldset>
-        <button class="o-btn" type="submit">@OrbitIcons.Svg("check","sm")@T["Profile.Save"]</button>
+        <div class="pf-buttons">
+            <button class="o-btn" type="submit">@OrbitIcons.Svg("check","sm")@T["Profile.Save"]</button>
+            <a class="o-btn ghost" href="@(vacancy ?? "/teacher-profile/teacher-profile.html")">@S["Ui.Cancel"]</a>
+        </div>
     </aside>
 </form>
-

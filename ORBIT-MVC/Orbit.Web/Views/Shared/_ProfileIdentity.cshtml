@@ -1,0 +1,35 @@
+@model (string Name, string Role, string Caption, string? Detail, string? Action, string? Destination, string Icon)
+@{
+    var parts = Model.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    string Initial(string value) => System.Globalization.StringInfo.GetNextTextElement(value).ToUpperInvariant();
+    var initials = parts.Length == 0 ? "O" : Initial(parts[0]) + (parts.Length > 1 ? Initial(parts[^1]) : "");
+}
+<header class="o-card pf-identity">
+    <svg class="pf-orbits" viewBox="0 0 540 180" fill="none" aria-hidden="true" focusable="false">
+        <g stroke="currentColor" transform="rotate(-22 285 90)">
+            <ellipse cx="285" cy="90" rx="268" ry="68" />
+            <ellipse cx="285" cy="90" rx="221" ry="52" stroke-dasharray="3 6" />
+            <ellipse cx="285" cy="90" rx="164" ry="38" />
+            <circle cx="285" cy="90" r="104" />
+            <circle cx="285" cy="90" r="134" />
+            <circle cx="285" cy="90" r="183" stroke-dasharray="2 5" />
+            <g fill="currentColor">
+                <circle cx="154" cy="68" r="4" />
+                <circle cx="285" cy="158" r="3" />
+                <circle cx="392" cy="135" r="5" />
+            </g>
+        </g>
+    </svg>
+    <span class="pf-avatar" aria-hidden="true"><bdi>@initials</bdi><span>@OrbitIcons.Svg(Model.Icon, "sm")</span></span>
+    <div class="pf-name">
+        <span class="pf-caption">@Model.Caption</span>
+        <h1><bdi>@Model.Name</bdi></h1>
+        <div class="pf-meta"><span class="o-badge brand">@Model.Role</span>
+            @if (!string.IsNullOrWhiteSpace(Model.Detail)) { <bdi>@Model.Detail</bdi> }
+        </div>
+    </div>
+    @if (Model.Destination != null)
+    {
+        <a class="o-btn" href="@Model.Destination">@OrbitIcons.Svg(Model.Destination.StartsWith("/teacher-directory") ? "users" : "edit","sm")@Model.Action</a>
+    }
+</header>
