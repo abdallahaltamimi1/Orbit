@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai;
 using Orbit.Web.Ai.Admin;
@@ -12,7 +13,7 @@ public sealed record QuizSubmission(Dictionary<string, string?>? Answers);
 /// <summary>
 /// JSON API of AI quizzes for the student's own personal lessons (the quiz UI is the frontend's). A new quiz is made by the AI job
 /// "StudentQuiz" (POST ai/jobs, input { sessionId }). Same gate as the lesson pages: the StudentLearning feature switch, the Student role,
-/// and the learning service's owner checks on every call (another student's lesson is 404). Keys never leave the server before submission.
+/// the StudentQuizzes switch (off unless configured: the feature is unfinished), and the learning service's owner checks on every call (another student's lesson is 404). Keys never leave the server before submission.
 ///   GET  student/ai-learning/{id}/quiz                     the current quiz, without keys (404 when there is none)
 ///   POST student/ai-learning/{id}/quiz/{quizId}/start      start an attempt (its start time is recorded)
 ///   POST student/ai-learning/{id}/quiz/{quizId}/submit     { answers: { questionId: answer } } -> score, correct answers, explanations, evidence
@@ -23,7 +24,8 @@ public sealed record QuizSubmission(Dictionary<string, string?>? Answers);
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("student/ai-learning/{id:guid}/quiz")]
-public sealed class StudentAiQuizController(AiFeatureService features, IAiPrincipalResolver principals, StudentAiLearningService learning) : Controller
+public sealed class StudentAiQuizController(AiFeatureService features, IAiPrincipalResolver principals, StudentAiLearningService learning,
+    IConfiguration configuration) : Controller
 {
     private const int MaxRequestBytes = 8 * 1024;
 
@@ -70,7 +72,7 @@ public sealed class StudentAiQuizController(AiFeatureService features, IAiPrinci
 
     private async Task<AiPrincipal?> EnterAsync(CancellationToken ct)
     {
-        if (!await features.IsEnabledAsync(AiFeature.StudentLearning, ct)) return null;
+        if (!StudentQuizSwitch.Enabled(configuration) || !await features.IsEnabledAsync(AiFeature.StudentLearning, ct)) return null;
         var who = await principals.ResolveAsync(User, ct);
         return who.Role == AiRole.Student ? who : null;
     }

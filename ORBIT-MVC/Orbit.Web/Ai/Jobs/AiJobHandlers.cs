@@ -113,7 +113,7 @@ public sealed class StudentLessonJobHandler(AiFeatureService features, IAiPrinci
 /// questions is not saved and not charged (outcome QuizUnconfirmed).
 /// </summary>
 public sealed class StudentQuizJobHandler(AiFeatureService features, IAiPrincipalResolver principals, StudentAiLearningService learning,
-    OrbitIdentityContext db) : IAiJobHandler
+    OrbitIdentityContext db, Microsoft.Extensions.Configuration.IConfiguration configuration) : IAiJobHandler
 {
     public const string KindName = "StudentQuiz";
     public string Kind => KindName;
@@ -126,7 +126,7 @@ public sealed class StudentQuizJobHandler(AiFeatureService features, IAiPrincipa
 
     public async Task<AiPrincipal?> EnterAsync(ClaimsPrincipal owner, CancellationToken ct)
     {
-        if (!await features.IsEnabledAsync(AiFeature.StudentLearning, ct)) return null;
+        if (!Orbit.Web.Ai.StudentLearning.StudentQuizSwitch.Enabled(configuration) || !await features.IsEnabledAsync(AiFeature.StudentLearning, ct)) return null;
         var who = await principals.ResolveAsync(owner, ct);
         return who.Role == AiRole.Student ? who : null;
     }

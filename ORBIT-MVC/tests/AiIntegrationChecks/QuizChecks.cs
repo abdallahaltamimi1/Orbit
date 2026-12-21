@@ -38,7 +38,7 @@ internal static class QuizChecks
         var (_, subject, _, _, _) = await StudentAiLearningChecks.SeedAsync(world);
         await Run(world.Services, s => s.GetRequiredService<AiFeatureService>().SetAsync(world.PlatformAdmin, AiFeature.StudentLearning, true, default));
         var charges = new ChargeLog();
-        using var services = TestWorld.BuildServices(true, new() { ["Orbit:Ai:Jobs:MaxDuration"] = "00:05:00" }, s =>
+        using var services = TestWorld.BuildServices(true, new() { ["Orbit:Ai:Jobs:MaxDuration"] = "00:05:00", [StudentQuizSwitch.Key] = "true" }, s =>
         {
             Replace<IAiQuotaPolicy>(s, new VerificationQuotaPolicy());
             Replace<IChatModelProvider>(s, new ScriptedChatProvider());
@@ -124,6 +124,15 @@ internal static class QuizChecks
                 "another student can neither see, answer, read the history of, nor request a quiz for this lesson");
             Verify.That((await J(s => s.SubmitAsync(TestWorld.SignedIn(world.TeacherA, "Teacher"), StudentQuizJobHandler.KindName, "quiz-key-teach", input, default))).Job is null,
                 "a teacher cannot request a student's quiz");
+            using (var off = TestWorld.BuildServices(true))   // the StudentQuizzes switch is not configured: the default
+            {
+                await using var scope = off.CreateAsyncScope();
+                var refused = await scope.ServiceProvider.GetRequiredService<AiJobService>().SubmitAsync(claims, StudentQuizJobHandler.KindName, "quiz-key-off", input, default);
+                var controller = ActivatorUtilities.CreateInstance<Orbit.Web.Controllers.StudentAiQuizController>(scope.ServiceProvider);
+                controller.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext { User = claims } };
+                Verify.That(refused.Job is null && await controller.Current(id, default) is Microsoft.AspNetCore.Mvc.NotFoundResult,
+                    "unfinished quizzes are off by default: without the StudentQuizzes switch the job is refused and the quiz API answers 404");
+            }
 
             // ---- A new quiz ---------------------------------------------------------------------------------------------------------
             var second = await J(s => s.SubmitAsync(claims, StudentQuizJobHandler.KindName, "quiz-key-0002", input, default));

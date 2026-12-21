@@ -76,8 +76,9 @@ internal static class AdminSecurityChecks
             studentQuiz.GetCustomAttributes<RouteAttribute>().Any(r => r.Template == "student/ai-learning/{id:guid}/quiz") &&
             quizActions.Where(m => m.Name is "Start" or "Submit").All(m => m.GetCustomAttributes<HttpPostAttribute>().Any()) &&
             studentQuiz.GetConstructors().Single().GetParameters().Select(p => p.ParameterType)
-                .SequenceEqual([typeof(AiFeatureService), typeof(Orbit.Web.Ai.IAiPrincipalResolver), typeof(Orbit.Web.Ai.StudentLearning.StudentAiLearningService)]),
-            "student quizzes are student-only, antiforgery protected, POST for changes, and use only the gated learning service (no model calls)");
+                .SequenceEqual([typeof(AiFeatureService), typeof(Orbit.Web.Ai.IAiPrincipalResolver), typeof(Orbit.Web.Ai.StudentLearning.StudentAiLearningService),
+                    typeof(Microsoft.Extensions.Configuration.IConfiguration)]),
+            "student quizzes are off unless configured (IConfiguration reads only the switch), and are student-only, antiforgery protected, POST for changes, and use only the gated learning service (no model calls)");
         var teacherStudio = typeof(TeacherAiStudioController);
         Verify.That(teacherStudio.GetCustomAttributes<AuthorizeAttribute>(true).Any(a => a.Roles == "Teacher") &&
             teacherStudio.GetCustomAttributes<AutoValidateAntiforgeryTokenAttribute>(true).Any() &&
