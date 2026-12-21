@@ -118,17 +118,14 @@
     row.dataset.status = job.status;
     const info = element('div', 'aj-info', '');
     const quiz = job.kind === 'StudentQuiz';
-    // Student generation reports stage markers, not a measured percentage of work.
-    const measured = !job.kind.startsWith('Student') && Number.isFinite(job.progress) && job.progress >= 0 && job.progress <= 100;
-    const status = label(job) + (active(job) && measured ? ' · ' + job.progress + '%' : '');
+    // Stage markers do not measure elapsed work. Let the server name the current phase.
+    const status = label(job);
     info.append(element('b', '', jobName(job) + ' · ' + status));
     const attempt = text.Attempt.replace('{0}', job.attempt).replace('{1}', job.maxAttempts);
     info.append(element('span', 'aj-meta', time.format(new Date(job.createdAt)) + (job.attempt ? ' · ' + attempt : '')));
     if (active(job)) {
       const bar = document.createElement('progress');
-      bar.max = 100;
-      if (measured) bar.value = job.progress;
-      bar.setAttribute('aria-label', jobName(job));
+      bar.setAttribute('aria-label', jobName(job) + ' · ' + status);
       const hint = job.canCancel ? 'Background' : 'Pending';
       info.append(bar, element('span', '', quiz ? text.QuizBackground : text[video ? 'Video' + hint : hint]));
     }

@@ -26,12 +26,36 @@
         </div>
         @if (invitation.Status == "Pending")
         {
-            <form class="o-row wrap" action="/account/teacher-invitations/@invitation.Id/decide" method="post">
-                @Html.AntiForgeryToken()
-                <input name="version" type="hidden" value="@Convert.ToHexString(invitation.Version)" />
-                <button class="o-btn" type="submit" name="decision" value="approve">@OrbitIcons.Svg("check","sm")@T["Invite.Approve"]</button>
-                <button class="o-btn secondary" type="submit" name="decision" value="decline">@T["Invite.Decline"]</button>
-            </form>
+            <div class="o-row wrap">
+                @foreach (var decision in new[] { "approve", "decline" })
+                {
+                    var link = decision == "approve";
+                    var action = T[link ? "Invite.Approve" : "Invite.Decline"];
+                    var dialogId = $"invite-{invitation.Id:N}-{decision}";
+                    <button class="o-btn @(link ? "" : "secondary")" type="button" data-o-open="#@dialogId" aria-haspopup="dialog">
+                        @OrbitIcons.Svg(link ? "check" : "x", "sm")@action<span class="o-sr-only"> — @invitation.Label</span>
+                    </button>
+                    <dialog class="o-modal sm" id="@dialogId" aria-labelledby="@(dialogId)-title" aria-describedby="@(dialogId)-note">
+                        <form action="/account/teacher-invitations/@invitation.Id/decide" method="post">
+                            @Html.AntiForgeryToken()
+                            <input name="version" type="hidden" value="@Convert.ToHexString(invitation.Version)" />
+                            <input name="decision" type="hidden" value="@decision" />
+                            <div class="o-modal-h">
+                                <h2 id="@(dialogId)-title">@T[link ? "Invite.LinkQuestion" : "Invite.DeclineQuestion", invitation.Label]</h2>
+                            </div>
+                            <div class="o-modal-b"><p id="@(dialogId)-note">@T[link ? "Invite.LinkEffect" : "Invite.DeclineEffect"]</p></div>
+                            <div class="o-modal-f">
+                                <button class="o-btn secondary" type="button" data-o-close autofocus>@S["Ui.Cancel"]</button>
+                                <button class="o-btn @(link ? "" : "danger")" type="submit">@action</button>
+                            </div>
+                        </form>
+                    </dialog>
+                }
+            </div>
         }
     </section>
+}
+
+@section Scripts {
+    <script src="/teacher-dashboard/invitations.js" asp-append-version="true" defer></script>
 }

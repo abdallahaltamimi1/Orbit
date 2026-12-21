@@ -1024,4 +1024,25 @@
   <data name="Profile.Visibility" xml:space="preserve"><value>الظهور والإشعارات</value></data>
   <data name="Career.SaveError" xml:space="preserve"><value>تعذّر إكمال العملية</value></data>
   <data name="Career.Applied" xml:space="preserve"><value>تاريخ التقديم</value></data>
+  <data name="Plans.Both" xml:space="preserve"><value>ابدأ خطة يدوية أو استخدم نموذج التحضير المعتمد.</value></data>
+  <data name="Plans.ManualOnly" xml:space="preserve"><value>أنشئ خطة درس خاصة أو أكمل خطة محفوظة.</value></data>
+  <data name="Plans.Manual" xml:space="preserve"><value>خطة يدوية جديدة</value></data>
+  <data name="Plans.Prepare" xml:space="preserve"><value>تحضير بالذكاء الاصطناعي</value></data>
+  <data name="Templates.Help" xml:space="preserve"><value>استخدم القالب لبدء تحضير جديد كمسودة مستقلة.</value></data>
+  <data name="Templates.Empty" xml:space="preserve"><value>لا توجد قوالب محفوظة بعد. افتح تحضيرًا واحفظه كقالب.</value></data>
+  <data name="Templates.Use" xml:space="preserve"><value>استخدام القالب</value></data>
+  <data name="Templates.Edit" xml:space="preserve"><value>تعديل القالب</value></data>
+  <data name="Templates.Delete" xml:space="preserve"><value>حذف القالب</value></data>
+  <data name="Templates.Confirm" xml:space="preserve"><value>أؤكد حذف هذا القالب</value></data>
+  <data name="Review.CorrectionDraft" xml:space="preserve"><value>مسودة تصحيح</value></data>
+  <data name="Review.OneFile" xml:space="preserve"><value>مرفق واحد</value></data>
+  <data name="Invite.LinkQuestion" xml:space="preserve"><value>هل تريد ربط حسابك كمعلم بـ«{0}»؟</value></data>
+  <data name="Invite.DeclineQuestion" xml:space="preserve"><value>هل تريد رفض الدعوة من {0}؟</value></data>
+  <data name="Invite.LinkEffect" xml:space="preserve"><value>سترتبط المدرسة بحسابك كمعلم. يمكنك الإلغاء لإبقاء الدعوة معلّقة.</value></data>
+  <data name="Invite.DeclineEffect" xml:space="preserve"><value>ستُرفض الدعوة ولن يرتبط حسابك بهذه المدرسة.</value></data>
+  <data name="Career.Required" xml:space="preserve"><value>يتطلب التقدم لفرص التدريس اسمك الكامل ومؤهلاتك.</value></data>
+  <data name="Career.Optional" xml:space="preserve"><value>التفرغ للفرص وإظهار ملفك للمدارس خياران اختياريان.</value></data>
+  <data name="Career.Check" xml:space="preserve"><value>راجع مؤهلاتك ثم عُد إلى الفرصة للتحقق من إمكانية التقديم.</value></data>
+  <data name="Career.Return" xml:space="preserve"><value>العودة إلى فرصة التدريس</value></data>
+  <data name="Career.Review" xml:space="preserve"><value>مراجعة الملف المهني</value></data>
 </root>

@@ -59,8 +59,8 @@
     <title>@ViewData["Title"] - ORBIT</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script src="/shared/public-appearance.js"></script>
-    <link rel="stylesheet" href="/teacher-lessons/lesson-forms.css" />
-    <script src="/teacher-ai/teacher-ai.js" defer></script>
+    <link rel="stylesheet" href="/teacher-lessons/lesson-forms.css" asp-append-version="true" />
+    <script src="/teacher-ai/teacher-ai.js" asp-append-version="true" defer></script>
 }
 <main id="main-content" class="tai-page tl-page" data-working="@L["Working"]" data-cancel="@L["Cancel"]" data-save-first="@L["SaveFirst"]" data-save-first-download="@L["Lesson.Draft.SaveFirstDownload"]">
     <nav class="o-crumbs" aria-label="@L["Lesson.Hub.Title"]"><a href="/teacher/lessons">@L["Lesson.Back"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@lesson.Draft.Topic</bdi></span></nav>
@@ -81,7 +81,7 @@
                 }
             </div>
         </div>
-        <div class="o-rowactions">
+        <div class="o-row wrap tl-statuses">
             <span class="o-badge ai">@L[lesson.Draft.Workflow]</span>
             <span class="o-badge">@L["Private"]</span>
             @* The label says what the lesson is based on, so a typed lesson is never mistaken for an official curriculum lesson. *@
@@ -106,8 +106,14 @@
     @if (!lesson.SourcesReadable) { <div class="o-alert warning" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L["SourcesChanged"]</span></div> }
     else
     {
+        <div class="tl-unsaved" role="status" aria-atomic="true">
+            <div class="o-alert warning" data-tl-unsaved hidden>
+                <span>@L["Draft.Unsaved"]</span>
+                <button class="o-btn sm" type="submit" form="tl-content">@L["Save"]</button>
+            </div>
+        </div>
         <nav class="tl-tools" aria-label="@L["Lesson.Hub.Title"]">
-            <button type="button" class="o-btn" data-o-open="#tl-preview">@OrbitIcons.Svg("book", "sm")@L["Draft.Preview"]</button>
+            <button type="button" class="o-btn" data-o-open="#tl-preview">@OrbitIcons.Svg("book", "sm")@L["Draft.SavedPreview"]</button>
             @if (create && !archived && lesson.SourcesReadable && VideoSettings.Value.Enabled)
             {
                 <a href="/teacher/ai-studio?studio=video&amp;lesson=@id" data-tl-download>@OrbitIcons.Svg("video", "sm") @VideoText["Video.Nav"]</a>
@@ -118,12 +124,17 @@
             <a href="#tl-manage-title">@L["Lesson.Draft.Manage"]</a>
         </nav>
         <dialog class="o-modal" id="tl-preview" aria-labelledby="tl-preview-heading">
-            <div class="o-modal-h"><h2 id="tl-preview-heading">@L["Draft.Preview"]</h2>
+            <div class="o-modal-h"><h2 id="tl-preview-heading">@L["Draft.SavedPreview"]</h2>
                 <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button>
             </div>
             <div class="o-modal-b" tabindex="0" lang="@lesson.Draft.Language" dir="@(arabicLesson ? "rtl" : "ltr")">
                 <h2><bdi>@lesson.Draft.Topic</bdi></h2>
-                <div data-tl-preview></div>
+                @* Render the same saved revision referenced by the share form's version token. *@
+                @foreach (var part in displaySections)
+                {
+                    <h3>@part.Heading</h3>
+                    <p>@part.Body</p>
+                }
             </div>
         </dialog>
         @if (!create)
@@ -387,7 +398,7 @@
         }
         <section class="o-card tl-card"><h2 class="tl-card-title">@OrbitIcons.Svg("book", "sm")@L["Sources"]</h2><ol class="tl-sources">@foreach (var source in lesson.Sources)
         {
-            <li><bdi>@source.Title</bdi> · v@(source.Version) · pp. @source.PageStart–@source.PageEnd</li>
+            <li><bdi>@source.Title</bdi> · @L["Draft.SourceRef", source.Version, source.PageStart, source.PageEnd]</li>
         }</ol></section>
     }
     @if (canShare && shareTargets.Count > 0)
@@ -401,7 +412,7 @@
                         <legend class="o-label">@L["Lesson.Share.Class"]</legend>
                         @for (var t = 0; t < shareTargets.Count; t++)
                         {
-                            <label class="o-check"><input type="radio" name="channelId" value="@shareTargets[t].ChannelId" required checked="@(t == 0)" /><span><bdi>@shareTargets[t].Name</bdi>@if (shareTargets[t].Sections.Length > 0) { <span class="o-muted"> · <bdi>@shareTargets[t].Sections</bdi></span> }</span></label>
+                            <label class="o-check"><input type="radio" name="channelId" value="@shareTargets[t].ChannelId" required checked="@(shareTargets.Count == 1)" /><span><bdi>@shareTargets[t].Name</bdi>@if (shareTargets[t].Sections.Length > 0) { <span class="o-muted"> · <bdi>@shareTargets[t].Sections</bdi></span> }</span></label>
                         }
                     </fieldset>
                     <fieldset class="tl-share-group">

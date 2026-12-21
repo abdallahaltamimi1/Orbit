@@ -17,6 +17,8 @@
     ViewData["Title"] = job.Title;
     var root = $"/schools/{job.SchoolId}/opportunities";
     var detail = $"{root}/{job.Id}";
+    var filters = Microsoft.AspNetCore.Http.QueryString.Create(Context.Request.Query
+        .Where(pair => pair.Key is "search" or "page" or "subject" or "location" or "grade" or "maxExperience"));
     string EmploymentLabel(string value) => L[value switch { "FullTime" => "Jobs.FullTime", "PartTime" => "Jobs.PartTime", _ => "Jobs.Contract" }].Value;
 }
 @* Render a small public card fragment through the existing authorized vacancy view. *@
@@ -244,7 +246,7 @@
 else
 {
     <nav class="o-crumbs" aria-label="@L["Jobs.Heading"]">
-        <a href="/">ORBIT</a><span aria-hidden="true">/</span><a href="/jobs/jobs.html">@L["Jobs.Heading"]</a>
+        <a href="/">ORBIT</a><span aria-hidden="true">/</span><a href="/jobs/jobs.html@(filters)">@L["Jobs.Heading"]</a>
     </nav>
     <header class="o-card hire-row hire-profile">
         @{ using var schoolLogo = SchoolLogos.Open(job.SchoolId)?.Stream; }
@@ -285,7 +287,13 @@ else
         }
         else if (job.Status == "Published" && User.IsInRole("Teacher"))
         {
-            <a class="o-btn" href="/teacher-profile/teacher-profile.html">@L["Jobs.CompleteProfile"]</a>
+            <aside class="o-card o-stack">
+                <h2>@T["Career.Review"]</h2>
+                <p>@T["Career.Required"]</p>
+                <p class="o-muted">@T["Career.Check"]</p>
+                <a class="o-btn" href="/account/teaching-profile@(filters.Add("opportunity", job.Id.ToString()))">@T["Profile.Edit"]</a>
+                <a class="o-link" href="/teacher-profile/teacher-profile.html">@T["Profile.Back"]</a>
+            </aside>
         }
         else if (job.Status == "Published" && User.Identity?.IsAuthenticated != true)
         {

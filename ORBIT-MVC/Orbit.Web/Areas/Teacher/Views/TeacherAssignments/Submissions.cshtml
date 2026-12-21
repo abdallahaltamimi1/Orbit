@@ -22,8 +22,18 @@
         <li class="card" style="overflow-wrap:anywhere">
             <h3><a href="@root/submissions/@item.Id">@item.Name</a></h3>
             <p>@T[item.Late ? "Review.Late" : "Review.OnTime"] · <time datetime="@item.SubmittedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.SubmittedAt).Replace('T', ' ')</time> · @T["Review.Amman"]</p>
-            <p>@T["Review.Attachments", item.AttachmentCount]</p>
-            <p>@EducationalAssignmentsController.EvaluationStatus(item.State, item.ReleasedAt, item.Corrected)
+            <p>@(item.AttachmentCount == 1 ? T["Review.OneFile"] : T["Review.Attachments", item.AttachmentCount])</p>
+            @{
+                var status = item.State switch
+                {
+                    "Draft" when item.ReleasedAt.HasValue => "Review.CorrectionDraft",
+                    "Draft" => "Review.Draft",
+                    "Published" when item.Corrected => "Review.Corrected",
+                    "Published" => "Review.Published",
+                    _ => "Review.NotEvaluated"
+                };
+            }
+            <p>@T[status]
                 @if (item.Score.HasValue)
                 {
                     <bdi>@item.Score.Value.ToString("0.##") / @assignment.MaximumScore.ToString("0.##")</bdi>

@@ -1,15 +1,19 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@inject IHtmlLocalizer<WorkspaceResource> W
 @model IReadOnlyList<Orbit.Web.Data.LessonPlanTemplate>
 @{
     Layout = "~/Views/TeacherWorkspace/_WorkspaceLayout.cshtml";
-    ViewData["Title"] = "قوالبي";
+    ViewData["Title"] = W["Planner.Templates"].Value;
     ViewData["Page"] = "lesson-planner";
 }
 @section WorkspaceHead { <link rel="stylesheet" href="/lesson-planner/lesson-planner-mvc.css" /> }
 <div class="lesson-planner-mvc">
-    <header class="planner-head"><div><h1>قوالبي</h1><p>استخدم القالب لبدء تحضير جديد كمسودة مستقلة.</p></div><a class="btn soft" href="/lesson-planner">تحضيراتي</a></header>
+    <header class="planner-head"><div><h1>@W["Planner.Templates"]</h1><p>@T["Templates.Help"]</p></div><a class="btn soft" href="/lesson-planner/lesson-planner.html">@T["Planner.MyPlans"]</a></header>
     @if (Model.Count == 0)
     {
-        <section class="planner-card"><p>لا توجد قوالب محفوظة بعد. افتح تحضيرًا واحفظه كقالب.</p></section>
+        <section class="planner-card"><p>@T["Templates.Empty"]</p></section>
     }
     else
     {
@@ -17,12 +21,12 @@
         @foreach (var item in Model)
         {
             <article class="planner-card"><h2>@item.Name</h2><p>@item.Title · @item.Subject</p>
-                <div class="planner-actions"><a class="btn" href="/lesson-planner/templates/@item.Id/use">استخدام</a>
-                    <a class="btn soft" href="/lesson-planner/templates/@item.Id/edit">تعديل</a></div>
+                <div class="planner-actions"><a class="btn" href="/lesson-planner/templates/@item.Id/use">@T["Templates.Use"]</a>
+                    <a class="btn soft" href="/lesson-planner/templates/@item.Id/edit">@T["Planner.Edit"]</a></div>
                 <form method="post" action="/lesson-planner/templates/@item.Id/delete">@Html.AntiForgeryToken()
                     <input type="hidden" name="version" value="@Convert.ToHexString(item.Version)" />
-                    <label><input type="checkbox" name="confirmed" value="true" required /> أؤكد حذف القالب</label>
-                    <button class="btn soft" type="submit">حذف</button>
+                    <label><input type="checkbox" name="confirmed" value="true" required /> @T["Templates.Confirm"]</label>
+                    <button class="btn soft" type="submit">@T["Templates.Delete"]</button>
                 </form>
             </article>
         }

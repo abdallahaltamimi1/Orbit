@@ -275,4 +275,7 @@
   <data name="Draft.Preview"><value>معاينة الدرس</value></data>
   <data name="Draft.Edit"><value>تعديل المحتوى</value></data>
   <data name="Lesson.Assignment.Edit"><value>تعديل المادة والصف</value></data>
+  <data name="Draft.Unsaved" xml:space="preserve"><value>تغييرات غير محفوظة. احفظ تعديلاتك قبل المعاينة أو المشاركة.</value></data>
+  <data name="Draft.SavedPreview" xml:space="preserve"><value>معاينة الدرس المحفوظ</value></data>
+  <data name="Draft.SourceRef" xml:space="preserve"><value>الإصدار {0} · الصفحات {1}–{2}</value></data>
 </root>

@@ -275,4 +275,7 @@
   <data name="Draft.Preview"><value>Lesson preview</value></data>
   <data name="Draft.Edit"><value>Edit content</value></data>
   <data name="Lesson.Assignment.Edit"><value>Edit subject and grade</value></data>
+  <data name="Draft.Unsaved" xml:space="preserve"><value>Unsaved changes. Save your edits before previewing or sharing.</value></data>
+  <data name="Draft.SavedPreview" xml:space="preserve"><value>Preview saved lesson</value></data>
+  <data name="Draft.SourceRef" xml:space="preserve"><value>Version {0} · pages {1}–{2}</value></data>
 </root>

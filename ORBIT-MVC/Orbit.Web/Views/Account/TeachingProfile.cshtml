@@ -7,12 +7,30 @@
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Recruitment"] = true;
     ViewData["Title"] = T["Profile.Edit"].Value;
+    var savePath = "/account/teaching-profile";
+    string? vacancy = null;
+    if (Guid.TryParse(Context.Request.Query["opportunity"], out var id))
+    {
+        var filters = Microsoft.AspNetCore.Http.QueryString.Create(Context.Request.Query
+            .Where(pair => pair.Key is "search" or "page" or "subject" or "location" or "grade" or "maxExperience"));
+        vacancy = "/jobs/jobs.html" + filters.Add("id", id.ToString()).ToString();
+        // Keep context on validation errors. Browsers carry the fragment across the existing account redirect.
+        var query = filters.Add("opportunity", id.ToString()).ToString();
+        savePath += query + "#" + query.Substring(1);
+    }
 }
 <header class="o-pagehead">
     <h1>@T["Profile.Edit"]</h1>
     <a class="o-btn secondary" href="/teacher-profile/teacher-profile.html">@T["Profile.Back"]</a>
 </header>
-<form class="hire-split hire-edit" action="/account/teaching-profile" method="post" enctype="multipart/form-data">
+@if (vacancy != null)
+{
+    <div class="o-card o-stack">
+        <a class="o-link" href="@vacancy">@T["Career.Return"]</a>
+        <p>@T["Career.Required"] @T["Career.Optional"]</p>
+    </div>
+}
+<form class="hire-split hire-edit" action="@savePath" method="post" enctype="multipart/form-data">
     @Html.AntiForgeryToken()
     <div class="o-card o-stack">
         <div asp-validation-summary="All" role="alert"></div>

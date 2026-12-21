@@ -241,3 +241,20 @@ body[data-theme="dark"] {
   --ds-home-tile-lab-bg: var(--ds-ai-soft);
   --ds-home-lab-icon: var(--ds-ai-ink);
 }
+
+/* The teacher shell uses the existing Aqua learning palette. Other roles keep their own tokens. */
+body:has(> #orbit-rail[data-workspace="teacher"]) {
+  --ds-bg: var(--ds-study-day);
+}
+[data-theme="dark"] body:has(> #orbit-rail[data-workspace="teacher"]),
+body[data-theme="dark"]:has(> #orbit-rail[data-workspace="teacher"]) {
+  --ds-bg: var(--ds-study-night);
+}
+body:has(> #orbit-rail[data-workspace="teacher"]) main {
+  --ds-primary: var(--ds-study-aqua);
+  --ds-on-primary: var(--ds-study-night);
+  --ds-ai: var(--ds-study-aqua);
+  --ds-primary-hover: var(--ds-study-accent);
+  --ds-primary-active: var(--ds-study-accent);
+  --ds-accent: var(--ds-study-accent);
+}

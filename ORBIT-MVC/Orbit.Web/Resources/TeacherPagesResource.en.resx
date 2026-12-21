@@ -1024,4 +1024,25 @@
   <data name="Profile.Visibility" xml:space="preserve"><value>Visibility and notifications</value></data>
   <data name="Career.SaveError" xml:space="preserve"><value>Unable to complete this request</value></data>
   <data name="Career.Applied" xml:space="preserve"><value>Applied on</value></data>
+  <data name="Plans.Both" xml:space="preserve"><value>Start a manual plan or use the approved preparation template.</value></data>
+  <data name="Plans.ManualOnly" xml:space="preserve"><value>Create a private lesson plan or continue a saved one.</value></data>
+  <data name="Plans.Manual" xml:space="preserve"><value>New manual plan</value></data>
+  <data name="Plans.Prepare" xml:space="preserve"><value>Prepare with AI</value></data>
+  <data name="Templates.Help" xml:space="preserve"><value>Use a template to start a new, independent draft.</value></data>
+  <data name="Templates.Empty" xml:space="preserve"><value>No templates yet. Open a lesson plan and save it as a template.</value></data>
+  <data name="Templates.Use" xml:space="preserve"><value>Use template</value></data>
+  <data name="Templates.Edit" xml:space="preserve"><value>Edit template</value></data>
+  <data name="Templates.Delete" xml:space="preserve"><value>Delete template</value></data>
+  <data name="Templates.Confirm" xml:space="preserve"><value>I confirm deleting this template</value></data>
+  <data name="Review.CorrectionDraft" xml:space="preserve"><value>Correction draft</value></data>
+  <data name="Review.OneFile" xml:space="preserve"><value>1 attachment</value></data>
+  <data name="Invite.LinkQuestion" xml:space="preserve"><value>Link your teacher account to {0}?</value></data>
+  <data name="Invite.DeclineQuestion" xml:space="preserve"><value>Decline the invitation from {0}?</value></data>
+  <data name="Invite.LinkEffect" xml:space="preserve"><value>The school will be linked to your teacher account. Cancel to leave the invitation pending.</value></data>
+  <data name="Invite.DeclineEffect" xml:space="preserve"><value>The invitation will be declined and your account will remain unlinked to this school.</value></data>
+  <data name="Career.Required" xml:space="preserve"><value>Teaching applications require your full name and qualifications.</value></data>
+  <data name="Career.Optional" xml:space="preserve"><value>Availability and profile visibility are optional.</value></data>
+  <data name="Career.Check" xml:space="preserve"><value>Review your qualifications and return to the opportunity to check whether you can apply.</value></data>
+  <data name="Career.Return" xml:space="preserve"><value>Return to teaching opportunity</value></data>
+  <data name="Career.Review" xml:space="preserve"><value>Review professional profile</value></data>
 </root>

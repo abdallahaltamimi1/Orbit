@@ -87,7 +87,7 @@ main .th-work h2 { margin-block-end: var(--ds-s-2); }
 .th-row { flex: 1; grid-template-columns: auto 1fr auto; line-height: 1.45; }
 .th-row + .th-row, .th-file + .th-file { border-block-start: 1px solid var(--th-line); }
 .th-row > svg:last-child { color: var(--ds-muted); transform: rotate(var(--th-turn)); }
-.th-target, .th-file, .th-profile h2 a, .th-progress { text-decoration: none; color: inherit; }
+.th-target, .th-file, .th-profile h2 a { text-decoration: none; color: inherit; }
 .th-target { display: inline-block; min-block-size: 1.625rem; font-weight: 700; }
 .th-target::after { content: ""; position: absolute; inset: 0; }
 .th-detail { position: relative; color: var(--ds-link); text-underline-offset: 3px; }
@@ -96,12 +96,8 @@ main .th-work h2 { margin-block-end: var(--ds-s-2); }
 .th-row:hover .th-target, .th-file:hover bdi, .th-profile h2 a:hover { color: var(--ds-link); }
 .th-profile { display: flex; flex-direction: column; align-items: center; gap: var(--ds-s-2); padding-block-start: var(--ds-s-3); }
 .th-profile > div:first-child { width: 100%; }
-.th-progress { display: grid; justify-items: center; gap: var(--ds-s-2); margin-block: auto; font-size: var(--ds-fs-sm); }
-.th-progress:hover { color: var(--ds-link); }
-.th-ring { position: relative; display: grid; place-items: center; width: 8rem; aspect-ratio: 1; font: 650 var(--ds-fs-3xl)/1 var(--ds-font-body); }
-.th-ring svg { position: absolute; inset: 0; width: 100%; fill: none; stroke: var(--th-line); stroke-width: 10; }
-.th-ring circle + circle { stroke: var(--th-accent); stroke-linecap: round; }
-.th-ring circle[stroke-dasharray="0 100"] { stroke: none; }
+.th-requirements { display: grid; gap: var(--ds-s-2); margin-block: auto; padding: var(--ds-s-3); background: var(--ds-surface-2); border-radius: var(--ds-r-md); }
+.th-requirements p { margin: 0; }
 .th-career { display: flex; justify-content: center; flex-wrap: wrap; column-gap: var(--ds-s-4); }
 .th-career a, .th-files div a, .th-plan a { display: inline-flex; align-items: center; min-height: 28px; font-size: var(--ds-fs-sm); font-weight: 600; text-decoration: none; color: var(--ds-link); }
 .th-career a:hover, .th-files div a:hover, .th-plan a:hover { text-decoration: underline; }
@@ -135,8 +131,7 @@ main .th-work h2 { margin-block-end: var(--ds-s-2); }
 
     .th-profile { display: grid; grid-template-columns: 1fr 1fr; }
     .th-profile > div:first-child { grid-column: 1/-1; }
-    .th-progress { grid-row: 2/4; text-align: center; }
-    .th-ring { width: 6rem; font-size: var(--ds-fs-2xl); }
+    .th-requirements { grid-row: 2/4; text-align: center; }
     .th-profile > a:last-of-type { align-self: end; white-space: normal; height: auto; min-height: 40px; line-height: 1.45; text-align: center; }
     .th-career { align-self: start; }
     .teacher-home .th-hero h2, main .th-welcome h1 { font-size: var(--ds-fs-2xl); }

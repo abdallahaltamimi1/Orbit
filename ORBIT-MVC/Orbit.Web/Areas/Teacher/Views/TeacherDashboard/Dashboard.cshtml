@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<WorkspaceResource> L
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @inject IHtmlLocalizer<SharedResource> Shared
 @inject Orbit.Web.Ai.TeacherStudio.TeacherStudioAccess Studio
 @{
@@ -10,7 +11,6 @@
     ViewData["Title"] = L["Teacher.Dashboard.Title"].Value;
     ViewData["PageClass"] = "teacher-home";
     var canPrepare = await Studio.EnterAsync(User, Context.RequestAborted) is not null;
-    var percentage = Model.ProfilePercent;
 }
 @section Head {
     <link rel="stylesheet" href="/teacher-dashboard/home.css" asp-append-version="true" />
@@ -111,16 +111,12 @@
             <h2 id="profile-title"><a href="/teacher-profile/teacher-profile.html">@L["Teacher.Dashboard.ProfileTitle"]</a></h2>
             <a class="o-btn ghost icon" href="/account/teaching-profile" aria-label="@L["Teacher.Dashboard.EditTeachingProfile"]" title="@L["Teacher.Dashboard.EditTeachingProfile"]">@OrbitIcons.Svg("edit")</a>
         </div>
-        <a class="th-progress" href="/account/teaching-profile">
-            <span class="th-ring" dir="ltr">
-                <svg viewBox="0 0 120 120" aria-hidden="true">
-                    <circle cx="60" cy="60" r="54" />
-                    <circle cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="@percentage 100" transform="rotate(-90 60 60)" />
-                </svg>
-                @percentage%
-            </span>
-            @L[percentage == 100 ? "Teacher.Dashboard.EditTeachingProfile" : "Teacher.Home.Complete"]
-        </a>
+        @* The dashboard has no vacancy-specific eligibility decision. Only JobPage.CanApply supplies one. *@
+        <div class="th-requirements">
+            <p>@T["Career.Required"]</p>
+            <p class="o-muted o-small">@T["Career.Optional"]</p>
+            <a class="o-link" href="/account/teaching-profile">@T["Career.Review"]</a>
+        </div>
         <a class="o-btn soft" href="/jobs/jobs.html">@L["Nav.TeachingOpportunities"] @OrbitIcons.Svg("arrow", "sm o-i-flip")</a>
         <div class="th-career">
             <a href="/applications/applications.html">@OrbitIcons.Svg("file","sm")@L["Nav.MyApplications"]</a>

@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<WorkspaceResource> L
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @{
     Layout = "~/Views/Account/_ProfileLayout.cshtml";
     ViewData["Title"] = L["Profile.Title"].Value;
@@ -18,6 +19,13 @@
     </div>
 </section>
 
+@if (User.IsInRole("Teacher"))
+{
+    <div id="vacancy-return" hidden>
+        <a class="pf-link" href="/jobs/jobs.html">@T["Career.Return"]</a>
+    </div>
+    <script src="/teacher-dashboard/vacancy-return.js" asp-append-version="true" defer></script>
+}
 <section class="o-card" aria-labelledby="profile-shortcuts">
     <h2 id="profile-shortcuts">@L["Profile.Shortcuts"]</h2>
     <div class="pf-shortcuts">

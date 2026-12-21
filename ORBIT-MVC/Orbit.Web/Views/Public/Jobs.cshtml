@@ -88,7 +88,7 @@ else
     }
     @foreach (var job in Model.Items)
     {
-        var link = Model.SchoolId.HasValue ? $"{root}/{job.Id}" : $"{root}?id={job.Id}";
+        var link = Model.SchoolId.HasValue ? $"{root}/{job.Id}" : $"{PageUrl(Model.Page)}&id={job.Id}";
         var created = EducationalAssignmentsController.LocalDeadline(job.CreatedAt)[..10];
         <article class="hire-post" data-subject="@job.Subject" data-location="@job.Location">
             <span class="hire-mark" aria-hidden="true">@(string.IsNullOrWhiteSpace(job.School) ? "" : System.Globalization.StringInfo.GetNextTextElement(job.School.Trim()))</span>

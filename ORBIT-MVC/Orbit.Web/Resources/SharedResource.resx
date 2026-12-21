@@ -198,7 +198,7 @@
   <data name="Lessons.Studio.Description" xml:space="preserve"><value>أنشئ محتوى تعليميًا يمكنك عرضه لطلابك من خلال المسار المصرح به.</value></data>
   <data name="Lessons.Studio.New" xml:space="preserve"><value>إنشاء حصة جديدة</value></data>
   <data name="Lessons.Studio.Saved" xml:space="preserve"><value>حصصي السابقة</value></data>
-  <data name="Lessons.Studio.Unavailable" xml:space="preserve"><value>يتاح إنشاء الحصص عند تفعيل الاستوديو التعليمي للمعلم.</value></data>
+  <data name="Lessons.Studio.Unavailable" xml:space="preserve"><value>إنشاء الدروس بالذكاء الاصطناعي غير متاح. لا يزال بإمكانك إعداد خطط الدروس يدويًا.</value></data>
   <data name="Lessons.Planner.Empty" xml:space="preserve"><value>لا توجد تحضيرات محفوظة بعد.</value></data>
   <data name="Lessons.Studio.Empty" xml:space="preserve"><value>لا توجد حصص منشأة بعد.</value></data>
   <data name="Lessons.Drafts.Views" xml:space="preserve"><value>عرض المسودات</value></data>

@@ -41,6 +41,18 @@
   .hiring-shell .orbit-workspace-actions > a.orbit-language-link { padding-inline:.3rem; font-size:.8rem; }
 }
 
+/* Keep the language control clear of the navigation button on narrow teacher screens. */
+@media (max-width: 380px) {
+  .hiring-shell:has(> #orbit-rail[data-workspace="teacher"]) .orbit-workspace-actions > a#orbit-language-button {
+    padding-inline: var(--ds-s-1);
+    font-size: var(--ds-fs-xs);
+  }
+  .hiring dialog[id^="invite-"] .o-modal-f {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 /* Hiring pages share the workspace shell, tokens and accessible form controls. */
 body.hiring-shell { margin:0; }
 body.ds-canvas:has(.hiring) {

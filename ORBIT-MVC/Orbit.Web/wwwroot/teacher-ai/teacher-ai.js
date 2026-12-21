@@ -18,20 +18,54 @@
 
   const sections = document.querySelector('[data-sections]');
   let dirty = false;
-  sections?.addEventListener('input', () => { dirty = true; });
+  const savedOrder = Array.from(sections?.querySelectorAll('[data-section]') || []);
+  const banner = document.querySelector('[data-tl-unsaved]');
+  const share = document.querySelector('#tl-share-dialog');
+  const approval = share?.querySelector('[name="approved"]');
+
+  // Compare with the rendered revision so undo and browser-restored fields work too.
+  function checkEdits() {
+    if (!sections) return false;
+    const order = sections.querySelectorAll('[data-section]');
+    const changed = savedOrder.some((section, index) =>
+      section !== order[index] ||
+      Array.from(section.querySelectorAll('[data-field]')).some(field => field.value !== field.defaultValue));
+    if (changed !== dirty) {
+      dirty = changed;
+      banner.hidden = !dirty;
+      document.querySelectorAll('[data-o-open="#tl-preview"], [data-o-open="#tl-share-dialog"]').forEach(button => {
+        button.disabled = dirty;
+      });
+      if (dirty && approval) approval.checked = false;
+    }
+    return dirty;
+  }
+  sections?.addEventListener('input', checkEdits);
+  window.addEventListener('pageshow', checkEdits);
+  share?.addEventListener('change', event => {
+    if (event.target !== approval) approval.checked = false;
+  });
+  share?.addEventListener('close', () => { approval.checked = false; });
+  share?.querySelector('form').addEventListener('submit', event => {
+    if (checkEdits()) {
+      event.preventDefault();
+      share.close();
+      banner.querySelector('button').focus();
+    }
+  });
   sections?.addEventListener('click', event => {
     const button = event.target.closest('[data-move]');
     if (!button) return;
     const current = button.closest('[data-section]');
     const other = button.dataset.move === 'up' ? current.previousElementSibling : current.nextElementSibling;
     if (!other) return;
-    dirty = true;
     if (button.dataset.move === 'up') sections.insertBefore(current, other);
     else sections.insertBefore(other, current);
     sections.querySelectorAll('[data-section]').forEach((section, index) => {
       section.querySelector('.tai-number').textContent = `${index + 1}.`;
       section.querySelectorAll('[data-field]').forEach(field => field.name = `sections[${index}].${field.dataset.field}`);
     });
+    checkEdits();
     button.focus();
   });
   window.addEventListener('beforeunload', event => {
@@ -100,17 +134,3 @@
   form.closest("dialog")?.addEventListener("orbit:open", sync);
   sync();
 })();
-
-// Read the current field order and unsaved edits without sending lesson content anywhere.
-document.querySelector('[data-o-open="#tl-preview"]')?.addEventListener('click', () => {
-  const preview = document.querySelector('[data-tl-preview]');
-  preview.replaceChildren();
-  document.querySelectorAll('#tl-content [data-section]').forEach(section => {
-    const heading = document.createElement('h3');
-    heading.textContent = section.querySelector('[data-field="Heading"]').value;
-    const body = document.createElement('p');
-    body.textContent = section.querySelector('[data-field="Body"]').value;
-    preview.append(heading, body);
-  });
-  preview.parentElement.scrollTop = 0;
-});
