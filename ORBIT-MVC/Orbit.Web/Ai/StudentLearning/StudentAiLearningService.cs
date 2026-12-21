@@ -23,7 +23,12 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
     IAiUsageLog usage, ILogger<StudentAiLearningService> log)
 {
     private static readonly HashSet<string> Modes = ["Smart", "FromScratch", "QuickReview", "Examples"];
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    // Server-side storage only (never written into a page): Arabic is stored as itself, not as \uXXXX escapes, so a lesson and its quiz fit
+    // the 64,000-character state limit (escaping made Arabic six times larger). Reading is unchanged.
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
 
     public Task<List<AiLearningSession>> HistoryAsync(AiPrincipal who, CancellationToken ct)
     {
@@ -341,13 +346,13 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
     /// check passes, so a refused answer is never charged.</param>
     private async Task<(string Status, AiAnswer? Answer)> AskAsync(AiPrincipal who, AiLearningSession session,
         EducationalTask task, string input, CancellationToken ct, IReadOnlyList<ChatMessage>? history = null,
-        string? retrievalQuery = null, int? maxTokens = null, bool confirm = true)
+        string? retrievalQuery = null, int? maxTokens = null, bool confirm = true, Orbit.Ai.Retrieval.PageHint? pages = null, int? maxPassages = null)
     {
         if (!await quota.TryConsumeAsync(who, task, ct)) return ("QuotaClosed", null);
         var answer = await engine.AskAsync(new AiRequest(who, task, input,
             Subject: session.SubjectCode, GradeLevel: session.GradeCode, ResponseLanguage: session.Language,
             Count: 2, CurriculumEditionId: session.CurriculumEditionId.ToString(), History: history,
-            RetrievalQuery: retrievalQuery ?? session.Topic, MaxOutputTokens: maxTokens), ct);
+            RetrievalQuery: retrievalQuery ?? session.Topic, MaxOutputTokens: maxTokens, Pages: pages, MaxPassages: maxPassages), ct);
         try
         {
             await usage.RecordAsync(new AiUsageEntry(who.UserId, who.SchoolId, who.Role, task, answer.Status,

@@ -171,6 +171,8 @@ public sealed partial class RagService
             // P2: neighbouring pieces of the same textbook text (the chunker repeats an overlap tail) become ONE passage before numbering, so a
             // sentence never appears under two passage numbers. Exact text only; see PassageMerger for the rules.
             found = found with { Chunks = PassageMerger.Merge(found.Chunks).Chunks };
+            if (request.MaxPassages is { } maxPassages && maxPassages > 0 && found.Chunks.Count > maxPassages)
+                found = found with { Chunks = found.Chunks.Take(maxPassages).ToList() };
 
             // Data-residency boundary: private (non-curriculum) text may only reach a local provider. Step 5: judged for the provider that
             // will actually answer THIS task (a task can be routed to another provider by configuration).

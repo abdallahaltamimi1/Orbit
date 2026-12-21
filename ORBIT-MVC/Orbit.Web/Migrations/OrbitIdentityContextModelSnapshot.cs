@@ -3873,6 +3873,103 @@ namespace Orbit.Web.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Orbit.Web.Data.LearningQuizAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("CurriculumEditionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CurriculumNodeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("GradeCode")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("QuestionsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("QuizId")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(32)");
+
+                    b.Property<int>("QuizNumber")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("SchoolId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<Guid>("StudentUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SubjectCode")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<DateTimeOffset>("SubmittedAt")
+                        .HasColumnType("datetimeoffset(3)");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurriculumNodeId");
+
+                    b.HasIndex("SchoolId");
+
+                    b.HasIndex("SessionId", "QuizId", "AttemptNumber")
+                        .IsUnique();
+
+                    b.HasIndex("StudentUserId", "SubjectCode", "SubmittedAt");
+
+                    b.ToTable("LearningQuizAttempts", "ai", t =>
+                        {
+                            t.HasCheckConstraint("CK_LearningQuizAttempts_Language", "[Language] IN ('ar','en')");
+
+                            t.HasCheckConstraint("CK_LearningQuizAttempts_Numbers", "[QuizNumber] >= 1 AND [AttemptNumber] >= 1");
+
+                            t.HasCheckConstraint("CK_LearningQuizAttempts_QuestionsSize", "DATALENGTH([QuestionsJson]) <= 65536");
+
+                            t.HasCheckConstraint("CK_LearningQuizAttempts_Score", "[Total] BETWEEN 1 AND 10 AND [Score] BETWEEN 0 AND [Total]");
+
+                            t.HasCheckConstraint("CK_LearningQuizAttempts_Times", "[SubmittedAt] >= [StartedAt]");
+                        });
+                });
+
             modelBuilder.Entity("Orbit.Web.Data.LessonPlan", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8150,6 +8247,32 @@ namespace Orbit.Web.Data.Migrations
                         .WithMany()
                         .HasForeignKey("SchoolId")
                         .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("Orbit.Web.Data.LearningQuizAttempt", b =>
+                {
+                    b.HasOne("Orbit.Web.Data.AiCurriculumNode", null)
+                        .WithMany()
+                        .HasForeignKey("CurriculumNodeId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.School", null)
+                        .WithMany()
+                        .HasForeignKey("SchoolId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Orbit.Web.Data.AiLearningSession", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Orbit.Web.Data.OrbitUser", null)
+                        .WithMany()
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Orbit.Web.Data.LessonPlan", b =>

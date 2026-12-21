@@ -69,6 +69,16 @@ internal static class AdminSecurityChecks
             .GetCustomAttributes<EnableRateLimitingAttribute>().Any(a => a.PolicyName == "ai-chat")) &&
             !studentLearning.GetCustomAttributes<EnableRateLimitingAttribute>().Any(),
             "model-generating actions keep the per-user rate limit without counting page reads and practice answers");
+        var studentQuiz = typeof(Orbit.Web.Controllers.StudentAiQuizController);
+        var quizActions = studentQuiz.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly);
+        Verify.That(studentQuiz.GetCustomAttributes<AuthorizeAttribute>(true).Any(a => a.Roles == "Student") &&
+            studentQuiz.GetCustomAttributes<AutoValidateAntiforgeryTokenAttribute>(true).Any() &&
+            studentQuiz.GetCustomAttributes<RouteAttribute>().Any(r => r.Template == "student/ai-learning/{id:guid}/quiz") &&
+            quizActions.Where(m => m.Name is "Start" or "Submit").All(m => m.GetCustomAttributes<HttpPostAttribute>().Any()) &&
+            studentQuiz.GetConstructors().Single().GetParameters().Select(p => p.ParameterType)
+                .SequenceEqual([typeof(AiFeatureService), typeof(Orbit.Web.Ai.IAiPrincipalResolver), typeof(Orbit.Web.Ai.StudentLearning.StudentAiLearningService),
+                    typeof(Microsoft.Extensions.Configuration.IConfiguration)]),
+            "student quizzes are off unless configured (IConfiguration reads only the switch), and are student-only, antiforgery protected, POST for changes, and use only the gated learning service (no model calls)");
         var teacherStudio = typeof(TeacherAiStudioController);
         Verify.That(teacherStudio.GetCustomAttributes<AuthorizeAttribute>(true).Any(a => a.Roles == "Teacher") &&
             teacherStudio.GetCustomAttributes<AutoValidateAntiforgeryTokenAttribute>(true).Any() &&
@@ -90,7 +100,7 @@ internal static class AdminSecurityChecks
         Verify.That(resourceDependencies.SequenceEqual([typeof(AiFeatureService), typeof(Orbit.Web.Ai.IAiPrincipalResolver)]),
             "My Resources reads the feature switch and server identity but cannot call the AI engine");
         var leaking = allControllers.Where(t => !aiControllers.Contains(t) && t != typeof(SchoolAiKnowledgeController) &&
-            t != typeof(AiChatController) && t != studentLearning && t != teacherStudio &&
+            t != typeof(AiChatController) && t != studentLearning && t != studentQuiz && t != teacherStudio &&
             t != typeof(Orbit.Web.Controllers.TeacherLessonsController) && // Create Lesson pages: same TeacherStudioService, feature gate and server identity as the studio.
             t != lessonWorkspace && // Read-only lists: TeacherStudioAccess gate and TeacherStudioService owner/school filter.
             t != typeof(Orbit.Web.Areas.Teacher.Controllers.TeacherDashboardController) && // My Resources reads the AI feature switch only.

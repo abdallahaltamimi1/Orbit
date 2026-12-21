@@ -47,7 +47,10 @@ public sealed record AiRequest(
     /// (Orbit:Ai:Providers:StructuredOutput) and the provider for this task enforces JSON schemas, the provider is asked for JSON that
     /// <see cref="KeyedDocument"/> converts back into the same keyed text. Otherwise nothing changes: the request is answered in text.
     /// </summary>
-    IReadOnlyList<string>? StructuredFields = null);
+    IReadOnlyList<string>? StructuredFields = null,
+    /// <summary>S3 (quizzes): give the model only the best N retrieved passages. The answer-key checks retrieve the full set again, so
+    /// every passage the model can quote is still available as evidence. Null keeps the usual number.</summary>
+    int? MaxPassages = null);
 
 public enum AnswerStatus { Grounded, NoRelevantSources, ProviderUnavailable, Timeout, Cancelled, ModelMissing, Rejected, Error }
 

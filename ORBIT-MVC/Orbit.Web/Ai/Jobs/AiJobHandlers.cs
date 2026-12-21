@@ -106,3 +106,57 @@ public sealed class StudentLessonJobHandler(AiFeatureService features, IAiPrinci
         return input.ReplacesFallback ? lesson is { IsStructured: true } : lesson is not null;
     }
 }
+
+/// <summary>
+/// A new AI quiz for a student's personal lesson (multiple choice, true/false, numerical; every key verified against the original source).
+/// The job's result id is the quiz id, so a retried or recovered job never makes a second quiz. A quiz with fewer than three verified
+/// questions is not saved and not charged (outcome QuizUnconfirmed).
+/// </summary>
+public sealed class StudentQuizJobHandler(AiFeatureService features, IAiPrincipalResolver principals, StudentAiLearningService learning,
+    OrbitIdentityContext db, Microsoft.Extensions.Configuration.IConfiguration configuration) : IAiJobHandler
+{
+    public const string KindName = "StudentQuiz";
+    public string Kind => KindName;
+    public string OwnerRole => "Student";
+
+    private sealed record Input(Guid SessionId);
+
+    public string ResultUrl(AiJob job) =>
+        $"/student/ai-learning/{JsonSerializer.Deserialize<Input>(job.InputJson, AiJobJson.Options)!.SessionId}#sa-quiz";
+
+    public async Task<AiPrincipal?> EnterAsync(ClaimsPrincipal owner, CancellationToken ct)
+    {
+        if (!Orbit.Web.Ai.StudentLearning.StudentQuizSwitch.Enabled(configuration) || !await features.IsEnabledAsync(AiFeature.StudentLearning, ct)) return null;
+        var who = await principals.ResolveAsync(owner, ct);
+        return who.Role == AiRole.Student ? who : null;
+    }
+
+    public async Task<AiJobPlan> PlanAsync(AiPrincipal who, JsonElement input, CancellationToken ct)
+    {
+        if (input.ValueKind != JsonValueKind.Object ||
+            !input.TryGetProperty("sessionId", out var idValue) || !idValue.TryGetGuid(out var sessionId)) return AiJobPlan.Refused("Invalid");
+        // The service's owner checks: another student's lesson is "not found".
+        var page = await learning.GetAsync(who, sessionId, ct);
+        if (page is null) return AiJobPlan.Refused("NotFound");
+        if (!page.ContentAvailable) return AiJobPlan.Refused("SourcesChanged");
+        if (page.State.Lesson is null && page.State.Explanation is null) return AiJobPlan.Refused("NoLesson");
+        return new AiJobPlan(null, JsonSerializer.Serialize(new Input(sessionId), AiJobJson.Options), Guid.NewGuid());
+    }
+
+    public async Task<AiJobRunResult> RunAsync(AiPrincipal who, AiJob job, IAiJobProgress progress, CancellationToken ct)
+    {
+        var input = JsonSerializer.Deserialize<Input>(job.InputJson, AiJobJson.Options)!;
+        await progress.ReportAsync(10, "Generating", ct);
+        var result = await learning.GenerateQuizAsync(who, input.SessionId, job.ResultId, ct);
+        return new AiJobRunResult(result.Status == "QuizReady", result.Status);
+    }
+
+    public async Task<bool> ResultExistsAsync(AiJob job, CancellationToken ct)
+    {
+        var input = JsonSerializer.Deserialize<Input>(job.InputJson, AiJobJson.Options)!;
+        var stateJson = await db.Set<AiLearningSession>().AsNoTracking()
+            .Where(x => x.Id == input.SessionId && x.StudentUserId == job.OwnerUserId).Select(x => x.StateJson).SingleOrDefaultAsync(ct);
+        return stateJson is not null &&
+               JsonSerializer.Deserialize<LearningState>(stateJson, AiJobJson.Options)?.Quiz?.Id == job.ResultId.ToString("N");
+    }
+}
