@@ -93,6 +93,49 @@ public sealed class LessonPreparationPagination(IConfiguration configuration)
         }
     }
 
+    /// <summary>
+    /// The Word file converted to PDF by the same isolated LibreOffice run used for pagination checks. Null when the renderer is not
+    /// configured (Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath) or the conversion fails; nothing is cached or kept.
+    /// </summary>
+    public async Task<byte[]?> ConvertToPdfAsync(byte[] docx, CancellationToken cancellationToken = default)
+    {
+        var soffice = configuration["Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath"];
+        if (!File.Exists(soffice) || docx.Length == 0) return null;
+        var timeoutSeconds = ReadBoundedInt("TimeoutSeconds", 60, 5, 180);
+        var tempRoot = configuration["Orbit:TeacherStudio:PreparationTemplate:Renderer:TemporaryDirectory"];
+        var parent = string.IsNullOrWhiteSpace(tempRoot) ? Path.GetTempPath() : Path.GetFullPath(tempRoot);
+        var root = Path.Combine(parent, "orbit-preparation-pdf-" + Guid.NewGuid().ToString("N"));
+        var acquired = false;
+        try
+        {
+            await Workers.WaitAsync(cancellationToken);
+            acquired = true;
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
+            var output = Path.Combine(root, "output");
+            var profile = Path.Combine(root, "profile");
+            Directory.CreateDirectory(output);
+            Directory.CreateDirectory(profile);
+            var input = Path.Combine(root, "preparation.docx");
+            await File.WriteAllBytesAsync(input, docx, cancellationToken);
+            var args = new[] { "-env:UserInstallation=" + new Uri(profile + Path.DirectorySeparatorChar).AbsoluteUri,
+                "--headless", "--convert-to", "pdf", "--outdir", output, input };
+            var converted = await RunAsync(soffice!, args, timeoutCts.Token, timeoutSeconds);
+            var pdf = Path.Combine(output, "preparation.pdf");
+            if (converted.ExitCode != 0 || !File.Exists(pdf)) return null;
+            var bytes = await File.ReadAllBytesAsync(pdf, cancellationToken);
+            return bytes.Length >= 8 && bytes.AsSpan(0, 5).SequenceEqual("%PDF-"u8) ? bytes : null;
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return null; }
+        catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception or UnauthorizedAccessException) { return null; }
+        finally
+        {
+            try { if (Directory.Exists(root)) Directory.Delete(root, true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            if (acquired) Workers.Release();
+        }
+    }
+
     private int ReadBoundedInt(string name, int fallback, int min, int max)
     {
         var raw = configuration[$"Orbit:TeacherStudio:PreparationTemplate:Renderer:{name}"];

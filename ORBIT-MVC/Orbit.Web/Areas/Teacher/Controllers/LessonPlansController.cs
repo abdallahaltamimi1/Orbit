@@ -230,6 +230,41 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         return RedirectToAction(nameof(Preview), new { id = copy.Id });
     }
 
+    /// <summary>
+    /// The manual plan in the official Ministry lesson-preparation form (no AI): Word, or PDF when the document renderer is configured.
+    /// The form's language follows the interface language. Owner-only, like every other planner action.
+    /// </summary>
+    [HttpGet("{id:guid}/export/template")]
+    public async Task<IActionResult> ExportTemplate(Guid id, string? format, [FromServices] Orbit.Web.Ai.TeacherStudio.LocalizedPreparationTemplates templates,
+        [FromServices] Orbit.Web.Ai.TeacherStudio.LessonPreparationPagination renderer, CancellationToken ct)
+    {
+        if (!await SchemaReady(ct)) return Unavailable();
+        if (format is not (null or "docx" or "pdf")) return BadRequest();
+        var teacher = await CurrentTeacher();
+        if (teacher is null) return Forbid();
+        var plan = await OwnPlan(id, teacher.Id).AsNoTracking().SingleOrDefaultAsync(ct);
+        if (plan is null) return NotFound();
+        var input = LessonPlannerManualMapping.Read(plan, new LessonPlanInput
+        {
+            Title = plan.Title, Subject = plan.Subject, Topic = plan.Topic, GradeLevel = plan.GradeLevel, DurationMinutes = plan.DurationMinutes,
+            Objectives = plan.Objectives, Strategies = plan.Strategies, Activities = plan.Activities, Materials = plan.Materials,
+            Assessment = plan.Assessment, Status = plan.Status
+        });
+        var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        var docx = templates.Fill(Orbit.Web.Areas.Teacher.Models.TeacherLearning.ManualPlanTemplate.Values(plan, input, teacher.DisplayName, arabic), arabic ? "ar" : "en");
+        if (docx is null) return NotFound(Say("نموذج التحضير الرسمي غير متاح حاليًا.", "The official preparation template is not available right now."));
+        Response.Headers.CacheControl = "no-store";
+        if (format == "pdf")
+        {
+            var pdf = await renderer.ConvertToPdfAsync(docx, ct);
+            return pdf is null
+                ? StatusCode(503, Say("تصدير PDF يتطلب محوّل المستندات (LibreOffice) على الخادم، وهو غير مُعدّ. نزّل ملف Word بدلًا من ذلك.",
+                    "PDF export needs the document renderer (LibreOffice) on the server, which is not configured. Download the Word file instead."))
+                : File(pdf, "application/pdf", $"orbit-lesson-plan-{id:N}.pdf");
+        }
+        return File(docx, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-plan-{id:N}.docx");
+    }
+
     [HttpGet("{id:guid}/export.json")]
     public async Task<IActionResult> Export(Guid id, CancellationToken ct)
     {

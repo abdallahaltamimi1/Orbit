@@ -1,3 +1,4 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Settings
 @model Orbit.Web.Areas.Teacher.Models.TeacherLearning.LessonPlanPreview
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
@@ -18,7 +19,7 @@
     }
     <header class="planner-head"><div><h1>@Model.Title</h1><p>@Model.Subject · @Model.Topic · @Model.GradeLevel · @Model.DurationMinutes @T["Planner.Minutes"]</p></div>
         <div class="planner-actions no-print"><button class="btn soft" type="button" data-planner-print>@T["Planner.Pdf"]</button>
-        @if (Model.IsOwner) { <a class="btn soft" href="/lesson-planner/@Model.Id/edit">@T["Planner.Edit"]</a><a class="btn soft" href="/lesson-planner/@Model.Id/export.json">@T["Planner.Json"]</a> }</div>
+        @if (Model.IsOwner) { <a class="btn soft" href="/lesson-planner/@Model.Id/edit">@T["Planner.Edit"]</a><a class="btn soft" href="/lesson-planner/@Model.Id/export/template">@T["Planner.OfficialWord"]</a>@if (System.IO.File.Exists(Settings["Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath"])) { <a class="btn soft" href="/lesson-planner/@Model.Id/export/template?format=pdf">@T["Planner.OfficialPdf"]</a> }<a class="btn soft" href="/lesson-planner/@Model.Id/export.json">@T["Planner.Json"]</a> }</div>
     </header>
     <article class="planner-card planner-preview">
         <section><h2>@T["Planner.Objectives"]</h2><p>@Model.Objectives</p></section>
