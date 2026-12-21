@@ -45,12 +45,13 @@ public class QuizCheckTests
             inner.EmbedAsync(inputs.Select(t => pairs.GetValueOrDefault(t.Trim(), t)).ToList(), model, ct);
     }
 
-    private static async Task<QuizCheck> CheckAsync(QuizCandidate candidate, FakeChat chat, IEmbeddingProvider? embedder = null, string language = "ar")
+    private static async Task<QuizCheck> CheckAsync(QuizCandidate candidate, FakeChat chat, IEmbeddingProvider? embedder = null, string language = "ar",
+        string? book = null, string? query = null)
     {
-        var (_, retriever, _) = await T.SeedAsync(emb: embedder);
+        var (_, retriever, _) = await T.SeedAsync(emb: embedder, text: book);
         var rag = new RagService(retriever, chat, T.Opts(), NullLogger<RagService>.Instance, embedder);
-        var request = new AiRequest(T.Student, EducationalTask.AnswerQuestion, "الخطأ العشوائي والأرقام المعنوية", ResponseLanguage: language,
-            RetrievalQuery: "الخطأ العشوائي تكرار القياس الأرقام المعنوية");
+        var request = new AiRequest(T.Student, EducationalTask.AnswerQuestion, query ?? "الخطأ العشوائي والأرقام المعنوية", ResponseLanguage: language,
+            RetrievalQuery: query ?? "الخطأ العشوائي تكرار القياس الأرقام المعنوية");
         return (await rag.CheckQuizAsync(request, [candidate]))[0];
     }
 
@@ -140,5 +141,76 @@ public class QuizCheckTests
         var swapped = Mc(language: "en", key: "2");
         var check = await CheckAsync(swapped, Chat("2", Significant, unfaithful), new PairEmbedder(English), language: "en");
         Assert.False(check.Confirmed);
+    }
+
+    // ---- F1 (2026-12-21 diagnostic): question words ask, the answer must be printed, the stem's claim words must be in the passage ----
+
+    [Fact]
+    public async Task F1_question_and_framing_words_are_not_required_in_the_book()
+    {
+        var question = new QuizCandidate("q", QuizKind.MultipleChoice, "ar", "أي مما يلي يعتبر من الأرقام التي تنتج من عملية القياس؟",
+            ["الأرقام المعنوية", "الأخطاء العشوائية", "البادئات"], "1", Significant);
+        var check = await CheckAsync(question, Chat("1", Significant));
+        Assert.True(check.Confirmed, check.Reason);
+    }
+
+    [Fact]
+    public async Task F1_a_stem_word_the_book_does_not_print_is_refused_whatever_the_meaning()
+    {
+        var question = new QuizCandidate("q", QuizKind.MultipleChoice, "ar", "أي مما يلي يعتبر من الأرقام التي تنتج من عملية الطباعة؟",
+            ["الأرقام المعنوية", "الأخطاء العشوائية", "البادئات"], "1", Significant);
+        Assert.Equal("question word not in the quote's passage", (await CheckAsync(question, Chat("1", Significant))).Reason);
+    }
+
+    [Fact]
+    public async Task F1_the_correct_option_itself_must_be_printed_in_the_quote()
+    {
+        // Correct in physics, but the quote does not print it: an answer is never taken from the stem's neighbourhood or from meaning.
+        var question = new QuizCandidate("q", QuizKind.MultipleChoice, "ar", "الأرقام المعنوية هي الأرقام التي تنتج من عملية",
+            ["المعايرة", "الضرب", "التحويل"], "1", Significant);
+        Assert.Equal("correct option not printed in the quote", (await CheckAsync(question, Chat("1", Significant))).Reason);
+    }
+
+    [Fact]
+    public async Task F1_leading_context_from_the_neighbouring_sentence_is_accepted_but_nothing_added_after_it()
+    {
+        // "الدرس الثاني" stands in the sentence before the quote; "ينص على أن" is framing.
+        var withContext = new QuizCandidate("t", QuizKind.TrueFalse, "ar", "ينص الدرس الثاني على أن الأرقام المعنوية هي الأرقام التي تنتج من عملية القياس", [], "true", Significant);
+        var ok = await CheckAsync(withContext, Chat("true", Significant));
+        Assert.True(ok.Confirmed, ok.Reason);
+        // Context the neighbourhood does not print is refused.
+        var foreign = withContext with { Prompt = "ينص قانون نيوتن على أن الأرقام المعنوية هي الأرقام التي تنتج من عملية القياس" };
+        Assert.Equal("true statement: statement context not in the quote's neighbouring sentences", (await CheckAsync(foreign, Chat("true", Significant))).Reason);
+        // A detail added AFTER the supported words (here a swapped final word that the next sentence prints) is refused.
+        var swapped = withContext with { Prompt = "الأرقام المعنوية هي الأرقام التي تنتج من عملية الضرب" };
+        Assert.Equal("true statement: statement adds or changes a detail the quote does not state", (await CheckAsync(swapped, Chat("true", Significant))).Reason);
+    }
+
+    [Fact]
+    public async Task F1_negation_is_still_a_conflict_after_framing_words_are_removed()
+    {
+        var negated = new QuizCandidate("t", QuizKind.TrueFalse, "ar", "الأرقام المعنوية لا تنتج من عملية القياس", [], "true", Significant);
+        Assert.False((await CheckAsync(negated, Chat("true", Significant))).Confirmed);
+    }
+
+    private const string UnitsBook = "الدرس الأول: الوحدات. في النظام المتري اعتمدت وحدات قياس هي المتر (m) للمسافة، والكيلو غرام (kg) للكتلة، والثانية (s) للزمن. " +
+                                     "ويوجد نظام آخر يعتمد الغرام للكتلة.";
+    private const string UnitsQuote = "المتر (m) للمسافة، والكيلو غرام (kg) للكتلة، والثانية (s) للزمن";
+
+    [Fact]
+    public async Task F1_words_from_different_clauses_of_a_list_are_not_paired()
+    {
+        var paired = new QuizCandidate("t", QuizKind.TrueFalse, "ar", "الكيلوغرام للزمن", [], "true", UnitsQuote);
+        var check = await CheckAsync(paired, Chat("true", UnitsQuote), book: UnitsBook, query: "وحدات قياس الكتلة والزمن");
+        Assert.Equal("true statement: statement joins words from different clauses of the quote", check.Reason);
+    }
+
+    [Fact]
+    public async Task F1_spelling_variants_of_a_unit_are_the_same_word_on_both_sides()
+    {
+        // The book writes «الكيلو غرام»; the corrected statement «الكيلوجرام»: same unit. The false statement pairs it with time.
+        var falseStatement = new QuizCandidate("f", QuizKind.TrueFalse, "ar", "الكيلوجرام وحدة قياس الزمن", [], "false", UnitsQuote, Corrected: "الكيلوجرام وحدة قياس الكتلة");
+        var check = await CheckAsync(falseStatement, Chat("false", UnitsQuote), book: UnitsBook, query: "وحدات قياس الكتلة والزمن");
+        Assert.True(check.Confirmed, check.Reason);
     }
 }

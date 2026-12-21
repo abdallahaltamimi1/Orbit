@@ -138,10 +138,16 @@ public sealed partial class RagService
         async Task<bool> SupportedBy(string statement, string text) =>
             support.Supported((await support.ScoreAsync([(statement,
                 (IReadOnlyList<SourceSupport.Passage>)[SourceSupport.Passage.FromText(text)])], ct))[0], sameLanguage: true);
-        // A KEY statement must be fully restated by the quote: supported, and every content word present (the 80% rule of teacher documents
-        // tolerates one swapped word in a long sentence, which an answer key must not).
-        async Task<bool> Supported(string statement) =>
-            SourceSupport.LexicalCoverage(SourceSupport.ContentTerms(statement), q.Quote) >= 0.999 && await SupportedBy(statement, q.Quote);
+        // F1. Question and framing words ask, they do not claim: they are left out before any comparison. The quote's neighbouring
+        // sentences ("window") may hold the question's context; the ANSWER itself must stand in the quote.
+        var window = QuizKeyRules.Window(anchor.Chunk.Text, q.Quote);
+        // The calibrated rule (at least three content words, conflict checks) on the statement as written or without its framing words.
+        async Task<bool> Calibrated(string statement) =>
+            await SupportedBy(QuizKeyRules.Prepare(statement), QuizKeyRules.Prepare(window)) ||
+            await SupportedBy(QuizKeyRules.WithoutFramingText(statement), QuizKeyRules.Prepare(window));
+        // A true statement / correction: restated by the quote (QuizKeyRules.StatementProblem) AND supported under the calibrated rule.
+        async Task<string?> StatementCheck(string statement) =>
+            QuizKeyRules.StatementProblem(statement, q.Quote, window) ?? (await Calibrated(statement) ? null : "statement not supported by the quote's passage");
         // The same standard both ways: another option is a second correct answer when a sentence FULLY restates it (otherwise the
         // 80% rule would let the wrong option slip into the very sentence that proves the right one).
         async Task<bool> AnySentence(string statement)
@@ -156,19 +162,23 @@ public sealed partial class RagService
         {
             // B. The stem with the correct option is supported AND the option's own words (or numbers) are printed in the passage;
             // C. no wrong option is: a wrong option counts only when its own words are printed there too (the stem alone proves nothing).
-            if (!OptionInPassage(inSource[correct], q.Quote) || !await Supported(inSource[0] + " " + inSource[correct]))
-                return No("correct option not supported by the quote's passage");
+            if (!QuizKeyRules.AnswerInQuote(inSource[correct], q.Quote)) return No("correct option not printed in the quote");
+            // Every claim word of the stem must stand in the quote or its neighbouring sentences: meaning alone (embeddings) never vouches
+            // for a word the book does not print ("the SI unit ... in the mks system" against a passage about mks only).
+            if (QuizKeyRules.KeyTerms(inSource[0]).FirstOrDefault(t => !QuizKeyRules.Covered(t, window)) is { } missing)
+                return No("question word not in the quote's passage");
+            if (!await Calibrated(inSource[0] + " " + inSource[correct])) return No("question with its answer not supported by the quote's passage");
             for (var i = 1; i <= q.Options.Count; i++)
                 if (i != correct && OptionInPassage(inSource[i], anchor.Chunk.Text) && await AnySentence(inSource[0] + " " + inSource[i]))
                     return No("a wrong option is also supported");
         }
         else if (q.Key == "true")
         {
-            if (!await Supported(inSource[0])) return No("true statement not supported");
+            if (await StatementCheck(inSource[0]) is { } problem) return No("true statement: " + problem);
         }
         else
         {
-            if (!await Supported(inSource[1])) return No("corrected statement not supported");
+            if (await StatementCheck(inSource[1]) is { } problem) return No("corrected statement: " + problem);
             if (!ControlledChange(inSource[0], inSource[1])) return No("false statement is not a small change of the corrected one");
             // The false statement must contradict the passage, not merely be unproven: either it is not supported at all (a negation or
             // absolute word the passage lacks makes it unsupported), or the words / numbers that make it false are absent from the passage.
@@ -182,7 +192,7 @@ public sealed partial class RagService
         if (solved is null) return No("independent solve unreadable");
         if (solved.Value.Answer != correct) return No("independent solve disagrees with the key");
         if (Anchor(solved.Value.Quote, chunks) is null) return No("independent solve quote not found");
-        var explained = explanationIndex >= 0 && await Supported(inSource[explanationIndex]);
+        var explained = explanationIndex >= 0 && await StatementCheck(inSource[explanationIndex]) is null;
         return new QuizCheck(q.Id, true, "confirmed", evidence, explained);
     }
 
