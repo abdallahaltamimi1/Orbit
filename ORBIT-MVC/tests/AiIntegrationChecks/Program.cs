@@ -32,6 +32,13 @@ try
         foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
         return Verify.Failures.Count == 0 ? 0 : 1;
     }
+    if (args.Contains("--quizzes"))
+    {
+        await QuizChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
     if (args.Contains("--jobs"))
     {
         // AI Job service only (fast focused run); the full run below includes it too.
@@ -67,6 +74,7 @@ try
     await RecordsChecks.RunAsync(world);
     await TeacherWorkflowChecks.RunAsync(world);
     await StudentLessonChecks.RunAsync(world);
+    await QuizChecks.RunAsync(world);
     await AiJobChecks.RunAsync(world);
     await VideoChecks.RunAsync(world);
     await PiperChecks.RunAsync(world);
@@ -102,8 +110,8 @@ static async Task SchemaChecksAsync(TestWorld world)
         var tables = await db.Database.SqlQueryRaw<string>(
             "SELECT TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'ai' ORDER BY TABLE_NAME").ToListAsync();
         Verify.That(tables.SequenceEqual(["AdminAudit", "AiJobs", "CreditLedgers", "CreditPackages", "CreditTransactions", "CurriculumExtractions", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
-                "KnowledgeSources", "LearningSessions", "OriginalDocuments", "QuotaRules", "ServicePricing", "SourceVersions", "StoreRevision", "TeacherStudioDrafts", "UsageLog"]),
-            "the 'ai' schema contains exactly the nineteen AI and commercial credit tables (AiJobs added by the AI Job service)");
+                "KnowledgeSources", "LearningQuizAttempts", "LearningSessions", "OriginalDocuments", "QuotaRules", "ServicePricing", "SourceVersions", "StoreRevision", "TeacherStudioDrafts", "UsageLog"]),
+            "the 'ai' schema contains exactly the twenty AI and commercial credit tables (AiJobs: AI Job service; LearningQuizAttempts: AI quizzes)");
         Verify.That(await db.Database.SqlQueryRaw<int>("SELECT CAST(Revision AS int) AS [Value] FROM ai.StoreRevision").SingleAsync() == 0,
             "the revision row is seeded by the migration");
         Verify.That(await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM ai.FeatureSwitches WHERE IsEnabled = 0").SingleAsync() == 4,

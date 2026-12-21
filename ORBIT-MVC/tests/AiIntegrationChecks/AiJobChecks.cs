@@ -287,18 +287,27 @@ internal static class AiJobChecks
             var migrator = Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>(db);
             var all = db.Database.GetMigrations().ToList();
             var jobs = all.Single(name => name.EndsWith("_AiJobs"));
-            var previous = all[all.IndexOf(jobs) - 1];
             Task<List<string>> Tables() => db.Database.SqlQueryRaw<string>(
                 "SELECT TABLE_SCHEMA + '.' + TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES ORDER BY 1").ToListAsync();
+            // Each additive migration on its own: rolling back to the migration before it removes only its table, re-applying restores it.
+            async Task Additive(string migration, string table)
+            {
+                var previousOfIt = all[all.IndexOf(migration) - 1];
+                await migrator.MigrateAsync(migration);
+                var with = await Tables();
+                await migrator.MigrateAsync(previousOfIt);
+                var without = await Tables();
+                await migrator.MigrateAsync(migration);
+                var again = await Tables();
+                Verify.That(with.Contains(table) && with.Except(without).SequenceEqual([table]) && !without.Except(with).Any() && again.SequenceEqual(with),
+                    $"the {migration[15..]} migration is purely additive: rollback removes only {table}, re-applying restores it ({with.Count} tables)");
+            }
+            await Additive(jobs, "ai.AiJobs");
+            var quizzes = all.Single(name => name.EndsWith("_LearningQuizAttempts"));
+            Verify.That(all[^1] == quizzes && all.IndexOf(quizzes) == all.IndexOf(jobs) + 1, "LearningQuizAttempts is the newest migration, right after AiJobs");
+            await Additive(quizzes, "ai.LearningQuizAttempts");
             await migrator.MigrateAsync();
-            var withJobs = await Tables();
-            await migrator.MigrateAsync(previous);
-            var without = await Tables();
-            await migrator.MigrateAsync();
-            var again = await Tables();
-            Verify.That(all[^1] == jobs && withJobs.Contains("ai.AiJobs") && withJobs.Except(without).SequenceEqual(["ai.AiJobs"]) &&
-                        !without.Except(withJobs).Any() && again.SequenceEqual(withJobs) && !(await db.Database.GetPendingMigrationsAsync()).Any(),
-                $"the AiJobs migration is the newest and purely additive: rollback removes only ai.AiJobs, re-applying restores it ({withJobs.Count} tables)");
+            Verify.That(!(await db.Database.GetPendingMigrationsAsync()).Any(), "the whole chain is applied again afterwards");
         }
         finally
         {

@@ -157,6 +157,53 @@ public static partial class CalculationCheck
 
     // Any whitespace counts (models write narrow no-break spaces, U+202F: "6 N = 2 kg × 3 m/s²").
     private static bool IsOperator(char ch) => ch is '+' or '-' or '−' or '×' or 'x' or '*' or '/' or '÷' or '·';
+
+    /// <summary>Whether a calculation was actually checked: <see cref="Problem"/> also returns null when there was nothing to check.</summary>
+    public enum Verdict { NotChecked, Consistent, Inconsistent }
+
+    /// <summary>
+    /// Quizzes: the same rules as <see cref="Problem"/>, but "consistent" only when a conversion or one of the known relations was really
+    /// evaluated (exactly one quantity of each dimension it needs). A numerical quiz key is accepted only with <see cref="Verdict.Consistent"/>.
+    /// </summary>
+    public static (Verdict Verdict, string? Detail) Verify(string sentence)
+    {
+        if (Problem(sentence) is { } problem) return (Verdict.Inconsistent, problem);
+        var text = Digits(sentence);
+        var quantities = Quantities(text);
+        if (quantities.Count < 2) return (Verdict.NotChecked, null);
+        for (var i = 0; i + 1 < quantities.Count; i++)
+        {
+            var (a, b) = (quantities[i], quantities[i + 1]);
+            var between = text[(a.Index + a.Length)..b.Index];
+            if (EqualsRx().IsMatch(between) && EqualsRx().Replace(between, "").Trim(' ', ')', '(', ',', '،').Length == 0 &&
+                !OperatorBefore(text, a.Index) && !OperatorAfter(text, b.Index + b.Length) && a.Dim == b.Dim)
+                return (Verdict.Consistent, "conversion");
+        }
+        bool One(Dim dim) => quantities.Count(q => q.Dim == dim) == 1;
+        foreach (var (name, result, x, y) in new[]
+                 {
+                     ("F = m a", Dim.Force, Dim.Mass, Dim.Acceleration), ("W = F d", Dim.Energy, Dim.Force, Dim.Length),
+                     ("v = d / t", Dim.Speed, Dim.Length, Dim.Time), ("P = W / t", Dim.Power, Dim.Energy, Dim.Time)
+                 })
+            if (One(result) && One(x) && One(y)) return (Verdict.Consistent, name);
+        return (Verdict.NotChecked, null);
+    }
+
+    /// <summary>
+    /// Grading a numerical answer: the student's quantity equals the key within 2% after converting both to SI. A bare number is read in
+    /// the key's unit; a unit of another dimension ("3 kg" for "3 m/s²") is wrong.
+    /// </summary>
+    public static bool SameQuantity(string given, string expected)
+    {
+        var key = Quantities(Digits(expected));
+        if (key.Count != 1) return false;
+        var text = Digits(given).Trim();
+        var answer = Quantities(text);
+        if (answer.Count == 1) return answer[0].Dim == key[0].Dim && Close(answer[0].Si, key[0].Si, 0.02);
+        if (answer.Count > 1 || !double.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var bare)) return false;
+        var unit = QuantityRx().Match(key[0].Text).Groups["unit"].Value;
+        return Units.TryGetValue(unit, out var u) && Close(bare * u.ToSi, key[0].Si, 0.02);
+    }
     private static bool OperatorBefore(string text, int index) { var i = index - 1; while (i >= 0 && (char.IsWhiteSpace(text[i]) || text[i] == '(')) i--; return i >= 0 && (IsOperator(text[i]) || char.IsDigit(text[i])); }
     private static bool OperatorAfter(string text, int index) { var i = index; while (i < text.Length && (char.IsWhiteSpace(text[i]) || text[i] == ')')) i++; return i < text.Length && IsOperator(text[i]); }
 

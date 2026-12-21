@@ -23,7 +23,12 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
     IAiUsageLog usage, ILogger<StudentAiLearningService> log)
 {
     private static readonly HashSet<string> Modes = ["Smart", "FromScratch", "QuickReview", "Examples"];
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    // Server-side storage only (never written into a page): Arabic is stored as itself, not as \uXXXX escapes, so a lesson and its quiz fit
+    // the 64,000-character state limit (escaping made Arabic six times larger). Reading is unchanged.
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
 
     public Task<List<AiLearningSession>> HistoryAsync(AiPrincipal who, CancellationToken ct)
     {

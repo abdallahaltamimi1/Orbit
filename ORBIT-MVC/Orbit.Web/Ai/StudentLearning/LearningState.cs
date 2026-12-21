@@ -24,7 +24,29 @@ public sealed class LearningState
     public int SceneIndex { get; set; }
     /// <summary>Simpler explanations asked for on single scenes, by scene id.</summary>
     public Dictionary<string, SceneHelp> SceneHelp { get; set; } = [];
+    /// <summary>The lesson's current AI quiz (keys, explanations and evidence stay here, on the server). A new quiz replaces it; the
+    /// attempts at earlier quizzes keep their own snapshots in ai.LearningQuizAttempts.</summary>
+    public LearningQuiz? Quiz { get; set; }
+    /// <summary>How many quizzes this lesson has had (the next quiz's number is this plus one).</summary>
+    public int QuizCount { get; set; }
+    /// <summary>When the student started the current attempt (set by "start", cleared by submission and by a new quiz).</summary>
+    public DateTimeOffset? QuizAttemptStartedAt { get; set; }
 }
+
+/// <summary>A verified quiz: only questions whose keys passed every check (see RagService.CheckQuizAsync). <see cref="Requested"/> is
+/// how many were asked for, so the page can say "3 of 5 questions could be verified".</summary>
+public sealed record LearningQuiz(string Id, int Number, string Language, DateTimeOffset CreatedAt, int Requested, List<LearningQuizQuestion> Questions);
+
+/// <summary>
+/// One verified question. Kind: "mcq" (Key = 1-based option), "tf" (Key = "true"/"false"), "num" (Key = the quantity with its unit).
+/// Explanation is null when the model's explanation could not be verified (then only the evidence passage is shown). Corrected: the true
+/// version of a false statement. Relation: the relation ORBIT evaluated for a numerical question.
+/// </summary>
+public sealed record LearningQuizQuestion(string Id, string Kind, string Prompt, List<string> Options, string Key, string? Explanation,
+    string? Corrected, string? Relation, LearningQuizEvidence Evidence);
+
+/// <summary>The printed source that confirms the key: shown to the student after submission, with its book, version and pages.</summary>
+public sealed record LearningQuizEvidence(string SourceTitle, int Version, int PageStart, int PageEnd, string Quote, string Passage);
 
 public sealed record LearningCitation(string Marker, string SourceTitle, int Version, int PageStart, int PageEnd);
 public sealed record LearningSourceStamp(string SourceId, int Version);

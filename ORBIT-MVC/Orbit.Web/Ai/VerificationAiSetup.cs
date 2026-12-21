@@ -158,6 +158,34 @@ public sealed partial class ScriptedChatProvider : IChatModelProvider
         var system = request.Messages.FirstOrDefault(m => m.Role == ChatRole.System)?.Content ?? "";
         var source = FirstSourceRegex().Match(system);
         var body = source.Success ? source.Groups[1].Value.Trim() : "";
+        // AI quizzes (SCRIPTED VERIFICATION ONLY): six lines about the test book's Newton passage. One multiple-choice question has a wrong
+        // key and must be left out by the checks. "QUIZFAIL" in the topic quotes sentences that are not in the book (nothing confirmable).
+        if (asked.StartsWith("Create a short quiz", StringComparison.Ordinal) || asked.StartsWith("أنشئ اختبارًا قصيرًا", StringComparison.Ordinal))
+        {
+            var invented = question.Contains("QUIZFAIL", StringComparison.Ordinal);
+            string Q(string quote) => "QUOTE: [S1] " + (invented ? "Gravity pulls every object towards the centre of the Earth" : quote);
+            return Reply(string.Join("\n",
+                $"MC|Force is measured in|newtons|kilograms|seconds|1|The unit of force is the newton|{Q("Force is measured in newtons")}",
+                $"MC|Acceleration is measured in|kilograms|metres per second squared|newtons|1|Acceleration has its own unit|{Q("Mass is measured in kilograms and acceleration in metres per second squared")}",
+                $"TF|Mass is measured in kilograms|true|The kilogram is the unit of mass|{Q("Mass is measured in kilograms and acceleration in metres per second squared")}",
+                $"TF|Force is measured in kilograms|false|Force is measured in newtons|Kilograms measure mass, not force|{Q("Force is measured in newtons")}",
+                $"NUM|A net force of 6 N acts on a 2 kg trolley. What is its acceleration?|3 m/s²|Acceleration equals force divided by mass|{Q("force equals mass times acceleration, so the force is 6 newtons")}",
+                $"MC|Newton's second law states that force equals|mass times acceleration|mass divided by acceleration|mass plus acceleration|1|Force is the product of mass and acceleration|{Q("Newton's second law states that force equals mass times acceleration")}"));
+        }
+        // The quiz's independent solver: the option (or statement) printed in the passages, with a sentence of the book.
+        if (system.StartsWith("Answer only from the passages", StringComparison.Ordinal) || system.StartsWith("Decide only from the passages", StringComparison.Ordinal))
+        {
+            var lines = asked.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            var passages = asked.ToLowerInvariant();
+            const string quote = "QUOTE: [S1] Force is measured in newtons";
+            if (lines.LastOrDefault()?.StartsWith("Statement: ", StringComparison.Ordinal) == true)
+                return Reply($"ANSWER: {(passages.Contains(lines[^1]["Statement: ".Length..].ToLowerInvariant() + " and") || passages.Contains(lines[^1]["Statement: ".Length..].ToLowerInvariant() + ".") ? "true" : "false")}\n{quote}");
+            var options = lines.Select((l, i) => (l, i)).Where(x => System.Text.RegularExpressions.Regex.IsMatch(x.l, @"^\d\. ")).ToList();
+            if (options.Count == 0) return Reply("I cannot tell.");
+            var stem = lines[options[0].i - 1].ToLowerInvariant();
+            var match = options.FirstOrDefault(o => passages.Contains(stem + " " + o.l[3..].ToLowerInvariant()));
+            return Reply(match.l is null ? "ANSWER: none\n" + quote : $"ANSWER: {match.l[0]}\n{quote}");
+        }
         // A fixed, source-grounded response exercises the structured practice parser without relying on a live model.
         if (system.Contains("For a two-question student session", StringComparison.Ordinal))
             return Reply("MC|Which unit measures force?|newtons|kilograms|metres per second squared|1|Look for the unit of force.|Confusing force with mass. [S1]\n" +

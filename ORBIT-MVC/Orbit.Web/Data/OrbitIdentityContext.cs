@@ -111,6 +111,7 @@ public sealed class OrbitIdentityContext(DbContextOptions<OrbitIdentityContext> 
         AiStorageConfiguration.Configure(builder);
         AiAdminConfiguration.Configure(builder);
         AiLearningSessionConfiguration.Configure(builder);
+        LearningQuizAttemptConfiguration.Configure(builder);
         TeacherAiDraftConfiguration.Configure(builder);
         AiJobConfiguration.Configure(builder);
         builder.Entity<OrbitUser>(user =>

@@ -167,6 +167,7 @@ public static class AiServiceRegistration
         services.AddScoped<Jobs.AiJobService>();
         services.AddScoped<Jobs.IAiJobHandler, Jobs.TeacherLessonJobHandler>();
         services.AddScoped<Jobs.IAiJobHandler, Jobs.StudentLessonJobHandler>();
+        services.AddScoped<Jobs.IAiJobHandler, Jobs.StudentQuizJobHandler>();
         // Educational video (one more job kind per role): verified lesson scenes -> local narration -> FFmpeg. Off unless Orbit:Ai:Video:Enabled.
         services.AddOptions<Video.VideoOptions>().BindConfiguration(Video.VideoOptions.SectionName)
             .Validate(o => o.Width is >= 320 and <= 1920 && o.Height is >= 240 and <= 1080 && o.MaxScenes is >= 1 and <= 60 &&
