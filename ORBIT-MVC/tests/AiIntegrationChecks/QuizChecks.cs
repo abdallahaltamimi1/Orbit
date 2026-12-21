@@ -33,6 +33,7 @@ internal static class QuizChecks
     public static async Task RunAsync(TestWorld world)
     {
         Verify.Section("AI quizzes: verified keys, hidden answers, server grading, attempts, retakes, ownership, no charge on failure (scripted model)");
+        ParserChecks();
         await world.ResetAiTablesAsync();
         var (_, subject, _, _, _) = await StudentAiLearningChecks.SeedAsync(world);
         await Run(world.Services, s => s.GetRequiredService<AiFeatureService>().SetAsync(world.PlatformAdmin, AiFeature.StudentLearning, true, default));
@@ -147,6 +148,29 @@ internal static class QuizChecks
         }
         finally { await RevokeStudentRole(world, role); }
         await world.ResetAiTablesAsync();
+    }
+
+    /// <summary>F6: exactly the extra-field layouts seen in real output are read; malformed or ambiguous lines are dropped.</summary>
+    private static void ParserChecks()
+    {
+        const string q = "QUOTE: [S1] Force is measured in newtons";
+        var accepted = QuizParser.Parse(string.Join("\n",
+            $"TF|Force is measured in newtons|true|Force is not measured in kilograms|The newton is the unit of force|{q}",
+            $"NUM|A net force of 6 N acts on a 2 kg trolley. What is its acceleration?|3 m/s²|Divide force by mass|F = m a|{q}",
+            $"NUM|A net force of 10 N acts on a 2 kg body. What is its acceleration?|5 m/s²|20 m/s²|50 m/s²|1|Divide force by mass|{q}"), "en");
+        Verify.That(accepted.Count == 3 && accepted[0] is { Kind: Orbit.Ai.Rag.QuizKind.TrueFalse, Key: "true", Corrected: null, Explanation: "The newton is the unit of force" } &&
+                    accepted[1] is { Kind: Orbit.Ai.Rag.QuizKind.Numerical, Key: "3 m/s²", Explanation: "Divide force by mass" } &&
+                    accepted[2] is { Kind: Orbit.Ai.Rag.QuizKind.Numerical, Key: "5 m/s²", Options.Count: 0 },
+            "the three real extra-field layouts are read: a true statement's extra field is discarded, a second explanation ignored, numerical options resolved by the key");
+        var refused = QuizParser.Parse(string.Join("\n",
+            $"TF|Force is measured in newtons|maybe|x|y|{q}",                                                  // key neither true nor false
+            $"TF|Force is measured in kilograms|false|The newton is the unit of force|{q}",                  // false without its correction
+            $"NUM|What is the acceleration?|fast|Divide force by mass|extra|{q}",                              // answer is not a quantity
+            $"NUM|What is the acceleration?|5 m/s²|20 m/s²|50 m/s²|4|Divide|{q}",                             // key outside the options
+            $"NUM|What is the acceleration?|5 m/s²|twenty|50 m/s²|1|Divide|{q}",                              // an option is not a quantity
+            $"MC|Force is measured in|newtons|kilograms|1|{q}",                                                // too few options
+            "TF|Force is measured in newtons|true|The newton is the unit of force"), "en");                   // no quote
+        Verify.That(refused.Count == 0 && QuizParser.Dropped == 7, $"malformed or ambiguous lines are dropped and counted ({refused.Count} read, {QuizParser.Dropped} dropped)");
     }
 
     private static Task<(Guid RoleId, bool Created)> GrantStudentRole(TestWorld world) => Run(world.Services, async s =>

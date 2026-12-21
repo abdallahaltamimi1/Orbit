@@ -207,11 +207,12 @@ public static partial class QuizParser
     public static IReadOnlyList<QuizCandidate> Parse(string text, string language)
     {
         var result = new List<QuizCandidate>();
+        Dropped = 0;
         foreach (var raw in text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
         {
             var line = raw.TrimStart('-', '*', '•', ' ');
             var fields = line.Split('|').Select(f => f.Trim()).ToList();
-            if (fields.Count < 5 || !QuotePrefix().IsMatch(fields[^1])) continue;
+            if (fields.Count < 5 || !QuotePrefix().IsMatch(fields[^1])) { if (fields.Count >= 3) Dropped++; continue; }
             var quote = QuotePrefix().Replace(fields[^1], "").Trim().Trim('"', '“', '”', '«', '»');
             string Clean(string f) => Markers().Replace(f, " ").Trim();
             var kind = fields[0].ToUpperInvariant();
@@ -225,14 +226,38 @@ public static partial class QuizParser
                     new QuizCandidate(NewId(), QuizKind.TrueFalse, language, Clean(fields[1]), [], "false", quote, Clean(fields[3]), Clean(fields[4])),
                 "NUM" when fields.Count == 5 => new QuizCandidate(NewId(), QuizKind.Numerical, language, Clean(fields[1]), [], Clean(fields[2]), quote,
                     null, Clean(fields[3])),
+                // F6. Three extra-field layouts seen in real gemma4:12b output, each accepted only when it is unambiguous:
+                // TF|statement|true|<extra>|explanation|QUOTE - the key is explicit; the extra field is discarded (never shown or used).
+                "TF" when fields.Count == 6 && fields[2].Equals("true", StringComparison.OrdinalIgnoreCase) =>
+                    new QuizCandidate(NewId(), QuizKind.TrueFalse, language, Clean(fields[1]), [], "true", quote, null, Clean(fields[4])),
+                // NUM|question|answer|explanation|<extra>|QUOTE - only when the answer is one quantity with its unit.
+                "NUM" when fields.Count == 6 && OneQuantity(Clean(fields[2])) =>
+                    new QuizCandidate(NewId(), QuizKind.Numerical, language, Clean(fields[1]), [], Clean(fields[2]), quote, null, Clean(fields[3])),
+                // NUM written in the multiple-choice layout: NUM|question|o1|o2|o3[|o4]|k|explanation|QUOTE - only when every option is one
+                // quantity and k names one of them; that option is the answer (the options themselves are not used: the student types it).
+                "NUM" when fields.Count is 8 or 9 && NumericOptionKey(fields) is { } key =>
+                    new QuizCandidate(NewId(), QuizKind.Numerical, language, Clean(fields[1]), [], key, quote, null, Clean(fields[^2])),
                 _ => null
             };
+            if (candidate is null) { Dropped++; continue; }
             if (candidate is null || candidate.Prompt.Length is < 5 or > 400 || candidate.Options.Any(o => o.Length is 0 or > 200) || quote.Length > 600)
                 continue;
             if (result.Any(r => SameQuestion(r.Prompt, candidate.Prompt))) continue;
             result.Add(candidate);
         }
         return result;
+    }
+
+    /// <summary>Lines that could not be read unambiguously in the last call to <see cref="Parse"/> (for logs and measurements).</summary>
+    [ThreadStatic] public static int Dropped;
+
+    private static bool OneQuantity(string text) => CalculationCheck.SameQuantity(text, text);
+
+    private static string? NumericOptionKey(List<string> fields)
+    {
+        var options = fields.Skip(2).Take(fields.Count - 5).Select(f => Markers().Replace(f, " ").Trim()).ToList();
+        if (!int.TryParse(fields[^3].Trim(), out var k) || k < 1 || k > options.Count || !options.All(OneQuantity)) return null;
+        return options[k - 1];
     }
 
     public static bool SameQuestion(string a, string b) =>
