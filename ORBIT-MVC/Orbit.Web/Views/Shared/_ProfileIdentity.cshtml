@@ -5,6 +5,9 @@
 @inject IStringLocalizer<SharedResource> S
 @{
     var ownProfile = ViewData["OwnProfile"] is true;
+    // Someone else's portfolio (school view): the server passes the authorized photo URL and title; initials stay as the fallback.
+    var viewedPhoto = ownProfile ? null : ViewData["PhotoUrl"] as string;
+    var viewedTitle = ownProfile ? null : ViewData["ProfessionalTitle"] as string;
     var parts = Model.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
     string Initial(string value) => System.Globalization.StringInfo.GetNextTextElement(value).ToUpperInvariant();
     var initials = parts.Length == 0 ? "O" : Initial(parts[0]) + (parts.Length > 1 ? Initial(parts[^1]) : "");
@@ -27,6 +30,7 @@
     </svg>
     <div class="pf-avatar">
         <bdi aria-hidden="true">@initials</bdi>
+        @if (!string.IsNullOrWhiteSpace(viewedPhoto)) { <img src="@viewedPhoto" alt="" data-o-hide-on-error /> }
         @if (ownProfile)
         {
             <img id="pf-image" alt="" hidden />
@@ -37,6 +41,7 @@
     <div class="pf-name">
         <span class="pf-caption">@Model.Caption</span>
         <h1><bdi>@Model.Name</bdi></h1>
+        @if (!string.IsNullOrWhiteSpace(viewedTitle)) { <p class="pf-headline"><bdi>@viewedTitle</bdi></p> }
         @if (ownProfile)
         {
             <button type="button" id="pf-edit-title" aria-haspopup="dialog" title="@L["Identity.Edit"]" hidden>

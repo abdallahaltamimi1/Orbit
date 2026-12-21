@@ -13,6 +13,8 @@
     var subject = OrbitCulture.IsRtl ? Model.SubjectAr ?? Model.SubjectEn : Model.SubjectEn ?? Model.SubjectAr;
     var owner = User.IsInRole("Teacher");
     ViewData["OwnProfile"] = owner;
+    ViewData["PhotoUrl"] = owner ? null : Model.PhotoUrl;
+    ViewData["ProfessionalTitle"] = owner ? null : Model.ProfessionalTitle;
     var detail = string.Join(" · ", new[] { subject, Model.ExperienceYears.HasValue ? T.GetString("Profile.Experience", Model.ExperienceYears.Value).Value : null }
         .Where(item => !string.IsNullOrWhiteSpace(item)));
     var action = owner ? T["Profile.Edit"].Value : T["Directory.Title"].Value;

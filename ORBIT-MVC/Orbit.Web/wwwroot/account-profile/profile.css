@@ -348,6 +348,7 @@
 }
 #pf-edit-title:hover { text-decoration: underline; }
 #pf-subtitle:empty { display: none; }
+.pf-headline { margin: 0; color: var(--ds-fresh); }
 #pf-subtitle:not(:empty) + span { display: none; }
 #pf-details :is(.pf-outcome, [role="alert"]):not(:empty) { padding-block: var(--ds-s-2); }
 #pf-details [role="alert"], #pf-remove { color: var(--ds-danger); }

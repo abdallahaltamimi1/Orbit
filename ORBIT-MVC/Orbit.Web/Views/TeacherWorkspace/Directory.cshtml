@@ -25,8 +25,9 @@ else
         @foreach (var teacher in Model.Teachers)
         {
             <article class="o-card o-stack">
-                <div class="o-row"><span class="o-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(teacher.FullName) ? "?" : System.Globalization.StringInfo.GetNextTextElement(teacher.FullName.Trim()))</span>
-                    <div class="o-grow"><h2 class="o-h2-sm"><bdi>@teacher.FullName</bdi></h2><span class="o-sub">@(OrbitCulture.Code == "ar" ? teacher.SubjectAr ?? teacher.SubjectEn : teacher.SubjectEn ?? teacher.SubjectAr)</span></div></div>
+                @{ var subjectName = OrbitCulture.Code == "ar" ? teacher.SubjectAr ?? teacher.SubjectEn : teacher.SubjectEn ?? teacher.SubjectAr; }
+                <div class="o-row"><span class="o-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(teacher.FullName) ? "?" : System.Globalization.StringInfo.GetNextTextElement(teacher.FullName.Trim()))@if (teacher.PhotoUrl is string photo) { <img src="@photo" alt="" data-o-hide-on-error /> }</span>
+                    <div class="o-grow"><h2 class="o-h2-sm"><bdi>@teacher.FullName</bdi></h2><span class="o-sub">@if (!string.IsNullOrWhiteSpace(teacher.ProfessionalTitle)) { <bdi>@teacher.ProfessionalTitle</bdi>@(string.IsNullOrWhiteSpace(subjectName) ? "" : " · ") }@subjectName</span></div></div>
                 @if (teacher.ExperienceYears is not null) { <span class="o-badge">@T["Profile.Experience", teacher.ExperienceYears]</span> }
                 <a class="o-btn soft sm" href="/teacher-profile/teacher-profile.html?id=@teacher.Id&amp;schoolId=@Model.SchoolId">@T["Directory.View"]</a>
             </article>
