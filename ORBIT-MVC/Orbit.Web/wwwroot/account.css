@@ -1,16 +1,12 @@
-body { margin: 0; min-height: 100vh; background: var(--ds-primary-soft); color: var(--ds-primary-ink); font-family: var(--orbit-font); }
-.account { box-sizing: border-box; width: min(100% - 2rem, 32rem); margin: 4rem auto; padding: clamp(1.25rem, 5vw, 2.5rem); background: #fff; border: 1px solid var(--ds-border); border-radius: 1.25rem; }
+body { background: var(--ds-bg); color: var(--ds-ink); font-family: var(--ds-font-body); }
+.account { box-sizing: border-box; width: min(100% - 2rem, 32rem); margin: 4rem auto; padding: clamp(1.25rem, 5vw, 2.5rem); background: var(--ds-surface); box-shadow: var(--ds-shadow-1); border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); }
 .brand { font-weight: 700; }
 .account form, .account fieldset { display: grid; gap: .65rem; }
 .account fieldset[hidden] { display: none; }
 .account input:not([type=checkbox]), .account select, .account button { box-sizing: border-box; width: 100%; padding: .65rem; font: inherit; border: 1px solid var(--ds-border-strong); border-radius: .5rem; }
 .account button { color: var(--ds-on-primary); background: var(--ds-primary); cursor: pointer; }
 .account a { color: var(--ds-primary-ink); }
-.account [role=alert] { color: #9f1239; }
-.account input[type=email] { direction: ltr; text-align: right; }
-html[data-theme="dark"] {
-  body { background: var(--orbit-canvas); color: var(--ds-ink); }
-  .account { background: var(--orbit-surface); border-color: var(--orbit-border); }
-  .account a { color: var(--ds-primary-ink); }
-  .account [role=alert] { color: #fda4af; }
-}
+.account [role=alert] { color: var(--ds-danger); }
+.account input[type=email] { direction: ltr; text-align: start; }
+.account :is(input:not([type=checkbox]), select) { background: var(--ds-surface); color: var(--ds-ink); }
+.account button:hover { background: var(--ds-primary-hover); }

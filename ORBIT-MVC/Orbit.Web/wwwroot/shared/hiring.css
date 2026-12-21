@@ -87,7 +87,7 @@ body.ds-canvas:has(.hiring) {
 .hire-row { padding:clamp(1rem,2vw,1.6rem); }
 .hire-row .o-grow { flex:1 1 13rem; min-width:0; display:grid; justify-items:start; gap:.35rem; }
 .hiring .o-ico { background:var(--ds-primary-soft); color:var(--ds-primary-ink); }
-.hire-profile { background:linear-gradient(110deg,var(--ds-surface),color-mix(in srgb,var(--ds-primary-soft) 62%,var(--ds-surface))); }
+.hire-profile { background:var(--ds-surface); }
 .hire-profile .o-avatar,.hire-profile .o-ico { width:4.4rem; height:4.4rem; font-size:1.8rem; color:var(--ds-on-primary); background:var(--ds-primary); }
 .hire-split { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(19rem,1fr); align-items:start; gap:1.25rem; }
 .hire-split > *, .hiring .o-stack, .hiring .o-field, .hiring .o-row > * { min-width:0; }

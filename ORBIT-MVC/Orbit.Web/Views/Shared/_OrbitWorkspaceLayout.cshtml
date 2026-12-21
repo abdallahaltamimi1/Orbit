@@ -21,7 +21,7 @@
     <title>@ViewData["Title"] · ORBIT</title>
     <script src="/shared/public-appearance.js"></script>
     <link rel="stylesheet" href="/shared/tokens.css" />
-    <link rel="stylesheet" href="/shared/orbit-components.css" />
+    <link rel="stylesheet" href="/shared/orbit-components.css" asp-append-version="true" />
     @await RenderSectionAsync("Head", required: false)
     @if (hiringShell) { <link rel="stylesheet" href="/shared/hiring.css" asp-append-version="true" /> }
 }

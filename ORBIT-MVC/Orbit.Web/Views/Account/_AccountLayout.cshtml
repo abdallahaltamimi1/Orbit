@@ -15,7 +15,7 @@
     <script src="/shared/public-appearance.js"></script>
     <link rel="stylesheet" href="/shared/tokens.css" />
     <link rel="stylesheet" href="/shared/audit-foundations.css" />
-    <link rel="stylesheet" href="/account.css" />
+    <link rel="stylesheet" href="/account.css" asp-append-version="true" />
     @if (shell)
     {
         <link rel="stylesheet" href="/shared/portal-shell.css" />
@@ -24,6 +24,7 @@
         <script src="/shared/workspace-shell.js"></script>
     }
     @if (User.Identity?.IsAuthenticated == true) { <link rel="stylesheet" href="/shared/account-notifications.css" /> }
+    <link rel="stylesheet" href="/shared/orbit-tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="/shared/meridian.css" asp-append-version="true" />
 </head>
 <body class="@(shell ? "orbit-shell-mounted" : null)">

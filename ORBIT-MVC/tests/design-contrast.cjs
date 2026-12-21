@@ -32,6 +32,15 @@ const ratio = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x,
 
 // [foreground token, background token, minimum ratio, what it is]
 const pairs = [
+  ['--ds-primary', '--ds-bg', 3, 'primary on bg'],
+  ['--ds-primary', '--ds-surface', 3, 'primary on surface'],
+  ['--ds-border-strong', '--ds-surface-2', 3, 'border-strong on surface-2'],
+  ['--ds-focus', '--ds-sidebar-bg', 3, 'sidebar-focus on sidebar-bg'],
+  ['--ds-focus', '--ds-sidebar-hover', 3, 'sidebar-focus on sidebar-hover'],
+  ['--ds-ink', '--ds-topbar-bg', 4.5, 'ink on topbar-bg'],
+  ['--ds-link', '--ds-surface-2', 4.5, 'link on surface-2'],
+  ['--ds-primary-ink', '--ds-primary-soft', 4.5, 'primary-ink on primary-soft'],
+  ['--ds-danger', '--ds-sidebar-bg', 4.5, 'sidebar-danger on sidebar-bg'],
   ['--ds-sidebar-indicator', '--ds-sidebar-active-bg', 3, 'selected navigation marker'],
   ['--ds-teaching-deep', '--ds-teaching-action', 4.5, 'teacher dashboard action'],
   ['--ds-navy', '--ds-teaching-action', 4.5, 'illustrated action'],
@@ -66,7 +75,8 @@ for (const [themeName, theme] of [['light', light], ['dark', dark]]) {
   }
 }
 // The approved palette values must stay as approved.
-const approved = { '--ds-brand-500': '#006C68', '--ds-brand-300': '#4DDFCA', '--ds-sky': '#EFF4F8', '--ds-navy': '#0C3150', '--ds-white': '#FFFFFF' };
+if (resolve(dark, '--ds-bg') !== '#0B1921') { failures++; console.error('FAIL Lagoon night background'); }
+const approved = { '--ds-brand-500': '#006D68', '--ds-brand-300': '#78F0DA', '--ds-sky': '#F5FCFA', '--ds-navy': '#102339', '--ds-white': '#FFFFFF' };
 for (const [name, value] of Object.entries(approved)) if (resolve(light, name).toUpperCase() !== value) { failures++; console.error(`FAIL approved palette: ${name} must be ${value}`); }
 console.log(`${pairs.length * 2} contrast pairs checked (light and dark), ${failures} failure(s)`);
 process.exit(failures === 0 ? 0 : 1);

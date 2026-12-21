@@ -24,7 +24,7 @@
   display: flex;
   min-height: 100svh;
   padding: var(--ds-s-8) var(--ds-s-12);
-  background: radial-gradient(ellipse at 50% 72%, var(--ds-orbit-glow), transparent 64%), var(--ds-space);
+  background: var(--ds-space);
   color: var(--ds-space-ink);
   gap: var(--ds-s-4);
   box-sizing: border-box;

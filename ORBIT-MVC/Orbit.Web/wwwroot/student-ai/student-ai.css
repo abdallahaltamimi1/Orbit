@@ -1,17 +1,6 @@
 @import url('/shared/tokens.css');
 .student-ai { color: var(--ds-ink); }
-body.student-ai:has(.sa-page) { --ds-bg: var(--ds-study-day); }
-[data-theme="dark"] body.student-ai:has(.sa-page),
-body.student-ai[data-theme="dark"]:has(.sa-page) { --ds-bg: var(--ds-study-night); }
 .sa-page {
-  --ds-primary: var(--ds-study-aqua);
-  --ds-primary-hover: var(--ds-study-accent);
-  --ds-primary-active: var(--ds-study-accent);
-  --ds-on-primary: var(--ds-study-night);
-  --ds-ai: var(--ds-primary);
-  --ds-ai-soft: var(--ds-primary-soft);
-  --ds-ai-ink: var(--ds-primary-ink);
-  --ds-accent: var(--ds-study-accent);
   grid-template-columns: minmax(0, 1fr);
 }
 .sa-page [hidden] { display: none !important; }
@@ -45,7 +34,7 @@ body.student-ai[data-theme="dark"]:has(.sa-page) { --ds-bg: var(--ds-study-night
 .sa-context { display: inline-block; padding: .4rem .9rem; border-radius: 999px; background: var(--ds-ai-soft); color: var(--ds-ai-ink) !important; }
 .sa-card-heading { display: flex; align-items: center; gap: .7rem; }
 .sa-orbit { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; color: var(--ds-ai-ink); background: var(--ds-ai-soft); border-radius: .7rem; }
-.sa-quiz { border-block-start: var(--ds-s-1) solid var(--ds-study-aqua); }
+.sa-quiz { border-block-start: var(--ds-s-1) solid var(--ds-primary); }
 .sa-quiz progress { inline-size: 100%; accent-color: var(--ds-primary-ink); }
 .sa-quiz [role="status"]:empty { display: none; }
 .sa-quiz :is(h3, blockquote) { scroll-margin-block-start: var(--ds-s-16); }
@@ -57,7 +46,7 @@ body.student-ai[data-theme="dark"]:has(.sa-page) { --ds-bg: var(--ds-study-night
 .sq-row { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: var(--ds-s-2); border-block-end: 1px solid var(--ds-border); padding-block-end: var(--ds-s-3); }
 .sq-row h3 { font-size: var(--ds-fs-md); }
 .sq-wrong { color: var(--ds-danger); }
-.sq-source { background: var(--ds-surface-2); border-inline-start: var(--ds-s-1) solid var(--ds-study-aqua); padding: var(--ds-s-3); }
+.sq-source { background: var(--ds-surface-2); border-inline-start: var(--ds-s-1) solid var(--ds-primary); padding: var(--ds-s-3); }
 .sq-source blockquote { margin: var(--ds-s-2) 0 0; }
 .sa-start, .sa-stage-card { display: grid; gap: 1rem; }
 .sa-start form, .sa-stage-card form { display: grid; gap: .9rem; }

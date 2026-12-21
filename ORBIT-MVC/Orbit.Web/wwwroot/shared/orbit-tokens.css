@@ -1,4 +1,4 @@
-/* First Light, Meridian Edition. Approved brand colours live here only.
+/* ORBIT Lagoon. Approved brand colours live here only.
    Use the semantic role, including its paired foreground, in every view.
    Keep both themes in sync with tests/design-contrast.cjs. */
 
@@ -27,115 +27,109 @@
   font-display: swap;
 }
 :root {
-  /* Student learning workspace, scoped by student-ai.css. */
-  --ds-study-aqua: #4FA3A5;
-  --ds-study-day: #DCE8EB;
-  --ds-study-night: #121A24;
-  --ds-study-accent: #85CED1;
   /* ===== 1. PALETTE ===== */
-  --ds-brand-50: #F1FCFA;
-  --ds-brand-100: #D8F4ED;
-  --ds-brand-200: #9BEEDC;
-  --ds-brand-300: #4DDFCA;   /* approved Accent */
-  --ds-brand-400: #14AD9E;
-  --ds-brand-500: #006C68;   /* approved Primary (brand) */
-  --ds-brand-600: #00605B;
-  --ds-brand-700: #005955;   /* text and links on white and on the light background */
-  --ds-brand-800: #044F4C;
-  --ds-brand-900: #083F43;
-  --ds-brand-925: #083538;
-  --ds-brand-950: #082635;
-  --ds-navy: #0C3150;        /* approved Deep navy */
-  --ds-sky: #EFF4F8;         /* approved Light background */
+  --ds-brand-50: #F5FCFA;
+  --ds-brand-100: #D6F5EC;
+  --ds-brand-200: #A8F6E7;
+  --ds-brand-300: #78F0DA;   /* banner action */
+  --ds-brand-400: #54CBBE;
+  --ds-brand-500: #006D68;   /* approved Primary (brand) */
+  --ds-brand-600: #005954;
+  --ds-brand-700: #00615C;   /* text and links on white and on the light background */
+  --ds-brand-800: #004B47;
+  --ds-brand-900: #0A3849;
+  --ds-brand-925: #102F3B;
+  --ds-brand-950: #0B1921;
+  --ds-navy: #102339;        /* approved Deep navy */
+  --ds-sky: #F5FCFA;         /* approved Light background */
   --ds-white: #FFFFFF;       /* approved Light surface */
 
   /* ===== 2. SEMANTIC - LIGHT THEME ===== */
   /* Page and surfaces */
   --ds-bg: var(--ds-sky);
   --ds-surface: var(--ds-white);
-  --ds-surface-2: #EDF3F9;
-  --ds-border: #CBDCE8;
-  --ds-border-strong: #627F96;
+  --ds-surface-2: #EAF7F4;
+  --ds-border: #CDE5E1;
+  --ds-border-strong: #648487;
   /* Text */
-  --ds-ink: #0C2944;
-  --ds-muted: #435B71;
-  --ds-faint: #4F6270;
-  --ds-link: #005E67;
-  --ds-link-hover: var(--ds-brand-900);
+  --ds-ink: #102F3B;
+  --ds-muted: #415E66;
+  --ds-faint: var(--ds-muted);
+  --ds-link: var(--ds-brand-700);
+  --ds-link-hover: var(--ds-primary-active);
   /* Brand and actions */
-  --ds-brand: var(--ds-brand-500);          /* decoration, indicators, chart fills (never small text) */
-  --ds-accent: var(--ds-brand-300);
+  --ds-brand: var(--ds-primary);          /* decoration, indicators, chart fills (never small text) */
+  --ds-accent: var(--ds-brand-400);
   --ds-primary: var(--ds-brand-500);
   --ds-primary-hover: var(--ds-brand-600);
   --ds-primary-active: var(--ds-brand-800);
   --ds-on-primary: var(--ds-white);
-  --ds-primary-ink: var(--ds-brand-700);    /* teal text on white or on the light background */
+  --ds-primary-ink: var(--ds-link);    /* teal text on white or on the light background */
   --ds-primary-soft: var(--ds-brand-100);
-  --ds-primary-soft-ink: var(--ds-brand-800);
-  --ds-disabled-bg: #E6EEF1;
-  --ds-disabled-ink: #5D707C;
+  --ds-primary-soft-ink: #064D49;
+  --ds-disabled-bg: #E8EDF1;
+  --ds-disabled-ink: #485969;
   /* Interaction states */
-  --ds-hover-bg: #EAF2F4;
-  --ds-selected-bg: var(--ds-brand-100);
-  --ds-focus: #005A62;
-  --ds-focus-ring: 0 0 0 3px rgb(0 90 98 / 45%);
-  --ds-overlay: rgb(12 49 80 / 55%);
+  --ds-hover-bg: var(--ds-surface-2);
+  --ds-selected-bg: var(--ds-primary-soft);
+  --ds-focus: var(--ds-link);
+  --ds-focus-ring: 0 0 0 3px var(--ds-focus);
+  --ds-overlay: rgb(16 47 59 / 55%);
   /* AI (the assistant, AI pages): the accent family, one step bluer than the primary */
-  --ds-ai: #285BA5;
-  --ds-ai-soft: #E4EEFF;
-  --ds-ai-ink: #224D92;
+  --ds-ai: #275898;
+  --ds-ai-soft: #E6F0FF;
+  --ds-ai-ink: #224788;
   /* Status colours */
-  --ds-success: #176E49;
-  --ds-success-soft: #E1F4EA;
-  --ds-warning: #8A4B00;
-  --ds-warning-soft: #FFF1CC;
-  --ds-danger: #B4233B;
-  --ds-danger-soft: #FDE8EB;
-  --ds-info: #1B6585;
-  --ds-info-soft: #E1F0F7;
-  --ds-gold-soft: #FFF1CC;
-  --ds-gold-ink: #7A4B00;
+  --ds-success: #116444;
+  --ds-success-soft: #E2F6EB;
+  --ds-warning: #804406;
+  --ds-warning-soft: #FFF2D2;
+  --ds-danger: #AB2441;
+  --ds-danger-soft: #FFEAF0;
+  --ds-info: #175982;
+  --ds-info-soft: #E4F4FF;
+  --ds-gold-soft: var(--ds-warning-soft);
+  --ds-gold-ink: var(--ds-warning);
   /* Sidebar and top bar (light: white sidebar) */
-  --ds-sidebar-bg: var(--ds-white);
-  --ds-sidebar-ink: #163652;
-  --ds-sidebar-muted: #475D73;
-  --ds-sidebar-line: #CADCE8;
-  --ds-sidebar-hover: var(--ds-surface-2);
-  --ds-sidebar-active-bg: var(--ds-navy);
-  --ds-sidebar-active-ink: var(--ds-white);
-  --ds-sidebar-indicator: #68E9D8;
+  --ds-sidebar-bg: var(--ds-surface);
+  --ds-sidebar-ink: #143643;
+  --ds-sidebar-muted: #48646B;
+  --ds-sidebar-line: #D0E6E3;
+  --ds-sidebar-hover: #EAF7F4;
+  --ds-sidebar-active-bg: #D6F5EC;
+  --ds-sidebar-active-ink: #004D48;
+  --ds-sidebar-indicator: var(--ds-primary);
   --ds-topbar-bg: var(--ds-surface);
   --ds-topbar-border: var(--ds-border);
   /* Teacher workspace: the banner keeps its contrast in both themes. */
   --ds-teaching-canvas: var(--ds-bg);
-  --ds-teaching-deep: #0B365B;
-  --ds-teaching-teal: #13628C;
+  --ds-teaching-deep: var(--ds-navy);
+  --ds-teaching-teal: var(--ds-space);
   --ds-teaching-action: var(--ds-brand-300);
   --ds-teaching-spark: #FFE48E;
   /* "Space" surfaces: deep hero panels that are dark in both themes */
-  --ds-space: #091D37;
-  --ds-orbit-light: #A5FFF1;
+  --ds-space: #0A3849;
+  --ds-orbit-light: var(--ds-teaching-action);
   --ds-orbit-sea: #1973A1;
-  --ds-orbit-halo: #59EAD1;
-  --ds-orbit-glow: #124C7A;
-  --ds-space-2: #0E1B2D;
-  --ds-space-ink: #E9F6FF;
-  --ds-space-muted: #A4B8C2;
+  --ds-orbit-halo: var(--ds-teaching-action);
+  --ds-orbit-glow: var(--ds-space);
+  --ds-space-2: var(--ds-space);
+  --ds-space-ink: var(--ds-white);
+  --ds-space-muted: #D2E1EE;
   --ds-space-line: rgb(227 238 241 / 14%);
-  --ds-fresh: var(--ds-brand-300);          /* bright accent on a space surface */
+  --ds-fresh: var(--ds-teaching-action);          /* bright accent on a space surface */
   --ds-fresh-ink: var(--ds-navy);
   /* Elevation (navy-tinted, subtle) */
-  --ds-shadow-1: 0 1px 2px rgb(12 49 80 / 6%);
-  --ds-shadow-2: 0 4px 14px rgb(12 49 80 / 8%);
-  --ds-shadow-3: 0 16px 40px rgb(12 49 80 / 16%);
-  /* Student home (student-dashboard/student-home.css): a neutral canvas and three tinted shortcut tiles.
-     Not brand colours. In dark mode the backdrop is transparent so the Deep Space star canvas shows through. */
+  --ds-shadow-1: 0 3px 12px #103E400D;
+  --ds-shadow-2: var(--ds-shadow-1);
+  --ds-shadow-3: 0 16px 40px #103E4024;
+  /* Student shortcuts follow the same surface and border roles as other cards. */
   --ds-home-bg-top: var(--ds-bg);
   --ds-home-bg-bottom: var(--ds-bg);
   --ds-home-wave: rgb(255 255 255 / 60%);
   --ds-home-tile-bg: var(--ds-surface);
-  --ds-home-tile-border: rgb(195 212 218 / 55%);
-  --ds-home-tile-shadow: 0 8px 22px rgb(12 49 80 / 8%);
+  --ds-home-tile-border: var(--ds-border);
+  --ds-home-tile-shadow: var(--ds-shadow-1);
   --ds-home-tile-active-bg: var(--ds-primary-soft);
   --ds-home-tile-active-border: var(--ds-primary);
   --ds-home-tile-lab-bg: var(--ds-ai-soft);
@@ -172,89 +166,72 @@ html:lang(en) {
   --ds-font-display: OrbitAuditEnglish, OrbitAuditHeading, sans-serif;
 }
 
-/* ===== 2. SEMANTIC - DARK THEME (Deep Space) ===== */
+/* ===== 2. SEMANTIC - DARK THEME (Lagoon) ===== */
 :root[data-theme="dark"],
 body[data-theme="dark"] {
-  --ds-bg: #050507;
+  --ds-bg: #0B1921;
   --ds-teaching-canvas: var(--ds-bg);
-  --ds-surface: #0E1B2D;
-  --ds-surface-2: #16283F;
-  --ds-border: #273D54;
-  --ds-border-strong: #7288A0;
-  --ds-ink: #EDF6FF;
-  --ds-muted: #B1C3D7;
-  --ds-faint: #8599A5;
-  --ds-link: #75EAD8;
-  --ds-link-hover: #B5E3E5;
-  --ds-brand: #50D9C3;
-  --ds-accent: var(--ds-brand-300);
-  --ds-primary: var(--ds-brand-300);
-  --ds-primary-hover: #80EAD8;
-  --ds-primary-active: #B2FFF1;
-  --ds-on-primary: var(--ds-brand-950);
-  --ds-primary-ink: #69E3CE;
-  --ds-primary-soft: #0C363C;
-  --ds-primary-soft-ink: #91EDDC;
-  --ds-disabled-bg: #151D27;
-  --ds-disabled-ink: #7C8F9B;
-  --ds-hover-bg: #141D28;
+  --ds-surface: #122731;
+  --ds-surface-2: #193740;
+  --ds-border: #2C4B54;
+  --ds-border-strong: #769EA7;
+  --ds-ink: #E6FAF7;
+  --ds-muted: #AAC9CE;
+  --ds-faint: var(--ds-muted);
+  --ds-link: #8BEEDA;
+  --ds-link-hover: var(--ds-primary-active);
+  --ds-brand: var(--ds-primary);
+  --ds-accent: #67ECD2;
+  --ds-primary: #6FE6CF;
+  --ds-primary-hover: #96F1E0;
+  --ds-primary-active: #B9F8ED;
+  --ds-on-primary: #072C2B;
+  --ds-primary-ink: var(--ds-link);
+  --ds-primary-soft: #14463F;
+  --ds-primary-soft-ink: #ACF7E8;
+  --ds-disabled-bg: #283848;
+  --ds-disabled-ink: #B7C7D6;
+  --ds-hover-bg: var(--ds-surface-2);
   --ds-selected-bg: var(--ds-primary-soft);
   --ds-focus: var(--ds-link);
-  --ds-focus-ring: 0 0 0 3px rgb(117 234 216 / 45%);
+  --ds-focus-ring: 0 0 0 3px var(--ds-focus);
   --ds-overlay: rgb(0 0 0 / 72%);
-  --ds-ai: #9FC5FF;
-  --ds-ai-soft: #1B345C;
-  --ds-ai-ink: #B8D7FF;
-  --ds-success: #5BD69A;
-  --ds-success-soft: #0D2A1D;
-  --ds-warning: #F5CB7A;
-  --ds-warning-soft: #2A2110;
-  --ds-danger: #FDA4AF;
-  --ds-danger-soft: #2D1319;
-  --ds-info: #8CCBEB;
-  --ds-info-soft: #0E2230;
-  --ds-gold-soft: #2A2110;
-  --ds-gold-ink: #FBD38D;
-  --ds-sidebar-bg: #090E14;
-  --ds-sidebar-ink: #E8F3FF;
-  --ds-sidebar-muted: #ADBFD5;
-  --ds-sidebar-line: rgb(147 166 177 / 16%);
-  --ds-sidebar-hover: #121B25;
-  --ds-sidebar-active-bg: #163D56;
-  --ds-sidebar-active-ink: #93F8E9;
-  --ds-sidebar-indicator: var(--ds-brand-300);
-  --ds-space: #081429;
-  --ds-space-2: var(--ds-surface);
-  --ds-fresh: var(--ds-brand-300);
-  --ds-shadow-1: 0 1px 2px rgb(0 0 0 / 50%);
-  --ds-shadow-2: 0 4px 14px rgb(0 0 0 / 45%);
-  --ds-shadow-3: 0 16px 40px rgb(0 0 0 / 65%);
-  /* Student home (night): transparent backdrop over the star canvas, dark glass tiles, blue laboratory accent */
-  --ds-home-bg-top: transparent;
-  --ds-home-bg-bottom: transparent;
+  --ds-ai: #A5CEFF;
+  --ds-ai-soft: #193D5D;
+  --ds-ai-ink: #C2DEFF;
+  --ds-success: #7FE3AF;
+  --ds-success-soft: #143D30;
+  --ds-warning: #FFD589;
+  --ds-warning-soft: #463311;
+  --ds-danger: #FFACBC;
+  --ds-danger-soft: #522232;
+  --ds-info: #99DAFF;
+  --ds-info-soft: #123958;
+  --ds-gold-soft: var(--ds-warning-soft);
+  --ds-gold-ink: var(--ds-warning);
+  --ds-sidebar-bg: #0D2029;
+  --ds-sidebar-ink: #E8FAF8;
+  --ds-sidebar-muted: #AFCBCC;
+  --ds-sidebar-line: #274750;
+  --ds-sidebar-hover: #1E383F;
+  --ds-sidebar-active-bg: #174B47;
+  --ds-sidebar-active-ink: #BEFFF2;
+  --ds-sidebar-indicator: #67ECD2;
+  --ds-space: #103543;
+  --ds-space-2: var(--ds-space);
+  --ds-fresh: var(--ds-teaching-action);
+  --ds-shadow-1: 0 4px 16px #00000033;
+  --ds-shadow-2: var(--ds-shadow-1);
+  --ds-shadow-3: 0 16px 40px #00000066;
+  /* Student home (night) */
+  --ds-home-bg-top: var(--ds-bg);
+  --ds-home-bg-bottom: var(--ds-bg);
   --ds-home-wave: transparent;
   --ds-home-tile-bg: var(--ds-surface);
   --ds-home-tile-border: var(--ds-border);
-  --ds-home-tile-shadow: 0 8px 22px rgb(0 0 0 / 50%);
+  --ds-home-tile-shadow: var(--ds-shadow-1);
   --ds-home-tile-active-bg: var(--ds-primary-soft);
-  --ds-home-tile-active-border: var(--ds-brand-300);
+  --ds-home-tile-active-border: var(--ds-primary);
   --ds-home-tile-lab-bg: var(--ds-ai-soft);
   --ds-home-lab-icon: var(--ds-ai-ink);
-}
-
-/* The teacher shell uses the existing Aqua learning palette. Other roles keep their own tokens. */
-body:has(> #orbit-rail[data-workspace="teacher"]) {
-  --ds-bg: var(--ds-study-day);
-}
-[data-theme="dark"] body:has(> #orbit-rail[data-workspace="teacher"]),
-body[data-theme="dark"]:has(> #orbit-rail[data-workspace="teacher"]) {
-  --ds-bg: var(--ds-study-night);
-}
-body:has(> #orbit-rail[data-workspace="teacher"]) main {
-  --ds-primary: var(--ds-study-aqua);
-  --ds-on-primary: var(--ds-study-night);
-  --ds-ai: var(--ds-study-aqua);
-  --ds-primary-hover: var(--ds-study-accent);
-  --ds-primary-active: var(--ds-study-accent);
-  --ds-accent: var(--ds-study-accent);
 }

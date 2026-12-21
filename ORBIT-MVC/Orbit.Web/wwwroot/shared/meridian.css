@@ -1,8 +1,9 @@
-/* First Light. Loaded last by both MVC shells so older pages use the same local faces. */
+/* Lagoon. Loaded last by both MVC shells so older pages use the same local faces. */
 body {
   font-family: var(--ds-font-body);
   line-height: var(--ds-lh-body);
   color: var(--ds-ink);
+  accent-color: var(--ds-primary);
   background-color: var(--ds-bg);
 }
 body :where(input, textarea, button, select) { font-family: var(--ds-font-body); }
@@ -19,8 +20,8 @@ body #orbit-page main.o-page h2 { font-size: var(--ds-fs-xl); }
 body #orbit-page main.o-page .th-hero h2 { font-size: var(--ds-fs-3xl); }
 body #orbit-page main.o-page .o-lead { font-size: var(--ds-fs-md); line-height: var(--ds-lh-body); }
 body :where(a,button,summary,input,select,textarea):focus-visible {
-  outline: 2px solid var(--ds-focus);
-  outline-offset: var(--ds-s-1);
+  outline: 3px solid var(--ds-focus);
+  outline-offset: 3px;
 }
 @media (max-width: 700px) {
   body #orbit-page main.o-page h1, body #orbit-page main.o-page .th-hero h2 { font-size: var(--ds-fs-2xl); }
@@ -31,7 +32,6 @@ body :where(a,button,summary,input,select,textarea):focus-visible {
   width: 40%;
   max-block-size: 216px;
   pointer-events: none;
-  background: url("./ds/stars-a.svg") center / 720px 540px;
 }
 .meridian-banner {
   --ds-focus: var(--ds-white);
@@ -41,19 +41,16 @@ body :where(a,button,summary,input,select,textarea):focus-visible {
   --ds-on-primary: var(--ds-navy);
   --ds-link: var(--ds-orbit-light);
   --ds-link-hover: var(--ds-white);
-  --meridian-end: right;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--ds-s-4);
   border-radius: var(--ds-r-lg);
   padding: var(--ds-s-5) var(--ds-s-8);
-  background: linear-gradient(to var(--meridian-end),var(--ds-space),var(--ds-teaching-teal));
+  background: var(--ds-space);
   color: var(--ds-space-ink);
 }
-[dir="rtl"] .meridian-banner { --meridian-end: left; }
 [data-theme="dark"] .meridian-banner {
-  background: linear-gradient(to var(--meridian-end),var(--ds-space) 30%,var(--ds-orbit-glow));
   box-shadow: inset 0 0 0 1px var(--ds-space-line);
 }
 .meridian-banner > :not(svg) { min-inline-size: 0; }
