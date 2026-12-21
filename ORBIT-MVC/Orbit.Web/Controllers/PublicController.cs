@@ -119,12 +119,14 @@ public sealed class PublicController : Controller
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [Authorize(Roles = "Student")]
     [HttpGet("/quiz/quiz.html")]
-    public IActionResult Quiz() => StudentLearningPage(nameof(Quiz));
+    public IActionResult Quiz([FromServices] IConfiguration settings) =>
+        LegacyForcesQuiz.Enabled(settings) ? StudentLearningPage(nameof(Quiz)) : NotFound();
 
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [Authorize(Roles = "Student")]
     [HttpGet("/result/result.html")]
-    public IActionResult Result() => StudentLearningPage(nameof(Result));
+    public IActionResult Result([FromServices] IConfiguration settings) =>
+        LegacyForcesQuiz.Enabled(settings) ? StudentLearningPage(nameof(Result)) : NotFound();
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [Authorize(Roles = "Student")]
     [HttpGet("/achievements/achievements.html")]

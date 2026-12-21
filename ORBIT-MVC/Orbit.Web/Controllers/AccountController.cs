@@ -26,7 +26,7 @@ public sealed partial class AccountController(
     private bool IsSchoolLogin => Request.Path.StartsWithSegments("/school-login");
     private string LoginViewName => IsSchoolLogin ? "SchoolLogin" : "Login";
     private static readonly string[] StudentOnlyPages =
-        ["/practice/practice.html", "/quiz/quiz.html", "/result/result.html", "/achievements/achievements.html"];
+        ["/practice/practice.html", "/achievements/achievements.html"];
 
     [AllowAnonymous]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

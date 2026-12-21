@@ -577,36 +577,34 @@ async function main() {
       'href="/channels/channels.html"', 'href="/lab/lab.html"'])
       assert.ok(html.includes(marker), 'student home contains ' + marker);
     assert.ok(!html.includes('/shared/auth.js') && !html.includes('/shared/subscriptions.js'), 'no legacy authority scripts');
-    const quizPage = await student.get('/quiz/quiz.html'); assert.equal(quizPage.status(), 200);
-    const learningToken = (await quizPage.text()).match(/name="orbit-learning-token" content="([^"]+)"/)?.[1];
+    // The fixed-answer Forces quiz is retired (Orbit:LegacyForcesQuiz:Enabled is off): its pages and endpoint answer 404.
+    for (const retired of ['/quiz/quiz.html', '/result/result.html']) assert.equal((await student.get(retired)).status(), 404, retired + ' retired');
+    const practicePage = await student.get('/practice/practice.html'); assert.equal(practicePage.status(), 200);
+    const learningToken = (await practicePage.text()).match(/name="orbit-learning-token" content="([^"]+)"/)?.[1];
     assert.ok(learningToken, 'learning antiforgery token');
     const learningPost = (path, body, token = learningToken) => student.post('/api/student-learning/' + path, {
       data: body, headers: { RequestVerificationToken: token, 'Content-Type': 'application/json' }, maxRedirects: 0 });
     assert.equal((await student.get('/api/student-learning/summary')).status(), 200);
     assert.equal((await learningPost('quiz', { Answers: [0, 1, 0] }, '')).status(), 400, 'quiz antiforgery');
-    assert.equal((await learningPost('quiz', { Answers: [0, 1] })).status(), 400, 'invalid quiz');
-    const attempts = await Promise.all([learningPost('quiz', { Answers: [0, 1, 0] }),
-      learningPost('quiz', { Answers: [0, 1, 0] })]);
-    for (const attempt of attempts) { assert.equal(attempt.status(), 200); assert.equal((await attempt.json()).score, 100); }
+    assert.equal((await learningPost('quiz', { Answers: [0, 1, 0] })).status(), 404, 'legacy quiz endpoint retired');
     assert.equal((await learningPost('practice', { Kind: 'practice', Answer: 5 })).status(), 200);
     assert.equal((await learningPost('forces-lab', { Mass: 2, Force: 10 })).status(), 200);
     assert.equal((await learningPost('topics/forces-secondary', { Understood: true, Question: 0, Answer: 10 })).status(), 200);
     const summary = await (await student.get('/api/student-learning/summary')).json();
-    assert.equal(summary.quiz.score, 100); assert.equal(summary.xp, 115, 'quiz XP counted once');
+    assert.equal(summary.quiz, null); assert.equal(summary.xp, 85, 'XP from practice, lab and topics (no quiz)');
     assert.ok(summary.topics['forces-secondary'].understood, 'server progress persisted');
     const secondDevice = await session();
     assert.equal((await postForm(secondDevice, '/login',
       { Email: accounts[0].email, Password: password })).status(), 302, 'second-device login');
     const secondSummary = await (await secondDevice.get('/api/student-learning/summary')).json();
-    assert.equal(secondSummary.xp, 115, 'XP survives a new authenticated session');
-    assert.equal(secondSummary.quiz.score, 100, 'quiz result survives a new authenticated session');
+    assert.equal(secondSummary.xp, 85, 'XP survives a new authenticated session');
     assert.ok(secondSummary.topics['forces-secondary'].understood, 'progress survives a new authenticated session');
     assert.equal((await postForm(secondDevice, '/logout', {}, '/account')).status(), 302, 'second-device logout');
     assert.equal((await secondDevice.get('/api/student-learning/summary')).status(), 401,
       'logged-out learning summary denied');
     assert.equal((await postForm(secondDevice, '/login',
       { Email: accounts[0].email, Password: password })).status(), 302, 'second-device login again');
-    assert.equal((await (await secondDevice.get('/api/student-learning/summary')).json()).xp, 115,
+    assert.equal((await (await secondDevice.get('/api/student-learning/summary')).json()).xp, 85,
       'XP survives logout and login');
     assert.equal((await student.get(dashboard)).status(), 200, 'dashboard with persisted learning');
     for (const ctx of [teacher, school]) assert.equal((await ctx.get(dashboard)).status(), 302, 'non-student denied dashboard');

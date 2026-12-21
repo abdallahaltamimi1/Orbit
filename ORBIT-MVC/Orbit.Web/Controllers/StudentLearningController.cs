@@ -100,8 +100,9 @@ public sealed class StudentLearningController(OrbitIdentityContext db) : Control
     }
 
     [HttpPost("quiz"), ValidateAntiForgeryToken]
-    public async Task<IActionResult> Quiz(QuizSubmission request, CancellationToken ct)
+    public async Task<IActionResult> Quiz(QuizSubmission request, [FromServices] IConfiguration settings, CancellationToken ct)
     {
+        if (!LegacyForcesQuiz.Enabled(settings)) return NotFound();
         if (!StudentLearningRules.ValidQuiz(request.Answers)) return BadRequest();
         var userId = UserId;
         var correct = StudentLearningRules.ScoreQuiz(request.Answers);
