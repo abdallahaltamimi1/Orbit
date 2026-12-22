@@ -78,12 +78,12 @@
   document.querySelectorAll('[data-tl-download]').forEach(link => link.addEventListener('click', event => {
     if (!dirty) return;
     event.preventDefault();
-    alert(document.querySelector('.tai-page').dataset.saveFirstDownload);
+    window.OrbitUI.toast(document.querySelector('.tai-page').dataset.saveFirstDownload, { tone: "danger" });
   }));
   document.querySelectorAll('form[action$="/regenerate"]').forEach(form => form.addEventListener('submit', event => {
     if (!dirty) return;
     event.preventDefault();
-    alert(document.querySelector('.tai-page').dataset.saveFirst);
+    window.OrbitUI.toast(document.querySelector('.tai-page').dataset.saveFirst, { tone: "danger" });
   }));
 
   document.querySelectorAll('[data-ai-form]').forEach(form => form.addEventListener('submit', event => {

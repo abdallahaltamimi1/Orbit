@@ -56,7 +56,6 @@ html[dir="rtl"] .a-next .o-i, html[dir="rtl"] .a-sep .o-i, html[dir="rtl"] .a-ar
 .o-tablewrap { position: relative; }
 
 .o-tablewrap:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
-@media (max-width: 720px) { .o-tablewrap > .o-table { min-width: 640px; } }
 
 /* The error box of a dialog stays hidden until the script marks it: .o-alert (components stylesheet) is declared after .o-modal-error and would otherwise win. */
 .o-alert.o-modal-error { display: none; }

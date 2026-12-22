@@ -238,11 +238,13 @@
     document.querySelector("#editor")?.remove();
     const d = document.createElement("dialog");
     d.id = "editor";
-    d.innerHTML = `<button class="close" type="button" aria-label="${t("Close dialog", "إغلاق النافذة")}">×</button>${html}`;
+    d.className = "o-modal";
+    d.innerHTML = `<header class="o-modal-h"><button class="o-iconbtn" type="button" aria-label="${t("Close dialog", "إغلاق النافذة")}">×</button></header><div class="o-modal-b">${html}</div>`;
     (document.getElementById("orbit-page") || document.body).append(d);
-    d.querySelector(".close").onclick = () => d.close();
+    d.querySelector(".o-iconbtn").onclick = () => d.close();
     const heading = d.querySelector("h1,h2,h3");
     if (heading) {
+      d.querySelector(".o-modal-h").prepend(heading);
       heading.id = heading.id || "orbit-dialog-title";
       d.setAttribute("aria-labelledby", heading.id);
     }

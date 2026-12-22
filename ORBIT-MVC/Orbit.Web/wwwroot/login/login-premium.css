@@ -137,9 +137,9 @@ html[lang="en"] #orbit-page[data-orbit-page="login"] .login-heading h2 {
   margin-bottom: 8px;
 }
 #orbit-page[data-orbit-page="login"] .input-box {
-  height: 50px;
+  height: var(--ds-control-height);
   border: 1px solid var(--orbit-input-border);
-  border-radius: 12px;
+  border-radius: var(--ds-control-radius);
   background: var(--orbit-surface);
   box-shadow: none;
   transition:
@@ -237,8 +237,8 @@ body[data-theme="dark"] #orbit-page[data-orbit-page="login"] .password-recovery 
   height: 18px;
 }
 #orbit-page[data-orbit-page="login"] .login-button {
-  min-height: 48px;
-  border-radius: var(--ds-r-sm);
+  min-height: var(--ds-control-height);
+  border-radius: var(--ds-control-radius);
   background: var(--orbit-action);
   color: var(--orbit-on-action);
   font-size: 15px;
@@ -262,10 +262,10 @@ body[data-theme="dark"] #orbit-page[data-orbit-page="login"] .password-recovery 
   line-height: 1.8;
   margin-top: 12px;
   min-height: 0;
-  color: #b42343;
+  color: var(--ds-danger);
 }
 body[data-theme="dark"] #orbit-page[data-orbit-page="login"] .login-message {
-  color: #ffb8c7;
+  color: var(--ds-danger);
 }
 #orbit-page[data-orbit-page="login"] .login-message:empty {
   display: none;
@@ -324,7 +324,7 @@ body[data-theme="dark"] #orbit-page[data-orbit-page="login"] .login-message {
   color: var(--orbit-ink);
 }
 #orbit-page[data-orbit-page="login"] .input-box.error {
-  border-color: #ca5266;
+  border-color: var(--ds-danger);
 }
 #orbit-page[data-orbit-page="login"] :is(a, button, input):focus-visible {
   outline: 3px solid var(--orbit-focus);

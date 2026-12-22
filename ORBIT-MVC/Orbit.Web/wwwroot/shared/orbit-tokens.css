@@ -26,6 +26,7 @@
   font-weight: 100 900;
   font-display: swap;
 }
+.settings-world[data-preview="light"],
 :root {
   /* ===== 1. PALETTE ===== */
   --ds-brand-50: #F5FCFA;
@@ -75,7 +76,7 @@
   --ds-focus: var(--ds-link);
   --ds-focus-ring: 0 0 0 3px var(--ds-focus);
   --ds-overlay: rgb(16 47 59 / 55%);
-  /* AI (the assistant, AI pages): the accent family, one step bluer than the primary */
+  /* AI (the assistant, AI pages): the same action pair as the rest of the workspace */
   --ds-ai: var(--ds-primary);
   --ds-ai-soft: var(--ds-primary-soft);
   --ds-ai-ink: var(--ds-primary-soft-ink);
@@ -152,6 +153,9 @@
   --ds-font-display: OrbitAuditHeading, OrbitAuditArabic, sans-serif;
   /* Motion: use these for every transition so one change slows or removes animation everywhere (reduced motion is honoured below). */
   --ds-dur-fast: .15s; --ds-dur-base: .25s; --ds-ease: cubic-bezier(.2, .7, .2, 1);
+  /* Shared control geometry */
+  --ds-control-height: 2.75rem;
+  --ds-control-radius: var(--ds-r-md);
   /* Layout */
   --ds-sidebar-w: 248px;
   --ds-sidebar-w-collapsed: 76px;
@@ -168,7 +172,8 @@ html:lang(en) {
 
 /* ===== 2. SEMANTIC - DARK THEME (Lagoon) ===== */
 :root[data-theme="dark"],
-body[data-theme="dark"] {
+body[data-theme="dark"],
+.settings-world[data-preview="dark"] {
   --ds-bg: #0B1921;
   --ds-teaching-canvas: var(--ds-bg);
   --ds-surface: #122731;

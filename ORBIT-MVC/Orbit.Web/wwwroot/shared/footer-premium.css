@@ -42,7 +42,7 @@ html[lang="ar"]
 #orbit-page #orbit-site-footer h2 {
   font:
     500 17px/1.7 FooterHeading,FooterEnglish,sans-serif;
-  color: #edf5ff;
+  color: var(--ds-space-ink);
   margin: 3px 0 20px;
   white-space: nowrap;
 }
@@ -52,19 +52,19 @@ html[lang="ar"]
 #orbit-page #orbit-site-footer a {
   font:
     400 16px/1.9 FooterArabic,FooterEnglish,sans-serif;
-  color: #b9cbe6;
+  color: var(--ds-space-muted);
   text-decoration: none;
   transition:
     color .2s,transform .2s;
 }
 #orbit-page #orbit-site-footer a:hover {
-  color: #6ce1d0;
+  color: var(--ds-orbit-light);
 }
 #orbit-page #orbit-site-footer .orbit-footer-logo {
   display: inline-flex;
   align-items: center;
   gap: 11px;
-  color: #f4f7ff;
+  color: var(--ds-space-ink);
   direction: ltr;
   margin-bottom: 10px;
 }
@@ -77,11 +77,11 @@ html[lang="ar"]
   font:
     750 38px/1.1 FooterEnglish,sans-serif;
   letter-spacing: -.5px;
-  color: #f4f7ff;
+  color: var(--ds-space-ink);
 }
 #orbit-page #orbit-site-footer .orbit-footer-logo small {
   font-size: 10px;
-  color: #c2d3ea;
+  color: var(--ds-space-muted);
   line-height: 1.8;
   margin-top: 4px;
 }
@@ -90,7 +90,7 @@ html[lang="ar"]
   place-items: center;
   width: 70px;
   height: 70px;
-  color: #14b8a6;
+  color: var(--ds-orbit-light);
   flex-shrink: 0;
 }
 #orbit-page #orbit-site-footer .orbit-footer-mark svg {
@@ -106,7 +106,7 @@ html[lang="ar"]
   font:
     400 16px/1.9 FooterArabic,FooterEnglish,sans-serif;
   max-width: 350px;
-  color: #bdcee8;
+  color: var(--ds-space-muted);
   margin: 0 0 16px;
   text-align: start;
 }
@@ -124,9 +124,9 @@ html[lang="ar"] #orbit-page #orbit-site-footer .orbit-footer-brand p {
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid #2b5264;
+  border: 1px solid var(--ds-space-line);
   border-radius: 50%;
-  color: #8cddd7;
+  color: var(--ds-orbit-light);
 }
 #orbit-page #orbit-site-footer svg {
   width: 18px;
@@ -150,7 +150,7 @@ html[lang="ar"] #orbit-page #orbit-site-footer .orbit-footer-brand p {
 #orbit-page #orbit-site-footer .orbit-footer-contact-row strong {
   font-size: 13px;
   font-weight: 500;
-  color: #ecf4ff;
+  color: var(--ds-space-ink);
   margin-bottom: 2px;
 }
 #orbit-page #orbit-site-footer .orbit-footer-contact-row bdi {
@@ -164,9 +164,9 @@ html[lang="ar"] #orbit-page #orbit-site-footer .orbit-footer-brand p {
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  border: 1px solid #285262;
+  border: 1px solid var(--ds-space-line);
   border-radius: 50%;
-  color: #7ce2d5;
+  color: var(--ds-orbit-light);
   transition:
     transform .2s,color .2s;
 }
@@ -179,8 +179,8 @@ html[lang="ar"] #orbit-page #orbit-site-footer .orbit-footer-brand p {
   justify-content: space-between;
   gap: 20px;
   direction: ltr;
-  border-top: 1px solid #35445a;
-  color: #b0c4e3;
+  border-top: 1px solid var(--ds-space-line);
+  color: var(--ds-space-muted);
   font:
     400 12px/1.8 FooterArabic,FooterEnglish,sans-serif;
 }
@@ -198,14 +198,14 @@ html[lang="ar"] #orbit-page #orbit-site-footer .orbit-footer-brand p {
   border: 0;
   border-radius: 50%;
   background: var(--ds-primary);
-  color: #e0fff8;
-  box-shadow: 0 5px 15px #010a1929;
+  color: var(--ds-on-primary);
+  box-shadow: 0 5px 15px var(--ds-space-line);
   cursor: pointer;
   transition:
     transform .2s,background .2s;
 }
 #orbit-page #orbit-site-footer :is(a, button):focus-visible {
-  outline: 2px solid #8eecdf;
+  outline: 2px solid var(--ds-orbit-light);
   outline-offset: 4px;
 }
 #orbit-page #orbit-site-footer .orbit-footer-top:hover {
@@ -218,7 +218,7 @@ html[lang="ar"] #orbit-page #orbit-site-footer .orbit-footer-brand p {
   }
   #orbit-page #orbit-site-footer .orbit-footer-contact-row:hover .orbit-contact-icon {
     transform: translateY(-2px);
-    color: #c5fff1;
+    color: var(--ds-orbit-light);
   }
 }
 @media (max-width:1100px) {

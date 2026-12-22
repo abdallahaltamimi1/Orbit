@@ -4,7 +4,9 @@
    toasts and wizards that the server already rendered. User-visible strings come from #o-ui-i18n (localized by the server). */
 (() => {
   "use strict";
+  if (window.OrbitUI) return;
   const doc = document;
+  const arabic = doc.documentElement.lang === "ar";
   let strings = {};
   try { strings = JSON.parse(doc.getElementById("o-ui-i18n")?.textContent || "{}"); } catch { strings = {}; }
   const t = (key, fallback) => strings[key] || fallback;
@@ -43,7 +45,7 @@
     node.appendChild(text);
     const close = doc.createElement("button");
     close.type = "button"; close.className = "o-iconbtn";
-    close.setAttribute("aria-label", t("close", "Close"));
+    close.setAttribute("aria-label", t("close", arabic ? "إغلاق" : "Close"));
     close.innerHTML = '<svg class="o-i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
     close.addEventListener("click", () => node.remove());
     node.appendChild(close);
@@ -164,18 +166,18 @@
     closeAllPopovers();   // the row menu that started the action must not stay open behind the confirmation
     return new Promise((resolve) => {
       const dialog = confirmBox();
-      dialog.querySelector("#o-confirm-title").textContent = title || t("confirmTitle", "Are you sure?");
+      dialog.querySelector("#o-confirm-title").textContent = title || t("confirmTitle", arabic ? "هل أنت متأكد؟" : "Are you sure?");
       dialog.querySelector("#o-confirm-msg").textContent = message || "";
       const danger = tone === "danger";
       const ico = dialog.querySelector("#o-confirm-ico");
       ico.className = `o-ico${danger ? "" : " neutral"}`;
-      ico.style.cssText = danger ? "background:var(--ds-danger-soft);color:var(--ds-danger)" : "";
+      ico.classList.toggle("danger", danger);
       ico.innerHTML = icon(danger ? "warning" : "info");
       const okButton = dialog.querySelector('[data-act="ok"]');
       const cancelButton = dialog.querySelector('[data-act="cancel"]');
-      okButton.textContent = ok || t("confirm", "Confirm");
+      okButton.textContent = ok || t("confirm", arabic ? "تأكيد" : "Confirm");
       okButton.className = `o-btn${danger ? " danger" : ""}`;
-      cancelButton.textContent = t("cancel", "Cancel");
+      cancelButton.textContent = t("cancel", arabic ? "إلغاء" : "Cancel");
       let answered = false;
       const done = (value) => {
         if (answered) return;

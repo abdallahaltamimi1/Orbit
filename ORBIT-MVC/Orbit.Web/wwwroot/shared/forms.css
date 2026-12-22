@@ -27,7 +27,7 @@
   background: var(--orbit-surface);
   color: var(--orbit-ink);
   font-family: var(--orbit-font);
-  font-size: var(--orbit-type-control);
+  font-size: var(--ds-fs-control);
   font-weight: 400;
   line-height: 1.55;
   letter-spacing: normal;
@@ -48,7 +48,7 @@
 }
 #orbit-page .orbit-form :is(input, textarea, select)[aria-invalid="true"] {
   border-color: var(--orbit-error);
-  box-shadow: 0 0 0 2px #b6345510;
+  box-shadow: 0 0 0 2px var(--ds-danger-soft);
 }
 #orbit-page .orbit-form :is(input, textarea, select):disabled {
   opacity: .55;
@@ -113,12 +113,12 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  min-height: 44px;
-  padding: 11px 20px;
+  min-height: var(--ds-control-height);
+  padding: var(--ds-s-2) var(--ds-s-4);
   border: 1px solid transparent;
-  border-radius: 10px;
-  background: var(--orbit-accent);
-  color: white;
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
   font-family: var(--orbit-font);
   font-size: var(--orbit-type-control);
   font-weight: 600;
@@ -129,11 +129,11 @@
     background .18s,box-shadow .18s;
 }
 #orbit-page .orbit-form :is(button[type="submit"], .orbit-next):hover {
-  background: var(--orbit-accent);
+  background: var(--ds-primary-hover);
   box-shadow: 0 4px 12px color-mix(in srgb,var(--orbit-accent) 9.41%,transparent);
 }
 #orbit-page .orbit-form :is(button[type="submit"], .orbit-next):active {
-  background: var(--orbit-accent);
+  background: var(--ds-primary-active);
 }
 #orbit-page .orbit-form button:focus-visible {
   outline: 3px solid var(--orbit-focus);
@@ -149,7 +149,7 @@
   width: 13px;
   height: 13px;
   border: 2px solid #ffffff70;
-  border-top-color: white;
+  border-top-color: var(--ds-on-primary);
   border-radius: 50%;
   animation: orbit-form-spin .7s linear infinite;
 }
@@ -223,7 +223,7 @@
   border-radius: 10px;
   padding: 11px 20px;
   line-height: 1.5;
-  min-height: 44px;
+  min-height: var(--ds-control-height);
   cursor: pointer;
 }
 #orbit-page .orbit-review {
@@ -251,10 +251,6 @@
 }
 #orbit-page .orbit-form > :is(button[type="submit"], .form-actions) {
   margin-top: 22px;
-}
-#orbit-page dialog {
-  overflow: auto;
-  scrollbar-gutter: stable;
 }
 #orbit-page .orbit-upload-preview {
   display: flex;

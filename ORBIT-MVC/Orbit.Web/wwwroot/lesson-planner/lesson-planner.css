@@ -95,7 +95,7 @@
   font-weight: 700;
 }
 #orbit-page .error {
-  color: #be3653;
+  color: var(--ds-danger);
 }
 #orbit-page #print-area {
   display: none;

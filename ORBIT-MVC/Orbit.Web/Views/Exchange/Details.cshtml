@@ -29,7 +29,7 @@
     {
         <div class="o-row">
             <a class="o-btn" href="/exchange/@x.Id/edit">@L["Exchange.Edit"]</a>
-            <form method="post" action="/exchange/@x.Id/delete" onsubmit="return confirm('@L["Exchange.DeleteConfirm"]')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(x.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="o-btn danger">@L["Exchange.CloseListing"]</button></form>
+            <form method="post" action="/exchange/@x.Id/delete" data-o-confirm-tone="danger" data-o-confirm="@L["Exchange.DeleteConfirm"]">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(x.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="o-btn danger">@L["Exchange.CloseListing"]</button></form>
         </div>
     }
 </article>
@@ -54,3 +54,4 @@
         </form>
     }
 }
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />

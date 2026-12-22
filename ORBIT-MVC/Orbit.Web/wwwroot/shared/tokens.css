@@ -1,4 +1,4 @@
-@import url("/shared/orbit-tokens.css");
+@import url("/shared/orbit-components.css");
 @import url("/shared/audit-foundations.css");
 @import url("/shared/green-identity.css");
 :root {
@@ -12,38 +12,38 @@
   --orbit-midnight: var(--orbit-green-900);
   --orbit-blue: var(--orbit-green-400);
   --orbit-turquoise: var(--orbit-green-600);
-  --orbit-yellow: #ffd166;
-  --orbit-coral: #ff7a70;
+  --orbit-yellow: var(--ds-warning-soft);
+  --orbit-coral: var(--ds-danger);
   --orbit-teal: var(--orbit-green-700);
   --orbit-indigo: var(--orbit-green-800);
-  --orbit-ink: var(--orbit-green-900);
-  --orbit-muted: var(--orbit-green-700);
-  --orbit-accent: var(--orbit-green-800);
-  --orbit-action: var(--orbit-green-800);
-  --orbit-action-hover: var(--orbit-green-900);
-  --orbit-on-action: #fff;
-  --orbit-focus: var(--orbit-green-800);
-  --orbit-hover: var(--orbit-green-50);
-  --orbit-active: var(--orbit-green-100);
-  --orbit-border: var(--orbit-green-100);
-  --orbit-input-border: var(--orbit-green-500);
-  --orbit-surface: #fff;
-  --orbit-canvas: var(--orbit-green-50);
-  --orbit-elevated: #fff;
-  --orbit-input: #fff;
-  --orbit-input-ink: var(--orbit-green-900);
-  --orbit-placeholder: var(--orbit-green-700);
-  --orbit-soft: var(--orbit-green-50);
-  --orbit-on-soft: var(--orbit-green-800);
+  --orbit-ink: var(--ds-ink);
+  --orbit-muted: var(--ds-muted);
+  --orbit-accent: var(--ds-primary-ink);
+  --orbit-action: var(--ds-primary);
+  --orbit-action-hover: var(--ds-primary-hover);
+  --orbit-on-action: var(--ds-on-primary);
+  --orbit-focus: var(--ds-focus);
+  --orbit-hover: var(--ds-hover-bg);
+  --orbit-active: var(--ds-selected-bg);
+  --orbit-border: var(--ds-border);
+  --orbit-input-border: var(--ds-border-strong);
+  --orbit-surface: var(--ds-surface);
+  --orbit-canvas: var(--ds-bg);
+  --orbit-elevated: var(--ds-surface);
+  --orbit-input: var(--ds-surface);
+  --orbit-input-ink: var(--ds-ink);
+  --orbit-placeholder: var(--ds-muted);
+  --orbit-soft: var(--ds-primary-soft);
+  --orbit-on-soft: var(--ds-primary-soft-ink);
   --orbit-space: var(--orbit-green-900);
-  --orbit-error: #b4233b;
-  --orbit-success: var(--orbit-green-800);
-  --orbit-warning: #895500;
-  --orbit-disabled: var(--orbit-green-600);
-  --orbit-overlay: color-mix(in srgb, var(--orbit-green-950) 68.00%, transparent);
-  --orbit-selection: var(--orbit-green-100);
-  --orbit-selection-ink: var(--orbit-green-900);
-  --orbit-radius: 14px;
+  --orbit-error: var(--ds-danger);
+  --orbit-success: var(--ds-success);
+  --orbit-warning: var(--ds-warning);
+  --orbit-disabled: var(--ds-disabled-ink);
+  --orbit-overlay: var(--ds-overlay);
+  --orbit-selection: var(--ds-selected-bg);
+  --orbit-selection-ink: var(--ds-primary-soft-ink);
+  --orbit-radius: var(--ds-r-lg);
   --orbit-space-unit: 8px;
   --purple: var(--orbit-accent);
   --purple-deep: var(--orbit-action);
@@ -62,39 +62,12 @@ html {
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
   scrollbar-gutter: stable;
+  scrollbar-color: var(--ds-border-strong) var(--ds-bg);
 }
 body {
   font-family: var(--orbit-font);
   font-size: var(--orbit-type-body);
   line-height: var(--orbit-line);
-}
-body[data-theme="dark"] {
-  --orbit-ink: var(--orbit-green-50);
-  --orbit-muted: var(--orbit-green-300);
-  --orbit-border: var(--orbit-green-800);
-  --orbit-input-border: var(--orbit-green-600);
-  --orbit-surface: var(--orbit-green-900);
-  --orbit-canvas: var(--orbit-green-925);
-  --orbit-elevated: var(--orbit-green-900);
-  --orbit-input: var(--orbit-green-900);
-  --orbit-input-ink: var(--orbit-green-50);
-  --orbit-placeholder: var(--orbit-green-300);
-  --orbit-soft: var(--orbit-green-900);
-  --orbit-on-soft: var(--orbit-green-400);
-  --orbit-space: var(--orbit-green-925);
-  --orbit-accent: var(--orbit-green-400);
-  --orbit-action: var(--orbit-green-800);
-  --orbit-action-hover: var(--orbit-green-800);
-  --orbit-focus: var(--orbit-green-400);
-  --orbit-hover: var(--orbit-green-900);
-  --orbit-active: var(--orbit-green-800);
-  --orbit-error: #ffacb5;
-  --orbit-success: var(--orbit-green-400);
-  --orbit-warning: #f9d282;
-  --orbit-disabled: var(--orbit-green-400);
-  --orbit-overlay: rgb(0 0 0 / 74%);
-  --orbit-selection: var(--orbit-green-800);
-  --orbit-selection-ink: var(--orbit-green-50);
 }
 *,
 *::before,
@@ -118,15 +91,4 @@ img {
 }
 body.orbit-shell-mounted {
   background: var(--orbit-canvas);
-}
-/* Keep the legacy hero wrapper's functional accents aligned with the ORBIT brand. */
-#orbit-page[data-orbit-page="hompage"] #hero {
-  --orbit-accent: var(--orbit-green-800);
-  --orbit-focus: var(--orbit-green-800);
-  --orbit-ink: var(--orbit-green-900);
-  --orbit-muted: var(--orbit-green-500);
-  --orbit-border: var(--orbit-green-100);
-  --orbit-surface: #fff;
-  --orbit-canvas: var(--orbit-green-50);
-  --orbit-error: #b63455;
 }

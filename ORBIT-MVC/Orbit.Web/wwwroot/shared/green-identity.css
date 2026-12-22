@@ -44,6 +44,10 @@ body[data-theme="dark"] {
 /* Legacy pages also set these tokens locally. The boundary makes the approved
    semantic contract authoritative, independent of role or stylesheet order. */
 :root, body, #orbit-page[data-orbit-page], #orbit-page #hero, #orbit-rail {
+  --orbit-error: var(--ds-danger) !important;
+  --orbit-warning: var(--ds-warning) !important;
+  --orbit-success: var(--ds-success) !important;
+  --orbit-overlay: var(--ds-overlay) !important;
   --orbit-midnight: var(--ds-space) !important;
   --orbit-blue: var(--identity-primary) !important;
   --orbit-turquoise: var(--ds-brand) !important;
@@ -69,12 +73,12 @@ body[data-theme="dark"] {
   --orbit-input-ink: var(--identity-ink) !important;
   --orbit-placeholder: var(--identity-muted) !important;
   --orbit-soft: var(--identity-soft-surface) !important;
-  --orbit-on-soft: var(--identity-accent) !important;
+  --orbit-on-soft: var(--ds-primary-soft-ink) !important;
   --orbit-space: var(--ds-space) !important;
   --orbit-role-accent: var(--identity-accent) !important;
   --orbit-role-soft: var(--identity-soft-surface) !important;
-  --orbit-selection: var(--ds-brand-200) !important;
-  --orbit-selection-ink: var(--ds-navy) !important;
+  --orbit-selection: var(--ds-selected-bg) !important;
+  --orbit-selection-ink: var(--ds-primary-soft-ink) !important;
 }
 body, #orbit-page[data-orbit-page] {
   --bg: var(--orbit-canvas); --panel: var(--orbit-surface); --surface: var(--orbit-surface);
@@ -101,15 +105,34 @@ body[data-theme="dark"], body[data-theme="dark"] :is(#orbit-page[data-orbit-page
   --home-teal-deep: var(--identity-accent) !important;
   --home-soft: var(--identity-soft-surface) !important;
 }
+.orbit-shell-mounted #orbit-page[data-orbit-page] :is(.btn, .button.primary, .button.secondary, .primary-action):not(footer *, .icon, .sm) {
+  box-sizing: border-box;
+  min-block-size: var(--ds-control-height);
+  border-radius: var(--ds-control-radius);
+  font: 600 var(--ds-fs-control) / 1.4 var(--ds-font-body);
+  padding: var(--ds-s-2) var(--ds-s-4);
+}
+#orbit-page[data-orbit-page] :is(.btn.outline, .btn.secondary, .button.secondary):not(footer *) {
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  border: 1px solid var(--ds-border-strong);
+}
+#orbit-page[data-orbit-page] :is(.btn.outline, .btn.secondary, .button.secondary):hover { background: var(--ds-hover-bg); }
+#orbit-page[data-orbit-page] .btn.danger { background: var(--ds-danger); color: var(--ds-surface); }
+#orbit-page[data-orbit-page] :is(.btn, .login-button, .button.primary, .orbit-next, button[type="submit"]):disabled:not(.o-btn,footer *) {
+  background: var(--ds-disabled-bg) !important;
+  border-color: var(--ds-border) !important;
+  color: var(--ds-disabled-ink) !important;
+}
 /* Footer descendants are deliberately excluded from every component rule. */
-#orbit-page[data-orbit-page] :is(.btn:not(.soft):not(.danger), .button.primary, .primary-action, .btn-primary, .login-button, .orbital-button, .u-primary, .m-nav__cta, .m-btn--primary, .m-btn--blue, .orbit-next, button[type="submit"]):not(footer, footer *, .secondary, .danger, .soft) {
+#orbit-page[data-orbit-page] :is(.btn:not(.soft):not(.danger), .button.primary, .primary-action, .btn-primary, .login-button, .orbital-button, .u-primary, .m-nav__cta, .m-btn--primary, .m-btn--blue, .orbit-next, button[type="submit"]):not(footer, footer *, .secondary, .outline, .danger, .soft, .ghost, .o-btn, .o-iconbtn) {
   background: var(--orbit-action) !important;
   background-image: none !important;
   border-color: var(--orbit-action) !important;
   color: var(--orbit-on-action) !important;
   -webkit-text-fill-color: currentColor;
 }
-#orbit-page[data-orbit-page] :is(.btn:not(.soft):not(.danger), .button.primary, .primary-action, .btn-primary, .login-button, .orbital-button, .u-primary, .m-nav__cta, .m-btn--primary, .m-btn--blue, .orbit-next, button[type="submit"]):not(footer, footer *, .secondary, .danger, .soft):hover:not(:disabled) {
+#orbit-page[data-orbit-page] :is(.btn:not(.soft):not(.danger), .button.primary, .primary-action, .btn-primary, .login-button, .orbital-button, .u-primary, .m-nav__cta, .m-btn--primary, .m-btn--blue, .orbit-next, button[type="submit"]):not(footer, footer *, .secondary, .outline, .danger, .soft, .ghost, .o-btn, .o-iconbtn):hover:not(:disabled) {
   background: var(--orbit-action-hover) !important;
   border-color: var(--orbit-action-hover) !important;
   color: var(--orbit-on-action) !important;
@@ -136,7 +159,7 @@ body[data-theme="dark"], body[data-theme="dark"] :is(#orbit-page[data-orbit-page
 #orbit-page[data-orbit-page="hompage"] .m-btn--blue { background:var(--orbit-action); color:var(--orbit-on-action); }
 #orbit-page[data-orbit-page="about"] .m-nav { background:var(--orbit-surface); }
 #orbit-page[data-orbit-page="teacher-dashboard"] :is(.channel-title,.public-note) { color:var(--orbit-ink); }
-#orbit-page[data-orbit-page] .avatar:not(img,footer *) { background:var(--identity-primary); color:var(--identity-white); }
+#orbit-page[data-orbit-page] .avatar:not(img,footer *) { background:var(--identity-primary); color:var(--ds-on-primary); }
 #orbit-page[data-orbit-page="teacher-directory"] :is(.teacher-cover,.profile-avatar) { background:var(--orbit-soft); color:var(--orbit-accent); }
 #orbit-page[data-orbit-page="account-profile"] .profile-hint > span { color:var(--orbit-accent); }
 body[data-theme="dark"] #orbit-page[data-orbit-page="student-dashboard"] :is(.stat-icon,.stat-card .icon) { color:var(--identity-fresh); }

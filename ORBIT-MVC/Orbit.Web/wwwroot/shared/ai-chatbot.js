@@ -441,8 +441,9 @@
       open.addEventListener("click", () => withHistory(() => transcript(item.id)));
       const remove = make("button", "oc-thread-delete", ui.HistoryDelete);
       remove.setAttribute("aria-label", ui.HistoryDelete + " — " + item.title);
-      remove.addEventListener("click", () => {
-        if (!window.confirm(ui.HistoryConfirm + "\n" + item.title)) return;
+      remove.addEventListener("click", async () => {
+        if (!window.OrbitUI) await import("/shared/orbit-ui.js");
+        if (!await window.OrbitUI.confirm({ title: ui.HistoryConfirm, message: item.title, ok: ui.HistoryDelete, tone: "danger" })) return;
         withHistory(async () => {
           await historyRequest("/" + encodeURIComponent(item.id) + "/delete", true);
           if (item.id === conversationId) selectConversation(null);

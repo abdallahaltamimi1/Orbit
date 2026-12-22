@@ -9,15 +9,15 @@ html[data-theme="dark"] body {
 }
 /* Also apply dark tokens before the body is available to the head script. */
 html[data-theme="dark"] {
-  --orbit-ink: var(--orbit-green-50);
-  --orbit-muted: var(--orbit-green-300);
-  --orbit-border: var(--orbit-green-800);
-  --orbit-input-border: var(--orbit-green-600);
-  --orbit-surface: var(--orbit-green-900);
-  --orbit-canvas: var(--orbit-green-925);
-  --orbit-soft: var(--orbit-green-900);
-  --orbit-on-soft: var(--orbit-green-400);
-  --orbit-accent: var(--orbit-green-400);
+  --orbit-ink: var(--ds-ink);
+  --orbit-muted: var(--ds-muted);
+  --orbit-border: var(--ds-border);
+  --orbit-input-border: var(--ds-border-strong);
+  --orbit-surface: var(--ds-surface);
+  --orbit-canvas: var(--ds-bg);
+  --orbit-soft: var(--ds-primary-soft);
+  --orbit-on-soft: var(--ds-primary-soft-ink);
+  --orbit-accent: var(--ds-primary-ink);
 }
 #orbit-page[data-orbit-page="school-login"] {
   --blue: var(--orbit-on-soft);
@@ -54,7 +54,7 @@ html[data-theme="dark"] {
 
 #orbit-page[data-orbit-page="school-login"] .login-form .password-toggle { color: var(--orbit-muted); }
 /* The scenic panel stays dark in either appearance. */
-#orbit-page[data-orbit-page="school-login"] :is(.visual-content p,.visual-footer) { color: #d0deee; }
+#orbit-page[data-orbit-page="school-login"] :is(.visual-content p,.visual-footer) { color: var(--ds-space-muted); }
 #orbit-page[data-orbit-page="school-login"] .visual-content h1 span { color: var(--orbit-green-100); }
 
 #orbit-page[data-orbit-page="school-login"] .orbit-top-back { color: var(--orbit-on-soft); }

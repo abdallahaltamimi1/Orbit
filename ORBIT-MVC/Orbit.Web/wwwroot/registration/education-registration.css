@@ -1,25 +1,25 @@
 #orbit-page[data-orbit-page="registration"] {
   background: var(--orbit-canvas);
-  --orbit-accent: var(--orbit-green-800);
-  --orbit-action: var(--orbit-green-800);
-  --orbit-action-hover: var(--orbit-green-900);
-  --orbit-focus: var(--orbit-green-800);
-  --orbit-hover: var(--orbit-green-50);
-  --orbit-soft: var(--orbit-green-50);
-  --orbit-on-soft: var(--orbit-green-800);
-  --orbit-role-accent: var(--orbit-green-800);
-  --orbit-role-soft: var(--orbit-green-50);
+  --orbit-accent: var(--ds-primary-ink);
+  --orbit-action: var(--ds-primary);
+  --orbit-action-hover: var(--ds-primary-hover);
+  --orbit-focus: var(--ds-focus);
+  --orbit-hover: var(--ds-hover-bg);
+  --orbit-soft: var(--ds-primary-soft);
+  --orbit-on-soft: var(--ds-primary-soft-ink);
+  --orbit-role-accent: var(--ds-primary-ink);
+  --orbit-role-soft: var(--ds-primary-soft);
 }
 body[data-theme="dark"] #orbit-page[data-orbit-page="registration"] {
-  --orbit-accent: var(--orbit-green-400);
-  --orbit-action: var(--orbit-green-800);
-  --orbit-action-hover: var(--orbit-green-800);
-  --orbit-focus: var(--orbit-green-400);
-  --orbit-hover: var(--orbit-green-900);
-  --orbit-soft: var(--orbit-green-900);
-  --orbit-on-soft: var(--orbit-green-400);
-  --orbit-role-accent: var(--orbit-green-400);
-  --orbit-role-soft: var(--orbit-green-900);
+  --orbit-accent: var(--ds-primary-ink);
+  --orbit-action: var(--ds-primary);
+  --orbit-action-hover: var(--ds-primary-hover);
+  --orbit-focus: var(--ds-focus);
+  --orbit-hover: var(--ds-hover-bg);
+  --orbit-soft: var(--ds-primary-soft);
+  --orbit-on-soft: var(--ds-primary-soft-ink);
+  --orbit-role-accent: var(--ds-primary-ink);
+  --orbit-role-soft: var(--ds-primary-soft);
 }
 #orbit-page[data-orbit-page="registration"] .wrap {
   max-width: 1280px;

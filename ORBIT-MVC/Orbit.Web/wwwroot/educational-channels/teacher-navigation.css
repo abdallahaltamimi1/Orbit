@@ -1,7 +1,7 @@
 /* Loaded only on teacher channel, assignment and review routes. */
 @media (max-width: 780px) {
     /* The shell already reserves the first row for the menu at mobile widths. */
-    body.orbit-shell-mounted:not(.orbit-menu-open) .oc[data-state="closed"] {
+    body.orbit-shell-mounted:not(.orbit-menu-open, :has(> .orbit-workspace-topbar)) .oc[data-state="closed"] {
         position: fixed;
         inset-block: 12px auto;
         inset-inline-end: var(--ds-s-3);

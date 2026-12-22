@@ -1,23 +1,15 @@
 /* Shared access and plan components use the existing site tokens. */
 body[data-orbit-role="school"] :is(.orbit-subscription-panel, .orbit-school-members, .orbit-access-dialog) {
-  --orbit-accent: var(--orbit-green-800);
-  --orbit-action: var(--orbit-green-800);
-  --orbit-action-hover: var(--orbit-green-900);
-  --orbit-focus: var(--orbit-green-800);
-  --orbit-soft: var(--orbit-green-50);
-  --orbit-on-soft: var(--orbit-green-800);
+  --orbit-accent: var(--ds-primary-ink);
+  --orbit-action: var(--ds-primary);
+  --orbit-action-hover: var(--ds-primary-hover);
+  --orbit-focus: var(--ds-focus);
+  --orbit-soft: var(--ds-primary-soft);
+  --orbit-on-soft: var(--ds-primary-soft-ink);
   --purple: var(--orbit-accent);
   --purple-dark: var(--orbit-action);
   --blue: var(--orbit-accent);
   --soft: var(--orbit-soft);
-}
-body[data-theme="dark"][data-orbit-role="school"] :is(.orbit-subscription-panel, .orbit-school-members, .orbit-access-dialog) {
-  --orbit-accent: var(--orbit-green-400);
-  --orbit-action: var(--orbit-green-800);
-  --orbit-action-hover: var(--orbit-green-800);
-  --orbit-focus: var(--orbit-green-400);
-  --orbit-soft: var(--orbit-green-900);
-  --orbit-on-soft: var(--orbit-green-400);
 }
 body[data-orbit-role="school"] :is(.orbit-access-button, .orbit-dialog-close):focus-visible {
   outline-color: var(--orbit-focus);
@@ -25,43 +17,8 @@ body[data-orbit-role="school"] :is(.orbit-access-button, .orbit-dialog-close):fo
 body[data-orbit-role="school"] .orbit-school-members input:is([type="checkbox"], [type="radio"]) {
   accent-color: var(--orbit-accent);
 }
-.orbit-access-dialog {
-  border: 1px solid var(--line,var(--orbit-soft));
-  border-radius: 22px;
-  padding: 30px;
-  background: var(--panel,#fff);
-  color: var(--text,var(--orbit-green-900));
-  width: min(520px,calc(100% - 32px));
-  max-height: 85vh;
-  overflow: auto;
-  box-shadow: 0 24px 90px color-mix(in srgb,var(--orbit-space) 25.1%,transparent);
-  font: inherit;
-}
-.orbit-access-dialog::backdrop {
-  background: color-mix(in srgb,var(--orbit-space) 60.0%,transparent);
-  backdrop-filter: blur(5px);
-}
-.orbit-access-dialog h2 {
-  font-size: 23px;
-  line-height: 1.6;
-}
 .orbit-access-dialog p {
   line-height: 1.9;
-}
-.orbit-access-mark {
-  color: var(--purple,var(--orbit-accent));
-  font-size: 32px;
-}
-.orbit-dialog-close {
-  float: inline-end;
-  border: 0;
-  border-radius: 50%;
-  background: var(--soft,var(--orbit-soft));
-  color: var(--text,var(--orbit-green-900));
-  font-size: 24px;
-  width: 36px;
-  height: 36px;
-  cursor: pointer;
 }
 .orbit-access-actions {
   display: flex;
@@ -75,12 +32,12 @@ body[data-orbit-role="school"] .orbit-school-members input:is([type="checkbox"],
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  min-height: 44px;
-  padding: 10px 16px;
-  border-radius: 11px;
+  min-height: var(--ds-control-height);
+  padding: var(--ds-s-2) var(--ds-s-4);
+  border-radius: var(--ds-control-radius);
   border: 1px solid transparent;
-  background: var(--purple,var(--orbit-accent));
-  color: white;
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
   text-decoration: none;
   font: inherit;
   font-size: 13px;

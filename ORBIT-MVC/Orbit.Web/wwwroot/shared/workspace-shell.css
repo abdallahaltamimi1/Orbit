@@ -10,6 +10,8 @@ body.orbit-shell-mounted #orbit-page > .bar {
   display: none;
 }
 
+body.orbit-shell-mounted { margin: 0; }
+
 .orbit-workspace-topbar {
   position: relative;
   z-index: 40;
@@ -242,12 +244,16 @@ body:is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page
   :is(.sa-hero,.tai-hero) .study-art { display:none; }
 }
 
-@media(max-width:780px) {
-  body.orbit-shell-mounted:has(> .orbit-workspace-topbar):is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page)) { padding-top:0; }
-  body.orbit-shell-mounted:has(> .orbit-workspace-topbar):is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page))::before { display:none; }
-  :is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page)) .orbit-workspace-topbar { padding-inline:4.25rem .75rem; min-height:68px; }
-  :is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page)) #orbit-mobile-toggle { position:absolute; }
-  :is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page)).orbit-menu-open #orbit-mobile-toggle { position:fixed; }
+/* A full shell shares one row for the menu, workspace actions and closed assistant.
+   Rail-only pages and the fixed teacher home keep their own header. */
+body.orbit-shell-mounted:has(> .orbit-workspace-topbar):has(.oc):not(:has(.teacher-home)) .orbit-workspace-actions {
+  margin-inline-end: 3.25rem;
+}
+@media (max-width: 780px) {
+  body.orbit-shell-mounted:has(> .orbit-workspace-topbar):not(:has(.teacher-home)) { padding-top: 0; }
+  body.orbit-shell-mounted:has(> .orbit-workspace-topbar):not(:has(.teacher-home))::before { display: none; }
+  body.orbit-shell-mounted:not(:has(.teacher-home)) > .orbit-workspace-topbar { padding-inline: 4rem .75rem; min-height: 68px; }
+  body.orbit-shell-mounted:has(> .orbit-workspace-topbar):not(:has(.teacher-home), .orbit-menu-open) #orbit-mobile-toggle { position: absolute; }
 }
 
 /* Leave the saved global collapse setting untouched while the lesson occupies the screen. */
@@ -255,12 +261,11 @@ body.orbit-shell-mounted.student-ai.sa-focused { padding-inline-start:0; padding
 body.student-ai.sa-focused :is(#orbit-rail,#orbit-mobile-toggle,.orbit-workspace-topbar) { display:none; }
 body.student-ai.sa-focused::before { display:none; }
 
-body:is(.teacher-lessons,.teacher-ai,.student-ai):has(.oc) .orbit-workspace-actions { margin-inline-end:3.25rem; }
 @media(max-width:380px) {
-  body:is(.teacher-lessons,.teacher-ai,.student-ai) .orbit-workspace-actions { gap:.18rem; }
-  body:is(.teacher-lessons,.teacher-ai,.student-ai) .orbit-workspace-actions :is(button,a.orbit-language-link,summary) { padding-inline:.25rem; min-width:34px; }
-  body:is(.teacher-lessons,.teacher-ai,.student-ai) #orbit-mobile-toggle { inset-inline-start:6px; }
-  body:is(.teacher-lessons,.teacher-ai,.student-ai) .orbit-workspace-actions > a.orbit-language-link { padding-inline:.3rem; font-size:.8rem; }
+  body.orbit-shell-mounted:has(> .orbit-workspace-topbar) .orbit-workspace-actions { gap:.18rem; }
+  body.orbit-shell-mounted:has(> .orbit-workspace-topbar) .orbit-workspace-actions :is(button,a.orbit-language-link,summary) { padding-inline:.25rem; min-width:34px; }
+  body.orbit-shell-mounted:has(> .orbit-workspace-topbar) #orbit-mobile-toggle { inset-inline-start:6px; }
+  body.orbit-shell-mounted:has(> .orbit-workspace-topbar) .orbit-workspace-actions > a.orbit-language-link#orbit-language-button { padding-inline:.3rem; font-size:var(--ds-fs-xs); }
 }
 
 .orbit-workspace-actions .top-avatar img { inline-size: 100%; block-size: 100%; border-radius: inherit; object-fit: cover; }

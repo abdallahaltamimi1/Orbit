@@ -51,8 +51,8 @@
     document.querySelector("#meeting-dialog")?.remove();
     const node = document.createElement("dialog");
     node.id = "meeting-dialog";
-    node.className = "meeting-dialog";
-    node.innerHTML = `<header><h2 id="meeting-dialog-title">${esc(title)}</h2><button class="meeting-button" type="button" data-close-dialog aria-label="${t("Close", "إغلاق")}">×</button></header>${content}`;
+    node.className = "o-modal lg meeting-dialog";
+    node.innerHTML = `<header class="o-modal-h"><h2 id="meeting-dialog-title">${esc(title)}</h2><button class="o-iconbtn" type="button" data-close-dialog aria-label="${t("Close", "إغلاق")}">×</button></header><div class="o-modal-b">${content}</div>`;
     node.setAttribute("aria-labelledby", "meeting-dialog-title");
     document.body.append(node);
     node.querySelector("[data-close-dialog]").onclick = () => node.close();
@@ -388,7 +388,11 @@
       }
     };
   }
-  document.addEventListener("click", (event) => {
+  async function confirmMeeting(message) {
+    if (!window.OrbitUI) await import("/shared/orbit-ui.js");
+    return window.OrbitUI.confirm({ message, tone: "danger" });
+  }
+  document.addEventListener("click", async (event) => {
     const button = event.target.closest(
       "[data-new-meeting],[data-new-meeting-group],[data-meeting-demo],[data-meeting-edit],[data-meeting-details],[data-meeting-cancel],[data-meeting-delete],[data-meeting-read]",
     );
@@ -401,7 +405,7 @@
       else if (button.dataset.meetingDetails) details(button.dataset.meetingDetails);
       else if (
         button.dataset.meetingCancel &&
-        confirm(
+        await confirmMeeting(
           button.closest("[data-meeting-record]")?.classList.contains("interview-meeting-card")
             ? t("Cancel this interview and notify the selected teacher?", "إلغاء هذه المقابلة وإشعار المعلم المحدد؟")
             : t("Cancel this meeting and notify its students?", "إلغاء هذا الاجتماع وإشعار طلابه؟"),
@@ -411,7 +415,7 @@
         feedback(t("Meeting cancelled.", "تم إلغاء الاجتماع."));
       } else if (
         button.dataset.meetingDelete &&
-        confirm(
+        await confirmMeeting(
           t(
             "Delete this meeting? Students will be notified.",
             "حذف هذا الاجتماع؟ سيتم إشعار الطلاب.",

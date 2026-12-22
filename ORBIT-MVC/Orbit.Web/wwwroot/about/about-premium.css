@@ -962,16 +962,16 @@ body[data-theme="dark"] #orbit-page[data-orbit-page="about"] .wrap::before {
   }
 }
 body:has(#orbit-page[data-orbit-page="about"]) #orbit-site-footer {
-  background: #091b28;
-  border-top: 1px solid #28404b;
-  color: #b0c7d3;
+  background: var(--ds-space);
+  border-top: 1px solid var(--ds-space-line);
+  color: var(--ds-space-muted);
   font-family: AboutArabic,AboutEnglish,sans-serif;
 }
 body:has(#orbit-page[data-orbit-page="about"]) #orbit-site-footer :is(a, h2) {
-  color: #d9eeec;
+  color: var(--ds-space-ink);
 }
 body:has(#orbit-page[data-orbit-page="about"]) #orbit-site-footer .orbit-footer-brand > a {
-  color: #6bdfcd;
+  color: var(--ds-orbit-light);
 }
 body:has(#orbit-page[data-orbit-page="about"]) #orbit-site-footer h2 {
   font-family: var(--ds-font-display);

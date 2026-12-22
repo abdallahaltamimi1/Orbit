@@ -59,14 +59,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 1px solid var(--orbit-border);
-  border-radius: 10px;
+  min-height: var(--ds-control-height);
+  padding: var(--ds-s-2) var(--ds-s-4);
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-control-radius);
   color: var(--orbit-ink);
   background: var(--orbit-surface);
-  font: inherit;
-  font-size: 14px;
+  font: 600 var(--ds-fs-control)/1.4 var(--ds-font-body);
   cursor: pointer;
   text-decoration: none;
 }
@@ -79,8 +78,9 @@
   color: var(--orbit-ink);
 }
 .assignment-button:disabled {
-  opacity: .6;
-  cursor: default;
+  background: var(--ds-disabled-bg);
+  color: var(--ds-disabled-ink);
+  cursor: not-allowed;
 }
 .assignment-button:focus-visible,
 .assignment-dialog :focus-visible {
@@ -103,49 +103,11 @@
   border-radius: var(--orbit-radius);
   color: var(--orbit-muted);
 }
-.assignment-dialog {
-  width: min(760px,calc(100vw - 24px));
-  max-height: 90dvh;
-  overflow: auto;
-  padding: 24px;
-  border: 1px solid var(--orbit-border);
-  border-radius: var(--orbit-radius);
-  background: var(--orbit-surface);
-  color: var(--orbit-ink);
-  font: inherit;
-}
-.assignment-dialog::backdrop {
-  background: color-mix(in srgb, var(--orbit-green-925) 55.00%, transparent);
-}
-.assignment-dialog header {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  align-items: center;
-  margin-bottom: 16px;
-}
-.assignment-dialog h2 {
-  font-size: 22px;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
 .assignment-dialog label {
   display: grid;
   gap: 8px;
   margin-block: 14px;
   font-size: 14px;
-}
-.assignment-dialog input:not([type="checkbox"]),
-.assignment-dialog textarea {
-  width: 100%;
-  padding: 12px;
-  min-height: 44px;
-  border: 1px solid var(--orbit-border);
-  border-radius: 10px;
-  background: var(--orbit-canvas);
-  color: var(--orbit-ink);
-  font: inherit;
-  font-size: 16px;
 }
 .assignment-dialog textarea {
   min-height: 160px;
@@ -236,9 +198,6 @@
   overflow-wrap: anywhere;
 }
 @media (max-width:600px) {
-  .assignment-dialog {
-    padding: 18px;
-  }
   .assignment-card {
     padding: 18px;
   }
@@ -282,16 +241,15 @@
 }
 .assignment-toolbar input,
 .assignment-toolbar select {
-  font: inherit;
-  font-size: 16px;
-  min-height: 44px;
-  border: 1px solid var(--orbit-border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  background: var(--orbit-surface);
-  color: var(--orbit-ink);
+  box-sizing: border-box;
+  height: var(--ds-control-height);
   width: 100%;
-  caret-color: var(--orbit-action);
+  padding-inline: var(--ds-s-3);
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: 400 var(--ds-fs-md)/1.5 var(--ds-font-body);
 }
 .assignment-toolbar [data-assignment-count] {
   padding-bottom: 12px;
@@ -388,9 +346,7 @@
   margin: 0;
   line-height: 1.8;
 }
-.assignment-review-dialog {
-  width: min(1040px,calc(100vw - 24px));
-}
+
 .assignment-review-layout {
   display: grid;
   grid-template-columns: minmax(0,1.25fr) minmax(0,1fr);
@@ -436,10 +392,6 @@
 .assignment-roster .assignment-status {
   justify-self: start;
 }
-.assignment-dialog header {
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--orbit-border);
-}
 .assignment-dialog input,
 .assignment-dialog textarea {
   box-sizing: border-box;
@@ -468,9 +420,6 @@
 .assignment-dialog ::selection {
   background: var(--orbit-soft);
   color: var(--orbit-ink);
-}
-.assignment-dialog {
-  scrollbar-color: var(--orbit-border) var(--orbit-surface);
 }
 @media (hover:hover) {
   .assignment-button:not(:disabled):hover {
@@ -547,15 +496,15 @@
   max-width: 320px;
 }
 .assignment-roster-filter select {
-  min-height: 44px;
+  box-sizing: border-box;
+  height: var(--ds-control-height);
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--orbit-border);
-  border-radius: 10px;
-  background: var(--orbit-surface);
-  color: var(--orbit-ink);
-  font: inherit;
-  font-size: 16px;
+  padding-inline: var(--ds-s-3);
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: 400 var(--ds-fs-md)/1.5 var(--ds-font-body);
 }
 .assignment-dialog [hidden] {
   display: none !important;

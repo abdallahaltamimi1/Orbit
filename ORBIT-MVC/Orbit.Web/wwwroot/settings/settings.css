@@ -1,67 +1,28 @@
-@import url('../shared/experience.css');
-@font-face {
-  font-family: SettingsArabic;
-  src: url('../student-dashboard/assets/IBMPlexSansArabic-Regular.ttf');
-}
-@font-face {
-  font-family: SettingsArabic;
-  src: url('../student-dashboard/assets/IBMPlexSansArabic-SemiBold.ttf');
-  font-weight: 600;
-}
-@font-face {
-  font-family: SettingsHeading;
-  src: url('../student-dashboard/assets/Alexandria.ttf');
-}
-@font-face {
-  font-family: SettingsEnglish;
-  src: url('../student-dashboard/assets/Inter.ttf');
-}
 body.unified-settings {
-  background: var(--orbit-green-50);
-  --orbit-accent: var(--orbit-green-800);
-  --orbit-action: var(--orbit-green-800);
-  --orbit-on-action: #fff;
-  --orbit-ink: var(--orbit-green-900);
-  --orbit-muted: var(--orbit-green-600);
-  --orbit-surface: #fff;
-  --orbit-border: var(--orbit-green-100);
-  --orbit-soft: var(--orbit-green-100);
-  color: var(--orbit-green-900);
-}
-body.unified-settings[data-theme="dark"] {
   background: var(--ds-bg);
-  --orbit-ink: var(--ds-ink);
-  --orbit-muted: var(--ds-muted);
-  --orbit-surface: var(--ds-surface);
-  --orbit-border: var(--ds-border);
-  --orbit-soft: var(--ds-primary-soft);
-  color: var(--orbit-ink);
+  color: var(--ds-ink);
 }
 body.unified-settings #orbit-page[data-orbit-page="settings"] {
-  font-family: SettingsArabic,SettingsEnglish,sans-serif;
-  --orbit-accent: var(--orbit-green-800);
-  --orbit-action: var(--orbit-green-800);
-  --orbit-on-action: #fff;
-  --orbit-soft: var(--orbit-green-100);
+  font-family: var(--ds-font-body);
 }
 body.unified-settings #orbit-page :is(button, input, select, a, p, strong, summary, label) {
-  font-family: SettingsArabic,SettingsEnglish,sans-serif;
+  font-family: var(--ds-font-body);
 }
 body.unified-settings #orbit-page .wrap {
   max-width: 1240px;
-  padding: 38px 40px 60px;
+  padding: var(--ds-s-4) clamp(16px, 3vw, 38px) var(--ds-s-12);
 }
 body.unified-settings #orbit-page .wrap > h1,
 body.unified-settings #orbit-page .eyebrow {
   display: none;
 }
 body.unified-settings :focus-visible {
-  outline: 3px solid var(--orbit-green-800);
+  outline: 3px solid var(--ds-primary);
   outline-offset: 4px;
 }
 body.unified-settings ::selection {
-  background: var(--orbit-green-100);
-  color: var(--orbit-green-900);
+  background: var(--ds-primary-soft);
+  color: var(--ds-ink);
 }
 body.unified-settings #orbit-page .settings-world {
   position: relative;
@@ -69,8 +30,8 @@ body.unified-settings #orbit-page .settings-world {
   max-width: 1060px;
   padding: 0 24px 24px;
   background: var(--orbit-surface);
-  border-radius: 30px;
-  box-shadow: 0 20px 60px color-mix(in srgb, var(--orbit-green-800) 6.67%, transparent);
+  border-radius: var(--ds-r-lg);
+  box-shadow: var(--ds-shadow-1);
   isolation: isolate;
 }
 body.unified-settings #orbit-page .settings-welcome {
@@ -89,7 +50,7 @@ body.unified-settings #orbit-page .settings-title {
 }
 body.unified-settings #orbit-page .settings-title h2 {
   font:
-    600 36px SettingsHeading,SettingsEnglish,sans-serif;
+    600 36px var(--ds-font-display);
   line-height: 1.6;
   margin: 0;
   color: var(--orbit-ink);
@@ -104,8 +65,8 @@ body.unified-settings #orbit-page .setting-icon {
   place-items: center;
   width: 70px;
   height: 70px;
-  border-radius: 25px;
-  background: var(--orbit-green-100);
+  border-radius: var(--ds-r-lg);
+  background: var(--ds-primary-soft);
   color: var(--orbit-accent);
   flex-shrink: 0;
 }
@@ -125,15 +86,15 @@ body.unified-settings #orbit-page .settings-mascot {
   height: 290px;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 12px 18px color-mix(in srgb, var(--orbit-green-700) 9.41%, transparent));
+  filter: drop-shadow(0 12px 18px color-mix(in srgb, var(--ds-primary) 9.41%, transparent));
   animation: settings-arrive .6s cubic-bezier(.16,1,.3,1) both;
 }
 body.unified-settings #orbit-page .settings-sheet {
   position: relative;
   background: var(--orbit-surface);
-  padding: 32px 34px 22px;
-  border-radius: 24px;
-  box-shadow: 0 8px 28px color-mix(in srgb, var(--orbit-green-800) 2.75%, transparent);
+  padding: var(--ds-s-5);
+  border-radius: var(--ds-r-lg);
+  box-shadow: var(--ds-shadow-1);
 }
 body.unified-settings #settings-form fieldset {
   border: 0;
@@ -146,7 +107,7 @@ body.unified-settings #settings-form legend {
   display: flex;
   align-items: center;
   gap: 24px;
-  font-size: 25px;
+  font-size: var(--ds-fs-xl);
   font-weight: 600;
   color: var(--orbit-ink);
   padding: 0;
@@ -191,10 +152,10 @@ body.unified-settings #settings-form .setting-choice {
 }
 body.unified-settings #settings-form .setting-choice:has(input:checked) {
   background: var(--orbit-soft);
-  border-color: var(--orbit-green-700);
+  border-color: var(--ds-primary);
 }
 body.unified-settings #settings-form .setting-choice:has(input:focus-visible) {
-  outline: 3px solid var(--orbit-green-800);
+  outline: 3px solid var(--ds-primary);
   outline-offset: 4px;
 }
 body.unified-settings #settings-form .setting-choice input {
@@ -214,7 +175,7 @@ body.unified-settings #orbit-page .choice-art svg {
   height: 36px;
 }
 body.unified-settings #orbit-page .setting-choice:first-child .choice-art svg {
-  color: #d19000;
+  color: var(--ds-warning);
 }
 body.unified-settings #orbit-page .setting-choice strong {
   font-size: 18px;
@@ -224,21 +185,21 @@ body.unified-settings #orbit-page .choice-indicator {
   margin-inline-start: auto;
   width: 20px;
   height: 20px;
-  border: 2px solid var(--orbit-green-500);
+  border: 2px solid var(--ds-primary);
   border-radius: 50%;
   flex-shrink: 0;
   box-sizing: border-box;
 }
 body.unified-settings #orbit-page input:checked ~ .choice-indicator {
-  border-color: var(--orbit-green-700);
-  background: var(--orbit-green-700);
+  border-color: var(--ds-primary);
+  background: var(--ds-primary);
   box-shadow: inset 0 0 0 3px var(--orbit-surface);
 }
 body.unified-settings #orbit-page .language-mark {
   font-size: 20px;
   font-weight: 600;
   color: var(--identity-deep);
-  background: var(--orbit-green-100);
+  background: var(--ds-primary-soft);
   border-radius: 50%;
   width: 40px;
   height: 40px;
@@ -280,11 +241,11 @@ body.unified-settings #orbit-page .settings-save {
   flex-wrap: wrap;
 }
 body.unified-settings #orbit-page[data-orbit-page="settings"] .btn {
-  background: var(--orbit-green-800);
-  color: white;
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
   border: 0;
   min-height: 44px;
-  border-radius: 12px;
+  border-radius: var(--ds-control-radius);
   font-size: 14px;
   padding: 11px 22px;
 }
@@ -309,19 +270,14 @@ body.unified-settings #status {
 body.unified-settings[data-theme="dark"] #orbit-page[data-orbit-page="settings"] {
   --orbit-soft: var(--ds-primary-soft);
 }
-body.unified-settings #orbit-page .settings-world[data-preview="dark"] {
+body.unified-settings #orbit-page .settings-world[data-preview] {
   --orbit-surface: var(--ds-surface);
-  --orbit-ink: #F1F5F9;
-  --orbit-muted: #94A3B8;
-  --orbit-border: #5F6E82;
-  --orbit-soft: #161B22;
-}
-body.unified-settings #orbit-page .settings-world[data-preview="light"] {
-  --orbit-surface: #fff;
-  --orbit-ink: var(--orbit-green-900);
+  --orbit-ink: var(--ds-ink);
   --orbit-muted: var(--ds-muted);
   --orbit-border: var(--ds-border);
   --orbit-soft: var(--ds-primary-soft);
+  --orbit-accent: var(--ds-primary-ink);
+  --orbit-on-action: var(--ds-on-primary);
 }
 @keyframes settings-arrive {
   from {
@@ -453,20 +409,15 @@ body.unified-settings #orbit-page[data-orbit-page="settings"] #settings-form leg
   width: 70px;
   height: 70px;
   font-size: inherit;
-  border-radius: 25px;
-  background: var(--orbit-green-100);
+  border-radius: var(--ds-r-lg);
+  background: var(--ds-primary-soft);
   color: var(--orbit-accent);
 }
-body.unified-settings #orbit-rail {
-  --orbit-accent: var(--orbit-green-800);
-  --orbit-action: var(--orbit-green-800);
-  --orbit-soft: var(--orbit-green-100);
-}
 body.unified-settings #orbit-page[data-orbit-page="settings"] .settings-title h2 {
-  font-family: SettingsHeading,SettingsEnglish,sans-serif;
+  font-family: var(--ds-font-display);
 }
 body.unified-settings #orbit-page[data-orbit-page="settings"] .settings-sheet legend {
-  font-family: SettingsArabic,SettingsEnglish,sans-serif;
+  font-family: var(--ds-font-body);
   font-weight: 600;
 }
 @media (max-width:650px) {

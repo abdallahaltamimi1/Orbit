@@ -298,8 +298,9 @@
     document.getElementById("orbit-access-dialog")?.remove();
     const dialog = document.createElement("dialog");
     dialog.id = "orbit-access-dialog";
-    dialog.className = "orbit-access-dialog";
-    dialog.innerHTML = `<button type="button" class="orbit-dialog-close" aria-label="${t("Close", "إغلاق")}">×</button><span class="orbit-access-mark" aria-hidden="true">✧</span><h2>${escape(title)}</h2>${body}`;
+    dialog.className = "o-modal orbit-access-dialog";
+    dialog.setAttribute("aria-labelledby", "orbit-access-title");
+    dialog.innerHTML = `<header class="o-modal-h"><h2 id="orbit-access-title">${escape(title)}</h2><button type="button" class="o-iconbtn orbit-dialog-close" aria-label="${t("Close", "إغلاق")}">×</button></header><div class="o-modal-b">${body}</div>`;
     (document.getElementById("orbit-page") || document.body).append(dialog);
     dialog.querySelector(".orbit-dialog-close").onclick = () => dialog.close();
     dialog.addEventListener("close", () => dialog.remove(), { once: true });

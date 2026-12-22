@@ -86,12 +86,6 @@ body #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]) {
   background: var(--orbit-selection);
   color: var(--orbit-selection-ink);
 }
-#orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]) dialog {
-  max-inline-size: min(680px,calc(100vw - 32px));
-  max-block-size: calc(100dvh - 32px);
-  overflow: auto;
-  overscroll-behavior: contain;
-}
 @media (max-width:600px) {
   #orbit-page[data-orbit-page]:not([data-orbit-page="hompage"]) h1 {
     font-size: 26px;

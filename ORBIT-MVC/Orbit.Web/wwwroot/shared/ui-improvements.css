@@ -41,14 +41,14 @@ html[dir="rtl"] #orbit-page .orbit-top-back svg {
   background: none;
 }
 #orbit-page .orbit-site-footer {
-  background: #090f27;
-  color: #c0c9e4;
+  background: var(--ds-space);
+  color: var(--ds-space-muted);
   padding: 58px max(24px,5vw) 24px;
   position: relative;
   overflow: hidden;
   border-top: 1px solid var(--orbit-accent);
   background-image:
-    radial-gradient(circle at 90% 20%,color-mix(in srgb,var(--orbit-accent) 26.67%,transparent),transparent 35%),radial-gradient(circle at 10% 75%,#26477033,transparent 28%);
+    radial-gradient(circle at 90% 20%,color-mix(in srgb,var(--orbit-accent) 26.67%,transparent),transparent 35%),radial-gradient(circle at 10% 75%,var(--ds-space-line),transparent 28%);
 }
 #orbit-page .orbit-footer-grid {
   display: grid;
@@ -66,7 +66,7 @@ html[dir="rtl"] #orbit-page .orbit-top-back svg {
 #orbit-page .orbit-footer-brand p {
   font-size: 14px;
   line-height: 1.9;
-  color: #a6b3d4;
+  color: var(--ds-space-muted);
   max-width: 300px;
 }
 #orbit-page .orbit-footer-brand > span {
@@ -77,7 +77,7 @@ html[dir="rtl"] #orbit-page .orbit-top-back svg {
 #orbit-page .orbit-site-footer h2 {
   font-size: 14px;
   margin: 0 0 20px;
-  color: #e7edff;
+  color: var(--ds-space-ink);
 }
 #orbit-page .orbit-site-footer ul {
   display: grid;
@@ -89,7 +89,7 @@ html[dir="rtl"] #orbit-page .orbit-top-back svg {
 #orbit-page .orbit-site-footer a {
   font-size: 13px;
   text-decoration: none;
-  color: #b7c4e8;
+  color: var(--ds-space-muted);
   overflow-wrap: anywhere;
 }
 #orbit-page .orbit-site-footer a:hover {
@@ -100,7 +100,7 @@ html[dir="rtl"] #orbit-page .orbit-top-back svg {
   outline-offset: 5px;
 }
 #orbit-page .orbit-footer-bottom {
-  border-top: 1px solid #333b56;
+  border-top: 1px solid var(--ds-space-line);
   max-width: 1200px;
   margin: 38px auto 0;
   padding-top: 20px;
@@ -109,7 +109,7 @@ html[dir="rtl"] #orbit-page .orbit-top-back svg {
   justify-content: space-between;
   gap: 16px;
   font-size: 11px;
-  color: #8e9ec0;
+  color: var(--ds-space-muted);
 }
 #orbit-page .orbit-social-links {
   display: flex;
@@ -397,7 +397,7 @@ html[dir="rtl"] #orbit-page .orbit-top-back svg {
   inset: 0;
   pointer-events: none;
   opacity: .2;
-  background-image: radial-gradient(circle,#a0b6ec 1px,transparent 1.5px);
+  background-image: radial-gradient(circle,var(--ds-orbit-light) 1px,transparent 1.5px);
   background-size: 115px 95px;
 }
 #orbit-page .orbit-footer-bottom {

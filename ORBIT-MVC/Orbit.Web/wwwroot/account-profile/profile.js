@@ -236,8 +236,8 @@
       save(dialog, event.target.action, data);
     });
   }
-  remove.addEventListener("click", () => {
-    if (window.confirm(remove.dataset.question)) save(photo, "/account/photo/delete");
+  remove.addEventListener("click", async () => {
+    if (await window.OrbitUI.confirm({ message: remove.dataset.question, tone: "danger" })) save(photo, "/account/photo/delete");
   });
   editPhoto.addEventListener("click", () => open(photo));
   editTitle.addEventListener("click", () => open(title));

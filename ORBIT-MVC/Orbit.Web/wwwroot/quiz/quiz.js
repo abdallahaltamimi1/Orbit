@@ -147,7 +147,7 @@ function dashboard() {
     .join(
       "",
     )}<span class="muted">${t("Keep learning to climb the ranks.", "واصل التعلم لتتقدم في الترتيب.")}</span></section>
-<section class="card"><div class="card-title"><h2>${t("Your badges", "شاراتك")}</h2><a class="link" href="../achievements/achievements.html">${t("See all 24", "عرض الـ24")}</a></div><div class="badges">${badge("♨", "#ffa500", "5", t("day streak", "أيام متتالية"))}${badge("♧", "var(--ds-primary)", "Lab", t("explorer", "مستكشف"))}${badge("✓", "#0cbc8b", "10", t("tasks", "مهام"))}${badge("♧", "#bcc6d7", t("Perfect", "أسبوع"), t("week", "مثالي"))}</div></section>
+<section class="card"><div class="card-title"><h2>${t("Your badges", "شاراتك")}</h2><a class="link" href="../achievements/achievements.html">${t("See all 24", "عرض الـ24")}</a></div><div class="badges">${badge("♨", "var(--ds-warning)", "5", t("day streak", "أيام متتالية"))}${badge("♧", "var(--ds-primary)", "Lab", t("explorer", "مستكشف"))}${badge("✓", "var(--ds-success)", "10", t("tasks", "مهام"))}${badge("♧", "var(--ds-muted)", t("Perfect", "أسبوع"), t("week", "مثالي"))}</div></section>
 <section class="card"><div class="card-title"><h2>${t("From the exchange", "من سوق التبادل")}</h2><a href="../exchange/exchange.html" class="link">${t("Browse", "تصفح")}</a></div><a href="../exchange/exchange.html" class="exchange-row">${icon("▣", "blue")}<div><h3>${t("Physics 9 textbook", "كتاب فيزياء 9")}</h3><small>${t("Good condition", "بحالة جيدة")}</small></div><b>5 JD</b></a><a href="../exchange/exchange.html" class="exchange-row">${icon("◇", "mint")}<div><h3>${t("Geometry set", "طقم هندسة")}</h3><small>${t("For lending", "للإعارة")}</small></div><b>3 JD</b></a></section></div></div>`;
 }
 function lessonTile(title, sub, symbol, progress, url, parts, xp) {
@@ -276,7 +276,7 @@ function render() {
     ["♙", "Achievements", "الإنجازات", "achievements"],
   ];
   document.getElementById("app").innerHTML =
-    `<div class="shell"><aside class="sidebar"><a class="brand" href="../student-dashboard/student-dashboard.html"><span class="logo">♧</span><div><strong>ORBIT</strong><small>${t("Learn and level up", "تعلم وارتقِ")}</small></div></a><div class="level"><div class="level-top">${icon("L7")}<div><b>${t("Level 7 · Explorer", "المستوى 7 · مستكشف")}</b><br><small>${t("Physics · Your orbit", "الفيزياء · مدارك")}</small></div></div><div class="bar"><span style="width:${Math.min(100, state.xp / 20)}%"></span></div><div class="level-foot"><span>${state.xp.toLocaleString()} XP</span><span>2,000 XP</span></div></div><nav aria-label="${t("Main navigation", "التنقل الرئيسي")}">${navs.map((n) => `<a href="${orbitRoute(n[3] + ".html")}" class="${page === n[3] ? "active" : ""}"><span aria-hidden="true">${n[0]}</span>${t(n[1], n[2])}</a>`).join("")}</nav><div class="sidebar-bottom"><div class="streak">${icon("♨")}<div><b>${t("5 day streak", "5 أيام متتالية")}</b><small>${t("Study today to keep it", "تعلم اليوم لتحافظ عليها")}</small></div></div><button class="settings" data-action="settings">⚙ ${t("Settings", "الإعدادات")}</button></div></aside><main class="main"><header class="topbar"><input class="search" id="search" aria-label="${t("Search lessons", "ابحث في الدروس")}" placeholder="⌕ ${t("Search lessons, classes, teachers", "ابحث عن دروس، صفوف، معلمين")}"><div class="top-right"><span class="pill gold">ϟ ${state.xp.toLocaleString()} XP</span><div class="controls"><button data-action="language" aria-label="${t("Switch to Arabic", "التبديل إلى الإنجليزية")}">${state.lang === "en" ? "عربي" : "EN"}</button><button data-action="theme" aria-label="${t("Toggle color theme", "تبديل المظهر")}">${state.theme === "dark" ? "☀" : "☾"}</button><button data-action="mood" aria-label="${t("Toggle fun or calm mood", "تبديل المرح والهدوء")}">${state.mood === "fun" ? "☺" : "◌"}</button><a class="btn outline" href="../channels/channels.html" aria-label="${t("Messages", "الرسائل")}">♧</a></div><a class="user" href="../login/login.html"><span class="avatar">${initials()}</span><div><strong>${esc(state.name)}</strong><small>${t("Grade 9A", "الصف 9A")}</small></div></a></div></header><div class="content">${page === "student-dashboard" || page === "index" ? dashboard() : contentPage()}<div class="footer">ORBIT · ${t("Small steps. Bigger possibilities.", "خطوات صغيرة. إمكانيات أكبر.")}</div></div></main></div><dialog id="settings-dialog"><h2>${t("Your preferences", "إعداداتك")}</h2>${[
+    `<div class="shell"><aside class="sidebar"><a class="brand" href="../student-dashboard/student-dashboard.html"><span class="logo">♧</span><div><strong>ORBIT</strong><small>${t("Learn and level up", "تعلم وارتقِ")}</small></div></a><div class="level"><div class="level-top">${icon("L7")}<div><b>${t("Level 7 · Explorer", "المستوى 7 · مستكشف")}</b><br><small>${t("Physics · Your orbit", "الفيزياء · مدارك")}</small></div></div><div class="bar"><span style="width:${Math.min(100, state.xp / 20)}%"></span></div><div class="level-foot"><span>${state.xp.toLocaleString()} XP</span><span>2,000 XP</span></div></div><nav aria-label="${t("Main navigation", "التنقل الرئيسي")}">${navs.map((n) => `<a href="${orbitRoute(n[3] + ".html")}" class="${page === n[3] ? "active" : ""}"><span aria-hidden="true">${n[0]}</span>${t(n[1], n[2])}</a>`).join("")}</nav><div class="sidebar-bottom"><div class="streak">${icon("♨")}<div><b>${t("5 day streak", "5 أيام متتالية")}</b><small>${t("Study today to keep it", "تعلم اليوم لتحافظ عليها")}</small></div></div><button class="settings" data-action="settings">⚙ ${t("Settings", "الإعدادات")}</button></div></aside><main class="main"><header class="topbar"><input class="search" id="search" aria-label="${t("Search lessons", "ابحث في الدروس")}" placeholder="⌕ ${t("Search lessons, classes, teachers", "ابحث عن دروس، صفوف، معلمين")}"><div class="top-right"><span class="pill gold">ϟ ${state.xp.toLocaleString()} XP</span><div class="controls"><button data-action="language" aria-label="${t("Switch to Arabic", "التبديل إلى الإنجليزية")}">${state.lang === "en" ? "عربي" : "EN"}</button><button data-action="theme" aria-label="${t("Toggle color theme", "تبديل المظهر")}">${state.theme === "dark" ? "☀" : "☾"}</button><button data-action="mood" aria-label="${t("Toggle fun or calm mood", "تبديل المرح والهدوء")}">${state.mood === "fun" ? "☺" : "◌"}</button><a class="btn outline" href="../channels/channels.html" aria-label="${t("Messages", "الرسائل")}">♧</a></div><a class="user" href="../login/login.html"><span class="avatar">${initials()}</span><div><strong>${esc(state.name)}</strong><small>${t("Grade 9A", "الصف 9A")}</small></div></a></div></header><div class="content">${page === "student-dashboard" || page === "index" ? dashboard() : contentPage()}<div class="footer">ORBIT · ${t("Small steps. Bigger possibilities.", "خطوات صغيرة. إمكانيات أكبر.")}</div></div></main></div><dialog id="settings-dialog" class="o-modal sm" aria-labelledby="preferences-title"><header class="o-modal-h"><h2 id="preferences-title">${t("Your preferences", "إعداداتك")}</h2><button class="o-iconbtn" data-action="close" aria-label="${t("Close","إغلاق")}">×</button></header><div class="o-modal-b">${[
       [
         "lang",
         t("Language", "اللغة"),
@@ -308,7 +308,7 @@ function render() {
       )
       .join(
         "",
-      )}<a class="btn outline" href="../login/login.html">${t("Edit student name", "تعديل اسم الطالب")}</a><button class="btn" data-action="close">${t("Done", "تم")}</button></dialog>`;
+      )}</div><footer class="o-modal-f"><a class="o-btn secondary" href="../login/login.html">${t("Edit student name", "تعديل اسم الطالب")}</a><button class="o-btn" data-action="close">${t("Done", "تم")}</button></footer></dialog>`;
   bindForms();
 }
 document.addEventListener("click", async (e) => {
@@ -738,7 +738,7 @@ render = () => {
   document.querySelector('.controls a[href="../channels/channels.html"]')?.remove();
   document
     .querySelector(".content")
-    .insertAdjacentHTML("beforeend", '<dialog id="channel-dialog"></dialog>');
+    .insertAdjacentHTML("beforeend", '<dialog class="o-modal" id="channel-dialog"></dialog>');
   document
     .querySelectorAll(".card,.channel-card")
     .forEach((el, i) => el.style.setProperty("--delay", `${Math.min(i, 6) * 45}ms`));
@@ -761,9 +761,15 @@ render = () => {
 };
 function modal(html) {
   const d = document.getElementById("channel-dialog");
-  d.innerHTML = `<button class="dialog-close" data-v2="close" aria-label="${t("Close", "إغلاق")}">×</button>${html}`;
+  d.innerHTML = `<header class="o-modal-h"><button class="o-iconbtn" data-v2="close" aria-label="${t("Close", "إغلاق")}">×</button></header><div class="o-modal-b">${html}</div>`;
+  const heading = d.querySelector("h2,h3");
+  if (heading) {
+    d.querySelector(".o-modal-h").prepend(heading);
+    heading.id ||= "channel-dialog-title";
+    d.setAttribute("aria-labelledby", heading.id);
+  }
   d.showModal();
-  d.querySelector("input,textarea,select,button:not(.dialog-close)")?.focus();
+  d.querySelector("input,textarea,select,button:not(.o-iconbtn)")?.focus();
 }
 function field(id, name) {
   return `<label class="modal-field">${name}<input name="${id}" required maxlength="100"></label>`;
@@ -936,7 +942,7 @@ award = (id, xp) => {
     sparks.innerHTML = Array.from(
       { length: 22 },
       (_, i) =>
-        `<i style="--x:${(i * 41) % 100}%;--r:${i * 27}deg;--delay:${(i % 5) * 50}ms;background:${["var(--ds-brand)", "#ffb82e", "var(--ds-accent)"][i % 3]}"></i>`,
+        `<i style="--x:${(i * 41) % 100}%;--r:${i * 27}deg;--delay:${(i % 5) * 50}ms;background:${["var(--ds-brand)", "var(--ds-warning)", "var(--ds-accent)"][i % 3]}"></i>`,
     ).join("");
     document.body.append(sparks);
     setTimeout(() => sparks.remove(), 1500);

@@ -15,7 +15,7 @@
 @if (Model.CanManage) {
     <section class="o-card"><h2>@T["Meetings.Manage"]</h2>
         <button class="o-btn secondary" type="button" data-o-open="#meeting-edit">@T["Meetings.Edit"]</button>
-        <form method="post" action="/meetings/learning/@Model.Meeting.Id/cancel" onsubmit="return confirm(this.dataset.confirm)" data-confirm="@T["Meetings.ConfirmCancel"]">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(Model.Meeting.Version)" /><button class="o-btn secondary" type="submit">@T["Meetings.Cancel"]</button></form>
+        <form method="post" action="/meetings/learning/@Model.Meeting.Id/cancel" data-o-confirm-tone="danger" data-o-confirm="@T["Meetings.ConfirmCancel"]">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(Model.Meeting.Version)" /><button class="o-btn secondary" type="submit">@T["Meetings.Cancel"]</button></form>
     </section>
     <dialog id="meeting-edit" class="o-modal lg" aria-labelledby="meeting-edit-title"><form method="post" action="/meetings/learning">
         @Html.AntiForgeryToken()<input type="hidden" name="Id" value="@Model.Meeting.Id" /><input type="hidden" name="Version" value="@Convert.ToHexString(Model.Meeting.Version)" />
@@ -31,4 +31,4 @@
         </div><div class="o-modal-f"><button type="button" class="o-btn secondary" data-o-close>@T["Meetings.Close"]</button><button class="o-btn" type="submit">@T["Meetings.Save"]</button></div>
     </form></dialog>
 }
-<script src="/shared/orbit-ui.js" defer></script>
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />

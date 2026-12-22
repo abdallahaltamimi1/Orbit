@@ -9,7 +9,7 @@
   --line: var(--orbit-green-100);
   --bg: var(--orbit-green-50);
   --success: var(--orbit-green-700);
-  --error: #e5484d;
+  --error: var(--ds-danger);
 }
 body {
   margin: 0;
@@ -303,8 +303,8 @@ body {
   box-shadow: 0 0 16px color-mix(in srgb, var(--orbit-green-700) 30.00%, transparent);
 }
 #orbit-page .input-box.error {
-  border-color: rgba(229,72,77,.7);
-  box-shadow: 0 0 0 4px rgba(229,72,77,.06);
+  border-color: color-mix(in srgb, var(--ds-danger) 70%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-danger) 6%, transparent);
 }
 #orbit-page .input-box.error .input-status {
   opacity: 1;
@@ -632,7 +632,7 @@ body {
   background: var(--success);
 }
 #orbit-page .error-animation .login-orbit {
-  border-color: rgba(229,72,77,.8);
+  border-color: color-mix(in srgb, var(--ds-danger) 80%, transparent);
   animation: shake .4s;
 }
 #orbit-page .error-animation .animation-icon {

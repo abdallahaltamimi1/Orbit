@@ -67,7 +67,7 @@
 }
 #orbit-page #learning-status[data-state="Empty"],
 #orbit-page #learning-status[data-state="Error"] {
-  color: #b94272;
+  color: var(--ds-danger);
 }
 #orbit-page .learning-scene {
   position: relative;
