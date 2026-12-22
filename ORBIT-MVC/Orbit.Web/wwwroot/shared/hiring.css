@@ -226,3 +226,32 @@ body.ds-canvas:has(.hiring) {
 @media(max-width:355px) {
   .hire-options { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Discovery and application summaries keep the identity and the next action together. */
+.hiring .hire-search, .hiring .o-toolbar:has(#dir-q) { padding:1rem; background:var(--ds-surface-2); box-shadow:none; }
+.hiring .hire-directory { grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); }
+.hiring .hire-directory article {
+  display:flex; flex-direction:column; align-items:flex-start; gap:.95rem;
+  background:linear-gradient(180deg,var(--ds-surface-2) 0 3.2rem,var(--ds-surface) 3.2rem);
+  padding:1.25rem; overflow-wrap:anywhere;
+}
+.hiring .hire-directory article > .o-row { flex-direction:column; align-items:start; width:100%; }
+.hire-directory article .o-avatar { width:4rem; height:4rem; font-size:1.4rem; box-shadow:0 0 0 4px var(--ds-surface); }
+.hire-directory article .o-btn { margin-block-start:auto; align-self:stretch; }
+.hire-directory article .o-sub { display:block; margin-top:.4rem; }
+.hiring .hire-row { box-shadow:none; border-inline-start:3px solid var(--ds-accent); }
+.hiring .hire-row .o-ico { background:var(--ds-surface-2); }
+.hiring .hire-table tbody tr:focus-within { background:var(--ds-surface-2); }
+.hiring [aria-labelledby="iv-d"] { border-block-start:4px solid var(--ds-primary); }
+.hiring [aria-labelledby="iv-d"] .o-card-h { align-items:baseline; }
+.hiring [aria-labelledby="iv-d"] .o-card-h h2 { font-size:1.25rem; }
+@media(hover:hover) and (pointer:fine) {
+  .hire-directory article:hover, .hiring .hire-row:hover { border-color:var(--ds-primary); }
+}
+
+.hiring .hire-split :is([aria-labelledby="app-d"],[aria-labelledby="app-i"]) { border-block-start:3px solid var(--ds-accent); }
+.hiring :is(#app-d,#app-i,#iv-d) { font-size:1.15rem; }
+.hiring .hire-decision { border-inline-start:3px solid var(--ds-primary); padding:1rem; }
+.hiring .o-tablewrap:has(.hire-table) { border-radius:var(--ds-r-lg); box-shadow:var(--ds-shadow-1); }
+.hiring .hire-table .hire-title { font-weight:650; text-underline-offset:.2rem; }
+.hiring .o-toolbar:has(#mt-status) { background:var(--ds-surface-2); }

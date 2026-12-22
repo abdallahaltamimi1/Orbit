@@ -129,23 +129,30 @@
         <nav class="tl-tools" aria-label="@L["Lesson.Hub.Title"]">
             <button type="button" class="o-btn" data-o-open="#tl-preview">@OrbitIcons.Svg("book", "sm")@L["Draft.SavedPreview"]</button>
             @if (canVideo) { <a href="#tl-video-title">@OrbitIcons.Svg("video", "sm") @VideoText["Video.Nav"]</a> }
-            <a href="#tl-content">@L["Draft.Edit"]</a>
-            <a href="#tl-downloads-title">@(create ? T["Flow.Slides"] : L["Lesson.Draft.Download"])</a>
-            @if (canShare) { <a href="#tl-share-title">@L["Lesson.Share.Title"]</a> }
-            <a href="#tl-assessment">@L["Lesson.Assess.Title"]</a>
+            <a href="#tl-content">@OrbitIcons.Svg("edit","sm") @L["Draft.Edit"]</a>
+            <a href="#tl-downloads-title">@OrbitIcons.Svg(create ? "presentation" : "download","sm") @(create ? T["Flow.Slides"] : L["Lesson.Draft.Download"])</a>
+            @if (canShare) { <a href="#tl-share-title">@OrbitIcons.Svg("users","sm") @L["Lesson.Share.Title"]</a> }
+            <a href="#tl-assessment">@OrbitIcons.Svg("list","sm") @L["Lesson.Assess.Title"]</a>
             <a href="#tl-manage-title">@L["Lesson.Draft.Manage"]</a>
         </nav>
-        <dialog class="o-modal" id="tl-preview" aria-labelledby="tl-preview-heading">
+        <dialog class="o-modal lg" id="tl-preview" aria-labelledby="tl-preview-heading">
             <div class="o-modal-h"><h2 id="tl-preview-heading">@L["Draft.SavedPreview"]</h2>
                 <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button>
             </div>
-            <div class="o-modal-b" tabindex="0" lang="@lesson.Draft.Language" dir="@(arabicLesson ? "rtl" : "ltr")">
+            <div class="o-modal-b tl-reading @(create ? "tl-deck" : "tl-paper")" tabindex="0" lang="@lesson.Draft.Language" dir="@(arabicLesson ? "rtl" : "ltr")">
                 <h2><bdi>@lesson.Draft.Topic</bdi></h2>
                 @* Render the same saved revision referenced by the share form's version token. *@
                 @foreach (var part in displaySections)
                 {
-                    <h3>@part.Heading</h3>
-                    <p>@part.Body</p>
+                    @if (isStageShaped && stageHeadingBefore.TryGetValue(part.Key, out var previewStage))
+                    {
+                        <h3 class="tl-stage-heading"><bdi>@previewStage</bdi></h3>
+                    }
+                    var previewDuration = durationKeys.Contains(part.Key);
+                    <section class="@(previewDuration ? "tl-duration" : "")">
+                        <h3>@(previewDuration ? L["Lesson.Prepare.Duration"].Value : part.Heading)</h3>
+                        <p>@part.Body</p>
+                    </section>
                 }
             </div>
         </dialog>

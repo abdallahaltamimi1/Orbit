@@ -112,8 +112,7 @@
 .tl-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; padding: .65rem; background: var(--ds-surface); border-radius: var(--ds-r-lg); border: 1px solid var(--ds-border); }
 .tl-tools a { font-weight: 600; font-size: .92rem; color: var(--ds-link); text-underline-offset: .25em; padding-block: .45rem; }
 #tl-preview { inline-size: min(48rem,94vw); }
-#tl-preview h3 { color: var(--ds-primary-ink); margin-block: 1.4rem .4rem; }
-#tl-preview p { white-space: pre-wrap; line-height: 1.85; margin: 0; }
+#tl-preview .tl-stage-heading { color: var(--ds-primary-ink); margin-block: 1.25rem .4rem; }
 .tl-section { border-inline-start: 3px solid var(--ds-primary); }
 .tl-section:focus-within { box-shadow: var(--ds-shadow-2); }
 .tl-actions [data-tl-download] { min-inline-size: 7rem; }
@@ -178,3 +177,41 @@ body.tl-prepare.teacher-lessons { background-color:color-mix(in srgb,var(--ds-bg
 .tl-unsaved [data-tl-unsaved] { flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .tl-unsaved span { flex: 1 1 12rem; }
 .tl-page:has([data-tl-unsaved]:not([hidden])) :focus { scroll-margin-block-start: 10rem; }
+
+/* Creation and the saved revision share a visual spine. */
+.tl-page .tl-head {
+  background:linear-gradient(105deg,var(--ds-surface),var(--ds-surface-2));
+  border:1px solid var(--ds-border); border-radius:var(--ds-r-xl);
+  padding:clamp(1rem,2.1vw,1.65rem);
+}
+.tl-page .tl-head-icon { background:var(--ds-navy) url("/shared/ds/stars-a.svg") center / 260px; color:var(--ds-orbit-light); }
+.tl-head-title .o-lead { font-size:1rem; }
+.tl-card-title .o-i { background:var(--ds-primary-soft); color:var(--ds-primary-ink); box-sizing:content-box; padding:.45rem; border-radius:var(--ds-r-md); }
+.tl-page .tl-template-row { padding:1rem; border:1px solid var(--ds-border); border-inline-start:4px solid var(--ds-primary); border-radius:var(--ds-r-md); background:var(--ds-surface-2); }
+.tl-page .tl-tools { gap:.4rem; }
+.tl-page .tl-tools a { display:inline-flex; align-items:center; gap:.45rem; text-decoration:none; padding:.65rem; border-radius:var(--ds-r-md); }
+.tl-page .tl-tools a:hover { background:var(--ds-primary-soft); }
+.tl-page :is([aria-labelledby="tl-video-title"],[aria-labelledby="tl-downloads-title"],[aria-labelledby="tl-share-title"]) {
+  border-inline-start:4px solid var(--ds-accent);
+}
+.tl-page [aria-labelledby="tl-video-title"] .tl-actions { align-items:center; background:var(--ds-surface-2); padding:1rem; border-radius:var(--ds-r-md); }
+.tl-share-group .o-check { padding:.75rem; border-radius:var(--ds-r-md); border:1px solid var(--ds-border); }
+.tl-share-group .o-check:has(input:checked) { background:var(--ds-primary-soft); border-color:var(--ds-primary); }
+.tl-page [id^="tl-"] { scroll-margin-block-start:6rem; }
+
+/* The reader always uses saved sections, including the Ministry template order. */
+#tl-preview .tl-reading { counter-reset:section; line-height:1.75; overflow-wrap:anywhere; }
+.tl-reading > h2 { font-size:1.35rem; margin:0 0 1rem; }
+.tl-reading section > :is(h3,p) { margin:0; }
+.tl-reading section > p { white-space:pre-wrap; }
+.tl-reading section > h3 { color:var(--ds-primary-ink); font-size:1rem; }
+.tl-paper section { padding:.95rem 0; border-block-end:1px solid var(--ds-border); }
+.tl-paper .tl-stage-heading { padding:.8rem; border:none; border-radius:var(--ds-r-sm); background:var(--ds-primary-soft); }
+.tl-paper .tl-duration { display:flex; flex-wrap:wrap; gap:.75rem; align-items:baseline; font-variant-numeric:tabular-nums; }
+.tl-deck { background:var(--ds-bg); }
+.tl-deck section {
+  padding:clamp(1rem,3vw,2rem); background:var(--ds-surface); border:1px solid var(--ds-border);
+  border-radius:var(--ds-r-lg); margin-block-end:1rem; counter-increment:section;
+}
+.tl-deck section h3 { display:flex; align-items:center; gap:.8rem; font-size:1.13rem; margin-bottom:.8rem; }
+.tl-deck section h3::before { content:counter(section, decimal-leading-zero); background:var(--ds-primary-soft); padding:.25rem .65rem; border-radius:var(--ds-r-sm); font-variant-numeric:tabular-nums; }

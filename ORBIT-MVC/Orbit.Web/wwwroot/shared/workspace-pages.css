@@ -194,3 +194,21 @@ a.wp-stat:hover { background: var(--orbit-soft, var(--ds-primary-soft)); }
 #orbit-page a.wp-stat { color: inherit; }
 #orbit-page .wp-btn:not(.soft) { background: var(--ds-primary); color: var(--ds-on-primary); }
 #orbit-page .wp-hero .wp-btn:not(.soft) { background: var(--ds-white); color: var(--ds-brand-700); }
+
+/* Teacher-shared lessons in a channel read as a single index. */
+[data-orbit-page="school-channels"] .shared-reading a,
+[data-orbit-page="school-channels"] .reading-list article {
+  display:flex; align-items:center; gap:.75rem;
+}
+[data-orbit-page="school-channels"] .reading-list {
+  display:grid; overflow-wrap:anywhere; padding-inline:1.25rem;
+  background:var(--ds-surface); border:1px solid var(--ds-border); border-radius:var(--ds-r-lg);
+}
+.reading-list article { position:relative; padding-block:1.2rem; }
+.reading-list article + article { border-block-start:1px solid var(--ds-border); }
+.reading-list article > div { flex:1; }
+.reading-list article h2 { font-size:1.12rem; margin:0; }
+.reading-list article p { margin:.25rem 0 0; color:var(--ds-muted); }
+.reading-list article a::after { content:""; position:absolute; inset:0; }
+.reading-list article .o-i { color:var(--ds-primary-ink); }
+.reading-list article > svg:first-child { box-sizing:content-box; padding:.8rem; background:var(--ds-primary-soft); border-radius:var(--ds-r-md); }

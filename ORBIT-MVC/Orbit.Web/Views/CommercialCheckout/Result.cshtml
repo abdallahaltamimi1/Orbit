@@ -9,9 +9,14 @@
     var pending = Model.Order.Status == "PendingPayment";
     var cancelled = Model.Order.Status == "Cancelled";
     ViewData["Title"] = L[succeeded ? "School.Plan.PaymentSucceeded" : pending ? "School.Plan.PaymentPending" : cancelled ? "School.Plan.PaymentCancelled" : "School.Plan.PaymentFailed"].Value;
-    ViewData["PageClass"] = "narrow";
+    ViewData["PageClass"] = "narrow billing-page";
 }
-<div class="o-pagehead o-canvas-text"><div><h1>@ViewData["Title"]</h1></div></div>
+@section Head { <link rel="stylesheet" href="/shared/billing.css" asp-append-version="true" /> }
+<header class="billing-status @(succeeded ? "paid" : pending ? "pending" : "stopped")">
+    @OrbitIcons.Svg(succeeded ? "check" : pending ? "clock" : "alert", "lg")
+    <h1>@ViewData["Title"]</h1>
+    <bdi class="o-num">@Model.Order.Currency @((Model.Order.TotalCents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))</bdi>
+</header>
 
 @if (TempData["PaymentNotice"] is string notice)
 {
@@ -19,7 +24,6 @@
 }
 @if (succeeded)
 {
-    <div class="o-alert success"><span>@OrbitIcons.Svg("check", "sm")</span><span>@L["School.Plan.PaymentSucceeded"]</span></div>
     if (Model.Invoice is not null)
     {
         <a class="o-btn soft" href="/invoices/@Model.Invoice.Id">@OrbitIcons.Svg("file", "sm") @L["School.Plan.ViewInvoice"]</a>
@@ -27,8 +31,11 @@
 }
 else if (pending)
 {
-    <div class="o-alert info"><span>@OrbitIcons.Svg("clock", "sm")</span><span>@L[ViewData["RedirectPending"] is true ? "School.Plan.PayPalPendingNote" : Model.Payment?.Provider == Orbit.Web.Commercial.Payments.PaymentProviderSelection.JopaccSandbox ? "School.Plan.JopaccPendingNote" : "School.Plan.PaymentPending"]</span></div>
-    @if (ViewData["RedirectPending"] is true)
+    if (ViewData["RedirectPending"] is true || Model.Payment?.Provider == Orbit.Web.Commercial.Payments.PaymentProviderSelection.JopaccSandbox)
+    {
+        <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L[ViewData["RedirectPending"] is true ? "School.Plan.PayPalPendingNote" : "School.Plan.JopaccPendingNote"]</span></div>
+    }
+    if (ViewData["RedirectPending"] is true)
     {
         <div class="o-row wrap">
             <form method="post" action="/commercial/checkout/@Model.Order.Id/continue">@Html.AntiForgeryToken()
@@ -39,7 +46,7 @@ else if (pending)
             </form>
         </div>
     }
-    @if (ViewData["DemoSettle"] is true)
+    if (ViewData["DemoSettle"] is true)
     {
         @* Demo provider only (never shown for a real provider or in Production): settle the pending demo payment. *@
         <p class="o-muted o-small">@L["School.Plan.DemoSettleNote"]</p>
@@ -49,9 +56,7 @@ else if (pending)
         </form>
     }
 }
-else
+else if (Model.Payment?.FailureReason is { Length: > 0 } reason)
 {
-    <div class="o-alert warning"><span>@OrbitIcons.Svg("alert", "sm")</span><span>@L[cancelled ? "School.Plan.PaymentCancelled" : "School.Plan.PaymentFailed"]</span>
-        @if (Model.Payment?.FailureReason is { Length: > 0 } reason) { <span class="o-sub">(@reason)</span> }
-    </div>
+    <div class="o-alert warning">@OrbitIcons.Svg("alert","sm") <span>@reason</span></div>
 }

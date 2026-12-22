@@ -34,7 +34,7 @@
 }
 else if (Model.InviteYearId is Guid inviteYear && Model.SchoolId is Guid inviteSchool)
 {
-    <form method="post" action="/schools/@inviteSchool/academic-years/@inviteYear/teachers/invitations" data-o-confirm="@T["Directory.InviteConfirm"]">
+    <form class="pf-invite" method="post" action="/schools/@inviteSchool/academic-years/@inviteYear/teachers/invitations" data-o-confirm="@T["Directory.InviteConfirm"]">
         @Html.AntiForgeryToken()<input type="hidden" name="TeacherId" value="@Model.Id" /><input type="hidden" name="Confirmed" value="true" />
         <button class="o-btn" type="submit">@OrbitIcons.Svg("users", "sm")@T["Directory.Invite"]</button>
     </form>

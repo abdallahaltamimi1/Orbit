@@ -362,3 +362,11 @@
 #pf-filename { overflow-wrap: anywhere; }
 #pf-filename:empty { display: none; }
 #pf-details:not(:has(.pf-outcome:not(:empty), dialog[open])) { display: contents; }
+
+/* School-side portfolio. The invitation remains conditional on the supplied year. */
+.pf-invite, form[action$="/teachers/invitations"]:has(+ .pf-portfolio) { display:flex; justify-content:flex-end; }
+.pf-portfolio .pf-story .pf-bio { line-height:1.85; max-width:68ch; }
+.pf-portfolio .pf-history { padding-block:.5rem; }
+.pf-portfolio .pf-credentials .pf-certificates > li { padding-block:.7rem; border-block-start:1px solid var(--ds-border); }
+.pf-portfolio .pf-contributions > li { border-inline-start:3px solid var(--ds-accent); padding-inline-start:1rem; }
+@media(max-width:560px) { .pf-invite > .o-btn { width:100%; } }

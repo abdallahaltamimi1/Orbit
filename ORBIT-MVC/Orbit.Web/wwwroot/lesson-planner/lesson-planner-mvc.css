@@ -25,3 +25,16 @@
 @media(max-width:650px){.lesson-planner-mvc{padding:1rem 0}.lesson-planner-mvc .planner-form{grid-template-columns:1fr}.lesson-planner-mvc .planner-card{padding:1rem}}
 @media(max-width:650px){.lesson-planner-mvc .planner-manual-grid{grid-template-columns:1fr}}
 @media print{body{background:#fff!important;color:#000!important}.bar,.no-print,.orbit-notification-bell{display:none!important}.lesson-planner-mvc{max-width:none;padding:0}.lesson-planner-mvc .planner-card{border:0;box-shadow:none;padding:0}.lesson-planner-mvc .planner-preview section{break-inside:avoid}.lesson-planner-mvc .planner-answer-key{break-before:page}.lesson-planner-mvc .planner-preview p{color:#000}}
+
+@media screen {
+  .lesson-planner-mvc:has(> article.planner-preview) > :is(.planner-card,.planner-head) {
+    width:100%; max-inline-size:54rem; margin-inline:auto; box-sizing:border-box;
+  }
+  .lesson-planner-mvc article.planner-preview {
+    max-inline-size:54rem; margin-inline:auto; box-sizing:border-box;
+    padding:clamp(1rem,3vw,2.5rem); border-block-start:4px solid var(--ds-primary);
+    background:var(--ds-surface); color:var(--ds-ink); line-height:1.85;
+  }
+  .lesson-planner-mvc article.planner-preview section + section { padding-block-start:1rem; border-block-start:1px solid var(--ds-border); }
+  .lesson-planner-mvc article.planner-preview h2 { color:var(--ds-primary-ink); font-size:1.16rem; }
+}

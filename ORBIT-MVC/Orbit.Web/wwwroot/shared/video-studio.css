@@ -112,3 +112,16 @@
   .vs-watch-head { align-items: start; }
   .vs-watch-head h2 { font-size: 1rem; }
 }
+
+/* Keep source, settings and actual playback distinct from the recent video shelf. */
+.vs-page .vs-work { padding:clamp(1rem,2.1vw,1.75rem); gap:clamp(1.25rem,3vw,2.5rem); border-radius:var(--ds-r-xl); }
+.vs-source .vs-cover { border-radius:var(--ds-r-lg); box-shadow:var(--ds-shadow-2); }
+.vs-settings .vs-facts { padding:1rem; background:var(--ds-surface-2); border:0; border-radius:var(--ds-r-md); }
+.vs-page .vs-status:not([hidden]) { display:grid; place-items:center; min-height:6rem; background:var(--ds-surface-2); border:0; color:var(--ds-muted); }
+.vs-page .vs-watch { background:var(--ds-surface); padding:clamp(.75rem,1.9vw,1.5rem); border-radius:var(--ds-r-xl); box-shadow:var(--ds-shadow-2); }
+.vs-item .vs-thumb svg { filter:drop-shadow(0 2px 6px var(--ds-navy)); }
+.vs-item[aria-current] bdi { color:var(--ds-primary-ink); }
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .vs-thumb video { transition:transform 240ms var(--ds-ease); }
+  .vs-item:hover .vs-thumb video { transform:scale(1.045); }
+}

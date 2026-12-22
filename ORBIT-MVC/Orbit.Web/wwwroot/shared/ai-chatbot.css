@@ -192,3 +192,32 @@ body.orbit-shell-mounted:has(> .orbit-workspace-topbar):not(.sa-focused, :has(.t
   .oc-head .oc-avatar { display: none; }
   .oc-actions .oc-iconbtn { inline-size: 31px; }
 }
+
+/* Keep the welcome compact during a conversation and let it anchor an empty thread. */
+.oc-panel .oc-head {
+  --ds-on-primary: var(--ds-space-ink);
+  background: url("/shared/ds/stars-a.svg") center / 440px, linear-gradient(110deg, var(--ds-space), var(--ds-navy));
+}
+.oc-head .oc-avatar { color: var(--ds-orbit-light); border-color: var(--ds-orbit-light); }
+.oc-head .oc-headtext p { color: var(--ds-space-muted); }
+.oc-messages:has(> .oc-msg.ai:only-child:not(.error)) { padding-inline: 1rem; }
+.oc-messages > .oc-msg.ai:only-child:not(.error,.loading):not(:has(.oc-records)) {
+  margin: auto; text-align: center; width: 100%; align-items: center;
+}
+.oc-messages > .oc-msg.ai:only-child:not(.error,.loading):not(:has(.oc-records)) .oc-bubble {
+  border: none; background: transparent; color: var(--ds-ink);
+  font: 620 1.18rem/1.45 var(--ds-font-display); text-wrap: balance;
+}
+@media(min-height:690px) {
+  .oc-messages > .oc-msg.ai:only-child:not(.error,.loading):not(:has(.oc-records))::before {
+    content:""; display:block; width:96px; height:96px;
+    background:url("/student-dashboard/assets/orbit-robot.png") center / contain no-repeat;
+  }
+}
+.oc-suggestions .oc-chip { background:var(--ds-surface); border-color:var(--ds-border); min-height:39px; }
+.oc-suggestions .oc-chip:hover { background:var(--ds-primary-soft); border-color:var(--ds-primary); }
+.oc-composer:focus-within { border-color:var(--ds-primary); }
+@media(max-width:420px) {
+  .oc-panel .oc-head { padding:.7rem; gap:.4rem; }
+  .oc-head .oc-avatar { display:none; }
+}

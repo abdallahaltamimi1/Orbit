@@ -16,7 +16,7 @@
     var title = Model.Title.StartsWith(schoolTeacherPrefix, StringComparison.Ordinal) ? T["School.Plan.TitleSchoolTeacher", Model.Title[schoolTeacherPrefix.Length..]].Value
         : Model.Title == "باقة المدرسة" ? L["School.Plan.TitleSchool"].Value : Model.Title == "باقتي الشخصية كمعلم" ? L["School.Plan.TitleTeacher"].Value : Model.Title;
     ViewData["Title"] = title;
-    ViewData["PageClass"] = "narrow";
+    ViewData["PageClass"] = "narrow billing-page";
     // Plan names are English internally (and "school-pro" is shown as "School Premium"), so every place a plan
     // name reaches a customer goes through the shared PlanNames helper - one translation per plan, shared with the
     // public pricing page - instead of using plan.Name directly.
@@ -53,6 +53,7 @@
         if (plan.Features.SchoolStats) features.Add((L["School.Plan.FeatureSchoolStats"].Value, true));
     }
 }
+@section Head { <link rel="stylesheet" href="/shared/billing.css" asp-append-version="true" /> }
 <div class="o-pagehead o-canvas-text">
     <div><h1>@title</h1>
         <div class="o-row wrap o-top"><span class="o-sub">@L["School.Plan.Current"]</span><span class="o-badge brand"><bdi>@DisplayPlanName(plan.Id, plan.Name)</bdi></span>

@@ -250,3 +250,36 @@ body.ds-canvas { background-color: var(--ds-bg); }
 .o-btn:disabled { cursor: not-allowed; }
 :is(.o-input,.o-select,.o-textarea):focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
 @media (pointer:coarse) { .o-iconbtn, .o-btn.sm { min-inline-size: 2.5rem; min-block-size: 2.5rem; } }
+
+/* A roster search and its related enrolment actions share one tools region. */
+.o-page > .o-toolbar:has(#ro-search) {
+  align-items:center; background:var(--ds-surface);
+  border:1px solid var(--ds-border); border-radius:var(--ds-r-lg);
+  padding:clamp(.75rem,1.6vw,1.25rem); gap:1rem;
+}
+.o-page > .o-toolbar:has(#ro-search) > form { flex:1 1 100%; }
+.o-page > .o-toolbar:has(#ro-search) > .o-end {
+  border-block-start:1px solid var(--ds-border); padding-block-start:.8rem; width:100%; justify-content:flex-end;
+}
+#roster-import .o-field:has(input[type="file"]) {
+  display:grid; gap:.75rem; padding:1rem; margin-block-start:1rem;
+  background:var(--ds-surface-2); border:1px dashed var(--ds-border-strong); border-radius:var(--ds-r-lg);
+}
+#roster-import .o-field:focus-within { border-color:var(--ds-primary); }
+#roster-import .o-label { display:flex; gap:.5rem; align-items:center; }
+#roster-import input[type="file"] { background:var(--ds-surface); max-width:100%; min-width:0; }
+@media(max-width:640px) {
+  .o-page > .o-toolbar:has(#ro-search) > .o-end .o-btn { flex:1 1 9rem; white-space:normal; }
+}
+
+/* The existing saved lesson menu remains separate from its open action. */
+.o-page .ls-saved { max-inline-size:none; gap:.7rem; }
+.o-page .ls-saved > li {
+  padding:1rem; background:var(--ds-surface);
+  border-inline-start:4px solid var(--ds-accent);
+}
+.o-page .ls-saved > li > a {
+  flex:1 1 16rem; overflow-wrap:anywhere; font-size:1.05rem; text-decoration:none;
+}
+.o-page .ls-saved > li > a:is(:hover,:focus-visible) { text-decoration:underline; }
+.o-page .ls-saved > li > .o-muted { font-size:.9rem; font-variant-numeric:tabular-nums; }

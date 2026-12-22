@@ -28,3 +28,14 @@ button.sp-cell[draggable="true"] { cursor: grab; }
 }
 .sp-grid-wrap .sp-mobile-day { display: none; }
 @media (max-width: 650px) { .sp-grid-wrap .sp-mobile-day { display: grid; } }
+
+/* Published timetables only. Leave editable school timetable controls intact. */
+[aria-labelledby="published-context"] .sp-grid { border-spacing:5px; }
+[aria-labelledby="published-context"] .sp-grid thead th { color:var(--ds-primary-ink); border-bottom:2px solid var(--ds-border); }
+[aria-labelledby="published-context"] .sp-cell {
+  min-height:4.5rem; display:flex; flex-direction:column; justify-content:center;
+  border:0; border-inline-start:3px solid var(--ds-primary);
+}
+[aria-labelledby="published-context"] .sp-cell.sp-empty { border:0; background:var(--ds-surface-2); text-align:center; }
+[aria-labelledby="published-context"] .sp-empty strong { font-size:.8rem; }
+[aria-labelledby="published-context"] .sp-grid tbody th { font-variant-numeric:tabular-nums; color:var(--ds-ink); }

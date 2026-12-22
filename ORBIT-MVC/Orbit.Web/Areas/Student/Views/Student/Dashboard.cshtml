@@ -30,53 +30,102 @@
     <script src="/shared/public-appearance.js"></script>
     <link rel="stylesheet" href="/shared/tokens.css" />
     <link rel="stylesheet" href="/shared/orbit-components.css" />
-    <link rel="stylesheet" href="student-home.css" />
+    <link rel="stylesheet" href="/student-dashboard/student-home.css" asp-append-version="true" />
     <script src="student-home.js" defer></script>
 }
-@* Student home: the ORBIT robot, a greeting, one search box (the main action) and three shortcuts. Lessons, progress, school
-   work and notifications stay one click away in the sidebar and top bar (Learn, My Timetable, School channels, the bell ...). *@
 <div id="orbit-page" class="orbit-content sd-page">
     <main id="main-content" class="sd-main">
-        <section class="sd-center" aria-labelledby="sd-title">
-            <div class="meridian-banner sd-intro">
-                <partial name="_PlanArtwork" model='@("student")' />
-                <div class="sd-prompt">
-                    <h1 id="sd-title" class="sd-title">@L["Student.Dashboard.Greeting"] <bdi>@firstName</bdi></h1>
-                    <p class="sd-sub">@L["Student.Dashboard.ReadyPrompt"]</p>
-
-                    @* AI learning resolves the curriculum edition after the student chooses a subject; the lesson library remains available while AI is off. *@
-                    <form id="student-search-form" class="sd-form" role="search" action="@(aiLearningEnabled ? "/student/ai-learning" : "/lessons/lessons.html")" method="get" data-ai-entry="@(aiLearningEnabled ? "true" : "false")" data-ai-loading="@L["Student.Home.AiOpening"]" data-ai-cancelled="@L["Student.Home.AiCancelled"]" data-ai-error="@L["Student.Home.AiOpenError"]">
-                        <div class="sd-search">
-                            <label class="o-sr-only" for="student-search">@L["Student.Dashboard.SearchLabel"]</label>
-                            <textarea id="student-search" name="@(aiLearningEnabled ? "topic" : "search")" rows="1" maxlength="150" autocomplete="off" aria-describedby="student-search-hint" placeholder="@L["Student.Dashboard.SearchPlaceholder"]"></textarea>
-                            <button class="o-btn icon sd-search-btn" type="submit" aria-label="@L["Common.Search"]"><svg class="o-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></button>
-                        </div>
-                        <p id="student-search-hint" class="o-sr-only">@L[aiLearningEnabled ? "Student.Home.AiHint" : "Student.Home.SearchHint"]</p>
-                        @if (aiLearningEnabled)
-                        {
-                            <p id="student-search-status" class="sd-status" role="status" hidden></p>
-                            <button id="student-search-cancel" class="o-btn soft sm" type="button" hidden>@L["Student.Home.AiCancel"]</button>
-                        }
-                    </form>
-                </div>
+        <section class="sd-intro" aria-labelledby="sd-title">
+            <partial name="_Observatory" />
+            <div class="sd-prompt">
+                <p class="sd-greeting">@L["Student.Dashboard.Greeting"] <bdi>@firstName</bdi></p>
+                <h1 id="sd-title" class="sd-title">@L["Student.Dashboard.SearchHeading"]</h1>
+                @* AI learning resolves the curriculum edition after the student chooses a subject; the lesson library remains available while AI is off. *@
+                <form id="student-search-form" class="sd-form" role="search" action="@(aiLearningEnabled ? "/student/ai-learning" : "/lessons/lessons.html")" method="get" data-ai-entry="@(aiLearningEnabled ? "true" : "false")" data-ai-loading="@L["Student.Home.AiOpening"]" data-ai-cancelled="@L["Student.Home.AiCancelled"]" data-ai-error="@L["Student.Home.AiOpenError"]">
+                    <div class="sd-search">
+                        <label class="o-sr-only" for="student-search">@L["Student.Dashboard.SearchLabel"]</label>
+                        <textarea id="student-search" name="@(aiLearningEnabled ? "topic" : "search")" rows="1" maxlength="150" autocomplete="off" aria-describedby="student-search-hint" placeholder="@L["Student.Dashboard.SearchPlaceholder"]"></textarea>
+                        <button class="o-btn icon sd-search-btn" type="submit" aria-label="@L["Common.Search"]">@OrbitIcons.Svg(aiLearningEnabled ? "sparkles" : "search")</button>
+                    </div>
+                    <p id="student-search-hint" class="o-sr-only">@L[aiLearningEnabled ? "Student.Home.AiHint" : "Student.Home.SearchHint"]</p>
+                    @if (aiLearningEnabled)
+                    {
+                        <p id="student-search-status" class="sd-status" role="status" hidden></p>
+                        <button id="student-search-cancel" class="o-btn soft sm" type="button" hidden>@L["Student.Home.AiCancel"]</button>
+                    }
+                </form>
             </div>
-            <nav class="sd-tiles" aria-label="@L["Student.Home.Shortcuts"]">
-                <a class="sd-tile sd-tile-learn" href="/lessons/lessons.html">
-                    <svg class="o-i sd-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>
-                    <span class="sd-tile-label">@S["Nav.Learn"]</span>
-                    <svg class="o-i sd-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-                </a>
-                <a class="sd-tile sd-tile-channels" href="/channels/channels.html">
-                    <svg class="o-i sd-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-                    <span class="sd-tile-label">@S["Nav.MyChannels"]</span>
-                    <svg class="o-i sd-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-                </a>
-                <a class="sd-tile sd-tile-lab" href="/lab/lab.html">
-                    <svg class="o-i sd-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .25.96l5.5 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.75-2.96l5.5-10.08A2 2 0 0 0 10 8V2" /><path d="M6.45 15h11.1" /><path d="M8.5 2h7" /></svg>
-                    <span class="sd-tile-label">@S["Nav.Lab"]</span>
-                    <svg class="o-i sd-tile-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-                </a>
-            </nav>
         </section>
+        <nav class="sd-paths" aria-label="@L["Student.Home.Shortcuts"]">
+            @if (aiLearningEnabled)
+            {
+                <a href="/student/ai-learning">@OrbitIcons.Svg("sparkles") ORBIT AI</a>
+            }
+            <a href="/lessons/lessons.html">@OrbitIcons.Svg("book") @S["Nav.Learn"]</a>
+            <a href="/channels/channels.html">@OrbitIcons.Svg("users") @S["Nav.MyChannels"]</a>
+            <a href="/lab/lab.html">@OrbitIcons.Svg("flask") @S["Nav.Lab"]</a>
+            <a href="/student-dashboard/timetable">@OrbitIcons.Svg("calendar") @S["Nav.Timetable"]</a>
+        </nav>
+
+        <div class="sd-desk">
+            @if (Model.Continue is { } next)
+            {
+                // A fresh suggestion is not evidence the learner already started it.
+                var started = Model.Lessons?.Any(x => x.Topic.Key == next.Key && x.LastActivity.HasValue) == true;
+                <section aria-labelledby="sd-next">
+                    <h2 id="sd-next">@L[started ? "Student.Dashboard.ContinueLearning" : "Student.Dashboard.NextAvailable"]</h2>
+                    <a class="sd-feature" href="@next.Url">
+                        <svg viewBox="0 0 180 180" fill="none" aria-hidden="true">
+                            <circle cx="90" cy="90" r="84" fill="currentColor" opacity=".08"/>
+                            @foreach (var angle in new[] { 15, 75, 135 })
+                            {
+                                <g transform="rotate(@angle 90 90)">
+                                    <ellipse cx="90" cy="90" rx="81" ry="30" stroke="currentColor" stroke-width="2"/>
+                                    <circle cx="9" cy="90" r="6" fill="currentColor"/>
+                                </g>
+                            }
+                            <circle cx="90" cy="90" r="16" fill="currentColor"/>
+                        </svg>
+                        <div>
+                            <span class="sd-meta">@L[next.SubjectKey] · @L[next.LevelKey]</span>
+                            <h3>@L[next.TitleKey]</h3>
+                            @if (started)
+                            {
+                                <div class="sd-progress"><progress max="100" value="@next.Percent" aria-label="@L[next.TitleKey]"></progress><bdi>@next.Percent%</bdi></div>
+                            }
+                            <span class="o-btn">@(started ? L["Student.Dashboard.ContinueLesson"] : L["Student.Dashboard.StartLearning"]) @OrbitIcons.Svg("arrow", "sm")</span>
+                        </div>
+                    </a>
+                </section>
+            }
+            <section aria-labelledby="sd-school">
+                <h2 id="sd-school">@L["Student.Home.AtSchool"]</h2>
+                <div class="sd-agenda">
+                    @foreach (var task in Model.Assignments.Take(3))
+                    {
+                        <a href="/school-channels/@task.ChannelId/assignments/@task.Id">
+                            @OrbitIcons.Svg("clipboard")
+                            <span><strong><bdi>@task.Title</bdi></strong>
+                            <time dir="ltr" datetime="@task.DueAt.ToString("O")">@task.DueAt.ToString("dd MMM · HH:mm zzz")</time></span>
+                            @OrbitIcons.Svg("arrow", "sm")
+                        </a>
+                    }
+                    @if (Model.Assignments.Count == 0)
+                    {
+                        <p>@OrbitIcons.Svg("check") @L["Student.Dashboard.NoTasks"]</p>
+                    }
+                    <a href="/channels/channels.html">
+                        @OrbitIcons.Svg("users")
+                        <span><strong>@S["Nav.MyChannels"]</strong>
+                        @if (Model.Channels.Count > 0)
+                        {
+                            <small><bdi>@Model.Channels[0].Name</bdi></small>
+                        }
+                        else { <small>@L["Student.Dashboard.TileChannelsText"]</small> }
+                        </span>@OrbitIcons.Svg("arrow", "sm")
+                    </a>
+                </div>
+            </section>
+        </div>
     </main>
 </div>

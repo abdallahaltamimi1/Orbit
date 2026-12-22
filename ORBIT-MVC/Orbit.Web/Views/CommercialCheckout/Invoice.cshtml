@@ -6,9 +6,10 @@
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["School.Plan.Invoice.Title"].Value + " " + Model.Invoice.InvoiceNumber;
-    ViewData["PageClass"] = "narrow";
+    ViewData["PageClass"] = "narrow billing-page";
     string Money(int cents) => (cents / 100m).ToString("0.00");
 }
+@section Head { <link rel="stylesheet" href="/shared/billing.css" asp-append-version="true" /> }
 <div class="o-pagehead o-canvas-text">
     <div><h1>@L["School.Plan.Invoice.Title"] <bdi>@Model.Invoice.InvoiceNumber</bdi></h1>
         <span class="o-sub">@L["School.Plan.Invoice.Issued"]: <bdi>@Model.Invoice.IssuedAt.ToString("yyyy-MM-dd")</bdi></span>
@@ -26,7 +27,7 @@
                 <span class="o-num"><bdi>@Model.Invoice.Currency @Money(line.LineTotalCents)</bdi></span></li>
         }
     </ul>
-    <div class="o-row o-top" style="justify-content:space-between;font-weight:600">
+    <div class="billing-total">
         <span>@L["School.Plan.Invoice.Total"]</span>
         <span class="o-num"><bdi>@Model.Invoice.Currency @Money(Model.Invoice.TotalCents)</bdi></span>
     </div>

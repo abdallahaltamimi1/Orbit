@@ -8,8 +8,9 @@
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["Student.Plan.Title"].Value;
-    ViewData["PageClass"] = "narrow";
+    ViewData["PageClass"] = "narrow billing-page";
 }
+@section Head { <link rel="stylesheet" href="/shared/billing.css" asp-append-version="true" /> }
 <div class="o-pagehead o-canvas-text">
     <div><h1>@L["Student.Plan.Title"]</h1><span class="o-sub">@L["Student.Plan.Subtitle"]</span></div>
 </div>

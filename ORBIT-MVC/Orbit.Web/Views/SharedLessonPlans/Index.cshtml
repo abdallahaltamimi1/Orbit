@@ -4,8 +4,8 @@
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
     ViewData["Title"] = Texts["Channel.Plans"].Value;
 }
-<p><a href="/school-channels/@Model.ChannelId">@Model.ChannelName</a></p>
-<h1>@Texts["Channel.Plans"]</h1>
+<header class="shared-reading"><a href="/school-channels/@Model.ChannelId">@OrbitIcons.Svg("users","sm") <bdi>@Model.ChannelName</bdi></a>
+<h1>@Texts["Channel.Plans"]</h1></header>
 @if (!Model.Available)
 {
     <section class="card"><p role="status">@Texts["Class.PlansUnavailable"]</p></section>
@@ -16,12 +16,16 @@ else if (Model.Plans.Count == 0)
 }
 else
 {
-    <div class="grid">
+    <div class="reading-list">
         @foreach (var plan in Model.Plans)
         {
-            <article class="card">
-                <h2><a href="/lesson-planner/shared/@plan.ShareId">@plan.Title</a></h2>
-                <p>@plan.Subject · @plan.Topic</p>
+            <article>
+                @OrbitIcons.Svg("book")
+                <div>
+                    <h2><a href="/lesson-planner/shared/@plan.ShareId">@plan.Title</a></h2>
+                    <p><bdi>@plan.Subject</bdi> · <bdi>@plan.Topic</bdi></p>
+                </div>
+                @OrbitIcons.Svg("arrow","o-i-flip")
             </article>
         }
     </div>

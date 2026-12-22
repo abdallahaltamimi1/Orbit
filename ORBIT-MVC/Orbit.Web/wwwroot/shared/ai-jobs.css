@@ -49,3 +49,16 @@
 }
 .aj-notice[hidden] { display: none; }
 @media print { .aj-panel, .aj-notice, .aj-price { display: none; } }
+
+/* Only jobs with an indeterminate progress element receive a processing cue. */
+.aj-panel:has(progress) { background:linear-gradient(105deg,var(--ds-surface-2),var(--ds-surface)); }
+.aj-panel .aj-row:has(progress) .aj-info { gap:.35rem; }
+.aj-panel .aj-row progress { height:.55rem; }
+.aj-panel .aj-row:has(progress:indeterminate) b::before {
+  display:inline-block; content:""; inline-size:.75rem; block-size:.75rem; margin-inline-end:.5rem;
+  vertical-align:middle; border-radius:50%; border:2px solid var(--ds-primary); border-block-start-color:transparent;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .aj-panel .aj-row:has(progress:indeterminate) b::before { animation:aj-orbit 1s linear infinite; }
+  @keyframes aj-orbit { to { transform:rotate(360deg); } }
+}

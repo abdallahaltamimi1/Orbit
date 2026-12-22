@@ -1,0 +1,49 @@
+/* The same receipt hierarchy is used before payment and on the issued invoice. */
+.billing-page { overflow-wrap:anywhere; }
+.billing-page :is([aria-labelledby="co-lines"],[aria-labelledby="inv-lines"]) {
+  padding:clamp(1rem,2.7vw,2rem);
+  border-block-start:4px solid var(--ds-primary);
+}
+.billing-page #co-lines { font:650 1.5rem/1.4 var(--ds-font-display); margin:0; }
+.billing-page .o-num { font-variant-numeric:tabular-nums; }
+.billing-total {
+  display:flex; flex-wrap:wrap; gap:.7rem;
+  align-items:baseline; justify-content:space-between;
+  border-block-start:1px dashed var(--ds-border-strong);
+  margin-block-start:.65rem; padding-block-start:1rem; font-weight:600;
+}
+.billing-total .o-num { color:var(--ds-primary-ink); font-size:1.4rem; font-weight:700; }
+.billing-options { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
+.billing-method {
+  display:flex; flex-direction:column; gap:1rem;
+  padding:1.25rem; background:var(--ds-surface); border:1px solid var(--ds-border);
+  box-shadow:var(--ds-shadow-1); border-radius:var(--ds-r-lg);
+}
+.billing-method:focus-within { border-color:var(--ds-primary); }
+.billing-method h2 { display:flex; align-items:center; gap:.65rem; margin:0; font-size:1.15rem; }
+.billing-method .o-i { color:var(--ds-primary-ink); }
+.billing-method button.o-btn { margin-block-start:auto; white-space:normal; }
+.billing-method button.o-btn .o-i { color:inherit; }
+.billing-note { font-size:.93rem; color:var(--ds-muted); line-height:1.65; }
+.billing-status {
+  text-align:center; color:var(--ds-ink);
+  padding:clamp(1rem,3.5vw,3rem);
+  background:var(--ds-surface); border:1px solid var(--ds-border); border-radius:var(--ds-r-xl);
+}
+.billing-status .o-i {
+  padding:1rem; border-radius:50%; box-sizing:content-box;
+  color:var(--ds-primary-ink); background:var(--ds-primary-soft);
+}
+.billing-status.stopped .o-i { color:var(--ds-danger); background:var(--ds-danger-soft); }
+.billing-status.paid .o-i { color:var(--ds-success); background:var(--ds-success-soft); }
+.billing-status h1 { margin:.75rem 0; font-size:clamp(1.35rem,2.3vw,1.8rem); text-wrap:balance; }
+.billing-status .o-num { font-size:1.25rem; color:var(--ds-muted); }
+.billing-page .o-gridcards:has(.o-limit) {
+  display:flex; flex-wrap:wrap; gap:.4rem; padding:.6rem;
+  background:var(--ds-surface); border-radius:var(--ds-r-lg); border:1px solid var(--ds-border);
+}
+.billing-page .o-gridcards .o-limit {
+  flex:1 1 9rem; box-shadow:none; border:0; background:var(--ds-surface-2);
+  display:grid; gap:.5rem; align-content:start;
+}
+.billing-page .o-limit .o-kpi-v { color:var(--ds-primary-ink); font-size:1.4rem; }

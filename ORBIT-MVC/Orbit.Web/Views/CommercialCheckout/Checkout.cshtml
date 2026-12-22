@@ -8,15 +8,13 @@
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["School.Plan.OrderSummary"].Value;
-    ViewData["PageClass"] = "narrow";
+    ViewData["PageClass"] = "narrow billing-page";
     string Money(int cents) => (cents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
 }
-<div class="o-pagehead o-canvas-text">
-    <div><h1>@L["School.Plan.OrderSummary"]</h1></div>
-</div>
+@section Head { <link rel="stylesheet" href="/shared/billing.css" asp-append-version="true" /> }
 
 <section class="o-card" aria-labelledby="co-lines">
-    <div class="o-card-h"><h2 id="co-lines">@L["School.Plan.OrderSummary"]</h2></div>
+    <div class="o-card-h"><h1 id="co-lines">@L["School.Plan.OrderSummary"]</h1></div>
     <ul class="o-list">
         @foreach (var line in Model.Lines)
         {
@@ -29,7 +27,7 @@
             </li>
         }
     </ul>
-    <div class="o-row o-top" style="justify-content:space-between;font-weight:600">
+    <div class="billing-total">
         <span>@L["School.Plan.TotalDueToday"]</span>
         <span class="o-num"><bdi>@Model.Order.Currency @Money(Model.Order.TotalCents)</bdi></span>
     </div>
@@ -38,23 +36,6 @@
 @if (Model.Message is { } message)
 {
     <div class="o-alert warning" role="alert"><span>@OrbitIcons.Svg("alert", "sm")</span><span>@message</span></div>
-}
-@foreach (var option in Model.Options)
-{
-    if (option.Provider == PaymentProviderSelection.PayPalSandbox)
-    {
-        <div class="o-alert info"><span>@OrbitIcons.Svg("info", "sm")</span><span>@L["School.Plan.PayPalNote"]</span></div>
-    }
-    else if (option.JodAmount is { } jod)
-    {
-        <div class="o-alert info"><span>@OrbitIcons.Svg("info", "sm")</span>
-            <span>@L["School.Plan.JodPreview"] <bdi><strong>@jod.Amount.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) JOD</strong></bdi>
-                (<bdi>1 @Model.Order.Currency = @jod.Rate.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) JOD</bdi>). @L["School.Plan.JopaccNote"]</span></div>
-    }
-    else
-    {
-        <div class="o-alert info"><span>@OrbitIcons.Svg("info", "sm")</span><span>@L["School.Plan.PaymentPlaceholder"]</span></div>
-    }
 }
 
 @if (Model.ShowTestControls)
@@ -73,16 +54,37 @@
             </select>
         </label>
     }
-    <div class="o-row wrap">
+    <div class="billing-options">
         @if (Model.Options.Count == 0)
         {
             <button type="submit" class="o-btn primary" disabled>@OrbitIcons.Svg("check", "sm") @L["School.Plan.Pay"]</button>
         }
         @for (var i = 0; i < Model.Options.Count; i++)
         {
-            var name = Model.Options[i].Provider;
-            <button type="submit" name="provider" value="@name" class="o-btn @(i == 0 ? "primary" : "secondary")">@OrbitIcons.Svg(name == PaymentProviderSelection.Simulated ? "check" : "card", "sm")
-                @L[name switch { PaymentProviderSelection.PayPalSandbox => "School.Plan.PayWithPayPal", PaymentProviderSelection.JopaccSandbox => "School.Plan.PayWithJopacc", _ => "School.Plan.Pay" }]</button>
+            var option = Model.Options[i];
+            var name = option.Provider;
+            <section class="billing-method">
+                @if (name == PaymentProviderSelection.PayPalSandbox || name == PaymentProviderSelection.JopaccSandbox)
+                {
+                    <h2>@OrbitIcons.Svg("card") <bdi>@(name == PaymentProviderSelection.PayPalSandbox ? "PayPal" : "JoPACC · CliQ")</bdi></h2>
+                }
+                @if (option.Provider == PaymentProviderSelection.PayPalSandbox)
+                {
+                    <div class="billing-note"><span>@L["School.Plan.PayPalNote"]</span></div>
+                }
+                else if (option.JodAmount is { } jod)
+                {
+                    <div class="billing-note">
+                        <span>@L["School.Plan.JodPreview"] <bdi><strong>@jod.Amount.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) JOD</strong></bdi>
+                            (<bdi>1 @Model.Order.Currency = @jod.Rate.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) JOD</bdi>). @L["School.Plan.JopaccNote"]</span></div>
+                }
+                else
+                {
+                    <div class="billing-note"><span>@L["School.Plan.PaymentPlaceholder"]</span></div>
+                }
+                <button type="submit" name="provider" value="@name" class="o-btn @(i == 0 ? "primary" : "secondary")">@OrbitIcons.Svg(name == PaymentProviderSelection.Simulated ? "check" : "card", "sm")
+                    @L[name switch { PaymentProviderSelection.PayPalSandbox => "School.Plan.PayWithPayPal", PaymentProviderSelection.JopaccSandbox => "School.Plan.PayWithJopacc", _ => "School.Plan.Pay" }]</button>
+            </section>
         }
     </div>
 </form>

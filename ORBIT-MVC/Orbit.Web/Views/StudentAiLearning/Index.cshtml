@@ -42,28 +42,30 @@
     <partial name="_VideoStudio" model="new VideoStudioPage(false, choices)" />
     return;
 }
-<main id="main-content" class="sa-page" data-sa-working="@L["Working"]" data-sa-cancel="@L["CancelRequest"]">
-    <header class="sa-hero o-canvas-text">
-        <partial name="_StudyIllustration" />
-
-        <span class="sa-eyebrow">ORBIT AI</span>
-        <h1>@L["Welcome"]</h1>
-        <p>@L["Intro"]</p>
-        @if (Model.VerifiedGrade is { } grade)
-        { <p class="sa-context">@L["VerifiedGrade", grade]</p> }
-
-    </header>
-    <nav class="sa-tools" aria-label="@L["Workspace.Tools"]">
-        <a class="o-btn" href="#sa-new">@OrbitIcons.Svg("book") @L["Workspace.Lesson"]</a>
-        <button type="button" class="o-btn secondary" data-sa-assistant hidden aria-controls="oc-panel">@OrbitIcons.Svg("sparkles") @L["Workspace.Assistant"]</button>
-        <button type="button" class="o-btn secondary" data-o-open="#sa-slides">@OrbitIcons.Svg("presentation") <span>PowerPoint<small class="sa-muted">@L["Workspace.Slides"]</small></span></button>
-        @if (VideoSettings.Value.Enabled)
-        {
-            <a href="/student/ai-learning?studio=video" class="o-btn secondary">@OrbitIcons.Svg("video") @VideoText["Video.Title"]</a>
-        }
-        <button type="button" class="o-btn secondary" data-o-open="#sa-practice">@OrbitIcons.Svg("list") @L[preview ? "Workspace.Quizzes" : "Stage.Practice"]</button>
-        <a class="o-btn secondary" href="#sa-history">@OrbitIcons.Svg("chart") @L["Workspace.Library"]</a>
-    </nav>
+<main id="main-content" class="sa-page sa-workbench" data-sa-working="@L["Working"]" data-sa-cancel="@L["CancelRequest"]">
+    <div class="sa-launch">
+        <header class="sa-sky">
+            <partial name="_Observatory" />
+            <div>
+                <span class="sa-eyebrow">ORBIT AI</span>
+                <h1>@L["Welcome"]</h1>
+                <p>@L["Intro"]</p>
+                @if (Model.VerifiedGrade is { } grade)
+                { <p class="sa-context">@L["VerifiedGrade", grade]</p> }
+            </div>
+        </header>
+        <nav class="sa-tools" aria-label="@L["Workspace.Tools"]">
+            <a class="o-btn" href="#sa-new">@OrbitIcons.Svg("book") @L["Workspace.Lesson"]</a>
+            <button type="button" class="o-btn secondary" data-sa-assistant hidden aria-controls="oc-panel">@OrbitIcons.Svg("sparkles") @L["Workspace.Assistant"]</button>
+            <button type="button" class="o-btn secondary" data-o-open="#sa-slides">@OrbitIcons.Svg("presentation") <span>PowerPoint<small class="sa-muted">@L["Workspace.Slides"]</small></span></button>
+            @if (VideoSettings.Value.Enabled)
+            {
+                <a href="/student/ai-learning?studio=video" class="o-btn secondary">@OrbitIcons.Svg("video") @VideoText["Video.Title"]</a>
+            }
+            <button type="button" class="o-btn secondary" data-o-open="#sa-practice">@OrbitIcons.Svg("list") @L[preview ? "Workspace.Quizzes" : "Stage.Practice"]</button>
+            <a class="o-btn secondary" href="#sa-history">@OrbitIcons.Svg("chart") @L["Workspace.Library"]</a>
+        </nav>
+    </div>
     @foreach (var tool in new[] { "slides", "practice" })
     {
         var slides = tool == "slides";
@@ -91,7 +93,7 @@
                     }
                     <h3>@L["Workspace.Slides"]</h3>
                 }
-                @if (ready.Count == 0) { <p class="sa-muted">@L["Workspace.NeedLesson"]</p> }
+                @if (ready.Count == 0) { <div class="sa-blank">@OrbitIcons.Svg(slides ? "presentation" : "book","lg") <p>@L["Workspace.NeedLesson"]</p></div> }
                 @foreach (var item in ready)
                 {
                     var lesson = item.Session;
@@ -138,11 +140,13 @@
                 { <button type="button" class="o-btn secondary sa-explorer-button" data-sa-open>@OrbitIcons.Svg("layers", "sm") @L["Explorer"]</button> }
             </div>
             <input type="hidden" name="nodeId" id="sa-node-id" value="@selected?.NodeId" />
-            <label for="sa-topic">@L["Topic"] <span class="sa-muted">@L["Workspace.Optional"]</span></label>
-            <div class="sa-composer">
-                <textarea id="sa-topic" name="topic" maxlength="200" rows="2" placeholder="@L["TopicHint"]">@Model.RequestedTopic</textarea>
-                @* Opens the lesson setup dialog (language, depth, length); without JavaScript the form submits with the defaults. *@
-                <button class="o-btn ai" type="submit" disabled="@(!canStart)" data-sa-setup>@OrbitIcons.Svg("sparkles", "sm") @L["NewSession"]</button>
+            <div class="sa-write">
+                <label for="sa-topic">@L["Topic"] <span class="sa-muted">@L["Workspace.Optional"]</span></label>
+                <div class="sa-composer">
+                    <textarea id="sa-topic" name="topic" maxlength="200" rows="2" placeholder="@L["TopicHint"]">@Model.RequestedTopic</textarea>
+                    @* Opens the lesson setup dialog (language, depth, length); without JavaScript the form submits with the defaults. *@
+                    <button class="o-btn ai" type="submit" disabled="@(!canStart)" data-sa-setup>@OrbitIcons.Svg("sparkles", "sm") @L["NewSession"]</button>
+                </div>
             </div>
             <dialog id="sa-setup" class="o-modal" aria-labelledby="sa-setup-title">
                 <div class="o-modal-h"><h2 id="sa-setup-title">@L["Setup.Title"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div>
@@ -166,29 +170,32 @@
         </form>
     </section>
 
-    <section class="o-card sa-stack" aria-labelledby="sa-history">
+    <section class="sa-library sa-stack" aria-labelledby="sa-history">
         <div class="sa-card-heading"><span class="sa-orbit">@OrbitIcons.Svg("chart")</span><h2 id="sa-history" tabindex="-1">@L["Workspace.Library"]</h2></div>
         <p class="sa-muted">@L["Workspace.Recent"]</p>
-        <div class="sa-overview">
-        @if (recent.Session is not null)
+        @if (lessons.Count > 0)
         {
-            <section class="o-card" aria-labelledby="sa-continue">
-                <h3 id="sa-continue">@L["Continue"]</h3>
-                @{ var resume = recent.Progress; }
-                <a class="sa-history-link" href="/student/ai-learning/@recent.Session.Id">
-                    <strong><bdi>@recent.Session.Topic</bdi></strong>
-                    <span>@(resume is null ? L[$"Stage.{recent.Session.Stage}"] : L["SceneOf", resume.Scene, resume.Scenes]) · <time dir="ltr">@recent.Session.LastActivityAt.ToString("yyyy-MM-dd")</time></span>
-                </a>
-                @if (resume is not null)
-                { <progress class="sa-resume" aria-labelledby="sa-continue" value="@resume.Scene" max="@resume.Scenes"></progress> }
-            </section>
+            <div class="sa-overview">
+                @if (recent.Session is not null)
+                {
+                    <section class="o-card" aria-labelledby="sa-continue">
+                        <h3 id="sa-continue">@L["Continue"]</h3>
+                        @{ var resume = recent.Progress; }
+                        <a class="sa-history-link" href="/student/ai-learning/@recent.Session.Id">
+                            <strong><bdi>@recent.Session.Topic</bdi></strong>
+                            <span>@(resume is null ? L[$"Stage.{recent.Session.Stage}"] : L["SceneOf", resume.Scene, resume.Scenes]) · <time dir="ltr">@recent.Session.LastActivityAt.ToString("yyyy-MM-dd")</time></span>
+                        </a>
+                        @if (resume is not null)
+                        { <progress class="sa-resume" aria-labelledby="sa-continue" value="@resume.Scene" max="@resume.Scenes"></progress> }
+                    </section>
+                }
+                <section class="sa-totals" aria-labelledby="sa-progress">
+                    <h3 id="sa-progress">@L["Progress"]</h3>
+                    <p class="sa-progress-number"><bdi dir="ltr">@completed / @lessons.Count</bdi></p>
+                    <p>@L["Workspace.Completed"]</p>
+                </section>
+            </div>
         }
-            <section class="sa-totals" aria-labelledby="sa-progress">
-                <h3 id="sa-progress">@L["Progress"]</h3>
-                <p class="sa-progress-number"><bdi dir="ltr">@completed / @lessons.Count</bdi></p>
-                <p>@L["Workspace.Completed"]</p>
-            </section>
-        </div>
         <div class="sa-links">
             <button class="o-btn secondary" type="button" data-o-open="#sa-slides">@OrbitIcons.Svg("presentation", "sm") @L["Workspace.Slides"] (@ready.Count)</button>
             @if (VideoSettings.Value.Enabled)
@@ -201,7 +208,7 @@
             }
         </div>
         <h3>@L["MyLessons"]</h3>
-        @if (Model.History.Count == 0) { <p class="sa-muted">@L["NoHistory"]</p> }
+        @if (Model.History.Count == 0) { <div class="sa-blank">@OrbitIcons.Svg("layers","lg") <p>@L["NoHistory"]</p></div> }
         else
         {
             <ul class="sa-history">
@@ -209,7 +216,7 @@
                 {
                     var session = item.Session;
                     var progress = item.Progress;
-                    <li class="sa-history-row"><a class="sa-history-link" href="/student/ai-learning/@session.Id">
+                    <li class="sa-history-row">@OrbitIcons.Svg("book")<a class="sa-history-link" href="/student/ai-learning/@session.Id">
                         <strong><bdi>@session.Topic</bdi></strong>
                         <span>
                             @if (progress is not null)
