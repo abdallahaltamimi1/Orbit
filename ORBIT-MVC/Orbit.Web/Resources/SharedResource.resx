@@ -195,10 +195,10 @@
   <data name="Lessons.Planner.Saved" xml:space="preserve"><value>تحضيراتي السابقة</value></data>
   <data name="Lessons.Planner.Ai" xml:space="preserve"><value>التحضير بمساعدة الذكاء الاصطناعي</value></data>
   <data name="Lessons.Studio.Title" xml:space="preserve"><value>استوديو الحصص</value></data>
-  <data name="Lessons.Studio.Description" xml:space="preserve"><value>أنشئ درسًا أو نزّل عرض بوربوينت أو أعدّ أسئلة لصفك.</value></data>
+  <data name="Lessons.Studio.Description" xml:space="preserve"><value>أنشئ شرح الدرس، ثم أعدّ عرض البوربوينت والفيديو والأسئلة وأوراق العمل في مكان واحد.</value></data>
   <data name="Lessons.Studio.New" xml:space="preserve"><value>إنشاء حصة جديدة</value></data>
   <data name="Lessons.Studio.Saved" xml:space="preserve"><value>حصصي السابقة</value></data>
-  <data name="Lessons.Studio.Unavailable" xml:space="preserve"><value>إنشاء الدروس بالذكاء الاصطناعي غير متاح. لا يزال بإمكانك إعداد خطط الدروس يدويًا.</value></data>
+  <data name="Lessons.Studio.Unavailable" xml:space="preserve"><value>إنشاء الدروس بالذكاء الاصطناعي غير متاح. لا يزال بإمكانك فتح خططك المحفوظة.</value></data>
   <data name="Lessons.Planner.Empty" xml:space="preserve"><value>لا توجد تحضيرات محفوظة بعد.</value></data>
   <data name="Lessons.Studio.Empty" xml:space="preserve"><value>لا توجد حصص منشأة بعد.</value></data>
   <data name="Lessons.Drafts.Views" xml:space="preserve"><value>عرض المسودات</value></data>

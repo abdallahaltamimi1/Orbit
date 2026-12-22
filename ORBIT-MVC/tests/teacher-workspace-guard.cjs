@@ -5,10 +5,13 @@ const assert = require('node:assert/strict');
 const read = name => readFileSync(join(__dirname, '../Orbit.Web', name), 'utf8');
 const teacher = name => read('Areas/Teacher/Views/' + name + '.cshtml');
 const hub = read('Views/TeacherLessonWorkspace/Index.cshtml');
-assert.match(hub, /href="\/lesson-planner\/new"/);
-assert.ok(hub.indexOf('/lesson-planner/new') < hub.indexOf('@if (Model)'));
+// Owner decision 2026-12-22: no manual entry and no separate video card here; saved plans stay, video is part of Lesson Studio.
+assert.doesNotMatch(hub, /href="\/lesson-planner\/new"/);
+assert.ok(hub.includes('href="/lesson-planner/lesson-planner.html"') && !hub.includes('ls-video-title'));
 assert.match(hub, /@if \(Model\)[^}]+teacher\/lessons\/prepare/);
 const draft = read('Views/TeacherAiStudio/Draft.cshtml');
+assert.match(draft, /data-job="TeacherLessonVideo"[\s\S]*?name="lesson" value="@id"/);
+assert.doesNotMatch(read('Views/Recruitment/Meetings.cshtml') + teacher('TeacherDashboard/Dashboard'), /\/meetings\/learning/);
 assert.match(draft, /checked="@\(shareTargets.Count == 1\)"/);
 assert.match(draft, /name="approved" value="true" required/);
 assert.match(draft, /id="tl-share-dialog"[\s\S]*?name="version" value="@version"/);

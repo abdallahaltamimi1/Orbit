@@ -102,18 +102,6 @@
             </div>
             @OrbitIcons.Svg("down")
         </div>
-        <div class="th-row">
-            @OrbitIcons.Svg("video", "lg")
-            <div>
-                <a class="th-target" href="/meetings/learning">@L["Teacher.Home.Upcoming"]</a>
-                @if (Model.Meetings.Count == 0) { <p>@L["Teacher.Dashboard.NoMeetings"]</p> }
-                @foreach (var meeting in Model.Meetings)
-                {
-                    <p><a class="th-detail" href="/meetings/learning/@meeting.Id"><bdi>@meeting.Title</bdi></a> · <time datetime="@meeting.StartAt.ToString("O")">@meeting.StartAt.ToString("g")</time></p>
-                }
-            </div>
-            @OrbitIcons.Svg("down")
-        </div>
     </section>
 
     <section class="o-card th-profile" aria-labelledby="profile-title">

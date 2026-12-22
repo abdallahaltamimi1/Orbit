@@ -67,15 +67,6 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
             WHERE channel.OwnerUserId = {user.Id} AND channel.Kind = 'Independent' AND channel.Status = 'Active'
                 AND membership.Status = 'Active' AND membership.LeftAt IS NULL AND membership.UserId <> channel.OwnerUserId
             """).SingleAsync(ct);
-        var meetings = new List<UpcomingMeeting>();
-        if (await db.Database.SqlQuery<int>($"SELECT 1 AS [Value] WHERE OBJECT_ID('dbo.LearningMeetings','U') IS NOT NULL").AnyAsync(ct))
-            meetings = await db.Database.SqlQuery<UpcomingMeeting>($"""
-                SELECT TOP (4) meeting.Id, meeting.Title, meeting.StartAt
-                FROM dbo.LearningMeetings meeting
-                JOIN dbo.Channels channel ON channel.Id = meeting.ChannelId AND channel.Status = 'Active'
-                WHERE meeting.OrganizerId = {user.Id} AND meeting.Status = 'Scheduled' AND meeting.StartAt >= {now.UtcDateTime}
-                ORDER BY meeting.StartAt, meeting.Id
-                """).ToListAsync(ct);
         // Profile completeness from the stored teaching profile: bio, qualification, experience, subject and availability.
         var profile = await db.Database.SqlQuery<ProfileRow>($"""
             SELECT teacher.Bio, teacher.Qualification, teacher.ExperienceYears, teacher.PrimarySubjectId, teacher.Available
@@ -105,7 +96,7 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
             await LessonPlannerPhaseTwoAvailability.IsReady(db, ct)
             ? await OwnedResources(user.Id).Take(4).ToListAsync(ct)
             : [];
-        return View(new DashboardModel(user.DisplayName, assignments, channels, meetings, learners, filled * 20, unread,
+        return View(new DashboardModel(user.DisplayName, assignments, channels, learners, filled * 20, unread,
             // The plan name is shown to the teacher, so it is localized (the catalog name is English internally).
             Orbit.Web.Commercial.PlanNames.Display(planText, entitlement?.Plan.Id ?? SubscriptionCatalog.TeacherFreeId,
                 entitlement?.Plan.Name ?? "Teacher Free"), usage, resources));

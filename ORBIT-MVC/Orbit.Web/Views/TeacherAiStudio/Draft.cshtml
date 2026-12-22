@@ -9,6 +9,7 @@
 @inject IHtmlLocalizer<TeacherAiResource> L
 @inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
 @inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> VideoText
+@inject Orbit.Web.Ai.Video.ISpeechSynthesizer Speech
 @{
     var lesson = Model.Page;
     Layout = "_OrbitLayout";
@@ -32,6 +33,10 @@
     var questionCount = assessment.Questions.Count;
     var arabicLesson = lesson.Draft.Language == "ar";
     string Letter(int i) => arabicLesson ? "أبجد"[i].ToString() : ((char)('A' + i)).ToString();
+    // A video is made from the saved lesson by the existing background job; the tracker on this page shows its progress and result.
+    var canVideo = create && !archived && lesson.SourcesReadable && VideoSettings.Value.Enabled;
+    var narrated = canVideo && Speech.CanSpeak(lesson.Draft.Language);
+    var videoReady = narrated || (canVideo && VideoSettings.Value.AllowSilentVideo);
     var template = Model.Template;
     // A created lesson offers the three formats the export supports, the format chosen when generating first. A preparation is a Word
     // document (the official template when it is ready) or a print/PDF copy; slides make no sense for it.
@@ -123,10 +128,7 @@
         </div>
         <nav class="tl-tools" aria-label="@L["Lesson.Hub.Title"]">
             <button type="button" class="o-btn" data-o-open="#tl-preview">@OrbitIcons.Svg("book", "sm")@L["Draft.SavedPreview"]</button>
-            @if (create && !archived && lesson.SourcesReadable && VideoSettings.Value.Enabled)
-            {
-                <a href="/teacher/ai-studio?studio=video&amp;lesson=@id" data-tl-download>@OrbitIcons.Svg("video", "sm") @VideoText["Video.Nav"]</a>
-            }
+            @if (canVideo) { <a href="#tl-video-title">@OrbitIcons.Svg("video", "sm") @VideoText["Video.Nav"]</a> }
             <a href="#tl-content">@L["Draft.Edit"]</a>
             <a href="#tl-downloads-title">@(create ? T["Flow.Slides"] : L["Lesson.Draft.Download"])</a>
             @if (canShare) { <a href="#tl-share-title">@L["Lesson.Share.Title"]</a> }
@@ -214,6 +216,19 @@
             </div>
         </section>
 
+        @if (canVideo)
+        {
+            <section class="o-card tl-card" aria-labelledby="tl-video-title">
+                <h2 id="tl-video-title" class="tl-card-title">@OrbitIcons.Svg("video", "sm")@VideoText["Video.Nav"]</h2>
+                <p class="o-hint">@VideoText["Video.TeacherIntro"] @VideoText[narrated ? "Video.AutoNote" : videoReady ? "Video.SilentNote" : "Video.NoVoice"]</p>
+                <form method="post" class="o-row wrap tl-actions" data-job="TeacherLessonVideo">
+                    <input type="hidden" name="lesson" value="@id" />
+                    @* data-tl-download: with unsaved edits the page asks to save first, because the video uses the saved lesson. *@
+                    <button type="submit" class="o-btn" data-tl-download disabled="@(!videoReady)">@OrbitIcons.Svg("video", "sm")@VideoText["Video.New"]</button>
+                    <a class="o-btn ghost" href="/teacher/ai-studio?studio=video&amp;lesson=@id">@VideoText["Video.Library"]</a>
+                </form>
+            </section>
+        }
         @if (canShare)
         {
             @* Sharing (Create lessons only): a copy of the SAVED lesson goes to one of the teacher's own class channels as a lesson post.
