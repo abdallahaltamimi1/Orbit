@@ -7,6 +7,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Orbit.Web.Commercial;
 using Orbit.Web.Commercial.Payments;
+using Orbit.Web.Commercial.Payments.PayPal;
 using Orbit.Web.Commercial.Payments.Simulation;
 using Orbit.Web.Data;
 
@@ -149,6 +150,37 @@ Check(ResolveProvider("AreaMigrationTest", null) is SimulatedPaymentProvider,
     simulated.ForceNextOutcome(orderId, "fail");
     Check((await simulated.ChargeAsync(orderId, 2000, "USD", default)).Outcome == PaymentOutcome.Failed,
         "the simulated failure scenario still works in Development");
+}
+
+// 6. PayPal Sandbox: configuration and environment rules.
+{
+    Dictionary<string, string?> PayPal(string id = "client", string secret = "secret", string site = "https://localhost:5153", string? test = null) => new()
+    {
+        ["Orbit:Commercial:PaymentProvider"] = "PayPalSandbox", ["Orbit:Commercial:PayPal:ClientId"] = id,
+        ["Orbit:Commercial:PayPal:Secret"] = secret, ["Orbit:Commercial:PayPal:PublicBaseUrl"] = site, ["Orbit:Commercial:PayPal:TestApiBaseUrl"] = test
+    };
+    ServiceProvider Build(string environment, Dictionary<string, string?> values)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddDbContext<OrbitIdentityContext>(o => o.UseSqlServer("Server=tcp:127.0.0.1,1;Database=NoDatabaseOnPurpose"));
+        services.AddOrbitCommercialSystem(new ConfigurationBuilder().AddInMemoryCollection(values).Build(), new TestEnvironment(environment));
+        return services.BuildServiceProvider();
+    }
+    Check(Throws(() => Build("Production", PayPal())), "PayPal Sandbox is refused in Production");
+    Check(Throws(() => Build("Staging", PayPal())), "PayPal Sandbox is refused in Staging");
+    Check(Throws(() => Build("Development", PayPal(secret: ""))), "PayPal without a secret is refused at startup");
+    Check(Throws(() => Build("Development", PayPal(site: "http://orbit.example"))), "a return address without https is refused");
+    Check(Throws(() => Build("Development", PayPal(test: "http://127.0.0.1:9"))), "the PayPal stand-in address is refused outside AreaMigrationTest");
+    Check(Throws(() => Build("AreaMigrationTest", PayPal(test: "https://pay.example"))), "the PayPal stand-in must be on this computer");
+    Check(Throws(() => PaymentProviderSelection.ResolveAll("PayPalSandbox,Simulated", new TestEnvironment("Development"))),
+        "the simulated provider can never sit beside a real one");
+    Check(PaymentProviderSelection.ResolveAll("PayPalSandbox, JopaccSandbox", new TestEnvironment("Development")).SequenceEqual(["PayPalSandbox", "JopaccSandbox"]),
+        "PayPal and JoPACC can be offered together, in the configured order");
+    using var root = Build("Development", PayPal());
+    using var scope = root.CreateScope();
+    Check(scope.ServiceProvider.GetRequiredService<PaymentProviders>().Default is PayPalSandboxPaymentProvider, "PayPal Sandbox is registered in Development");
+    Check(new PayPalOptions().ApiBase.Host == "api-m.sandbox.paypal.com", "PayPal calls go to the sandbox host by default");
 }
 
 Console.WriteLine($"{passed} payment provider policy checks passed.");

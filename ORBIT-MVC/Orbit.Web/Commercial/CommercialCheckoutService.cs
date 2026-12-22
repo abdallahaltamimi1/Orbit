@@ -18,8 +18,9 @@ namespace Orbit.Web.Commercial;
 /// A real gateway implementation never implements that interface, so testScenario is silently inert against
 /// it - there is no code path by which a production payment could be steered by this parameter.
 /// </summary>
-public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentProvider provider,
-    SubscriptionActivationService activation, AiCreditLedgerService credits, CommercialInvoiceService invoices)
+public sealed class CommercialCheckoutService(OrbitIdentityContext db, PaymentProviders providers,
+    SubscriptionActivationService activation, AiCreditLedgerService credits, CommercialInvoiceService invoices,
+    ILogger<CommercialCheckoutService> logger)
 {
     public Task<bool> HasUnavailableExtensionAsync(IReadOnlyList<CommercialOrderLine> lines, CancellationToken ct) =>
         CommercialExtensionPolicy.HasUnavailableExtensionAsync(db, lines, ct);
@@ -29,14 +30,18 @@ public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentP
 
     /// <summary>True when a payment can actually be taken. False only for <see cref="UnavailablePaymentProvider"/>,
     /// which is what production gets until a real gateway is configured (see PaymentProviderSelection).</summary>
-    public bool IsOnlinePaymentAvailable => provider is not UnavailablePaymentProvider;
+    public bool IsOnlinePaymentAvailable => providers.Default is not UnavailablePaymentProvider;
 
-    public async Task<CommercialPayment> PayAsync(Guid orderId, string? testScenario, DateTimeOffset now, CancellationToken ct)
+    /// <param name="providerName">The buyer's choice among the configured providers; null means the default one.</param>
+    public async Task<CommercialPayment> PayAsync(Guid orderId, string? testScenario, DateTimeOffset now, CancellationToken ct,
+        string? providerName = null)
     {
         // Fail closed first, before any transaction, lock or row: with no real provider configured, nothing is
         // charged, recorded, activated or invoiced.
         if (!IsOnlinePaymentAvailable)
             throw new InvalidOperationException(OnlinePaymentUnavailableMessage);
+        var provider = providerName is null ? providers.Default : providers.Find(providerName)
+            ?? throw new InvalidOperationException(OnlinePaymentUnavailableMessage);
 
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
 
@@ -116,11 +121,14 @@ public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentP
             $"SELECT 1 AS [Value] FROM dbo.CommercialOrders WITH (UPDLOCK,HOLDLOCK) WHERE Id={orderId}").ToListAsync(ct);
         var payment = await db.Set<CommercialPayment>().SingleOrDefaultAsync(x => x.OrderId == orderId, ct)
             ?? throw new InvalidOperationException("No payment found for this order.");
-        if (payment.Provider == "JopaccSandbox" &&
-            (provider.ProviderName != "JopaccSandbox" ||
-             !OrbitAuthentication.IsIsolatedJopaccSandbox(
+        var provider = providers.Find(payment.Provider);
+        if (payment.Provider == PaymentProviderSelection.JopaccSandbox &&
+            (provider is null || !OrbitAuthentication.IsJopaccSandboxDatabase(
                  db.Database.GetDbConnection().Database, db.Database.GetDbConnection().DataSource)))
-            throw new InvalidOperationException("JoPACC Sandbox confirmation is restricted to its isolated verification catalog.");
+            throw new InvalidOperationException("JoPACC Sandbox confirmation is restricted to the approved sandbox databases.");
+        // PayPal answers for itself: only SettleRedirectAsync, which checks the capture with PayPal, may complete one.
+        if (payment.Provider == PaymentProviderSelection.PayPalSandbox)
+            throw new InvalidOperationException("A PayPal payment is completed only by its verified capture.");
         // A simulated payment may only ever be confirmed where the simulated provider itself is running, so a
         // simulated record copied into another environment can never activate a paid plan there.
         if (payment.Provider == PaymentProviderSelection.Simulated && provider is not SimulatedPaymentProvider)
@@ -136,6 +144,14 @@ public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentP
             throw new InvalidOperationException("AI credit purchasing is not available.");
         if (await HasUnavailableExtensionAsync(lines, ct))
             throw new InvalidOperationException("This extension package is no longer purchasable.");
+        await CompleteAsync(payment, order, lines, now, ct);
+        await tx.CommitAsync(ct);
+        return payment;
+    }
+
+    private async Task CompleteAsync(CommercialPayment payment, CommercialOrder order, IReadOnlyList<CommercialOrderLine> lines,
+        DateTimeOffset now, CancellationToken ct)
+    {
         payment.Status = "Succeeded";
         payment.CompletedAt = now;
         order.Status = "Paid";
@@ -143,8 +159,85 @@ public sealed class CommercialCheckoutService(OrbitIdentityContext db, IPaymentP
         await ApplyEffectAsync(order, lines, now, ct);
         await invoices.IssueAsync(order, lines, now, ct);
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>The payment as it stands now, and PayPal's approval page when the buyer still has something to do there.</summary>
+    public sealed record RedirectSettlement(CommercialPayment Payment, string? ApprovalUrl);
+
+    /// <summary>
+    /// Brings a pending redirect payment (PayPal) up to date: captures it if the buyer approved, then activates the plan
+    /// only when the provider itself reports a completed capture for exactly this order, amount and currency.
+    /// Safe to repeat: the order row stays locked throughout, a settled payment is returned untouched, and if ORBIT
+    /// stopped right after a capture the next call finds the completed capture and finishes the activation.
+    /// <paramref name="cancel"/> closes the payment instead, unless money was already captured.
+    /// </summary>
+    public async Task<RedirectSettlement> SettleRedirectAsync(Guid orderId, bool cancel, DateTimeOffset now, CancellationToken ct)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await db.Database.SqlQuery<int>(
+            $"SELECT 1 AS [Value] FROM dbo.CommercialOrders WITH (UPDLOCK,HOLDLOCK) WHERE Id={orderId}").ToListAsync(ct);
+        var payment = await db.Set<CommercialPayment>().SingleOrDefaultAsync(x => x.OrderId == orderId, ct)
+            ?? throw new InvalidOperationException("No payment found for this order.");
+        if (payment.Status != "Pending" || providers.Find(payment.Provider) is not IRedirectPaymentProvider provider)
+        {
+            await tx.CommitAsync(ct);
+            return new RedirectSettlement(payment, null);
+        }
+        var order = await db.Set<CommercialOrder>().SingleAsync(x => x.Id == orderId, ct);
+
+        var state = await provider.GetStateAsync(payment.ProviderReference, ct);
+        if (state.Stage == RedirectPaymentStage.Approved && !cancel)
+        {
+            // From here money may move, so a closed browser tab must no longer interrupt the capture and its record.
+            ct = CancellationToken.None;
+            state = await provider.CaptureAsync(payment.ProviderReference, ct);
+        }
+        payment.LastObservedProviderStatus = state.RawStatus;
+        payment.LastObservedAt = now;
+
+        string? approvalUrl = null;
+        switch (state.Stage)
+        {
+            case RedirectPaymentStage.Captured when
+                state.CaptureId is { Length: > 0 and <= 64 } captureId && state.CapturedAmount == order.TotalCents / 100m &&
+                state.CapturedCurrency == order.Currency && Guid.TryParse(state.OrderReference, out var paidFor) && paidFor == order.Id:
+                // The capture id replaces the provider's order id: it is what a refund needs.
+                payment.LastObservedProviderStatus = $"{state.RawStatus}, {payment.Provider} order {payment.ProviderReference}";
+                payment.ProviderReference = captureId;
+                payment.ChargedAmount = state.CapturedAmount;
+                payment.ChargedCurrency = state.CapturedCurrency;
+                var lines = await db.Set<CommercialOrderLine>().AsNoTracking().Where(x => x.OrderId == orderId).ToListAsync(ct);
+                await CompleteAsync(payment, order, lines, now, ct);
+                break;
+            case RedirectPaymentStage.Captured:
+                logger.LogError("Order {OrderId}: the captured payment does not match the order. Nothing was activated.", orderId);
+                payment.LastObservedProviderStatus = $"MISMATCH {state.RawStatus} {state.CapturedAmount} {state.CapturedCurrency}, capture {state.CaptureId}";
+                break;
+            case RedirectPaymentStage.CapturePending:
+                break; // money may already be on its way: neither cancel nor activate
+            case RedirectPaymentStage.Declined:
+                Close("Failed", "The payment was declined by the payment provider.");
+                break;
+            case RedirectPaymentStage.Expired:
+                Close("Failed", "The payment was not approved in time.");
+                break;
+            default:
+                if (cancel) Close("Cancelled", null);
+                else approvalUrl = state.ApprovalUrl;
+                break;
+        }
+        await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        return payment;
+        return new RedirectSettlement(payment, approvalUrl);
+
+        void Close(string status, string? reason)
+        {
+            payment.Status = status;
+            payment.FailureReason = reason;
+            payment.CompletedAt = now;
+            order.Status = status;
+            order.UpdatedAt = now;
+        }
     }
 
     /// <summary>The Pending counterpart of ConfirmPendingAsync: a later provider callback that says the pending

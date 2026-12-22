@@ -108,8 +108,8 @@
                         }
                         else if (plan.OwnerKind == "Teacher" && User.IsInRole("Teacher"))
                         {
-                            var href = plan.Id == SubscriptionCatalog.TeacherProId ? "/commercial/upgrade/teacher/teacher-pro/Monthly" : "/subscriptions/teacher";
-                            <a class="orbit-access-button" href="@href">@(plan.Id == SubscriptionCatalog.TeacherProId ? L["Pricing.Upgrade"] : L["Pricing.Usage"])</a>
+                            @* The plan page holds the purchase button (a POST); this link only opens that page. *@
+                            <a class="orbit-access-button" href="/subscriptions/teacher">@(plan.Id == SubscriptionCatalog.TeacherProId ? L["Pricing.Upgrade"] : L["Pricing.Usage"])</a>
                         }
                         else if (User.Identity?.IsAuthenticated == true) { <a class="orbit-access-button" href="/account">@L["Pricing.Account"]</a> }
                         else { <a class="orbit-access-button" href="/login">@L["Pricing.SignIn"]</a> }

@@ -16,13 +16,27 @@ namespace Orbit.Web.Commercial.Payments;
 ///   Production + nothing configured      -> Unavailable (checkout shows "online payment is not available")
 ///   Production + "Simulated"             -> startup error (a dangerous misconfiguration is refused loudly)
 ///   Development + nothing configured     -> Simulated (unchanged developer experience)
-///   AreaMigrationTest + "JopaccSandbox"  -> JopaccSandbox (its own isolated-catalog guard still applies)
+///   AreaMigrationTest + "JopaccSandbox"  -> JopaccSandbox (its own database guard still applies)
+///   Development + "PayPalSandbox,JopaccSandbox" -> both, offered side by side at checkout (first one is the default)
 /// </summary>
 public static class PaymentProviderSelection
 {
     public const string Simulated = "Simulated";
     public const string JopaccSandbox = "JopaccSandbox";
+    public const string PayPalSandbox = "PayPalSandbox";
     public const string Unavailable = "Unavailable";
+
+    /// <summary>Resolves a comma-separated list. Only real providers can be combined: the simulated provider approves
+    /// everything, so it must never sit beside one that takes payments.</summary>
+    public static IReadOnlyList<string> ResolveAll(string? configuredProviders, IHostEnvironment environment)
+    {
+        var names = (configuredProviders ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.Ordinal).ToList();
+        if (names.Count <= 1) return [Resolve(names.FirstOrDefault(), environment)];
+        if (names.Contains(Simulated) || names.Contains(Unavailable))
+            throw new InvalidOperationException("The simulated or unavailable payment provider cannot be combined with another provider.");
+        return names.Select(name => Resolve(name, environment)).ToList();
+    }
 
     /// <summary>The simulated provider is test-only: Development and the isolated verification environment.</summary>
     public static bool IsSimulatedAllowed(IHostEnvironment environment) =>
@@ -53,7 +67,12 @@ public static class PaymentProviderSelection
                 "Orbit:Commercial:PaymentProvider empty to keep online checkout disabled.");
         }
 
-        // JoPACC Sandbox keeps its own, stricter isolated-catalog check in CommercialServiceRegistration.
+        // A sandbox takes test money only, so outside development it would hand out paid plans for free.
+        if (configuredProvider == PayPalSandbox)
+            return IsSimulatedAllowed(environment) ? PayPalSandbox : throw new InvalidOperationException(
+                $"PayPal Sandbox takes test money only and is not allowed in the '{environment.EnvironmentName}' environment.");
+
+        // JoPACC Sandbox keeps its own, stricter database check in CommercialServiceRegistration.
         if (configuredProvider == JopaccSandbox)
             return JopaccSandbox;
 

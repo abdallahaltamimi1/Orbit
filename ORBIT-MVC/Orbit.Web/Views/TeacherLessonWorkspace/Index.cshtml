@@ -3,7 +3,6 @@
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<SharedResource> L
 @inject IHtmlLocalizer<TeacherPagesResource> T
-@inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["Lessons.Title"].Value;
@@ -48,7 +47,6 @@
             {
                 <a class="o-btn" href="/teacher/lessons/create">@OrbitIcons.Svg("plus", "sm") @L["Lessons.Studio.New"]</a>
                 <a class="o-btn secondary" href="/teacher/lesson-workspace/studio">@L["Lessons.Studio.Saved"]</a>
-                @if (VideoSettings.Value.Enabled) { <a class="o-btn secondary" href="/teacher/ai-studio?studio=video">@OrbitIcons.Svg("video", "sm") @L["Video.Nav"]</a> }
             }
             else
             {

@@ -77,6 +77,11 @@ public sealed class JopaccSandboxPaymentProvider(
             logger.LogError(ex, "JoPACC initiation failed for order {OrderId}", orderId);
             return new PaymentChargeResult(PaymentOutcome.Failed, "", "The payment provider could not be reached. Please try again.");
         }
+        catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException && !ct.IsCancellationRequested)
+        {
+            // No answer at all: record nothing, so the order stays open. A retry reaches JoPACC with the same idempotency key.
+            throw new PaymentProviderUnreachableException("JoPACC could not be reached.", ex);
+        }
     }
 
     public Task<PaymentRefundResult> RefundAsync(Guid orderId, string originalProviderReference, int amountCents,

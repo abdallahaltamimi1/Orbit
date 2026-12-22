@@ -551,6 +551,17 @@
   <data name="School.Plan.OnlinePaymentUnavailable" xml:space="preserve"><value>الدفع الإلكتروني غير متاح حاليًا لعدم إعداد مزوّد دفع معتمد. لم يُخصم أي مبلغ ولم يُفعَّل أي اشتراك. يرجى التواصل مع دعم ORBIT.</value></data>
   <data name="School.Plan.PriceUnavailable" xml:space="preserve"><value>سعر هذه الباقة غير متاح حاليًا، لذلك لا يمكن بدء الشراء.</value></data>
   <data name="School.Plan.Pay" xml:space="preserve"><value>ادفع</value></data>
+  <data name="School.Plan.PayWithPayPal" xml:space="preserve"><value>ادفع عبر PayPal</value></data>
+  <data name="School.Plan.PayWithJopacc" xml:space="preserve"><value>ادفع عبر JoPACC (كليك)</value></data>
+  <data name="School.Plan.PayPalNote" xml:space="preserve"><value>بيئة PayPal التجريبية: تسجّل الدخول وتوافق في صفحة PayPal نفسها بحساب تجريبي، ولا يُخصم مال حقيقي. تُفعَّل الباقة بعد أن يؤكد PayPal استلام الدفعة.</value></data>
+  <data name="School.Plan.JopaccNote" xml:space="preserve"><value>هذه بيئة JoPACC التجريبية: تُفعَّل الباقة بعد أن يتحقق مسؤول المنصة من التسوية.</value></data>
+  <data name="School.Plan.JopaccPendingNote" xml:space="preserve"><value>أُرسل طلب الدفع إلى بيئة JoPACC التجريبية، وهو بانتظار أن يتحقق مسؤول المنصة من التسوية. لم تُفعَّل الباقة بعد.</value></data>
+  <data name="School.Plan.PaymentPending" xml:space="preserve"><value>الدفع لم يكتمل بعد</value></data>
+  <data name="School.Plan.PaymentCancelled" xml:space="preserve"><value>أُلغيت عملية الدفع. لم يُخصم أي مبلغ.</value></data>
+  <data name="School.Plan.PayPalPendingNote" xml:space="preserve"><value>لم يؤكد PayPal هذه الدفعة بعد، ولم تُفعَّل الباقة. يمكنك إكمال الدفع في PayPal أو إلغاؤه.</value></data>
+  <data name="School.Plan.ContinuePayPal" xml:space="preserve"><value>أكمل الدفع في PayPal</value></data>
+  <data name="School.Plan.CancelPayment" xml:space="preserve"><value>إلغاء الدفع</value></data>
+  <data name="School.Plan.ProviderUnreachable" xml:space="preserve"><value>تعذّر الاتصال بمزوّد الدفع الآن. لم تُفعَّل أي باقة. حاول مرة أخرى بعد قليل.</value></data>
   <data name="School.Plan.PaymentSucceeded" xml:space="preserve"><value>تم استلام الدفعة وتفعيل الباقة.</value></data>
   <data name="School.Plan.PaymentFailed" xml:space="preserve"><value>تعذّر إتمام الدفع. لم يُخصم أي مبلغ.</value></data>
   <data name="School.Plan.DemoSettleNote" xml:space="preserve"><value>هذا مزوّد الدفع التجريبي. يمكنك إنهاء هذه الدفعة التجريبية المعلّقة الآن.</value></data>

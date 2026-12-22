@@ -82,9 +82,14 @@ public sealed class CommercialOrderService(OrbitIdentityContext db)
         if (existing is not null)
         {
             var existingLines = await LinesAsync(existing.Id, ct);
-            if (!CommercialAiCreditPurchasePolicy.HasUnavailableCredit(existingLines) &&
+            // The same request again returns the same order. An untouched draft for something else, or at an old price,
+            // is closed below, so a buyer never pays for a different item than the one just chosen.
+            var sameRequest = existing.Status == "PendingPayment" || existingLines.Count == lines.Count && lines.All(line =>
+                existingLines.Any(x => x.Kind == line.Kind && x.ReferenceId == line.ReferenceId && x.Quantity == line.Quantity &&
+                    x.UnitPriceCents == line.UnitPriceCents && x.BillingInterval == line.BillingInterval));
+            if (sameRequest && !CommercialAiCreditPurchasePolicy.HasUnavailableCredit(existingLines) &&
                 !await CommercialExtensionPolicy.HasUnavailableExtensionAsync(db, existingLines, ct)) return existing;
-            // Keep an unavailable draft as history, but do not let it trap a new storage or plan order.
+            // Keep a replaced draft as history, but do not let it trap a new storage or plan order.
             // A pending payment needs explicit resolution and must never be silently replaced.
             if (existing.Status != "Draft")
                 throw new InvalidOperationException("An obsolete extension payment is pending resolution.");

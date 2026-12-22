@@ -45,12 +45,11 @@
             @if (canPrepare)
             {
                 <a class="o-btn" href="/teacher/lessons/prepare">@OrbitIcons.Svg("plus") @T["Flow.Prepare"]</a>
-                <a class="o-btn secondary" href="/lesson-planner/new">@L["Teacher.Home.Manual"]</a>
+                <a class="o-btn secondary" href="/teacher/lesson-workspace/preparations">@Shared["Lessons.Planner.Saved"]</a>
             }
             else
             {
-                <a class="o-btn" href="/lesson-planner/new">@OrbitIcons.Svg("plus") @T["Plans.Manual"]</a>
-                <a class="o-btn secondary" href="/lesson-planner/lesson-planner.html">@L["Teacher.Home.Saved"]</a>
+                <a class="o-btn" href="/lesson-planner/lesson-planner.html">@L["Teacher.Home.Saved"]</a>
             }
         </div>
     </div>

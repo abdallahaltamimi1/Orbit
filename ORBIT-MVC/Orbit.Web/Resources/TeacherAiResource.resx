@@ -143,8 +143,7 @@
   <data name="Lesson.Instructions.Create"><value>مثلًا: التركيز على التطبيقات العملية، أو إضافة أمثلة من الحياة اليومية.</value></data>
   <data name="Lesson.Instructions.Prepare"><value>أي ملاحظات أو متطلبات خاصة بالتحضير.</value></data>
   <data name="Lesson.Loading"><value>ORBIT AI يجهّز الحصة، وقد يستغرق ذلك دقيقة.</value></data>
-  <data name="Lesson.NoCurriculum"><value>لا يوجد منهج معتمد متاح لمباحثك بعد. اطلب من مسؤول ORBIT إضافة الدروس واعتماد مصادرها، أو اكتب خطتك بنفسك من مخطط الدروس.</value></data>
-  <data name="Lesson.OpenPlanner"><value>فتح مخطط الدروس</value></data>
+  <data name="Lesson.NoCurriculum"><value>لا يوجد منهج معتمد متاح لمباحثك بعد. اطلب من مسؤول ORBIT إضافة الدروس واعتماد مصادرها.</value></data>
   <data name="Lesson.NeedScript"><value>تحتاج هذه الصفحة إلى تفعيل JavaScript لاختيار الدرس.</value></data>
   <data name="Lesson.Template.Title"><value>نموذج التحضير المعتمد</value></data>
   <data name="Lesson.Template.Type"><value>قالب رسمي بصيغة Word</value></data>

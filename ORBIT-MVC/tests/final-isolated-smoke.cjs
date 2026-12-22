@@ -129,7 +129,11 @@ async function main() {
     const teacherBrowser = await browser.newContext({ ignoreHTTPSErrors: true });
     await teacherBrowser.addCookies((await teacher.storageState()).cookies);
     const planPage = await teacherBrowser.newPage();
-    await planPage.goto(baseURL + '/lesson-planner/new');
+    // The blank manual form is no longer offered: save a minimal preparation, then complete it in the kept editor.
+    const seeded = await postForm(teacher, '/lesson-planner/save', { 'Input.Title': planTitle, 'Input.Subject': 'Physics',
+      'Input.Topic': 'Forces', 'Input.GradeLevel': '9', 'Input.Status': 'Draft' }, '/account');
+    assert.equal(seeded.status(), 302, 'minimal preparation saved');
+    await planPage.goto(baseURL + seeded.headers().location + '/edit');
     for (const [field, value] of Object.entries({ Title: planTitle, Subject: 'Physics', Topic: 'Forces',
       GradeLevel: '9', Objectives: 'Understand forces', Strategies: 'Cooperative',
       Activities: 'Solve examples', Worksheet: 'Find acceleration', AnswerKey: 'PRIVATE ANSWER 5' }))
@@ -614,7 +618,7 @@ async function main() {
       const response = await ctx.get(path); assert.equal(response.status(), 200, path);
     }
     for (const [ctx, paths] of [[student, ['/channel-workspace', '/school-channels',
-      '/student/exam-results']], [teacher, ['/teacher-studio/teacher-studio.html', '/lesson-planner/new', '/lesson-planner/templates',
+      '/student/exam-results']], [teacher, ['/teacher-studio/teacher-studio.html', '/lesson-planner/templates',
       '/channel-workspace']], [school, [`/schools/${schoolIds[0]}/exam-grades`, `/schools/${schoolIds[0]}/academic-years`]]]) {
       for (const path of paths) assert.equal((await ctx.get(path)).status(), 200, 'module route ' + path);
     }

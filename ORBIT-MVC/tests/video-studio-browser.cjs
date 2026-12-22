@@ -52,7 +52,8 @@ async function waitForPreview(page) {
     const teacher = await login(browser, 'Teacher', 'en', 'light', 1440);
     await go(teacher, '/teacher/lesson-workspace');
     await check(teacher, 'after-workspace', 'en', 'light');
-    await teacher.click('[href="/teacher/ai-studio?studio=video"]');
+    assert.equal(await teacher.locator('[href="/teacher/ai-studio?studio=video"]').count(), 0, 'video starts inside a saved lesson');
+    await go(teacher, '/teacher/ai-studio?studio=video');
     await check(teacher, 'teacher-empty', 'en', 'light');
     await teacher.click('.vs-empty a');
     await chooseLesson(teacher);

@@ -14,12 +14,12 @@ namespace Orbit.Web.Controllers;
 /// </summary>
 [ApiController]
 [Route("commercial/webhooks/{provider}")]
-public sealed class CommercialWebhookController(IPaymentProvider paymentProvider, CommercialCheckoutService checkout) : ControllerBase
+public sealed class CommercialWebhookController(PaymentProviders providers, CommercialCheckoutService checkout) : ControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> Receive(string provider, CancellationToken ct)
     {
-        if (paymentProvider is not IPaymentWebhookHandler handler || paymentProvider.ProviderName != provider)
+        if (providers.Find(provider) is not IPaymentWebhookHandler handler)
             return NotFound();
 
         using var reader = new StreamReader(Request.Body);

@@ -30,7 +30,7 @@
                     <li><span class="o-ico">@OrbitIcons.Svg("sparkles", "sm")</span>
                         <span class="o-grow"><bdi>@pkg.Credits</bdi> @L["School.Plan.CreditsUnit"]</span>
                         <span class="o-num"><bdi>USD @((pkg.PriceCents / 100m).ToString("0.00"))</bdi></span>
-                        <a class="o-btn soft sm" href="/commercial/credits/student/@pkg.Id">@L["School.Plan.Buy"]</a></li>
+                        <form method="post" action="/commercial/credits/student/@pkg.Id">@Html.AntiForgeryToken()<button type="submit" class="o-btn soft sm">@L["School.Plan.Buy"]</button></form></li>
                 }
             </ul>
         </div>

@@ -54,6 +54,15 @@ public static class OrbitAuthentication
         string.Equals(instance, DedicatedJopaccSandboxSqlInstance, StringComparison.OrdinalIgnoreCase) ||
         string.Equals(catalog, ConsolidationJopaccDatabaseName, StringComparison.Ordinal) &&
         string.Equals(instance, DedicatedConsolidationJopaccSqlInstance, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Databases a JoPACC SANDBOX payment may touch: its isolated verification catalogs, the isolated acceptance
+    /// copy, and this computer's development database (owner decision 2026-12-22). Never any other database.</summary>
+    public static bool IsJopaccSandboxDatabase(string? catalog, string? instance) =>
+        IsIsolatedJopaccSandbox(catalog, instance) ||
+        string.Equals(catalog, LessonPrepAcceptanceDatabaseName, StringComparison.Ordinal) &&
+        string.Equals(instance, DedicatedLessonPrepAcceptanceSqlInstance, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(catalog, DevelopmentDatabaseName, StringComparison.Ordinal) &&
+        string.Equals(instance, "localhost", StringComparison.OrdinalIgnoreCase);
     private const string DedicatedPhase4CommercialSqlInstance = @"(localdb)\ORBIT_Phase4Commercial_20261214";
     private const string DedicatedLessonPrepAcceptanceSqlInstance = @"(localdb)\ORBIT_LessonPrepAcceptance_20261217";
 

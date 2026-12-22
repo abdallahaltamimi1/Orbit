@@ -34,6 +34,6 @@
 @if (!Model.Catalog.HasGrades)
 {
     <div class="o-alert warning" role="status" id="tl-no-curriculum">@OrbitIcons.Svg("info", "sm")
-        <span>@L["Lesson.NoCurriculum"] <a class="tl-inline-link" href="/lesson-planner/new">@L["Lesson.OpenPlanner"]</a></span></div>
+        <span>@L["Lesson.NoCurriculum"]</span></div>
 }
 <noscript><div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["Lesson.NeedScript"]</span></div></noscript>

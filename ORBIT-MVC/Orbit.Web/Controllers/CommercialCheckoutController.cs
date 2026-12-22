@@ -24,7 +24,7 @@ public sealed class CommercialCheckoutController(
     OrbitIdentityContext db, UserManager<OrbitUser> users, SchoolAccess schools,
     CommercialOrderService orderSvc, CommercialCheckoutService checkout, CommercialInvoiceService invoiceSvc,
     CommercialSubscriptionLifecycleService lifecycle, CommercialRefundService refundSvc,
-    IPaymentProvider provider, CommercialCurrencyRateService currencyRates,
+    PaymentProviders providers, CommercialCurrencyRateService currencyRates,
     Microsoft.AspNetCore.Hosting.IWebHostEnvironment env,
     IStringLocalizer<SchoolPagesResource> text) : Controller
 {
@@ -48,7 +48,17 @@ public sealed class CommercialCheckoutController(
         return false;
     }
 
+    /// <summary>Opening one of these addresses (an old link, or coming back from sign-in) creates nothing: it leads to the
+    /// plan page, whose button starts the purchase with the POST action below.</summary>
     [HttpGet("upgrade/teacher/{planId}/{interval}")]
+    [Authorize(Roles = "Teacher")]
+    public IActionResult UpgradeTeacherPage() => Redirect("/subscriptions/teacher");
+
+    [HttpGet("upgrade/school/{schoolId:guid}/{planId}/{interval}")]
+    [Authorize(Roles = "School")]
+    public IActionResult UpgradeSchoolPage(Guid schoolId) => Redirect($"/schools/{schoolId}/subscription");
+
+    [HttpPost("upgrade/teacher/{planId}/{interval}")]
     [Authorize(Roles = "Teacher")]
     public async Task<IActionResult> UpgradeTeacher(string planId, string interval, CancellationToken ct)
     {
@@ -59,7 +69,7 @@ public sealed class CommercialCheckoutController(
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
 
-    [HttpGet("upgrade/school/{schoolId:guid}/{planId}/{interval}")]
+    [HttpPost("upgrade/school/{schoolId:guid}/{planId}/{interval}")]
     [Authorize(Roles = "School")]
     public async Task<IActionResult> UpgradeSchool(Guid schoolId, string planId, string interval, CancellationToken ct)
     {
@@ -70,7 +80,7 @@ public sealed class CommercialCheckoutController(
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
 
-    [HttpGet("credits/teacher/{creditPackageId:guid}")]
+    [HttpPost("credits/teacher/{creditPackageId:guid}")]
     [Authorize(Roles = "Teacher")]
     public async Task<IActionResult> BuyCreditsTeacher(Guid creditPackageId, CancellationToken ct)
     {
@@ -80,7 +90,7 @@ public sealed class CommercialCheckoutController(
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
 
-    [HttpGet("credits/school/{schoolId:guid}/{creditPackageId:guid}")]
+    [HttpPost("credits/school/{schoolId:guid}/{creditPackageId:guid}")]
     [Authorize(Roles = "School")]
     public async Task<IActionResult> BuyCreditsSchool(Guid schoolId, Guid creditPackageId, CancellationToken ct)
     {
@@ -90,7 +100,7 @@ public sealed class CommercialCheckoutController(
         return RedirectToAction(nameof(Checkout), new { orderId = order.Id });
     }
 
-    [HttpGet("credits/student/{creditPackageId:guid}")]
+    [HttpPost("credits/student/{creditPackageId:guid}")]
     [Authorize(Roles = "Student")]
     public async Task<IActionResult> BuyCreditsStudent(Guid creditPackageId, CancellationToken ct)
     {
@@ -184,64 +194,98 @@ public sealed class CommercialCheckoutController(
             return Conflict(Orbit.Web.ServerText.Say("شراء رصيد الذكاء الاصطناعي غير متاح.", "AI credit purchasing is not available."));
         if (order.Status is "Draft" or "PendingPayment" && await checkout.HasUnavailableExtensionAsync(lines, ct))
             return Conflict(Orbit.Web.ServerText.Say("لم تعد حزمة الإضافة هذه متاحة للشراء.", "This extension package is no longer purchasable."));
-        // The test-scenario selector below only ever renders outside Production AND only when the registered
-        // provider actually implements ISimulatedPaymentTestControl - a real provider (JopaccSandbox included)
-        // has no such method, so showing the picker against it would be misleading: it would look like a live
-        // control that silently does nothing. Never a visible or reachable control for a real customer anyway.
-        // The JOD preview, if shown, uses the exact same conversion+rounding the real charge will use (see
-        // CommercialCurrencyRateService.ConvertAndRound) - what the customer sees here is what gets charged.
-        var showTestControls = !env.IsProduction() && provider is ISimulatedPaymentTestControl;
-        JodPreview? jodPreview = null;
-        var paymentReady = true;
-        string? paymentUnavailableMessage = null;
-        if (!checkout.IsOnlinePaymentAvailable)
+        // Once a payment exists there is nothing left to choose here: the result page continues, cancels or reports it.
+        if (await db.Set<CommercialPayment>().AsNoTracking().AnyAsync(x => x.OrderId == orderId, ct))
+            return RedirectToAction(nameof(Result), new { orderId });
+        return View(await CheckoutPageAsync(order, lines, ct));
+    }
+
+    /// <summary>
+    /// The test-scenario selector only renders outside Production AND only when the provider actually implements
+    /// ISimulatedPaymentTestControl. A real provider has no such method, so it never shows a control that does nothing.
+    /// The JOD preview uses the exact conversion and rounding the real charge will use (CommercialCurrencyRateService).
+    /// </summary>
+    private async Task<CheckoutPage> CheckoutPageAsync(CommercialOrder order, IReadOnlyList<CommercialOrderLine> lines, CancellationToken ct)
+    {
+        var options = new List<PaymentOption>();
+        string? unavailable = null;
+        // With no real payment provider configured (production default) the order is shown, never a usable Pay button.
+        if (!checkout.IsOnlinePaymentAvailable) unavailable = text["School.Plan.OnlinePaymentUnavailable"].Value;
+        else foreach (var provider in providers.All)
         {
-            // No real payment provider configured (production default): show the order, but never a usable Pay button.
-            paymentReady = false;
-            paymentUnavailableMessage = text["School.Plan.OnlinePaymentUnavailable"].Value;
-        }
-        else if (provider.ProviderName == "JopaccSandbox")
-        {
+            if (provider.ProviderName != PaymentProviderSelection.JopaccSandbox)
+            {
+                options.Add(new PaymentOption(provider.ProviderName, null));
+                continue;
+            }
             var rate = await currencyRates.GetRateAsync(order.Currency, "JOD", ct);
-            paymentReady = CommercialAdminConfigService.IsValidCurrencyRate(rate);
-            if (paymentReady && rate is not null)
-                jodPreview = new JodPreview(CommercialCurrencyRateService.ConvertAndRound(order.TotalCents, rate.Rate), rate.Rate);
-            else paymentUnavailableMessage = text["School.Plan.JodRateUnavailable"].Value;
+            if (CommercialAdminConfigService.IsValidCurrencyRate(rate) && rate is not null)
+                options.Add(new PaymentOption(provider.ProviderName,
+                    new JodPreview(CommercialCurrencyRateService.ConvertAndRound(order.TotalCents, rate.Rate), rate.Rate)));
+            else unavailable = text["School.Plan.JodRateUnavailable"].Value;
         }
-        return View(new CheckoutPage(order, lines, showTestControls, jodPreview, paymentReady, paymentUnavailableMessage));
+        var testControls = !env.IsProduction() && providers.Default is ISimulatedPaymentTestControl;
+        return new CheckoutPage(order, lines, testControls, options, unavailable);
     }
 
     [HttpPost("checkout/{orderId:guid}/pay")]
-    public async Task<IActionResult> Pay(Guid orderId, string? testScenario, CancellationToken ct)
+    public async Task<IActionResult> Pay(Guid orderId, string? testScenario, string? provider, CancellationToken ct)
     {
         var order = await db.Set<CommercialOrder>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == orderId, ct);
         if (order is null || !await OwnsAsync(order.OwnerKind, order.OwnerId, ct)) return Forbid();
-        if (!checkout.IsOnlinePaymentAvailable)
+        // Server-side boundary for a direct POST: a provider that is not offered on this page is refused before PayAsync,
+        // so nothing is charged or activated.
+        var page = await CheckoutPageAsync(order, await orderSvc.LinesAsync(orderId, ct), ct);
+        var chosen = string.IsNullOrEmpty(provider) ? page.Options.FirstOrDefault() : page.Options.FirstOrDefault(x => x.Provider == provider);
+        if (chosen is null)
         {
-            // Server-side boundary for a direct POST: refuse before PayAsync, so nothing is charged or activated.
-            var lines = await orderSvc.LinesAsync(orderId, ct);
             Response.StatusCode = StatusCodes.Status409Conflict;
-            return View("Checkout", new CheckoutPage(order, lines, false, null, false,
-                text["School.Plan.OnlinePaymentUnavailable"].Value));
+            return View("Checkout", page with { Options = [], Message = page.Message ?? text["School.Plan.OnlinePaymentUnavailable"].Value });
         }
-        if (provider.ProviderName == "JopaccSandbox" &&
-            !CommercialAdminConfigService.IsValidCurrencyRate(await currencyRates.GetRateAsync(order.Currency, "JOD", ct)))
-        {
-            var lines = await orderSvc.LinesAsync(orderId, ct);
-            var testControls = !env.IsProduction() && provider is ISimulatedPaymentTestControl;
-            Response.StatusCode = StatusCodes.Status409Conflict;
-            return View("Checkout", new CheckoutPage(order, lines, testControls, null, false,
-                text["School.Plan.JodRateUnavailable"].Value));
-        }
-        // testScenario is accepted only for isolated verification of every payment branch - it has no effect
-        // against a real payment gateway once one exists, since this whole provider is the simulated one. The
-        // Checkout page only ever renders the picker outside Production (see ShowTestControls below), but this
-        // action is the actual server-side boundary: refuse the parameter itself in Production, in case anyone
-        // ever posts it directly - defense in depth, not just a hidden UI control.
-        try { await checkout.PayAsync(orderId, env.IsProduction() ? null : testScenario, DateTimeOffset.UtcNow, ct); }
+        // testScenario only has an effect against the simulated provider. The page only renders the picker outside
+        // Production, but this action is the actual boundary: the parameter itself is refused in Production.
+        try { await checkout.PayAsync(orderId, env.IsProduction() ? null : testScenario, DateTimeOffset.UtcNow, ct, chosen.Provider); }
         catch (InvalidOperationException ex) when (ex.Message is
             "This extension package is no longer purchasable." or "AI credit purchasing is not available.")
         { return Conflict(ex.Message); }
+        catch (PaymentProviderUnreachableException)
+        {
+            // Nothing was recorded or charged: the order is still an open draft and the buyer can simply try again.
+            Response.StatusCode = StatusCodes.Status502BadGateway;
+            return View("Checkout", page with { Message = text["School.Plan.ProviderUnreachable"].Value });
+        }
+        return await SettleAsync(orderId, cancel: false, openProviderPage: true, ct);
+    }
+
+    /// <summary>PayPal sends the buyer back here after approval. Nothing in the address is trusted: the stored PayPal order is
+    /// looked up, captured and verified with PayPal itself, so opening this address by hand can never activate a plan.</summary>
+    [HttpGet("checkout/{orderId:guid}/paypal-return")]
+    public Task<IActionResult> PayPalReturn(Guid orderId, CancellationToken ct) => OwnerSettleAsync(orderId, false, false, ct);
+
+    /// <summary>Continues a payment the buyer left open: back to PayPal's page, or straight to the result if it is already approved.</summary>
+    [HttpPost("checkout/{orderId:guid}/continue")]
+    public Task<IActionResult> ContinuePayment(Guid orderId, CancellationToken ct) => OwnerSettleAsync(orderId, false, true, ct);
+
+    [HttpPost("checkout/{orderId:guid}/cancel")]
+    public Task<IActionResult> CancelPayment(Guid orderId, CancellationToken ct) => OwnerSettleAsync(orderId, true, false, ct);
+
+    private async Task<IActionResult> OwnerSettleAsync(Guid orderId, bool cancel, bool openProviderPage, CancellationToken ct)
+    {
+        var order = await db.Set<CommercialOrder>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == orderId, ct);
+        if (order is null || !await OwnsAsync(order.OwnerKind, order.OwnerId, ct)) return Forbid();
+        if (!await db.Set<CommercialPayment>().AsNoTracking().AnyAsync(x => x.OrderId == orderId, ct))
+            return RedirectToAction(nameof(Checkout), new { orderId });
+        return await SettleAsync(orderId, cancel, openProviderPage, ct);
+    }
+
+    private async Task<IActionResult> SettleAsync(Guid orderId, bool cancel, bool openProviderPage, CancellationToken ct)
+    {
+        try
+        {
+            var settled = await checkout.SettleRedirectAsync(orderId, cancel, DateTimeOffset.UtcNow, ct);
+            if (openProviderPage && settled.ApprovalUrl is { } approval) return Redirect(approval);
+        }
+        catch (PaymentProviderUnreachableException) { TempData["PaymentNotice"] = text["School.Plan.ProviderUnreachable"].Value; }
         return RedirectToAction(nameof(Result), new { orderId });
     }
 
@@ -252,7 +296,9 @@ public sealed class CommercialCheckoutController(
         if (order is null || !await OwnsAsync(order.OwnerKind, order.OwnerId, ct)) return Forbid();
         var payment = await db.Set<CommercialPayment>().AsNoTracking().SingleOrDefaultAsync(x => x.OrderId == orderId, ct);
         var invoice = await db.Set<CommercialInvoice>().AsNoTracking().SingleOrDefaultAsync(x => x.OrderId == orderId, ct);
+        if (payment is null && order.Status == "Draft") return RedirectToAction(nameof(Checkout), new { orderId });
         ViewData["DemoSettle"] = DemoSettleAllowed(payment);
+        ViewData["RedirectPending"] = payment is { Status: "Pending" } && providers.Find(payment.Provider) is IRedirectPaymentProvider;
         return View(new ResultPage(order, payment, invoice));
     }
 
@@ -275,7 +321,7 @@ public sealed class CommercialCheckoutController(
     }
 
     private bool DemoSettleAllowed(CommercialPayment? payment) =>
-        !env.IsProduction() && provider is Orbit.Web.Commercial.Payments.Simulation.SimulatedPaymentProvider &&
+        !env.IsProduction() && providers.Default is SimulatedPaymentProvider &&
         payment is { Provider: Orbit.Web.Commercial.Payments.PaymentProviderSelection.Simulated, Status: "Pending" };
 
     [HttpGet("/invoices/{invoiceId:guid}")]
@@ -318,8 +364,9 @@ public sealed class CommercialCheckoutController(
     /// <summary>Shown on the checkout page only when the active provider charges in a different currency than
     /// the order (today, only JopaccSandbox/JOD) - the exact amount and rate the real charge will use.</summary>
     public sealed record JodPreview(decimal Amount, decimal Rate);
+    public sealed record PaymentOption(string Provider, JodPreview? JodAmount);
     public sealed record CheckoutPage(CommercialOrder Order, IReadOnlyList<CommercialOrderLine> Lines, bool ShowTestControls,
-        JodPreview? JodAmount, bool PaymentReady, string? PaymentUnavailableMessage);
+        IReadOnlyList<PaymentOption> Options, string? Message);
     public sealed record ResultPage(CommercialOrder Order, CommercialPayment? Payment, CommercialInvoice? Invoice);
     public sealed record InvoicePage(CommercialInvoice Invoice, IReadOnlyList<CommercialInvoiceLine> Lines,
         bool WithinRefundWindow, CommercialRefundRequest? ExistingRefundRequest, string? RefundError);

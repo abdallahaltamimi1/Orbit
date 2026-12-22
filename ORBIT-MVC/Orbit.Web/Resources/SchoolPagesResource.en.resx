@@ -551,6 +551,17 @@
   <data name="School.Plan.OnlinePaymentUnavailable" xml:space="preserve"><value>Online payment is not available yet because no approved payment provider is configured. Nothing was charged and no plan was activated. Please contact ORBIT support.</value></data>
   <data name="School.Plan.PriceUnavailable" xml:space="preserve"><value>This plan price is currently unavailable, so checkout cannot be started.</value></data>
   <data name="School.Plan.Pay" xml:space="preserve"><value>Pay</value></data>
+  <data name="School.Plan.PayWithPayPal" xml:space="preserve"><value>Pay with PayPal</value></data>
+  <data name="School.Plan.PayWithJopacc" xml:space="preserve"><value>Pay with JoPACC (CliQ)</value></data>
+  <data name="School.Plan.PayPalNote" xml:space="preserve"><value>PayPal Sandbox: you sign in and approve on PayPal's own page with a test account, and no real money is charged. The plan is activated after PayPal confirms the payment was captured.</value></data>
+  <data name="School.Plan.JopaccNote" xml:space="preserve"><value>This is the JoPACC sandbox: the plan is activated after a platform administrator verifies the settlement.</value></data>
+  <data name="School.Plan.JopaccPendingNote" xml:space="preserve"><value>The payment request was sent to the JoPACC sandbox and is waiting for a platform administrator to verify the settlement. The plan is not active yet.</value></data>
+  <data name="School.Plan.PaymentPending" xml:space="preserve"><value>Payment not completed yet</value></data>
+  <data name="School.Plan.PaymentCancelled" xml:space="preserve"><value>The payment was cancelled. Nothing was charged.</value></data>
+  <data name="School.Plan.PayPalPendingNote" xml:space="preserve"><value>PayPal has not confirmed this payment yet, so the plan is not active. You can continue on PayPal or cancel the payment.</value></data>
+  <data name="School.Plan.ContinuePayPal" xml:space="preserve"><value>Continue with PayPal</value></data>
+  <data name="School.Plan.CancelPayment" xml:space="preserve"><value>Cancel payment</value></data>
+  <data name="School.Plan.ProviderUnreachable" xml:space="preserve"><value>The payment provider could not be reached right now. No plan was activated. Please try again shortly.</value></data>
   <data name="School.Plan.PaymentSucceeded" xml:space="preserve"><value>Payment received and the plan is now active.</value></data>
   <data name="School.Plan.PaymentFailed" xml:space="preserve"><value>The payment couldn't be completed. Nothing was charged.</value></data>
   <data name="School.Plan.DemoSettleNote" xml:space="preserve"><value>This is the simulated demo payment provider. You can settle this pending demo payment now.</value></data>

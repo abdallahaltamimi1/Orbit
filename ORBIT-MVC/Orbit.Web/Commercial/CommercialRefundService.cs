@@ -7,13 +7,13 @@ namespace Orbit.Web.Commercial;
 
 /// <summary>
 /// Refund requests and their admin approval, per the seven-day conditional policy and the separate
-/// duplicate-payment case. Approving a request here actually executes the refund against the registered
-/// IPaymentProvider (the simulated one, today - swapping in a real gateway later needs no change here) and
+/// duplicate-payment case. Approving a request here actually executes the refund against the provider
+/// that took the payment and
 /// reverses the entitlement the refunded order granted (CommercialCheckoutService.RevertEffectForRefundAsync),
 /// all inside one Serializable transaction with the order row locked - the same locking shape PayAsync uses, so
 /// a refund can never race a still-in-flight payment or entitlement change on the same order.
 /// </summary>
-public sealed class CommercialRefundService(OrbitIdentityContext db, IPaymentProvider provider, CommercialCheckoutService checkout)
+public sealed class CommercialRefundService(OrbitIdentityContext db, PaymentProviders providers, CommercialCheckoutService checkout)
 {
     public const int SevenDayWindowDays = 7;
 
@@ -76,6 +76,9 @@ public sealed class CommercialRefundService(OrbitIdentityContext db, IPaymentPro
 
         if (approve)
         {
+            // Always the provider that took the money, never just the current default.
+            var provider = providers.Find(payment.Provider)
+                ?? throw new InvalidOperationException("The payment provider that took this payment is not active, so it cannot be refunded here.");
             var refund = await provider.RefundAsync(invoice.OrderId, payment.ProviderReference,
                 request.RefundAmountCents!.Value, invoice.Currency, ct);
             if (!refund.Succeeded)

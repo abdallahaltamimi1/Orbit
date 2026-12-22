@@ -42,15 +42,10 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
             row.Topic, row.Status, row.UpdatedAt, Convert.ToHexString(row.Version))).ToList());
     }
 
+    /// <summary>Preparations are created with ORBIT AI from the lesson workspace; the blank manual form is no longer offered.
+    /// Old links and bookmarks lead there. Saved preparations keep their editor, preview and exports.</summary>
     [HttpGet("new")]
-    public async Task<IActionResult> Create(CancellationToken ct)
-    {
-        if (!await SchemaReady(ct)) return Unavailable();
-        var teacher = await CurrentTeacher();
-        if (teacher is null) return Forbid();
-        return View("Editor", new LessonPlanEditor(null,
-            LessonPlannerManualMapping.New(new LessonPlanInput()), await AssignmentOptions(teacher.Id, ct)));
-    }
+    public IActionResult Create() => Redirect("/teacher/lesson-workspace");
 
     [HttpGet("{id:guid}/edit")]
     public async Task<IActionResult> Edit(Guid id, CancellationToken ct)

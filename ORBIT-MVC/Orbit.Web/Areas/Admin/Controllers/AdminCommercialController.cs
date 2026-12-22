@@ -347,7 +347,8 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
             payment.LastObservedAt = DateTimeOffset.UtcNow;
             await db.SaveChangesAsync(ct);
         }
-        catch (JopaccApiException ex) { TempData["CommercialError"] = $"Could not reach JoPACC: {ex.Message}"; }
+        catch (Exception ex) when (ex is JopaccApiException or HttpRequestException || ex is TaskCanceledException && !ct.IsCancellationRequested)
+        { TempData["CommercialError"] = $"Could not reach JoPACC: {ex.Message}"; }
         return RedirectToAction(nameof(Payments));
     }
 
@@ -358,8 +359,8 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
     public async Task<IActionResult> ConfirmJopaccPayment(Guid orderId, CancellationToken ct)
     {
         if (await CurrentAdminAsync(ct) is not { } adminId) return Forbid();
-        if (serviceProvider.GetService<Orbit.Web.Commercial.Payments.IPaymentProvider>()?.ProviderName != "JopaccSandbox" ||
-            !OrbitAuthentication.IsIsolatedJopaccSandbox(
+        if (serviceProvider.GetRequiredService<Orbit.Web.Commercial.Payments.PaymentProviders>().Find("JopaccSandbox") is null ||
+            !OrbitAuthentication.IsJopaccSandboxDatabase(
                 db.Database.GetDbConnection().Database, db.Database.GetDbConnection().DataSource) ||
             !await db.Set<CommercialPayment>().AnyAsync(x => x.OrderId == orderId &&
                 x.Provider == "JopaccSandbox" && x.Status == "Pending", ct)) return NotFound();
@@ -375,6 +376,9 @@ public sealed class AdminCommercialController(OrbitIdentityContext db, UserManag
     public async Task<IActionResult> FailJopaccPayment(Guid orderId, string? reason, CancellationToken ct)
     {
         if (await CurrentAdminAsync(ct) is not { } adminId) return Forbid();
+        // Only a pending JoPACC payment is decided by hand; a PayPal payment answers for itself.
+        if (!await db.Set<CommercialPayment>().AnyAsync(x => x.OrderId == orderId &&
+                x.Provider == "JopaccSandbox" && x.Status == "Pending", ct)) return NotFound();
         var finalReason = string.IsNullOrWhiteSpace(reason) ? "Marked failed by admin after manual review." : reason.Trim();
         await checkout.FailPendingAsync(orderId, finalReason, DateTimeOffset.UtcNow, ct);
         db.Add(new CommercialAdminAudit { Id = Guid.NewGuid(), AdminId = adminId, Action = "FailJopaccPayment",

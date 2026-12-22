@@ -100,7 +100,7 @@
             <div class="o-card-h"><h2 id="pl-u">@L["School.Plan.UpgradeToPro", proPlanDisplayName]</h2></div>
             @if (Model.ProPriceAvailable)
             {
-                <a class="o-btn primary" href="@upgradeUrl">@OrbitIcons.Svg("card", "sm") @L["School.Plan.UpgradeToPro", proPlanDisplayName]</a>
+                <form method="post" action="@upgradeUrl">@Html.AntiForgeryToken()<button type="submit" class="o-btn primary">@OrbitIcons.Svg("card", "sm") @L["School.Plan.UpgradeToPro", proPlanDisplayName]</button></form>
             }
             else
             {
@@ -116,7 +116,7 @@
             <div class="o-row wrap o-top">
                 @if (Model.ProPriceAvailable)
                 {
-                    <a class="o-btn secondary" href="@renewUrl">@OrbitIcons.Svg("refresh", "sm") @L["School.Plan.RenewNow"]</a>
+                    <form method="post" action="@renewUrl">@Html.AntiForgeryToken()<button type="submit" class="o-btn secondary">@OrbitIcons.Svg("refresh", "sm") @L["School.Plan.RenewNow"]</button></form>
                 }
                 else
                 {
@@ -154,7 +154,7 @@
                         <li><span class="o-ico">@OrbitIcons.Svg("sparkles", "sm")</span>
                             <span class="o-grow"><bdi>@pkg.Credits</bdi> @L["School.Plan.CreditsUnit"]</span>
                             <span class="o-num"><bdi>USD @((pkg.PriceCents / 100m).ToString("0.00"))</bdi></span>
-                            <a class="o-btn soft sm" href="@buyUrl">@L["School.Plan.Buy"]</a></li>
+                            <form method="post" action="@buyUrl">@Html.AntiForgeryToken()<button type="submit" class="o-btn soft sm">@L["School.Plan.Buy"]</button></form></li>
                     }
                 </ul>
             </div>

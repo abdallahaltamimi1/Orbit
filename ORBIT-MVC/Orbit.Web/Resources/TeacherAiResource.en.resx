@@ -143,8 +143,7 @@
   <data name="Lesson.Instructions.Create" xml:space="preserve"><value>For example: focus on practical applications, or add everyday examples.</value></data>
   <data name="Lesson.Instructions.Prepare" xml:space="preserve"><value>Any notes or special requirements for the preparation.</value></data>
   <data name="Lesson.Loading" xml:space="preserve"><value>ORBIT AI is preparing your lesson. This can take a minute.</value></data>
-  <data name="Lesson.NoCurriculum" xml:space="preserve"><value>No approved curriculum is available for your subjects yet. Ask your ORBIT administrator to add the lessons and approve their sources, or write your plan yourself in the Lesson Planner.</value></data>
-  <data name="Lesson.OpenPlanner" xml:space="preserve"><value>Open Lesson Planner</value></data>
+  <data name="Lesson.NoCurriculum" xml:space="preserve"><value>No approved curriculum is available for your subjects yet. Ask your ORBIT administrator to add the lessons and approve their sources.</value></data>
   <data name="Lesson.NeedScript" xml:space="preserve"><value>This page needs JavaScript to choose a lesson.</value></data>
   <data name="Lesson.Template.Title" xml:space="preserve"><value>Approved preparation template</value></data>
   <data name="Lesson.Template.Type" xml:space="preserve"><value>Official Word template</value></data>
