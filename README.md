@@ -62,12 +62,12 @@ flowchart LR
 | [`ORBIT-MVC/docs`](ORBIT-MVC/docs) | Technical documentation and the project files below |
 | [`ORBIT-Database`](ORBIT-Database) | SQL scripts, [ER diagram](ORBIT-Database/diagrams/ER-Diagram.md), and [schema diagram](ORBIT-Database/diagrams/Schema-Diagram.md) |
 
-## 📁 Project Files
+## 📄 Project files
 
 | File | What is inside | Download |
 |---|---|---|
-| 📘 Project Documentation | Complete ORBIT project documentation | [Download Word](ORBIT-MVC/docs/ORBIT-Project-Documentation.docx?raw=true) |
-| 📊 Project Presentation | Project overview and presentation | [Download PowerPoint](ORBIT-MVC/docs/ORBIT-Project-Presentation.pptx?raw=true) &middot; [Download PDF](ORBIT-MVC/docs/ORBIT-Project-Presentation.pdf?raw=true) |
+| **Documentation** (Word) | Requirements, system design, database diagrams, testing and user guide | [ORBIT-Project-Documentation.docx](ORBIT-MVC/docs/ORBIT-Project-Documentation.docx?raw=true) |
+| **Presentation** (PDF) | 8 slides that explain the idea, the main features and the business model | [ORBIT-Project-Presentation.pdf](ORBIT-MVC/docs/ORBIT-Project-Presentation.pdf?raw=true) |
 
 ## ⚡ Getting Started
 
