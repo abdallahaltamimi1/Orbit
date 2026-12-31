@@ -1,42 +1,44 @@
+@inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Orbit.Web.Resources.StudentAiResource> LearningText
 @{
     Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
+    ViewData["PublicFooter"] = User.Identity?.IsAuthenticated != true;
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
     ViewData["BodyAttributes"] = "";
-    ViewData["AssetBase"] = "/lessons/lessons.html";
+    ViewData["AssetBase"] = "/lessons/";
 }
 @section Head {
 
     <script>window.OrbitStudentAiEnabled = @(ViewData["StudentAiEnabled"] is true ? "true" : "false");</script>
 
-    <script src="../shared/account-access.js"></script>
+    <script src="/shared/account-access.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="../shared/tokens.css" />
     <link rel="stylesheet" href="../shared/title-orbit.css" />
-    <script src="../shared/title-orbit.js"></script>
+    <script src="/shared/title-orbit.js" asp-append-version="true"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>ORBIT</title>
-    <script src="../shared/core.js"></script>
+    <script src="/shared/core.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="./lessons.css" />
     <script src="../shared/learning-orbit.bundle.js" defer></script>
     <link rel="stylesheet" href="../shared/student-learn.css" />
-    <script src="../shared/student-learn.js" defer></script>
-    <script src="./lessons.js" defer></script>
+    <script src="/shared/student-learn.js" asp-append-version="true" defer></script>
+    <script src="/lessons/lessons.js" asp-append-version="true" defer></script>
     <script src="../shared/config.js"></script>
-    <script src="../shared/recruitment-service.js"></script>
+    <script src="/shared/recruitment-service.js" asp-append-version="true"></script>
     <script src="../shared/profiles.js"></script>
-    <script src="../shared/auth.js"></script>
+    <script src="/shared/auth.js" asp-append-version="true"></script>
     <script src="../shared/subscription-config.js"></script>
-    <script src="../shared/subscriptions.js"></script>
+    <script src="/shared/subscriptions.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="../shared/subscriptions.css" />
-    <script src="../shared/subscription-ui.js" defer></script>
-    <script src="../shared/session.js"></script>
-    <link rel="stylesheet" href="../shared/portal-shell.css" />
-    <script src="../shared/portal-shell.js" defer></script>
-    <script src="../shared/learning-service.js"></script>
+    <script src="/shared/subscription-ui.js" asp-append-version="true" defer></script>
+    <script src="/shared/session.js" asp-append-version="true"></script>
+    @if (!WorkspaceShell.Active(User, Context)) { <link rel="stylesheet" href="../shared/portal-shell.css" /> }
+    <script src="/shared/portal-shell.js" asp-append-version="true" defer></script>
+    <script src="/shared/learning-service.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="../shared/forms.css" />
     <script src="../shared/forms.js" defer></script>
     <link rel="stylesheet" href="../shared/ui-improvements.css" />
-    <script src="../shared/ui-improvements.js" defer></script>
+    <script src="/shared/ui-improvements.js" asp-append-version="true" defer></script>
     <link rel="stylesheet" href="../shared/final-polish.css" />
     <script src="../shared/language-control.js" defer></script>
     <link rel="stylesheet" href="../shared/cinematic.css" />
@@ -45,4 +47,14 @@
 
 }
 
+    @if (ViewData["StudentAiEnabled"] is true)
+    {
+        var reasons = new[] { "Invalid", "Limit", "SourcesUnavailable", "Error", "TopicUnclear", "TopicMisspelled", "TopicUnrelated", "TopicNotCovered", "NotVerified", "QuotaClosed", "Timeout",
+            "ProviderUnavailable", "ProviderBusy", "ProviderKey", "ModelMissing", "PersonalDetails", "ExternalNotAllowed", "SchoolMaterialPrivate", "SchoolMaterialsOnly" }.ToDictionary(code => code, code => LearningText["Status." + code].Value);
+        <template id="learn-together" data-reasons="@System.Text.Json.JsonSerializer.Serialize(reasons)">
+            @Html.AntiForgeryToken()
+            <small class="muted">@LearningText["Setup.Privacy"]</small>
+        </template>
+    }
     <div id="orbit-page" class="orbit-content" data-orbit-page="lessons"><div id="app"></div></div>
+    @if (User.Identity?.IsAuthenticated != true) { <partial name="PublicSite/_Assistant" /> }

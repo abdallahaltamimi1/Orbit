@@ -4,6 +4,7 @@
    SchoolChannelsController.Index; this view only decides how they look.
    Shared ORBIT components (o-card, o-btn, o-search, o-select, o-pop menu, o-modal, o-state) do the work; the page layout
    lives in /school-channels/channel-list.css and the create form's checks in /school-channels/channel-list.js. *@
+@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
 @model Orbit.Web.Controllers.SchoolChannelsController.ChannelList
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Models
@@ -70,14 +71,13 @@
                 }
             </form>
         }
+        @if (canCreate && hasAnyChannel)
+        {
         <div class="sc-actions">
-            <a class="o-btn secondary sc-independent" href="/channel-workspace">@OrbitIcons.Svg("link", "sm") @T["ChannelList.Independent"]</a>
             @* One primary action per area: when the list is empty, the empty state carries the create button instead. *@
-            @if (canCreate && hasAnyChannel)
-            {
-                <button type="button" class="o-btn lg sc-create" data-o-open="#sc-create" aria-haspopup="dialog">@OrbitIcons.Svg("plus") @T["ChannelList.Create"]</button>
-            }
+            <button type="button" class="o-btn lg sc-create" data-o-open="#sc-create" aria-haspopup="dialog">@OrbitIcons.Svg("plus") @T["ChannelList.Create"]</button>
         </div>
+        }
     </div>
 
     <h2 class="sc-heading" id="sc-list-title">
@@ -116,7 +116,7 @@
             {
                 var look = ChannelLook.For(channel.Subject);
                 var archived = channel.YearStatus == "Archived" || channel.Status == "Archived";
-                // "Manage" for the roles whose details page offers a change today (teacher edit, manager transfer); otherwise "Open".
+                // A channel opens on its posts. The settings (teacher edit, manager transfer) are in the menu and on the channel page.
                 var manages = (Model.Teacher || Model.Manager) && !archived;
                 var key = channel.Id.ToString("N");
                 <li class="sc-card" data-accent="@look.Accent">
@@ -127,21 +127,21 @@
                             <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false"
                                     aria-label="@T["ChannelList.MoreActions", channel.Name]">@OrbitIcons.Svg("more")</button>
                             <div class="o-menu" role="menu">
-                                <a role="menuitem" href="/school-channels/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @T[manages ? "ChannelList.Manage" : "ChannelList.Open"]</a>
-                                <a role="menuitem" href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("comment", "sm") @T["Channel.Posts"]</a>
+                                <a role="menuitem" orbit-channel-link href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("comment", "sm") @T["Channel.Posts"]</a>
                                 @if (!Model.Manager)
                                 {
-                                    <a role="menuitem" href="/school-channels/@channel.Id/assignments">@OrbitIcons.Svg("clipboard", "sm") @T["Channel.Assignments"]</a>
+                                    <a role="menuitem" orbit-channel-link href="/school-channels/@channel.Id/assignments">@OrbitIcons.Svg("clipboard", "sm") @T["Channel.Assignments"]</a>
                                 }
                                 @if (isStudent)
                                 {
                                     <a role="menuitem" href="/school-channels/@channel.Id/lesson-plans">@OrbitIcons.Svg("book", "sm") @T["Channel.Plans"]</a>
                                 }
+                                @if (manages) { <a role="menuitem" orbit-channel-link href="/school-channels/@channel.Id/settings">@OrbitIcons.Svg("settings", "sm") @T["ChannelUi.Settings"]</a> }
                             </div>
                         </div>
                     </div>
                     <div class="sc-body">
-                        <h3 class="sc-name" id="sc-name-@key"><a href="/school-channels/@channel.Id" title="@channel.Name"><bdi>@channel.Name</bdi></a></h3>
+                        <h3 class="sc-name" id="sc-name-@key"><a orbit-channel-link href="/channel-workspace/@channel.Id" title="@channel.Name"><bdi>@channel.Name</bdi></a></h3>
                         <p class="sc-school"><bdi>@channel.School</bdi></p>
                         @if (!string.IsNullOrWhiteSpace(channel.Description))
                         {
@@ -162,7 +162,7 @@
                             @* Teachers only see channels they own, so the owner is shown to students and managers only. *@
                             <span class="sc-owner">@OrbitIcons.Svg("user", "sm") <span class="o-sr-only">@T["ChannelList.Teacher"]:</span> <bdi>@channel.Owner</bdi></span>
                         }
-                        <a class="sc-go" href="/school-channels/@channel.Id" aria-describedby="sc-name-@key">@T[manages ? "ChannelList.Manage" : "ChannelList.Open"] @OrbitIcons.Svg("arrow", "sm")</a>
+                        <a class="sc-go" orbit-channel-link href="/channel-workspace/@channel.Id" aria-describedby="sc-name-@key">@T["ChannelList.Open"] @OrbitIcons.Svg("arrow", "sm")</a>
                     </div>
                 </li>
             }

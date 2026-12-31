@@ -76,6 +76,8 @@ internal static class ChatChecks
         await FailuresAndLimitsAsync(w, chat, provider);
         await NavigationAsync(w, chat);
         await VerificationSetupAsync(w);
+        await SchoolInformationAsync(w);   // last: it uses the real clock, and the checks above their own
+        await SchoolQuotingAsync(w);
     }
 
     // ---- 1. gates and the closed quota -------------------------------------------------------------------------------
@@ -161,7 +163,9 @@ internal static class ChatChecks
 
         Verify.That((await Ask(w.Student, QPolicy)).Status == ChatStatus.NoSources, "a student does NOT get the staff-only policy");
         Verify.That((await Ask(w.Teacher, QPolicy)) is { Status: ChatStatus.Answered } policy && Cites(policy, "School A attendance policy"), "a teacher of the school does");
-        Verify.That((await Ask(w.SchoolManager, QPolicy)).Status == ChatStatus.Answered, "and so does the school admin");
+        // Owner's decision 2026-12-26 (it replaces the one of the same morning): managers add these documents, so their chat reads those of their own school too.
+        Verify.That((await Ask(w.SchoolManager, QPolicy)) is { Status: ChatStatus.Answered } managed && Cites(managed, "School A attendance policy"), "and so does the manager of the school");
+        Verify.That((await Ask(w.OtherSchoolManager, QPolicy)).Status == ChatStatus.NoSources && (await Ask(w.SchoolManager, QOtherSchool)).Status == ChatStatus.NoSources, "a manager gets nothing of another school");
 
         Verify.That((await Ask(w.Student, QTeacherKey)).Status == ChatStatus.NoSources, "a student never receives the teacher answer key (protected assessment material)");
         Verify.That((await Ask(w.Teacher, QTeacherKey)).Status == ChatStatus.Answered, "a teacher does");
@@ -186,6 +190,317 @@ internal static class ChatChecks
         var row = await db.Set<AiUsageRecord>().OrderByDescending(r => r.At).FirstAsync();
         Verify.That(row.Task == "Chat" && !typeof(AiUsageRecord).GetProperties().Any(p => p.Name.Contains("Question") || p.Name.Contains("Answer") || p.Name.Contains("Text")),
             "the usage row says what kind of request it was, and has no column for the question or the answer");
+    }
+
+    // ---- 2c. quoting the school's documents, and never waiting forever -------------------------------------------------------
+
+    /// <summary>A model that never answers, like a large model on a server that is too slow for it.</summary>
+    private sealed class SilentProvider : IChatModelProvider
+    {
+        private readonly ScriptedChatProvider _inner = new();
+        public int Calls;
+        public string Name => _inner.Name;
+        public bool IsLocal => true;
+        public async Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken cancellationToken = default)
+        {
+            Interlocked.Increment(ref Calls);
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            throw new InvalidOperationException("unreachable");
+        }
+        public IAsyncEnumerable<string> StreamAsync(ChatRequest request, CancellationToken cancellationToken = default) => _inner.StreamAsync(request, cancellationToken);
+        public Task<ProviderHealth> CheckHealthAsync(CancellationToken cancellationToken = default) => _inner.CheckHealthAsync(cancellationToken);
+    }
+
+    private static async Task SchoolQuotingAsync(TestWorld w)
+    {
+        Verify.Section("Chatbot: school documents are quoted when the model is off or too slow, and nobody waits forever");
+        await w.ResetAiTablesAsync();
+        async Task Add(AiPrincipal manager, string title, string text)
+        {
+            var id = (await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.CreateAsync(manager, new SourceInput(title, "School", null, "ar", null, null, "Policy", Audience: SourceAudienceDefaults.All), ChatChecks.Upload(title + ".txt", text), default))).Value!;
+            var job = await Run<OrbitIdentityContext, Guid>(w.Services, db => db.Set<AiIngestionJob>().Where(j => j.SourceId == id).Select(j => j.Id).SingleAsync());
+            await Run<AiIngestionRunner, bool>(w.Services, async runner => { await runner.RunAsync(job, default); return true; });
+            await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.ApproveVersionAsync(manager, id, 1, "Approved by the school", default));
+        }
+        // Times with their two sides swapped, as an older extraction stored them.
+        await Add(w.SchoolManager, "Circular", "تعميم داخلي للطلبة. أولا: أوقات الدوام الطابور الصباحي 45:7 صباحا ونهاية الدوام 30:1 ظهرا. ثانيا: تعليمات المدرسة الالتزام بالزي المدرسي واحترام المعلمين.");
+        await Add(w.SchoolManager, "Policy", "سياسة المدرسة. .1 الدوام المدرسي الدوام من الساعة 8:00 صباحاG حتى 2:00 ظهرا. .2 الحضور والغياب يبلغ ولي الأمر المدرسة بالغياب في اليوم نفسه.");
+        await Add(w.OtherSchoolManager, "Other", ".1 الدوام المدرسي الدوام من الساعة 9:15 صباحا.");
+
+        async Task<(ChatReply Reply, TimeSpan Took)> Ask(Guid user, string question, int modelSeconds, IChatModelProvider model, int answerSeconds = 60)
+        {
+            using var services = TestWorld.BuildServices(aiEnabled: true, new()
+            {
+                ["Orbit:Ai:Chat:SchoolModelSeconds"] = modelSeconds.ToString(), ["Orbit:Ai:Chat:AnswerTimeoutSeconds"] = answerSeconds.ToString()
+            }, s => { Replace<IAiQuotaPolicy>(s, new VerificationQuotaPolicy()); Replace<IChatModelProvider>(s, model); });
+            await using var scope = services.CreateAsyncScope();
+            var who = await scope.ServiceProvider.GetRequiredService<IAiPrincipalResolver>().ResolveAsync(TestWorld.SignedIn(user, "Student"));
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var reply = await scope.ServiceProvider.GetRequiredService<AiChatService>().SendAsync(who, null, question, default);
+            return (reply, watch.Elapsed);
+        }
+
+        var silent = new SilentProvider();
+        foreach (var question in new[] { "اوقات الدوام", "متى يبدأ الدوام؟", "الساعة كم بنبلش دوام؟", "What are the school working hours?" })
+        {
+            var (reply, _) = await Ask(w.StudentA, question, 0, silent);
+            Verify.That(reply.Status == ChatStatus.Answered && reply.Text.Contains("8:00") && reply.Text.Contains("7:45") && reply.Text.Contains("1:30") && !reply.Text.Contains("9:15"),
+                $"'{question}' quotes school A's hours with the times the right way round: [{reply.Status}] {reply.Text}");
+            Verify.That(reply.Citations.Count == 2 && !reply.Text.Contains("G "), "both documents are cited and the stray letter is gone");
+        }
+        Verify.That(silent.Calls == 0, "with SchoolModelSeconds 0 no model is asked");
+
+        var (hours, _) = await Ask(w.StudentA, "اوقات الدوام", 0, silent);
+        var view = hours.School!;
+        Verify.That(view.Rtl && view.Warning is not null && view.Answer.Count == 3 && view.Answer.Any(a => a.Contains("«Circular»") && a.Contains("1:30") && !a.Contains("2:00"))
+            && view.Answer.Any(a => a.Contains("«Policy»") && a.Contains("2:00") && !a.Contains("1:30")), "differing hours are listed per document, none is chosen: " + string.Join(" / ", view.Answer));
+        var (ends, _) = await Ask(w.StudentA, "What time does school end?", 0, silent);
+        Verify.That(!ends.School!.Rtl && ends.School.Answer.Any(a => a.Contains("School ends") && a.Contains("p.m.")) && ends.School.Answer.Any(a => a.Contains("«Policy»") && !a.Contains("8:00")) && ends.School.Answer.Any(a => a.Contains("«Circular»")),
+            "a question about the end is answered with the end only: " + string.Join(" / ", ends.School.Answer));
+        await Add(w.SchoolManager, "Timetable", "تعليمات المدرسة • عدم استخدام الهاتف أثناء الحصص. • احترام المعلمين. ثانيا: أوقات الدوام النشاط الوقت الطابور الصباحي 7:45 صباحا الاستراحة 10:15 – 10:35 صباحا نهاية الدوام 1:30 ظهرا <img src=x onerror=alert(1)>");
+        var (table, _) = await Ask(w.StudentA, "اوقات الدوام", 0, silent);
+        var schedule = table.School!.Sections.Single(p => p.Source == "Timetable");
+        Verify.That(schedule.Rows.Count == 3 && schedule.Rows[1] == new SchoolFact("الاستراحة", "10:15 – 10:35 صباحا") && schedule.Points.Single().Contains("<img"),
+            "a flattened schedule becomes rows, and markup in a document stays plain text");
+        var (phone, _) = await Ask(w.StudentA, "ما هي تعليمات المدرسة بخصوص الهاتف؟", 0, silent);
+        Verify.That(phone.School!.Sections.Count == 0 && phone.School.Answer.Single().StartsWith("عدم استخدام الهاتف") && !phone.Text.Contains("احترام"), "a narrow question gets only its sentence: " + phone.Text);
+
+        var (rules, _) = await Ask(w.StudentA, "ما هي تعليمات المدرسة؟", 0, silent);
+        Verify.That(rules.Status == ChatStatus.Answered && rules.Text.Contains("الزي المدرسي"), "the instructions are quoted: " + rules.Text);
+        var (holiday, _) = await Ask(w.StudentA, "متى العطلة المدرسية؟", 0, silent);
+        Verify.That(holiday.Status == ChatStatus.NoSources && holiday.Citations.Count == 0, "what the documents do not say is not invented: " + holiday.Text);
+        var (foreign, _) = await Ask(w.StudentB, "اوقات الدوام", 0, silent);
+        Verify.That(foreign.Text.Contains("9:15") && !foreign.Text.Contains("8:00") && !foreign.Text.Contains("7:45"), "a student of school B reads only school B's hours");
+
+        // Natural questions, none of which uses the wording of a heading. No model is asked for any of them.
+        await Add(w.SchoolManager, "Conduct", ".1 الحضور والغياب يبلغ ولي الأمر المدرسة بالغياب في اليوم نفسه. يقدم الطالب عذرا خلال ثلاثة أيام. .2 السلوك يسجل التأخر بعد الساعة 8:00. عدم استخدام الهاتف أثناء الحصص إلا بإذن المعلم. يمنع التنمر. يمنع الغش.");
+        var calls = silent.Calls;
+        foreach (var (question, expected) in new[] { ("هل مسموح الهاتف؟", "الهاتف"), ("بقدر أجيب تلفوني عالمدرسة؟", "الهاتف"), ("Can I bring my phone to school?", "الهاتف"),
+            ("ماذا أفعل إذا غبت؟", "الغياب"), ("شو أعمل إذا تأخرت؟", "التأخر"), ("الموبايل؟", "الهاتف"), ("هل التنمر ممنوع؟", "التنمر"), ("هل الغش مسموح؟", "الغش") })
+        {
+            var (found, _) = await Ask(w.StudentA, question, 0, silent);
+            Verify.That(found.Status == ChatStatus.Answered && found.School is not null && found.Text.Contains(expected), $"'{question}' is answered from the school's documents: [{found.Status}] {found.Text}");
+        }
+        foreach (var question in new[] { "هل مسموح السباحة بالمدرسة؟", "Are pets allowed at school?" })
+        {
+            var (missing, _) = await Ask(w.StudentA, question, 0, silent);
+            Verify.That(missing.Status == ChatStatus.NoSources && missing.Citations.Count == 0 && missing.Text.Length > 10, $"'{question}' is not in the documents and says so: [{missing.Status}] {missing.Text}");
+        }
+        var (stranger, _) = await Ask(w.StudentB, "هل مسموح الهاتف؟", 0, silent);
+        Verify.That(!stranger.Text.Contains("الهاتف أثناء") && stranger.Citations.All(c => c.Title == "Other"), "another school's rule is never shown: " + stranger.Text);
+        Verify.That(silent.Calls == calls, "none of these asked a model");
+        foreach (var question in new[] { "ما هي علاماتي؟", "متى امتحان الرياضيات؟", "اشرح قانون نيوتن الثاني", "What is my timetable?" })
+            Verify.That(!SchoolQuestions.MayBeAboutDocuments(new ChatWords(question)) || !SchoolQuestions.AsksForRule(new ChatWords(question)), $"'{question}' is not taken for a school rule");
+
+        var (slow, took) = await Ask(w.StudentA, "اوقات الدوام", 5, silent, 8);
+        Verify.That(silent.Calls == 1 && slow.Status == ChatStatus.Answered && slow.Text.Contains("8:00") && took < TimeSpan.FromSeconds(8), $"a model that never answers is dropped after 5 s and the document is quoted ({took.TotalSeconds:F1} s)");
+        var (none, waited) = await Ask(w.IndependentStudent, "What is Newton's second law?", 0, silent, 5);
+        Verify.That(waited < TimeSpan.FromSeconds(8) && none.Status != ChatStatus.Answered, $"a question without school documents also ends within the limit: [{none.Status}] ({waited.TotalSeconds:F1} s)");
+    }
+
+    // ---- 2b. questions about the school itself -----------------------------------------------------------------------------
+
+    /// <summary>Stands in for the hosted model that sorts questions: it always answers with the entry it was told to choose.</summary>
+    private sealed class SortingModel : IChatModelProvider
+    {
+        public string Entry { get; set; } = "unclear";
+        public bool Down { get; set; }
+        public bool Stuck { get; set; }
+        public List<ChatRequest> Requests { get; } = [];
+        public string Name => "sorting";
+        public bool IsLocal => false;
+        public async Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken ct = default)
+        {
+            Requests.Add(request);
+            if (Stuck) await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+            if (Down) throw new AiProviderException(AiErrorKind.Unavailable, Name, "scripted: down");
+            return new ChatResponse(JsonSerializer.Serialize(new { intent = Entry }), "scripted", Name, TimeSpan.Zero, 1, 1, false);
+        }
+        public async IAsyncEnumerable<string> StreamAsync(ChatRequest request, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default) { yield return (await ChatAsync(request, ct)).Text; }
+        public Task<ProviderHealth> CheckHealthAsync(CancellationToken ct = default) => Task.FromResult(new ProviderHealth(true, null, [], null));
+    }
+
+    /// <summary>
+    /// "When does the school day start?" must reach the documents of the person's own school, and only those. Every person signs in through the real
+    /// identity resolver, so a missing or a second school is decided by the database, as in the application.
+    /// </summary>
+    private static async Task SchoolInformationAsync(TestWorld w)
+    {
+        Verify.Section("Chatbot: questions about the school reach the approved documents of that school");
+        const string Question = "متى يبدأ الدوام المدرسي صباحا؟", StaffQuestion = "متى يبدأ اجتماع المعلمين الأسبوعي؟", PendingQuestion = "أين تتجمع حافلات الرحلة المدرسية؟";
+        async Task<string> Upload(AiPrincipal manager, string title, SourceAudience audience, string text, bool approve = true)
+        {
+            var id = (await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.CreateAsync(manager, new SourceInput(title, "School", null, "ar", null, null, "Policy", Audience: audience), ChatChecks.Upload(title + ".txt", text), default))).Value!;
+            var job = await Run<OrbitIdentityContext, Guid>(w.Services, db => db.Set<AiIngestionJob>().Where(j => j.SourceId == id).Select(j => j.Id).SingleAsync());
+            await Run<AiIngestionRunner, bool>(w.Services, async runner => { await runner.RunAsync(job, default); return true; });
+            if (approve) await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.ApproveVersionAsync(manager, id, 1, "Approved by the school", default));
+            return id;
+        }
+        const string DayA = "School A day", DayB = "School B day", Staff = "School A staff", Trip = "School A trip";
+        var dayA = await Upload(w.SchoolManager, DayA, SourceAudienceDefaults.All, "يبدأ الدوام المدرسي في مدرستنا الساعة السابعة والنصف صباحا وينتهي الساعة الثانية ظهرا. هذا موعد الدوام من الأحد إلى الخميس.");
+        var dayB = await Upload(w.OtherSchoolManager, DayB, SourceAudienceDefaults.All, "يبدأ الدوام المدرسي في مدرستنا الساعة الثامنة صباحا وينتهي الساعة الثالثة ظهرا.");
+        var staff = await Upload(w.SchoolManager, Staff, SourceAudience.Management | SourceAudience.Teachers, "يبدأ اجتماع المعلمين الأسبوعي يوم الثلاثاء الساعة الواحدة ظهرا في غرفة المصادر.");
+        var trip = await Upload(w.SchoolManager, Trip, SourceAudienceDefaults.All, "تتجمع حافلات الرحلة المدرسية أمام البوابة الشرقية يوم الخميس.", approve: false);
+
+        var (sorting, local) = (new SortingModel(), new RecordingProvider());
+        ServiceProvider Build(string sorter) => TestWorld.BuildServices(aiEnabled: true, new() { ["Orbit:Ai:Assistant:Provider"] = sorter, ["Orbit:Ai:Providers:HostedAllowed"] = "true" }, services =>
+        {
+            Replace<IAiQuotaPolicy>(services, new VerificationQuotaPolicy());
+            Replace<IChatModelProvider>(services, local);
+            services.AddKeyedSingleton<IChatModelProvider>("sorting", sorting);
+        });
+        using var chat = Build("sorting");
+        using var byWords = Build("");
+        async Task<ChatReply> Ask(Guid user, string role, string question, string entry, ServiceProvider? with = null, ChatPage? page = null)
+        {
+            sorting.Entry = entry;
+            await using var scope = (with ?? chat).CreateAsyncScope();
+            var who = await scope.ServiceProvider.GetRequiredService<IAiPrincipalResolver>().ResolveAsync(TestWorld.SignedIn(user, role));
+            return await scope.ServiceProvider.GetRequiredService<AiChatService>().SendAsync(who, null, question, default, page);
+        }
+        static bool Only(ChatReply r, string title) => r.Status == ChatStatus.Answered && r.Citations.Count > 0 && r.Citations.All(c => c.Title == title);
+        static string Flat(ChatReply r) => $"[{r.Status}] {r.Text} ({string.Join(", ", r.Citations.Select(c => c.Title))})";
+
+        foreach (var entry in new[] { "school_information", "unclear" })
+        {
+            var (student, teacher, other) = (await Ask(w.StudentA, "Student", Question, entry), await Ask(w.TeacherA, "Teacher", Question, entry), await Ask(w.StudentB, "Student", Question, entry));
+            Verify.That(Only(student, DayA) && Only(teacher, DayA), $"{entry}: a student and a teacher of school A are answered from school A's document: {Flat(student)}");
+            Verify.That(Only(other, DayB), $"{entry}: the same question of a student of school B is answered from school B's: {Flat(other)}");
+        }
+        Verify.That(sorting.Requests.All(r => !string.Join('\n', r.Messages.Select(m => m.Content)).Contains("السابعة")), "the model that sorts questions never sees the text of a document");
+        Verify.That(Only(await Ask(w.StudentA, "Student", Question, "unclear", page: new ChatPage($"/schools/{w.SchoolB}/dashboard", null, null, null)), DayA), "a page of another school in the request changes nothing");
+
+        Verify.That(Only(await Ask(w.TeacherA, "Teacher", StaffQuestion, "school_information"), Staff), "a teacher reads a document for teachers");
+        Verify.That(await Ask(w.StudentA, "Student", StaffQuestion, "school_information") is { Status: ChatStatus.NoSources, Citations.Count: 0 }, "a student does not: the audience still decides");
+        Verify.That(await Ask(w.StudentA, "Student", PendingQuestion, "school_information") is { Status: ChatStatus.NoSources, Citations.Count: 0 }, "a document that is not approved yet is not used");
+        Verify.That(await Ask(w.StudentA, "Student", "xyzzy plugh", "unclear") is { Status: ChatStatus.Answered, Citations.Count: 0 } lost && lost.Text.Contains("did not fully understand"), "a question the documents do not answer still gets the honest 'not understood'");
+        var asked = local.Requests.Count;
+        foreach (var (user, role, what) in new[] { (w.IndependentStudent, "Student", "a student without a school"), (w.StudentInTwoSchools, "Student", "a student in two schools"), (w.IndependentTeacher, "Teacher", "a teacher without a school"),
+            (w.TeacherInTwoSchools, "Teacher", "a teacher in two schools"), (w.TeacherInactive, "Teacher", "a teacher whose membership ended"), (w.SchoolAdminBoth, "School", "a manager of two schools"),
+            (w.SchoolAdminRemoved, "School", "a manager whose membership ended"), (w.SchoolAdminPending, "School", "the manager of a school that is not approved"), (w.PlatformAdmin, "Admin", "the ORBIT admin") })
+            foreach (var entry in new[] { "school_information", "unclear", "learning" })
+                Verify.That(await Ask(user, role, Question, entry) is { Citations.Count: 0 } none && !none.Text.Contains("السابعة") && !none.Text.Contains("الثامنة"), $"{what} gets no school document ({entry})");
+        Verify.That(local.Requests.Count == asked, "and for none of them was the answering model asked");
+
+        Verify.That(Only(await Ask(w.StudentA, "Student", Question, "", byWords), DayA), "without the sorting model the question reaches the documents too");
+
+        // The owner's own words, and the same question in English. The sorting model is wrong, writes nonsense or is down: clear words still reach the documents.
+        const string Hours = "School A hours", English = "What time does the school day start?";
+        var hours = await Upload(w.SchoolManager, Hours, SourceAudienceDefaults.All, "School hours: the school day starts at 7:30 in the morning and ends at 2:00 in the afternoon. Students wear the school uniform.");
+        foreach (var entry in new[] { "unclear", "learning", "not_offered", "help", "open:Nav.Timetable", "no such entry", "" })
+        {
+            var (arabic, day, english) = (await Ask(w.StudentA, "Student", "متى موعد الدوام", entry), await Ask(w.TeacherA, "Teacher", "موعد دوام المدرسة", entry), await Ask(w.StudentA, "Student", English, entry));
+            Verify.That(Only(arabic, DayA) && Only(day, DayA) && Only(english, Hours) && english.Text.Contains("7:30"), $"clear words win over the entry '{entry}': {Flat(english)} / {Flat(arabic)}");
+        }
+        sorting.Down = true;
+        Verify.That(Only(await Ask(w.StudentA, "Student", English, ""), Hours), "and they win while the sorting model is down");
+        sorting.Down = false;
+        Verify.That(Only(await Ask(w.StudentA, "Student", English, "", byWords), Hours), "and without a sorting model");
+        Verify.That(await Ask(w.StudentB, "Student", English, "unclear") is { Citations.Count: 0 } foreign && !foreign.Text.Contains("7:30"), "a student of school B gets nothing of school A's hours");
+
+        // Clear words choose the place to look, never the permission: a document that waits for approval stays closed until it is approved.
+        const string Holiday = "School A holiday", HolidayQuestion = "When is the school holiday?";
+        var holiday = await Upload(w.SchoolManager, Holiday, SourceAudienceDefaults.All, "The school holiday is on Sunday the tenth of January. The school holiday lasts one week.", approve: false);
+        Verify.That((await Ask(w.StudentA, "Student", HolidayQuestion, "")).Citations.All(c => c.Title != Holiday), "an unapproved document is not used for a clear question");
+        await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.ApproveVersionAsync(w.SchoolManager, holiday, 1, "Approved by the school", default));
+        Verify.That(Only(await Ask(w.StudentA, "Student", HolidayQuestion, ""), Holiday), "the same question finds it after the approval");
+        Verify.That((await Ask(w.StudentB, "Student", HolidayQuestion, "")).Citations.Count == 0, "and another school still gets nothing");
+        await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.RetireAsync(w.SchoolManager, holiday, default));
+
+        // Only clear words skip the sorting model.
+        bool Clear(string asked) => SchoolQuestions.IsClear(new ChatWords(asked));
+        Verify.That(new[] { English, "When does school open?", "What is the school uniform?", "متى موعد الدوام", "متى تبدأ المدرسة؟", "ما هو الزي المدرسي؟" }.All(Clear), "questions about the school are recognised in both languages");
+        Verify.That(!new[] { "What is uniform motion?", "وظيفة بدوام جزئي", "When is my next meeting?", "Create an announcement about school hours", "انشر إعلان عن موعد الدوام", "How many students broke the school rules?", "ما قانون نيوتن الثاني؟" }.Any(Clear),
+            "a lesson, a job, a meeting, an order and a figure are not");
+
+        // Without one clear school nothing is searched, and the person is told why instead of "I did not understand".
+        var beforeUnclear = local.Requests.Count;
+        foreach (var (entry, with) in new[] { ("school_information", chat), ("unclear", chat), ("learning", chat), ("", byWords) })
+            foreach (var (user, role, what) in new[] { (w.StudentInTwoSchools, "Student", "a student in two schools"), (w.SchoolAdminBoth, "School", "a manager of two schools"),
+                (w.SchoolAdminRemoved, "School", "a manager whose membership ended"), (w.SchoolAdminPending, "School", "the manager of a school that is not approved") })
+            {
+                var nowhere = await Ask(user, role, English, entry, with);
+                Verify.That(nowhere is { Citations.Count: 0 } && nowhere.Text.Contains("one verified school"), $"{what} is told that the school is not clear ({entry}): {Flat(nowhere)}");
+            }
+        Verify.That(local.Requests.Count == beforeUnclear, "and the answering model was not asked");
+
+        await TurnsAsync();
+        await ManagerAsync();
+        Verify.That(!(await Ask(w.StudentA, "Student", "How many AI credits do I have?", "credits")).Text.Contains("documents"), "a question about the person's own data keeps its own answer");
+        await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.RetireAsync(w.SchoolManager, hours, default));
+        await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.RevokeAuthorizationAsync(w.SchoolManager, dayA, "withdrawn", default));
+        Verify.That(await Ask(w.StudentA, "Student", Question, "school_information") is { Status: ChatStatus.NoSources, Citations.Count: 0 }, "a revoked document is gone from the next answer");
+
+        foreach (var (manager, id) in new[] { (w.SchoolManager, dayA), (w.OtherSchoolManager, dayB), (w.SchoolManager, staff), (w.SchoolManager, trip) })
+            await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.RetireAsync(manager, id, default));
+
+        // Going to a page and asking about its content, with a sorting model that is wrong or that never answers.
+        async Task TurnsAsync()
+        {
+            Verify.Section("Chatbot: a page is opened without a model, and every turn ends");
+            using var slow = TestWorld.BuildServices(aiEnabled: true, new() { ["Orbit:Ai:Assistant:Provider"] = "sorting", ["Orbit:Ai:Providers:HostedAllowed"] = "true", ["Orbit:Ai:Chat:SchoolModelSeconds"] = "0", ["Orbit:Ai:Chat:AnswerTimeoutSeconds"] = "5" }, services =>
+            {
+                Replace<IAiQuotaPolicy>(services, new VerificationQuotaPolicy());
+                Replace<IChatModelProvider>(services, local);
+                services.AddKeyedSingleton<IChatModelProvider>("sorting", sorting);
+            });
+            await using var scope = slow.CreateAsyncScope();
+            async Task<ChatReply> Send(Guid user, string role, string question, string? conversation = null, CancellationToken stop = default) => await scope.ServiceProvider.GetRequiredService<AiChatService>().SendAsync(
+                await scope.ServiceProvider.GetRequiredService<IAiPrincipalResolver>().ResolveAsync(TestWorld.SignedIn(user, role)), conversation, question, stop);
+            sorting.Entry = "learning";
+            sorting.Stuck = true;
+            var calls = sorting.Requests.Count;
+            foreach (var (user, role, question, path) in new[]
+            {
+                (w.StudentA, "Student", "ادخل جدولي", "/student/timetable"), (w.StudentA, "Student", "ادخل على القنوات التعليمية", "/channel-workspace"),
+                (w.TeacherA, "Teacher", "ادخل جدولي", "/teacher/timetable"), (w.TeacherA, "Teacher", "ادخل على القنوات التعليمية", "/teacher/channels"),
+                (w.SchoolAdminA, "School", "ادخل على القنوات التعليمية", $"/school-channels?schoolId={w.SchoolA}"), (w.PlatformAdmin, "Admin", "ادخل على المستخدمين", "/admin/users")
+            })
+                Verify.That(await Send(user, role, question) is { OpenPage: true, Kind: ChatKinds.Navigation, Links.Count: 1 } moved && moved.Links[0].Href == path, $"{role}: {question} -> {path}");
+            foreach (var (user, role) in new[] { (w.StudentA, "Student"), (w.TeacherA, "Teacher") })
+            {
+                var open = await Send(user, role, "ادخل جدولي");
+                var today = await Send(user, role, "شو جدولي اليوم؟", open.ConversationId);
+                var next = await Send(user, role, "وبكرا؟", open.ConversationId);
+                Verify.That(new[] { today, next }.All(r => r is { OpenPage: false, Status: not ChatStatus.Timeout } && r.Kind != ChatKinds.Navigation) && today.ConversationId == open.ConversationId, $"{role}: today's timetable and the follow-up are information: {Flat(today)} / {Flat(next)}");
+            }
+            Verify.That(sorting.Requests.Count == calls, "none of these asked a model");
+
+            const string Unclear = "احكيلي شي عن وضع الأمور عندي";
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var late = await Send(w.StudentA, "Student", Unclear);
+            Verify.That(late is { Status: ChatStatus.Timeout, Text.Length: > 0, OpenPage: false } && watch.Elapsed < TimeSpan.FromSeconds(10), $"a sorting model that never answers ends as a time limit after {watch.Elapsed.TotalSeconds:0.0} s: {Flat(late)}");
+            Verify.That(await Send(w.StudentA, "Student", "ادخل جدولي", late.ConversationId) is { OpenPage: true } after && after.ConversationId == late.ConversationId, "and the conversation goes on afterwards");
+            using var stop = new CancellationTokenSource(TimeSpan.FromMilliseconds(400));
+            var stopped = await Send(w.StudentA, "Student", Unclear, late.ConversationId, stop.Token);
+            Verify.That(stopped.Status == ChatStatus.Cancelled, "Stop is a cancellation, not a time limit: " + Flat(stopped));
+            sorting.Stuck = false;
+        }
+
+        // A manager asks about the documents that they are responsible for: their own school, approved, with management in the audience.
+        async Task ManagerAsync()
+        {
+            async Task<ChatReply> Manager(Guid user, string question, string entry, ServiceProvider? with = null, ChatPage? page = null) => await Ask(user, "School", question, entry, with, page);
+            foreach (var entry in new[] { "school_information", "unclear", "learning", "" })
+            {
+                var (a, b) = (await Manager(w.SchoolAdminA, Question, entry), await Manager(w.SchoolAdminB, Question, entry));
+                Verify.That(Only(a, DayA) && Only(b, DayB), $"each manager is answered from the document of their own school ({entry}): {Flat(a)} / {Flat(b)}");
+            }
+            Verify.That(Only(await Manager(w.SchoolAdminA, English, "", byWords), Hours), "the manager is answered without the sorting model too");
+            Verify.That(await Manager(w.SchoolAdminB, English, "unclear") is { Citations.Count: 0 } foreign && !foreign.Text.Contains("7:30"), "the manager of school B gets nothing of school A's hours");
+            Verify.That(Only(await Manager(w.SchoolAdminA, Question, "unclear", page: new ChatPage($"/schools/{w.SchoolB}/dashboard", null, null, null)), DayA), "a page of another school in the request changes nothing for the manager");
+
+            // This question is not one of the clear ones, so the entry of the sorting model decides.
+            Verify.That(Only(await Manager(w.SchoolAdminA, StaffQuestion, "school_information"), Staff), "the manager reads a document for management and teachers");
+            Verify.That(await Manager(w.SchoolAdminA, PendingQuestion, "school_information") is { Status: ChatStatus.NoSources, Citations.Count: 0 }, "a document that is not approved is not used, even for the manager who uploaded it");
+            await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.ChangeAudienceAsync(w.SchoolManager, staff, SourceAudience.Teachers, default));
+            Verify.That(await Manager(w.SchoolAdminA, StaffQuestion, "school_information") is { Citations.Count: 0 }, "a document without management in its audience stays closed");
+            await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.ChangeAudienceAsync(w.SchoolManager, staff, SourceAudience.Management | SourceAudience.Teachers, default));
+
+            await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.RevokeAuthorizationAsync(w.SchoolManager, hours, "withdrawn", default));
+            Verify.That(await Manager(w.SchoolAdminA, English, "") is { Citations.Count: 0 } revoked && !revoked.Text.Contains("7:30"), "a revoked document is gone from the manager's next answer");
+            await Run<AiSourceAdminService, AiAdminResult>(w.Services, s => s.RestoreAuthorizationAsync(w.SchoolManager, hours, "restored", default));
+        }
     }
 
     // ---- 3. conversations ---------------------------------------------------------------------------------------------
@@ -365,13 +680,15 @@ internal static class ChatChecks
         {
             var name = role switch { AiRole.Student => "student", AiRole.Teacher => "teacher", AiRole.SchoolAdmin => "school", _ => "admin" };
             Guid? id = school is null ? null : Guid.Parse(school);
-            return WorkspaceNavigation.For(name, id, enrolled: role == AiRole.Student && id is not null, schoolAiEnabled: role == AiRole.SchoolAdmin && id is not null)
-                .Groups.SelectMany(g => g.Items).Select(i => i.Href).ToHashSet();
+            return WorkspaceNavigation.For(name, id, schoolAiEnabled: role == AiRole.SchoolAdmin && id is not null)
+                .Groups.SelectMany(g => g.Items).Concat(role == AiRole.Student && id is not null ? WorkspaceNavigation.EnrolledStudentPages : []).Select(i => i.Href).ToHashSet();
         }
 
         var timetable = navigator.Match(w.Student, "Where can I find my timetable?");
-        Verify.That(timetable.Any(l => l.Href == "/student-dashboard/timetable"), "a student asking about the timetable is pointed to it");
-        Verify.That(navigator.Match(w.Student, "أين أجد جدولي الدراسي؟").Any(l => l.Href == "/student-dashboard/timetable"), "the same question in Arabic works");
+        Verify.That(timetable.Any(l => l.Href == "/student/timetable"), "a student asking about the timetable is pointed to it");
+        Verify.That(navigator.Match(w.Student, "Open My Schedule").Any(l => l.Href == "/student/timetable"), "the name in the sidebar works too");
+        Verify.That(navigator.Match(w.Teacher, "Show me my timetable").Any(l => l.Href == "/teacher/timetable"), "a teacher asking about the timetable is pointed to it");
+        Verify.That(navigator.Match(w.Student, "أين أجد جدولي الدراسي؟").Any(l => l.Href == "/student/timetable"), "the same question in Arabic works");
         var years = navigator.Match(w.SchoolManager, "Where do I manage academic years?");
         Verify.That(years.Any(l => l.Href == $"/schools/{w.SchoolA}/academic-years"), "a school admin is pointed to THEIR school's academic years");
         Verify.That(navigator.Match(w.SchoolManager, "Where do I manage academic years?").All(l => !l.Href.Contains(w.SchoolB.ToString())), "never to another school's page");

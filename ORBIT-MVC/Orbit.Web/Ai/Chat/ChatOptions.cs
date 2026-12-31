@@ -39,4 +39,11 @@ public sealed class ChatOptions
     public int MaxActiveRequests { get; set; } = 8;
     /// <summary>Messages one person may send per minute (the rate limiter in Program.cs).</summary>
     public int MessagesPerMinute { get; set; } = 20;
+    /// <summary>Longest one answer may take. After it the person gets a friendly "took too long" message.</summary>
+    public int AnswerTimeoutSeconds { get; set; } = 60;
+    /// <summary>
+    /// Longest the model may take to word an answer from school documents; after it the matching passages are quoted instead.
+    /// 0: never ask the model, quote at once (for a server whose local model is too slow).
+    /// </summary>
+    public int SchoolModelSeconds { get; set; } = 30;
 }

@@ -25,15 +25,16 @@ public static class CommercialServiceRegistration
         // real ones). Nothing else in the commercial system references a concrete type: callers use PaymentProviders.
         // PaymentProviderSelection fails closed: the simulated provider and the sandboxes are never available in
         // Production, where an unset value switches online checkout off.
+        var online = 0;
         foreach (var providerName in PaymentProviderSelection.ResolveAll(configuration["Orbit:Commercial:PaymentProvider"], environment))
             switch (providerName)
             {
-                case PaymentProviderSelection.PayPalSandbox: AddPayPalSandbox(services, configuration, environment); break;
-                case PaymentProviderSelection.JopaccSandbox: AddJopaccSandbox(services, configuration, environment); break;
-                case PaymentProviderSelection.Simulated: services.AddScoped<IPaymentProvider, SimulatedPaymentProvider>(); break;
-                // No real provider configured outside development: checkout is refused before any payment starts.
-                default: services.AddScoped<IPaymentProvider, UnavailablePaymentProvider>(); break;
+                case PaymentProviderSelection.PayPalSandbox: if (AddPayPalSandbox(services, configuration, environment)) online++; break;
+                case PaymentProviderSelection.JopaccSandbox: AddJopaccSandbox(services, configuration, environment); online++; break;
+                case PaymentProviderSelection.Simulated: services.AddScoped<IPaymentProvider, SimulatedPaymentProvider>(); online++; break;
             }
+        // No usable provider: checkout is refused before any payment starts. It never falls back to the simulated one.
+        if (online == 0) services.AddScoped<IPaymentProvider, UnavailablePaymentProvider>();
         services.AddScoped<PaymentProviders>();
 
         services.AddScoped<CommercialCheckoutService>();
@@ -41,11 +42,24 @@ public static class CommercialServiceRegistration
         return services;
     }
 
-    private static void AddPayPalSandbox(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    /// <summary>False when PayPal is selected but this computer has no readable credential file. ORBIT then starts without online payment.</summary>
+    private static bool AddPayPalSandbox(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         var section = configuration.GetSection("Orbit:Commercial:PayPal");
-        (section.Get<PayPalOptions>() ?? new PayPalOptions()).Validate(environment);
+        var settings = section.Get<PayPalOptions>() ?? new PayPalOptions();
         services.Configure<PayPalOptions>(section);
+        if (string.IsNullOrWhiteSpace(settings.ClientId) && string.IsNullOrWhiteSpace(settings.Secret) &&
+            environment.IsDevelopment() && !string.IsNullOrWhiteSpace(settings.CredentialFile))
+        {
+            if (PayPalCredentialFile.Read(settings.CredentialFile) is not { } stored)
+            {
+                Console.Error.WriteLine("PayPal Sandbox is off: its credential file is missing or belongs to another Windows account. Run Set-PayPalSandbox.ps1 and start ORBIT again.");
+                return false;
+            }
+            (settings.ClientId, settings.Secret) = stored;
+            services.PostConfigure<PayPalOptions>(options => (options.ClientId, options.Secret) = stored);
+        }
+        settings.Validate(environment);
         services.AddSingleton<PayPalTokenCache>();
         services.AddHttpClient<PayPalApiClient>((provider, client) =>
         {
@@ -54,6 +68,7 @@ public static class CommercialServiceRegistration
             client.Timeout = TimeSpan.FromSeconds(Math.Clamp(options.TimeoutSeconds, 5, 60));
         }).RedactLoggedHeaders(["Authorization"]);
         services.AddScoped<IPaymentProvider, PayPalSandboxPaymentProvider>();
+        return true;
     }
 
     private static void AddJopaccSandbox(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)

@@ -80,3 +80,31 @@
   top: 100px;
   left: clamp(18px,4vw,60px);
 }
+
+/* Only the original icon, tile and link move. Keep the approved card dimensions. */
+#orbit-page #top [data-orbit-motion] svg { transform-origin: center; }
+#orbit-page #top [data-orbit-motion="learn"] svg { transform-origin: 45% center; }
+#orbit-page #top [data-orbit-motion="schools"] svg { transform-origin: center bottom; }
+#orbit-page #top .m-service-card__link:focus-visible {
+  outline: 3px solid var(--ds-focus);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Following an anchor may skip whole rows. Never hide a card waiting for its entrance. */
+  #orbit-page #top .m-service-card[data-orbit-motion] {
+    opacity: 1;
+    transform: none;
+    transition: transform 230ms var(--ds-ease), box-shadow 230ms ease, border-color 180ms ease;
+  }
+  #orbit-page #top .m-service-card .m-icon { transition: background-color 200ms ease, color 200ms ease; }
+  #orbit-page #top .m-service-card__link { transition: translate 220ms var(--ds-ease); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #orbit-page #top .m-service-card[data-orbit-motion]:hover { transform: translateY(-3px); }
+  #orbit-page #top .m-service-card:hover .m-service-card__link { translate: 3px; }
+  #orbit-page #top .m-service-card:hover .m-service-card__link:dir(rtl) { translate: -3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #orbit-page #top .m-service-card :is(.m-icon, .m-service-card__link) { transition: none; }
+  #orbit-page #top .m-services-grid .m-service-card[data-orbit-motion] { transform: none; transition: none; }
+}

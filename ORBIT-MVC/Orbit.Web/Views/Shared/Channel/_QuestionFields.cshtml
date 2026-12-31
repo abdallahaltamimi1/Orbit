@@ -1,0 +1,31 @@
+@* The questions a student answers, in a video or an assignment. The model has no answers, so nothing about the key can reach the page. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model QuestionFields
+@inject IHtmlLocalizer<TeacherPagesResource> T
+<ol class="qf-list">
+    @foreach (var question in Model.Questions)
+    {
+        var name = $"answers[{question.Id}]";
+        var given = Model.Answers?.GetValueOrDefault(question.Id);
+        <li class="qf-item" data-question="@question.Id">
+            <fieldset disabled="@Model.ReadOnly">
+                <legend id="@Model.Prefix-@question.Id" dir="auto">@question.Prompt</legend>
+                @if (question.Type == "short")
+                {
+                    <textarea class="o-textarea" name="@name" rows="3" maxlength="@Orbit.Web.Data.AssignmentQuestions.MaxWritten" dir="auto" aria-labelledby="@Model.Prefix-@question.Id">@given</textarea>
+                }
+                else
+                {
+                    var options = question.Type == "tf" ? new[] { ("true", T["Q.True"].Value), ("false", T["Q.False"].Value) }
+                        : question.Options.Select((option, i) => ((i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), option)).ToArray();
+                    <div class="qf-options @(question.Type == "tf" ? "is-row" : "")">
+                        @foreach (var (value, label) in options) { <label class="qf-option"><input type="radio" name="@name" value="@value" checked="@(given == value)" /><span dir="auto">@label</span></label> }
+                    </div>
+                }
+                <p class="qf-mark" data-mark hidden></p>
+            </fieldset>
+        </li>
+    }
+</ol>

@@ -2,6 +2,8 @@
 @model Orbit.Web.Areas.Admin.Controllers.AdminOverviewController.Dashboard
 @inject IHtmlLocalizer<AdminPagesResource> L
 @inject IStringLocalizer<SharedResource> S
+@* A string localizer fills {0} at once; the HTML localizer's .Value returns the unfilled template. *@
+@inject IStringLocalizer<AdminPagesResource> Plain
 @{
     ViewData["Title"] = S["Nav.AdminOverview"].Value;
     var workspace = Orbit.Web.Data.AdminWorkspacePreferences.Read(Context.Request.Cookies[Orbit.Web.Data.AdminWorkspacePreferences.NameCookie],
@@ -25,8 +27,8 @@
 </div>
 
 <section class="o-grid" aria-label="@L["Dash.Eyebrow"].Value">
-    <a class="o-card o-kpi o-c-3" href="/admin/users"><span class="o-ico">@OrbitIcons.Svg("users", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.Users</span><span class="o-kpi-l">@L["Dash.Users"]</span><span class="o-kpi-d">@L["Dash.UsersHint", thisMonth]</span></span></a>
-    <a class="o-card o-kpi o-c-3" href="/admin/schools"><span class="o-ico">@OrbitIcons.Svg("school", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.Schools</span><span class="o-kpi-l">@L["Dash.Schools"]</span><span class="o-kpi-d">@L["Dash.SchoolsHint", Model.ApprovedSchools]</span></span></a>
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Dash.Users"].Value, $"{Model.Users}", Hint: Plain["Dash.UsersHint", thisMonth].Value, Icon: "users", Href: "/admin/users", Class: "o-c-3"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Dash.Schools"].Value, $"{Model.Schools}", Hint: Plain["Dash.SchoolsHint", Model.ApprovedSchools].Value, Icon: "school", Href: "/admin/schools", Class: "o-c-3"))" />
     <a class="o-card o-kpi o-c-3" href="/admin/school-reviews"><span class="o-ico@(Model.PendingReviews > 0 ? " gold" : "")">@OrbitIcons.Svg("clock", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.PendingReviews</span><span class="o-kpi-l">@L["Dash.PendingReviews"]</span><span class="o-kpi-d">@L["Dash.PendingReviewsHint"]</span></span></a>
     <a class="o-card o-kpi o-c-3" href="/admin/subscriptions"><span class="o-ico">@OrbitIcons.Svg("card", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@(Model.ActiveSubscriptions?.ToString() ?? "—")</span><span class="o-kpi-l">@L["Dash.Subscriptions"]</span><span class="o-kpi-d">@L["Dash.SubscriptionsHint"]</span></span></a>
 
@@ -39,7 +41,8 @@
                 <span class="o-badge dot @AdminUi.Tone(health.Schema)">@L["Health.Schema"] · @L[AdminUi.StatusKey("Health", health.Schema)!]</span>
                 @if (health.QueryMilliseconds is { } ms) { <span class="o-xs o-muted">@L["Health.QueryTime", ms]</span> }
             </div>
-            <a class="o-link o-small" href="/admin/insights/health">@L["Dash.HealthDetails"]</a>
+            @* Temporarily hidden together with the sidebar entry, see WorkspaceNavigation.ShowSystemHealth. *@
+            @if (WorkspaceNavigation.ShowSystemHealth) { <a class="o-link o-small" href="/admin/insights/health">@L["Dash.HealthDetails"]</a> }
         </div>
     </section>
 
@@ -129,7 +132,7 @@
     </section>
 
     <section class="o-card a-fill o-c-8" aria-labelledby="growth-h">
-        <div class="o-card-h"><h2 id="growth-h">@L["Dash.Growth"]</h2><a class="o-link o-small" href="/admin/insights/reports">@L["Dash.OpenReports"]</a></div>
+        <div class="o-card-h"><h2 id="growth-h">@L["Dash.Growth"]</h2><a class="o-link o-small" href="/admin/reports">@L["Dash.OpenReports"]</a></div>
         <div class="o-bars">
             @foreach (var month in Model.Months)
             {
@@ -164,11 +167,12 @@
     <h2 id="explore-h" class="o-canvas-text">@L["Dash.Explore"]</h2>
     <div class="o-gridcards">
         <a class="o-card tight o-link-card" href="/admin/users"><span class="o-ico">@OrbitIcons.Svg("users")</span><div class="o-grow"><b>@S["Nav.AdminUsers"]</b><span>@L["Dash.LinkUsers"]</span></div></a>
-        <a class="o-card tight o-link-card" href="/admin/schools"><span class="o-ico">@OrbitIcons.Svg("school")</span><div class="o-grow"><b>@S["Nav.AdminSchools"]</b><span>@L["Dash.LinkSchools"]</span></div></a>
+        <a class="o-card tight o-link-card" href="/admin/schools"><span class="o-ico">@OrbitIcons.Svg("school")</span><div class="o-grow"><b>@S["Nav.AdminSchoolManagement"]</b><span>@L["Dash.LinkSchools"]</span></div></a>
         <a class="o-card tight o-link-card" href="/admin/subscriptions"><span class="o-ico">@OrbitIcons.Svg("card")</span><div class="o-grow"><b>@S["Nav.AdminSubscriptions"]</b><span>@L["Dash.LinkSubscriptions"]</span></div></a>
         <a class="o-card tight o-link-card" href="/admin/moderation"><span class="o-ico">@OrbitIcons.Svg("shield")</span><div class="o-grow"><b>@S["Nav.AdminModeration"]</b><span>@L["Dash.LinkModeration"]</span></div></a>
         <a class="o-card tight o-link-card" href="/admin/recruitment"><span class="o-ico">@OrbitIcons.Svg("briefcase")</span><div class="o-grow"><b>@S["Nav.AdminRecruitment"]</b><span>@L["Dash.LinkRecruitment"]</span></div></a>
-        <a class="o-card tight o-link-card" href="/admin/insights/reports"><span class="o-ico">@OrbitIcons.Svg("chart")</span><div class="o-grow"><b>@S["Nav.AdminReports"]</b><span>@L["Dash.LinkReports"]</span></div></a>
+        <a class="o-card tight o-link-card" href="/admin/reports"><span class="o-ico">@OrbitIcons.Svg("chart")</span><div class="o-grow"><b>@S["Nav.AdminReports"]</b><span>@L["Dash.LinkReports"]</span></div></a>
         <a class="o-card tight o-link-card" href="/admin/commercial"><span class="o-ico">@OrbitIcons.Svg("card")</span><div class="o-grow"><b>@L["Dash.CommercialTitle"]</b><span>@L["Dash.LinkCommercial"]</span></div></a>
     </div>
 </section>
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("admin-dashboard"))" />

@@ -3,13 +3,15 @@
    no !important. Behaviour: shared/orbit-ui.js. Markup contract is documented in docs/ORBIT-UI.md. */
 
 /* ---- Page frame (School and Admin workspaces) ---- */
-.o-page { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-s-5); max-width: 1240px; margin-inline: auto; padding: var(--ds-s-4) clamp(16px, 3vw, 38px) var(--ds-s-12); font-family: var(--ds-font-body); color: var(--ds-ink); }
+.o-page { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-s-5); margin-inline: auto; padding: var(--ds-s-4) clamp(16px, 3vw, 38px) var(--ds-s-12); font-family: var(--ds-font-body); color: var(--ds-ink); }
+/* The mounted workspace already reserves the rail in body padding. */
+:where(body:not(.orbit-shell-mounted)) .o-page { max-width: 1240px; }
 .o-page.narrow { max-width: 880px; }
 .o-page h1 { margin: 0; font: var(--ds-fw-display) var(--ds-fs-3xl) / var(--ds-lh-display) var(--ds-font-display); color: var(--ds-ink); }
 .o-page h2 { margin: 0; font: var(--ds-fw-display) var(--ds-fs-xl) / var(--ds-lh-display) var(--ds-font-display); color: var(--ds-ink); }
 .o-page h3 { margin: 0; font: 600 var(--ds-fs-md) / 1.4 var(--ds-font-body); color: var(--ds-ink); }
 .o-page p { margin: 0; }
-.o-skip { position: absolute; inset-block-start: -48px; inset-inline-start: 16px; z-index: 1500; padding: 10px 16px; border-radius: var(--ds-r-md); background: var(--ds-primary); color: var(--ds-on-primary); font-weight: 600; text-decoration: none; }
+.o-skip { position: absolute; inset-block-start: -48px; inset-inline-start: 16px; z-index: var(--ds-z-skip, 1500); padding: 10px 16px; border-radius: var(--ds-r-md); background: var(--ds-primary); color: var(--ds-on-primary); font-weight: 600; text-decoration: none; }
 .o-skip:focus { inset-block-start: 12px; }
 .o-eyebrow { display: block; margin-block-end: var(--ds-s-1); color: var(--ds-muted); font-size: var(--ds-fs-sm); }
 .o-pagehead.compact { margin-block-end: 0; }
@@ -221,7 +223,7 @@ dialog.o-modal input[type="file"]:focus-visible { outline: 2px solid var(--ds-fo
 
 /* ---- Popover (row menus, filters) ---- */
 .o-pop { position: relative; display: inline-block; }
-.o-pop > .o-menu { position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; z-index: 60; display: none; }
+.o-pop > .o-menu { position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; z-index: var(--ds-z-menu, 60); display: none; }
 .o-pop.open > .o-menu { display: block; }
 .o-pop.start > .o-menu { inset-inline-end: auto; inset-inline-start: 0; }
 .o-menu form { margin: 0; }
@@ -229,7 +231,7 @@ dialog.o-modal input[type="file"]:focus-visible { outline: 2px solid var(--ds-fo
 .o-menu hr { margin: 4px 0; border: 0; border-block-start: 1px solid var(--ds-border); }
 
 /* ---- Toasts ---- */
-.o-toasts { position: fixed; inset-block-end: var(--ds-s-5); inset-inline-end: var(--ds-s-5); z-index: 1400; display: flex; flex-direction: column; gap: var(--ds-s-2); width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+.o-toasts { position: fixed; inset-block-end: var(--ds-s-5); inset-inline-end: var(--ds-s-5); z-index: var(--ds-z-toast, 1400); display: flex; flex-direction: column; gap: var(--ds-s-2); width: min(380px, calc(100vw - 32px)); pointer-events: none; }
 .o-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-4); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface); color: var(--ds-ink); box-shadow: var(--ds-shadow-3); font-size: var(--ds-fs-sm); animation: o-pop-in .18s ease-out; }
 .o-toast.success { border-color: color-mix(in srgb, var(--ds-success) 45%, var(--ds-border)); }
 .o-toast.danger { border-color: color-mix(in srgb, var(--ds-danger) 55%, var(--ds-border)); }
@@ -292,6 +294,9 @@ body.orbit-shell-mounted.ds-canvas { overflow-x: clip; }
 
 /* ---- Grades and sections: stat row, grade card, section chips (School > Academic management) ---- */
 .o-statgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--ds-s-4); }
+/* The year row at the top of the Academic Years workspace: list, status and dates on one line. */
+.o-card.o-yearbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3) var(--ds-s-4); padding: var(--ds-s-3) var(--ds-s-5); }
+.o-yearbar .o-select { flex: 0 1 16rem; min-width: 10rem; }
 .o-gradecard { display: flex; flex-direction: column; gap: var(--ds-s-4); padding: var(--ds-s-4) var(--ds-s-5); }
 .o-gradecard-head { display: flex; align-items: center; gap: var(--ds-s-3); }
 .o-gradecard-head h2 { font-size: var(--ds-fs-lg); }
@@ -349,7 +354,9 @@ html[dir="rtl"] .o-gradecard-head .o-iconbtn[aria-expanded="false"] .o-i { trans
 @media (prefers-reduced-motion: reduce) { .o-tile { transition: none; } }
 
 /* ---- Attachment picker (Views/Shared/Ui/_AttachmentPicker.cshtml, data-o-picker in orbit-ui.js) ---- */
-.o-picker { display: flex; flex-direction: column; gap: var(--ds-s-2); }
+.o-picker { display: flex; flex-direction: column; gap: var(--ds-s-2); border-radius: var(--ds-r-md); }
+.o-picker.is-dragging { outline: 2px dashed var(--ds-primary); outline-offset: var(--ds-s-1); background: var(--ds-primary-soft); }
+.o-picker-item > img { flex: none; width: 40px; height: 40px; object-fit: cover; border-radius: var(--ds-r-sm); }
 .o-picker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
 .o-picker-list { display: flex; flex-direction: column; gap: var(--ds-s-2); margin: 0; padding: 0; list-style: none; }
 .o-picker-list:empty, .o-picker .o-error[hidden] { display: none; }
@@ -390,3 +397,16 @@ a.o-card.o-kpi:focus-visible { outline: 2px solid var(--ds-focus); outline-offse
 .o-fact { display: flex; align-items: center; gap: var(--ds-s-3); min-width: 0; }
 .o-fact-l { display: block; color: var(--ds-muted); font-size: var(--ds-fs-xs); }
 .o-fact-v { display: block; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Files to download, the same everywhere: PDF is red, Excel is blue. Everything else keeps the teal of ORBIT. */
+:is(a, button).o-file.pdf { border: 1px solid var(--ds-danger); background: var(--ds-surface); color: var(--ds-danger); }
+:is(a, button).o-file.word { border: 1px solid var(--ds-file-word); background: var(--ds-surface); color: var(--ds-file-word); }
+:is(a, button).o-file.ppt { border: 1px solid var(--ds-file-ppt); background: var(--ds-surface); color: var(--ds-file-ppt); }
+/* The mark of a file type: the colour people know it by, always next to its name. */
+.o-filemark { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--ds-r-md); background: color-mix(in srgb, currentColor 13%, transparent); }
+.o-filemark.ppt { color: var(--ds-file-ppt); }
+.o-filemark.word { color: var(--ds-file-word); }
+.o-filemark.pdf { color: var(--ds-file-pdf); }
+:is(a, button).o-file.excel { border: 1px solid var(--ds-info); background: var(--ds-surface); color: var(--ds-info); }
+:is(a, button).o-file.pdf:hover:not(:disabled) { background: var(--ds-danger-soft); color: var(--ds-danger); }
+:is(a, button).o-file.excel:hover:not(:disabled) { background: var(--ds-info-soft); color: var(--ds-info); }

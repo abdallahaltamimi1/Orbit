@@ -1,24 +1,30 @@
 namespace Orbit.Web.Ai.TeacherStudio.PresentationEngine.Theme;
 
 /// <summary>
-/// The one place PPTX, DOCX and the HTML preview all read branding from, so they can never drift apart the
-/// way the old TeacherStudioExport theme did (it hardcoded the retired Emerald/cyan palette - see
-/// docs/CREATE-LESSON-EXPORT-REDESIGN-PROPOSAL.md). Values match Orbit.Web/wwwroot/shared/orbit-tokens.css
-/// and the owner-approved reference deck's own theme colors exactly.
+/// The one place for the colours of exported files: PowerPoint, Word, the HTML preview and the lesson video.
+/// They are the approved ORBIT identity, Aqua Horizon (the same colours as wwwroot/shared/orbit-tokens.css).
+/// Change them here and every export follows. tests/design-architecture-guard.cjs fails if another export file
+/// writes its own colour, or if these drift from the web palette.
 /// </summary>
 public static class OrbitDeckTheme
 {
-    public const string Primary = "4FA3A5";
-    public const string Accent = "85CED1";
-    public const string BgLight = "DCE8EB";
-    public const string Navy = "121A24";
+    public const string Primary = "006B73";
+    public const string Accent = "20D5CF";
+    public const string BgLight = "F3F9FA";
+    public const string Navy = "062F3B";
     public const string White = "FFFFFF";
-    public const string PrimaryDark = "2E7577";
-    public const string Slate = "4A5A66";
+    public const string PrimaryDark = "005961";
+    public const string Slate = "54707A";
     public const string Coral = "E8685A";
     public const string Amber = "F2C14E";
-    public const string Surface2 = "F1F6F8";
-    public const string Border = "D5E2E5";
+    public const string Surface2 = "DDF5F4";
+    public const string Border = "D3E7E9";
+
+    /// <summary>Softer text on a navy background.</summary>
+    public const string TextOnNavy = "C4E2E6";
+
+    /// <summary>Neutral table lines in printed Word reports.</summary>
+    public const string PrintBorder = "999999";
 
     public const string ArabicFont = "Cairo";
     public const string LatinFont = "Cairo";

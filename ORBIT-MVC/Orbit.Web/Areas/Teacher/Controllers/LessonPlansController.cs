@@ -29,7 +29,6 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         (await users.GetUserAsync(User)) is { AccountStatus: "Active" } teacher ? teacher : null;
 
     [HttpGet("")]
-    [HttpGet("lesson-planner.html")]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
         if (!await SchemaReady(ct)) return Unavailable();
@@ -230,8 +229,9 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
     /// The form's language follows the interface language. Owner-only, like every other planner action.
     /// </summary>
     [HttpGet("{id:guid}/export/template")]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(Orbit.Web.Infrastructure.WorkRateLimits.LessonFiles)]
     public async Task<IActionResult> ExportTemplate(Guid id, string? format, [FromServices] Orbit.Web.Ai.TeacherStudio.LocalizedPreparationTemplates templates,
-        [FromServices] Orbit.Web.Ai.TeacherStudio.LessonPreparationPagination renderer, CancellationToken ct)
+        [FromServices] Orbit.Web.Documents.IPdfConverter renderer, CancellationToken ct)
     {
         if (!await SchemaReady(ct)) return Unavailable();
         if (format is not (null or "docx" or "pdf")) return BadRequest();
@@ -253,8 +253,8 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         {
             var pdf = await renderer.ConvertToPdfAsync(docx, ct);
             return pdf is null
-                ? StatusCode(503, Say("تصدير PDF يتطلب محوّل المستندات (LibreOffice) على الخادم، وهو غير مُعدّ. نزّل ملف Word بدلًا من ذلك.",
-                    "PDF export needs the document renderer (LibreOffice) on the server, which is not configured. Download the Word file instead."))
+                ? StatusCode(503, Say("تعذّر إنشاء ملف PDF الآن. نزّل ملف Word بدلًا من ذلك.",
+                    "The PDF file could not be made right now. Download the Word file instead."))
                 : File(pdf, "application/pdf", $"orbit-lesson-plan-{id:N}.pdf");
         }
         return File(docx, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-plan-{id:N}.docx");

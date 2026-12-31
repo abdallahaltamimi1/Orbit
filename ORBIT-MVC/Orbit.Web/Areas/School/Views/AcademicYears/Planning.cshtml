@@ -1,0 +1,55 @@
+@* Smart Timetable. The server sends the frame and the texts; the scripts below read the school and draw the panels. Every change goes back to
+   AcademicYearsController.Planning, which checks it again. *@
+@model Orbit.Web.Areas.School.Models.AcademicYears.YearHead
+@inject IStringLocalizer<SchedulingResource> P
+@{
+    Layout = "_AcademicYearsLayout";
+    ViewData["Title"] = P["Title"].Value;
+    ViewData["YearHead"] = Model;
+    var root = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{Model.Year.Id}";
+    (string Key, string Label, int Number)[] tabs =
+    [
+        ("setup", P["Tab.Setup"], 1), ("timetable", P["Tab.Timetable"], 2), ("review", P["Tab.Review"], 3)
+    ];
+    string[] icons = ["check", "x", "alert", "info", "calendar", "edit", "trash", "lock", "refresh", "arrow", "send", "download", "upload", "users", "book", "file"];
+    var texts = P.GetAllStrings(true).GroupBy(text => text.Name).ToDictionary(group => group.Key, group => group.First().Value);
+}
+@section Head {
+    <link rel="stylesheet" href="/timetables.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/school/smart-scheduling.css" asp-append-version="true" />
+}
+@if (ViewData["Ready"] is not true)
+{
+    <div class="o-card ss-card"><div class="o-state"><span class="o-ico neutral">@OrbitIcons.Svg("info")</span><h2>@P["NotReady"]</h2><p>@P["NotReadyText"]</p></div></div>
+}
+else
+{
+    <section class="ss" data-ss="@root/planning" data-years="@root" aria-labelledby="ss-title">
+        @Html.AntiForgeryToken()
+        <header class="ss-head o-canvas-text">
+            <h2 id="ss-title">@P["Title"]</h2>
+            <p>@P["Lead"]</p>
+        </header>
+        <div class="ss-tabs" role="tablist" aria-label="@P["Title"]">
+            @foreach (var tab in tabs)
+            {
+                <button type="button" class="ss-tab" role="tab" id="ss-tab-@tab.Key" data-ss-tab="@tab.Key" aria-controls="ss-panel" aria-selected="false" tabindex="-1">
+                    <span class="ss-index">@tab.Number</span><span>@tab.Label</span><span class="ss-dot" data-ss-dot="@tab.Key" hidden></span>
+                </button>
+            }
+        </div>
+        <div class="ss-job" data-ss-job hidden></div>
+        <div id="ss-panel" class="ss-panel" role="tabpanel" tabindex="-1" aria-busy="true"><div class="o-card ss-card"><div class="o-state"><p>@P["Loading"]</p></div></div></div>
+        <p class="o-sr-only" role="status" data-ss-say></p>
+        <template data-ss-icons>@foreach (var icon in icons) { <span data-icon="@icon">@OrbitIcons.Svg(icon, "sm")</span> }</template>
+        <script type="application/json" data-ss-texts>@Html.Raw(System.Text.Json.JsonSerializer.Serialize(texts))</script>
+    </section>
+}
+@section Scripts {
+    <script src="/school/smart-scheduling.js" asp-append-version="true" defer></script>
+    <script src="/school/workload-grid.js" asp-append-version="true" defer></script>
+    <script src="/school/smart-scheduling-setup.js" asp-append-version="true" defer></script>
+    <script src="/school/timetable-instruction.js" asp-append-version="true" defer></script>
+    <script src="/school/draft-review.js" asp-append-version="true" defer></script>
+    <script src="/school/smart-scheduling-plans.js" asp-append-version="true" defer></script>
+}

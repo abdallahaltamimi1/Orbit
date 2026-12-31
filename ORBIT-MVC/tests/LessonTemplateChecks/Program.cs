@@ -13,6 +13,8 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 // The Word template built here is a FICTIONAL TEST FIXTURE made only to exercise the code; it is NOT the school's official template.
 //   dotnet run --project tests/LessonTemplateChecks                -> run the checks
 //   dotnet run --project tests/LessonTemplateChecks -- <file.docx>  -> also write the fictional fixture to that path (for browser checks)
+if (args is ["--subjects", var subjects]) return await SubjectEvaluation.RunAsync(subjects);
+if (args is ["--recorded", var cases0, .. var runs]) return SubjectEvaluation.Recorded(cases0, runs);
 var failures = 0;
 void Check(bool condition, string text) { Console.WriteLine((condition ? "  PASS  " : "  FAIL  ") + text); if (!condition) failures++; }
 
@@ -27,6 +29,21 @@ try
     Check("coop,brain,inq,pbl,disc,direct".Length <= 40, "all six strategies fit the 40-character draft column");
     Check(TeacherLessonOptions.NormalizeStrategy(["brain", "bogus", "coop", "coop"]) == "coop,brain" && TeacherLessonOptions.NormalizeStrategy([]) == "recommend",
         "manual strategies are filtered to known codes, in form order, once each");
+    TeachingPlanChecks.Run(Check);
+    VerificationChecks.Run(Check);
+LessonModelChecks.Run(Check);
+LessonDocumentChecks.Run(Check);
+GeneratedLessonChecks.Run(Check);
+LessonQualityChecks.Run(Check);
+ArabicNotationChecks.Run(Check);
+AnswerRuleChecks.Run(Check);
+SavedLessonChecks.Run(Check);
+var cases = new DirectoryInfo(AppContext.BaseDirectory);
+while (cases is not null && !Directory.Exists(Path.Combine(cases.FullName, "tests", "lesson-evaluation"))) cases = cases.Parent;
+if ((cases is not null ? Path.Combine(cases.FullName, "tests", "lesson-evaluation") : Directory.Exists("tests/lesson-evaluation") ? "tests/lesson-evaluation" : null) is { } evaluation) await SubjectEvaluation.RunAsync(evaluation, Check);
+else Console.WriteLine("  SKIP  the subject evaluation: its files were not found");
+// Optional and read-only: lessons exported from an isolated database.
+if (args is ["--stored-lessons", var storedLessons]) LessonModelChecks.Stored(storedLessons, Check);
     var input = new TeacherStudioInput { Topic = "Force", Workflow = "Create", Strategy = "coop,brain", CustomStrategy = "Jigsaw",
         Components = [TeacherLessonOptions.ComponentsBase, "visuals", "homework", "videos"], Instructions = "Use\r\nlocal \"examples\"" };
     var text = TeacherLessonOptions.BuildInstruction(input);
@@ -64,7 +81,7 @@ try
     Check(incompleteStatus.State == PreparationTemplateState.Invalid && incompleteStatus.MissingFields.SequenceEqual(["Reflection"]), "a template without a control for one field: Invalid, and it names the field");
 
     var good = Path.Combine(work, "official-fixture.docx"); BuildFixture(good);
-    if (args.Length > 0) { File.Copy(good, args[0], true); Console.WriteLine("Fictional fixture written to " + args[0]); }
+    if (args.Length == 1) { File.Copy(good, args[0], true); Console.WriteLine("Fictional fixture written to " + args[0]); }
     var before = SHA256.HashData(File.ReadAllBytes(good));
     var template = Template(new() { ["Orbit:TeacherStudio:PreparationTemplate:Path"] = good, ["Orbit:TeacherStudio:PreparationTemplate:Language"] = "ar" });
     Check(template.Status().IsReady && template.Language == "ar", "a template with every field: Ready, and the owner's language setting is read");

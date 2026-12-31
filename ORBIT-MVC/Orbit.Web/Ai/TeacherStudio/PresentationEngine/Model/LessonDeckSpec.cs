@@ -45,7 +45,10 @@ public sealed record SlideSpec(
     SummaryContent? Summary = null,
     SectionContent? Section = null,
     string? Id = null,
-    SceneMeta? Meta = null);
+    SceneMeta? Meta = null,
+    QuestionContent? Question = null,
+    DiagramContent? Diagram = null,
+    ChartContent? Chart = null);
 
 /// <summary>
 /// Structured, renderer-independent facts about one scene, for the student lesson player now and for narration, animation and quiz
@@ -72,7 +75,9 @@ public enum SlideLayout
     /// Concepts, Examples, and any custom section) that has no real table/flowchart/worked-example structure to
     /// render into those richer layouts. A future Codex-produced LessonDeckSpec is not expected to use this value.
     /// </summary>
-    Section
+    Section,
+    // Only in the student-facing PowerPoint of a planned lesson (StudentDeckBuilder); the student player and the video never receive them.
+    Question, Diagram, Chart
 }
 
 public sealed record TitleContent(string Heading, string EnglishSubheading, string HookQuestion, string IconName);
@@ -80,9 +85,9 @@ public sealed record TitleContent(string Heading, string EnglishSubheading, stri
 public sealed record Objective(string IconName, string Text);
 public sealed record ObjectivesGridContent(string Heading, IReadOnlyList<Objective> Objectives);
 
-/// <summary>A real table (Rows includes the header row) plus an optional formula callout.</summary>
+/// <summary>A real table (Rows includes the header row) plus an optional formula callout. FollowsDirection puts the first column on the right in Arabic.</summary>
 public sealed record ConceptTableContent(string Heading, string Intro, IReadOnlyList<IReadOnlyList<string>> Rows,
-    string? CalloutLabel = null, string? CalloutFormula = null);
+    string? CalloutLabel = null, string? CalloutFormula = null, bool FollowsDirection = false);
 
 public sealed record FlowchartNode(string Label);
 /// <summary>A left-to-right (rendered RTL-mirrored for Arabic) chain. Operation labels go on the connecting arrows.</summary>
@@ -104,6 +109,18 @@ public sealed record AssessmentQuestion(string Text);
 public sealed record AssessmentContent(string Heading, IReadOnlyList<AssessmentQuestion> Questions);
 
 public sealed record SummaryContent(string Heading, IReadOnlyList<string> Points);
+
+/// <summary>One question for the students. Options is empty for a short answer; the answer itself is only in the speaker notes.</summary>
+public sealed record QuestionContent(string Heading, string Text, IReadOnlyList<string> Options);
+
+/// <summary>The diagrams ORBIT can draw correctly with native shapes. Each one belongs to one known relation.</summary>
+public enum DiagramKind { NetForce, Work, Speed, Weight }
+/// <summary>Main and Second are the labels of the two arrows (Second is empty for one arrow); Body is the label on the object.</summary>
+public sealed record DiagramContent(string Heading, DiagramKind Kind, string Body, string Main, string Second, string Caption);
+
+public sealed record ChartPoint(double X, double Y);
+/// <summary>A straight-line relation calculated from the lesson's own law. Caption says that the points are calculated, not measured.</summary>
+public sealed record ChartContent(string Heading, string XTitle, string YTitle, IReadOnlyList<ChartPoint> Points, string Caption);
 
 /// <summary>Plain heading + paragraphs. See <see cref="SlideLayout.Section"/>.</summary>
 public sealed record SectionContent(string Heading, IReadOnlyList<string> Paragraphs);

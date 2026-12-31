@@ -10,13 +10,7 @@
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <span class="o-eyebrow">@L["Rec.Eyebrow"]</span>
-        <h1>@S["Nav.AdminRecruitment"]</h1>
-        <p class="o-lead">@L["Rec.Lead"]</p>
-    </div>
-</div>
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(S["Nav.AdminRecruitment"].Value, L["Rec.Lead"].Value, L["Rec.Eyebrow"].Value))" />
 
 <section class="o-card" aria-label="@L["Rec.Summary"].Value">
     <div class="o-pipe">

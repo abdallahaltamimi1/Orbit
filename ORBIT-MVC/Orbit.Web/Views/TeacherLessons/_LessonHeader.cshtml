@@ -3,30 +3,48 @@
 @using Orbit.Web.Resources
 @model Orbit.Web.Ai.TeacherStudio.TeacherLessonFormPage
 @inject IHtmlLocalizer<SharedResource> Shared
+@inject IHtmlLocalizer<TeacherPagesResource> Teacher
 @inject IHtmlLocalizer<TeacherAiResource> L
 @{
     var create = Model.Workflow == "Create";
 }
-<nav class="o-crumbs" aria-label="@Shared["Lessons.Title"]">
-    <a href="/teacher/lesson-workspace">@Shared["Lessons.Title"]</a>
-    <span aria-hidden="true">/</span>
-    <a href="@(create ? "/teacher/lesson-workspace/studio" : "/teacher/lesson-workspace/preparations")">@Shared[create ? "Lessons.Studio.Saved" : "Lessons.Planner.Saved"]</a>
-    <span aria-hidden="true">/</span><span aria-current="page">@L[create ? "Lesson.Create.Title" : "Lesson.Prepare.Title"]</span></nav>
+@if (create)
+{
+    <header class="tl-bar">
+        <h1>@Shared["Lessons.Studio.Title"]</h1>
+        <partial name="_SavedWork" />
+        <div class="o-pop">
+            <button class="o-btn secondary" type="button" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false">
+                @OrbitIcons.Svg("layers", "sm")@Shared["Lessons.Library.Title"]@OrbitIcons.Svg("down", "sm")
+            </button>
+            <div class="o-menu" role="menu" aria-label="@Shared["Lessons.Library.Title"]">
+                <a role="menuitem" href="/teacher/lesson-workspace/studio">@OrbitIcons.Svg("presentation", "sm")@Shared["Lessons.Studio.Saved"]</a>
+                <a role="menuitem" href="/teacher/lesson-workspace/preparations">@OrbitIcons.Svg("clipboard", "sm")@Shared["Lessons.Planner.Saved"]</a>
+                <a role="menuitem" asp-area="Teacher" asp-controller="LessonPlans" asp-action="Index">@OrbitIcons.Svg("edit", "sm")@Teacher["Flow.Manual"]</a>
+                <a role="menuitem" href="/teacher/resources">@OrbitIcons.Svg("paperclip", "sm")@Shared["Lessons.Resources.Title"]</a>
+            </div>
+        </div>
+    </header>
+}
+else
+{
+<a orbit-back href="/teacher/lesson-workspace/preparations">@Shared["Lessons.Planner.Saved"]</a>
 <header class="o-pagehead tl-head o-canvas-text">
     <div class="tl-head-title">
-        <span class="tl-head-icon" aria-hidden="true">@OrbitIcons.Svg(create ? "presentation" : "clipboard", "lg")</span>
+        <span class="tl-head-icon" aria-hidden="true">@OrbitIcons.Svg("clipboard", "lg")</span>
         <div>
-            <h1>@L[create ? "Lesson.Create.Title" : "Lesson.Prepare.Title"]</h1>
-            <p class="o-lead">@L[create ? "Lesson.Create.Lead" : "Lesson.Prepare.Lead"]</p>
+            <h1>@L["Lesson.Prepare.Title"]</h1>
+            <p class="o-lead">@L["Lesson.Prepare.Lead"]</p>
         </div>
     </div>
 </header>
+}
 @* The reason the last request did not finish is shown here; what the teacher chose stays in the form. *@
 @if (Model.Status is { } status && status != "Ok")
 {
     <div class="o-alert danger" role="alert" id="tl-status">@OrbitIcons.Svg("alert", "sm")<span>@L[$"Status.{status}"]</span></div>
 }
-@if (Model.Catalog.HasGrades && !Model.Catalog.HasLessons)
+@if (!create && Model.Catalog.HasGrades && !Model.Catalog.HasLessons)
 {
     @* Approved books exist but nobody has published their units and lessons yet: the teacher can still type a lesson. *@
     <div class="o-alert info" role="status" id="tl-no-official">@OrbitIcons.Svg("info", "sm")<span>@L["Lesson.NoOfficialLessons"]</span></div>
@@ -34,6 +52,12 @@
 @if (!Model.Catalog.HasGrades)
 {
     <div class="o-alert warning" role="status" id="tl-no-curriculum">@OrbitIcons.Svg("info", "sm")
-        <span>@L["Lesson.NoCurriculum"]</span></div>
+        @if (!create && Model.Catalog.Assignments.Count > 0)
+        {
+            @* Only this page is limited to the teacher's classes. Creating a lesson is open to every curriculum. *@
+            <span>@L["Lesson.NoClassCurriculum"] <a href="/teacher/lessons/create">@L["Lesson.Create.Title"]</a></span>
+        }
+        else { <span>@L["Lesson.NoCurriculum"]</span> }
+    </div>
 }
 <noscript><div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["Lesson.NeedScript"]</span></div></noscript>

@@ -1,4 +1,5 @@
-// One owner-scoped tracker for the planner, studio and personal lessons.
+// One owner-scoped tracker for the planner, studio and personal lessons. It appears only while a request runs, or when one that this browser followed has
+// ended and was not dismissed yet. Finished lessons have their own lists, and administrators keep the job records.
 // Only the server knows the job's progress, available actions and result URL.
 (() => {
   const panel = document.getElementById('ai-jobs');
@@ -7,8 +8,6 @@
   const announce = document.getElementById('ai-job-announcement');
   const heading = panel.querySelector('strong');
   const current = panel.querySelector('[data-current]');
-  const recent = panel.querySelector('[data-recent]');
-  const history = panel.querySelector('details');
   const dismiss = panel.querySelector('[data-dismiss]');
   const alert = panel.querySelector('[role="alert"]');
   const token = panel.querySelector('[name="__RequestVerificationToken"]').value;
@@ -122,7 +121,7 @@
     const status = label(job);
     info.append(element('b', '', jobName(job) + ' · ' + status));
     const attempt = text.Attempt.replace('{0}', job.attempt).replace('{1}', job.maxAttempts);
-    info.append(element('span', 'aj-meta', time.format(new Date(job.createdAt)) + (job.attempt ? ' · ' + attempt : '')));
+    info.append(element('span', 'aj-meta', time.format(new Date(job.createdAt)) + (job.attempt > 1 ? ' · ' + attempt : '')));
     if (active(job)) {
       const bar = document.createElement('progress');
       bar.setAttribute('aria-label', jobName(job) + ' · ' + status);
@@ -146,7 +145,7 @@
     return row;
   }
 
-  // Reuse unchanged rows so polling never interrupts keyboard users or closes the history.
+  // Reuse unchanged rows so polling never interrupts keyboard users.
   function updateRows(container, rows) {
     const existing = new Map(Array.from(container.children, row => [row.dataset.id, row]));
     rows.forEach((job, index) => {
@@ -167,25 +166,21 @@
   }
 
   function render() {
-    const visible = [], past = [];
+    const visible = [];
     for (const job of jobs) {
       if (active(job)) remember('watch.' + job.id, '1');
       if (studio && videoKind(job.kind) && job.status === 'Completed') {
         remember('watch.' + job.id, null);
         continue;
       }
-      if (active(job) || read('watch.' + job.id)) visible.push(job);
-      else if (!studio || (videoKind(job.kind) && job.canRetry)) past.push(job);
+      // In the video studio a video that can be tried again stays until the user dismisses it.
+      if (active(job) || read('watch.' + job.id) || (studio && videoKind(job.kind) && job.canRetry && !read('seen.' + job.id))) visible.push(job);
     }
     const message = notice || (offline && (onLessons || visible.length) ? text.Offline : '');
-    const showHistory = onLessons && past.length > 0;
-    panel.hidden = !visible.length && !showHistory && !message;
-    panel.classList.toggle('aj-compact', !visible.length && !message);
+    panel.hidden = !visible.length && !message;
     dismiss.hidden = !notice && !visible.some(job => !active(job));
-    history.hidden = !showHistory;
     if (alert.textContent !== message) alert.textContent = message;
     updateRows(current, visible);
-    updateRows(recent, showHistory ? past : []);
     if (!visible.some(job => !active(job))) completed.hidden = true;
     if (studio) {
       const videos = jobs.filter(job => job.kind === studio.dataset.kind);
@@ -221,8 +216,8 @@
         completed.hidden = false;
       }
       jobs = list.filter(job => {
-        if (job.kind === 'StudentQuiz') return !!text.StudentQuiz;
-        return !videoKind(job.kind) || panel.dataset.video === 'true';
+        // Suggestions of the classroom dialogs have no name here: the dialog that asked for them shows them.
+        return videoKind(job.kind) ? panel.dataset.video === 'true' : Object.hasOwn(text, job.kind);
       });
       offline = false;
       delay = 1500;
@@ -333,9 +328,13 @@
   });
   dismiss.addEventListener('click', () => {
     notice = '';
-    for (const job of jobs) if (!active(job)) remember('watch.' + job.id, null);
+    for (const job of jobs) {
+      if (active(job)) continue;
+      remember('watch.' + job.id, null);
+      if (studio && videoKind(job.kind)) remember('seen.' + job.id, '1');
+    }
     render();
-    if (!panel.hidden) (current.children.length ? heading : history.querySelector('summary')).focus();
+    if (!panel.hidden) heading.focus();
     else document.querySelector('main a, main button')?.focus({ preventScroll: true });
   });
   window.addEventListener('pageshow', refresh);

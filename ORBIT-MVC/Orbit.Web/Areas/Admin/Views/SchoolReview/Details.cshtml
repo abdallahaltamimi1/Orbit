@@ -1,0 +1,157 @@
+@* One school application: everything submitted, private document previews, the three checks and the decision (SchoolReviewController). *@
+@model Orbit.Web.Areas.Admin.Models.SchoolReview.SchoolReviewPage
+@using Orbit.Web.Data
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    ViewData["Title"] = L["Review.Title"].Value;
+    var (school, details, review) = (Model.School, Model.Application, Model.Review);
+    var typeKey = school.Type switch { "Private" => "School.Type.Private", "Public" => "School.Type.Public", "International" => "School.Type.International", _ => null };
+    var licensed = SchoolApplicationRules.NeedsLicense(school.Type);
+    string Or(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+    string Kind(string kind) => L[kind == SchoolApplicationDocument.Authorization ? "Review.Letter" : licensed ? "Review.License" : "Review.Evidence"].Value;
+    var decisions = new[]
+    {
+        (Id: "approve", Title: "Reviews.ApproveTitle", Text: "Reviews.ApproveText", Confirm: "Reviews.ApproveConfirm", Done: "Reviews.DoneApprove", Icon: "check"),
+        (Id: "request-information", Title: "Review.Request", Text: "Review.RequestText", Confirm: "Review.Request", Done: "Review.RequestDone", Icon: "info"),
+        (Id: "reject", Title: "Reviews.RejectTitle", Text: "Reviews.RejectText", Confirm: "Reviews.RejectConfirm", Done: "Reviews.DoneReject", Icon: "x")
+    };
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><link rel="stylesheet" href="/admin/school-review.css" /><script src="/admin/admin-workspace.js" defer></script> }
+
+<a orbit-back href="/admin/school-reviews">@L["Schools.TabRequests"]</a>
+<div class="o-pagehead compact o-canvas-text">
+    <div><span class="o-eyebrow">@L["Review.Title"]</span><h1><bdi>@school.Name</bdi></h1><p class="o-lead">@L["Review.Purpose"]</p></div>
+    @await Html.PartialAsync("_Badge", new AdminStatus("Review", review.Status))
+</div>
+
+@if (Model.WaitingForApplicant) { <div class="o-alert info" role="status">@OrbitIcons.Svg("clock", "sm")<span>@L["Review.Waiting"]</span></div> }
+else if (Model.Pending && details is null) { <div class="o-alert warning" role="status">@OrbitIcons.Svg("alert", "sm")<span>@L["Review.Legacy"]</span></div> }
+@if (Model.PossibleDuplicates.Count > 0)
+{
+    <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span><b>@L["Review.Similar"]</b>
+        @foreach (var other in Model.PossibleDuplicates) { <span class="r-similar"><a class="o-link" href="/admin/schools/@other.Id"><bdi>@other.Name</bdi></a> · <bdi>@other.Location</bdi> · @L["Status.School." + other.Status]</span> }</span></div>
+}
+
+<div class="o-grid">
+    <div class="o-c-8 o-stack-lg">
+        <section class="o-card" aria-labelledby="school-h">
+            <div class="o-card-h"><h2 id="school-h">@L["Review.SchoolInfo"]</h2></div>
+            <dl class="o-def">
+                <dt>@L["School.Type"]</dt><dd>@(typeKey is null ? school.Type : L[typeKey])</dd>
+                <dt>@L["Review.Governorate"]</dt><dd><bdi>@(details is null ? school.Location : SchoolApplicationRules.GovernorateName(details.Governorate))</bdi></dd>
+                <dt>@L["Review.Directorate"]</dt><dd><bdi>@Or(details?.EducationDirectorate)</bdi></dd>
+                <dt>@L["School.Address"]</dt><dd><bdi>@Or(school.Address)</bdi></dd>
+                <dt>@L["School.Phone"]</dt><dd><bdi dir="ltr">@Or(school.Phone)</bdi></dd>
+                <dt>@L["Review.OfficialEmail"]</dt><dd><bdi>@Or(details?.OfficialEmail ?? school.Contact)</bdi></dd>
+                @if (licensed)
+                {
+                    <dt>@L["Review.LicenseNumber"]</dt><dd><bdi dir="ltr">@Or(details?.LicenseNumber)</bdi></dd>
+                    <dt>@L["Review.NationalNumber"]</dt><dd><bdi dir="ltr">@Or(details?.NationalNumber)</bdi></dd>
+                }
+            </dl>
+        </section>
+        <section class="o-card" aria-labelledby="applicant-h">
+            <div class="o-card-h"><h2 id="applicant-h">@L["Review.Applicant"]</h2></div>
+            <dl class="o-def">
+                <dt>@L["Review.ApplicantName"]</dt><dd><bdi>@Or(details?.ApplicantName)</bdi></dd>
+                <dt>@L["Review.JobTitle"]</dt><dd><bdi>@Or(details?.ApplicantJobTitle)</bdi></dd>
+                <dt>@L["Review.Account"]</dt><dd><a class="o-link" href="/admin/users/@review.RequestedById"><bdi>@Model.AccountEmail</bdi></a></dd>
+                <dt>@L["Review.Submitted"]</dt><dd class="o-num">@((details?.SubmittedAt ?? review.CreatedAt).ToString("yyyy-MM-dd"))</dd>
+            </dl>
+        </section>
+        <section class="o-card o-stack" aria-labelledby="docs-h">
+            <div class="o-card-h"><h2 id="docs-h">@L["Review.Documents"]</h2></div>
+            @if (Model.Documents.Count == 0) { <p class="o-muted">@L["Review.NoDocuments"]</p> }
+            @foreach (var file in Model.Documents)
+            {
+                var url = $"/admin/school-reviews/{review.Id}/documents/{file.Id}";
+                <article class="o-stack" data-document="@file.Kind">
+                    <div class="o-row wrap"><h3>@Kind(file.Kind)</h3><span class="o-muted o-small"><bdi>@file.Name</bdi> · <bdi class="o-num">@(Math.Max(1, file.Size / 1024)) KB</bdi></span>
+                        <a class="o-btn secondary sm" href="@url" target="_blank" rel="noopener">@L["Review.OpenDocument"]</a></div>
+                    <details class="r-preview">
+                        <summary>@L["Review.Preview"]</summary>
+                        @if (file.ContentType == "application/pdf") { <iframe src="@url" title="@Kind(file.Kind)" loading="lazy"></iframe> }
+                        else { <img src="@url" alt="@Kind(file.Kind)" loading="lazy" /> }
+                    </details>
+                </article>
+            }
+        </section>
+    </div>
+
+    <div class="o-c-4 o-stack-lg">
+        @if (details is not null)
+        {
+            <form class="o-card o-stack" method="post" action="/admin/school-reviews/@review.Id/verify" data-o-async data-o-success="@L["Review.Saved"].Value" aria-labelledby="verify-h">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="version" value="@Convert.ToHexString(details.Version)" />
+                <h2 id="verify-h">@L["Review.Verification"]</h2>
+                <p class="o-muted o-small">@L["Review.VerificationHint"]</p>
+                <fieldset class="o-stack r-checks" disabled="@(!Model.CanVerify)">
+                    <label class="o-check"><input type="checkbox" name="legitimacy" value="true" checked="@(details.LegitimacyVerifiedById is not null)" />@L["Review.Legitimacy"]</label>
+                    <label class="o-check"><input type="checkbox" name="information" value="true" checked="@(details.InformationVerifiedById is not null)" />@L["Review.Information"]</label>
+                    <label class="o-check"><input type="checkbox" name="authorization" value="true" checked="@(details.AuthorizationVerifiedById is not null)" />@L["Review.Authorization"]</label>
+                    <div class="o-field"><label class="o-label" for="note">@L["Review.AuthorizationNote"]</label><textarea id="note" class="o-textarea" name="note" maxlength="500">@details.AuthorizationNote</textarea>@if (!Model.HasLetter) { <span class="o-hint">@L["Review.AuthorizationNoteHint"]</span> }</div>
+                    @if (Model.CanVerify) { <button class="o-btn secondary" type="submit">@L["Review.SaveVerification"]</button> }
+                </fieldset>
+            </form>
+        }
+        <section class="o-card o-stack" aria-labelledby="decision-h">
+            <h2 id="decision-h">@L["Review.Decision"]</h2>
+            @if (Model.Pending)
+            {
+                @if (Model.CanVerify && !Model.Verified) { <p id="not-ready" class="o-muted o-small">@L["Review.NotReady"]</p> }
+                <button class="o-btn" type="button" data-o-open="#review-approve" disabled="@(!Model.CanVerify || !Model.Verified)">@L["Reviews.Approve"]</button>
+                @if (!Model.WaitingForApplicant) { <button class="o-btn secondary" type="button" data-o-open="#review-request-information">@L["Review.Request"]</button> }
+                <button class="o-btn danger" type="button" data-o-open="#review-reject">@L["Reviews.Reject"]</button>
+            }
+            else
+            {
+                <dl class="o-def"><dt>@L["Review.DecidedBy"]</dt><dd><bdi>@Or(Model.DecidedBy)</bdi></dd><dt>@L["Review.DecidedAt"]</dt><dd class="o-num">@review.DecidedAt?.ToString("yyyy-MM-dd")</dd></dl>
+                @if (!string.IsNullOrWhiteSpace(review.Reason)) { <p class="a-prewrap"><bdi>@review.Reason</bdi></p> }
+            }
+        </section>
+        @if (Model.Requests.Count > 0)
+        {
+            <section class="o-card o-stack" aria-labelledby="requests-h">
+                <h2 id="requests-h">@L["Review.Requests"]</h2>
+                @foreach (var request in Model.Requests)
+                {
+                    <div><p class="o-small"><bdi>@request.Message</bdi></p><small class="o-muted"><span class="o-num">@request.RequestedAt.ToString("yyyy-MM-dd")</span> · @L[request.AnsweredAt is null ? "Review.Unanswered" : "Review.Answered"]</small></div>
+                }
+            </section>
+        }
+    </div>
+</div>
+
+@if (Model.Pending)
+{
+    foreach (var item in decisions)
+    {
+        var danger = item.Id == "reject";
+        <dialog id="review-@item.Id" class="o-modal" aria-labelledby="@(item.Id)-t">
+            <form method="post" action="/admin/school-reviews/@review.Id/@item.Id" data-o-async data-o-success="@L[item.Done].Value">
+                @Html.AntiForgeryToken()
+                <div class="o-modal-h">
+                    <span class="o-ico@(danger ? " a-ico-danger" : "")">@OrbitIcons.Svg(item.Icon)</span>
+                    <h2 id="@(item.Id)-t">@L[item.Title]</h2>
+                    <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+                </div>
+                <div class="o-modal-b">
+                    <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                    <p class="o-modal-msg"><b><bdi>@school.Name</bdi></b></p>
+                    <p class="o-modal-msg">@L[item.Text]</p>
+                    @if (danger)
+                    {
+                        <div class="o-field"><label class="o-label" for="reason">@L["Reviews.Reason"]</label><textarea id="reason" class="o-textarea" name="reason" maxlength="500" required></textarea><span class="o-hint">@L["Reviews.ReasonHint"]</span></div>
+                    }
+                    else if (item.Id == "request-information")
+                    {
+                        <div class="o-field"><label class="o-label" for="message">@L["Review.RequestMessage"]</label><textarea id="message" class="o-textarea" name="message" maxlength="1000" required></textarea><span class="o-hint">@L["Review.RequestHint"]</span></div>
+                    }
+                </div>
+                <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn@(danger ? " danger" : "")" type="submit">@L[item.Confirm]</button></div>
+            </form>
+        </dialog>
+    }
+}

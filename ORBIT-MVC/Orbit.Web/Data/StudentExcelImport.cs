@@ -6,7 +6,16 @@ namespace Orbit.Web.Data;
 
 public static class StudentExcelImport
 {
-    public sealed record Row(int Number, string Name, string Email, byte Grade, string Section);
+    public const int MaxStudents = 100;
+    public static readonly IReadOnlyList<string> Columns = ["Name", "Email", "Grade", "Section"];
+
+    /// <summary>One student row as it was typed. Nothing is refused here except an unreadable file: the preview explains each row.</summary>
+    public sealed record Row(int Number, string Name, string Email, string Grade, string Section)
+    {
+        /// <summary>The grade as a level from 1 to 12, or null when it is missing or is not a level.</summary>
+        public byte? Level => byte.TryParse(Grade, out var level) && level is >= 1 and <= 12 ? level : null;
+        public bool HasEmail => Email.Length is >= 3 and <= 256 && System.Net.Mail.MailAddress.TryCreate(Email, out _);
+    }
 
     /// <summary>The rows, or why the workbook was refused: <see cref="Error"/> is a resource key suffix
     /// (School.Roster.Import&lt;Error&gt;) and <see cref="RowNumber"/> the sheet row it concerns (0 for the whole file).</summary>
@@ -15,9 +24,7 @@ public static class StudentExcelImport
         public static ReadResult Fail(string error, int row = 0) => new(null, error, row);
     }
 
-    public static async Task<IReadOnlyList<Row>?> Read(IFormFile? file, CancellationToken ct) => (await ReadDetailed(file, ct)).Rows;
-
-    public static async Task<ReadResult> ReadDetailed(IFormFile? file, CancellationToken ct)
+    public static async Task<ReadResult> Read(IFormFile? file, CancellationToken ct, bool teachers = false)
     {
         if (file is null || !file.FileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase) ||
             file.Length is < 100 or > 1_048_576) return ReadResult.Fail("NoFile");
@@ -39,10 +46,14 @@ public static class StudentExcelImport
             var rows = xml.Descendants().Where(element => element.Name.LocalName == "row").ToList();
             if (rows.Count == 0) return ReadResult.Fail("Header");
             var header = Values(rows[0], shared);
-            if (!string.Equals(header.GetValueOrDefault("A")?.Trim(), "Name", StringComparison.OrdinalIgnoreCase) ||
-                !string.Equals(header.GetValueOrDefault("B")?.Trim(), "Email", StringComparison.OrdinalIgnoreCase) ||
-                !string.Equals(header.GetValueOrDefault("C")?.Trim(), "Grade", StringComparison.OrdinalIgnoreCase) ||
-                !string.Equals(header.GetValueOrDefault("D")?.Trim(), "Section", StringComparison.OrdinalIgnoreCase))
+            var count = teachers ? 2 : Columns.Count;
+            for (var index = 0; index < count; index++)
+            {
+                var key = ((char)('A' + index)).ToString();
+                if (!string.Equals(header.GetValueOrDefault(key)?.Trim(), Columns[index], StringComparison.OrdinalIgnoreCase))
+                    return ReadResult.Fail("Header", 1);
+            }
+            if (teachers && header.Any(cell => cell.Key is not ("A" or "B") && !string.IsNullOrWhiteSpace(cell.Value)))
                 return ReadResult.Fail("Header", 1);
             var result = new List<Row>();
             foreach (var element in rows.Skip(1))
@@ -51,16 +62,11 @@ public static class StudentExcelImport
                 var number = int.TryParse(element.Attribute("r")?.Value, out var parsed) ? parsed : result.Count + 2;
                 // Excel keeps empty or only-formatted rows (often at the end of a sheet): a row with no values is not a student.
                 if (values.Values.All(string.IsNullOrWhiteSpace)) continue;
-                if (result.Count == 100) return ReadResult.Fail("TooMany", number);
-                var name = values.GetValueOrDefault("A")?.Trim() ?? "";
-                var email = values.GetValueOrDefault("B")?.Trim() ?? "";
-                var gradeText = values.GetValueOrDefault("C")?.Trim() ?? "";
-                var section = values.GetValueOrDefault("D")?.Trim().ToUpperInvariant() ?? "";
-                if (name.Length is < 2 or > 160) return ReadResult.Fail("RowName", number);
-                if (email.Length is < 3 or > 256 || !System.Net.Mail.MailAddress.TryCreate(email, out _)) return ReadResult.Fail("RowEmail", number);
-                if (!byte.TryParse(gradeText, out var grade) || grade is < 1 or > 12) return ReadResult.Fail("RowGrade", number);
-                if (section.Length != 1 || section[0] is < 'A' or > 'Z') return ReadResult.Fail("RowSection", number);
-                result.Add(new Row(number, name, email, grade, section));
+                if (teachers && values.Any(cell => cell.Key is not ("A" or "B") && !string.IsNullOrWhiteSpace(cell.Value)))
+                    return ReadResult.Fail("Header", number);
+                if (result.Count == MaxStudents) return ReadResult.Fail("TooMany", number);
+                string Cell(string column) => values.GetValueOrDefault(column)?.Trim() ?? "";
+                result.Add(new Row(number, Cell("A"), Cell("B"), Cell("C"), Cell("D")));
             }
             return result.Count == 0 ? ReadResult.Fail("Empty") : new ReadResult(result);
         }

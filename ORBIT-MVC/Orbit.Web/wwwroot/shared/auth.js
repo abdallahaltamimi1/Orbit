@@ -101,7 +101,7 @@
     flush();
     localStorage.removeItem("orbitUser");
     sessionStorage.removeItem("orbit.admin.session");
-    location.replace("../login/login.html");
+    location.replace("/account/login");
   }
   function profile() {
     const p = OrbitProfiles.current();

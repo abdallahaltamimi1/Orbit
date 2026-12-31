@@ -1,0 +1,378 @@
+@model Orbit.Web.Controllers.AccountController.RegisterInput
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+@inject IHtmlLocalizer<RegistrationResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Focus"] = true;
+    ViewData["AssetBase"] = "/registration/";
+    var title = L["Registration.Title"];
+    var role = Model.Role is "Teacher" or "School" ? Model.Role : "Student";
+    var school = role == "School";
+    var licensed = Orbit.Web.Data.SchoolApplicationRules.NeedsLicense(Model.SchoolType);
+    // Preserve explicit role links and return failed posts to the form.
+    var welcome = Context.Request.Method == "GET" && !Context.Request.Path.StartsWithSegments(AppRoutes.SchoolRegister)
+        && !Context.Request.Query.ContainsKey("role");
+    var otherLanguage = OrbitCulture.Code == "en" ? "ar" : "en";
+    var subjects = (IEnumerable<Orbit.Web.Controllers.AccountController.SubjectOption>)ViewData["Subjects"]!;
+    // The sentences of the conversation. conversation.js reads them, so no text stands in the script.
+    var words = L.GetAllStrings().Where(text => text.Name.StartsWith("Join.")).ToDictionary(text => text.Name[5..], text => text.Value);
+    // What the robot shows for each answer: names from OrbitAiGuide.objects.
+    var roles = new[] { ("Student", "book"), ("Teacher", "board"), ("School", "school") };
+    var topics = new[] { ("Motion", "cradle"), ("Matter", "molecule"), ("Life", "helix"), ("Shapes", "solid"), ("World", "armillary"), ("Words", "book") };
+    var subjectObjects = new Dictionary<string, string>
+    {
+        ["physics"] = "cradle", ["science"] = "prism", ["chemistry"] = "molecule", ["biology"] = "helix", ["mathematics"] = "solid", ["math"] = "solid",
+        ["geography"] = "armillary", ["history"] = "armillary", ["computer-science"] = "counter", ["vocational-education"] = "gears", ["art"] = "prism",
+        ["national-education"] = "school", ["physical-education"] = "cradle"
+    };
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@title</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/orbit-components.css" />
+    <link rel="stylesheet" href="/registration/conversation.css" asp-append-version="true" />
+    @if (Environment.WebRootFileProvider.GetFileInfo("shared/orbit-ai-guide/orbit-ai-guide.js").Exists &&
+         Environment.WebRootFileProvider.GetFileInfo("shared/orbit-ai-guide/orbit-ai-guide.css").Exists)
+    {
+        <link rel="stylesheet" href="/shared/orbit-ai-guide/orbit-ai-guide.css" asp-append-version="true" />
+        <script src="/shared/orbit-ai-guide/orbit-ai-guide.js" asp-append-version="true" defer></script>
+    }
+    <script src="/registration/unified.js" asp-append-version="true" defer></script>
+    <script src="/registration/conversation.js" asp-append-version="true" defer></script>
+}
+<div id="orbit-page" class="signup" data-welcome="@(welcome ? "yes" : "no")" data-register-role="@role" data-phase="@(welcome ? "talk" : "form")">
+    <header class="signup-top">
+        <a class="signup-brand" dir="ltr" asp-area="" asp-controller="Public" asp-action="Landing" aria-label="ORBIT · @L["Registration.Home"]">
+            <span class="orbit-logo" aria-hidden="true"></span>
+        </a>
+        <div class="signup-tools">
+            <a lang="@otherLanguage" hreflang="@otherLanguage" href="/culture?culture=@otherLanguage&returnUrl=%2Fregister%3Frole%3D@role" data-language>
+                <svg class="o-i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+                @(otherLanguage == "ar" ? "العربية" : "English")
+            </a>
+        </div>
+    </header>
+    <main class="join" data-failed="@(ViewData.ModelState.IsValid ? null : "yes")">
+        <partial name="_RegistrationGuide" />
+        <noscript>
+            <style>.signup noscript { display: contents } .signup .join-talk, .signup .join-stage, .signup .join-return, .signup .signup-roles { display: none } .signup .join-paper, .signup .signup-login { grid-column: 1 / -1; justify-self: center }</style>
+            @if (welcome)
+            {
+                <nav class="join-plain" aria-labelledby="join-plain-title">
+                    <h1 id="join-plain-title">@L["Join.Who.Ask"]</h1>
+                    <div class="o-row wrap">
+                        @foreach (var (name, _) in roles)
+                        {
+                            <a class="o-btn secondary lg" asp-route="Register" asp-route-role="@name">@L["Join.Who." + name]</a>
+                        }
+                    </div>
+                </nav>
+            }
+        </noscript>
+
+        @* The conversation. It only helps to fill in the form below: nothing is sent from here. *@
+        <section class="join-talk" aria-labelledby="join-line" hidden="@(!welcome)">
+            <nav class="join-rail" aria-label="@L["Join.Rail"]" hidden></nav>
+            <h1 id="join-line" tabindex="-1"><span data-line>@L["Join.Who.Line"]</span> <span data-ask>@L["Join.Who.Ask"]</span></h1>
+
+            <div class="join-choices" data-beat="who">
+                @foreach (var (name, thing) in roles)
+                {
+                    <button type="button" data-choice="@name" data-object="@thing">
+                        <img src="/shared/orbit-ai-guide/assets/objects/@(thing).webp" alt="" width="88" height="88" />
+                        <span>@L["Join.Who." + name]</span>
+                        <svg class="o-i o-i-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                    </button>
+                }
+            </div>
+
+            <form class="join-name-form" data-beat="name" novalidate hidden>
+                <label for="join-name" data-name-label>@L["Onboarding.FullName"]</label>
+                <div>
+                    <input id="join-name" maxlength="160" autocomplete="name" aria-describedby="join-name-error" />
+                    <button type="submit" class="o-btn lg"><span data-name-done>@L["Join.Name.DonePerson"]</span></button>
+                </div>
+                <span id="join-name-error" class="signup-error" role="alert"></span>
+            </form>
+
+            <div data-beat="about" hidden>
+                <div class="join-topics" data-for="Student" role="group" aria-labelledby="join-line">
+                    @foreach (var (name, thing) in topics)
+                    {
+                        <button type="button" aria-pressed="false" data-topic="@name" data-object="@thing">
+                            <img src="/shared/orbit-ai-guide/assets/objects/@(thing).webp" alt="" width="76" height="76" loading="lazy" />
+                            <span>@L["Join.Topic." + name]</span>
+                        </button>
+                    }
+                </div>
+                <div class="join-subjects" data-for="Teacher" role="group" aria-labelledby="join-line" hidden>
+                    @foreach (var subject in subjects)
+                    {
+                        <button type="button" data-subject="@subject.Id" data-object="@subjectObjects.GetValueOrDefault(subject.Code, "book")">@subject.Name</button>
+                    }
+                </div>
+                <div class="join-choices" data-for="School" role="group" aria-labelledby="join-line" hidden>
+                    @foreach (var kind in new[] { "Private", "Public", "International" })
+                    {
+                        <button type="button" aria-pressed="false" data-kind="@kind" data-object="school">
+                            <span>@L["Registration." + kind]</span>
+                            <svg class="o-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                        </button>
+                    }
+                </div>
+                <p class="join-fact" role="status"></p>
+                <div class="join-on">
+                    <button type="button" class="o-btn lg" data-go hidden><span></span></button>
+                    <small data-private hidden>@L["Join.About.Private"]</small>
+                </div>
+            </div>
+            <button class="join-text" type="button" data-skip>@L["Join.Skip"]</button>
+        </section>
+
+        <section class="join-paper" hidden="@welcome">
+        <div class="join-heading">
+            <h1 tabindex="-1" data-person hidden="@school">@L["Registration.Heading"]</h1>
+            <h1 tabindex="-1" data-school hidden="@(!school)">@L["SchoolRegistration.Heading"]</h1>
+        </div>
+        <form id="registration-form" action="@Url.RouteUrl("Register")" method="post" enctype="multipart/form-data" novalidate
+              data-required="@L["Registration.FieldRequired"]" data-email-invalid="@L["Registration.EmailInvalid"]"
+              data-phone-invalid="@L["Registration.TeacherPhoneInvalid"]" data-school-phone-invalid="@L["SchoolApplication.PhoneInvalid"]"
+              data-name-invalid="@L["Registration.PersonNameInvalid"]" data-subject-invalid="@L["Registration.SubjectUnavailable"]"
+              data-password-invalid="@L["Registration.PasswordRules"]" data-password-mismatch="@L["Registration.PasswordMismatch"]"
+              data-length="@L["Registration.PasswordInvalid"]" data-field-invalid="@L["Registration.FieldInvalid"]"
+              data-file-invalid="@L["SchoolApplication.FileClientInvalid"]" data-text="@L["SchoolApplication.TextInvalid"]"
+              data-national="@L["SchoolApplication.NationalNumberInvalid"]" data-license="@L["SchoolApplication.LicenseNumberInvalid"]"
+              data-evidence="@L["SchoolApplication.EvidenceRequired"]" data-letter-required="@L["SchoolApplication.RepresentativeLetterRequired"]" data-met="@L["Onboarding.Met"]" data-waiting="@L["Onboarding.Waiting"]">
+            @Html.AntiForgeryToken()
+            <fieldset class="signup-roles">
+                <legend class="o-sr-only">@L["Registration.Role"]</legend>
+                @foreach (var option in new[] { "Student", "Teacher", "School" })
+                {
+                    <label>
+                        <input type="radio" name="Role" value="@option" checked="@(option == role)" />
+                        <svg class="o-i" viewBox="0 0 24 24" aria-hidden="true">
+                            @if (option == "Student")
+                            {
+                                <path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v6q6 4 12 0v-6m4-2v7"/>
+                            }
+                            else if (option == "Teacher")
+                            {
+                                <path d="M4 3h16v12H11m-7-9V3m8 5h5m-9 7 5-5M2 21v-3a3 3 0 0 1 3-3h3a2 2 0 0 1 2 2v4"/><circle cx="6" cy="10.5" r="2.5"/>
+                            }
+                            else
+                            {
+                                <path d="M2 21h20M4 21V9h16v12M2 9l10-6 10 6M8 13v3m8-3v3m-4-3v8"/>
+                            }
+                        </svg>
+                        @L["Registration." + option]
+                    </label>
+                }
+            </fieldset>
+            <div asp-validation-summary="ModelOnly" class="signup-error" role="alert"></div>
+            <span asp-validation-for="Role" class="signup-error"></span>
+            @if (!ViewData.ModelState.IsValid && school)
+            {
+                <p data-school class="signup-note">@L["Onboarding.Reselect"]</p>
+            }
+            <ol class="signup-progress" data-school hidden>
+                @foreach (var step in new[] { "Info", "Docs", "Access" })
+                {
+                    <li>@L["Onboarding." + step]</li>
+                }
+            </ol>
+            <div class="signup-grid" data-step="0">
+                <div class="signup-field">
+                    <label for="reg-name" data-person hidden="@school">@L["Onboarding.FullName"]</label>
+                    <label for="reg-name" data-school hidden="@(!school)">@L["SchoolRegistration.SchoolName"]</label>
+                    <input class="o-input" asp-for="Name" id="reg-name" maxlength="160" autocomplete="name" required
+                           data-person-hint="@L["Onboarding.PersonHint"]" data-school-hint="@L["Onboarding.SchoolHint"]" />
+                    <span class="signup-error" asp-validation-for="Name"></span>
+                </div>
+                <div class="signup-field">
+                    <label for="reg-email" data-person hidden="@school">@L["Registration.Email"]</label>
+                    <label for="reg-email" data-school hidden="@(!school)">@L["SchoolApplication.OfficialEmail"]</label>
+                    <input class="o-input" asp-for="Email" type="email" id="reg-email" autocomplete="email" maxlength="256" dir="ltr" placeholder="name@example.com" required />
+                    <span class="signup-error" asp-validation-for="Email"></span>
+                </div>
+                <div class="signup-field" data-contact hidden="@(role == "Student")">
+                    <label for="reg-phone" data-person hidden="@school">@L["Registration.TeacherMobile"]</label>
+                    <label for="reg-phone" data-school hidden="@(!school)">@L["SchoolApplication.Phone"]</label>
+                    <input class="o-input" asp-for="Phone" id="reg-phone" type="tel" dir="ltr" autocomplete="tel" maxlength="40" placeholder="07X XXX XXXX" required disabled="@(role == "Student")" />
+                    <span class="signup-error" asp-validation-for="Phone"></span>
+                </div>
+                <div class="signup-field" data-teacher hidden="@(role != "Teacher")">
+                    <label for="reg-subject">@L["Registration.Subject"]</label>
+                    <select class="o-select" asp-for="SubjectId" id="reg-subject" required disabled="@(role != "Teacher")">
+                        <option value="">@L["Registration.ChooseSubject"]</option>
+                        @foreach (var subject in subjects)
+                        {
+                            <option value="@subject.Id">@subject.Name</option>
+                        }
+                    </select>
+                    <span class="signup-error" asp-validation-for="SubjectId"></span>
+                </div>
+                <div class="signup-field" data-school hidden="@(!school)">
+                    <label for="reg-school-type">@L["Registration.SchoolType"]</label>
+                    <select class="o-select" asp-for="SchoolType" id="reg-school-type" required disabled="@(!school)">
+                        <option value="">@L["Onboarding.ChooseType"]</option>
+                        @foreach (var kind in new[] { "Private", "Public", "International" })
+                        {
+                            <option value="@kind">@L["Registration." + kind]</option>
+                        }
+                    </select>
+                    <span class="signup-error" asp-validation-for="SchoolType"></span>
+                </div>
+                <div class="signup-field" data-school hidden="@(!school)">
+                    <label for="reg-governorate">@L["SchoolApplication.Governorate"]</label>
+                    <select class="o-select" asp-for="Governorate" id="reg-governorate" required disabled="@(!school)">
+                        <option value="">@L["SchoolApplication.ChooseGovernorate"]</option>
+                        @foreach (var code in Orbit.Web.Data.SchoolApplicationRules.Governorates)
+                        {
+                            <option value="@code">@Orbit.Web.Data.SchoolApplicationRules.GovernorateName(code)</option>
+                        }
+                    </select>
+                    <span class="signup-error" asp-validation-for="Governorate"></span>
+                </div>
+                <div class="signup-field" data-school hidden="@(!school)">
+                    <label for="EducationDirectorate">@L["SchoolApplication.Directorate"]</label>
+                    <input class="o-input" asp-for="EducationDirectorate" maxlength="120" required disabled="@(!school)" />
+                    <span class="signup-error" asp-validation-for="EducationDirectorate"></span>
+                </div>
+                <div class="signup-field wide" data-school hidden="@(!school)">
+                    <label for="Address">@L["SchoolApplication.Address"]</label>
+                    <input class="o-input" asp-for="Address" maxlength="300" required disabled="@(!school)" />
+                    <span class="signup-error" asp-validation-for="Address"></span>
+                </div>
+            </div>
+            <div class="signup-grid" data-school data-step="1" hidden="@(!school)">
+                <div class="signup-field">
+                    <label for="ApplicantName">@L["SchoolApplication.ApplicantName"]</label>
+                    <input class="o-input" asp-for="ApplicantName" maxlength="160" required disabled="@(!school)" />
+                    <span class="signup-error" asp-validation-for="ApplicantName"></span>
+                </div>
+                <div class="signup-field">
+                    <label for="ApplicantJobTitle">@L["SchoolApplication.JobTitle"]</label>
+                    <select class="o-select" asp-for="ApplicantJobTitle" required disabled="@(!school)">
+                        <option value="">@L["SchoolApplication.ChooseRole"]</option>
+                        <option value="Owner">@L["SchoolApplication.Owner"]</option>
+                        <option value="Principal">@L["SchoolApplication.Principal"]</option>
+                        <option value="Representative">@L["SchoolApplication.Representative"]</option>
+                    </select>
+                    <span class="signup-error" asp-validation-for="ApplicantJobTitle"></span>
+                </div>
+                <div class="signup-field" data-license-field hidden="@(!licensed)">
+                    <label for="LicenseNumber">@L["SchoolApplication.LicenseNumber"]</label>
+                    <input class="o-input" asp-for="LicenseNumber" maxlength="40" dir="ltr" required disabled="@(!school || !licensed)" />
+                    <span class="signup-error" asp-validation-for="LicenseNumber"></span>
+                </div>
+                <div class="signup-field" data-license-field hidden="@(!licensed)">
+                    <label for="NationalNumber">@L["SchoolApplication.NationalNumber"]</label>
+                    <input class="o-input" asp-for="NationalNumber" maxlength="20" dir="ltr" inputmode="numeric" required disabled="@(!school || !licensed)" />
+                    <span class="signup-error" asp-validation-for="NationalNumber"></span>
+                </div>
+                <div class="signup-field wide">
+                    <label for="Evidence" data-public>@L["SchoolApplication.Evidence"]</label>
+                    <label for="Evidence" data-licensed hidden>@L["SchoolApplication.License"]</label>
+                    <div class="signup-file-row">
+                        <label class="signup-upload">
+                            <input asp-for="Evidence" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" required disabled="@(!school)" aria-describedby="Evidence-hint" />
+                            <svg class="o-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>
+                            <bdi data-file>@L["Onboarding.Pick"]</bdi>
+                        </label>
+                        <button type="button" data-clear-file class="o-btn secondary" hidden>@L["Onboarding.Remove"]</button>
+                    </div>
+                    <small id="Evidence-hint">@L["SchoolApplication.DocumentHint"]</small>
+                    <span class="signup-error" asp-validation-for="Evidence"></span>
+                </div>
+                <div class="signup-field wide">
+                    <label for="AuthorizationLetter">@L["SchoolApplication.Letter"]</label>
+                    <div class="signup-file-row">
+                        <label class="signup-upload">
+                            <input asp-for="AuthorizationLetter" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" disabled="@(!school)" aria-describedby="AuthorizationLetter-hint" />
+                            <svg class="o-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>
+                            <bdi data-file>@L["Onboarding.Pick"]</bdi>
+                        </label>
+                        <button type="button" data-clear-file class="o-btn secondary" hidden>@L["Onboarding.Remove"]</button>
+                    </div>
+                    <small id="AuthorizationLetter-hint">@L["SchoolApplication.LetterHint"]</small>
+                    <span class="signup-error" asp-validation-for="AuthorizationLetter"></span>
+                </div>
+                <div class="signup-field wide">
+                    <label for="Logo">@L["SchoolRegistration.Logo"]</label>
+                    <div class="signup-file-row">
+                        <label class="signup-upload">
+                            <input asp-for="Logo" type="file" accept="image/png,image/jpeg,image/webp" disabled="@(!school)" aria-describedby="Logo-hint" />
+                            <svg class="o-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></svg>
+                            <bdi data-file>@L["Onboarding.Pick"]</bdi>
+                        </label>
+                        <button type="button" data-clear-file class="o-btn secondary" hidden>@L["Onboarding.Remove"]</button>
+                    </div>
+                    <small id="Logo-hint">@L["SchoolRegistration.LogoHint"]</small>
+                    <span class="signup-error" asp-validation-for="Logo"></span>
+                </div>
+                <small class="wide">@L["SchoolApplication.Privacy"]</small>
+            </div>
+            <div class="signup-grid" data-step="2">
+                <div class="signup-summary wide" data-school hidden="@(!school)">
+                    <strong dir="auto" data-review-name></strong>
+                    <bdi data-review-email></bdi>
+                    <small>@L["Onboarding.Review"]</small>
+                </div>
+                @foreach (var primary in new[] { true, false })
+                {
+                    var id = primary ? "reg-password" : "reg-confirm";
+                    var show = L[primary ? "Registration.ShowPassword" : "Onboarding.ShowConfirm"];
+                    var hide = L[primary ? "Registration.HidePassword" : "Onboarding.HideConfirm"];
+                    <div class="signup-field">
+                        <label for="@id">@L[primary ? "Registration.PasswordShort" : "Registration.ConfirmPassword"]</label>
+                        <div class="signup-password">
+                            <input id="@id" name="@(primary ? "Password" : "ConfirmPassword")" type="password" minlength="10" maxlength="256"
+                                   required autocomplete="new-password" aria-describedby="@(primary ? "password-rules" : null)" />
+                            <button type="button" aria-controls="@id" aria-label="@show" data-show="@show" data-hide="@hide">
+                                <svg class="o-i" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/>
+                                    <path class="slash" d="M3 3l18 18"/>
+                                </svg>
+                            </button>
+                        </div>
+                        @if (primary)
+                        {
+                            <span class="signup-error" asp-validation-for="Password"></span>
+                        }
+                        else
+                        {
+                            <span class="signup-error" asp-validation-for="ConfirmPassword"></span>
+                        }
+                    </div>
+                }
+                <ul id="password-rules" class="signup-rules wide" aria-live="polite">
+                    @foreach (var rule in new[] { "Min", "Upper", "Lower", "Digit", "Symbol" })
+                    {
+                        <li data-rule="@rule"><span></span>@L["Onboarding." + rule]</li>
+                    }
+                </ul>
+            </div>
+            <div class="signup-actions">
+                <button type="button" class="o-btn secondary" data-back hidden>@L["SchoolRegistration.Back"]</button>
+                <button class="o-btn lg" type="submit">
+                    <span data-action data-create="@L["Registration.Submit"]" data-submit="@L["SchoolRegistration.Submit"]" data-next="@L["Onboarding.Continue"]">@L[school ? "SchoolRegistration.Submit" : "Registration.Submit"]</span>
+                    <svg class="o-i o-i-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                </button>
+            </div>
+            <span role="status" class="o-sr-only" data-status></span>
+            <button class="join-text join-return" type="button" data-return>
+                <svg class="o-i o-i-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+                @L["Join.Return"]
+            </button>
+        </form>
+        </section>
+        <p class="signup-login">@L["Onboarding.Existing"] <a asp-route="Login">@L["Registration.SignIn"]</a></p>
+    </main>
+    <script type="application/json" id="join-words">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(words))</script>
+</div>
+@if (User.Identity?.IsAuthenticated != true) { <partial name="PublicSite/_Assistant" /> }

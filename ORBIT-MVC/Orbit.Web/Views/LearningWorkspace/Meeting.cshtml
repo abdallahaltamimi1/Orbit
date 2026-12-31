@@ -12,7 +12,7 @@
     <h1>الاجتماع</h1>
     <p role="status">خدمة اجتماعات التعلّم غير متاحة حاليًا.</p>
     @if (User.IsInRole("Teacher") || User.IsInRole("School")) { <p><a href="/meetings">مقابلات التوظيف</a></p> }
-    <p><a href="/account">العودة إلى الحساب</a></p>
+    <a orbit-back href="@Url.Action("Profile", "Account", new { area = "" })">العودة إلى الحساب</a>
     return;
 }
 <section class="meeting-room-wrap" id="meeting-room-page">

@@ -17,10 +17,11 @@ namespace Orbit.Web.Ai.Admin;
 public sealed record SourceInput(string Title, string Scope, Guid? CurriculumNodeId, string Language, string? Publisher, string? Edition,
     string? SchoolKind = null, SourceAudience? Audience = null, string? Semester = null, string? BookType = null);
 
-public sealed record SourceListRow(AiKnowledgeSource Source, int? ActiveVersion, int PendingVersions, string CurriculumPath, string CurriculumPathAr = "");
+public sealed record SourceListRow(AiKnowledgeSource Source, int? ActiveVersion, int PendingVersions, string CurriculumPath, string CurriculumPathAr = "",
+    TextbookApproval? Approval = null);
 public sealed record SourceDetails(AiKnowledgeSource Source, string CurriculumPath, IReadOnlyList<AiSourceVersion> Versions,
     IReadOnlyList<AiIngestionJob> Jobs, IReadOnlySet<int> OriginalVersions, string CurriculumPathAr = "",
-    IReadOnlyList<AiAdminAuditEntry>? Activity = null);
+    IReadOnlyList<AiAdminAuditEntry>? Activity = null, TextbookApproval? Approval = null);
 
 /// <summary>A private original file opened for download. The caller must dispose the stream (File() does this).</summary>
 public sealed record OriginalDownload(Stream Content, string ContentType, string FileName);
@@ -37,7 +38,7 @@ public sealed record OriginalDownload(Stream Content, string ContentType, string
 ///  * approving makes that version the single active one in one transaction;
 ///  * every change writes an audit row in the same transaction, and moves the revision counter so search caches refresh.
 /// </summary>
-public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumService curriculum, AiUploadStorage storage,
+public sealed partial class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumService curriculum, AiUploadStorage storage,
     AiIngestionQueue queue, IOptions<AiIngestionOptions> options)
 {
     private static readonly string[] GlobalScopes = ["Curriculum", "TeacherOnly"];
@@ -84,19 +85,23 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
 
     // ---- reading --------------------------------------------------------------------------------------------------
 
-    public async Task<IReadOnlyList<SourceListRow>> ListAsync(AiPrincipal actor, CancellationToken ct)
+    public async Task<IReadOnlyList<SourceListRow>> ListAsync(AiPrincipal actor, CancellationToken ct, bool learningMaterial = false)
     {
         var sources = await ManagedSources(actor).AsNoTracking().OrderBy(x => x.Title).ToListAsync(ct);
+        // Learning material has its own page (see AiSourceAdminService.Materials.cs), so the Knowledge Base shows its own documents only.
+        var materials = await MaterialIdsAsync(actor, ct);
+        sources.RemoveAll(source => materials.Contains(source.Id) != learningMaterial);
         var sourceIds = sources.Select(x => x.Id).ToList();
         var versions = await db.Set<AiSourceVersion>().AsNoTracking().Where(v => sourceIds.Contains(v.SourceId)).ToListAsync(ct);
         var paths = await curriculum.ListAsync(ct);
+        var approvals = actor.Role == AiRole.PlatformAdmin ? await HostedTextbooks.ReadAsync(db, ct) : null;
         return sources.Select(source =>
         {
             var path = paths.FirstOrDefault(p => p.Node.Id == source.CurriculumNodeId);
             return new SourceListRow(source,
                 versions.FirstOrDefault(v => v.SourceId == source.Id && v.IsActive)?.Number,
                 versions.Count(v => v.SourceId == source.Id && v.ApprovalStatus == "Pending"),
-                path?.PathEn ?? "", path?.PathAr ?? "");
+                path?.PathEn ?? "", path?.PathAr ?? "", approvals?.GetValueOrDefault(source.Id));
         }).ToList();
     }
 
@@ -111,14 +116,16 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         var activity = await db.Set<AiAdminAuditEntry>().AsNoTracking().Where(x => x.TargetKind == "Source" && x.TargetId == sourceId)
             .OrderByDescending(x => x.At).Take(10).ToListAsync(ct);
         var path = (await curriculum.ListAsync(ct)).FirstOrDefault(p => p.Node.Id == source.CurriculumNodeId);
-        return new SourceDetails(source, path?.PathEn ?? "", versions, jobs, originalVersions, path?.PathAr ?? "", activity);
+        return new SourceDetails(source, path?.PathEn ?? "", versions, jobs, originalVersions, path?.PathAr ?? "", activity,
+            actor.Role == AiRole.PlatformAdmin ? (await HostedTextbooks.ReadAsync(db, ct)).GetValueOrDefault(sourceId) : null);
     }
 
     /// <summary>The newest ingestion jobs of the sources this actor manages (never anyone else's).</summary>
-    public Task<List<AiIngestionJob>> RecentJobsAsync(AiPrincipal actor, int count, CancellationToken ct)
+    public async Task<List<AiIngestionJob>> RecentJobsAsync(AiPrincipal actor, int count, CancellationToken ct, bool learningMaterial = false)
     {
         var managedIds = ManagedSources(actor).Select(source => source.Id);
-        return db.Set<AiIngestionJob>().AsNoTracking().Where(job => managedIds.Contains(job.SourceId))
+        var materials = (await MaterialIdsAsync(actor, ct)).ToList();
+        return await db.Set<AiIngestionJob>().AsNoTracking().Where(job => managedIds.Contains(job.SourceId) && materials.Contains(job.SourceId) == learningMaterial)
             .OrderByDescending(x => x.CreatedAt).Take(count).ToListAsync(ct);
     }
 
@@ -230,7 +237,8 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await SqlServerKnowledgeStore.BumpRevisionAsync(db, ct);
         var source = await FindManagedAsync(actor, sourceId, ct);
-        if (source is null) return AiAdminResult.Fail("Error.NotFound");
+        // The place of a material (subject, grade, year, classes) is changed by UpdateMaterialAsync only.
+        if (source is null || (await MaterialIdsAsync(actor, ct)).Contains(sourceId)) return AiAdminResult.Fail("Error.NotFound");
         if (source.Scope != input.Scope) return AiAdminResult.Fail("Error.Source.ScopeFixed");
         if (source.SchoolKind != input.SchoolKind) return AiAdminResult.Fail("Error.Source.KindFixed");
         var (grade, subject, editionId) = await ResolveClassificationAsync(input.CurriculumNodeId, ct);
@@ -285,8 +293,11 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
     /// <summary>
     /// The "fresh authorization" step. Marks the version approved, makes it the only active version, and records the
     /// licence note on the source. From this moment the AI may use this text.
+    /// This is the only approval in ORBIT: for a curriculum textbook the licence basis also decides whether the hosted model may read it
+    /// (<see cref="HostedTextbooks"/>). An approved textbook can be approved again to correct its licence or its basis.
     /// </summary>
-    public async Task<AiAdminResult> ApproveVersionAsync(AiPrincipal actor, string sourceId, int versionNumber, string? licenseNote, CancellationToken ct)
+    /// <param name="basis">One of <see cref="HostedTextbooks.Bases"/>. Without it the textbook stays inside ORBIT. Ignored for every other kind of source.</param>
+    public async Task<AiAdminResult> ApproveVersionAsync(AiPrincipal actor, string sourceId, int versionNumber, string? licenseNote, CancellationToken ct, string? basis = null)
     {
         var note = Clean(licenseNote);
         if (note is null || note.Length > 1000) return AiAdminResult.Fail("Error.Source.LicenseNote");
@@ -296,10 +307,14 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         var source = await FindManagedAsync(actor, sourceId, ct);
         var version = await db.Set<AiSourceVersion>().SingleOrDefaultAsync(x => x.SourceId == sourceId && x.Number == versionNumber, ct);
         if (source is null || version is null) return AiAdminResult.Fail("Error.NotFound");
-        if (version.ApprovalStatus != "Pending") return AiAdminResult.Fail("Error.Source.NotPending");
+        // School documents and teacher-only material have no basis to choose: they are never sent outside.
+        if (actor.Role != AiRole.PlatformAdmin || source.Scope != "Curriculum") basis = null;
+        else if (basis is not null && !HostedTextbooks.Bases.Contains(basis)) return AiAdminResult.Fail("Error.Source.Basis");
+        var again = basis is not null && version is { ApprovalStatus: "Approved", IsActive: true };
+        if (version.ApprovalStatus != "Pending" && !again) return AiAdminResult.Fail("Error.Source.NotPending");
 
         // Only one version may be active: switch the old one off first, then the new one on.
-        await db.Set<AiSourceVersion>().Where(x => x.SourceId == sourceId && x.IsActive)
+        await db.Set<AiSourceVersion>().Where(x => x.SourceId == sourceId && x.IsActive && x.Number != versionNumber)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.IsActive, false), ct);
         version.ApprovalStatus = "Approved";
         version.IsActive = true;
@@ -308,7 +323,7 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
         source.Authorization = "Authorized";
         source.LicenseNote = note;
         source.UpdatedAt = DateTimeOffset.UtcNow;
-        AiAdminAudit.Record(db, ActorId(actor), "VersionApproved", "Source", sourceId, $"v{versionNumber}: {note}");
+        AiAdminAudit.Record(db, ActorId(actor), "VersionApproved", "Source", sourceId, HostedTextbooks.Describe(versionNumber, basis, note));
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return AiAdminResult.Success();
@@ -508,7 +523,7 @@ public sealed class AiSourceAdminService(OrbitIdentityContext db, AiCurriculumSe
     public Task<AiAdminResult> CreateAsync(Guid adminId, SourceInput input, UploadedFile file, CancellationToken ct) => CreateAsync(Platform(adminId), input, file, ct);
     public Task<AiAdminResult> AddVersionAsync(Guid adminId, string sourceId, UploadedFile file, CancellationToken ct) => AddVersionAsync(Platform(adminId), sourceId, file, ct);
     public Task<AiAdminResult> UpdateAsync(Guid adminId, string sourceId, SourceInput input, CancellationToken ct) => UpdateAsync(Platform(adminId), sourceId, input, ct);
-    public Task<AiAdminResult> ApproveVersionAsync(Guid adminId, string sourceId, int versionNumber, string? licenseNote, CancellationToken ct) => ApproveVersionAsync(Platform(adminId), sourceId, versionNumber, licenseNote, ct);
+    public Task<AiAdminResult> ApproveVersionAsync(Guid adminId, string sourceId, int versionNumber, string? licenseNote, CancellationToken ct, string? basis = null) => ApproveVersionAsync(Platform(adminId), sourceId, versionNumber, licenseNote, ct, basis);
     public Task<AiAdminResult> RejectVersionAsync(Guid adminId, string sourceId, int versionNumber, string? reason, CancellationToken ct) => RejectVersionAsync(Platform(adminId), sourceId, versionNumber, reason, ct);
     public Task<AiAdminResult> RevokeAuthorizationAsync(Guid adminId, string sourceId, string? reason, CancellationToken ct) => RevokeAuthorizationAsync(Platform(adminId), sourceId, reason, ct);
     public Task<AiAdminResult> RestoreAuthorizationAsync(Guid adminId, string sourceId, string? licenseNote, CancellationToken ct) => RestoreAuthorizationAsync(Platform(adminId), sourceId, licenseNote, ct);

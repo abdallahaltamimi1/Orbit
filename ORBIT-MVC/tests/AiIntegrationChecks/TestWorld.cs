@@ -22,13 +22,18 @@ internal sealed class TestWorld
     // The AI Core integration branch (2026-12-18) uses its own dedicated instance and catalog, so it never collides with the older
     // ORBIT_AiJopacc_Integration_20261215 catalog (its data file is still on disk) or with another agent's AI check database.
     public const string SqlInstance = @"(localdb)\ORBIT_AiCoreIntegration_20261218";
-    public const string DatabaseName = "ORBIT_AiCoreIntegration_20261218";
-    private static readonly string ConnectionString =
+    private const string BaseName = "ORBIT_AiCoreIntegration_20261218";
+    /// <summary>"--part 1" to "--part 5" runs one part of the full suite in its own database on the same dedicated instance, so the parts can run side by side.</summary>
+    public static readonly int Part = Environment.GetCommandLineArgs() is var args && Array.IndexOf(args, "--part") is >= 0 and var at && at + 1 < args.Length && args[at + 1] is "1" or "2" or "3" or "4" or "5"
+        ? int.Parse(args[at + 1]) : 0;
+    private static readonly string Suffix = Part == 0 ? "" : "_Part" + Part;
+    public static readonly string DatabaseName = BaseName + Suffix;
+    internal static readonly string ConnectionString =
         $"Server={SqlInstance};Database={DatabaseName};Integrated Security=true;TrustServerCertificate=true";
 
     // The migration upgrade-path checks use their own throw-away database on the SAME dedicated instance, so the main check database
     // is never rolled back (some migrations refuse a rollback on purpose). The checks drop it when they finish.
-    public const string UpgradeDatabaseName = DatabaseName + "_Upgrade";
+    public static readonly string UpgradeDatabaseName = DatabaseName + "_Upgrade";
     public static OrbitIdentityContext CreateUpgradeContext() => new(new DbContextOptionsBuilder<OrbitIdentityContext>()
         .UseSqlServer($"Server={SqlInstance};Database={UpgradeDatabaseName};Integrated Security=true;TrustServerCertificate=true").Options);
 
@@ -42,8 +47,8 @@ internal sealed class TestWorld
     public readonly Guid SuspendedAdmin = Guid.NewGuid();
 
     // Uploads are written here while a job waits (a throw-away folder, never inside the repository).
-    public static readonly string UploadFolder = @"C:\Projects\ORBIT-Verification\phase529\phase3-check-uploads";
-    public static readonly string OriginalFolder = @"C:\Projects\ORBIT-Verification\phase529\phase3-check-originals";
+    public static readonly string UploadFolder = @"C:\Projects\ORBIT-Verification\phase529\phase3-check-uploads" + Suffix;
+    public static readonly string OriginalFolder = @"C:\Projects\ORBIT-Verification\phase529\phase3-check-originals" + Suffix;
 
     public ServiceProvider Services { get; private set; } = null!;
 
@@ -62,6 +67,7 @@ internal sealed class TestWorld
         services.AddHttpContextAccessor();
         services.AddScoped<PublicationClock>();
         services.AddScoped<SubscriptionEntitlements>();
+        services.AddScoped<NotificationWriter>();   // sharing a lesson tells the class
         var environment = new TestEnvironment();
         services.AddSingleton<IWebHostEnvironment>(environment);   // the real web host provides this
         services.AddSingleton<IConfiguration>(configuration);   // the real web host registers this automatically
@@ -82,9 +88,8 @@ internal sealed class TestWorld
             await using var command = probe.CreateCommand();
             // LocalDB reports a generated instance name, so identity is checked by content instead: this dedicated instance
             // may hold NO database except (possibly) our own. Any other user database means "wrong server": stop.
-            command.CommandText = "SELECT name FROM sys.databases WHERE database_id > 4 AND name <> @own AND name <> @upgrade";
-            command.Parameters.AddWithValue("@own", DatabaseName);
-            command.Parameters.AddWithValue("@upgrade", UpgradeDatabaseName);   // left over only if an earlier run crashed; it is dropped before use
+            command.CommandText = "SELECT name FROM sys.databases WHERE database_id > 4 AND name <> @base AND name <> @base + '_Upgrade' AND name NOT LIKE @base + '[_]Part[1-5]%'";
+            command.Parameters.AddWithValue("@base", BaseName);
             var strangers = new List<string>();
             await using (var reader = await command.ExecuteReaderAsync())
                 while (await reader.ReadAsync()) strangers.Add(reader.GetString(0));
@@ -197,6 +202,7 @@ internal sealed class TestWorld
         await db.Database.ExecuteSqlRawAsync("""
             DELETE FROM ai.AiJobs; DELETE FROM ai.LearningQuizAttempts; DELETE FROM ai.ChatConversations;
             UPDATE ai.CurriculumNodes SET ExtractionId = NULL; DELETE FROM ai.CurriculumExtractions;
+            DELETE FROM ai.SchoolMaterialSections; DELETE FROM ai.SchoolMaterials; DELETE FROM ai.SchoolMaterialSettings;
             DELETE FROM ai.TeacherStudioDrafts; DELETE FROM ai.LearningSessions; DELETE FROM ai.KnowledgeChunks; DELETE FROM ai.OriginalDocuments; DELETE FROM ai.IngestionJobs; DELETE FROM ai.SourceVersions; DELETE FROM ai.KnowledgeSources;
             DELETE FROM ai.CurriculumNodes; DELETE FROM ai.QuotaRules; DELETE FROM ai.AdminAudit;
             DELETE FROM ai.UsageLog; UPDATE ai.StoreRevision SET Revision = 0;

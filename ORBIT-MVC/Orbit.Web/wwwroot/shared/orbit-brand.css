@@ -1,0 +1,111 @@
+/* The ORBIT logo and the night sky: the one place for both. Imported by orbit-tokens.css, so every page that has the
+   tokens has them. The artwork comes from wwwroot/brand (see tools/brand); the theme picks the variant here.
+   Usage: <span class="orbit-logo" role="img" aria-label="ORBIT"></span>
+          add "mark" for the symbol alone, "on-dark" on a surface that stays dark in both themes.
+   Size it with block-size; the width follows the artwork. The logo is never mirrored in Arabic. */
+
+:root, .settings-world[data-preview="light"] {
+  --ds-logo: url('/brand/orbit-logo.svg');
+  --ds-logo-mark: url('/brand/orbit-symbol.svg');
+  --ds-sky-glow: none;
+  --ds-stars: none;
+  --ds-stars-bright: none;
+}
+:root[data-theme="dark"], body[data-theme="dark"], .settings-world[data-preview="dark"] {
+  --ds-logo: url('/brand/orbit-logo-dark.svg');
+  --ds-logo-mark: url('/brand/orbit-symbol-dark.svg');
+  --ds-sky-glow:
+    radial-gradient(ellipse 70% 46% at 88% -6%, var(--ds-sky-aqua), transparent 70%),
+    radial-gradient(ellipse 60% 42% at -8% 104%, var(--ds-sky-teal), transparent 72%);
+  /* 30 still stars: irregular positions, varied sizes and brightness. */
+  --ds-stars:
+    radial-gradient(circle at 5% 8%, color-mix(in srgb, var(--ds-star) 66%, transparent) 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 13% 22%, color-mix(in srgb, var(--ds-star) 42%, transparent) 0 .55px, transparent 1.3px),
+    radial-gradient(circle at 23% 5%, color-mix(in srgb, var(--ds-star) 53%, transparent) 0 .8px, transparent 1.5px),
+    radial-gradient(circle at 31% 31%, color-mix(in srgb, var(--ds-star) 36%, transparent) 0 .55px, transparent 1.3px),
+    radial-gradient(circle at 42% 15%, color-mix(in srgb, var(--ds-star) 48%, transparent) 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 53% 8%, color-mix(in srgb, var(--ds-star) 42%, transparent) 0 .55px, transparent 1.3px),
+    radial-gradient(circle at 64% 28%, color-mix(in srgb, var(--ds-star) 50%, transparent) 0 .75px, transparent 1.5px),
+    radial-gradient(circle at 76% 7%, color-mix(in srgb, var(--ds-star) 41%, transparent) 0 .55px, transparent 1.3px),
+    radial-gradient(circle at 87% 25%, color-mix(in srgb, var(--ds-star) 45%, transparent) 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 96% 13%, color-mix(in srgb, var(--ds-star) 40%, transparent) 0 .55px, transparent 1.3px),
+    radial-gradient(circle at 8% 48%, color-mix(in srgb, var(--ds-star) 45%, transparent) 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 19% 63%, color-mix(in srgb, var(--ds-star) 39%, transparent) 0 .55px, transparent 1.3px),
+    radial-gradient(circle at 36% 52%, color-mix(in srgb, var(--ds-star) 47%, transparent) 0 .75px, transparent 1.5px),
+    radial-gradient(circle at 48% 71%, color-mix(in srgb, var(--ds-star) 39%, transparent) 0 .55px, transparent 1.3px),
+    radial-gradient(circle at 59% 49%, color-mix(in srgb, var(--ds-star) 45%, transparent) 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 71% 66%, color-mix(in srgb, var(--ds-star) 38%, transparent) 0 .55px, transparent 1.3px),
+    radial-gradient(circle at 82% 48%, color-mix(in srgb, var(--ds-star) 46%, transparent) 0 .75px, transparent 1.5px),
+    radial-gradient(circle at 93% 76%, color-mix(in srgb, var(--ds-star) 36%, transparent) 0 .55px, transparent 1.3px),
+    radial-gradient(circle at 12% 91%, color-mix(in srgb, var(--ds-star) 42%, transparent) 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 29% 83%, color-mix(in srgb, var(--ds-star) 38%, transparent) 0 .55px, transparent 1.3px),
+    radial-gradient(circle at 44% 95%, color-mix(in srgb, var(--ds-star) 45%, transparent) 0 .75px, transparent 1.5px),
+    radial-gradient(circle at 66% 89%, color-mix(in srgb, var(--ds-star) 37%, transparent) 0 .55px, transparent 1.3px),
+    radial-gradient(circle at 79% 96%, color-mix(in srgb, var(--ds-star) 42%, transparent) 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 3% 33%, color-mix(in srgb, var(--ds-star) 35%, transparent) 0 .5px, transparent 1.2px),
+    radial-gradient(circle at 17% 10%, color-mix(in srgb, var(--ds-star) 46%, transparent) 0 .7px, transparent 1.5px),
+    radial-gradient(circle at 34% 70%, color-mix(in srgb, var(--ds-star) 41%, transparent) 0 .7px, transparent 1.4px),
+    radial-gradient(circle at 55% 35%, color-mix(in srgb, var(--ds-star) 38%, transparent) 0 .65px, transparent 1.4px),
+    radial-gradient(circle at 74% 39%, color-mix(in srgb, var(--ds-star) 44%, transparent) 0 .7px, transparent 1.5px),
+    radial-gradient(circle at 91% 43%, color-mix(in srgb, var(--ds-star) 42%, transparent) 0 .65px, transparent 1.4px),
+    radial-gradient(circle at 68% 12%, color-mix(in srgb, var(--ds-star) 62%, transparent) 0 1.1px, transparent 2px);
+  /* 7 highlights that twinkle slowly. */
+  --ds-stars-bright:
+    radial-gradient(circle at 18% 37%, color-mix(in srgb, var(--ds-star) 88%, transparent) 0 1.15px, transparent 2px),
+    radial-gradient(circle at 57% 22%, color-mix(in srgb, var(--ds-star) 82%, transparent) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 91% 58%, color-mix(in srgb, var(--ds-star) 86%, transparent) 0 1.15px, transparent 2px),
+    radial-gradient(circle at 33% 17%, color-mix(in srgb, var(--ds-star) 70%, transparent) 0 .8px, transparent 1.6px),
+    radial-gradient(circle at 73% 77%, color-mix(in srgb, var(--ds-star) 72%, transparent) 0 .9px, transparent 1.7px),
+    radial-gradient(circle at 7% 79%, color-mix(in srgb, var(--ds-star) 68%, transparent) 0 .8px, transparent 1.6px),
+    radial-gradient(circle at 49% 58%, color-mix(in srgb, var(--ds-star) 74%, transparent) 0 .9px, transparent 1.7px);
+}
+
+/* ---- the logo ---- */
+.orbit-logo {
+  display: inline-block;
+  flex: none;
+  block-size: 2.25rem;
+  aspect-ratio: 1832 / 519;
+  background: var(--ds-logo) center / contain no-repeat;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.orbit-logo.mark { aspect-ratio: 647 / 517; background-image: var(--ds-logo-mark); }
+.orbit-logo.on-dark { background-image: url('/brand/orbit-logo-dark.svg'); }
+.orbit-logo.mark.on-dark { background-image: url('/brand/orbit-symbol-dark.svg'); }
+
+/* The landing header is see-through over its dark photograph until the page scrolls. */
+#orbit-page[data-orbit-page="hompage"] .m-nav:not(.is-solid, .is-open) .orbit-logo { background-image: url('/brand/orbit-logo-dark.svg'); }
+
+/* ---- the night sky of the signed-in workspace (dark theme only) ----
+   Fixed layers behind the page. They never take a click, never scroll sideways and hold still for reduced motion.
+   Phones get the still layer only: their ::before is the menu strip of the sidebar, and animation costs battery. */
+:root[data-theme="dark"] body.orbit-shell-mounted,
+body.orbit-shell-mounted[data-theme="dark"] { isolation: isolate; }
+:root[data-theme="dark"] body.orbit-shell-mounted::after,
+body.orbit-shell-mounted[data-theme="dark"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--ds-z-backdrop);
+  pointer-events: none;
+  background-image: var(--ds-stars), var(--ds-sky-glow);
+  opacity: .8;
+}
+@media screen and (min-width: 781px) {
+  :root[data-theme="dark"] body.orbit-shell-mounted::before,
+  body.orbit-shell-mounted[data-theme="dark"]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: var(--ds-z-backdrop);
+    pointer-events: none;
+    background-image: var(--ds-stars-bright);
+    animation: orbit-sky-twinkle 9s ease-in-out infinite alternate;
+  }
+}
+@keyframes orbit-sky-twinkle { from { opacity: .14; } to { opacity: .42; } }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"] body.orbit-shell-mounted::before,
+  body.orbit-shell-mounted[data-theme="dark"]::before { animation: none; opacity: .26; }
+}

@@ -1,0 +1,40 @@
++ Current is measured in amperes with an ammeter.
++ A voltmeter is connected in parallel with the component.
++ An ammeter is connected in series with the component.
++ Resistance is measured in ohms.
++ The current through a metal conductor is directly proportional to the potential difference across it, as long as its temperature stays constant.
++ Ohm's law is written as V = I R.
++ The relation can be rearranged as I = V / R.
++ When the potential difference is doubled at constant temperature, the current is doubled too.
++ The graph of current against potential difference for an ohmic conductor is a straight line through the origin.
++ The resistance is 12 V ÷ 2 A = 6 Ω.
++ When the resistance of the volume control is increased, the current in the circuit decreases.
++ A thin wire has a larger resistance than a thick wire of the same length and material.
++ The current is the same before and after the resistor in a series circuit.
++ The filament of a lamp gets hot, so its resistance increases.
+- Current is measured in volts with an ammeter.
+- A voltmeter is connected in series with the component.
+- Resistance is measured in amperes.
+- The current through a metal conductor is inversely proportional to the potential difference across it, as long as its temperature stays constant.
+- Ohm's law is written as V = I / R.
+- The relation can be rearranged as R = I / V.
+- When the potential difference is doubled at constant temperature, the current is halved.
+- The current through any conductor is always directly proportional to the potential difference across it.
+- The resistance is 12 V ÷ 2 A = 24 Ω.
+- When the resistance of the volume control is increased, the current in the circuit increases.
+- A thick wire has a larger resistance than a thin wire of the same length and material.
+- The current is smaller after the resistor in a series circuit.
+- The filament of a lamp gets hot, so its resistance decreases.
+- Two north poles attract each other.
+Q+ A resistor carries a current of 3 A when the potential difference across it is 18 V. What is its resistance? | | 6 Ω | R = V / I = 18 V / 3 A = 6 Ω [S1]
+Q+ What is the potential difference across a 5 Ω resistor that carries a current of 2 A? | 10 V / 2.5 V / 7 V | 10 V | V = I R = 2 A × 5 Ω = 10 V [S1]
+Q+ Calculate the current through a 4 Ω resistor when the potential difference is 12 V. | | 3 A | I = V / R = 12 V / 4 Ω = 3 A [S1]
+Q+ What is resistance measured in? | ohms / volts / amperes | ohms | ohms [S1]
+Q+ How is a voltmeter connected with the component? | | in parallel | in parallel [S1]
+Q+ What is a conductor that obeys Ohm's law called? | | an ohmic conductor | an ohmic conductor [S1]
+Q- A resistor carries a current of 3 A when the potential difference across it is 18 V. What is its resistance? | | 54 Ω | R = V × I = 18 V × 3 A = 54 Ω [S1]
+Q- What is the potential difference across a 5 Ω resistor that carries a current of 2 A? | 10 V / 2.5 V / 7 V | 2.5 V | V = R / I = 5 Ω / 2 A = 2.5 V [S1]
+Q- Calculate the current through a 4 Ω resistor when the potential difference is 12 V. | | 48 A | I = V × R = 12 V × 4 Ω = 48 A [S1]
+Q- What is resistance measured in? | ohms / volts / amperes | amperes | amperes [S1]
+Q- How is a voltmeter connected with the component? | | in series | in series [S1]
+Q- Calculate the current through a 4 Ω resistor when the potential difference is 12 V. | | 4 A | I = V / R = 12 V / 4 Ω = 4 A [S1]

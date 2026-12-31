@@ -47,6 +47,15 @@ public class TextAndChunkingTests
         Assert.Equal("السرعة v₀ = 2 m/s²", ArabicText.VisualToLogical("v₀ = 2 m/s² ةعرسلا"));
     }
 
+    // A real school circular (2026-12-26) was stored with "30:7" for half past seven.
+    [Theory]
+    [InlineData("حضور الطلبة 7:30 صباحا", "احابص 7:30 ةبلطلا روضح")]
+    [InlineData("الاستراحة 10:15 – 10:35 صباحا", "احابص 10:35 – 10:15 ةحارتسالا")]
+    [InlineData("النسبة 1:2:3", "1:2:3 ةبسنلا")]
+    [InlineData("الوقت: 25 دقيقة", "ةقيقد 25 :تقولا")]
+    public void VisualToLogical_keeps_times_and_ratios(string logical, string visual)
+        => Assert.Equal(logical, ArabicText.VisualToLogical(visual));
+
     [Theory]
     [InlineData("F = ma")]
     [InlineData("5 × 10⁻³ kg")]

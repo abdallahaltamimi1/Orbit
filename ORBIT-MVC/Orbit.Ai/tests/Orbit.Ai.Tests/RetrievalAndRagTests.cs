@@ -86,7 +86,7 @@ public class RetrievalAndRagTests
         var (_, r2, _) = await T.SeedAsync();
         Assert.Equal(AnswerStatus.Rejected, (await Rag(r2, chat).AskAsync(Ask("ما هي الأرقام المعنوية؟"))).Status);
         Assert.Empty(chat.Requests);
-        var approved = new RagService(r2, chat, T.Opts(o => o.Providers.HostedTextbookTransmissionApproved = true), NullLogger<RagService>.Instance);
+        var approved = new RagService(r2, chat, T.Opts(o => { o.Providers.HostedTextbookTransmissionApproved = true; o.Providers.HostedUserTextApproved = true; }), NullLogger<RagService>.Instance);
         Assert.Equal(AnswerStatus.Grounded, (await approved.AskAsync(Ask("ما هي الأرقام المعنوية؟"))).Status);
     }
 
@@ -160,6 +160,42 @@ public class RetrievalAndRagTests
         Assert.Equal(AnswerStatus.Grounded, ans.Status);
         Assert.Equal(3, chat.Requests.Count);                       // retrieval translation, answer, verification translation
         Assert.Contains("English", chat.Requests[1].Messages[0].Content);
+    }
+
+    [Fact] public async Task An_official_title_is_searched_in_the_language_of_the_sources()
+    {
+        // The meaning search is on but too weak for a short title in another language, as measured in the teacher trial.
+        var emb = new FakeEmbedder();
+        var (_, retriever, _) = await T.SeedAsync(emb: emb, cfg: o => o.Ollama.EmbeddingModel = "fake");
+        var chat = new FakeChat { Reply = _ => PromptBuilder.NoAnswerToken };
+        var log = new ListLog();
+        async Task Ask(PageHint hint) => await new RagService(retriever, chat, T.Opts(o => o.Ollama.EmbeddingModel = "fake"), log, emb)
+            .AskAsync(new AiRequest(T.Teacher, EducationalTask.TeacherLessonPlan, "CREATE lesson", "Physics", "9", "en", RetrievalQuery: "Measurement errors", Pages: hint));
+        await Ask(new PageHint());
+        Assert.Empty(chat.Requests);
+        var rejected = Assert.Single(log.Lines, x => x.Contains("rejected at retrieval"));
+        Assert.Contains("word coverage 0.00 is below 0.34", rejected);
+        Assert.Contains("queryLanguage=en sourceLanguages=ar", rejected);
+        Assert.DoesNotContain("Measurement errors", rejected);
+        await Ask(new PageHint { TitleAr = "أخطاء القياس", TitleEn = "Measurement errors" });
+        Assert.NotEmpty(chat.Requests);
+    }
+
+    [Theory]
+    [InlineData("ar", "Speed", "السرعة")]
+    [InlineData("en", "السرعة", "Speed")]
+    [InlineData("fr", "Speed", null)]
+    [InlineData("ar", "Another question", null)]
+    public void Only_the_lesson_title_itself_is_replaced(string language, string query, string? expected) =>
+        Assert.Equal(expected, new PageHint { TitleAr = "السرعة", TitleEn = "Speed" }.TitleIn(language, query));
+
+    private sealed class ListLog : Microsoft.Extensions.Logging.ILogger<RagService>
+    {
+        public List<string> Lines { get; } = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Lines.Add(formatter(state, exception));
     }
 
     [Fact] public async Task Vector_path_is_used_when_embeddings_exist_and_falls_back_when_embedding_fails()

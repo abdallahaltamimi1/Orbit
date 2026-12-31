@@ -153,17 +153,6 @@ main .th-work h2 { margin-block-end: var(--ds-s-2); }
     .th-plan summary { flex-wrap: wrap; }
     .th-tools :is(a, button) { justify-content: start; text-align: start; }
 }
-/* Keep the closed assistant clear of row actions when it fits beside the menu. */
-@media (min-width: 361px) and (max-width: 780px) {
-    body:has(.teacher-home) #orbit-chat[data-state="closed"] {
-        inset-block: 13px auto;
-        inset-inline: 64px auto;
-        z-index: 1192;
-    }
-    body.orbit-menu-open:has(.teacher-home) #orbit-chat[data-state="closed"] { visibility: hidden; }
-    body:has(.teacher-home) .oc-launcher { inline-size: 42px; block-size: 42px; box-shadow: none; }
-    body:has(.teacher-home) .oc-launcher svg { inline-size: 22px; block-size: 22px; }
-}
 @media (max-width: 360px) {
     .th-profile { display: flex; }
     .th-profile > a:last-of-type, .th-career { align-self: center; }

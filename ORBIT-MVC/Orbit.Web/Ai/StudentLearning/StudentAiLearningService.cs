@@ -7,7 +7,9 @@ using Orbit.Ai.Rag;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai.Admin;
 using Orbit.Web.Ai.Entitlement;
+using Orbit.Web.Ai.Materials;
 using Orbit.Web.Data;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Ai.StudentLearning;
 
@@ -20,7 +22,8 @@ public sealed record LearningPage(AiLearningSession Session, LearningState State
 /// </summary>
 public sealed partial class StudentAiLearningService(OrbitIdentityContext db, AiCurriculumService curriculum,
     IKnowledgeStore sources, RagService engine, IAiQuotaPolicy quota, IAiUsageConfirmation confirmation,
-    IAiUsageLog usage, ILogger<StudentAiLearningService> log)
+    IAiUsageLog usage, ILogger<StudentAiLearningService> log, Microsoft.Extensions.Options.IOptions<Tutor.TutorOptions> tutorOptions,
+    General.StudentGeneralWriter general, Laboratory.LabTutor labTutor, SchoolMaterialSources materials, SourceComparison comparison, Validation.CurriculumGate gate)
 {
     private static readonly HashSet<string> Modes = ["Smart", "FromScratch", "QuickReview", "Examples"];
     // Server-side storage only (never written into a page): Arabic is stored as itself, not as \uXXXX escapes, so a lesson and its quiz fit
@@ -39,16 +42,23 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
             .OrderByDescending(x => x.LastActivityAt).Take(30).ToListAsync(ct);
     }
 
-    public Task<string?> SchoolGradeAsync(AiPrincipal who, CancellationToken ct) => VerifiedSchoolGradeAsync(who, ct);
+    /// <summary>
+    /// The grade the student's school registered, or null when there is none or more than one. It only decides what is selected first on the page.
+    /// It never limits what a student may learn: a student without a school, or in another grade, may use every approved curriculum.
+    /// </summary>
+    public async Task<string?> SchoolGradeAsync(AiPrincipal who, CancellationToken ct) =>
+        await VerifiedSchoolGradeAsync(who, ct) is { } grade && grade != "Ambiguous" ? grade : null;
 
     /// <summary>
     /// Marks which choices have approved sources the student may read. The question is asked once per edition, grade and
     /// subject, and the store applies the normal access rules (authorized sources only), so this never shows a lesson that
-    /// retrieval would then refuse.
+    /// retrieval would then refuse. A subject whose units and lessons are listed in the curriculum can also start where lessons are
+    /// written without a textbook: the official names then say what belongs to it. A bare subject name says nothing, so it is not enough.
     /// </summary>
     public async Task<List<StudentCurriculumChoice>> WithSourceAvailabilityAsync(AiPrincipal who,
         IReadOnlyList<StudentCurriculumChoice> choices, CancellationToken ct)
     {
+        var listed = general.Available(who) ? choices.Where(x => !x.IsSubject).Select(x => (x.EditionId, x.GradeCode, x.SubjectCode)).ToHashSet() : [];
         var ready = new Dictionary<(Guid, string, string), bool>();
         var result = new List<StudentCurriculumChoice>();
         foreach (var choice in choices)
@@ -56,7 +66,7 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
             var key = (choice.EditionId, choice.GradeCode, choice.SubjectCode);
             if (!ready.TryGetValue(key, out var hasSources))
             {
-                hasSources = await HasApprovedSourcesAsync(who, choice.EditionId, choice.GradeCode, choice.SubjectCode, ct);
+                hasSources = listed.Contains(key) || await HasApprovedSourcesAsync(who, choice.EditionId, choice.GradeCode, choice.SubjectCode, ct);
                 ready[key] = hasSources;
             }
             result.Add(choice with { HasApprovedSources = hasSources });
@@ -65,44 +75,61 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
     }
 
     private async Task<bool> HasApprovedSourcesAsync(AiPrincipal who, Guid editionId, string gradeCode, string subjectCode, CancellationToken ct) =>
-        (await sources.GetReadableSourcesAsync(new RetrievalFilter(who, subjectCode, gradeCode, null, editionId.ToString()), ct)).Count > 0;
+        (await sources.GetReadableSourcesAsync(new RetrievalFilter(who, subjectCode, gradeCode, null, editionId.ToString()), ct)).Count > 0 ||
+        (await materials.PlanAsync(who, subjectCode, gradeCode, ct)).Any;
 
+    /// <param name="prior">What the student already knows, see <see cref="PriorKnowledge"/>.</param>
+    /// <param name="tutorAgreed">The student agreed in the setup dialog that interactive learning uses an external service.</param>
     public async Task<LearningResult> CreateAsync(AiPrincipal who, Guid nodeId, string? topic, string? mode,
-        string language, CancellationToken ct)
+        string language, CancellationToken ct, string? prior = null, bool tutorAgreed = false)
     {
         if (who.Role != AiRole.Student || !Guid.TryParse(who.UserId, out var studentId)) return new("Denied");
-        if (!Modes.Contains(mode ?? "") || language is not ("ar" or "en")) return new("Invalid");
+        if (!Modes.Contains(mode ?? "") || language is not ("ar" or "en") || prior is not null && !PriorKnowledge.All.Contains(prior)) return new("Invalid");
         var node = await db.Set<AiCurriculumNode>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == nodeId, ct);
         if (node is null || node.Kind is not ("Subject" or "Unit" or "Lesson")) return new("Invalid");
         var identity = await curriculum.ResolveIdentityAsync(nodeId, ct);
         if (identity is null) return new("Invalid");
         var chosenTopic = (topic ?? "").Trim();
         if (chosenTopic.Length == 0) chosenTopic = language == "ar" ? node.NameAr : node.NameEn;
-        if (chosenTopic.Length is < 2 or > 200) return new("Invalid");
-        var grade = await VerifiedSchoolGradeAsync(who, ct);
-        if (grade is not null && grade != identity.Value.GradeCode) return new("GradeMismatch");
+        // A title without a letter (for example "????" from a broken encoding) can never become a lesson.
+        if (chosenTopic.Length is < 2 or > 200 || !chosenTopic.Any(char.IsLetter)) return new("Invalid");
         // Check before saving anything: a session that can never be explained is worse than a clear message.
-        if (!await HasApprovedSourcesAsync(who, identity.Value.EditionId, identity.Value.GradeCode, identity.Value.SubjectCode, ct))
+        if (!general.Available(who) && !await HasApprovedSourcesAsync(who, identity.Value.EditionId, identity.Value.GradeCode, identity.Value.SubjectCode, ct))
             return new("SourcesUnavailable");
         var now = DateTimeOffset.UtcNow;
         Guid? studentSchool = Guid.TryParse(who.SchoolId, out var schoolOfStudent) ? schoolOfStudent : null;
         // A double click, a retry after an error or the browser's back button must not pile up identical empty sessions:
         // an unfinished session for the same lesson, topic and mode from the last 15 minutes is reused.
-        var existing = await db.Set<AiLearningSession>().AsNoTracking()
+        var existing = await db.Set<AiLearningSession>()
             .Where(x => x.StudentUserId == studentId && x.SchoolId == studentSchool && x.CurriculumNodeId == nodeId &&
                         x.Topic == chosenTopic && x.Mode == mode && x.Stage == "Discover" &&
                         x.LastActivityAt > now.AddMinutes(-15))
-            .OrderByDescending(x => x.CreatedAt).Select(x => (Guid?)x.Id).FirstOrDefaultAsync(ct);
-        if (existing is not null) return new("Ok", existing);
+            .OrderByDescending(x => x.CreatedAt).FirstOrDefaultAsync(ct);
+        if (existing is not null)
+        {
+            // The choices of the dialog are the newest ones. A session that is already being taught keeps what it started with.
+            var state = JsonSerializer.Deserialize<LearningState>(existing.StateJson, JsonOptions) ?? new LearningState();
+            if (await TopicProblemAsync(who, existing, state, ct) is { } problem) return new(problem);
+            if (state.Tutor is null && (state.Prior != prior || state.TutorAgreed != tutorAgreed))
+            {
+                (state.Prior, state.TutorAgreed) = (prior, tutorAgreed);
+                return await SaveAsync(new LearningPage(existing, state, true, null), ct);
+            }
+            return new("Ok", existing.Id);
+        }
         if (await db.Set<AiLearningSession>().CountAsync(x => x.StudentUserId == studentId, ct) >= 100)
             return new("Limit");
+        // The topic is checked before anything is saved: a refused request leaves no lesson behind and costs nothing.
+        if (!await quota.TryConsumeAsync(who, EducationalTask.Explain, ct)) return new("QuotaClosed");
+        var checkedTopic = await CheckedAsync(who, await gate.TopicAsync(who, new(identity.Value.EditionId, identity.Value.GradeCode, identity.Value.SubjectCode), chosenTopic, language, ct), ct);
+        if (checkedTopic.Check is null) return new(checkedTopic.Status);
         var session = new AiLearningSession
         {
             Id = Guid.NewGuid(), StudentUserId = studentId, SchoolId = Guid.TryParse(who.SchoolId, out var school) ? school : null,
             CurriculumEditionId = identity.Value.EditionId, CurriculumNodeId = nodeId,
             GradeCode = identity.Value.GradeCode, SubjectCode = identity.Value.SubjectCode,
             Topic = chosenTopic, Mode = mode!, Language = language, Stage = "Discover",
-            StateJson = "{}", CreatedAt = now, LastActivityAt = now
+            StateJson = JsonSerializer.Serialize(new LearningState { Prior = prior, TutorAgreed = tutorAgreed, Topic = checkedTopic.Check }, JsonOptions), CreatedAt = now, LastActivityAt = now
         };
         db.Add(session);
         await db.SaveChangesAsync(ct);
@@ -131,11 +158,12 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
         var identity = await curriculum.ResolveIdentityAsync(session.CurriculumNodeId, ct);
         if (identity is null || identity.Value.EditionId != session.CurriculumEditionId ||
             identity.Value.GradeCode != session.GradeCode || identity.Value.SubjectCode != session.SubjectCode) return null;
-        var grade = await VerifiedSchoolGradeAsync(who, ct);
-        if (grade is not null && grade != session.GradeCode) return null;
         var state = JsonSerializer.Deserialize<LearningState>(session.StateJson, JsonOptions) ?? new LearningState();
         var available = await SourcesReadableAsync(who, session, state, ct);
-        return new LearningPage(session, state, available, LabFor(session.Topic));
+        // A quoted sentence of the curriculum is shown only as long as its source may be read.
+        if (state.Differences is { Count: > 0 } noted && !await materials.StillReadableAsync(who, session.SubjectCode, session.GradeCode, session.CurriculumEditionId,
+            noted.Select(x => (x.OrbitSourceId, x.OrbitVersion)).ToList(), ct)) state.Differences = null;
+        return new LearningPage(session, state, available, LabFor(session.SubjectCode, session.Topic));
     }
 
     public async Task<LearningResult> ExplainAsync(AiPrincipal who, Guid id, CancellationToken ct)
@@ -153,21 +181,21 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
             "Examples" => "Teach mainly through worked examples and everyday applications from the sources.",
             _ => "Help the student understand the topic."
         };
-        var prompt = opening +
+        string Prompt(bool general) => (general ? opening.Replace(" from the sources", "") : opening) +
             " Use these short parts, each starting on a new line with its number: " +
             "1. The main idea in simple words. " +
             "2. The key definitions or formulas, with their units. " +
-            "3. A worked example, step by step (Step 1, Step 2, ...), using only numbers and facts from the sources. " +
+            "3. A worked example, step by step (Step 1, Step 2, ...)" + (general ? " or, when the topic has no calculation, one everyday situation. " : ", using only numbers and facts from the sources. ") +
             "4. One common mistake to avoid. " +
             "Write plain text without markdown symbols and do not repeat the topic as a title. Topic: " + page.Session.Topic;
-        var (status, answer) = await AskAsync(who, page.Session, EducationalTask.Explain, prompt, ct);
+        var (status, answer) = await AskAsync(who, page, EducationalTask.Explain, Prompt, ct, confirm: false);
         if (answer is null) return new(status);
         var explanation = RemoveTopicEcho(answer.Text, page.Session.Topic);
         page.State.Explanation = explanation[..Math.Min(explanation.Length, 6000)];
         page.State.ExplanationCitations = LearningPracticeParser.Citations(answer);
         AddSources(page.State, answer);
         page.Session.Stage = "Learn";
-        return await SaveAsync(page, ct);
+        return await SaveAndChargeAsync(who, page, EducationalTask.Explain, ct);
     }
 
     /// <summary>
@@ -183,17 +211,18 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
         if (page.Session.Stage != "Learn" || page.State.Explanation is null || page.State.WorkedExample is not null) return new("Invalid");
         var arabic = page.Session.Language == "ar";
         var labels = arabic ? "المعطيات، المطلوب، الحل (الخطوة 1، الخطوة 2، ...)، الجواب" : "Given, Required, Solution (Step 1, Step 2, ...), Answer";
-        var prompt = "Show ONE solved example about this topic, taken from the sources, step by step. Use these labelled parts, each on its own line: " +
-            labels + ". Use only the numbers, formulas and units that appear in the sources, and do not invent a new problem. " +
+        string Prompt(bool general) => $"Show ONE solved example about this topic{(general ? "" : ", taken from the sources")}, step by step. Use these labelled parts, each on its own line: " +
+            labels + (general ? ". Use simple, realistic numbers and only standard relations of the topic; when it has no calculation, solve one everyday question about it in words. "
+                : ". Use only the numbers, formulas and units that appear in the sources, and do not invent a new problem. ") +
             "Write plain text without markdown symbols. Topic: " + page.Session.Topic;
         var searchWords = arabic ? " مثال المعطيات المطلوب الحل" : " example given required solution";
-        var (status, answer) = await AskAsync(who, page.Session, EducationalTask.AnswerQuestion, prompt, ct,
-            retrievalQuery: page.Session.Topic + searchWords);
+        var (status, answer) = await AskAsync(who, page, EducationalTask.AnswerQuestion, Prompt, ct,
+            retrievalQuery: page.Session.Topic + searchWords, confirm: false);
         if (answer is null) return new(status == "NoRelevantSources" ? "NoExample" : status);
         page.State.WorkedExample = answer.Text[..Math.Min(answer.Text.Length, 3000)];
         page.State.WorkedExampleCitations = LearningPracticeParser.Citations(answer);
         AddSources(page.State, answer);
-        return await SaveAsync(page, ct);
+        return await SaveAndChargeAsync(who, page, EducationalTask.AnswerQuestion, ct);
     }
 
     public async Task<LearningResult> FollowUpAsync(AiPrincipal who, Guid id, string? question, CancellationToken ct)
@@ -203,17 +232,18 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
         if (!page.ContentAvailable) return new("SourcesChanged");
         var text = (question ?? "").Trim();
         if (page.Session.Stage != "Learn" || text.Length is < 2 or > 500 || page.State.Turns.Count >= 8) return new("Invalid");
-        var (status, answer) = await AskAsync(who, page.Session, EducationalTask.AnswerQuestion,
-            page.Session.Topic + ". Follow-up: " + text, ct,
+        if (await QuestionProblemAsync(who, page, text, ct) is { } outside) return new(outside);
+        var (status, answer) = await AskAsync(who, page, EducationalTask.AnswerQuestion,
+            _ => page.Session.Topic + ". Follow-up: " + text, ct,
             page.State.Turns.TakeLast(3).SelectMany(turn => new[]
             {
                 new ChatMessage(ChatRole.User, turn.Question), new ChatMessage(ChatRole.Assistant, turn.Answer)
-            }).ToList());
+            }).ToList(), confirm: false, orbitQuestion: text);
         if (answer is null) return new(status);
         page.State.Turns.Add(new LearningTurn(text, answer.Text[..Math.Min(answer.Text.Length, 3000)],
             LearningPracticeParser.Citations(answer)));
         AddSources(page.State, answer);
-        return await SaveAsync(page, ct);
+        return await SaveAndChargeAsync(who, page, EducationalTask.AnswerQuestion, ct);
     }
 
     public async Task<LearningResult> PracticeAsync(AiPrincipal who, Guid id, CancellationToken ct)
@@ -221,18 +251,19 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
         var page = await GetAsync(who, id, ct);
         if (page is null) return new("NotFound");
         if (!page.ContentAvailable) return new("SourcesChanged");
-        if (page.Session.Stage != "Learn" || page.State.Explanation is null) return new("Invalid");
+        // After a lesson, after interactive learning, or once more when every question of the last set is finished.
+        var again = AllAnswered(page.State);
+        if (!again && !(page.Session.Stage == "Learn" && page.State.Explanation is not null) && !(page.Session.Stage == "Discover" && page.State.Tutor is { Completed: true })) return new("Invalid");
         for (var attempt = 1; attempt <= 2; attempt++)
         {
-            var request = PracticeRequest(page.Session.Topic, page.Session.Language);
-            if (attempt == 2)
-                request += page.Session.Language == "ar"
+            string Request(bool general) => PracticeRequest(page.Session.Topic, page.Session.Language, general) + (page.State.Questions.Count == 0 ? "" :
+                    "\nDo not repeat these questions: " + string.Join(" / ", page.State.Questions.Select(q => q.Prompt))) + (attempt == 1 || general ? "" : page.Session.Language == "ar"
                     ? "\nتحقق من أن سطر MC يحتوي على سؤال وثلاثة خيارات ثم رقم الخيار الصحيح (1 أو 2 أو 3) قبل التلميح. غيّر الأسئلة إذا لم تكن الإجابة مؤكدة من المصدر."
-                    : "\nEnsure the MC line has a question, three choices, then the correct choice number (1, 2 or 3) before the hint. Use different questions if the source cannot verify the key.";
+                    : "\nEnsure the MC line has a question, three choices, then the correct choice number (1, 2 or 3) before the hint. Use different questions if the source cannot verify the key.");
             // Not charged per attempt: an answer whose questions cannot be read or whose keys are not confirmed is never billed.
-            var (status, answer) = await AskAsync(who, page.Session, EducationalTask.PracticeQuestions, request, ct, confirm: false);
+            var (status, answer) = await AskAsync(who, page, EducationalTask.PracticeQuestions, Request, ct, confirm: false);
             if (answer is null) return new(status);
-            var questions = LearningPracticeParser.Parse(answer.Text, 2);
+            var questions = LearningPracticeParser.Parse(answer.Text, 2, sourced: !page.State.General);
             if (questions.Count != 2)
             {
                 log.LogInformation("Student practice format rejected on attempt {Attempt}", attempt);
@@ -247,10 +278,10 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
             var keysVerified = true;
             foreach (var question in independent)
             {
-                var (verificationStatus, solved) = await AskAsync(who, page.Session, EducationalTask.AnswerQuestion,
-                    PracticeKeyVerifier.VerificationRequest(question, page.Session.Language), ct,
-                    retrievalQuery: question.Prompt, confirm: false);   // an internal check of the key, never billed on its own
-                if (solved is null || !PracticeKeyVerifier.VerifySingle(question, solved))
+                var (verificationStatus, solved) = await AskAsync(who, page, EducationalTask.AnswerQuestion,
+                    general => general ? PracticeKeyVerifier.SolveRequest(question, page.Session.Language) : PracticeKeyVerifier.VerificationRequest(question, page.Session.Language), ct,
+                    retrievalQuery: question.Prompt, confirm: false, solve: true);   // an internal check of the key, never billed on its own
+                if (solved is null || !(page.State.General ? PracticeKeyVerifier.Agrees(question, solved.Text) : PracticeKeyVerifier.VerifySingle(question, solved)))
                 {
                     log.LogInformation("Student practice key verification rejected on attempt {Attempt}: {Status}",
                         attempt, verificationStatus);
@@ -259,16 +290,29 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
                 }
             }
             if (!keysVerified) continue;
-            page.State.Questions = questions.ToList();
+            if (again)
+            {
+                // A new set keeps the result of the finished one in the history.
+                page.State.PracticeHistory.Add(new(page.State.Questions.Count, page.State.Attempts.Where(a => a.Correct).Select(a => a.Number).Distinct().Count(), page.State.Attempts.Count, DateTimeOffset.UtcNow));
+                page.State.Attempts = [];
+                page.State.AlternativeExplanation = null;
+            }
+            page.State.Questions = questions.Select(PracticeKeyVerifier.WithoutFalseMistake).ToList();
             AddSources(page.State, answer);
             page.Session.Stage = "Practice";
-            var saved = await SaveAsync(page, ct);
             // Charged once, only for the accepted and saved question set (readiness audit B2).
-            if (saved.Status == "Ok") await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.PracticeQuestions, ct);
+            var saved = await SaveAndChargeAsync(who, page, EducationalTask.PracticeQuestions, ct);
             return saved;
         }
         return new("InvalidModelOutput");
     }
+
+    /// <summary>How often one practice question may be answered.</summary>
+    public const int PracticeTries = 3;
+
+    /// <summary>Whether every practice question is solved or has no attempts left, so the results can be shown.</summary>
+    public static bool AllAnswered(LearningState state) => state.Questions.Count > 0 && state.Questions.All(q =>
+        state.Attempts.Any(a => a.Number == q.Number && a.Correct) || state.Attempts.Count(a => a.Number == q.Number) >= PracticeTries);
 
     public async Task<LearningResult> AnswerAsync(AiPrincipal who, Guid id, int number, string? answer, CancellationToken ct)
     {
@@ -279,16 +323,35 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
         var question = page.State.Questions.SingleOrDefault(x => x.Number == number);
         var text = (answer ?? "").Trim();
         if (question is null || text.Length is < 1 or > 300 ||
-            page.State.Attempts.Count(x => x.Number == number) >= 3 ||
+            page.State.Attempts.Count(x => x.Number == number) >= PracticeTries ||
             page.State.Attempts.Any(x => x.Number == number && x.Correct)) return new("Invalid");
         var correct = question.Kind == "MC"
             ? text == question.CorrectAnswer
-            : ShortAnswerMatches(text, question.CorrectAnswer);
+            : ShortAnswerMatches(text, question.CorrectAnswer) || PracticeKeyVerifier.IsSameNumber(question, text) || PracticeKeyVerifier.IsSameUnit(question, text);
         page.State.Attempts.Add(new LearningAttempt(number, text, correct, DateTimeOffset.UtcNow));
-        page.Session.AttemptCount = page.State.Attempts.Count;
-        page.Session.CorrectCount = page.State.Attempts.Where(x => x.Correct).Select(x => x.Number).Distinct().Count();
+        (page.Session.CorrectCount, page.Session.AttemptCount) = Tutor.TutorProgress.Counts(page.State);
         page.Session.Stage = correct ? "Practice" : "Understand";
+        // After the last question the results are shown at once, when the lesson already has its own summary.
+        if (AllAnswered(page.State) && UseOwnSummary(page.State)) Finish(page.Session);
         return await SaveAsync(page, ct);
+    }
+
+    /// <summary>The checked summary the lesson or interactive learning already ended with. Nothing has to be written or charged again.</summary>
+    private static bool UseOwnSummary(LearningState state)
+    {
+        if (state.Lesson is { IsStructured: true } lesson && lesson.Scenes.LastOrDefault(s => s.Summary is not null)?.Summary is { } summary)
+            (state.Summary, state.SummaryCitations) = (string.Join('\n', summary.Points), lesson.Citations);
+        else if (state.Lesson is null && state.Tutor?.Steps.LastOrDefault(s => s.Kind == "Summary") is { } last)
+            (state.Summary, state.SummaryCitations) = (last.Text, last.Citations);
+        else return false;
+        return true;
+    }
+
+    /// <summary>A lesson is completed once, also when its practice is repeated later.</summary>
+    private static void Finish(AiLearningSession session)
+    {
+        session.Stage = "Master";
+        session.CompletedAt ??= DateTimeOffset.UtcNow;
     }
 
     public async Task<LearningResult> SimplerAsync(AiPrincipal who, Guid id, CancellationToken ct)
@@ -297,8 +360,8 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
         if (page is null) return new("NotFound");
         if (!page.ContentAvailable) return new("SourcesChanged");
         if (page.Session.Stage != "Understand" || page.State.Attempts.All(x => x.Correct)) return new("Invalid");
-        var (status, answer) = await AskAsync(who, page.Session, EducationalTask.Hint,
-            "Give a simpler explanation or alternative example about " + page.Session.Topic +
+        var (status, answer) = await AskAsync(who, page, EducationalTask.Hint,
+            _ => "Give a simpler explanation or alternative example about " + page.Session.Topic +
             ". Do not solve the practice question or give its final answer.", ct, confirm: false);
         if (answer is null) return new(status);
         var current = page.State.Questions.FirstOrDefault(q => page.State.Attempts.Any(a => a.Number == q.Number && !a.Correct) &&
@@ -309,10 +372,8 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
             return new("AnswerRevealed");
         page.State.AlternativeExplanation = answer.Text[..Math.Min(answer.Text.Length, 1500)];
         AddSources(page.State, answer);
-        var result = await SaveAsync(page, ct);
         // Charged only for a hint that did not reveal the answer and was saved.
-        if (result.Status == "Ok") await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.Hint, ct);
-        return result;
+        return await SaveAndChargeAsync(who, page, EducationalTask.Hint, ct);
     }
 
     public async Task<LearningResult> ExperimentAsync(AiPrincipal who, Guid id, CancellationToken ct)
@@ -320,7 +381,7 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
         var page = await GetAsync(who, id, ct);
         if (page is null) return new("NotFound");
         if (!page.ContentAvailable) return new("SourcesChanged");
-        if (page.Session.Stage is not ("Practice" or "Understand") || page.Session.AttemptCount == 0) return new("Invalid");
+        if (page.Session.Stage is not ("Practice" or "Understand") || page.State.Attempts.Count == 0) return new("Invalid");
         page.Session.Stage = "Experiment";
         return await SaveAsync(page, ct);
     }
@@ -330,40 +391,127 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
         var page = await GetAsync(who, id, ct);
         if (page is null) return new("NotFound");
         if (!page.ContentAvailable) return new("SourcesChanged");
-        if (page.Session.Stage != "Experiment") return new("Invalid");
-        var (status, answer) = await AskAsync(who, page.Session, EducationalTask.Summarize,
-            "Summarize the key ideas for " + page.Session.Topic, ct);
+        if (page.Session.Stage != "Experiment" && !(page.Session.Stage is "Practice" or "Understand" && AllAnswered(page.State))) return new("Invalid");
+        if (page.Session.Stage != "Experiment" && UseOwnSummary(page.State))
+        {
+            Finish(page.Session);
+            return await SaveAsync(page, ct);
+        }
+        var (status, answer) = await AskAsync(who, page, EducationalTask.Summarize,
+            general => "Summarize the key ideas for " + page.Session.Topic + (general ? " in at most 7 short lines, each a full sentence." : ""), ct, confirm: false);
         if (answer is null) return new(status);
         page.State.Summary = answer.Text[..Math.Min(answer.Text.Length, 4000)];
         page.State.SummaryCitations = LearningPracticeParser.Citations(answer);
         AddSources(page.State, answer);
-        page.Session.Stage = "Master";
-        page.Session.CompletedAt = DateTimeOffset.UtcNow;
-        return await SaveAsync(page, ct);
+        Finish(page.Session);
+        return await SaveAndChargeAsync(who, page, EducationalTask.Summarize, ct);
     }
 
+    /// <summary>
+    /// One text for a session. With a hosted model the textbook passages come only from books approved for external processing. When none of them covers a session that has
+    /// no text yet, the session is written from its title, without any passage. A session that already used a book is not mixed: it gets the exact reason instead.
+    /// The hosted model is never replaced by ORBIT's own model.
+    /// </summary>
+    /// <param name="input">The request; its argument says whether it is for a text without a textbook.</param>
+    /// <param name="solve">An independent solution of a practice question: short, compared by the caller, and not reviewed as a text of its own.</param>
     /// <param name="confirm">False when the caller must still check the answer's structure: it then confirms (charges) only after that
     /// check passes, so a refused answer is never charged.</param>
-    private async Task<(string Status, AiAnswer? Answer)> AskAsync(AiPrincipal who, AiLearningSession session,
-        EducationalTask task, string input, CancellationToken ct, IReadOnlyList<ChatMessage>? history = null,
-        string? retrievalQuery = null, int? maxTokens = null, bool confirm = true, Orbit.Ai.Retrieval.PageHint? pages = null, int? maxPassages = null)
+    /// <param name="orbitQuestion">A question in the student's own words: when the school's material behind this lesson does not have the answer, ORBIT's curriculum is searched
+    /// for these words, if the school allows that. Null for every other text of a lesson: it stays with the sources the lesson started from.</param>
+    /// <param name="quotaTask">The task whose allowance is checked first, when it is not <paramref name="task"/> (a tutor step that is free).</param>
+    private async Task<(string Status, AiAnswer? Answer)> AskAsync(AiPrincipal who, LearningPage page,
+        EducationalTask task, Func<bool, string> input, CancellationToken ct, IReadOnlyList<ChatMessage>? history = null,
+        string? retrievalQuery = null, int? maxTokens = null, bool confirm = true, Orbit.Ai.Retrieval.PageHint? pages = null, int? maxPassages = null,
+        EducationalTask? quotaTask = null, bool hostedApproved = false, bool solve = false, string? orbitQuestion = null)
     {
-        if (!await quota.TryConsumeAsync(who, task, ct)) return ("QuotaClosed", null);
-        var answer = await engine.AskAsync(new AiRequest(who, task, input,
+        var session = page.Session;
+        if (!await quota.TryConsumeAsync(who, quotaTask ?? task, ct)) return ("QuotaClosed", null);
+        // No text without a checked topic, whichever model or source writes it. This also stops lessons saved before the check existed.
+        if (await TopicProblemAsync(who, session, page.State, ct) is { } offTopic) return (offTopic, null);
+        var request = new AiRequest(who, task, "",
             Subject: session.SubjectCode, GradeLevel: session.GradeCode, ResponseLanguage: session.Language,
             Count: 2, CurriculumEditionId: session.CurriculumEditionId.ToString(), History: history,
-            RetrievalQuery: retrievalQuery ?? session.Topic, MaxOutputTokens: maxTokens, Pages: pages, MaxPassages: maxPassages), ct);
+            RetrievalQuery: retrievalQuery ?? SearchTopic(page), MaxOutputTokens: maxTokens, Pages: pages, MaxPassages: maxPassages,
+            HostedSessionApproved: hostedApproved);
+        var answer = await WriteAsync();
         try
         {
             await usage.RecordAsync(new AiUsageEntry(who.UserId, who.SchoolId, who.Role, task, answer.Status,
                 answer.Model, answer.Elapsed, answer.Citations.Count, DateTimeOffset.UtcNow), ct);
         }
         catch (Exception ex) { log.LogWarning(ex, "Student AI usage could not be recorded."); }
-        if (answer.Status != AnswerStatus.Grounded) return (answer.Status.ToString(), null);
-        if (!answer.Citations.Any(c => c.Cited)) return ("NoSources", null);
+        // The tutor tells "the sources do not cover this" from "the generated text did not pass the checks" (which can be tried again).
+        if (task == EducationalTask.Tutor && answer.Status == AnswerStatus.NoRelevantSources && answer.Warnings.Any(w => w.Contains("discarded")))
+            return ("NotVerified", null);
+        if (answer.Status != AnswerStatus.Grounded) return (answer.Code, null);
+        if (answer.RetrievalMode == General.StudentGeneralWriter.Mode) page.State.General = true;
+        else if (!answer.Citations.Any(c => c.Cited)) return ("NoSources", null);
         // Charged only now - after a real, independently-verified, cited result - never on the earlier pre-flight check.
         if (confirm) await confirmation.ConfirmSuccessfulUseAsync(who, task, ct);
         return ("Ok", answer);
+
+        async Task<AiAnswer> WriteAsync()
+        {
+            // The school's own material comes first. A lesson keeps the kind of source it started from, so two sources are never mixed in one lesson.
+            AiAnswer Refuse(string problem) => new(AnswerStatus.Rejected, "", [], session.Language, null, TimeSpan.Zero, "n/a", 0, []) { Problem = problem };
+            var arabic = session.Language == "ar";
+            var (plan, fromSchool, problem) = await SourcesOfAsync(who, page, ct);
+            if (problem is not null) return Refuse(problem);
+            if (fromSchool)
+            {
+                var asked = plan.FromSchool(request with { Input = input(false) });
+                // ORBIT's own model writes shorter lessons than a hosted one.
+                if (plan.KeepLocal && asked.MaxOutputTokens > LessonTokens) asked = asked with { MaxOutputTokens = LessonTokens };
+                var own = SchoolMaterialSources.Labelled(await engine.AskAsync(asked, ct), school: true, arabic);
+                if (!SchoolMaterialSources.NotCovered(own))
+                {
+                    if (own.Status == AnswerStatus.Grounded && plan.OrbitAllowed && !solve && task is EducationalTask.Explain or EducationalTask.AnswerQuestion or EducationalTask.Summarize)
+                        await CompareAsync(who, page, own, asked.RetrievalQuery!, ct);
+                    return own;
+                }
+                if (plan.SchoolOnly) return Refuse(SchoolMaterialSources.NotInMaterials);
+                if (HasText(page.State)) return orbitQuestion is null ? own : await OrbitAnswerAsync(orbitQuestion);
+            }
+            var written = await FromOrbitAsync();
+            return plan.Any ? SchoolMaterialSources.Labelled(written, school: false, arabic) : written;
+
+            // One question that the school's material does not answer. The request can name parts of a lesson written from it, so it stays inside ORBIT unless the school allows more.
+            async Task<AiAnswer> OrbitAnswerAsync(string question)
+            {
+                var local = plan.KeepLocal || !general.Hosted(task) || !general.MayUse(who, task);
+                var books = local ? null : await general.SendableSourcesAsync(ct);
+                if (books is { Count: 0 }) return Refuse(AnswerProblem.TextbookNotApproved);
+                var orbit = await engine.AskAsync(request with { Input = input(false), RetrievalQuery = question, History = null, Pages = null, SourceIds = books, GlobalOnly = true, KeepLocal = local }, ct);
+                return SchoolMaterialSources.NotCovered(orbit) ? orbit : SchoolMaterialSources.Labelled(orbit, school: false, arabic);
+            }
+        }
+
+        async Task<AiAnswer> FromOrbitAsync()
+        {
+            Task<AiAnswer> WithoutTextbook() => request with { Input = input(true) } is var asked && solve ? general.SolveAsync(asked, ct) : general.WriteAsync(asked, session.Topic, ct, page.State.Topic?.Concept(session.Language));
+            if (page.State.General) return await WithoutTextbook();
+            if (!general.Hosted(task)) return await engine.AskAsync(request with { Input = input(false) }, ct);
+            // The engine would give a task this role does not have at the hosted model to the local one.
+            AiAnswer Refuse(string problem) => new(AnswerStatus.Rejected, "", [], session.Language, null, TimeSpan.Zero, "n/a", 0, []) { Problem = problem };
+            if (!general.MayUse(who, task)) return Refuse(AnswerProblem.ExternalNotAllowed);
+            var fresh = !HasText(page.State);
+            var sendable = await general.SendableSourcesAsync(ct);
+            if (sendable is { Count: 0 }) return fresh ? await WithoutTextbook() : Refuse(AnswerProblem.TextbookNotApproved);
+            var grounded = await engine.AskAsync(request with { Input = input(false), SourceIds = sendable }, ct);
+            return fresh && global::Orbit.Web.Ai.StudentLearning.General.StudentGeneralWriter.NeedsGeneral(grounded) ? await WithoutTextbook() : grounded;
+        }
+    }
+
+    /// <summary>
+    /// Saves generated content and then charges it once. Cancelling before the save leaves nothing behind; from the save on both steps are finished
+    /// together, so no answer is charged without being saved, and an interrupted request that is sent again is not charged twice.
+    /// </summary>
+    private async Task<LearningResult> SaveAndChargeAsync(AiPrincipal who, LearningPage page, EducationalTask task, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var saved = await SaveAsync(page, CancellationToken.None);
+        if (saved.Status == "Ok") await confirmation.ConfirmSuccessfulUseAsync(who, task, CancellationToken.None);
+        return saved;
     }
 
     private async Task<LearningResult> SaveAsync(LearningPage page, CancellationToken ct)
@@ -386,13 +534,30 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
         }
     }
 
-    private async Task<bool> SourcesReadableAsync(AiPrincipal who, AiLearningSession session, LearningState state, CancellationToken ct)
+    private Task<bool> SourcesReadableAsync(AiPrincipal who, AiLearningSession session, LearningState state, CancellationToken ct) => state.Sources.Count == 0 ? Task.FromResult(true)
+        : materials.StillReadableAsync(who, session.SubjectCode, session.GradeCode, session.CurriculumEditionId, state.Sources.Select(x => (x.SourceId, x.Version)).ToList(), ct);
+
+    /// <summary>The session already has a text, so its kind of source is decided.</summary>
+    private static bool HasText(LearningState state) => state.General || state is not { Explanation: null, Sources.Count: 0 } || state.Tutor is { Steps.Count: > 0 };
+
+    /// <summary>The sources for the session's next text; see <see cref="SchoolMaterialSources.ForLessonAsync"/>.</summary>
+    private Task<LessonSources> SourcesOfAsync(AiPrincipal who, LearningPage page, CancellationToken ct) => materials.ForLessonAsync(who, page.Session.SubjectCode, page.Session.GradeCode,
+        HasText(page.State) ? page.State.Sources.Select(x => x.SourceId).ToList() : null, ct);
+
+    /// <summary>
+    /// Notes where a text from the school's material and ORBIT's curriculum disagree, so the student sees both with their sources. It never changes the text, and a
+    /// comparison that fails never costs the student the answer.
+    /// </summary>
+    private async Task CompareAsync(AiPrincipal who, LearningPage page, AiAnswer answer, string topic, CancellationToken ct)
     {
-        if (state.Sources.Count == 0) return true;
-        var ids = state.Sources.Select(x => x.SourceId).Distinct().ToList();
-        var visible = await sources.GetReadableChunksAsync(new RetrievalFilter(who, session.SubjectCode,
-            session.GradeCode, ids, session.CurriculumEditionId.ToString()), false, ct);
-        return state.Sources.All(stamp => visible.Any(x => x.Source.Id == stamp.SourceId && x.Chunk.Version == stamp.Version));
+        var session = page.Session;
+        try
+        {
+            var found = await comparison.FindAsync(answer.Text, NamedSource.Of(answer.Citations), topic,
+                new RetrievalFilter(who, session.SubjectCode, session.GradeCode, CurriculumEditionId: session.CurriculumEditionId.ToString()), ct);
+            page.State.Differences = [.. (page.State.Differences ?? []).Concat(found).DistinctBy(x => x.School).TakeLast(LearningState.MaxDifferences)];
+        }
+        catch (Exception error) when (error is not OperationCanceledException) { log.LogWarning(error, "The school material could not be compared with the curriculum."); }
     }
 
     private async Task<string?> VerifiedSchoolGradeAsync(AiPrincipal who, CancellationToken ct)
@@ -424,6 +589,17 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
     /// in the lesson's own language fixes that (measured with the real model). The example is about a different topic and only
     /// shows the layout; the questions still come from the retrieved sources and are validated by LearningPracticeParser.
     /// </summary>
+    /// <param name="general">For a session without a textbook: the same layout without sources, and a short answer of one or two words, so that a second solution can confirm it.</param>
+    public static string PracticeRequest(string topic, string language, bool general)
+    {
+        var request = PracticeRequest(topic, language);
+        return !general ? request : request.Replace(" [S1]", "")
+            .Replace("استخدم أسئلة مفاهيمية أو تعريفات يكون نص جوابها موجودًا في المصدر.", "استخدم أسئلة مفاهيمية لها جواب واحد متفق عليه، ويكون جواب السؤال القصير مصطلحًا أو رمز وحدة من كلمة أو كلمتين.")
+            .Replace("اكتب أسئلتك أنت من النصوص المرفقة:", "اكتب أسئلتك أنت عن الموضوع:").Replace(" في نهاية كل سطر ضع رمز المصدر مثل.", "")
+            .Replace("Use conceptual or definition questions whose answer text appears in the source.", "Use conceptual questions with one agreed answer; the answer of the short question is a term or a unit symbol of one or two words.")
+            .Replace("Write your own questions from the sources:", "Write your own questions about the topic:").Replace(" End each line with a source marker such as.", "");
+    }
+
     public static string PracticeRequest(string topic, string language) => language == "ar"
         ? "أنشئ سؤالين تدريبيين عن هذا الموضوع: " + topic + "\n\n" +
           "استخدم أسئلة مفاهيمية أو تعريفات يكون نص جوابها موجودًا في المصدر. لا تنشئ مسائل حسابية في هذه المجموعة.\n" +
@@ -472,9 +648,9 @@ public sealed partial class StudentAiLearningService(OrbitIdentityContext db, Ai
     private static string Normalize(string text) => string.Join(' ', text.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     // Existing MVC routes, never model-generated links. No suggestion is shown when the topic does not match.
-    private static string? LabFor(string topic) =>
-        topic.Contains("force", StringComparison.OrdinalIgnoreCase) || topic.Contains("قوى") || topic.Contains("نيوتن")
-            ? "/lab/forces.html"
-            : topic.Contains("motion", StringComparison.OrdinalIgnoreCase) || topic.Contains("حركة")
-                ? "/car-lab/car-lab.html" : null;
+    private static string? LabFor(string subject, string topic) =>
+        StudyTopic.Experiment(subject, topic) is { } experiment
+            ? "/lab/" + experiment.Id
+            : CurriculumSubjectCodes.Same(subject, "physics") && StudyTopic.Matches("motion", topic)
+                ? AppRoutes.CarLab : null;
 }

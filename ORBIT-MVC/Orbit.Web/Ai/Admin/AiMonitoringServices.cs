@@ -85,6 +85,7 @@ public sealed class AiUsageReportService(OrbitIdentityContext db)
     public async Task<IReadOnlyList<AuditRow>> RecentAuditAsync(int count, CancellationToken ct) =>
         await (from entry in db.Set<AiAdminAuditEntry>().AsNoTracking()
                join admin in db.Users.AsNoTracking() on entry.AdminUserId equals admin.Id
+               where entry.TargetKind != Actions.ActionAudit.Kind   // what people confirm in the assistant has its own place in the audit page
                orderby entry.At descending
                select new AuditRow(entry.At, admin.DisplayName, entry.Action, entry.TargetKind, entry.Detail)).Take(count).ToListAsync(ct);
 }

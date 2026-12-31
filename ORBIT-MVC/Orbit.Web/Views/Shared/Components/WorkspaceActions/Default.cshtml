@@ -12,36 +12,14 @@
     <button type="button" data-orbit-theme-toggle aria-pressed="false" aria-label="@L["Shell.ThemeToDark"]" data-label-to-dark="@L["Shell.ThemeToDark"]" data-label-to-light="@L["Shell.ThemeToLight"]">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" /></svg>
     </button>
-    <details class="premium-notifications orbit-notifications">
-        <summary aria-label="@L["Shell.NotificationsUnread", Model.Unread]">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-            @if (Model.Unread > 0) { <span id="premium-unread" class="orbit-unread">@Model.Unread</span> }
-        </summary>
-        <div class="orbit-notification-panel">
-            <strong>@L["Shell.YourNotifications"]</strong>
-            @if (Model.Recent.Count == 0) { <p class="premium-empty">@L["Shell.NoNotifications"]</p> }
-            <ul>
-                @foreach (var item in Model.Recent)
-                {
-                    <li>
-                        <form action="/notifications/@item.Id/read" method="post">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" name="open" value="true">@item.Message</button>
-                            @if (item.ReadAt is null) { <small>@L["Shell.Unread"]</small> }
-                        </form>
-                    </li>
-                }
-            </ul>
-            <a href="/notifications/notifications.html">@L["Shell.AllNotifications"]</a>
-        </div>
-    </details>
+    <partial name="~/Views/Shared/_NotificationMenu.cshtml" model="Model.Notifications" />
     <details class="student-account-menu orbit-account-menu">
         <summary class="top-avatar" aria-label="@Model.Initials — @L["Shell.OpenAccountMenu"]">@Model.Initials</summary>
         <div>
             <strong><bdi>@Model.DisplayName</bdi></strong>
-            <a href="/account-profile/account-profile.html">@L["Shell.ProfileAndDetails"]</a>
-            @if (!User.IsInRole("Admin")) { <a href="/settings/settings.html">@L["Shell.AccountSettings"]</a> }
-            <form action="/logout" method="post">
+            <a asp-area="" asp-controller="Account" asp-action="Profile">@L["Shell.ProfileAndDetails"]</a>
+            <a asp-area="" asp-controller="Public" asp-action="Settings">@L["Shell.AccountSettings"]</a>
+            <form action="@Url.Action("Logout", "Account", new { area = "" })" method="post">
                 @Html.AntiForgeryToken()
                 <button type="submit">@L["Shell.Logout"]</button>
             </form>

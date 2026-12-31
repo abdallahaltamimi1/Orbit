@@ -3,47 +3,30 @@
   const A = OrbitAuth,
     u = A.current(),
     here = location.pathname,
-    publicPage =
-      /\/(hompage|login|school-login|registration|school-registration|pricing|lessons|lesson|lab|car-lab|channels|channel|jobs|teacher-directory|teacher-profile|lesson-planner|exchange)\//.test(
+    publicPage = here === "/" ||
+      /^\/(account\/(login|school-login|register|school-register)|pricing|lessons|lesson|lab|car-lab|channels|channel|jobs|school\/teachers|teachers|lesson-planner|exchange)(\/|$)/.test(
         here,
       );
   if (publicPage) return;
   if (u?.role === "admin") {
-    location.replace("../admin/admin.html");
+    location.replace("/admin/school-reviews");
     return;
   }
-  const roleHome = (role) =>
-    "../" +
-    (role === "teacher"
-      ? "teacher-dashboard"
-      : role === "school"
-        ? "school-dashboard"
-        : "student-dashboard") +
-    "/" +
-    (role === "teacher"
-      ? "teacher-dashboard"
-      : role === "school"
-        ? "school-dashboard"
-        : "student-dashboard") +
-    ".html";
+  const roleHome = (role) => "/" + (role === "teacher" || role === "school" ? role : "student") + "/dashboard";
   if (!u?.email || !["student", "teacher", "school"].includes(u.role)) {
     location.replace(
-      "../login/login.html?next=" + encodeURIComponent(location.pathname + location.search),
+      "/account/login?next=" + encodeURIComponent(location.pathname + location.search),
     );
     return;
   }
-  const teacherOnly =
-      /\/(teacher-dashboard|teacher-studio|lesson-planner|jobs|applications)\//.test(here),
-    studentOnly =
-      /\/(student-dashboard|school-tour|student-profile|exchange|achievements|quiz|result|practice)\//.test(
-        here,
-      ),
-    schoolOnly = /\/(school-dashboard|school-management)\//.test(here);
+  const teacherOnly = /^\/(teacher|lesson-planner|jobs|applications)(\/|$)/.test(here),
+    studentOnly = /^\/(student|exchange)(\/|$)/.test(here),
+    schoolOnly = /^\/school\/(dashboard|management)(\/|$)/.test(here);
   if (
     (teacherOnly && u.role !== "teacher") ||
     (studentOnly && u.role !== "student") ||
     (schoolOnly && u.role !== "school") ||
-    (here.includes("/notifications/") && u.role === "student")
+    (/^\/notifications(\/|$)/.test(here) && u.role === "student")
   ) {
     location.replace(roleHome(u.role));
     return;

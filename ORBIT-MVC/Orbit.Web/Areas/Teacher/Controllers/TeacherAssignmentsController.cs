@@ -1,5 +1,4 @@
 using System.Data;
-using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -19,12 +18,10 @@ namespace Orbit.Web.Areas.Teacher.Controllers;
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("school-channels/{channelId:guid}/assignments")]
-public sealed class TeacherAssignmentsController(OrbitIdentityContext db, SchoolChannelAccess access,
+public sealed partial class TeacherAssignmentsController(OrbitIdentityContext db, SchoolChannelAccess access,
     UserManager<OrbitUser> users, NotificationWriter notifications, SubscriptionEntitlements entitlements,
-    PublicationClock publicationClock, IStringLocalizer<TeacherPagesResource> text) : Controller
+    PublicationClock publicationClock, ClassroomPublisher publisher, IStringLocalizer<TeacherPagesResource> text) : Controller
 {
-    private const string DeadlineZoneId = "Asia/Amman";
-    private static readonly TimeZoneInfo DeadlineZone = TimeZoneInfo.FindSystemTimeZoneById(DeadlineZoneId);
     [Authorize(Roles = "Teacher")]
     [HttpPost("")]
     [HttpPost("{id:guid}")]
@@ -32,8 +29,19 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
     {
         if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Challenge();
         if (!ModelState.IsValid || input.Operation is not ("draft" or "publish" or "close") ||
-            (!id.HasValue && input.Operation != "draft"))
+            (!id.HasValue && !(input.Operation == "draft" || input.Complete && input.Operation == "publish")))
             return BadRequest(text["Assignment.Error.InvalidInput"].Value);
+        if (!AmmanTime.TryReadSchedule(input.Complete ? input.PublishAt : null, publicationClock.UtcNow, out var publishAt))
+            return this.FieldError(nameof(input.PublishAt), ServerText.Say("اختر موعد نشر مستقبليًا.", "Choose a future publication time."));
+        // The dialog sends the whole assignment, so "publish" from there saves it first. A page that sends only "publish" publishes what is stored.
+        var saves = input.Operation == "draft" || input.Complete && input.Operation == "publish";
+        AssignmentSetting? setting = null;
+        if (input.Complete && saves && await ClassroomAvailability.IsReadyAsync(db, ct))
+        {
+            (setting, var problem) = await ReadSettingAsync(channelId, actor, input, ct);
+            if (problem is not null) return SettingError(problem);
+        }
+        if (setting is null) publishAt = null;
 
         var schoolId = await AllowedChannels(actor, true, DateTime.UtcNow).Where(row => row.Id == channelId)
             .Select(row => row.SchoolId).SingleOrDefaultAsync(ct);
@@ -63,70 +71,92 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
             assignment = existing;
         }
 
-        switch (input.Operation)
+        if (saves)
         {
-            case "draft":
-                if (assignment.Status != "Draft") return Conflict(text["Assignment.Error.EditDraftOnly"].Value);
-                var maximum = input.MaximumScore ?? assignment.MaximumScore;
-                if (!ValidScore(maximum, 0.01m, 10000m)) return BadRequest(text["Assignment.Error.MaximumScore"].Value);
-                var title = input.Title?.Trim();
-                var instructions = input.Instructions?.Trim();
-                if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(instructions) ||
-                    !TryDeadline(input.Deadline, out var dueAt) ||
-                    input.SectionIds.Length is < 1 or > 100 ||
-                    input.SectionIds.Distinct().Count() != input.SectionIds.Length)
-                    return BadRequest(text["Assignment.Error.RequiredFields"].Value);
+            if (assignment.Status != "Draft") return Conflict(text["Assignment.Error.EditDraftOnly"].Value);
+            var maximum = input.MaximumScore ?? assignment.MaximumScore;
+            if (!ValidScore(maximum, 0.01m, 10000m)) ModelState.AddModelError(nameof(input.MaximumScore), text["Assignment.Error.MaximumScore"]);
+            var title = input.Title?.Trim();
+            var instructions = input.Instructions?.Trim();
+            if (string.IsNullOrWhiteSpace(instructions) && setting is not null && setting.QuestionsJson != "[]") instructions = text["Assignment.AnswerQuestions"].Value;
+            if (string.IsNullOrWhiteSpace(title)) ModelState.AddModelError(nameof(input.Title), FormValidation.Required);
+            if (string.IsNullOrWhiteSpace(instructions)) ModelState.AddModelError(nameof(input.Instructions), FormValidation.Required);
+            if (!AmmanTime.TryRead(input.Deadline, out var dueAt))
+                ModelState.AddModelError(nameof(input.Deadline), ServerText.Say("أدخل موعد تسليم صالحًا.", "Enter a valid submission deadline."));
+            if (input.SectionIds.Length is < 1 or > 100 || input.SectionIds.Distinct().Count() != input.SectionIds.Length)
+                ModelState.AddModelError(nameof(input.SectionIds), text["Assignment.Error.ChannelSections"]);
+            if (!ModelState.IsValid || title is null || instructions is null)
+                return BadRequest(text["Assignment.Error.RequiredFields"].Value);
 
-                var allowed = await Targets(channelId, ct);
-                if (input.SectionIds.Any(id => !allowed.Any(target => target.Id == id)))
-                    return BadRequest(text["Assignment.Error.ChannelSections"].Value);
-                assignment.MaximumScore = maximum;
-                assignment.Title = title;
-                assignment.Instructions = instructions;
-                assignment.DueAt = dueAt;
-                if (!id.HasValue) db.Add(assignment);
-                var current = id.HasValue
-                    ? await db.Set<AssignmentSection>().Where(row => row.AssignmentId == assignment.Id).ToListAsync(ct)
-                    : [];
-                db.RemoveRange(current.Where(row => !input.SectionIds.Contains(row.SectionId)));
-                db.AddRange(input.SectionIds.Where(id => current.All(row => row.SectionId != id)).Select(id =>
-                    new AssignmentSection { AssignmentId = assignment.Id, ChannelId = channelId, SectionId = id }));
-                break;
-
-            case "publish":
-                if (assignment.Status != "Draft") return Conflict(text["Assignment.Error.PublishDraftOnly"].Value);
-                if (!await entitlements.CanPublishAssignment(actor, schoolId.Value, now, ct))
-                    return StatusCode(403, text["Assignment.Error.PublishPermission"].Value);
-                if (assignment.DueAt <= now) return BadRequest(text["Assignment.Error.Deadline"].Value);
-                if (!await db.Set<AssignmentSection>().AnyAsync(row => row.AssignmentId == assignment.Id, ct))
-                    return BadRequest(text["Assignment.Error.SectionRequired"].Value);
-                assignment.Status = "Published";
-                assignment.PublishedAt = now;
-                await entitlements.RecordPublication("School", schoolId.Value, actor,
-                    SubscriptionResourceKind.Assignment, assignment.Id, now, ct);
-                break;
-
-            case "close":
-                if (assignment.Status != "Published") return Conflict(text["Assignment.Error.ClosePublishedOnly"].Value);
-                assignment.Status = "Closed";
-                assignment.ClosedAt = now;
-                break;
+            var allowed = await Targets(channelId, ct);
+            if (input.SectionIds.Any(id => !allowed.Any(target => target.Id == id)))
+                return this.FieldError(nameof(input.SectionIds), text["Assignment.Error.ChannelSections"]);
+            assignment.MaximumScore = maximum;
+            assignment.Title = title;
+            assignment.Instructions = instructions;
+            assignment.DueAt = dueAt;
+            if (!id.HasValue) db.Add(assignment);
+            var current = id.HasValue
+                ? await db.Set<AssignmentSection>().Where(row => row.AssignmentId == assignment.Id).ToListAsync(ct)
+                : [];
+            db.RemoveRange(current.Where(row => !input.SectionIds.Contains(row.SectionId)));
+            db.AddRange(input.SectionIds.Where(id => current.All(row => row.SectionId != id)).Select(id =>
+                new AssignmentSection { AssignmentId = assignment.Id, ChannelId = channelId, SectionId = id }));
+            if (setting is not null)
+            {
+                // A waiting assignment is checked again when its time comes. What can be known now is said now.
+                if (input.Operation == "publish" && publishAt is { } at)
+                {
+                    if (!await entitlements.CanPublishAssignment(actor, schoolId.Value, now, ct)) return StatusCode(403, text["Assignment.Error.PublishPermission"].Value);
+                    if (dueAt <= at) return this.FieldError(nameof(input.Deadline), text["Assignment.Error.DeadlineBeforePublish"]);
+                    setting.PublishAt = at;
+                }
+                await StoreSettingAsync(assignment.Id, setting, ct);
+            }
         }
 
         assignment.UpdatedAt = now;
         // Mark the parent modified even when only the section links changed.
         if (id.HasValue) db.Entry(assignment).Property(row => row.UpdatedAt).IsModified = true;
+        var publishes = input.Operation == "publish" && publishAt is null;
         try
         {
+            if (saves) await db.SaveChangesAsync(ct);
+            if (publishes)
+            {
+                if (assignment.Status != "Draft") return Conflict(text["Assignment.Error.PublishDraftOnly"].Value);
+                if (await publisher.PublishAssignmentAsync(assignment, actor, now, ct) is { } refused)
+                    return refused switch
+                    {
+                        ClassroomPublisher.NoPermission => StatusCode(403, text[refused].Value),
+                        // The dialog shows these two beside their own field.
+                        ClassroomPublisher.DeadlinePassed => this.FieldError(nameof(input.Deadline), text[refused].Value),
+                        ClassroomPublisher.NoSection => this.FieldError(nameof(input.SectionIds), text[refused].Value),
+                        _ => BadRequest(text[refused].Value)
+                    };
+                // Published by hand before its time: it no longer waits.
+                if (await ClassroomAvailability.IsReadyAsync(db, ct))
+                    await db.Set<AssignmentSetting>().Where(row => row.AssignmentId == assignment.Id && row.PublishAt != null)
+                        .ExecuteUpdateAsync(set => set.SetProperty(row => row.PublishAt, (DateTimeOffset?)null), ct);
+            }
+            else if (input.Operation == "close")
+            {
+                if (assignment.Status != "Published") return Conflict(text["Assignment.Error.ClosePublishedOnly"].Value);
+                assignment.Status = "Closed";
+                assignment.ClosedAt = now;
+            }
             await db.SaveChangesAsync(ct);
-            if (input.Operation == "publish") await notifications.Assignment(assignment, ct);
+            if (publishes) await notifications.Assignment(assignment, ct);
             await transaction.CommitAsync(ct);
         }
         catch (DbUpdateConcurrencyException)
         {
             return Conflict(text["Assignment.Error.Changed"].Value);
         }
-        return RedirectToAction(nameof(EducationalAssignmentsController.Details), "EducationalAssignments", new { area = "", channelId, id = assignment.Id });
+        // A new assignment from the dialog appears in the list the teacher came from.
+        return input.Complete && !id.HasValue
+            ? RedirectToAction(nameof(EducationalAssignmentsController.Index), "EducationalAssignments", new { area = "", channelId })
+            : RedirectToAction(nameof(EducationalAssignmentsController.Details), "EducationalAssignments", new { area = "", channelId, id = assignment.Id });
     }
 
     [Authorize(Roles = "Teacher")]
@@ -185,8 +215,21 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
         var writable = review.Assignment.Status != "Draft" &&
             (await Context(channelId, actor, true, now, ct)) is { Writable: true };
         var history = review.Evaluation is null ? [] : await EvaluationHistory(review.Evaluation.Id, ct);
-        return View(new SubmissionReviewPage(channelId, review.DisplayName, review.Submission,
-            await Attachments(review.Submission, ct), review.Assignment.MaximumScore, review.Evaluation, history, writable));
+        var next = await ReadableSubmissions(channelId, id, actor, true, now)
+            .Where(row => row.Id != submissionId && !db.Set<AssignmentEvaluation>().Any(evaluation => evaluation.SubmissionId == row.Id))
+            .OrderBy(row => row.SubmittedAt).ThenBy(row => row.Id).Select(row => (Guid?)row.Id).FirstOrDefaultAsync(ct);
+        var page = new SubmissionReviewPage(channelId, review.DisplayName, review.Submission,
+            await Attachments(review.Submission, ct), review.Assignment.MaximumScore, review.Evaluation, history, writable) { Title = review.Assignment.Title, Next = next };
+        if (!await ClassroomAvailability.IsReadyAsync(db, ct)) return View(page);
+        var setting = await db.Set<AssignmentSetting>().AsNoTracking().SingleOrDefaultAsync(row => row.AssignmentId == id, ct);
+        var questions = AssignmentQuestions.Read(setting?.QuestionsJson);
+        if (questions.Count == 0) return View(page with { Rubric = setting?.Rubric });
+        var answers = AssignmentQuestions.ReadAnswers(await db.Set<SubmissionAnswerSet>().Where(row => row.SubmissionId == submissionId).Select(row => row.AnswersJson).SingleOrDefaultAsync(ct));
+        return View(page with
+        {
+            Rubric = setting?.Rubric, Answers = AssignmentQuestions.Mark(questions, answers),
+            OwnText = AssignmentQuestions.OwnText(review.Submission.Text, questions, answers, page.Attachments.Count > 0)
+        });
     }
 
     [Authorize(Roles = "Teacher")]
@@ -216,27 +259,35 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
         var evaluation = await db.Set<AssignmentEvaluation>().SingleOrDefaultAsync(row => row.SubmissionId == submissionId, ct);
         var version = evaluation is null ? "" : Convert.ToHexString(evaluation.Version);
         if (version != (input.Version ?? "")) return EvaluationConflict();
-        if (!ModelState.IsValid || input.Operation is not ("save" or "release"))
+        if (!ModelState.IsValid || input.Operation is not ("save" or "release" or "send"))
             return EvaluationError(400, text["Assignment.Error.EvaluationInput"].Value);
+        var releases = input.Operation is "release" or "send";
+        if (releases && !input.Confirmed) return EvaluationError(400, text["Assignment.Error.ConfirmRelease"].Value);
 
-        var audit = new AssignmentEvaluationAudit
+        var revision = evaluation is null ? 0 : await db.Set<AssignmentEvaluationAudit>().Where(row => row.EvaluationId == evaluation.Id).MaxAsync(row => (int?)row.Revision, ct) ?? 0;
+        AssignmentEvaluationAudit Begin() => new()
         {
             Id = Guid.NewGuid(), ActorId = actor, OccurredAt = now,
             OldScore = evaluation?.Score, OldFeedback = evaluation?.Feedback, OldState = evaluation?.State
         };
-        if (input.Operation == "release")
+        void Record(AssignmentEvaluationAudit step)
         {
-            if (evaluation is not { State: "Draft" }) return EvaluationConflict();
-            if (!input.Confirmed) return EvaluationError(400, text["Assignment.Error.ConfirmRelease"].Value);
-            audit.Action = evaluation.ReleasedAt.HasValue ? "Corrected" : "Published";
-            evaluation.ReleasedAt = now;
-            evaluation.State = "Published";
+            step.EvaluationId = evaluation!.Id;
+            step.Revision = ++revision;
+            step.NewScore = evaluation.Score;
+            step.NewFeedback = evaluation.Feedback;
+            step.NewState = evaluation.State;
+            db.Add(step);
         }
-        else
+        // "send" saves the mark and releases it in one step. The history still shows both.
+        if (input.Operation is "save" or "send")
         {
+            var audit = Begin();
             var feedback = input.Feedback?.Trim();
-            if (input.Score is not decimal score || !ValidScore(score, 0m, assignment.MaximumScore) ||
-                string.IsNullOrWhiteSpace(feedback) || feedback.Length > 4000)
+            if (input.Score is null || !ValidScore(input.Score.Value, 0m, assignment.MaximumScore))
+                ModelState.AddModelError(nameof(input.Score), ServerText.Say($"أدخل علامة من 0 إلى {assignment.MaximumScore} بمنزلتين عشريتين على الأكثر.", $"Enter a score from 0 to {assignment.MaximumScore} with at most two decimal places."));
+            FormValidation.CheckText(ModelState, nameof(input.Feedback), feedback, 4000);
+            if (!ModelState.IsValid || input.Score is not decimal score || feedback is null)
                 return EvaluationError(400, text["Assignment.Error.ScoreAndFeedback"].Value);
             audit.Action = evaluation is null ? "Created" : "Edited";
             if (evaluation is null)
@@ -247,24 +298,27 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
             evaluation.Score = score;
             evaluation.Feedback = feedback;
             evaluation.State = "Draft";
+            Record(audit);
         }
-
-        evaluation.EvaluatorId = actor;
+        AssignmentEvaluationAudit? released = null;
+        if (releases)
+        {
+            if (evaluation is not { State: "Draft" }) return EvaluationConflict();
+            released = Begin();
+            released.Action = evaluation.ReleasedAt.HasValue ? "Corrected" : "Published";
+            evaluation.ReleasedAt = now;
+            evaluation.State = "Published";
+            Record(released);
+        }
+        evaluation!.EvaluatorId = actor;
         evaluation.UpdatedAt = now;
-        audit.EvaluationId = evaluation.Id;
-        audit.Revision = 1 + (await db.Set<AssignmentEvaluationAudit>().Where(row => row.EvaluationId == evaluation.Id)
-            .MaxAsync(row => (int?)row.Revision, ct) ?? 0);
-        audit.NewScore = evaluation.Score;
-        audit.NewFeedback = evaluation.Feedback;
-        audit.NewState = evaluation.State;
-        db.Add(audit);
         try
         {
             await db.SaveChangesAsync(ct);
-            if (input.Operation == "release")
+            if (released is not null)
             {
                 var submission = await db.Set<AssignmentSubmission>().AsNoTracking().SingleAsync(row => row.Id == submissionId, ct);
-                await notifications.Evaluation(assignment, submission, audit, ct);
+                await notifications.Evaluation(assignment, submission, released, ct);
             }
             await transaction.CommitAsync(ct);
         }
@@ -273,7 +327,7 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
         {
             return EvaluationConflict();
         }
-        TempData["EvaluationMessage"] = input.Operation == "release"
+        TempData["EvaluationMessage"] = releases
             ? text["Assignment.Success.EvaluationPublished"].Value : text["Assignment.Success.EvaluationSaved"].Value;
         return RedirectToAction(nameof(SubmissionReview), "TeacherAssignments", new { area = "Teacher", channelId, id, submissionId });
     }
@@ -309,16 +363,6 @@ public sealed class TeacherAssignmentsController(OrbitIdentityContext db, School
          where target.ChannelId == channelId
          orderby grade.Name, section.Name, section.Id
          select new TargetOption(section.Id, grade.Name + " · " + section.Name)).ToListAsync(ct);
-
-    private static bool TryDeadline(string? input, out DateTimeOffset result)
-    {
-        result = default;
-        if (!DateTime.TryParseExact(input, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture,
-                DateTimeStyles.None, out var time) || time.Year is < 1900 or > 9998 ||
-            DeadlineZone.IsInvalidTime(time) || DeadlineZone.IsAmbiguousTime(time)) return false;
-        result = new DateTimeOffset(time, DeadlineZone.GetUtcOffset(time)).ToUniversalTime();
-        return true;
-    }
 
     private IQueryable<Guid> Students(Guid actor) =>
         db.Set<StudentRecord>().Where(row => row.UserId == actor).Select(row => row.Id);

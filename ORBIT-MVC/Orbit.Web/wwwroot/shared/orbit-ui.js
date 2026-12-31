@@ -234,47 +234,95 @@
     if (status === 404) return t("err404", "This item no longer exists.");
     if (status === 409) return t("err409", "This conflicts with existing data or the data has changed. Reload the page and try again.");
     if (status === 429) return t("err429", "Too many attempts. Wait a moment and try again.");
-    return t("err500", "Something went wrong on the server. Nothing was changed. Try again.");
+    return t("err500", "Something went wrong. Nothing was changed. Try again.");
   }
   async function readDetail(response) {
     try {
       const type = response.headers.get("content-type") || "";
       if (type.includes("json")) {
         const data = await response.json();
-        if (data?.errors) return Object.values(data.errors).flat().slice(0, 3).join(" ");
+        if (data?.errors) return Object.values(data.errors).flat().join("\n");
         return data?.title || data?.detail || "";
       }
-      if (type.includes("text/plain")) return (await response.text()).slice(0, 300);
+      if (type.includes("text/plain")) return (await response.text()).slice(0, 600);
+      if (type.includes("text/html") && [400, 409, 422].includes(response.status)) {
+        const page = new DOMParser().parseFromString(await response.text(), "text/html");
+        return page.querySelector(".o-alert.danger[role=alert], .validation-summary-errors")?.textContent.trim() || "";
+      }
     } catch { /* no detail */ }
     return "";
   }
   function showFormError(form, message, detail) {
-    const target = form.closest("dialog")?.querySelector(".o-modal-error");
+    // The line for errors is in the dialog, or in the form itself when the form is on the page. Without one a toast says it.
+    const target = (form.closest("dialog") || form).querySelector(".o-modal-error");
     if (target) {
       const text = target.querySelector(".o-modal-error-text");
       if (text) { text.textContent = message; if (detail) { const small = doc.createElement("small"); small.dir = "auto"; small.style.display = "block"; small.textContent = detail; text.appendChild(small); } }
       target.classList.add("on");
     } else toast(message, { tone: "danger", detail });
   }
+  // Sends a form. With a [data-o-progress] bar in it (large uploads) the bar follows the upload, which fetch cannot report.
+  function send(form, method, body) {
+    const headers = { "X-Requested-With": "XMLHttpRequest", "X-Orbit-Validation": "fields" };
+    const bar = form.querySelector("[data-o-progress]");
+    if (!bar) return fetch(form.action, { method, body: method === "GET" ? undefined : body, credentials: "same-origin", redirect: "follow", headers });
+    return new Promise((resolve, reject) => {
+      const request = new XMLHttpRequest();
+      request.open(method, form.action);
+      Object.entries(headers).forEach(([name, value]) => request.setRequestHeader(name, value));
+      const show = (percent) => { bar.hidden = percent === null; bar.setAttribute("aria-valuenow", String(percent ?? 0)); (bar.querySelector("i") || bar).style.inlineSize = (percent ?? 0) + "%"; };
+      show(0);
+      request.upload.onprogress = (event) => { if (event.lengthComputable) show(Math.round(event.loaded / event.total * 100)); };
+      request.onerror = request.onabort = () => { show(null); reject(new Error("network")); };
+      request.onload = () => {
+        const ok = request.status >= 200 && request.status < 300;
+        if (!ok) show(null);
+        resolve({ ok, status: request.status, url: request.responseURL, redirected: request.responseURL !== form.action,
+          headers: { get: (name) => request.getResponseHeader(name) }, text: async () => request.responseText, json: async () => JSON.parse(request.responseText) });
+      };
+      request.send(body);
+    });
+  }
   async function submitAsync(form, submitter) {
     const buttons = [...form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]')];
-    const labels = buttons.map((b) => b.textContent);
+    window.OrbitValidation?.clear(form);
+    const initial = buttons.map(button => ({ disabled: button.disabled, nodes: [...button.childNodes] }));
     buttons.forEach((b) => { b.disabled = true; });
     if (submitter && submitter.tagName === "BUTTON") submitter.textContent = t("working", "Working…");
-    form.closest("dialog")?.querySelectorAll(".o-modal-error").forEach((el) => el.classList.remove("on"));
+    (form.closest("dialog") || form).querySelectorAll(".o-modal-error").forEach((el) => el.classList.remove("on"));
     const body = new FormData(form);
     if (submitter?.name) body.append(submitter.name, submitter.value);
-    const restore = () => buttons.forEach((b, i) => { b.disabled = false; b.textContent = labels[i]; });
+    const restore = () => buttons.forEach((button, i) => {
+      button.disabled = initial[i].disabled;
+      if (button === submitter && button.tagName === "BUTTON") button.replaceChildren(...initial[i].nodes);
+    });
     try {
       const method = (form.getAttribute("method") || "post").toUpperCase();
-      const response = await fetch(form.action, { method, body: method === "GET" ? undefined : body, credentials: "same-origin", redirect: "follow", headers: { "X-Requested-With": "XMLHttpRequest" } });
+      const response = await send(form, method, body);
       if (response.ok) {
-        const message = form.dataset.oSuccess || t("saved", "Saved.");
-        if (response.redirected) { flash(message); location.assign(response.url); return; }
         const type = response.headers.get("content-type") || "";
-        if (type.includes("text/html")) {
-          // The server answered with a page (for example a validation view): show it instead of discarding the answer.
-          const html = await response.text();
+        const html = !response.redirected && type.includes("text/html") ? await response.text() : null;
+        // A Razor validation view is a failed submit even if MVC returned HTTP 200.
+        if (html && window.OrbitValidation) {
+          const page = new DOMParser().parseFromString(html, "text/html");
+          const state = page.getElementById("orbit-field-errors");
+          const errors = state ? JSON.parse(state.textContent) : {};
+          if (!state) {
+            for (const node of page.querySelectorAll(".field-validation-error[data-valmsg-for]"))
+              errors[node.dataset.valmsgFor] = node.textContent;
+            const summary = page.querySelector(".validation-summary-errors");
+            if (summary) errors[""] = summary.textContent;
+          }
+          if (Object.keys(errors).length) {
+            restore();
+            form.dispatchEvent(new CustomEvent("orbit:restore", { bubbles: true }));
+            if (window.OrbitValidation.show(form, errors)) return;
+          }
+        }
+        const message = form.dataset.oSuccess || t("saved", "Saved.");
+        form.dispatchEvent(new CustomEvent("orbit:done", { bubbles: true }));
+        if (response.redirected) { flash(message); location.assign(response.url); return; }
+        if (html !== null) {
           doc.open(); doc.write(html); doc.close();
           return;
         }
@@ -283,7 +331,11 @@
       }
       restore();
       form.dispatchEvent(new CustomEvent("orbit:restore", { bubbles: true }));
-      showFormError(form, statusMessage(response.status), await readDetail(response));
+      if (await window.OrbitValidation?.response(form, response)) return;
+      const detail = await readDetail(response);
+      if (window.OrbitValidation && [400, 409, 422].includes(response.status)) {
+        window.OrbitValidation.show(form, { "": [detail || statusMessage(response.status)] });
+      } else showFormError(form, statusMessage(response.status), detail);
     } catch {
       restore();
       form.dispatchEvent(new CustomEvent("orbit:restore", { bubbles: true }));
@@ -330,9 +382,15 @@
       el.textContent = value || "—";
     });
   }
+  doc.addEventListener("orbit:reveal-error", event => {
+    const pane = event.target.closest(".o-step");
+    const dialog = pane?.closest("dialog[data-o-wizard]");
+    if (dialog && !pane.classList.contains("on")) wizardGo(dialog, [...dialog.querySelectorAll(".o-step")].indexOf(pane) + 1);
+  });
   function wizardStepValid(dialog) {
     const pane = dialog.querySelector(".o-step.on");
     if (!pane) return true;
+    if (window.OrbitValidation && pane.closest("form")) return window.OrbitValidation.validate(pane.closest("form"), pane);
     for (const field of pane.querySelectorAll("input, select, textarea")) if (!field.checkValidity()) { field.reportValidity(); return false; }
     return true;
   }
@@ -408,6 +466,9 @@
       const heading = dialog.querySelector("h2");
       if (heading) heading.id = `${dialog.id}-t`;
       dialog.querySelector("[data-o-close]")?.focus();
+      dialog.querySelectorAll("[data-o-picker]").forEach(setupPicker);
+      // Page scripts prepare their own parts of the new content.
+      dialog.dispatchEvent(new CustomEvent("orbit:loaded", { bubbles: true }));
     } catch {
       if (dialog.dataset.oToken !== String(token)) return;
       shell(dialog.dataset.oFailed || t("err500", "Something went wrong."), "");
@@ -466,9 +527,11 @@
     }
     const list = form.querySelector("[data-o-taken-list]");
     if (list) {
-      list.replaceChildren(...[...taken].sort().map((code) => { const chip = doc.createElement("span"); chip.className = "o-badge"; chip.textContent = code; return chip; }));
+      const names = select.selectedOptions[0]?.dataset.takenNames;
+      const labels = names ? JSON.parse(names) : [...taken].sort();
+      list.replaceChildren(...labels.map((name) => { const chip = doc.createElement("span"); chip.className = "o-badge"; chip.textContent = name; return chip; }));
       const empty = form.querySelector("[data-o-taken-empty]");
-      if (empty) empty.hidden = taken.size > 0;
+      if (empty) empty.hidden = labels.length > 0;
     }
     setTileMode(form, form.dataset.oCurrentMode || "ready");
   }
@@ -479,7 +542,10 @@
     const selector = event.target.closest("[data-o-select]");
     const form = (modeButton || selector)?.closest("form[data-o-tiles]");
     if (!form) return;
-    if (modeButton) setTileMode(form, modeButton.dataset.oMode);
+    if (modeButton) {
+      setTileMode(form, modeButton.dataset.oMode);
+      if (modeButton.closest("[hidden]")) form.querySelector('[data-o-mode-panel]:not([hidden]) input:enabled')?.focus();
+    }
     else {
       const all = selector.dataset.oSelect === "all";
       tileBoxes(form).filter((box) => !box.disabled).forEach((box) => { box.checked = all; });
@@ -528,9 +594,18 @@
     const body = doc.getElementById(button.getAttribute("aria-controls"));
     if (body) body.hidden = collapsed;
   }
+  // A card marked data-o-collapse-keep stays as the person left it when the page reloads (for example after adding a section).
+  const keptState = (button) => "o-collapse:" + button.getAttribute("aria-controls");
+  doc.querySelectorAll("[data-o-collapse-keep]").forEach((button) => {
+    try { const kept = sessionStorage.getItem(keptState(button)); if (kept) setCollapsed(button, kept === "closed"); } catch { /* storage is optional */ }
+  });
   doc.addEventListener("click", (event) => {
     const button = event.target.closest("[data-o-collapse]");
-    if (button) setCollapsed(button, button.getAttribute("aria-expanded") === "true");
+    if (!button) return;
+    const collapse = button.getAttribute("aria-expanded") === "true";
+    setCollapsed(button, collapse);
+    if (button.hasAttribute("data-o-collapse-keep"))
+      try { sessionStorage.setItem(keptState(button), collapse ? "closed" : "open"); } catch { /* storage is optional */ }
   });
 
   /* ---------- Small helpers ---------- */
@@ -555,7 +630,7 @@
   /* ---------- Attachment picker: <div data-o-picker> (Views/Shared/Ui/_AttachmentPicker.cshtml) ----------
      Keeps its own list of chosen files and rebuilds the real <input type="file"> from it, so the form posts exactly what the user sees.
      Limits and messages come from the data-* attributes the partial renders (localized by the server). */
-  const PICKER_TYPES = { pdf: 1, jpg: 1, jpeg: 1, png: 1, webp: 1 };
+  const PICKER_TYPES = "pdf,jpg,jpeg,png,webp";   // used unless the picker sets data-types
   const fileSize = (bytes) => bytes < 1048576 ? Math.max(1, Math.round(bytes / 1024)) + " KB" : (bytes / 1048576).toFixed(1).replace(/\.0$/, "") + " MB";
   function setupPicker(picker) {
     if (picker.dataset.oReady) return;
@@ -567,7 +642,9 @@
     const needsFile = form?.hasAttribute("data-o-needs-file");
     const maxFiles = Number(picker.dataset.maxFiles) || 4;
     const maxBytes = Number(picker.dataset.maxBytes) || 5 * 1048576;
+    const types = (picker.dataset.types || PICKER_TYPES).split(",");
     let chosen = [];   // The files that will really be uploaded.
+    let previews = []; // Temporary addresses of the image thumbnails, released on every redraw.
 
     const showError = (text) => { errorBox.textContent = text; errorBox.hidden = text === ""; };
     function syncInput() {
@@ -576,6 +653,8 @@
       input.files = transfer.files;
     }
     function render() {
+      previews.forEach((url) => URL.revokeObjectURL(url));
+      previews = [];
       list.replaceChildren(...chosen.map((file, index) => {
         const item = doc.createElement("li");
         item.className = "o-picker-item";
@@ -589,6 +668,13 @@
         remove.type = "button"; remove.className = "o-iconbtn"; remove.textContent = "×";
         remove.setAttribute("aria-label", fmt(picker.dataset.msgRemove || "Remove {0}", file.name));
         remove.addEventListener("click", () => { chosen.splice(index, 1); syncInput(); render(); showError(""); });
+        if (file.type.startsWith("image/")) {
+          const thumbnail = doc.createElement("img");
+          thumbnail.alt = "";   // decorative: the file name is read out next to it
+          thumbnail.src = URL.createObjectURL(file);
+          previews.push(thumbnail.src);
+          item.append(thumbnail);
+        }
         item.append(text, remove);
         return item;
       }));
@@ -599,9 +685,10 @@
       let problem = "";
       for (const file of files) {
         const extension = file.name.split(".").pop().toLowerCase();
-        if (!PICKER_TYPES[extension]) { problem = fmt(picker.dataset.msgType || "{0}: type not allowed.", file.name); continue; }
+        if (!types.includes(extension)) { problem = fmt(picker.dataset.msgType || "{0}: type not allowed.", file.name); continue; }
         if (file.size > maxBytes) { problem = fmt(picker.dataset.msgSize || "{0}: file too large ({1} MB max).", file.name, Math.floor(maxBytes / 1048576)); continue; }
         if (chosen.some((x) => x.name === file.name && x.size === file.size && x.lastModified === file.lastModified)) continue;
+        if (maxFiles === 1) chosen = [];   // a single-file picker replaces the earlier choice
         if (chosen.length >= maxFiles) { problem = fmt(picker.dataset.msgCount || "Up to {0} files.", maxFiles); break; }
         chosen.push(file);
       }
@@ -609,6 +696,16 @@
     }
     picker.querySelector("[data-o-pick]").addEventListener("click", () => input.click());
     input.addEventListener("change", () => addFiles([...input.files]));
+    // Drag and drop goes through the same checks as the button.
+    const carriesFiles = (event) => [...(event.dataTransfer?.types || [])].includes("Files");
+    picker.addEventListener("dragover", (event) => { if (carriesFiles(event)) { event.preventDefault(); picker.classList.add("is-dragging"); } });
+    picker.addEventListener("dragleave", (event) => { if (!picker.contains(event.relatedTarget)) picker.classList.remove("is-dragging"); });
+    picker.addEventListener("drop", (event) => {
+      if (!carriesFiles(event)) return;
+      event.preventDefault();
+      picker.classList.remove("is-dragging");
+      addFiles([...event.dataTransfer.files]);
+    });
     // Dialogs reset their form each time they open: start again with an empty list.
     form?.addEventListener("reset", () => { chosen = []; setTimeout(() => { render(); showError(""); }, 0); });
     render();
@@ -628,5 +725,5 @@
   }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init); else init();
 
-  window.OrbitUI = { toast, flash, open, close, confirm: confirmAction, wizardGo };
+  window.OrbitUI = { toast, flash, open, close, confirm: confirmAction, wizardGo, setupPicker };
 })();

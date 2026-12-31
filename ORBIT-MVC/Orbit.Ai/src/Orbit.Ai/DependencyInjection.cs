@@ -10,8 +10,10 @@ using Microsoft.Extensions.Options;
 using Orbit.Ai.Providers.Ollama;
 using Orbit.Ai.Rag;
 using Orbit.Ai.Retrieval;
+using Orbit.Ai.Security;
 
 namespace Orbit.Ai;
+
 
 public static class OrbitAiServiceCollectionExtensions
 {
@@ -28,6 +30,7 @@ public static class OrbitAiServiceCollectionExtensions
         // Step 5: the chat provider is chosen by configuration (Orbit:Ai:Providers). The default is the local Ollama provider, unchanged.
         // Retrieval embeddings stay local (Ollama) on purpose: evidence checking must not depend on the generation provider.
         services.AddSingleton<IChatModelProvider>(sp => ChatProviderSelection.Build(sp, sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiOptions>>().Value.Providers));
+        services.AddSingleton<ChatFallbacks>();
         services.AddSingleton<IEmbeddingProvider>(sp => sp.GetRequiredService<OllamaProvider>());
         AddHostedChatProviders(services, configure);
         if (storePath is not null) services.AddSingleton<IKnowledgeStore>(_ => new SqliteKnowledgeStore(storePath, requireAuthorizedSources));
@@ -35,7 +38,15 @@ public static class OrbitAiServiceCollectionExtensions
         services.AddSingleton<IDocumentTextExtractor, PlainTextExtractor>();
         services.AddSingleton<IngestionService>();
         services.AddSingleton<HybridRetriever>();
-        services.AddSingleton<RagService>();
+        services.AddSingleton(sp =>
+        {
+            var chat = sp.GetRequiredService<IChatModelProvider>();
+            RagService Engine(IChatModelProvider provider, RagService? local) => new(sp.GetRequiredService<HybridRetriever>(), provider,
+                sp.GetRequiredService<IOptions<AiOptions>>(), sp.GetRequiredService<ILogger<RagService>>(), sp.GetService<IEmbeddingProvider>(), local, sp.GetService<ISchoolMaterialConsent>());
+            // The default model is local and some task is routed to a hosted one: the tasks that stay local are answered by this second engine, completely.
+            var needsLocal = !chat.IsLocal && chat.IsLocalFor(null);
+            return Engine(chat, needsLocal ? Engine(sp.GetRequiredService<OllamaProvider>(), null) : null);
+        });
         return services;
     }
 

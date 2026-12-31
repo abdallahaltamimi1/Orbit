@@ -123,8 +123,6 @@ body.ds-canvas:has(.hiring) {
 .teacher-home .th-career { gap:.2rem .85rem; }
 .teacher-home .th-career a { gap:.35rem; min-height:2.25rem; }
 @media(max-width:780px) {
-  .hiring-shell:has(.teacher-home) .orbit-workspace-topbar { position:relative; z-index:40; }
-  body.hiring-shell:has(.teacher-home) #orbit-chat[data-state="closed"] { inset-inline:auto 10px; z-index:45; }
   .hiring-shell:has(.teacher-home) .orbit-workspace-actions > a.orbit-language-link#orbit-language-button { padding-inline:.28rem; }
   .hire-home .o-pipe { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .hire-home .o-row .o-btn { flex:auto; }

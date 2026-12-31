@@ -49,8 +49,14 @@ public sealed class SchoolAiKnowledgeController(SchoolAiAccess access, AiFeature
         // The filter is only a convenience; an unknown value simply shows everything.
         var filter = Enum.GetNames<SchoolSourceKind>().Contains(kind) ? kind : null;
         var shown = filter is null ? all : all.Where(row => row.Source.SchoolKind == filter).ToList();
+        var materials = filter == nameof(SchoolSourceKind.EducationalMaterial)
+            ? new SchoolMaterialsPage(schoolId, await sources.ListAsync(actor, ct, learningMaterial: true),
+                await sources.MaterialPlacesAsync(actor, ct), await sources.RecentJobsAsync(actor, 15, ct, learningMaterial: true),
+                await sources.MaterialChoicesAsync(actor, ct), await sources.MaterialSettingsAsync(actor, ct),
+                ingestion.Value.MaxFileBytes)
+            : null;
         return View(new SchoolKnowledgePage(schoolId, shown, all, filter, await sources.RecentJobsAsync(actor, 15, ct),
-            await ChoicesAsync(ct), ingestion.Value.MaxFileBytes));
+            await ChoicesAsync(ct), ingestion.Value.MaxFileBytes) { Materials = materials });
     }
 
     /// <summary>
@@ -75,6 +81,14 @@ public sealed class SchoolAiKnowledgeController(SchoolAiAccess access, AiFeature
     {
         var entry = await EnterAsync(schoolId, ct);
         if (entry.Actor is not { } actor) return entry.Denied!;
+        if (await sources.IsMaterialAsync(actor, id, ct))
+        {
+            var material = await sources.GetAsync(actor, id, ct);
+            var place = (await sources.MaterialPlacesAsync(actor, ct)).GetValueOrDefault(id);
+            return material is null || place is null ? NotFound() : View(new SchoolSourceDetailsPage(schoolId, material, [],
+                ingestion.Value.MaxFileBytes, new SchoolMaterialFields("source-edit", await sources.MaterialChoicesAsync(actor, ct),
+                    material.Source, place)));
+        }
         var details = await sources.GetAsync(actor, id, ct);
         return details is null ? NotFound() : View(new SchoolSourceDetailsPage(schoolId, details, await ChoicesAsync(ct), ingestion.Value.MaxFileBytes));
     }

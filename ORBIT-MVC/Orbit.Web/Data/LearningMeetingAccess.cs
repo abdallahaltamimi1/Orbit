@@ -63,10 +63,44 @@ public sealed class LearningMeetingAccess(OrbitIdentityContext db, SchoolAccess 
         var scope = new MeetingScope(meeting.SchoolId, meeting.ChannelId, meeting.Kind);
         if (meeting.OrganizerId == actor)
             return await Organizable(actor, meeting.Kind, meeting.SchoolId, meeting.ChannelId, ct) is not null;
-        if (!await db.Set<MeetingRecipient>().AnyAsync(row => row.MeetingId == meeting.Id && row.UserId == actor, ct))
+        // A meeting for the whole channel is also open to a student who joined the channel after it was planned.
+        if (!await db.Set<MeetingRecipient>().AnyAsync(row => row.MeetingId == meeting.Id && row.UserId == actor, ct) &&
+            !(await ChannelWide([meeting.Id], ct)).Contains(meeting.Id))
             return false;
         return (await Eligible(scope, ct)).Contains(actor);
     }
 
+    /// <summary>
+    /// The meetings that were planned for a whole channel. Such a meeting has an announcement in its channel with the same Id, also when the announcement
+    /// was deleted later. A meeting with chosen students never has one.
+    /// </summary>
+    public async Task<HashSet<Guid>> ChannelWide(IEnumerable<Guid> meetings, CancellationToken ct)
+    {
+        var ids = meetings.ToList();
+        return (await (from meeting in db.Set<LearningMeeting>()
+            join post in db.Set<ChannelPost>() on meeting.Id equals post.Id
+            where ids.Contains(meeting.Id) && meeting.ChannelId == post.ChannelId && meeting.Kind == "TeacherStudent"
+            select meeting.Id).ToListAsync(ct)).ToHashSet();
+    }
+
+    /// <summary>The meetings a person may be shown. CanRead decides again for each one.</summary>
+    public IQueryable<LearningMeeting> Visible(Guid actor, bool student)
+    {
+        var meetings = db.Set<LearningMeeting>();
+        var now = DateTime.UtcNow;
+        var direct = meetings.Where(row => row.OrganizerId == actor ||
+            db.Set<MeetingRecipient>().Any(recipient => recipient.MeetingId == row.Id && recipient.UserId == actor));
+        if (!student) return direct;
+        var school = channels.StudentChannels(actor, now);
+        return meetings.Where(row => direct.Any(own => own.Id == row.Id) ||
+            db.Set<ChannelPost>().Any(post => post.Id == row.Id && post.ChannelId == row.ChannelId) &&
+            (school.Contains(row.ChannelId!.Value) || db.Set<ChannelMembership>().Any(member => member.ChannelId == row.ChannelId &&
+                member.UserId == actor && member.Status == "Active" && member.LeftAt == null)));
+    }
+
+    public Task<List<Person>> People(IReadOnlyCollection<Guid> ids, CancellationToken ct) =>
+        db.Users.Where(user => ids.Contains(user.Id)).OrderBy(user => user.DisplayName).Select(user => new Person(user.Id, user.DisplayName)).ToListAsync(ct);
+
+    public sealed record Person(Guid Id, string Name);
     public sealed record MeetingScope(Guid? SchoolId, Guid? ChannelId, string Kind);
 }

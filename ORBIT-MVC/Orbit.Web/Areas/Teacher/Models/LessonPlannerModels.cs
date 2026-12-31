@@ -40,20 +40,20 @@ public sealed class LessonPlanInput : IValidatableObject
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (FromDate.HasValue && ToDate.HasValue && ToDate.Value < FromDate.Value)
-            yield return new ValidationResult("تاريخ النهاية يجب ألا يسبق البداية.", [nameof(ToDate)]);
+            yield return new ValidationResult(ServerText.Say("تاريخ النهاية يجب ألا يسبق البداية.", "The end date cannot be before the start date."), [nameof(ToDate)]);
         if (StrategyCode is not null && !LessonPlannerManual.StrategyCodes.Contains(StrategyCode))
-            yield return new ValidationResult("استراتيجية التدريس غير صالحة.", [nameof(StrategyCode)]);
+            yield return new ValidationResult(ServerText.Say("استراتيجية التدريس غير صالحة.", "Choose an available teaching strategy."), [nameof(StrategyCode)]);
         if (!LessonPlannerManual.ValidRows(StageRows, SessionCount, DurationMinutes))
-            yield return new ValidationResult("اضبط أزمنة المراحل لتساوي مدة كل حصة.", [nameof(StageRows)]);
+            yield return new ValidationResult(ServerText.Say("اضبط أزمنة المراحل لتساوي مدة كل حصة.", "Stage minutes must add up to the duration of each session."), [nameof(StageRows)]);
         if (!LessonPlannerManual.ValidFollowUps(FollowUps))
-            yield return new ValidationResult("جدول المتابعة غير صالح.", [nameof(FollowUps)]);
+            yield return new ValidationResult(ServerText.Say("جدول المتابعة غير صالح.", "Check the entries in the follow-up table."), [nameof(FollowUps)]);
         if (VideoLinks is null) yield break;
         foreach (var line in VideoLinks.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             if (!Uri.TryCreate(line, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
                 !string.IsNullOrEmpty(uri.UserInfo))
             {
-                yield return new ValidationResult("استخدم رابط HTTPS لكل سطر.", [nameof(VideoLinks)]);
+                yield return new ValidationResult(ServerText.Say("استخدم رابط HTTPS لكل سطر.", "Use one HTTPS link per line."), [nameof(VideoLinks)]);
                 yield break;
             }
         }

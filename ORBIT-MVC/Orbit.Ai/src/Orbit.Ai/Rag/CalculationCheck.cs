@@ -45,8 +45,8 @@ public static partial class CalculationCheck
 
     // ---- Numeric equalities ("6 N ÷ 2 kg = 3 m/s²", "6 N = 2 kg × 3 m/s²", "72 km/h = 20 m/s") ---------------------------------------
     // Each side is only quantities joined by × ÷ / · * + −. Not preceded or followed by another operator or a unit fragment ("1 N = 1 kg·m/s²"
-    // is a unit identity, not arithmetic, and stays with the formula check).
-    [GeneratedRegex(@"(?<![\p{L}\p{N}.,×÷/·*+−\-]\s*)(?<l>\d+(?:[.,٫]\d+)?(?:\s*[×x]\s*10\s*(?:\^\s*)?[-−⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\s*(?:m/s²|m/s\^2|m/s2|m/s|km/h|م/ث²|م/ث|kg|mg|km|cm|mm|min|kN|kJ|kW|كغ|غرام|كم|سم|مم|متر|ثانية|نيوتن|جول|واط|m|g|s|h|N|J|W)(?![\p{L}/²^])(?:\s*[×÷/·*+−-]\s*\d+(?:[.,٫]\d+)?(?:\s*[×x]\s*10\s*(?:\^\s*)?[-−⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\s*(?:m/s²|m/s\^2|m/s2|m/s|km/h|م/ث²|م/ث|kg|mg|km|cm|mm|min|kN|kJ|kW|كغ|غرام|كم|سم|مم|متر|ثانية|نيوتن|جول|واط|m|g|s|h|N|J|W)(?![\p{L}/²^]))*)\s*=\s*(?<r>\d+(?:[.,٫]\d+)?(?:\s*[×x]\s*10\s*(?:\^\s*)?[-−⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\s*(?:m/s²|m/s\^2|m/s2|m/s|km/h|م/ث²|م/ث|kg|mg|km|cm|mm|min|kN|kJ|kW|كغ|غرام|كم|سم|مم|متر|ثانية|نيوتن|جول|واط|m|g|s|h|N|J|W)(?![\p{L}/²^])(?:\s*[×÷/·*+−-]\s*\d+(?:[.,٫]\d+)?(?:\s*[×x]\s*10\s*(?:\^\s*)?[-−⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\s*(?:m/s²|m/s\^2|m/s2|m/s|km/h|م/ث²|م/ث|kg|mg|km|cm|mm|min|kN|kJ|kW|كغ|غرام|كم|سم|مم|متر|ثانية|نيوتن|جول|واط|m|g|s|h|N|J|W)(?![\p{L}/²^]))*)(?!\s*[×÷/·*+−]|\s*-\s*\d|[·\p{L}/²^\d])")]
+    // is a unit identity, not arithmetic, and stays with the formula check). An ordinary word of four letters may stand before it ("the mass 48 g + ...").
+    [GeneratedRegex(@"(?:(?<![\p{L}\p{N}.,×÷/·*+−\-]\s*)|(?<=\p{L}{4}\s))(?<l>\d+(?:[.,٫]\d+)?(?:\s*[×x]\s*10\s*(?:\^\s*)?[-−⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\s*(?:m/s²|m/s\^2|m/s2|m/s|km/h|م/ث²|م/ث|kg|mg|km|cm|mm|min|kN|kJ|kW|كغ|غرام|كم|سم|مم|متر|ثانية|نيوتن|جول|واط|m|g|s|h|N|J|W)(?![\p{L}/²^])(?:\s*[×÷/·*+−-]\s*\d+(?:[.,٫]\d+)?(?:\s*[×x]\s*10\s*(?:\^\s*)?[-−⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\s*(?:m/s²|m/s\^2|m/s2|m/s|km/h|م/ث²|م/ث|kg|mg|km|cm|mm|min|kN|kJ|kW|كغ|غرام|كم|سم|مم|متر|ثانية|نيوتن|جول|واط|m|g|s|h|N|J|W)(?![\p{L}/²^]))*)\s*=\s*(?<r>\d+(?:[.,٫]\d+)?(?:\s*[×x]\s*10\s*(?:\^\s*)?[-−⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\s*(?:m/s²|m/s\^2|m/s2|m/s|km/h|م/ث²|م/ث|kg|mg|km|cm|mm|min|kN|kJ|kW|كغ|غرام|كم|سم|مم|متر|ثانية|نيوتن|جول|واط|m|g|s|h|N|J|W)(?![\p{L}/²^])(?:\s*[×÷/·*+−-]\s*\d+(?:[.,٫]\d+)?(?:\s*[×x]\s*10\s*(?:\^\s*)?[-−⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\s*(?:m/s²|m/s\^2|m/s2|m/s|km/h|م/ث²|م/ث|kg|mg|km|cm|mm|min|kN|kJ|kW|كغ|غرام|كم|سم|مم|متر|ثانية|نيوتن|جول|واط|m|g|s|h|N|J|W)(?![\p{L}/²^]))*)(?!\s*[×÷/·*+−]|\s*-\s*\d|[·\p{L}/²^\d])")]
     private static partial Regex NumericEqualityRx();
     [GeneratedRegex(@"\d+(?:[.,٫]\d+)?(?:\s*[×x]\s*10\s*(?:\^\s*)?[-−⁻]?[\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)?\s*(?:m/s²|m/s\^2|m/s2|m/s|km/h|م/ث²|م/ث|kg|mg|km|cm|mm|min|kN|kJ|kW|كغ|غرام|كم|سم|مم|متر|ثانية|نيوتن|جول|واط|m|g|s|h|N|J|W)(?![\p{L}/²^])")] private static partial Regex OperandRx();
 
@@ -204,6 +204,11 @@ public static partial class CalculationCheck
         var unit = QuantityRx().Match(key[0].Text).Groups["unit"].Value;
         return Units.TryGetValue(unit, out var u) && Close(bare * u.ToSi, key[0].Si, 0.02);
     }
+
+    /// <summary>Whether an answer can be marked at all: one number, with or without a unit ORBIT knows.</summary>
+    public static bool IsOneQuantity(string given) => Quantities(Digits(given)).Count == 1 ||
+        double.TryParse(Digits(given).Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out _);
+
     private static bool OperatorBefore(string text, int index) { var i = index - 1; while (i >= 0 && (char.IsWhiteSpace(text[i]) || text[i] == '(')) i--; return i >= 0 && (IsOperator(text[i]) || char.IsDigit(text[i])); }
     private static bool OperatorAfter(string text, int index) { var i = index; while (i < text.Length && (char.IsWhiteSpace(text[i]) || text[i] == ')')) i++; return i < text.Length && IsOperator(text[i]); }
 

@@ -252,11 +252,11 @@ internal static class AiJobChecks
         var chargesRestart = charges.Count;
         var firstHost = NewWorker();
         await firstHost.StartAsync(default);
-        for (var i = 0; i < 50 && (await Row(restartJob)).Status != "Running"; i++) await Task.Delay(100);
+        for (var i = 0; i < 50 && (await Row(restartJob)).Stage != "Generating"; i++) await Task.Delay(100);   // claimed is not yet mid-generation
         await firstHost.StopAsync(default);          // the application shuts down while the model is still answering
         var afterStop = await Row(restartJob);
         Verify.That(afterStop is { Status: "Queued", ErrorCode: "Interrupted" } && charges.Count == chargesRestart && !await DraftExists(restartRow.ResultId),
-            $"shutting down mid-generation puts the job back in line: nothing saved, nothing charged ({afterStop.Status}/{afterStop.ErrorCode})");
+            $"shutting down mid-generation puts the job back in line: nothing saved, nothing charged ({afterStop.Status}/{afterStop.ErrorCode})" + (afterStop.Status == "Failed" ? " " + ErrorLog.Last : ""));
         var secondHost = NewWorker();
         await secondHost.StartAsync(default);        // the application starts again
         for (var i = 0; i < 200 && !AiJobStatus.IsFinished((await Row(restartJob)).Status); i++) await Task.Delay(100);
@@ -290,7 +290,7 @@ internal static class AiJobChecks
             Task<List<string>> Tables() => db.Database.SqlQueryRaw<string>(
                 "SELECT TABLE_SCHEMA + '.' + TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES ORDER BY 1").ToListAsync();
             // Each additive migration on its own: rolling back to the migration before it removes only its table, re-applying restores it.
-            async Task Additive(string migration, string table)
+            async Task Additive(string migration, params string[] tables)
             {
                 var previousOfIt = all[all.IndexOf(migration) - 1];
                 await migrator.MigrateAsync(migration);
@@ -299,8 +299,8 @@ internal static class AiJobChecks
                 var without = await Tables();
                 await migrator.MigrateAsync(migration);
                 var again = await Tables();
-                Verify.That(with.Contains(table) && with.Except(without).SequenceEqual([table]) && !without.Except(with).Any() && again.SequenceEqual(with),
-                    $"the {migration[15..]} migration is purely additive: rollback removes only {table}, re-applying restores it ({with.Count} tables)");
+                Verify.That(with.Except(without).ToHashSet().SetEquals(tables) && !without.Except(with).Any() && again.SequenceEqual(with),
+                    $"the {migration[15..]} migration is purely additive: rollback removes only {string.Join(", ", tables)}, re-applying restores it ({with.Count} tables)");
             }
             await Additive(jobs, "ai.AiJobs");
             var quizzes = all.Single(name => name.EndsWith("_LearningQuizAttempts"));
@@ -310,8 +310,18 @@ internal static class AiJobChecks
             Verify.That(all.IndexOf(conversations) == all.IndexOf(quizzes) + 1, "ChatConversations comes right after LearningQuizAttempts");
             await Additive(conversations, "ai.ChatConversations");
             var photos = all.Single(name => name.EndsWith("_ProfilePhotoAndTitle"));
-            Verify.That(all[^1] == photos && all.IndexOf(photos) == all.IndexOf(conversations) + 1, "ProfilePhotoAndTitle is the newest migration, right after ChatConversations");
+            Verify.That(all.IndexOf(photos) == all.IndexOf(conversations) + 1, "ProfilePhotoAndTitle comes right after ChatConversations");
             await Additive(photos, "dbo.UserPhotos");
+            var schools = all.Single(name => name.EndsWith("_SchoolApplicationVerification"));
+            Verify.That(all.IndexOf(schools) == all.IndexOf(photos) + 1, "SchoolApplicationVerification comes right after ProfilePhotoAndTitle");
+            await Additive(schools, "dbo.SchoolApplications", "dbo.SchoolApplicationDocuments", "dbo.SchoolInformationRequests");
+            var classrooms = all.Single(name => name.EndsWith("_SmartClassrooms"));
+            Verify.That(all.IndexOf(classrooms) == all.IndexOf(schools) + 1, "SmartClassrooms comes right after SchoolApplicationVerification");
+            await Additive(classrooms, "dbo.ChannelTopics", "dbo.ChannelPostSettings", "dbo.AssignmentSettings", "dbo.SubmissionAnswerSets", "dbo.EducationalVideos", "dbo.EducationalVideoChannels", "dbo.EducationalVideoFiles",
+                "ai.ContentEmbeddings", "ai.ContentSuggestions");
+            var laboratory = all.Single(name => name.EndsWith("_LabExperiments"));
+            Verify.That(all[^1] == laboratory && all.IndexOf(laboratory) == all.IndexOf(classrooms) + 1, "LabExperiments is the newest migration, right after SmartClassrooms");
+            await Additive(laboratory, "dbo.LabExperimentSessions", "dbo.LabMeasurements");
             await migrator.MigrateAsync();
             Verify.That(!(await db.Database.GetPendingMigrationsAsync()).Any(), "the whole chain is applied again afterwards");
         }
@@ -414,5 +424,17 @@ internal static class AiJobChecks
             Replace<IAiQuotaPolicy>(s, new VerificationQuotaPolicy());
             Replace<IChatModelProvider>(s, new ScriptedChatProvider());
             Replace<IAiUsageConfirmation>(s, charges);
+            s.AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider>(new ErrorLog());
         });
+
+    /// <summary>Keeps the last logged exception, so a job that failed unexpectedly says why in the check's own text.</summary>
+    private sealed class ErrorLog : Microsoft.Extensions.Logging.ILoggerProvider, Microsoft.Extensions.Logging.ILogger
+    {
+        public static Exception? Last;
+        public Microsoft.Extensions.Logging.ILogger CreateLogger(string categoryName) => this;
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel level) => level >= Microsoft.Extensions.Logging.LogLevel.Error;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel level, Microsoft.Extensions.Logging.EventId id, TState state, Exception? exception, Func<TState, Exception?, string> formatter) => Last = level >= Microsoft.Extensions.Logging.LogLevel.Error ? exception ?? Last : Last;
+        public void Dispose() { }
+    }
 }

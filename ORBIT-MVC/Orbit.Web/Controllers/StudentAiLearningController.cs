@@ -1,12 +1,15 @@
 using System.Globalization;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Localization;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai;
 using Orbit.Web.Ai.Admin;
 using Orbit.Web.Ai.StudentLearning;
 using Orbit.Web.Models;
+using Orbit.Web.Resources;
 using Orbit.Web.Data;
 
 namespace Orbit.Web.Controllers;
@@ -17,21 +20,22 @@ namespace Orbit.Web.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("student/ai-learning")]
 public sealed class StudentAiLearningController(AiFeatureService features, IAiPrincipalResolver principals,
-    StudentAiLearningService learning, AiCurriculumService curriculum) : Controller
+    StudentAiLearningService learning, AiCurriculumService curriculum, IStringLocalizer<StudentAiResource> text) : Controller
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? topic, CancellationToken ct)
+    public async Task<IActionResult> Index(string? topic, string? subject, string? prior, CancellationToken ct)
     {
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
         var tree = await curriculum.ListAsync(ct);
         var grade = await learning.SchoolGradeAsync(who, ct);
-        var requestedTopic = topic?.Trim();
+        var requestedTopic = (topic ?? TempData[TypedKey] as string)?.Trim();
         if (requestedTopic?.Length > 150) requestedTopic = requestedTopic[..150];
-        // Which lessons this student may choose, and which of them have approved sources behind them.
-        var choices = await learning.WithSourceAvailabilityAsync(who, StudentCurriculumChoices.Build(tree, grade), ct);
-        return View(new StudentAiHomePage(tree, await learning.HistoryAsync(who, ct), grade,
-            TempData["StudentAiStatus"] as string, choices, StudentCurriculumChoices.OnlyReadyChoice(choices), requestedTopic));
+        // Every grade is offered; the student's own grade only decides what is selected first. Approved sources decide what can start.
+        var choices = await learning.WithSourceAvailabilityAsync(who, StudentCurriculumChoices.Build(tree, null), ct);
+        return View(new StudentAiHomePage(await learning.HistoryAsync(who, ct), grade, TempData["StudentAiStatus"] as string, choices,
+            new LessonRequest(requestedTopic, subject, PriorKnowledge.All.Contains(prior) ? prior : null))
+        { Feedback = TempData[FeedbackKey] is string kept ? JsonSerializer.Deserialize<TopicFeedback>(kept) : null });
     }
 
     [HttpGet("{id:guid}")]
@@ -56,15 +60,42 @@ public sealed class StudentAiLearningController(AiFeatureService features, IAiPr
     [HttpPost("sessions")]
     [EnableRateLimiting("ai-chat")]
     [RequestSizeLimit(16 * 1024)]
-    public async Task<IActionResult> CreateSession(Guid nodeId, string? topic, string? mode, string? lessonLanguage, string? length, CancellationToken ct)
+    public async Task<IActionResult> CreateSession(LessonSetup setup, CancellationToken ct)
     {
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
-        if (!PersonalLessonBuilder.Lengths.Contains(length ?? "standard")) return BadRequest(new { status = "Invalid" });
-        var result = await learning.CreateAsync(who, nodeId, topic, mode, LessonLanguage(lessonLanguage), ct);
+        if (await PlaceAsync(who, setup, ct) is not { } nodeId)
+            return BadRequest(new { status = "Invalid", choosePlace = setup.Subject is not null && setup.Place is null, feedback = await FeedbackAsync("Invalid", setup, null, ct) });
+        // Both start buttons display the interactive learning privacy notice before submission.
+        var result = await learning.CreateAsync(who, nodeId, setup.Topic, setup.LessonMode, LessonLanguage(setup.LessonLanguage), ct, setup.Prior, setup.Together);
         return result.Status == "Ok" && result.SessionId is { } id
             ? Ok(new { sessionId = id })
-            : BadRequest(new { status = result.Status });
+            : BadRequest(new { status = result.Status, topics = learning.Guidance?.Topics, feedback = await FeedbackAsync(result.Status, setup, nodeId, ct) });
+    }
+
+    private const string FeedbackKey = "StudentAiFeedback", TypedKey = "StudentAiTyped";
+
+    /// <summary>The message under the title field. It names the subject and the grade the student chose, so the reason is about this request.</summary>
+    private async Task<TopicFeedback> FeedbackAsync(string status, LessonSetup setup, Guid? nodeId, CancellationToken ct)
+    {
+        var place = nodeId is null ? null : StudentCurriculumChoices.Build(await curriculum.ListAsync(ct), null).FirstOrDefault(choice => choice.NodeId == nodeId);
+        return TopicFeedback.For(status, setup.Topic, place, learning.Guidance, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar", text);
+    }
+
+    /// <summary>The place in the curriculum. Students choose only a grade and a subject; the unit or lesson is found from the title.</summary>
+    private async Task<Guid?> PlaceAsync(AiPrincipal who, LessonSetup setup, CancellationToken ct)
+    {
+        if (setup.NodeId is { } chosen) return chosen;
+        var choices = await learning.WithSourceAvailabilityAsync(who, StudentCurriculumChoices.Build(await curriculum.ListAsync(ct), null), ct);
+        if (setup.Together && setup.Place is null && setup.Subject is { Length: > 0 } requested)
+        {
+            var ownGrade = await learning.SchoolGradeAsync(who, ct);
+            var ready = choices.Where(c => c.HasApprovedSources && CurriculumSubjectCodes.Same(c.SubjectCode, requested)).ToList();
+            var selected = StudentCurriculumChoices.Default(ready.DistinctBy(c => (c.GradeCode, c.SubjectCode)).ToList(), ownGrade);
+            return selected is null ? null : StudentCurriculumChoices.Resolve(ready, selected.GradeCode, selected.SubjectCode, setup.Topic)?.NodeId;
+        }
+        if ((setup.Place ?? "").Split('|') is not [var grade, var subject]) return null;
+        return StudentCurriculumChoices.Resolve(choices, grade, subject, setup.Topic)?.NodeId;
     }
 
     private static string LessonLanguage(string? choice) => choice is "ar" or "en"
@@ -73,25 +104,34 @@ public sealed class StudentAiLearningController(AiFeatureService features, IAiPr
     [HttpPost("start")]
     [EnableRateLimiting("ai-chat")]
     [RequestSizeLimit(16 * 1024)]
-    public async Task<IActionResult> Start(Guid nodeId, string? topic, string? mode, string? lessonLanguage, string? length, CancellationToken ct)
+    public async Task<IActionResult> Start(LessonSetup setup, CancellationToken ct)
     {
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
         // The lesson language is the student's choice in the setup dialog, independent of the interface language (default: the interface's).
-        var language = LessonLanguage(lessonLanguage);
-        var result = await learning.StartLessonAsync(who, nodeId, topic, mode, language, length ?? "standard", ct);
+        var language = LessonLanguage(setup.LessonLanguage);
+        var place = await PlaceAsync(who, setup, ct);
+        var result = place is not { } nodeId ? new LearningResult("Invalid")
+            : setup.Together ? await learning.CreateAsync(who, nodeId, setup.Topic, setup.LessonMode, language, ct, setup.Prior, tutorAgreed: true)
+            : await learning.StartLessonAsync(who, nodeId, setup.Topic, setup.LessonMode, language, setup.Length, ct, setup.Prior);
+        if (setup.Together && result is { Status: "Ok", SessionId: { } together }) return Redirect($"/student/ai-learning/tutor?session={together}");
         if (result.Status == "Busy") return StatusCode(StatusCodes.Status409Conflict);
-        if (result.Status != "Ok") TempData["StudentAiStatus"] = result.Status;
-        return result.SessionId is { } id
-            ? RedirectToAction(nameof(Session), new { id })
-            : RedirectToAction(nameof(Index));
+        if (result.SessionId is { } id)
+        {
+            if (result.Status != "Ok") TempData["StudentAiStatus"] = result.Status;
+            return RedirectToAction(nameof(Session), new { id });
+        }
+        // The start page shows the same message as the script does. It is kept on the server side of the redirect, never in the address.
+        TempData[FeedbackKey] = JsonSerializer.Serialize(await FeedbackAsync(result.Status, setup, place, ct));
+        TempData[TypedKey] = setup.Topic;   // the student corrects these words instead of typing them again
+        return RedirectToAction(nameof(Index));
     }
 
     /// <summary>Writes the structured lesson for a session that has none yet, or replaces the fallback explanation with a full lesson.</summary>
     [HttpPost("{id:guid}/lesson")]
     [EnableRateLimiting("ai-chat")]
     public Task<IActionResult> Lesson(Guid id, string? length, CancellationToken ct) =>
-        ActAsync(id, (who) => learning.GenerateLessonAsync(who, id, length ?? "standard", ct), ct);
+        ActAsync(id, (who) => learning.GenerateLessonAsync(who, id, length, ct), ct);
 
     /// <summary>The scene the student is on (sent by the lesson player in the background; no page change).</summary>
     [HttpPost("{id:guid}/position")]
@@ -108,6 +148,11 @@ public sealed class StudentAiLearningController(AiFeatureService features, IAiPr
     [EnableRateLimiting("ai-chat")]
     public Task<IActionResult> SceneSimpler(Guid id, string sceneId, CancellationToken ct) =>
         ActAsync(id, (who) => learning.SceneSimplerAsync(who, id, sceneId, ct), ct, sceneId);
+
+    [HttpPost("{id:guid}/scene/{sceneId:regex(^[[a-z0-9-]]{{1,40}}$)}/example")]
+    [EnableRateLimiting("ai-chat")]
+    public Task<IActionResult> SceneExample(Guid id, string sceneId, CancellationToken ct) =>
+        ActAsync(id, (who) => learning.SceneExampleAsync(who, id, sceneId, ct), ct, sceneId);
 
     [HttpPost("{id:guid}/scene/{sceneId:regex(^[[a-z0-9-]]{{1,40}}$)}/ask")]
     [EnableRateLimiting("ai-chat")]

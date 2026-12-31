@@ -6,7 +6,7 @@
     var exam = Model.Assessment;
 }
 <div class="o-stack">
-    <p><a class="o-link" href="/teacher/exams">@Texts["Exam.Title"]</a></p>
+    <a orbit-back href="/teacher/exams">@Texts["Exam.Title"]</a>
     <h1><bdi>@exam.Title</bdi></h1>
     <p>@Texts["Exam.Term"] @exam.SemesterNumber · @Texts["Exam.Max"] @exam.MaximumScore · @Texts["Exam." + exam.State]</p>
     @foreach (var student in Model.Roster)
@@ -15,7 +15,7 @@
         <section class="o-card o-stack"><h2>@student.Name</h2><p>@Texts["Exam.State"]: @Texts["Exam." + (mark?.State ?? "Unrecorded")] · @Texts["Exam.Score"]: @mark?.Score</p>
             @if (exam.State == "Open")
             {
-                <form class="o-stack" method="post" action="/teacher/exams/@exam.Id/marks/@student.EnrollmentId">@Html.AntiForgeryToken()
+                <form class="o-stack" method="post" data-o-async data-exam-mark action="/teacher/exams/@exam.Id/marks/@student.EnrollmentId">@Html.AntiForgeryToken()
                     <input type="hidden" name="version" value="@(mark is null ? "" : Convert.ToHexString(mark.Version))" />
                     <label>@Texts["Exam.State"] <select class="o-select" name="state"><option value="Recorded">@Texts["Exam.Recorded"]</option><option value="Missing">@Texts["Exam.Missing"]</option><option value="Absent">@Texts["Exam.Absent"]</option></select></label>
                     <label>@Texts["Exam.EnterScore"] <input class="o-input" name="score" type="number" min="0" max="@exam.MaximumScore" step="0.01" value="@mark?.Score" /></label>
@@ -24,7 +24,7 @@
             }
             @if (exam.State == "Published" && mark is not null)
             {
-                <form class="o-stack" method="post" action="/teacher/exams/@exam.Id/marks/@mark.Id/correction">@Html.AntiForgeryToken()
+                <form class="o-stack" method="post" data-o-async data-exam-mark action="/teacher/exams/@exam.Id/marks/@mark.Id/correction">@Html.AntiForgeryToken()
                     <label>@Texts["Exam.Correction"] <select class="o-select" name="state"><option value="Recorded">@Texts["Exam.Recorded"]</option><option value="Missing">@Texts["Exam.Missing"]</option><option value="Absent">@Texts["Exam.Absent"]</option></select></label>
                     <label>@Texts["Exam.Score"] <input class="o-input" name="score" type="number" min="0" max="@exam.MaximumScore" step="0.01" /></label>
                     <label>@Texts["Exam.Reason"] <textarea class="o-input" name="reason" required maxlength="500"></textarea></label><button class="o-btn" type="submit">@Texts["Exam.Request"]</button>
@@ -39,3 +39,4 @@
         </form>
     }
 </div>
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />

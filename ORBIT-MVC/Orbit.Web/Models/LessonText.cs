@@ -18,7 +18,12 @@ public static partial class LessonText
     [GeneratedRegex(@"(?<![\p{L}\d])(?<number>\d+(?:\.\d+)?)[eE](?<exponent>[+−-]?\d+)(?![\p{L}\d])|(?<=[\p{L}\d)])\^(?<power>[+−-]?\d+)(?!\d|\.\d)|(?<=\s)[x*](?=\s)|(?<=\d)\*(?=\d)")]
     private static partial Regex Notation();
 
-    [GeneratedRegex(@"(?<![\p{L}\d])(?:[a-zA-Zα-ω]|[A-Z]{2,3})(?:_\d+)?\s*=\s*[+\-−]?(?:\d+(?:\.\d+)?(?:[Ee][+−-]?\d+)?|[a-zA-Zα-ω]\b)(?:\s*(?:[×÷+*/−=-]\s*|x\s+)?(?:[a-zA-Zα-ω]\b|\d+(?:\.\d+)?(?:[Ee][+−-]?\d+)?|\^[−+-]?\d+))*")]
+    // A number, with its unit when it has one: "5", "5 m/s²", "2.5 kg·m/s^2", "3E8 m/s".
+    private const string Unit = @"(?:km|cm|mm|kg|mg|mL|mol|min|kPa|kJ|kW|Pa|Hz|°C|Ω|[mgsNJWVAKLh])(?![a-zA-Z])(?:\^?[−-]?\d|[⁻⁺]?[¹²³]+)?";
+    private const string Quantity = @"\d+(?:\.\d+)?(?:[Ee][+−-]?\d+)?";
+    private const string Units = @"(?:\s?" + Unit + @"(?:\s?[·⋅/]\s?" + Unit + @")*)";
+
+    [GeneratedRegex(@"(?<![\p{L}\d])(?:[a-zA-Zα-ω]|[A-Z]{2,3})(?:_\d+)?\s*=\s*[+\-−]?(?:" + Quantity + Units + @"?|[a-zA-Zα-ω]\b)(?:\s*(?:[×÷+*/−=-]\s*|x\s+)?(?:" + Quantity + Units + @"?|[a-zA-Zα-ω]\b|\^[−+-]?\d+|[¹²³]))*|(?<unit>(?<![\p{L}\d.])[−-]?" + Quantity + Units + ")")]
     private static partial Regex Equation();
 
     private static void AppendNotation(StringBuilder html, string text, bool formula)
@@ -58,12 +63,24 @@ public static partial class LessonText
         foreach (Match match in Equation().Matches(text))
         {
             AppendNotation(html, text[start..match.Index], false);
-            html.Append("<bdi class=\"sa-math\" dir=\"ltr\">");
+            html.Append(match.Groups["unit"].Success ? "<bdi class=\"sa-quantity\" dir=\"ltr\">" : "<bdi class=\"sa-math\" dir=\"ltr\">");
             AppendNotation(html, match.Value, true);
             html.Append("</bdi>");
             start = match.Index + match.Length;
         }
         AppendNotation(html, text[start..], false);
+    }
+
+    /// <summary>
+    /// The texts of an interactive lesson that need more than plain text (formulas, units, powers, source markers), as encoded HTML by their own text.
+    /// The page shows every other text as it is, so one renderer serves the written and the interactive lesson.
+    /// </summary>
+    public static Dictionary<string, string> Rich(IEnumerable<string?> texts, IReadOnlyList<LearningCitation> citations)
+    {
+        var rich = new Dictionary<string, string>();
+        foreach (var text in texts.OfType<string>().Where(text => text.Length > 0).Distinct())
+            if (Render(text, citations).ToString() is { } html && html != HtmlEncoder.Default.Encode(text)) rich[text] = html;
+        return rich;
     }
 
     public static IHtmlContent Formula(string text, IReadOnlyList<LearningCitation> citations) =>

@@ -9,7 +9,15 @@ namespace Orbit.Web.Ai.TeacherStudio;
 /// </summary>
 public sealed record TeacherDraftView(TeacherStudioPage Page, string SubjectName, string GradeName, PreparationTemplateStatus Template,
     string? UnitTitle, string? SectionName = null, (byte Day, byte Period)? Period = null, (int Present, int Absent, int Late)? Attendance = null,
-    IReadOnlyList<LessonShareTarget>? ShareTargets = null, Guid? SharedChannelId = null);
+    IReadOnlyList<LessonShareTarget>? ShareTargets = null, Guid? SharedChannelId = null)
+{
+    /// <summary>A created lesson only: whether its present content is approved, which of its two pages is shown, and its official preparation.</summary>
+    public bool Approved { get; init; }
+    public bool ShowDocuments { get; init; }
+    public PreparationState? Preparation { get; init; }
+    /// <summary>The lesson as its documents show it, without the parts the teacher left out.</summary>
+    public TeacherStudioPage? Documents { get; init; }
+};
 
 /// <summary>
 /// One of the two lesson forms. <c>Template</c> (the status for the selected language) and <c>TemplatesByLanguage</c> (Arabic and English,

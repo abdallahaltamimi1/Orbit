@@ -110,6 +110,9 @@ internal static class TeacherStudioChecks
                 doc.MainDocumentPart!.Document!.InnerText.Contains("Teacher-edited objective"),
                 "Word is valid Open XML and contains the final edit");
         using (var ppt = PresentationDocument.Open(new MemoryStream(slides), false))
+            Verify.That(ppt.PresentationPart!.SlideMasterParts.All(x => x.SlideLayoutParts.Any() && x.SlideLayoutParts.All(y => y.SlideMasterPart == x)),
+                "every slide layout links back to its master, or Microsoft PowerPoint refuses the file (the schema check does not see it)");
+        using (var ppt = PresentationDocument.Open(new MemoryStream(slides), false))
             Verify.That(!new OpenXmlValidator().Validate(ppt).Any() &&
                 ppt.PresentationPart!.SlideParts.Any(x => x.Slide!.InnerText.Contains("Teacher-edited objective")),
                 "PowerPoint is valid Open XML and contains the final edit: " +

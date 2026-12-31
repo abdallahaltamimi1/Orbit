@@ -131,11 +131,12 @@ public sealed class AdminAiSourcesController(AiAdminAccess access, IStringLocali
             Semester: semester ?? "", BookType: bookType ?? ""), ct), DetailsPath(id));
     }
 
+    /// <summary>The one approval of a source. For a curriculum textbook the form must state the licence basis, so a missing one is an error here.</summary>
     [HttpPost("{id}/versions/{number:int}/approve")]
-    public async Task<IActionResult> Approve(string id, int number, string? licenseNote, CancellationToken ct)
+    public async Task<IActionResult> Approve(string id, int number, string? licenseNote, string? basis, CancellationToken ct)
     {
         if (await ActiveAdminAsync(ct) is not { } adminId) return Forbid();
-        return Respond(await sources.ApproveVersionAsync(adminId, id, number, licenseNote, ct), DetailsPath(id));
+        return Respond(await sources.ApproveVersionAsync(adminId, id, number, licenseNote, ct, basis ?? ""), DetailsPath(id));
     }
 
     [HttpPost("{id}/versions/{number:int}/reject")]

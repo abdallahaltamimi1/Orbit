@@ -10,7 +10,7 @@ namespace Orbit.Web.Ai.Chat;
 /// <summary>
 /// Turns "where can I find my timetable?" into a link to the real page. The chatbot never invents a URL: it can only point to
 /// an entry of the person's own sidebar (<see cref="WorkspaceNavigation"/>, the single list of existing routes for each role).
-/// Matching is deliberately simple and predictable: the words of a page's name (in Arabic or English) must appear in the question.
+/// Matching is deliberately simple and predictable: the words of a page's name (in Arabic or English, or another common name of it) must appear in the question.
 /// The destination page still checks permissions itself, so a link grants nothing.
 /// </summary>
 public sealed class ChatNavigator(IStringLocalizer<SharedResource> labels)
@@ -22,6 +22,13 @@ public sealed class ChatNavigator(IStringLocalizer<SharedResource> labels)
 
     private static readonly string[] Cultures = ["ar", "en"];
 
+    /// <summary>
+    /// Other names people use for a page. The sidebar has one name per language ("My Schedule"), but the same page is also asked for as "timetable".
+    /// These names only help to find the page; the link still shows the sidebar's name.
+    /// </summary>
+    private static IEnumerable<string> OtherNames(string key) =>
+        key == "Nav.Timetable" ? NavigationRegistry.AliasesFor(key) : [];
+
     /// <summary>Up to three links for pages that match the question; empty when nothing matches.</summary>
     public IReadOnlyList<ChatLink> Match(AiPrincipal who, string question)
     {
@@ -31,7 +38,8 @@ public sealed class ChatNavigator(IStringLocalizer<SharedResource> labels)
         var matches = new List<(ChatLink Link, double Share, int Hits)>();
         foreach (var item in PagesFor(who))
         {
-            var best = Cultures.Select(culture => Score(LabelIn(item.Key, culture), questionWords)).MaxBy(score => score.Share);
+            var best = Cultures.Select(culture => LabelIn(item.Key, culture)).Concat(OtherNames(item.Key))
+                .Select(name => Score(name, questionWords)).MaxBy(score => score.Share);
             if (best.Hits > 0 && best.Share >= MinWordShare)
                 matches.Add((new ChatLink(LabelIn(item.Key, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName), item.Href), best.Share, best.Hits));
         }
@@ -39,8 +47,19 @@ public sealed class ChatNavigator(IStringLocalizer<SharedResource> labels)
             .Select(m => m.Link).DistinctBy(link => link.Href).Take(MaxLinks).ToList();
     }
 
+    /// <summary>One page of the person's own sidebar by its key; null when this person does not have it.</summary>
+    public ChatLink? Link(AiPrincipal who, string key) =>
+        PagesFor(who).FirstOrDefault(item => item.Key == key) is { } item ? new ChatLink(labels[item.Key].Value, item.Href) : null;
+
+    /// <summary>The keys of the person's own sidebar.</summary>
+    public IReadOnlyList<string> Keys(AiPrincipal who) => PagesFor(who).Select(item => item.Key).Distinct().ToList();
+
+    /// <summary>The key of the sidebar entry an address belongs to. The address comes from the browser and only chooses among the person's own entries.</summary>
+    public static string? KeyOf(AiPrincipal who, string? path) => string.IsNullOrEmpty(path) || path.Length > 300 ? null
+        : WorkspaceNavigation.Current([new NavGroup(null, PagesFor(who).ToList())], path)?.Key;
+
     /// <summary>The pages of the person's own sidebar. The school id comes from the server-side identity, never from the browser.</summary>
-    private static IEnumerable<NavItem> PagesFor(AiPrincipal who)
+    internal static IEnumerable<NavItem> PagesFor(AiPrincipal who, bool includeMaterials = false)
     {
         var role = who.Role switch
         {
@@ -53,9 +72,11 @@ public sealed class ChatNavigator(IStringLocalizer<SharedResource> labels)
         if (role is null) return [];
         Guid? schoolId = Guid.TryParse(who.SchoolId, out var id) ? id : null;
         // Students linked to one school see the school pages; school admins with one clear school see the school AI page.
-        var (_, groups) = WorkspaceNavigation.For(role, schoolId, enrolled: who.Role == AiRole.Student && schoolId is not null,
-            schoolAiEnabled: who.Role == AiRole.SchoolAdmin && schoolId is not null);
-        return groups.SelectMany(group => group.Items);
+        // A teacher without a school has no reports, so the assistant does not suggest that page either.
+        var (_, groups) = WorkspaceNavigation.For(role, schoolId, schoolAiEnabled: who.Role == AiRole.SchoolAdmin && schoolId is not null,
+            learningMaterials: includeMaterials && schoolId is not null, teacherReports: schoolId is not null);
+        var pages = groups.SelectMany(group => group.Items);
+        return who.Role == AiRole.Student && schoolId is not null ? pages.Concat(WorkspaceNavigation.EnrolledStudentPages) : pages;
     }
 
     private static (double Share, int Hits) Score(string label, HashSet<string> questionWords)
@@ -71,7 +92,7 @@ public sealed class ChatNavigator(IStringLocalizer<SharedResource> labels)
         question == label || (question.Length >= 4 && label.Length >= 4 && (question.StartsWith(label) || label.StartsWith(question)));
 
     /// <summary>The page name in one language. The localizer follows the current culture, so it is switched for a moment.</summary>
-    private string LabelIn(string key, string culture)
+    internal string LabelIn(string key, string culture)
     {
         var original = CultureInfo.CurrentUICulture;
         try

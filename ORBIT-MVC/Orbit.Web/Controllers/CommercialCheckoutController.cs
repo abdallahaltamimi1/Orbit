@@ -24,7 +24,7 @@ public sealed class CommercialCheckoutController(
     OrbitIdentityContext db, UserManager<OrbitUser> users, SchoolAccess schools,
     CommercialOrderService orderSvc, CommercialCheckoutService checkout, CommercialInvoiceService invoiceSvc,
     CommercialSubscriptionLifecycleService lifecycle, CommercialRefundService refundSvc,
-    PaymentProviders providers, CommercialCurrencyRateService currencyRates,
+    PaymentProviders providers,
     Microsoft.AspNetCore.Hosting.IWebHostEnvironment env,
     IStringLocalizer<SchoolPagesResource> text) : Controller
 {
@@ -197,35 +197,21 @@ public sealed class CommercialCheckoutController(
         // Once a payment exists there is nothing left to choose here: the result page continues, cancels or reports it.
         if (await db.Set<CommercialPayment>().AsNoTracking().AnyAsync(x => x.OrderId == orderId, ct))
             return RedirectToAction(nameof(Result), new { orderId });
-        return View(await CheckoutPageAsync(order, lines, ct));
+        return View(PageFor(order, lines));
     }
 
     /// <summary>
-    /// The test-scenario selector only renders outside Production AND only when the provider actually implements
-    /// ISimulatedPaymentTestControl. A real provider has no such method, so it never shows a control that does nothing.
-    /// The JOD preview uses the exact conversion and rounding the real charge will use (CommercialCurrencyRateService).
+    /// The same page for every role and every order. The test-scenario selector only renders outside Production AND only when
+    /// the provider actually implements ISimulatedPaymentTestControl, which has to be chosen on purpose in Development.
+    /// JoPACC is shown as coming soon and never offered, also when it is configured: older pending JoPACC payments can still be settled.
     /// </summary>
-    private async Task<CheckoutPage> CheckoutPageAsync(CommercialOrder order, IReadOnlyList<CommercialOrderLine> lines, CancellationToken ct)
+    private CheckoutPage PageFor(CommercialOrder order, IReadOnlyList<CommercialOrderLine> lines)
     {
-        var options = new List<PaymentOption>();
-        string? unavailable = null;
-        // With no real payment provider configured (production default) the order is shown, never a usable Pay button.
-        if (!checkout.IsOnlinePaymentAvailable) unavailable = text["School.Plan.OnlinePaymentUnavailable"].Value;
-        else foreach (var provider in providers.All)
-        {
-            if (provider.ProviderName != PaymentProviderSelection.JopaccSandbox)
-            {
-                options.Add(new PaymentOption(provider.ProviderName, null));
-                continue;
-            }
-            var rate = await currencyRates.GetRateAsync(order.Currency, "JOD", ct);
-            if (CommercialAdminConfigService.IsValidCurrencyRate(rate) && rate is not null)
-                options.Add(new PaymentOption(provider.ProviderName,
-                    new JodPreview(CommercialCurrencyRateService.ConvertAndRound(order.TotalCents, rate.Rate), rate.Rate)));
-            else unavailable = text["School.Plan.JodRateUnavailable"].Value;
-        }
+        var options = !checkout.IsOnlinePaymentAvailable ? []
+            : providers.All.Select(p => p.ProviderName).Where(name => name != PaymentProviderSelection.JopaccSandbox).ToList();
         var testControls = !env.IsProduction() && providers.Default is ISimulatedPaymentTestControl;
-        return new CheckoutPage(order, lines, testControls, options, unavailable);
+        return new CheckoutPage(order, lines, testControls, options,
+            options.Count == 0 ? text["School.Plan.OnlinePaymentUnavailable"].Value : null);
     }
 
     [HttpPost("checkout/{orderId:guid}/pay")]
@@ -235,8 +221,8 @@ public sealed class CommercialCheckoutController(
         if (order is null || !await OwnsAsync(order.OwnerKind, order.OwnerId, ct)) return Forbid();
         // Server-side boundary for a direct POST: a provider that is not offered on this page is refused before PayAsync,
         // so nothing is charged or activated.
-        var page = await CheckoutPageAsync(order, await orderSvc.LinesAsync(orderId, ct), ct);
-        var chosen = string.IsNullOrEmpty(provider) ? page.Options.FirstOrDefault() : page.Options.FirstOrDefault(x => x.Provider == provider);
+        var page = PageFor(order, await orderSvc.LinesAsync(orderId, ct));
+        var chosen = string.IsNullOrEmpty(provider) ? page.Options.FirstOrDefault() : page.Options.FirstOrDefault(x => x == provider);
         if (chosen is null)
         {
             Response.StatusCode = StatusCodes.Status409Conflict;
@@ -244,7 +230,7 @@ public sealed class CommercialCheckoutController(
         }
         // testScenario only has an effect against the simulated provider. The page only renders the picker outside
         // Production, but this action is the actual boundary: the parameter itself is refused in Production.
-        try { await checkout.PayAsync(orderId, env.IsProduction() ? null : testScenario, DateTimeOffset.UtcNow, ct, chosen.Provider); }
+        try { await checkout.PayAsync(orderId, env.IsProduction() ? null : testScenario, DateTimeOffset.UtcNow, ct, chosen); }
         catch (InvalidOperationException ex) when (ex.Message is
             "This extension package is no longer purchasable." or "AI credit purchasing is not available.")
         { return Conflict(ex.Message); }
@@ -299,7 +285,14 @@ public sealed class CommercialCheckoutController(
         if (payment is null && order.Status == "Draft") return RedirectToAction(nameof(Checkout), new { orderId });
         ViewData["DemoSettle"] = DemoSettleAllowed(payment);
         ViewData["RedirectPending"] = payment is { Status: "Pending" } && providers.Find(payment.Provider) is IRedirectPaymentProvider;
-        return View(new ResultPage(order, payment, invoice));
+        var orderLines = await orderSvc.LinesAsync(orderId, ct);
+        ReceiptExperienceModel? receipt = null;
+        if (invoice is not null)
+        {
+            receipt = new ReceiptExperienceModel(invoice, await invoiceSvc.LinesAsync(invoice.Id, ct), payment,
+                await IsTestPaymentAsync(invoice.OrderId, ct), orderLines);
+        }
+        return View(new ResultPage(order, payment, invoice, orderLines, receipt));
     }
 
     /// <summary>
@@ -330,12 +323,24 @@ public sealed class CommercialCheckoutController(
         var invoice = await db.Set<CommercialInvoice>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == invoiceId, ct);
         if (invoice is null || !await OwnsAsync(invoice.OwnerKind, invoice.OwnerId, ct)) return Forbid();
         var lines = await invoiceSvc.LinesAsync(invoiceId, ct);
+        var orderLines = await orderSvc.LinesAsync(invoice.OrderId, ct);
+        var payment = await db.Set<CommercialPayment>().AsNoTracking().SingleOrDefaultAsync(x => x.OrderId == invoice.OrderId, ct);
         var now = DateTimeOffset.UtcNow;
         var withinWindow = await refundSvc.IsWithinSevenDayWindowAsync(invoiceId, now, ct);
         var existingRequest = await db.Set<CommercialRefundRequest>().AsNoTracking()
             .Where(x => x.InvoiceId == invoiceId).OrderByDescending(x => x.RequestedAt).FirstOrDefaultAsync(ct);
-        return View(new InvoicePage(invoice, lines, withinWindow, existingRequest, TempData["RefundError"] as string));
+        var isTestPayment = await IsTestPaymentAsync(invoice.OrderId, ct);
+        return View(new InvoicePage(invoice, lines, withinWindow, existingRequest, TempData["RefundError"] as string)
+        {
+            TestPayment = isTestPayment,
+            Payment = payment,
+            OrderLines = orderLines
+        });
     }
+
+    /// <summary>No payment provider of ORBIT takes real money yet, so an invoice of one of these says that it was a test.</summary>
+    private Task<bool> IsTestPaymentAsync(Guid orderId, CancellationToken ct) => db.Set<CommercialPayment>().AnyAsync(x => x.OrderId == orderId &&
+        (x.Provider == PaymentProviderSelection.PayPalSandbox || x.Provider == PaymentProviderSelection.JopaccSandbox || x.Provider == PaymentProviderSelection.Simulated), ct);
 
     /// <summary>A genuinely downloadable, self-contained invoice document - not a PDF (no new dependency added
     /// for this phase), but a real file the browser saves and can print to PDF itself, never just the same page
@@ -354,6 +359,7 @@ public sealed class CommercialCheckoutController(
             "td{padding:8px 4px;border-bottom:1px solid #ddd}.total{font-weight:700;border-top:2px solid #333}";
         var html = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>" + invoice.InvoiceNumber + "</title>" +
             "<style>" + style + "</style></head><body><h1>" + invoice.InvoiceNumber + "</h1>" +
+            (await IsTestPaymentAsync(invoice.OrderId, ct) ? "<p><strong>TEST PAYMENT / دفعة تجريبية. No real money was charged.</strong></p>" : "") +
             "<p>Issued: " + invoice.IssuedAt.ToString("yyyy-MM-dd") + "</p><table>" + rows +
             "<tr class=\"total\"><td>Total</td><td style=\"text-align:end\">" + invoice.Currency + " " + Money(invoice.TotalCents) + "</td></tr></table>" +
             "<p style=\"margin-top:24px;color:#666;font-size:13px\">This price reflects what was actually charged at the time of purchase.</p></body></html>";
@@ -361,13 +367,18 @@ public sealed class CommercialCheckoutController(
         return Content(html, "text/html");
     }
 
-    /// <summary>Shown on the checkout page only when the active provider charges in a different currency than
-    /// the order (today, only JopaccSandbox/JOD) - the exact amount and rate the real charge will use.</summary>
-    public sealed record JodPreview(decimal Amount, decimal Rate);
-    public sealed record PaymentOption(string Provider, JodPreview? JodAmount);
+    /// <param name="Options">Names of the providers that can take this payment now.</param>
     public sealed record CheckoutPage(CommercialOrder Order, IReadOnlyList<CommercialOrderLine> Lines, bool ShowTestControls,
-        IReadOnlyList<PaymentOption> Options, string? Message);
-    public sealed record ResultPage(CommercialOrder Order, CommercialPayment? Payment, CommercialInvoice? Invoice);
+        IReadOnlyList<string> Options, string? Message);
+    public sealed record ResultPage(CommercialOrder Order, CommercialPayment? Payment, CommercialInvoice? Invoice,
+        IReadOnlyList<CommercialOrderLine> Lines, ReceiptExperienceModel? Receipt);
+    public sealed record ReceiptExperienceModel(CommercialInvoice Invoice, IReadOnlyList<CommercialInvoiceLine> Lines,
+        CommercialPayment? Payment, bool TestPayment, IReadOnlyList<CommercialOrderLine> OrderLines);
     public sealed record InvoicePage(CommercialInvoice Invoice, IReadOnlyList<CommercialInvoiceLine> Lines,
-        bool WithinRefundWindow, CommercialRefundRequest? ExistingRefundRequest, string? RefundError);
+        bool WithinRefundWindow, CommercialRefundRequest? ExistingRefundRequest, string? RefundError)
+    {
+        public bool TestPayment { get; init; }
+        public CommercialPayment? Payment { get; init; }
+        public IReadOnlyList<CommercialOrderLine> OrderLines { get; init; } = [];
+    }
 }

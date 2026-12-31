@@ -15,13 +15,20 @@ namespace Orbit.Web.Areas.School.Controllers;
 [Authorize(Roles = "School")]
 [AutoValidateAntiforgeryToken]
 [Route("schools/{schoolId:guid}/academic-years")]
-public sealed partial class AcademicYearsController(OrbitIdentityContext db, SchoolAccess access, UserManager<OrbitUser> users, SubscriptionEntitlements entitlements) : Controller
+public sealed partial class AcademicYearsController(OrbitIdentityContext db, SchoolAccess access, UserManager<OrbitUser> users, SubscriptionEntitlements entitlements, AccountMail mail) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(Guid schoolId, CancellationToken ct)
+    public async Task<IActionResult> Index(Guid schoolId, Guid? year, string? tab, CancellationToken ct)
     {
         if (!await Allowed(schoolId, ct)) return Forbid();
-        return View(await ReadYears(schoolId, ct));
+        var years = await ReadYears(schoolId, ct);
+        // Only what the page shows; nothing is activated here. The active year comes first in the list, so it is the default.
+        var selected = year is null ? years.FirstOrDefault() : years.FirstOrDefault(row => row.Id == year);
+        if (selected is null) return year is null ? View() : NotFound();
+        // The year list keeps the open tab: choosing another year on the Teachers tab shows that year's teachers.
+        if (tab is "roster" or "teachers" or "timetables" or "planning")
+            return LocalRedirect($"/schools/{schoolId}/academic-years/{selected.Id}/{tab}");
+        return View("Sections", await ReadGradesPage(schoolId, selected, ct) with { Years = years });
     }
 
     [HttpPost("save")]
@@ -31,8 +38,13 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
         var name = input.Name?.Trim() ?? "";
         var normalized = name.Normalize(NormalizationForm.FormKC).ToLowerInvariant();
-        if (!ModelState.IsValid || name.Length is < 1 or > 100 || normalized.Length > 100 ||
-            input.StartDate is null || input.EndDate is null || input.EndDate <= input.StartDate)
+        FormValidation.CheckText(ModelState, nameof(input.Name), normalized, 100);
+        if (name.Length > 100 && normalized.Length <= 100) ModelState.AddModelError(nameof(input.Name), FormValidation.Length(100));
+        if (input.StartDate is null) ModelState.AddModelError(nameof(input.StartDate), FormValidation.Required);
+        if (input.EndDate is null) ModelState.AddModelError(nameof(input.EndDate), FormValidation.Required);
+        if (input.EndDate <= input.StartDate)
+            ModelState.AddModelError(nameof(input.EndDate), Say("يجب أن يكون تاريخ النهاية بعد تاريخ البداية.", "The end date must be after the start date."));
+        if (!ModelState.IsValid || input.StartDate is null || input.EndDate is null)
             return BadRequest(Say("اسم السنة الدراسية أو تواريخها غير صالحة.", "Invalid academic year name or dates."));
         var rows = await ReadYears(schoolId, ct);
         var old = input.Id is Guid id ? rows.SingleOrDefault(row => row.Id == id) : null;
@@ -46,9 +58,10 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
             row.Status != "Archived" && row.StartDate <= input.EndDate && input.StartDate <= row.EndDate)))
             return Conflict(Say("الاسم مستخدم أو تتداخل التواريخ مع سنة أخرى غير مؤرشفة.", "The name already exists or overlaps another non-archived year."));
 
+        var saved = input.Id;
         if (old is null)
         {
-            db.Add(new AcademicYear
+            var added = db.Add(new AcademicYear
             {
                 SchoolId = schoolId,
                 Name = name,
@@ -57,6 +70,7 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
                 EndDate = input.EndDate.Value
             });
             await db.SaveChangesAsync(ct);
+            saved = added.Entity.Id;
         }
         else
         {
@@ -68,11 +82,11 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
             if (updated != 1) return Conflict(Say("تغيّرت السنة. أعد تحميل الصفحة وحاول مجددًا.", "The year changed. Reload and retry."));
         }
         await transaction.CommitAsync(ct);
-        return RedirectToAction(nameof(Index), new { schoolId });
+        return RedirectToAction(nameof(Index), new { schoolId, year = saved, tab = input.Tab });
     }
 
     [HttpPost("{yearId:guid}/activate")]
-    public async Task<IActionResult> Activate(Guid schoolId, Guid yearId, string version, bool confirmed, CancellationToken ct)
+    public async Task<IActionResult> Activate(Guid schoolId, Guid yearId, string version, bool confirmed, CancellationToken ct, string? tab = null)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
@@ -106,7 +120,7 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
             IF @@ROWCOUNT <> 1 THROW 51002, 'Year changed during activation.', 1;
             """, ct);
         await transaction.CommitAsync(ct);
-        return RedirectToAction(nameof(Index), new { schoolId });
+        return RedirectToAction(nameof(Index), new { schoolId, year = yearId, tab });
     }
 
     /// <summary>The student roster without a chosen year opens the active year's roster (or the year list when no year is active).</summary>
@@ -119,10 +133,11 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
     }
 
     [HttpGet("{yearId:guid}/roster")]
-    public async Task<IActionResult> Roster(Guid schoolId, Guid yearId, string? search, string? status, Guid? sectionId, int page, CancellationToken ct)
+    public async Task<IActionResult> Roster(Guid schoolId, Guid yearId, string? search, string? status, Guid? sectionId, int page, CancellationToken ct, Guid? gradeId = null)
     {
         if (!await Allowed(schoolId, ct)) return Forbid();
-        var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
+        var years = await ReadYears(schoolId, ct);
+        var year = years.SingleOrDefault(row => row.Id == yearId);
         if (year is null) return NotFound();
         search = search?.Trim();
         if (search?.Length > 160 || page > 100000 ||
@@ -130,6 +145,14 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
             return BadRequest();
         page = Math.Max(1, page);
         const int pageSize = 20;
+        var filterSections = await (from section in db.Set<Section>().AsNoTracking()
+                                    join grade in db.Set<Grade>().AsNoTracking() on section.GradeId equals grade.Id
+                                    where section.SchoolId == schoolId && grade.SchoolId == schoolId && section.AcademicYearId == yearId
+                                    orderby grade.NumericLevel, grade.Name, section.Name, section.Id
+                                    select new RosterSectionFilter(section.Id, grade.Id, grade.Name, section.Name)).ToListAsync(ct);
+        // Switching grades can submit a section from the previous grade. Only reset known local choices.
+        if (gradeId.HasValue && sectionId.HasValue && filterSections.Any(s => s.Id == sectionId && s.GradeId != gradeId))
+            sectionId = null;
         var now = DateTime.UtcNow;
         var rows = await db.Database.SqlQuery<RosterRow>($"""
             SELECT enrollment.Id, enrollment.Version, student.FullName, schoolStudent.StudentCode, enrollment.Status,
@@ -150,6 +173,9 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
               AND ({search} IS NULL OR {search} = N'' OR CHARINDEX({search}, student.FullName) > 0 OR CHARINDEX({search}, schoolStudent.StudentCode) > 0)
               AND ({status} IS NULL OR {status} = '' OR enrollment.Status = {status})
               AND ({sectionId} IS NULL OR placement.SectionId = {sectionId})
+              AND ({gradeId} IS NULL OR EXISTS (
+                  SELECT 1 FROM dbo.Sections s WHERE s.Id = placement.SectionId AND s.GradeId = {gradeId}
+                    AND s.SchoolId = enrollment.SchoolId AND s.AcademicYearId = enrollment.AcademicYearId))
             ORDER BY enrollment.CreatedAt DESC, enrollment.Id DESC
             OFFSET {(page - 1) * pageSize} ROWS FETCH NEXT {pageSize + 1} ROWS ONLY
             """).ToListAsync(ct);
@@ -161,12 +187,6 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
             .OrderByDescending(row => row.EffectiveFrom).ThenByDescending(row => row.Id)
             .Select(row => new PlacementHistory(row.EnrollmentId, row.GradeNameSnapshot, row.SectionNameSnapshot,
                 row.EffectiveFrom, row.EffectiveTo, row.Reason)).ToListAsync(ct);
-        // Section letters repeat across grades (Grade 7 A, Grade 8 A): the filter names the grade too.
-        var filterSections = await (from section in db.Set<Section>().AsNoTracking()
-                                    join grade in db.Set<Grade>().AsNoTracking() on section.GradeId equals grade.Id
-                                    where section.SchoolId == schoolId && section.AcademicYearId == yearId
-                                    orderby grade.NumericLevel, grade.Name, section.Name, section.Id
-                                    select new RosterSectionFilter(section.Id, grade.Name + " · " + section.Name)).ToListAsync(ct);
         var students = new List<RosterStudent>();
         var destinations = new List<PlacementTarget>();
         if (year.Status != "Archived")
@@ -187,8 +207,8 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
                 ORDER BY section.CreatedAt DESC, section.Id DESC
                 """).ToListAsync(ct);
         }
-        return View(new RosterPage(year.Name, rows, students, destinations, history.ToLookup(item => item.EnrollmentId),
-            filterSections, search, status, sectionId, page, hasNext));
+        return View(new RosterPage(year, years, rows, students, destinations, history.ToLookup(item => item.EnrollmentId),
+            filterSections, search, status, sectionId, page, hasNext, gradeId));
     }
 
     [HttpPost("{yearId:guid}/roster/save")]
@@ -202,6 +222,12 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
         if (year.Status == "Archived") return Conflict(Say("السنة المؤرشفة للقراءة فقط.", "Archived years are read-only."));
         var reason = input.Reason?.Trim();
         var isMove = input.EnrollmentId.HasValue;
+        if (!input.Confirmed) ModelState.AddModelError(nameof(input.Confirmed), ServerText.Say("أكّد عملية التسجيل.", "Confirm the enrollment."));
+        if (input.GradeId == Guid.Empty) ModelState.AddModelError(nameof(input.GradeId), FormValidation.Select);
+        if (input.SectionId == Guid.Empty) ModelState.AddModelError(nameof(input.SectionId), FormValidation.Select);
+        if (isMove && string.IsNullOrEmpty(reason)) ModelState.AddModelError(nameof(input.Reason), FormValidation.Required);
+        if (!isMove && (input.SchoolStudentId is null || input.SchoolStudentId == Guid.Empty))
+            ModelState.AddModelError(nameof(input.SchoolStudentId), FormValidation.Select);
         if (!ModelState.IsValid || !input.Confirmed || input.SectionId == Guid.Empty || input.GradeId == Guid.Empty ||
             (isMove ? input.SchoolStudentId.HasValue || string.IsNullOrEmpty(reason) ||
                 input.Version is not { Length: 16 } || !input.Version.All(Uri.IsHexDigit)
@@ -209,7 +235,7 @@ public sealed partial class AcademicYearsController(OrbitIdentityContext db, Sch
             return BadRequest(Say("راجع بيانات التسجيل وأكّد العملية.", "Check the enrollment details and confirm."));
 
         var target = await ReadPlacementTarget(schoolId, yearId, input.GradeId, input.SectionId, ct);
-        if (target is null) return BadRequest(Say("الصف والشعبة غير متاحين في هذه السنة الدراسية.", "The grade and section are not available in this academic year."));
+        if (target is null) return this.FieldError(nameof(input.SectionId), Say("الصف والشعبة غير متاحين في هذه السنة الدراسية.", "The grade and section are not available in this academic year."));
 
         var enrollmentId = input.EnrollmentId ?? Guid.NewGuid();
         Guid? previous = null;

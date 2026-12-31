@@ -39,7 +39,9 @@ public static class ScientificCalculator
         ["J"] = new(1, new(2, 1, -2, 0, 0, 0, 0)),
         ["W"] = new(1, new(2, 1, -3, 0, 0, 0, 0)),
         ["Pa"] = new(1, new(-1, 1, -2, 0, 0, 0, 0)),
-        ["L"] = new(0.001m, new(3, 0, 0, 0, 0, 0, 0))
+        ["L"] = new(0.001m, new(3, 0, 0, 0, 0, 0, 0)),
+        ["V"] = new(1, new(2, 1, -3, -1, 0, 0, 0)),
+        ["Ω"] = new(1, new(2, 1, -3, -2, 0, 0, 0))
     };
 
     // SI prefix definitions are standards, not values taken from one textbook.

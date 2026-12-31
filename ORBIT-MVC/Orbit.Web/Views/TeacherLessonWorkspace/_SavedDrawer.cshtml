@@ -1,0 +1,8 @@
+@model IReadOnlyList<Orbit.Web.Data.TeacherAiDraft>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SharedResource> L
+@inject IHtmlLocalizer<TeacherAiResource> T
+<div class="o-modal-h"><h2 id="tl-saved-t">@L["Lessons.Studio.Saved"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["Close"]">@OrbitIcons.Svg("x")</button></div>
+<div class="o-modal-b"><partial name="_SavedList" model="Model" /></div>
+<div class="o-modal-f"><a class="o-btn secondary" href="/teacher/lesson-workspace/studio">@L["Lessons.Library.Title"]</a><a class="o-btn secondary" href="/teacher/lesson-workspace/studio?view=archived">@L["Lessons.Drafts.Archived"]</a></div>

@@ -1,3 +1,4 @@
+@using Orbit.Web.Areas.School.Models.AcademicYears
 @model Orbit.Web.Areas.School.Models.AcademicYears.StudentDetailsPage
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
@@ -11,9 +12,12 @@
 }
 <div class="o-pagehead o-canvas-text">
     <div>
-        <nav class="o-crumbs" aria-label="@L["School.Roster.Title"]"><a href="/schools/@Model.SchoolId/academic-years/@Model.YearId/roster">@L["School.Roster.BackToRoster"]</a></nav>
+        <a orbit-back href="/schools/@Model.SchoolId/academic-years/@Model.YearId/roster">@L["School.Roster.BackToRoster"]</a>
         <h1><bdi>@Model.FullName</bdi></h1>
-        <p class="o-sub o-top"><span class="o-badge" dir="ltr">@Model.StudentCode</span></p>
+        @if (AcademicLabels.StudentNumber(Model.StudentCode) is string number)
+        {
+            <p class="o-sub o-top">@L["School.Directory.StudentNo"] <bdi>@number</bdi></p>
+        }
     </div>
 </div>
 @if (TempData["RosterReissued"] is string reissued && reissued.Split('|') is [var reissuedName, var reissueToken])

@@ -4,7 +4,7 @@
     Layout = "_OrbitLayout"; ViewData["Shell"] = "full";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
     ViewData["BodyAttributes"] = "";
-    ViewData["AssetBase"] = "/practice/practice.html";
+    ViewData["AssetBase"] = "/practice/";
 }
 @section Head {
     <meta name="orbit-learning-token" content="@LearningAntiforgery.GetAndStoreTokens(Context).RequestToken" />
@@ -13,29 +13,29 @@
 
     <link rel="stylesheet" href="../shared/tokens.css" />
     <link rel="stylesheet" href="../shared/title-orbit.css" />
-    <script src="../shared/title-orbit.js"></script>
+    <script src="/shared/title-orbit.js" asp-append-version="true"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>ORBIT</title>
-    <script src="../shared/core.js"></script>
+    <script src="/shared/core.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="./practice.css" />
     <link rel="stylesheet" href="../shared/student-learn.css" />
-    <script src="../shared/student-learn.js" defer></script>
-    <script src="./practice.js" defer></script>
+    <script src="/shared/student-learn.js" asp-append-version="true" defer></script>
+    <script src="/practice/practice.js" asp-append-version="true" defer></script>
     <script src="../shared/config.js"></script>
-    <script src="../shared/recruitment-service.js"></script>
+    <script src="/shared/recruitment-service.js" asp-append-version="true"></script>
     <script src="../shared/profiles.js"></script>
-    <script src="../shared/auth.js"></script>
+    <script src="/shared/auth.js" asp-append-version="true"></script>
     <script src="../shared/subscription-config.js"></script>
-    <script src="../shared/subscriptions.js"></script>
+    <script src="/shared/subscriptions.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="../shared/subscriptions.css" />
-    <script src="../shared/subscription-ui.js" defer></script>
-    <link rel="stylesheet" href="../shared/portal-shell.css" />
-    <script src="../shared/learning-service.js"></script>
+    <script src="/shared/subscription-ui.js" asp-append-version="true" defer></script>
+    @if (!WorkspaceShell.Active(User, Context)) { <link rel="stylesheet" href="../shared/portal-shell.css" /> }
+    <script src="/shared/learning-service.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="../shared/forms.css" />
     <script src="../shared/forms.js" defer></script>
     <link rel="stylesheet" href="../shared/ui-improvements.css" />
-    <script src="../shared/ui-improvements.js" defer></script>
+    <script src="/shared/ui-improvements.js" asp-append-version="true" defer></script>
     <link rel="stylesheet" href="../shared/final-polish.css" />
     <script src="../shared/language-control.js" defer></script>
     <link rel="stylesheet" href="../shared/cinematic.css" />

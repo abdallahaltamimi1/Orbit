@@ -116,6 +116,12 @@ public sealed class OrbitIdentityContext(DbContextOptions<OrbitIdentityContext> 
         TeacherAiDraftConfiguration.Configure(builder);
         AiJobConfiguration.Configure(builder);
         ChatConversationConfiguration.Configure(builder);
+        SchoolApplicationConfiguration.Configure(builder);
+        ClassroomConfiguration.Configure(builder);
+        LabConfiguration.Configure(builder);
+        SchoolMaterialConfiguration.Configure(builder);
+        SavedSmartReportConfiguration.Configure(builder);
+        SchedulingConfiguration.Configure(builder);
         builder.Entity<OrbitUser>(user =>
         {
             user.Property(x => x.DisplayName).HasMaxLength(160).IsRequired();

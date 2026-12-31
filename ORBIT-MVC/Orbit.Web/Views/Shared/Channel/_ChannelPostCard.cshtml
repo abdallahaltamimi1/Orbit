@@ -1,6 +1,7 @@
 @* One compact feed card for a channel post. Everything the user may do is decided here from the same grant the server checks again
    on every POST, so hiding a button never replaces the server-side authorization. *@
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Data
 @using Orbit.Web.Models
 @using Orbit.Web.Resources
 @model Orbit.Web.Models.ChannelPostCardModel
@@ -21,32 +22,66 @@
     var liked = page.Likes.Any(x => x.PostId == post.Id && x.UserId == page.ActorId);
 
     var canInteract = page.Grant.Writable && (page.Grant.CanInteract || page.Grant.CanPost);
-    var canManagePost = page.Grant.Writable && (post.AuthorId == page.ActorId || page.Grant.CanModerate);
+    var canEditPost = page.Grant.CanEdit(post.AuthorId, page.ActorId);
+    var canManagePost = page.Grant.CanRemove(post.AuthorId, page.ActorId);
     var canReport = (User.IsInRole("Student") || User.IsInRole("Teacher")) && post.AuthorId != page.ActorId;
     var showMenu = canManagePost || canReport;
     var postUrl = $"/channel-workspace/{channelId}/posts/{post.Id}";
     var version = Convert.ToHexString(post.Version);
+    // The classroom: the unit of the post, its pin, and the time a waiting post is published. Students never receive a waiting post.
+    var setting = page.Room?.Settings.GetValueOrDefault(post.Id);
+    var outline = page.Room?.Outline;
+    var waiting = post.IsHidden && setting?.PublishAt is not null;
+    var pinned = setting?.PinnedAt is not null;
+    var canPin = page.Room is not null && page.Grant.Writable && (page.Grant.CanPost || page.Grant.CanModerate) && !waiting;
+    // The video of the post. Its teacher changes it here; a manager who may moderate can take it out.
+    var video = page.Videos.GetValueOrDefault(post.Id);
+    var canSetVideo = page.VideoForm is not null && post.AuthorId == page.ActorId;
     // The page collapses comments; the component showcase can ask for them open with view-data "OpenComments".
     var openComments = ViewData["OpenComments"] is true;
 }
-<article class="cf-post" id="post-@post.Id" data-cf-post data-kind="@post.Kind" data-has-files="@(files.Count > 0 ? "true" : "false")">
+<article class="cf-post @(waiting ? "is-waiting" : pinned ? "is-pinned" : "")" id="post-@post.Id" data-cf-post data-kind="@post.Kind" data-has-files="@(files.Count > 0 ? "true" : "false")" data-topics="@outline?.Keys(setting?.TopicId)">
+    @if (waiting)
+    {
+        <div class="cr-wait">
+            @OrbitIcons.Svg("clock", "sm")<span>@T["Room.WaitsUntil"] <time dir="ltr" datetime="@setting!.PublishAt!.Value.ToString("O")">@ChannelFeedFormat.When(setting.PublishAt.Value)</time></span>
+            @if (canEditPost)
+            {
+                <form method="post" action="@postUrl/publish" data-o-async data-o-success="@T["ChannelUi.Published"]">@Html.AntiForgeryToken()<button type="submit" class="o-btn soft sm">@T["Room.PublishNow"]</button></form>
+            }
+        </div>
+    }
     <header class="cf-post-head">
         <span class="o-avatar" aria-hidden="true">@ChannelFeedFormat.Initials(authorName)</span>
         <div class="cf-post-meta">
             <strong><bdi>@authorName</bdi></strong>
             <span class="o-muted o-xs"><time datetime="@post.CreatedAt.ToString("O")" dir="ltr">@ChannelFeedFormat.When(post.CreatedAt)</time></span>
         </div>
+        @if (pinned) { <span class="o-badge brand">@OrbitIcons.Svg("pin", "sm") @T["Room.Pinned"]</span> }
         <span class="o-badge @kindTone">@OrbitIcons.Svg(kindIcon, "sm") @T[kindKey]</span>
         @if (showMenu)
         {
             <div class="o-pop">
                 <button class="o-iconbtn" type="button" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@T["ChannelUi.PostActions"]">@OrbitIcons.Svg("more")</button>
                 <div class="o-menu" role="menu">
-                    @if (canManagePost)
+                    @if (canEditPost)
                     {
                         <button role="menuitem" type="button" data-o-open="#cf-edit" data-cf-edit data-kind="@post.Kind"
-                                data-o-set-post="@post.Id" data-o-set-version="@version" data-o-set-title="@post.Title" data-o-set-body="@post.Body">@OrbitIcons.Svg("edit", "sm") @T["Channel.EditPost"]</button>
+                                data-o-set-post="@post.Id" data-o-set-version="@version" data-o-set-title="@post.Title" data-o-set-body="@post.Body"
+                                data-o-set-topic="@setting?.TopicId" data-o-set-publish="@(waiting ? AmmanTime.Field(setting!.PublishAt!.Value) : "")" data-waiting="@(waiting ? "true" : null)">@OrbitIcons.Svg("edit", "sm") @T["Channel.EditPost"]</button>
                         <button role="menuitem" type="button" data-o-open="#cf-files" data-o-set-post="@post.Id">@OrbitIcons.Svg("paperclip", "sm") @T["Channel.AddFiles"]</button>
+                    }
+                    @if (canSetVideo)
+                    {
+                        <button role="menuitem" type="button" data-o-open="#cf-video" data-o-set-post="@post.Id">@OrbitIcons.Svg("video", "sm") @T[video is null ? "Video.Add" : "Video.Change"]</button>
+                    }
+                    @if (canManagePost && video is not null)
+                    {
+                        <form method="post" action="@postUrl/video/remove" data-o-async data-o-success="@T["ChannelUi.Deleted"]" data-o-confirm="@T["Video.TakeOutNote"]" data-o-confirm-tone="danger">@Html.AntiForgeryToken()<input type="hidden" name="confirmed" value="true" /><button role="menuitem" type="submit">@OrbitIcons.Svg("eyeoff", "sm") @T["Video.TakeOut"]</button></form>
+                    }
+                    @if (canPin)
+                    {
+                        <form method="post" action="@postUrl/pin" data-o-async data-o-success="@T[pinned ? "Room.UnpinDone" : "Room.PinDone"]">@Html.AntiForgeryToken()<input type="hidden" name="pinned" value="@(pinned ? "false" : "true")" /><button role="menuitem" type="submit">@OrbitIcons.Svg("pin", "sm") @T[pinned ? "Room.Unpin" : "Room.Pin"]</button></form>
                     }
                     @if (canReport)
                     {
@@ -62,8 +97,22 @@
         }
     </header>
 
+    @if (outline?.Path(setting?.TopicId) is { } unit) { <span class="cr-unit">@OrbitIcons.Svg("layers", "sm")<bdi>@unit</bdi></span> }
     <h3 class="cf-post-title" dir="auto">@post.Title</h3>
     <p class="cf-post-body o-prewrap" dir="auto">@post.Body</p>
+    @if (page.Meetings.Contains(post.Id) && (User.IsInRole("Student") || post.AuthorId == page.ActorId))
+    {
+        <a class="o-btn soft sm cf-meeting" href="/meetings/learning/@post.Id">@OrbitIcons.Svg("video", "sm")@T["Channel.OpenMeeting"]</a>
+    }
+
+    @if (video is not null)
+    {
+        @* channel-feed.js leaves this element in place when a like or a comment refreshes the card, so a playing video goes on. *@
+        <div class="cf-video" data-cf-video>
+            <partial name="~/Views/Shared/Channel/_VideoPlayer.cshtml" model="video" />
+            @if (AssignmentQuestions.Read(video.QuestionsJson).Count > 0) { <p class="vd-note"><a href="/videos/@video.Id">@OrbitIcons.Svg("clipboard", "sm") @T["Video.Practice"]</a></p> }
+        </div>
+    }
 
     @if (files.Count > 0)
     {
@@ -91,22 +140,24 @@
         </ul>
     }
 
+    @if (!waiting)
+    {
     <footer class="cf-post-actions">
         @if (canInteract)
         {
             <form method="post" action="@postUrl/@(liked ? "unlike" : "like")" data-cf-ajax data-cf-post-id="@post.Id">
                 @Html.AntiForgeryToken()
                 <button type="submit" class="cf-act @(liked ? "is-liked" : "")" aria-pressed="@(liked ? "true" : "false")">
-                    @OrbitIcons.Svg("like", "sm") <span class="o-sr-only">@T[liked ? "Channel.Unlike" : "Channel.Like"]</span> <span class="o-num">@likeCount</span>
+                    @OrbitIcons.Svg("like", "sm") <span>@T["Channel.Like"]</span> <span class="o-num">@likeCount</span>
                 </button>
             </form>
         }
         else
         {
-            <span class="cf-act is-static">@OrbitIcons.Svg("like", "sm") <span class="o-sr-only">@T["Channel.Like"]</span> <span class="o-num">@likeCount</span></span>
+            <span class="cf-act is-static" title="@(page.CanJoin ? T["ChannelUi.JoinToInteract"].Value : null)">@OrbitIcons.Svg("like", "sm") <span>@T["ChannelUi.Likes"]</span> <span class="o-num">@likeCount</span></span>
         }
         <button type="button" class="cf-act" data-cf-comments-toggle="comments-@post.Id" aria-expanded="@(openComments ? "true" : "false")" aria-controls="comments-@post.Id">
-            @OrbitIcons.Svg("comment", "sm") <span>@T["Channel.Comment"]</span> <span class="o-num">@comments.Count</span>
+            @OrbitIcons.Svg("comment", "sm") <span>@T["ChannelUi.Comments"]</span> <span class="o-num">@comments.Count</span>
         </button>
     </footer>
 
@@ -128,7 +179,7 @@
                                 <strong><bdi>@commentAuthor</bdi></strong>
                                 <span class="o-muted o-xs"><time datetime="@comment.CreatedAt.ToString("O")" dir="ltr">@ChannelFeedFormat.When(comment.CreatedAt)</time></span>
                             </div>
-                            @if (parentAuthor is not null) { <span class="o-muted o-xs">↪ <bdi>@parentAuthor</bdi></span> }
+                            @if (parentAuthor is not null) { <span class="o-muted o-xs">@T["ChannelUi.ReplyingTo"] <bdi>@parentAuthor</bdi></span> }
                             <p class="o-prewrap" dir="auto">@comment.Body</p>
                             @if (canInteract || canManageComment)
                             {
@@ -162,10 +213,15 @@
                     <button type="button" class="cf-link" data-cf-cancel-reply>@T["ChannelUi.CancelReply"]</button>
                 </p>
                 <div class="cf-comment-input">
-                    <input name="body" maxlength="2000" required autocomplete="off" placeholder="@T["ChannelUi.CommentPlaceholder"]" aria-label="@T["Channel.Comment"]" />
+                    <input name="body" maxlength="2000" required autocomplete="off" dir="auto" placeholder="@T["ChannelUi.CommentPlaceholder"]" aria-label="@T["Channel.Comment"]" />
                     <button type="submit" class="o-iconbtn cf-send" aria-label="@T["Channel.Send"]">@OrbitIcons.Svg("send")</button>
                 </div>
             </form>
         }
+        else if (page.CanJoin)
+        {
+            <div class="cf-join is-small"><p>@T["ChannelUi.JoinToInteract"]</p><button type="submit" form="cf-join" class="o-btn soft sm">@T["Channel.Join"]</button></div>
+        }
     </section>
+    }
 </article>

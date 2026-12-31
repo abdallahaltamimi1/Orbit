@@ -11,7 +11,7 @@
   const channelPage = () => document.querySelector('#orbit-page[data-orbit-page="channel"]');
   const channelScope = () => channelPage() ? new URLSearchParams(location.search).get("id") : null;
   const locale = () => (document.documentElement.lang === "en" ? "en" : "ar");
-  const meetingURL = (id) => "../meetings/meeting.html?id=" + encodeURIComponent(id);
+  const meetingURL = (id) => "/meetings/details?id=" + encodeURIComponent(id);
   const statuses = () => ({
     scheduled: t("Scheduled · awaiting completion", "مجدولة · بانتظار الإكمال"),
     upcoming: t("Upcoming", "قادم"),
@@ -377,7 +377,7 @@
       try {
         const result = await M.initializeDemo();
         node.querySelector("#meeting-demo-result").innerHTML =
-          `<p>${t("Demo ready. Sign out, then sign in with a demo account below.", "التجربة جاهزة. سجّل الخروج ثم ادخل بأحد الحسابات أدناه.")}</p><p>${t("Password for all demo accounts:", "كلمة المرور لكل حسابات التجربة:")} <code dir="ltr">${esc(result.password)}</code></p><div class="meeting-demo-accounts"><table><thead><tr><th>${t("Role", "الدور")}</th><th>${t("Email", "البريد")}</th></tr></thead><tbody>${result.users.map((account) => `<tr><td>${{ teacher: t("Teacher", "معلم"), student: t("Student", "طالب"), school: t("School", "مدرسة") }[account.role]}</td><td dir="ltr">${esc(account.email)}</td></tr>`).join("")}</tbody></table></div><a class="meeting-button" href="../login/login.html">${t("Open sign-in", "فتح تسجيل الدخول")}</a>`;
+          `<p>${t("Demo ready. Sign out, then sign in with a demo account below.", "التجربة جاهزة. سجّل الخروج ثم ادخل بأحد الحسابات أدناه.")}</p><p>${t("Password for all demo accounts:", "كلمة المرور لكل حسابات التجربة:")} <code dir="ltr">${esc(result.password)}</code></p><div class="meeting-demo-accounts"><table><thead><tr><th>${t("Role", "الدور")}</th><th>${t("Email", "البريد")}</th></tr></thead><tbody>${result.users.map((account) => `<tr><td>${{ teacher: t("Teacher", "معلم"), student: t("Student", "طالب"), school: t("School", "مدرسة") }[account.role]}</td><td dir="ltr">${esc(account.email)}</td></tr>`).join("")}</tbody></table></div><a class="meeting-button" href="/account/login">${t("Open sign-in", "فتح تسجيل الدخول")}</a>`;
         feedback(
           t("Demo initialized without duplicate records.", "تمت تهيئة التجربة دون تكرار السجلات."),
         );

@@ -66,6 +66,7 @@
             <h1>@T["ChannelList.Title"]</h1>
             <p class="sc-lead">@T["ChannelHub.Lead"]</p>
         </div>
+        @if (Model.HasVideos) { <a class="o-btn secondary ec-videos" href="/videos">@OrbitIcons.Svg("video", "sm") @L["Channels.Videos"]</a> }
     </header>
 
     @* ---------- Tabs: each one is an address (/teacher/channels?tab=…), so it works without script and can be bookmarked ---------- *@
@@ -209,7 +210,6 @@
                 {
                     var look = ChannelLook.For(channel.Subject);
                     var archived = channel.YearStatus == "Archived" || channel.Status == "Archived";
-                    var manageLabel = archived ? "ChannelList.Open" : "ChannelList.Manage";
                     var key = channel.Id.ToString("N");
                     <li class="sc-card" data-accent="@look.Accent">
                         <div class="sc-band">
@@ -218,14 +218,14 @@
                                 <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false"
                                         aria-label="@T["ChannelList.MoreActions", channel.Name]">@OrbitIcons.Svg("more")</button>
                                 <div class="o-menu" role="menu">
-                                    <a role="menuitem" orbit-channel-link href="/school-channels/@channel.Id">@OrbitIcons.Svg("arrow", "sm") @T[manageLabel]</a>
                                     <a role="menuitem" orbit-channel-link href="/channel-workspace/@channel.Id">@OrbitIcons.Svg("comment", "sm") @T["Channel.Posts"]</a>
                                     <a role="menuitem" orbit-channel-link href="/school-channels/@channel.Id/assignments">@OrbitIcons.Svg("clipboard", "sm") @T["Channel.Assignments"]</a>
+                                    @if (!archived) { <a role="menuitem" orbit-channel-link href="/school-channels/@channel.Id/settings">@OrbitIcons.Svg("settings", "sm") @T["ChannelUi.Settings"]</a> }
                                 </div>
                             </div>
                         </div>
                         <div class="sc-body">
-                            <h3 class="sc-name" id="ec-name-@key"><a orbit-channel-link href="/school-channels/@channel.Id" title="@channel.Name"><bdi>@channel.Name</bdi></a></h3>
+                            <h3 class="sc-name" id="ec-name-@key"><a orbit-channel-link href="/channel-workspace/@channel.Id" title="@channel.Name"><bdi>@channel.Name</bdi></a></h3>
                             <p class="sc-school"><bdi>@channel.School</bdi></p>
                             @if (!string.IsNullOrWhiteSpace(channel.Description))
                             {
@@ -241,7 +241,7 @@
                             </ul>
                         </div>
                         <div class="sc-foot">
-                            <a class="sc-go" orbit-channel-link href="/school-channels/@channel.Id" aria-describedby="ec-name-@key">@T[manageLabel] @OrbitIcons.Svg("arrow", "sm")</a>
+                            <a class="sc-go" orbit-channel-link href="/channel-workspace/@channel.Id" aria-describedby="ec-name-@key">@T["ChannelList.Open"] @OrbitIcons.Svg("arrow", "sm")</a>
                         </div>
                     </li>
                 }
@@ -399,12 +399,12 @@
                 <div class="o-modal-b">
                     <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<div class="o-modal-error-text"></div></div>
                     <div class="o-field">
-                        <label class="o-label" for="tc-name">@L["Channels.Name"] <span class="tc-required" aria-hidden="true">*</span></label>
+                        <label class="o-label" for="tc-name">@L["Channels.Name"] <span class="o-req" aria-hidden="true">*</span></label>
                         <input id="tc-name" name="name" class="o-input" maxlength="160" required autocomplete="off" aria-describedby="tc-name-error" placeholder="@L["Channels.NamePlaceholder"]" />
                         <p class="o-error" id="tc-name-error" hidden></p>
                     </div>
                     <div class="o-field">
-                        <label class="o-label" for="tc-subject">@L["Channels.Subject"] <span class="tc-required" aria-hidden="true">*</span></label>
+                        <label class="o-label" for="tc-subject">@L["Channels.Subject"] <span class="o-req" aria-hidden="true">*</span></label>
                         <select id="tc-subject" name="subjectId" class="o-select" required data-o-combo data-o-combo-empty="@L["Channels.SubjectEmpty"]" aria-describedby="tc-subject-error">
                             <option value="">@L["Channels.ChooseSubject"]</option>
                             @foreach (var subject in Model.Subjects)
@@ -416,7 +416,7 @@
                     </div>
                     @* The plan decides whether a private channel is possible; the server checks again on create. *@
                     <fieldset class="o-field tc-type">
-                        <legend class="o-label">@L["Channels.TypeLabel"] <span class="tc-required" aria-hidden="true">*</span></legend>
+                        <legend class="o-label">@L["Channels.TypeLabel"] <span class="o-req" aria-hidden="true">*</span></legend>
                         <div class="tc-type-options">
                             <label class="o-tile">
                                 <span class="o-tile-top"><span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("globe")</span><input type="radio" name="privateChannel" value="false" checked /></span>

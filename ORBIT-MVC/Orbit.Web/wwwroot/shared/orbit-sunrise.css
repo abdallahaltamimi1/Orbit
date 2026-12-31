@@ -1,0 +1,56 @@
+/* Leave each header's dimensions, keyboard focus, accessible name and hit area intact.
+   The original art still measures the button and is available to its theme handler. */
+:where(button[data-orbit-sunrise]) { position: relative; }
+/* Keep the original border's geometry, but paint just one landscape edge.
+   Do not alter padding: the hidden original icon still measures the hit area. */
+button[data-orbit-sunrise] {
+  padding: 0 !important;
+  overflow: visible;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+button[data-orbit-sunrise] > svg { visibility: hidden; }
+button[data-orbit-sunrise] > .orbit-sunrise[hidden] {
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  user-select: none;
+}
+button[data-orbit-sunrise] > .orbit-sunrise-original { visibility: hidden; }
+button[data-orbit-sunrise]:hover { --sunrise-lift: 0 -.63cqw; }
+button[data-orbit-sunrise]:active { --sunrise-press: .985; }
+
+/* Only interpolate existing theme colors. No page palette, imagery or layout overrides.
+   Do not replace animations on cards, menus, inputs, links or the navigation rail. */
+@layer orbit-sunrise {
+@media (prefers-reduced-motion: no-preference) {
+  html[data-orbit-twilight],
+  html[data-orbit-twilight] :where(body, #orbit-page, .orbit-workspace-topbar, #siteNav, .m-nav) {
+    transition-property: background-color, color, border-color;
+    transition-duration: 640ms;
+    transition-timing-function: cubic-bezier(.33,0,.67,1);
+  }
+  @supports (transition-timing-function: linear(0, 1)) {
+    html[data-orbit-twilight],
+    html[data-orbit-twilight] :where(body, #orbit-page, .orbit-workspace-topbar, #siteNav, .m-nav) {
+      transition-timing-function: linear(0, .07 31%, .6 47%, .84 59%, .96 71%, 1),
+        linear(0, 0 46%, 1 50%, 1), cubic-bezier(.33,0,.67,1);
+    }
+    html[data-orbit-twilight="light"],
+    html[data-orbit-twilight="light"] :where(body, #orbit-page, .orbit-workspace-topbar, #siteNav, .m-nav) {
+      transition-timing-function: linear(0, .04 29%, .16 41%, .4 53%, .93 69%, 1),
+        linear(0, 0 50%, 1 54%, 1), cubic-bezier(.33,0,.67,1);
+    }
+  }
+}
+}
+/* Native artwork remains legible in Windows high-contrast mode. */
+@media (forced-colors: active) {
+  button[data-orbit-sunrise] { border-color: ButtonText !important; }
+  button[data-orbit-sunrise] > .orbit-sunrise[hidden] { display: none !important; }
+  button[data-orbit-sunrise] > svg,
+  button[data-orbit-sunrise] > .orbit-sunrise-original { visibility: visible; }
+}

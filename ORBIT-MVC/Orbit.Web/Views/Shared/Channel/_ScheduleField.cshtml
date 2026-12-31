@@ -1,0 +1,17 @@
+@* "Now" or "Later". The field stays empty for now, so the server needs no second value. Script: shared/channel-head.js (data-cr-when). *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Data
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model ScheduleField
+@inject IHtmlLocalizer<TeacherPagesResource> T
+<div class="o-field" data-cr-when>
+    <label class="o-label" for="@Model.Id">@T["Room.PublishTime"]</label>
+    <div class="cr-when">
+        <div class="o-seg" role="group" aria-label="@T["Room.PublishTime"]">
+            <button type="button" data-cr-now aria-pressed="@(Model.Value is null ? "true" : "false")">@T["Room.Now"]</button>
+            <button type="button" data-cr-later aria-pressed="@(Model.Value is null ? "false" : "true")">@T["Room.Later"]</button>
+        </div>
+        <input class="o-input" type="datetime-local" id="@Model.Id" name="@Model.Name" value="@Model.Value" min="@AmmanTime.Field(DateTimeOffset.UtcNow)" data-suggest="@AmmanTime.Field(DateTimeOffset.UtcNow.AddDays(1))" hidden="@(Model.Value is null)" />
+    </div>
+</div>

@@ -1,0 +1,19 @@
+@* Lets the scripts of a page ask for an AI suggestion (shared/classroom-ai.js). Without the teacher AI feature nothing is added and the buttons stay hidden. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Ai.Admin
+@using Orbit.Web.Resources
+@inject IStringLocalizer<TeacherPagesResource> T
+@inject IStringLocalizer<TeacherAiResource> Status
+@inject AiFeatureService Features
+@{
+    if (!User.IsInRole("Teacher") || !await Features.IsEnabledAsync(AiFeature.TeacherLessonStudio, Context.RequestAborted)) { return; }
+    var texts = new Dictionary<string, string> { ["Working"] = T["Ai.Working"].Value, ["Waiting"] = T["Ai.Waiting"].Value, ["Failed"] = T["Ai.Failed"].Value,
+        ["Limit"] = T["Ai.Limit"].Value, ["QuotaClosed"] = T["Ai.Quota"].Value, ["InvalidModelOutput"] = T["Ai.Unreadable"].Value, ["Invalid"] = T["Ai.Incomplete"].Value };
+    foreach (var code in new[] { "Timeout", "ProviderUnavailable", "ModelMissing", "SubscriptionClosed", "PersonalDetails", "ExternalNotAllowed", "ProviderKey", "ProviderBusy", "TopicUnclear" })
+    {
+        if (Status["Status." + code] is { ResourceNotFound: false } label) { texts[code] = label.Value; }
+    }
+}
+<div id="classroom-ai" hidden>@Html.AntiForgeryToken()<script type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(texts))</script></div>
+<script src="/shared/classroom-ai.js" asp-append-version="true"></script>

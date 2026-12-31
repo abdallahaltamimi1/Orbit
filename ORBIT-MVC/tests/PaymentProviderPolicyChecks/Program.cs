@@ -77,8 +77,8 @@ Check(Throws(() => PaymentProviderSelection.Resolve("simulated", new TestEnviron
     "a mistyped provider name is refused even in Development");
 Check(PaymentProviderSelection.Resolve("Unavailable", new TestEnvironment("Development")) == "Unavailable",
     "Unavailable can be chosen explicitly in any environment");
-Check(PaymentProviderSelection.Resolve(null, new TestEnvironment("Development")) == "Simulated",
-    "Development keeps the simulated provider by default");
+Check(PaymentProviderSelection.Resolve(null, new TestEnvironment("Development")) == "Unavailable",
+    "Development with nothing configured has no online payment, never a simulated one");
 Check(PaymentProviderSelection.Resolve(null, new TestEnvironment("AreaMigrationTest")) == "Simulated",
     "the isolated AreaMigrationTest environment keeps the simulated provider by default");
 Check(PaymentProviderSelection.Resolve("Simulated", new TestEnvironment("Development")) == "Simulated",
@@ -97,8 +97,10 @@ Check(Throws(() => Compose("Production", "Simulated")),
     "the application refuses to start in Production when Simulated is configured");
 Check(Throws(() => Compose("Production", "JopaccSandbox")),
     "the existing JoPACC Sandbox guard still refuses Production");
-Check(ResolveProvider("Development", null) is SimulatedPaymentProvider,
-    "Development still registers the simulated provider");
+Check(ResolveProvider("Development", null) is UnavailablePaymentProvider,
+    "Development without a setting registers UnavailablePaymentProvider");
+Check(ResolveProvider("Development", "Simulated") is SimulatedPaymentProvider,
+    "Development registers the simulated provider only when it is asked for");
 Check(ResolveProvider("AreaMigrationTest", null) is SimulatedPaymentProvider,
     "AreaMigrationTest still registers the simulated provider");
 
@@ -137,9 +139,9 @@ Check(ResolveProvider("AreaMigrationTest", null) is SimulatedPaymentProvider,
     Check(!refund.Succeeded, "UnavailablePaymentProvider never reports a refund as executed");
 }
 
-// 5. Development behaviour is preserved: the simulated provider still succeeds and can still be steered.
+// 5. The simulated provider, chosen on purpose in Development, still succeeds and can still be steered.
 {
-    using var root = Compose("Development", null);
+    using var root = Compose("Development", "Simulated");
     using var scope = root.CreateScope();
     var checkout = scope.ServiceProvider.GetRequiredService<CommercialCheckoutService>();
     Check(checkout.IsOnlinePaymentAvailable, "Development checkout still reports online payment as available");
@@ -177,6 +179,28 @@ Check(ResolveProvider("AreaMigrationTest", null) is SimulatedPaymentProvider,
         "the simulated provider can never sit beside a real one");
     Check(PaymentProviderSelection.ResolveAll("PayPalSandbox, JopaccSandbox", new TestEnvironment("Development")).SequenceEqual(["PayPalSandbox", "JopaccSandbox"]),
         "PayPal and JoPACC can be offered together, in the configured order");
+
+    // The encrypted credential file: a made-up pair, encrypted for this Windows account like Set-PayPalSandbox.ps1 does.
+    var file = Path.Combine(Path.GetTempPath(), $"orbit-paypal-check-{Guid.NewGuid():N}.clixml");
+    var hidden = Convert.ToHexString(System.Security.Cryptography.ProtectedData.Protect(System.Text.Encoding.Unicode.GetBytes("made-up-secret"), null, System.Security.Cryptography.DataProtectionScope.CurrentUser));
+    void Store(string secret) => File.WriteAllText(file, "<Objs Version=\"1.1.0.1\" xmlns=\"http://schemas.microsoft.com/powershell/2004/04\"><Obj RefId=\"0\"><MS><S N=\"ClientId\">made-up-id</S><SS N=\"Secret\">" + secret + "</SS></MS></Obj></Objs>");
+    var fromFile = PayPal(id: "", secret: "");
+    fromFile["Orbit:Commercial:PayPal:CredentialFile"] = file;
+    IPaymentProvider Default(ServiceProvider built) { using (built) using (var s = built.CreateScope()) return s.ServiceProvider.GetRequiredService<PaymentProviders>().Default; }
+    try
+    {
+        Check(Default(Build("Development", fromFile)) is UnavailablePaymentProvider, "a missing credential file switches online payment off, without a simulated fallback");
+        Store("00FF00FF");
+        Check(Default(Build("Development", fromFile)) is UnavailablePaymentProvider, "a secret of another Windows account switches online payment off");
+        Store(hidden);
+        Check(Default(Build("Development", fromFile)) is PayPalSandboxPaymentProvider, "PayPal Sandbox works from the encrypted credential file");
+        using var stored = Build("Development", fromFile);
+        var options = stored.GetRequiredService<Microsoft.Extensions.Options.IOptions<PayPalOptions>>().Value;
+        Check(options is { ClientId: "made-up-id", Secret: "made-up-secret" }, "the pair is decrypted as it was stored");
+        Check(Throws(() => Build("AreaMigrationTest", fromFile)), "the credential file is only read in Development");
+        Check(Throws(() => Build("Production", fromFile)), "and never makes PayPal Sandbox available in Production");
+    }
+    finally { File.Delete(file); }
     using var root = Build("Development", PayPal());
     using var scope = root.CreateScope();
     Check(scope.ServiceProvider.GetRequiredService<PaymentProviders>().Default is PayPalSandboxPaymentProvider, "PayPal Sandbox is registered in Development");

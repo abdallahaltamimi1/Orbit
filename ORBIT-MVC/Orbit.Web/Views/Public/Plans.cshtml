@@ -8,10 +8,11 @@
 @model Orbit.Web.Models.PublicPricingViewModel
 @{
     Layout = "_OrbitLayout";
+    ViewData["PublicFooter"] = User.Identity?.IsAuthenticated != true;
     ViewData["Shell"] = "rail";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
     ViewData["BodyAttributes"] = "";
-    ViewData["AssetBase"] = "/pricing/pricing.html";
+    ViewData["AssetBase"] = "/pricing/";
     var plans = SubscriptionCatalog.All;
     // IHtmlLocalizer's LocalizedHtmlString.Value is the RAW, unformatted resource template - argument
     // substitution only happens in its WriteTo (i.e. a direct @L[...] in markup), never via .Value. Any
@@ -29,14 +30,33 @@
         var mb = bytes / 1024.0 / 1024.0;
         return mb >= 1024 ? T["Pricing.StorageGb", Math.Round(mb / 1024, 1)].Value : T["Pricing.StorageMb", Math.Round(mb)].Value;
     }
-    string PriceLabel(string planId)
+    string Dollars(long cents) => "$" + (cents / 100m).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var initialAudience =
+        User.IsInRole("School") || User.IsInRole("SchoolManager") ? "school-plans" : "teacher-plans";
+
+    bool IsPaid(string id) => id is SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId;
+    bool HasPrice(string id) => IsPaid(id) && Model.PlanPrices.TryGetValue(id, out var price)
+        && price is not null && CommercialAdminConfigService.IsValidPlanPrice(price);
+
+    // Build each comparison row from the same catalog fields used by the subscription service.
+    var limits = new (string Key, string Icon, Func<SubscriptionLimits, string> Value)[]
     {
-        var isPaid = planId is SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId;
-        if (!isPaid) return T["Pricing.Free"].Value;
-        if (!Model.PlanPrices.TryGetValue(planId, out var price) || price is null || !CommercialAdminConfigService.IsValidPlanPrice(price))
-            return T["Pricing.Unavailable"].Value;
-        return T["Pricing.PriceMonthlyAnnual", (price.MonthlyPriceCents / 100m).ToString("0.##"), (price.AnnualPriceCents / 100m).ToString("0.##")].Value;
-    }
+        ("Labs", "flask", x => x.Labs.ToString()),
+        ("Assignments", "clipboard", x => x.Assignments.ToString()),
+        ("Channels", "video", x => x.Classes.ToString()),
+        ("Jobs", "briefcase", x => x.Jobs?.ToString() ?? "—"),
+        ("Capacity", "layers", x => StorageLabel(x.StorageBytes))
+    };
+    var features = new (string Key, string Icon, Func<SubscriptionFeatures, bool> Included)[]
+    {
+        ("Publishing", "book", x => x.Publishing),
+        ("Planning", "calendar", x => x.Planning),
+        ("BasicReports", "chart", x => x.BasicReports),
+        ("AdvancedReports", "presentation", x => x.AdvancedReports),
+        ("Productivity", "clock", x => x.Productivity),
+        ("Recruitment", "users", x => x.Recruitment),
+        ("SchoolStats", "school", x => x.SchoolStats)
+    };
 }
 @section Head {
     <meta charset="utf-8" />
@@ -46,81 +66,212 @@
     <link rel="stylesheet" href="/shared/tokens.css" />
     <link rel="stylesheet" href="/shared/experience.css" />
     <link rel="stylesheet" href="/shared/subscriptions.css" />
-    <link rel="stylesheet" href="/shared/portal-shell.css" />
+    @if (!WorkspaceShell.Active(User, Context)) { <link rel="stylesheet" href="/shared/portal-shell.css" /> }
     <link rel="stylesheet" href="/shared/forms.css" />
     <link rel="stylesheet" href="/shared/ui-improvements.css" />
     <link rel="stylesheet" href="/shared/final-polish.css" />
     <link rel="stylesheet" href="/shared/role-themes.css" />
-    <link rel="stylesheet" href="/pricing/pricing.css" />
-    <link rel="stylesheet" href="/pricing/phase4.css" />
+    <link rel="stylesheet" href="/pricing/guide.css" asp-append-version="true" />
+    <script src="/pricing/guide.js" asp-append-version="true" defer></script>
     <script src="/shared/language-control.js" defer></script>
 }
 <div id="orbit-page" class="orbit-content" data-orbit-page="pricing">
-    <header class="bar phase4-public-nav"><a class="logo" href="/hompage/hompage.html">◉ ORBIT</a><nav aria-label="@L["Common.Navigation"]"><a href="/hompage/hompage.html">@L["Common.Home"]</a><a href="/jobs/jobs.html">@L["Common.Jobs"]</a>@if (User.Identity?.IsAuthenticated == true) { <a href="/account">@L["Pricing.Account"]</a> } else { <a href="/login">@L["Common.Login"]</a> }</nav></header>
-    <main class="wrap">
-        <a class="orbit-top-back" href="/hompage/hompage.html">@L["Common.BackHome"]</a>
-        <h1>@L["Pricing.Heading"]</h1>
-        <section class="hero"><h2>@L["Pricing.Hero"]</h2><p>@L["Pricing.Intro"]</p></section>
-        <div class="pricing-comparison-heading"><div><h2>@L["Pricing.Select"]</h2><p>@L["Pricing.SelectBody"]</p></div><nav aria-label="@L["Pricing.Select"]"><a href="#student-plan">@L["Pricing.StudentNav"]</a><a href="#teacher-plans">@L["Pricing.Teachers"]</a><a href="#school-plans">@L["Pricing.Schools"]</a></nav></div>
-
-        <section class="phase4-plan-section single" id="student-plan" aria-label="@L["Pricing.StudentNav"]"><h2>@L["Pricing.StudentNav"]</h2><div class="orbit-pricing-grid">
-            <article class="orbit-plan-card">
-                <div class="pricing-card-labels"><span class="orbit-plan-pill">@L["Pricing.Free"]</span></div>
-                <h2>@L["Pricing.StudentPlanName"]</h2><p class="orbit-plan-price"><bdi>@L["Pricing.Free"]</bdi></p>
-                <ul>
-                    <li><span><bdi>@StorageLabel(SubscriptionCatalog.StudentStorageBytes)</bdi> @L["Pricing.StorageSuffix"]</span></li>
-                    <li><span>@L["Pricing.StudentCredits", 50]</span></li>
-                    <li>@L["Pricing.Publishing"]</li>
-                </ul>
-                @if (User.IsInRole("Student")) { <a class="orbit-access-button" href="/subscriptions/student">@L["Pricing.Usage"]</a> }
-                else if (User.Identity?.IsAuthenticated == true) { <a class="orbit-access-button" href="/account">@L["Pricing.Account"]</a> }
-                else { <a class="orbit-access-button" href="/login">@L["Pricing.SignIn"]</a> }
-            </article>
-        </div></section>
-
-        @foreach (var group in new[] { (Kind: "Teacher", Id: "teacher-plans"), (Kind: "School", Id: "school-plans") })
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+    <header class="bar phase4-public-nav"><a class="logo" asp-area="" asp-controller="Public" asp-action="Landing"><span class="orbit-logo" role="img" aria-label="ORBIT"></span></a><nav aria-label="@L["Common.Navigation"]"><a asp-area="" asp-controller="Public" asp-action="Landing">@L["Common.Home"]</a><a asp-area="" asp-controller="Recruitment" asp-action="Jobs">@L["Common.Jobs"]</a>@if (User.Identity?.IsAuthenticated == true) { <a asp-area="" asp-controller="Account" asp-action="Profile">@L["Pricing.Account"]</a> } else { <a asp-route="Login">@L["Common.Login"]</a> }</nav></header>
+    }
+    else
+    {
+        <script src="/shared/light-only.js" asp-append-version="true"></script>
+        <partial name="PublicSite/_Header" />
+    }
+    <main class="price-guide" data-default="@initialAudience">
+        @if (User.Identity?.IsAuthenticated == true)
         {
-            <section class="phase4-plan-section" id="@group.Id" aria-label="@(group.Kind == "Teacher" ? L["Pricing.Teachers"] : L["Pricing.Schools"])"><h2>@(group.Kind == "Teacher" ? L["Pricing.Teachers"] : L["Pricing.Schools"])</h2><div class="orbit-pricing-grid">
-                @foreach (var plan in plans.Where(p => p.OwnerKind == group.Kind).OrderBy(p => p.Id))
-                {
-                    var isPaid = plan.Id is SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId;
-                    var hasValidPrice = isPaid && Model.PlanPrices.TryGetValue(plan.Id, out var configuredPrice) && configuredPrice is not null && CommercialAdminConfigService.IsValidPlanPrice(configuredPrice);
-                    <article class="orbit-plan-card @(hasValidPrice ? "pricing-recommended" : "")">
-                        <div class="pricing-card-labels"><span class="orbit-plan-pill">@(isPaid ? L["Pricing.Pro"] : L["Pricing.Free"])</span>@if (hasValidPrice) { <span class="pricing-recommendation">@L["Pricing.Recommended"]</span> }</div>
-                        <h2>@PlanDisplayName(plan.Id)</h2><p class="orbit-plan-price"><bdi>@PriceLabel(plan.Id)</bdi></p>
-                        <ul>
-                            @* Only real, enforced allowances are listed: there is no limit on lessons, teachers or students. *@
-                            <li><span>@L["Pricing.LearningLimits", plan.Limits.Labs, plan.Limits.Assignments]</span></li>
-                            @if (plan.OwnerKind == "Teacher") { <li><span>@(plan.Limits.Classes == 1 ? L["Pricing.PrivateChannelsOne"] : L["Pricing.PrivateChannels", plan.Limits.Classes])</span></li> }
-                            @if (plan.Limits.Jobs is int jobs) { <li><span>@L["Pricing.JobsLimit", jobs]</span></li> }
-                            <li><span><bdi>@StorageLabel(plan.Limits.StorageBytes)</bdi> @L["Pricing.StorageSuffix"]</span></li>
-                            @if (plan.Features.Publishing) { <li>@L["Pricing.Publishing"]</li> }
-                            @if (plan.Features.Planning) { <li>@L["Pricing.Planning"]</li> }
-                            @if (plan.Features.BasicReports) { <li>@L["Pricing.BasicReports"]</li> }
-                            @if (plan.Features.AdvancedReports) { <li>@L["Pricing.AdvancedReports"]</li> }
-                            @if (plan.Features.Productivity) { <li>@L["Pricing.Productivity"]</li> }
-                            @if (plan.Features.Recruitment) { <li>@L["Pricing.Recruitment"]</li> }
-                            @if (plan.Features.SchoolStats) { <li>@L["Pricing.SchoolStats"]</li> }
-                        </ul>
-                        @if (isPaid && !hasValidPrice)
-                        {
-                            <p class="o-alert warning" role="status">@L["Pricing.Unavailable"]</p>
-                        }
-                        else if (plan.OwnerKind == "Teacher" && User.IsInRole("Teacher"))
-                        {
-                            @* The plan page holds the purchase button (a POST); this link only opens that page. *@
-                            <a class="orbit-access-button" href="/subscriptions/teacher">@(plan.Id == SubscriptionCatalog.TeacherProId ? L["Pricing.Upgrade"] : L["Pricing.Usage"])</a>
-                        }
-                        else if (User.Identity?.IsAuthenticated == true) { <a class="orbit-access-button" href="/account">@L["Pricing.Account"]</a> }
-                        else { <a class="orbit-access-button" href="/login">@L["Pricing.SignIn"]</a> }
-                    </article>
-                }
-            </div></section>
+            <a class="orbit-top-back" asp-area="" asp-controller="Public" asp-action="Landing">@L["Common.BackHome"]</a>
         }
-
+        <div class="price-spread">
+            <div class="price-intro">
+                <h1>@L["Pricing.PageTitle"]</h1>
+                <p>@L["Pricing.Overview"]</p>
+            </div>
+            <div class="price-tools">
+                <nav class="price-audience" aria-label="@T["Pricing.Audience"]">
+                    <a href="@(AppRoutes.Pricing)#teacher-plans" aria-controls="teacher-plans">@OrbitIcons.Svg("presentation") @L["Pricing.Educators"]</a>
+                    <a href="@(AppRoutes.Pricing)#school-plans" aria-controls="school-plans">@OrbitIcons.Svg("school") @L["Pricing.Institutions"]</a>
+                </nav>
+                @if (plans.Any(p => HasPrice(p.Id)))
+                {
+                    <button type="button" class="price-period" role="switch" aria-checked="false" aria-label="@T["Pricing.AnnualBilling"]" hidden>
+                        <span data-period="month">@L["Pricing.Month"]</span>
+                        <span class="price-track" aria-hidden="true"></span>
+                        <span data-period="year">@L["Pricing.Year"]</span>
+                        <span class="price-bonus" data-period="year">@L["Pricing.Bonus"]</span>
+                    </button>
+                }
+            </div>
+            <div class="price-panels">
+                @foreach (var group in new[] { (Kind: "Teacher", Id: "teacher-plans"), (Kind: "School", Id: "school-plans") })
+                {
+                    var teacher = group.Kind == "Teacher";
+                    var tiers = plans.Where(p => p.OwnerKind == group.Kind).OrderBy(p => IsPaid(p.Id)).ToArray();
+                    var heading = teacher ? T["Pricing.Teachers"] : T["Pricing.Schools"];
+                    <section class="price-panel" id="@group.Id" aria-label="@heading">
+                        <div class="price-cards">
+                            @foreach (var plan in tiers)
+                            {
+                                var paid = IsPaid(plan.Id);
+                                var available = HasPrice(plan.Id);
+                                var quota = plan.Limits;
+                                var orbId = "planet-" + plan.Id;
+                                <article class="price-card @(paid ? "tier-premium" : "tier-starter")" aria-label="@PlanDisplayName(plan.Id)">
+                                    <svg class="price-orbit" viewBox="0 0 230 160" fill="none" aria-hidden="true">
+                                        <defs>
+                                            <radialGradient id="@orbId" cx=".31" cy=".22" r=".82">
+                                                <stop stop-color="var(--ds-white)" />
+                                                <stop offset=".38" stop-color="var(--orb-light)" />
+                                                <stop offset="1" stop-color="var(--orb-deep)" />
+                                            </radialGradient>
+                                        </defs>
+                                        <g stroke="currentColor" transform="rotate(-31 154 64)">
+                                            <ellipse cx="154" cy="64" rx="136" ry="44" opacity=".22" />
+                                            <ellipse cx="154" cy="64" rx="105" ry="31" opacity=".38" />
+                                            <ellipse cx="154" cy="64" rx="72" ry="19" opacity=".48" />
+                                            <circle cx="49" cy="64" r="3.5" fill="currentColor" stroke="none" />
+                                            <circle cx="147" cy="64" r="@(paid ? 35 : 23)" fill="url(#@orbId)" stroke="none" />
+                                            <path d="M82 64a72 19 0 0 0 144 0" stroke-width="1.6" />
+                                        </g>
+                                        @if (paid)
+                                        {
+                                            <path d="M89 19Q90 30 101 31Q90 32 89 43Q88 32 77 31Q88 30 89 19M199 96Q200 103 207 104Q200 105 199 112Q198 105 191 104Q198 103 199 96" fill="currentColor" />
+                                            <circle cx="65" cy="58" r="1.8" fill="currentColor" />
+                                        }
+                                    </svg>
+                                    <div class="tier-heading">
+                                        <h2>@(paid ? L["Pricing.Premium"] : L["Pricing.Free"])</h2>
+                                        @if (available)
+                                        {
+                                            <span class="price-pick">@OrbitIcons.Svg("sparkles", "sm") @L["Pricing.Recommended"]</span>
+                                        }
+                                    </div>
+                                    <div class="tier-pricing" aria-live="polite" aria-atomic="true">
+                                        @if (available)
+                                        {
+                                            var price = Model.PlanPrices[plan.Id]!;
+                                            var saving = Dollars(12L * price.MonthlyPriceCents - price.AnnualPriceCents);
+                                            <div class="tier-amount price-month"><bdi dir="ltr">@Dollars(price.MonthlyPriceCents)</bdi> @L["Pricing.MonthlyRate"]</div>
+                                            <div class="tier-amount price-year"><bdi dir="ltr">@Dollars(price.AnnualPriceCents)</bdi> @L["Pricing.AnnualRate"]</div>
+                                            <p class="price-month">@L["Pricing.SaveYear", saving]</p>
+                                            <p class="price-year">@L["Pricing.Saved", saving]</p>
+                                        }
+                                        else if (!paid)
+                                        {
+                                            <div class="tier-amount"><bdi dir="ltr">$0</bdi> <span class="price-month">@L["Pricing.MonthlyRate"]</span><span class="price-year">@L["Pricing.AnnualRate"]</span></div>
+                                            <p>@(teacher ? L["Pricing.StartTeacher"] : L["Pricing.StartSchool"])</p>
+                                        }
+                                        else
+                                        {
+                                            <p class="price-unavailable" role="status">@L["Pricing.Unavailable"]</p>
+                                        }
+                                    </div>
+                                    <ul class="tier-benefits">
+                                        <li>@OrbitIcons.Svg("flask") <span><bdi>@quota.Labs</bdi> @L[quota.Labs <= 10 ? "Pricing.LabCount" : "Pricing.LabCountLarge"]</span></li>
+                                        <li>@OrbitIcons.Svg("clipboard") <span><bdi>@quota.Assignments</bdi> @L[quota.Assignments <= 10 ? "Pricing.TaskCount" : quota.Assignments % 100 == 0 ? "Pricing.TaskCountHundred" : "Pricing.TaskCountLarge"]</span></li>
+                                        @if (teacher)
+                                        {
+                                            <li>@OrbitIcons.Svg("video") <span>@(quota.Classes == 1 ? L["Pricing.PrivateChannelsOne"] : L["Pricing.PrivateChannels", quota.Classes])</span></li>
+                                        }
+                                        else if (quota.Jobs is int jobs)
+                                        {
+                                            <li>@OrbitIcons.Svg("briefcase") <span><bdi>@jobs</bdi> @L[jobs <= 10 ? "Pricing.PostCount" : "Pricing.PostCountLarge"]</span></li>
+                                        }
+                                        <li>@OrbitIcons.Svg("layers") <span><bdi>@StorageLabel(quota.StorageBytes)</bdi> @L["Pricing.StorageCount"]</span></li>
+                                        @if (plan.Features.AdvancedReports)
+                                        {
+                                            <li>@OrbitIcons.Svg("chart") @L["Pricing.AdvancedReports"]</li>
+                                        }
+                                        else if (plan.Features.BasicReports)
+                                        {
+                                            <li>@OrbitIcons.Svg("chart") @L["Pricing.BasicReports"]</li>
+                                        }
+                                    </ul>
+                                    @if (!paid || available)
+                                    {
+                                        var button = paid ? "o-btn lg" : "o-btn lg secondary";
+                                        <div class="tier-action">
+                                            @if (teacher && User.IsInRole("Teacher"))
+                                            {
+                                                <a class="@button" href="/subscriptions/teacher">@(paid ? L["Pricing.Upgrade"] : L["Pricing.Usage"]) @OrbitIcons.Svg("arrow")</a>
+                                            }
+                                            else if (User.Identity?.IsAuthenticated == true)
+                                            {
+                                                <a class="@button" asp-area="" asp-controller="Account" asp-action="Profile">@L["Pricing.Account"] @OrbitIcons.Svg("arrow")</a>
+                                            }
+                                            else
+                                            {
+                                                <a class="@button" asp-route="Login">@(paid ? L["Pricing.PremiumAction"] : L["Pricing.FreeAction"]) @OrbitIcons.Svg("arrow")</a>
+                                            }
+                                        </div>
+                                    }
+                                </article>
+                            }
+                        </div>
+                        <h2 class="price-compare">@L["Pricing.Compare"]</h2>
+                        <table class="price-matrix" aria-label="@heading">
+                            <colgroup><col /><col /><col /></colgroup>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@L["Pricing.FeatureLabel"]</th>
+                                    @foreach (var plan in tiers)
+                                    {
+                                        <th scope="col">@PlanDisplayName(plan.Id)</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in limits)
+                                {
+                                    if (row.Key == "Channels" && !teacher) { continue; }
+                                    if (row.Key == "Jobs" && !tiers.Any(p => p.Limits.Jobs.HasValue)) { continue; }
+                                    <tr>
+                                        <th scope="row">@OrbitIcons.Svg(row.Icon) @T["Pricing." + row.Key]</th>
+                                        @foreach (var plan in tiers)
+                                        {
+                                            <td><bdi>@row.Value(plan.Limits)</bdi></td>
+                                        }
+                                    </tr>
+                                }
+                                @foreach (var row in features)
+                                {
+                                    if (!tiers.Any(p => row.Included(p.Features))) { continue; }
+                                    <tr>
+                                        <th scope="row">@OrbitIcons.Svg(row.Icon) @T["Pricing." + row.Key]</th>
+                                        @foreach (var plan in tiers)
+                                        {
+                                            <td>
+                                                @if (row.Included(plan.Features))
+                                                {
+                                                    <span class="price-yes" role="img" aria-label="@T["Pricing.Included"]">@OrbitIcons.Svg("check")</span>
+                                                }
+                                                else { <span role="img" aria-label="@T["Pricing.Excluded"]">—</span> }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </section>
+                }
+            </div>
+        </div>
+        <div class="price-reference">
+            @if (Model.ExtensionPackages.Any(x => x.Kind == "Storage") || Model.CreditPackages.Count > 0)
+            {
+                <h2>@L["Pricing.Extras"]</h2>
+            }
         @if (Model.ExtensionPackages.Any(x => x.Kind == "Storage"))
         {
-            <section class="phase4-plan-section" id="addons" aria-label="@L["Pricing.AddonsHeading"]"><h2>@L["Pricing.AddonsHeading"]</h2><p>@L["Pricing.AddonsIntro"]</p>
+            <section class="phase4-plan-section" id="addons" aria-label="@L["Pricing.AddonsHeading"]"><h3>@L["Pricing.AddonsHeading"]</h3><p>@L["Pricing.AddonsIntro"]</p>
                 <ul class="phase4-addon-list">
                     @foreach (var def in Model.ExtensionPackages.Where(x => x.Kind == "Storage"))
                     {
@@ -135,7 +286,7 @@
 
         @if (Model.CreditPackages.Count > 0)
         {
-            <section class="phase4-plan-section" id="ai-credits" aria-label="@L["Pricing.CreditsHeading"]"><h2>@L["Pricing.CreditsHeading"]</h2><p>@L["Pricing.CreditsIntro"]</p>
+            <section class="phase4-plan-section" id="ai-credits" aria-label="@L["Pricing.CreditsHeading"]"><h3>@L["Pricing.CreditsHeading"]</h3><p>@L["Pricing.CreditsIntro"]</p>
                 <ul class="phase4-addon-list">
                     @foreach (var pkg in Model.CreditPackages.OrderBy(x => x.Credits))
                     {
@@ -157,8 +308,14 @@
             </section>
         }
 
+        <h2>@L["Pricing.Details"]</h2>
         <p class="phase4-plan-note">@L["Pricing.NoQuantityLimitsNote"]</p>
         <p class="phase4-plan-note">@L["Pricing.FreeRetainedNote"]</p>
         <p class="phase4-plan-note">@L["Pricing.Note"]</p>
+        </div>
     </main>
 </div>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <partial name="PublicSite/_Assistant" />
+    }

@@ -45,6 +45,8 @@ public sealed record RecordResult(
     string? ScopeAr = null,
     string? ScopeEn = null)
 {
+    /// <summary>What a reader must know to understand the figures, for example what is not counted. Already in the language of the answer.</summary>
+    public IReadOnlyList<string> Notes { get; init; } = [];
     public string Title(string language) => language == "ar" ? TitleAr : TitleEn;
     public string? Scope(string language) => language == "ar" ? ScopeAr : ScopeEn;
     public int FirstRow => TotalRows == 0 ? 0 : (Page - 1) * PageSize + 1;
@@ -55,6 +57,10 @@ public sealed record RecordResult(
     /// an empty result is stated by the server, and no model is asked to word it.
     /// </summary>
     public bool IsEmpty => Columns.Count > 0 && TotalRows == 0;
+    /// <summary>One sentence that answers a "who has the most" question directly, for the text above the table. Written by the server from the rows.</summary>
+    public string? LeadAr { get; init; }
+    public string? LeadEn { get; init; }
+    public string? Lead(string language) => language == "ar" ? LeadAr : LeadEn;
 }
 
 /// <summary>What a tool call produced: a result, a question back to the person (ambiguous or missing choice), or "not in your records".</summary>
@@ -75,7 +81,8 @@ public sealed record RecordContext(AiPrincipal Who, Guid UserId, Guid? SchoolId,
 }
 
 /// <summary>The arguments of one call: free words from the question, resolved by the tool inside the person's scope, plus the page.</summary>
-public sealed record RecordArguments(IReadOnlyDictionary<string, string> Values, int Page = 1)
+/// <param name="Everything">Every row instead of one page, because the rows are sorted, counted or filtered first (<see cref="RecordRefine"/>).</param>
+public sealed record RecordArguments(IReadOnlyDictionary<string, string> Values, int Page = 1, bool Everything = false)
 {
     public static readonly RecordArguments None = new(new Dictionary<string, string>());
     public string? this[string name] => Values.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value) ? value.Trim() : null;
@@ -90,6 +97,8 @@ public interface IRecordTool
     /// <summary>One English sentence for the routing model and the embedding fallback.</summary>
     string Purpose { get; }
     IReadOnlyList<RecordParameter> Parameters { get; }
+    /// <summary>The keys of the columns that may be sorted, counted or filtered. Empty: the result has no table to do that with.</summary>
+    IReadOnlyList<string> Columns => [];
     Task<RecordOutcome> RunAsync(RecordContext context, RecordArguments arguments, CancellationToken ct);
 }
 
@@ -138,6 +147,11 @@ public static class RecordArgs
         var words2 = Tokens(words);
         var allWords = options.Where(o => { var t = Tokens(label(o)); return words2.All(w => t.Contains(w)); }).ToList();
         if (allWords.Count == 1) return (allWords[0], allWords);
+        if (containing.Count + allWords.Count == 0)
+        {
+            var translated = options.Where(o => SubjectNames.Holds(label(o), words) || Chat.ClassNames.Same(label(o), words)).ToList();
+            return translated.Count == 1 ? (translated[0], translated) : (null, translated);
+        }
         return (null, containing.Count > 1 ? containing : allWords.Count > 1 ? allWords : []);
     }
 
@@ -173,12 +187,21 @@ public static class RecordArgs
         return (all.Skip((p - 1) * size).Take(size).ToList(), all.Count, p);
     }
 
+    /// <summary>One page, or every row when the caller still has to sort, count or filter them.</summary>
+    public static (IReadOnlyList<T> Page, int Total, int PageNumber) Page<T>(IReadOnlyList<T> all, RecordArguments arguments, int size) =>
+        arguments.Everything ? (all, all.Count, 1) : Page(all, arguments.Page, size);
+
+    private const int MaxOptions = 15;
+
     /// <summary>The "which one?" question for an ambiguous or missing choice.</summary>
-    public static RecordOutcome AskChoice(RecordContext c, string whatAr, string whatEn, IEnumerable<string> candidates)
+    /// <param name="whatAr">With the article, for example "الشعبة".</param>
+    /// <param name="unknown">What the person wrote when nothing has that name. The answer says so, before it offers what there is.</param>
+    public static RecordOutcome AskChoice(RecordContext c, string whatAr, string whatEn, IEnumerable<string> candidates, string? unknown = null)
     {
-        var list = candidates.Distinct().Take(15).ToList();
-        return list.Count == 0
-            ? RecordOutcome.Ask($"لم أجد {whatAr} بهذا الاسم ضمن سجلاتك.", $"I could not find that {whatEn} in your records.")
-            : RecordOutcome.Ask($"أي {whatAr} تقصد؟", $"Which {whatEn} do you mean?", list);
+        var all = candidates.Distinct().ToList();
+        if (all.Count == 0) return RecordOutcome.Ask($"لم أجد {whatAr} بهذا الاسم ضمن سجلاتك.", $"I could not find that {whatEn} in your records.");
+        var (ar, en) = unknown is null ? ("", "") : ($"لم أجد «{unknown}» ضمن سجلاتك. ", $"I could not find \"{unknown}\" in your records. ");
+        var more = all.Count > MaxOptions ? (Ar: $" هذه أول {MaxOptions} من {all.Count}، ويمكنك كتابة الاسم.", En: $" These are the first {MaxOptions} of {all.Count}. You can also write the name.") : (Ar: "", En: "");
+        return RecordOutcome.Ask($"{ar}اختر {whatAr}:{more.Ar}", $"{en}Which {whatEn} do you mean?{more.En}", all.Take(MaxOptions).ToList());
     }
 }

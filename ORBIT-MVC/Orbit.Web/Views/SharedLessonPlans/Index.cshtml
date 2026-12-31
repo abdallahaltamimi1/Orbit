@@ -4,7 +4,7 @@
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
     ViewData["Title"] = Texts["Channel.Plans"].Value;
 }
-<header class="shared-reading"><a href="/school-channels/@Model.ChannelId">@OrbitIcons.Svg("users","sm") <bdi>@Model.ChannelName</bdi></a>
+<header class="shared-reading"><a orbit-back href="/channel-workspace/@Model.ChannelId"><bdi>@Model.ChannelName</bdi></a>
 <h1>@Texts["Channel.Plans"]</h1></header>
 @if (!Model.Available)
 {

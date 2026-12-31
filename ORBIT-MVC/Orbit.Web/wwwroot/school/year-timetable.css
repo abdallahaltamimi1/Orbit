@@ -1,0 +1,65 @@
+/* The published teacher/student reader keeps its original timetable stylesheet. */
+.ay-timetable {
+  container: timetable / inline-size;
+  padding: var(--ds-s-4);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-lg);
+  background: var(--ds-surface);
+  min-inline-size: 0;
+}
+.ay-timetable .tt-bar {
+  gap: var(--ds-s-3);
+  padding-block-end: var(--ds-s-3);
+  border-block-end: 1px solid var(--ds-border);
+}
+.tt-bar > * { min-inline-size: 0; }
+.tt-bar .tt-section { flex: 1 1 19rem; }
+.tt-bar .tt-section select { flex: 1 1 12rem; min-inline-size: 0; max-inline-size: 19rem; }
+.tt-bar .tt-tabs {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: var(--ds-s-1);
+  padding: var(--ds-s-1);
+  background: var(--ds-surface-2);
+  border-radius: var(--ds-r-md);
+}
+.tt-mode {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.25rem;
+  padding-inline: var(--ds-s-4);
+  border-radius: var(--ds-r-sm);
+  font-size: var(--ds-fs-sm);
+  font-weight: 600;
+  text-align: center;
+  color: var(--ds-muted);
+  text-decoration: none;
+}
+.tt-mode:hover { color: var(--ds-ink); }
+.tt-mode[aria-current] { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.tt-mode:focus-visible { outline: 2px solid var(--ds-focus); }
+.ay-timetable [data-tt-panel]:not([hidden]) { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--ds-s-3); }
+.ay-timetable [data-tt-panel] { padding-block-start: var(--ds-s-3); }
+.ay-timetable .tt-actions {
+  gap: var(--ds-s-2);
+  padding-block-start: var(--ds-s-3);
+  border-block-start: 1px solid var(--ds-border);
+}
+.tt-actions > form { margin-inline-start: auto; }
+.tt-actions > button, .tt-actions > form button { max-inline-size: 100%; white-space: normal; }
+.ay-timetable #draft-feedback:not(.tt-warn) { color: var(--ds-primary-ink); }
+@container timetable (max-width: 46rem) {
+  .tt-bar .tt-section { flex-basis: 100%; }
+  .tt-bar .tt-section select { max-inline-size: none; }
+  .tt-actions > :is(button,form) { flex: 1 1 10rem; }
+  .tt-actions > form button { width: 100%; }
+  .tt-actions > button.tt-publish { margin-inline-start: 0; }
+}
+@container timetable (max-width: 30rem) {
+  .tt-bar .tt-tabs { width: 100%; }
+  .tt-bar .tt-section label { inline-size: 100%; }
+  .tt-mode { padding-inline: var(--ds-s-1); }
+}
+@media (max-width: 650px) {
+  .ay-timetable { padding: var(--ds-s-2); }
+}

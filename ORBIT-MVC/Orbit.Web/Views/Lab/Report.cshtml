@@ -1,0 +1,114 @@
+@* The report of a finished experiment. Everything here is calculated from the saved settings; only the feedback was written by the tutor. *@
+@model Orbit.Web.Controllers.LabReport
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Lab
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<LabResource> L
+@{
+    Layout = "_OrbitLayout";
+    var (state, experiment) = (Model.State, Model.State.Experiment);
+    var view = state.View(Model.Id, Model.Feedback);
+    ViewData["Title"] = string.Format(L["ReportOf"].Value, experiment.Title.Say());
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas physics-lab\"";
+    var texts = L.GetAllStrings(includeParentCultures: true).ToDictionary(x => x.Name, x => x.Value);
+    string Number(double value, double scale, int decimals) => (value * scale).ToString("F" + decimals, CultureInfo.InvariantCulture);
+}
+@section Head {
+    <title>@ViewData["Title"] · ORBIT</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/physics-lab/lab.css" asp-append-version="true" />
+}
+<main id="main-content" class="pl-report" data-lab-report>
+    @Html.AntiForgeryToken()
+    <script type="application/json" data-lab-page>@Json.Serialize(new { experiment = LabDefinition.Of(experiment), view, texts })</script>
+    <header class="pl-report-head o-canvas-text">
+        <a orbit-back href="@Url.Action("Library", "Lab", new { area = "" })">@L["Back"]</a>
+        <h1>@ViewData["Title"]</h1>
+        @if (Model.CompletedAt is { } at) { <p>@L["Finished", at.ToString("d MMMM yyyy")]</p> }
+        <div class="pl-report-actions">
+            <a class="o-btn secondary" href="/lab/@experiment.Id?again=1">@L["Repeat"]</a>
+            <button type="button" class="o-btn" data-print>@L["Print"]</button>
+        </div>
+    </header>
+    <article class="pl-paper">
+        <section>
+            <h2>@L["Aim"]</h2>
+            <p>@experiment.Aim.Say()</p>
+        </section>
+        @if (view.Outcome is { } outcome)
+        {
+            <section>
+                <h2>@(outcome.Right ? L["Right"] : L["Wrong"])</h2>
+                <p>@experiment.Prediction.Question.Say()</p>
+                <dl class="pl-outcome">
+                    <div><dt>@L["Expected"]</dt><dd>@outcome.Chosen</dd></div>
+                    @if (!outcome.Right) { <div><dt>@L["Happened"]</dt><dd>@outcome.Correct</dd></div> }
+                </dl>
+                <p>@outcome.Why</p>
+            </section>
+        }
+        <section>
+            <h2>@L["Rows"]</h2>
+            <div class="o-tablewrap">
+                <table class="o-table pl-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["Number"]</th>
+                            @foreach (var v in experiment.Variables) { <th scope="col">@v.Name.Say() @if (v.Unit.Length > 0) { <bdi>(@v.Unit)</bdi> }</th> }
+                            @foreach (var c in experiment.Choices) { <th scope="col">@c.Name.Say()</th> }
+                            @foreach (var c in experiment.Columns) { <th scope="col">@c.Name.Say() @if (c.Unit.Length > 0) { <bdi>(@c.Unit)</bdi> }</th> }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in state.Rows)
+                        {
+                            <tr>
+                                <td>@row.Number</td>
+                                @foreach (var v in experiment.Variables) { <td dir="ltr">@Number(row.Settings.Number(v.Key), v.Scale, v.Decimals)</td> }
+                                @foreach (var c in experiment.Choices) { <td>@c.Options.First(o => o.Key == row.Settings.Choice(c.Key)).Name.Say()</td> }
+                                @foreach (var c in experiment.Columns) { <td dir="ltr">@(row[c.Key] is { } value ? Number(value, c.Scale, c.Decimals) : "–")</td> }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section data-graphs>
+            <h2>@L["Graph"]</h2>
+        </section>
+        @if (view.Findings.Count > 0)
+        {
+            <section>
+                <h2>@L["Findings"]</h2>
+                <ul class="pl-findings">
+                    @foreach (var finding in view.Findings) { <li data-kind="@finding.Kind"><strong>@L["Kind." + finding.Kind]</strong> <span>@finding.Text</span></li> }
+                </ul>
+            </section>
+        }
+        <section>
+            <h2>@L["Observation"]</h2>
+            <p class="pl-own">@(view.Observation.Length > 0 ? view.Observation : L["NoText"].Value)</p>
+            <h2>@L["Conclusion"]</h2>
+            <p class="pl-own">@view.Conclusion</p>
+        </section>
+        <section>
+            <h2>@L["Law"]</h2>
+            <p>@experiment.Law.Say()</p>
+        </section>
+        <section data-feedback data-session="@Model.Id" class="@(Model.Feedback is null ? "pl-no-print" : "")">
+            <h2>@L["Feedback"]</h2>
+            <p class="pl-own" data-feedback-text>@Model.Feedback</p>
+            @if (Model.Feedback is null)
+            {
+                <p class="pl-small" data-feedback-consent>@L["Consent"]</p>
+                <button type="button" class="o-btn secondary" data-feedback-get>@L["GetFeedback"]</button>
+            }
+            <p class="pl-small">@L["CanBeWrong"]</p>
+        </section>
+    </article>
+</main>
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />
+<script type="module" src="/physics-lab/report.js" asp-append-version="true"></script>

@@ -5,7 +5,7 @@
 @{
     Layout = "_OrbitLayout";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
-    ViewData["AssetBase"] = "/registration/registration.html";
+    ViewData["AssetBase"] = "/registration/";
 }
 @section Head {
     <meta charset="utf-8" />
@@ -27,7 +27,7 @@
 }
 <div id="orbit-page" class="orbit-content" data-orbit-page="registration">
     <div id="app">
-        <header class="bar"><a class="logo" href="/hompage/hompage.html">◉ ORBIT</a><nav><a href="/login">@L["Registration.SignIn"]</a></nav></header>
+        <header class="bar"><a class="logo" asp-area="" asp-controller="Public" asp-action="Landing"><span class="orbit-logo" role="img" aria-label="ORBIT"></span></a><nav><a asp-route="Login">@L["Registration.SignIn"]</a></nav></header>
         <main class="wrap">
             <span class="eyebrow">@L["Registration.Eyebrow"]</span>
             <h1>@L["Registration.Heading"]</h1>
@@ -36,17 +36,17 @@
                     <span class="mission-label">ORBIT</span>
                     <div class="cosmic-space" aria-hidden="true"><span class="phase5-orbit-ring"></span><span class="phase5-orbit-core">✦</span></div>
                     <div class="mission-copy"><h2>@L["Registration.StoryHeading"]</h2><p>@L["Registration.StoryBody"]</p><ul><li>@L["Registration.StoryStudent"]</li><li>@L["Registration.StoryTeacher"]</li><li>@L["Registration.StorySchool"]</li></ul></div>
-                    <a href="/login">@L["Registration.HaveAccount"] @L["Registration.SignIn"] ↗</a>
+                    <a asp-route="Login">@L["Registration.HaveAccount"] @L["Registration.SignIn"] ↗</a>
                 </aside>
                 <section class="register-card" aria-labelledby="register-card-title">
                     <h2 id="register-card-title">@L["Registration.EnterUniverse"]</h2>
-                    <form id="registration-form" action="/registration/registration.html" method="post">
+                    <form id="registration-form" action="@Url.RouteUrl("Register")" method="post">
                         @Html.AntiForgeryToken()
                         <label>@L["Registration.Role"]
                             <select name="role" id="account-role">
                                 <option value="student" selected="@(Model.Role == "Student")">@L["Registration.Student"]</option>
                                 <option value="teacher" selected="@(Model.Role == "Teacher")">@L["Registration.Teacher"]</option>
-                                <option value="school" selected="@(Model.Role == "School")">@L["Registration.School"]</option>
+                                <option value="school">@L["Registration.School"]</option>
                             </select>
                         </label>
                         <label>@L["Registration.Name"]<input asp-for="Name" name="name" required autocomplete="name" /><span asp-validation-for="Name" class="field-error"></span></label>
@@ -62,11 +62,11 @@
                             <label>@L["Registration.Experience"]<input asp-for="ExperienceYears" type="number" min="0" max="60" /><span asp-validation-for="ExperienceYears" class="field-error"></span></label>
                             <label>@L["Registration.City"]<input asp-for="TeacherLocation" maxlength="200" /><span asp-validation-for="TeacherLocation" class="field-error"></span></label>
                         </div>
-                        <div id="school-fields" hidden="@(Model.Role != "School")"><partial name="_RegistrationSchoolFields" model="Model" /></div>
+                        <p id="school-fields" hidden>@L["SchoolApplication.OwnForm"] <a class="btn soft" asp-route="SchoolRegister">@L["SchoolRegistration.Heading"]</a></p>
                         <div id="registration-status" asp-validation-summary="All" role="status"></div>
                         <button class="btn" type="submit">@L["Registration.Submit"]</button>
                     </form>
-                    <p>@L["Registration.HaveAccount"] <a class="btn soft" href="/login">@L["Registration.SignIn"]</a></p>
+                    <p>@L["Registration.HaveAccount"] <a class="btn soft" asp-route="Login">@L["Registration.SignIn"]</a></p>
                 </section>
             </div>
         </main>

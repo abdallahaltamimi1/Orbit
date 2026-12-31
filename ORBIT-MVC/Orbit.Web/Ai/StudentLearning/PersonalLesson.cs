@@ -26,7 +26,10 @@ public sealed class PersonalLesson
 }
 
 /// <summary>A saved lesson's kind, language and the scene the student will resume at (1-based) out of all its scenes.</summary>
-public sealed record LessonProgress(string Kind, string Language, int Scene, int Scenes);
+public sealed record LessonProgress(string Kind, string Language, int Scene, int Scenes, bool General = false);
+
+/// <summary>Interactive learning in one session: the idea the student is at, out of the planned ideas (0 before the first step).</summary>
+public sealed record TutorOverview(int Idea, int Ideas, bool Completed);
 
 /// <summary>Short help attached to one scene: a simpler explanation of it, with its own citations.</summary>
 public sealed record SceneHelp(string Text, List<LearningCitation> Citations, DateTimeOffset At);
@@ -41,6 +44,9 @@ public static partial class PersonalLessonBuilder
     public static readonly string[] Lengths = ["short", "standard"];
     public const int MaxPart = 700;
 
+    /// <summary>A quick review is short; every other lesson has the full length. Students do not choose a length.</summary>
+    public static string LengthFor(string mode) => mode == "QuickReview" ? "short" : "standard";
+
     [GeneratedRegex(@"^\s*(?:[-*•]\s*|\d+[.)]\s*)?(?<key>HOOK|OBJECTIVE|CONCEPT|STEPS|TABLE|ROW|EXAMPLE_GIVEN|EXAMPLE_FIND|EXAMPLE_STEP|EXAMPLE_ANSWER|ACTIVITY|SUMMARY)\s*[:：]\s*(?<value>.+)$",
         RegexOptions.IgnoreCase)]
     private static partial Regex KeyedLine();
@@ -51,16 +57,28 @@ public static partial class PersonalLessonBuilder
     /// The request for a structured personal lesson. Field names stay in English (they are read by the server, never shown); the text
     /// is written in the lesson's language because the engine is told the response language. The mode keeps the existing depth choice.
     /// </summary>
-    public static string Request(string topic, string mode, string length)
+    /// <param name="general">For a lesson without a textbook: nothing in the request speaks of sources or markers.</param>
+    public static string Request(string topic, string mode, string length, bool general = false, string? prior = null)
     {
         var concepts = length == "short" ? "2" : "3 or 4";
         var depth = mode switch
         {
             "FromScratch" => "Start from the very basics and assume no prior knowledge.",
             "QuickReview" => "Keep it brief, as a review for a student who has met the topic before.",
-            "Examples" => "Teach mainly through the worked example and applications found in the sources.",
+            "Examples" => general ? "Teach mainly through the worked example and everyday applications." : "Teach mainly through the worked example and applications found in the sources.",
             _ => "Explain clearly for a school student."
         };
+        if (prior is not null) depth += " " + (PriorKnowledge.Request(prior) + PriorKnowledge.Depth).Trim();
+        if (general) return "Write a personal lesson for a student about this topic: " + topic + ". " + depth + "\n" +
+            "Write ONLY lines in this exact format, each line starting with its field name and a colon. Write the text after the colon in the response language.\n" +
+            "HOOK: one sentence or question that opens the lesson\n" +
+            "OBJECTIVE: one thing the student will learn (write 2 or 3 OBJECTIVE lines)\n" +
+            "CONCEPT: a short title | two to four sentences explaining one idea (write " + concepts + " CONCEPT lines)\n" +
+            "STEPS: first step > second step > third step   (only if the topic is a process or a sequence; otherwise leave it out)\n" +
+            "TABLE: column title | column title   then   ROW: value | value   (only for a table of the topic's quantities, symbols and units; otherwise leave it out)\n" +
+            "EXAMPLE_GIVEN: the given values of one simple, realistic problem, then EXAMPLE_FIND: what is asked, EXAMPLE_STEP: each solution step (2 to 4 lines), EXAMPLE_ANSWER: the answer   (only if the topic has a standard relation to calculate with). Write every value with its unit symbol, never with the unit in words, and calculate in one step that ends with the result, for example: v = d / t = 100 m / 20 s = 5 m/s. EXAMPLE_ANSWER names the same quantity as EXAMPLE_FIND, with the same result and unit symbol\n" +
+            "SUMMARY: one key point to remember (write 2 to 4 SUMMARY lines)\n" +
+            "Do not use markdown.";
         return "Write a personal lesson for a student about this topic: " + topic + ". " + depth + "\n" +
             "Write ONLY lines in this exact format, each line starting with its field name and a colon. Write the text after the colon in the response language. End every line that states a fact with its source marker such as [S1].\n" +
             "HOOK: one sentence or question that opens the lesson\n" +

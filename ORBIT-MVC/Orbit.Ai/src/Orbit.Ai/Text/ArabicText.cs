@@ -118,7 +118,9 @@ public static partial class ArabicText
         for (var i = 0; i < chars.Length; i++)
         {
             var ch = chars[i];
-            if (IsLtr(ch)) { run.Append(ch); continue; }
+            // A colon between two digits is part of a time or a ratio (7:30). Splitting there would swap its two sides (30:7).
+            var insideTime = ch == ':' && run.Length > 0 && char.IsAsciiDigit(run[^1]) && i + 1 < chars.Length && char.IsAsciiDigit(chars[i + 1]);
+            if (IsLtr(ch) || insideTime) { run.Append(ch); continue; }
             if (ch == ' ' && run.Length > 0)
             {
                 var j = i + 1; while (j < chars.Length && chars[j] == ' ') j++;

@@ -1,0 +1,22 @@
+@* The inside of the preview dialog: the unsaved assignment as a student would see it. There is no form here, so there is nothing to send. *@
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Controllers
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model EducationalAssignmentsController.SubmissionPage
+@inject IHtmlLocalizer<TeacherPagesResource> T
+<div class="o-modal-h"><span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("eye")</span><h2 id="assignment-preview-t">@T["Work.Preview"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+<div class="o-modal-b aw-preview">
+    <p class="o-alert info" role="note">@OrbitIcons.Svg("eye", "sm") <span>@T["Work.PreviewNote"]</span></p>
+    <div>
+        <h3><bdi>@Model.Assignment.Title</bdi></h3>
+        <ul class="aw-facts">
+            @if (Model.Assignment.DueAt != default) { <li>@OrbitIcons.Svg("clock", "sm")@T["Assignment.Due"] <time datetime="@Model.Assignment.DueAt.ToString("O")" dir="ltr">@ChannelFeedFormat.When(Model.Assignment.DueAt)</time></li> }
+            @if (Model.Assignment.MaximumScore > 0) { <li>@OrbitIcons.Svg("award", "sm")@T["Assignment.MaximumScore"] <span class="o-num">@Model.Assignment.MaximumScore.ToString("0.##", CultureInfo.InvariantCulture)</span></li> }
+        </ul>
+    </div>
+    <partial name="~/Views/EducationalAssignments/_Instructions.cshtml" model="Model" />
+    <div class="o-card aw-box aw-answer" data-aw-answer><partial name="~/Views/EducationalAssignments/_AnswerFields.cshtml" model="Model" /></div>
+</div>
+<div class="o-modal-f"><button type="button" class="o-btn" data-o-close>@T["ChannelUi.Close"]</button></div>

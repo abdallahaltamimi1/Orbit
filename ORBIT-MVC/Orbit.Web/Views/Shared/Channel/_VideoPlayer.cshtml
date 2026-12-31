@@ -1,0 +1,25 @@
+@* The player of one video: on its own page, in a post or lesson, and on a video card of the feed. ViewData["VideoPreload"] is "metadata" on the page of
+   the video; a feed can hold many videos, so there nothing is loaded before the reader presses play. Messages: shared/videos.js. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Data
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model EducationalVideo
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    var picture = Model.HasThumbnail ? $"/videos/{Model.Id}/thumbnail?v={Model.UpdatedAt.ToUnixTimeSeconds()}" : null;
+    // Without a picture the first frame is loaded, so that the player is not an empty box.
+    var preload = ViewData["VideoPreload"] as string ?? (picture is null ? "metadata" : "none");
+    var film = $"/videos/{Model.Id}/media?v={Model.UpdatedAt.ToUnixTimeSeconds()}";
+}
+@if (Model.Source == "YouTube")
+{
+    <partial name="~/Views/Shared/Channel/_YouTubeStart.cshtml" model="Model.YouTubeId!" view-data='new ViewDataDictionary(ViewData) { ["VideoTitle"] = Model.Title }' />
+}
+else
+{
+    <div class="vd-player"><video controls playsinline preload="@preload" poster="@picture" src="@film" aria-label="@Model.Title"></video></div>
+    <div class="o-alert warning vd-fail" role="alert" data-video-fail data-t-codec="@T["Video.CannotPlay"]" data-t-gone="@T["Video.CannotLoad"]" hidden>
+        @OrbitIcons.Svg("alert", "sm")<span><span data-video-fail-text></span> <a href="@film" download="@(Model.Title)@(Model.ContentType == VideoFiles.WebM ? ".webm" : ".mp4")" data-video-fail-link>@T["ChannelUi.Download"]</a></span>
+    </div>
+}

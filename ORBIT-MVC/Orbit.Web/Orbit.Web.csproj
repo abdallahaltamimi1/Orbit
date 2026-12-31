@@ -29,6 +29,8 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+    <!-- The constraint solver of Smart Academic Scheduling (Scheduling/TimetableSolver.cs). Apache 2.0, runs on this server, sends nothing outside. -->
+    <PackageReference Include="Google.OrTools" Version="9.15.6755" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
   </ItemGroup>
 

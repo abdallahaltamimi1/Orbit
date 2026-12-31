@@ -1,23 +1,27 @@
-@* Reported posts: counts, filters and a review queue (read-only list; decisions are made on the detail page). *@
+@* Everything people reported, in one page. Tab 1: channel posts (counts, filters, queue; decisions are made on the detail page).
+   Tab 2: Book Exchange listings, decided in place. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminModerationController.Directory
 @inject IHtmlLocalizer<AdminPagesResource> L
 @inject IStringLocalizer<SharedResource> S
 @inject IStringLocalizer<WorkspaceResource> W
 @{
     ViewData["Title"] = S["Nav.AdminModeration"].Value;
+    var exchange = Model.Exchange is not null;
     var filtered = !string.IsNullOrWhiteSpace(Model.Search) || Model.State is not null;
     string PageUrl(int page) => Url.Action("Index", "AdminModeration", new { area = "Admin", search = Model.Search, state = Model.State, page })!;
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <span class="o-eyebrow">@L["Mod.Eyebrow"]</span>
-        <h1>@S["Nav.AdminModeration"]</h1>
-        <p class="o-lead">@L["Mod.Lead"]</p>
-    </div>
-</div>
-<p><a class="o-btn secondary" href="/admin/moderation/exchange">@W["Exchange.Reports"]</a></p>
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(S["Nav.AdminModeration"].Value, L["Mod.Lead"].Value, L["Mod.Eyebrow"].Value))" />
+<nav class="o-tabs nav" aria-label="@S["Nav.AdminModeration"]">
+    <a class="o-tab" href="/admin/moderation" aria-current="@(exchange ? null : "page")">@L["Mod.TabPosts"] (@Model.Counts.Pending)</a>
+    <a class="o-tab" href="/admin/moderation?tab=exchange" aria-current="@(exchange ? "page" : null)">@W["Exchange.Reports"] (@Model.ExchangePending)</a>
+</nav>
+@if (Model.Exchange is { } exchangeReports)
+{
+    <partial name="_ExchangeReports" model="exchangeReports" />
+    return;
+}
 
 <section class="o-card" aria-label="@L["Mod.Summary"].Value">
     <div class="o-pipe">

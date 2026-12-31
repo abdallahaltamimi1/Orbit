@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Reports" xml:space="preserve"><value>التقارير</value></data>
+  <data name="Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="AllFigures" xml:space="preserve"><value>كل الأرقام</value></data>
+  <data name="Value" xml:space="preserve"><value>القيمة</value></data>
+  <data name="AboutFigures" xml:space="preserve"><value>المصادر والتعريفات</value></data>
+  <data name="Library" xml:space="preserve"><value>التقارير</value></data>
+  <data name="Previous" xml:space="preserve"><value>الفترة السابقة</value></data>
+  <data name="All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Find" xml:space="preserve"><value>ابحث في الخيارات</value></data>
+  <data name="from" xml:space="preserve"><value>من</value></data>
+  <data name="to" xml:space="preserve"><value>إلى</value></data>
+  <data name="Search" xml:space="preserve"><value>بحث في التفاصيل</value></data>
+  <data name="School" xml:space="preserve"><value>المدرسة</value></data>
+  <data name="Year" xml:space="preserve"><value>السنة الدراسية</value></data>
+  <data name="Grade" xml:space="preserve"><value>الصف</value></data>
+  <data name="Section" xml:space="preserve"><value>الشعبة</value></data>
+  <data name="Subject" xml:space="preserve"><value>المادة</value></data>
+  <data name="Teacher" xml:space="preserve"><value>المعلم</value></data>
+  <data name="Student" xml:space="preserve"><value>الطالب</value></data>
+  <data name="Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Role" xml:space="preserve"><value>الدور</value></data>
+  <data name="Plan" xml:space="preserve"><value>الخطة</value></data>
+  <data name="Category" xml:space="preserve"><value>الفئة</value></data>
+  <data name="Back" xml:space="preserve"><value>السابق</value></data>
+  <data name="Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Page" xml:space="preserve"><value>صفحة</value></data>
+  <data name="Details" xml:space="preserve"><value>عرض التفاصيل</value></data>
+  <data name="Values" xml:space="preserve"><value>القيم الدقيقة</value></data>
+  <data name="ChooseStudent" xml:space="preserve"><value>اختر طالبًا لعرض تقريره</value></data>
+  <data name="Empty" xml:space="preserve"><value>لا توجد نتائج لهذه الخيارات</value></data>
+  <data name="Available" xml:space="preserve"><value>متاح</value></data>
+  <data name="NotRecorded" xml:space="preserve"><value>لم تُسجّل بيانات</value></data>
+  <data name="Clear" xml:space="preserve"><value>مسح عوامل التصفية</value></data>
+  <data name="Question" xml:space="preserve"><value>اكتب سؤالك</value></data>
+  <data name="Ask" xml:space="preserve"><value>اسأل أوربت</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Answered" xml:space="preserve"><value>الإجابة</value></data>
+  <data name="Calculated" xml:space="preserve"><value>الأرقام المحسوبة</value></data>
+  <data name="NoMatchingReport" xml:space="preserve"><value>لا يوجد تقرير مطابق</value></data>
+  <data name="NoData" xml:space="preserve"><value>لا تتوفر بيانات</value></data>
+  <data name="Missing" xml:space="preserve"><value>بيانات غير متوفرة</value></data>
+  <data name="FollowUp" xml:space="preserve"><value>مؤشرات المتابعة الأكاديمية</value></data>
+  <data name="Sources" xml:space="preserve"><value>المصادر</value></data>
+  <data name="Create" xml:space="preserve"><value>إنشاء درس</value></data>
+  <data name="Brief" xml:space="preserve"><value>اختر الدرس ثم حدّد طريقة تدريسه.</value></data>
+  <data name="Recommend" xml:space="preserve"><value>اقتراح استراتيجية</value></data>
+  <data name="Manual" xml:space="preserve"><value>اختيار الاستراتيجيات</value></data>
+  <data name="Strategies" xml:space="preserve"><value>استراتيجيات التدريس</value></data>
+  <data name="Custom" xml:space="preserve"><value>استراتيجية أخرى</value></data>
+  <data name="Lesson" xml:space="preserve"><value>الدرس</value></data>
+  <data name="Approach" xml:space="preserve"><value>طريقة التدريس</value></data>
+  <data name="Resources" xml:space="preserve"><value>الموارد المتاحة</value></data>
+  <data name="Outputs" xml:space="preserve"><value>مواد الدرس</value></data>
+  <data name="Included" xml:space="preserve"><value>محتوى الدرس مشمول.</value></data>
+  <data name="Preparation" xml:space="preserve"><value>التحضير الرسمي</value></data>
+  <data name="Slides" xml:space="preserve"><value>شرائح العرض</value></data>
+  <data name="PreviewHint" xml:space="preserve"><value>يوزّع ORBIT AI المراحل على مدة الحصة عند التوليد. لمعاينة التوزيع الآن، اختر الاستراتيجيات بنفسك.</value></data>
+  <data name="Minutes" xml:space="preserve"><value>دقيقة</value></data>
+  <data name="Topic" xml:space="preserve"><value>الموضوع (اختياري)</value></data>
+  <data name="Start" xml:space="preserve"><value>ابدأ التعلّم</value></data>
+  <data name="Response" xml:space="preserve"><value>إجابتك</value></data>
+  <data name="Concepts" xml:space="preserve"><value>تقدّم المفاهيم</value></data>
+  <data name="SearchNote" xml:space="preserve"><value>يُطبّق البحث على السجلات التفصيلية فقط.</value></data>
+  <data name="Renew" xml:space="preserve"><value>راجع عوامل التصفية ثم حاول مجددًا.</value></data>
+  <data name="Denied" xml:space="preserve"><value>لا تملك صلاحية الوصول. عُد إلى مساحة العمل.</value></data>
+  <data name="Unknown" xml:space="preserve"><value>هذا التقرير أو العام غير متاح. اختر تقريرًا آخر.</value></data>
+  <data name="Limit" xml:space="preserve"><value>انتظر دقيقة قبل المحاولة مجددًا.</value></data>
+  <data name="Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
+  <data name="Retry" xml:space="preserve"><value>حاول مجددًا</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>هذه الميزة غير متاحة حاليًا.</value></data>
+  <data name="Failed" xml:space="preserve"><value>تعذّر الاتصال بأوربت. تحقّق من الشبكة ثم حاول مجددًا.</value></data>
+  <data name="Exporting" xml:space="preserve"><value>نُجهّز الملف…</value></data>
+  <data name="NarrowHint" xml:space="preserve"><value>اختر من القوائم بدلًا من كتابة الأسماء.</value></data>
+  <data name="UsesFilters" xml:space="preserve"><value>يعتمد على السنة والخيارات المحددة في هذه الصفحة.</value></data>
+  <data name="Recent" xml:space="preserve"><value>تابع جلسة سابقة</value></data>
+  <data name="Phases" xml:space="preserve"><value>مراحل الدرس</value></data>
+  <data name="PhaseName" xml:space="preserve"><value>اسم المرحلة</value></data>
+  <data name="TeacherRole" xml:space="preserve"><value>دور المعلم</value></data>
+  <data name="StudentRole" xml:space="preserve"><value>دور الطلبة</value></data>
+  <data name="Check" xml:space="preserve"><value>التحقق من التعلّم</value></data>
+  <data name="SavePhases" xml:space="preserve"><value>حفظ المراحل</value></data>
+  <data name="ChangeStrategy" xml:space="preserve"><value>تغيير الاستراتيجية</value></data>
+  <data name="Replace" xml:space="preserve"><value>استبدال الاستراتيجية</value></data>
+  <data name="ReplaceAsk" xml:space="preserve"><value>ستُستبدل مراحل الدرس بصياغة عامة. هل تريد المتابعة؟</value></data>
+  <data name="NoPlan" xml:space="preserve"><value>لا توجد خطة لهذا الدرس. اختر استراتيجية لإضافتها، وتبقى أنشطته كما هي.</value></data>
+  <data name="General" xml:space="preserve"><value>صياغة عامة. عدّلها لتناسب صفك.</value></data>
+  <data name="ByTeacher" xml:space="preserve"><value>اختارها المعلم</value></data>
+  <data name="ByAi" xml:space="preserve"><value>اقترحها الذكاء الاصطناعي</value></data>
+  <data name="ByRules" xml:space="preserve"><value>اختارتها قواعد أوربت</value></data>
+  <data name="SaveFirst" xml:space="preserve"><value>احفظ تعديلات الدرس أولًا.</value></data>
+  <data name="Documents" xml:space="preserve"><value>ملفات الدرس</value></data>
+  <data name="NotRequested" xml:space="preserve"><value>لم يُطلب</value></data>
+  <data name="Waiting" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Ready" xml:space="preserve"><value>جاهز</value></data>
+  <data name="ReadyWarning" xml:space="preserve"><value>جاهز مع ملاحظة</value></data>
+  <data name="FailedState" xml:space="preserve"><value>تعذّر الإنشاء</value></data>
+  <data name="Make" xml:space="preserve"><value>إنشاء</value></data>
+  <data name="MakeAgain" xml:space="preserve"><value>إنشاء مجددًا</value></data>
+  <data name="Update" xml:space="preserve"><value>تحديث</value></data>
+  <data name="Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Download" xml:space="preserve"><value>تنزيل</value></data>
+  <data name="Outdated" xml:space="preserve"><value>تغيّر الدرس بعد إنشاء هذا الملف.</value></data>
+  <data name="OverwriteAsk" xml:space="preserve"><value>عدّلت هذا التحضير. هل تريد استبداله؟</value></data>
+  <data name="ToQuestions" xml:space="preserve"><value>راجع الأسئلة</value></data>
+  <data name="ToReview" xml:space="preserve"><value>راجع ما يحتاج إلى مراجعة</value></data>
+  <data name="Outcome" xml:space="preserve"><value>حالة الدرس</value></data>
+  <data name="Verified" xml:space="preserve"><value>تحقّق منه أوربت</value></data>
+  <data name="TeacherReviewed" xml:space="preserve"><value>مكتمل بمراجعة المعلم</value></data>
+  <data name="NeedsTeacherReview" xml:space="preserve"><value>يحتاج إلى مراجعة المعلم</value></data>
+  <data name="ContentIncomplete" xml:space="preserve"><value>المحتوى غير مكتمل</value></data>
+  <data name="AssessmentIncomplete" xml:space="preserve"><value>الأسئلة لا تغطي كل الأهداف</value></data>
+  <data name="AssessmentMissing" xml:space="preserve"><value>لا توجد أسئلة مؤكدة</value></data>
+  <data name="NotRecordedLesson" xml:space="preserve"><value>لم يُفحص هذا الدرس</value></data>
+  <data name="MissingContent" xml:space="preserve"><value>محتوى ناقص</value></data>
+  <data name="Has.Explanation" xml:space="preserve"><value>الشرح</value></data>
+  <data name="Has.Definitions" xml:space="preserve"><value>التعريفات</value></data>
+  <data name="Has.Symbols" xml:space="preserve"><value>معاني الرموز</value></data>
+  <data name="Has.WorkedExample" xml:space="preserve"><value>مثال محلول</value></data>
+  <data name="Has.Investigation" xml:space="preserve"><value>نشاط عملي</value></data>
+  <data name="Has.Procedure" xml:space="preserve"><value>خطوات النشاط</value></data>
+  <data name="Has.Materials" xml:space="preserve"><value>مواد النشاط</value></data>
+  <data name="Has.Variables" xml:space="preserve"><value>متغيرات النشاط</value></data>
+  <data name="Has.ResultsTable" xml:space="preserve"><value>جدول النتائج</value></data>
+  <data name="Has.ActivityConsistency" xml:space="preserve"><value>ترابط عناصر النشاط</value></data>
+  <data name="NeedClass" xml:space="preserve"><value>اختر الشعبة لإنشاء التحضير الرسمي.</value></data>
+  <data name="PrepHint" xml:space="preserve"><value>يُنشأ على النموذج الرسمي. اختيار الشعبة اختياري.</value></data>
+  <data name="PreviewFailed" xml:space="preserve"><value>تعذّرت معاينة المراحل.</value></data>
+  <data name="FullReport" xml:space="preserve"><value>فتح التقرير الكامل والتصدير</value></data>
+  <data name="ReportType" xml:space="preserve"><value>نوع التقرير</value></data>
+  <data name="ShowReport" xml:space="preserve"><value>عرض التقرير</value></data>
+  <data name="MoreFilters" xml:space="preserve"><value>فلاتر إضافية</value></data>
+  <data name="NoValue" xml:space="preserve"><value>لا توجد بيانات كافية لحساب هذه القيمة، وهذا لا يعني صفرًا.</value></data>
+  <data name="Total" xml:space="preserve"><value>المجموع</value></data>
+  <data name="Records" xml:space="preserve"><value>السجلات</value></data>
+  <data name="NotEnough" xml:space="preserve"><value>لا تتوفر بيانات كافية</value></data>
+  <data name="NoDataShort" xml:space="preserve"><value>لا بيانات</value></data>
+  <data name="Summary" xml:space="preserve"><value>الملخص</value></data>
+  <data name="Curriculum" xml:space="preserve"><value>المنهج</value></data>
+  <data name="Choose" xml:space="preserve"><value>اختر</value></data>
+  <data name="SmartTabStandard" xml:space="preserve"><value>التقارير الجاهزة</value></data>
+  <data name="SmartTab" xml:space="preserve"><value>التقارير الذكية</value></data>
+  <data name="SmartHeading" xml:space="preserve"><value>ماذا تريد أن تعرف عن مدرستك؟</value></data>
+  <data name="SmartDescription" xml:space="preserve"><value>اطلب تقريراً مخصصاً عن أداء الطلبة والمعلمين والأنشطة التعليمية، واحصل على تحليل ذكي يستند إلى البيانات الفعلية لمدرستك.</value></data>
+  <data name="SmartRequest" xml:space="preserve"><value>الطلب</value></data>
+  <data name="SmartPlaceholder" xml:space="preserve"><value>مثال: ما الشعب الأقل في نسبة تسليم الواجبات هذا الشهر؟</value></data>
+  <data name="SmartGenerate" xml:space="preserve"><value>إنشاء التقرير</value></data>
+  <data name="SmartTooShort" xml:space="preserve"><value>اكتب ما تريد أن يعرضه التقرير.</value></data>
+  <data name="SmartBased" xml:space="preserve"><value>يعتمد التقرير على بيانات مدرستك المسجلة في أوربت فقط.</value></data>
+  <data name="SmartTextOff" xml:space="preserve"><value>كتابة التحليل بالذكاء الاصطناعي غير متاحة لحسابك الآن؛ تُحسب الأرقام كالمعتاد مع ملخص تلقائي.</value></data>
+  <data name="SmartSuggestions" xml:space="preserve"><value>اقتراحات يمكنك تعديلها:</value></data>
+  <data name="SmartSuggestEngaged" xml:space="preserve"><value>الطلبة الأكثر تفاعلًا</value></data>
+  <data name="SmartSuggestEngagedText" xml:space="preserve"><value>اعرض أكثر خمسة طلاب تفاعلًا هذا الشهر</value></data>
+  <data name="SmartSuggestFollowUp" xml:space="preserve"><value>طلبة يحتاجون إلى متابعة</value></data>
+  <data name="SmartSuggestFollowUpText" xml:space="preserve"><value>اعرض الطلبة الذين يحتاجون إلى متابعة أكاديمية مع توصيات</value></data>
+  <data name="SmartSuggestSubmissions" xml:space="preserve"><value>تحليل تسليم الواجبات</value></data>
+  <data name="SmartSuggestSubmissionsText" xml:space="preserve"><value>حلل نسبة تسليم الواجبات حسب المادة</value></data>
+  <data name="SmartSuggestTeachers" xml:space="preserve"><value>نشاط المعلمين</value></data>
+  <data name="SmartSuggestTeachersText" xml:space="preserve"><value>اعرض المحتوى التعليمي الذي نشره المعلمون هذا الشهر</value></data>
+  <data name="SmartSuggestCompare" xml:space="preserve"><value>مقارنة الصفوف والشعب</value></data>
+  <data name="SmartSuggestCompareText" xml:space="preserve"><value>قارن نسبة تسليم الواجبات بين الشعب</value></data>
+  <data name="SmartSuggestMonthly" xml:space="preserve"><value>الأداء الشهري</value></data>
+  <data name="SmartSuggestMonthlyText" xml:space="preserve"><value>اعرض نسبة تسليم الواجبات شهريًا</value></data>
+  <data name="SmartSuggestAssessments" xml:space="preserve"><value>إكمال التقييمات</value></data>
+  <data name="SmartSuggestAssessmentsText" xml:space="preserve"><value>حلل نسب إكمال التقييمات حسب المواد</value></data>
+  <data name="SmartSuggestSummary" xml:space="preserve"><value>ملخص أداء المدرسة</value></data>
+  <data name="SmartSuggestSummaryText" xml:space="preserve"><value>إعداد تقرير شهري شامل عن أداء المدرسة</value></data>
+  <data name="SmartFilters" xml:space="preserve"><value>خيارات إضافية (اختياري)</value></data>
+  <data name="SmartFiltersHint" xml:space="preserve"><value>يمكنك أيضًا كتابة هذه الشروط في الطلب. إذا تعارضت معه نسألك أولًا.</value></data>
+  <data name="SmartSemester" xml:space="preserve"><value>الفصل الدراسي</value></data>
+  <data name="SmartFirst" xml:space="preserve"><value>الأول</value></data>
+  <data name="SmartSecond" xml:space="preserve"><value>الثاني</value></data>
+  <data name="SmartWorking" xml:space="preserve"><value>جارٍ إعداد التقرير</value></data>
+  <data name="SmartCancelled" xml:space="preserve"><value>أُلغي إعداد التقرير.</value></data>
+  <data name="SmartStageUnderstanding" xml:space="preserve"><value>فهم الطلب</value></data>
+  <data name="SmartStageRetrieving" xml:space="preserve"><value>جمع بيانات المدرسة</value></data>
+  <data name="SmartStageCalculating" xml:space="preserve"><value>حساب المؤشرات</value></data>
+  <data name="SmartStageAnalyzing" xml:space="preserve"><value>تحليل النتائج</value></data>
+  <data name="SmartStageVerifying" xml:space="preserve"><value>التحقق من التقرير</value></data>
+  <data name="SmartStagePreparing" xml:space="preserve"><value>تجهيز التقرير</value></data>
+  <data name="SmartReused" xml:space="preserve"><value>طلبت التقرير نفسه قبل دقائق، فهذه النسخة نفسها. استخدم «تحديث البيانات» لحسابه من جديد.</value></data>
+  <data name="SmartSaved" xml:space="preserve"><value>نسخة محفوظة كما كانت في {0}. استخدم «تحديث البيانات» لحسابها من جديد.</value></data>
+  <data name="SmartGone" xml:space="preserve"><value>لم يعد هذا التقرير محفوظًا. أنشئه من جديد.</value></data>
+  <data name="SmartUpdate" xml:space="preserve"><value>تحديث البيانات</value></data>
+  <data name="SmartPeriod" xml:space="preserve"><value>الفترة</value></data>
+  <data name="SmartCoverage" xml:space="preserve"><value>البيانات المستخدمة</value></data>
+  <data name="SmartSummary" xml:space="preserve"><value>الملخص التنفيذي</value></data>
+  <data name="SmartWritten" xml:space="preserve"><value>كتبه الذكاء الاصطناعي وتحقق أوربت من أرقامه</value></data>
+  <data name="SmartAutomatic" xml:space="preserve"><value>ملخص تلقائي من أوربت</value></data>
+  <data name="SmartChange" xml:space="preserve"><value>عدّل هذا التقرير</value></data>
+  <data name="SmartChangePlaceholder" xml:space="preserve"><value>مثال: الصف السابع فقط</value></data>
+  <data name="SmartApply" xml:space="preserve"><value>تطبيق التعديل</value></data>
+  <data name="SmartChangePrevious" xml:space="preserve"><value>قارن مع الفترة السابقة</value></data>
+  <data name="SmartChangeMissing" xml:space="preserve"><value>أضف الطلبة الذين لديهم واجبات ناقصة</value></data>
+  <data name="SmartChangeByTeacher" xml:space="preserve"><value>اجمع النتائج حسب المعلم</value></data>
+  <data name="SmartChangeTopLow" xml:space="preserve"><value>اعرض أعلى خمس نتائج وأدناها</value></data>
+  <data name="SmartChangeGrades" xml:space="preserve"><value>أضف رسمًا يقارن بين الصفوف</value></data>
+  <data name="SmartEvidence" xml:space="preserve"><value>استنادًا إلى:</value></data>
+  <data name="SmartFindings" xml:space="preserve"><value>أبرز النتائج</value></data>
+  <data name="SmartPatterns" xml:space="preserve"><value>أنماط ملاحظة</value></data>
+  <data name="SmartPatternsNote" xml:space="preserve"><value>تفسير للأرقام وليس حقائق مسجلة.</value></data>
+  <data name="SmartAttention" xml:space="preserve"><value>ما يحتاج إلى انتباه</value></data>
+  <data name="SmartRecommendations" xml:space="preserve"><value>توصيات</value></data>
+  <data name="SmartRecommendationsNote" xml:space="preserve"><value>اقتراحات للمراجعة. لا يُنفَّذ أي شيء تلقائيًا.</value></data>
+  <data name="SmartLimits" xml:space="preserve"><value>مصادر البيانات وحدودها</value></data>
+  <data name="SmartDefinitions" xml:space="preserve"><value>كيف حُسبت الأرقام</value></data>
+  <data name="SmartChart" xml:space="preserve"><value>رسم</value></data>
+  <data name="SmartTable" xml:space="preserve"><value>جدول</value></data>
+  <data name="SmartAllRows" xml:space="preserve"><value>عرض كل الصفوف</value></data>
+  <data name="SmartRecent" xml:space="preserve"><value>التقارير الأخيرة</value></data>
+  <data name="SmartRecentNote" xml:space="preserve"><value>نسخ كما كانت وقت إعدادها، ولا يفتحها غيرك. تُحذف كل نسخة تلقائيًا بعد المدة المحددة. مدة الاحتفاظ بالأيام: {0}.</value></data>
+  <data name="SmartDelete" xml:space="preserve"><value>حذف</value></data>
+  <data name="SmartDeleteSure" xml:space="preserve"><value>تأكيد الحذف</value></data>
+  <data name="SmartRecentTemporary" xml:space="preserve"><value>نسخ كما كانت وقت إعدادها. تُحفظ لبضع ساعات فقط، لذلك نزّل ما تريد الاحتفاظ به.</value></data>
+  <data name="SmartTemporary" xml:space="preserve"><value>مؤقت</value></data>
+  <data name="SmartRecentAll" xml:space="preserve"><value>عرض كل التقارير</value></data>
+  <data name="SmartOpened" xml:space="preserve"><value>مفتوح الآن</value></data>
+  <data name="SmartReady" xml:space="preserve"><value>التقرير جاهز. زمن الإعداد: {0} ث</value></data>
+  <data name="SmartTeacherHeading" xml:space="preserve"><value>ماذا تريد أن تعرف عن شعبك؟</value></data>
+  <data name="SmartTeacherDescription" xml:space="preserve"><value>اطلب تقريرًا مخصصًا عن طلبتك وشعبك وموادك، واحصل على تحليل يستند إلى البيانات الفعلية في أوربت.</value></data>
+  <data name="SmartTeacherPlaceholder" xml:space="preserve"><value>مثال: أي شعبي أقل في نسبة تسليم الواجبات هذا الشهر؟</value></data>
+  <data name="SmartTeacherBased" xml:space="preserve"><value>يعتمد التقرير على الشعب والمواد المسندة إليك فقط.</value></data>
+  <data name="SmartTeacherStageRetrieving" xml:space="preserve"><value>جمع بيانات شعبك</value></data>
+  <data name="SmartTeacherSuggestEngaged" xml:space="preserve"><value>الطلبة الأكثر تفاعلًا</value></data>
+  <data name="SmartTeacherSuggestEngagedText" xml:space="preserve"><value>اعرض أكثر خمسة طلبة تفاعلًا هذا الشهر</value></data>
+  <data name="SmartTeacherSuggestFollowUp" xml:space="preserve"><value>طلبة بحاجة إلى متابعة</value></data>
+  <data name="SmartTeacherSuggestFollowUpText" xml:space="preserve"><value>اعرض الطلبة الذين يحتاجون إلى متابعة أكاديمية مع التوصيات</value></data>
+  <data name="SmartTeacherSuggestSubmissions" xml:space="preserve"><value>تسليم الواجبات</value></data>
+  <data name="SmartTeacherSuggestSubmissionsText" xml:space="preserve"><value>حلل نسبة تسليم الواجبات حسب المادة</value></data>
+  <data name="SmartTeacherSuggestCompare" xml:space="preserve"><value>مقارنة شعبي</value></data>
+  <data name="SmartTeacherSuggestCompareText" xml:space="preserve"><value>قارن نسب تسليم الواجبات بين الشعب</value></data>
+  <data name="SmartTeacherSuggestMissing" xml:space="preserve"><value>الواجبات غير المسلمة</value></data>
+  <data name="SmartTeacherSuggestMissingText" xml:space="preserve"><value>حدد الطلبة الذين تكرر عدم تسليمهم للواجبات</value></data>
+  <data name="SmartTeacherSuggestMonthly" xml:space="preserve"><value>الأداء الشهري</value></data>
+  <data name="SmartTeacherSuggestMonthlyText" xml:space="preserve"><value>اعرض نسبة تسليم الواجبات شهريًا</value></data>
+  <data name="SmartTeacherSuggestAssessments" xml:space="preserve"><value>إكمال التقييمات</value></data>
+  <data name="SmartTeacherSuggestAssessmentsText" xml:space="preserve"><value>حلل نسب إكمال التقييمات حسب المادة</value></data>
+  <data name="SmartTeacherSuggestSummary" xml:space="preserve"><value>ملخص شعبي</value></data>
+  <data name="SmartTeacherSuggestSummaryText" xml:space="preserve"><value>إعداد تقرير شامل عن الأداء</value></data>
+  <data name="SmartTeacherChangeBySubject" xml:space="preserve"><value>اجمع النتائج حسب المادة</value></data>
+  <data name="SmartAdminHeading" xml:space="preserve"><value>ماذا تريد أن تعرف عن المنصة؟</value></data>
+  <data name="SmartAdminDescription" xml:space="preserve"><value>اطلب تقريرًا مخصصًا عن المدارس والمستخدمين والاشتراكات والإيرادات والنشاط الأكاديمي واستخدام الذكاء الاصطناعي، يستند إلى البيانات الفعلية في أوربت.</value></data>
+  <data name="SmartAdminPlaceholder" xml:space="preserve"><value>مثال: قارن المستخدمين الجدد والاشتراكات هذا الشهر مع الشهر السابق</value></data>
+  <data name="SmartAdminBased" xml:space="preserve"><value>يعتمد التقرير على بيانات المنصة المسجلة في أوربت فقط.</value></data>
+  <data name="SmartAdminStageRetrieving" xml:space="preserve"><value>جمع بيانات المنصة</value></data>
+  <data name="SmartAdminChangePlaceholder" xml:space="preserve"><value>مثال: آخر 30 يومًا فقط</value></data>
+  <data name="SmartAdminSuggestSchools" xml:space="preserve"><value>المدارس</value></data>
+  <data name="SmartAdminSuggestSchoolsText" xml:space="preserve"><value>اعرض المدارس على المنصة ونشاطها</value></data>
+  <data name="SmartAdminSuggestUsers" xml:space="preserve"><value>المستخدمون</value></data>
+  <data name="SmartAdminSuggestUsersText" xml:space="preserve"><value>اعرض حسابات المستخدمين التي أنشئت هذا الشهر</value></data>
+  <data name="SmartAdminSuggestSubscriptions" xml:space="preserve"><value>الاشتراكات</value></data>
+  <data name="SmartAdminSuggestSubscriptionsText" xml:space="preserve"><value>حلل الاشتراكات حسب الباقة والحالة</value></data>
+  <data name="SmartAdminSuggestRevenue" xml:space="preserve"><value>الإيرادات</value></data>
+  <data name="SmartAdminSuggestRevenueText" xml:space="preserve"><value>اعرض المدفوعات والإيرادات</value></data>
+  <data name="SmartAdminSuggestActivity" xml:space="preserve"><value>النشاط الأكاديمي</value></data>
+  <data name="SmartAdminSuggestActivityText" xml:space="preserve"><value>اعرض النشاط الأكاديمي الشهري على المنصة</value></data>
+  <data name="SmartAdminSuggestAiUsage" xml:space="preserve"><value>استخدام الذكاء الاصطناعي</value></data>
+  <data name="SmartAdminSuggestAiUsageText" xml:space="preserve"><value>اعرض استخدام الذكاء الاصطناعي حسب الخدمة والدور</value></data>
+  <data name="SmartAdminSuggestGrowth" xml:space="preserve"><value>نمو المنصة</value></data>
+  <data name="SmartAdminSuggestGrowthText" xml:space="preserve"><value>قارن نمو المنصة هذا الشهر بالشهر السابق</value></data>
+  <data name="SmartAdminSuggestSummary" xml:space="preserve"><value>ملخص المنصة</value></data>
+  <data name="SmartAdminSuggestSummaryText" xml:space="preserve"><value>إعداد تقرير شامل عن المنصة</value></data>
+  <data name="SmartAdminChangeDays" xml:space="preserve"><value>آخر 30 يومًا فقط</value></data>
+  <data name="SmartAdminChangeActivity" xml:space="preserve"><value>أضف النشاط الأكاديمي أيضًا</value></data>
+  <data name="SmartAdminChangeSubscriptions" xml:space="preserve"><value>أضف الاشتراكات أيضًا</value></data>
+  <data name="SmartAdminChangeAiUsage" xml:space="preserve"><value>أضف استخدام الذكاء الاصطناعي أيضًا</value></data>
+  <data name="SmartSteps" xml:space="preserve"><value>خطوات العمل</value></data>
+  <data name="SmartNotNeeded" xml:space="preserve"><value>غير مطلوبة لهذا التقرير</value></data>
+  <data name="SmartSeconds" xml:space="preserve"><value>{0} ث</value></data>
+  <data name="SmartDownloaded" xml:space="preserve"><value>تم تنزيل الملف.</value></data>
+  <data name="SmartDeleted" xml:space="preserve"><value>تم حذف التقرير.</value></data>
+</root>

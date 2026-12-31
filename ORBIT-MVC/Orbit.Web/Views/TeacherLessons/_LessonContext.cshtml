@@ -12,9 +12,18 @@
     var minutes = int.TryParse(form.DurationMinutes, out var parsed) ? parsed : 45;
     var presets = new[] { 30, 40, 45, 60 };
     var custom = !presets.Contains(minutes);
+    var create = Model.Workflow == "Create";
+    var language = form.Language == "en" ? "en" : "ar";
 }
-<section class="o-card tl-card" aria-labelledby="tl-context-title">
-    <h2 id="tl-context-title" class="o-sr-only">@L["Lesson.Field.Lesson"]</h2>
+<section class="o-card tl-card tl-context" aria-labelledby="tl-context-title">
+    @if (create)
+    {
+        <h2 id="tl-context-title" class="tl-card-title">@OrbitIcons.Svg("clipboard", "sm")@L["Lesson.Section.Details"]</h2>
+    }
+    else
+    {
+        <h2 id="tl-context-title" class="o-sr-only">@L["Lesson.Field.Lesson"]</h2>
+    }
     @if (Model.Catalog.Assignments.Count > 0)
     {
         <div class="o-field tl-assignment">
@@ -29,7 +38,7 @@
                     <button type="button" class="o-btn ghost sm" aria-controls="tl-subject tl-grade">@L["Lesson.Assignment.Edit"]</button>
                 </div>
             }
-            <p id="tl-assignment-note" class="o-hint" role="status" hidden data-no-match="@L["Lesson.Assignment.NoMatch"]" data-subject-only="@L["Lesson.Assignment.SubjectOnly"]"></p>
+            <p id="tl-assignment-note" class="o-hint" role="status" hidden="@(Error("AssignmentId").Length == 0)" data-no-match="@L["Lesson.Assignment.NoMatch"]" data-subject-only="@L["Lesson.Assignment.SubjectOnly"]">@Error("AssignmentId")</p>
         </div>
     }
     <div class="tl-selectors">
@@ -67,18 +76,18 @@
     <div class="tl-custom" id="tl-custom" hidden>
         <p class="o-alert info tl-custom-note" id="tl-custom-note" role="status" data-note-pick="@L["Lesson.Custom.NotePick"]" data-note-empty="@L["Lesson.Custom.NoteEmpty"]">@OrbitIcons.Svg("info", "sm")<span></span></p>
         <div class="tl-custom-fields">
-            <div class="o-field" id="tl-custom-unit-field" hidden>
-                <label class="o-label" for="tl-custom-unit">@L["Lesson.Field.CustomUnit"]</label>
-                <input id="tl-custom-unit" name="CustomUnitTitle" class="o-input" type="text" maxlength="@Orbit.Web.Ai.TeacherStudio.TeacherLessonOptions.MaxUnitTitleLength"
-                       value="@form.CustomUnitTitle" autocomplete="off" aria-describedby="tl-custom-unit-error" />
-                <p id="tl-custom-unit-error" class="o-error" role="alert" data-message="@L["Field.Unit"]" hidden="@(Error("UnitId").Length == 0)">@Error("UnitId")</p>
-            </div>
             <div class="o-field" id="tl-custom-lesson-field" hidden>
                 <label class="o-label" for="tl-custom-lesson">@L["Lesson.Field.CustomLesson"] <span class="tl-req" aria-hidden="true">*</span></label>
                 <input id="tl-custom-lesson" name="CustomLessonTitle" class="o-input" type="text" maxlength="@Orbit.Web.Ai.TeacherStudio.TeacherLessonOptions.MaxLessonTitleLength"
                        value="@form.CustomLessonTitle" autocomplete="off" aria-describedby="tl-custom-lesson-error"
                        aria-invalid="@(Error("CustomLessonTitle").Length > 0 ? "true" : "false")" />
                 <p id="tl-custom-lesson-error" class="o-error" role="alert" data-message="@L["Field.CustomLesson"]" hidden="@(Error("CustomLessonTitle").Length == 0)">@Error("CustomLessonTitle")</p>
+            </div>
+            <div class="o-field" id="tl-custom-unit-field" hidden>
+                <label class="o-label" for="tl-custom-unit">@L["Lesson.Field.CustomUnit"]</label>
+                <input id="tl-custom-unit" name="CustomUnitTitle" class="o-input" type="text" maxlength="@Orbit.Web.Ai.TeacherStudio.TeacherLessonOptions.MaxUnitTitleLength"
+                       value="@form.CustomUnitTitle" autocomplete="off" aria-describedby="tl-custom-unit-error" />
+                <p id="tl-custom-unit-error" class="o-error" role="alert" data-message="@L["Field.Unit"]" hidden="@(Error("UnitId").Length == 0)">@Error("UnitId")</p>
             </div>
         </div>
     </div>
@@ -88,7 +97,7 @@
         <div class="o-chipbar" role="group" aria-labelledby="tl-duration-label" data-tl-chips="duration">
             @foreach (var preset in presets)
             {
-                <button type="button" class="o-chip" data-value="@preset" aria-pressed="@((!custom && minutes == preset) ? "true" : "false")">@OrbitIcons.Svg("clock", "sm")@L["Lesson.Minutes", preset]</button>
+                <button type="button" class="o-chip" data-value="@preset" aria-pressed="@((!custom && minutes == preset) ? "true" : "false")">@L["Lesson.Minutes", preset]</button>
             }
             <button type="button" class="o-chip" data-value="custom" aria-pressed="@(custom ? "true" : "false")">@L["Lesson.Duration.Custom"]</button>
         </div>
@@ -100,4 +109,17 @@
         </div>
         <p id="tl-duration-error" class="o-error" role="alert" data-message="@L["Field.Duration"]" hidden="@(Error("DurationMinutes").Length == 0)">@Error("DurationMinutes")</p>
     </div>
+    @if (create)
+    {
+        <div class="o-field tl-language">
+            <span class="o-label" id="tl-language-label">@L["Lesson.Field.Language"]</span>
+            <div class="o-chipbar" role="group" aria-labelledby="tl-language-label" data-tl-chips="language">
+                @foreach (var code in new[] { "ar", "en" })
+                {
+                    <button type="button" class="o-chip" data-value="@code" aria-pressed="@(language == code ? "true" : "false")">@L[$"Lesson.Language.{code}"]</button>
+                }
+            </div>
+            <input type="hidden" id="tl-language" name="Language" value="@language" />
+        </div>
+    }
 </section>

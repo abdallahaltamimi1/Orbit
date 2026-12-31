@@ -1,0 +1,38 @@
+@model Orbit.Web.Models.MonitoringHead
+@using Microsoft.AspNetCore.WebUtilities
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SchoolPagesResource> T
+@{
+    var root = $"/schools/{Model.SchoolId}/academic-monitoring";
+    var current = Model.Current == "evaluations" ? "assignments" : Model.Current;
+    string Link(string tab) => QueryHelpers.AddQueryString($"{root}?tab={tab}", Model.Filters);
+    var tabs = new[] { ("overview", "Activity", "clock"), ("assignments", "Work", "clipboard"), ("assessments", "Assessments", "award") };
+}
+<header class="am-head o-canvas-text">
+    <div>
+        @if (current == "records") { <a orbit-back href="@Link("overview")">@T["School.Monitor.Title"]</a> }
+        else if (!Model.Manager) { <a orbit-back href="/teacher/channels">@T["School.Monitor.TeacherBack"]</a> }
+        <h1>@T[current == "records" ? "School.Monitor.Records" : "School.Monitor.Title"]</h1>
+        <p class="o-sub">@T[current == "records" ? "School.Monitor.RecordsText" : "School.Monitor.Ops.Intro"]</p>
+    </div>
+    @if (current == "records")
+    {
+        <a class="o-btn" href="@root/create">@OrbitIcons.Svg("plus", "sm")@T["School.Monitor.AddRecord"]</a>
+    }
+    else
+    {
+        <div class="o-row wrap">
+            <a class="o-btn ghost sm" href="@(Model.Manager ? "/reports" : "/teacher/reports")?school=@Model.SchoolId">@OrbitIcons.Svg("chart", "sm")@T["School.Monitor.Ops.ViewReports"]</a>
+            <a class="o-btn secondary" href="@Link("records")">@OrbitIcons.Svg("list", "sm")@T["School.Monitor.Records"]</a>
+        </div>
+    }
+</header>
+@if (current != "records")
+{
+    <nav class="am-tabs" aria-label="@T["School.Monitor.Title"]">
+        @foreach (var (key, label, icon) in tabs)
+        {
+            <a href="@Link(key)" aria-current="@(key == current ? "page" : null)">@OrbitIcons.Svg(icon, "sm")@T["School.Monitor.Ops." + label]</a>
+        }
+    </nav>
+}

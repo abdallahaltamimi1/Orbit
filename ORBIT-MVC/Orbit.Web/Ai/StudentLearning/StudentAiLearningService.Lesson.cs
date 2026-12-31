@@ -20,21 +20,34 @@ public sealed partial class StudentAiLearningService
         {
             var state = System.Text.Json.JsonSerializer.Deserialize<LearningState>(session.StateJson, JsonOptions);
             if (state?.Lesson is not { } lesson) return null;
-            return new LessonProgress(lesson.Kind, lesson.Language, Math.Clamp(state.SceneIndex, 0, Math.Max(0, lesson.Scenes.Count - 1)) + 1, lesson.Scenes.Count);
+            return new LessonProgress(lesson.Kind, lesson.Language, Math.Clamp(state.SceneIndex, 0, Math.Max(0, lesson.Scenes.Count - 1)) + 1, lesson.Scenes.Count, state.General);
         }
         catch (System.Text.Json.JsonException) { return null; }
     }
 
-    private const int LessonTokens = 1800, HelpTokens = 500, MaxSceneQuestions = 12, MaxSceneHelp = 24;
+    /// <summary>Where interactive learning of a session stands, or null when it was never started there.</summary>
+    public static TutorOverview? Tutoring(AiLearningSession session)
+    {
+        try { return Tutoring(System.Text.Json.JsonSerializer.Deserialize<LearningState>(session.StateJson, JsonOptions) ?? new()); }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    // A session that was made for interactive learning opens there, also when its first step has not been written yet.
+    public static TutorOverview? Tutoring(LearningState state) => state.Tutor is { } tutor
+        ? new(tutor.Concepts.Count, tutor.Concepts.Count + (tutor.Upcoming?.Count ?? 0), tutor.Completed)
+        : state is { TutorAgreed: true, Lesson: null, Explanation: null } ? new(0, 0, false) : null;
+
+    private const int LessonTokens = 1800, HostedLessonTokens = 3200, HelpTokens = 500, MaxSceneQuestions = 12, MaxSceneHelp = 24;
 
     /// <summary>The workspace's one click: create the session and generate the personal lesson (structured, or the fallback).</summary>
     public async Task<LearningResult> StartLessonAsync(AiPrincipal who, Guid nodeId, string? topic, string? mode, string language,
-        string? length, CancellationToken ct)
+        string? length, CancellationToken ct, string? prior = null)
     {
-        if (!PersonalLessonBuilder.Lengths.Contains(length ?? "")) return new("Invalid");
-        var created = await CreateAsync(who, nodeId, topic, mode, language, ct);
+        length ??= PersonalLessonBuilder.LengthFor(mode ?? "");
+        if (!PersonalLessonBuilder.Lengths.Contains(length)) return new("Invalid");
+        var created = await CreateAsync(who, nodeId, topic, mode, language, ct, prior);
         if (created.Status != "Ok" || created.SessionId is not { } id) return created;
-        var lesson = await GenerateLessonAsync(who, id, length!, ct);
+        var lesson = await GenerateLessonAsync(who, id, length, ct);
         return new(lesson.Status, id);
     }
 
@@ -44,16 +57,17 @@ public sealed partial class StudentAiLearningService
     /// verified explanation (one scene, labelled as such); a session that already has the fallback simply keeps it.
     /// The structured attempt is charged only when it becomes the lesson.
     /// </summary>
-    public async Task<LearningResult> GenerateLessonAsync(AiPrincipal who, Guid id, string length, CancellationToken ct)
+    public async Task<LearningResult> GenerateLessonAsync(AiPrincipal who, Guid id, string? length, CancellationToken ct)
     {
         var page = await GetAsync(who, id, ct);
         if (page is null) return new("NotFound");
         if (!page.ContentAvailable) return new("SourcesChanged");
+        length ??= PersonalLessonBuilder.LengthFor(page.Session.Mode);
         if (!PersonalLessonBuilder.Lengths.Contains(length)) return new("Invalid");
         var retry = page.Session.Stage == "Learn" && page.State.Lesson is { IsStructured: false };
         if (page.Session.Stage != "Discover" && !retry) return new("Invalid");
-        var (status, answer) = await AskAsync(who, page.Session, EducationalTask.Explain,
-            PersonalLessonBuilder.Request(page.Session.Topic, page.Session.Mode, length), ct, maxTokens: LessonTokens, confirm: false);
+        var (status, answer) = await AskAsync(who, page, EducationalTask.Explain,
+            withoutTextbook => PersonalLessonBuilder.Request(page.Session.Topic, page.Session.Mode, length, withoutTextbook, page.State.Prior), ct, maxTokens: general.Hosted(EducationalTask.Explain) ? HostedLessonTokens : LessonTokens, confirm: false);
         var lesson = answer is null ? null : PersonalLessonBuilder.Build(answer.Text, page.Session.Topic, page.Session.SubjectCode,
             page.Session.GradeCode, page.Session.Language, length, LearningPracticeParser.Citations(answer), DateTimeOffset.UtcNow);
         if (lesson is not null && answer is not null)
@@ -65,24 +79,27 @@ public sealed partial class StudentAiLearningService
             page.State.ExplanationCitations = lesson.Citations;
             AddSources(page.State, answer);
             page.Session.Stage = "Learn";
-            var saved = await SaveAsync(page, ct);
-            if (saved.Status != "Ok") return saved;
             // Charged once, after the structured lesson was accepted and saved.
-            await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.Explain, ct);
+            var saved = await SaveAndChargeAsync(who, page, EducationalTask.Explain, ct);
+            if (saved.Status != "Ok") return saved;
             return new("LessonReady", id);
         }
         log.LogInformation("Structured personal lesson not produced ({Status}); {Next}", answer is null ? status : "IncompleteLesson",
             retry ? "keeping the fallback" : "using the fallback explanation");
         if (retry) return new(answer is null ? status : "LessonIncomplete", id);
+        // Asking once more does not help when the request may not be sent or the provider did not answer; the student gets that reason.
+        if (answer is null && general.Hosted(EducationalTask.Explain) && status is not ("NoRelevantSources" or "NoSources" or General.StudentGeneralWriter.NotVerified)) return new(status, id);
         // The fallback: the existing single explanation (its own request, checks and charge), shown as one labelled scene.
         var explained = await ExplainAsync(who, id, ct);
         if (explained.Status != "Ok") return explained;
-        var after = await GetAsync(who, id, ct);
+        // The explanation is saved and charged. Its last step needs no model and is always finished: otherwise the session would have an explanation
+        // without a lesson, and a job that runs again could not continue it.
+        var after = await GetAsync(who, id, CancellationToken.None);
         if (after?.State.Explanation is not { } explanation) return new("NotFound");
         after.State.Lesson = PersonalLessonBuilder.Fallback(explanation, after.Session.Topic, after.Session.SubjectCode, after.Session.GradeCode,
             after.Session.Language, after.State.ExplanationCitations, DateTimeOffset.UtcNow);
         after.State.SceneIndex = 0;
-        var stored = await SaveAsync(after, ct);
+        var stored = await SaveAsync(after, CancellationToken.None);
         return stored.Status == "Ok" ? new("LessonFallback", id) : stored;
     }
 
@@ -98,7 +115,15 @@ public sealed partial class StudentAiLearningService
     }
 
     /// <summary>A simpler explanation of one scene, from the same approved sources (Explain task, same grounding checks).</summary>
-    public async Task<LearningResult> SceneSimplerAsync(AiPrincipal who, Guid id, string sceneId, CancellationToken ct)
+    public Task<LearningResult> SceneSimplerAsync(AiPrincipal who, Guid id, string sceneId, CancellationToken ct) => SceneHelpAsync(who, id, sceneId, example: false, ct);
+
+    /// <summary>One more example for a scene, with the same checks and the same charge as a simpler explanation.</summary>
+    public Task<LearningResult> SceneExampleAsync(AiPrincipal who, Guid id, string sceneId, CancellationToken ct) => SceneHelpAsync(who, id, sceneId, example: true, ct);
+
+    /// <summary>Where the extra example of a scene is kept, next to its simpler explanation.</summary>
+    public static string ExampleKey(string sceneId) => sceneId + ":example";
+
+    private async Task<LearningResult> SceneHelpAsync(AiPrincipal who, Guid id, string sceneId, bool example, CancellationToken ct)
     {
         var page = await GetAsync(who, id, ct);
         if (page is null) return new("NotFound");
@@ -107,15 +132,17 @@ public sealed partial class StudentAiLearningService
             return new("Invalid");
         var heading = PersonalLessonBuilder.Heading(scene);
         var part = PersonalLessonBuilder.WithoutMarkers(PersonalLessonBuilder.PlainText(scene));
-        var (status, answer) = await AskAsync(who, page.Session, EducationalTask.Explain,
-            "Explain this part of the lesson again in simpler words, in two to four short sentences, for a student who found it hard. " +
-            "Use only the sources. Do not use markdown. Part: " + heading + ": " + Trim(part, 700), ct,
+        var (status, answer) = await AskAsync(who, page, EducationalTask.Explain,
+            withoutTextbook => (example ? "Give ONE new concrete example of this part of the lesson in two to four short sentences: a real situation, or a small solved calculation with its units when this part has a formula. " +
+                "Do not repeat an example that is already in the part, and do not ask a question. "
+                : "Explain this part of the lesson again in simpler words, in two to four short sentences, for a student who found it hard. Keep the scientific terms and the formula. ") +
+            (withoutTextbook ? "" : "Use only the sources. ") + "Do not use markdown. Part: " + heading + ": " + Trim(part, 700), ct,
             // Searched by the lesson topic (the passages the lesson was written from); the scene itself is named in the request.
             retrievalQuery: page.Session.Topic, maxTokens: HelpTokens, confirm: false);
         if (answer is null) return new(status);
         // An answer that would reveal an open practice answer is refused, and therefore not charged.
         if (RevealsOpenPracticeAnswer(page.State, answer.Text)) return new("AnswerRevealed");
-        page.State.SceneHelp[sceneId] = new SceneHelp(Trim(answer.Text, 1500), LearningPracticeParser.Citations(answer), DateTimeOffset.UtcNow);
+        page.State.SceneHelp[example ? ExampleKey(sceneId) : sceneId] = new SceneHelp(Trim(answer.Text, 1500), LearningPracticeParser.Citations(answer), DateTimeOffset.UtcNow);
         page.State.SceneIndex = IndexOf(page.State.Lesson!, sceneId);
         AddSources(page.State, answer);
         var saved = await SaveAsync(page, ct);
@@ -133,8 +160,9 @@ public sealed partial class StudentAiLearningService
         if (page.State.Lesson?.Scenes.FirstOrDefault(s => s.Id == sceneId) is not { } scene || page.Session.Stage == "Discover" ||
             text.Length is < 2 or > 500 || page.State.Turns.Count(t => t.SceneId is not null) >= MaxSceneQuestions) return new("Invalid");
         var heading = PersonalLessonBuilder.Heading(scene);
-        var (status, answer) = await AskAsync(who, page.Session, EducationalTask.AnswerQuestion,
-            page.Session.Topic + " - " + heading + ". Question: " + text, ct,
+        if (await QuestionProblemAsync(who, page, text, ct) is { } outside) return new(outside);
+        var (status, answer) = await AskAsync(who, page, EducationalTask.AnswerQuestion,
+            _ => page.Session.Topic + " - " + heading + ". Question: " + text, ct,
             page.State.Turns.Where(t => t.SceneId == sceneId).TakeLast(2).SelectMany(turn => new[]
             {
                 new Orbit.Ai.Abstractions.ChatMessage(Orbit.Ai.Abstractions.ChatRole.User, turn.Question),
@@ -143,7 +171,7 @@ public sealed partial class StudentAiLearningService
             // The scene's own text (written from the sources, in the lesson's language) anchors the search on the right passages even when the
             // student uses different words; the question adds what is new.
             retrievalQuery: page.Session.Topic + " " + Trim(PersonalLessonBuilder.WithoutMarkers(PersonalLessonBuilder.PlainText(scene)), 300) + " " + text,
-            confirm: false);
+            confirm: false, orbitQuestion: text);
         if (answer is null) return new(status);
         // An answer that would reveal an open practice answer is refused, and therefore not charged.
         if (RevealsOpenPracticeAnswer(page.State, answer.Text)) return new("AnswerRevealed");

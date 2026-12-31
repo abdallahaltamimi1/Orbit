@@ -12,11 +12,24 @@ public abstract class RecordTool(string name, AiRole role, string purpose, param
     public AiRole Role { get; } = role;
     public string Purpose { get; } = purpose;
     public IReadOnlyList<RecordParameter> Parameters { get; } = parameters;
+    public virtual IReadOnlyList<string> Columns => [];
     public abstract Task<RecordOutcome> RunAsync(RecordContext context, RecordArguments arguments, CancellationToken ct);
 
     /// <summary>The answer when the caller no longer holds the role's scope (it is re-checked in the database on every call).</summary>
     protected static RecordOutcome NoAccess(RecordContext c) =>
         RecordOutcome.Ask("لا يمكن عرض هذه السجلات لحسابك حاليًا.", "These records are not available for your account right now.");
+
+    /// <summary>A student without a class this year has no class records. Saying "no assignments" would sound as if somebody had looked.</summary>
+    protected static RecordOutcome NotPlaced(RecordContext c) => c.SchoolId is null ? NoAccess(c) : RecordOutcome.Ask(
+        "حسابك غير مرتبط بشعبة دراسية نشطة حاليًا، لذلك لا توجد سجلات صفية أعرضها. راجع إدارة مدرستك إذا كان يفترض أن تكون في شعبة.",
+        "Your account is not in an active class at the moment, so there are no class records to show. Ask your school's administration if you should be in a class.");
+
+    // Without one clear school (none or several) nobody has looked at the classes, so the answer says nothing about them.
+    protected static RecordOutcome NothingTaught(RecordContext c) => c.SchoolId is null ? NoAccess(c) : RecordOutcome.Ask(
+        "لا توجد شعب مسندة إليك في سنة دراسية نشطة حاليًا، لذلك لا توجد سجلات أعرضها.",
+        "No classes are assigned to you in an active academic year at the moment, so there are no records to show.");
+
+    protected static RecordOutcome NoYear(RecordContext c) => RecordOutcome.Ask("لا توجد سنة دراسية نشطة في مدرستك.", "Your school has no active academic year.");
 }
 
 /// <summary>
@@ -108,7 +121,7 @@ public sealed class RecordScopes(OrbitIdentityContext db, SchoolAccess schools, 
             JOIN dbo.Grades g ON g.Id = s.GradeId AND g.SchoolId = s.SchoolId AND g.Status = 'Active'
             WHERE p.SchoolId = {schoolId} AND e.Status = 'Enrolled' AND e.EndedAt IS NULL AND e.EnrolledAt <= {now}
               AND p.EffectiveFrom <= {now} AND (p.EffectiveTo IS NULL OR p.EffectiveTo > {now})
-            ORDER BY student.FullName
+            ORDER BY student.FullName, student.Id
             """).ToListAsync(ct);
         return all.Where(x => sectionIds.Contains(x.SectionId)).ToList();
     }
@@ -127,7 +140,22 @@ public sealed class RecordScopes(OrbitIdentityContext db, SchoolAccess schools, 
         catch (TimeZoneNotFoundException) { return RecordArgs.Date(value.UtcDateTime); }
     }
 
+    /// <summary>
+    /// The school day that words such as "Sunday", "اليوم" or "tomorrow" mean: 0 is Sunday, 4 is Thursday, 5 and 6 are the weekend. Null when they name no day.
+    /// "Today" is the day in Amman, not on the server.
+    /// </summary>
+    public static int? DayNumber(string words, DateTime utcNow)
+    {
+        var today = (int)TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utcNow, DateTimeKind.Utc), AmmanTime.Zone).DayOfWeek;
+        var said = new Chat.ChatWords(words);
+        if (said.Has(["today", "اليوم", "هاليوم"])) return today;
+        if (said.Has(["tomorrow", "بكرا", "بكره", "غدا "])) return (today + 1) % 7;
+        string[][] names = [["sunday", "أحد "], ["monday", "اثنين", "اتنين", "تنين"], ["tuesday", "ثلاثاء", "تلاتا"], ["wednesday", "أربعاء", "أربعا "], ["thursday", "خميس"], ["friday", "جمعة"], ["saturday", "سبت"]];
+        var day = Array.FindIndex(names, name => said.Has(name));
+        return day < 0 ? null : day;
+    }
+
     public static string Day(int day, bool arabic) => (arabic
-        ? new[] { "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس" }
-        : new[] { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday" }).ElementAtOrDefault(day) ?? day.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        ? new[] { "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت" }
+        : new[] { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }).ElementAtOrDefault(day) ?? day.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }

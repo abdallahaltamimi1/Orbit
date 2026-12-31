@@ -1,0 +1,6 @@
+/* The preview at /preview/quest is a whole window of its own: menu, stage and side panel. */
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { display: grid; grid-template-columns: 232px minmax(0, 1fr) 340px; }
+/* Narrower windows drop the side panel first, then the menu labels. */
+@media (max-width: 1180px) { body { grid-template-columns: 210px minmax(0, 1fr); } .q-rail { display: none; } }
+@media (max-width: 800px) { body { grid-template-columns: 70px minmax(0, 1fr); } .q-menu span, .q-brand span, .q-sample, .q-guide { display: none; } .q-planets { flex-direction: column; align-items: center; } .q-planet { width: 100%; } .q-landmark { display: none; } }

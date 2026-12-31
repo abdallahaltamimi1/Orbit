@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
 
 using Orbit.Web.Areas.Teacher.Models.TeacherLearning;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Areas.Teacher.Controllers;
 
@@ -19,7 +20,7 @@ public sealed class TeacherLearningController(
     private bool HasDatabaseProvider => databaseOptions.Extensions.Any(extension => extension.Info.IsDatabaseProvider);
 
     [Authorize(Roles = "Teacher")]
-    [HttpGet("/teacher-studio/teacher-studio.html")]
+    [HttpGet(AppRoutes.TeacherStudio)]
     public async Task<IActionResult> TeacherStudio(CancellationToken ct)
     {
         if (!HasDatabaseProvider) return StatusCode(503);

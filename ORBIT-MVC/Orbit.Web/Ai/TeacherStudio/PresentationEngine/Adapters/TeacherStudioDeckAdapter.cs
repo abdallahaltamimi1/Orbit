@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Orbit.Web.Ai.TeacherStudio.Planning;
 using Orbit.Web.Ai.TeacherStudio.PresentationEngine.Model;
 
 namespace Orbit.Web.Ai.TeacherStudio.PresentationEngine.Adapters;
@@ -22,21 +23,45 @@ public static class TeacherStudioDeckAdapter
     private const string BulletIcon = "check";
     private static readonly Regex LeadingMarker = new(@"^[ \t]*(?:[-*•][ \t]+|\d{1,2}[.)\-][ \t]+)", RegexOptions.Compiled);
 
-    public static LessonDeckSpec Build(TeacherStudioPage page, string subject, string grade)
+    public static LessonDeckSpec Build(TeacherStudioPage page, string subject, string grade, bool forStudents = false)
     {
         var draft = page.Draft;
         var arabic = draft.Language == "ar";
         var meta = new DeckMeta(draft.Topic, subject, grade, draft.Language, draft.DurationMinutes, draft.LessonSource);
         var slides = new List<SlideSpec> { TitleSlide(draft, subject, grade, arabic) };
         var perSlideMinutes = Math.Max(1, draft.DurationMinutes / Math.Max(1, page.Sections.Count + 1));
-        foreach (var section in page.Sections) slides.Add(SectionSlide(section, arabic, perSlideMinutes));
+        var plan = TeacherStudioService.PlanOf(draft);
+        foreach (var section in page.Sections)
+        {
+            // The timed phases become one slide each; the teacher's role and the level notes go to the speaker notes, not onto a slide.
+            if (plan is not null && section.Key == LessonPlanText.Activities) slides.AddRange(PhaseSlides(section.Heading, plan, page.Sections, arabic, forStudents));
+            else if (plan is null || section.Key != LessonPlanText.Differentiation) slides.Add(SectionSlide(section, arabic, perSlideMinutes));
+        }
         if (page.Sources.Count > 0) slides.Add(SourcesSlide(page.Sources, arabic, perSlideMinutes));
         return new LessonDeckSpec(meta, slides);
+    }
+
+    /// <summary>An overview of the phases with their time, then one slide per phase. The text is the saved plan's own.</summary>
+    private static IEnumerable<SlideSpec> PhaseSlides(string heading, LessonTeachingPlan plan, IReadOnlyList<TeacherStudioSection> sections, bool arabic, bool forStudents)
+    {
+        string Minutes(int value) => arabic ? $"{value} {(value is >= 3 and <= 10 ? "دقائق" : "دقيقة")}" : $"{value} min";
+        var rows = new List<IReadOnlyList<string>> { arabic ? new[] { "المرحلة", "الزمن" } : new[] { "Phase", "Time" } };
+        rows.AddRange(plan.Phases.Select((x, i) => (IReadOnlyList<string>)[$"{i + 1}. {x.Name}", Minutes(x.Minutes)]));
+        yield return new SlideSpec(SlideLayout.ConceptTable, EmptyNotes(1), ConceptTable: new ConceptTableContent(heading, "", rows));
+        var levels = Lines(LessonCitations.ForExport(sections.FirstOrDefault(x => x.Key == LessonPlanText.Differentiation)?.Body ?? "")).Where(x => x.Length > 0).ToList();
+        for (var i = 0; i < plan.Phases.Count; i++)
+        {
+            var phase = plan.Phases[i];
+            List<string> steps = [LessonCitations.ForExport(phase.Teacher), .. phase.Stage == "Elaboration" ? levels : []];
+            var notes = forStudents ? EmptyNotes(phase.Minutes) : new SlideNotes(phase.Minutes, steps, phase.Stage == "Closing" && plan.Check.Length > 0 ? LessonCitations.ForExport(plan.Check) : null);
+            yield return new SlideSpec(SlideLayout.Activity, notes, Activity: new ActivityContent($"{i + 1}. {phase.Name} ({Minutes(phase.Minutes)})", "", Lines(LessonCitations.ForExport(phase.Students))));
+        }
     }
 
     private static SlideSpec TitleSlide(Orbit.Web.Data.TeacherAiDraft draft, string subject, string grade, bool arabic)
     {
         var subheading = arabic ? $"{grade} · {subject} · {draft.DurationMinutes} دقيقة" : $"{grade} · {subject} · {draft.DurationMinutes} min";
+        if (General.GeneralLesson.Is(draft)) subheading += " · " + General.GeneralLesson.ShortLabel(arabic);
         var content = new TitleContent(draft.Topic, subheading, "", NeutralIcon);
         return new SlideSpec(SlideLayout.Title, EmptyNotes(draft.DurationMinutes), Title: content);
     }

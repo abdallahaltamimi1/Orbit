@@ -1,0 +1,22 @@
+@* The Book Exchange tab of the moderation page: each reported listing with its decision form. *@
+@model IReadOnlyList<Orbit.Web.Areas.Admin.Controllers.ExchangeModerationController.ReportRow>
+@inject IStringLocalizer<WorkspaceResource> L
+@if (Model.Count == 0) { <div class="o-card"><p>@L["Exchange.NoReports"]</p></div> }
+@foreach (var report in Model)
+{
+    <article class="o-card o-stack">
+        <h2><bdi>@report.Title</bdi></h2>
+        <p><bdi>@report.Description</bdi></p>
+        <p>@L["Exchange.Reporter"]: <bdi>@report.Reporter</bdi> · <time datetime="@report.CreatedAt.ToString("O")">@report.CreatedAt.ToString("g")</time></p>
+        <p>@L["Exchange.Reason"]: <bdi>@report.Reason</bdi></p>
+        @if (report.ResolvedAt is null)
+        {
+            <form class="o-row" method="post" action="/admin/moderation/exchange/@report.Id/resolve">@Html.AntiForgeryToken()
+                <label>@L["Exchange.ModerationReason"] <input class="o-input" name="reason" maxlength="500" required /></label>
+                <button class="o-btn secondary" name="decision" value="Dismiss">@L["Exchange.Dismiss"]</button>
+                <button class="o-btn danger" name="decision" value="Close">@L["Exchange.CloseListing"]</button>
+            </form>
+        }
+        else { <p>@L["Exchange.Resolved"] · <bdi>@report.Resolution</bdi></p> }
+    </article>
+}

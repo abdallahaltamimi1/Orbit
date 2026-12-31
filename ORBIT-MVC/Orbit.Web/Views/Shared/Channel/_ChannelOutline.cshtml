@@ -1,0 +1,70 @@
+@* The units and topics of a channel, next to its content. Choosing one leaves the items of that unit (shared/channel-head.js reads data-topics).
+   The people who publish in the channel also get the dialog that adds, renames, moves and deletes them. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model ChannelOutline
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{ var address = $"/channel-workspace/{Model.ChannelId}/topics"; }
+<aside class="cr-outline" aria-labelledby="cr-outline-title">
+    <div class="cr-outline-h">
+        <h2 id="cr-outline-title">@T["Room.Units"]</h2>
+        @if (Model.CanManage) { <button type="button" class="o-iconbtn" data-o-open="#cr-topics" aria-label="@T["Room.ManageUnits"]" title="@T["Room.ManageUnits"]">@OrbitIcons.Svg(Model.Topics.Count == 0 ? "plus" : "edit")</button> }
+    </div>
+    @if (Model.Topics.Count == 0)
+    {
+        <p class="o-muted o-small">@T["Room.UnitsEmpty"]</p>
+    }
+    else
+    {
+        <div class="cr-tree" data-cr-tree>
+            <button type="button" class="cr-node" data-cr-topic="" aria-pressed="true">@OrbitIcons.Svg("layers", "sm")<span>@T["Room.AllUnits"]</span></button>
+            @foreach (var unit in Model.Units)
+            {
+                <button type="button" class="cr-node" data-cr-topic="@unit.Id" aria-pressed="false">@OrbitIcons.Svg("book", "sm")<bdi>@unit.Title</bdi></button>
+                @foreach (var topic in Model.In(unit)) { <button type="button" class="cr-node is-topic" data-cr-topic="@topic.Id" aria-pressed="false"><bdi>@topic.Title</bdi></button> }
+            }
+        </div>
+    }
+</aside>
+@if (Model.CanManage)
+{
+    <dialog id="cr-topics" class="o-modal" aria-labelledby="cr-topics-title" data-cr-stay>
+        <div class="o-modal-h"><h2 id="cr-topics-title">@T["Room.Units"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+            <form class="cr-add" method="post" action="@address" data-o-async data-o-success="@T["ChannelUi.Saved"]">
+                @Html.AntiForgeryToken()
+                <input class="o-input" name="title" maxlength="120" required autocomplete="off" placeholder="@T["Room.NewUnit"]" aria-label="@T["Room.NewUnit"]" />
+                <button type="submit" class="o-btn">@OrbitIcons.Svg("plus", "sm") @T["Room.AddUnit"]</button>
+            </form>
+            @foreach (var unit in Model.Units)
+            {
+                <section class="cr-unitbox">
+                    @await RowAsync(unit)
+                    @foreach (var topic in Model.In(unit)) { @await RowAsync(topic) }
+                    <form class="cr-add is-topic" method="post" action="@address" data-o-async data-o-success="@T["ChannelUi.Saved"]">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="parentId" value="@unit.Id" />
+                        <input class="o-input" name="title" maxlength="120" required autocomplete="off" placeholder="@T["Room.NewTopic"]" aria-label="@T["Room.NewTopic"]" />
+                        <button type="submit" class="o-btn soft sm">@T["Room.AddTopic"]</button>
+                    </form>
+                </section>
+            }
+        </div>
+    </dialog>
+}
+@functions {
+    private async Task<Microsoft.AspNetCore.Html.IHtmlContent> RowAsync(Orbit.Web.Data.ChannelTopic topic)
+    {
+        <form class="cr-row @(topic.ParentId is null ? "" : "is-topic")" method="post" action="/channel-workspace/@Model.ChannelId/topics/@topic.Id" data-o-async data-o-success="@T["ChannelUi.Saved"]">
+            @Html.AntiForgeryToken()
+            <input class="o-input" name="title" value="@topic.Title" maxlength="120" required autocomplete="off" aria-label="@T["Room.Rename"]" />
+            <button type="submit" class="o-iconbtn" name="operation" value="rename" aria-label="@T["Room.SaveName"]: @topic.Title" title="@T["Room.SaveName"]">@OrbitIcons.Svg("check")</button>
+            <button type="submit" class="o-iconbtn cr-up" name="operation" value="up" aria-label="@T["Room.MoveUp"]: @topic.Title" title="@T["Room.MoveUp"]">@OrbitIcons.Svg("arrow")</button>
+            <button type="submit" class="o-iconbtn danger" name="operation" value="delete" aria-label="@T["Channel.Delete"]: @topic.Title" title="@T["Channel.Delete"]" data-o-confirm="@T["Room.DeleteUnitNote"]" data-o-confirm-tone="danger">@OrbitIcons.Svg("trash")</button>
+        </form>
+        await Task.CompletedTask;
+        return Microsoft.AspNetCore.Html.HtmlString.Empty;
+    }
+}

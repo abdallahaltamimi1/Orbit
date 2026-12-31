@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai.Chat;
 using Orbit.Web.Data;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Ai.Records;
 
@@ -12,14 +13,16 @@ namespace Orbit.Web.Ai.Records;
 /// </summary>
 public sealed class StudentScheduleTool(RecordScopes scopes) : RecordTool("student.schedule", AiRole.Student,
     "The student's own published weekly class timetable, optionally for one day.",
-    new RecordParameter("day", "a weekday name, e.g. Sunday or الأحد (optional)"))
+    new RecordParameter("day", "a weekday name or today/tomorrow, as the question says it, e.g. Sunday or الأحد (optional)"))
 {
+    public override IReadOnlyList<string> Columns => ["day", "period", "subject", "teacher"];
+
     private sealed record Cell(int DayNumber, int PeriodNumber, string SubjectName, string TeacherName);
-    private sealed record DayOption(int Day, string Label);
 
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        if (await scopes.StudentAsync(c, ct) is not { } me) return NotPlaced(c);
+        int? wanted = null;
         var cells = await scopes.Db.Database.SqlQuery<Cell>($"""
             SELECT CAST(cell.DayNumber AS int) AS DayNumber, CAST(cell.PeriodNumber AS int) AS PeriodNumber, cell.SubjectName, cell.TeacherName
             FROM dbo.TimetableRevisions revision
@@ -30,10 +33,9 @@ public sealed class StudentScheduleTool(RecordScopes scopes) : RecordTool("stude
             """).ToListAsync(ct);
         if (a["day"] is { } day)
         {
-            var days = Enumerable.Range(0, 5).Select(d => new DayOption(d, RecordScopes.Day(d, true) + " " + RecordScopes.Day(d, false))).ToList();
-            var (match, _) = RecordArgs.Resolve(day, days, o => o.Label);
-            if (match is null) return RecordArgs.AskChoice(c, "اليوم", "day", days.Select(d => RecordScopes.Day(d.Day, c.Arabic)));
-            cells = cells.Where(x => x.DayNumber == match.Day).ToList();
+            if (RecordScopes.DayNumber(day, c.UtcNow) is not { } found) return RecordArgs.AskChoice(c, "اليوم", "day", Enumerable.Range(0, 5).Select(d => RecordScopes.Day(d, c.Arabic)), day);
+            wanted = found;
+            cells = cells.Where(x => x.DayNumber == found).ToList();
         }
         return RecordOutcome.Ok(new RecordResult(Name, "جدولي الأسبوعي", "My weekly timetable",
             [new("day", "اليوم", "Day"), new("period", "الحصة", "Period", RecordValueKind.Number), new("subject", "المادة", "Subject"), new("teacher", "المعلم", "Teacher", RecordValueKind.Person)],
@@ -42,18 +44,21 @@ public sealed class StudentScheduleTool(RecordScopes scopes) : RecordTool("stude
                 ["day"] = RecordScopes.Day(x.DayNumber, c.Arabic), ["period"] = RecordArgs.Number(x.PeriodNumber), ["subject"] = x.SubjectName, ["teacher"] = x.TeacherName
             }).ToList(),
             [new("class", "شعبتي", "My class", $"{me.Grade} {me.Section}", RecordValueKind.Text), new("periods", "عدد الحصص", "Periods", RecordArgs.Number(cells.Count))],
-            cells.Count, 1, Math.Max(1, cells.Count), [new ChatLink(c.T("جدولي", "My timetable"), "/student-dashboard/timetable")]));
+            cells.Count, 1, Math.Max(1, cells.Count), [new ChatLink(c.T("جدولي", "My timetable"), AppRoutes.StudentTimetable)],
+            wanted is { } ar ? "اليوم: " + RecordScopes.Day(ar, true) : null, wanted is { } en ? "Day: " + RecordScopes.Day(en, false) : null));
     }
 }
 
 public sealed class StudentSubjectsTool(RecordScopes scopes) : RecordTool("student.subjects", AiRole.Student,
     "The subjects the student studies this year in their class, with each subject's teacher.")
 {
+    public override IReadOnlyList<string> Columns => ["subject", "teacher"];
+
     private sealed record Row(string Subject, string Teacher);
 
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        if (await scopes.StudentAsync(c, ct) is not { } me) return NotPlaced(c);
         var rows = await scopes.Db.Database.SqlQuery<Row>($"""
             SELECT subject.Name AS Subject, t.FullName AS Teacher
             FROM dbo.TeachingAssignments x
@@ -67,17 +72,29 @@ public sealed class StudentSubjectsTool(RecordScopes scopes) : RecordTool("stude
             [new("subject", "المادة", "Subject"), new("teacher", "المعلم", "Teacher", RecordValueKind.Person)],
             rows.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["subject"] = r.Subject, ["teacher"] = r.Teacher }).ToList(),
             [new("class", "شعبتي", "My class", $"{me.Grade} {me.Section}", RecordValueKind.Text), new("subjects", "عدد المواد", "Subjects", RecordArgs.Number(rows.Count))],
-            rows.Count, 1, Math.Max(1, rows.Count), [new ChatLink(c.T("جدولي", "My timetable"), "/student-dashboard/timetable")]));
+            rows.Count, 1, Math.Max(1, rows.Count), [new ChatLink(c.T("جدولي", "My timetable"), AppRoutes.StudentTimetable)]));
     }
 }
 
 public sealed class StudentAssignmentsTool(RecordScopes scopes, IOptions<RecordOptions> options) : RecordTool("student.assignments", AiRole.Student,
     "The student's own assignments: due dates, whether each was submitted (or late) and the released result.",
-    new RecordParameter("status", "pending, submitted or graded (optional)"), new RecordParameter("search", "words of an assignment title (optional)"))
+    new RecordParameter("status", "pending, overdue, submitted, late or graded (optional)"), new RecordParameter("search", "words of an assignment title or a subject (optional)"), RecordPeriod.Parameter)
 {
+    public override IReadOnlyList<string> Columns => ["title", "subject", "due", "status", "result"];
+
+
+    private static readonly (string Code, string Ar, string En, string[] Words)[] States =
+    [
+        ("overdue", "لم تُسلَّم وفات موعدها", "Not submitted and past the due date", ["overdue", "past due", "فات", "متأخر علي", "فاتني"]),
+        ("late", "سُلّمت بعد موعدها", "Submitted late", ["late", "متأخر", "بعد الموعد"]),
+        ("pending", "لم تُسلَّم بعد", "Not submitted yet", ["pend", "due", "missing", "not submitted", "open", "مطلوب", "متبقي", "ضايل", "باقي", "لم يسلم", "لم تسلم", "لم اسلم", "ما سلم", "غير مسل"]),
+        ("graded", "المصححة", "Graded", ["grad", "result", "correct", "علام", "نتيج", "مصحح", "تصحيح"]),
+        ("submitted", "المسلّمة بانتظار التصحيح", "Submitted, not yet graded", ["submit", "سلمت", "مسلم", "تسليم"])
+    ];
+
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        if (await scopes.StudentAsync(c, ct) is not { } me) return NotPlaced(c);
         var db = scopes.Db;
         var channels = scopes.Channels.StudentChannels(c.UserId, c.UtcNow);
         var assignments = await db.Set<EducationalAssignment>().AsNoTracking()
@@ -85,11 +102,11 @@ public sealed class StudentAssignmentsTool(RecordScopes scopes, IOptions<RecordO
                         && db.Set<AssignmentSection>().Any(s => s.AssignmentId == x.Id && s.SectionId == me.SectionId && s.ChannelId == x.ChannelId))
             .Select(x => new
             {
-                x.Id, x.ChannelId, x.Title, x.DueAt, x.MaximumScore,
+                x.Id, x.ChannelId, x.Title, x.DueAt, x.MaximumScore, Subject = db.Set<SchoolSubject>().Where(s => s.Id == x.SubjectId).Select(s => s.Name).FirstOrDefault(),
                 Submission = db.Set<AssignmentSubmission>().Where(s => s.AssignmentId == x.Id && s.StudentId == me.StudentId).Select(s => new { s.SubmittedAt, s.Late }).FirstOrDefault()
             }).OrderByDescending(x => x.DueAt).ToListAsync(ct);
         var released = (await RecordQueries.ReleasedAssignmentsAsync(db, me.SchoolId, me.StudentId, ct)).ToDictionary(r => r.AssignmentId);
-        var rows = assignments.Select(x => (x.Id, x.ChannelId, x.Title, Due: RecordScopes.LocalDate(x.DueAt),
+        var rows = assignments.Select(x => (x.Id, x.ChannelId, x.Title, Subject: x.Subject ?? "-", x.DueAt, Due: RecordScopes.LocalDate(x.DueAt), Overdue: x.Submission is null && x.DueAt < c.UtcNow,
                 State: released.ContainsKey(x.Id) ? "graded" : x.Submission is null ? "pending" : "submitted", Late: x.Submission?.Late ?? false,
                 Result: released.TryGetValue(x.Id, out var r) ? RecordQueries.Result(r.Score, r.MaximumScore) : "-")).ToList();
         var all = rows;   // the figures count every assignment, whatever filter the question asked for
@@ -97,34 +114,37 @@ public sealed class StudentAssignmentsTool(RecordScopes scopes, IOptions<RecordO
         if (a["status"] is { } status)
         {
             var key = RecordArgs.Key(status);
-            string? want = key.Contains("grad") || key.Contains("result") || key.Contains(RecordArgs.Key("علام")) || key.Contains(RecordArgs.Key("نتيج")) ? "graded"
-                : key.Contains("submit") || key.Contains(RecordArgs.Key("سلمت")) || key.Contains(RecordArgs.Key("مسلم")) ? "submitted"
-                : key.Contains("pend") || key.Contains("due") || key.Contains(RecordArgs.Key("مطلوب")) || key.Contains(RecordArgs.Key("متبقي")) ? "pending" : null;
-            if (want is not null)
+            var want = States.FirstOrDefault(s => s.Code == key);
+            if (want.Code is null) want = States.FirstOrDefault(s => s.Words.Any(w => key.Contains(RecordArgs.Key(w), StringComparison.Ordinal)));
+            if (want.Code is null && key != "all") return RecordArgs.AskChoice(c, "حالة الواجب", "assignment status", States.Select(s => c.T(s.Ar, s.En)), status);
+            if (want.Code is { } code)
             {
-                rows = rows.Where(r => r.State == want).ToList();
-                (filterAr, filterEn) = want switch
-                {
-                    "graded" => ("المعروض: الواجبات المصححة فقط", "Showing: graded assignments only"),
-                    "submitted" => ("المعروض: الواجبات المسلّمة بانتظار التصحيح فقط", "Showing: submitted, not yet graded"),
-                    _ => ("المعروض: الواجبات التي لم تُسلّم بعد فقط", "Showing: not submitted yet only")
-                };
+                rows = rows.Where(r => code switch { "overdue" => r.Overdue, "late" => r.Late, _ => r.State == code }).ToList();
+                (filterAr, filterEn) = ($"المعروض: {want.Ar} فقط", $"Showing: {want.En.ToLowerInvariant()} only");
             }
         }
-        if (a["search"] is { } search) rows = rows.Where(r => RecordArgs.Key(r.Title).Contains(RecordArgs.Key(search), StringComparison.Ordinal)).ToList();
-        string Show(string state, bool late) => state switch
+        var (period, askPeriod) = RecordPeriod.Read(c, a);
+        if (askPeriod is not null) return askPeriod;
+        if (period is not null)
+        {
+            rows = rows.Where(r => period.Holds(r.DueAt)).ToList();
+            (filterAr, filterEn) = (string.Join(" · ", new[] { filterAr, "موعد التسليم " + period.Text }.OfType<string>()), string.Join(" · ", new[] { filterEn, "Due " + period.Text }.OfType<string>()));
+        }
+        if (a["search"] is { } search) rows = rows.Where(r => RecordTable.Contains(r.Title + " " + r.Subject, search)).ToList();
+        string Show(string state, bool late, bool overdue) => state switch
         {
             "graded" => c.T("صُحّح وأُعلنت النتيجة", "Graded"),
             "submitted" => late ? c.T("سُلّم متأخرًا", "Submitted late") : c.T("سُلّم", "Submitted"),
-            _ => c.T("لم يُسلّم بعد", "Not submitted")
+            _ => overdue ? c.T("لم يُسلّم وفات الموعد", "Not submitted, past due") : c.T("لم يُسلّم بعد", "Not submitted")
         };
-        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
+        var (page, total, number) = RecordArgs.Page(rows, a, options.Value.PageSize);
         return RecordOutcome.Ok(new RecordResult(Name, "واجباتي", "My assignments",
-            [new("title", "الواجب", "Assignment"), new("due", "موعد التسليم", "Due", RecordValueKind.Date), new("status", "الحالة", "Status", RecordValueKind.Status),
+            [new("title", "الواجب", "Assignment"), new("subject", "المادة", "Subject"), new("due", "موعد التسليم", "Due", RecordValueKind.Date), new("status", "الحالة", "Status", RecordValueKind.Status),
              new("result", "النتيجة", "Result", RecordValueKind.Number)],
-            page.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["title"] = r.Title, ["due"] = r.Due, ["status"] = Show(r.State, r.Late), ["result"] = r.Result }).ToList(),
+            page.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["title"] = r.Title, ["subject"] = r.Subject, ["due"] = r.Due, ["status"] = Show(r.State, r.Late, r.Overdue), ["result"] = r.Result }).ToList(),
             [new("assignments", "كل واجباتي", "All my assignments", RecordArgs.Number(all.Count)),
              new("pending", "لم تُسلّم بعد", "Not submitted yet", RecordArgs.Number(all.Count(r => r.State == "pending"))),
+             new("overdue", "فات موعدها", "Past due", RecordArgs.Number(all.Count(r => r.Overdue))),
              new("graded", "مصححة", "Graded", RecordArgs.Number(all.Count(r => r.State == "graded")))],
             total, number, options.Value.PageSize,
             page.Take(3).Select(r => new ChatLink(r.Title, $"/school-channels/{r.ChannelId}/assignments/{r.Id}")).ToList(), filterAr, filterEn));
@@ -133,11 +153,13 @@ public sealed class StudentAssignmentsTool(RecordScopes scopes, IOptions<RecordO
 
 public sealed class StudentMaterialsTool(RecordScopes scopes, IOptions<RecordOptions> options) : RecordTool("student.materials", AiRole.Student,
     "Learning materials shared with the student's classes: lesson plans shared by teachers and lesson posts in class channels.",
-    new RecordParameter("search", "words of a title (optional)"))
+    new RecordParameter("search", "words of a title (optional)"), RecordPeriod.Parameter)
 {
+    public override IReadOnlyList<string> Columns => ["title", "kind", "channel", "date"];
+
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        if (await scopes.StudentAsync(c, ct) is not { } me) return NotPlaced(c);
         var db = scopes.Db;
         var channels = await scopes.Channels.StudentChannels(c.UserId, c.UtcNow).ToListAsync(ct);
         var active = await db.Set<EducationalChannel>().AsNoTracking().Where(x => channels.Contains(x.Id) && x.Status == "Active" && x.Kind == "School")
@@ -153,27 +175,54 @@ public sealed class StudentMaterialsTool(RecordScopes scopes, IOptions<RecordOpt
         var rows = plans.Select(p => (Title: p.Title, Kind: c.T("خطة درس", "Lesson plan"), Channel: Channel(p.ChannelId), Date: p.SharedAt, Href: $"/lesson-planner/shared/{p.Id}"))
             .Concat(posts.Select(p => (Title: p.Title, Kind: c.T("درس في القناة", "Channel lesson"), Channel: Channel(p.ChannelId), Date: p.CreatedAt, Href: $"/channel-workspace/{p.ChannelId}")))
             .OrderByDescending(r => r.Date).ToList();
-        if (a["search"] is { } search) rows = rows.Where(r => RecordArgs.Key(r.Title + r.Channel).Contains(RecordArgs.Key(search), StringComparison.Ordinal)).ToList();
-        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
+        var (period, askPeriod) = RecordPeriod.Read(c, a);
+        if (askPeriod is not null) return askPeriod;
+        if (period is not null) rows = rows.Where(r => period.Holds(r.Date)).ToList();
+        if (a["search"] is { } search) rows = rows.Where(r => RecordTable.Contains(r.Title + r.Channel, search)).ToList();
+        var (page, total, number) = RecordArgs.Page(rows, a, options.Value.PageSize);
         return RecordOutcome.Ok(new RecordResult(Name, "موادي التعليمية", "My learning materials",
             [new("title", "العنوان", "Title"), new("kind", "النوع", "Type", RecordValueKind.Status), new("channel", "القناة", "Channel"), new("date", "التاريخ", "Date", RecordValueKind.Date)],
             page.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["title"] = r.Title, ["kind"] = r.Kind, ["channel"] = r.Channel, ["date"] = RecordScopes.LocalDate(r.Date) }).ToList(),
             [new("materials", "عدد المواد", "Materials", RecordArgs.Number(total))], total, number, options.Value.PageSize,
-            page.Take(3).Select(r => new ChatLink(r.Title, r.Href)).ToList()));
+            page.Take(3).Select(r => new ChatLink(r.Title, r.Href)).ToList(), period is null ? null : "الفترة " + period.Text, period is null ? null : "Period " + period.Text));
     }
 }
 
 public sealed class StudentProgressTool(RecordScopes scopes) : RecordTool("student.progress", AiRole.Student,
     "The student's own educational progress: published exam marks, released assignment results, attendance totals and completed AI learning sessions.",
-    new RecordParameter("from", "start date yyyy-MM-dd for attendance (optional)"), new RecordParameter("to", "end date yyyy-MM-dd (optional)"))
+    new RecordParameter("subject", "one subject (optional)"), new RecordParameter("kind", "exam or assignment (optional)"), RecordPeriod.Parameter)
 {
+    public override IReadOnlyList<string> Columns => ["kind", "subject", "title", "result", "date"];
+
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.StudentAsync(c, ct) is not { } me) return NoAccess(c);
+        if (await scopes.StudentAsync(c, ct) is not { } me) return NotPlaced(c);
         var db = scopes.Db;
         var marks = await RecordQueries.PublishedMarksAsync(db, me.SchoolId, me.EnrollmentId, ct);
         var released = await RecordQueries.ReleasedAssignmentsAsync(db, me.SchoolId, me.StudentId, ct);
-        var (from, to, _) = RecordArgs.Dates(a["from"], a["to"], c.UtcNow, defaultDays: 366);
+        if (a["subject"] is { } subject)
+        {
+            bool Same(string name) => RecordTable.Contains(name, subject);
+            var known = marks.Select(m => m.Subject).Concat(released.Select(r => r.Subject)).Distinct().ToList();
+            if (known.Count > 0 && !known.Any(Same)) return RecordArgs.AskChoice(c, "المادة", "subject", known, subject);
+            marks = marks.Where(m => Same(m.Subject)).ToList();
+            released = released.Where(r => Same(r.Subject)).ToList();
+        }
+        if (a["kind"] is { } kind)
+        {
+            var exams = RecordArgs.Key(kind) is var k && (k.Contains("exam") || k.Contains(RecordArgs.Key("اختبار")) || k.Contains(RecordArgs.Key("امتحان")));
+            if (!exams && !k.Contains("assign") && !k.Contains(RecordArgs.Key("واجب"))) return RecordArgs.AskChoice(c, "النوع", "type", [c.T("اختبار", "Exam"), c.T("واجب", "Assignment")], kind);
+            if (exams) released = []; else marks = [];
+        }
+        var (period, askPeriod) = RecordPeriod.Read(c, a);
+        if (askPeriod is not null) return askPeriod;
+        if (period is not null)
+        {
+            marks = marks.Where(m => m.PublishedAt is { } at && period.Holds(at)).ToList();
+            released = released.Where(r => period.Holds(r.ReleasedAt)).ToList();
+        }
+        var today = RecordPeriod.LocalDay(c.UtcNow);
+        var (from, to) = period is null ? (today.AddDays(-365), today) : (period.From, period.To);
         var attendance = (await RecordQueries.AttendanceAsync(db, me.SchoolId, me.YearId, from, to, ct)).Where(r => r.EnrollmentId == me.EnrollmentId).ToList();
         var sessions = await db.Set<AiLearningSession>().AsNoTracking().CountAsync(s => s.StudentUserId == c.UserId && s.SchoolId == me.SchoolId && s.CompletedAt != null, ct);
         var recorded = marks.Where(m => m.State == "Recorded" && m.Score is not null && m.MaximumScore > 0).ToList();
@@ -190,6 +239,8 @@ public sealed class StudentProgressTool(RecordScopes scopes) : RecordTool("stude
             new("late", "مرات التأخر", "Late", RecordArgs.Number(attendance.Count(r => r.Classification == "Late"))),
             new("ai_sessions", "جلسات تعلم ذكي مكتملة", "Completed AI learning sessions", RecordArgs.Number(sessions))
         };
+        if (released.Where(r => r.MaximumScore > 0).ToList() is { Count: > 0 } scored)
+            facts.Insert(2, new("assignment_average", "متوسط نسب الواجبات", "Average assignment percentage", RecordArgs.Number(Math.Round(scored.Average(r => r.Score / r.MaximumScore * 100), 1)) + "%"));
         if (recorded.Count > 0)
             facts.Insert(1, new("exam_average", "متوسط نسب الاختبارات", "Average exam percentage",
                 RecordArgs.Number(Math.Round(recorded.Average(m => m.Score!.Value / m.MaximumScore * 100), 1)) + "%"));
@@ -199,7 +250,7 @@ public sealed class StudentProgressTool(RecordScopes scopes) : RecordTool("stude
             rows.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["kind"] = r.Kind, ["subject"] = r.Subject, ["title"] = r.Title, ["result"] = r.Result, ["date"] = r.Date }).ToList(),
             facts, rows.Count, 1, Math.Max(1, rows.Count),
             [new ChatLink(c.T("نتائج الاختبارات", "Exam results"), "/student/exam-results"), new ChatLink(c.T("التعلم الذكي", "AI learning"), "/student/ai-learning")],
-            $"فترة الحضور {RecordArgs.Date(from)} – {RecordArgs.Date(to)}", $"Attendance period {RecordArgs.Date(from)} – {RecordArgs.Date(to)}"));
+            period is null ? $"النتائج: كل المعلن. الحضور: {RecordArgs.Date(from)} – {RecordArgs.Date(to)}" : "الفترة " + period.Text, period is null ? $"Results: everything released. Attendance: {RecordArgs.Date(from)} – {RecordArgs.Date(to)}" : "Period " + period.Text));
     }
 }
 
@@ -211,6 +262,8 @@ public sealed class StudentLessonsTool(RecordScopes scopes, IOptions<RecordOptio
     "The student's own saved personal AI lessons with their progress and a link to continue each one.",
     new RecordParameter("search", "words of a lesson topic (optional)"))
 {
+    public override IReadOnlyList<string> Columns => ["title", "kind", "progress", "updated"];
+
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
         // Personal lessons need no school enrolment (independent students have them too): the learner's own scope, not the school one.
@@ -220,8 +273,8 @@ public sealed class StudentLessonsTool(RecordScopes scopes, IOptions<RecordOptio
             .Where(s => s.StudentUserId == c.UserId && s.SchoolId == school)
             .OrderByDescending(s => s.LastActivityAt).Take(100).ToListAsync(ct);
         var rows = sessions.Select(s => (Session: s, Progress: Orbit.Web.Ai.StudentLearning.StudentAiLearningService.Progress(s))).ToList();
-        if (a["search"] is { } search) rows = rows.Where(r => RecordArgs.Key(r.Session.Topic).Contains(RecordArgs.Key(search), StringComparison.Ordinal)).ToList();
-        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
+        if (a["search"] is { } search) rows = rows.Where(r => RecordTable.Contains(r.Session.Topic, search)).ToList();
+        var (page, total, number) = RecordArgs.Page(rows, a, options.Value.PageSize);
         string Kind((AiLearningSession Session, Orbit.Web.Ai.StudentLearning.LessonProgress? Progress) r) =>
             r.Progress is null ? c.T("جلسة تعلّم", "Learning session")
             : r.Progress.Kind == Orbit.Web.Ai.StudentLearning.PersonalLesson.Structured ? c.T("درس كامل", "Complete lesson") : c.T("شرح بديل", "Fallback explanation");

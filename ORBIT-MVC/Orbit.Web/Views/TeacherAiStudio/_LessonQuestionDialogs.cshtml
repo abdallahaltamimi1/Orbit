@@ -1,0 +1,55 @@
+@* The dialogs for one question and for one learning activity. *@
+@model Orbit.Web.Ai.TeacherStudio.TeacherDraftView
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    var draft = Model.Page.Draft;
+    var root = $"/teacher/ai-studio/{draft.Id}";
+    var version = Convert.ToHexString(draft.Version);
+    string Letter(int i) => draft.Language == "ar" ? "أبجد"[i].ToString() : ((char)('A' + i)).ToString();
+    void Head(string title, string id) { <div class="o-modal-h"><h2 id="@id">@title</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div> }
+    void Foot()
+    {
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@L["Cancel"]</button><button class="o-btn" type="submit">@L["Save"]</button></div>
+    }
+    void Error() { <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div> }
+    void Token() { @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /> }
+}
+<dialog id="lw-question" class="o-modal" aria-labelledby="lw-question-t" data-lw-guard data-o-modal-static>
+    <form method="post" action="@root/assessment/question" data-lw-async>
+        @{ Token(); }<input type="hidden" name="itemId" data-o-field="itemid" />
+        @{ Head(L["Lesson.Assess.QuestionDialog"].Value, "lw-question-t"); }
+        <div class="o-modal-b">
+            @{ Error(); }
+            <div class="o-field"><label class="o-label" for="lw-q-type">@L["Lesson.Assess.TypeLabel"]</label>
+                <select id="lw-q-type" class="o-select" name="type" data-o-field="type" data-lw-kind><option value="mcq">@L["Lesson.Assess.Type.mcq"]</option><option value="tf">@L["Lesson.Assess.Type.tf"]</option><option value="short">@L["Lesson.Assess.Type.short"]</option></select></div>
+            <div class="o-field"><label class="o-label" for="lw-q-prompt">@L["Lesson.Assess.Prompt"]</label><textarea id="lw-q-prompt" class="o-textarea" name="prompt" rows="3" maxlength="500" required dir="auto" data-o-field="prompt"></textarea></div>
+            <fieldset class="lw-choices" data-lw-for="mcq">
+                <legend class="o-label">@L["Lw.Q.Options"]</legend>
+                @for (var o = 1; o <= 4; o++)
+                {
+                    <div class="lw-choice"><input type="radio" name="correct" value="@o" aria-label="@L["Lesson.Assess.CorrectOption"] @Letter(o - 1)" data-lw-correct /><input class="o-input" name="opt@(o)" maxlength="200" dir="auto" data-o-field="opt@(o)" aria-label="@L["Lesson.Assess.Option", Letter(o - 1)]" placeholder="@L["Lesson.Assess.Option", Letter(o - 1)]" required="@(o <= 2)" /></div>
+                }
+                <input type="hidden" data-o-field="correct" data-lw-correct-value />
+            </fieldset>
+            <div class="o-field" data-lw-for="tf"><label class="o-label" for="lw-q-tf">@L["Lesson.Assess.Answer"]</label><select id="lw-q-tf" class="o-select" name="tf" data-o-field="tf"><option value="true">@L["Lesson.Assess.True"]</option><option value="false">@L["Lesson.Assess.False"]</option></select></div>
+            <div class="o-field" data-lw-for="short"><label class="o-label" for="lw-q-short">@L["Lesson.Assess.Answer"]</label><input id="lw-q-short" class="o-input" name="shortAnswer" maxlength="300" required dir="auto" data-o-field="short" /></div>
+            <div class="o-field"><label class="o-label" for="lw-q-expl">@L["Lesson.Assess.Explanation"]</label><textarea id="lw-q-expl" class="o-textarea" name="explanation" rows="2" maxlength="500" dir="auto" data-o-field="explanation"></textarea></div>
+        </div>
+        @{ Foot(); }
+    </form>
+</dialog>
+<dialog id="lw-activity" class="o-modal" aria-labelledby="lw-activity-t" data-lw-guard data-o-modal-static>
+    <form method="post" action="@root/assessment/activity" data-lw-async>
+        @{ Token(); }<input type="hidden" name="itemId" data-o-field="itemid" />
+        @{ Head(L["Lesson.Assess.ActivityDialog"].Value, "lw-activity-t"); }
+        <div class="o-modal-b">
+            @{ Error(); }
+            <div class="o-field"><label class="o-label" for="lw-a-title">@L["Lesson.Assess.ActivityTitle"]</label><input id="lw-a-title" class="o-input" name="title" maxlength="160" required dir="auto" data-o-field="title" /></div>
+            <div class="o-field"><label class="o-label" for="lw-a-minutes">@L["Lesson.Assess.ActivityMinutes"]</label><input id="lw-a-minutes" class="o-input lw-minutes" type="number" name="minutes" min="1" max="240" required data-o-field="minutes" /></div>
+            <div class="o-field"><label class="o-label" for="lw-a-steps">@L["Lesson.Assess.ActivitySteps"]</label><textarea id="lw-a-steps" class="o-textarea" name="steps" rows="5" maxlength="1500" required dir="auto" data-o-field="steps"></textarea></div>
+        </div>
+        @{ Foot(); }
+    </form>
+</dialog>

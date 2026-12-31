@@ -5,7 +5,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '../Orbit.Web', file), 'utf8');
 const account = read('Views/Account/Profile.cshtml');
 assert.ok(account.includes('_TeacherProfileNav'));
-const accountLinks = account + read('Views/Shared/_TeacherProfileNav.cshtml');
+const accountLinks = account + read('Views/Shared/_TeacherProfileNav.cshtml') + read('Views/Account/TeachingProfile.cshtml');
 const editor = read('Views/Account/TeachingProfile.cshtml');
 const portfolio = read('Views/TeacherWorkspace/Profile.cshtml');
 const placements = read('Views/Shared/_ProfilePlacements.cshtml');
@@ -14,7 +14,7 @@ for (const role of ['Admin', 'School', 'Teacher', 'Student']) {
   assert.ok(account.includes('IsInRole("' + role + '")'), role);
 }
 for (const route of ['/account/change-email', '/account/change-password', '/account/notification-preferences',
-  '/settings/settings.html', '/teacher-profile/teacher-profile.html', '/account/teaching-profile', '/logout']) {
+  'asp-controller="Public" asp-action="Settings"', 'AppRoutes.TeacherProfile', '/account/teaching-profile', '"Logout", "Account"']) {
   assert.ok(accountLinks.includes(route), route);
 }
 assert.ok(account.includes('!student && !string.IsNullOrWhiteSpace(email)'));

@@ -1,0 +1,36 @@
+@* The fields that a new and a rescheduled meeting share. Model: the meeting, or null for a new one. *@
+@model Orbit.Web.Data.LearningMeeting
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> T
+@{
+    var amman = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
+    string Local(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, amman).ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    var minutes = Model is null ? 45 : (int)(Model.EndAt - Model.StartAt).TotalMinutes;
+}
+<div class="o-field full">
+    <label class="o-label" for="mt-name">@T["Meetings.Name"] <span class="o-req" aria-hidden="true">*</span></label>
+    <input class="o-input" id="mt-name" name="Title" maxlength="150" value="@Model?.Title" dir="auto" autocomplete="off" required />
+</div>
+@if (User.IsInRole("School")) { <h3 class="full hub-group">@OrbitIcons.Svg("calendar") @T["Meetings.Date"] · @T["Meetings.DurationLabel"]</h3> }
+<div class="o-field">
+    <label class="o-label" for="mt-start">@T["Meetings.Start"] <span class="o-req" aria-hidden="true">*</span></label>
+    <input class="o-input" id="mt-start" type="datetime-local" name="Start" min="@Local(DateTime.UtcNow)" value="@(Model is null ? null : Local(Model.StartAt))" required />
+</div>
+<div class="o-field">
+    <label class="o-label" for="mt-duration">@T["Meetings.DurationLabel"]</label>
+    <select class="o-select" id="mt-duration" name="DurationMinutes">
+        @foreach (var value in new[] { 15, 30, 45, 60, 90, 120, 180, minutes }.Distinct().Order()) { <option value="@value" selected="@(value == minutes)">@string.Format(T["Meetings.Minutes"].Value, value)</option> }
+    </select>
+</div>
+<div class="o-field full">
+    <label class="o-label" for="mt-link">@T["Meetings.Link"] <span class="o-req" aria-hidden="true">*</span></label>
+    <div class="mt-link">
+        <input class="o-input" id="mt-link" type="url" name="ExternalUrl" dir="ltr" maxlength="1000" value="@Model?.ExternalUrl" placeholder="https://meet.google.com/abc-defg-hij" pattern="https://(meet\.google\.com|([a-zA-Z0-9\-]+\.)*zoom\.us)/.+" title="@T["Meetings.LinkHint"]" aria-describedby="mt-link-hint" autocomplete="off" required />
+        <a class="o-btn secondary" href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer">@T["Meetings.NewMeet"]</a>
+    </div>
+    <p class="o-hint" id="mt-link-hint">@T["Meetings.LinkHint"]</p>
+</div>
+<div class="o-field full">
+    <label class="o-label" for="mt-description">@T["Meetings.DescriptionOptional"]</label>
+    <textarea class="o-textarea" id="mt-description" name="Description" rows="3" maxlength="3000" dir="auto">@Model?.Description</textarea>
+</div>

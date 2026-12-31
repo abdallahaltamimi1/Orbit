@@ -8,7 +8,7 @@
         <summary>@L["Sources"] (@Model.Count)</summary>
         <ul>
             @foreach (var citation in Model)
-            { <li><span class="o-cite">[@citation.Marker]</span> <bdi>@citation.SourceTitle</bdi> · v@(citation.Version) · @citation.PageStart–@citation.PageEnd</li> }
+            { <li><span class="o-cite">[@citation.Marker]</span> <bdi>@citation.SourceTitle</bdi> · @L["Pages", citation.PageStart, citation.PageEnd]</li> }
         </ul>
     </details>
 }

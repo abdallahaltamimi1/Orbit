@@ -2,131 +2,104 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<PublicPagesResource> L
-@{ Layout = "_OrbitLayout"; ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\""; ViewData["BodyAttributes"] = ""; ViewData["AssetBase"] = "/login/login.html"; }
-@section Head {
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>@L["Login.Title"]</title>
-<script src="/shared/public-appearance.js"></script>
-<link rel="stylesheet" href="/shared/tokens.css" />
-<link rel="stylesheet" href="/login/login.css" />
-<link rel="stylesheet" href="/shared/auth.css" />
-<link rel="stylesheet" href="/shared/forms.css" />
-<link rel="stylesheet" href="/shared/ui-improvements.css" />
-<link rel="stylesheet" href="/shared/final-polish.css" />
-<link rel="stylesheet" href="/shared/role-themes.css" />
-<link rel="stylesheet" href="/login/login-premium.css" asp-append-version="true" />
-<script src="/shared/language-control.js" defer></script>
-<script src="/account-login.js" defer></script>
+@{
+    Layout = "_OrbitLayout";
+    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
+    ViewData["BodyAttributes"] = "";
+    ViewData["AssetBase"] = "/login/";
+    // A plain link, so the language can be changed without JavaScript. The culture page accepts local addresses only.
+    var otherLanguage = OrbitCulture.Code == "ar" ? "en" : "ar";
+    var here = AppRoutes.Login + (string.IsNullOrEmpty(ViewData["ReturnUrl"] as string) ? "" : "?returnUrl=" + Uri.EscapeDataString((string)ViewData["ReturnUrl"]!));
 }
-<div id="orbit-page" class="orbit-content" data-orbit-page="login">
-      <main class="login-page">
-        <section class="login-visual">
-          <a href="../hompage/hompage.html" class="login-logo">
-            <span class="logo-icon"
-              ><svg viewBox="0 0 32 32" fill="none">
-                <path class="logo-ring" d="M26.89 14.47A11 11 0 1 1 21.16 6.29" />
-                <path class="logo-trail" d="M10.3 21.6Q16.5 15.5 28 6.5" />
-                <circle class="logo-dot" cx="24.5" cy="9.3" r="2.3" /></svg
-            ></span>
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@L["Login.Title"]</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/login/login.css" asp-append-version="true" />
+    <script src="/account-login.js" defer></script>
+    <script src="/login/login.js" asp-append-version="true" defer></script>
+}
+<div id="orbit-page" class="orbit-content lg-page" data-orbit-page="login">
+    <section class="lg-scene" aria-label="ORBIT">
+        @* The photo and the line are decoration: the message beside them says the same in words. *@
+        <div class="lg-photo" aria-hidden="true"></div>
+        <svg class="lg-thread" viewBox="0 0 1672 1461" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+            <defs>
+                <linearGradient id="lg-ink" gradientUnits="userSpaceOnUse" x1="1157" y1="1205" x2="760" y2="860">
+                    <stop offset="0" class="lg-ink-start" /><stop offset=".34" class="lg-ink-mid" /><stop offset="1" class="lg-ink-end" />
+                </linearGradient>
+                <linearGradient id="lg-return" gradientUnits="userSpaceOnUse" x1="1560" y1="880" x2="1210" y2="1185">
+                    <stop offset="0" class="lg-ink-end" /><stop offset=".5" class="lg-ink-mid" /><stop offset="1" class="lg-ink-start" />
+                </linearGradient>
+            </defs>
+            @* One orbit: from the nib of the pen, round the books, behind the laptop, past the pencils and back to the page. *@
+            <path class="lg-line lg-line-ink" pathLength="1" d="M1157 1205C1085 1176 985 1188 905 1160C800 1122 705 1062 705 985C705 905 775 850 851 818" />
+            <path class="lg-line lg-line-out" pathLength="1" d="M1404 742C1486 712 1562 726 1566 800C1571 930 1440 1092 1157 1205" />
+            <circle class="lg-node lg-node-books" cx="705" cy="985" r="7" />
+            <circle class="lg-node lg-node-pens" cx="1566" cy="800" r="7" />
+        </svg>
+        <div class="lg-message">
+            <a class="lg-brand" asp-area="" asp-controller="Public" asp-action="Landing" dir="ltr">
+                <span class="orbit-logo on-dark" role="img" aria-label="ORBIT"></span>
+            </a>
+            <div class="lg-tagline">@L["Login.Tagline"]</div>
+            <div class="lg-ecosystem">@L["Login.Ecosystem"]</div>
+        </div>
+    </section>
 
-            <span>ORBIT</span>
-          </a>
+    <main class="lg-panel" id="main-content">
+        <nav class="lg-top" aria-label="@L["Login.PageLinks"]">
+            <a asp-area="" asp-controller="Public" asp-action="Landing"><i aria-hidden="true"></i>@L["Login.BackHome"]</a>
+            <a class="lg-language" href="/culture?culture=@otherLanguage&amp;returnUrl=@Uri.EscapeDataString(here)" lang="@otherLanguage">@(otherLanguage == "en" ? "English" : "العربية")</a>
+        </nav>
 
-          <partial name="_PlanArtwork" model='@("login")' />
-          <div class="visual-content">
-            <span class="visual-badge">✦ @L["Login.Badge"]</span>
+        <div class="lg-body">
+            <header class="lg-heading">
+                <h1>@L["Login.Headline"]</h1>
+                <p>@L["Login.Audience"]</p>
+            </header>
 
-            <h1><span>@L["Login.Discovery"]</span> @L["Login.Hero"]</h1>
+            <form class="lg-form" id="loginForm" action="@Url.RouteUrl("Login")" method="post"
+                  data-email-required="@L["Login.EmailRequired"]" data-email-invalid="@L["Login.EmailInvalid"]" data-password-required="@L["Login.PasswordRequired"]">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                @if (ViewData["StudentOnlyNotice"] is true)
+                {
+                    <p class="lg-note" role="note">@L["Login.StudentOnly"]</p>
+                }
+                <div class="lg-error" id="loginMessage" asp-validation-summary="ModelOnly" role="alert" tabindex="-1"></div>
 
-            <p>@L["Login.HeroBody"]</p>
-
-
-          </div>
-
-          <p class="visual-footer">@L["Login.Footer"]</p>
-        </section>
-
-        <section class="login-area">
-          <div class="login-container">
-            <a class="orbit-top-back" href="/hompage/hompage.html">@L["Common.BackHome"]</a>
-            <a href="../hompage/hompage.html" class="mobile-logo">ORBIT</a>
-
-            <div class="login-heading">
-              <span class="login-small-title">@L["Login.Welcome"]</span>
-              <h2>@L["Login.Heading"]</h2>
-              <p>@L["Login.Continue"]</p>
-            </div>
-
-            <form class="login-form" id="loginForm" action="/login" method="post">
- @Html.AntiForgeryToken()
- <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
- @if (ViewData["StudentOnlyNotice"] is true) { <p class="login-student-note" role="note" style="margin:0 0 12px;padding:10px 12px;border:1px solid currentColor;border-radius:10px;font-size:14px;line-height:1.7">@L["Login.StudentOnly"]</p> }
-              <div class="form-group">
-                <label for="email">@L["Login.Email"]</label>
-
-                <div class="input-box" id="emailBox">
-                  <input
-                    type="email"
-                    id="email" name="Email" value="@Model.Email" required
-                    placeholder="name@@example.com"
-                    autocomplete="email"
-                  /><span class="input-status" id="emailStatus"></span>
+                <div class="lg-field">
+                    <label for="email">@L["Login.Email"]</label>
+                    <input type="email" id="email" name="Email" value="@Model.Email" dir="ltr" required maxlength="256"
+                           placeholder="name@@example.com" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="emailMessage" />
+                    <span class="lg-hint" id="emailMessage" asp-validation-for="Email"></span>
                 </div>
 
-                <small class="input-message" id="emailMessage"></small>
-              </div>
-
-              <div class="form-group">
-                <div class="password-label">
-                  <label for="password">@L["Login.Password"]</label>
+                <div class="lg-field">
+                    <label for="password">@L["Login.Password"]</label>
+                    <div class="lg-password">
+                        <input type="password" id="password" name="Password" required maxlength="256"
+                               placeholder="@L["Login.PasswordPlaceholder"]" autocomplete="current-password" aria-describedby="passwordMessage" />
+                        <button type="button" id="passwordToggle" aria-label="@L["Login.ShowPassword"]" data-hide-label="@L["Login.HidePassword"]" aria-controls="password" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /><path class="lg-eye-off" d="M4 20 20 4" /></svg>
+                        </button>
+                    </div>
+                    <span class="lg-hint" id="passwordMessage" asp-validation-for="Password"></span>
                 </div>
 
-                <div class="input-box" id="passwordBox">
-                  <input
-                    type="password"
-                    id="password" name="Password" required
-                    placeholder="@L["Login.PasswordPlaceholder"]"
-                    autocomplete="current-password"
-                  />
-
-                  <button
-                    type="button"
-                    class="password-toggle"
-                    id="passwordToggle"
-                    aria-label="@L["Login.ShowPassword"]"
-                    data-hide-label="@L["Login.HidePassword"]"
-                    aria-controls="password"
-                    aria-pressed="false"
-                  >
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
-                  </button>
+                <div class="lg-options">
+                    <label class="lg-remember"><input type="checkbox" id="rememberMe" name="RememberMe" value="true" checked="@Model.RememberMe" /><span>@L["Login.Remember"]</span></label>
+                    <a href="/account/forgot-password">@L["Login.Forgot"]</a>
                 </div>
 
-                <small class="input-message" id="passwordMessage"></small>
-              </div>
-
-              <div class="login-options">
-                <label class="remember"
-                  ><input type="checkbox" id="rememberMe" name="RememberMe" value="true" checked="@Model.RememberMe" /><span>@L["Login.Remember"]</span></label
-                >
-              </div>
-
-              <button type="submit" class="login-button" id="loginButton">
-                <span class="button-text">@L["Login.Submit"]</span><span class="button-loader"></span
-                ><span class="button-success">✓</span>
-              </button>
-
-              <div class="login-message" id="loginMessage" asp-validation-summary="All" aria-live="polite" tabindex="-1"></div>
+                <button type="submit" class="lg-submit" id="loginButton"><span>@L["Login.Submit"]</span><i aria-hidden="true"></i></button>
             </form>
-<p><a href="/account/forgot-password">@L["Login.Forgot"]</a></p>
 
-            <p class="signup-text">
-              @L["Login.NewTo"] <a href="../registration/registration.html">@L["Login.Create"]</a>
-            </p>
-
-            
-</div></section></main></div>
+            <p class="lg-register">@L["Login.NewTo"] <a asp-route="Register">@L["Login.Create"]</a></p>
+        </div>
+    </main>
+</div>
+<partial name="PublicSite/_Assistant" />

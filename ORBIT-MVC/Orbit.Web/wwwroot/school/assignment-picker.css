@@ -1,0 +1,54 @@
+/* Layout for the shared tile picker in the teacher dialog. */
+.ap-current, .ap-preview, .ap-subjects {
+  max-block-size: 7.5rem;
+  overflow-y: auto;
+  flex-shrink: 0;
+  padding-block: var(--ds-s-1);
+}
+.ap-current { padding-block: var(--ds-s-2); }
+.ap-subjects, .ap-preview { padding-inline: var(--ds-s-1); }
+.ap-subjects [data-subject], .ap-remove {
+  max-inline-size: 100%;
+  block-size: auto;
+  min-block-size: 2.25rem;
+  line-height: var(--ds-lh-body);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.ap-preview:empty, .ap-groups:not(:has(.ap-group:not([hidden]))) { display: none; }
+.ap-groups { display: grid; gap: var(--ds-s-3); }
+#assign-add .ap-grades, #assign-add .ap-sections {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+}
+.ap-group {
+  min-inline-size: 0;
+  border-inline-start: 3px solid var(--ds-primary);
+  padding-inline-start: var(--ds-s-3);
+  font-size: var(--ds-fs-sm);
+}
+.ap-group > div:first-child { margin-block-end: var(--ds-s-1); }
+.ap-grade, .ap-section { overflow-wrap: anywhere; justify-content: center; }
+.ap-grade { min-block-size: 4rem; }
+.ap-section { min-block-size: 3rem; }
+.ap-section:has(:disabled) { cursor: not-allowed; }
+#assign-add [data-count], #assign-add [data-total] { font-variant-numeric: tabular-nums; }
+#assign-add form[aria-busy] { cursor: progress; }
+@media (prefers-reduced-motion: no-preference) {
+  #assign-add:not([open]), .ap-group[hidden] { opacity: 0; translate: 0 .35rem; }
+  #assign-add, .ap-group {
+    transition: opacity var(--ds-dur-fast), translate var(--ds-dur-fast) var(--ds-ease),
+                display var(--ds-dur-fast) allow-discrete, overlay var(--ds-dur-fast) allow-discrete;
+  }
+  .ap-group { transform-origin: top; }
+  @starting-style {
+    .ap-group:not([hidden]) { opacity: 0; translate: 0 -.35rem; }
+  }
+  .ap-remove:last-child { animation: o-pop-in var(--ds-dur-fast) var(--ds-ease); }
+}
+@media (max-width: 36rem) {
+  #assign-add .ap-grades, #assign-add .ap-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #assign-add .ap-grade { min-block-size: 2.75rem; }
+  #assign-add .ap-current { max-block-size: 5.5rem; }
+  .ap-group { padding-inline-start: var(--ds-s-2); }
+  .ap-section > span:first-child { flex-wrap: wrap; gap: var(--ds-s-1); }
+}

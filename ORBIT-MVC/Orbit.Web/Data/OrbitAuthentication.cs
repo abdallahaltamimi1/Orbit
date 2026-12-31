@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Data;
 
@@ -33,6 +34,12 @@ public static class OrbitAuthentication
     public const string Phase4CommercialDatabaseName = "ORBIT_Phase4Commercial_20261214";
     // Lesson-preparation export acceptance (authenticated HTTP fixture tests/LessonPrepAcceptanceFixture): disposable, never ORBIT_Development.
     public const string LessonPrepAcceptanceDatabaseName = "ORBIT_LessonPrepAcceptance_20261217";
+    // Student tutor trial with the experimental hosted model: one invented student and original texts (tests/TutorDemoFixture), never ORBIT_Development.
+    public const string TutorDemoDatabaseName = "ORBIT_TutorDemo_20261222";
+    private const string DedicatedTutorDemoSqlInstance = @"(localdb)\ORBIT_TutorDemo_20261222";
+    // Teacher lesson trial with the experimental hosted model: one invented school and the same original texts (tests/TutorDemoFixture), never ORBIT_Development.
+    public const string TeacherDemoDatabaseName = "ORBIT_TeacherDemo_20261223";
+    private const string DedicatedTeacherDemoSqlInstance = @"(localdb)\ORBIT_TeacherDemo_20261223";
     // Set only after the dedicated local instance and its restricted identity are verified.
     private const string ApprovedAreaMigrationTestSqlInstance = @"(localdb)\ORBIT_AreaMigration_Test";
     private const string DedicatedFinalVerificationSqlInstance = @"(localdb)\ORBIT_FunctionalVerification_20261202";
@@ -95,7 +102,9 @@ public static class OrbitAuthentication
                   string.Equals(testDatabase, JopaccSandboxDatabaseName, StringComparison.Ordinal) ||
                   string.Equals(testDatabase, ConsolidationJopaccDatabaseName, StringComparison.Ordinal) ||
                   string.Equals(testDatabase, Phase4CommercialDatabaseName, StringComparison.Ordinal) ||
-                  string.Equals(testDatabase, LessonPrepAcceptanceDatabaseName, StringComparison.Ordinal)) ||
+                  string.Equals(testDatabase, LessonPrepAcceptanceDatabaseName, StringComparison.Ordinal) ||
+                  string.Equals(testDatabase, TutorDemoDatabaseName, StringComparison.Ordinal) ||
+                  string.Equals(testDatabase, TeacherDemoDatabaseName, StringComparison.Ordinal)) ||
                 string.IsNullOrWhiteSpace(testInstance) ||
                 !testInstance.StartsWith(@"(localdb)\", StringComparison.OrdinalIgnoreCase) ||
                 !(string.Equals(testDatabase, AreaMigrationTestDatabaseName, StringComparison.Ordinal) &&
@@ -129,7 +138,11 @@ public static class OrbitAuthentication
                   string.Equals(testDatabase, Phase4CommercialDatabaseName, StringComparison.Ordinal) &&
                   string.Equals(testInstance, DedicatedPhase4CommercialSqlInstance, StringComparison.OrdinalIgnoreCase) ||
                   string.Equals(testDatabase, LessonPrepAcceptanceDatabaseName, StringComparison.Ordinal) &&
-                  string.Equals(testInstance, DedicatedLessonPrepAcceptanceSqlInstance, StringComparison.OrdinalIgnoreCase)))
+                  string.Equals(testInstance, DedicatedLessonPrepAcceptanceSqlInstance, StringComparison.OrdinalIgnoreCase) ||
+                  string.Equals(testDatabase, TutorDemoDatabaseName, StringComparison.Ordinal) &&
+                  string.Equals(testInstance, DedicatedTutorDemoSqlInstance, StringComparison.OrdinalIgnoreCase) ||
+                  string.Equals(testDatabase, TeacherDemoDatabaseName, StringComparison.Ordinal) &&
+                  string.Equals(testInstance, DedicatedTeacherDemoSqlInstance, StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidOperationException("An explicitly approved local AreaMigrationTest SQL instance and exact test database are required.");
         }
         else if (database is not null && (!builder.Environment.IsDevelopment() ||
@@ -174,8 +187,8 @@ public static class OrbitAuthentication
             options.Cookie.HttpOnly = true;
             options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             options.Cookie.SameSite = SameSiteMode.Lax;
-            options.LoginPath = "/login";
-            options.AccessDeniedPath = "/access-denied";
+            options.LoginPath = AppRoutes.Login;
+            options.AccessDeniedPath = AppRoutes.AccessDenied;
             options.ExpireTimeSpan = TimeSpan.FromHours(8);
             options.Events = new CookieAuthenticationEvents { OnValidatePrincipal = ValidateAccount };
         });

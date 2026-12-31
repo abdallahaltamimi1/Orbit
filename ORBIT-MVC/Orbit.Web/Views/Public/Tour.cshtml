@@ -2,20 +2,20 @@
     Layout = "_OrbitLayout";
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
     ViewData["BodyAttributes"] = " id=\"orbit-page\" data-orbit-page=\"school-tour\" data-orbit-role=\"student\" data-tour-state=\"loading\" ";
-    ViewData["AssetBase"] = "/school-tour/school-tour.html";
+    ViewData["AssetBase"] = "/school-tour/";
 }
 @section Head {
 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#0B1921" />
+    <meta name="theme-color" content="#07141F" />
     <title>ORBIT | جولة المدرسة</title>
     <link rel="stylesheet" href="../shared/tokens.css" />
     <link rel="stylesheet" href="../shared/role-themes.css" />
     <link rel="stylesheet" href="./school-tour.css" />
     <link rel="stylesheet" href="./physics-laboratory.css" />
     <script src="../shared/language-control.js" defer></script>
-    <script src="./tour-data.js" defer></script>
+    <script src="/school-tour/tour-data.js" asp-append-version="true" defer></script>
     <script src="./tour-ui.js" defer></script>
   
 }
@@ -26,16 +26,14 @@
     <header class="tour-header">
       <a
         class="tour-brand"
-        href="/account"
+        asp-area="" asp-controller="Account" asp-action="Profile"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 21V8l9-5 9 5v13ZM9 21v-7h6v7M7 9v2m10-2v2M7 15v2m10-2v2" />
-        </svg>
-        <span class="brand-label">ORBIT <span id="tour-title">جولة المدرسة</span></span>
+        <span class="orbit-logo on-dark" role="img" aria-label="ORBIT"></span>
+        <span class="brand-label"><span id="tour-title">جولة المدرسة</span></span>
       </a>
       <a
         class="tour-button exit-tour"
-        href="/account"
+        asp-area="" asp-controller="Account" asp-action="Profile"
         id="tour-exit"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">

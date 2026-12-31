@@ -8,36 +8,50 @@
     {
         Layout = null;
         <dl data-pf-result class="pf-facts">
-            @if (!string.IsNullOrWhiteSpace(Model.Contact)) { <div><dt>@L["Personal.Contact"]</dt><dd><bdi>@Model.Contact</bdi></dd></div> }
+            @if (!string.IsNullOrWhiteSpace(Model.Contact)) { <div><dt>@L["Personal.Phone"]</dt><dd><bdi dir="ltr">@Model.Contact</bdi></dd></div> }
             @if (!string.IsNullOrWhiteSpace(Model.Location)) { <div><dt>@L["Personal.Location"]</dt><dd><bdi>@Model.Location</bdi></dd></div> }
+            @if (!string.IsNullOrWhiteSpace(Model.Address)) { <div><dt>@L["Personal.Address"]</dt><dd><bdi>@Model.Address</bdi></dd></div> }
         </dl>
         return;
     }
     Layout = "_ProfileLayout";
     ViewData["Title"] = L["Settings.EditProfile"].Value;
 }
-<section class="o-card pf-form">
+<section class="o-card pf-form pf-personal">
     <h1>@L["Settings.EditProfile"]</h1>
-    <p class="o-sub">@L["Personal.Managed"]</p>
+    @if (User.IsInRole("School"))
+    {
+        <p class="o-sub">@L["Personal.ManagerEdit"]</p>
+    }
     <form method="post" action="/account/edit" class="o-stack" data-o-async>
         @Html.AntiForgeryToken()
-        <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+        <div asp-validation-summary="ModelOnly" role="alert" tabindex="-1"></div>
         <input asp-for="Version" type="hidden" />
+        <input asp-for="AccountVersion" type="hidden" />
         <div class="o-field">
-            <label class="o-label" asp-for="Contact">@L["Personal.Contact"]</label>
-            <input class="o-input" asp-for="Contact" dir="auto" maxlength="200" />
+            <label class="o-label" asp-for="FullName">@L["Personal.Name"]</label>
+            <input class="o-input" asp-for="FullName" dir="auto" autocomplete="name" maxlength="160" required />
+            <span asp-validation-for="FullName"></span>
+        </div>
+        <div class="o-field">
+            <label class="o-label" asp-for="Contact">@L["Personal.Phone"]</label>
+            <input class="o-input" asp-for="Contact" type="tel" dir="ltr" autocomplete="tel" maxlength="200" />
+            <span asp-validation-for="Contact"></span>
         </div>
         <div class="o-field">
             <label class="o-label" asp-for="Location">@L["Personal.Location"]</label>
-            <input class="o-input" asp-for="Location" dir="auto" maxlength="200" />
+            <input class="o-input" asp-for="Location" dir="auto" maxlength="200" autocomplete="address-level2" />
+            <span asp-validation-for="Location"></span>
         </div>
         <div class="o-field">
             <label class="o-label" asp-for="Address">@L["Personal.Address"]</label>
-            <input class="o-input" asp-for="Address" dir="auto" maxlength="300" />
+            <input class="o-input" asp-for="Address" dir="auto" maxlength="300" autocomplete="street-address" />
+            <span asp-validation-for="Address"></span>
         </div>
         <div class="pf-buttons">
             <button type="submit" class="o-btn">@L["Personal.Save"]</button>
-            <a class="o-btn ghost" href="/account">@S["Ui.Cancel"]</a>
+            <a class="o-btn ghost" asp-area="" asp-controller="Account" asp-action="Profile">@S["Ui.Cancel"]</a>
         </div>
     </form>
+    <a class="o-link" href="/account/change-email">@OrbitIcons.Svg("mail","sm")@L["Profile.ChangeEmail"]</a>
 </section>

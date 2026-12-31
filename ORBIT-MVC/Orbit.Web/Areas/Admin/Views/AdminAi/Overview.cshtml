@@ -10,13 +10,7 @@
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <span class="o-eyebrow">@L["Overview.Eyebrow"]</span>
-        <h1>@S["Nav.AdminAi"]</h1>
-        <p class="o-lead">@L["Overview.Lead"]</p>
-    </div>
-</div>
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(S["Nav.AdminAi"].Value, L["Overview.Lead"].Value, L["Overview.Eyebrow"].Value))" />
 <partial name="_AiTabs" model="@("overview")" />
 
 @if (!config.MasterEnabled)
@@ -28,9 +22,9 @@
     <div class="o-card-h"><h2 id="usage-h">@L["Usage.Title"]</h2></div>
     <p class="o-muted o-small">@string.Format(L["Usage.Lead"].Value, usage.Days)</p>
     <div class="o-grid">
-        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.Total</span><span class="o-kpi-l">@L["Usage.Total"]</span></span></div>
-        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.Failures</span><span class="o-kpi-l">@L["Usage.Failures"]</span></span></div>
-        <div class="o-card o-kpi o-c-4"><span class="o-kpi-body"><span class="o-kpi-v">@usage.AverageMilliseconds</span><span class="o-kpi-l">@L["Usage.Average"]</span></span></div>
+        <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Usage.Total"].Value, $"{usage.Total}", Class: "o-c-4"))" />
+        <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Usage.Failures"].Value, $"{usage.Failures}", Class: "o-c-4"))" />
+        <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Usage.Average"].Value, $"{usage.AverageMilliseconds}", Class: "o-c-4"))" />
     </div>
     @if (usage.Total == 0)
     {

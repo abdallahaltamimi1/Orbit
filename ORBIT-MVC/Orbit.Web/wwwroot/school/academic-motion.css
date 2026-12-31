@@ -1,0 +1,98 @@
+/* Opt-in motion tokens for the academic workspace and announcement tabs. */
+:root {
+  --orbit-motion-press: 150ms;
+  --orbit-motion-hover: 180ms;
+  --orbit-motion-update: 200ms;
+  --orbit-motion-enter: 250ms;
+  --orbit-motion-expand: 300ms;
+  --orbit-motion-ease: cubic-bezier(.2,.7,.25,1);
+}
+@keyframes orbit-enter { from { opacity: 0; transform: translateY(5px); } }
+@keyframes orbit-menu { from { opacity: 0; transform: translateY(-2px) scale(.985); } }
+@keyframes orbit-fade { from { opacity: 0; } }
+@keyframes orbit-confirm { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes orbit-updated { from { transform: scale(.97); opacity: .65; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .ay-indicator { view-transition-name: orbit-year-tab; }
+  ::view-transition-group(orbit-year-tab) {
+    /* The captured background moves above the page snapshot. Keep its text legible. */
+    mix-blend-mode: darken;
+    animation-duration: var(--orbit-motion-enter);
+    animation-timing-function: var(--orbit-motion-ease);
+  }
+  :root:is([data-theme="dark"], :has(body[data-theme="dark"]))::view-transition-group(orbit-year-tab) {
+    mix-blend-mode: lighten;
+  }
+  ::view-transition-old(root), ::view-transition-old(orbit-year-tab) { display: none; }
+  ::view-transition-new(root), ::view-transition-new(orbit-year-tab) { animation: none; mix-blend-mode: normal; }
+  ::view-transition { pointer-events: none; }
+  .ay-content, .ay-grade, .ay-timetable [data-tt-panel]:not([hidden]) {
+    animation: orbit-enter var(--orbit-motion-enter) var(--orbit-motion-ease) backwards;
+  }
+  .ay-grade:nth-child(2) { animation-delay: 25ms; }
+  .ay-grade:nth-child(3) { animation-delay: 50ms; }
+  .ay-grade:nth-child(n+4) { animation-delay: 75ms; }
+  .ay-grade .ay-fold {
+    transition: grid-template-rows var(--orbit-motion-expand) var(--orbit-motion-ease), visibility 0s;
+  }
+  .ay-grade .ay-fold[hidden] { transition-delay: 0s, var(--orbit-motion-expand); }
+  .ay-toggle svg { transition: transform var(--orbit-motion-enter) var(--orbit-motion-ease); }
+  .ay-workspace :is(.o-btn, .o-iconbtn, .tt-mode, .tt-lesson) {
+    transition: background-color var(--orbit-motion-press), border-color var(--orbit-motion-press),
+                color var(--orbit-motion-press), transform var(--orbit-motion-press) var(--orbit-motion-ease);
+  }
+  .ay-workspace :is(.o-btn, .o-iconbtn, .ay-details, .ay-add, .tt-lesson):not(:disabled):active { transform: scale(.98); }
+  .ay-tab, .ay-grade, .ay-section, .ay-add {
+    transition: background-color var(--orbit-motion-hover), border-color var(--orbit-motion-hover);
+  }
+  .ay-workspace .open > [role="menu"] { animation: orbit-menu var(--orbit-motion-press) var(--orbit-motion-ease); }
+  body:has(.ay-workspace) dialog[open] { animation: orbit-enter var(--orbit-motion-enter) var(--orbit-motion-ease); }
+  body:has(.ay-workspace) dialog[open]::backdrop { animation: orbit-fade var(--orbit-motion-enter) ease; }
+  .ay-timetable .sp-cell { transition: background-color var(--orbit-motion-update), border-color var(--orbit-motion-update); }
+  .ay-timetable .sp-cell.ay-updated { animation: orbit-updated var(--orbit-motion-update) var(--orbit-motion-ease); }
+  body:has(.ay-workspace) #o-toasts:has(.success) { animation: orbit-confirm var(--orbit-motion-expand) var(--orbit-motion-ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ay-workspace *, body:has(.ay-workspace) dialog[open], body:has(.ay-workspace) #o-toasts {
+    animation-duration: 0s;
+    transition-duration: 0s;
+  }
+}
+
+/* The loading shape occupies the same grid area as the current content. */
+.ay-stage { display: grid; grid-template-columns: minmax(0,1fr); min-inline-size: 0; }
+.ay-stage > * { grid-area: 1 / 1; }
+.ay-stage[aria-busy="true"] .ay-content { visibility: hidden; }
+.ay-loading:not([hidden]) {
+  display: grid;
+  gap: var(--ds-s-2);
+  align-self: start;
+  container-type: inline-size;
+}
+.ay-loading div {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--ds-s-4);
+  padding: var(--ds-s-4);
+  border-radius: var(--ds-r-md);
+  background: var(--ds-surface);
+}
+.ay-loading i, .ay-workspace dialog[aria-busy="true"] .o-remote-wait::after {
+  display: block;
+  content: "";
+  height: var(--ds-s-4);
+  background: var(--ds-surface-2);
+  border-radius: var(--ds-r-sm);
+}
+.ay-loading[data-kind="sections"] { grid-template-columns: repeat(auto-fit, minmax(min(17rem,100%),1fr)); }
+.ay-loading[data-kind="sections"] div { grid-template-columns: 1fr 1fr; }
+.ay-loading[data-kind="sections"] i:first-child { grid-column: 1 / -1; width: 60%; }
+.ay-loading[data-kind="sections"] i:not(:first-child) { height: var(--ds-s-10); }
+.ay-loading[data-kind="timetables"] div { grid-template-columns: repeat(3,1fr); }
+.ay-loading[data-kind="timetables"] i { height: var(--ds-s-8); }
+.ay-workspace dialog[aria-busy="true"] .o-remote-wait::after {
+  margin-block-end: var(--ds-s-16);
+  box-shadow: 0 28px var(--ds-surface-2), 0 56px var(--ds-surface-2);
+}

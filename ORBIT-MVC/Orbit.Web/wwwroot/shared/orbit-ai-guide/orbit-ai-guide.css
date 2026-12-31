@@ -1,0 +1,42 @@
+/* The ORBIT AI guide. Every rule starts with .oag, and every colour is a --ds-* token of ORBIT with the same value as a reserve,
+   so the guide looks right in both themes, in both directions and on pages that do not load the tokens. */
+.oag {
+  --oag-height: 240px; --oag-width: 192px;
+  position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 10px; max-inline-size: 100%;
+  color: var(--ds-ink, #102F3B); font-family: var(--ds-font-body, system-ui, sans-serif);
+}
+.oag[data-message="side"] { flex-direction: row-reverse; align-items: center; gap: 14px; }
+.oag[data-hidden] { visibility: hidden; }          /* it keeps its place, so the page does not jump */
+.oag [hidden] { display: none; }
+
+.oag-figure { position: relative; flex: none; inline-size: var(--oag-width); block-size: var(--oag-height); pointer-events: none; }
+.oag-figure :is(canvas, img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; }
+
+/* A wide stage: the robot stands on one side, and an instrument has room on the other */
+.oag[data-stage="wide"] .oag-still { inline-size: 64%; }
+.oag[data-stage="wide"][data-side="right"] .oag-still { left: 0; right: auto; }
+.oag[data-stage="wide"][data-side="left"] .oag-still { left: auto; right: 0; }
+.oag .oag-figure .oag-object { inline-size: 34%; block-size: auto; top: 40%; bottom: auto; animation: oag-appear .3s ease-out; }
+.oag[data-side="right"] .oag-object { left: 63%; right: auto; }
+.oag[data-side="left"] .oag-object { left: auto; right: 63%; }
+
+.oag-says { min-inline-size: 0; max-inline-size: 340px; }
+.oag-bubble {
+  position: relative; box-sizing: border-box; padding: 12px 16px; border: 1px solid var(--ds-border, #CDE5E1); border-radius: 18px;
+  background: var(--ds-surface, #fff); box-shadow: var(--ds-shadow-3, 0 16px 40px #103E4024); animation: oag-open .28s cubic-bezier(.2, .8, .3, 1);
+}
+.oag .oag-text { margin: 0; color: inherit; font-size: 1rem; line-height: 1.6; text-align: start; text-wrap: pretty; overflow-wrap: anywhere; }
+
+/* The stand-in: ORBIT's mark in a quiet shape. It is seen only while the pictures of the character are missing. */
+.oag-stand-in::before, .oag-stand-in::after { content: ""; position: absolute; inset-inline: 0; margin-inline: auto; }
+.oag-stand-in::before { inset-block-end: 4%; inline-size: 62%; block-size: 78%; border-radius: 48% 48% 42% 42%; background: var(--ds-primary, #006B73); transform-origin: 50% 100%; }
+.oag-stand-in::after { inset-block-start: 30%; inline-size: 34%; aspect-ratio: 2; border: 3px solid var(--ds-on-primary, #fff); border-radius: 50%; transform: rotate(-35deg); }
+.oag:is([data-state="wave"], [data-state="welcome"], [data-state="celebrate"], [data-state="success"]) .oag-stand-in::before { animation: oag-nod .55s ease-in-out infinite alternate; }
+
+.oag-still { animation: oag-appear .3s ease-out; }
+
+@keyframes oag-appear { from { opacity: 0; } }
+@keyframes oag-open { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes oag-nod { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@media (max-width: 480px) { .oag[data-message="side"] { flex-direction: column; } }
+@media (prefers-reduced-motion: reduce) { .oag, .oag *, .oag *::before { animation: none !important; } }

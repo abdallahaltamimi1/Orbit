@@ -1,4 +1,5 @@
 @addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
+@* The work of the class for one assignment: who handed in, who is late or missing, and what still waits for a mark. *@
 @using Orbit.Web.Controllers
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
@@ -16,96 +17,77 @@
         .Select(item => item.Score!.Value).ToList();
     var groups = new[]
     {
-        (Key: "all", Label: "Class.Submitted", Items: items),
-        (Key: "pending", Label: "Class.Unreviewed", Items: items.Where(item => item.State == null).ToList()),
-        (Key: "draft", Label: "Class.Drafts", Items: items.Where(item => item.State == "Draft").ToList()),
-        (Key: "released", Label: "Class.Published", Items: items.Where(item => item.State == "Published" && item.ReleasedAt.HasValue).ToList()),
-        (Key: "late", Label: "Class.Late", Items: items.Where(item => item.Late).ToList())
+        (Key: "all", Label: "Work.Submitted", Items: items),
+        (Key: "pending", Label: "Work.ToMark", Items: items.Where(item => item.State == null).ToList()),
+        (Key: "draft", Label: "Work.MarkDrafts", Items: items.Where(item => item.State == "Draft").ToList()),
+        (Key: "released", Label: "Work.Marked", Items: items.Where(item => item.State == "Published" && item.ReleasedAt.HasValue).ToList()),
+        (Key: "late", Label: "Review.Late", Items: items.Where(item => item.Late).ToList())
     };
     var missing = Model.NotSubmitted;
     var showMissing = missing is not null && Context.Request.Query["filter"].ToString() == "missing";
     var selected = groups.FirstOrDefault(group => group.Key == Context.Request.Query["filter"].ToString());
     if (selected.Key == null) { selected = groups[0]; }
 }
-<nav class="o-crumbs" aria-label="@T["Assignment.Title"]">
-    <a orbit-channel-link href="/school-channels/@assignment.ChannelId/assignments">@T["Assignment.Title"]</a>
-    <span aria-hidden="true">/</span><a orbit-channel-link href="@root">@T["Review.Back"]</a>
-</nav>
-<header class="o-pagehead o-canvas-text">
+@section Head {
+    <link rel="stylesheet" href="/shared/classroom.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/shared/assignment-work.css" asp-append-version="true" />
+}
+<a orbit-back orbit-channel-link href="@root">@T["Review.Back"]</a>
+<header class="o-pagehead">
     <div>
         <h1>@T["Review.Submissions"]</h1>
-        <p class="o-lead"><bdi>@assignment.Title</bdi></p>
-        <p class="o-small">@T["Assignment.Due"] <time dir="ltr" datetime="@assignment.DueAt.ToString("O")">@EducationalAssignmentsController.LocalDeadline(assignment.DueAt).Replace('T',' ')</time> · @T["Review.Amman"]</p>
+        <p class="o-muted"><bdi>@assignment.Title</bdi> · @T["Assignment.Due"] <time dir="ltr" datetime="@assignment.DueAt.ToString("O")">@ChannelFeedFormat.When(assignment.DueAt)</time></p>
     </div>
+    @if (groups[1].Items.Count > 0) { <a class="o-btn" orbit-channel-link href="@root/submissions/@groups[1].Items[^1].Id?filter=pending">@OrbitIcons.Svg("edit", "sm") @T["Work.StartMarking"]</a> }
 </header>
-<section class="o-card o-stack" aria-label="@T["Class.Review"]">
-    <nav class="o-row wrap" aria-label="@T["Class.Review"]">
-        @foreach (var group in groups)
-        {
-            var current = group.Key == selected.Key;
-            <a class="o-btn @(current ? "" : "secondary")" aria-current="@(current ? "page" : null)"
-               orbit-channel-link href="@root/submissions?filter=@group.Key">@T[group.Label, group.Items.Count]</a>
-        }
-        @if (missing is not null)
-        {
-            <a class="o-btn @(showMissing ? "" : "secondary")" aria-current="@(showMissing ? "page" : null)"
-               orbit-channel-link href="@root/submissions?filter=missing">@T["Class.NotSubmitted", missing.Count]</a>
-        }
-    </nav>
+<nav class="aw-tiles" aria-label="@T["Class.Review"]">
+    @foreach (var group in groups)
+    {
+        <a class="aw-tile" aria-current="@(!showMissing && group.Key == selected.Key ? "page" : null)" orbit-channel-link href="@root/submissions?filter=@group.Key"><strong class="o-num" dir="ltr">@group.Items.Count@(group.Key == "all" && Model.Expected is { } expected ? $" / {expected}" : "")</strong><span>@T[group.Label]</span></a>
+    }
+    @if (missing is not null)
+    {
+        <a class="aw-tile" aria-current="@(showMissing ? "page" : null)" orbit-channel-link href="@root/submissions?filter=missing"><strong class="o-num">@missing.Count</strong><span>@T["Review.NotSubmitted"]</span></a>
+    }
     @if (published.Count > 0)
     {
-        <strong>@T["Class.Average", published.Average().ToString("0.##"), assignment.MaximumScore.ToString("0.##"), published.Count]</strong>
+        <div class="aw-tile is-plain"><strong class="o-num" dir="ltr">@published.Average().ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) / @assignment.MaximumScore.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</strong><span>@T["Work.AverageScore"]</span></div>
     }
-    <p class="o-muted o-small">@(missing is null ? T["Class.Scope"] : T["Class.ScopeFull", Model.Expected ?? 0, Model.Expected - missing.Count ?? 0, missing.Count])</p>
-</section>
+</nav>
+@if (missing is null) { <p class="o-hint">@T["Class.Scope"]</p> }
 @if (showMissing)
 {
-    if (missing!.Count == 0)
+    if (missing!.Count == 0) { <div class="o-card"><p class="o-state">@T["Class.NoneMissing"]</p></div> }
+    else
     {
-        <p class="o-card o-state">@T["Class.NoneMissing"]</p>
+        <ul class="aw-list aw-people">@foreach (var name in missing) { <li class="o-card aw-item"><span class="o-avatar" aria-hidden="true">@ChannelFeedFormat.Initials(name)</span><div class="aw-main"><h3><bdi>@name</bdi></h3></div><span class="o-badge warning">@T["Review.NotSubmitted"]</span></li> }</ul>
     }
-    <ul class="o-list">
-        @foreach (var name in missing)
-        {
-            <li class="o-row wrap" style="overflow-wrap:anywhere"><div class="o-card o-row wrap o-grow"><h2><bdi>@name</bdi></h2><p><span class="o-badge brand">@T["Review.NotSubmitted"]</span></p></div></li>
-        }
-    </ul>
     return;
 }
-@if (Model.Items.Count == 0)
+@if (selected.Items.Count == 0)
 {
-    <p>@T["Review.None"]</p>
+    <div class="o-card"><p class="o-state">@T[items.Count == 0 ? "Review.None" : "Class.NoMatch"]</p></div>
 }
-else if (selected.Items.Count == 0)
-{
-    <p class="o-card o-state">@T["Class.NoMatch"]</p>
-}
-<ul class="o-list">
+<ul class="aw-list aw-people">
     @foreach (var item in selected.Items)
     {
-        <li class="o-row wrap" style="overflow-wrap:anywhere">
-            <div class="o-card o-row wrap o-grow">
-            <h2><a class="o-link" orbit-channel-link href="@root/submissions/@item.Id?filter=@selected.Key">@item.Name</a></h2>
-            <p>@T[item.Late ? "Review.Late" : "Review.OnTime"] · <time datetime="@item.SubmittedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.SubmittedAt).Replace('T', ' ')</time> · @T["Review.Amman"]</p>
-            <p>@(item.AttachmentCount == 1 ? T["Review.OneFile"] : T["Review.Attachments", item.AttachmentCount])</p>
-            @{
-                var status = item.State switch
-                {
-                    "Draft" when item.ReleasedAt.HasValue => "Review.CorrectionDraft",
-                    "Draft" => "Review.Draft",
-                    "Published" when item.Corrected => "Review.Corrected",
-                    "Published" => "Review.Published",
-                    _ => "Review.NotEvaluated"
-                };
-            }
-            <p class="o-row wrap"><span class="o-badge @(status is "Review.Published" or "Review.Corrected" ? "success" : "brand")">@T[status]</span>
-                @if (item.Score.HasValue)
-                {
-                    <bdi>@item.Score.Value.ToString("0.##") / @assignment.MaximumScore.ToString("0.##")</bdi>
-                }
-            </p>
+        var status = item.State switch
+        {
+            "Draft" when item.ReleasedAt.HasValue => "Review.CorrectionDraft",
+            "Draft" => "Review.Draft",
+            "Published" when item.Corrected => "Review.Corrected",
+            "Published" => "Review.Published",
+            _ => "Review.NotEvaluated"
+        };
+        <li class="o-card aw-item">
+            <span class="o-avatar" aria-hidden="true">@ChannelFeedFormat.Initials(item.Name)</span>
+            <div class="aw-main">
+                <h3><a orbit-channel-link href="@root/submissions/@item.Id?filter=@selected.Key"><bdi>@item.Name</bdi></a></h3>
+                <p class="aw-facts"><span class="@(item.Late ? "is-late" : "")">@OrbitIcons.Svg("clock", "sm")<time datetime="@item.SubmittedAt.ToString("O")" dir="ltr">@ChannelFeedFormat.When(item.SubmittedAt)</time>@if (item.Late) { <text> · </text>@T["Review.Late"] }</span>
+                    @if (item.AttachmentCount > 0) { <span>@OrbitIcons.Svg("paperclip", "sm")@(item.AttachmentCount == 1 ? T["Review.OneFile"] : T["Review.Attachments", item.AttachmentCount])</span> }</p>
             </div>
+            @if (item.Score is { } score) { <span class="aw-score" dir="ltr"><strong>@score.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</strong> / @assignment.MaximumScore.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</span> }
+            <span class="o-badge @(status is "Review.Published" or "Review.Corrected" ? "success" : item.State is null ? "" : "warning")">@T[status]</span>
         </li>
     }
 </ul>
-

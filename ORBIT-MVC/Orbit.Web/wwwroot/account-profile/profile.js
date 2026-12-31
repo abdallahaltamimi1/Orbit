@@ -62,42 +62,6 @@
   const editor = page.querySelector("[data-profile-editor]");
   if (editor && !new URL(editor.action).hash) editor.setAttribute("data-o-async", "");
 
-  // The original text field remains the only submitted source of skills.
-  const skills = editor?.elements.Skills;
-  const list = page.querySelector(".pf-skill-list");
-  if (skills && list) {
-    function renderSkills() {
-      const values = skills.value.split(/[,،;؛\r\n]/u).map(s => s.trim()).filter(Boolean);
-      const fragment = document.createDocumentFragment();
-      values.forEach((value, index) => {
-        const chip = document.createElement("li");
-        const text = document.createElement("bdi");
-        text.textContent = value;
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.textContent = "×";
-        remove.setAttribute("aria-label", list.dataset.remove + " " + value);
-        file.addEventListener("change", () => {
-    byId("filename").textContent = file.files[0]?.name || "";
-    photo.querySelector('[role="alert"]').textContent = "";
-  });
-  remove.addEventListener("click", () => {
-          values.splice(index, 1);
-          skills.value = values.join("\n");
-          skills.dispatchEvent(new Event("input", { bubbles: true }));
-          const next = list.children[index] || list.lastElementChild;
-          (next?.querySelector("button") || skills).focus();
-        });
-        chip.append(text, remove);
-        fragment.append(chip);
-      });
-      list.replaceChildren(fragment);
-      list.hidden = !values.length;
-    }
-    skills.addEventListener("input", renderSkills);
-    renderSkills();
-  }
-
   const upload = editor?.elements.cv;
   if (upload) {
     const remove = editor.elements.removeCv;
@@ -238,6 +202,10 @@
   }
   remove.addEventListener("click", async () => {
     if (await window.OrbitUI.confirm({ message: remove.dataset.question, tone: "danger" })) save(photo, "/account/photo/delete");
+  });
+  file.addEventListener("change", () => {
+    byId("filename").textContent = file.files[0]?.name || "";
+    photo.querySelector('[role="alert"]').textContent = "";
   });
   editPhoto.addEventListener("click", () => open(photo));
   editTitle.addEventListener("click", () => open(title));

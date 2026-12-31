@@ -1,4 +1,5 @@
 @model Orbit.Web.Controllers.TeacherWorkspaceController.ProfileModel
+@using Orbit.Web.Models
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<WorkspaceResource> L
@@ -11,14 +12,17 @@
     ViewData["Title"] = L["TeacherProfile.Title"].Value;
     ViewData["Page"] = "teacher-profile";
     var subject = OrbitCulture.IsRtl ? Model.SubjectAr ?? Model.SubjectEn : Model.SubjectEn ?? Model.SubjectAr;
-    var owner = User.IsInRole("Teacher");
+    // In the preview the teacher sees exactly what a school sees, so nothing of the owner's own controls is drawn.
+    var applicant = Model.Applicant;
+    var owner = applicant is null && User.IsInRole("Teacher") && !Model.Preview;
     ViewData["OwnProfile"] = owner;
     ViewData["PhotoUrl"] = owner ? null : Model.PhotoUrl;
     ViewData["ProfessionalTitle"] = owner ? null : Model.ProfessionalTitle;
     var detail = string.Join(" · ", new[] { subject, Model.ExperienceYears.HasValue ? T.GetString("Profile.Experience", Model.ExperienceYears.Value).Value : null }
         .Where(item => !string.IsNullOrWhiteSpace(item)));
-    var action = owner ? T["Profile.Edit"].Value : T["Directory.Title"].Value;
-    var destination = owner ? "/account/teaching-profile" : $"/teacher-directory/teacher-directory.html?schoolId={Model.SchoolId}";
+    var edits = owner || Model.Preview;
+    var action = edits ? T["Profile.Edit"].Value : T["Directory.Title"].Value;
+    var destination = applicant != null ? null : edits ? "/account/teaching-profile" : $"{AppRoutes.SchoolTeachers}?schoolId={Model.SchoolId}";
     // The source is free text. Preserve its order and never infer dates or employers.
     string[] Lines(string? value) => (value ?? "").Split(['\r','\n'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
     var positions = Lines(Model.Positions);
@@ -27,17 +31,48 @@
     var skills = (Model.Skills ?? "").Split([',','،',';','؛','\n','\r'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
         .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 }
+@if (applicant != null)
+{
+    <div class="o-row wrap pf-review">
+        <a orbit-back href="/applications/@applicant.ApplicationId">@T["Portfolio.BackApplication"]</a>
+        <span class="o-badge brand">@OrbitIcons.Svg("eye", "sm")@T["Portfolio.ReadOnly"]</span>
+    </div>
+}
+@if (Model.Preview)
+{
+    <div class="o-alert @(Model.Discoverable ? "info" : "warning")" role="status">@OrbitIcons.Svg(Model.Discoverable ? "eye" : "lock", "sm")<span>@T[Model.Discoverable ? "Portfolio.PreviewOn" : "Portfolio.PreviewOff"]</span></div>
+}
 @await Html.PartialAsync("_ProfileIdentity", (Model.FullName, L["Profile.Role.Teacher"].Value, S["Nav.Portfolio"].Value, detail, action, destination, "book"))
 @if (owner)
 {
     <partial name="_TeacherProfileNav" model='@("portfolio")' />
 }
-else if (Model.InviteYearId is Guid inviteYear && Model.SchoolId is Guid inviteSchool)
+else if (applicant is null && Model.InviteYearId is Guid inviteYear && Model.SchoolId is Guid inviteSchool)
 {
     <form class="pf-invite" method="post" action="/schools/@inviteSchool/academic-years/@inviteYear/teachers/invitations" data-o-confirm="@T["Directory.InviteConfirm"]">
         @Html.AntiForgeryToken()<input type="hidden" name="TeacherId" value="@Model.Id" /><input type="hidden" name="Confirmed" value="true" />
         <button class="o-btn" type="submit">@OrbitIcons.Svg("users", "sm")@T["Directory.Invite"]</button>
     </form>
+}
+@if (applicant is null && !owner && Model.SchoolId is Guid interviewSchool && Model.InterviewOpportunities.Count > 0)
+{
+    <button type="button" class="o-btn secondary" data-o-open="#portfolio-interview" aria-haspopup="dialog">@OrbitIcons.Svg("calendar", "sm")@T["Career.InviteInterview"]</button>
+    <dialog id="portfolio-interview" class="o-modal lg" aria-labelledby="portfolio-interview-title">
+        <form method="post" action="/schools/@interviewSchool/teachers/@Model.Id/interview-invitations" data-o-async data-o-success="@T["Career.InviteInterview"].Value">
+            @Html.AntiForgeryToken()
+            <div class="o-modal-h"><h2 id="portfolio-interview-title">@T["Career.InviteInterview"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+                <div class="o-field"><label class="o-label" for="portfolio-interview-job">@T["Career.Opportunity"]</label>
+                    <select class="o-select" id="portfolio-interview-job" name="jobId" required>
+                        <option value="">@T["Portfolio.Choose"]</option>
+                        @foreach (var job in Model.InterviewOpportunities) { <option value="@job.Id">@job.Title</option> }
+                    </select></div>
+                <partial name="~/Views/Recruitment/_InterviewForm.cshtml" model="(Guid.Empty, (Orbit.Web.Data.RecruitmentInterview?)null)" view-data="@(new ViewDataDictionary(ViewData) { ["Prefix"] = "portfolio" })" />
+            </div>
+            <div class="o-modal-f"><button type="button" class="o-btn secondary" data-o-close>@T["ChannelUi.Cancel"]</button><button type="submit" class="o-btn">@T["Career.InviteInterview"]</button></div>
+        </form>
+    </dialog>
 }
 <div class="pf-grid pf-portfolio">
     <div class="pf-stack">
@@ -56,7 +91,7 @@ else if (Model.InviteYearId is Guid inviteYear && Model.SchoolId is Guid inviteS
                     <section>
                         <h2>@OrbitIcons.Svg("briefcase")@T["Profile.Positions"]</h2>
                         <ol class="pf-history">
-                            @foreach (var line in positions) { <li><bdi>@line</bdi></li> }
+                            @foreach (var line in positions) { <li><bdi>@PortfolioText.Record(line)</bdi></li> }
                         </ol>
                     </section>
                 }
@@ -68,66 +103,100 @@ else if (Model.InviteYearId is Guid inviteYear && Model.SchoolId is Guid inviteS
                 <h2>@OrbitIcons.Svg("grad")@L["Personal.Credentials"]</h2>
                 @if (!string.IsNullOrWhiteSpace(Model.Qualification))
                 {
-                    <p class="o-prewrap"><strong><bdi>@Model.Qualification</bdi></strong></p>
+                    <p class="o-prewrap"><strong><bdi>@PortfolioText.Show(Model.Qualification)</bdi></strong></p>
                 }
-                @foreach (var line in education) { <p><bdi>@line</bdi></p> }
+                @foreach (var line in education) { <p><bdi>@PortfolioText.Record(line)</bdi></p> }
                 @if (certificates.Length > 0)
                 {
                     <h3>@T["Profile.Certifications"]</h3>
                     <ul class="pf-certificates">
                         @foreach (var line in certificates)
                         {
-                            <li>@OrbitIcons.Svg("file","sm")<bdi>@line</bdi></li>
+                            <li>@OrbitIcons.Svg("file","sm")<bdi>@PortfolioText.Record(line)</bdi></li>
                         }
                     </ul>
                 }
             </section>
         }
-        <section class="o-card pf-panel pf-work">
-            <h2>@OrbitIcons.Svg("book")@P["Jobs.Latest"]</h2>
-            <h3 id="public-posts">@T["Profile.PublicPosts"]</h3>
-            @if (Model.Contributions.Count == 0) { <p class="o-sub">@T["Profile.NonePosts"]</p> }
-            else
-            {
-                <ul class="pf-contributions">
-                    @foreach (var post in Model.Contributions)
-                    {
-                        <li>
-                            <a href="/channel-workspace/@post.ChannelId#post-@post.Id">
-                                <span class="o-ico">@OrbitIcons.Svg(post.Kind == "Lesson" ? "book" : post.Kind == "Announcement" ? "megaphone" : "file")</span>
-                                <span><strong><bdi>@post.Title</bdi></strong>
-                                    <span class="pf-mode">@T[$"Profile.PostType.{post.Kind}"] · <time datetime="@post.CreatedAt.ToString("O")">@post.CreatedAt.ToLocalTime().ToString("d")</time></span>
-                                </span>
-                                @OrbitIcons.Svg("arrow","sm")
-                            </a>
-                        </li>
-                    }
-                </ul>
-            }
-            <h3 id="public-channels">@T["Profile.PublicChannels"]</h3>
-            @if (Model.PublicChannels.Count == 0) { <p class="o-sub">@T["Profile.NoneChannels"]</p> }
-            else
-            {
-                <ul class="pf-contributions">
-                    @foreach (var channel in Model.PublicChannels)
-                    {
-                        var name = OrbitCulture.IsRtl ? channel.NameAr ?? channel.NameEn : channel.NameEn ?? channel.NameAr;
-                        var description = OrbitCulture.IsRtl ? channel.DescriptionAr ?? channel.DescriptionEn : channel.DescriptionEn ?? channel.DescriptionAr;
-                        <li>
-                            <a href="/channel-workspace/@channel.Id">
-                                <span class="o-ico">@OrbitIcons.Svg("users")</span>
-                                <span><strong><bdi>@name</bdi></strong>
-                                    @if (!string.IsNullOrWhiteSpace(description)) { <span class="pf-mode"><bdi>@description</bdi></span> }
-                                </span>
-                                @OrbitIcons.Svg("arrow","sm")
-                            </a>
-                        </li>
-                    }
-                </ul>
-            }
-        </section>
+        @if (applicant != null)
+        {
+            <partial name="~/Views/Recruitment/_ApplicantPublicWork.cshtml" model="applicant" />
+        }
+        else
+        {
+            <section class="o-card pf-panel pf-work">
+                <h2>@OrbitIcons.Svg("book")@P["Jobs.Latest"]</h2>
+                <h3 id="public-posts">@T["Profile.PublicPosts"]</h3>
+                @if (Model.Contributions.Count == 0) { <p class="o-sub">@T["Profile.NonePosts"]</p> }
+                else
+                {
+                    <ul class="pf-contributions">
+                        @foreach (var post in Model.Contributions)
+                        {
+                            <li>
+                                <a href="/channel-workspace/@post.ChannelId#post-@post.Id">
+                                    <span class="o-ico">@OrbitIcons.Svg(post.Kind == "Lesson" ? "book" : post.Kind == "Announcement" ? "megaphone" : "file")</span>
+                                    <span><strong><bdi>@post.Title</bdi></strong>
+                                        <span class="pf-mode">@T[$"Profile.PostType.{post.Kind}"] · <time datetime="@post.CreatedAt.ToString("O")">@post.CreatedAt.ToLocalTime().ToString("d")</time></span>
+                                    </span>
+                                    @OrbitIcons.Svg("arrow","sm")
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+                <h3 id="public-channels">@T["Profile.PublicChannels"]</h3>
+                @if (Model.PublicChannels.Count == 0) { <p class="o-sub">@T["Profile.NoneChannels"]</p> }
+                else
+                {
+                    <ul class="pf-contributions">
+                        @foreach (var channel in Model.PublicChannels)
+                        {
+                            var name = OrbitCulture.IsRtl ? channel.NameAr ?? channel.NameEn : channel.NameEn ?? channel.NameAr;
+                            var description = OrbitCulture.IsRtl ? channel.DescriptionAr ?? channel.DescriptionEn : channel.DescriptionEn ?? channel.DescriptionAr;
+                            <li>
+                                <a href="/channel-workspace/@channel.Id">
+                                    <span class="o-ico">@OrbitIcons.Svg("users")</span>
+                                    <span><strong><bdi>@name</bdi></strong>
+                                        @if (!string.IsNullOrWhiteSpace(description)) { <span class="pf-mode"><bdi>@description</bdi></span> }
+                                    </span>
+                                    @OrbitIcons.Svg("arrow","sm")
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
     </div>
     <aside class="pf-stack">
+        @if (applicant is { PostCount: > 0 })
+        {
+            var activity = new List<UiFact>
+            {
+                new("file", T["Portfolio.Posts"].Value, applicant.PostCount.ToString()),
+                new("book", T["Portfolio.Lessons"].Value, applicant.LessonCount.ToString()),
+                new("like", T["ChannelUi.Likes"].Value, applicant.Likes.ToString()),
+                new("comment", T["ChannelUi.Comments"].Value, applicant.Comments.ToString())
+            };
+            <section class="o-card pf-panel pf-engagement">
+                <h2>@OrbitIcons.Svg("chart")@T["Portfolio.Activity"]</h2>
+                <partial name="~/Views/Shared/Ui/_Facts.cshtml" model="activity" />
+                <p class="o-sub">@T["Portfolio.ActivityScope"]</p>
+            </section>
+        }
+        @if (applicant != null && Model.PublicChannels.Count > 0)
+        {
+            <section class="o-card pf-panel">
+                <h2>@OrbitIcons.Svg("users")@T["Profile.PublicChannels"]</h2>
+                <ul class="pf-tags">
+                    @foreach (var channel in Model.PublicChannels)
+                    {
+                        <li><bdi>@(OrbitCulture.IsRtl ? channel.NameAr ?? channel.NameEn : channel.NameEn)</bdi></li>
+                    }
+                </ul>
+            </section>
+        }
         @if (owner)
         {
             <section class="o-card pf-panel pf-visibility">
@@ -142,7 +211,7 @@ else if (Model.InviteYearId is Guid inviteYear && Model.SchoolId is Guid inviteS
         {
             <section class="o-card pf-panel pf-document">
                 <h2>@P["Jobs.ProfileCV"]</h2>
-                <a class="pf-download" href="/teacher-profile/cv@(User.IsInRole("School") ? $"?id={Model.Id}&schoolId={Model.SchoolId}" : "")">
+                <a class="pf-download" href="@AppRoutes.TeacherCvFile@(User.IsInRole("School") ? $"?id={Model.Id}&schoolId={Model.SchoolId}" : "")">
                     <span class="pf-pdf" dir="ltr">PDF</span>@T["Profile.CvDownload"]@OrbitIcons.Svg("download")
                 </a>
                 @if (owner) { <p class="o-sub">@T["Profile.PrivateCv"]</p> }
@@ -156,15 +225,15 @@ else if (Model.InviteYearId is Guid inviteYear && Model.SchoolId is Guid inviteS
         {
             <section class="o-card pf-panel">
                 <h2>@OrbitIcons.Svg("layers")@T["Profile.Skills"]</h2>
-                <ul class="pf-tags">@foreach (var skill in skills) { <li><bdi>@skill</bdi></li> }</ul>
+                <ul class="pf-tags">@foreach (var skill in skills) { <li><bdi>@PortfolioText.Show(skill)</bdi></li> }</ul>
             </section>
         }
         @if (owner)
         {
             <nav class="pf-links pf-shortcuts" aria-label="@S["Nav.Portfolio"]">
-                <a class="o-link" href="/jobs/jobs.html">@S["Nav.TeachingOpportunities"]</a>
-                <a class="o-link" href="/applications/applications.html">@S["Nav.MyApplications"]</a>
-                <a class="o-link" href="/teacher-dashboard/teacher-dashboard.html">@T["Profile.Dashboard"]</a>
+                <a class="o-link" asp-area="" asp-controller="Recruitment" asp-action="Jobs">@S["Nav.TeachingOpportunities"]</a>
+                <a class="o-link" asp-area="" asp-controller="Recruitment" asp-action="MyApplications">@S["Nav.MyApplications"]</a>
+                <a class="o-link" asp-area="Teacher" asp-controller="TeacherDashboard" asp-action="Dashboard">@T["Profile.Dashboard"]</a>
             </nav>
         }
         <p class="pf-note">@OrbitIcons.Svg("lock","sm")@T["Profile.PrivateNote"]</p>

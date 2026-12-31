@@ -13,7 +13,7 @@
         (a) => a.email === user.email,
       ),
       state = read("orbit.admin.v1", {}).accountStates?.[user.email];
-    if (account?.mustChangePassword && !/\/(login|school-login)\//.test(location.pathname)) { localStorage.removeItem("orbitUser"); location.replace("../login/login.html?passwordChange=1"); return; }
+    if (account?.mustChangePassword && !/^\/account\/(login|school-login)$/.test(location.pathname)) { localStorage.removeItem("orbitUser"); location.replace("/account/login?passwordChange=1"); return; }
     if ([account?.status,state?.status].some(s=>["suspended", "deleted"].includes(s))) {
       localStorage.removeItem("orbitUser");
       sessionStorage.removeItem("orbit.admin.session");
@@ -22,7 +22,7 @@
           location.pathname,
         )
       )
-        location.replace("../login/login.html?inactive=1");
+        location.replace("/account/login?inactive=1");
     }
   }
   check();

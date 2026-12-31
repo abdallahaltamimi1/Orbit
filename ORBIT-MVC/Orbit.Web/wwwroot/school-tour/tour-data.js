@@ -32,7 +32,7 @@ window.OrbitTourData = [
     position: [0, 1.75, 8],
     look: [0, 1.75, -8],
     marker: [0, 5.4, 3],
-    link: "../channels/channels.html",
+    link: "/channel-workspace",
     action: ["Open my channels", "افتح قنواتي"],
   },
   {
@@ -45,7 +45,7 @@ window.OrbitTourData = [
     position: [-7, 1.75, 6],
     look: [-15, 1.7, -8],
     marker: [-13, 5.6, 0],
-    link: "../lessons/lessons.html?level=secondary&subject=physics",
+    link: "/lessons?level=secondary&subject=physics",
     action: ["Explore lessons", "يلا نتعلّم"],
   },
   {
@@ -58,7 +58,7 @@ window.OrbitTourData = [
     position: [7, 1.75, 6],
     look: [15, 1.7, -8],
     marker: [13, 5.6, 0],
-    link: "../practice/practice.html",
+    link: "/student/practice",
     action: ["Try the activity", "يلا نجرّب"],
   },
   {
@@ -71,7 +71,7 @@ window.OrbitTourData = [
     position: [0, 1.75, -19],
     look: [0, 1.6, -29],
     marker: [0, 2, -26],
-    link: "../lab/lab.html",
+    link: "/lab",
     action: ["Explore the lab", "استكشف المختبر"],
   },
   {
@@ -84,7 +84,7 @@ window.OrbitTourData = [
     position: [18, 1.75, -22],
     look: [29, 1.1, -33],
     marker: [29, 2.4, -31],
-    link: "../lab/lab.html?experiment=projectile",
+    link: "/lab?experiment=projectile",
     action: ["Explore motion", "استكشف الحركة"],
   },
   {
@@ -109,7 +109,7 @@ window.OrbitTourData = [
     position: [-36, 1.75, 6],
     look: [-36, 1.7, -1],
     marker: [-36, 5, 3],
-    link: "../lessons/lessons.html",
+    link: "/lessons",
     action: ["Open learning library", "افتح مكتبة التعلم"],
   },
   {
@@ -122,7 +122,7 @@ window.OrbitTourData = [
     position: [36, 1.75, 6],
     look: [36, 1.6, -1],
     marker: [36, 5, 3],
-    link: "../lab/lab.html?experiment=pendulum",
+    link: "/lab?experiment=pendulum",
     action: ["Run the pendulum experiment", "يلا نجرّب البندول"],
   },
   {

@@ -13,12 +13,12 @@ assert.match(read('Areas/Teacher/Controllers/LessonPlansController.cs'), /HttpGe
 // Opening a page never creates an order: every purchase starts with a POST.
 for (const view of ['Views/Subscriptions/Details.cshtml', 'Views/Subscriptions/Student.cshtml', 'Views/Public/Plans.cshtml'])
   assert.doesNotMatch(read(view), /<a [^>]*href="(@upgradeUrl|@renewUrl|@buyUrl|\/commercial\/)/);
-assert.ok(hub.includes('href="/lesson-planner/lesson-planner.html"') && !hub.includes('ls-video-title'));
+assert.ok(hub.includes('asp-controller="LessonPlans" asp-action="Index"') && !hub.includes('ls-video-title'));
 assert.match(hub, /@if \(Model\)[^}]+teacher\/lessons\/prepare/);
-const draft = read('Views/TeacherAiStudio/Draft.cshtml');
+const draft = read('Views/TeacherAiStudio/_LessonDocuments.cshtml') + read('Views/TeacherAiStudio/_LessonChannels.cshtml');
 assert.match(draft, /data-job="TeacherLessonVideo"[\s\S]*?name="lesson" value="@id"/);
 assert.doesNotMatch(read('Views/Recruitment/Meetings.cshtml') + teacher('TeacherDashboard/Dashboard'), /\/meetings\/learning/);
-assert.match(draft, /checked="@\(shareTargets.Count == 1\)"/);
+assert.match(draft, /checked="@\(Model.Count == 1\)"/);
 assert.match(draft, /name="approved" value="true" required/);
 assert.match(draft, /id="tl-share-dialog"[\s\S]*?name="version" value="@version"/);
 assert.doesNotMatch(read('wwwroot/shared/ai-jobs.js'), /job\.progress/);

@@ -1,0 +1,27 @@
+/* The compact header of a channel page and its settings dialog (Views/Shared/Channel/_ChannelHead.cshtml). Design tokens and logical properties only. */
+.ch-head { display: flex; flex-direction: column; gap: var(--ds-s-2); min-width: 0; margin-block-end: var(--ds-s-4); border-block-end: 1px solid var(--ds-border); }
+.cf .ch-head { margin-block-end: 0; }
+.ch-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-2) var(--ds-s-4); }
+.ch-row > .o-back { margin: 0; }
+.ch-head .ch-title { flex: 1 1 16rem; min-width: 0; margin: 0; color: var(--ds-ink); font: 600 var(--ds-fs-xl) / 1.3 var(--ds-font-display); overflow-wrap: anywhere; }
+.ch-description { max-width: 90ch; margin: 0; overflow: hidden; color: var(--ds-muted); font-size: var(--ds-fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+.ch-facts { display: flex; flex-wrap: wrap; gap: var(--ds-s-1) var(--ds-s-4); margin: 0; padding: 0; list-style: none; color: var(--ds-ink); font-size: var(--ds-fs-sm); }
+.ch-facts li { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.ch-facts .o-i { flex: none; color: var(--ds-primary); }
+.ch-bar { flex-wrap: nowrap; align-items: flex-end; }
+.ch-tabs { display: flex; flex: 1; gap: var(--ds-s-1); min-width: 0; overflow-x: auto; }
+.ch-tools { display: flex; flex: none; gap: var(--ds-s-2); padding-block-end: var(--ds-s-2); }
+.ch-tab { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; box-sizing: border-box; padding: 0 var(--ds-s-3); border-block-end: 3px solid transparent; color: var(--ds-muted); font-size: var(--ds-fs-sm); font-weight: 600; text-decoration: none; }
+.ch-tab:hover { color: var(--ds-ink); }
+.ch-tab[aria-current="page"] { border-color: var(--ds-primary); color: var(--ds-primary-soft-ink); }
+.ch-tab:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -2px; border-radius: var(--ds-r-sm); }
+.ch-tab .o-num { color: var(--ds-faint); font-size: var(--ds-fs-xs); }
+
+.ch-gear { display: inline-flex; color: var(--ds-primary); }
+.ch-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--ds-s-2); margin: 0; padding: var(--ds-s-2) var(--ds-s-4); border-radius: var(--ds-r-md); background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); font-size: var(--ds-fs-sm); font-weight: 600; }
+.ch-strip bdi + bdi::before { content: "·"; margin-inline-end: var(--ds-s-2); }
+dialog.o-modal .ch-foot { justify-content: flex-start; }
+
+@media (max-width: 600px) {
+    .ch-head .ch-title { flex-basis: 100%; font-size: var(--ds-fs-lg); }
+}

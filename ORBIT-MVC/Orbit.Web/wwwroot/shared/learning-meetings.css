@@ -1,0 +1,69 @@
+/* Educational meetings (Views/LearningMeetings). Design tokens only. */
+.mt-list > header, .mt-list li, .mt-filter, .mt-actions, .mt-link, .mt-audience { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
+.mt-list > header { justify-content: space-between; }
+.mt-list h2, .mt-list h3, .mt-list p { margin: 0; }
+.mt-list ul { margin: 0; padding: 0; list-style: none; }
+.mt-list li { padding-block: var(--ds-s-3); }
+.mt-list li + li { border-block-start: 1px solid var(--ds-border); }
+.mt-list h3 { font-size: var(--ds-fs-md); }
+.mt-date { display: grid; place-items: center; min-inline-size: 56px; padding: var(--ds-s-2); border-radius: var(--ds-r-md); background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); font-size: var(--ds-fs-sm); }
+.mt-date b { font-size: var(--ds-fs-lg); }
+.mt-text { flex: 1 1 220px; min-inline-size: 0; overflow-wrap: anywhere; }
+.mt-audience { gap: var(--ds-s-2) var(--ds-s-5); margin: 0; padding: 0; border: 0; }
+.mt-audience legend { padding: 0; }
+.mt-audience label, .mt-students label { display: flex; align-items: center; gap: var(--ds-s-2); min-block-size: 40px; cursor: pointer; }
+.mt-students { max-block-size: 220px; margin-block-start: var(--ds-s-2); padding: var(--ds-s-2) var(--ds-s-3); overflow: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); }
+.mt-students label[hidden], [data-meeting-students][hidden] { display: none; }
+.mt-link .o-input { flex: 1 1 240px; }
+.mt-list .mt-teacher { display: flex; align-items: center; gap: var(--ds-s-1); font-size: var(--ds-fs-sm); }
+
+/* Meeting details adapt to the space left by the workspace sidebar. */
+.mt-details { container-type: inline-size; display: grid; gap: var(--ds-s-4); overflow-wrap: anywhere; }
+.mt-heading, .mt-title { display: flex; align-items: center; gap: var(--ds-s-3); }
+.mt-heading { justify-content: space-between; }
+.mt-title { min-inline-size: 0; flex-wrap: wrap; gap: var(--ds-s-2) var(--ds-s-3); }
+.mt-title h1 { margin: 0; line-height: 1.3; text-wrap: balance; }
+.mt-join { flex: none; }
+.mt-schedule, .mt-details .mt-actions, .mt-description {
+    border-block-start: 1px solid var(--ds-border);
+    padding-block-start: var(--ds-s-4);
+}
+.mt-facts { display: grid; gap: var(--ds-s-4); margin: 0; }
+.mt-schedule, .mt-people { grid-template-columns: 1.2fr 1fr 1fr; }
+.mt-participants:nth-child(2) { grid-column: span 2; }
+.mt-facts dt, .mt-description h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-s-2);
+    color: var(--ds-muted);
+    font: 500 var(--ds-fs-sm) / 1.5 var(--ds-font-body);
+    margin: 0;
+}
+.mt-facts .o-i, .mt-description .o-i { color: var(--ds-primary-soft-ink); }
+.mt-facts dd, .mt-description p { margin: var(--ds-s-1) 0 0; }
+.mt-facts dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.mt-participants dd { display: flex; flex-wrap: wrap; gap: var(--ds-s-1); }
+.mt-description p { line-height: var(--ds-lh-body); text-align: start; }
+.mt-details .mt-actions { justify-content: flex-end; gap: var(--ds-s-2); }
+.mt-details .mt-cancel:not([aria-busy="true"]) { color: var(--ds-danger); }
+.mt-details .mt-cancel:is(:hover, :active) { background: var(--ds-danger-soft); }
+
+@container (max-width: 43rem) {
+    .mt-schedule, .mt-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mt-schedule > :first-child, .mt-participants:nth-child(3) { grid-column: 1 / -1; }
+    .mt-participants:nth-child(2) { grid-column: auto; }
+}
+@container (max-width: 30rem) {
+    .mt-heading { flex-direction: column; align-items: stretch; }
+    .mt-people { grid-template-columns: minmax(0, 1fr); }
+    .mt-details .mt-actions > * { flex: 1 1 auto; }
+    .mt-actions .mt-cancel { inline-size: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .mt-details { animation: mt-arrive var(--ds-dur-base) var(--ds-ease); }
+    .mt-details .o-btn { transition: background-color var(--ds-dur-fast), border-color var(--ds-dur-fast), transform var(--ds-dur-fast) var(--ds-ease); }
+    @media (hover: hover) {
+        .mt-details .o-btn:hover:not(:active) { transform: translateY(-1px); }
+    }
+}
+@keyframes mt-arrive { from { opacity: 0; transform: translateY(5px); } }

@@ -1,0 +1,19 @@
+@* The "new academic year" dialog. Used by the workspace head and by the page of a school that has no year yet. *@
+@{
+    var root = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
+}
+<dialog id="year-new" class="o-modal" aria-labelledby="year-new-t">
+    <form method="post" action="@root/save" data-o-async data-o-success="@L["School.Years.Saved"].Value">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h"><h2 id="year-new-t">@L["School.Years.New"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <div class="o-field"><label class="o-label" for="year-new-name">@L["School.Common.Name"]</label><input id="year-new-name" name="Name" class="o-input" maxlength="100" required autofocus /></div>
+            <div class="o-formgrid">
+                <div class="o-field"><label class="o-label" for="year-new-start">@L["School.Year.Start"]</label><input id="year-new-start" name="StartDate" type="date" class="o-input" required /></div>
+                <div class="o-field"><label class="o-label" for="year-new-end">@L["School.Year.End"]</label><input id="year-new-end" name="EndDate" type="date" class="o-input" required /></div>
+            </div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Year.Add"]</button></div>
+    </form>
+</dialog>

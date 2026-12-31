@@ -58,6 +58,10 @@ public static class RecordQueries
             """).ToListAsync(ct);
     }
 
+    /// <summary>Present and late students were both at school. "-" when nothing was recorded, because that is not 0%.</summary>
+    public static string AttendanceRate(int present, int absent, int late) =>
+        present + absent + late == 0 ? "-" : RecordArgs.Number(Math.Round((present + late) * 100m / (present + absent + late), 1)) + "%";
+
     public static string Result(decimal? score, decimal maximum) =>
         score is null ? "-" : $"{RecordArgs.Number(score.Value)} / {RecordArgs.Number(maximum)}";
 

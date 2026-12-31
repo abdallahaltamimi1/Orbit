@@ -12,11 +12,11 @@
     <title>ORBIT · @ViewData["Title"]</title>
     <script src="/shared/public-appearance.js"></script>
     <link rel="stylesheet" href="/shared/tokens.css" />
-    <link rel="stylesheet" href="/shared/orbit-components.css" />
-    <link rel="stylesheet" href="/exchange/exchange.css" />
+    @if (!WorkspaceShell.Active(User, Context)) { <link rel="stylesheet" href="/shared/orbit-components.css" /> }
+    <link rel="stylesheet" href="/exchange/exchange.css" asp-append-version="true" />
 }
 <div id="orbit-page" class="orbit-content">
-    <main id="main-content" class="ex-page">
+    <main id="main-content" class="o-page ex-page">
         @RenderBody()
     </main>
 </div>

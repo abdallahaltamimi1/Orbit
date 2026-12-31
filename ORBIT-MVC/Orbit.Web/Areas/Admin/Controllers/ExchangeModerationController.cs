@@ -14,20 +14,21 @@ namespace Orbit.Web.Areas.Admin.Controllers;
 [Route("admin/moderation/exchange")]
 public sealed class ExchangeModerationController(OrbitIdentityContext db, UserManager<OrbitUser> users) : Controller
 {
+    private const string Page = "/admin/moderation?tab=exchange";
+
+    /// <summary>The old address of this queue. It is now a tab of the moderation page.</summary>
     [HttpGet("")]
-    public async Task<IActionResult> Index(CancellationToken ct)
-    {
-        var actor = await users.GetUserAsync(User);
-        if (actor is not { AccountStatus: "Active", MustChangePassword: false }) return Forbid();
-        var reports = await (from report in db.Set<ExchangeReport>().AsNoTracking()
+    public IActionResult Index() => LocalRedirect(Page);
+
+    /// <summary>The Book Exchange reports, open ones first. The moderation page checks the admin before it reads them.</summary>
+    internal static Task<List<ReportRow>> ReportsAsync(OrbitIdentityContext db, CancellationToken ct) =>
+        (from report in db.Set<ExchangeReport>().AsNoTracking()
             join listing in db.Set<ExchangeListing>().AsNoTracking() on report.ListingId equals listing.Id
             join student in db.Users.AsNoTracking() on report.ReporterId equals student.Id
             orderby report.ResolvedAt == null descending, report.CreatedAt descending
             select new ReportRow(report.Id, listing.Id, listing.Title, listing.Description,
                 listing.DeletedAt != null, student.DisplayName, report.Reason, report.CreatedAt,
                 report.ResolvedAt, report.Resolution)).Take(100).ToListAsync(ct);
-        return View(reports);
-    }
 
     [HttpPost("{id:guid}/resolve")]
     public async Task<IActionResult> Resolve(Guid id, string decision, string reason, CancellationToken ct)
@@ -53,7 +54,7 @@ public sealed class ExchangeModerationController(OrbitIdentityContext db, UserMa
         }
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        return RedirectToAction(nameof(Index));
+        return LocalRedirect(Page);
     }
 
     public sealed record ReportRow(Guid Id, Guid ListingId, string Title, string Description, bool Closed,

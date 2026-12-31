@@ -1,0 +1,173 @@
+@* Stage 3: the files and the sharing of an approved lesson. Every file is drawn from the saved content when it is asked for, so there is no old copy to download. *@
+@model Orbit.Web.Ai.TeacherStudio.TeacherDraftView
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Ai.TeacherStudio
+@using Orbit.Web.Ai.TeacherStudio.Content
+@using Orbit.Web.Ai.TeacherStudio.Model
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherAiResource> L
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> Shared
+@inject Microsoft.Extensions.Configuration.IConfiguration Settings
+@inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
+@inject Orbit.Web.Ai.Video.ISpeechSynthesizer Speech
+@{
+    var page = Model.Page;
+    var draft = page.Draft;
+    var (id, version) = (draft.Id, Convert.ToHexString(draft.Version));
+    var root = $"/teacher/ai-studio/{id}";
+    var arabicUi = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var archived = draft.ArchivedAt is not null;
+    var approved = Model.Approved;
+    var assessment = TeacherAssessment.Read(draft.AssessmentJson);
+    var preparation = Model.Preparation ?? new(null, false, false);
+    // The official form needs its Word template and a teaching plan to fill it from.
+    var canPrepare = Model.Template.IsReady && assessment.Plan is not null && !archived;
+    var pdf = System.IO.File.Exists(Settings["Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath"]);
+    var targets = Model.ShareTargets ?? [];
+    var review = TeacherStudioService.ReviewItems(page).Count(x => x.BlocksSharing);
+    // The students' view leaves out what still waits for the teacher.
+    var students = LessonDocument.Of(page, LessonAudience.Students);
+    var questions = students.Assessment.Questions;
+    var activities = students.Assessment.Activities;
+    var homework = LessonParts.Blocks(students.Lesson, LessonParts.Homework);
+    var experiment = students.Teaching.Investigation;
+    var shareable = (Model.Documents ?? page).Sections;
+    var canVideo = approved && !archived && VideoSettings.Value.Enabled;
+    var narrated = canVideo && Speech.CanSpeak(draft.Language);
+    var videoReady = narrated || (canVideo && VideoSettings.Value.AllowSilentVideo);
+
+    async Task FormButton(bool asPdf)
+    {
+        <form method="post" action="@root/documents/preparation" data-lw-file>
+            @Html.AntiForgeryToken()<input type="hidden" name="pdf" value="@(asPdf ? "true" : "false")" />
+            <button type="submit" class="o-btn o-file @(asPdf ? "pdf" : "word")" aria-describedby="lw-plan-title" disabled="@(!approved || !canPrepare || asPdf && !pdf)">@OrbitIcons.Svg(asPdf ? "pdf" : "word", "sm")<span>@L[asPdf ? "Lw.File.Pdf.Download" : "Lw.File.Word.Download"]</span></button>
+        </form>
+    }
+    void FileLink(string format, string label)
+    {
+        if (approved) { <a class="o-btn" href="@root/export/@format" data-lw-file>@OrbitIcons.Svg("download", "sm")<span>@L[label]</span></a> }
+        else { <button type="button" class="o-btn" disabled>@OrbitIcons.Svg("download", "sm")<span>@L[label]</span></button> }
+    }
+}
+@if (!approved)
+{
+    <div class="o-alert info" role="status">@OrbitIcons.Svg("info", "sm")<span>@L["Status.ApproveFirst"] <a href="@root?stage=content">@L["Lw.ToContent"]</a></span></div>
+}
+<section class="lw-docs" aria-labelledby="lw-docs-t">
+    <header class="lw-docs-head">
+        <h2 id="lw-docs-t">@L["Lw.Files"]</h2>
+        <p class="o-muted">@L["Lw.Files.Lead"]</p>
+    </header>
+    <div class="lw-files">
+        <article class="o-card lw-file">
+            <h3><span class="o-filemark ppt" aria-hidden="true">@OrbitIcons.Svg("presentation")</span>PowerPoint</h3>
+            <p>@L["Lw.File.Slides.Hint"]</p>
+            <div class="lw-file-actions">@{ FileLink("pptx", "Lw.File.Slides"); }</div>
+        </article>
+        <article class="o-card lw-file">
+            <h3><span class="o-filemark word" aria-hidden="true">@OrbitIcons.Svg("word")</span>Word</h3>
+            <p>@L["Lw.File.Word.Hint"]</p>
+            <div class="lw-file-actions">@{ FileLink("docx", "Lw.File.Word.Download"); }</div>
+        </article>
+        <article class="o-card lw-file">
+            <h3><span class="o-filemark pdf" aria-hidden="true">@OrbitIcons.Svg("pdf")</span>PDF</h3>
+            <p>@L["Lw.File.Pdf.Hint"]</p>
+            <div class="lw-file-actions">@{ FileLink("pdf", "PrintPdf"); }</div>
+        </article>
+    </div>
+    <article class="o-card lw-file lw-plan">
+        <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("clipboard")</span>
+        <div>
+            <h3 id="lw-plan-title">@L["Lw.File.Form"]</h3>
+            @if (!Model.Template.IsReady) { <p class="o-hint">@L["Status.TemplateMissing"]</p> }
+            else if (assessment.Plan is null) { <p class="o-hint">@L["Lw.File.NeedsPlan"] <a href="@root?stage=content#lw-Activities">@L["Lw.Strategy.Change"]</a></p> }
+            @if (preparation.Id is { } form)
+            {
+                <p class="o-hint">@L[preparation.Edited ? "Lw.File.FormEdited" : "Lw.File.FormOpen"] <a href="/teacher/ai-studio/@form">@L["Lw.File.OpenForm"]</a></p>
+            }
+            @if (approved && canPrepare && !pdf) { <p class="o-hint">@L["Lw.File.PlanWordOnly"]</p> }
+        </div>
+        <div class="lw-top-files">@{ await FormButton(false); await FormButton(true); }</div>
+    </article>
+</section>
+@if (!archived)
+{
+    <section class="lw-docs" aria-labelledby="lw-share-t">
+        <h2 id="lw-share-t">@L["Lw.Share"]</h2>
+        @if (targets.Count == 0) { <p class="o-muted">@L["Lesson.Share.NoChannels"]</p> }
+        else
+        {
+            @if (review > 0) { <div class="o-alert warning" role="note">@OrbitIcons.Svg("alert", "sm")<span>@L["Lw.Share.Review", review] <a href="@root?stage=content#tl-review">@L["Lw.Share.ReviewLink"]</a></span></div> }
+            <div class="lw-uses">
+                <div class="o-card lw-use">
+                    <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("users")</span>
+                    <div><h3>@L["Lw.Share.Lesson"]</h3><p class="o-muted">@L["Lw.Share.Lesson.Hint"]</p></div>
+                    <button type="button" class="o-btn secondary" data-o-open="#tl-share-dialog" aria-haspopup="dialog" disabled="@(!approved)">@L["Lesson.Share.Submit"]</button>
+                </div>
+                <div class="o-card lw-use">
+                    <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("clipboard")</span>
+                    <div><h3>@L["Lw.Assign"]</h3><p class="o-muted">@L["Lw.Assign.Hint"]</p></div>
+                    <button type="button" class="o-btn secondary" data-o-open="#lw-assign" aria-haspopup="dialog" disabled="@(!approved)">@L["Lw.Assign.Create"]</button>
+                </div>
+                @if (canVideo)
+                {
+                    <div class="o-card lw-use">
+                        <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("video")</span>
+                        <div><h3>@Shared["Video.Nav"]</h3><p class="o-muted">@Shared[narrated ? "Video.AutoNote" : videoReady ? "Video.SilentNote" : "Video.NoVoice"] <a href="/teacher/ai-studio?studio=video&amp;lesson=@id">@Shared["Video.Library"]</a></p></div>
+                        <form method="post" data-job="TeacherLessonVideo"><input type="hidden" name="lesson" value="@id" /><button type="submit" class="o-btn secondary" disabled="@(!videoReady)">@Shared["Video.New"]</button></form>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+}
+@if (approved && !archived && targets.Count > 0)
+{
+    <dialog id="tl-share-dialog" class="o-modal" aria-labelledby="tl-share-dialog-t">
+        <form method="post" action="@root/share" data-lw-async>
+            @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
+            <div class="o-modal-h"><h2 id="tl-share-dialog-t">@L["Lw.Share.Lesson"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <partial name="_LessonChannels" model="targets" />
+                <fieldset class="lw-choices">
+                    <legend class="o-label">@L["Lesson.Share.Sections"]</legend>
+                    @foreach (var part in shareable.Where(x => x.Key != LessonParts.Questions))
+                    {
+                        <label class="o-check"><input type="checkbox" name="sections" value="@part.Key" checked="@(part.Key is not (LessonParts.Resources or LessonParts.Differentiation))" /><span>@L["Lw.Part." + part.Key].Value</span></label>
+                    }
+                </fieldset>
+                <fieldset class="lw-choices">
+                    <legend class="o-label">@L["Lesson.Share.Include"]</legend>
+                    <label class="o-check"><input type="checkbox" name="includeSlides" value="true" checked /><span>@L["Lesson.Share.Slides"]</span></label>
+                    @if (questions.Count > 0 && assessment.Hidden?.Contains(LessonParts.Questions) != true) { <label class="o-check"><input type="checkbox" name="includeQuestions" value="true" /><span>@L["Lesson.Share.Questions", questions.Count]</span></label> }
+                    <p class="o-hint">@L["Lesson.Share.NoAnswers"]</p>
+                </fieldset>
+                <label class="o-check"><input type="checkbox" name="approved" value="true" required /><strong>@L["Lesson.Share.Approve"]</strong></label>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@L["Cancel"]</button><button class="o-btn" type="submit">@OrbitIcons.Svg("send", "sm")@L["Lesson.Share.Submit"]</button></div>
+        </form>
+    </dialog>
+    <dialog id="lw-assign" class="o-modal" aria-labelledby="lw-assign-t">
+        <form method="post" action="@root/documents/assignment">
+            @Html.AntiForgeryToken()
+            <div class="o-modal-h"><h2 id="lw-assign-t">@L["Lw.Assign.Create"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                @if (questions.Count + activities.Count + homework.Count == 0 && experiment is null) { <p class="o-muted">@L["Status.AssignmentEmpty"]</p> }
+                else
+                {
+                    <partial name="_LessonChannels" model="targets" />
+                    <fieldset class="lw-choices" data-lw-some lang="@draft.Language">
+                        <legend class="o-label">@L["Lw.Assign.Choose"]</legend>
+                        @if (homework.Count > 0) { <label class="o-check"><input type="checkbox" name="parts" value="@LessonParts.Homework" checked /><span><b>@L["Lw.Part." + LessonParts.Homework].Value</b> <bdi class="lw-clip">@LessonItemForm.Clean(LessonParts.HomeworkText(homework[0].Text))</bdi></span></label> }
+                        @foreach (var question in questions) { <label class="o-check"><input type="checkbox" name="parts" value="@question.Id" checked /><span><b>@L["Lesson.Assess.QuestionDialog"]</b> <bdi class="lw-clip">@question.Prompt</bdi></span></label> }
+                        @foreach (var activity in activities) { <label class="o-check"><input type="checkbox" name="parts" value="@activity.Id" /><span><b>@L["Lesson.Assess.ActivityDialog"]</b> <bdi class="lw-clip">@activity.Title</bdi></span></label> }
+                        @if (experiment is not null) { <label class="o-check"><input type="checkbox" name="parts" value="@LessonParts.Investigation" /><span><b>@L["Lw.Part." + LessonParts.Investigation].Value</b> <bdi class="lw-clip">@experiment.Question</bdi></span></label> }
+                    </fieldset>
+                    <p class="o-hint">@L["Lw.Assign.Next"]</p>
+                }
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@L["Cancel"]</button><button class="o-btn" type="submit">@L["Lw.Assign.Continue"]</button></div>
+        </form>
+    </dialog>
+}

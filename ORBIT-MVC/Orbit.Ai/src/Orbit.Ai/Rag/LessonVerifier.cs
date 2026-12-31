@@ -11,7 +11,23 @@ public sealed record LessonEvidence(int Source, string Fact, string Passage);
 
 /// <summary>The verifier's decision, with the cleaned text and the cost figures used by the performance report. Never logs lesson text.</summary>
 public sealed record LessonVerdict(bool Supported, string Text, IReadOnlyList<LessonEvidence> Evidence, string? Reason,
-    int Translations, int EmbeddedTexts, TimeSpan SemanticTime, int CheckedStatements);
+    int Translations, int EmbeddedTexts, TimeSpan SemanticTime, int CheckedStatements)
+{
+    /// <summary>Create format only: every sentence of the checked text that was refused, so exactly those can be rewritten and checked again.</summary>
+    public IReadOnlyList<RefusedSentence> Refused { get; init; } = [];
+
+    /// <summary>Create format only: lines that named a source which does not say them. They lost their marker and stay, so a person has to look at them.</summary>
+    public IReadOnlyList<string> Unsupported { get; init; } = [];
+
+    /// <summary>
+    /// Every sentence that lost its source because the source does not say it, also one that reads like a classroom action, and also when other sentences
+    /// were refused. Whoever keeps sources outside the text must drop them here too.
+    /// </summary>
+    public IReadOnlyList<RefusedSentence> Unproven { get; init; } = [];
+}
+
+/// <summary>A refused sentence: its place in the checked text, and why it was refused.</summary>
+public sealed record RefusedSentence(int Start, int Length, string Reason);
 
 /// <summary>
 /// Verifies a generated teacher document claim by claim. Two formats exist:
@@ -33,6 +49,15 @@ public sealed record LessonVerdict(bool Supported, string Text, IReadOnlyList<Le
 public sealed partial class LessonVerifier(SourceSupport support,
     Func<IReadOnlyList<string>, string, CancellationToken, Task<IReadOnlyList<string>?>> translate)
 {
+    /// <summary>A Create lesson: in its classroom lines the statement is compared with the source without the words of the action around it.</summary>
+    public bool Classroom { get; init; }
+
+    /// <summary>
+    /// Text that a student reads without a teacher in between. A sentence whose "not", "always", "only" or "unless" differs from its own source sentence is
+    /// refused (<see cref="SourcePolarity"/>). Without this it only lost its source marker, or passed because of a neighbouring sentence.
+    /// </summary>
+    public bool ForStudent { get; init; }
+
     [GeneratedRegex(@"(?m)^[ \t>*#_\-•]*\**[ \t]*Evidence[ \t]*\**[ \t]*[:：][ \t]*\**")] private static partial Regex EvidenceLabel();
     // " - [S2]" or " - \"..." after text on the same line: the start of the next evidence item.
     [GeneratedRegex(@"(?<=\S)[ \t]+-[ \t]+(?=[""“«]?[ \t]*\[S\d+\]|[""“«])")] private static partial Regex ItemOnSameLine();
@@ -143,6 +168,7 @@ public sealed partial class LessonVerifier(SourceSupport support,
         foreach (var sentence in LessonClaimSupport.Sentences(body))
         {
             if (LessonClaimSupport.CheckSymbols(sentence, topic, lessonChunks, verifiedFacts) is { } problem) return Refuse(text, "field: " + problem);
+            if (EducationalContentCheck.Problem(sentence) is { } content) return Refuse(text, "field: " + content);
             // P5: numbers printed in the book can still be combined wrongly (conversions, F = m a, W = F d, v = d / t, P = W / t).
             if (CalculationCheck.Problem(sentence) is { } calculation) return Refuse(text, "field: " + calculation);
             if (LessonClaimSupport.IsScientificStatement(sentence)) statements.Add(LessonClaimSupport.StripLabel(sentence));
@@ -160,34 +186,71 @@ public sealed partial class LessonVerifier(SourceSupport support,
     private async Task<LessonVerdict> InlineFormatAsync(string text, string topic, string sourceLanguage, IReadOnlyList<RetrievedChunk> chunks, CancellationToken ct)
     {
         var cited = new List<(int Start, int Length, List<int> Markers, string Plain, bool Scientific)>();
-        var uncitedStatements = new List<string>();
+        var uncited = new List<(int Start, int Length, string Plain)>();
+        var refused = new List<RefusedSentence>();
+        var relations = 0;
         foreach (var (start, length) in LessonClaimSupport.SentenceSpans(text))
         {
             var sentence = text.Substring(start, length);
-            if (LessonClaimSupport.CheckSymbols(sentence, topic, chunks) is { } problem) return Refuse(text, problem);
-            if (CalculationCheck.Problem(sentence) is { } calculation) return Refuse(text, calculation);   // P5
+            if ((LessonClaimSupport.CheckSymbols(sentence, topic, chunks) ?? CalculationCheck.Problem(sentence) ?? EducationalContentCheck.Problem(sentence)) is { } problem)   // P5
+            {
+                refused.Add(new(start, length, problem));
+                continue;
+            }
             var markers = LessonClaimSupport.Markers(sentence, chunks.Count);
             var plain = LessonClaimSupport.StripLabel(LessonClaimSupport.WithoutMarkers(sentence));
             var scientific = LessonClaimSupport.IsScientificStatement(sentence);
+            if (Classroom && ClassroomLine.Is(text, start) && ClassroomLine.Claim(sentence) is { } claim) plain = claim;
+            // Symbols alone ("ρ = m / V") are in no language. The strict symbol check above already found the relation in the source it cites.
+            if (markers.Count > 0 && OnlySymbols(plain)) { relations++; continue; }
             if (markers.Count > 0) cited.Add((start, length, markers, plain, scientific));
-            else if (scientific) uncitedStatements.Add(plain);
+            else if (scientific) uncited.Add((start, length, plain));
+            // Also a sentence that needs no source of its own, such as an example, must not say the opposite of the lesson.
+            if (ForStudent && markers.Count == 0 && LanguageOf(plain) == sourceLanguage && !LessonContentCheck.IsOnPurpose(sentence) &&
+                SourcePolarity.Conflict(sentence, chunks.Select(x => x.Chunk.Text), cited: false) is { } opposite)
+                refused.Add(new(start, length, $"the sources do not say this ({opposite})"));
         }
 
         var citedTexts = await InSourceLanguageAsync(cited.Select(c => c.Plain).ToList(), sourceLanguage, ct);
-        if (citedTexts is null) return Refuse(text, "the cited statements could not be compared in the sources' language");
+        if (citedTexts is null) return Refuse(text, refused.Count > 0 ? refused[0].Reason : "the cited statements could not be compared in the sources' language");
         var scores = await ScoreAsync(citedTexts.Select((plain, i) =>
             (plain, (IReadOnlyList<SourceSupport.Passage>)cited[i].Markers.Select(n => SourceSupport.Passage.From(chunks[n - 1])).ToList())).ToList(), ct);
         var verified = 0;
         var decorative = new List<(int Start, int Length)>();
+        var unsupported = new List<string>();
+        var unproven = new List<RefusedSentence>();
         for (var i = 0; i < cited.Count; i++)
         {
+            // The label «خطأ شائع:» is not in the plain text, but it says that the rest is false.
+            var said = text.Substring(cited[i].Start, cited[i].Length);
+            if (ForStudent && SourcePolarity.Conflict(LanguageOf(said) == sourceLanguage ? said : citedTexts[i], cited[i].Markers.Select(n => chunks[n - 1].Chunk.Text), cited: true) is { } polarity)
+            {
+                refused.Add(new(cited[i].Start, cited[i].Length, $"the cited source does not say this ({polarity})"));
+                continue;
+            }
             if (support.Supported(scores[i], sameLanguage: true)) { verified++; continue; }
-            if (cited[i].Scientific) return Refuse(text, "unsupported cited scientific statement");
-            decorative.Add((cited[i].Start, cited[i].Length));
+            if (cited[i].Scientific) refused.Add(new(cited[i].Start, cited[i].Length, "unsupported cited scientific statement"));
+            else
+            {
+                // What people do in class has no source, and a common mistake is wrong on purpose. Every other line says something about the subject.
+                var sentence = text.Substring(cited[i].Start, cited[i].Length);
+                var states = Classroom && !LessonContentCheck.IsOnPurpose(sentence) && ClassroomLine.Claim(sentence) is not null;
+                // The words of the source with a changed "not", "never", "always" or "without" say something else than the source.
+                if (states && scores[i].Conflict is { } conflict && scores[i].Lexical >= support.Limits.LexicalStrong)
+                {
+                    refused.Add(new(cited[i].Start, cited[i].Length, $"the cited source does not say this ({conflict})"));
+                    continue;
+                }
+                if (states) unsupported.Add(cited[i].Plain);
+                unproven.Add(new(cited[i].Start, cited[i].Length, "the cited source does not say this"));
+                decorative.Add((cited[i].Start, cited[i].Length));
+            }
         }
-        if (await FirstUnsupportedStatementAsync(uncitedStatements, sourceLanguage, chunks, [], ct) is not null)
-            return Refuse(text, "unsupported scientific statement");
-        if (verified == 0) return Refuse(text, "no cited statement is supported by its source");
+        foreach (var index in await UnsupportedStatementsAsync(uncited.Select(u => u.Plain).ToList(), sourceLanguage, chunks, [], ct))
+            if (refused.All(x => x.Start != uncited[index].Start)) refused.Add(new(uncited[index].Start, uncited[index].Length, "unsupported scientific statement"));
+        // One refused sentence refuses the document. All of them are reported together, so a correction can address each one.
+        if (refused.Count > 0) return Refuse(text, refused[0].Reason) with { Refused = refused.OrderBy(r => r.Start).ToList(), Unproven = unproven };
+        if (verified + relations == 0) return Refuse(text, "no cited statement is supported by its source");
 
         var result = new StringBuilder(text);
         foreach (var (start, length) in decorative.OrderByDescending(d => d.Start))
@@ -195,7 +258,7 @@ public sealed partial class LessonVerifier(SourceSupport support,
             var cleanedSentence = Regex.Replace(text.Substring(start, length), @"\s*\[S\d+\]", "");
             result.Remove(start, length).Insert(start, cleanedSentence);
         }
-        return new(true, result.ToString(), [], null, translations, support.EmbeddedTexts, semanticTime, checkedStatements);
+        return new(true, result.ToString(), [], null, translations, support.EmbeddedTexts, semanticTime, checkedStatements) { Unsupported = unsupported, Unproven = unproven };
     }
 
     // ---- Shared steps ------------------------------------------------------------------------------------------------
@@ -206,9 +269,15 @@ public sealed partial class LessonVerifier(SourceSupport support,
     /// passage alone). Returns the first unsupported statement, or null.
     /// </summary>
     private async Task<string?> FirstUnsupportedStatementAsync(IReadOnlyList<string> statements, string sourceLanguage,
+        IReadOnlyList<RetrievedChunk> chunks, IReadOnlyList<string> verifiedFacts, CancellationToken ct) =>
+        await UnsupportedStatementsAsync(statements, sourceLanguage, chunks, verifiedFacts, ct) is [var first, ..] ? statements[first] : null;
+
+    /// <summary>The indexes of all unsupported statements, by the same rules.</summary>
+    private async Task<IReadOnlyList<int>> UnsupportedStatementsAsync(IReadOnlyList<string> statements, string sourceLanguage,
         IReadOnlyList<RetrievedChunk> chunks, IReadOnlyList<string> verifiedFacts, CancellationToken ct)
     {
-        if (statements.Count == 0) return null;
+        if (statements.Count == 0) return [];
+        var unsupported = new List<int>();
         var passages = chunks.Select(SourceSupport.Passage.From).Concat(verifiedFacts.Select(SourceSupport.Passage.FromText)).ToList();
         var factPassages = verifiedFacts.Select(SourceSupport.Passage.FromText).ToList();
         var items = statements.Select(s => (s, (IReadOnlyList<SourceSupport.Passage>)(LanguageOf(s) == sourceLanguage ? passages : factPassages))).ToList();
@@ -216,10 +285,9 @@ public sealed partial class LessonVerifier(SourceSupport support,
         for (var i = 0; i < statements.Count; i++)
         {
             var sameLanguage = LanguageOf(statements[i]) == sourceLanguage;
-            if (!sameLanguage && factPassages.Count == 0) return statements[i];
-            if (!support.Supported(scores[i], sameLanguage)) return statements[i];
+            if ((!sameLanguage && factPassages.Count == 0) || !support.Supported(scores[i], sameLanguage)) unsupported.Add(i);
         }
-        return null;
+        return unsupported;
     }
 
     /// <summary>Whether a statement that its cited passage does not support is supported by ANOTHER retrieved passage (a wrong citation).</summary>
@@ -252,6 +320,9 @@ public sealed partial class LessonVerifier(SourceSupport support,
         try { return await support.ScoreAsync(items, ct); }
         finally { semanticTime += watch.Elapsed; }
     }
+
+    /// <summary>A relation without a single word: an equals sign, and no run of more than three letters.</summary>
+    private static bool OnlySymbols(string text) => text.Contains('=') && !Regex.IsMatch(text, @"\p{L}{4,}|\p{IsArabic}");
 
     /// <summary>A fact that is only a formula or quantity ("F = m a", "6 N"): too short to be a quotation, resolved by its symbols instead.</summary>
     private bool SymbolOnly(string fact) =>

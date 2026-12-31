@@ -71,7 +71,7 @@
   <data name="Student.Dashboard.AllDoneTitle" xml:space="preserve"><value>أنهيت كل الدروس المتاحة</value></data>
   <data name="Student.Dashboard.AllDoneText" xml:space="preserve"><value>راجع أي موضوع من قائمة الدروس.</value></data>
   <data name="Settings.Title" xml:space="preserve"><value>الإعدادات</value></data>
-  <data name="Settings.Subtitle" xml:space="preserve"><value>خصص ORBIT بالطريقة اللي بتناسبك.</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>المظهر واللغة وبيانات الحساب والإشعارات في مكان واحد.</value></data>
   <data name="Settings.Appearance" xml:space="preserve"><value>المظهر</value></data>
   <data name="Settings.AppearanceText" xml:space="preserve"><value>اختر المظهر اللي بناسبك في جميع صفحات ORBIT.</value></data>
   <data name="Settings.Light" xml:space="preserve"><value>فاتح</value></data>
@@ -79,12 +79,12 @@
   <data name="Settings.Auto" xml:space="preserve"><value>تلقائي</value></data>
   <data name="Settings.Language" xml:space="preserve"><value>اللغة</value></data>
   <data name="Settings.LanguageText" xml:space="preserve"><value>اختر اللغة اللي بتفضل تستخدمها في ORBIT.</value></data>
-  <data name="Settings.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
-  <data name="Settings.Cancel" xml:space="preserve"><value>إلغاء التغييرات</value></data>
+  <data name="Settings.Save" xml:space="preserve"><value>حفظ التغييرات</value></data>
+  <data name="Settings.Cancel" xml:space="preserve"><value>إلغاء</value></data>
   <data name="Settings.AppliedAfterSave" xml:space="preserve"><value>التغييرات بتتطبق بعد الحفظ.</value></data>
   <data name="Settings.Saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
   <data name="Settings.AccountLinks" xml:space="preserve"><value>الحساب والأمان</value></data>
-  <data name="Settings.EditProfile" xml:space="preserve"><value>تعديل الملف الشخصي</value></data>
+  <data name="Settings.EditProfile" xml:space="preserve"><value>تعديل المعلومات الشخصية</value></data>
   <data name="Settings.ChangePassword" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
   <data name="Settings.ChangeEmail" xml:space="preserve"><value>تغيير البريد الإلكتروني</value></data>
   <data name="Settings.NotificationPreferences" xml:space="preserve"><value>تفضيلات الإشعارات</value></data>
@@ -208,7 +208,7 @@
   <data name="Channels.Open" xml:space="preserve"><value>فتح القناة</value></data>
   <data name="Channels.MyTitle" xml:space="preserve"><value>قنواتي</value></data>
   <data name="Channels.MyLead" xml:space="preserve"><value>إدارة القنوات التي تنشئها، ومشاركة المحتوى والأنشطة مع طلابك.</value></data>
-  <data name="Channels.StudentLead" xml:space="preserve"><value>القنوات التي انضممت إليها والقنوات العامة من المعلمين.</value></data>
+  <data name="Channels.StudentLead" xml:space="preserve"><value>قنوات صفك وقنوات المعلمين التي انضممت إليها.</value></data>
   <data name="Channels.CreateButton" xml:space="preserve"><value>إنشاء قناة</value></data>
   <data name="Channels.JoinButton" xml:space="preserve"><value>الانضمام إلى قناة خاصة</value></data>
   <data name="Channels.FilterLabel" xml:space="preserve"><value>تصفية القنوات</value></data>
@@ -256,30 +256,56 @@
   <data name="Channels.ManagePrivateNote" xml:space="preserve"><value>هذه القناة خاصة. ينضم الطلاب بمعرّف القناة وكود الدعوة.</value></data>
   <data name="Channels.ChangeCode" xml:space="preserve"><value>تغيير كود الدعوة</value></data>
   <data name="Channels.ConfirmChangeCode" xml:space="preserve"><value>هل تريد تغيير كود الدعوة؟ سيتوقف الكود القديم عن العمل.</value></data>
-  <data name="Exchange.Title" xml:space="preserve"><value>تبادل الكتب</value></data>
-  <data name="Exchange.HeroTitle" xml:space="preserve"><value>كتبك إلها رحلة ثانية</value></data>
-  <data name="Exchange.HeroText" xml:space="preserve"><value>تبرّع بالكتب أو تبادلها مع الطلبة. تبقى بيانات التواصل خاصة حتى قبول الطلب.</value></data>
-  <data name="Exchange.AddListing" xml:space="preserve"><value>أضف إعلان</value></data>
+  <data name="Exchange.Guardian" xml:space="preserve"><value>إذا كنت دون 18 عامًا، يُفضّل استخدام رقم ولي الأمر بإذنه.</value></data>
+  <data name="Exchange.Unknown" xml:space="preserve"><value>غير محدد</value></data>
+  <data name="Exchange.NoSubject" xml:space="preserve"><value>المادة غير محددة</value></data>
+  <data name="Exchange.NoGrade" xml:space="preserve"><value>الصف غير محدد</value></data>
+  <data name="Exchange.NoGov" xml:space="preserve"><value>المحافظة غير محددة</value></data>
+  <data name="Exchange.Published" xml:space="preserve"><value>نُشر إعلان كتابك بنجاح.</value></data>
+  <data name="Exchange.Publish" xml:space="preserve"><value>نشر الإعلان</value></data>
+  <data name="Exchange.Archived" xml:space="preserve"><value>الإعلانات المؤرشفة</value></data>
+  <data name="Exchange.ArchiveNote" xml:space="preserve"><value>هذا الإعلان مؤرشف ولا يمكن تعديله أو تقديم طلب جديد عليه.</value></data>
+  <data name="Exchange.NoMatches" xml:space="preserve"><value>لا توجد كتب تطابق خياراتك</value></data>
+  <data name="Exchange.TryAgain" xml:space="preserve"><value>جرّب عنوانًا آخر أو امسح عوامل التصفية لعرض جميع الإعلانات.</value></data>
+  <data name="Exchange.First" xml:space="preserve"><value>أضف أول كتاب للبيع أو الإعارة أو الإهداء.</value></data>
+  <data name="Exchange.Clear" xml:space="preserve"><value>مسح التصفية</value></data>
+  <data name="Exchange.Loading" xml:space="preserve"><value>جارٍ تحميل الكتب…</value></data>
+  <data name="Exchange.Results" xml:space="preserve"><value>الإعلانات ({0})</value></data>
+  <data name="Exchange.About" xml:space="preserve"><value>معلومات الكتاب</value></data>
+  <data name="Exchange.Terms" xml:space="preserve"><value>تفاصيل الإعلان</value></data>
+  <data name="Exchange.Photos" xml:space="preserve"><value>صور الكتاب</value></data>
+  <data name="Exchange.Privacy" xml:space="preserve"><value>خصوصية التواصل</value></data>
+  <data name="Exchange.PrivacyNote" xml:space="preserve"><value>لن يظهر رقمك إلا للطالب الذي تقبل طلبه.</value></data>
+  <data name="Exchange.CloseDialog" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Exchange.By" xml:space="preserve"><value>صاحب الإعلان</value></data>
+  <data name="Exchange.Title" xml:space="preserve"><value>سوق الكتب</value></data>
+  <data name="Exchange.HeroTitle" xml:space="preserve"><value>سوق الكتب</value></data>
+  <data name="Exchange.HeroText" xml:space="preserve"><value>اشترِ كتبًا أو استعرها أو احصل عليها هدية من زملائك.</value></data>
+  <data name="Exchange.AddListing" xml:space="preserve"><value>إضافة إعلان</value></data>
   <data name="Exchange.Search" xml:space="preserve"><value>بحث</value></data>
-  <data name="Exchange.SearchPlaceholder" xml:space="preserve"><value>اسم الكتاب أو الوصف</value></data>
+  <data name="Exchange.SearchPlaceholder" xml:space="preserve"><value>ابحث بالعنوان أو الوصف</value></data>
   <data name="Exchange.Type" xml:space="preserve"><value>نوع الإعلان</value></data>
   <data name="Exchange.All" xml:space="preserve"><value>الكل</value></data>
-  <data name="Exchange.Sale" xml:space="preserve"><value>للبيع</value></data>
-  <data name="Exchange.Lend" xml:space="preserve"><value>للإعارة</value></data>
+  <data name="Exchange.Sale" xml:space="preserve"><value>بيع</value></data>
+  <data name="Exchange.Lend" xml:space="preserve"><value>إعارة مجانية</value></data>
+  <data name="Exchange.FormIntro" xml:space="preserve"><value>اختر طريقة مشاركة الكتاب، ثم أضف المعلومات الأساسية.</value></data>
+  <data name="Exchange.SalePrice" xml:space="preserve"><value>سعر البيع (د.أ)</value></data>
+  <data name="Exchange.RequestSale" xml:space="preserve"><value>طلب شراء</value></data>
+  <data name="Exchange.RequestLoan" xml:space="preserve"><value>طلب استعارة</value></data>
   <data name="Exchange.Category" xml:space="preserve"><value>الفئة</value></data>
   <data name="Exchange.Book" xml:space="preserve"><value>كتاب</value></data>
   <data name="Exchange.Tool" xml:space="preserve"><value>أداة تعليمية</value></data>
   <data name="Exchange.Equipment" xml:space="preserve"><value>معدات</value></data>
   <data name="Exchange.Mine" xml:space="preserve"><value>إعلاناتي</value></data>
-  <data name="Exchange.Filter" xml:space="preserve"><value>تصفية</value></data>
+  <data name="Exchange.Filter" xml:space="preserve"><value>تطبيق</value></data>
   <data name="Exchange.PhotoAlt" xml:space="preserve"><value>صورة {0}</value></data>
   <data name="Exchange.Copies" xml:space="preserve"><value>{0} نسخ</value></data>
   <data name="Exchange.Price" xml:space="preserve"><value>{0} دينار</value></data>
   <data name="Exchange.Days" xml:space="preserve"><value>{0} يوم</value></data>
   <data name="Exchange.Mine1" xml:space="preserve"><value>إعلاني</value></data>
   <data name="Exchange.Other" xml:space="preserve"><value>إعلان طالب</value></data>
-  <data name="Exchange.Details" xml:space="preserve"><value>شوف التفاصيل</value></data>
-  <data name="Exchange.Empty" xml:space="preserve"><value>لسه ما في إعلانات مطابقة، ضيف أول إعلان!</value></data>
+  <data name="Exchange.Details" xml:space="preserve"><value>عرض التفاصيل</value></data>
+  <data name="Exchange.Empty" xml:space="preserve"><value>لا توجد كتب معروضة بعد</value></data>
   <data name="Exchange.Incoming" xml:space="preserve"><value>طلبات على إعلاناتي</value></data>
   <data name="Exchange.NoIncoming" xml:space="preserve"><value>ما وصلك طلب لسه.</value></data>
   <data name="Exchange.Student" xml:space="preserve"><value>طالب</value></data>
@@ -319,7 +345,7 @@
   <data name="Planner.Draft" xml:space="preserve"><value>مسودة</value></data>
   <data name="Planner.Edit" xml:space="preserve"><value>تعديل</value></data>
   <data name="Planner.Preview" xml:space="preserve"><value>معاينة</value></data>
-  <data name="Planner.SchemaUnavailable" xml:space="preserve"><value>حفظ تحضيرات الدروس غير متاح حتى تجهز قاعدة بيانات هذه الميزة.</value></data>
+  <data name="Planner.SchemaUnavailable" xml:space="preserve"><value>حفظ تحضيرات الدروس غير متاح الآن.</value></data>
   <data name="Teacher.Dashboard.Intro" xml:space="preserve"><value>تدريسك وتخطيطك وفرصك في مكان واحد.</value></data>
   <data name="Teacher.Dashboard.StudioTitle" xml:space="preserve"><value>مُحضّر الدروس الذكي</value></data>
   <data name="Teacher.Dashboard.StudioPending" xml:space="preserve"><value>سيصل توليد الدروس المعتمد على المنهاج مع التجربة الأولى للذكاء الاصطناعي في فيزياء الصف التاسع.</value></data>
@@ -343,14 +369,16 @@
   <data name="Student.Home.Recent" xml:space="preserve"><value>دروس حديثة</value></data>
   <data name="Student.Home.Browse" xml:space="preserve"><value>تصفّح المنهاج</value></data>
   <data name="Student.Home.SearchHint" xml:space="preserve"><value>يبحث في دروس المنهاج.</value></data>
-  <data name="Student.Home.AiHint" xml:space="preserve"><value>اختر طبعة المنهاج والمادة في الصفحة التالية لبدء التعلّم بالذكاء الاصطناعي.</value></data>
-  <data name="Student.Home.AiOpening" xml:space="preserve"><value>نفتح التعلّم بالذكاء الاصطناعي…</value></data>
+  <data name="Student.Home.AiHint" xml:space="preserve"><value>اكتب ما تريد أن تتعلّمه، ثم اختر طريقة التعلّم.</value></data>
+  <data name="Student.Home.AiOpening" xml:space="preserve"><value>نفتح صفحة التعلّم…</value></data>
   <data name="Student.Home.AiCancel" xml:space="preserve"><value>إلغاء</value></data>
   <data name="Student.Home.AiCancelled" xml:space="preserve"><value>أُلغي فتح الصفحة. يمكنك المحاولة مجددًا.</value></data>
-  <data name="Student.Home.AiOpenError" xml:space="preserve"><value>تعذر فتح التعلّم بالذكاء الاصطناعي. حاول مجددًا.</value></data>
+  <data name="Student.Home.AiOpenError" xml:space="preserve"><value>تعذر فتح صفحة التعلّم. حاول مجددًا.</value></data>
   <data name="Student.Home.Xp" xml:space="preserve"><value>{0} نقطة خبرة</value></data>
   <data name="Student.Home.Shortcuts" xml:space="preserve"><value>اختصارات</value></data>
   <data name="Student.Home.AtSchool" xml:space="preserve"><value>في المدرسة</value></data>
+  <data name="Student.Home.TourInvitation" xml:space="preserve"><value>جولة سريعة للتعرّف على مدرستك.</value></data>
+  <data name="Student.Home.ExploreSchool" xml:space="preserve"><value>استكشف مدرستك</value></data>
   <data name="Student.Home.NoRecent" xml:space="preserve"><value>ستظهر هنا الدروس التي تفتحها.</value></data>
   <data name="Student.Home.Done" xml:space="preserve"><value>مكتمل</value></data>
   <data name="Student.Home.NextMeeting" xml:space="preserve"><value>الاجتماع القادم</value></data>
@@ -358,7 +386,6 @@
   <data name="Notifications.Preferences" xml:space="preserve"><value>تفضيلات الإشعارات</value></data>
   <data name="Notifications.ReadAll" xml:space="preserve"><value>تحديد الكل كمقروء</value></data>
   <data name="Notifications.Empty" xml:space="preserve"><value>لا توجد إشعارات في هذه الصفحة.</value></data>
-  <data name="Notifications.TimeZone" xml:space="preserve"><value>توقيت عمّان</value></data>
   <data name="Notifications.MarkRead" xml:space="preserve"><value>تحديد كمقروء</value></data>
   <data name="Notifications.Open" xml:space="preserve"><value>فتح</value></data>
   <data name="Notifications.Pages" xml:space="preserve"><value>صفحات الإشعارات</value></data>
@@ -383,7 +410,7 @@
   <data name="Exchange.ContactMethod" xml:space="preserve"><value>وسيلة التواصل: {0}</value></data>
   <data name="Exchange.Edit" xml:space="preserve"><value>تعديل</value></data>
   <data name="Exchange.Delete" xml:space="preserve"><value>حذف</value></data>
-  <data name="Exchange.DeleteConfirm" xml:space="preserve"><value>تحذف الإعلان؟</value></data>
+  <data name="Exchange.DeleteConfirm" xml:space="preserve"><value>هل تريد إغلاق هذا الإعلان؟</value></data>
   <data name="Exchange.RequestSaved" xml:space="preserve"><value>طلبك محفوظ. الحالة: {0}</value></data>
   <data name="Exchange.NoLongerAvailable" xml:space="preserve"><value>لم يعد الإعلان متاحًا.</value></data>
   <data name="Exchange.RequestBuy" xml:space="preserve"><value>طلب شراء</value></data>
@@ -409,19 +436,17 @@
   <data name="Exchange.BackToDashboard" xml:space="preserve"><value>العودة إلى لوحة الطالب</value></data>
   <data name="Exchange.Scope" xml:space="preserve"><value>نطاق الإعلان</value></data>
   <data name="Exchange.Independent" xml:space="preserve"><value>إعلان عام للطلبة</value></data>
-  <data name="Exchange.Donate" xml:space="preserve"><value>تبرع</value></data>
-  <data name="Exchange.Trade" xml:space="preserve"><value>تبادل</value></data>
+  <data name="Exchange.Donate" xml:space="preserve"><value>إهداء مجاني</value></data>
   <data name="Exchange.Grade" xml:space="preserve"><value>الصف</value></data>
   <data name="Exchange.Subject" xml:space="preserve"><value>المادة</value></data>
   <data name="Exchange.Governorate" xml:space="preserve"><value>المحافظة</value></data>
   <data name="Exchange.Choose" xml:space="preserve"><value>اختر</value></data>
-  <data name="Exchange.PrivateContact" xml:space="preserve"><value>رقم التواصل (اختياري؛ يُفضّل رقم ولي الأمر للقاصرين)</value></data>
+  <data name="Exchange.PrivateContact" xml:space="preserve"><value>رقم التواصل (اختياري)</value></data>
   <data name="Exchange.PrivateContactHint" xml:space="preserve"><value>لا تضع رقم هاتف أو عنوانًا في الوصف.</value></data>
   <data name="Exchange.ContactPermission" xml:space="preserve"><value>لدي إذن بمشاركة هذا الرقم بعد قبول الطلب.</value></data>
   <data name="Exchange.LegacyLocation" xml:space="preserve"><value>الموقع محجوب</value></data>
   <data name="Exchange.CloseListing" xml:space="preserve"><value>إغلاق الإعلان</value></data>
-  <data name="Exchange.RequestDonation" xml:space="preserve"><value>طلب التبرع</value></data>
-  <data name="Exchange.RequestTrade" xml:space="preserve"><value>طلب التبادل</value></data>
+  <data name="Exchange.RequestDonation" xml:space="preserve"><value>طلب الهدية</value></data>
   <data name="Exchange.Gov.Amman" xml:space="preserve"><value>عمّان</value></data>
   <data name="Exchange.Gov.Irbid" xml:space="preserve"><value>إربد</value></data>
   <data name="Exchange.Gov.Zarqa" xml:space="preserve"><value>الزرقاء</value></data>
@@ -475,7 +500,8 @@
   <data name="Personal.Role" xml:space="preserve"><value>الدور في المنصة</value></data>
   <data name="Personal.Email" xml:space="preserve"><value>بريد تسجيل الدخول</value></data>
   <data name="Personal.AdminRole" xml:space="preserve"><value>تُدار صلاحيات المنصة بشكل منفصل.</value></data>
-  <data name="Personal.Managed" xml:space="preserve"><value>يدير المسؤول اسمك ودورك في المنصة.</value></data>
+  <data name="Personal.Phone" xml:space="preserve"><value>رقم الهاتف</value></data>
+  <data name="Personal.ManagerEdit" xml:space="preserve"><value>تخص هذه التعديلات حسابك الشخصي فقط، وتبقى بيانات تسجيل المدرسة الرسمية دون تغيير.</value></data>
   <data name="Personal.Enrollment" xml:space="preserve"><value>مدرستي وصفّي</value></data>
   <data name="Personal.Teaching" xml:space="preserve"><value>إسناداتي التدريسية الحالية</value></data>
   <data name="Personal.Separate" xml:space="preserve"><value>تطّلع المدارس المخوّلة على بياناتك المهنية بشكل منفصل عن معلومات حسابك الخاصة.</value></data>
@@ -548,4 +574,87 @@
   <data name="Identity.Conflict" xml:space="preserve"><value>تغيّر ملفك الشخصي في مكان آخر. أعد تحميل الصفحة قبل التعديل مجددًا.</value></data>
   <data name="Identity.Refresh" xml:space="preserve"><value>إعادة تحميل الملف الشخصي</value></data>
   <data name="Identity.Retry" xml:space="preserve"><value>حاول مجددًا</value></data>
+  <data name="Settings.Sections" xml:space="preserve"><value>أقسام الإعدادات</value></data>
+  <data name="Settings.AppearanceLanguage" xml:space="preserve"><value>المظهر واللغة</value></data>
+  <data name="Settings.Profile" xml:space="preserve"><value>الملف الشخصي</value></data>
+  <data name="Settings.ViewProfile" xml:space="preserve"><value>عرض الملف</value></data>
+  <data name="Settings.Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Settings.PasswordText" xml:space="preserve"><value>استخدم كلمة مرور لا تستعملها في موقع آخر.</value></data>
+  <data name="Settings.AdminText" xml:space="preserve"><value>اسم مساحة العمل وعدد الصفوف في الصفحة.</value></data>
+  <data name="Settings.InUse" xml:space="preserve"><value>مستخدم الآن</value></data>
+  <data name="Settings.LightText" xml:space="preserve"><value>خلفية فاتحة</value></data>
+  <data name="Settings.DarkText" xml:space="preserve"><value>خلفية داكنة</value></data>
+  <data name="Settings.AutoText" xml:space="preserve"><value>حسب إعداد جهازك</value></data>
+  <data name="Notifications.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Notifications.Filter" xml:space="preserve"><value>تصفية الإشعارات</value></data>
+  <data name="Notifications.ViewAll" xml:space="preserve"><value>عرض جميع الإشعارات</value></data>
+  <data name="Notifications.Lead" xml:space="preserve"><value>افتح إشعارًا للانتقال إلى صفحته.</value></data>
+  <data name="Notifications.None" xml:space="preserve"><value>لا توجد إشعارات بعد</value></data>
+  <data name="Notifications.NoneText" xml:space="preserve"><value>ستظهر هنا مستجدات حسابك.</value></data>
+  <data name="Notifications.CaughtUp" xml:space="preserve"><value>لا توجد إشعارات غير مقروءة</value></data>
+  <data name="Notifications.CaughtUpText" xml:space="preserve"><value>قرأت كل شيء.</value></data>
+  <data name="Notifications.Failed" xml:space="preserve"><value>تعذر الحفظ. حاول مرة أخرى.</value></data>
+  <data name="Notifications.UnreadTab" xml:space="preserve"><value>غير المقروءة</value></data>
+  <data name="Channels.FilterMine" xml:space="preserve"><value>قنواتي</value></data>
+  <data name="Channels.FilterSchool" xml:space="preserve"><value>المدرسة</value></data>
+  <data name="Channels.FilterIndependent" xml:space="preserve"><value>المستقلة</value></data>
+  <data name="Channels.FilterDiscover" xml:space="preserve"><value>قنوات عامة للانضمام</value></data>
+  <data name="Channels.JoinThis" xml:space="preserve"><value>انضم</value></data>
+  <data name="Progress.Title" xml:space="preserve"><value>إنجازاتي</value></data>
+  <data name="Progress.Lead" xml:space="preserve"><value>تقدمك في التعلم، وهو مرئي لك وحدك.</value></data>
+  <data name="Progress.Level" xml:space="preserve"><value>المستوى {0}</value></data>
+  <data name="Progress.Level.1" xml:space="preserve"><value>مبتدئ</value></data>
+  <data name="Progress.Level.2" xml:space="preserve"><value>مستكشف</value></data>
+  <data name="Progress.Level.3" xml:space="preserve"><value>مستكشف نشط</value></data>
+  <data name="Progress.Level.4" xml:space="preserve"><value>مبدع</value></data>
+  <data name="Progress.Level.5" xml:space="preserve"><value>رائد المعرفة</value></data>
+  <data name="Progress.ToNext" xml:space="preserve"><value>التقدم نحو المستوى التالي</value></data>
+  <data name="Progress.XpLeft" xml:space="preserve"><value>بقي {0} نقطة للوصول إلى مستوى «{1}».</value></data>
+  <data name="Progress.TopLevel" xml:space="preserve"><value>وصلت إلى أعلى مستوى.</value></data>
+  <data name="Progress.Xp" xml:space="preserve"><value>مجموع النقاط</value></data>
+  <data name="Progress.Lessons" xml:space="preserve"><value>دروس مكتملة</value></data>
+  <data name="Progress.Earned" xml:space="preserve"><value>أوسمة مكتسبة</value></data>
+  <data name="Progress.Streak" xml:space="preserve"><value>أيام تعلم متتالية</value></data>
+  <data name="Progress.LevelsLabel" xml:space="preserve"><value>المستويات</value></data>
+  <data name="Progress.EmptyTitle" xml:space="preserve"><value>رحلتك تبدأ من هنا</value></data>
+  <data name="Progress.EmptyHint" xml:space="preserve"><value>أكمل أول درس أو سلّم أول واجب لتكسب نقاطك الأولى.</value></data>
+  <data name="Progress.StartLearning" xml:space="preserve"><value>ابدأ التعلم</value></data>
+  <data name="Progress.Week" xml:space="preserve"><value>تحديات هذا الأسبوع</value></data>
+  <data name="Progress.Challenge.sessions" xml:space="preserve"><value>أكمل {0} جلسات تعلم</value></data>
+  <data name="Progress.Challenge.assignments" xml:space="preserve"><value>سلّم واجبين في الموعد</value></data>
+  <data name="Progress.Challenge.days" xml:space="preserve"><value>تعلّم في {0} أيام مختلفة</value></data>
+  <data name="Progress.Badges" xml:space="preserve"><value>الأوسمة</value></data>
+  <data name="Progress.BadgeEarned" xml:space="preserve"><value>مكتسب</value></data>
+  <data name="Progress.BadgeLocked" xml:space="preserve"><value>مقفل</value></data>
+  <data name="Progress.Badge.science" xml:space="preserve"><value>مستكشف العلوم</value></data>
+  <data name="Progress.Badge.science.Rule" xml:space="preserve"><value>أكمل {0} دروس علمية.</value></data>
+  <data name="Progress.Badge.lab" xml:space="preserve"><value>مستكشف المختبر</value></data>
+  <data name="Progress.Badge.lab.Rule" xml:space="preserve"><value>نفّذ أول تجربة في المختبر.</value></data>
+  <data name="Progress.Badge.committed" xml:space="preserve"><value>الطالب الملتزم</value></data>
+  <data name="Progress.Badge.committed.Rule" xml:space="preserve"><value>سلّم {0} واجبات في الموعد.</value></data>
+  <data name="Progress.Badge.smart" xml:space="preserve"><value>المتعلم الذكي</value></data>
+  <data name="Progress.Badge.smart.Rule" xml:space="preserve"><value>احصل على 80% أو أكثر في اختبارات {0} جلسات.</value></data>
+  <data name="Progress.Badge.participant" xml:space="preserve"><value>المشارك الفعال</value></data>
+  <data name="Progress.Badge.participant.Rule" xml:space="preserve"><value>شارك بتعليقات ردّ عليها المعلم في {0} منشورات.</value></data>
+  <data name="Progress.Badge.week" xml:space="preserve"><value>أسبوع التميز</value></data>
+  <data name="Progress.Badge.week.Rule" xml:space="preserve"><value>تعلّم {0} أيام متتالية.</value></data>
+  <data name="Progress.Badge.seeker" xml:space="preserve"><value>طالب المعرفة</value></data>
+  <data name="Progress.Badge.seeker.Rule" xml:space="preserve"><value>أكمل {0} دروس.</value></data>
+  <data name="Progress.Sources" xml:space="preserve"><value>مصادر نقاطك</value></data>
+  <data name="Progress.Source.session" xml:space="preserve"><value>جلسة تعلم مكتملة</value></data>
+  <data name="Progress.Source.assignment" xml:space="preserve"><value>واجب مُسلَّم في الموعد</value></data>
+  <data name="Progress.Source.participation" xml:space="preserve"><value>تعليق ردّ عليه المعلم</value></data>
+  <data name="Progress.Source.challenge" xml:space="preserve"><value>تحدٍّ أسبوعي مكتمل</value></data>
+  <data name="Progress.Source.earlier" xml:space="preserve"><value>إنجازات محفوظة</value></data>
+  <data name="Progress.History" xml:space="preserve"><value>الإنجازات المحفوظة</value></data>
+  <data name="Progress.Award" xml:space="preserve"><value>إنجاز</value></data>
+  <data name="Progress.Award.lesson" xml:space="preserve"><value>أول درس</value></data>
+  <data name="Progress.Award.practice" xml:space="preserve"><value>حلّال المسائل</value></data>
+  <data name="Progress.Award.homework" xml:space="preserve"><value>أول واجب تدريبي</value></data>
+  <data name="Progress.Award.lab" xml:space="preserve"><value>مستكشف المختبر</value></data>
+  <data name="Progress.Award.lab-explorer" xml:space="preserve"><value>مستكشف المختبر</value></data>
+  <data name="Progress.Award.quiz" xml:space="preserve"><value>أول اختبار</value></data>
+  <data name="Progress.Award.first-quiz" xml:space="preserve"><value>أول اختبار</value></data>
+  <data name="Progress.NotGrades" xml:space="preserve"><value>النقاط للتحفيز فقط، ولا علاقة لها بعلاماتك المدرسية.</value></data>
+  <data name="Channels.Videos" xml:space="preserve"><value>مكتبة الفيديو</value></data>
 </root>

@@ -8,6 +8,7 @@ using Orbit.Ai.Security;
 using Orbit.Web.Ai;
 using Orbit.Web.Ai.Admin;
 using Orbit.Web.Ai.TeacherStudio;
+using Orbit.Web.Ai.TeacherStudio.Model;
 using Orbit.Web.Controllers;
 using Orbit.Web.Data;
 using static TeacherStudioChecks;
@@ -25,7 +26,7 @@ internal static class TeacherWorkflowChecks
         Verify.Section("Teacher AI workflow: draft management, questions and activities, sharing with a class");
         await world.ResetAiTablesAsync();
         var (lesson, _, _) = await SeedAsync(world);
-        var scripted = new ScriptedChatProvider();
+        var scripted = new KeyAnswers(new ScriptedChatProvider());
         using var enabled = Build(scripted);
         await Run(world.Services, s => s.GetRequiredService<AiFeatureService>().SetAsync(world.PlatformAdmin, AiFeature.TeacherLessonStudio, true, default));
         Verify.That(await Run(world.Services, s => TeacherStudioAccess.SchemaReadyAsync(s.GetRequiredService<OrbitIdentityContext>(), default)),
@@ -37,6 +38,9 @@ internal static class TeacherWorkflowChecks
         string Version(TeacherStudioPage p) => Convert.ToHexString(p.Draft.Version);
         Task<TeacherStudioPage?> Page() => Studio(enabled, s => s.GetAsync(world.Teacher, id, default));
         var page = (await Page())!;
+        await LessonModelAsync(world, enabled, page);
+        await LessonContentChecks.RunAsync(world, enabled, page.Draft);
+        Verify.Section("Teacher AI workflow: questions, sharing and draft management");
 
         // ---- Questions and activities -------------------------------------------------------------------------------------------
         using (var wrongOne = Build(new WrongKeyProvider(scripted, mcOnly: true)))
@@ -61,8 +65,9 @@ internal static class TeacherWorkflowChecks
         page = (await Page())!;
         var assessment = TeacherAssessment.Read(page.Draft.AssessmentJson);
         var mcq = assessment.Questions.FirstOrDefault(q => q.Type == "mcq");
-        Verify.That(generated.Status == "AssessmentOk" && assessment.Questions.Count == 2 && mcq is { Answer: "1", Options.Count: 3 } &&
-            mcq.Options[0] == "newtons" && assessment.Questions.Any(q => q.Type == "short" && q.Answer == "mass times acceleration"),
+        // The scripted model writes two questions, fewer than the lesson has objectives: that is reported as partial, not as complete.
+        Verify.That(generated.Status == "AssessmentPartial" && assessment.Questions.Count == 2 && mcq is { Options.Count: 3 } &&
+            mcq.Options[int.Parse(mcq.Answer) - 1] == "newtons" && assessment.Questions.Any(q => q.Type == "short" && q.Answer == "mass times acceleration"),
             $"generated multiple-choice and short-answer questions carry source-confirmed keys (status {generated.Status})");
         Verify.That(assessment.Activities.Count > 0 && assessment.Activities.All(a => !a.Steps.Contains("[S")),
             "learning activities come from the lesson's own activity text, without citation markers");
@@ -97,7 +102,7 @@ internal static class TeacherWorkflowChecks
         Verify.That(worksheet.Contains("Name the unit of force.") && worksheet.Contains("(True or false)") &&
             !worksheet.Contains("SECRET_KEY_NEWTON") && !worksheet.Contains("SECRET_EXPLANATION_TF") && !worksheet.Contains("Hint:"),
             "the student worksheet has the questions and never an answer or explanation");
-        Verify.That(answerKey.Contains("SECRET_KEY_NEWTON") && answerKey.Contains("SECRET_EXPLANATION_TF") && answerKey.Contains("A) newtons"),
+        Verify.That(answerKey.Contains("SECRET_KEY_NEWTON") && answerKey.Contains("SECRET_EXPLANATION_TF") && answerKey.Contains(") newtons"),
             "the teacher's answer key has every answer and explanation");
         var activity = new TeacherActivity("", "Trolley race", 12, "Push two trolleys\nCompare their accelerations");
         Verify.That((await Studio(enabled, s => s.SaveActivityAsync(world.Teacher, id, Version(page), activity, default))).Status == "AssessmentSaved" &&
@@ -134,6 +139,33 @@ internal static class TeacherWorkflowChecks
             Run(enabled, s => s.GetRequiredService<TeacherLessonSharing>().ShareAsync(who, draft, request, "Physics", "Grade 9", default));
         async Task<int> Posts() => await Run(world.Services, s => s.GetRequiredService<OrbitIdentityContext>().Set<ChannelPost>().CountAsync(x => x.ChannelId == channel.Id && x.Kind == "Lesson"));
         var before = await Posts();
+        // A part whose text nobody confirmed is held back until the teacher has looked at each open point.
+        await Run(world.Services, async s =>
+        {
+            var db = s.GetRequiredService<OrbitIdentityContext>();
+            var row = await db.Set<TeacherAiDraft>().SingleAsync(x => x.Id == id);
+            var stored = TeacherAssessment.Read(row.AssessmentJson);
+            var line = page.Sections.First(x => x.Key == "Concepts").Body.Split('\n')[0];
+            stored.Verification = LessonVerification.Add(null, [new(Orbit.Ai.Rag.ContentFinding.Statement, line)], page.Sections, true);
+            row.AssessmentJson = stored.Write();
+            return await db.SaveChangesAsync();
+        });
+        page = (await Page())!;
+        var open = TeacherStudioService.ReviewItems(page).Where(x => x.BlocksSharing).ToList();
+        Verify.That(open.Count == 1, $"the doubted line waits for the teacher ({open.Count})");
+        {
+            var held = await Share(world.Teacher, id, new(channel.Id, Version(page), shareable, true, true, true));
+            Verify.That(held.Status is "ShareUnverified" or "ShareQuestionsUnverified" && await Posts() == before, $"a lesson with open points is not shared (status {held.Status})");
+            Verify.That((await Studio(enabled, s => s.AcceptReviewItemAsync(world.OtherTeacher, id, Version(page), open[0].Id, default))).Status == "NotFound" &&
+                (await Studio(enabled, s => s.AcceptReviewItemAsync(world.Teacher, id, "stale", open[0].Id, default))).Status == "Busy", "only the owner accepts a point, on the version they were looking at");
+            foreach (var item in open)
+            {
+                var accepted = await Studio(enabled, s => s.AcceptReviewItemAsync(world.Teacher, id, Version(page), item.Id, default));
+                Verify.That(accepted.Status == "ReviewAccepted", $"the teacher accepts a point ({item.Reason}: {accepted.Status})");
+                page = (await Page())!;
+            }
+            Verify.That(TeacherStudioService.ReviewItems(page).All(x => !x.BlocksSharing), "accepted points are stored");
+        }
         var unapproved = await Share(world.Teacher, id, new(channel.Id, Version(page), shareable, true, true, false));
         var stale = await Share(world.Teacher, id, new(channel.Id, "stale", shareable, true, true, true));
         var foreign = await Share(world.OtherTeacher, id, new(channel.Id, Version(page), shareable, true, true, true));
@@ -220,6 +252,50 @@ internal static class TeacherWorkflowChecks
             await Run(world.Services, s => s.GetRequiredService<OrbitIdentityContext>().Set<LessonPlan>().CountAsync(x => x.TeacherId == world.TeacherA && x.DeletedAt == null)) == planCount,
             "deleting the draft keeps the shared lesson, its slides and the lesson plan");
         await world.ResetAiTablesAsync();
+        await StructuredLessonChecks.RunAsync(world, scripted);
+    }
+
+    /// <summary>The canonical lesson through the real save paths and the isolated database: made with the lesson, kept, ended by an edit, approved, copied.</summary>
+    private static async Task LessonModelAsync(TestWorld world, ServiceProvider services, TeacherStudioPage created)
+    {
+        string Version(TeacherStudioPage p) => Convert.ToHexString(p.Draft.Version);
+        string? Saved(TeacherStudioPage p) => TeacherAssessment.Read(p.Draft.AssessmentJson).Lesson?.GetRawText();
+        Verify.That(Saved(created) is not null && created.Lesson is { Objectives.Count: > 0 } model && model.Problems().Count == 0 &&
+            LessonTextAdapter.Write(model).Select(x => x.Body).SequenceEqual(created.Sections.Select(x => x.Body.Replace("\r", "").Trim())), "a new lesson is stored with its canonical lesson, which writes the same text");
+        Verify.That(created.Lesson!.Items().Any(x => x.Check.Status == ItemStatus.Verified), "what the lesson checks accepted with a source is recorded item by item");
+
+        var copyId = (await Studio(services, s => s.DuplicateAsync(world.Teacher, created.Draft.Id, default))).Id!.Value;
+        async Task<TeacherStudioPage> Copy() => (await Studio(services, s => s.GetAsync(world.Teacher, copyId, default)))!;
+        var page = await Copy();
+        Verify.That(page.Lesson!.Items().Select(x => (x.Id, x.Check)).SequenceEqual(created.Lesson.Items().Select(x => (x.Id, x.Check))), "a copy keeps the ids and the checks");
+
+        var target = page.Lesson.Items().First(x => x.Check.Status == ItemStatus.Verified && page.Lesson.Outline.Any(y => y.Key == "Concepts" && y.Items.Contains(x.Id)));
+        var line = LessonTextAdapter.Write(target, false);
+        var edited = page.Sections.Select(x => x.Key == "Concepts" ? x with { Body = x.Body.Replace(line, line + " Remember this.") } : x).ToList();
+        var saved = await Studio(services, s => s.SaveAsync(world.Teacher, copyId, edited, Version(page), default));
+        var after = await Copy();
+        Verify.That(saved.Status == "Ok" && after.Lesson!.Find(target.Id)?.Check.Status == ItemStatus.TeacherEdited &&
+            after.Lesson.Items().Where(x => x.Id != target.Id).All(x => x.Check == page.Lesson.Find(x.Id)?.Check), $"a saved edit ends the check of that item only (status {saved.Status}, {after.Lesson!.Find(target.Id)?.Check.Status})");
+        var foreign = await Studio(services, s => s.AcceptReviewItemAsync(world.OtherTeacher, copyId, Version(after), target.Id, default));
+        var approved = await Studio(services, s => s.AcceptReviewItemAsync(world.Teacher, copyId, Version(after), target.Id, default));
+        after = await Copy();
+        Verify.That(foreign.Status == "NotFound" && approved.Status == "ReviewAccepted" && after.Lesson!.Find(target.Id)?.Check.Status == ItemStatus.TeacherApproved, "only the owner approves it, and it is stored as approved, not verified");
+
+        var again = await Studio(services, s => s.RegenerateAsync(world.Teacher, copyId, "Summary", Version(after), default));
+        var rewritten = await Copy();
+        Verify.That(again.Status == "Ok" && rewritten.Lesson!.Find(target.Id)?.Check.Status == ItemStatus.TeacherApproved && Saved(rewritten) is not null, $"a section written again leaves the other items as they were (status {again.Status})");
+
+        var strategy = await Studio(services, s => s.ChangeStrategyAsync(world.Teacher, copyId, new(Version(rewritten), ["inq", "coop"], null, null), default));
+        page = await Copy();
+        var plan = TeacherAssessment.Read(page.Draft.AssessmentJson).Plan!;
+        Verify.That(strategy.Status == "Ok" && page.Lesson!.Plan!.Strategies.Count == 2 && page.Lesson.Phases.Count == plan.Phases.Count && page.Lesson.Phases.All(x => x.Check.Status != ItemStatus.Verified), "two combined strategies give phases with their own ids");
+        var moved = plan.Phases.Select((x, i) => i == 0 ? x with { Students = "Compare two trolleys and say which one speeds up more." } : x).ToList();
+        var planned = await Studio(services, s => s.SavePlanAsync(world.Teacher, copyId, new(Version(page), moved, null), default));
+        after = await Copy();
+        Verify.That(planned.Status == "Ok" && after.Lesson!.Phases[0].Check.Status == ItemStatus.TeacherEdited && after.Lesson.Phases[1].Check == page.Lesson.Phases[1].Check && after.Lesson.Phases[0].Id is { Length: > 0 }, "an edited phase is the teacher's, the next one is unchanged");
+        var view = await Studio(services, s => s.GetPlanAsync(world.Teacher, copyId, default));
+        Verify.That(view is not null && view.Items.Count == after.Lesson!.Items().Count() && view.Items.Any(x => x is { Status: ItemStatus.TeacherApproved }) && view.Outcome != LessonOutcome.Verified, "the page gets every item with its own state");
+        Verify.That((await Studio(services, s => s.DeleteAsync(world.Teacher, copyId, Version(after), default))).Status == "DeletedOk", "the copy is removed again");
     }
 
     private static ServiceProvider Build(IChatModelProvider model) => TestWorld.BuildServices(true, customize: services =>
@@ -227,6 +303,23 @@ internal static class TeacherWorkflowChecks
         Replace<IAiQuotaPolicy>(services, new VerificationQuotaPolicy());
         Replace<IChatModelProvider>(services, model);
     });
+
+    /// <summary>Answers the teacher studio's independent-answer requests, whose wording is newer than the scripted model.</summary>
+    private sealed class KeyAnswers(IChatModelProvider inner) : IChatModelProvider
+    {
+        public string Name => inner.Name;
+        public bool IsLocal => inner.IsLocal;
+        public async Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken cancellationToken = default)
+        {
+            var asked = request.Messages[^1].Content;
+            var answer = asked.StartsWith("Choose the only correct option", StringComparison.Ordinal) ? "newtons [S1]"
+                : asked.StartsWith("Answer this question from the approved sources only", StringComparison.Ordinal) ? "mass times acceleration [S1]" : null;
+            var reply = await inner.ChatAsync(request, cancellationToken);
+            return answer is null ? reply : reply with { Text = answer };
+        }
+        public IAsyncEnumerable<string> StreamAsync(ChatRequest request, CancellationToken cancellationToken = default) => inner.StreamAsync(request, cancellationToken);
+        public Task<ProviderHealth> CheckHealthAsync(CancellationToken cancellationToken = default) => inner.CheckHealthAsync(cancellationToken);
+    }
 
     /// <summary>The scripted model with a wrong answer key in its question lines: the multiple-choice key only, or both keys.</summary>
     private sealed class WrongKeyProvider(IChatModelProvider inner, bool mcOnly) : IChatModelProvider

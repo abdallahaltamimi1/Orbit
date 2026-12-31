@@ -1,0 +1,29 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.PublicSiteResource> T
+@{
+    Layout = "_OrbitLayout";
+    ViewData["PublicFooter"] = true;
+    ViewData["BodyAttributes"] = " class=\"orbit-homepage\"";
+    ViewData["AssetBase"] = "/hompage/";
+    ViewData["NavStyle"] = "sticky";
+}
+@section Head {
+    <script src="/shared/light-only.js" asp-append-version="true"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@T["Nav.Features"] | ORBIT</title>
+    <link rel="stylesheet" href="../shared/tokens.css" />
+    <link rel="stylesheet" href="hompage.css" />
+    <link rel="stylesheet" href="landing-premium.css" />
+    <link rel="stylesheet" href="home-interactions.css" />
+    <link rel="stylesheet" href="../shared/ui-improvements.css" />
+    <script src="../shared/language-control.js" defer></script>
+}
+<partial name="PublicSite/_Header" />
+<div id="orbit-page" class="orbit-content" data-orbit-page="hompage">
+    <main>
+        <h1 class="pub-sr">@T["Nav.Features"]</h1>
+        <partial name="PublicSite/_FeatureSections" />
+    </main>
+</div>
+<script src="home-locale.js"></script>
+<partial name="PublicSite/_Assistant" />

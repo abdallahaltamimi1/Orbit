@@ -6,7 +6,7 @@ using Orbit.Web.Models;
 
 namespace Orbit.Web.ViewComponents;
 
-public sealed record WorkspaceActionsModel(string Role, string DisplayName, string Initials, int Unread, IReadOnlyList<OrbitNotification> Recent);
+public sealed record WorkspaceActionsModel(string Role, string DisplayName, string Initials, NotificationMenu Notifications);
 
 /// <summary>
 /// Top-bar actions of the ORBIT workspace: language, theme, notifications and the account menu. Notifications come from the
@@ -23,12 +23,9 @@ public sealed class WorkspaceActionsViewComponent(NotificationReader notificatio
             return Content("");
 
         HttpContext.Response.Headers.CacheControl = "private, no-store";
-        var ct = HttpContext.RequestAborted;
-        var query = notifications.Owned(user.Id, role == "school");
-        var unread = await query.CountAsync(row => row.ReadAt == null, ct);
-        var recent = await query.OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id).Take(5).ToListAsync(ct);
+        var menu = await notifications.MenuAsync(user.Id, role == "school", HttpContext.RequestAborted);
         var name = string.IsNullOrWhiteSpace(user.DisplayName) ? user.Email ?? "" : user.DisplayName;
         var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0]));
-        return View(new WorkspaceActionsModel(role, name, initials, unread, recent));
+        return View(new WorkspaceActionsModel(role, name, initials, menu));
     }
 }

@@ -1,0 +1,190 @@
+.directory-heading, .directory-actions, .directory-filters, .directory-person,
+.account-file, .account-note, .account-password, .account-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-s-3);
+}
+.directory-heading, .directory-actions, .directory-filters {
+  flex-wrap: wrap;
+}
+.directory-heading { justify-content: space-between; }
+.directory-title, .directory-assignment, .directory-row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-s-2);
+}
+.directory-title, .directory-assignment { flex-wrap: wrap; }
+.directory-heading .directory-title h2 { font-size: var(--ds-fs-xl); margin: 0; }
+.directory-count { color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.directory-actions { gap: var(--ds-s-2); }
+.directory-panel, .directory-assignment-wrap {
+  min-inline-size: 0;
+  container: directory / inline-size;
+}
+.directory-panel {
+  padding: var(--ds-s-3);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-lg);
+  background: var(--ds-surface);
+}
+.directory-filters {
+  padding-block-end: var(--ds-s-3);
+  gap: var(--ds-s-2);
+}
+.directory-filters > div { flex: 1 1 9rem; min-width: 0; }
+.directory-filters > div:first-child { flex: 1.6 1 13rem; }
+.directory-filters > div:has(#ro-section, #te-assigned, #te-status) { flex: 1.4 1 12rem; }
+.directory-filters > div > input { inline-size: 100%; }
+.directory-filters > a { text-decoration: none; }
+
+/* Let the shared menu extend past the last row. Narrow panels reflow the table instead of scrolling it. */
+.directory-panel .roster-tablewrap { border: 0; border-radius: var(--ds-r-md); overflow: visible; }
+.directory-panel .roster-tablewrap .roster-table:is(.teacher-table,.student-table),
+.roster-tablewrap.directory-assignment-wrap .roster-table.directory-assignment-table { min-inline-size: 0; }
+.roster-tablewrap .roster-table th {
+  padding: var(--ds-s-3);
+  background: var(--ds-primary-soft);
+  color: var(--ds-ink);
+  font-weight: 600;
+  white-space: normal;
+}
+.roster-tablewrap .roster-table td {
+  padding: var(--ds-s-2) var(--ds-s-3);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.roster-table th:first-child { border-start-start-radius: var(--ds-r-md); }
+.roster-table th:last-child { border-start-end-radius: var(--ds-r-md); }
+.directory-panel .roster-table :is(td, th).actions { text-align: center; }
+.directory-person { gap: var(--ds-s-2); min-width: 0; }
+.directory-person > span:first-child {
+  flex: none;
+  inline-size: var(--ds-s-8);
+  block-size: var(--ds-s-8);
+  display: inline-grid;
+  place-items: center;
+  background: var(--ds-primary-soft);
+  color: var(--ds-primary-soft-ink);
+  font-size: var(--ds-fs-sm);
+  font-weight: 600;
+}
+.directory-person b { font-size: var(--ds-fs-sm); font-weight: 600; }
+.directory-name { display: grid; gap: 2px; min-width: 0; }
+.directory-person small { color: var(--ds-muted); font-variant-numeric: tabular-nums; }
+.directory-row-actions {
+  display: inline-grid;
+  grid-template-columns: max-content var(--ds-s-10);
+  justify-items: center;
+  gap: var(--ds-s-1);
+}
+.directory-row-actions a[role="menuitem"] { white-space: normal; }
+.directory-assignment { gap: var(--ds-s-1) var(--ds-s-2); font-size: var(--ds-fs-sm); }
+.directory-assignment > bdi { font-weight: 600; }
+.directory-assignment > a { white-space: nowrap; }
+.teacher-table th:first-child { width: 27%; }
+.teacher-table th:nth-child(2) { width: 21%; }
+.student-table th:first-child { width: 32%; }
+.directory-panel .o-table-foot { padding: var(--ds-s-3) var(--ds-s-2) 0; }
+.account-note svg { flex: none; }
+#teachers-import .o-file.excel, #roster-import .o-file.excel { white-space: normal; max-inline-size: 100%; }
+
+@container directory (max-width: 55rem) {
+  .directory-panel .directory-filters > div:first-child { flex-basis: 100%; }
+}
+@container directory (max-width: 45rem) {
+  .roster-table, .roster-table tbody { display: block; }
+  .roster-table thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .roster-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--ds-s-2);
+    padding: var(--ds-s-3) var(--ds-s-1);
+    border-block-start: 1px solid var(--ds-border);
+  }
+  .roster-tablewrap .roster-table tbody td {
+    padding: 0;
+    width: auto;
+    border: 0;
+    text-align: start;
+    min-width: 0;
+    white-space: normal;
+  }
+  .roster-table td:first-child, .directory-teaching { grid-column: 1 / -1; }
+  .roster-table td.actions { grid-column: 2; grid-row: 2; justify-self: end; }
+  .student-table td:nth-child(4) { justify-self: end; }
+  .directory-assignment-table td.actions { grid-column: 1 / -1; grid-row: auto; }
+  .directory-assignment-table td.actions:empty { display: none; }
+}
+@container directory (max-width: 30rem) {
+  .directory-panel .directory-filters > div:not(:first-child) { flex: 1 1 calc(50% - var(--ds-s-2)); }
+  .directory-panel .directory-filters > div:has(#ro-status) { flex-basis: 50%; }
+  .teacher-table td.actions { grid-row: 3; }
+  .teacher-table .directory-teaching { grid-column: 1 / -1; grid-row: 2; }
+}
+dialog.account-result { width: min(40rem, calc(100vw - 2rem)); }
+.account-result .o-modal-h, .account-result .o-modal-f {
+  background: var(--ds-surface);
+  padding-block: var(--ds-s-4);
+}
+.account-result .o-modal-f > .o-btn { inline-size: 100%; }
+.account-result .o-modal-h .o-grow { min-width: 0; overflow-wrap: anywhere; }
+.account-result .o-modal-b > * { flex-shrink: 0; }
+.account-password, .account-file {
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-r-md);
+  padding: var(--ds-s-3);
+  overflow-wrap: anywhere;
+}
+.account-password code {
+  font: 600 1rem/1.6 ui-monospace, monospace;
+  user-select: all;
+  min-width: 0;
+  flex: 1;
+}
+.account-note { align-items: flex-start; font-size: var(--ds-fs-sm); }
+.account-note svg { color: var(--ds-link); margin-block-start: .18em; }
+.account-steps { margin: 0; padding: 0; list-style: none; font-size: var(--ds-fs-sm); }
+.account-steps li { flex: 1; text-align: center; }
+.account-steps .o-ico {
+  display: flex;
+  margin: 0 auto var(--ds-s-1);
+  width: 1.7rem;
+  height: 1.7rem;
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
+}
+.account-result .o-alert strong { display: block; }
+@media (max-width: 760px) {
+  .directory-actions { flex-basis: 100%; }
+  .directory-actions .o-btn { flex: 1 1 10rem; white-space: normal; }
+  .directory-panel { padding: var(--ds-s-2); }
+  .account-password { flex-wrap: wrap; }
+  .account-password code { flex-basis: 100%; }
+  .account-steps { gap: var(--ds-s-1); }
+}
+
+[data-o-open="#import-results"][hidden] { display: none; }
+[data-o-open="#import-results"]:not([hidden]) { align-self: flex-start; }
+.account-result .account-note { margin-block: 0; }
+.account-result .account-file strong { unicode-bidi: isolate; }
+.account-result .account-steps li { position: relative; }
+.account-result .account-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: .85rem;
+  inset-inline-start: calc(50% + 1.15rem);
+  inline-size: calc(100% + var(--ds-s-3) - 2.3rem);
+  border-block-start: 1px solid var(--ds-primary);
+}
+@media (max-width: 760px) {
+  .account-result .account-steps li:not(:last-child)::after {
+    inline-size: calc(100% + var(--ds-s-1) - 2.3rem);
+  }
+}

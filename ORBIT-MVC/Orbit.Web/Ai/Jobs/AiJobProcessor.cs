@@ -34,6 +34,10 @@ public sealed class AiJobSignal
 ///      before the job row was updated). Then the job is simply Completed: nothing runs and nothing is charged again.
 ///   3. The workflow creates its result with the id chosen at submission, so even a repeated run cannot create a second one.
 ///   4. Credits are charged by the workflow itself, after its result is saved (the existing rule). The job layer never charges.
+///
+/// Why a job stopped decides its next state (DatabaseErrors tells a cancelled query from a failed one):
+///   the application shuts down -> Queued, the owner cancels -> Cancelled, MaxDuration is over -> Failed "Timeout",
+///   the database is too slow or fails -> Failed "DatabaseTimeout" or "DatabaseError", anything else -> Failed "Error".
 /// </summary>
 public sealed class AiJobProcessor(IServiceScopeFactory scopes, AiFeatureGate gate, IOptions<AiJobOptions> options, TimeProvider clock,
     ILogger<AiJobProcessor> log)
@@ -53,19 +57,31 @@ public sealed class AiJobProcessor(IServiceScopeFactory scopes, AiFeatureGate ga
     /// </summary>
     public async Task<bool> RunAsync(Guid jobId, CancellationToken stoppingToken)
     {
-        if (!gate.IsEnabled) return false;
-        var started = clock.GetUtcNow();
-        if (!await ClaimAsync(jobId, started, stoppingToken)) return false;
+        if (!gate.IsEnabled || stoppingToken.IsCancellationRequested) return false;
+        if (!await ClaimAsync(jobId, clock.GetUtcNow())) return false;
+        try
+        {
+            await RunClaimedAsync(jobId, stoppingToken);
+        }
+        // Only the reads before the workflow use the stopping token directly. The attempt did no work yet, so it is given back.
+        catch (Exception ex) when (DatabaseErrors.IsCancellation(ex, stoppingToken))
+        {
+            await RequeueAsync(jobId, "Interrupted", giveAttemptBack: true);
+        }
+        return true;
+    }
 
+    private async Task RunClaimedAsync(Guid jobId, CancellationToken stoppingToken)
+    {
         await using var scope = scopes.CreateAsyncScope();
         var services = scope.ServiceProvider;
         var db = services.GetRequiredService<OrbitIdentityContext>();
         var job = await db.Set<AiJob>().AsNoTracking().SingleAsync(x => x.Id == jobId, stoppingToken);
         var handler = services.GetServices<IAiJobHandler>().FirstOrDefault(h => h.Kind == job.Kind);
-        if (handler is null) { await FinishAsync(jobId, AiJobStatus.Failed, "Failed", null, "UnknownKind"); return true; }
+        if (handler is null) { await FinishAsync(jobId, AiJobStatus.Failed, "Failed", null, "UnknownKind"); return; }
 
         // Rule 2: an earlier attempt may already have saved the result.
-        if (await handler.ResultExistsAsync(job, stoppingToken)) { await FinishAsync(jobId, AiJobStatus.Completed, "Done", "Ok", null); return true; }
+        if (await handler.ResultCompleteAsync(job, stoppingToken)) { await FinishAsync(jobId, AiJobStatus.Completed, "Done", "Ok", null); return; }
 
         // The owner's CURRENT identity and access, never what the row remembers. School isolation: a changed school fails closed.
         var owner = await services.GetRequiredService<AiJobIdentity>().CurrentAsync(job.OwnerUserId, stoppingToken);
@@ -74,7 +90,7 @@ public sealed class AiJobProcessor(IServiceScopeFactory scopes, AiFeatureGate ga
         {
             log.LogWarning("AI job {JobId} refused: the owner's access changed after submission.", jobId);
             await FinishAsync(jobId, AiJobStatus.Failed, "Failed", null, "AccessChanged");
-            return true;
+            return;
         }
 
         using var attempt = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
@@ -93,7 +109,7 @@ public sealed class AiJobProcessor(IServiceScopeFactory scopes, AiFeatureGate ga
             // The workflow may itself report a cancellation or timeout (the engine stops on the token instead of throwing).
             if (!result.Succeeded && attempt.IsCancellationRequested) (status, stage, error) = Stopped(cancelledByOwner, stoppingToken);
         }
-        catch (OperationCanceledException) when (attempt.IsCancellationRequested)
+        catch (Exception ex) when (DatabaseErrors.IsCancellation(ex, attempt.Token))
         {
             (status, stage, error) = Stopped(cancelledByOwner, stoppingToken);
         }
@@ -101,7 +117,7 @@ public sealed class AiJobProcessor(IServiceScopeFactory scopes, AiFeatureGate ga
         {
             // The reason goes to the server log only; the owner sees a short code.
             log.LogError(ex, "AI job {JobId} ({Kind}) failed.", jobId, job.Kind);
-            (status, stage, error) = (AiJobStatus.Failed, "Failed", "Error");
+            (status, stage, error) = (AiJobStatus.Failed, "Failed", DatabaseErrors.FailureCode(ex) ?? "Error");
         }
         finally
         {
@@ -110,22 +126,26 @@ public sealed class AiJobProcessor(IServiceScopeFactory scopes, AiFeatureGate ga
         }
 
         // A result saved just before a cancel, a timeout or an error still counts: it exists, and it was charged once.
-        if (status != AiJobStatus.Completed && await ResultExistsSafeAsync(handler, job))
-            (status, stage, outcome, error) = (AiJobStatus.Completed, "Done", "Ok", null);
+        // Only a shutdown leaves a saved result that still misses a part in line, so that the next start adds it (without a second charge).
+        if (status != AiJobStatus.Completed)
+        {
+            var (exists, complete) = await ResultStateAsync(handler, job);
+            if (complete || exists && (status != AiJobStatus.Queued || job.Attempt >= job.MaxAttempts))
+                (status, stage, outcome, error) = (AiJobStatus.Completed, "Done", "Ok", null);
+        }
 
         if (status == AiJobStatus.Queued)
         {
             // The application is shutting down: the job goes back in line and recovery or the next start runs it again.
             await RequeueAsync(jobId, "Interrupted");
-            return true;
+            return;
         }
         await FinishAsync(jobId, status, stage, outcome, error);
-        return true;
     }
 
     /// <summary>
     /// Repairs the job table. A Running job whose heartbeat stopped (its process died) is Completed when its result exists, queued
-    /// again while attempts remain (nothing was saved, so nothing was charged), or failed as Interrupted. Finished jobs older than the
+    /// again while attempts remain (nothing was saved and charged, or only a part is missing), or failed as Interrupted. Finished jobs older than the
     /// retention period are deleted. Safe to run at any time and on several servers: each change is a conditional UPDATE.
     /// </summary>
     public async Task RecoverAsync(CancellationToken ct)
@@ -140,9 +160,10 @@ public sealed class AiJobProcessor(IServiceScopeFactory scopes, AiFeatureGate ga
         foreach (var job in stale)
         {
             var handler = services.GetServices<IAiJobHandler>().FirstOrDefault(h => h.Kind == job.Kind);
-            var saved = handler is not null && await handler.ResultExistsAsync(job, ct);
+            var mayRunAgain = job.Attempt < job.MaxAttempts && !job.CancelRequested;
+            var saved = handler is not null && (await handler.ResultCompleteAsync(job, ct) || !mayRunAgain && await handler.ResultExistsAsync(job, ct));
             var (status, stage, outcome, error) = saved ? (AiJobStatus.Completed, "Done", "Ok", (string?)null)
-                : job.Attempt < job.MaxAttempts && !job.CancelRequested ? (AiJobStatus.Queued, "Queued", (string?)null, "Interrupted")
+                : mayRunAgain ? (AiJobStatus.Queued, "Queued", (string?)null, "Interrupted")
                 : job.CancelRequested ? (AiJobStatus.Cancelled, "Cancelled", (string?)null, "Cancelled")
                 : (AiJobStatus.Failed, "Failed", (string?)null, "Interrupted");
             var heartbeat = job.HeartbeatAt;
@@ -183,15 +204,16 @@ public sealed class AiJobProcessor(IServiceScopeFactory scopes, AiFeatureGate ga
         : stoppingToken.IsCancellationRequested ? (AiJobStatus.Queued, "Queued", "Interrupted")
         : (AiJobStatus.Failed, "Failed", "Timeout");
 
-    private async Task<bool> ClaimAsync(Guid jobId, DateTimeOffset now, CancellationToken ct)
+    private async Task<bool> ClaimAsync(Guid jobId, DateTimeOffset now)
     {
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
         // Rule 1: one conditional UPDATE; exactly one caller sees "1 row changed". A job out of attempts is never claimed.
+        // CancellationToken.None: a cancelled UPDATE may still have been done, and then the job would be Running without anybody running it.
         return await db.Set<AiJob>().Where(x => x.Id == jobId && x.Status == AiJobStatus.Queued && !x.CancelRequested && x.Attempt < x.MaxAttempts)
             .ExecuteUpdateAsync(set => set.SetProperty(x => x.Status, AiJobStatus.Running).SetProperty(x => x.Attempt, x => x.Attempt + 1)
                 .SetProperty(x => x.StartedAt, now).SetProperty(x => x.HeartbeatAt, now).SetProperty(x => x.Progress, 5)
-                .SetProperty(x => x.Stage, "Starting").SetProperty(x => x.ErrorCode, (string?)null), ct) == 1;
+                .SetProperty(x => x.Stage, "Starting").SetProperty(x => x.ErrorCode, (string?)null), CancellationToken.None) == 1;
     }
 
     /// <summary>Every heartbeat interval: proves the job is alive and reads the owner's cancel request.</summary>
@@ -209,7 +231,7 @@ public sealed class AiJobProcessor(IServiceScopeFactory scopes, AiFeatureGate ga
                     .ExecuteUpdateAsync(set => set.SetProperty(x => x.HeartbeatAt, now), ct);
                 if (await db.Set<AiJob>().AsNoTracking().AnyAsync(x => x.Id == jobId && x.CancelRequested, ct)) cancel();
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException && !DatabaseErrors.IsCancellation(ex, ct))
             {
                 // One missed heartbeat is harmless; the next one tries again.
                 log.LogWarning(ex, "AI job {JobId}: heartbeat failed.", jobId);
@@ -230,19 +252,20 @@ public sealed class AiJobProcessor(IServiceScopeFactory scopes, AiFeatureGate ga
         log.LogInformation("AI job {JobId} finished: {Status} ({Error}).", jobId, status, error ?? outcome);
     }
 
-    private async Task RequeueAsync(Guid jobId, string error)
+    private async Task RequeueAsync(Guid jobId, string error, bool giveAttemptBack = false)
     {
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
+        var back = giveAttemptBack ? 1 : 0;
         await db.Set<AiJob>().Where(x => x.Id == jobId && x.Status == AiJobStatus.Running).ExecuteUpdateAsync(set => set
-            .SetProperty(x => x.Status, AiJobStatus.Queued).SetProperty(x => x.Stage, "Queued").SetProperty(x => x.Progress, 0)
+            .SetProperty(x => x.Attempt, x => x.Attempt - back).SetProperty(x => x.Status, AiJobStatus.Queued).SetProperty(x => x.Stage, "Queued").SetProperty(x => x.Progress, 0)
             .SetProperty(x => x.ErrorCode, error), CancellationToken.None);
     }
 
-    private async Task<bool> ResultExistsSafeAsync(IAiJobHandler handler, AiJob job)
+    private async Task<(bool Exists, bool Complete)> ResultStateAsync(IAiJobHandler handler, AiJob job)
     {
-        try { return await handler.ResultExistsAsync(job, CancellationToken.None); }
-        catch (Exception ex) { log.LogWarning(ex, "AI job {JobId}: the result check failed.", job.Id); return false; }
+        try { return await handler.ResultExistsAsync(job, CancellationToken.None) ? (true, await handler.ResultCompleteAsync(job, CancellationToken.None)) : (false, false); }
+        catch (Exception ex) { log.LogWarning(ex, "AI job {JobId}: the result check failed.", job.Id); return (false, false); }
     }
 
     internal async Task ReportAsync(Guid jobId, int percent, string stage, CancellationToken ct)
@@ -289,7 +312,7 @@ public sealed class AiJobWorker(AiJobProcessor processor, AiJobSignal signal, Ai
                 if (next is { } id) await processor.RunAsync(id, stoppingToken);
                 else await signal.WaitAsync(options.Value.PollInterval, stoppingToken);
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
+            catch (Exception ex) when (DatabaseErrors.IsCancellation(ex, stoppingToken)) { return; }
             catch (Exception ex)
             {
                 log.LogError(ex, "AI job worker lane {Lane} failed; it continues after a pause.", lane);

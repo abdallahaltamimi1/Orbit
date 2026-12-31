@@ -7,13 +7,18 @@ namespace Orbit.Web.Areas.Admin.Controllers;
 
 public sealed partial class AdminInsightsController
 {
+    /// <summary>The old address of the analytics page. It is now the first tab of Analytics and Reports; the school and the period are kept.</summary>
     [HttpGet("reports")]
-    public async Task<IActionResult> Reports(Guid? schoolId, DateOnly? from, DateOnly? to,
-        string category = "all", int page = 1, string? lang = null, CancellationToken ct = default)
+    public IActionResult Reports(Guid? schoolId, DateOnly? from, DateOnly? to) =>
+        RedirectToAction(nameof(Overview), new { schoolId, from = from?.ToString("yyyy-MM-dd"), to = to?.ToString("yyyy-MM-dd") });
+
+    /// <summary>The platform at a glance: totals, new accounts per day, recruitment and moderation. Detail is in the report library beside it.</summary>
+    [HttpGet("~/admin/reports/overview")]
+    public async Task<IActionResult> Overview(Guid? schoolId, DateOnly? from, DateOnly? to, string? lang = null, CancellationToken ct = default)
     {
         if (!await ActiveAdmin(ct)) return Forbid();
-        if (!UseLanguage(lang) || !ModelState.IsValid || !await ValidReportFilters(schoolId, from, to, category, page, ct)) return BadRequest();
-        return View(await BuildReport(schoolId, from, to, category, page, ct));
+        if (!UseLanguage(lang) || !ModelState.IsValid || !await ValidReportFilters(schoolId, from, to, "all", 1, ct)) return BadRequest();
+        return View(await BuildReport(schoolId, from, to, "all", 1, ct));
     }
 
     [HttpGet("reports.csv")]
@@ -134,7 +139,8 @@ public sealed partial class AdminInsightsController
             await reports.CountAsync(ct), await reports.CountAsync(x => x.ResolvedAt == null, ct),
             await (from post in db.Set<ChannelPost>().AsNoTracking()
                    join channel in db.Set<EducationalChannel>().AsNoTracking() on post.ChannelId equals channel.Id
-                   where post.IsHidden && (schoolId == null || channel.SchoolId == schoolId)
+                   // A post that waits for its publication time is hidden too. Only a reported post was hidden by moderation.
+                   where post.IsHidden && db.Set<ChannelPostReport>().Any(report => report.PostId == post.Id) && (schoolId == null || channel.SchoolId == schoolId)
                    select post.Id).CountAsync(ct),
             await moderation.CountAsync(x => x.OccurredAt >= startOffset && x.OccurredAt < endOffset, ct),
             schoolRows, trends, options);

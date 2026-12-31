@@ -18,7 +18,7 @@
     // ds-canvas gives the shared Deep Space star background in dark mode (it does nothing in light mode).
     ViewData["BodyAttributes"] = " class=\"student-workspace ds-canvas\"";
     ViewData["Shell"] = "full";
-    ViewData["AssetBase"] = "/student-dashboard/student-dashboard.html";
+    ViewData["AssetBase"] = "/student-dashboard/";
     var aiLearningEnabled = ViewData["AiLearningEnabled"] is true;
     // Greet the student by first name only, taken from the signed-in account (never a typed or hardcoded value).
     var firstName = Model.DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? Model.DisplayName;
@@ -29,19 +29,19 @@
     <title>ORBIT · @L["Student.Dashboard.Title"]</title>
     <script src="/shared/public-appearance.js"></script>
     <link rel="stylesheet" href="/shared/tokens.css" />
-    <link rel="stylesheet" href="/shared/orbit-components.css" />
-    <link rel="stylesheet" href="/student-dashboard/student-home.css" asp-append-version="true" />
-    <script src="student-home.js" defer></script>
+    @if (!WorkspaceShell.Active(User, Context)) { <link rel="stylesheet" href="/shared/orbit-components.css" /> }
+    <link rel="stylesheet" href="/student-dashboard/desk.css" asp-append-version="true" />
+    <script src="/student-dashboard/student-home.js" asp-append-version="true" defer></script>
 }
 <div id="orbit-page" class="orbit-content sd-page">
     <main id="main-content" class="sd-main">
+        <div class="sd-overview">
         <section class="sd-intro" aria-labelledby="sd-title">
-            <partial name="_Observatory" />
             <div class="sd-prompt">
                 <p class="sd-greeting">@L["Student.Dashboard.Greeting"] <bdi>@firstName</bdi></p>
                 <h1 id="sd-title" class="sd-title">@L["Student.Dashboard.SearchHeading"]</h1>
                 @* AI learning resolves the curriculum edition after the student chooses a subject; the lesson library remains available while AI is off. *@
-                <form id="student-search-form" class="sd-form" role="search" action="@(aiLearningEnabled ? "/student/ai-learning" : "/lessons/lessons.html")" method="get" data-ai-entry="@(aiLearningEnabled ? "true" : "false")" data-ai-loading="@L["Student.Home.AiOpening"]" data-ai-cancelled="@L["Student.Home.AiCancelled"]" data-ai-error="@L["Student.Home.AiOpenError"]">
+                <form id="student-search-form" class="sd-form" role="search" action="@(aiLearningEnabled ? "/student/ai-learning" : AppRoutes.Lessons)" method="get" data-ai-entry="@(aiLearningEnabled ? "true" : "false")" data-ai-loading="@L["Student.Home.AiOpening"]" data-ai-cancelled="@L["Student.Home.AiCancelled"]" data-ai-error="@L["Student.Home.AiOpenError"]">
                     <div class="sd-search">
                         <label class="o-sr-only" for="student-search">@L["Student.Dashboard.SearchLabel"]</label>
                         <textarea id="student-search" name="@(aiLearningEnabled ? "topic" : "search")" rows="1" maxlength="150" autocomplete="off" aria-describedby="student-search-hint" placeholder="@L["Student.Dashboard.SearchPlaceholder"]"></textarea>
@@ -54,53 +54,106 @@
                         <button id="student-search-cancel" class="o-btn soft sm" type="button" hidden>@L["Student.Home.AiCancel"]</button>
                     }
                 </form>
+                <nav class="sd-paths" aria-label="@L["Student.Home.Shortcuts"]">
+                    @if (aiLearningEnabled)
+                    {
+                        <a href="/student/ai-learning">@OrbitIcons.Svg("sparkles") ORBIT AI</a>
+                    }
+                    <a asp-area="" asp-controller="Public" asp-action="Lessons">@OrbitIcons.Svg("book") @S["Nav.Learn"]</a>
+                    <a asp-area="" asp-controller="ChannelWorkspace" asp-action="Index">@OrbitIcons.Svg("users") @S["Nav.MyChannels"]</a>
+                    <a asp-area="" asp-controller="Lab" asp-action="Library">@OrbitIcons.Svg("flask") @S["Nav.Lab"]</a>
+                    <a asp-area="" asp-controller="PublishedTimetables" asp-action="Student">@OrbitIcons.Svg("calendar") @S["Nav.Timetable"]</a>
+                </nav>
             </div>
         </section>
-        <nav class="sd-paths" aria-label="@L["Student.Home.Shortcuts"]">
-            @if (aiLearningEnabled)
-            {
-                <a href="/student/ai-learning">@OrbitIcons.Svg("sparkles") ORBIT AI</a>
-            }
-            <a href="/lessons/lessons.html">@OrbitIcons.Svg("book") @S["Nav.Learn"]</a>
-            <a href="/channels/channels.html">@OrbitIcons.Svg("users") @S["Nav.MyChannels"]</a>
-            <a href="/lab/lab.html">@OrbitIcons.Svg("flask") @S["Nav.Lab"]</a>
-            <a href="/student-dashboard/timetable">@OrbitIcons.Svg("calendar") @S["Nav.Timetable"]</a>
-        </nav>
-
+        @{ var school = Model.Enrollments.FirstOrDefault(); }
+        <a class="sd-campus" asp-area="" asp-controller="Public" asp-action="Tour">
+            <img src="/school-tour/assets/campus-preview.png" alt="" fetchpriority="high" />
+            <span class="sd-campus-caption">
+                @if (school != null && ViewData["TourSchoolHasLogo"] is true)
+                {
+                    <img src="/schools/@school.SchoolId/logo" alt="" />
+                }
+                <span><strong>@L["Profile.SchoolTour"]</strong>
+                <bdi>@(school?.School ?? L["Student.Dashboard.TileTour"].Value)</bdi></span>
+                @OrbitIcons.Svg("arrow")
+            </span>
+        </a>
+        </div>
         <div class="sd-desk">
+            <div>
             @if (Model.Continue is { } next)
             {
                 // A fresh suggestion is not evidence the learner already started it.
                 var started = Model.Lessons?.Any(x => x.Topic.Key == next.Key && x.LastActivity.HasValue) == true;
-                <section aria-labelledby="sd-next">
-                    <h2 id="sd-next">@L[started ? "Student.Dashboard.ContinueLearning" : "Student.Dashboard.NextAvailable"]</h2>
+                var path = Model.Lessons?.Where(x => x.Topic.LevelKey == next.LevelKey).ToList();
+                <section class="sd-course" aria-labelledby="sd-next">
+                    <header class="sd-section">
+                        <h2 id="sd-next">@L[started ? "Student.Dashboard.ContinueLearning" : "Student.Dashboard.NextAvailable"]</h2>
+                        <a asp-area="" asp-controller="Public" asp-action="Lessons">@L["Student.Home.Browse"] @OrbitIcons.Svg("arrow", "sm")</a>
+                    </header>
                     <a class="sd-feature" href="@next.Url">
-                        <svg viewBox="0 0 180 180" fill="none" aria-hidden="true">
-                            <circle cx="90" cy="90" r="84" fill="currentColor" opacity=".08"/>
-                            @foreach (var angle in new[] { 15, 75, 135 })
-                            {
-                                <g transform="rotate(@angle 90 90)">
-                                    <ellipse cx="90" cy="90" rx="81" ry="30" stroke="currentColor" stroke-width="2"/>
-                                    <circle cx="9" cy="90" r="6" fill="currentColor"/>
-                                </g>
-                            }
-                            <circle cx="90" cy="90" r="16" fill="currentColor"/>
-                        </svg>
-                        <div>
+                        <span>
                             <span class="sd-meta">@L[next.SubjectKey] · @L[next.LevelKey]</span>
-                            <h3>@L[next.TitleKey]</h3>
+                            <strong>@L[next.TitleKey]</strong>
                             @if (started)
                             {
-                                <div class="sd-progress"><progress max="100" value="@next.Percent" aria-label="@L[next.TitleKey]"></progress><bdi>@next.Percent%</bdi></div>
+                                <span class="sd-progress"><progress max="100" value="@next.Percent" aria-label="@L[next.TitleKey]"></progress><bdi>@next.Percent%</bdi></span>
                             }
                             <span class="o-btn">@(started ? L["Student.Dashboard.ContinueLesson"] : L["Student.Dashboard.StartLearning"]) @OrbitIcons.Svg("arrow", "sm")</span>
-                        </div>
+                        </span>
+                        <img src="/student-dashboard/assets/study-@(next.Key.Split('-')[0]).webp" alt="" />
                     </a>
+                    @if (path is not null)
+                    {
+                        <ol class="sd-trail">
+                            @foreach (var item in path.Where(x => x.Topic.Key != next.Key))
+                            {
+                                <li>
+                                    <a href="@item.Topic.Url">
+                                        <img src="/student-dashboard/assets/study-@(item.Topic.Topic).webp" alt="" />
+                                        <strong>@L[item.Topic.TitleKey]</strong>
+                                        @if (item.LastActivity.HasValue)
+                                        {
+                                            <bdi>@(item.Percent)%</bdi>
+                                        }
+                                        @OrbitIcons.Svg("arrow", "sm")
+                                    </a>
+                                </li>
+                            }
+                        </ol>
+                    }
                 </section>
             }
-            <section aria-labelledby="sd-school">
-                <h2 id="sd-school">@L["Student.Home.AtSchool"]</h2>
+            <section class="sd-record" aria-label="@L["Student.Dashboard.StatsLabel"]">
+                <span><b>@Model.CompletedTopics</b>@L["Student.Dashboard.CompletedTopics"]</span>
+                <span><b>@Model.QuizAttempts</b>@L["Student.Dashboard.QuizAttempts"]</span>
+                <span><b>@Model.Xp</b>XP</span>
+            </section>
+            </div>
+            <section class="sd-day" aria-labelledby="sd-school">
+                <header class="sd-section">
+                    <h2 id="sd-school">@L["Student.Home.AtSchool"]</h2>
+                    <a asp-area="" asp-controller="PublishedTimetables" asp-action="Student">@OrbitIcons.Svg("calendar", "sm") @S["Nav.Timetable"]</a>
+                </header>
+                @foreach (var enrollment in Model.Enrollments)
+                {
+                    <div class="sd-placement"><strong dir="auto">@enrollment.School</strong>
+                    <small>@string.Join(" · ", new[] { enrollment.Grade, enrollment.Section, enrollment.AcademicYear }.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => "\u2068" + x + "\u2069"))</small></div>
+                }
                 <div class="sd-agenda">
+                    @if (Model.Meetings.FirstOrDefault() is { } meeting)
+                    {
+                        <a href="/meetings/learning/@meeting.Id">
+                            @OrbitIcons.Svg("video")
+                            <span><small>@L["Student.Home.NextMeeting"]</small><strong><bdi>@meeting.Title</bdi></strong></span>
+                            @OrbitIcons.Svg("arrow", "sm")
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/meetings/learning">@OrbitIcons.Svg("video") <span><strong>@S["Nav.Meetings"]</strong><small>@L["Student.Dashboard.NoMeetings"]</small></span>@OrbitIcons.Svg("arrow","sm")</a>
+                    }
                     @foreach (var task in Model.Assignments.Take(3))
                     {
                         <a href="/school-channels/@task.ChannelId/assignments/@task.Id">
@@ -114,18 +167,30 @@
                     {
                         <p>@OrbitIcons.Svg("check") @L["Student.Dashboard.NoTasks"]</p>
                     }
-                    <a href="/channels/channels.html">
+                    <a asp-area="" asp-controller="ChannelWorkspace" asp-action="Index">
                         @OrbitIcons.Svg("users")
                         <span><strong>@S["Nav.MyChannels"]</strong>
                         @if (Model.Channels.Count > 0)
                         {
-                            <small><bdi>@Model.Channels[0].Name</bdi></small>
+                            @foreach (var channel in Model.Channels.Take(3))
+                            {
+                                <small><bdi>@channel.Name</bdi></small>
+                            }
                         }
                         else { <small>@L["Student.Dashboard.TileChannelsText"]</small> }
                         </span>@OrbitIcons.Svg("arrow", "sm")
                     </a>
+                    @if (Model.Enrollments.Count > 0)
+                    {
+                        <a href="/school-announcements">@OrbitIcons.Svg("megaphone") <span><strong>@S["Nav.SchoolAnnouncements"]</strong></span>@OrbitIcons.Svg("arrow", "sm")</a>
+                    }
+                    @if (Model.Notifications.FirstOrDefault() is { } notice)
+                    {
+                        <a asp-area="" asp-controller="Activity" asp-action="Notifications">@OrbitIcons.Svg("bell") <span><bdi>@notice.Message</bdi></span>@OrbitIcons.Svg("arrow","sm")</a>
+                    }
                 </div>
             </section>
         </div>
+        <partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("student-dashboard"))" />
     </main>
 </div>

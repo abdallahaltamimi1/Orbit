@@ -25,12 +25,7 @@
   <data name="Registration.SchoolType" xml:space="preserve"><value>نوع المدرسة</value></data>
   <data name="Registration.Private" xml:space="preserve"><value>خاصة</value></data>
   <data name="Registration.Public" xml:space="preserve"><value>حكومية</value></data>
-  <data name="Registration.International" xml:space="preserve"><value>دولية</value></data>
-  <data name="Registration.Location" xml:space="preserve"><value>موقع المدرسة</value></data>
-  <data name="Registration.Levels" xml:space="preserve"><value>المراحل التعليمية، مفصولة بفواصل</value></data>
-  <data name="Registration.Contact" xml:space="preserve"><value>معلومات التواصل العامة</value></data>
-  <data name="Registration.Website" xml:space="preserve"><value>الموقع الإلكتروني (HTTPS اختياري)</value></data>
-  <data name="Registration.Description" xml:space="preserve"><value>نبذة عن المدرسة</value></data>
+  <data name="Registration.International" xml:space="preserve"><value>أجنبية</value></data>
   <data name="Registration.Submit" xml:space="preserve"><value>إنشاء الحساب</value></data>
   <data name="Registration.HaveAccount" xml:space="preserve"><value>عندك حساب؟</value></data>
   <data name="Registration.SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
@@ -40,9 +35,6 @@
   <data name="Registration.EmailUnavailable" xml:space="preserve"><value>هذا البريد الإلكتروني غير متاح للتسجيل.</value></data>
   <data name="Registration.InvalidRole" xml:space="preserve"><value>نوع الحساب غير صالح.</value></data>
   <data name="Registration.NameRequired" xml:space="preserve"><value>الاسم مطلوب.</value></data>
-  <data name="Registration.SchoolFieldsRequired" xml:space="preserve"><value>بيانات المدرسة مطلوبة.</value></data>
-  <data name="Registration.InvalidLevels" xml:space="preserve"><value>أدخل المراحل التعليمية مفصولة بفواصل.</value></data>
-  <data name="Registration.WebsiteInvalid" xml:space="preserve"><value>استخدم رابط HTTPS صالحًا للموقع الإلكتروني.</value></data>
   <data name="Registration.InvalidInput" xml:space="preserve"><value>راجع الحقول المطلوبة وحاول مرة أخرى.</value></data>
   <data name="Registration.SubjectUnavailable" xml:space="preserve"><value>اختر تخصصًا متاحًا.</value></data>
   <data name="Registration.EmailExists" xml:space="preserve"><value>البريد الإلكتروني مسجل بالفعل.</value></data>
@@ -53,33 +45,27 @@
   <data name="SchoolRegistration.Hero" xml:space="preserve"><value>ابحث عن معلمك الملهم القادم.</value></data>
   <data name="SchoolRegistration.HeroBody" xml:space="preserve"><value>أنشئ حساب مدرسة ومساحة خاصة للتوظيف.</value></data>
   <data name="SchoolRegistration.Step1" xml:space="preserve"><value>المدرسة</value></data>
-  <data name="SchoolRegistration.Step2" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="SchoolRegistration.Step2" xml:space="preserve"><value>التحقق</value></data>
   <data name="SchoolRegistration.Step3" xml:space="preserve"><value>الحساب</value></data>
   <data name="SchoolRegistration.Step4" xml:space="preserve"><value>المراجعة</value></data>
   <data name="SchoolRegistration.Step1Title" xml:space="preserve"><value>عرّفنا بمدرستك</value></data>
-  <data name="SchoolRegistration.Step2Title" xml:space="preserve"><value>التفاصيل والشعار</value></data>
+  <data name="SchoolRegistration.Step2Title" xml:space="preserve"><value>مقدّم الطلب والوثائق</value></data>
   <data name="SchoolRegistration.Step3Title" xml:space="preserve"><value>بيانات الحساب</value></data>
   <data name="SchoolRegistration.Step4Title" xml:space="preserve"><value>راجع البيانات قبل الإرسال</value></data>
-  <data name="SchoolRegistration.SchoolName" xml:space="preserve"><value>اسم المدرسة</value></data>
+  <data name="SchoolRegistration.SchoolName" xml:space="preserve"><value>الاسم الرسمي للمدرسة</value></data>
   <data name="SchoolRegistration.Logo" xml:space="preserve"><value>شعار المدرسة (اختياري)</value></data>
   <data name="SchoolRegistration.LogoHint" xml:space="preserve"><value>PNG أو JPEG أو WebP، بحد أقصى 5 ميغابايت.</value></data>
-  <data name="SchoolRegistration.NoLogo" xml:space="preserve"><value>لم يُحدّد شعار</value></data>
   <data name="SchoolRegistration.Next" xml:space="preserve"><value>التالي</value></data>
   <data name="SchoolRegistration.Back" xml:space="preserve"><value>السابق</value></data>
   <data name="SchoolRegistration.Review" xml:space="preserve"><value>راجع البيانات</value></data>
-  <data name="SchoolRegistration.Submit" xml:space="preserve"><value>إنشاء حساب المدرسة</value></data>
+  <data name="SchoolRegistration.Submit" xml:space="preserve"><value>إرسال طلب التسجيل</value></data>
   <data name="SchoolRegistration.Already" xml:space="preserve"><value>مسجلة مسبقًا؟</value></data>
   <data name="SchoolRegistration.Login" xml:space="preserve"><value>دخول المدرسة</value></data>
   <data name="SchoolRegistration.ReviewName" xml:space="preserve"><value>اسم المدرسة</value></data>
   <data name="SchoolRegistration.ReviewType" xml:space="preserve"><value>نوع المدرسة</value></data>
-  <data name="SchoolRegistration.ReviewLocation" xml:space="preserve"><value>الموقع</value></data>
-  <data name="SchoolRegistration.ReviewLevels" xml:space="preserve"><value>المراحل التعليمية</value></data>
-  <data name="SchoolRegistration.ReviewContact" xml:space="preserve"><value>التواصل العام</value></data>
-  <data name="SchoolRegistration.ReviewEmail" xml:space="preserve"><value>بريد الحساب</value></data>
   <data name="SchoolRegistration.ReviewLogo" xml:space="preserve"><value>الشعار</value></data>
   <data name="SchoolRegistration.Required" xml:space="preserve"><value>أكمل الحقول المطلوبة قبل المتابعة.</value></data>
   <data name="SchoolRegistration.PasswordMismatch" xml:space="preserve"><value>كلمتا المرور غير متطابقتين.</value></data>
-  <data name="SchoolRegistration.LogoClientInvalid" xml:space="preserve"><value>اختر شعار PNG أو JPEG أو WebP بحجم لا يتجاوز 5 ميغابايت.</value></data>
   <data name="SchoolLogin.Title" xml:space="preserve"><value>دخول المدرسة · ORBIT</value></data>
   <data name="SchoolLogin.Badge" xml:space="preserve"><value>أكمل رحلتك</value></data>
   <data name="SchoolLogin.Discovery" xml:space="preserve"><value>اكتشافك</value></data>
@@ -93,7 +79,7 @@
   <data name="SchoolLogin.Register" xml:space="preserve"><value>سجّل مدرستك</value></data>
   <data name="Registration.FieldRequired" xml:space="preserve"><value>هذا الحقل مطلوب.</value></data>
   <data name="Registration.FieldInvalid" xml:space="preserve"><value>تحقق من هذا الحقل وحاول مرة أخرى.</value></data>
-  <data name="Registration.EmailInvalid" xml:space="preserve"><value>أدخل بريدًا إلكترونيًا صالحًا لا يتجاوز ٢٥٦ حرفًا.</value></data>
+  <data name="Registration.EmailInvalid" xml:space="preserve"><value>أدخل بريدًا إلكترونيًا صحيحًا، مثل school@example.com.</value></data>
   <data name="Registration.PasswordInvalid" xml:space="preserve"><value>استخدم كلمة مرور من ١٠ إلى ٢٥٦ حرفًا.</value></data>
   <data name="Registration.PasswordMismatch" xml:space="preserve"><value>كلمتا المرور غير متطابقتين.</value></data>
   <data name="Registration.ExperienceInvalid" xml:space="preserve"><value>أدخل عدد سنوات صحيحًا من ٠ إلى ٦٠.</value></data>
@@ -102,4 +88,214 @@
   <data name="Registration.UnavailableHeading" xml:space="preserve"><value>التسجيل غير متاح مؤقتًا</value></data>
   <data name="Registration.UnavailableBody" xml:space="preserve"><value>لا يمكننا إنشاء الحسابات الآن. يرجى المحاولة لاحقًا.</value></data>
   <data name="Registration.UnavailableBack" xml:space="preserve"><value>العودة للرئيسية</value></data>
+  <data name="SchoolApplication.Purpose" xml:space="preserve"><value>تتحقق ORBIT من بيانات المدرسة قبل تفعيل حسابها على المنصة. هذا تحقق خاص بالمنصة وليس ترخيصًا حكوميًا.</value></data>
+  <data name="SchoolApplication.OwnForm" xml:space="preserve"><value>تسجيل المدارس له نموذج خاص.</value></data>
+  <data name="SchoolApplication.Governorate" xml:space="preserve"><value>المحافظة</value></data>
+  <data name="SchoolApplication.ChooseGovernorate" xml:space="preserve"><value>اختر المحافظة</value></data>
+  <data name="SchoolApplication.Directorate" xml:space="preserve"><value>مديرية التربية والتعليم</value></data>
+  <data name="SchoolApplication.Address" xml:space="preserve"><value>العنوان</value></data>
+  <data name="SchoolApplication.Phone" xml:space="preserve"><value>هاتف المدرسة الرسمي</value></data>
+  <data name="SchoolApplication.OfficialEmail" xml:space="preserve"><value>البريد الإلكتروني الرسمي للمدرسة</value></data>
+  <data name="SchoolApplication.EmailHint" xml:space="preserve"><value>استخدم البريد الإلكتروني الرسمي للمدرسة، وستسجّل الدخول به.</value></data>
+  <data name="SchoolApplication.ApplicantName" xml:space="preserve"><value>اسم مقدّم الطلب</value></data>
+  <data name="SchoolApplication.JobTitle" xml:space="preserve"><value>صفة مقدّم الطلب</value></data>
+  <data name="SchoolApplication.ChooseRole" xml:space="preserve"><value>اختر صفتك في المدرسة</value></data>
+  <data name="SchoolApplication.Owner" xml:space="preserve"><value>مالك المدرسة</value></data>
+  <data name="SchoolApplication.Principal" xml:space="preserve"><value>مدير المدرسة</value></data>
+  <data name="SchoolApplication.Representative" xml:space="preserve"><value>مفوّض رسمي</value></data>
+  <data name="SchoolApplication.RoleRequired" xml:space="preserve"><value>اختر صفتك في المدرسة.</value></data>
+  <data name="SchoolApplication.RepresentativeLetterRequired" xml:space="preserve"><value>أرفق كتاب تفويض رسمي للمفوّض.</value></data>
+  <data name="SchoolApplication.LicenseNumber" xml:space="preserve"><value>رقم ترخيص وزارة التربية والتعليم</value></data>
+  <data name="SchoolApplication.NationalNumber" xml:space="preserve"><value>الرقم الوطني للمدرسة</value></data>
+  <data name="SchoolApplication.License" xml:space="preserve"><value>رخصة المدرسة من الوزارة</value></data>
+  <data name="SchoolApplication.Evidence" xml:space="preserve"><value>إثبات رسمي من المدرسة الحكومية (مثل كتاب رسمي)</value></data>
+  <data name="SchoolApplication.EvidenceReview" xml:space="preserve"><value>وثيقة المدرسة</value></data>
+  <data name="SchoolApplication.Letter" xml:space="preserve"><value>إثبات صفة مقدّم الطلب</value></data>
+  <data name="SchoolApplication.LetterHint" xml:space="preserve"><value>يقدم المالك إثبات الملكية أو التمثيل، ويقدم المدير إثبات التعيين. يجب على المفوّض إرفاق كتاب تفويض رسمي. إذا كانت وثيقة المدرسة تثبت صفتك، فلا ترفعها مرتين.</value></data>
+  <data name="SchoolApplication.DocumentHint" xml:space="preserve"><value>PDF أو PNG أو JPEG أو WebP، حتى 5 ميغابايت.</value></data>
+  <data name="SchoolApplication.Privacy" xml:space="preserve"><value>الوثائق خاصة: لا يطّلع عليها إلا أنت وإدارة المنصة.</value></data>
+  <data name="SchoolApplication.NoFile" xml:space="preserve"><value>لم يتم اختيار ملف</value></data>
+  <data name="SchoolApplication.FileClientInvalid" xml:space="preserve"><value>اختر ملفًا من النوع المسموح وبحجم لا يتجاوز 5 ميغابايت.</value></data>
+  <data name="SchoolApplication.DocumentInvalid" xml:space="preserve"><value>اختر ملف PDF أو PNG أو JPEG أو WebP صالحًا بحجم لا يتجاوز 5 ميغابايت.</value></data>
+  <data name="SchoolApplication.EvidenceRequired" xml:space="preserve"><value>أرفق وثيقة المدرسة المطلوبة.</value></data>
+  <data name="SchoolApplication.PhoneInvalid" xml:space="preserve"><value>أدخل رقم هاتف أردنيًا صحيحًا، مثل 0791234567 أو 065001234 أو ‎+962791234567.</value></data>
+  <data name="SchoolApplication.NationalNumberInvalid" xml:space="preserve"><value>أدخل الرقم الوطني للمدرسة بالأرقام فقط كما يظهر في الوثيقة الرسمية.</value></data>
+  <data name="SchoolApplication.Duplicate" xml:space="preserve"><value>هذه المدرسة مسجّلة أو لديها طلب قيد المراجعة. إذا كنت من إدارة المدرسة فتواصل مع مديرها على ORBIT.</value></data>
+  <data name="SchoolApplication.NotEditable" xml:space="preserve"><value>لا يمكن تعديل الطلب الآن. أعد تحميل الصفحة.</value></data>
+  <data name="SchoolApplication.PageTitle" xml:space="preserve"><value>طلب تسجيل المدرسة</value></data>
+  <data name="SchoolApplication.Status.Pending" xml:space="preserve"><value>طلبك قيد المراجعة. سنرسل لك إشعارًا عند اتخاذ القرار.</value></data>
+  <data name="SchoolApplication.Status.InformationRequested" xml:space="preserve"><value>نحتاج معلومات إضافية. أكمل الطلب وأعد إرساله.</value></data>
+  <data name="SchoolApplication.Status.Approved" xml:space="preserve"><value>تمت الموافقة على مدرستك.</value></data>
+  <data name="SchoolApplication.Status.Rejected" xml:space="preserve"><value>لم تتم الموافقة على الطلب.</value></data>
+  <data name="SchoolApplication.Message" xml:space="preserve"><value>ملاحظة إدارة المنصة</value></data>
+  <data name="SchoolApplication.Sent" xml:space="preserve"><value>تم إرسال الطلب للمراجعة.</value></data>
+  <data name="SchoolApplication.Details" xml:space="preserve"><value>بيانات الطلب</value></data>
+  <data name="SchoolApplication.Documents" xml:space="preserve"><value>الوثائق</value></data>
+  <data name="SchoolApplication.KeepFile" xml:space="preserve"><value>اترك الحقل فارغًا للإبقاء على الملف الحالي.</value></data>
+  <data name="SchoolApplication.Resubmit" xml:space="preserve"><value>إعادة إرسال الطلب</value></data>
+  <data name="SchoolApplication.GoToSchools" xml:space="preserve"><value>مدارسي</value></data>
+  <data name="SchoolApplication.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="SchoolApplication.LetterName" xml:space="preserve"><value>كتاب التفويض</value></data>
+  <data name="SchoolApplication.TooLong" xml:space="preserve"><value>استخدم {0} حرفًا كحد أقصى.</value></data>
+  <data name="SchoolApplication.TextInvalid" xml:space="preserve"><value>اكتب نصًا واضحًا يحتوي على حرفين على الأقل، وليس أرقامًا أو رموزًا فقط.</value></data>
+  <data name="SchoolApplication.PersonNameInvalid" xml:space="preserve"><value>اكتب الاسم بالأحرف فقط، من دون أرقام.</value></data>
+  <data name="SchoolApplication.GovernorateInvalid" xml:space="preserve"><value>اختر محافظة من القائمة.</value></data>
+  <data name="SchoolApplication.LicenseNumberInvalid" xml:space="preserve"><value>أدخل رقم الترخيص كما يظهر في الوثيقة: أرقام، ويمكن أن يحتوي على أحرف أو / أو -.</value></data>
+  <data name="SchoolApplication.DocumentTooLarge" xml:space="preserve"><value>حجم الملف أكبر من 5 ميغابايت. اختر ملفًا أصغر.</value></data>
+  <data name="Registration.PasswordRules" xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على حرف إنجليزي كبير وحرف صغير ورقم ورمز.</value></data>
+  <data name="Registration.Ecosystem" xml:space="preserve"><value>منظومة التعليم الذكية</value></data>
+  <data name="Registration.BrandStory" xml:space="preserve"><value>التعلّم في أوربت</value></data>
+  <data name="Registration.BrandPromise" xml:space="preserve"><value>حيث يلتقي التعليم بالذكاء.</value></data>
+  <data name="Registration.BrandBody" xml:space="preserve"><value>مكان واحد للتعلّم والتعليم وربط مدرستك.</value></data>
+  <data name="Registration.StudentMessageTitle" xml:space="preserve"><value>لمن يحبّ التعلّم</value></data>
+  <data name="Registration.StudentMessage" xml:space="preserve"><value>دروس وتدريب ومسار تعلّم يتقدّم معك.</value></data>
+  <data name="Registration.TeacherMessageTitle" xml:space="preserve"><value>للمعلّم المبدع</value></data>
+  <data name="Registration.TeacherMessage" xml:space="preserve"><value>حضّر دروسك واجمع عملك التعليمي في مساحة واحدة.</value></data>
+  <data name="Registration.SchoolMessageTitle" xml:space="preserve"><value>للمدرسة المتصلة</value></data>
+  <data name="Registration.SchoolMessage" xml:space="preserve"><value>اجمع فريقك وعملك التعليمي بعد التحقق من بيانات المدرسة.</value></data>
+  <data name="Registration.StartHere" xml:space="preserve"><value>ابدأ من هنا</value></data>
+  <data name="Registration.ChoosePath" xml:space="preserve"><value>اختر الحساب المناسب لك.</value></data>
+  <data name="Registration.StudentRoleHint" xml:space="preserve"><value>تعلّم واستكشف</value></data>
+  <data name="Registration.TeacherRoleHint" xml:space="preserve"><value>علّم وابتكر</value></data>
+  <data name="Registration.SchoolRoleHint" xml:space="preserve"><value>اربط مدرستك</value></data>
+  <data name="Registration.StudentName" xml:space="preserve"><value>اسم الطالب الكامل</value></data>
+  <data name="Registration.TeacherName" xml:space="preserve"><value>اسم المعلّم الكامل</value></data>
+  <data name="Registration.TeacherMobile" xml:space="preserve"><value>رقم الهاتف المحمول</value></data>
+  <data name="Registration.TeachingDetails" xml:space="preserve"><value>مجال التدريس</value></data>
+  <data name="Registration.TeacherProfileLater" xml:space="preserve"><value>يمكنك إضافة المؤهلات والخبرة والشهادات والسيرة الذاتية لاحقًا في ملفك الشخصي.</value></data>
+  <data name="Registration.PasswordShort" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Registration.Show" xml:space="preserve"><value>إظهار</value></data>
+  <data name="Registration.Hide" xml:space="preserve"><value>إخفاء</value></data>
+  <data name="Registration.ShowPassword" xml:space="preserve"><value>إظهار كلمة المرور</value></data>
+  <data name="Registration.HidePassword" xml:space="preserve"><value>إخفاء كلمة المرور</value></data>
+  <data name="Registration.PasswordLengthRule" xml:space="preserve"><value>10 أحرف</value></data>
+  <data name="Registration.PasswordUpperRule" xml:space="preserve"><value>حرف كبير</value></data>
+  <data name="Registration.PasswordLowerRule" xml:space="preserve"><value>حرف صغير</value></data>
+  <data name="Registration.PasswordDigitRule" xml:space="preserve"><value>رقم</value></data>
+  <data name="Registration.PasswordSymbolRule" xml:space="preserve"><value>رمز</value></data>
+  <data name="Registration.PersonNameInvalid" xml:space="preserve"><value>أدخل اسمًا كاملًا صالحًا باستخدام الحروف.</value></data>
+  <data name="Registration.TeacherPhoneInvalid" xml:space="preserve"><value>أدخل رقم هاتف محمول أردنيًا صالحًا، مثل ‎0791234567.</value></data>
+  <data name="Registration.SuccessTitle" xml:space="preserve"><value>حسابك جاهز للبدء</value></data>
+  <data name="Registration.SuccessStudent" xml:space="preserve"><value>سجّل الدخول وابدأ التعلّم.</value></data>
+  <data name="Registration.SuccessTeacher" xml:space="preserve"><value>يمكنك إكمال ملفك المهني بعد تسجيل الدخول.</value></data>
+  <data name="Registration.SuccessSchool" xml:space="preserve"><value>ستراجع أوربت البيانات قبل تفعيل مساحة المدرسة.</value></data>
+  <data name="Onboarding.FullName" xml:space="preserve"><value>الاسم الكامل</value></data>
+  <data name="Onboarding.PersonHint" xml:space="preserve"><value>أدخل اسمك الكامل</value></data>
+  <data name="Onboarding.SchoolHint" xml:space="preserve"><value>أدخل اسم المدرسة الرسمي</value></data>
+  <data name="Onboarding.Access" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Onboarding.Info" xml:space="preserve"><value>بيانات المدرسة</value></data>
+  <data name="Onboarding.Docs" xml:space="preserve"><value>الوثائق</value></data>
+  <data name="Onboarding.ChooseType" xml:space="preserve"><value>اختر نوع المدرسة</value></data>
+  <data name="Onboarding.Theme" xml:space="preserve"><value>تبديل الوضع الداكن</value></data>
+  <data name="Onboarding.Continue" xml:space="preserve"><value>متابعة</value></data>
+  <data name="Onboarding.Pick" xml:space="preserve"><value>اختر ملفًا</value></data>
+  <data name="Onboarding.Waiting" xml:space="preserve"><value>جارٍ الإرسال…</value></data>
+  <data name="Onboarding.Review" xml:space="preserve"><value>تراجع أوربت الطلب قبل تفعيل مساحة المدرسة.</value></data>
+  <data name="Onboarding.Reselect" xml:space="preserve"><value>أعد إرفاق الملفات قبل إرسال الطلب مرة أخرى.</value></data>
+  <data name="Onboarding.Min" xml:space="preserve"><value>10 أحرف على الأقل</value></data>
+  <data name="Onboarding.Upper" xml:space="preserve"><value>حرف كبير</value></data>
+  <data name="Onboarding.Lower" xml:space="preserve"><value>حرف صغير</value></data>
+  <data name="Onboarding.Digit" xml:space="preserve"><value>رقم</value></data>
+  <data name="Onboarding.Symbol" xml:space="preserve"><value>رمز</value></data>
+  <data name="Onboarding.SchoolDone" xml:space="preserve"><value>تم إرسال طلب المدرسة</value></data>
+  <data name="Onboarding.Existing" xml:space="preserve"><value>لديك حساب بالفعل؟</value></data>
+  <data name="Onboarding.ShowConfirm" xml:space="preserve"><value>إظهار تأكيد كلمة المرور</value></data>
+  <data name="Onboarding.HideConfirm" xml:space="preserve"><value>إخفاء تأكيد كلمة المرور</value></data>
+
+  <data name="Onboarding.Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Onboarding.Met" xml:space="preserve"><value>مستوفى</value></data>
+  <data name="Guide.Welcome" xml:space="preserve"><value>أهلًا بك في ORBIT!</value></data>
+  <data name="Guide.Prompt" xml:space="preserve"><value>سعيد بانضمامك إلينا. كيف ستستخدم أوربت؟</value></data>
+  <data name="Guide.Student" xml:space="preserve"><value>أنا طالب</value></data>
+  <data name="Guide.Teacher" xml:space="preserve"><value>أنا معلّم</value></data>
+  <data name="Guide.School" xml:space="preserve"><value>أمثّل مدرسة</value></data>
+  <data name="Guide.Skip" xml:space="preserve"><value>تخطّي الترحيب</value></data>
+  <data name="Guide.Return" xml:space="preserve"><value>العودة إلى الترحيب</value></data>
+  <data name="Guide.HelloStudent" xml:space="preserve"><value>لنبدأ رحلتك في التعلّم.</value></data>
+  <data name="Guide.HelloTeacher" xml:space="preserve"><value>لنجهّز مساحة التدريس الخاصة بك.</value></data>
+  <data name="Guide.HelloSchool" xml:space="preserve"><value>سأرشدك خلال طلب تسجيل مدرستك.</value></data>
+  <data name="Guide.DoneStudent" xml:space="preserve"><value>أهلًا بك، حسابك جاهز!</value></data>
+  <data name="Guide.DoneTeacher" xml:space="preserve"><value>أهلًا بك، حساب المعلّم جاهز!</value></data>
+  <data name="Join.Rail" xml:space="preserve"><value>إجاباتك حتى الآن</value></data>
+  <data name="Join.Change" xml:space="preserve"><value>تعديل: {name}</value></data>
+  <data name="Join.Skip" xml:space="preserve"><value>تخطّي المحادثة والانتقال إلى النموذج</value></data>
+  <data name="Join.Return" xml:space="preserve"><value>العودة إلى المحادثة</value></data>
+  <data name="Join.Who.Line" xml:space="preserve"><value>أهلًا، سعيد بوجودك هنا.</value></data>
+  <data name="Join.Who.Ask" xml:space="preserve"><value>ما الذي جاء بك إلى ORBIT؟</value></data>
+  <data name="Join.Who.Student" xml:space="preserve"><value>جئت لأتعلّم</value></data>
+  <data name="Join.Who.Teacher" xml:space="preserve"><value>أعمل في التدريس</value></data>
+  <data name="Join.Who.School" xml:space="preserve"><value>أمثّل مدرسة</value></data>
+  <data name="Join.Name.LineStudent" xml:space="preserve"><value>رائع، الفضول هو كل ما يلزم.</value></data>
+  <data name="Join.Name.LineTeacher" xml:space="preserve"><value>إذن أنا في صحبة طيبة.</value></data>
+  <data name="Join.Name.LineSchool" xml:space="preserve"><value>مدرسة كاملة! أحب الخطط الكبيرة.</value></data>
+  <data name="Join.Name.AskPerson" xml:space="preserve"><value>بماذا أناديك؟</value></data>
+  <data name="Join.Name.AskSchool" xml:space="preserve"><value>ما اسمها؟</value></data>
+  <data name="Join.Name.DonePerson" xml:space="preserve"><value>هذا أنا</value></data>
+  <data name="Join.Name.DoneSchool" xml:space="preserve"><value>هذه مدرستنا</value></data>
+  <data name="Join.About.LineStudent" xml:space="preserve"><value>تشرّفت بمعرفتك يا {name}.</value></data>
+  <data name="Join.About.AskStudent" xml:space="preserve"><value>ما الذي يثير فضولك؟</value></data>
+  <data name="Join.About.LineTeacher" xml:space="preserve"><value>سعدت بوجودك معنا يا {name}.</value></data>
+  <data name="Join.About.AskTeacher" xml:space="preserve"><value>ما مادة التدريس؟</value></data>
+  <data name="Join.About.LineSchool" xml:space="preserve"><value>{name}. سأتذكّر هذا الاسم.</value></data>
+  <data name="Join.About.AskSchool" xml:space="preserve"><value>ما نوع المدرسة؟</value></data>
+  <data name="Join.About.Private" xml:space="preserve"><value>هذا بيننا فقط، ولا نحفظه.</value></data>
+  <data name="Join.About.Go" xml:space="preserve"><value>والآن، حسابي</value></data>
+  <data name="Join.About.Pass" xml:space="preserve"><value>إلى حسابي مباشرة</value></data>
+  <data name="Join.About.Ready" xml:space="preserve"><value>نحن جاهزون</value></data>
+  <data name="Join.Topic.Motion" xml:space="preserve"><value>كيف تتحرك الأشياء</value></data>
+  <data name="Join.Topic.Matter" xml:space="preserve"><value>ممّ تتكوّن الأشياء</value></data>
+  <data name="Join.Topic.Life" xml:space="preserve"><value>كيف تعمل الحياة</value></data>
+  <data name="Join.Topic.Shapes" xml:space="preserve"><value>الأشكال والأنماط</value></data>
+  <data name="Join.Topic.World" xml:space="preserve"><value>السماء من فوقنا</value></data>
+  <data name="Join.Topic.Words" xml:space="preserve"><value>القصص والكلمات</value></data>
+  <data name="Join.Fact.Motion" xml:space="preserve"><value>كرة تصل، فتنطلق كرة. تنتقل الدفعة عبر الكرات الساكنة بينهما.</value></data>
+  <data name="Join.Fact.Matter" xml:space="preserve"><value>تسع ذرات تكوّن الإيثانول. ولو رُتّبت الذرات نفسها بشكل آخر لأصبحت مادة مختلفة.</value></data>
+  <data name="Join.Fact.Life" xml:space="preserve"><value>لو مُدّ الحمض النووي في خلية واحدة من خلاياك لبلغ طوله نحو مترين.</value></data>
+  <data name="Join.Fact.Shapes" xml:space="preserve"><value>اثنا عشر رأسًا في الخارج، واثنا عشر وجهًا في الداخل. هذان الشكلان شريكان في الخفاء.</value></data>
+  <data name="Join.Fact.World" xml:space="preserve"><value>بهذه الأداة قرأ الناس السماء قرونًا طويلة قبل اختراع التلسكوب.</value></data>
+  <data name="Join.Fact.Words" xml:space="preserve"><value>الكتاب يجعلك تصغي إلى إنسان عاش قبل ألف عام.</value></data>
+  <data name="Join.Fact.Private" xml:space="preserve"><value>جهّز رقمين: رقم ترخيص الوزارة والرقم الوطني للمنشأة، ومعهما صورة عن الرخصة.</value></data>
+  <data name="Join.Fact.Public" xml:space="preserve"><value>إذن يكفيني كتاب رسمي من المدرسة.</value></data>
+  <data name="Join.Form.Student" xml:space="preserve"><value>كتبت اسمك. بقي البريد الإلكتروني وكلمة المرور فقط.</value></data>
+  <data name="Join.Form.Teacher" xml:space="preserve"><value>الاسم والمادة جاهزان. بقي الهاتف والبريد وكلمة المرور.</value></data>
+  <data name="Join.Form.School" xml:space="preserve"><value>الاسم والنوع جاهزان. ثلاث خطوات قصيرة، وأنا معك في كل منها.</value></data>
+  <data name="Join.Form.Plain" xml:space="preserve"><value>على مهلك. أنا هنا إن احتجت إليّ.</value></data>
+  <data name="Join.Form.Failed" xml:space="preserve"><value>اقتربنا. راجع ما هو محدّد، وكل ما عداه ما زال هنا.</value></data>
+  <data name="Join.Form.Missing" xml:space="preserve"><value>ينقصنا هذا فقط.</value></data>
+  <data name="Join.Form.Welcome" xml:space="preserve"><value>أهلًا بعودتك. كل ما كتبته ما زال هنا.</value></data>
+  <data name="Join.Step.1" xml:space="preserve"><value>والآن الوثائق. لا يفتحها أحد سواك وإدارة المنصة.</value></data>
+  <data name="Join.Step.2" xml:space="preserve"><value>الخطوة الأخيرة. اختر كلمة المرور لحساب المدرسة.</value></data>
+  <data name="Join.Step.Saving" xml:space="preserve"><value>لحظة واحدة، أرتّب كل شيء.</value></data>
+  <data name="Join.Hint.Name" xml:space="preserve"><value>كما تحب أن يظهر للآخرين.</value></data>
+  <data name="Join.Hint.SchoolName" xml:space="preserve"><value>كما يظهر في الأوراق الرسمية.</value></data>
+  <data name="Join.Hint.Email" xml:space="preserve"><value>ستسجّل الدخول به، فاختر بريدًا تفتحه باستمرار.</value></data>
+  <data name="Join.Hint.SchoolEmail" xml:space="preserve"><value>البريد الرسمي للمدرسة، وبه تسجّل الدخول أيضًا.</value></data>
+  <data name="Join.Hint.Phone" xml:space="preserve"><value>رقم أردني يبدأ بـ 07.</value></data>
+  <data name="Join.Hint.SchoolPhone" xml:space="preserve"><value>الرقم الذي نصل به إلى المدرسة.</value></data>
+  <data name="Join.Hint.SubjectId" xml:space="preserve"><value>مادتك الأساسية. تكفي واحدة الآن.</value></data>
+  <data name="Join.Hint.SchoolType" xml:space="preserve"><value>بحسب النوع أعرف الوثائق المطلوبة.</value></data>
+  <data name="Join.Hint.Governorate" xml:space="preserve"><value>أين تقع المدرسة؟</value></data>
+  <data name="Join.Hint.EducationDirectorate" xml:space="preserve"><value>المديرية التي تتبع لها المدرسة.</value></data>
+  <data name="Join.Hint.Address" xml:space="preserve"><value>المنطقة والشارع والمبنى، ليسهل الوصول إليكم.</value></data>
+  <data name="Join.Hint.ApplicantName" xml:space="preserve"><value>اسمك أنت، مقدّم الطلب.</value></data>
+  <data name="Join.Hint.ApplicantJobTitle" xml:space="preserve"><value>دورك في المدرسة، مثل: مدير المدرسة.</value></data>
+  <data name="Join.Hint.LicenseNumber" xml:space="preserve"><value>ستجده على رخصة الوزارة.</value></data>
+  <data name="Join.Hint.NationalNumber" xml:space="preserve"><value>أرقام فقط، من 6 إلى 15 رقمًا.</value></data>
+  <data name="Join.Hint.Evidence" xml:space="preserve"><value>صورة واضحة تكفي أيضًا.</value></data>
+  <data name="Join.Hint.AuthorizationLetter" xml:space="preserve"><value>يمكنك تركه الآن.</value></data>
+  <data name="Join.Hint.Logo" xml:space="preserve"><value>سيكون هذا وجه مدرستك هنا.</value></data>
+  <data name="Join.Hint.Password" xml:space="preserve"><value>لن أنظر، أعدك.</value></data>
+  <data name="Join.Hint.ConfirmPassword" xml:space="preserve"><value>مرة أخرى، لنتأكد معًا.</value></data>
+  <data name="Join.Hint.Strong" xml:space="preserve"><value>كلمة مرور قوية.</value></data>
+  <data name="Join.Done.Student" xml:space="preserve"><value>أهلًا بك يا {name}!</value></data>
+  <data name="Join.Done.Plain" xml:space="preserve"><value>تم كل شيء!</value></data>
+  <data name="Join.Done.School" xml:space="preserve"><value>وصلنا طلب مدرستك.</value></data>
+  <data name="Join.Done.TextStudent" xml:space="preserve"><value>حسابك جاهز. سجّل الدخول، واختر درسك الأول.</value></data>
+  <data name="Join.Done.TextTeacher" xml:space="preserve"><value>حسابك جاهز. سجّل الدخول، وابدأ بتجهيز قناتك الأولى.</value></data>
+  <data name="Join.Done.School1" xml:space="preserve"><value>استلمنا الطلب</value></data>
+  <data name="Join.Done.School1Text" xml:space="preserve"><value>وصلت البيانات والوثائق.</value></data>
+  <data name="Join.Done.School2" xml:space="preserve"><value>المراجعة</value></data>
+  <data name="Join.Done.School2Text" xml:space="preserve"><value>يراجعها فريق ORBIT، ونُعلمك عند صدور القرار.</value></data>
+  <data name="Join.Done.School3" xml:space="preserve"><value>مساحة المدرسة</value></data>
+  <data name="Join.Done.School3Text" xml:space="preserve"><value>تُفتح لك بعد الموافقة. ويمكنك تسجيل الدخول في أي وقت لمتابعة الطلب.</value></data>
 </root>

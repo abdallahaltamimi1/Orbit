@@ -13,6 +13,7 @@ using Orbit.Ai.Providers.Ollama;
 Console.OutputEncoding = Encoding.UTF8;
 var cli = Cli.Parse(args);
 if (cli.Command is "" or "help") { Cli.Usage(); return 0; }
+if (cli.Command == "hosted-eval") return await HostedEvaluation.RunAsync(cli);
 
 var storePath = cli.Get("store") ?? Path.Combine(Path.GetTempPath(), "orbit-ai-harness.db");
 var services = new ServiceCollection();

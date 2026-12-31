@@ -18,7 +18,7 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
     IStringLocalizer<SchoolPagesResource> text) : Controller
 {
     [HttpGet("")]
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(CancellationToken ct, [FromQuery] AnnouncementFilter? filter = null)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Challenge();
         var managed = await schools.ManagedSchools(actor).ToListAsync(ct);
@@ -33,44 +33,76 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
                     where student.UserId == actor && enrollment.Status == "Enrolled" && enrollment.EndedAt == null
                     select enrollment.SchoolId).Distinct().ToListAsync(ct)
                 : [];
-        var rows = await (from announcement in db.Set<SchoolAnnouncement>().AsNoTracking()
+        // Both totals and pages start with the same visibility rules, including recipient snapshots.
+        var visible = from announcement in db.Set<SchoolAnnouncement>().AsNoTracking()
             join school in db.Set<School>() on announcement.SchoolId equals school.Id
             where managed.Contains(announcement.SchoolId) ||
                 (membership.Contains(announcement.SchoolId) && announcement.Status == "Published" &&
                  db.Set<SchoolAnnouncementRecipient>().Any(recipient => recipient.AnnouncementId == announcement.Id &&
                      recipient.UserId == actor))
-            orderby announcement.Pinned descending, announcement.PublishedAt descending, announcement.CreatedAt descending
-            select new AnnouncementCard(announcement.Id, announcement.SchoolId, school.Name, announcement.Title,
-                announcement.Content, announcement.Status, announcement.Pinned, announcement.PublishedAt,
-                announcement.ScheduledAt, managed.Contains(announcement.SchoolId))).Take(100).ToListAsync(ct);
+            select new { Item = announcement, School = school.Name };
+
+        filter ??= new();
+        filter.Q = filter.Q?.Trim();
+        if (!AudienceKeys.ContainsKey(filter.Audience ?? "")) filter.Audience = null;
+        var managing = managed.Count > 0;
+        var tabs = managing ? new[] { "All", "Published", "Scheduled", "Draft", "Archived" } : new[] { "All", "Pinned", "Unread" };
+        if (!tabs.Contains(filter.Tab)) filter.Tab = "All";
         var unreadDestinations = await db.Set<OrbitNotification>().AsNoTracking()
-            .Where(notification => notification.RecipientId == actor && notification.ReadAt == null &&
-                notification.EventKey.StartsWith("school-announcement:"))
-            .Select(notification => notification.Destination).ToListAsync(ct);
-        var unreadSet = unreadDestinations.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        rows = rows.Select(item => item with
+            .Where(n => n.RecipientId == actor && n.ReadAt == null && n.EventKey.StartsWith("school-announcement:"))
+            .Select(n => n.Destination).ToListAsync(ct);
+        var unread = unreadDestinations.Select(url =>
+                url is not null && url.StartsWith("/school-announcements/", StringComparison.OrdinalIgnoreCase) &&
+                Guid.TryParseExact(url["/school-announcements/".Length..], "D", out var id) ? id : Guid.Empty)
+            .Where(id => id != Guid.Empty).ToHashSet();
+
+        if (!string.IsNullOrEmpty(filter.Q))
+            visible = visible.Where(x => x.Item.Title.Contains(filter.Q) || x.Item.Content.Contains(filter.Q));
+        filter.Pinned &= managing;
+        if (filter.Pinned) visible = visible.Where(x => x.Item.Pinned);
+        if (filter.Audience != null)
+            visible = visible.Where(x => db.Set<SchoolAnnouncementTarget>().Any(t =>
+                t.AnnouncementId == x.Item.Id && t.Kind == filter.Audience));
+
+        var unreadCount = !managing && unread.Count > 0
+            ? await visible.CountAsync(x => unread.Contains(x.Item.Id), ct) : 0;
+        var counts = await visible.GroupBy(x => x.Item.Status)
+            .Select(g => new { Status = g.Key, Total = g.Count(), Pinned = g.Count(x => x.Item.Pinned) }).ToListAsync(ct);
+        var totals = tabs.ToDictionary(tab => tab, tab => tab switch
         {
-            IsUnread = unreadSet.Contains($"/school-announcements/{item.Id:D}")
-        }).ToList();
+            "All" => counts.Sum(x => x.Total),
+            "Pinned" => counts.Sum(x => x.Pinned),
+            "Unread" => unreadCount,
+            _ => counts.FirstOrDefault(x => x.Status == tab)?.Total ?? 0
+        });
+        visible = filter.Tab switch
+        {
+            "All" => visible,
+            "Pinned" => visible.Where(x => x.Item.Pinned),
+            "Unread" => visible.Where(x => unread.Contains(x.Item.Id)),
+            _ => visible.Where(x => x.Item.Status == filter.Tab)
+        };
+        const int pageSize = 20;
+        var pages = Math.Max(1, (int)Math.Ceiling(totals[filter.Tab] / (double)pageSize));
+        filter.Page = Math.Clamp(filter.Page, 1, pages);
+        var rows = await visible.OrderByDescending(x => x.Item.Pinned).ThenByDescending(x => x.Item.PublishedAt)
+            .ThenByDescending(x => x.Item.CreatedAt).ThenBy(x => x.Item.Id).Skip((filter.Page - 1) * pageSize).Take(pageSize)
+            .Select(x => new AnnouncementCard(x.Item.Id, x.Item.SchoolId, x.School, x.Item.Title,
+                x.Item.Content.Substring(0, 320), x.Item.Status, x.Item.Pinned, x.Item.PublishedAt,
+                x.Item.ScheduledAt, managed.Contains(x.Item.SchoolId), unread.Contains(x.Item.Id),
+                x.Item.CreatedAt, db.Set<SchoolAnnouncementAttachment>().Count(a => a.AnnouncementId == x.Item.Id)))
+            .ToListAsync(ct);
+        // Expose only audience categories, never individual recipient identities in the feed.
+        var ids = rows.Select(x => x.Id).ToArray();
+        var groups = await db.Set<SchoolAnnouncementTarget>().Where(t => ids.Contains(t.AnnouncementId))
+            .Select(t => new { t.AnnouncementId, t.Kind }).Distinct().ToListAsync(ct);
+        var audiences = groups.ToLookup(t => t.AnnouncementId, t => t.Kind);
         var schoolOptions = await db.Set<School>().Where(row => managed.Contains(row.Id))
             .OrderBy(row => row.Name).Select(row => new SchoolOption(row.Id, row.Name)).ToListAsync(ct);
         var choices = new List<SchoolChoices>();
         foreach (var school in schoolOptions)
-        {
-            var grades = await db.Set<Grade>().Where(row => row.SchoolId == school.Id && row.Status == "Active")
-                .OrderBy(row => row.Name).Select(row => new Choice(row.Id, row.Name)).ToListAsync(ct);
-            var sections = await (from section in db.Set<Section>()
-                join grade in db.Set<Grade>() on section.GradeId equals grade.Id
-                where section.SchoolId == school.Id && section.Status == "Active"
-                orderby grade.Name, section.Name
-                select new Choice(section.Id, grade.Name + " · " + section.Name, section.GradeId)).ToListAsync(ct);
-            var teacherIds = announcements.CurrentTeachers(school.Id);
-            var studentIds = announcements.CurrentStudents(school.Id);
-            var people = await db.Users.Where(row => teacherIds.Contains(row.Id) || studentIds.Contains(row.Id))
-                .OrderBy(row => row.DisplayName).Select(row => new Choice(row.Id, row.DisplayName)).Take(500).ToListAsync(ct);
-            choices.Add(new SchoolChoices(school, grades, sections, people));
-        }
-        return View(new AnnouncementIndex(rows, choices));
+            choices.Add(await BuildChoices(school.Id, school.Name, ct));
+        return View(new AnnouncementIndex(rows, choices, filter, totals, pages, audiences));
     }
 
     [HttpGet("{id:guid}")]
@@ -122,8 +154,9 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
     {
         if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Challenge();
         if (!await schools.IsManagerAsync(schoolId, actor, ct)) return NotFound();
-        if (!ModelState.IsValid || string.IsNullOrWhiteSpace(input.Title) || string.IsNullOrWhiteSpace(input.Content) ||
-            input.Title.Trim().Length > 160 || input.Content.Trim().Length > 10000)
+        FormValidation.CheckText(ModelState, nameof(input.Title), input.Title, 160);
+        FormValidation.CheckText(ModelState, nameof(input.Content), input.Content, 10000);
+        if (!ModelState.IsValid || input.Title is null || input.Content is null)
             return BadRequest(text["Announcements.InvalidContent"].Value);
 
         var targets = new List<SchoolAnnouncementTarget>();
@@ -133,26 +166,26 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
         targets.AddRange(input.SectionIds.Select(id => new SchoolAnnouncementTarget { Id = Guid.NewGuid(), Kind = "Section", TargetId = id }));
         targets.AddRange(input.PersonIds.Select(id => new SchoolAnnouncementTarget { Id = Guid.NewGuid(), Kind = "Person", TargetId = id }));
         if (input.TargetKinds.Any(kind => kind is not ("Teacher" or "Student")))
-            return BadRequest(text["Announcements.InvalidAudience"].Value);
+            return this.FieldError(nameof(input.TargetKinds), text["Announcements.InvalidAudience"]);
 
         DateTimeOffset? scheduled = null;
         if (!string.IsNullOrWhiteSpace(input.Schedule))
         {
             if (!DateTime.TryParseExact(input.Schedule, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture,
                     DateTimeStyles.None, out var local) || local.Year is < 1900 or > 9998)
-                return BadRequest(text["Announcements.InvalidSchedule"].Value);
+                return this.FieldError(nameof(input.Schedule), text["Announcements.InvalidSchedule"]);
             var zone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
             if (zone.IsAmbiguousTime(local) || zone.IsInvalidTime(local))
-                return BadRequest(text["Announcements.InvalidSchedule"].Value);
+                return this.FieldError(nameof(input.Schedule), text["Announcements.InvalidSchedule"]);
             scheduled = new DateTimeOffset(local, zone.GetUtcOffset(local)).ToUniversalTime();
-            if (scheduled <= DateTimeOffset.UtcNow) return BadRequest(text["Announcements.InvalidSchedule"].Value);
+            if (scheduled <= DateTimeOffset.UtcNow) return this.FieldError(nameof(input.Schedule), text["Announcements.InvalidSchedule"]);
         }
 
         var files = input.Files ?? [];
         if (files.Length > 5 || files.Sum(file => file.Length) > 15 * 1024 * 1024 ||
             files.Any(file => file.Length is < 1 or > 5 * 1024 * 1024 ||
                 file.ContentType is not ("application/pdf" or "image/png" or "image/jpeg" or "image/webp")))
-            return BadRequest(text["Announcements.InvalidAttachment"].Value);
+            return this.FieldError(nameof(input.Files), text["Announcements.InvalidAttachment"]);
         var now = DateTimeOffset.UtcNow;
         SchoolAnnouncement row;
         if (input.Id.HasValue)
@@ -174,10 +207,10 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
                 return Conflict(text["Announcements.PublishedAudience"].Value);
         }
         else if (!await announcements.ValidTargets(schoolId, targets, ct))
-            return BadRequest(text["Announcements.InvalidAudience"].Value);
+            return this.FieldError(nameof(input.TargetKinds), text["Announcements.InvalidAudience"]);
         var storedFiles = await db.Set<SchoolAnnouncementAttachment>().Where(file => file.AnnouncementId == row.Id).ToListAsync(ct);
         if (storedFiles.Count + files.Length > 5 || storedFiles.Sum(file => (long)file.Size) + files.Sum(file => file.Length) > 15 * 1024 * 1024)
-            return BadRequest(text["Announcements.InvalidAttachment"].Value);
+            return this.FieldError(nameof(input.Files), text["Announcements.InvalidAttachment"]);
         row.Title = input.Title.Trim();
         row.Content = input.Content.Trim();
         row.Pinned = input.Pinned;
@@ -196,7 +229,7 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
             using var memory = new MemoryStream();
             await stream.CopyToAsync(memory, ct);
             if (!ValidSignature(memory.GetBuffer().AsSpan(0, (int)memory.Length), file.ContentType))
-                return BadRequest(text["Announcements.InvalidAttachment"].Value);
+                return this.FieldError(nameof(input.Files), text["Announcements.InvalidAttachment"]);
             db.Add(new SchoolAnnouncementAttachment { Id = Guid.NewGuid(), AnnouncementId = row.Id,
                 Name = Path.GetFileName(file.FileName)[..Math.Min(Path.GetFileName(file.FileName).Length, 160)],
                 ContentType = file.ContentType, Size = (int)memory.Length, Content = memory.ToArray() });
@@ -307,8 +340,22 @@ public sealed class SchoolAnnouncementsController(OrbitIdentityContext db, Schoo
     public sealed record SchoolChoices(SchoolOption School, List<Choice> Grades, List<Choice> Sections, List<Choice> People);
     public sealed record AnnouncementCard(Guid Id, Guid SchoolId, string School, string Title, string Content,
         string Status, bool Pinned, DateTimeOffset? PublishedAt, DateTimeOffset? ScheduledAt, bool CanManage,
-        bool IsUnread = false);
-    public sealed record AnnouncementIndex(List<AnnouncementCard> Items, List<SchoolChoices> Schools);
+        bool IsUnread, DateTimeOffset CreatedAt, int FileCount);
+    public static readonly IReadOnlyDictionary<string, string> AudienceKeys = new Dictionary<string, string>
+    {
+        ["Teacher"] = "Teachers", ["Student"] = "Students", ["Grade"] = "Grades",
+        ["Section"] = "Sections", ["Person"] = "Individuals"
+    };
+    public sealed class AnnouncementFilter
+    {
+        public string? Q { get; set; }
+        public string? Audience { get; set; }
+        public bool Pinned { get; set; }
+        public string Tab { get; set; } = "All";
+        public int Page { get; set; } = 1;
+    }
+    public sealed record AnnouncementIndex(List<AnnouncementCard> Items, List<SchoolChoices> Schools,
+        AnnouncementFilter Filter, Dictionary<string, int> Totals, int Pages, ILookup<Guid, string> Audiences);
     public sealed record AttachmentCard(Guid Id, string Name, int Size, string ContentType);
     public sealed record Audience(string Kind, Guid? TargetId);
     public sealed record AnnouncementDetails(SchoolAnnouncement Announcement, string School,

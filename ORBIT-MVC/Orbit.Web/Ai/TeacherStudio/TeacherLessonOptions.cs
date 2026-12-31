@@ -14,6 +14,15 @@ public static partial class TeacherLessonOptions
     public const string ComponentsBase = "base";
 
     public const int MaxInstructionsLength = 500;
+    public const int MaxObjectivesLength = 500;
+
+    /// <summary>What the teacher typed for this lesson, as one text for the request: the objectives first, then the other wishes. Null when there is nothing.</summary>
+    public static string? Wish(TeacherStudioInput input)
+    {
+        var (objectives, wish) = (CleanText(input.LearningObjectives, MaxObjectivesLength), CleanText(input.Instructions, MaxInstructionsLength));
+        if (objectives.Length > 0) objectives = "Learning objectives of the lesson: " + objectives;
+        return objectives.Length + wish.Length == 0 ? null : string.Join(" ", new[] { objectives, wish }.Where(x => x.Length > 0));
+    }
     /// <summary>Limits for a unit or lesson title the teacher types (the draft stores 200 characters for each).</summary>
     public const int MaxUnitTitleLength = 160;
     public const int MaxLessonTitleLength = 160;
@@ -23,7 +32,8 @@ public static partial class TeacherLessonOptions
     public static readonly IReadOnlyList<(string Code, string Name)> Strategies =
     [
         ("coop", "Cooperative Learning"), ("brain", "Brainstorming"), ("inq", "Inquiry-Based Learning"),
-        ("pbl", "Problem-Based Learning"), ("disc", "Discovery Learning"), ("direct", "Direct Instruction")
+        ("pbl", "Problem-Based Learning"), ("disc", "Discovery Learning"), ("direct", "Direct Instruction"),
+        ("talk", "Discussion"), ("proj", "Project-Based Learning"), ("diff", "Differentiated Instruction"), ("game", "Game-Based Learning")
     ];
 
     // Codes written by the older Teacher AI Studio form. They keep working and mean the same strategy.
@@ -104,6 +114,10 @@ public static partial class TeacherLessonOptions
         var ordered = Strategies.Where(x => set.Contains(x.Code)).Select(x => x.Code).ToList();
         return ordered.Count == 0 ? "recommend" : string.Join(',', ordered);
     }
+
+    /// <summary>The current codes of the stored strategies (older codes translated). Empty means "recommend".</summary>
+    public static IReadOnlyList<string> StrategyCodes(string? stored) => stored == "recommend" || string.IsNullOrWhiteSpace(stored) ? []
+        : stored.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(code => LegacyStrategies.GetValueOrDefault(code, code)).Distinct().ToList();
 
     /// <summary>English names of the stored strategies (the engine's prompts are English). Empty means "let ORBIT AI recommend".</summary>
     public static IReadOnlyList<string> StrategyNames(string stored)
@@ -229,7 +243,8 @@ public static partial class TeacherLessonOptions
     private static readonly Dictionary<string, string> ArabicStrategyNames = new()
     {
         ["coop"] = "التعلم التعاوني", ["brain"] = "العصف الذهني", ["inq"] = "التعلم بالاستقصاء", ["pbl"] = "التعلم القائم على حل المشكلات",
-        ["disc"] = "التعلم بالاكتشاف", ["direct"] = "التدريس المباشر", ["flip"] = "التعلم المعكوس"
+        ["disc"] = "التعلم بالاكتشاف", ["direct"] = "التدريس المباشر", ["flip"] = "التعلم المعكوس",
+        ["talk"] = "الحوار والمناقشة", ["proj"] = "التعلم القائم على المشاريع", ["diff"] = "التعليم المتمايز", ["game"] = "التعلم القائم على الألعاب"
     };
 
     /// <summary>

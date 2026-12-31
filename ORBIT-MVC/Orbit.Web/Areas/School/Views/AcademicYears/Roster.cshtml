@@ -1,7 +1,8 @@
+@using Orbit.Web.Areas.School.Models.AcademicYears
 @model Orbit.Web.Areas.School.Models.AcademicYears.RosterPage
 @{
-    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
-    ViewData["Title"] = L["School.Roster.Title"].Value;
+    Layout = "_AcademicYearsLayout";
+    ViewData["Title"] = L["School.Years.Title"].Value + " · " + L["School.Years.Roster"].Value;
     var schoolId = ViewContext.RouteData.Values["schoolId"];
     var yearId = ViewContext.RouteData.Values["yearId"];
     var years = $"/schools/{schoolId}/academic-years";
@@ -12,83 +13,93 @@
         "TransferredOut" => L["School.Roster.StatusTransferredOut"].Value, "Completed" => L["School.Roster.StatusCompleted"].Value, _ => status
     };
     var canWrite = Model.Destinations.Count > 0;
+    var filtered = Model.GradeId.HasValue || Model.SectionId.HasValue || !string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.Status);
+    ViewData["YearHead"] = new Orbit.Web.Areas.School.Models.AcademicYears.YearHead("roster", Model.Year, Model.Years);
 }
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <nav class="o-crumbs" aria-label="@L["School.Common.AcademicYears"]"><a href="@years">@L["School.Common.AcademicYears"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@Model.YearName</bdi></span></nav>
-        <h1>@L["School.Roster.Title"]</h1>
-    </div>
+@section Head { <link rel="stylesheet" href="/school/roster.css" asp-append-version="true" /> }
+@section Scripts { <script src="/school/account-results.js" asp-append-version="true" defer></script> }
+<partial name="_ImportResults" model="false" />
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("school-students", Guid.Parse((string)ViewContext.RouteData.Values["schoolId"]!), new { year = yearId, section = Model.SectionId, status = Model.Status }))" />
+<div class="directory-heading">
+    <div class="directory-title"><h2>@L["School.Directory.Students"]</h2><span class="directory-count">@L["School.Directory.Shown", Model.Rows.Count]</span></div>
+    @if (canWrite)
+    {
+        <div class="directory-actions">
+            @if (Model.Students.Count > 0) { <button class="o-btn secondary" type="button" data-o-open="#roster-enroll">@L["School.Roster.EnrollExisting"]</button> }
+            <button class="o-btn secondary" type="button" data-o-open="#roster-import">@OrbitIcons.Svg("excel","sm") @L["School.Directory.ImportExcel"]</button>
+            <button class="o-btn" type="button" data-o-open="#roster-issue">@OrbitIcons.Svg("plus", "sm")@L["School.Roster.AddStudent"]</button>
+        </div>
+    }
 </div>
-<nav class="o-tabs nav" aria-label="@L["School.Common.YearNav"]">
-    <a class="o-tab" href="@years/@yearId/sections">@L["School.Years.Sections"]</a>
-    <a class="o-tab" href="@years/@yearId/roster" aria-current="page">@L["School.Years.Roster"]</a>
-    <a class="o-tab" href="@years/@yearId/teachers">@L["School.Years.Teachers"]</a>
-    <a class="o-tab" href="@years/@yearId/timetables">@L["School.Years.Timetables"]</a>
-</nav>
+@if (Model.Year.Status == "Archived")
+{
+    <div class="o-alert info">@OrbitIcons.Svg("info", "sm")@L["School.Common.ReadOnlyYear"]</div>
+}
+else if (!canWrite)
+{
+    <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Roster.NoPlacementAvailable"] <a class="o-link" href="@years/@yearId/sections">@L["School.Years.Sections"]</a></span></div>
+}
 
-@if (TempData["RosterImportDone"] is string importDone && importDone.Split('|') is [var importedCount, var importToken])
-{
-    <div class="o-alert success" role="status">@OrbitIcons.Svg("check", "sm")<span>@L["School.Roster.ImportDone", importedCount] <a class="o-link" href="@roster/import/credentials/@importToken">@L["School.Roster.ImportDownload"]</a></span></div>
-}
-@if (TempData["RosterImportError"] is string importError)
-{
-    <div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert", "sm")<span><bdi>@importError</bdi></span></div>
-}
-<div class="o-toolbar roster-desk">
-    <form method="get" action="@roster" class="o-toolbar o-grow" role="search">
-        <div class="o-search"><label class="o-sr-only" for="ro-search">@L["School.Roster.SearchLabel"]</label>@OrbitIcons.Svg("search", "sm")<input id="ro-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="160" placeholder="@L["School.Roster.SearchLabel"]" /></div>
+<section class="directory-panel" aria-label="@L["School.Directory.Students"]">
+    <form method="get" action="@roster" class="directory-filters" role="search">
+        <div class="o-search"><label class="o-sr-only" for="ro-search">@L["School.Directory.SearchStudent"]</label>@OrbitIcons.Svg("search", "sm")<input id="ro-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="160" placeholder="@L["School.Directory.SearchStudent"]" /></div>
+        <div class="o-field"><label class="o-sr-only" for="ro-grade">@L["School.Roster.Grade"]</label>
+            <select id="ro-grade" name="gradeId" class="o-select" data-o-autosubmit>
+                <option value="">@L["School.Sections.AllGrades"]</option>
+                @foreach (var grade in Model.FilterSections.DistinctBy(s => s.GradeId))
+                {
+                    <option value="@grade.GradeId" selected="@(Model.GradeId == grade.GradeId)">@AcademicLabels.Grade(grade.GradeName)</option>
+                }
+            </select></div>
+        <div class="o-field"><label class="o-sr-only" for="ro-section">@L["School.Roster.Section"]</label>
+            <select id="ro-section" name="sectionId" class="o-select" data-o-autosubmit>
+                <option value="">@L["School.Roster.AllSections"]</option>
+                @foreach (var item in Model.FilterSections.Where(s => Model.GradeId == null || Model.GradeId == s.GradeId))
+                {
+                    <option value="@item.Id" selected="@(Model.SectionId == item.Id)">@(Model.GradeId.HasValue
+                        ? AcademicLabels.Section(item.SectionName) : AcademicLabels.Placement(item.GradeName, item.SectionName))</option>
+                }
+            </select></div>
         <div class="o-field"><label class="o-sr-only" for="ro-status">@L["School.Common.Status"]</label>
             <select id="ro-status" name="status" class="o-select" data-o-autosubmit>
                 <option value="">@L["School.Roster.AllStatuses"]</option>
                 @foreach (var status in new[] { "Enrolled", "Withdrawn", "TransferredOut", "Completed" }) { <option value="@status" selected="@(Model.Status == status)">@StatusLabel(status)</option> }
             </select></div>
-        <div class="o-field"><label class="o-sr-only" for="ro-section">@L["School.Roster.Section"]</label>
-            <select id="ro-section" name="sectionId" class="o-select" data-o-autosubmit>
-                <option value="">@L["School.Roster.AllSections"]</option>
-                @foreach (var item in Model.FilterSections) { <option value="@item.Id" selected="@(Model.SectionId == item.Id)">@item.Name</option> }
-            </select></div>
         <button class="o-btn secondary" type="submit">@L["School.Common.Show"]</button>
+        @if (filtered) { <a class="o-iconbtn" href="@roster" title="@L["School.Directory.Clear"]" aria-label="@L["School.Directory.Clear"]">@OrbitIcons.Svg("refresh","sm")</a> }
     </form>
-    @if (canWrite)
-    {
-        <div class="o-end">
-            <a class="o-btn secondary" href="@roster/invitations">@L["School.Roster.Invitations"]</a>
-            @if (Model.Students.Count > 0) { <button class="o-btn secondary" type="button" data-o-open="#roster-enroll">@L["School.Roster.EnrollExisting"]</button> }
-            <button class="o-btn secondary" type="button" data-o-open="#roster-import">@OrbitIcons.Svg("file","sm") @L["School.Roster.Import"]</button>
-            <button class="o-btn" type="button" data-o-open="#roster-issue">@OrbitIcons.Svg("plus", "sm")@L["School.Roster.AddStudent"]</button>
-        </div>
-    }
-</div>
-@if (canWrite)
-{
-    <p class="o-sub">@L["School.Roster.Options"]</p>
-}
-else
-{
-    <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Roster.NoPlacementAvailable"] <a class="o-link" href="@years/@yearId/sections">@L["School.Years.Sections"]</a></span></div>
-}
-
 @if (Model.Rows.Count == 0)
 {
-    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("grad")</span><h3>@L["School.Roster.Empty"]</h3><p>@L["School.Roster.EmptyText"]</p></div></div>
+    <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model='@(new UiState("empty", filtered ? "search" : "grad",
+        L[filtered ? "School.Directory.Match" : "School.Roster.Empty"].Value,
+        L[filtered ? "School.Directory.Hint" : canWrite ? "School.Directory.EmptyStudents" : "School.Roster.EmptyText"].Value, Class: ""))' />
 }
 else
 {
-    <div class="o-tablewrap">
-        <table class="o-table">
-            <thead><tr><th>@L["School.Roster.Student"]</th><th>@L["School.Common.Status"]</th><th>@L["School.Roster.Grade"]</th><th>@L["School.Roster.Section"]</th><th class="actions"><span class="o-sr-only">@L["School.Common.Actions"]</span></th></tr></thead>
+    <div class="o-tablewrap roster-tablewrap">
+        <table class="o-table roster-table student-table">
+            <thead><tr><th scope="col">@L["School.Roster.Student"]</th><th scope="col">@L["School.Common.Status"]</th><th scope="col">@L["School.Roster.Grade"]</th><th scope="col">@L["School.Roster.Section"]</th><th scope="col" class="actions">@L["School.Common.Actions"]</th></tr></thead>
             <tbody>
                 @foreach (var row in Model.Rows)
                 {
                     var hasHistory = Model.History.Contains(row.Id);
                     <tr>
-                        <td><span class="o-cell-main"><b><bdi>@row.FullName</bdi></b><small dir="ltr">@row.StudentCode</small></span></td>
-                        <td><span class="o-badge @(row.Status == "Enrolled" ? "success" : "")">@StatusLabel(row.Status)</span></td>
-                        <td>@(row.GradeNameSnapshot ?? "—")</td>
-                        <td>@(row.SectionNameSnapshot ?? "—")</td>
+                        <td><div class="directory-person">
+                            <span class="o-avatar" aria-hidden="true">@AcademicLabels.Initial(row.FullName)</span>
+                            <span class="directory-name">
+                                <b><bdi>@row.FullName</bdi></b>
+                                @if (AcademicLabels.StudentNumber(row.StudentCode) is string number)
+                                {
+                                    <small><span class="o-sr-only">@L["School.Directory.StudentNo"]</span> <bdi>@number</bdi></small>
+                                }
+                            </span>
+                        </div></td>
+                        <td><span class="o-badge dot @(row.Status == "Enrolled" ? "success" : row.Status == "Completed" ? "brand" : "")">@StatusLabel(row.Status)</span></td>
+                        <td><bdi>@AcademicLabels.Grade(row.GradeNameSnapshot ?? "—")</bdi></td>
+                        <td><bdi>@AcademicLabels.Section(row.SectionNameSnapshot ?? "—")</bdi></td>
                         <td class="actions">
-                            <span class="o-rowactions">
-                                <a class="o-btn ghost sm" asp-action="StudentDetails" asp-route-schoolId="@schoolId" asp-route-yearId="@yearId" asp-route-enrollmentId="@row.Id">@L["School.Common.Details"]</a>
+                            <span class="directory-row-actions">
+                                <a class="o-btn secondary sm" aria-label="@L["School.Common.Details"] — @row.FullName" asp-action="StudentDetails" asp-route-schoolId="@schoolId" asp-route-yearId="@yearId" asp-route-enrollmentId="@row.Id">@L["School.Common.Details"]</a>
                                 @if ((canWrite && row.Status == "Enrolled") || hasHistory)
                                 {
                                     <span class="o-pop">
@@ -117,35 +128,28 @@ else
         <nav class="o-table-foot" aria-label="@L["School.Common.Pages"]">
             <span>@L["School.Common.Page", Model.Page]</span>
             <span class="o-pages">
-                <a asp-action="Roster" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sectionId="@Model.SectionId" aria-disabled="@(Model.Page > 1 ? null : "true")">@L["School.Common.Previous"]</a>
-                <a asp-action="Roster" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sectionId="@Model.SectionId" aria-disabled="@(Model.HasNext ? null : "true")">@L["School.Common.Next"]</a>
+                <a asp-action="Roster" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-gradeId="@Model.GradeId" asp-route-sectionId="@Model.SectionId" aria-disabled="@(Model.Page > 1 ? null : "true")">@L["School.Common.Previous"]</a>
+                <a asp-action="Roster" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-gradeId="@Model.GradeId" asp-route-sectionId="@Model.SectionId" aria-disabled="@(Model.HasNext ? null : "true")">@L["School.Common.Next"]</a>
             </span>
         </nav>
     }
 }
 
+</section>
 @if (canWrite)
 {
-    <dialog id="roster-import" class="o-modal" aria-labelledby="roster-import-title">
-        <form method="post" action="@roster/import" enctype="multipart/form-data">
-            @Html.AntiForgeryToken()<input type="hidden" name="confirmed" value="true" />
-            <div class="o-modal-h"><h2 id="roster-import-title">@L["School.Roster.Import"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
-            <div class="o-modal-b"><p>@L["School.Roster.ImportHelp"]</p>
-                <label class="o-field roster-file"><span class="o-label">@OrbitIcons.Svg("file") @L["School.Roster.ImportFile"]</span><input class="o-input" type="file" name="workbook" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required /></label>
-            </div>
-            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Roster.ImportSubmit"]</button></div>
-        </form>
-    </dialog>
+    <partial name="_DirectoryImport" model="false" />
     <dialog id="roster-issue" class="o-modal" aria-labelledby="roster-issue-t">
-        <form method="post" action="@roster/issue" data-o-async data-o-placement>
+        <form method="post" action="@roster/issue" data-issue-account="@L["School.Directory.Check"].Value" data-o-placement>
             @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />
             <div class="o-modal-h"><h2 id="roster-issue-t">@L["School.Roster.IssueTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
             <div class="o-modal-b">
                 <p class="o-modal-msg">@L["School.Roster.IssueText"]</p>
+                <p class="o-sub">@L["School.Directory.Alias"]</p>
                 <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
                 <div class="o-formgrid">
                     <div class="o-field"><label class="o-label" for="issue-name">@L["School.Roster.StudentName"]</label><input id="issue-name" name="Name" class="o-input" maxlength="160" required /></div>
-                    <div class="o-field"><label class="o-label" for="issue-email">@L["School.Roster.SchoolEmail"]</label><input id="issue-email" name="Email" type="email" class="o-input" maxlength="256" required dir="ltr" /></div>
+                    <div class="o-field"><label class="o-label" for="issue-email">@L["School.Directory.Email"]</label><input id="issue-email" name="Email" type="email" class="o-input" maxlength="256" dir="ltr" /></div>
                 </div>
                 <partial name="_PlacementFields" model="Model.Destinations" />
             </div>
@@ -165,7 +169,7 @@ else
                     <label class="o-field"><span class="o-label">@L["School.Roster.Student"]</span>
                         <select name="SchoolStudentId" class="o-select" required>
                             <option value="">@L["School.Roster.PickStudent"]</option>
-                            @foreach (var student in Model.Students) { <option value="@student.Id">@student.FullName · @student.StudentCode</option> }
+                            @foreach (var student in Model.Students) { <option value="@student.Id">@student.FullName@(AcademicLabels.StudentNumber(student.StudentCode) is string code ? $" · {code}" : "")</option> }
                         </select></label>
                     <partial name="_PlacementFields" model="Model.Destinations" />
                 </div>
@@ -197,7 +201,7 @@ else
             <ul class="o-list">
                 @foreach (var placement in Model.History[row.Id])
                 {
-                    <li><span class="o-ico neutral">@OrbitIcons.Svg("clock", "sm")</span><div class="o-grow"><b>@placement.GradeNameSnapshot · @placement.SectionNameSnapshot</b><div class="o-xs o-muted"><time dir="ltr">@placement.EffectiveFrom.ToString("yyyy-MM-dd HH:mm") UTC</time>@if (placement.Reason is not null) { <span> · @placement.Reason</span> }</div></div></li>
+                    <li><span class="o-ico neutral">@OrbitIcons.Svg("clock", "sm")</span><div class="o-grow"><b>@AcademicLabels.Placement(placement.GradeNameSnapshot, placement.SectionNameSnapshot)</b><div class="o-xs o-muted"><time dir="ltr">@placement.EffectiveFrom.ToString("yyyy-MM-dd HH:mm") UTC</time>@if (placement.Reason is not null) { <span> · @placement.Reason</span> }</div></div></li>
                 }
             </ul>
         </div>

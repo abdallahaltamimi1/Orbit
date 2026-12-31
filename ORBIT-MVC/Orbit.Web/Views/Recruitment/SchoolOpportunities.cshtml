@@ -20,11 +20,13 @@
 <div class="o-pagehead o-canvas-text">
     <div><h1>@SP["School.Recruit.Title"]</h1><p class="o-lead">@SP["School.Recruit.Subtitle"]</p></div>
     <div class="o-row wrap">
-        <a class="o-btn secondary" href="/teacher-directory/teacher-directory.html?schoolId=@schoolId">@OrbitIcons.Svg("search", "sm")@T["Directory.Title"]</a>
+        <a class="o-btn secondary" asp-area="" asp-controller="TeacherWorkspace" asp-action="Directory" asp-route-schoolId="@schoolId">@OrbitIcons.Svg("search", "sm")@T["Directory.Title"]</a>
         <a class="o-btn secondary" href="/meetings?schoolId=@schoolId">@OrbitIcons.Svg("video", "sm")@L["Jobs.Meetings"]</a>
         <button class="o-btn" type="button" data-o-open="#vacancy-new">@OrbitIcons.Svg("plus", "sm")@SP["School.Recruit.New"]</button>
     </div>
 </div>
+
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("school-recruitment", Model.SchoolId))" />
 
 @if (Model.Items.Count == 0)
 {

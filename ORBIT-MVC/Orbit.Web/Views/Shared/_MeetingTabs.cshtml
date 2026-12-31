@@ -1,0 +1,20 @@
+@* The two parts of the Meetings workspace. Model: the open tab, "learning" or "interviews". A student has only the educational meetings, so no tabs. *@
+@model string
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> T
+@if (User.IsInRole("Teacher") || User.IsInRole("School"))
+{
+    var school = Guid.TryParse(Context.Request.Query["schoolId"], out var id) ? $"?schoolId={id}" : "";
+    var tabs = new[] { ("learning", "/meetings/learning" + school, User.IsInRole("School") ? "Meetings.SchoolTab" : "Meetings.Title"), ("interviews", "/meetings" + school, "Meetings.Interviews") };
+    @if (User.IsInRole("School") && !User.IsInRole("Teacher"))
+    {
+        <link rel="stylesheet" href="/shared/meeting-hub.css" asp-append-version="true" />
+        <script defer src="/shared/meeting-hub.js" asp-append-version="true"></script>
+    }
+    <nav data-meeting-tabs="@Model" class="o-tabs nav" aria-label="@T["Nav.Meetings"]">
+        @foreach (var (key, href, label) in User.IsInRole("School") ? tabs.Reverse() : tabs)
+        {
+            <a class="o-tab" href="@href" aria-current="@(Model == key ? "page" : null)">@T[label]</a>
+        }
+    </nav>
+}

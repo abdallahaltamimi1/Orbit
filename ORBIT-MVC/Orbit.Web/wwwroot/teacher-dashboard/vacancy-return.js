@@ -9,6 +9,6 @@
     if (context.has(key)) query.set(key, context.get(key));
   }
   const panel = document.getElementById('vacancy-return');
-  panel.querySelector('a').href = '/jobs/jobs.html?' + query;
+  panel.querySelector('a').href = '/jobs?' + query;
   panel.hidden = false;
 })();

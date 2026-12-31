@@ -11,16 +11,20 @@ public sealed class TeacherStudioExport
     /// The line under the title. A lesson the teacher typed (not an official curriculum lesson) says so in the file too, so a printed or
     /// shared copy never looks like official curriculum content.
     /// </summary>
-    public static string LessonLine(Orbit.Web.Data.TeacherAiDraft draft)
+    /// <param name="names">The subject and grade as people read them. Without them the stored codes are used.</param>
+    public static string LessonLine(Orbit.Web.Data.TeacherAiDraft draft, (string Subject, string Grade)? names = null)
     {
-        var line = $"{draft.GradeCode} · {draft.SubjectCode} · {draft.DurationMinutes} min";
+        var minutes = draft.Language == "ar" ? $"{draft.DurationMinutes} دقيقة" : $"{draft.DurationMinutes} min";
+        var line = $"{names?.Grade ?? draft.GradeCode} · {names?.Subject ?? draft.SubjectCode} · {minutes}";
+        // What the lesson is based on stands in the first line of every file.
+        if (General.GeneralLesson.Is(draft)) line += " · " + General.GeneralLesson.Label(draft.Language == "ar");
         if (draft.LessonSource != "Custom") return line;
         var note = draft.Language == "ar" ? "درس مخصص أدخله المعلم، وليس درساً رسمياً من المنهاج" : "Custom lesson entered by the teacher, not an official curriculum lesson";
         var unit = string.IsNullOrWhiteSpace(draft.UnitTitle) ? "" : $" · {draft.UnitTitle}";
         return $"{line}{unit} · {note}";
     }
 
-    public byte[] Word(TeacherStudioPage page)
+    public byte[] Word(TeacherStudioPage page, (string Subject, string Grade)? names = null)
     {
         using var stream = new MemoryStream();
         using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document, true))
@@ -28,15 +32,28 @@ public sealed class TeacherStudioExport
             var main = document.AddMainDocumentPart();
             var body = new W.Body();
             body.Append(WordParagraph(page.Draft.Topic, true, page.Draft.Language));
-            body.Append(WordParagraph(LessonLine(page.Draft), false, page.Draft.Language));
-            foreach (var section in page.Sections)
+            body.Append(WordParagraph(LessonLine(page.Draft, names), false, page.Draft.Language));
+            foreach (var section in page.Sections.Where(x => !Planning.LessonTeachingText.IsTeacherNote(x)))
             {
                 body.Append(WordParagraph(section.Heading, true, page.Draft.Language));
                 // Step 2: a printed marker always matches an entry of the numbered Sources list below; unmatched (and legacy) markers are
                 // removed, never re-pointed (LessonCitations.ForCitedExport).
                 foreach (var line in LessonCitations.ForCitedExport(section.Body, page.Sources).Split('\n')) body.Append(WordParagraph(line, false, page.Draft.Language));
             }
+            if (Content.LessonParts.OwnActivities(TeacherAssessment.Read(page.Draft.AssessmentJson)) is { Count: > 0 } activities)
+            {
+                var worksheet = new TeacherAssessment { Activities = [.. activities] }.StudentWorksheet(page.Draft.Language == "ar").Split('\n');
+                for (var i = 0; i < worksheet.Length; i++) body.Append(WordParagraph(worksheet[i].TrimEnd('\r'), i == 0, page.Draft.Language));
+            }
+            // A planned lesson without confirmed questions says so in the file, so it never looks complete.
+            if (TeacherStudioService.AssessmentProblem(page) == "AssessmentMissing")
+                body.Append(WordParagraph(page.Draft.Language == "ar" ? "تنبيه للمعلم: التقويم غير مكتمل، لا توجد أسئلة مؤكدة لهذا الدرس بعد."
+                    : "Note for the teacher: the assessment is not complete, this lesson has no confirmed questions yet.", true, page.Draft.Language));
+            if (LessonOutcome.OpenFindings(page).Count is > 0 and var open)
+                body.Append(WordParagraph(page.Draft.Language == "ar" ? $"تنبيه للمعلم: في هذا الدرس {open} من النقاط تنتظر مراجعتك. افتح صفحة الدرس قبل استخدام الملف."
+                    : $"Note for the teacher: {open} points of this lesson wait for your review. Open the lesson page before you use this file.", true, page.Draft.Language));
             body.Append(WordParagraph(page.Draft.Language == "ar" ? "المصادر" : "Sources", true, page.Draft.Language));
+            if (General.GeneralLesson.Is(page.Draft)) body.Append(WordParagraph(General.GeneralLesson.Note(page.Draft.Language == "ar"), false, page.Draft.Language));
             var withMarkers = LessonCitations.HasStableMarkers(page.Sources);
             foreach (var source in page.Sources)
                 body.Append(WordParagraph(LessonCitations.SourceLine(source, withMarkers), false, page.Draft.Language));

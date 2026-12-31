@@ -8,18 +8,18 @@
     ViewData["Title"] = Model.Title;
     ViewData["Page"] = "lesson-planner";
 }
-@section WorkspaceHead { <link rel="stylesheet" href="/lesson-planner/lesson-planner-mvc.css" /> }
+@section WorkspaceHead { <link rel="stylesheet" href="/lesson-planner/lesson-planner-mvc.css" /><link rel="stylesheet" href="/shared/videos.css" asp-append-version="true" /><script src="/shared/videos.js" asp-append-version="true" defer></script> }
 <div class="lesson-planner-mvc">
     @if (Model.IsOwner)
     {
         <nav class="planner-actions no-print" aria-label="@T["Planner.MyPlans"]">
-            <a href="/lesson-planner/lesson-planner.html">@T["Planner.MyPlans"]</a>
+            <a asp-area="Teacher" asp-controller="LessonPlans" asp-action="Index">@T["Planner.MyPlans"]</a>
             <a href="#plan-sharing">@T["Planner.Share"]</a>
         </nav>
     }
     <header class="planner-head"><div><h1>@Model.Title</h1><p>@Model.Subject · @Model.Topic · @Model.GradeLevel · @Model.DurationMinutes @T["Planner.Minutes"]</p></div>
-        <div class="planner-actions no-print"><button class="btn soft" type="button" data-planner-print>@T["Planner.Pdf"]</button>
-        @if (Model.IsOwner) { <a class="btn soft" href="/lesson-planner/@Model.Id/edit">@T["Planner.Edit"]</a><a class="btn soft" href="/lesson-planner/@Model.Id/export/template">@T["Planner.OfficialWord"]</a>@if (System.IO.File.Exists(Settings["Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath"])) { <a class="btn soft" href="/lesson-planner/@Model.Id/export/template?format=pdf">@T["Planner.OfficialPdf"]</a> }<a class="btn soft" href="/lesson-planner/@Model.Id/export.json">@T["Planner.Json"]</a> }</div>
+        <div class="planner-actions no-print"><button class="btn soft o-file pdf" type="button" data-planner-print>@OrbitIcons.Svg("pdf", "sm")@T["Planner.Pdf"]</button>
+        @if (Model.IsOwner) { <a class="btn soft" href="/lesson-planner/@Model.Id/edit">@T["Planner.Edit"]</a><a class="btn soft" href="/lesson-planner/@Model.Id/export/template">@T["Planner.OfficialWord"]</a>@if (System.IO.File.Exists(Settings["Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath"])) { <a class="btn soft o-file pdf" href="/lesson-planner/@Model.Id/export/template?format=pdf">@OrbitIcons.Svg("pdf", "sm")@T["Planner.OfficialPdf"]</a> }<a class="btn soft" href="/lesson-planner/@Model.Id/export.json">@T["Planner.Json"]</a> }</div>
     </header>
     <article class="planner-card planner-preview">
         <section><h2>@T["Planner.Objectives"]</h2><p>@Model.Objectives</p></section>
@@ -29,7 +29,7 @@
         @if (!string.IsNullOrWhiteSpace(Model.Assessment)) { <section><h2>@T["Planner.Assessment"]</h2><p>@Model.Assessment</p></section> }
         @if (!string.IsNullOrWhiteSpace(Model.Worksheet)) { <section><h2>@T["Planner.Worksheet"]</h2><p>@Model.Worksheet</p></section> }
         @if (Model.IsOwner && !string.IsNullOrWhiteSpace(Model.AnswerKey)) { <section class="planner-answer-key"><h2>@T["Planner.AnswerKey"]</h2><p>@Model.AnswerKey</p></section> }
-        @if (!string.IsNullOrWhiteSpace(Model.VideoLinks)) { <section><h2>@T["Planner.VideoLinks"]</h2><p>@Model.VideoLinks</p></section> }
+        @if (!string.IsNullOrWhiteSpace(Model.VideoLinks)) { <section><h2>@T["Planner.VideoLinks"]</h2><partial name="~/Views/Shared/Channel/_VideoLinks.cshtml" model="Model.VideoLinks" /></section> }
     </article>
     @if (Model.Manual is { } manual)
     {

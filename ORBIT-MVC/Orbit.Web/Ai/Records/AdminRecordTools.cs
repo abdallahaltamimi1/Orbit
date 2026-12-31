@@ -6,6 +6,7 @@ using Orbit.Ai.Security;
 using Orbit.Web.Ai.Admin;
 using Orbit.Web.Ai.Chat;
 using Orbit.Web.Data;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Ai.Records;
 
@@ -43,7 +44,7 @@ internal static class AdminLabels
                 var loose = list.Where(x => new[] { x.Code, x.Ar, x.En }.Any(rule)).ToList();
                 if (loose.Count == 1) return (loose[0].Code, null);
             }
-            return (null, RecordArgs.AskChoice(c, whatAr, whatEn, list.Select(x => c.Arabic ? x.Ar : x.En)));
+            return (null, RecordArgs.AskChoice(c, whatAr, whatEn, list.Select(x => c.Arabic ? x.Ar : x.En), words));
         }
         return (match.Code, null);
     }
@@ -72,17 +73,19 @@ public sealed class PlatformOverviewTool(RecordScopes scopes) : RecordTool("plat
         var facts = new List<RecordFact> { new("accounts", "إجمالي الحسابات", "All accounts", RecordArgs.Number(users)) };
         facts.AddRange(AdminLabels.Roles.Select(r => new RecordFact("role_" + r.Code.ToLowerInvariant(), "حسابات: " + r.Ar, "Accounts: " + r.En, RecordArgs.Number(Of(roles, r.Code)))));
         facts.AddRange(AdminLabels.SchoolStatuses.Select(s => new RecordFact("schools_" + s.Code.ToLowerInvariant(), "مدارس " + s.Ar, s.En + " schools", RecordArgs.Number(Of(schools, s.Code)))));
-        facts.Add(new("pending_reviews", "طلبات مدارس بانتظار المراجعة", "School registrations awaiting review", RecordArgs.Number(pending)));
+        facts.Add(new("pending_reviews", "طلبات تسجيل مقدَّمة تنتظر قرارك", "Submitted registrations waiting for your decision", RecordArgs.Number(pending)));
         facts.Add(new("new_accounts_30d", "حسابات جديدة آخر ٣٠ يومًا", "New accounts in the last 30 days", RecordArgs.Number(recent)));
         return RecordOutcome.Ok(new RecordResult(Name, "إحصاءات المنصة", "Platform statistics", [], [], facts, 0, 1, 1,
-            [new ChatLink(c.T("لوحة الإدارة", "Admin overview"), "/admin"), new ChatLink(c.T("التقارير", "Reports"), "/admin/insights/reports")]));
+            [new ChatLink(c.T("لوحة الإدارة", "Admin overview"), AppRoutes.AdminDashboard), new ChatLink(c.T("التقارير", "Reports"), "/admin/reports")]));
     }
 }
 
 public sealed class PlatformSchoolsTool(RecordScopes scopes, IOptions<RecordOptions> options) : RecordTool("platform.schools", AiRole.PlatformAdmin,
     "List of schools on the platform with status, location, enrolled students and active teachers; can filter by status or name.",
-    new RecordParameter("status", "school status words, e.g. approved, pending (optional)"), new RecordParameter("search", "part of a school name (optional)"))
+    new RecordParameter("status", "school status words, e.g. approved, pending (optional)"), new RecordParameter("search", "part of a school name (optional)"), RecordPeriod.Parameter)
 {
+    public override IReadOnlyList<string> Columns => ["name", "location", "status", "students", "teachers", "created"];
+
     private sealed record Row(Guid Id, string Name, string Location, string Status, DateTime CreatedAt, int Students, int Teachers);
 
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
@@ -97,10 +100,13 @@ public sealed class PlatformSchoolsTool(RecordScopes scopes, IOptions<RecordOpti
                    (SELECT COUNT(*) FROM dbo.SchoolTeachers t WHERE t.SchoolId = s.Id AND t.Status = 'Active') AS Teachers
             FROM dbo.Schools s
             WHERE ({status} IS NULL OR s.Status = {status})
-            ORDER BY s.Name
+            ORDER BY s.Name, s.Id
             """).ToListAsync(ct);
-        if (search is not null) rows = rows.Where(r => RecordArgs.Key(r.Name).Contains(RecordArgs.Key(search), StringComparison.Ordinal)).ToList();
-        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
+        var (period, askPeriod) = RecordPeriod.Read(c, a);
+        if (askPeriod is not null) return askPeriod;
+        if (period is not null) rows = rows.Where(r => period.Holds(RecordPeriod.LocalDay(r.CreatedAt))).ToList();
+        if (search is not null) rows = rows.Where(r => RecordTable.Contains(r.Name, search)).ToList();
+        var (page, total, number) = RecordArgs.Page(rows, a, options.Value.PageSize);
         return RecordOutcome.Ok(new RecordResult(Name, "المدارس", "Schools",
             [new("name", "المدرسة", "School", RecordValueKind.Text), new("location", "الموقع", "Location"), new("status", "الحالة", "Status", RecordValueKind.Status),
              new("students", "الطلبة المسجلون", "Enrolled students", RecordValueKind.Number), new("teachers", "المعلمون النشطون", "Active teachers", RecordValueKind.Number),
@@ -111,7 +117,8 @@ public sealed class PlatformSchoolsTool(RecordScopes scopes, IOptions<RecordOpti
                 ["students"] = RecordArgs.Number(r.Students), ["teachers"] = RecordArgs.Number(r.Teachers), ["created"] = RecordArgs.Date(r.CreatedAt)
             }).ToList(),
             [new("schools", "عدد المدارس", "Schools", RecordArgs.Number(total))], total, number, options.Value.PageSize,
-            [new ChatLink(c.T("دليل المدارس", "School directory"), "/admin/schools"), .. page.Take(3).Select(r => new ChatLink(r.Name, $"/admin/schools/{r.Id}"))]));
+            [new ChatLink(c.T("دليل المدارس", "School directory"), "/admin/schools"), .. page.Take(3).Select(r => new ChatLink(r.Name, $"/admin/schools/{r.Id}"))],
+            period is null ? null : "سُجّلت " + period.Text, period is null ? null : "Registered " + period.Text));
     }
 }
 
@@ -127,7 +134,7 @@ public sealed class PlatformSchoolSummaryTool(RecordScopes scopes) : RecordTool(
         if (!await scopes.AdminAsync(c, ct)) return NoAccess(c);
         var options = await scopes.Db.Set<School>().AsNoTracking().OrderBy(s => s.Name).Select(s => new Option(s.Id, s.Name)).ToListAsync(ct);
         var (school, candidates) = RecordArgs.Resolve(a["school"], options, o => o.Name);
-        if (school is null) return RecordArgs.AskChoice(c, "المدرسة", "school", (candidates.Count > 0 ? candidates : options).Select(o => o.Name));
+        if (school is null) return RecordArgs.AskChoice(c, "المدرسة", "school", (candidates.Count > 0 ? candidates : options).Select(o => o.Name), candidates.Count > 0 ? null : a["school"]);
         var s = (await scopes.Db.Database.SqlQuery<Summary>($"""
             SELECT s.Name, s.Location, s.Status, s.CreatedAt,
                    (SELECT COUNT(*) FROM dbo.Grades g WHERE g.SchoolId = s.Id AND g.Status = 'Active') AS Grades,
@@ -154,8 +161,10 @@ public sealed class PlatformSchoolSummaryTool(RecordScopes scopes) : RecordTool(
 public sealed class PlatformAccountsTool(RecordScopes scopes, IOptions<RecordOptions> options) : RecordTool("platform.accounts", AiRole.PlatformAdmin,
     "Find user accounts and their role, status and registration date; filter by role, status or part of a name. No contact details.",
     new RecordParameter("role", "role words, e.g. teacher, student, school admin (optional)"), new RecordParameter("status", "account status words, e.g. active, suspended (optional)"),
-    new RecordParameter("search", "part of a person's name (optional)"))
+    new RecordParameter("search", "part of a person's name (optional)"), RecordPeriod.Parameter)
 {
+    public override IReadOnlyList<string> Columns => ["name", "roles", "status", "created"];
+
     private sealed record Row(Guid Id, string Name, string Status, DateTime CreatedAt, string? Roles);
 
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
@@ -171,10 +180,13 @@ public sealed class PlatformAccountsTool(RecordScopes scopes, IOptions<RecordOpt
             FROM dbo.AspNetUsers u
             WHERE ({status} IS NULL OR u.AccountStatus = {status})
               AND ({role} IS NULL OR EXISTS (SELECT 1 FROM dbo.AspNetUserRoles ur JOIN dbo.AspNetRoles r ON r.Id = ur.RoleId WHERE ur.UserId = u.Id AND r.Name = {role}))
-            ORDER BY u.DisplayName, u.CreatedAt
+            ORDER BY u.DisplayName, u.CreatedAt, u.Id
             """).ToListAsync(ct);
-        if (a["search"] is { } search) rows = rows.Where(r => RecordArgs.Key(r.Name).Contains(RecordArgs.Key(search), StringComparison.Ordinal)).ToList();
-        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
+        var (period, askPeriod) = RecordPeriod.Read(c, a);
+        if (askPeriod is not null) return askPeriod;
+        if (period is not null) rows = rows.Where(r => period.Holds(RecordPeriod.LocalDay(r.CreatedAt))).ToList();
+        if (a["search"] is { } search) rows = rows.Where(r => RecordTable.Contains(r.Name, search)).ToList();
+        var (page, total, number) = RecordArgs.Page(rows, a, options.Value.PageSize);
         return RecordOutcome.Ok(new RecordResult(Name, "الحسابات", "Accounts",
             [new("name", "الاسم", "Name", RecordValueKind.Person), new("roles", "الدور", "Role", RecordValueKind.Status),
              new("status", "الحالة", "Status", RecordValueKind.Status), new("created", "تاريخ التسجيل", "Registered", RecordValueKind.Date)],
@@ -185,13 +197,14 @@ public sealed class PlatformAccountsTool(RecordScopes scopes, IOptions<RecordOpt
                 ["status"] = AdminLabels.Show(AdminLabels.AccountStatuses, r.Status, c.Arabic), ["created"] = RecordArgs.Date(r.CreatedAt)
             }).ToList(),
             [new("accounts", "عدد الحسابات المطابقة", "Matching accounts", RecordArgs.Number(total))], total, number, options.Value.PageSize,
-            [new ChatLink(c.T("الحسابات", "Accounts"), "/admin/users"), .. page.Take(3).Select(r => new ChatLink(r.Name, $"/admin/users/{r.Id}"))]));
+            [new ChatLink(c.T("الحسابات", "Accounts"), "/admin/users"), .. page.Take(3).Select(r => new ChatLink(r.Name, $"/admin/users/{r.Id}"))],
+            period is null ? null : "سُجّلت " + period.Text, period is null ? null : "Registered " + period.Text));
     }
 }
 
 public sealed class PlatformSystemTool(RecordScopes scopes, AiFeatureService features, IOptions<AiOptions> ai, IOptions<AiFeatureOptions> master,
     IOptions<RecordOptions> records, IWebHostEnvironment environment) : RecordTool("platform.system", AiRole.PlatformAdmin,
-    "System information: application version, environment, whether AI and each AI feature are on, and the configured AI models. No secrets.")
+    "System settings: application version, environment, and whether AI and each AI feature are switched on. Not the health of the services.")
 {
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
@@ -206,9 +219,6 @@ public sealed class PlatformSystemTool(RecordScopes scopes, AiFeatureService fea
             ("البيئة", "Environment", environment.EnvironmentName),
             ("الذكاء الاصطناعي", "AI", OnOff(master.Value.Enabled)),
             ("إجابات السجلات", "Records answers", OnOff(records.Value.Enabled)),
-            ("مزود المحادثة", "Chat provider", o.Providers.Chat),
-            ("نموذج المحادثة", "Chat model", o.Ollama.ChatModel),
-            ("نموذج التضمين", "Embedding model", string.IsNullOrWhiteSpace(o.Ollama.EmbeddingModel) ? "-" : o.Ollama.EmbeddingModel),
             ("خادم الذكاء الاصطناعي محلي وموثوق", "AI server trusted local", OnOff(locality.Trusted)),
             ("المزودات الخارجية مسموحة", "Hosted providers allowed", OnOff(o.Providers.HostedAllowed))
         };

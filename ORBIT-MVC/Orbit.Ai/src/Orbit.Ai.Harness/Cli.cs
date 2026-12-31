@@ -28,6 +28,7 @@ public sealed class Cli
               ask "<question>" [--task answer|explain|practice|hint|summarize|plan] [--lang ar|en] [--role student|teacher]
               demo [--pdf <pdf>] [--report <md>]   Scripted end-to-end demonstration
               bench [--models a,b] [--report <md>]  Latency/quality benchmark of installed models
+              hosted-eval plan|check|run|ask --config <appsettings> [--models a,b] [--out <folder>]   Manual test of hosted models with invented text
             Common: --store <sqlite file> --model <chat model> --embed-model <model> --ollama-url <url> --timeout <sec>
             """);
         return 1;

@@ -1,63 +1,118 @@
 @addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
+@* One assignment for its teacher: what students receive, the key, and what can be done next. *@
 @using Orbit.Web.Controllers
+@using Orbit.Web.Data
+@using Orbit.Web.Models
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @model EducationalAssignmentsController.AssignmentDetails
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     var assignment = Model.Assignment;
     var channel = Model.Context;
     ViewData["Title"] = assignment.Title;
     var root = $"/school-channels/{channel.ChannelId}/assignments";
     var action = $"{root}/{assignment.Id}";
+    var questions = AssignmentQuestions.Read(Model.Setting?.QuestionsJson);
+    var draft = assignment.Status == "Draft";
+    var due = ChannelFeedFormat.When(assignment.DueAt);
+    var arabic = OrbitCulture.Code == "ar";
+    string Number(decimal value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var share = AssignmentQuestions.ShareOf(assignment.MaximumScore, questions.Count);
+    var evenShare = share * questions.Count == assignment.MaximumScore;
+    // An assignment without a setting was made before the classroom, and is answered with a text and files.
+    var answerWith = new List<string>();
+    if (questions.Count > 0) { answerWith.Add(T["Work.Questions"].Value); }
+    if (Model.Setting?.AcceptsText ?? true) { answerWith.Add(T["Work.TextAnswer"].Value); }
+    if (Model.Setting?.AcceptsFiles ?? true) { answerWith.Add(T["Work.FileAnswer"].Value); }
 }
-<p><a orbit-channel-link href="@root">@T["Assignment.Title"]</a></p>
-<article class="card">
-    <h1>@assignment.Title</h1>
-    <p>@channel.Channel · @channel.Subject · @channel.Year</p>
-    <p>@T[assignment.Status == "Draft" ? "Assignment.Draft" : assignment.Status == "Published" ? "Assignment.Published" : "Assignment.Closed"]</p>
-    <p>@T["Assignment.Due"] <time datetime="@assignment.DueAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(assignment.DueAt).Replace('T', ' ')</time> · @T["Review.Amman"]</p>
-    <h2>@T["Assignment.Instructions"]</h2>
-    <p dir="auto" style="white-space: pre-wrap; overflow-wrap: anywhere">@assignment.Instructions</p>
-    @if (Model.SelectedSections.Count > 0)
+@section Head {
+    <link rel="stylesheet" href="/shared/classroom.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/shared/assignment-work.css" asp-append-version="true" />
+}
+<a orbit-back orbit-channel-link href="@root">@T["Assignment.Title"]</a>
+<header class="o-pagehead">
+    <div>
+        <h1><bdi>@assignment.Title</bdi></h1>
+        <p class="o-muted"><bdi>@channel.Channel</bdi> · <bdi>@channel.Subject</bdi>@if (Model.Topic is { } topic) { <text> · </text><bdi>@topic</bdi> }</p>
+    </div>
+    <div class="aw-actions">
+        <a class="o-btn secondary" orbit-channel-link href="@action/preview">@OrbitIcons.Svg("eye", "sm") @T["Work.Preview"]</a>
+        @if (!draft) { <a class="o-btn" orbit-channel-link href="@action/submissions">@OrbitIcons.Svg("users", "sm") @T["Review.Submissions"] <span class="o-num" dir="ltr">@Model.Submitted / @Model.Expected</span></a> }
+        @if (channel.Writable && draft)
+        {
+            <button type="button" class="o-btn secondary" data-o-open="#assignment-editor" data-o-url="@(root)/editor?id=@assignment.Id">@OrbitIcons.Svg("edit", "sm") @T["Channel.Edit"]</button>
+        }
+        @if (channel.Writable && assignment.Status is "Draft" or "Published")
+        {
+            @* Publishing sends the assignment to students and closing ends their time, so the teacher confirms each of them. *@
+            <form method="post" action="@action" data-o-confirm-title="@T[draft ? "Assignment.Publish" : "Assignment.Close"].Value" data-o-confirm-ok="@T[draft ? "Assignment.Publish" : "Assignment.Close"].Value"
+                  data-o-confirm="@string.Format(T[draft ? "Assignment.PublishConfirm" : "Assignment.CloseConfirm"].Value, due, assignment.MaximumScore.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Version" value="@Convert.ToHexString(assignment.Version)" />
+                <button class="o-btn @(draft ? "" : "secondary")" name="Operation" value="@(draft ? "publish" : "close")">@T[draft ? Model.Setting?.PublishAt is null ? "Assignment.Publish" : "Room.PublishNow" : "Assignment.Close"]</button>
+            </form>
+        }
+    </div>
+</header>
+@if (channel.Archived) { <p class="o-alert info">@T["Assignment.Archived"]</p> }
+<ul class="aw-facts aw-facts-row">
+    <li><span class="o-badge @(assignment.Status == "Published" ? "success" : Model.Setting?.PublishAt is null ? "" : "warning")">@T[draft ? Model.Setting?.PublishAt is null ? "Assignment.Draft" : "Work.Waiting" : assignment.Status == "Published" ? "Assignment.Published" : "Assignment.Closed"]</span></li>
+    @if (draft && Model.Setting?.PublishAt is { } at) { <li>@OrbitIcons.Svg("calendar", "sm")@T["Room.WaitsUntil"] <span dir="ltr">@ChannelFeedFormat.When(at)</span></li> }
+    <li>@OrbitIcons.Svg("clock", "sm")@T["Assignment.Due"] <time datetime="@assignment.DueAt.ToString("O")" dir="ltr">@due</time></li>
+    <li>@OrbitIcons.Svg("award", "sm")@T["Assignment.MaximumScore"] <span class="o-num">@assignment.MaximumScore.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</span></li>
+    <li>@OrbitIcons.Svg("users", "sm")<bdi>@string.Join(arabic ? "، " : ", ", Model.Targets.Where(target => Model.SelectedSections.Contains(target.Id)).Select(target => target.Name))</bdi></li>
+    <li>@OrbitIcons.Svg("edit", "sm")@T["Work.AnswerWith"] @string.Join(arabic ? "، " : ", ", answerWith)</li>
+</ul>
+<div class="aw-page">
+    <section class="o-card aw-box"><h2>@T["Assignment.Instructions"]</h2><p class="aw-text" dir="auto">@assignment.Instructions</p>
+        @if (Model.Lesson is not null || Model.Video is not null)
+        {
+            <p class="aw-links">@if (Model.Lesson is { } lesson) { <a class="o-chip" href="/channel-workspace/@channel.ChannelId?show=Lesson#post-@lesson.Id">@OrbitIcons.Svg("book", "sm")<bdi>@lesson.Title</bdi></a> } @if (Model.Video is { } video) { <a class="o-chip" href="/videos/@video.Id">@OrbitIcons.Svg("video", "sm")<bdi>@video.Title</bdi></a> }</p>
+        }
+    </section>
+    @if (questions.Count > 0)
     {
-        <h2>@T["Assignment.Targets"]</h2>
-        <ul>
-            @foreach (var target in Model.Targets.Where(target => Model.SelectedSections.Contains(target.Id)))
-            {
-                <li>@target.Name</li>
-            }
-        </ul>
+        <section class="o-card aw-box">
+            <div class="aw-qhead"><h2>@T["Work.Questions"] <span class="o-num">(@questions.Count)</span></h2><span class="o-hint">@OrbitIcons.Svg("eyeoff", "sm") @T["Q.KeyNote"]</span></div>
+            <ol class="aw-key">
+                @foreach (var question in questions)
+                {
+                    <li>
+                        @* <bdi> keeps the direction of the words, while the question itself stays beside its number. *@
+                        <p class="aw-kprompt"><bdi>@question.Prompt</bdi></p>
+                        <p class="aw-kfacts"><span class="o-badge">@T[AssignmentQuestions.TypeName(question)]</span> <span class="o-badge brand">@T[evenShare ? "Q.Share" : "Q.ShareAbout", Number(share)]</span></p>
+                        @if (question.Type is "mcq" or "tf")
+                        {
+                            // Value is what the key holds: the number of the option, or "true" and "false".
+                            var options = question.Type == "tf" ? [("true", T["Q.True"].Value), ("false", T["Q.False"].Value)]
+                                : Orbit.Web.Ai.TeacherStudio.TeacherAssessment.OptionLines(question, arabic).Select((line, i) => (Value: (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), Label: line)).ToList();
+                            <ul class="aw-koptions">
+                                @foreach (var (value, label) in options)
+                                {
+                                    var right = value == question.Answer;
+                                    <li class="@(right ? "is-right" : null)"><span dir="auto">@label</span>@if (right) { <span class="aw-right">@OrbitIcons.Svg("check", "sm")@T["Q.Right"]</span> }</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="aw-right">@OrbitIcons.Svg("check", "sm")<span>@T["Q.Model"]: <bdi>@AssignmentQuestions.AnswerInWords(question, question.Answer, arabic)</bdi></span></p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(question.Explanation)) { <p class="o-muted"><bdi>@question.Explanation</bdi></p> }
+                    </li>
+                }
+            </ol>
+            <p class="o-hint">@T["Q.ShareNote"]</p>
+        </section>
     }
-    @if (channel.Archived) { <p>@T["Assignment.Archived"]</p> }
-</article>
-@if (channel.Writable && assignment.Status == "Draft")
-{
-    <form class="card" method="post" action="@action">
-        @Html.AntiForgeryToken()
-        @await Html.PartialAsync("_DraftFields", new EducationalAssignmentsController.DraftFields(assignment, Model.Targets, Model.SelectedSections))
-        <button class="btn">@T["Assignment.SaveChanges"]</button>
-    </form>
-}
-@if (channel.Writable && assignment.Status is "Draft" or "Published")
-{
-    <form class="card" method="post" action="@action">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="Version" value="@Convert.ToHexString(assignment.Version)" />
-        <button class="btn" name="Operation" value="@(assignment.Status == "Draft" ? "publish" : "close")">
-            @T[assignment.Status == "Draft" ? "Assignment.Publish" : "Assignment.Close"]
-        </button>
-    </form>
-}
-
-
-@if (User.IsInRole("Teacher"))
-{
-    <p><a class="btn soft" orbit-channel-link href="@action/submissions">@T["Review.Submissions"]</a></p>
-}
-else
-{
-    <p>@T["Assignment.SubmissionStatus"] · @T[Model.SubmittedLate switch { true => "Review.Late", false => "Review.OnTime", null => "Assignment.NotSent" }]</p>
-    <p><a class="btn soft" href="@action/submission">@T["Assignment.OpenSubmission"]</a></p>
+    else { <p class="o-alert info">@T["Work.NoQuestions"]</p> }
+    @if (Model.Setting?.Rubric is { Length: > 0 } rubric) { <section class="o-card aw-box"><h2>@T["Work.Rubric"]</h2><p class="aw-text" dir="auto">@rubric</p></section> }
+</div>
+@if (channel.Writable && draft) { <partial name="_EditorDialog" /> }
+@section Scripts {
+    <script src="/shared/channel-head.js" asp-append-version="true"></script>
+    @if (channel.Writable && draft) { <partial name="~/Views/Shared/Channel/_ClassroomAi.cshtml" /> }
+    <script src="/shared/assignment-work.js" asp-append-version="true"></script>
 }

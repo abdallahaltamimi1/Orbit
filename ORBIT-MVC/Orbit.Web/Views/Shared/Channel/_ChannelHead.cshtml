@@ -1,0 +1,127 @@
+@* The compact header of every channel page: title and way back, the facts of the class, the tabs, and the settings dialog.
+   ViewData["ChannelTab"] is "posts", "assignments" or "members". Styles: shared/channel-head.css. Dialog, search and units: shared/channel-head.js. *@
+@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model ChannelHeader
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    var channel = Model.Channel;
+    var school = channel.Kind == "School";
+    var tab = ViewData["ChannelTab"] as string ?? "posts";
+    var separator = OrbitCulture.Code == "ar" ? "، " : ", ";
+    var classes = string.Join(separator, Model.Sections);
+    var back = User.IsInRole("Teacher") ? $"/teacher/channels?tab={(school ? "school" : "independent")}"
+        : User.IsInRole("Student") || !school ? "/channel-workspace"
+        : $"/school-channels?schoolId={channel.SchoolId}";
+    var counts = ViewData["ChannelCounts"] as IReadOnlyDictionary<string, int>;
+    // Posts, lessons and files are parts of one page: there channel-feed.js switches in place, from another page they are ordinary links.
+    // Filter is null for a tab with a page of its own, which is the current one when its name is the name of the page.
+    var tabs = new List<(string Href, string Label, string Icon, string? Filter, bool Current)>
+    {
+        ($"/channel-workspace/{channel.Id}", "Channel.Posts", "comment", "all", tab == "posts"),
+        ($"/channel-workspace/{channel.Id}?show=Lesson", "ChannelUi.TabLessons", "book", "Lesson", false),
+    };
+    if (Model.HasAssignments) { tabs.Add(($"/school-channels/{channel.Id}/assignments", "Channel.Assignments", "clipboard", null, tab == "assignments")); }
+    tabs.Add(($"/channel-workspace/{channel.Id}?show=files", "ChannelUi.TabFiles", "paperclip", "files", false));
+    tabs.Add(($"/channel-workspace/{channel.Id}/members", "ChannelUi.Members", "users", null, tab == "members"));
+    var about = new[] { classes, Model.Year, Model.School }.Where(x => !string.IsNullOrWhiteSpace(x));
+}
+<header class="ch-head">
+    <div class="ch-row">
+        <h1 class="ch-title"><bdi>@Model.Name</bdi></h1>
+        <a orbit-back orbit-channel-link href="@back">@T["ChannelUi.BackToChannels"]</a>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p class="ch-description"><bdi>@Model.Description</bdi></p> }
+    <ul class="ch-facts">
+        @if (!string.IsNullOrWhiteSpace(Model.Subject)) { <li>@OrbitIcons.Svg("book", "sm")<span class="o-sr-only">@T["ChannelUi.Subject"]</span><bdi>@Model.Subject</bdi></li> }
+        @if (classes.Length > 0) { <li>@OrbitIcons.Svg("layers", "sm")<span class="o-sr-only">@T["ChannelUi.Sections"]</span><bdi>@classes</bdi></li> }
+        @if (Model.Year is not null) { <li>@OrbitIcons.Svg("calendar", "sm")<span class="o-sr-only">@T["ChannelUi.Year"]</span><bdi>@Model.Year</bdi></li> }
+        <li>@OrbitIcons.Svg("user", "sm")<span class="o-muted">@T[school ? "ChannelUi.Teacher" : "ChannelUi.Owner"]</span><bdi>@Model.Teacher</bdi></li>
+        @if (Model.School is not null) { <li>@OrbitIcons.Svg("school", "sm")<span class="o-sr-only">@T["ChannelUi.School"]</span><bdi>@Model.School</bdi></li> }
+        <li>@OrbitIcons.Svg("users", "sm")<span class="o-num">@Model.Members</span><span class="o-muted">@T["ChannelUi.Members"]</span></li>
+        <li><span class="o-badge">@T[school ? "ChannelUi.TypeSchool" : channel.IsPrivate ? "ChannelUi.TypePrivate" : "ChannelUi.TypePublic"]</span></li>
+        @if (ViewData["ChannelReadOnly"] is true) { <li><span class="o-badge warning">@T["Channel.Archived"]</span></li> }
+    </ul>
+    <div class="ch-row ch-bar">
+        <nav class="ch-tabs" aria-label="@Model.Name">
+            @foreach (var item in tabs)
+            {
+                <a class="ch-tab" aria-current="@(item.Current ? "page" : null)" data-cf-filter="@(tab == "posts" ? item.Filter : null)" orbit-channel-link href="@item.Href">@OrbitIcons.Svg(item.Icon, "sm")@T[item.Label]@if (item.Filter is not null && counts is not null) { <span class="o-num">@counts.GetValueOrDefault(item.Filter)</span> }</a>
+            }
+            @if (Model.HasPlans) { <a class="ch-tab" href="/school-channels/@channel.Id/lesson-plans">@T["Channel.Plans"]</a> }
+        </nav>
+        <div class="ch-tools">
+            <button type="button" class="o-btn secondary icon" data-o-open="#ch-search" aria-label="@T["Room.Search"]" title="@T["Room.Search"]">@OrbitIcons.Svg("search")</button>
+            @if (tab == "posts")
+            {
+                <button type="button" class="o-btn secondary icon" data-o-open="#cf-about" aria-label="@T["ChannelUi.About"]" title="@T["ChannelUi.About"]">@OrbitIcons.Svg("info")</button>
+            }
+            @if (Model.CanOpenSettings)
+            {
+                <button type="button" class="o-btn secondary icon" data-o-open="#ch-settings" aria-label="@T["ChannelUi.Settings"]" title="@T["ChannelUi.Settings"]">@OrbitIcons.Svg("settings")</button>
+            }
+        </div>
+    </div>
+</header>
+
+@* The results are read from the server while the reader types (shared/channel-head.js). *@
+<dialog id="ch-search" class="o-modal ch-find" aria-labelledby="ch-search-title">
+    <div class="o-modal-h"><h2 id="ch-search-title">@T["Room.Search"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-modal-b">
+        <form class="o-search" role="search" data-ch-search="/channel-workspace/@channel.Id/search" data-failed="@T["ChannelUi.ActionFailed"]">
+            @OrbitIcons.Svg("search")
+            <input class="o-input" type="search" name="q" maxlength="100" autocomplete="off" placeholder="@T["Room.SearchHint"]" aria-label="@T["Room.Search"]" />
+        </form>
+        <div data-ch-results aria-live="polite"><p class="o-muted o-small">@T["Room.SearchStart"]</p></div>
+    </div>
+</dialog>
+
+@if (Model.CanOpenSettings)
+{
+    @* The query of the page travels with the form, so saving comes back to the same tab, the same type of posts and the same list. *@
+    <dialog id="ch-settings" class="o-modal ch-settings" aria-labelledby="ch-settings-title">
+        <form method="post" action="/school-channels/@channel.Id/manage@(Context.Request.QueryString)" data-o-async data-o-success="@T["ChannelUi.Saved"]">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Version" value="@Convert.ToHexString(channel.Version)" />
+            <input type="hidden" name="Operation" value="@(Model.CanEdit ? "edit" : "transfer")" />
+            <input type="hidden" name="Tab" value="@tab" />
+            <div class="o-modal-h"><span class="ch-gear">@OrbitIcons.Svg("settings")</span><h2 id="ch-settings-title">@T["ChannelUi.Settings"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+                <p class="ch-strip">@foreach (var part in about) { <bdi>@part</bdi> }</p>
+                @if (Model.CanEdit)
+                {
+                    <div class="o-field">
+                        <label class="o-label" for="ch-name">@T["Channel.Name"] <span class="o-req" aria-hidden="true">*</span></label>
+                        <input class="o-input" id="ch-name" name="Name" value="@Model.Name" maxlength="160" required autocomplete="off" />
+                    </div>
+                    <div class="o-field">
+                        <label class="o-label" for="ch-description">@T["ChannelUi.DescriptionOptional"]</label>
+                        <textarea class="o-textarea" id="ch-description" name="Description" rows="4" maxlength="4000" placeholder="@T["ChannelUi.DescriptionHint"]">@(channel.DescriptionAr ?? channel.DescriptionEn)</textarea>
+                    </div>
+                }
+                else
+                {
+                    <div class="o-field">
+                        <label class="o-label" for="ch-owner">@T["Channel.NewOwner"] <span class="o-req" aria-hidden="true">*</span></label>
+                        <select class="o-select" id="ch-owner" name="NewOwnerId" required>
+                            <option value="">@T["Channel.ChooseTeacher"]</option>
+                            @foreach (var teacher in Model.TransferTo) { <option value="@teacher.Id">@teacher.Name</option> }
+                        </select>
+                    </div>
+                    <div class="o-field">
+                        <label class="o-label" for="ch-reason">@T["Channel.TransferReason"] <span class="o-req" aria-hidden="true">*</span></label>
+                        <textarea class="o-textarea" id="ch-reason" name="Reason" rows="3" maxlength="500" required></textarea>
+                    </div>
+                    <label class="o-check"><input type="checkbox" name="Confirmed" value="true" required /> <span>@T["Channel.TransferConfirm"]</span></label>
+                }
+            </div>
+            <div class="o-modal-f ch-foot">
+                <button type="submit" class="o-btn">@T[Model.CanEdit ? "ChannelUi.SaveChanges" : "Channel.Transfer"]</button>
+                <button type="button" class="o-btn secondary" data-o-close>@T["ChannelUi.Cancel"]</button>
+            </div>
+        </form>
+    </dialog>
+}

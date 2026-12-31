@@ -1,82 +1,130 @@
-@* Unified audit history (accounts, schools, moderation, subscriptions): read-only, filterable. Read markers are cosmetic and stay in this browser. *@
+@* Unified audit log (accounts, schools, moderation, subscriptions, assistant): read-only. Each record is one compact row; its full reason and
+   its identifiers open below it. Read markers are cosmetic and stay in this browser (wwwroot/admin/audit-log.js). *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminInsightsController.AuditPage
 @inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<AdminPagesResource> Plain
 @inject IStringLocalizer<SharedResource> S
 @{
     ViewData["Title"] = S["Nav.AdminAuditHistory"].Value;
+    const int pageSize = 20;
     var from = Model.From.ToString("yyyy-MM-dd");
     var to = Model.To.ToString("yyyy-MM-dd");
-    var filtered = !string.IsNullOrWhiteSpace(Model.Search) || Model.Category != "all" || !string.IsNullOrWhiteSpace(Model.Action);
-    string PageUrl(int page) => $"/admin/insights/audit?search={Uri.EscapeDataString(Model.Search ?? "")}&category={Model.Category}&action={Uri.EscapeDataString(Model.Action ?? "")}&from={from}&to={to}&page={page}";
+    var today = DateOnly.FromDateTime(DateTime.UtcNow);
+    var filtered = !string.IsNullOrWhiteSpace(Model.Search) || Model.Category != "all" || !string.IsNullOrWhiteSpace(Model.Action) || Model.To != today || Model.From != today.AddDays(-29);
+    string FilterUrl(string category, string? action, int page) => $"/admin/insights/audit?search={Uri.EscapeDataString(Model.Search ?? "")}&category={category}&action={Uri.EscapeDataString(action ?? "")}&from={from}&to={to}&page={page}";
+    string PageUrl(int page) => FilterUrl(Model.Category, Model.Action, page);
     var reader = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-}
-@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <span class="o-eyebrow">@L["Audit.Eyebrow"]</span>
-        <h1>@S["Nav.AdminAuditHistory"]</h1>
-        <p class="o-lead">@L["Audit.Lead"]</p>
-    </div>
-    <a class="o-btn secondary" href="/admin/audit-logs">@OrbitIcons.Svg("list", "sm")@S["Nav.AdminAccountAudit"]</a>
-</div>
+    // A known value is shown by its translated name; an unknown one is shown as stored, so no record is ever hidden.
+    string Name(string? key, string stored) => key is null ? stored : L[key].Value;
+    string AssistantAction(string id) => Plain[$"Assistant.{id}"] is { ResourceNotFound: false } text ? text.Value : id;
+    // A profile edit stores the names of the changed fields ("Name,Contact") as its reason.
+    string? ReasonOf(string action, string? reason) => string.IsNullOrWhiteSpace(reason) ? null : action != "ProfileEdit" ? reason.Trim() :
+        Plain["Users.ChangedFields", string.Join(Plain["Audit.ListSeparator"].Value, reason.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(field => Name(AdminUi.FieldKey(field), field)))].Value;
+}
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><link rel="stylesheet" href="/admin/audit-log.css" /><script src="/admin/admin-workspace.js" defer></script><script src="/admin/audit-log.js" defer></script> }
+
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(S["Nav.AdminAuditHistory"].Value, L["Audit.Lead"].Value, L["Audit.Eyebrow"].Value))" />
+
+<nav class="a-tabs" aria-label="@L["Audit.ColCategory"].Value">
+    <a href="@FilterUrl("all", null, 1)" aria-current="@(Model.Category == "all" ? "page" : null)">@L["Audit.AllCategories"] <span class="audit-count">@Model.Counts.Values.Sum()</span></a>
+    @foreach (var category in AdminUi.AuditCategories)
+    {
+        <a href="@FilterUrl(category, null, 1)" aria-current="@(Model.Category == category ? "page" : null)">@L[AdminUi.CategoryKey(category)!] <span class="audit-count">@Model.Counts.GetValueOrDefault(category)</span></a>
+    }
+</nav>
 
 <form class="o-toolbar" method="get" action="/admin/insights/audit" role="search">
+    <input type="hidden" name="category" value="@Model.Category" />
     <div class="o-search">
         <label class="o-sr-only" for="audit-search">@L["Audit.SearchLabel"]</label>
         @OrbitIcons.Svg("search", "sm")
         <input id="audit-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="100" placeholder="@L["Audit.SearchPlaceholder"].Value" />
     </div>
     <div class="o-field">
-        <label class="o-label" for="audit-category">@L["Audit.ColCategory"]</label>
-        <select id="audit-category" class="o-select" name="category">
-            <option value="all" selected="@(Model.Category == "all")">@L["Audit.AllCategories"]</option>
-            @foreach (var category in new[] { "Account", "School", "Moderation", "Subscription" }) { <option value="@category" selected="@(Model.Category == category)">@L[AdminUi.CategoryKey(category)!]</option> }
-        </select>
-    </div>
-    <div class="o-field">
         <label class="o-label" for="audit-action">@L["Audit.ColAction"]</label>
-        <select id="audit-action" class="o-select" name="action">
+        <select id="audit-action" class="o-select" name="action" data-o-autosubmit>
             <option value="">@L["Audit.AllActions"]</option>
-            @foreach (var action in new[] { "Suspend", "Reactivate", "Archive", "ProfileEdit", "Hide", "Restore", "Dismiss", "Approved", "Rejected", "Activate", "Extend", "Downgrade" })
+            @foreach (var action in AdminUi.ActionsOf(Model.Category))
             {
                 <option value="@action" selected="@(Model.Action == action)">@L[AdminUi.ActionKey(action)!]</option>
             }
         </select>
     </div>
-    <div class="o-field"><label class="o-label" for="audit-from">@L["Audit.From"]</label><input id="audit-from" class="o-input" type="date" name="from" value="@from" required /></div>
-    <div class="o-field"><label class="o-label" for="audit-to">@L["Audit.To"]</label><input id="audit-to" class="o-input" type="date" name="to" value="@to" required /></div>
+    <div class="o-field"><label class="o-label" for="audit-from">@L["Audit.From"]</label><input id="audit-from" class="o-input" type="date" name="from" value="@from" max="@today.ToString("yyyy-MM-dd")" required /></div>
+    <div class="o-field"><label class="o-label" for="audit-to">@L["Audit.To"]</label><input id="audit-to" class="o-input" type="date" name="to" value="@to" max="@today.ToString("yyyy-MM-dd")" required /></div>
     <div class="o-end"><button class="o-btn" type="submit">@L["Common.Apply"]</button>@if (filtered) { <a class="o-btn ghost" href="/admin/insights/audit">@L["Common.Reset"]</a> }</div>
 </form>
 
 @if (Model.Rows.Count == 0)
 {
-    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("list")</span><h3>@L["Audit.EmptyTitle"]</h3><p>@L["Audit.EmptyFiltered"]</p></div>
+    <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "list", L["Audit.EmptyTitle"].Value, L["Audit.EmptyFiltered"].Value, Class: "o-card"))" />
 }
 else
 {
-    <div class="o-tablewrap" data-admin-event-list data-admin-reader="@reader">
-        <table class="o-table">
-            <caption class="o-sr-only">@S["Nav.AdminAuditHistory"]</caption>
-            <thead><tr><th scope="col">@L["Audit.ColTime"]</th><th scope="col">@L["Audit.ColActor"]</th><th scope="col">@L["Audit.ColCategory"]</th><th scope="col">@L["Audit.ColAction"]</th><th scope="col">@L["Audit.ColEntity"]</th><th scope="col">@L["Audit.ColReason"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Audit.ColRead"]</span></th></tr></thead>
-            <tbody>
-                @foreach (var row in Model.Rows)
-                {
-                    var actionKey = AdminUi.ActionKey(row.Action);
-                    var categoryKey = AdminUi.CategoryKey(row.Category);
-                    <tr>
-                        <td class="o-num o-nowrap">@row.At.UtcDateTime.ToString("yyyy-MM-dd HH:mm")</td>
-                        <td><bdi>@row.Actor</bdi></td>
-                        <td>@(categoryKey is null ? row.Category : L[categoryKey])</td>
-                        <td><span class="o-badge brand">@(actionKey is null ? row.Action : L[actionKey])</span></td>
-                        <td>@if (row.Category == "Moderation" && Guid.TryParse(row.Entity, out var post)) { <a class="o-link" href="/admin/moderation/@post">@L["Audit.OpenPost"]</a> } else { <bdi>@row.Entity</bdi> }</td>
-                        <td>@(string.IsNullOrWhiteSpace(row.Reason) ? "—" : row.Reason)</td>
-                        <td class="actions"><button class="o-btn ghost sm" type="button" data-admin-event-id="@row.Id" data-read-label="@L["Audit.Read"].Value">@L["Audit.MarkRead"]</button></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-    <p class="o-muted o-small o-canvas-text">@L["Audit.ReadNote"]</p>
+    var first = (Model.Page - 1) * pageSize + 1;
+    <section class="audit-log" data-audit-log data-audit-reader="@reader" aria-label="@S["Nav.AdminAuditHistory"]">
+        <div class="audit-bar">
+            <span>@Plain["Audit.Range", first, first + Model.Rows.Count - 1, Model.Total]</span>
+            <span class="audit-bar-read" data-audit-readbar hidden>
+                <span role="status">@L["Audit.UnreadOnPage"] <b data-audit-unread></b></span>
+                <button class="o-btn ghost sm" type="button" data-audit-read-page>@OrbitIcons.Svg("check", "sm")@L["Audit.MarkPageRead"]</button>
+            </span>
+        </div>
+        <div class="o-tablewrap audit-scroll">
+            <table class="o-table audit-table">
+                <caption class="o-sr-only">@S["Nav.AdminAuditHistory"]</caption>
+                <thead><tr><th scope="col" class="audit-time">@L["Audit.ColTime"]</th><th scope="col" class="audit-action">@L["Audit.ColAction"]</th><th scope="col" class="audit-entity">@L["Audit.ColEntity"]</th><th scope="col" class="audit-by">@L["Audit.By"]</th><th scope="col" class="audit-reason">@L["Audit.ColReason"]</th><th scope="col" class="audit-tools"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        var category = Name(AdminUi.CategoryKey(row.Category), row.Category);
+                        var action = Name(AdminUi.ActionKey(row.Action), row.Action);
+                        var account = Model.Accounts.GetValueOrDefault(row.Id);
+                        var reason = ReasonOf(row.Action, row.Reason);
+                        // Moderation stores the id of the post; the assistant stores the id of the action. Neither is shown as a name.
+                        var entity = row.Category switch { "Moderation" => L["Audit.ReportedPost"].Value, "Assistant" when row.Entity.Length > 0 => AssistantAction(row.Entity), _ => row.Entity.Length > 0 ? row.Entity : "—" };
+                        var (href, linkText) = row.Category switch
+                        {
+                            "Moderation" when Guid.TryParse(row.Entity, out var post) => ($"/admin/moderation/{post}", "Audit.OpenPost"),
+                            "Account" when account is not null => ($"/admin/users/{account.AccountId}#act-h", "Audit.OpenAccount"),
+                            "School" => ($"/admin/school-reviews/{row.Id}", "Audit.OpenRequest"),   // the record is the decided registration request
+                            _ => (null, "")
+                        };
+                        var tone = AdminUi.ActionTone(row.Action);
+                        <tr class="audit-row" data-audit-row="@row.Id">
+                            <td class="audit-time"><span class="audit-dot" aria-hidden="true"></span><bdi>@row.At.UtcDateTime.ToString("yyyy-MM-dd")</bdi><small><bdi>@row.At.UtcDateTime.ToString("HH:mm")</bdi></small></td>
+                            <td class="audit-action"><span class="o-badge dot audit-state @tone">@action</span><small>@category</small></td>
+                            <td class="audit-entity">@if (href is not null) { <a class="o-link" href="@href" title="@L[linkText].Value"><bdi>@entity</bdi></a> } else { <bdi>@entity</bdi> }</td>
+                            <td class="audit-by"><bdi>@row.Actor</bdi></td>
+                            <td class="audit-reason"><span class="audit-clip" dir="auto">@(reason is null ? "—" : AdminUi.ShortIds(reason))</span></td>
+                            <td class="audit-tools"><span class="o-rowactions audit-buttons">
+                                <button class="o-iconbtn audit-read" type="button" data-audit-read data-label-read="@L["Audit.MarkRead"].Value" data-label-unread="@L["Audit.MarkUnread"].Value" aria-label="@L["Audit.MarkRead"].Value" title="@L["Audit.MarkRead"].Value">@OrbitIcons.Svg("mail", "sm")@OrbitIcons.Svg("check", "sm")</button>
+                                <button class="o-iconbtn audit-toggle" type="button" data-audit-toggle aria-expanded="false" aria-controls="audit-@row.Id" aria-label="@L["Audit.ShowDetails"].Value" title="@L["Audit.ShowDetails"].Value">@OrbitIcons.Svg("down", "sm")</button>
+                            </span></td>
+                        </tr>
+                        <tr class="audit-detail" id="audit-@row.Id">
+                            <td colspan="6"><div class="audit-fold"><div>
+                                <dl class="o-def">
+                                    <dt>@L["Audit.ColReason"]</dt><dd dir="auto">@(reason ?? L["Audit.NoReason"].Value)</dd>
+                                    @if (account is not null && account.Before != account.After)
+                                    {
+                                        <dt>@L["Audit.StatusChange"]</dt>
+                                        <dd>@Name(AdminUi.StatusKey("Account", account.Before), account.Before) <span class="a-arrow" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span class="o-sr-only">→</span> @Name(AdminUi.StatusKey("Account", account.After), account.After)</dd>
+                                    }
+                                    <dt>@L["Audit.By"]</dt><dd><bdi>@row.Actor</bdi></dd>
+                                    <dt>@L["Audit.ColTime"]</dt><dd><bdi>@row.At.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss")</bdi></dd>
+                                    <dt>@L["Audit.RecordId"]</dt><dd><bdi class="audit-id">@row.Id</bdi></dd>
+                                    @if (row.Category == "Moderation") { <dt>@L["Audit.PostId"]</dt><dd><bdi class="audit-id">@row.Entity</bdi></dd> }
+                                </dl>
+                                @if (href is not null) { <a class="o-btn secondary sm audit-open" href="@href">@L[linkText]</a> }
+                            </div></div></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
 }
-@await Html.PartialAsync("_Pager", new AdminPager(Model.Page, 20, Model.Total, PageUrl))
+@await Html.PartialAsync("_Pager", new AdminPager(Model.Page, pageSize, Model.Total, PageUrl))
+@if (Model.Rows.Count > 0) { <p class="o-muted o-small o-canvas-text">@L["Audit.ReadNote"]</p> }

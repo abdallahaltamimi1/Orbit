@@ -1,0 +1,56 @@
+@* A created lesson. The teacher reviews its content, approves it, and then makes the documents and shares it.
+   Every change is posted to the server and the page is drawn again from what was saved (wwwroot/teacher-ai/lesson-workspace.js does it without a reload). *@
+@model Orbit.Web.Ai.TeacherStudio.TeacherDraftView
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Ai.TeacherStudio
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    var page = Model.Page;
+    var draft = page.Draft;
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = draft.Topic;
+    ViewData["Shell"] = "full";
+    ViewData["TeacherSkip"] = true;
+    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons lw-body\"";
+    var archived = draft.ArchivedAt is not null;
+    var documents = Model.ShowDocuments && page.SourcesReadable;
+    var arabicUi = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+}
+@section Head {
+    <title>@ViewData["Title"] - ORBIT</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/shared/public-appearance.js"></script>
+    @if (!WorkspaceShell.Active(User, Context)) { <link rel="stylesheet" href="/shared/orbit-ui.css" asp-append-version="true" /> }
+    <link rel="stylesheet" href="/teacher-lessons/lesson-forms.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/teacher-lessons/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/teacher-ai/lesson-workspace.css" asp-append-version="true" />
+    <script src="/teacher-ai/lesson-workspace.js" asp-append-version="true" defer></script>
+}
+<main id="main-content" class="tl-page tl-studio lw" data-lw-page>
+    <partial name="_LessonHead" model="Model" />
+    @if (!page.SourcesReadable) { <div class="o-alert warning" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L["SourcesChanged"]</span></div> }
+    else if (documents) { <partial name="_LessonDocuments" model="Model" /> }
+    else
+    {
+        <partial name="_LessonContent" model="Model" />
+        @if (!archived) { <partial name="_LessonDialogs" model="Model" /> }
+    }
+
+    <dialog id="lw-facts" class="o-modal sm" aria-labelledby="lw-facts-t">
+        <div class="o-modal-h"><h2 id="lw-facts-t">@L["Lw.Step.Setup"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <dl class="o-def">
+                <dt>@L["Lw.Facts.Subject"]</dt><dd><bdi>@Model.SubjectName</bdi></dd>
+                <dt>@L["Lw.Facts.Grade"]</dt><dd><bdi>@Model.GradeName</bdi></dd>
+                @if (!string.IsNullOrWhiteSpace(Model.UnitTitle)) { <dt>@L["Lesson.Field.Unit"]</dt><dd><bdi>@Model.UnitTitle</bdi></dd> }
+                <dt>@L["Lw.Facts.Duration"]</dt><dd>@L["Lesson.Assess.Minutes", draft.DurationMinutes]</dd>
+                @if (TeacherAssessment.Read(draft.AssessmentJson).Plan is { } plan) { <dt>@L["Lesson.Field.Strategy"]</dt><dd>@string.Join(arabicUi ? "، " : ", ", plan.StrategyNames(arabicUi))</dd> }
+                <dt>@L["Lw.Facts.Language"]</dt><dd>@(draft.Language == "ar" ? "العربية" : "English")</dd>
+            </dl>
+            <p class="o-hint">@L["Lw.Facts.Hint"]</p>
+        </div>
+        <div class="o-modal-f"><a class="o-btn secondary" href="/teacher/lessons/create">@OrbitIcons.Svg("plus", "sm")@L["Lesson.Draft.NewLesson"]</a></div>
+    </dialog>
+</main>
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />

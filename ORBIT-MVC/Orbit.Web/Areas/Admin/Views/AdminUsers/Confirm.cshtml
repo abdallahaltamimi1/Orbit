@@ -11,7 +11,7 @@
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
-<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="/admin/users/@Model.Id">@L["Users.BackToAccount"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page">@title</span></nav>
+<a orbit-back href="/admin/users/@Model.Id">@L["Users.BackToAccount"]</a>
 <div class="o-pagehead compact o-canvas-text"><div><h1>@title</h1><p class="o-lead"><bdi>@Model.Name</bdi> · <bdi>@Model.Email</bdi></p></div></div>
 <form class="o-card o-stack-lg" method="post" action="/admin/users/@Model.Id/status">
     @Html.AntiForgeryToken()

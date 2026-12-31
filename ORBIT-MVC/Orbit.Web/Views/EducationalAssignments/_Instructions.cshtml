@@ -1,0 +1,21 @@
+@* What an assignment asks for, and the lesson or video it belongs to. Used by the page of the student and by the preview in the teacher's dialog. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Controllers
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model EducationalAssignmentsController.SubmissionPage
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    var assignment = Model.Assignment;
+    var work = Model.Work;
+    // A teacher who looks at a preview may still have unsaved work on this page, so the links open beside it.
+    var target = Model.Preview ? "_blank" : null;
+}
+<section class="o-card aw-box"><h2>@T["Assignment.Instructions"]</h2><p class="aw-text" dir="auto">@assignment.Instructions</p>
+    @if (work?.Lesson is not null || work?.Video is not null)
+    {
+        <p class="aw-links"><span class="o-muted">@T["Work.StudyFirst"]</span>
+            @if (work.Lesson is { } lesson) { <a class="o-chip" target="@target" href="/channel-workspace/@assignment.ChannelId?show=Lesson#post-@lesson.Id">@OrbitIcons.Svg("book", "sm")<bdi>@lesson.Title</bdi></a> }
+            @if (work.Video is { } video) { <a class="o-chip" target="@target" href="/videos/@video.Id">@OrbitIcons.Svg("video", "sm")<bdi>@video.Title</bdi></a> }</p>
+    }
+</section>

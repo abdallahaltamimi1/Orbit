@@ -63,17 +63,26 @@ document.addEventListener("keydown", (event) => {
    SCROLL REVEAL
 ========================================================= */
 
-const revealElements = document.querySelectorAll("[data-reveal]");
+const revealElements = document.querySelectorAll("[data-reveal], #top .orbit-intro-features > div");
 
 if ("IntersectionObserver" in window) {
   const revealObserver = new IntersectionObserver(
     (entries) => {
+      // Only cards entering together share a stagger. A lone mobile card starts immediately.
+      const order = new Map();
       entries.forEach((entry) => {
         if (!entry.isIntersecting) {
           return;
         }
 
-        entry.target.classList.add("is-in");
+        const item = entry.target;
+        if (item.hasAttribute("data-orbit-motion") && !item.matches(":focus-within")) {
+          const row = item.parentElement;
+          const index = order.get(row) ?? 0;
+          item.dispatchEvent(new CustomEvent("orbit:reveal", { detail: index * 60 }));
+          order.set(row, index + 1);
+        }
+        item.classList.add("is-in");
 
         revealObserver.unobserve(entry.target);
       });
@@ -100,24 +109,37 @@ if ("IntersectionObserver" in window) {
 const faqList = document.getElementById("faqList");
 
 if (faqList) {
-  faqList.addEventListener("click", (event) => {
-    const button = event.target.closest(".m-faq__q");
+  const questions = Array.from(faqList.querySelectorAll(".m-faq__q"));
 
-    if (!button) return;
+  function setExpanded(button, expanded) {
+    const item = button.closest(".m-faq__item");
+    item.classList.toggle("is-open", expanded);
+    button.setAttribute("aria-expanded", String(expanded));
+    // Keep closed answers out of the tab order while CSS finishes collapsing them.
+    item.querySelector(".m-faq__a").toggleAttribute("inert", !expanded);
+  }
 
-    const item = button.parentElement;
-
-    const wasOpen = item.classList.contains("is-open");
-
-    faqList.querySelectorAll(".m-faq__item.is-open").forEach((openItem) => {
-      openItem.classList.remove("is-open");
-      openItem.querySelector(".m-faq__q")?.setAttribute("aria-expanded", "false");
+  questions.forEach((button, index) => {
+    button.addEventListener("click", () => {
+      const current = faqList.querySelector(".is-open .m-faq__q");
+      if (current) setExpanded(current, false);
+      if (current !== button) setExpanded(button, true);
     });
 
-    if (!wasOpen) {
-      item.classList.add("is-open");
-      button.setAttribute("aria-expanded", "true");
-    }
+    // Tab, Enter and Space keep their native button behavior.
+    button.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      let next;
+      switch (event.key) {
+        case "ArrowDown": next = (index + 1) % questions.length; break;
+        case "ArrowUp": next = (index + questions.length - 1) % questions.length; break;
+        case "Home": next = 0; break;
+        case "End": next = questions.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      questions[next].focus();
+    });
   });
 }
 

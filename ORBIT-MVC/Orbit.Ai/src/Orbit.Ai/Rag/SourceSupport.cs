@@ -95,10 +95,32 @@ public sealed class SourceSupport(IEmbeddingProvider? embeddings, string? embedd
         return dropped ? "condition" : null;
     }
 
+    /// <summary>
+    /// The class of a word that only the statement has: without it, one source sentence says the same words in the same order. The windows miss this when
+    /// another sentence nearby has a "not" or an "always" of its own.
+    /// </summary>
+    private static string? AddedWord(string statement, IReadOnlyList<string> passages)
+    {
+        var words = statement.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        foreach (var (name, meaning) in MeaningClasses)
+            if (words.Where(x => !Words(x).Any(meaning.Contains)).ToList() is var rest && rest.Count < words.Length &&
+                // The source sentence may have the word itself ("we add only -d, so ...").
+                passages.SelectMany(LessonClaimSupport.Sentences).Where(x => ContentFinding.SaidBySource(string.Join(' ', rest), [x])).ToList() is { Count: > 0 } saying &&
+                !saying.Any(x => Words(x).Any(meaning.Contains))) return name;
+        return null;
+    }
+
     private const int WindowWords = 30, WindowStride = 15;
     private static readonly ConcurrentDictionary<string, (string[] Windows, float[][] Vectors)> WindowCache = new();
 
     public Thresholds Limits { get; init; } = new();
+
+    /// <summary>
+    /// Teacher lessons only: a statement that one whole source sentence says (<see cref="ContentFinding.SaidBySource"/>) is compared with that sentence and
+    /// not with 30-word windows. A window can end inside the next sentence, whose "not" then seemed to belong to this statement. Off by default, so the
+    /// answers for students are compared as before.
+    /// </summary>
+    public bool WholeSentences { get; init; }
 
     /// <summary>How many texts were embedded by this instance (diagnostics for the performance report).</summary>
     public int EmbeddedTexts { get; private set; }
@@ -180,6 +202,8 @@ public sealed class SourceSupport(IEmbeddingProvider? embeddings, string? embedd
             var quoted = passages.Select(passage => QuoteResolver.QuotedSentence(statement, passage.Text)).FirstOrDefault(q => q is not null);
             var conflict = bestPassage < 0 ? null
                 : quoted is { } q ? Conflicts(statement, terms, q.Sentence) ?? DroppedCondition(statement, q.Before, q.After)
+                : WholeSentences && ContentFinding.SaidBySource(statement, passages.Select(x => x.Text)) ? null
+                : WholeSentences && AddedWord(statement, passages.Select(x => x.Text).ToList()) is { } added ? added
                 : aligned.Select(w => Conflicts(statement, terms, w)).FirstOrDefault(c => c is not null);
             scores.Add(new Score(terms.Count, lexical, statementVectors is null ? null : semanticBest, bestWindow, bestPassage, conflict is not null, conflict));
         }

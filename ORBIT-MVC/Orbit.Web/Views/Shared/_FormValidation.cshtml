@@ -1,0 +1,7 @@
+<link rel="stylesheet" href="/shared/form-validation.css" asp-append-version="true" />
+<script src="/shared/form-validation.js" asp-append-version="true" defer></script>
+@if (!ViewData.ModelState.IsValid && Context.Request.Method == "POST")
+{
+    var errors = Orbit.Web.FormValidation.Errors(ViewData.ModelState);
+    <script type="application/json" id="orbit-field-errors">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(errors))</script>
+}

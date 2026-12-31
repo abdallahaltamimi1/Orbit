@@ -15,8 +15,8 @@ assert.ok(read('Views/Recruitment/Interview.cshtml').includes('status is "Schedu
 
 // Every first-render link on the teacher journey must carry filters without waiting for JavaScript.
 for (const file of [
-  'Views/EducationalChannels/Index', 'Views/ChannelWorkspace/Details', 'Views/Shared/Channel/_ChannelAbout',
-  'Views/SchoolChannels/Details', 'Views/EducationalAssignments/Index', 'Views/EducationalAssignments/Details',
+  'Views/EducationalChannels/Index', 'Views/Shared/Channel/_ChannelHead',
+  'Views/EducationalAssignments/Index', 'Views/EducationalAssignments/Details',
   'Areas/Teacher/Views/TeacherAssignments/Submissions', 'Areas/Teacher/Views/TeacherAssignments/SubmissionReview'
 ]) {
   const view = read(file + '.cshtml');

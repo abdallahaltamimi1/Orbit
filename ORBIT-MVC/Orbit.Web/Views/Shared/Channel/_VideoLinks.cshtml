@@ -1,0 +1,9 @@
+@* The video links of a lesson plan, one in a line: a YouTube link becomes a player, any other link stays a link. The page loads videos.css and videos.js. *@
+@using Orbit.Web.Models
+@model string
+@foreach (var line in Model.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+{
+    if (VideoFormat.YouTubeId(line) is { } id) { <div class="cf-video"><partial name="~/Views/Shared/Channel/_YouTubeStart.cshtml" model="id" /></div> }
+    else if (Uri.TryCreate(line, UriKind.Absolute, out var link) && link.Scheme == Uri.UriSchemeHttps) { <p><a href="@link.AbsoluteUri" target="_blank" rel="noopener noreferrer" dir="ltr">@line</a></p> }
+    else { <p>@line</p> }
+}

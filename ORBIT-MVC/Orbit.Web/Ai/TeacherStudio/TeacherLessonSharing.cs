@@ -22,7 +22,7 @@ public sealed record LessonShareRequest(Guid ChannelId, string Version, IReadOnl
 /// archiving or deleting the draft do not change or remove it. Answer keys and explanations are never part of it.
 /// </summary>
 public sealed class TeacherLessonSharing(OrbitIdentityContext db, TeacherStudioService studio, SchoolChannelAccess channels,
-    SubscriptionEntitlements entitlements, PublicationClock clock)
+    SubscriptionEntitlements entitlements, PublicationClock clock, NotificationWriter notifications)
 {
     /// <summary>The channel file table's own limit (CK_ChannelPostFiles_Size).</summary>
     public const int MaxFileBytes = 5 * 1024 * 1024;
@@ -62,11 +62,21 @@ public sealed class TeacherLessonSharing(OrbitIdentityContext db, TeacherStudioS
         if (!page.SourcesReadable) return new("SourcesChanged");
         if (Convert.ToHexString(page.Draft.Version) != request.Version) return new("Busy");
         if (!request.Approved) return new("ApprovalRequired");
+        // Students get what the documents show: a part the teacher left out is not sent either.
+        page = studio.ForDocuments(page);
         var chosen = page.Sections.Where(x => request.SectionKeys.Contains(x.Key)).ToList();
-        if (chosen.Count == 0) return new("ShareNothing");
         var assessment = TeacherAssessment.Read(page.Draft.AssessmentJson);
         var arabic = page.Draft.Language == "ar";
-        var body = Body(page, chosen, request.IncludeQuestions ? assessment : null, arabic);
+        // Students get their own tasks, never the teacher's role or the notes on student levels.
+        chosen = Planning.LessonPlanText.ForStudents(chosen, assessment.Plan, arabic).ToList();
+        if (chosen.Count == 0) return new("ShareNothing");
+        // The teacher's general confirmation is not enough: a doubted line or an unconfirmed key is corrected or accepted on the lesson page first.
+        if (Unverified(assessment, chosen, request.IncludeQuestions) is { } unverified) return new(unverified);
+        if (WaitingItems(Model.LessonRevision.Of(page), chosen).Count > 0) return new("ShareUnverified");
+        var keys = chosen.Select(x => x.Key).ToList();
+        // Students get the activity without its expected conclusion.
+        chosen = Model.LessonDocument.Of(page, Model.LessonAudience.Students, keys).ForReading(chosen).ToList();
+        var body = Body(page, chosen, request.IncludeQuestions ? assessment.ForStudents() : null, arabic);
         if (body.Length > MaxBody) return new("Limit");
         if (await db.Database.SqlQueryRaw<int>(
                 "SELECT CASE WHEN EXISTS (SELECT 1 FROM dbo.__EFMigrationsHistory WHERE MigrationId = {0}) THEN 1 ELSE 0 END AS [Value]",
@@ -75,7 +85,7 @@ public sealed class TeacherLessonSharing(OrbitIdentityContext db, TeacherStudioS
         byte[]? slides = null;
         if (request.IncludeSlides)
         {
-            slides = PptxDeckRenderer.Render(TeacherStudioDeckAdapter.Build(page with { Sections = chosen }, subjectName, gradeName));
+            slides = PptxDeckRenderer.Render(StudentDeckBuilder.Build(page, subjectName, gradeName, forStudents: true, includeQuestions: request.IncludeQuestions, sections: keys));
             if (slides.Length > MaxFileBytes) return new("Limit");
         }
         var owner = page.Draft.TeacherUserId;
@@ -105,8 +115,29 @@ public sealed class TeacherLessonSharing(OrbitIdentityContext db, TeacherStudioS
                 ContentType = "application/octet-stream", Size = slides.Length, Content = slides, UploadedAt = now
             });
         await db.SaveChangesAsync(ct);
+        await notifications.NewPost(channel, post, ct);
         await transaction.CommitAsync(ct);
         return new("SharedOk", channel.Id);
+    }
+
+    /// <summary>
+    /// Why these parts may not be sent to students, or null. Questions that wait for the teacher are left out of the set; only when none is left is the
+    /// request refused. An unconfirmed question that stands in the text of a chosen section refuses it too.
+    /// </summary>
+    public static string? Unverified(TeacherAssessment assessment, IReadOnlyList<TeacherStudioSection> chosen, bool includeQuestions)
+    {
+        var texts = chosen.Select(x => x.Body).ToList();
+        if (assessment.Verification?.Open(texts).Count > 0) return "ShareUnverified";
+        if (assessment.Questions.Any(q => !TeacherAssessment.MayReachStudents(q) && texts.Any(x => LessonVerification.Holds(x, q.Prompt)))) return "ShareQuestionsUnverified";
+        return includeQuestions && assessment.Questions.Count > 0 && !assessment.Questions.Any(TeacherAssessment.MayReachStudents) ? "ShareQuestionsUnverified" : null;
+    }
+
+    /// <summary>The items of the chosen sections whose doubt is still open. The second lock, on the lesson's own items, next to the comparison of texts above.</summary>
+    public static IReadOnlyList<string> WaitingItems(Model.EducationalLesson lesson, IReadOnlyList<TeacherStudioSection> chosen)
+    {
+        var keys = chosen.Select(x => x.Key).ToHashSet();
+        var items = lesson.Outline.Where(x => keys.Contains(x.Key)).SelectMany(x => x.Items).Where(x => x.Length > 0).Select(x => lesson.Find(x)!);
+        return items.Where(x => x.Check.Status == Model.ItemStatus.NeedsReview).Select(x => x.Id).ToList();
     }
 
     /// <summary>
@@ -121,6 +152,7 @@ public sealed class TeacherLessonSharing(OrbitIdentityContext db, TeacherStudioS
         if (questions is { Questions.Count: > 0 })
             text.AppendLine(arabic ? "أسئلة للتدريب" : "Practice questions")
                 .AppendLine(new TeacherAssessment { Questions = questions.Questions }.StudentWorksheet(arabic, includeActivities: false)).AppendLine();
+        if (General.GeneralLesson.Is(page.Draft)) text.AppendLine(General.GeneralLesson.Label(arabic));
         if (page.Sources.Count > 0)
         {
             text.AppendLine(arabic ? "المصادر" : "Sources");

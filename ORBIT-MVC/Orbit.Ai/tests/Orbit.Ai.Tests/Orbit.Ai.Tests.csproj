@@ -23,4 +23,8 @@
     <ProjectReference Include="..\..\src\Orbit.Ai\Orbit.Ai.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="..\fixtures\*.json" LogicalName="%(Filename)" />
+  </ItemGroup>
+
 </Project>

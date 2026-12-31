@@ -1,5 +1,7 @@
 # Create Lesson: reusable educational presentation engine — architecture proposal (2026-12-13)
 
+> The colours named below (Aqua & Teal) are retired. Exports use the approved Aqua Horizon values in `OrbitDeckTheme.cs`.
+
 **Status: proposal only. Nothing in this document has been implemented.**
 
 **This supersedes `docs/CREATE-LESSON-EXPORT-REDESIGN-PROPOSAL.md`** (2026-12-13, earlier the same day),

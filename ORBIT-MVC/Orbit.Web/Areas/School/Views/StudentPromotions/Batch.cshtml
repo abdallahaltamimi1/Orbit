@@ -8,13 +8,15 @@
     string Outcome(string key) => StudentPromotionsController.Outcomes.ContainsKey(key) ? L["School.Promo.Outcome." + key].Value : key;
     string Hint(string outcome) => outcome is "Promote" or "Repeat" ? L["School.Promo.CorrectPromote"].Value : outcome == "Graduate" ? L["School.Promo.CorrectGraduate"].Value : L["School.Promo.CorrectExclude"].Value;
 }
+@section Head { <link rel="stylesheet" href="/school/promotions.css" asp-append-version="true" /> }
 <div class="o-pagehead o-canvas-text">
     <div>
-        <nav class="o-crumbs" aria-label="@L["School.Promo.Title"]"><a href="@root">@L["School.Promo.BackToPromotions"]</a></nav>
+        <a orbit-back href="@root">@L["School.Promo.BackToPromotions"]</a>
         <h1>@L["School.Promo.BatchTitle"]</h1>
         <div class="o-row wrap o-top">
-            <span class="o-badge brand"><bdi>@Model.Source</bdi> → <bdi>@Model.Target</bdi></span>
-            <span class="o-sub">@L["School.Promo.ExecutedBy", Model.Executor] · <time datetime="@Model.ExecutedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(Model.ExecutedAt).Replace('T', ' ')</time> · @L["School.Promo.AmmanTime"]</span>
+            <span class="o-badge success dot">@L["School.Promo.Executed"]</span>
+            <span class="promo-route"><bdi>@Model.Source</bdi><span class="promo-arrow">@OrbitIcons.Svg("arrow", "sm")</span><bdi>@Model.Target</bdi></span>
+            <span class="o-sub">@L["School.Promo.ExecutedBy", Model.Executor] · <time datetime="@Model.ExecutedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(Model.ExecutedAt).Replace('T', ' ')</time></span>
             <span class="o-badge">@L["School.Promo.BatchCount", Model.Decisions.Count]</span>
         </div>
     </div>
@@ -67,7 +69,7 @@
         <div class="o-modal-h"><h2 id="correction-t-@row.Id">@L["School.Promo.Corrected"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
         <div class="o-modal-b">
             <p class="o-sub"><bdi>@row.Student</bdi></p>
-            <p class="o-sub">@L["School.Promo.CorrectedBy", row.CorrectedBy ?? ""] · <time datetime="@row.CorrectedAt!.Value.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CorrectedAt!.Value).Replace('T', ' ')</time> · @L["School.Promo.AmmanTime"]</p>
+            <p class="o-sub">@L["School.Promo.CorrectedBy", row.CorrectedBy ?? ""] · <time datetime="@row.CorrectedAt!.Value.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CorrectedAt!.Value).Replace('T', ' ')</time></p>
             <p class="o-prewrap">@row.CorrectionReason</p>
         </div>
         <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Close"]</button></div>

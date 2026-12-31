@@ -1,0 +1,239 @@
+@using Orbit.Web.Data
+@using Orbit.Web.Resources
+@using Orbit.Web.Commercial
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<SchoolPagesResource> T
+@inject IStringLocalizer<PublicPagesResource> PublicT
+@inject IStringLocalizer<SharedResource> Ui
+@model Orbit.Web.Controllers.SubscriptionsController.SubscriptionDetails
+@{
+    var plan = Model.Entitlement.Plan;
+    var pro = SubscriptionCatalog.Get(SubscriptionCatalog.TeacherProId);
+    var isPro = plan.Id != SubscriptionCatalog.TeacherFreeId;
+    var account = Model.Commercial;
+    var ar = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    string NameOf(SubscriptionPlan item) => PlanNames.Display(PublicT, item.Id, item.Name);
+    var limits = new List<(string Icon, string Label, int Value)>
+    {
+        ("layers", "School.Plan.LimitPrivateChannels", plan.Limits.Classes),
+        ("flask", "School.Plan.MonthlyLabs", plan.Limits.Labs),
+        ("clipboard", "School.Plan.MonthlyAssignments", plan.Limits.Assignments)
+    };
+    if (plan.Limits.Jobs is int jobs) limits.Add(("briefcase", "School.Plan.MonthlyJobs", jobs));
+    var benefits = new (string Label, bool Included)[]
+    {
+        ("School.Perm.Publishing", plan.Features.Publishing),
+        ("School.Perm.Planning", plan.Features.Planning),
+        ("School.Perm.BasicReports", plan.Features.BasicReports),
+        ("School.Perm.AdvancedReports", plan.Features.AdvancedReports),
+        ("School.Perm.Productivity", plan.Features.Productivity),
+        ("School.Plan.FeatureRecruitment", plan.Features.Recruitment),
+        ("School.Plan.FeatureSchoolStats", plan.Features.SchoolStats)
+    };
+}
+<h1 class="o-canvas-text">@Ui["Nav.Plans"]</h1>
+<section class="o-card tp-summary tp-enter" aria-labelledby="pl-current">
+    <div class="tp-summary-top">
+        <div class="tp-identity">
+            <span class="tp-emblem">@OrbitIcons.Svg(isPro ? "award" : "grad", "lg")</span>
+            <div>
+                <div class="tp-kicker">@T["School.Plan.Current"]</div>
+                <h2 id="pl-current"><bdi>@NameOf(plan)</bdi></h2>
+            </div>
+        </div>
+        <div class="tp-actions">
+            <a class="o-btn secondary" asp-area="" asp-controller="Public" asp-action="Plans">@T["School.Plan.Compare"]</a>
+            @if (account is not null && Model.ProPriceAvailable)
+            {
+                <form method="post" action="/commercial/upgrade/teacher/@pro.Id/Monthly">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="o-btn primary">
+                        @OrbitIcons.Svg(isPro ? "refresh" : "sparkles")
+                        @(isPro ? T["School.Plan.RenewNow"] : T["School.Plan.UpgradeToPro", NameOf(pro)])
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+    @if (account is not null && !Model.ProPriceAvailable)
+    {
+        <p class="o-alert warning" role="status">@T["School.Plan.PriceUnavailable"]</p>
+    }
+    @if (Model.Entitlement.ProExpiresAt is DateTimeOffset expires)
+    {
+        <p class="tp-note">@OrbitIcons.Svg("calendar", "sm") @T["School.Plan.ExpiresOn", expires.ToString("yyyy-MM-dd")]</p>
+    }
+    @if (isPro && account is not null)
+    {
+        <div class="tp-renew">
+            <p class="tp-note">@T[account.AutoRenewEnabled ? "School.Plan.AutoRenewOnNote" : "School.Plan.AutoRenewOffNote"]</p>
+            <form method="post" action="/commercial/auto-renew">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ownerKind" value="@Model.Entitlement.OwnerKind" />
+                <input type="hidden" name="ownerId" value="@Model.Entitlement.OwnerId" />
+                <input type="hidden" name="autoRenew" value="@(!account.AutoRenewEnabled)" />
+                <button type="submit" class="o-btn soft">@T[account.AutoRenewEnabled ? "School.Plan.CancelAutoRenew" : "School.Plan.ResumeAutoRenew"]</button>
+            </form>
+        </div>
+    }
+    <ul class="tp-benefits" aria-label="@T["School.Plan.Features"]" role="list">
+        @foreach (var benefit in benefits.Where(x => x.Included))
+        {
+            <li>@OrbitIcons.Svg("check", "sm") @T[benefit.Label]</li>
+        }
+    </ul>
+</section>
+
+<section class="tp-limits tp-enter" aria-labelledby="pl-l">
+    <div class="tp-line">
+        <h2 class="o-canvas-text" id="pl-l">@T["School.Plan.Limits"]</h2>
+        <p class="tp-note">@T["School.Plan.Unlimited"]</p>
+    </div>
+    <dl class="tp-grid">
+        @foreach (var limit in limits)
+        {
+            <div class="o-card tp-limit">
+                <dt><span class="tp-icon">@OrbitIcons.Svg(limit.Icon, "lg")</span>@T[limit.Label]</dt>
+                <dd data-count>@limit.Value</dd>
+            </div>
+        }
+    </dl>
+</section>
+
+@if (account is not null)
+{
+    // The ring represents only the included balance. Purchased credits never expire.
+    var remaining = account.CreditsIncludedRemaining;
+    var included = account.CreditsIncludedPerPeriod;
+    var creditPct = included > 0 ? (int)Math.Round(100.0 * remaining / included) : 0;
+    var usedMb = account.Storage.UsedBytes / 1024.0 / 1024.0;
+    var limitMb = account.Storage.LimitBytes / 1024.0 / 1024.0;
+    var pct = (int)Math.Round(account.Storage.UsedFraction * 100);
+    var state = account.Storage.Exhausted ? "danger" : account.Storage.AtWarningThreshold ? "warning" : "";
+    <div class="tp-grid tp-usage tp-enter">
+        <section class="o-card tp-meter" aria-labelledby="pl-c">
+            <h2 id="pl-c">@OrbitIcons.Svg("sparkles") @T["School.Plan.CreditsHeading"]</h2>
+            <div class="tp-credit-body">
+                <div class="tp-ring" aria-hidden="true">
+                    <svg viewBox="0 0 110 110" fill="none" stroke-width="9">
+                        <circle cx="55" cy="55" r="49" stroke="var(--ds-surface-2)" />
+                        <circle class="tp-arc" cx="55" cy="55" r="49" stroke="currentColor" pathLength="100"
+                                stroke-dasharray="100" stroke-dashoffset="@(100 - Math.Clamp(creditPct, 0, 100))"
+                                stroke-linecap="@(creditPct > 0 ? "round" : "butt")" transform="rotate(-90 55 55)" />
+                    </svg>
+                    <div><bdi dir="ltr"><span data-count>@creditPct</span>%</bdi><small>@(ar ? "متبقٍّ" : "left")</small></div>
+                </div>
+                <dl class="tp-balances">
+                    <div><dt>@T["School.Plan.CreditsIncluded"] <span class="o-sr-only">@(ar ? "المتبقي" : "remaining")</span></dt>
+                        <dd dir="ltr"><strong data-count>@remaining</strong> / @included</dd></div>
+                    <div><dt>@T["School.Plan.CreditsPurchased"]</dt><dd><strong data-count>@account.CreditsPurchasedRemaining</strong></dd></div>
+                </dl>
+            </div>
+        </section>
+        <section class="o-card tp-meter" aria-labelledby="pl-st">
+            <h2 id="pl-st">@OrbitIcons.Svg("upload") @T["School.Plan.StorageHeading"]</h2>
+            <div class="tp-storage">
+                <div class="tp-line">
+                    <p><strong><bdi>@usedMb.ToString("0.#")</bdi> @T["School.Plan.StorageMb"]</strong> / <bdi>@limitMb.ToString("0.#")</bdi> @T["School.Plan.StorageMb"]</p>
+                    <bdi class="o-badge @(state == "" ? "brand" : state)" dir="ltr"><span data-count>@pct</span>%</bdi>
+                </div>
+                <div class="o-progress @state" role="meter" aria-labelledby="pl-st" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100">
+                    <i class="tp-fill" style="width:@pct%"></i>
+                </div>
+                @if (state != "")
+                {
+                    <p class="tp-note" role="status">@OrbitIcons.Svg("alert", "sm") @T[account.Storage.Exhausted ? "School.Plan.StorageExhausted" : "School.Plan.StorageWarning"]</p>
+                }
+                else
+                {
+                    <p class="tp-note">@(ar ? "المساحة المتاحة" : "Available") <bdi>@((limitMb - usedMb).ToString("0.#"))</bdi> @T["School.Plan.StorageMb"]</p>
+                }
+            </div>
+        </section>
+    </div>
+    var storagePackages = account.AvailablePackages.Where(x => x.Kind == "Storage").ToList();
+    @if (storagePackages.Count > 0)
+    {
+        <section class="o-card tp-shop tp-enter" aria-labelledby="pl-extra">
+            <h2 id="pl-extra">@OrbitIcons.Svg("layers") @T["School.Plan.BuyStorage"]</h2>
+            @foreach (var def in storagePackages)
+            {
+                var label = T["School.Plan.StoragePackageLabel", def.Quantity];
+                <form class="tp-pack" method="post" action="/commercial/extensions/teacher/@def.Id">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="interval" value="Monthly" />
+                    <label for="pack-@def.Id"><strong><bdi>@label</bdi></strong>
+                        <small><bdi>@T["School.Plan.PerMonthEach", (def.MonthlyPriceCents / 100m).ToString("0.00")]</bdi></small>
+                    </label>
+                    @* Keep the shared orbit-stepper.js contract for clamping, pricing and submission. *@
+                    <div class="tp-selection">
+                        <div class="o-stepper tp-step" role="group" aria-label="@label" data-unit-price-cents="@def.MonthlyPriceCents" data-currency="USD">
+                            <button type="button" data-step="-1" aria-label="@T["School.Plan.Decrease"]">−</button>
+                            <input id="pack-@def.Id" type="number" name="quantity" value="0" min="0" max="@def.MaxPerOwner" aria-describedby="error-@def.Id" />
+                            <button type="button" data-step="1" aria-label="@T["School.Plan.Increase"]">+</button>
+                            <span class="tp-total"><small>@(ar ? "الإجمالي الشهري" : "Monthly total")</small>
+                                <bdi class="o-stepper-price" dir="ltr" aria-live="polite" aria-atomic="true">USD 0.00</bdi>
+                            </span>
+                        </div>
+                        <div class="o-stepper-err-msg" id="error-@def.Id" role="alert" data-template="@T["School.Plan.StepperMax"]"></div>
+                    </div>
+                    <button type="submit" class="o-btn primary">@OrbitIcons.Svg("card", "sm") @T["School.Plan.Buy"]</button>
+                </form>
+            }
+        </section>
+    }
+    @if (account.CreditPackages.Count > 0)
+    {
+        <section class="o-card tp-history" aria-labelledby="pl-buy">
+            <h2 id="pl-buy">@OrbitIcons.Svg("sparkles") @T["School.Plan.BuyCredits"]</h2>
+            @foreach (var pkg in account.CreditPackages)
+            {
+                <form class="tp-record" method="post" action="/commercial/credits/teacher/@pkg.Id">
+                    @Html.AntiForgeryToken()
+                    <strong><bdi>@pkg.Credits</bdi> @T["School.Plan.CreditsUnit"]</strong>
+                    <bdi dir="ltr">USD @((pkg.PriceCents / 100m).ToString("0.00"))</bdi>
+                    <button type="submit" class="o-btn soft">@T["School.Plan.Buy"]</button>
+                </form>
+            }
+        </section>
+    }
+}
+<div class="tp-grid tp-records tp-enter">
+    @if (account is not null)
+    {
+        <section class="o-card tp-history" aria-labelledby="pl-b">
+            <h2 id="pl-b">@OrbitIcons.Svg("file") @T["School.Plan.BillingHeading"]</h2>
+            @if (account.Invoices.Count == 0)
+            {
+                <p class="tp-empty">@T["School.Plan.BillingEmpty"]</p>
+            }
+            else
+            {
+                <ul role="list">
+                    @foreach (var invoice in account.Invoices)
+                    {
+                        <li class="tp-record">
+                            <div><strong><bdi>@invoice.InvoiceNumber</bdi></strong><small><bdi>@invoice.IssuedAt.ToString("yyyy-MM-dd")</bdi></small></div>
+                            <bdi dir="ltr">@invoice.Currency @((invoice.TotalCents / 100m).ToString("0.00"))</bdi>
+                            <a class="o-btn soft" href="/invoices/@invoice.Id">@T["School.Plan.ViewInvoice"]</a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+    @if (Model.Schools.Count > 0)
+    {
+        <section class="o-card tp-history" aria-labelledby="pl-s">
+            <h2 id="pl-s">@OrbitIcons.Svg("school") @T["School.Plan.Schools"]</h2>
+            <ul role="list">
+                @foreach (var school in Model.Schools)
+                {
+                    <li class="tp-record"><strong><bdi>@school.SchoolName</bdi></strong>
+                        <a class="o-btn soft" href="/schools/@school.SchoolId/teacher-subscription">@T["School.Plan.ViewPlan"]</a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>

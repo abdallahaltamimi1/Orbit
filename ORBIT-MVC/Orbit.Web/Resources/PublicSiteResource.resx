@@ -1,0 +1,493 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav.Home" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="Nav.Features" xml:space="preserve"><value>المزايا</value></data>
+  <data name="Nav.Pricing" xml:space="preserve"><value>الخطط والأسعار</value></data>
+  <data name="Nav.About" xml:space="preserve"><value>عن ORBIT</value></data>
+  <data name="Nav.Contact" xml:space="preserve"><value>تواصل معنا</value></data>
+  <data name="Nav.Label" xml:space="preserve"><value>التنقل الرئيسي</value></data>
+  <data name="Nav.Menu" xml:space="preserve"><value>القائمة</value></data>
+  <data name="Nav.Login" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Nav.Signup" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="Nav.Workspace" xml:space="preserve"><value>إلى حسابي</value></data>
+  <data name="Nav.Skip" xml:space="preserve"><value>انتقل إلى المحتوى</value></data>
+  <data name="Nav.Brand" xml:space="preserve"><value>ORBIT، الصفحة الرئيسية</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>ORBIT · حيث يلتقي التعليم بالذكاء</value></data>
+  <data name="Home.Description" xml:space="preserve"><value>منصة تعليمية واحدة تجمع المعلمين والطلبة والمدارس، بمساعدة الذكاء الاصطناعي.</value></data>
+  <data name="Hero.Eyebrow" xml:space="preserve"><value>منصة تعليمية واحدة للمعلمين والطلبة والمدارس</value></data>
+  <data name="Hero.Line1" xml:space="preserve"><value>تعليمٌ أذكى.</value></data>
+  <data name="Hero.Line2" xml:space="preserve"><value>تعلُّمٌ أفضل.</value></data>
+  <data name="Hero.Line3" xml:space="preserve"><value>تواصلٌ لا ينقطع.</value></data>
+  <data name="Hero.Line4" xml:space="preserve"><value>حيث يلتقي التعليم بالذكاء.</value></data>
+  <data name="Hero.Cta" xml:space="preserve"><value>ابدأ مع ORBIT</value></data>
+  <data name="Hero.Pause" xml:space="preserve"><value>إيقاف الحركة</value></data>
+  <data name="Hero.Play" xml:space="preserve"><value>تشغيل الحركة</value></data>
+  <data name="Hero.Replay" xml:space="preserve"><value>إعادة العرض</value></data>
+  <data name="Hero.Scene" xml:space="preserve"><value>درس رياضيات واحد يظهر على حاسوب المعلم، وفي شرائح مطبوعة، وعلى هاتف الطالب، وفي لوحة متابعة المدرسة. كل البيانات تجريبية.</value></data>
+  <data name="Hero.Teacher" xml:space="preserve"><value>المعلم</value></data>
+  <data name="Hero.TeacherDoes" xml:space="preserve"><value>يُعدّ الدرس بالذكاء الاصطناعي ثم يراجعه</value></data>
+  <data name="Hero.Student" xml:space="preserve"><value>الطالب</value></data>
+  <data name="Hero.StudentDoes" xml:space="preserve"><value>يصله الدرس في قناة صفّه</value></data>
+  <data name="Hero.School" xml:space="preserve"><value>المدرسة</value></data>
+  <data name="Hero.SchoolDoes" xml:space="preserve"><value>تتابع التسليم والتفاعل</value></data>
+  <data name="Hero.DemoData" xml:space="preserve"><value>واجهات ORBIT الفعلية ببيانات تجريبية</value></data>
+  <data name="Eco.Title" xml:space="preserve"><value>منظومة واحدة، لا ثلاثة تطبيقات</value></data>
+  <data name="Eco.Lead" xml:space="preserve"><value>ما يعدّه المعلم يصل إلى صفّه، وما يجري في الصف تراه مدرسته.</value></data>
+  <data name="Eco.TeacherTitle" xml:space="preserve"><value>المعلم يُعدّ ويقرر</value></data>
+  <data name="Eco.TeacherText" xml:space="preserve"><value>يختار المادة والدرس، يقرأ المحتوى ويعدّله، ولا يصل شيء إلى الطلبة قبل اعتماده.</value></data>
+  <data name="Eco.StudentTitle" xml:space="preserve"><value>الطالب يتعلّم في صفّه</value></data>
+  <data name="Eco.StudentText" xml:space="preserve"><value>الدروس والملفات والواجبات والنقاش في قناة الصف، على الهاتف أو الحاسوب.</value></data>
+  <data name="Eco.SchoolTitle" xml:space="preserve"><value>المدرسة ترى الصورة كاملة</value></data>
+  <data name="Eco.SchoolText" xml:space="preserve"><value>السنوات والصفوف والشعب والجداول، ومتابعة التسليم والتفاعل من سجلات المنصة نفسها.</value></data>
+  <data name="Eco.TeacherShot" xml:space="preserve"><value>صفحة مراجعة الدرس لدى المعلم</value></data>
+  <data name="Eco.StudentShot" xml:space="preserve"><value>الدرس في قناة الصف على هاتف الطالب</value></data>
+  <data name="Eco.SchoolShot" xml:space="preserve"><value>ملخص المتابعة الأكاديمية للمدرسة</value></data>
+  <data name="Ai.Title" xml:space="preserve"><value>ذكاء اصطناعي تراجع ما ينتجه</value></data>
+  <data name="Ai.Lead" xml:space="preserve"><value>هذا ما يحدث عندما يطلب معلم رياضيات درساً واحداً.</value></data>
+  <data name="Ai.Ask" xml:space="preserve"><value>طلب المعلم</value></data>
+  <data name="Ai.Grade" xml:space="preserve"><value>الصف الثامن</value></data>
+  <data name="Ai.Subject" xml:space="preserve"><value>الرياضيات</value></data>
+  <data name="Ai.Topic" xml:space="preserve"><value>حل المعادلات الخطية بمتغير واحد</value></data>
+  <data name="Ai.Duration" xml:space="preserve"><value>45 دقيقة</value></data>
+  <data name="Ai.Answer" xml:space="preserve"><value>ما يُعدّه ORBIT</value></data>
+  <data name="Ai.TabObjectives" xml:space="preserve"><value>أهداف الدرس</value></data>
+  <data name="Ai.TabQuestions" xml:space="preserve"><value>أسئلة التحقق</value></data>
+  <data name="Ai.TabSlides" xml:space="preserve"><value>شرائح العرض</value></data>
+  <data name="Ai.Objective1" xml:space="preserve"><value>يحدد المتغير والمعامِل والحد الثابت في معادلة خطية بمتغير واحد.</value></data>
+  <data name="Ai.Objective2" xml:space="preserve"><value>يحل معادلة خطية بمتغير واحد باستخدام خصائص المساواة.</value></data>
+  <data name="Ai.Objective3" xml:space="preserve"><value>يتحقق من صحة حل معادلة خطية بالتعويض في المعادلة الأصلية.</value></data>
+  <data name="Ai.Question1" xml:space="preserve"><value>حل المعادلة 2x + 3 = 11.</value></data>
+  <data name="Ai.Answer1" xml:space="preserve"><value>x = 4، لأن 2 × 4 + 3 = 11</value></data>
+  <data name="Ai.Question2" xml:space="preserve"><value>حل المعادلة 3x + 4 = 19، ما قيمة x؟</value></data>
+  <data name="Ai.Answer2" xml:space="preserve"><value>x = 5، لأن 3 × 5 + 4 = 19</value></data>
+  <data name="Ai.ShowAnswer" xml:space="preserve"><value>أظهر الإجابة</value></data>
+  <data name="Ai.Slide1" xml:space="preserve"><value>شريحة أهداف الدرس من ملف العرض</value></data>
+  <data name="Ai.Slide2" xml:space="preserve"><value>شريحة المفاهيم من ملف العرض</value></data>
+  <data name="Ai.Note" xml:space="preserve"><value>درس حقيقي أعدّه ORBIT من نص تجريبي قصير. يقرأه المعلم ويعتمده قبل أن يراه الطلبة.</value></data>
+  <data name="Ai.FlowTitle" xml:space="preserve"><value>ومن الدرس نفسه</value></data>
+  <data name="Ai.Flow1" xml:space="preserve"><value>ملف PowerPoint للعرض داخل الصف</value></data>
+  <data name="Ai.Flow2" xml:space="preserve"><value>ملفات Word وPDF للتحضير</value></data>
+  <data name="Ai.Flow3" xml:space="preserve"><value>مشاركة في قناة الصف دون مفتاح الإجابة</value></data>
+  <data name="Ai.Experimental" xml:space="preserve"><value>قيد التجربة: المعلم الشخصي للطالب بالذكاء الاصطناعي. ليس من المزايا الجاهزة بعد.</value></data>
+  <data name="Try.Title" xml:space="preserve"><value>جرّب بنفسك</value></data>
+  <data name="Try.Lead" xml:space="preserve"><value>تجربتان صغيرتان من صفّين مختلفين. تعملان في متصفحك، بلا حساب وبلا ذكاء اصطناعي.</value></data>
+  <data name="Try.TabBalance" xml:space="preserve"><value>رياضيات: ميزان المعادلة</value></data>
+  <data name="Try.TabMotion" xml:space="preserve"><value>فيزياء: القوة والحركة</value></data>
+  <data name="Try.BalanceAsk" xml:space="preserve"><value>غيّر قيمة x حتى يتزن الميزان: 2x + 3 = 11</value></data>
+  <data name="Try.BalanceValue" xml:space="preserve"><value>قيمة x</value></data>
+  <data name="Try.BalanceLow" xml:space="preserve"><value>الطرف الأيسر أخفّ. جرّب قيمة أكبر.</value></data>
+  <data name="Try.BalanceHigh" xml:space="preserve"><value>الطرف الأيسر أثقل. جرّب قيمة أصغر.</value></data>
+  <data name="Try.BalanceEqual" xml:space="preserve"><value>متزن: x = 4 هو حل المعادلة.</value></data>
+  <data name="Try.MotionAsk" xml:space="preserve"><value>غيّر القوة والكتلة، ثم شغّل العربة وقارن.</value></data>
+  <data name="Try.Force" xml:space="preserve"><value>القوة (نيوتن)</value></data>
+  <data name="Try.Mass" xml:space="preserve"><value>الكتلة (كيلوغرام)</value></data>
+  <data name="Try.Acceleration" xml:space="preserve"><value>التسارع</value></data>
+  <data name="Try.Unit" xml:space="preserve"><value>م/ث²</value></data>
+  <data name="Try.Run" xml:space="preserve"><value>شغّل العربة</value></data>
+  <data name="Try.Law" xml:space="preserve"><value>قانون نيوتن الثاني: التسارع = القوة ÷ الكتلة، على سطح بلا احتكاك.</value></data>
+  <data name="Connect.Title" xml:space="preserve"><value>تواصل وتطوّر</value></data>
+  <data name="Connect.Lead" xml:space="preserve"><value>ORBIT ليس صفاً دراسياً فقط. فيه يجد المعلم فرصته، وتجد المدرسة معلمها.</value></data>
+  <data name="Connect.Teacher" xml:space="preserve"><value>للمعلمين</value></data>
+  <data name="Connect.Teacher1" xml:space="preserve"><value>ملف مهني تعبّئه بنفسك أو من سيرتك الذاتية</value></data>
+  <data name="Connect.Teacher2" xml:space="preserve"><value>تصفّح الفرص المنشورة وقدّم عليها</value></data>
+  <data name="Connect.Teacher3" xml:space="preserve"><value>تابع طلباتك ومواعيد المقابلات</value></data>
+  <data name="Connect.School" xml:space="preserve"><value>للمدارس</value></data>
+  <data name="Connect.School1" xml:space="preserve"><value>انشر الوظائف الشاغرة</value></data>
+  <data name="Connect.School2" xml:space="preserve"><value>اكتشف المعلمين وادعُهم</value></data>
+  <data name="Connect.School3" xml:space="preserve"><value>رتّب المقابلات عبر اجتماعات المنصة</value></data>
+  <data name="Connect.Jobs" xml:space="preserve"><value>تصفّح الفرص</value></data>
+  <data name="Connect.Join" xml:space="preserve"><value>سجّل كمعلم أو مدرسة</value></data>
+  <data name="Faq.Title" xml:space="preserve"><value>أسئلة شائعة</value></data>
+  <data name="Faq.Q1" xml:space="preserve"><value>ما هو ORBIT؟</value></data>
+  <data name="Faq.A1" xml:space="preserve"><value>منصة تعليمية واحدة تجمع المعلمين والطلبة والمدارس: دروس، وقنوات صفية، وواجبات، وإدارة أكاديمية، وفرص توظيف للمعلمين.</value></data>
+  <data name="Faq.Q2" xml:space="preserve"><value>من يستطيع التسجيل؟</value></data>
+  <data name="Faq.A2" xml:space="preserve"><value>الطلبة والمعلمون والمدارس. طلب المدرسة يُراجَع من ORBIT قبل تفعيل مساحتها، وتستطيع المدرسة إضافة معلميها وطلبتها واحداً واحداً أو من ملف Excel.</value></data>
+  <data name="Faq.Q3" xml:space="preserve"><value>ماذا يفعل الذكاء الاصطناعي هنا؟</value></data>
+  <data name="Faq.A3" xml:space="preserve"><value>يساعد المعلم على إعداد الدرس وأسئلته وملفاته، ويجيب المساعد داخل المنصة عن استخدامها. المعلم يراجع المحتوى ويعتمده، ولاستخدام الذكاء الاصطناعي حدود تظهر في صفحة الخطط.</value></data>
+  <data name="Faq.Q4" xml:space="preserve"><value>هل أحتاج إلى الدفع لأبدأ؟</value></data>
+  <data name="Faq.A4" xml:space="preserve"><value>لا. توجد خطة مجانية للطالب وللمعلم وللمدرسة. الخطط المدفوعة والإضافات موضّحة في صفحة الخطط والأسعار.</value></data>
+  <data name="Faq.Q5" xml:space="preserve"><value>هل يعمل بالعربية والإنجليزية؟</value></data>
+  <data name="Faq.A5" xml:space="preserve"><value>نعم، الواجهة كاملة باللغتين، ويمكنك التبديل من أعلى الصفحة.</value></data>
+  <data name="Faq.Q6" xml:space="preserve"><value>هل ORBIT للفيزياء فقط؟</value></data>
+  <data name="Faq.A6" xml:space="preserve"><value>لا. المختبر جزء واحد منه. القنوات والواجبات وإعداد الدروس تعمل لمختلف المواد.</value></data>
+  <data name="Faq.Q7" xml:space="preserve"><value>كيف أتواصل معكم؟</value></data>
+  <data name="Faq.A7" xml:space="preserve"><value>من صفحة «تواصل معنا».</value></data>
+  <data name="Cta.Title" xml:space="preserve"><value>ابدأ من مكانك: معلماً أو طالباً أو مدرسة</value></data>
+  <data name="Cta.Register" xml:space="preserve"><value>إنشاء حساب مجاني</value></data>
+  <data name="Cta.Plans" xml:space="preserve"><value>اطّلع على الخطط</value></data>
+  <data name="Footer.Tagline" xml:space="preserve"><value>حيث يلتقي التعليم بالذكاء.</value></data>
+  <data name="Footer.Description" xml:space="preserve"><value>منصة تعليمية تجمع الطلاب والمعلمين والمدارس في بيئة رقمية متكاملة، تجعل التعلّم أكثر تفاعلًا وتنظيمًا وتواصلًا.</value></data>
+  <data name="Footer.Social" xml:space="preserve"><value>روابط التواصل</value></data>
+  <data name="Footer.EmailLabel" xml:space="preserve"><value>راسل ORBIT بالبريد</value></data>
+  <data name="Footer.Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Footer.WhatsAppLabel" xml:space="preserve"><value>تواصل مع ORBIT على واتساب</value></data>
+  <data name="Footer.WhatsApp" xml:space="preserve"><value>واتساب</value></data>
+  <data name="Footer.Platform" xml:space="preserve"><value>المنصة</value></data>
+  <data name="Footer.Features" xml:space="preserve"><value>المميزات</value></data>
+  <data name="Footer.Services" xml:space="preserve"><value>الخدمات</value></data>
+  <data name="Footer.Plans" xml:space="preserve"><value>الباقات</value></data>
+  <data name="Footer.Labs" xml:space="preserve"><value>المختبرات التفاعلية</value></data>
+  <data name="Footer.Quick" xml:space="preserve"><value>روابط سريعة</value></data>
+  <data name="Footer.Channels" xml:space="preserve"><value>القنوات</value></data>
+  <data name="Footer.Questions" xml:space="preserve"><value>الأسئلة الشائعة</value></data>
+  <data name="Footer.Contact" xml:space="preserve"><value>تواصل معنا</value></data>
+  <data name="Footer.Motto" xml:space="preserve"><value>التعلّم يجمعنا.</value></data>
+  <data name="Footer.Copyright" xml:space="preserve"><value>© ORBIT {0}، جميع الحقوق محفوظة.</value></data>
+  <data name="Footer.Top" xml:space="preserve"><value>العودة إلى أعلى الصفحة</value></data>
+  <data name="Footer.Explore" xml:space="preserve"><value>استكشف</value></data>
+  <data name="Footer.Account" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Footer.SchoolLogin" xml:space="preserve"><value>دخول المدارس</value></data>
+  <data name="Footer.Openings" xml:space="preserve"><value>فرص التدريس</value></data>
+  <data name="Footer.Lessons" xml:space="preserve"><value>الدروس</value></data>
+  <data name="Footer.Help" xml:space="preserve"><value>المساعدة</value></data>
+  <data name="Footer.Faq" xml:space="preserve"><value>أسئلة شائعة</value></data>
+  <data name="Footer.Rights" xml:space="preserve"><value>© {0} ORBIT</value></data>
+  <data name="About.Title" xml:space="preserve"><value>عن ORBIT · رحلة اكتشاف</value></data>
+  <data name="About.Heading" xml:space="preserve"><value>لأن التعلّم رحلة اكتشاف</value></data>
+  <data name="About.Intro" xml:space="preserve"><value>نؤمن أن التعليم الحقيقي يبدأ بالفضول، وينمو بالتجربة، ويصبح أقوى عندما يجمع الطلاب والمعلمين والمدارس في عالم واحد.</value></data>
+  <data name="About.Mission" xml:space="preserve"><value>مهمتنا</value></data>
+  <data name="About.MissionText" xml:space="preserve"><value>توفير بيئة تعليمية تجمع الطلاب والمعلمين والمدارس، وتسهّل الوصول إلى المحتوى وتنظيم رحلة التعلم والتواصل بينهم.</value></data>
+  <data name="About.Vision" xml:space="preserve"><value>رؤيتنا</value></data>
+  <data name="About.VisionText" xml:space="preserve"><value>مجتمع تعليمي مترابط ينمو فيه الفهم بالممارسة والتعاون، ويمنح كل طالب ومعلم ومدرسة فرصة أكبر لتحقيق أهدافهم التعليمية.</value></data>
+  <data name="About.More" xml:space="preserve"><value>التعلّم أكثر من تلقّي معلومة</value></data>
+  <data name="About.Point1" xml:space="preserve"><value>أفكار بتقدر تجرّبها</value></data>
+  <data name="About.Point1Text" xml:space="preserve"><value>غيّر متغيرات المحاكاة الفيزيائية، وراقب كيف تتغيّر النتيجة.</value></data>
+  <data name="About.Point2" xml:space="preserve"><value>محتوى له مسار</value></data>
+  <data name="About.Point2Text" xml:space="preserve"><value>شروحات وتدريب ودروس ينشرها المعلمون.</value></data>
+  <data name="About.Point3" xml:space="preserve"><value>صفّ يجمعك</value></data>
+  <data name="About.Point3Text" xml:space="preserve"><value>قنوات تعليمية وواجبات ونقاشات صفية.</value></data>
+  <data name="About.Point4" xml:space="preserve"><value>خطوتك القادمة أوضح</value></data>
+  <data name="About.Point4Text" xml:space="preserve"><value>ارجع إلى تقدّمك التعليمي المحفوظ، وشاهد إنجازاتك.</value></data>
+  <data name="Contact.Title" xml:space="preserve"><value>تواصل معنا · ORBIT</value></data>
+  <data name="Contact.Heading" xml:space="preserve"><value>تواصل معنا</value></data>
+  <data name="Contact.Start" xml:space="preserve"><value>لنتحدّث</value></data>
+  <data name="Contact.Emphasis" xml:space="preserve"><value>معًا.</value></data>
+  <data name="Contact.Intro" xml:space="preserve"><value>لديك سؤال عن درس أو فكرة لتطوير أوربت؟ يسعدنا أن تشاركنا ما يدور في بالك.</value></data>
+  <data name="Contact.Write" xml:space="preserve"><value>اكتب لنا رسالة</value></data>
+  <data name="Contact.NameHint" xml:space="preserve"><value>أدخل اسمك الكامل</value></data>
+  <data name="Contact.MessageHint" xml:space="preserve"><value>ماذا تودّ أن تشاركنا؟</value></data>
+  <data name="Contact.Minimum" xml:space="preserve"><value>10 أحرف على الأقل</value></data>
+  <data name="Contact.Another" xml:space="preserve"><value>كتابة رسالة أخرى</value></data>
+  <data name="Contact.Lead" xml:space="preserve"><value>عندك سؤال أو اقتراح أو ملاحظة؟ اكتب لنا.</value></data>
+  <data name="Contact.Name" xml:space="preserve"><value>الاسم الكامل</value></data>
+  <data name="Contact.Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Contact.Message" xml:space="preserve"><value>رسالتك</value></data>
+  <data name="Contact.Send" xml:space="preserve"><value>إرسال الرسالة</value></data>
+  <data name="Contact.Before" xml:space="preserve"><value>قبل أن تكتب</value></data>
+  <data name="Contact.BeforeText" xml:space="preserve"><value>ربما تجد جوابك هنا.</value></data>
+  <data name="Contact.ErrName" xml:space="preserve"><value>اكتب اسمك الكامل.</value></data>
+  <data name="Contact.ErrNameRequired" xml:space="preserve"><value>الاسم مطلوب.</value></data>
+  <data name="Contact.ErrEmail" xml:space="preserve"><value>اكتب بريداً إلكترونياً صحيحاً.</value></data>
+  <data name="Contact.ErrEmailRequired" xml:space="preserve"><value>البريد الإلكتروني مطلوب.</value></data>
+  <data name="Contact.ErrTooLong" xml:space="preserve"><value>اجعل رسالتك أقل من 2000 حرف.</value></data>
+  <data name="Contact.ErrShort" xml:space="preserve"><value>اكتب 10 أحرف على الأقل.</value></data>
+  <data name="Contact.ErrMessageRequired" xml:space="preserve"><value>الرسالة مطلوبة.</value></data>
+  <data name="Contact.Unavailable" xml:space="preserve"><value>استقبال الرسائل غير متصل بعد. لم تُرسل رسالتك ولم تُحفظ. راسلنا بالبريد من فضلك.</value></data>
+  <data name="Contact.Sending" xml:space="preserve"><value>جارٍ الإرسال…</value></data>
+  <data name="Contact.Sent" xml:space="preserve"><value>شكراً، وصلت رسالتك.</value></data>
+  <data name="Contact.Failed" xml:space="preserve"><value>تعذر إرسال رسالتك. يرجى المحاولة مجدداً.</value></data>
+  <data name="Assistant.Title" xml:space="preserve"><value>مساعد ORBIT</value></data>
+  <data name="Assistant.Note" xml:space="preserve"><value>دليلك إلى أوربت</value></data>
+  <data name="Assistant.Greeting" xml:space="preserve"><value>أهلًا وسهلًا بك في ORBIT! 👋 يسعدني وجودك معنا. كيف يمكنني مساعدتك اليوم؟</value></data>
+  <data name="Assistant.Open" xml:space="preserve"><value>افتح مساعد ORBIT</value></data>
+  <data name="Assistant.Close" xml:space="preserve"><value>إغلاق المساعد</value></data>
+  <data name="Assistant.Dismiss" xml:space="preserve"><value>إخفاء الترحيب</value></data>
+  <data name="Assistant.Start" xml:space="preserve"><value>ابدأ المحادثة</value></data>
+  <data name="Assistant.Input" xml:space="preserve"><value>اكتب الصفحة التي تريد الوصول إليها...</value></data>
+  <data name="Assistant.Send" xml:space="preserve"><value>إرسال</value></data>
+  <data name="Assistant.You" xml:space="preserve"><value>أنت</value></data>
+  <data name="Assistant.Topics" xml:space="preserve"><value>مواضيع سريعة</value></data>
+  <data name="Assistant.Error" xml:space="preserve"><value>تعذّر البحث عن الصفحة. جرّب مرة ثانية.</value></data>
+  <data name="Assistant.TooMany" xml:space="preserve"><value>أسئلة كثيرة خلال وقت قصير. انتظر دقيقة ثم جرّب.</value></data>
+  <data name="Assistant.Chip.About" xml:space="preserve"><value>ما هو ORBIT؟</value></data>
+  <data name="Assistant.Chip.Register" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="Assistant.Chip.Jobs" xml:space="preserve"><value>فرص التدريس</value></data>
+  <data name="Assistant.Link.Forgot" xml:space="preserve"><value>استعادة كلمة المرور</value></data>
+  <data name="Assistant.Link.SchoolRegister" xml:space="preserve"><value>تسجيل مدرسة</value></data>
+  <data name="Assistant.Link.Example" xml:space="preserve"><value>شاهد مثالاً</value></data>
+  <data name="Assistant.Link.Lab" xml:space="preserve"><value>افتح المختبر</value></data>
+  <data name="Assistant.A.greeting" xml:space="preserve"><value>أهلاً بك! اسألني عن ORBIT: المزايا، التسجيل، الخطط، أو فرص التدريس.</value></data>
+  <data name="Assistant.A.fallback" xml:space="preserve"><value>ليست عندي إجابة موثوقة عن هذا. أستطيع المساعدة في المزايا والتسجيل والخطط وفرص التدريس، أو راسلنا من صفحة «تواصل معنا».</value></data>
+  <data name="Assistant.A.about" xml:space="preserve"><value>ORBIT منصة تعليمية واحدة تجمع المعلمين والطلبة والمدارس: دروس، وقنوات صفية، وواجبات، وإدارة أكاديمية، وفرص توظيف للمعلمين.</value></data>
+  <data name="Assistant.A.features" xml:space="preserve"><value>من أهم مزايا ORBIT: إعداد الدروس وملفاتها، وقنوات الصفوف والواجبات، والإدارة الأكاديمية للمدرسة، والملف المهني وفرص التوظيف.</value></data>
+  <data name="Assistant.A.students" xml:space="preserve"><value>يتابع الطالب دروسه وملفاته وواجباته ونقاشات صفه في قناة الصف، على الهاتف أو الحاسوب. للطالب خطة مجانية.</value></data>
+  <data name="Assistant.A.teachers" xml:space="preserve"><value>يُعدّ المعلم الدرس بمساعدة الذكاء الاصطناعي ويراجعه قبل مشاركته، ويدير قنوات صفوفه وواجباته، ويبني ملفه المهني ويتقدّم للفرص.</value></data>
+  <data name="Assistant.A.schools" xml:space="preserve"><value>تدير المدرسة السنوات والصفوف والشعب والجداول، وتضيف المعلمين والطلبة واحداً واحداً أو من ملف Excel، وتتابع التسليم والتفاعل، وتنشر الوظائف.</value></data>
+  <data name="Assistant.A.register" xml:space="preserve"><value>يسجّل الطالب باسمه وبريده وكلمة مرور من 10 خانات على الأقل. ويضيف المعلم رقم هاتف أردني ومادته. أما المدرسة فتقدّم طلباً ببياناتها ووثيقة داعمة، ويراجعه ORBIT قبل تفعيل مساحتها.</value></data>
+  <data name="Assistant.A.pricing" xml:space="preserve"><value>للطالب وللمعلم وللمدرسة خطة مجانية، وهناك خطط مدفوعة للمعلم والمدرسة. التفاصيل في صفحة الخطط والأسعار.</value></data>
+  <data name="Assistant.A.jobs" xml:space="preserve"><value>تنشر المدارس الموافَق عليها وظائفها ويستطيع الجميع تصفّحها. يقدّم المعلم بعد تسجيل الدخول، ويتابع طلبه ومواعيد المقابلة.</value></data>
+  <data name="Assistant.A.ai" xml:space="preserve"><value>يساعد الذكاء الاصطناعي المعلم على إعداد الدرس وأسئلته وملفاته، والمعلم يراجع ويعتمد. أما المعلم الشخصي للطالب فما زال تجريبياً.</value></data>
+  <data name="Assistant.A.lab" xml:space="preserve"><value>في ORBIT مختبر فيزياء تفاعلي بتجارب تحرّك أدواتها بنفسك. وهو جزء من المنصة وليس المنصة كلها.</value></data>
+  <data name="Assistant.A.language" xml:space="preserve"><value>الواجهة كاملة بالعربية والإنجليزية، ويمكنك التبديل من أعلى الصفحة.</value></data>
+  <data name="Assistant.A.password" xml:space="preserve"><value>من صفحة تسجيل الدخول اختر «نسيت كلمة المرور».</value></data>
+  <data name="Assistant.A.contact" xml:space="preserve"><value>تستطيع مراسلتنا من صفحة «تواصل معنا».</value></data>
+  <data name="About.Lead" xml:space="preserve"><value>يبدأ التعلّم</value></data>
+  <data name="About.Emphasis" xml:space="preserve"><value>بسؤال.</value></data>
+  <data name="About.Summary" xml:space="preserve"><value>تجمع أوربت الطلاب والمعلّمين والمدارس في منصّة تعليمية واحدة، ليجد السؤال الذي يبدأ في الصفّ طريقه إلى درس أو تجربة أو نقاش في البيت.</value></data>
+  <data name="About.Story" xml:space="preserve"><value>حكايتنا</value></data>
+  <data name="About.Alt" xml:space="preserve"><value>طالب وطالبة يستكشفان مع معلّمتهما آلية عمل مهد نيوتن.</value></data>
+  <data name="About.Why" xml:space="preserve"><value>لماذا أوربت؟</value></data>
+  <data name="About.Reason" xml:space="preserve"><value>ينتهي الدرس ويبقى الفضول.</value></data>
+  <data name="About.Challenge" xml:space="preserve"><value>حين يكون الدرس في مكان والواجب في مكان آخر، أين يطرح الطالب سؤاله عن تجربة الأمس؟ بنينا أوربت لنجمع الدرس والتدريب والحوار في مكان واحد.</value></data>
+  <data name="About.Purpose" xml:space="preserve"><value>أن يعرف الطالب كيف يتابع تعلّمه بعد كل درس، وأن يرى المعلّم أين يحتاج طلابه إلى المساعدة.</value></data>
+  <data name="About.Future" xml:space="preserve"><value>نطمح إلى أن تكون كل مدرسة مساحة يختبر فيها الطلاب أفكارهم، ويتعلّمون من أخطائهم، ويعودون إلى الصفّ بأسئلة أعمق.</value></data>
+  <data name="About.People" xml:space="preserve"><value>داخل أوربت</value></data>
+  <data name="About.Together" xml:space="preserve"><value>درس واحد، ثلاث زوايا.</value></data>
+  <data name="About.Student" xml:space="preserve"><value>الطلاب</value></data>
+  <data name="About.Teacher" xml:space="preserve"><value>المعلّمون</value></data>
+  <data name="About.School" xml:space="preserve"><value>المدارس</value></data>
+  <data name="About.StudentCopy" xml:space="preserve"><value>راجع شرح المعلّم، وتدرّب على سؤال، وسلّم واجبك. وفي المرّة القادمة، تابع من حيث توقّفت.</value></data>
+  <data name="About.TeacherCopy" xml:space="preserve"><value>حضّر درسًا بمساعدة الذكاء الاصطناعي، وراجع الأمثلة قبل نشره في قناة صفّك الخاصة. اطّلع على الإجابات لتعرف ما يحتاج إلى شرح إضافي.</value></data>
+  <data name="About.SchoolCopy" xml:space="preserve"><value>نظّم المواد التعليمية حسب الصفّ والمادة، وتابع المشاركة بين الشُّعب، وابحث عن معلّمين للشواغر المتاحة.</value></data>
+  <data name="About.StudentAlt" xml:space="preserve"><value>درس جبر منشور في قناة الصفّ على هاتف الطالب.</value></data>
+  <data name="About.TeacherAlt" xml:space="preserve"><value>مراجعة درس الجبر في استوديو إعداد الدروس.</value></data>
+  <data name="About.SchoolAlt" xml:space="preserve"><value>واجهة المتابعة الأكاديمية للمدرسة على جهاز لوحي.</value></data>
+  <data name="About.Explore" xml:space="preserve"><value>استكشف الدروس</value></data>
+  <data name="About.Progress" xml:space="preserve"><value>تقدّمي</value></data>
+  <data name="About.Channels" xml:space="preserve"><value>استكشف القنوات</value></data>
+  <data name="About.Jobs" xml:space="preserve"><value>فرص التدريس</value></data>
+  <data name="About.Intelligence" xml:space="preserve"><value>الذكاء الاصطناعي في التعليم</value></data>
+  <data name="About.Question" xml:space="preserve"><value>لماذا تتحرّك الكرة في الطرف الآخر؟</value></data>
+  <data name="About.Example" xml:space="preserve"><value>يمكن للطالب أن يطلب من المعلّم الذكي تبسيط مفهوم الزخم، ثم يختبر فهمه بسؤال تدريبي. ومن الفكرة نفسها يستطيع المعلّم إعداد درس واختيار الأمثلة التي تناسب صفّه.</value></data>
+  <data name="About.Sources" xml:space="preserve"><value>وعندما يسأل الطالب عن مواد مدرسته، تعرض أوربت صفحات المرجع ليتمكّن من مراجعة الإجابة بنفسه.</value></data>
+  <data name="About.Lab" xml:space="preserve"><value>استكشف مختبر الفيزياء</value></data>
+  <data name="About.Cradle" xml:space="preserve"><value>مهد نيوتن</value></data>
+  <data name="About.Release" xml:space="preserve"><value>أفلت الكرة</value></data>
+  <data name="About.Explain" xml:space="preserve"><value>ينتقل الزخم عبر الكرات المتصادمة فتندفع الكرة في الطرف الآخر.</value></data>
+  <data name="About.Close" xml:space="preserve"><value>حيث يلتقي التعليم بالذكاء.</value></data>
+  <data name="About.Start" xml:space="preserve"><value>انضمّ إلى أوربت</value></data>
+  <data name="About.Features" xml:space="preserve"><value>استكشف المزايا</value></data>
+  <data name="Guide.Option.question" xml:space="preserve"><value>لدي استفسار</value></data>
+  <data name="Guide.Option.explore" xml:space="preserve"><value>لنكتشف ORBIT معًا</value></data>
+  <data name="Guide.Option.register" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="Guide.Option.school" xml:space="preserve"><value>تسجيل مدرسة</value></data>
+  <data name="Guide.Option.pricing" xml:space="preserve"><value>الباقات والاشتراكات</value></data>
+  <data name="Guide.Option.contact" xml:space="preserve"><value>التواصل معنا</value></data>
+  <data name="Guide.Option.login" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Guide.Option.students" xml:space="preserve"><value>تجربة الطالب</value></data>
+  <data name="Guide.Option.teachers" xml:space="preserve"><value>تجربة المعلم</value></data>
+  <data name="Guide.Option.schools" xml:space="preserve"><value>تجربة المدرسة</value></data>
+  <data name="Guide.Answer.question" xml:space="preserve"><value>بكل سرور! ما الذي تودّ معرفته؟</value></data>
+  <data name="Guide.Answer.explore" xml:space="preserve"><value>في أوربت يجتمع الطلاب والمعلّمون والمدارس حول الدروس والتدريب والنقاش. أيّ تجربة تودّ أن نبدأ بها؟</value></data>
+  <data name="Guide.Answer.register" xml:space="preserve"><value>اختر طالبًا أو معلّمًا في صفحة التسجيل، ثم اتّبع الخطوات الخاصة بحسابك. يمكنك أيضًا تسجيل مدرسة من هناك.</value></data>
+  <data name="Guide.Answer.school" xml:space="preserve"><value>ابدأ ببيانات مدرستك، ثم اتّبع الخطوات لإرفاق المستندات المطلوبة وإرسال الطلب للمراجعة.</value></data>
+  <data name="Guide.Answer.pricing" xml:space="preserve"><value>يمكنك المقارنة بين باقات المعلّمين والمدارس. ستجد الأسعار الحالية وما تتضمّنه كل باقة في صفحة الباقات.</value></data>
+  <data name="Guide.Answer.contact" xml:space="preserve"><value>اكتب اسمك وبريدك الإلكتروني ورسالتك في نموذج التواصل. إذا تعذّر الإرسال، ستجد في الصفحة خيار التواصل بالبريد الإلكتروني.</value></data>
+  <data name="Guide.Answer.login" xml:space="preserve"><value>سأرشدك إلى صفحة تسجيل الدخول. أدخل بياناتك هناك، ولا تشارك كلمة المرور في المحادثة.</value></data>
+  <data name="Guide.Answer.students" xml:space="preserve"><value>فاتتك خطوة في الصف؟ راجع الدرس في قناتك، واطرح سؤالك، وجرّب بنفسك في مختبر الفيزياء التفاعلي.</value></data>
+  <data name="Guide.Answer.teachers" xml:space="preserve"><value>ابدأ بفكرة درس. في استوديو الحصص يمكنك إعداد مسوّدة بمساعدة الذكاء الاصطناعي، ثم مراجعتها ومشاركتها مع طلابك.</value></data>
+  <data name="Guide.Answer.schools" xml:space="preserve"><value>تستطيع المدرسة تنظيم الصفوف والشُّعب، وإدارة المعلّمين والطلاب، ومتابعة نشاط التعلّم بين الشُّعب.</value></data>
+  <data name="Guide.Back" xml:space="preserve"><value>رجوع</value></data>
+  <data name="Guide.Menu" xml:space="preserve"><value>القائمة الرئيسية</value></data>
+  <data name="Guide.Restart" xml:space="preserve"><value>بدء محادثة جديدة</value></data>
+  <data name="Guide.Minimize" xml:space="preserve"><value>تصغير</value></data>
+  <data name="Guide.Typing" xml:space="preserve"><value>أوربت يكتب الآن</value></data>
+  <data name="Guide.SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Guide.ContactLink" xml:space="preserve"><value>انتقل إلى صفحة التواصل</value></data>
+  <data name="Guide.Taking" xml:space="preserve"><value>سأنتقل معك الآن إلى {0}.</value></data>
+  <data name="Guide.Here" xml:space="preserve"><value>إليك رابط {0}.</value></data>
+  <data name="Guide.Fallback" xml:space="preserve"><value>بقدر أفتح صفحات أوربت العامة مثل المزايا والباقات والتواصل. اختار موضوعًا أو جرّب اسم الصفحة.</value></data>
+  <data name="Guide.Page.home" xml:space="preserve"><value>الصفحة الرئيسية</value></data>
+  <data name="Guide.Page.about" xml:space="preserve"><value>صفحة عن أوربت</value></data>
+  <data name="Guide.Page.features" xml:space="preserve"><value>صفحة المزايا</value></data>
+  <data name="Guide.Page.faq" xml:space="preserve"><value>الأسئلة الشائعة</value></data>
+  <data name="Guide.Page.contact" xml:space="preserve"><value>صفحة التواصل</value></data>
+  <data name="Guide.Page.login" xml:space="preserve"><value>صفحة تسجيل الدخول</value></data>
+  <data name="Guide.Page.register" xml:space="preserve"><value>صفحة التسجيل</value></data>
+  <data name="Guide.Page.school" xml:space="preserve"><value>صفحة تسجيل المدرسة</value></data>
+  <data name="Guide.Page.pricing" xml:space="preserve"><value>صفحة الباقات والأسعار</value></data>
+  <data name="Visitor.Title" xml:space="preserve"><value>مستشارك التعليمي</value></data>
+  <data name="Visitor.Welcome" xml:space="preserve"><value>أهلًا وسهلًا بك في ORBIT! 👋 سعيد بزيارتك. ممكن أعرف اسمك؟</value></data>
+  <data name="Visitor.Name" xml:space="preserve"><value>الاسم اللي بتحب أناديك فيه</value></data>
+  <data name="Visitor.Save" xml:space="preserve"><value>متابعة</value></data>
+  <data name="Visitor.Skip" xml:space="preserve"><value>تخطّي الآن</value></data>
+  <data name="Visitor.Private" xml:space="preserve"><value>في علامة التبويب هذه فقط</value></data>
+  <data name="Visitor.Invalid" xml:space="preserve"><value>اكتب اسمًا من ١ إلى ٣٢ حرفًا. يمكنك استخدام المسافات والشرطات والفاصلة العليا.</value></data>
+  <data name="Visitor.Hello" xml:space="preserve"><value>أهلًا {name}، نورت صفحتنا! يسعدني أرافقك خلال رحلتك في ORBIT.</value></data>
+  <data name="Visitor.Guest" xml:space="preserve"><value>نورت صفحتنا! احكيلي شو حاب تعمل وبقترح عليك من وين تبدأ.</value></data>
+  <data name="Visitor.Question" xml:space="preserve"><value>تفضّل يا {name}، شو حاب تعرف؟</value></data>
+  <data name="Visitor.QuestionGuest" xml:space="preserve"><value>شو حاب تعرف عن أوربت؟</value></data>
+  <data name="Visitor.Options" xml:space="preserve"><value>إعدادات المستشار</value></data>
+  <data name="Visitor.Change" xml:space="preserve"><value>تغيير اسمي</value></data>
+  <data name="Visitor.Set" xml:space="preserve"><value>إضافة اسمي</value></data>
+  <data name="Visitor.Forget" xml:space="preserve"><value>نسيان اسمي</value></data>
+  <data name="Visitor.Restart" xml:space="preserve"><value>إعادة بدء المستشار</value></data>
+  <data name="Visitor.Edit" xml:space="preserve"><value>شو الاسم اللي بتحب أناديك فيه؟</value></data>
+  <data name="Visitor.Settings" xml:space="preserve"><value>اسمك واختياراتك بتضل في علامة التبويب هذه فقط. شو حاب تغيّر؟</value></data>
+  <data name="Visitor.Forgot" xml:space="preserve"><value>نسيت اسمك. بتقدر تكمّل استكشاف أوربت بدون اسم.</value></data>
+  <data name="Visitor.Destination" xml:space="preserve"><value>إلى أين تريد الذهاب؟</value></data>
+  <data name="Visitor.Directions" xml:space="preserve"><value>اكتب اسم الصفحة اللي بدّك تزورها. جرّب «ودّيني على صفحة الباقات».</value></data>
+  <data name="Visitor.Go" xml:space="preserve"><value>اذهب</value></data>
+  <data name="Visitor.Searching" xml:space="preserve"><value>بدور على الصفحة…</value></data>
+  <data name="Visitor.More" xml:space="preserve"><value>اكتشف المزيد</value></data>
+  <data name="Visitor.Start" xml:space="preserve"><value>ابدأ الجولة</value></data>
+  <data name="Visitor.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Visitor.End" xml:space="preserve"><value>إنهاء الجولة</value></data>
+  <data name="Visitor.SkipTour" xml:space="preserve"><value>تخطّي الجولة</value></data>
+  <data name="Visitor.TourIntro" xml:space="preserve"><value>خلّينا نبدأ من الصفحة الرئيسية. رح نتعرّف على المزايا ونمرّ على الفيديو ونختم بقصّة أوربت. إنت بتختار متى ننتقل.</value></data>
+  <data name="Visitor.Tour" xml:space="preserve"><value>جولة في أوربت</value></data>
+  <data name="Visitor.Done" xml:space="preserve"><value>هيك خلصت جولتنا! بتقدر تقارن الباقات أو تسألني عن أيّ موضوع من القائمة.</value></data>
+  <data name="Visitor.features" xml:space="preserve"><value>هون يا {name}، بتقدر تكتشف أهم المميزات اللي بتقدمها منصة ORBIT.</value></data>
+  <data name="Visitor.featuresGuest" xml:space="preserve"><value>هون بتكتشف كيف بتجمع أوربت الطلاب والمعلّمين والمدارس.</value></data>
+  <data name="Visitor.services" xml:space="preserve"><value>من قناة المعلّم للواجب والملاحظات، هون بتشوف كيف بتتكامل خطوات التعلّم.</value></data>
+  <data name="Visitor.video" xml:space="preserve"><value>يا {name}، هذا الفيديو رح يعطيك فكرة أقرب عن تجربتنا التعليمية. شغّله لما تحب.</value></data>
+  <data name="Visitor.videoGuest" xml:space="preserve"><value>شغّل الفيديو لما تحب تتعرّف أكثر على تجربتنا التعليمية.</value></data>
+  <data name="Visitor.faq" xml:space="preserve"><value>اختار أي سؤال لتشوف إجابته. وإذا بدك توصل لصفحة معيّنة، بقدر أدلّك عليها.</value></data>
+  <data name="Visitor.about" xml:space="preserve"><value>خليني أعرّفك أكثر على قصتنا ورؤيتنا لمستقبل التعليم يا {name}.</value></data>
+  <data name="Visitor.aboutGuest" xml:space="preserve"><value>تعرّف على قصّتنا ورؤيتنا لمستقبل التعليم.</value></data>
+  <data name="Visitor.contact" xml:space="preserve"><value>يا {name}، من خلال هذه الصفحة بتقدر تتواصل معنا مباشرة.</value></data>
+  <data name="Visitor.contactGuest" xml:space="preserve"><value>من هون بتقدر تبعتلنا استفسارك أو اقتراحك.</value></data>
+  <data name="Visitor.pricing" xml:space="preserve"><value>هون يا {name}، بتقدر تستكشف الباقات وتختار الأنسب إلك.</value></data>
+  <data name="Visitor.pricingGuest" xml:space="preserve"><value>من هون بتقدر تقارن المزايا والأسعار وتختار الباقة المناسبة.</value></data>
+  <data name="Visitor.register" xml:space="preserve"><value>جاهز تبدأ رحلتك معنا يا {name}؟ من هون بتقدر تنشئ حسابك.</value></data>
+  <data name="Visitor.registerGuest" xml:space="preserve"><value>اختار دورك من هون حتى تبدأ بإنشاء حسابك.</value></data>
+  <data name="Visitor.school" xml:space="preserve"><value>من هون بتبدأ طلب تسجيل مدرستك وبتتابع الخطوات لإرساله للمراجعة.</value></data>
+  <data name="Visitor.login" xml:space="preserve"><value>من هون بتقدر تسجّل دخولك. اكتب كلمة المرور في نموذج الدخول فقط.</value></data>
+  <data name="Visitor.jobs" xml:space="preserve"><value>تصفّح فرص التدريس وافتح أي فرصة حتى تعرف تفاصيلها.</value></data>
+  <data name="Visitor.lessons" xml:space="preserve"><value>تصفّح الدروس واختار الموضوع اللي بتحب تبدأ فيه.</value></data>
+  <data name="Visitor.labs" xml:space="preserve"><value>اختار محاكاة وجرّب بنفسك كيف بتشتغل مفاهيم الفيزياء.</value></data>
+  <data name="Visitor.StepFeatures" xml:space="preserve"><value>المزايا</value></data>
+  <data name="Visitor.StepServices" xml:space="preserve"><value>الخدمات</value></data>
+  <data name="Visitor.StepVideo" xml:space="preserve"><value>الفيديو التعريفي</value></data>
+  <data name="Visitor.StepFaq" xml:space="preserve"><value>الأسئلة الشائعة</value></data>
+  <data name="Visitor.StepAbout" xml:space="preserve"><value>عن أوربت</value></data>
+  <data name="Visitor.Open" xml:space="preserve"><value>فتح المستشار التعليمي</value></data>
+  <data name="Visitor.Close" xml:space="preserve"><value>إغلاق المستشار</value></data>
+  <data name="Visitor.Answers" xml:space="preserve"><value>استفسارات أخرى</value></data>
+  <data name="Visitor.Discover" xml:space="preserve"><value>ساعدني أكتشف كيف أستفيد من ORBIT</value></data>
+  <data name="Visitor.Audience" xml:space="preserve"><value>خليني أتعرف عليك أكثر يا {name}، هل أنت طالب، معلم، أم مسؤول مدرسة؟</value></data>
+  <data name="Visitor.AudienceGuest" xml:space="preserve"><value>خليني أتعرف عليك أكثر، هل أنت طالب، معلم، أم مسؤول مدرسة؟</value></data>
+  <data name="Visitor.student" xml:space="preserve"><value>طالب</value></data>
+  <data name="Visitor.teacher" xml:space="preserve"><value>معلم</value></data>
+  <data name="Visitor.manager" xml:space="preserve"><value>مسؤول مدرسة</value></data>
+  <data name="Visitor.studentAsk" xml:space="preserve"><value>بدراستك، شو حاب أساعدك فيه اليوم؟</value></data>
+  <data name="Visitor.teacherAsk" xml:space="preserve"><value>أي جانب من شغلك حاب أسهّله عليك؟</value></data>
+  <data name="Visitor.managerAsk" xml:space="preserve"><value>شو التحدّي اللي حاب نبدأ فيه بمدرستك؟</value></data>
+  <data name="Visitor.MyAdvice" xml:space="preserve"><value>اعرض اقتراحي</value></data>
+  <data name="Visitor.ChangeGoal" xml:space="preserve"><value>تغيير الهدف</value></data>
+  <data name="Visitor.ChangeProfile" xml:space="preserve"><value>تغيير الدور أو الهدف</value></data>
+  <data name="Visitor.ClearProfile" xml:space="preserve"><value>مسح الدور والاهتمامات</value></data>
+  <data name="Visitor.Cleared" xml:space="preserve"><value>مسحت الدور والاهتمامات. بتقدر تبدأ من جديد وقت ما تحب.</value></data>
+  <data name="Visitor.studentFeatures" xml:space="preserve"><value>ابدأ بموضوع واحد. جرّب الشرح وبعدها اختبر فهمك بسؤال.</value></data>
+  <data name="Visitor.teacherFeatures" xml:space="preserve"><value>اختار درس بتكرّره كثير. بتقدر تخطّط له، تشاركه بقناة وتضيف واجب.</value></data>
+  <data name="Visitor.managerFeatures" xml:space="preserve"><value>ابدأ بشعبة ومعلّميها. بعدها بتقدر ترتّب جدولها وتتابع الواجبات.</value></data>
+  <data name="Visitor.studentPricing" xml:space="preserve"><value>شوف مساحة التخزين والرصيد الشهري بقسم الطلاب. ما بتحتاج باقة معلم.</value></data>
+  <data name="Visitor.teacherPricing" xml:space="preserve"><value>قارن باقات المعلمين حسب عدد القنوات الخاصة والواجبات اللي بتحتاجها.</value></data>
+  <data name="Visitor.managerPricing" xml:space="preserve"><value>قارن باقات المدارس حسب التقارير والحدود الشهرية اللي بتحتاجها مدرستك.</value></data>
+  <data name="Visitor.studentRegister" xml:space="preserve"><value>اختار طالب. بعد تسجيل الدخول، ابدأ بدرس واحد بالموضوع اللي اخترته.</value></data>
+  <data name="Visitor.teacherRegister" xml:space="preserve"><value>اختار معلم. بتقدر تكمّل ملفك المهني بعد التسجيل.</value></data>
+  <data name="Visitor.managerRegister" xml:space="preserve"><value>اختار مدرسة وجهّز المستندات المطلوبة قبل ما ترسل طلب المدرسة للمراجعة.</value></data>
+  <data name="Visitor.BrowseLessons" xml:space="preserve"><value>تصفّح الدروس</value></data>
+  <data name="Visitor.BrowseJobs" xml:space="preserve"><value>تصفّح فرص التدريس</value></data>
+  <data name="Visitor.TeacherPlan" xml:space="preserve"><value>قارن باقات المعلمين</value></data>
+  <data name="Visitor.SchoolPlan" xml:space="preserve"><value>قارن باقات المدارس</value></data>
+  <data name="Visitor.StudentAccount" xml:space="preserve"><value>أنشئ حساب طالب</value></data>
+  <data name="Visitor.TeacherAccount" xml:space="preserve"><value>أنشئ حساب معلم</value></data>
+  <data name="Visitor.ApplySchool" xml:space="preserve"><value>ابدأ طلب تسجيل المدرسة</value></data>
+  <data name="Visitor.ExploreFeatures" xml:space="preserve"><value>اكتشف مزايا ORBIT</value></data>
+  <data name="Visitor.understandGoal" xml:space="preserve"><value>فهم الدروس</value></data>
+  <data name="Visitor.understandTitle" xml:space="preserve"><value>افهم معنى العلاقة</value></data>
+  <data name="Visitor.understandAdvice" xml:space="preserve"><value>افتح درس واقرأ الشرح. قبل ما تنتقل للتدريبات، حاول تفسّر العلاقة بكلماتك وتعطي مثال عليها.</value></data>
+  <data name="Visitor.understandFeatures" xml:space="preserve"><value>جرّب درس بمستواك. إذا فهمت الشرح، حل أول سؤال للتأكد من فهمك.</value></data>
+  <data name="Visitor.practiceGoal" xml:space="preserve"><value>التدرّب على الأسئلة</value></data>
+  <data name="Visitor.practiceTitle" xml:space="preserve"><value>اكتشف وين تعثّرت</value></data>
+  <data name="Visitor.practiceAdvice" xml:space="preserve"><value>جرّب سؤال من تدريبات الدرس. إذا أخطأت، راجع التلميح وقارن خطواتك بالحل قبل ما تعيد المحاولة.</value></data>
+  <data name="Visitor.practiceFeatures" xml:space="preserve"><value>من قائمة الدروس اختار موضوع صعب عليك وجرّب أسئلته قبل ما ترجع للشرح.</value></data>
+  <data name="Visitor.organiseGoal" xml:space="preserve"><value>تنظيم الدراسة</value></data>
+  <data name="Visitor.organiseTitle" xml:space="preserve"><value>رتّب دراستك حسب حصصك</value></data>
+  <data name="Visitor.organiseAdvice" xml:space="preserve"><value>بعد ما تنشر مدرستك الجدول، افتح «جدولي» وشوف حصص بكرا. حدّد درس للمراجعة وابدأ بالواجب الأقرب للتسليم.</value></data>
+  <data name="Visitor.organiseFeatures" xml:space="preserve"><value>اختار موضوع للمراجعة من جدولك المدرسي، ودوّر على الدرس المرتبط فيه بقناة المعلم.</value></data>
+  <data name="Visitor.contentGoal" xml:space="preserve"><value>الوصول إلى المحتوى التعليمي</value></data>
+  <data name="Visitor.contentTitle" xml:space="preserve"><value>ابدأ من قائمة الدروس</value></data>
+  <data name="Visitor.contentAdvice" xml:space="preserve"><value>اختار موضوع من الدروس وابدأ دراستك الآن. لمحتوى صفّك تحديدًا، افتح قناة المعلم وراجع الدروس اللي شاركها.</value></data>
+  <data name="Visitor.contentFeatures" xml:space="preserve"><value>إذا بدك نفس المادة اللي شاركها معلمك مع الصف، شوف القنوات التعليمية.</value></data>
+  <data name="Visitor.prepareGoal" xml:space="preserve"><value>توفير وقت إعداد الدروس</value></data>
+  <data name="Visitor.prepareTitle" xml:space="preserve"><value>ابدأ بنسخة من خطتك</value></data>
+  <data name="Visitor.prepareAdvice" xml:space="preserve"><value>في مخطّط الدروس، انسخ خطة سبق ودرّستها وعدّل النشاط ليناسب الشعبة التالية. بتظل خطتك الأصلية محفوظة.</value></data>
+  <data name="Visitor.prepareFeatures" xml:space="preserve"><value>في مساحة المعلم، ابدأ من خطة محفوظة للشعبة التالية وغيّر بس النشاط أو الأمثلة.</value></data>
+  <data name="Visitor.preparePricing" xml:space="preserve"><value>دور على تخطيط الدروس بباقات المعلمين. إذا بتشارك واجبات كمان، قارن عدد الواجبات الشهري.</value></data>
+  <data name="Visitor.createGoal" xml:space="preserve"><value>إعداد المحتوى التعليمي</value></data>
+  <data name="Visitor.createTitle" xml:space="preserve"><value>اربط الدرس بتطبيق عملي</value></data>
+  <data name="Visitor.createAdvice" xml:space="preserve"><value>شارك شرح قصير بقناتك التعليمية، وأضف واجب مبني على مثال واحد. هيك الطلاب بيفهموا الفكرة وبيطبّقوها بنفس القناة.</value></data>
+  <data name="Visitor.createFeatures" xml:space="preserve"><value>جرّب ترتّب قناتك حول موضوع واحد، بدرس وبعده واجب يطبّق الفكرة.</value></data>
+  <data name="Visitor.createPricing" xml:space="preserve"><value>لمشاركة المواد التعليمية، قارن النشر ومساحة تخزين الملفات في باقات المعلمين.</value></data>
+  <data name="Visitor.classesGoal" xml:space="preserve"><value>إدارة الصفوف</value></data>
+  <data name="Visitor.classesTitle" xml:space="preserve"><value>تابع الواجبات شعبة بشعبة</value></data>
+  <data name="Visitor.classesAdvice" xml:space="preserve"><value>انشر واجب بقناة الصف، وراجع التسليمات واترك ملاحظاتك. هيك كل طالب بعرف شو يحسّن بالمحاولة الجاية.</value></data>
+  <data name="Visitor.classesFeatures" xml:space="preserve"><value>شوف قسم الواجبات والملاحظات. قائمة التسليمات بتوضّح مين سلّم وجاهز للمراجعة.</value></data>
+  <data name="Visitor.workGoal" xml:space="preserve"><value>البحث عن فرص التدريس</value></data>
+  <data name="Visitor.workTitle" xml:space="preserve"><value>ابدأ بتخصّصك ومنطقتك</value></data>
+  <data name="Visitor.workAdvice" xml:space="preserve"><value>صفِّ فرص التدريس حسب المادة والموقع. راجع الصف والخبرة المطلوبة قبل ما تختار الفرصة المناسبة للتقديم.</value></data>
+  <data name="Visitor.workFeatures" xml:space="preserve"><value>قسم فرص التدريس بعرض شواغر المدارس. ابدأ بالمادة والمنطقة المناسبة إلك.</value></data>
+  <data name="Visitor.workPricing" xml:space="preserve"><value>بتبحث عن وظيفة؟ ابدأ بفرص التدريس وشروطها قبل ما تقارن الباقات.</value></data>
+  <data name="Visitor.rosterGoal" xml:space="preserve"><value>إدارة الطلاب والمعلمين</value></data>
+  <data name="Visitor.rosterTitle" xml:space="preserve"><value>ابدأ بقوائم المدرسة</value></data>
+  <data name="Visitor.rosterAdvice" xml:space="preserve"><value>استخدم قالب Excel المخصّص لكل من الطلاب والمعلمين. استورد كل قائمة لحالها وراجع النتائج قبل توزيع المعلمين على الشُّعب.</value></data>
+  <data name="Visitor.rosterFeatures" xml:space="preserve"><value>لبداية الفصل، رتّب الطلاب حسب الشعبة واستورد قائمة المعلمين بشكل منفصل لتوفّر الإدخال الفردي.</value></data>
+  <data name="Visitor.scheduleGoal" xml:space="preserve"><value>تنظيم الجداول المدرسية</value></data>
+  <data name="Visitor.scheduleTitle" xml:space="preserve"><value>راجع المسوّدة قبل النشر</value></data>
+  <data name="Visitor.scheduleAdvice" xml:space="preserve"><value>جهّز مسوّدة جدول لشعبة واحدة، وراجع أوقات انشغال المعلمين قبل النشر حتى يشوف الطلاب الجدول المعتمد.</value></data>
+  <data name="Visitor.scheduleFeatures" xml:space="preserve"><value>وزّع المعلمين على المواد والشُّعب أولًا، وبعدها راجع أوقات انشغالهم وأنت بتجهّز الجدول.</value></data>
+  <data name="Visitor.monitorGoal" xml:space="preserve"><value>متابعة الأداء الأكاديمي</value></data>
+  <data name="Visitor.monitorTitle" xml:space="preserve"><value>حدّد وين تحتاج متابعة</value></data>
+  <data name="Visitor.monitorAdvice" xml:space="preserve"><value>في المتابعة الأكاديمية، قارن نسب تسليم الواجبات بين الشُّعب. راجع النسب حسب المادة لتعرف مع أي معلم تبدأ المتابعة.</value></data>
+  <data name="Visitor.monitorFeatures" xml:space="preserve"><value>قارن التسليمات حسب الشعبة ثم المادة. انخفاض نسبة التسليم مؤشر للمتابعة، وما بيحدّد مستوى التحصيل لحاله.</value></data>
+  <data name="Visitor.monitorPricing" xml:space="preserve"><value>قارن التقارير الأساسية والمتقدمة بباقات المدارس، وشوف إحصاءات المدرسة إذا فريقك بحاجة إلها.</value></data>
+  <data name="Visitor.hireGoal" xml:space="preserve"><value>توظيف المعلمين</value></data>
+  <data name="Visitor.hireTitle" xml:space="preserve"><value>تابع الشاغر حتى المقابلة</value></data>
+  <data name="Visitor.hireAdvice" xml:space="preserve"><value>انشر شاغر وحدّد المادة والصف. راجع طلبات الشاغر نفسه ورتّب مقابلات مع المرشحين المناسبين داخل ORBIT.</value></data>
+  <data name="Visitor.hireFeatures" xml:space="preserve"><value>أدوات التوظيف بتجمع الطلبات حسب الشاغر حتى تنتقل من مراجعة الطلبات لترتيب المقابلات.</value></data>
+  <data name="Visitor.hirePricing" xml:space="preserve"><value>احسب عدد الشواغر اللي بتنشرها بشهر مزدحم، وقارنه بحد إعلانات التوظيف في كل باقة مدرسة.</value></data>
+  <data name="Visitor.repeatGoal" xml:space="preserve"><value>اختيارك الأخير</value></data>
+  <data name="Visitor.studentLessons" xml:space="preserve"><value>اختار موضوع وابدأ بشرحه أو بأسئلة التدريب.</value></data>
+  <data name="Visitor.workJobs" xml:space="preserve"><value>ابدأ بالمادة والموقع. استخدم فلتر الخبرة حتى تلاقي الشواغر المناسبة إلك.</value></data>
+  <data name="Visitor.hireJobs" xml:space="preserve"><value>اقرأ الشاغر بعين المتقدّم. حدّد المادة والصف والخبرة لما تنشر شاغر مدرستك.</value></data>
+  <data name="Nav.Services" xml:space="preserve"><value>خدماتنا</value></data>
+  <data name="Film.Title" xml:space="preserve"><value>كل سؤال يفتح عالمًا جديدًا.</value></data>
+  <data name="Film.Start" xml:space="preserve"><value>ابدأ الاستكشاف</value></data>
+  <data name="Film.Play" xml:space="preserve"><value>تشغيل الفيلم</value></data>
+  <data name="Film.Pause" xml:space="preserve"><value>إيقاف الفيلم</value></data>
+  <data name="Film.Label" xml:space="preserve"><value>فيلم ORBIT التعريفي، بدون صوت</value></data>
+  <data name="Film.Student" xml:space="preserve"><value>تتعلّم من معلّمها.</value></data>
+  <data name="Film.Teacher" xml:space="preserve"><value>ينشر ما يعرفه.</value></data>
+  <data name="Film.School" xml:space="preserve"><value>ومدرسةٌ تكتشفه.</value></data>
+  <data name="Film.Promise" xml:space="preserve"><value>تعلّمٌ وتعليمٌ ومدرسة، في منصة واحدة.</value></data>
+  <data name="Community.Label" xml:space="preserve"><value>منصة تعليمية متكاملة</value></data>
+  <data name="Community.Title" xml:space="preserve"><value>حيث يلتقي التعليم</value></data>
+  <data name="Community.Accent" xml:space="preserve"><value>بالذكاء والفرص.</value></data>
+  <data name="Community.Description" xml:space="preserve"><value>تجمع أوربت الطلاب والمعلمين والمدارس في مكان واحد لتبادل الدروس، والتعلّم بالذكاء الاصطناعي، واكتشاف فرص التدريس.</value></data>
+  <data name="Community.Pause" xml:space="preserve"><value>إيقاف حركة الرسم</value></data>
+  <data name="Community.Explore" xml:space="preserve"><value>استكشف أوربت</value></data>
+  <data name="Community.Channels" xml:space="preserve"><value>قنوات تعليمية</value></data>
+  <data name="Community.Lessons" xml:space="preserve"><value>دروس وأنشطة تفاعلية</value></data>
+  <data name="Community.AI" xml:space="preserve"><value>تعلّم بالذكاء الاصطناعي</value></data>
+  <data name="Community.Practice" xml:space="preserve"><value>شرح وتدريب حسب حاجتك</value></data>
+  <data name="Community.Schools" xml:space="preserve"><value>إدارة المدارس</value></data>
+  <data name="Community.Progress" xml:space="preserve"><value>متابعة الصفوف والأداء</value></data>
+  <data name="Community.Teaching" xml:space="preserve"><value>فرص التدريس</value></data>
+  <data name="Community.Positions" xml:space="preserve"><value>وظائف في المدارس</value></data>
+  <data name="Visitor.Page.Label" xml:space="preserve"><value>دليل الصفحة</value></data>
+  <data name="Visitor.Page.More" xml:space="preserve"><value>احكيلي أكثر</value></data>
+  <data name="Visitor.Page.Close" xml:space="preserve"><value>إخفاء هذه الرسالة</value></data>
+  <data name="Visitor.Page.Hello" xml:space="preserve"><value>أهلًا {name}! 👋</value></data>
+  <data name="Visitor.Page.HelloGuest" xml:space="preserve"><value>أهلًا وسهلًا فيك! 👋</value></data>
+  <data name="Visitor.Page.Tip" xml:space="preserve"><value>معلومة سريعة يا {name}:</value></data>
+  <data name="Visitor.Page.home" xml:space="preserve"><value>بهاي الصفحة بتلاقي مزايا ORBIT وخدماته وإجابات الأسئلة الشائعة. وإذا بتحب، باخدك بجولة سريعة.</value></data>
+  <data name="Visitor.Page.features" xml:space="preserve"><value>شوف شو بيقدّم ORBIT للطالب والمعلّم والمدرسة، وابدأ بالجزء اللي بيهمّك أكثر.</value></data>
+  <data name="Visitor.Page.about" xml:space="preserve"><value>هون قصة ORBIT: ليش بنيناه، وكيف بيجمع الطلاب والمعلّمين والمدارس بمكان واحد.</value></data>
+  <data name="Visitor.Page.contact" xml:space="preserve"><value>عندك سؤال أو فكرة إلنا؟ بتقدر تكتبها بالنموذج الموجود بهاي الصفحة.</value></data>
+  <data name="Visitor.Page.pricing" xml:space="preserve"><value>قارن خطط المعلّمين والمدارس، وشوف شو بتشمل كل خطة قبل ما تختار.</value></data>
+  <data name="Visitor.Page.register" xml:space="preserve"><value>حسابك بيبدأ بدورك: طالب أو معلّم أو مدرسة. وبعدها كم خطوة قصيرة.</value></data>
+  <data name="Visitor.Page.school" xml:space="preserve"><value>من هون بتسجّل مدرستك. جهّز بياناتها والوثائق الداعمة، وإحنا بنراجع الطلب.</value></data>
+  <data name="Visitor.Page.login" xml:space="preserve"><value>سجّل دخولك من هون لترجع لحسابك. جديد على ORBIT؟ بتقدر تنشئ حساب من نفس الصفحة.</value></data>
+  <data name="Visitor.Page.jobs" xml:space="preserve"><value>تصفّح وظائف التدريس بالمدارس، وفلترها حسب المادة أو الموقع لتلاقي اللي بيناسبك.</value></data>
+  <data name="Visitor.Page.vacancy" xml:space="preserve"><value>شوف المادة والصفوف والخبرة المطلوبة لهاي الوظيفة. وللتقديم، سجّل دخولك بحساب معلّم.</value></data>
+  <data name="Visitor.Page.lessons" xml:space="preserve"><value>اختار درس واقرأ شرحه، وبعدها جرّب أسئلة التدريب لتتأكّد إنك فهمت.</value></data>
+  <data name="Visitor.Page.lab" xml:space="preserve"><value>اختار تجربة فيزياء وجرّبها بنفسك: غيّر القيم وشوف شو بيصير.</value></data>
+  <data name="Visitor.Page.labs" xml:space="preserve"><value>اختار محاكاة وغيّر إعداداتها، وشوف كيف بتتغيّر الحركة.</value></data>
+  <data name="Visitor.SettingsMember" xml:space="preserve"><value>اختياراتك بتضل في علامة التبويب هذه فقط. شو حاب تغيّر؟</value></data>
+</root>

@@ -1,7 +1,7 @@
 /* Homepage copy uses the same stored language and bilingual convention as ORBIT. */
 (() => {
   "use strict";
-  const prefs = OrbitAuth.get("orbit.student.v1", {}),
+  const prefs = window.OrbitAuth?.get("orbit.student.v1", {}) ?? { lang: document.documentElement.lang },
     lang = prefs.lang === "en" ? "en" : "ar";
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";

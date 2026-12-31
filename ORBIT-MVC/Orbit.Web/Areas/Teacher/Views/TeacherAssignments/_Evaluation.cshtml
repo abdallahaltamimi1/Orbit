@@ -7,67 +7,49 @@
 @{
     var evaluation = Model.Evaluation;
     var url = $"/school-channels/{Model.ChannelId}/assignments/{Model.Submission.AssignmentId}/submissions/{Model.Submission.Id}/evaluation";
-    var version = evaluation is null ? "" : Convert.ToHexString(evaluation.Version);
     var corrected = Model.History.Any(row => row.Audit.Action == "Corrected");
+    var release = T[evaluation?.ReleasedAt is not null ? "Review.ReleaseCorrection" : "Work.SaveAndSend"].Value;
 }
-<section class="card" aria-labelledby="evaluation-title">
-    <h2 id="evaluation-title">@T["Review.Evaluation"]</h2>
-    @if (TempData["EvaluationMessage"] is string message)
-    {
-        <p role="status">@message</p>
-    }
-    <p>@T[evaluation?.State == "Draft" ? "Review.Draft" : corrected ? "Review.Corrected" : evaluation?.State == "Published" ? "Review.Published" : "Review.NotEvaluated"]</p>
-    <p>@T["Assignment.MaximumScore"] <bdi>@Model.MaximumScore.ToString("0.##")</bdi></p>
-    @if (evaluation is { State: "Draft", ReleasedAt: not null })
-    {
-        <p class="o-alert info">@T["Class.Correction"]</p>
-    }
+<section class="o-card aw-box" aria-labelledby="evaluation-title">
+    <div class="aw-qhead"><h2 id="evaluation-title">@T["Review.Evaluation"]</h2><span class="o-badge @(evaluation?.State == "Published" ? "success" : evaluation is null ? "" : "warning")">@T[evaluation?.State == "Draft" ? "Review.Draft" : corrected ? "Review.Corrected" : evaluation?.State == "Published" ? "Review.Published" : "Review.NotEvaluated"]</span></div>
+    @if (TempData["EvaluationMessage"] is string message) { <p class="o-alert success" role="status">@message</p> }
+    @if (evaluation is { State: "Draft", ReleasedAt: not null }) { <p class="o-alert info">@T["Class.Correction"]</p> }
     @if (Model.CanEvaluate)
     {
-        <form method="post" action="@url">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="Version" value="@version" />
-            <p><label>@T["Assignment.Score"] <input type="number" name="Score" min="0" max="@Model.MaximumScore.ToString(CultureInfo.InvariantCulture)" step="0.01"
-                value="@evaluation?.Score.ToString(CultureInfo.InvariantCulture)" required /></label></p>
-            <p><label for="evaluation-feedback">@T["Review.Feedback"]</label></p>
-            <p><textarea id="evaluation-feedback" name="Feedback" rows="5" maxlength="4000" required>@evaluation?.Feedback</textarea></p>
-            <button class="btn" name="Operation" value="save">@T["Review.SaveDraft"]</button>
-        </form>
-        @if (evaluation is { State: "Draft" })
+        @if (Model.Answers is { Count: > 0 } && evaluation?.ReleasedAt is null)
         {
-            <form method="post" action="@url">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="Version" value="@version" />
-                <p><label><input type="checkbox" name="Confirmed" value="true" required /> @T["Review.ConfirmRelease"]</label></p>
-                <button class="btn" name="Operation" value="release">@T[evaluation.ReleasedAt.HasValue ? "Review.ReleaseCorrection" : "Review.Release"]</button>
-            </form>
+            <div class="aw-suggest" data-aw-suggest data-max="@Model.MaximumScore.ToString(CultureInfo.InvariantCulture)" data-t-open="@T["Work.StillToMark"].Value" data-t-score="@T["Work.SuggestedScore"].Value"
+                 data-f-good="@T["Work.FeedbackGood"].Value" data-f-part="@T["Work.FeedbackPart"].Value" data-f-wrong="@T["Work.FeedbackWrong"].Value">
+                <p role="status" data-aw-suggested></p>
+                <button type="button" class="o-btn soft sm" data-aw-use disabled>@T["Work.UseSuggestion"]</button>
+            </div>
         }
+        <form method="post" action="@url" data-o-async>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Version" value="@(evaluation is null ? "" : Convert.ToHexString(evaluation.Version))" />
+            <input type="hidden" name="Confirmed" value="true" />
+            <div class="o-field"><label class="o-label" for="evaluation-score">@T["Assignment.Score"]</label>
+                <span class="aw-scorefield" dir="ltr"><input class="o-input" id="evaluation-score" type="number" name="Score" min="0" max="@Model.MaximumScore.ToString(CultureInfo.InvariantCulture)" step="0.01" value="@evaluation?.Score.ToString("0.##", CultureInfo.InvariantCulture)" required /><span>/ @Model.MaximumScore.ToString("0.##")</span></span></div>
+            <div class="o-field"><label class="o-label" for="evaluation-feedback">@T["Review.Feedback"]</label><textarea class="o-textarea" id="evaluation-feedback" name="Feedback" rows="5" maxlength="4000" dir="auto" required>@evaluation?.Feedback</textarea></div>
+            <div class="aw-go"><button class="o-btn secondary" name="Operation" value="save">@T["Review.SaveDraft"]</button>
+                <button class="o-btn" name="Operation" value="send" data-o-confirm="@T["Work.SendConfirm"]" data-o-confirm-title="@release" data-o-confirm-ok="@release">@release</button></div>
+        </form>
     }
-    else
-    {
-        <p>@T["Review.ReadOnly"]</p>
-    }
+    else { <p class="o-hint">@T["Review.ReadOnly"]</p> }
 </section>
+@if (Model.Rubric is { Length: > 0 } rubric) { <section class="o-card aw-box"><h2>@T["Work.Rubric"]</h2><p class="aw-text" dir="auto">@rubric</p></section> }
 @if (Model.History.Count > 0)
 {
-    <section class="card" aria-labelledby="history-title">
-        <h2 id="history-title">@T["Review.History"]</h2>
-        @foreach (var revision in Model.History)
-        {
-            var change = revision.Audit;
-            <details style="overflow-wrap:anywhere">
-                <summary>@T[change.Action switch { "Created" => "Review.Created", "Edited" => "Review.Edited", "Published" => "Review.Published", _ => "Review.Corrected" }]
-                    · @revision.Actor · <time datetime="@change.OccurredAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(change.OccurredAt).Replace('T',' ')</time> · @T["Review.Amman"]
-                </summary>
-                @if (change.OldState is not null)
-                {
-                    <p>@T["Review.Before"] · @T[change.OldState == "Draft" ? "Review.Draft" : "Review.Published"] · <bdi>@change.OldScore?.ToString("0.##")</bdi></p>
-                    <p style="white-space:pre-wrap">@change.OldFeedback</p>
-                }
-                <p>@T["Review.After"] · @T[change.NewState == "Draft" ? "Review.Draft" : "Review.Published"] · <bdi>@change.NewScore.ToString("0.##")</bdi></p>
-                <p style="white-space:pre-wrap">@change.NewFeedback</p>
-            </details>
-        }
-    </section>
+    <details class="o-fold">
+        <summary>@OrbitIcons.Svg("clock", "sm") @T["Review.History"] <span class="o-badge o-num">@Model.History.Count</span><span class="o-chev" aria-hidden="true">⌄</span></summary>
+        <ol class="o-fold-b aw-history">
+            @foreach (var revision in Model.History)
+            {
+                var change = revision.Audit;
+                <li><strong>@T[change.Action switch { "Created" => "Review.Created", "Edited" => "Review.Edited", "Published" => "Review.Published", _ => "Review.Corrected" }]</strong> <bdi dir="ltr">@(change.OldScore is { } old && old != change.NewScore ? FormattableString.Invariant($"{old:0.##} → ") : "")@change.NewScore.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</bdi>
+                    <small class="o-muted"><bdi>@revision.Actor</bdi> · <time datetime="@change.OccurredAt.ToString("O")" dir="ltr">@ChannelFeedFormat.When(change.OccurredAt)</time></small>
+                    <p class="aw-text" dir="auto">@change.NewFeedback</p></li>
+            }
+        </ol>
+    </details>
 }
-

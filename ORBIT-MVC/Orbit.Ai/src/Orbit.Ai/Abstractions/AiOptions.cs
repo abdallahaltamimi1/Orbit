@@ -7,6 +7,19 @@ public sealed class AiOptions
     public OllamaOptions Ollama { get; set; } = new();
     public RagOptions Rag { get; set; } = new();
     public AiProviderOptions Providers { get; set; } = new();
+    public LessonGenerationOptions Lessons { get; set; } = new();
+}
+
+/// <summary>
+/// "Orbit:Ai:Lessons": how long a hosted model may take to write a lesson. A lesson is ten times longer than a short answer, so the provider's own
+/// Timeout does not fit it. Each value covers one call with its waits and retries, not each attempt. The local model keeps Ollama:ChatTimeout.
+/// </summary>
+public sealed class LessonGenerationOptions
+{
+    /// <summary>A lesson as typed parts, and a correction of such parts.</summary>
+    public TimeSpan GenerationTimeout { get; set; } = TimeSpan.FromSeconds(240);
+    /// <summary>A lesson, or some of its sections, written as text: the fallback when the typed answer cannot be used.</summary>
+    public TimeSpan TextTimeout { get; set; } = TimeSpan.FromSeconds(240);
 }
 
 /// <summary>
@@ -19,6 +32,11 @@ public sealed class AiProviderOptions
     public string Chat { get; set; } = OllamaName;
     /// <summary>Per-task overrides, keyed by EducationalTask name ("TeacherLessonPlan" -> "anthropic"). Empty: every task uses <see cref="Chat"/>.</summary>
     public Dictionary<string, string> Routes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// Providers to try, in this order, when the one of <see cref="Routes"/> or <see cref="Chat"/> cannot answer a task or may not receive its data. Used
+    /// only by a task that asks for it (<see cref="Providers.ChatFallbacks"/>): today "ReportAnalysis". Empty: no second provider.
+    /// </summary>
+    public Dictionary<string, List<string>> Fallbacks { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>A provider that is not local (prompts leave ORBIT's infrastructure) may be selected only when this is true. Off by default.</summary>
     public bool HostedAllowed { get; set; }
     /// <summary>
@@ -26,6 +44,27 @@ public sealed class AiProviderOptions
     /// Private school material is never sent to a hosted provider, whatever this says.
     /// </summary>
     public bool HostedTextbookTransmissionApproved { get; set; }
+    /// <summary>
+    /// Text that a person typed (a question, a student's answer, a teacher's instructions) may be sent to a hosted provider only when this is
+    /// true. Such text can name real students, so it needs its own decision. Off by default: the request is refused before any call.
+    /// </summary>
+    public bool HostedUserTextApproved { get; set; }
+    /// <summary>
+    /// Test accounts (ORBIT user ids) whose typed text may be sent to a hosted provider while <see cref="HostedUserTextApproved"/> stays off for
+    /// everybody else. For accounts that are used with invented text only. Empty by default.
+    /// </summary>
+    public List<string> HostedTestUserIds { get; set; } = [];
+    /// <summary>
+    /// The tasks of which each role may use a hosted provider, for every signed-in account of that role ("Teacher" -> "TeacherLessonPlan"). It opens nothing
+    /// else: the feature switch, the subscription, the credits and the rate limits are checked before, and the source approvals below still apply.
+    /// Empty by default.
+    /// </summary>
+    public Dictionary<string, List<string>> HostedAccess { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// Curriculum sources (source ids) whose passages may be sent to a hosted provider while <see cref="HostedTextbookTransmissionApproved"/>
+    /// stays off for every other source. For texts ORBIT owns or has permission to send. Empty by default.
+    /// </summary>
+    public List<string> HostedApprovedSourceIds { get; set; } = [];
     /// <summary>Ask schema-capable providers for structured JSON for keyed documents (Prepare Lesson). Off by default; text providers are unaffected.</summary>
     public bool StructuredOutput { get; set; }
 
@@ -56,10 +95,21 @@ public sealed class HostedProviderOptions
     /// <summary>API root, for example https://generativelanguage.googleapis.com/v1beta, https://api.groq.com/openai/v1, https://openrouter.ai/api/v1.</summary>
     public string BaseUrl { get; set; } = "";
     public string Model { get; set; } = "";
+    /// <summary>What people see as the author of a text, for example "NVIDIA Nemotron Super". Empty: the provider's name and the model.</summary>
+    public string DisplayName { get; set; } = "";
     /// <summary>Name of the setting holding the key, for example "ORBIT_GEMINI_API_KEY". Never the key itself.</summary>
     public string ApiKeySetting { get; set; } = "";
+    /// <summary>
+    /// The entry may be used only by the manual evaluation tool, with invented text. While true, ORBIT refuses to start if this provider is
+    /// selected for any task. Set it to false only after the model was accepted and its terms allow the intended use.
+    /// </summary>
+    public bool EvaluationOnly { get; set; }
     /// <summary>The model enforces JSON schemas (verified for this model in the provider's documentation). False: text contract only.</summary>
     public bool StructuredOutput { get; set; }
+    /// <summary>The model also follows the nested schema of a whole lesson (tested, see docs). False: lessons are generated in text. Needs <see cref="StructuredOutput"/>.</summary>
+    public bool StructuredLessons { get; set; }
+    /// <summary>OpenAI-compatible only: the model accepts tools and answers with tool calls. False: ORBIT asks for tools as checked JSON instead.</summary>
+    public bool ToolCalling { get; set; }
     /// <summary>
     /// Zero-cost guard (default ON). OpenRouter: only ":free" models are accepted. Any provider: a response that reports a non-zero cost stops
     /// the call with an error. It cannot see a provider-side billing switch (Gemini/Groq): use keys from accounts with no billing enabled.
@@ -74,7 +124,7 @@ public sealed class HostedProviderOptions
     public string ThinkingLevel { get; set; } = "";
     /// <summary>
     /// G1: reasoning models (Groq openai/gpt-oss-*) spend hidden reasoning tokens from the same output budget as the answer, so a 2,600-token
-    /// lesson was cut off with about 1,400 characters of text (Step 6). "low" / "medium" / "high" sent as reasoning_effort (empty: not sent).
+    /// lesson was cut off with about 1,400 characters of text (Step 6). "none" / "low" / "medium" / "high" sent as reasoning_effort (empty: not sent).
     /// </summary>
     public string ReasoningEffort { get; set; } = "";
     /// <summary>G1: sent as include_reasoning when set (Groq gpt-oss). False: the reasoning text is not returned (ORBIT never uses it).</summary>
@@ -85,6 +135,11 @@ public sealed class HostedProviderOptions
     public string MaxTokensParameter { get; set; } = "max_tokens";
     /// <summary>G2: the provider's tokens-per-minute limit for this key (0: no budget pacing; provider rate-limit headers are still honoured).</summary>
     public int TokensPerMinute { get; set; }
+    /// <summary>
+    /// OpenAI-compatible only: a JSON object whose fields are added to the request, for switches that only one model has, for example
+    /// {"chat_template_kwargs":{"enable_thinking":false}}. It cannot replace the fields ORBIT sets itself. Empty: none.
+    /// </summary>
+    public string ExtraBodyJson { get; set; } = "";
     /// <summary>OpenAI-compatible only: a JSON object sent as "provider" (OpenRouter routing preferences, e.g. data-policy filters). Empty: none.</summary>
     public string ProviderPreferencesJson { get; set; } = "";
     /// <summary>OpenAI-compatible only: optional attribution headers (OpenRouter "HTTP-Referer", "X-OpenRouter-Title"). Never credentials.</summary>

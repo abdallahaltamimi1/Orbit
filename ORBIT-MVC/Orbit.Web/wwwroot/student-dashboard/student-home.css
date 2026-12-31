@@ -122,8 +122,8 @@ body.student-workspace { margin: 0; }
   min-height: 44px;
   box-sizing: border-box;
 }
-.sd-paths a { flex: 1 1 auto; justify-content: center; font-weight: 620; font-size: .95rem; }
-.sd-paths a:first-child:nth-last-child(5) { background: var(--ds-primary-soft); color: var(--ds-primary-ink); }
+.sd-paths a { flex: 1 1 0; justify-content: center; font-weight: 620; font-size: .95rem; }
+.sd-paths a:first-child { background: var(--ds-primary-soft); color: var(--ds-primary-ink); }
 .sd-paths .o-i, .sd-agenda .o-i { color: var(--ds-primary-ink); flex: none; }
 .sd-desk { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(1.5rem,3vw,3rem); }
 .sd-desk > :only-child { grid-column: 1/-1; }
@@ -148,6 +148,15 @@ body.student-workspace { margin: 0; }
 .sd-progress { display: flex; gap: .8rem; align-items: center; margin-bottom: 1rem; }
 .sd-progress progress { width: 100%; min-width: 0; accent-color: var(--ds-primary); height: .7rem; }
 .sd-agenda { border-block: 1px solid var(--ds-border); }
+.sd-tour { display: flex; align-items: center; gap: 1rem; padding: 1rem; margin-block-end: 1rem; border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); background: linear-gradient(120deg, var(--ds-primary-soft), var(--ds-surface)); color: var(--ds-ink); text-decoration: none; }
+.sd-tour-art { position: relative; display: grid; place-items: center; flex: none; width: 4.5rem; height: 4.5rem; overflow: hidden; border-radius: var(--ds-r-md); color: var(--ds-primary-ink); background: var(--ds-surface); }
+.sd-tour-art > .o-i { width: 2.25rem; height: 2.25rem; }
+.sd-tour-art img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.sd-tour-copy { min-width: 0; display: grid; gap: .25rem; }
+.sd-tour-copy strong { font-size: 1rem; overflow-wrap: anywhere; }
+.sd-tour-copy small { color: var(--ds-muted); }
+.sd-tour-action { display: inline-flex; align-items: center; gap: .35rem; color: var(--ds-primary-ink); font-weight: 650; }
+[dir="rtl"] .sd-tour-action .o-i { transform: scaleX(-1); }
 .sd-agenda :is(p,a) { margin: .4rem 0; padding: .85rem .5rem; }
 .sd-agenda p, .sd-agenda :is(small,time) { color: var(--ds-muted); }
 .sd-agenda a span { flex: 1; display: grid; gap: .36rem; }
@@ -175,7 +184,7 @@ body.student-workspace { margin: 0; }
   .sd-search textarea { font-size: 1rem; }
   .sd-paths { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: .4rem; margin-bottom: 1.4rem; }
   .sd-paths a { font-size: .875rem; justify-content: start; padding: .45rem; gap: .45rem; }
-  .sd-paths a:first-child:nth-last-child(5) { grid-column: 1/-1; justify-content: center; }
+  .sd-paths a:first-child:nth-last-child(3) { grid-column: 1/-1; justify-content: center; }
   .sd-feature { gap: .25rem; padding: 1rem; }
   .sd-feature > svg { width: 25%; }
 }

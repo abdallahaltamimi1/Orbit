@@ -14,7 +14,7 @@ body.orbit-shell-mounted { margin: 0; }
 
 .orbit-workspace-topbar {
   position: relative;
-  z-index: 40;
+  z-index: var(--ds-z-topbar, 40);
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -80,27 +80,11 @@ body.orbit-shell-mounted { margin: 0; }
   color: var(--ds-on-primary);
   font-size: var(--ds-fs-xs);
 }
-.orbit-unread {
-  position: absolute;
-  top: -5px;
-  inset-inline-end: -5px;
-  display: grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 9px;
-  background: var(--ds-danger);
-  color: var(--ds-surface);
-  font-size: 10px;
-  font-weight: 600;
-}
-.orbit-notification-panel,
 .orbit-account-menu > div {
   position: absolute;
   inset-inline-end: 0;
   top: calc(100% + 10px);
-  z-index: 60;
+  z-index: var(--ds-z-menu, 60);
   box-sizing: border-box;
   width: min(300px, calc(100vw - 32px));
   padding: var(--ds-s-3);
@@ -111,21 +95,11 @@ body.orbit-shell-mounted { margin: 0; }
   box-shadow: var(--ds-shadow-3);
   font: 400 var(--ds-fs-sm) / 1.6 var(--ds-font-body);
 }
-.orbit-notification-panel strong,
 .orbit-account-menu strong {
   display: block;
   margin-bottom: var(--ds-s-2);
   overflow-wrap: anywhere;
 }
-.orbit-notification-panel ul {
-  margin: 0 0 var(--ds-s-2);
-  padding: 0;
-  list-style: none;
-}
-.orbit-notification-panel form {
-  margin: 6px 0;
-}
-.orbit-notification-panel li button,
 .orbit-account-menu form button {
   box-sizing: border-box;
   width: 100%;
@@ -142,11 +116,6 @@ body.orbit-shell-mounted { margin: 0; }
 .orbit-account-menu form button {
   color: var(--ds-danger);
 }
-.orbit-notification-panel small {
-  display: block;
-  color: var(--ds-muted);
-}
-.orbit-notification-panel a,
 .orbit-account-menu a {
   display: flex;
   align-items: center;
@@ -154,7 +123,6 @@ body.orbit-shell-mounted { margin: 0; }
   color: var(--ds-primary);
   text-decoration: none;
 }
-.orbit-notification-panel a:hover,
 .orbit-account-menu a:hover {
   text-decoration: underline;
 }
@@ -185,7 +153,7 @@ body.orbit-shell-mounted { margin: 0; }
 @media (max-width: 780px) {
   body:has(.teacher-home) .orbit-workspace-topbar {
     position: fixed;
-    z-index: 1191;
+    z-index: var(--ds-z-nav-top, 1191);
     inset-block-start: 0;
     inset-inline-end: 0;
     padding: 0 var(--ds-s-3);
@@ -244,11 +212,7 @@ body:is(.student-ai,.teacher-ai,.teacher-lessons,.student-workspace:has(.sd-page
   :is(.sa-hero,.tai-hero) .study-art { display:none; }
 }
 
-/* A full shell shares one row for the menu, workspace actions and closed assistant.
-   Rail-only pages and the fixed teacher home keep their own header. */
-body.orbit-shell-mounted:has(> .orbit-workspace-topbar):has(.oc):not(:has(.teacher-home)) .orbit-workspace-actions {
-  margin-inline-end: 3.25rem;
-}
+/* A full shell shares one row for the menu and the workspace actions. */
 @media (max-width: 780px) {
   body.orbit-shell-mounted:has(> .orbit-workspace-topbar):not(:has(.teacher-home)) { padding-top: 0; }
   body.orbit-shell-mounted:has(> .orbit-workspace-topbar):not(:has(.teacher-home))::before { display: none; }

@@ -1,0 +1,33 @@
+@* One video in a list: the library, "more videos" and the recommendations of a student. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model VideoCard
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    var video = Model.Video;
+    var outline = ViewData["Outline"] as ChannelOutline;
+    var picture = video.Source == "YouTube" ? $"https://i.ytimg.com/vi/{video.YouTubeId}/hqdefault.jpg" : video.HasThumbnail ? $"/videos/{video.Id}/thumbnail?v={video.UpdatedAt.ToUnixTimeSeconds()}" : null;
+    var draft = video.Status == "Draft";
+}
+<article class="vd-card @(draft ? "is-draft" : "")" data-topics="@outline?.Keys(Model.TopicId)">
+    <a class="vd-link" href="/videos/@video.Id" aria-label="@video.Title">
+        <span class="vd-thumb">
+            <span class="vd-blank" aria-hidden="true">@OrbitIcons.Svg("video")</span>
+            @if (picture is not null) { <img src="@picture" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-o-hide-on-error /> }
+            <span class="vd-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
+            @if (video.Seconds is { } seconds) { <span class="vd-time" dir="ltr">@VideoFormat.Length(seconds)</span> }
+        </span>
+        <strong class="vd-title"><bdi>@video.Title</bdi></strong>
+    </a>
+    <p class="vd-meta"><bdi>@Model.Subject</bdi><span>@T["Video.GradeN", video.GradeLevel]</span>@if (!Model.IsOwn) { <span class="vd-by"><bdi>@Model.Teacher</bdi></span> }</p>
+    @if (draft || outline?.Path(Model.TopicId) is not null || video.Visibility == "Platform" && Model.IsOwn)
+    {
+        <p class="vd-tags">
+            @if (draft && video.PublishAt is { } at) { <span class="o-badge warning">@OrbitIcons.Svg("clock", "sm") <span dir="ltr">@ChannelFeedFormat.When(at)</span></span> }
+            else if (draft) { <span class="o-badge">@T["Video.Draft"]</span> }
+            @if (outline?.Path(Model.TopicId) is { } path) { <span class="cr-unit">@OrbitIcons.Svg("layers", "sm")<bdi>@path</bdi></span> }
+            @if (video.Visibility == "Platform" && Model.IsOwn) { <span class="o-badge brand">@OrbitIcons.Svg("globe", "sm") @T["Video.Platform"]</span> }
+        </p>
+    }
+</article>

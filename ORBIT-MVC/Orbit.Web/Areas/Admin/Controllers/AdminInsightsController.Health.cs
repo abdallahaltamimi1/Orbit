@@ -2,13 +2,14 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
+using Orbit.Web.Infrastructure;
 
 namespace Orbit.Web.Areas.Admin.Controllers;
 
 public sealed partial class AdminInsightsController
 {
     [HttpGet("health")]
-    public async Task<IActionResult> Health(string? lang, CancellationToken ct)
+    public async Task<IActionResult> Health([FromServices] SystemHealth services, string? lang, CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(3));
@@ -16,7 +17,8 @@ public sealed partial class AdminInsightsController
         try { if (!await ActiveAdmin(timeout.Token)) return Forbid(); }
         catch (Exception) when (!ct.IsCancellationRequested) { return StatusCode(503, Orbit.Web.ServerText.Say("فحص الحالة غير متاح.", "Health check unavailable.")); }
         if (!UseLanguage(lang)) return BadRequest();
-        return View(await Probe(db, timeout.Token, ct));
+        var core = await Probe(db, timeout.Token, ct);
+        return View(new HealthDetails(core, await services.ReadAsync(ct)));
     }
 
     /// <summary>The live health checks shared by the health page and the dashboard. Read-only: one ping and one schema check.</summary>
@@ -51,6 +53,7 @@ public sealed partial class AdminInsightsController
         }
     }
 
+    public sealed record HealthDetails(HealthPage Core, SystemHealthView Services);
     public sealed record HealthPage(string Application, string Database, string Schema, long? QueryMilliseconds,
         DateTimeOffset CheckedAt);
 }

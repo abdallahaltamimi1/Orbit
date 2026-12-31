@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Orbit.Web.Data;
 using Orbit.Web.Resources;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Controllers;
 
@@ -23,7 +24,7 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
     private IQueryable<RecruitmentApplication> Applications => db.Set<RecruitmentApplication>();
     private IQueryable<RecruitmentInterview> Interviews => db.Set<RecruitmentInterview>();
 
-    [HttpGet("/jobs/jobs.html")]
+    [HttpGet(AppRoutes.Jobs)]
     public async Task<IActionResult> Jobs([FromQuery] Guid? id, [FromQuery] string? search, [FromQuery] int page,
         [FromQuery] string? subject, [FromQuery] string? location, [FromQuery] string? grade,
         [FromQuery] int? maxExperience, CancellationToken ct)
@@ -140,9 +141,14 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
         {
             case "save":
                 if (job.Status == "Closed") return Stale();
-                if (string.IsNullOrWhiteSpace(input.Title) || string.IsNullOrWhiteSpace(input.Location) ||
-                    input.Employment is not ("FullTime" or "PartTime") || input.Experience is not (>= 0 and <= 60) ||
-                    !await db.Set<SubjectCatalogEntry>().AnyAsync(s => s.Id == input.SubjectId && s.IsActive, ct))
+                if (string.IsNullOrWhiteSpace(input.Title)) ModelState.AddModelError(nameof(input.Title), FormValidation.Required);
+                if (string.IsNullOrWhiteSpace(input.Location)) ModelState.AddModelError(nameof(input.Location), FormValidation.Required);
+                if (input.Employment is not ("FullTime" or "PartTime")) ModelState.AddModelError(nameof(input.Employment), FormValidation.Select);
+                if (input.Experience is not (>= 0 and <= 60))
+                    ModelState.AddModelError(nameof(input.Experience), ServerText.Say("أدخل عدد سنوات الخبرة من 0 إلى 60.", "Enter 0 to 60 years of experience."));
+                if (!await db.Set<SubjectCatalogEntry>().AnyAsync(s => s.Id == input.SubjectId && s.IsActive, ct))
+                    ModelState.AddModelError(nameof(input.SubjectId), FormValidation.Select);
+                if (!ModelState.IsValid || input.Title is null || input.Location is null || input.Employment is null || input.Experience is null)
                     return Error(400, publicText["Jobs.InvalidFields"]);
                 job.SubjectId = input.SubjectId;
                 job.Title = input.Title.Trim();
@@ -183,6 +189,7 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
     {
         var profile = await CurrentTeacher(ct);
         if (profile is null) return Forbid();
+        if (!input.Consent) ModelState.AddModelError(nameof(input.Consent), ServerText.Say("وافق على مشاركة الطلب للمتابعة.", "Confirm your consent to submit this application."));
         if (!ModelState.IsValid || !input.Consent || !Complete(profile))
             return Error(400, publicText["Jobs.InvalidApplication"]);
         var school = await Opportunities.Where(job => job.Id == id && job.Status != "Draft")
@@ -210,7 +217,7 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
     }
 
     [Authorize(Roles = "Teacher")]
-    [HttpGet("/applications/applications.html")]
+    [HttpGet(AppRoutes.Applications)]
     public async Task<IActionResult> MyApplications([FromQuery] int page, CancellationToken ct)
     {
         var teacher = await CurrentTeacher(ct);
@@ -236,8 +243,11 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
         var manager = await Manager(row.SchoolId, ct) is not null;
         var meetings = await Interviews.Where(item => item.ApplicationId == id)
             .OrderByDescending(item => item.StartAt).ThenBy(item => item.Id).ToListAsync(ct);
+        var invitedBySchool = await db.Set<RecruitmentAudit>().AnyAsync(audit => audit.ApplicationId == id &&
+            audit.SchoolId == row.SchoolId && audit.Action == "InterviewInvited", ct);
+        var canViewPortfolio = manager && await ApplicantProfiles(id, row.SchoolId).AnyAsync(ct);
         return View(new ApplicationPage(row, details.Title, details.School, manager, meetings,
-            manager ? await History(row.SchoolId, row.OpportunityId, row.Id, null, ct) : []));
+            manager ? await History(row.SchoolId, row.OpportunityId, row.Id, null, ct) : [], invitedBySchool, canViewPortfolio));
     }
 
     [Authorize(Roles = "School")]
@@ -246,6 +256,8 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
     {
         var school = await ManagedApplicationSchool(id, ct);
         if (!school.HasValue) return NotFound();
+        if (!input.Confirmed) ModelState.AddModelError(nameof(input.Confirmed), ServerText.Say("أكّد القرار للمتابعة.", "Confirm the decision to continue."));
+        if (input.Status is not ("Review" or "Shortlisted" or "Accepted" or "Rejected")) ModelState.AddModelError(nameof(input.Status), FormValidation.Select);
         if (!ModelState.IsValid || input.Status is not ("Review" or "Shortlisted" or "Accepted" or "Rejected") || !input.Confirmed)
             return Error(400, Orbit.Web.ServerText.Say("اختر الحالة وأكّد القرار.", "Choose the status and confirm the decision."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
@@ -411,7 +423,7 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
         "Pending" => "قيد الانتظار", "Review" => "قيد المراجعة", "Shortlisted" => "القائمة المختصرة", "Accepted" => "مقبول", "Rejected" => "مرفوض",
         "Scheduled" => "مجدولة", "Completed" => "مكتملة", "Cancelled" => "ملغاة", "Online" => "عن بُعد", "InPerson" => "حضورية",
         "JobCreated" => "إنشاء الفرصة", "JobEdited" => "تعديل الفرصة", "JobPublished" => "نشر الفرصة", "JobClosed" => "إغلاق الفرصة",
-        "Applied" => "إرسال الطلب", "ApplicationStatus" => "تحديث الطلب", "InterviewScheduled" => "جدولة المقابلة",
+        "InterviewInvited" => "دعوة إلى مقابلة", "Applied" => "إرسال الطلب", "ApplicationStatus" => "تحديث الطلب", "InterviewScheduled" => "جدولة المقابلة",
         "InterviewRescheduled" => "إعادة الجدولة", "InterviewCancelled" => "إلغاء المقابلة",
         "InterviewCompleted" => "إكمال المقابلة", "DecisionCancelled" => "إلغاء بقرار نهائي", _ => value
     };
@@ -459,7 +471,7 @@ public sealed partial class RecruitmentController(OrbitIdentityContext db, Schoo
     public sealed record ApplicationCard(Guid Id, string Teacher, string Job, string School, string Status, DateTimeOffset CreatedAt);
     public sealed record ApplicationList(List<ApplicationCard> Items, int Page, bool HasNext);
     public sealed record ApplicationPage(RecruitmentApplication Application, string Job, string School, bool Manager,
-        List<RecruitmentInterview> Interviews, List<AuditLine> History);
+        List<RecruitmentInterview> Interviews, List<AuditLine> History, bool InvitedBySchool = false, bool CanViewPortfolio = false);
     public sealed record AuditLine(string Action, string Actor, DateTimeOffset At, string? Reason, string? Before, string After);
 }
 

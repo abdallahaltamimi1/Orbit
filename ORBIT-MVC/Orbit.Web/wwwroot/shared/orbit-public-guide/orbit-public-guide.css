@@ -1,0 +1,143 @@
+/* OrbitPublicGuide: the ORBIT robot as a companion on a public page. Every rule starts with .opg, every colour is a --ds-* token.
+   It lies above the page and changes nothing in it. Only its words and its buttons take clicks; the empty space around the robot does not.
+   data-side says on which side of the window it stands ("left", "right"): the script chooses the side where it covers the least. */
+.opg {
+  position: fixed; z-index: 80; inset-block-end: max(6px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; pointer-events: none;
+  color: var(--ds-ink); font-family: var(--ds-font-body); font-size: 1rem; line-height: 1.5;
+}
+.opg[data-side="right"] { right: 14px; flex-direction: row; }
+.opg[data-side="left"] { left: 14px; flex-direction: row-reverse; }
+[dir="rtl"] .opg[data-side="right"] { flex-direction: row-reverse; }
+[dir="rtl"] .opg[data-side="left"] { flex-direction: row; }
+.opg[hidden], .opg [hidden] { display: none !important; }
+.opg *, .opg *::before, .opg *::after { box-sizing: border-box; }
+
+/* The robot. Under it lies a quiet light, so it also stands well on photographs and dark sections. */
+.opg-robot { position: relative; flex: none; transition: scale .55s cubic-bezier(.3, .9, .3, 1), opacity .3s; }
+.opg[data-side="right"] .opg-robot { transform-origin: 100% 100%; }
+.opg[data-side="left"] .opg-robot { transform-origin: 0 100%; }
+.opg-robot::before { content: ""; position: absolute; inset: 4% -4% 2%; border-radius: 50%; background: radial-gradient(closest-side, rgb(84 203 190 / 18%), transparent); }
+.opg-robot .opg-figure { position: relative; }
+.opg .opg-touch { position: absolute; inset: 8% 24% 6%; padding: 0; border: 0; border-radius: 48px; background: none; box-shadow: none; pointer-events: auto; cursor: pointer; }
+.opg[data-aside] .opg-robot { scale: .56; }
+.opg[data-aside] .opg-robot:has(.opg-touch:is(:hover, :focus-visible)) { scale: .62; }
+
+/* The voice: words that begin at the robot's face. No window, no title bar. */
+.opg-voice { position: relative; inline-size: 332px; margin-block-end: 118px; pointer-events: none; }
+.opg[data-side="right"] .opg-voice { margin-right: -14px; }
+.opg[data-side="left"] .opg-voice { margin-left: -14px; }
+/* Small in the corner, the words come close to it. Beside something tall, they stand lower. */
+.opg[data-aside] .opg-voice { margin-block-end: 34px; }
+.opg[data-aside][data-side="right"] .opg-voice { margin-right: -100px; }
+.opg[data-aside][data-side="left"] .opg-voice { margin-left: -100px; }
+.opg[data-low]:not([data-aside]) .opg-voice { margin-block-end: 12px; }
+
+/* In the margin of a wide window the words stand above it */
+.opg[data-side][data-above] { flex-direction: column; }
+.opg[data-side="right"][data-above] { align-items: flex-end; }
+[dir="rtl"] .opg[data-side="right"][data-above], .opg[data-side="left"][data-above] { align-items: flex-start; }
+[dir="rtl"] .opg[data-side="left"][data-above] { align-items: flex-end; }
+.opg[data-above][data-side] .opg-voice { margin: 0 0 2px; }
+.opg[data-above] .opg-words::after { display: none; }
+
+.opg-words {
+  position: relative; padding: 18px 22px 19px; border-radius: 26px; pointer-events: auto;
+  background: color-mix(in srgb, var(--ds-surface) 90%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 22px 50px -14px rgb(11 40 48 / 30%); animation: opg-breathe-in .42s cubic-bezier(.2, .85, .25, 1);
+}
+.opg[data-side="right"] .opg-words { transform-origin: 104% 70%; border-bottom-right-radius: 8px; }
+.opg[data-side="left"] .opg-words { transform-origin: -4% 70%; border-bottom-left-radius: 8px; }
+/* The rim is light: it starts at the robot and runs once around the words while they are spoken */
+@property --opg-sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.opg-words::before {
+  content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from calc(118deg + var(--opg-sweep)), var(--ds-brand-400), color-mix(in srgb, var(--ds-brand-400) 30%, transparent) 14%, color-mix(in srgb, var(--ds-border-strong) 60%, transparent) 40%, color-mix(in srgb, var(--ds-border-strong) 45%, transparent) 88%, var(--ds-brand-400));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: opg-sweep 1.5s cubic-bezier(.4, 0, .2, 1);
+}
+.opg[data-side="left"] .opg-words::before { --opg-start: 242deg; background: conic-gradient(from calc(242deg - var(--opg-sweep)), var(--ds-brand-400), color-mix(in srgb, var(--ds-border-strong) 45%, transparent) 12%, color-mix(in srgb, var(--ds-border-strong) 60%, transparent) 60%, color-mix(in srgb, var(--ds-brand-400) 30%, transparent) 86%, var(--ds-brand-400)); }
+/* Two beads, like the one on the robot's band, lead from its face to the words */
+.opg-words::after { content: ""; position: absolute; bottom: 18px; inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--ds-brand-400); animation: opg-bead .5s .05s cubic-bezier(.2, .9, .3, 1.4) backwards; }
+.opg[data-side="right"] .opg-words::after { right: -17px; box-shadow: 13px -5px 0 -2px var(--ds-brand-400); }
+.opg[data-side="left"] .opg-words::after { left: -17px; box-shadow: -13px -5px 0 -2px var(--ds-brand-400); }
+
+.opg .opg-text { margin: 0; color: var(--ds-ink); font-size: 1.1875rem; font-weight: 500; line-height: 1.5; letter-spacing: -.005em; text-align: start; text-wrap: pretty; }
+[dir="rtl"] .opg .opg-text { line-height: 1.7; letter-spacing: 0; }
+.opg-text span { display: inline-block; animation: opg-word .34s calc(var(--n) * 48ms) cubic-bezier(.2, .8, .3, 1) backwards; }
+.opg-status { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.opg-way { display: flex; gap: 6px; margin-block-start: 12px; }
+.opg-way i { inline-size: 6px; block-size: 6px; border-radius: 6px; background: var(--ds-border-strong); transition: inline-size .3s; }
+.opg-way i[data-done] { background: var(--ds-brand-400); }
+.opg-way i[data-now] { inline-size: 22px; background: var(--ds-primary); }
+
+/* The answers belong to the visitor: they stand on the visitor's side, outside the robot's words */
+.opg-replies { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 10px; }
+.opg-replies:empty { display: none; }
+.opg[data-side="right"] .opg-replies { justify-content: flex-start; }
+[dir="rtl"] .opg[data-side="right"] .opg-replies, [dir="ltr"] .opg[data-side="left"] .opg-replies { justify-content: flex-end; }
+.opg .opg-reply {
+  display: inline-flex; align-items: center; justify-content: center; inline-size: auto; min-block-size: 42px; margin: 0; padding: 7px 17px; border: 1px solid var(--ds-border-strong); border-radius: 21px; pointer-events: auto;
+  background: var(--ds-surface); box-shadow: 0 8px 20px -8px rgb(11 40 48 / 26%); color: var(--ds-primary-ink); font: 600 .9375rem/1.3 var(--ds-font-body); text-decoration: none; cursor: pointer;
+  animation: opg-reply .36s calc(var(--after, 0ms) + var(--n) * 70ms) cubic-bezier(.2, .9, .3, 1.15) backwards; transition: background .16s, color .16s, border-color .16s, translate .16s;
+}
+.opg .opg-reply:hover { translate: 0 -2px; border-color: var(--ds-primary); background: var(--ds-primary); color: var(--ds-on-primary); }
+.opg .opg-reply:active { translate: 0 0; scale: .97; }
+.opg .opg-reply:first-child { border-color: var(--ds-primary); background: var(--ds-primary); color: var(--ds-on-primary); }
+.opg .opg-reply:first-child:hover { border-color: var(--ds-primary-hover); background: var(--ds-primary-hover); }
+.opg .opg-reply[data-soft] { border-color: transparent; background: color-mix(in srgb, var(--ds-surface) 88%, transparent); color: var(--ds-muted); font-weight: 500; }
+.opg .opg-reply[data-soft]:hover { color: var(--ds-ink); }
+.opg-going { opacity: 0; translate: 0 6px; transition: opacity .2s, translate .2s; }
+
+/* Making it small and sending it away: there when somebody looks for it, silent otherwise */
+.opg-tools { position: absolute; z-index: 1; inset-block-start: -15px; display: flex; gap: 2px; padding: 2px; border-radius: 18px; background: var(--ds-surface); box-shadow: 0 6px 16px -6px rgb(11 40 48 / 32%); pointer-events: auto; opacity: 0; transition: opacity .18s; }
+.opg[data-side="right"] .opg-tools { left: 16px; }
+.opg[data-side="left"] .opg-tools { right: 16px; }
+.opg-voice:is(:hover, :focus-within) .opg-tools { opacity: 1; }
+@media (hover: none) { .opg-tools { opacity: 1; } }
+.opg .opg-icon { display: grid; place-items: center; inline-size: 32px; block-size: 30px; min-block-size: 0; min-inline-size: 0; padding: 0; border: 0; border-radius: 15px; background: none; box-shadow: none; color: var(--ds-muted); cursor: pointer; }
+.opg .opg-icon svg { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.opg .opg-icon:hover { background: var(--ds-hover-bg); color: var(--ds-ink); }
+
+/* Small: only the face */
+.opg .opg-chip { inline-size: 62px; block-size: 62px; min-block-size: 0; margin-block-end: 10px; padding: 0; overflow: hidden; border: 2px solid var(--ds-brand-400); border-radius: 50%; background: var(--ds-surface); box-shadow: 0 8px 22px rgb(11 40 48 / 24%); pointer-events: auto; cursor: pointer; animation: opg-reply .3s cubic-bezier(.2, .9, .3, 1.15); transition: transform .2s var(--ds-ease), opacity .2s; }
+.opg .opg-chip:hover { transform: translateY(-3px) scale(1.04); }
+.opg .opg-chip img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.opg[data-side="right"] .opg-chip[data-peek]:not(:hover, :focus-visible) { transform: translateX(46px); }
+.opg[data-side="left"] .opg-chip[data-peek]:not(:hover, :focus-visible) { transform: translateX(-46px); }
+.opg[data-yield] .opg-chip { opacity: 0; pointer-events: none; }
+.opg :is(button, a):focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+
+/* The light on what the robot talks about */
+.opg-light { position: absolute; z-index: 70; border-radius: var(--round, 20px); pointer-events: none; opacity: 0; box-shadow: 0 0 0 200vmax rgb(6 40 44 / 13%), 0 0 44px 2px color-mix(in srgb, var(--ds-brand-400) 26%, transparent); transition: left .6s cubic-bezier(.5, .05, .2, 1), top .6s cubic-bezier(.5, .05, .2, 1), width .6s cubic-bezier(.5, .05, .2, 1), height .6s cubic-bezier(.5, .05, .2, 1), opacity .45s; }
+.opg-light[data-on] { opacity: 1; }
+[data-theme="dark"] .opg-light { box-shadow: 0 0 0 200vmax rgb(0 10 12 / 34%), 0 0 44px 2px color-mix(in srgb, var(--ds-brand-400) 22%, transparent); }
+.opg-light svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.opg-light rect { x: 0; y: 0; width: 100%; height: 100%; rx: var(--round, 20px); fill: none; stroke: var(--ds-brand-400); stroke-width: 2; opacity: .75; }
+.opg-light[data-on] rect:first-child { stroke-dasharray: 100; animation: opg-draw 1.1s cubic-bezier(.5, .05, .2, 1); }
+/* a bead of light that goes around, as on the robot's band */
+.opg-light rect:last-child { stroke-width: 5; stroke-linecap: round; stroke-dasharray: .01 99.99; opacity: 1; animation: opg-around 7s linear infinite; }
+
+@keyframes opg-breathe-in { from { opacity: 0; transform: scale(.86); } }
+@keyframes opg-sweep { from { --opg-sweep: 0deg; } to { --opg-sweep: 360deg; } }
+@keyframes opg-bead { from { opacity: 0; scale: 0; } }
+@keyframes opg-word { from { opacity: 0; transform: translateY(6px); } }
+@keyframes opg-reply { from { opacity: 0; transform: translateY(8px) scale(.95); } }
+@keyframes opg-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes opg-around { to { stroke-dashoffset: -100; } }
+
+/* On a phone the words stand above the robot, so both fit next to a thumb */
+@media (max-width: 640px) {
+  .opg, .opg[data-side], [dir="rtl"] .opg[data-side] { flex-direction: column; }
+  .opg[data-side="right"] { right: 8px; align-items: flex-end; }
+  .opg[data-side="left"] { left: 8px; align-items: flex-end; }
+  [dir="ltr"] .opg[data-side="left"], [dir="rtl"] .opg[data-side="right"] { align-items: flex-start; }
+  .opg[data-side] .opg-voice { inline-size: min(340px, calc(100vw - 16px)); margin: 0 0 -6px; }
+  .opg .opg-replies, .opg[data-side] .opg-replies { padding-inline-end: 96px; justify-content: flex-start; margin-block-end: -58px; }
+  .opg-words { padding: 15px 18px 16px; }
+  .opg .opg-text { font-size: 1.0625rem; }
+  .opg[data-side] .opg-words::after { display: none; }
+  .opg .opg-chip { inline-size: 54px; block-size: 54px; }
+}
+@media (max-height: 520px) and (min-width: 641px) { .opg-voice { margin-block-end: 20px; } }
+@media (prefers-reduced-motion: reduce) { .opg, .opg *, .opg *::before, .opg *::after, .opg-light, .opg-light * { animation: none !important; transition: none !important; } }
+@media print { .opg, .opg-light { display: none; } }

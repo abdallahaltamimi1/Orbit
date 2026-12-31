@@ -5,40 +5,45 @@
 @model RecruitmentController.JobsPage
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["PublicFooter"] = User.Identity?.IsAuthenticated != true;
     ViewData["Recruitment"] = true;
     ViewData["Title"] = L["Jobs.Heading"].Value;
-    var root = Model.SchoolId is Guid school ? $"/schools/{school}/opportunities" : "/jobs/jobs.html";
+    var root = Model.SchoolId is Guid school ? $"/schools/{school}/opportunities" : AppRoutes.Jobs;
     string PageUrl(int page) => $"{root}?page={page}&search={Uri.EscapeDataString(Model.Search ?? "")}&subject={Uri.EscapeDataString(Model.Subject ?? "")}&location={Uri.EscapeDataString(Model.Location ?? "")}&grade={Uri.EscapeDataString(Model.Grade ?? "")}&maxExperience={Model.MaxExperience}";
 }
 
 @inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> S
-@if (!WorkspaceShell.Active(User, Context))
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <partial name="PublicSite/_Header" />
+}
+else if (!WorkspaceShell.Active(User, Context))
 {
     <header class="hire-public">
-        <a class="hire-title" href="/hompage/hompage.html" dir="ltr">◉ ORBIT</a>
-        <nav aria-label="@L["Common.Navigation"]"><a href="/hompage/hompage.html">@L["Common.Home"]</a><a href="/pricing/pricing.html">@L["Common.Pricing"]</a>@if (User.Identity?.IsAuthenticated == true) { <a href="/account">@L["Pricing.Account"]</a> } else { <a href="/login">@L["Common.Login"]</a> }
+        <a class="hire-title" asp-area="" asp-controller="Public" asp-action="Landing" dir="ltr"><span class="orbit-logo" role="img" aria-label="ORBIT"></span></a>
+        <nav aria-label="@L["Common.Navigation"]"><a asp-area="" asp-controller="Public" asp-action="Landing">@L["Common.Home"]</a><a asp-area="" asp-controller="Public" asp-action="Plans">@L["Common.Pricing"]</a>@if (User.Identity?.IsAuthenticated == true) { <a asp-area="" asp-controller="Account" asp-action="Profile">@L["Pricing.Account"]</a> } else { <a asp-route="Login">@L["Common.Login"]</a> }
             <a class="o-btn secondary sm" href="/culture?culture=@OrbitCulture.Other&amp;returnUrl=@Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString.Value)" lang="@OrbitCulture.Other">@S["Shell.LanguageButton"]</a>
         </nav>
     </header>
 }
 <header class="o-pagehead">
     <div>
-        <nav class="o-crumbs" aria-label="@L["Common.Navigation"]"><a href="/hompage/hompage.html">@L["Common.BackHome"]</a></nav>
+        <a orbit-back href="@Url.Action("Landing", "Public", new { area = "" })">@L["Common.BackHome"]</a>
         <h1>@L["Jobs.Heading"]</h1>
         <p class="o-lead">@(Model.SchoolId.HasValue ? L["Jobs.ManageNotice"] : L["Jobs.PublicNotice"])</p>
     </div>
     @if (User.IsInRole("Teacher"))
     {
         <div class="o-row wrap">
-            <a class="o-btn secondary" href="/teacher-profile/teacher-profile.html">@OrbitIcons.Svg("user","sm")@S["Nav.Portfolio"]</a>
-            <a class="o-btn secondary" href="/applications/applications.html">@OrbitIcons.Svg("file","sm")@L["Jobs.MyApplications"]</a>
+            <a class="o-btn secondary" asp-area="" asp-controller="TeacherWorkspace" asp-action="Profile">@OrbitIcons.Svg("user","sm")@S["Nav.Portfolio"]</a>
+            <a class="o-btn secondary" asp-area="" asp-controller="Recruitment" asp-action="MyApplications">@OrbitIcons.Svg("file","sm")@L["Jobs.MyApplications"]</a>
         </div>
     }
 </header>
 @if (Model.SchoolId is Guid schoolId)
 {
     <div class="o-row wrap">
-        <a class="o-btn secondary" href="/school-management/school-management.html?schoolId=@schoolId">@L["Jobs.ManageSchool"]</a>
+        <a class="o-btn secondary" asp-area="" asp-controller="Account" asp-action="SchoolManagement" asp-route-schoolId="@schoolId">@L["Jobs.ManageSchool"]</a>
         <a class="o-btn" href="@root/create">@L["Jobs.Create"]</a>
         <a class="o-btn secondary" href="/meetings?schoolId=@schoolId">@L["Jobs.Meetings"]</a>
     </div>
@@ -68,7 +73,7 @@ else
         </div>
         <div class="o-row wrap">
             <span class="o-sub o-grow" data-help hidden>@L["Jobs.FilterHelp"]</span>
-            <a class="o-link o-small" href="/jobs/jobs.html">@L["Jobs.Clear"]</a>
+            <a class="o-link o-small" asp-area="" asp-controller="Recruitment" asp-action="Jobs">@L["Jobs.Clear"]</a>
         </div>
     </form>
 }
@@ -112,4 +117,8 @@ else
     }
 </div>
 @await Html.PartialAsync("~/Views/Recruitment/_Pages.cshtml", (Model.Page > 1 ? PageUrl(Model.Page - 1) : null, Model.HasNext ? PageUrl(Model.Page + 1) : null))
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <partial name="PublicSite/_Assistant" />
+}
 @section Scripts { <script src="/jobs/vacancies.js" asp-append-version="true" defer></script> }

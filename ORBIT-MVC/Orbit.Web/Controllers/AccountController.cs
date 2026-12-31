@@ -8,6 +8,7 @@ using Microsoft.Extensions.Localization;
 using Orbit.Web.Data;
 using Orbit.Web.Models;
 using Orbit.Web.Resources;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Controllers;
 
@@ -17,16 +18,17 @@ public sealed partial class AccountController(
     DbContextOptions<OrbitIdentityContext> databaseOptions,
     UserManager<OrbitUser> users,
     RoleManager<IdentityRole<Guid>> roles,
-    SignInManager<OrbitUser> signIn, ISecurityMail securityMail, NotificationWriter notifications,
+    SignInManager<OrbitUser> signIn, ISecurityMail securityMail, AccountMail accountMail, NotificationWriter notifications,
     IStringLocalizer<PublicPagesResource> publicText, IStringLocalizer<RegistrationResource> registrationText,
-    SchoolLogoStorage schoolLogos, SubscriptionEntitlements entitlements) : Controller
+    SchoolLogoStorage schoolLogos, SubscriptionEntitlements entitlements, SchoolApplicationService applications) : Controller
 {
     private bool HasDatabaseProvider => databaseOptions.Extensions.Any(extension => extension.Info.IsDatabaseProvider);
 
-    private bool IsSchoolLogin => Request.Path.StartsWithSegments("/school-login");
+    private bool IsSchoolRegistration => Request.Path.StartsWithSegments(AppRoutes.SchoolRegister);
+    private bool IsSchoolLogin => Request.Path.StartsWithSegments(AppRoutes.SchoolLogin);
     private string LoginViewName => IsSchoolLogin ? "SchoolLogin" : "Login";
     private static readonly string[] StudentOnlyPages =
-        ["/practice/practice.html", "/achievements/achievements.html"];
+        [AppRoutes.Practice, AppRoutes.Achievements, AppRoutes.StudentQuest];
 
     [AllowAnonymous]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
@@ -47,7 +49,7 @@ public sealed partial class AccountController(
         });
     }
 
-    [HttpGet("/login"), HttpGet("/login/login.html"), HttpGet("/school-login/school-login.html")]
+    [HttpGet(AppRoutes.Login, Name = "Login"), HttpGet(AppRoutes.SchoolLogin, Name = "SchoolLogin", Order = 1)]
     public IActionResult Login(string? returnUrl, string? next)
     {
         var target = LocalTarget(returnUrl ?? next, "");
@@ -57,7 +59,7 @@ public sealed partial class AccountController(
         return View(LoginViewName, new LoginInput());
     }
 
-    [HttpPost("/login"), HttpPost("/school-login/school-login.html")]
+    [HttpPost(AppRoutes.Login), HttpPost(AppRoutes.SchoolLogin, Order = 1)]
     public async Task<IActionResult> Login(LoginInput input, string? returnUrl)
     {
         ViewData["ReturnUrl"] = LocalTarget(returnUrl, "");
@@ -70,8 +72,17 @@ public sealed partial class AccountController(
         }
         if (!ModelState.IsValid)
         {
-            ModelState.Clear();
-            ModelState.AddModelError("", publicText["Login.InvalidInput"]);
+            // Keep the field keys. Authentication failures below remain deliberately non-specific.
+            foreach (var (key, entry) in ModelState)
+            {
+                if (entry.Errors.Count == 0) continue;
+                entry.Errors.Clear();
+                var message = key == nameof(input.Email)
+                    ? publicText[string.IsNullOrWhiteSpace(input.Email) ? "Login.EmailRequired" : "Login.EmailInvalid"].Value
+                    : key == nameof(input.Password) && string.IsNullOrWhiteSpace(input.Password)
+                        ? publicText["Login.PasswordRequired"].Value : FormValidation.Invalid;
+                ModelState.AddModelError(key, message);
+            }
             return View(LoginViewName, input);
         }
         var user = await users.FindByEmailAsync(input.Email.Trim());
@@ -91,15 +102,14 @@ public sealed partial class AccountController(
         return View(LoginViewName, input);
     }
 
-    [HttpGet("/register"), HttpGet("/registration/registration.html"), HttpGet("/school-registration/school-registration.html")]
+    [HttpGet(AppRoutes.Register, Name = "Register"), HttpGet(AppRoutes.SchoolRegister, Name = "SchoolRegister", Order = 1)]
     public async Task<IActionResult> Register(string? role)
     {
         if (!HasDatabaseProvider) return RegistrationUnavailable();
         return await RegistrationView(new RegisterInput
         {
-            Role = Request.Path.StartsWithSegments("/school-registration") ? "School" :
-                string.Equals(role, "teacher", StringComparison.OrdinalIgnoreCase) ? "Teacher" :
-                string.Equals(role, "school", StringComparison.OrdinalIgnoreCase) ? "School" : "Student"
+            Role = IsSchoolRegistration || string.Equals(role, "school", StringComparison.OrdinalIgnoreCase) ? "School" :
+                string.Equals(role, "teacher", StringComparison.OrdinalIgnoreCase) ? "Teacher" : "Student"
         });
     }
 
@@ -109,8 +119,8 @@ public sealed partial class AccountController(
         return View("RegistrationUnavailable");
     }
 
-    [HttpPost("/register"), HttpPost("/registration/registration.html"), HttpPost("/school-registration/school-registration.html")]
-    [RequestSizeLimit(6 * 1024 * 1024)]
+    [HttpPost(AppRoutes.Register), HttpPost(AppRoutes.SchoolRegister, Order = 1)]
+    [RequestSizeLimit(32 * 1024 * 1024)]   // three files of up to 5 MB each; the extra room lets a larger file get a message instead of an error page
     public async Task<IActionResult> Register(RegisterInput input, CancellationToken cancellationToken)
     {
         input.Role = input.Role switch
@@ -120,29 +130,51 @@ public sealed partial class AccountController(
             "school" => "School",
             _ => input.Role
         };
-        if (Request.Path.StartsWithSegments("/school-registration")) input.Role = "School";
+        if (IsSchoolRegistration) input.Role = "School";
         if (!HasDatabaseProvider)
             return RegistrationUnavailable();
         LocalizeRegistrationModelErrors();
         var email = input.Email?.Trim();
-        if (string.Equals(email, OrbitAuthentication.DevelopmentAdminEmail, StringComparison.OrdinalIgnoreCase))
-            ModelState.AddModelError(nameof(input.Email), registrationText["Registration.EmailUnavailable"]);
         if (input.Role is not ("Student" or "Teacher" or "School")) ModelState.AddModelError(nameof(input.Role), registrationText["Registration.InvalidRole"]);
-        if (string.IsNullOrWhiteSpace(input.Name)) ModelState.AddModelError(nameof(input.Name), registrationText["Registration.NameRequired"]);
+        if (input.Role != "School")
+        {
+            input.Name = input.Name?.Trim() ?? "";
+            if (!SchoolApplicationRules.IsPersonName(input.Name))
+                ModelState.AddModelError(nameof(input.Name), registrationText["Registration.PersonNameInvalid"]);
+        }
         if (input.Role == "School")
         {
-            if (string.IsNullOrWhiteSpace(input.Location)) ModelState.AddModelError(nameof(input.Location), registrationText["Registration.FieldRequired"]);
-            if (string.IsNullOrWhiteSpace(input.Contact)) ModelState.AddModelError(nameof(input.Contact), registrationText["Registration.FieldRequired"]);
-            if (input.SchoolType is not ("Private" or "Public" or "International"))
-                ModelState.AddModelError(nameof(input.SchoolType), registrationText["Registration.SchoolTypeInvalid"]);
+            input.OfficialEmail = email;   // the official school email is also the sign-in address
+            SchoolApplicationRules.Normalize(input);
+            SchoolApplicationRules.AddErrors(ModelState, input, registrationText, nameof(input.Email));
+            if (input.ApplicantJobTitle is not ("Owner" or "Principal" or "Representative"))
+                ModelState.AddModelError(nameof(input.ApplicantJobTitle), registrationText["SchoolApplication.RoleRequired"]);
         }
-        var levels = (input.Levels ?? "").Split([',', '،'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-            .Select(level => level.Normalize(System.Text.NormalizationForm.FormKC).ToLowerInvariant()).Distinct().ToArray();
-        if (input.Role == "School" && (levels.Length == 0 || levels.Length > 20 || levels.Any(level => level.Length > 40)))
-            ModelState.AddModelError(nameof(input.Levels), registrationText["Registration.InvalidLevels"]);
-        if (input.Role == "School" && !string.IsNullOrWhiteSpace(input.Website) &&
-            (!Uri.TryCreate(input.Website, UriKind.Absolute, out var website) || website.Scheme != Uri.UriSchemeHttps))
-            ModelState.AddModelError(nameof(input.Website), registrationText["Registration.WebsiteInvalid"]);
+        else if (input.Role == "Teacher")
+        {
+            // Reuse the school's Jordanian phone normalization, then require a mobile for teachers.
+            SchoolApplicationRules.Normalize(input);
+            if (!SchoolApplicationRules.IsJordanMobilePhone(input.Phone))
+                ModelState.AddModelError(nameof(input.Phone), registrationText["Registration.TeacherPhoneInvalid"]);
+            if (input.SubjectId is null)
+                ModelState.AddModelError(nameof(input.SubjectId), registrationText["Registration.SubjectUnavailable"]);
+        }
+        if (input.Role != "School" && email is not null && ModelState[nameof(input.Email)] is not { Errors.Count: > 0 } && !SchoolApplicationRules.IsEmail(email))
+            ModelState.AddModelError(nameof(input.Email), registrationText["Registration.EmailInvalid"]);
+        // After the rules above, which rewrite this field's errors.
+        if (string.Equals(email, OrbitAuthentication.DevelopmentAdminEmail, StringComparison.OrdinalIgnoreCase))
+            ModelState.AddModelError(nameof(input.Email), registrationText["Registration.EmailUnavailable"]);
+        SubmissionAttachment? evidence = null, letter = null;
+        if (input.Role == "School")
+        {
+            string? evidenceError = "SchoolApplication.EvidenceRequired", letterError = null;
+            if (input.Evidence is not null) (evidence, evidenceError) = await SchoolApplicationService.ReadDocumentAsync(input.Evidence, cancellationToken);
+            if (input.AuthorizationLetter is not null) (letter, letterError) = await SchoolApplicationService.ReadDocumentAsync(input.AuthorizationLetter, cancellationToken);
+            if (evidenceError is not null) ModelState.AddModelError(nameof(input.Evidence), registrationText[evidenceError]);
+            if (letterError is not null) ModelState.AddModelError(nameof(input.AuthorizationLetter), registrationText[letterError]);
+            if (input.ApplicantJobTitle == "Representative" && letter is null && letterError is null)
+                ModelState.AddModelError(nameof(input.AuthorizationLetter), registrationText["SchoolApplication.RepresentativeLetterRequired"]);
+        }
         SubmissionAttachment? logo = null;
         var invalidLogo = false;
         if (input.Logo is { Length: > 0 })
@@ -156,8 +188,22 @@ public sealed partial class AccountController(
         if (!ModelState.IsValid)
             return await RegistrationView(input);
 
+        if (input.Role == "School" && (await users.FindByEmailAsync(email!) is not null ||
+            await db.Set<SchoolApplication>().AnyAsync(x => x.IsActive && x.OfficialEmail == email, cancellationToken) ||
+            await db.Set<School>().AnyAsync(x => x.Status != "Rejected" && x.Status != "Archived" && x.Contact == email, cancellationToken)))
+        {
+            ModelState.AddModelError(nameof(input.Email), registrationText["Registration.EmailUnavailable"]);
+            return await RegistrationView(input);
+        }
+        if (input.Role == "School" && await applications.IsDuplicateAsync(input, null, cancellationToken))
+        {
+            ModelState.AddModelError("", registrationText["SchoolApplication.Duplicate"]);
+            return await RegistrationView(input);
+        }
+
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var user = new OrbitUser { Id = Guid.NewGuid(), Email = email, UserName = email, DisplayName = input.Name.Trim() };
+        var user = new OrbitUser { Id = Guid.NewGuid(), Email = email, UserName = email,
+            DisplayName = input.Role == "School" ? input.ApplicantName! : input.Name.Trim() };
         string? logoPath = null;
         var committed = false;
         try
@@ -173,7 +219,7 @@ public sealed partial class AccountController(
             Require(await users.CreateAsync(user, input.Password));
             Require(await users.AddToRoleAsync(user, input.Role));
             await db.Database.ExecuteSqlInterpolatedAsync($"""
-                INSERT INTO dbo.UserProfiles (UserId, Location) VALUES ({user.Id}, {(input.Role == "Teacher" ? Clean(input.TeacherLocation) : null)})
+                INSERT INTO dbo.UserProfiles (UserId, Contact, Location) VALUES ({user.Id}, {(input.Role == "Teacher" ? input.Phone : null)}, {(input.Role == "Teacher" ? Clean(input.TeacherLocation) : null)})
                 """, cancellationToken);
             if (input.Role == "Student")
                 await db.Database.ExecuteSqlInterpolatedAsync($"""
@@ -186,22 +232,11 @@ public sealed partial class AccountController(
                     """, cancellationToken);
             else
             {
-                var school = new School
-                {
-                    Id = Guid.NewGuid(),
-                    Name = user.DisplayName,
-                    NormalizedName = user.DisplayName.ToUpperInvariant(),
-                    Type = input.SchoolType!,
-                    Location = input.Location!.Trim(),
-                    Contact = input.Contact!.Trim(),
-                    Website = Clean(input.Website),
-                    Description = Clean(input.Description)
-                };
+                var school = new School { Id = Guid.NewGuid() };
                 db.Add(school);
                 db.Add(new SchoolMembership { SchoolId = school.Id, UserId = user.Id, MembershipRole = "Manager" });
                 db.Add(new SchoolRegistrationReview { SchoolId = school.Id, RequestedById = user.Id });
-                db.AddRange(levels.Select(level => new SchoolLevel { SchoolId = school.Id, LevelCode = level }));
-                await db.SaveChangesAsync(cancellationToken);
+                await applications.SaveAsync(school, input, evidence, letter, cancellationToken);
                 if (logo is not null) logoPath = await schoolLogos.StoreAsync(school.Id, logo, cancellationToken);
             }
             await transaction.CommitAsync(cancellationToken);
@@ -211,22 +246,34 @@ public sealed partial class AccountController(
         {
             if (error.Result.Errors.Any(item => item.Code is "DuplicateEmail" or "DuplicateUserName"))
                 ModelState.AddModelError(nameof(input.Email), registrationText["Registration.EmailExists"]);
+            else if (error.Result.Errors.All(item => item.Code.StartsWith("Password", StringComparison.Ordinal)))
+                ModelState.AddModelError(nameof(input.Password), registrationText["Registration.PasswordRules"]);
             else ModelState.AddModelError("", registrationText["Registration.CouldNotCreate"]);
             return await RegistrationView(input);
         }
         catch (Exception error) when (error is DbUpdateException or Microsoft.Data.SqlClient.SqlException or IOException or UnauthorizedAccessException)
         {
-            ModelState.AddModelError("", registrationText["Registration.CouldNotCreate"]);
+            ModelState.AddModelError("", registrationText[SchoolApplicationService.IsDuplicateError(error) ? "SchoolApplication.Duplicate" : "Registration.CouldNotCreate"]);
             return await RegistrationView(input);
         }
         finally
         {
             if (!committed && logoPath is not null) schoolLogos.RemoveFailedRegistration(logoPath);
         }
-        return RedirectToAction(nameof(Login));
+        if (input.Role == "School") await accountMail.ApplicationSubmitted(user.Id);
+        TempData["RegistrationComplete"] = input.Role;
+        return RedirectToAction(nameof(RegistrationComplete));
     }
 
-    [Authorize, HttpPost("/logout")]
+    [AllowAnonymous, HttpGet(AppRoutes.RegistrationComplete)]
+    public IActionResult RegistrationComplete()
+    {
+        if (TempData["RegistrationComplete"] is not string role || role is not ("Student" or "Teacher" or "School"))
+            return LocalRedirect(AppRoutes.Register);
+        return View(model: role);
+    }
+
+    [Authorize, HttpPost(AppRoutes.Logout)]
     public async Task<IActionResult> Logout()
     {
         await signIn.SignOutAsync();
@@ -250,10 +297,20 @@ public sealed partial class AccountController(
         var user = await users.GetUserAsync(User);
         if (user is null) return Challenge();
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (user.MustChangePassword && input.CurrentPassword == input.NewPassword)
+        {
+            ModelState.AddModelError(nameof(input.NewPassword), ServerText.Say("اختر كلمة مرور مختلفة عن المؤقتة.", "Choose a password different from the temporary one."));
+            return View(input);
+        }
         var result = await users.ChangePasswordAsync(user, input.CurrentPassword, input.NewPassword);
         if (!result.Succeeded)
         {
-            foreach (var error in result.Errors) ModelState.AddModelError("", error.Description);
+            foreach (var error in result.Errors)
+            {
+                var field = error.Code == "PasswordMismatch" ? "CurrentPassword" :
+                    error.Code.StartsWith("Password", StringComparison.Ordinal) ? "NewPassword" : "";
+                ModelState.AddModelError(field, error.Description);
+            }
             return View(input);
         }
         user.MustChangePassword = false;
@@ -271,52 +328,50 @@ public sealed partial class AccountController(
         return LocalRedirect(LocalTarget(returnUrl, CurrentHome()));
     }
 
-    [Authorize, HttpGet("/account"), HttpGet("/account-profile/account-profile.html")]
+    [Authorize, HttpGet(AppRoutes.Profile)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Profile(CancellationToken cancellationToken)
     {
         var user = await users.GetUserAsync(User);
         if (user is null) return Challenge();
         if (user.MustChangePassword) return RedirectToAction(nameof(ChangePassword));
+        ViewData["AccountEmail"] = user.Email;
         var schools = User.IsInRole("School") ? await ReadManagedSchools(user.Id, cancellationToken) : [];
         return View(new AccountSummary(user.DisplayName, schools));
     }
 
     [Authorize(Roles = "School")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    [HttpGet("/school-dashboard/school-dashboard.html")]
+    [HttpGet(AppRoutes.SchoolDashboard)]
     public async Task<IActionResult> SchoolDashboard(CancellationToken ct)
     {
         var user = await users.GetUserAsync(User);
         if (user is null) return Challenge();
         var schools = await ReadManagedSchools(user.Id, ct);
-        // Real counts per approved school: published openings, applications waiting for review, upcoming interviews, roster sizes.
-        var stats = new Dictionary<Guid, SchoolStats>();
-        foreach (var school in schools.Where(row => row.Status == "Approved" && row.MembershipStatus == "Active"))
-        {
-            var now = DateTimeOffset.UtcNow;
-            stats[school.Id] = new SchoolStats(
-                await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.Opportunities WHERE SchoolId = {school.Id} AND Status = 'Published'").SingleAsync(ct),
-                await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.Applications WHERE SchoolId = {school.Id} AND Status = 'Pending'").SingleAsync(ct),
-                await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.RecruitmentInterviews WHERE SchoolId = {school.Id} AND Status = 'Scheduled' AND StartAt >= {now}").SingleAsync(ct),
-                await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.SchoolTeachers WHERE SchoolId = {school.Id} AND Status = 'Active'").SingleAsync(ct),
-                await db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM dbo.SchoolStudents WHERE SchoolId = {school.Id} AND Status = 'Enrolled'").SingleAsync(ct));
-        }
-        ViewData["SchoolStats"] = stats;
+        // This page only follows a registration that is not approved yet. A manager with a school to manage works in the dashboard.
+        if (schools.Any(IsOpen)) return RedirectToAction(nameof(SchoolManagement));
+        ViewData["InformationRequested"] = await (from request in db.Set<SchoolInformationRequest>()
+            join review in db.Set<SchoolRegistrationReview>() on request.ReviewId equals review.Id
+            where review.RequestedById == user.Id && review.Status == "Pending" && request.AnsweredAt == null
+            select review.SchoolId).ToListAsync(ct);
         return View(new AccountSummary(user.DisplayName, schools));
     }
 
-    public sealed record SchoolStats(int Openings, int PendingApplications, int UpcomingInterviews, int Teachers, int Students);
+    private static bool IsOpen(SchoolLink school) => school.Status == "Approved" && school.MembershipStatus == "Active";
 
     [Authorize(Roles = "School")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    [HttpGet("/school-management/school-management.html")]
+    [HttpGet(AppRoutes.SchoolManagement)]
     public async Task<IActionResult> SchoolManagement(Guid? schoolId, CancellationToken ct)
     {
         var user = await users.GetUserAsync(User);
         if (user is null) return Challenge();
-        var schools = (await ReadManagedSchools(user.Id, ct))
-            .Where(school => school.Status == "Approved" && school.MembershipStatus == "Active").ToList();
+        var managed = await ReadManagedSchools(user.Id, ct);
+        var schools = managed.Where(IsOpen).ToList();
         if (schoolId is not null && !schools.Any(school => school.Id == schoolId)) return Forbid();
+        // Nothing to manage yet: show how far the registration is. That page never sends such a manager back here.
+        if (schools.Count == 0) return RedirectToAction(nameof(SchoolDashboard));
+        ViewData["WaitingSchool"] = managed.FirstOrDefault(school => school.Status == "Pending")?.Name;
         var current = schools.FirstOrDefault(school => school.Id == schoolId) ?? schools.FirstOrDefault();
         ViewData["Home"] = current is null ? null : await ReadSchoolHome(current, ct);
         return View(schools);
@@ -331,60 +386,120 @@ public sealed partial class AccountController(
                 ORDER BY school.Name
                 """).ToListAsync(cancellationToken);
 
-    [Authorize, HttpGet("/account/edit")]
+    private const string PersonalRoles = "Student,Teacher,School";
+
+    // The authenticated subject is the only lookup key. Administrators retain their audited self-editor.
+    private async Task<OrbitUser?> PersonalOwner(CancellationToken ct)
+    {
+        if (User.Identity?.IsAuthenticated != true || User.IsInRole("Admin") ||
+            !Guid.TryParse(users.GetUserId(User), out var id)) return null;
+
+        var owner = await db.Users.SingleOrDefaultAsync(u => u.Id == id && u.AccountStatus == "Active" &&
+            !u.MustChangePassword, ct);
+        if (owner is null) return null;
+        var memberships = await users.GetRolesAsync(owner);
+        if (memberships.Contains("Admin") || !memberships.Any(role =>
+            (role is "Student" or "Teacher" or "School") && User.IsInRole(role))) return null;
+        return owner;
+    }
+
+    [Authorize(Roles = PersonalRoles), HttpGet("/account/edit")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> EditProfile(CancellationToken ct)
     {
-        if (!Guid.TryParse(users.GetUserId(User), out var id)) return Challenge();
-        var row = await db.Database.SqlQuery<ProfileRow>($"""
-            SELECT Address, Contact, Location, Version FROM dbo.UserProfiles WHERE UserId = {id}
-            """).SingleOrDefaultAsync(ct);
+        var owner = await PersonalOwner(ct);
+        if (owner is null) return Forbid();
+        var row = await db.Set<UserProfile>().AsNoTracking().SingleOrDefaultAsync(p => p.UserId == owner.Id, ct);
         return row is null ? NotFound() : View(new ProfileEdit
         {
-            Address = row.Address, Contact = row.Contact, Location = row.Location, Version = Convert.ToHexString(row.Version)
+            FullName = owner.DisplayName, Address = row.Address, Contact = row.Contact, Location = row.Location,
+            Version = Convert.ToHexString(row.Version), AccountVersion = Convert.ToHexString(owner.Version)
         });
     }
 
-    [Authorize, HttpPost("/account/edit")]
-    public async Task<IActionResult> EditProfile(ProfileEdit input, CancellationToken ct)
+    [Authorize(Roles = PersonalRoles), HttpPost("/account/edit")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> EditProfile([FromForm] ProfileEdit input, CancellationToken ct)
     {
-        if (!Guid.TryParse(users.GetUserId(User), out var id)) return Challenge();
+        var owner = await PersonalOwner(ct);
+        if (owner is null) return Forbid();
+        var profile = await db.Set<UserProfile>().SingleOrDefaultAsync(p => p.UserId == owner.Id, ct);
+        if (profile is null) return NotFound();
+
+        var name = Clean(input.FullName);
+        if (name is not null && name != owner.DisplayName && !SchoolApplicationRules.IsPersonName(name))
+            ModelState.AddModelError(nameof(input.FullName), registrationText["Registration.PersonNameInvalid"]);
+
+        // Teacher registration stores a mobile in Contact. Leave older free-text contacts untouched
+        // when editing other fields. Never turn a personal number into an Identity recovery factor.
+        var phone = Clean(input.Contact);
+        if (phone != profile.Contact)
+        {
+            phone = SchoolApplicationRules.CanonicalPhone(phone);
+            if (User.IsInRole("Teacher") && !SchoolApplicationRules.IsJordanMobilePhone(phone))
+                ModelState.AddModelError(nameof(input.Contact), registrationText["Registration.TeacherPhoneInvalid"]);
+            else if (phone is not null && (!new PhoneAttribute().IsValid(phone) ||
+                phone.Count(char.IsDigit) is < 7 or > 15))
+                ModelState.AddModelError(nameof(input.Contact), ServerText.Say("أدخل رقم هاتف صحيحًا.", "Enter a valid phone number."));
+        }
+        if (input.Version != Convert.ToHexString(profile.Version) || input.AccountVersion != Convert.ToHexString(owner.Version))
+            return ProfileConflict(input);
         if (!ModelState.IsValid) return View(input);
-        if (input.Version is not { Length: 16 } || !input.Version.All(Uri.IsHexDigit)) return BadRequest();
-        var version = Convert.FromHexString(input.Version);
-        var updated = await db.Database.ExecuteSqlInterpolatedAsync($"""
-            UPDATE dbo.UserProfiles SET Address = {Clean(input.Address)}, Contact = {Clean(input.Contact)},
-                Location = {Clean(input.Location)}, UpdatedAt = SYSUTCDATETIME()
-            WHERE UserId = {id} AND Version = {version} AND EXISTS
-                (SELECT 1 FROM dbo.AspNetUsers WHERE Id={id} AND AccountStatus='Active' AND MustChangePassword=0)
-            """, ct);
-        return updated == 1 ? RedirectToAction(nameof(Profile)) : Conflict(Orbit.Web.ServerText.Say("تغيّر الملف الشخصي. أعد تحميل الصفحة.", "The profile changed. Reload the page."));
+
+        // One EF save checks both row versions and commits the account, profile and live roster together.
+        // School registration records and historical application snapshots are deliberately separate.
+        var now = DateTime.UtcNow;
+        if (owner.DisplayName != name)
+        {
+            owner.DisplayName = name!;
+            var student = await db.Set<StudentRecord>().SingleOrDefaultAsync(s => s.UserId == owner.Id, ct);
+            var teacher = await db.Set<TeacherRecord>().SingleOrDefaultAsync(t => t.UserId == owner.Id, ct);
+            if (student is not null) { student.FullName = owner.DisplayName; student.UpdatedAt = now; }
+            if (teacher is not null) { teacher.FullName = owner.DisplayName; teacher.UpdatedAt = now; }
+        }
+        owner.UpdatedAt = profile.UpdatedAt = now;
+        profile.Address = Clean(input.Address);
+        profile.Contact = phone;
+        profile.Location = Clean(input.Location);
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateConcurrencyException) { return ProfileConflict(input); }
+        return RedirectToAction(nameof(Profile));
     }
 
-    public sealed record ProfileRow(string? Address, string? Contact, string? Location, byte[] Version);
+    private ViewResult ProfileConflict(ProfileEdit input)
+    {
+        ModelState.AddModelError("", ServerText.Say("تغيّر الملف الشخصي. أعد تحميل الصفحة قبل الحفظ.",
+            "Your profile changed. Reload the page before saving."));
+        return View("EditProfile", input);
+    }
 
+    // No target ID, role, status, login email or school registration fields are bindable.
     public sealed class ProfileEdit
     {
+        [Required, StringLength(160)] public string FullName { get; set; } = "";
         [StringLength(300)] public string? Address { get; set; }
         [StringLength(200)] public string? Contact { get; set; }
         [StringLength(200)] public string? Location { get; set; }
         [Required] public string? Version { get; set; }
+        [Required] public string? AccountVersion { get; set; }
     }
 
-    [HttpGet("/access-denied")]
+    [HttpGet(AppRoutes.AccessDenied)]
     public IActionResult AccessDenied() => StatusCode(403);
 
     private async Task<IActionResult> RegistrationView(RegisterInput input)
     {
+        var english = OrbitCulture.Code == "en";
         ViewData["Subjects"] = HasDatabaseProvider
-            ? await db.Database.SqlQuery<SubjectOption>($"""
-                SELECT Id, COALESCE(NameAr, NameEn) AS Name FROM dbo.SubjectCatalog WHERE IsActive = 1 ORDER BY NameEn
-                """).ToListAsync()
+            ? await db.Set<SubjectCatalogEntry>().AsNoTracking().Where(row => row.IsActive)
+                .OrderBy(row => row.NameEn)
+                .Select(row => new SubjectOption(row.Id, english ? row.NameEn : row.NameAr ?? row.NameEn, row.Code)).ToListAsync()
             : new List<SubjectOption>();
-        var view = Request.Path.StartsWithSegments("/school-registration") ? "SchoolRegistration" : "LegacyRegistration";
-        return View(view, input);
+        return View("UnifiedRegistration", input);
     }
 
-    public sealed record SubjectOption(Guid Id, string Name);
+    // Code lets the page choose a fitting picture for a subject. Names can be edited, codes stay.
+    public sealed record SubjectOption(Guid Id, string Name, string Code);
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
@@ -408,7 +523,9 @@ public sealed partial class AccountController(
 
     private string CurrentHome() => WorkspaceNavigation.HomeForRoles(User.FindAll(ClaimTypes.Role).Select(claim => claim.Value));
 
-    private string LocalTarget(string? url, string fallback) => Url.IsLocalUrl(url) ? url! : fallback;
+    // Sign out only accepts a post, so it is never a place to return to: opening it after sign-in would show "not found".
+    private string LocalTarget(string? url, string fallback) =>
+        Url.IsLocalUrl(url) && !url!.EndsWith("/logout", StringComparison.OrdinalIgnoreCase) ? url : fallback;
 
     private static void Require(IdentityResult result)
     {
@@ -430,23 +547,17 @@ public sealed partial class AccountController(
         public bool RememberMe { get; set; }
     }
 
-    public sealed class RegisterInput
+    /// <summary>One form for every role. For a school, Name is the school name and ApplicantName is the person.</summary>
+    public sealed class RegisterInput : SchoolApplicationInput
     {
-        [Required, StringLength(160)] public string Name { get; set; } = "";
         [Required, EmailAddress, StringLength(256)] public string Email { get; set; } = "";
         [Required, StringLength(256, MinimumLength = 10)] public string Password { get; set; } = "";
         [Required, Compare(nameof(Password))] public string ConfirmPassword { get; set; } = "";
         [Required] public string Role { get; set; } = "Student";
-        [StringLength(200)] public string? Location { get; set; }
-        [StringLength(200)] public string? Contact { get; set; }
-        public string? SchoolType { get; set; }
         public Guid? SubjectId { get; set; }
-        [StringLength(1000)] public string? Levels { get; set; }
         [StringLength(800)] public string? Qualification { get; set; }
         [Range(0, 60)] public byte? ExperienceYears { get; set; }
         [StringLength(200)] public string? TeacherLocation { get; set; }
-        [StringLength(2000)] public string? Website { get; set; }
-        [StringLength(4000)] public string? Description { get; set; }
         public IFormFile? Logo { get; set; }
     }
 

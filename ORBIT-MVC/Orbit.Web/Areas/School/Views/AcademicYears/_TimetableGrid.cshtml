@@ -1,9 +1,9 @@
-@model (List<Orbit.Web.Data.TimetableCell> Cells, bool Editable, string Name)
+@model (List<Orbit.Web.Data.TimetableCell> Cells, bool Editable, string Name, HashSet<int> Changes)
 @{
     string[] days = [L["School.Timetable.Day0"].Value, L["School.Timetable.Day1"].Value, L["School.Timetable.Day2"].Value, L["School.Timetable.Day3"].Value, L["School.Timetable.Day4"].Value];
     var empty = L["School.Timetable.EmptyPeriod"].Value;
 }
-<div class="sp-grid-wrap" data-visible-day="0" id="@Model.Name-grid">
+<div class="sp-grid-wrap @(Model.Editable ? "" : "sp-published")" data-visible-day="0" id="@Model.Name-grid">
     <label class="sp-mobile-day o-field"><span class="o-label">@L["School.Timetable.Day"]</span>
         <select class="o-select" data-mobile-day>
             @for (var day = 0; day < days.Length; day++) { <option value="@day">@days[day]</option> }
@@ -21,12 +21,13 @@
                 {
                     var slot = day * 7 + period - 1;
                     var cell = Model.Cells.SingleOrDefault(x => x.DayNumber == day && x.PeriodNumber == period);
-                    var classes = $"sp-cell{(cell is null ? " sp-empty" : "")}";
+                    var changed = Model.Changes.Contains(slot);
+                    var classes = $"sp-cell{(cell is null ? " sp-empty" : "")}{(changed ? " sp-changed" : "")}";
                     <td data-grid-day="@day">
                         @if (Model.Editable)
                         {
                             <button type="button" class="@classes" data-slot="@slot" draggable="@(cell is null ? "false" : "true")"
-                                    aria-label="@days[day], @L["School.Timetable.Period"] @period, @(cell?.SubjectName ?? empty) @(cell?.TeacherName)">
+                                    aria-label="@days[day], @L["School.Timetable.Period"] @period, @(cell?.SubjectName ?? empty) @(cell?.TeacherName)@(changed ? ", " + L["School.Timetable.Changed"].Value : "")">
                                 <strong>@(cell?.SubjectName ?? empty)</strong><small>@cell?.TeacherName</small>
                             </button>
                         }

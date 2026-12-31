@@ -28,7 +28,9 @@ public abstract class HostedChatProvider : IChatModelProvider
         Pacer = TokenPacer.For(name, options.TokensPerMinute);
         Capabilities = new ProviderCapabilities(IsLocal: false,
             options.StructuredOutput ? StructuredOutputSupport.JsonSchema : StructuredOutputSupport.None,
-            Streaming: false, ReportsTokenUsage: true, ReportsTruncation: true);
+            Streaming: false, ReportsTokenUsage: true, ReportsTruncation: true,
+            NestedJson: options is { StructuredOutput: true, StructuredLessons: true },
+            ToolCalling: options is { ToolCalling: true, Kind: HostedProviderOptions.OpenAiCompatibleKind });
     }
 
     public string Name { get; }
@@ -80,6 +82,9 @@ public abstract class HostedChatProvider : IChatModelProvider
                 using (response)
                 {
                     var body = await response.Content.ReadAsStringAsync(deadline.Token);
+                    // 202 means "accepted, still working" (NVIDIA under load). There is no answer to read, and asking again would pay twice.
+                    if (response.StatusCode == HttpStatusCode.Accepted)
+                        throw new AiProviderException(AiErrorKind.Unavailable, Name, "The provider queued the request instead of answering (HTTP 202). Try again later.");
                     if (response.IsSuccessStatusCode)
                     {
                         JsonDocument document;

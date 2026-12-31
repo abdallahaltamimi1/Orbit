@@ -131,6 +131,9 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
             if (!Controls(document).Any(c => ControlTag(c) is { } tag && mapping.GetValueOrDefault(tag) == "TeacherName"))
                 if (values.TryGetValue("TeacherName", out var teacherName) && document.MainDocumentPart?.Document?.Body is { } body)
                     TeacherNameLine.Apply(body, teacherName, rightToLeft);
+            // The whole form, with its signatures, stays on its one page.
+            if (document.MainDocumentPart?.Document is { } filled && !PreparationPageFit.Apply(filled))
+                log.LogWarning("The lesson preparation is too long for the one page of the official form, even with the smallest text.");
             document.MainDocumentPart?.Document?.Save();
             foreach (var part in document.MainDocumentPart?.HeaderParts ?? []) part.Header?.Save();
             foreach (var part in document.MainDocumentPart?.FooterParts ?? []) part.Footer?.Save();
@@ -192,7 +195,8 @@ public sealed class LessonPreparationTemplate(IConfiguration configuration, IWeb
     {
         var values = new Dictionary<string, string>
         {
-            ["Topic"] = page.Draft.Topic, ["Subject"] = subjectName, ["Grade"] = gradeName,
+            // The official form has no field for the origin of a lesson, so it stands next to the title.
+            ["Topic"] = General.GeneralLesson.Is(page.Draft) ? $"{page.Draft.Topic} ({General.GeneralLesson.ShortLabel(page.Draft.Language == "ar")})" : page.Draft.Topic, ["Subject"] = subjectName, ["Grade"] = gradeName,
             ["GradeSection"] = sectionName is { Length: > 0 } ? $"{gradeName} - {sectionName}" : gradeName,
             ["UnitTitle"] = unitTitle ?? page.Draft.UnitTitle ?? "",
             ["DurationMinutes"] = page.Draft.DurationMinutes.ToString(),

@@ -1,0 +1,8 @@
+@* The empty assignment dialog and its scripts. A button with data-o-open="#assignment-editor" and data-o-url=".../assignments/editor…" fills it. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
+<dialog id="assignment-editor" class="o-modal lg" data-o-remote data-o-loading="@T["Video.Loading"]" data-o-failed="@T["ChannelUi.ActionFailed"]"></dialog>
+@* The preview of the unsaved assignment opens above the editor and leaves it as it is. Script: shared/assignment-work.js. *@
+<dialog id="assignment-preview" class="o-modal lg" aria-labelledby="assignment-preview-t"></dialog>
+<script src="/shared/question-editor.js" asp-append-version="true" defer></script>

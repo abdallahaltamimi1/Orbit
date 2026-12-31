@@ -239,8 +239,15 @@ public sealed class SqlServerKnowledgeStore(IServiceScopeFactory scopes) : IKnow
         }
 
         var rows = await query.OrderBy(x => x.Id).ToListAsync(ct);
-        return rows.Select(ToSource)
-            .Where(source => AccessPolicy.CanRead(caller, source, requireAuthorized: true))
+        var candidates = rows.Select(ToSource).ToList();
+        // A school's learning material also has a place (subject, grade, year, classes), which AccessPolicy compares with the classes of the caller.
+        var places = await SchoolMaterialScope.PlacesAsync(db, candidates.Where(source => source.Scope == SourceScope.School).Select(source => source.Id).ToList(), ct);
+        foreach (var source in candidates) source.Place = places.GetValueOrDefault(source.Id);
+        // It is found only by a request that names it: the Knowledge Base chat and every search over "everything I may read" keep working without it.
+        if (filter.SourceIds is null) candidates.RemoveAll(source => source.Place is not null);
+        var classes = candidates.Any(source => source.Place is not null) ? await SchoolMaterialScope.ClassesAsync(db, caller, ct) : null;
+        return candidates
+            .Where(source => AccessPolicy.CanRead(caller, source, requireAuthorized: true, classes))
             .Where(source => filter.Subject is null || source.Subject.Equals(filter.Subject, StringComparison.OrdinalIgnoreCase))
             .Where(source => filter.GradeLevel is null || source.GradeLevel.Equals(filter.GradeLevel, StringComparison.OrdinalIgnoreCase))
             .ToList();

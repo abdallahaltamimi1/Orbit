@@ -9,7 +9,7 @@
         <input name="Token" type="hidden" />
         <div class="pf-buttons">
             <button class="o-btn" type="submit">@L["Personal.Confirm"]</button>
-            <a class="o-btn ghost" href="/account">@S["Ui.Cancel"]</a>
+            <a class="o-btn ghost" asp-area="" asp-controller="Account" asp-action="Profile">@S["Ui.Cancel"]</a>
         </div>
     </form>
 </section>

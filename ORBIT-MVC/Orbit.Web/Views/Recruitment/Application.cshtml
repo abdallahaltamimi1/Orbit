@@ -13,14 +13,14 @@
     ViewData["Title"] = T["Career.TeacherApplication"].Value;
     var row = Model.Application;
     var pageQuery = int.TryParse(Context.Request.Query["page"], out var number) && number > 1 ? $"?page={number}" : "";
-    var job = Model.Manager ? $"/schools/{row.SchoolId}/opportunities/{row.OpportunityId}" : $"/jobs/jobs.html?id={row.OpportunityId}";
+    var job = Model.Manager ? $"/schools/{row.SchoolId}/opportunities/{row.OpportunityId}" : $"{AppRoutes.Jobs}?id={row.OpportunityId}";
     var open = Model.Manager && !RecruitmentController.Terminal(row.Status);
 }
 @if (Model.Manager)
 {
     <div class="o-pagehead o-canvas-text">
         <div>
-            <nav class="o-crumbs" aria-label="@T["Career.TeacherApplication"]"><a href="@job"><bdi>@Model.Job</bdi></a><span aria-hidden="true">/</span><span aria-current="page">@T["Career.TeacherApplication"]</span></nav>
+            <a orbit-back href="@job"><bdi>@Model.Job</bdi></a>
             <h1><bdi>@row.TeacherName</bdi></h1>
             <div class="o-row wrap o-top"><partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" /><span class="o-sub"><bdi>@Model.School</bdi></span></div>
         </div>
@@ -39,7 +39,7 @@ else
 {
     <header class="o-pagehead">
         <div>
-            <nav class="o-crumbs" aria-label="@T["Career.MyApplications"]"><a href="@($"/applications/applications.html{pageQuery}")">@T["Career.MyApplications"]</a></nav>
+            <a orbit-back href="@($"{AppRoutes.Applications}{pageQuery}")">@T["Career.MyApplications"]</a>
             <h1><a class="hire-title" href="@job"><bdi>@Model.Job</bdi></a></h1>
             <div class="o-row wrap o-top"><partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" /><bdi>@Model.School</bdi> · <bdi>@row.TeacherName</bdi></div>
         </div>
@@ -48,16 +48,26 @@ else
 }
 <div class="hire-split">
     <section class="o-card" aria-labelledby="app-d">
-        <div class="o-card-h"><h2 id="app-d">@T[Model.Manager ? "Career.TeacherApplication" : "Career.AppliedDetails"]</h2></div>
+        <div class="o-card-h">
+            <h2 id="app-d">@T[Model.InvitedBySchool ? "Career.InviteInterview" : Model.Manager ? "Career.TeacherApplication" : "Career.AppliedDetails"]</h2>
+            @if (Model.Manager && Model.CanViewPortfolio)
+            {
+                <a class="o-btn" href="/applications/@row.Id/portfolio">@OrbitIcons.Svg("briefcase", "sm")@T["Portfolio.ViewProfessional"]</a>
+            }
+        </div>
+        @if (Model.Manager && !Model.CanViewPortfolio)
+        {
+            <p class="o-sub">@T["Portfolio.Unavailable"]</p>
+        }
         <dl class="o-def">
-            @if (!Model.Manager)
+            @if (!Model.Manager && !Model.InvitedBySchool)
             {
                 <dt>@T["Career.AppliedAt"]</dt>
-                <dd><time dir="ltr" datetime="@row.CreatedAt.ToString("O")">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T',' ')</time> · @T["Review.Amman"]</dd>
+                <dd><time dir="ltr" datetime="@row.CreatedAt.ToString("O")">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T',' ')</time></dd>
             }
             <dt>@T["Career.Specialization"]</dt><dd>@row.SubjectName</dd>
             <dt>@T["Career.Years"]</dt><dd class="o-num">@row.ExperienceYears</dd>
-            <dt>@T["Career.Qualifications"]</dt><dd class="o-prewrap">@row.Qualification</dd>
+            <dt>@T["Career.Qualifications"]</dt><dd class="o-prewrap">@Orbit.Web.Models.PortfolioText.Show(row.Qualification)</dd>
             @if (row.Message.Length > 0) { <dt>@SP["School.Recruit.Message"]</dt><dd class="o-prewrap">@row.Message</dd> }
         </dl>
     </section>
@@ -70,7 +80,7 @@ else
                 @foreach (var item in Model.Interviews)
                 {
                     <li><span class="o-ico">@OrbitIcons.Svg("video", "sm")</span>
-                        <div class="o-grow"><b><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T', ' ')</time></b><div class="o-xs o-muted">@T["Review.Amman"]</div></div>
+                        <div class="o-grow"><b><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T', ' ')</time></b></div>
                         <partial name="~/Views/Shared/_HiringStatus.cshtml" model="item.Status" /><a class="o-btn soft sm" href="/meetings/interviews/@item.Id">@SP["School.Common.Open"]</a></li>
                 }
             </ul>

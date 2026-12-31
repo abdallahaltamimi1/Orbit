@@ -1,0 +1,50 @@
+@model Orbit.Web.Models.FilterForm
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SchoolPagesResource> T
+@{
+    bool Primary(FilterSelect s) => s.Name is "YearId" or "GradeId" or "SectionId" or "SubjectId";
+    var extra = Model.Selects.Where(s => !Primary(s)).ToArray();
+    var active = extra.Where(s => !string.IsNullOrEmpty(s.Selected))
+        .Select(s => $"{s.Label} · {s.Options.FirstOrDefault(o => o.Value == s.Selected).Label}").ToList();
+    if (Model.From != null) active.Add($"{T["School.Monitor.Ops.Start"]} {MonitoringHead.Day(Model.From)}");
+    if (Model.To != null) active.Add($"{T["School.Monitor.Ops.End"]} {MonitoringHead.Day(Model.To)}");
+    Func<FilterSelect, Microsoft.AspNetCore.Html.IHtmlContent> field = @<div class="am-field">
+        <label class="o-label" for="f-@item.Name">@item.Label</label>
+        <select id="f-@item.Name" name="@item.Name" class="o-select" disabled="@(item.Options.Count == 0)"
+                @(item.Name is "YearId" or "GradeId" or "SectionId" || Model.Hidden is null ? "data-o-autosubmit" : "")>
+            @if (!item.Required || item.Options.Count == 0) { <option value="">@T["School.Eval.All"]</option> }
+            @foreach (var option in item.Options) { <option value="@option.Value" selected="@(option.Value == item.Selected)">@option.Label</option> }
+        </select>
+    </div>;
+}
+<form class="am-filter" method="get" action="@Model.Action" role="search">
+    @foreach (var (name, value) in Model.Hidden ?? new Dictionary<string, string?>()) { <input type="hidden" name="@name" value="@value" /> }
+    @foreach (var select in Model.Selects.Where(Primary)) { @field(select) }
+    <div class="am-actions">
+        @if (extra.Length > 0 || Model.Dates)
+        {
+            <button class="o-btn secondary" type="button" data-o-collapse aria-expanded="false" aria-controls="am-extra">
+                @OrbitIcons.Svg("filter", "sm")@T["School.Monitor.Ops.Advanced"]
+                @if (active.Count > 0) { <span class="o-badge brand">@active.Count</span> }
+            </button>
+        }
+        <button class="o-btn" type="submit">@T["School.Monitor.Ops.Apply"]</button>
+        <a class="o-btn ghost" href="@Model.Action@(Model.Hidden is { Count: > 0 } ? QueryString.Create(Model.Hidden) : "")">@T["School.Eval.Reset"]</a>
+    </div>
+    <div class="am-extra" id="am-extra" data-o-collapse-body hidden>
+        @foreach (var select in extra) { @field(select) }
+        @if (Model.Dates)
+        {
+            var recent = Model.Hidden?.GetValueOrDefault("tab") is "overview" or "assessments";
+            <div class="am-field"><label class="o-label" for="f-From">@T[recent ? "School.Monitor.Ops.Start" : "School.Monitor.From"]</label>
+                <input id="f-From" class="o-input" type="date" name="From" value="@MonitoringHead.Day(Model.From)" /></div>
+            <div class="am-field"><label class="o-label" for="f-To">@T[recent ? "School.Monitor.Ops.End" : "School.Monitor.To"]</label>
+                <input id="f-To" class="o-input" type="date" name="To" value="@MonitoringHead.Day(Model.To)" /></div>
+        }
+    </div>
+    @if (active.Count > 0)
+    {
+        <div class="am-applied"><span>@T["School.Monitor.Ops.Active"]</span>@foreach (var label in active) { <span class="o-badge brand"><bdi>@label</bdi></span> }</div>
+    }
+</form>

@@ -41,42 +41,7 @@ public sealed class AcademicMonitoringQueries(OrbitIdentityContext db)
                        AND effective.EffectiveFrom <= {now} AND (effective.EffectiveTo IS NULL OR effective.EffectiveTo > {now}))
             """);
 
-    public IQueryable<AssignmentOpportunity> Opportunities(Guid schoolId) =>
-        db.Database.SqlQuery<AssignmentOpportunity>($"""
-            SELECT a.AcademicYearId, target.SectionId, section.GradeId, a.SubjectId,
-                   CAST(CASE WHEN submission.Id IS NULL THEN 0 ELSE 1 END AS bit) AS Submitted,
-                   COALESCE(submission.Late, CAST(0 AS bit)) AS Late,
-                   CAST(100.0 * released.NewScore / a.MaximumScore AS decimal(12,6)) AS Percentage
-            FROM dbo.EducationalAssignments a
-            JOIN dbo.AssignmentSections target ON target.AssignmentId=a.Id AND target.ChannelId=a.ChannelId
-            JOIN dbo.Sections section ON section.Id=target.SectionId AND section.SchoolId=a.SchoolId
-                AND section.AcademicYearId=a.AcademicYearId
-            JOIN dbo.StudentEnrollments e ON e.SchoolId=a.SchoolId AND e.AcademicYearId=a.AcademicYearId
-                AND e.EnrolledAt <= CONVERT(datetime2, SWITCHOFFSET(a.PublishedAt, '+00:00'))
-                AND (e.EndedAt IS NULL OR e.EndedAt > CONVERT(datetime2, SWITCHOFFSET(a.PublishedAt, '+00:00')))
-            CROSS APPLY (
-                SELECT p.SectionId, COUNT(*) OVER () AS PlacementCount
-                FROM dbo.EnrollmentPlacements p
-                WHERE p.EnrollmentId=e.Id AND p.SchoolId=e.SchoolId AND p.AcademicYearId=e.AcademicYearId
-                  AND p.EffectiveFrom <= CONVERT(datetime2, SWITCHOFFSET(a.PublishedAt, '+00:00'))
-                  AND (p.EffectiveTo IS NULL OR p.EffectiveTo > CONVERT(datetime2, SWITCHOFFSET(a.PublishedAt, '+00:00')))
-            ) placement
-            LEFT JOIN dbo.AssignmentSubmissions submission ON submission.AssignmentId=a.Id AND submission.StudentId=e.StudentId
-            LEFT JOIN dbo.AssignmentEvaluations evaluation ON evaluation.SubmissionId=submission.Id
-            OUTER APPLY (
-                SELECT TOP (1) audit.NewScore
-                FROM dbo.AssignmentEvaluationAudits audit
-                WHERE audit.EvaluationId=evaluation.Id AND audit.Action IN ('Published','Corrected')
-                ORDER BY audit.Revision DESC
-            ) released
-            WHERE a.SchoolId={schoolId} AND a.Status IN ('Published','Closed')
-              AND placement.PlacementCount=1 AND placement.SectionId=target.SectionId
-            """);
-
     public sealed record TeachingScope(Guid Id, Guid AcademicYearId, Guid SectionId, Guid SubjectId,
         Guid SchoolTeacherId, string Teacher, string Subject, string YearStatus);
     public sealed record PlacementOption(Guid Id, Guid AcademicYearId, Guid EnrollmentId, Guid SectionId, string Student, string Context);
-    public sealed record AssignmentOpportunity(Guid AcademicYearId, Guid SectionId, Guid GradeId, Guid SubjectId,
-        bool Submitted, bool Late, decimal? Percentage);
 }
-

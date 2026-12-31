@@ -1,31 +1,140 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.PublicSiteResource> T
 @{
     Layout = "_OrbitLayout";
-    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
-    ViewData["BodyAttributes"] = "";
-    ViewData["AssetBase"] = "/about/about.html";
+    ViewData["PublicFooter"] = true;
+    ViewData["AssetBase"] = "/about/";
+    ViewData["NavStyle"] = "fixed";
+    var roles = new[] {
+        (Name: "Student", Device: "phone", Link: AppRoutes.Lessons, Action: "Explore"),
+        (Name: "Teacher", Device: "laptop", Link: "/channel-workspace", Action: "Channels"),
+        (Name: "School", Device: "tablet", Link: AppRoutes.Jobs, Action: "Jobs")
+    };
 }
 @section Head {
-
-    <script src="../shared/account-access.js"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>عن المنصة | The Learning Orbit</title>
-    <link rel="stylesheet" href="../shared/tokens.css" />
-    <link rel="stylesheet" href="../shared/experience.css" />
-    <link rel="stylesheet" href="../shared/ui-improvements.css" />
-    <script src="../shared/core.js"></script>
-    <script src="../shared/config.js"></script>
-    <script src="../shared/auth.js"></script>
-    <script src="./about.js" defer></script>
-    <script src="../shared/ui-improvements.js" defer></script>
-    <link rel="stylesheet" href="../shared/final-polish.css" />
-    <script src="../shared/language-control.js" defer></script>
-    <link rel="stylesheet" href="../shared/cinematic.css" />
-    <link rel="stylesheet" href="../shared/role-themes.css" />
-    <script src="../shared/cinematic.js" defer></script>
-    <link rel="stylesheet" href="./about-premium.css" />
-  
+    <title>@T["About.Title"]</title>
+    <meta name="description" content="@T["About.Summary"]" />
+    <script src="/shared/light-only.js" asp-append-version="true"></script>
+    <script src="/shared/account-access.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/ui-improvements.css" />
+    <link rel="stylesheet" href="/about/about-premium.css" asp-append-version="true" />
+    <script src="/shared/core.js" asp-append-version="true"></script>
+    <script src="/shared/config.js"></script>
+    <script src="/shared/auth.js" asp-append-version="true"></script>
+    <script src="/shared/language-control.js" defer></script>
+    <script src="/shared/ui-improvements.js" asp-append-version="true" defer></script>
+    <script src="/about/about.js" asp-append-version="true" defer></script>
 }
+<partial name="PublicSite/_Header" />
+<div id="orbit-page" class="orbit-content" data-orbit-page="about">
+    <main class="story" id="main-content">
+        <section class="story-opening" aria-labelledby="story-title">
+            <div class="pub-wrap story-grid">
+                <div class="story-copy">
+                    <p class="story-label">@T["Nav.About"]</p>
+                    <h1 id="story-title">@T["About.Lead"] <em>@T["About.Emphasis"]</em></h1>
+                    <p>@T["About.Summary"]</p>
+                    <a class="story-link story-down" href="@AppRoutes.About#story-purpose">@T["About.Story"] @OrbitIcons.Svg("arrow")</a>
+                </div>
+                <div class="story-photo">
+                    <img src="/about/classroom.webp" alt="@T["About.Alt"]" width="1536" height="1024" fetchpriority="high" asp-append-version="true" />
+                    <svg class="story-orbit" viewBox="0 0 660 460" fill="none" aria-hidden="true">
+                        <path d="M20 318C-88 494 360 510 609 336Q702 270 654 192" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="477" cy="405" r="10" fill="currentColor"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
 
-    <div id="orbit-page" class="orbit-content" data-orbit-page="about"><div id="app"></div></div>
-  
+        <section class="story-purpose pub-wrap story-grid" id="story-purpose" aria-labelledby="why-title">
+            <div data-story-reveal>
+                <p class="story-label">@T["About.Why"]</p>
+                <h2 id="why-title">@T["About.Reason"]</h2>
+                <p>@T["About.Challenge"]</p>
+            </div>
+            <div class="story-intent" data-story-reveal>
+                <h3>@T["About.Mission"]</h3>
+                <p>@T["About.Purpose"]</p>
+                <h3>@T["About.Vision"]</h3>
+                <p>@T["About.Future"]</p>
+            </div>
+        </section>
+
+        <section class="story-people" id="our-worlds" aria-labelledby="people-title">
+            <div class="pub-wrap story-grid">
+                <div class="story-roles" data-story-reveal>
+                    <p class="story-label">@T["About.People"]</p>
+                    <h2 id="people-title">@T["About.Together"]</h2>
+                    @foreach (var role in roles)
+                    {
+                        <details name="story-role" open="@(role.Name == "Student")" data-device="@role.Device">
+                            <summary>@T["About." + role.Name]<span aria-hidden="true"></span></summary>
+                            <p>@T["About." + role.Name + "Copy"]</p>
+                            <div class="story-links">
+                                <a class="story-link" href="@role.Link">@T["About." + role.Action] @OrbitIcons.Svg("arrow")</a>
+                                @if (role.Name == "Student")
+                                {
+                                    <a class="story-link" href="@AppRoutes.Achievements">@T["About.Progress"] @OrbitIcons.Svg("arrow")</a>
+                                }
+                            </div>
+                        </details>
+                    }
+                </div>
+                <div class="story-devices">
+                    @foreach (var role in roles)
+                    {
+                        <img data-preview="@role.Device" src="/public-site/assets/@(role.Device)-@(OrbitCulture.Code).webp" loading="lazy" asp-append-version="true"
+                             alt="@T["About." + role.Name + "Alt"]" hidden="@(role.Name != "Student")" />
+                    }
+                </div>
+            </div>
+        </section>
+
+        <section class="story-science pub-wrap story-grid" aria-labelledby="science-title">
+            <div data-story-reveal>
+                <p class="story-label">@T["About.Intelligence"]</p>
+                <h2 id="science-title">@T["About.Question"]</h2>
+                <p>@T["About.Example"]</p>
+                <p>@T["About.Sources"]</p>
+                <a class="story-link" href="@AppRoutes.Lab">@T["About.Lab"] @OrbitIcons.Svg("arrow")</a>
+            </div>
+            <figure class="story-demo" data-story-reveal>
+                <figcaption>@T["About.Cradle"]</figcaption>
+                <svg viewBox="0 0 520 272" aria-hidden="true" fill="none">
+                    <defs>
+                        <radialGradient id="steel" cx=".35" cy=".25" r=".8">
+                            <stop stop-color="white"/><stop offset=".43" stop-color="var(--ds-soft-aqua)"/>
+                            <stop offset=".86" stop-color="var(--ds-brand-200)"/><stop offset="1" stop-color="var(--ds-ocean)"/>
+                        </radialGradient>
+                    </defs>
+                    <path d="M100 27H420" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M38 167A182 182 0 0 0 154 209H366A182 182 0 0 0 482 167" stroke="currentColor" stroke-dasharray="4 7" opacity=".7"/>
+                    @for (var i = 0; i < 5; i++)
+                    {
+                        <g transform="translate(@(156 + i * 52) 27)">
+                            <g class="story-ball" transform="rotate(@(i == 0 ? 36 : 0))">
+                                <path d="M0 0V182" stroke="currentColor" stroke-width="1.8"/>
+                                <circle cy="182" r="26" fill="@(i == 0 || i == 4 ? "var(--ds-aqua)" : "url(#steel)")"/>
+                            </g>
+                        </g>
+                    }
+                </svg>
+                <button type="button" hidden aria-describedby="story-answer">@T["About.Release"] @OrbitIcons.Svg("arrow")</button>
+                <p id="story-answer">@T["About.Explain"]</p>
+            </figure>
+        </section>
+
+        <section class="story-end" aria-labelledby="end-title">
+            <div class="pub-wrap">
+                <h2 id="end-title">@T["About.Close"]</h2>
+                <div class="story-links">
+                    <a class="story-join" href="@AppRoutes.Register">@T["About.Start"]</a>
+                    <a class="story-link" href="@AppRoutes.Features">@T["About.Features"] @OrbitIcons.Svg("arrow")</a>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+<partial name="PublicSite/_Assistant" />

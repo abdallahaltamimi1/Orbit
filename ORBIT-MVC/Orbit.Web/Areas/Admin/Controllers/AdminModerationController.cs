@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Areas.Admin.Controllers;
 
@@ -41,10 +42,10 @@ public sealed class AdminModerationController(OrbitIdentityContext db, UserManag
         };
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? search, string? state, int page = 1, CancellationToken ct = default)
+    public async Task<IActionResult> Index(string? search, string? state, int page = 1, string? tab = null, CancellationToken ct = default)
     {
         if (await AdminId(ct) is null) return Forbid();
-        if (search?.Length > 100 || state is not (null or "Pending" or "Dismissed" or "Hidden") || page is < 1 or > 100000)
+        if (tab is not (null or "posts" or "exchange") || search?.Length > 100 || state is not (null or "Pending" or "Dismissed" or "Hidden") || page is < 1 or > 100000)
             return BadRequest();
         var query = ReportedPosts();
         if (!string.IsNullOrWhiteSpace(search))
@@ -63,7 +64,9 @@ public sealed class AdminModerationController(OrbitIdentityContext db, UserManag
             await all.CountAsync(x => !x.Hidden && x.PendingReports > 0 && !x.Deleted, ct),
             await all.CountAsync(x => !x.Hidden && x.PendingReports == 0, ct),
             await all.CountAsync(x => x.Hidden, ct));
-        return View(new Directory(rows, counts, search, state, page, total));
+        var exchangePending = await db.Set<ExchangeReport>().AsNoTracking().CountAsync(x => x.ResolvedAt == null, ct);
+        var exchange = tab == "exchange" ? await ExchangeModerationController.ReportsAsync(db, ct) : null;
+        return View(new Directory(rows, counts, search, state, page, total, exchangePending, exchange));
     }
 
     [HttpGet("{id:guid}")]
@@ -90,7 +93,22 @@ public sealed class AdminModerationController(OrbitIdentityContext db, UserManag
         var files = await db.Set<ChannelPostFile>().AsNoTracking().Where(x => x.PostId == id)
             .Select(x => new FileRow(x.Id, x.DisplayName, x.Size)).ToListAsync(ct);
         return View(new Detail(post, content.Body, school, reports, history, files,
-            Convert.ToHexString(content.Version)));
+            Convert.ToHexString(content.Version)) { Video = await VideoOf(id, ct) });
+    }
+
+    /// <summary>The video that came with the post. It has the Id of the post.</summary>
+    private async Task<EducationalVideo?> VideoOf(Guid postId, CancellationToken ct) => !await ClassroomAvailability.IsReadyAsync(db, ct) ? null
+        : await db.Set<EducationalVideo>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == postId && x.Status == "Published", ct);
+
+    /// <summary>The film of a reported post, so that a report about the video can be judged.</summary>
+    [HttpGet("{id:guid}/video")]
+    public async Task<IActionResult> Video(Guid id, [FromServices] VideoFiles films, CancellationToken ct)
+    {
+        if (await AdminId(ct) is null) return Forbid();
+        if (!await db.Set<ChannelPostReport>().AnyAsync(x => x.PostId == id, ct) || await VideoOf(id, ct) is not { ContentType: { } type }) return NotFound();
+        var path = films.VideoPath(id, type);
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return System.IO.File.Exists(path) ? File(VideoFiles.Open(path), type, enableRangeProcessing: true) : NotFound();
     }
 
     [HttpGet("{id:guid}/files/{fileId:guid}")]
@@ -145,7 +163,7 @@ public sealed class AdminModerationController(OrbitIdentityContext db, UserManag
             var noticeId = Guid.NewGuid();
             db.Add(new OrbitNotification { Id = noticeId, RecipientId = post.AuthorId, Category = "Security",
                 EventKey = $"moderation:{noticeId:N}", Message = $"{(actionName == "hide" ? "تم إخفاء" : "تمت استعادة")} منشورك. السبب: {reason}",
-                Destination = "/account", CreatedAt = now });
+                Destination = AppRoutes.Profile, CreatedAt = now });
         }
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Conflict(); }
@@ -167,10 +185,15 @@ public sealed class AdminModerationController(OrbitIdentityContext db, UserManag
         public DateTimeOffset CreatedAt { get; init; }
     }
     public sealed record Summary(int Total, int Pending, int Dismissed, int Hidden);
-    public sealed record Directory(IReadOnlyList<PostRow> Rows, Summary Counts, string? Search, string? State, int Page, int Total);
+    /// <param name="Exchange">The Book Exchange reports when that tab is open, otherwise null.</param>
+    public sealed record Directory(IReadOnlyList<PostRow> Rows, Summary Counts, string? Search, string? State, int Page, int Total,
+        int ExchangePending, IReadOnlyList<ExchangeModerationController.ReportRow>? Exchange);
     public sealed record ReportRow(string Reporter, string Reason, DateTimeOffset At, DateTimeOffset? ResolvedAt);
     public sealed record HistoryRow(string Admin, string Action, string Reason, string Before, string After, DateTimeOffset At);
     public sealed record FileRow(Guid Id, string Name, int Size);
     public sealed record Detail(PostRow Post, string Body, string? School, IReadOnlyList<ReportRow> Reports,
-        IReadOnlyList<HistoryRow> History, IReadOnlyList<FileRow> Files, string Version);
+        IReadOnlyList<HistoryRow> History, IReadOnlyList<FileRow> Files, string Version)
+    {
+        public EducationalVideo? Video { get; init; }
+    }
 }

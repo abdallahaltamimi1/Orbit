@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using Orbit.Web.Data;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Models;
 
@@ -41,10 +42,10 @@ public static class WorkspaceNavigation
 {
     public static string HomeForRole(string role) => role switch
     {
-        "student" => "/student-dashboard/student-dashboard.html",
-        "teacher" => "/teacher-dashboard/teacher-dashboard.html",
-        "school" => "/school-dashboard/school-dashboard.html",
-        "admin" => "/admin",
+        "student" => AppRoutes.StudentDashboard,
+        "teacher" => AppRoutes.TeacherDashboard,
+        "school" => AppRoutes.SchoolManagement,
+        "admin" => AppRoutes.AdminDashboard,
         _ => "/"
     };
 
@@ -61,91 +62,114 @@ public static class WorkspaceNavigation
 
     /// <summary>Navigation items hidden from the MVP (approved decision): official exams, grades, grade-based reports and attendance.
     /// Only the sidebar entries are hidden; their routes, controllers, views and data stay and keep working.</summary>
-    private static readonly HashSet<string> DeferredInMvp = new(["Nav.ExamResults", "Nav.Exams", "Nav.ExamsGrades", "Nav.Monitoring"]);
+    private static readonly HashSet<string> DeferredInMvp = new(["Nav.ExamResults", "Nav.Exams", "Nav.ExamsGrades"]);
+
+    /// <summary>System Health is temporarily hidden from the sidebar, the admin dashboard link and the assistant (owner, 2026-12-28).
+    /// The page, its services and /admin/insights/health keep working. To bring every link back, change this to true.</summary>
+    public static readonly bool ShowSystemHealth = false;
+
+    /// <summary>Admin Settings is temporarily hidden from the sidebar, the profile and account settings shortcuts and the assistant (owner, 2026-12-28).
+    /// The page, the saved preferences and /admin/settings keep working. To bring every link back, change this to true.</summary>
+    public static readonly bool ShowAdminSettings = false;
+
+    /// <summary>The two tabs of School Management. The sidebar shows only the workspace itself; the assistant still links to each tab by its own name.</summary>
+    private static readonly HashSet<string> TabsOfSchoolManagement = new(["Nav.AdminSchoolReviews", "Nav.AdminSchools"]);
+
+    /// <summary>What the sidebar shows: every page of <see cref="For"/> except those that are a tab of another entry.</summary>
+    public static IReadOnlyList<NavGroup> Sidebar(IReadOnlyList<NavGroup> groups) => Without(groups, TabsOfSchoolManagement);
 
     /// <param name="schoolAiEnabled">True only when the school AI workspace is switched on AND the manager has one clear school (Phase 5.2.4).
     /// While it is false the sidebar has no AI link at all, as if the feature did not exist.</param>
-    public static (string Home, IReadOnlyList<NavGroup> Groups) For(string role, Guid? schoolId, bool enrolled,
-        bool schoolAiEnabled = false, bool teacherAiEnabled = false)
+    /// <param name="learningMaterials">True only when the student's or teacher's school has learning material this person may open.</param>
+    /// <param name="teacherReports">False when the teacher may not open any report, for example without a school. The link is then left out.</param>
+    public static (string Home, IReadOnlyList<NavGroup> Groups) For(string role, Guid? schoolId,
+        bool schoolAiEnabled = false, bool teacherAiEnabled = false, bool learningMaterials = false, bool teacherReports = true)
     {
         var groups = role switch
         {
-            "teacher" => Teacher(teacherAiEnabled),
+            "teacher" => Teacher(teacherAiEnabled, learningMaterials, teacherReports),
             "school" => School(schoolId, schoolAiEnabled),
             "admin" => Admin(),
-            _ => Student(enrolled)
+            _ => Student(learningMaterials)
         };
-        return (HomeForRole(role), HideDeferred(groups));
+        // The logo opens the same school the links are about. Without an approved school there is only the registration page.
+        var home = role != "school" ? HomeForRole(role) : schoolId is { } school ? $"{HomeForRole(role)}?schoolId={school}" : AppRoutes.SchoolDashboard;
+        return (home, HideDeferred(groups));
     }
 
-    private static IReadOnlyList<NavGroup> HideDeferred(IEnumerable<NavGroup> groups) =>
-        groups.Select(group => group with { Items = group.Items.Where(item => !DeferredInMvp.Contains(item.Key)).ToList() })
+    private static IReadOnlyList<NavGroup> HideDeferred(IEnumerable<NavGroup> groups) => Without(groups, DeferredInMvp);
+
+    private static IReadOnlyList<NavGroup> Without(IEnumerable<NavGroup> groups, HashSet<string> hiddenKeys) =>
+        groups.Select(group => group with { Items = group.Items.Where(item => !hiddenKeys.Contains(item.Key)).ToList() })
               .Where(group => group.Items.Count > 0).ToList();
 
     public static NavItem? Current(IEnumerable<NavGroup> groups, string path) =>
         groups.SelectMany(group => group.Items).FirstOrDefault(item =>
             item.Match.Any(pattern => Regex.IsMatch(path, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)));
 
-    private static IReadOnlyList<NavGroup> Student(bool enrolled)
-    {
-        var groups = new List<NavGroup>
-        {
-            new("NavGroup.Learning",
-            [
-                new("/student-dashboard/student-dashboard.html", "Nav.Home", "home", @"^/student-dashboard/student-dashboard\.html$"),
-                new("/lessons/lessons.html", "Nav.Learn", "learn", "^/lessons?/", "^/practice/", "^/quiz/", "^/result/"),
-                new("/lab/lab.html", "Nav.Lab", "lab", "^/(lab|car-lab)/"),
-                new("/channels/channels.html", "Nav.MyChannels", "channel", "^/channel-workspace", "^/channels?/")
-            ]),
-            new("NavGroup.Channels", enrolled
-                ? [new("/exchange/exchange.html", "Nav.Exchange", "exchange", "^/exchange"),
-                   new("/achievements/achievements.html", "Nav.Achievements", "award", "^/achievements/")]
-                : [new("/achievements/achievements.html", "Nav.Achievements", "award", "^/achievements/")])
-        };
-        if (enrolled)
-            groups.Add(new("NavGroup.MySchool",
-            [
-                new("/student-dashboard/timetable", "Nav.MyTimetable", "planner", "^/student-dashboard/timetable"),
-                new("/school-announcements", "Nav.SchoolAnnouncements", "bell", "^/school-announcements"),
-                new("/student/exam-results", "Nav.ExamResults", "learn", "^/student/exam-results"),
-                new("/school-channels", "Nav.SchoolChannels", "channel", "^/school-channels")
-            ]));
-        groups.Add(new("NavGroup.General",
-        [
-            new("/account/student-invitations", "Nav.Invitations", "users", "^/account/student-invitations"),
-            new("/account-profile/account-profile.html", "Nav.Profile", "profile", "^/account", "^/student-profile/"),
-            new("/settings/settings.html", "Nav.Settings", "settings", "^/settings/")
-        ]));
-        return groups;
-    }
+    /// <summary>Pages of an enrolled student that open from Home and not from the sidebar. The assistant may still suggest them.</summary>
+    public static readonly IReadOnlyList<NavItem> EnrolledStudentPages =
+    [
+        new("/school-announcements", "Nav.SchoolAnnouncements", "megaphone")
+    ];
 
-    private static IReadOnlyList<NavGroup> Teacher(bool teacherAiEnabled) =>
+    private static NavItem[] Materials(bool available) => available ? [new("/learning-materials", "Nav.LearningMaterials", "list", "^/learning-materials")] : [];
+
+    /// <summary>School announcements are reached from Home, and school channels from My Channels.</summary>
+    private static IReadOnlyList<NavGroup> Student(bool learningMaterials) =>
+    [
+        new("NavGroup.Learning",
+        [
+            new(AppRoutes.StudentDashboard, "Nav.Home", "home", "^/student/dashboard", "^/school-announcements"),
+            new(AppRoutes.StudentTimetable, "Nav.Timetable", "calendar", "^/student/timetable"),
+            new(AppRoutes.Lessons, "Nav.Learn", "learn", "^/lessons?($|/)", "^/student/(practice|quiz|ai-learning)"),
+            .. Materials(learningMaterials),
+            new(AppRoutes.Lab, "Nav.Lab", "lab", "^/(lab|car-lab)($|/)"),
+            new("/channel-workspace", "Nav.MyChannels", "channel", "^/channel-workspace", "^/channels?/", "^/school-channels", "^/videos"),
+            new("/meetings/learning", "Nav.Meetings", "video", "^/meetings/learning")
+        ]),
+        new("NavGroup.Activities",
+        [
+            // Achievements (/student/achievements, Data/StudentProgress.cs) has no menu entry of its own; ORBIT Quest shows the record and links to it.
+            new(AppRoutes.StudentQuest, "Nav.Quest", "orbit", "^/student/quest"),
+            new("/exchange", "Nav.Exchange", "exchange", "^/exchange")
+        ]),
+        new("NavGroup.General",
+        [
+            new(AppRoutes.Profile, "Nav.Profile", "profile", "^/account(?!/settings)"),
+            new(AppRoutes.Settings, "Nav.Settings", "settings", "^/account/settings")
+        ])
+    ];
+
+    private static IReadOnlyList<NavGroup> Teacher(bool teacherAiEnabled, bool learningMaterials, bool reports) =>
     [
         new("NavGroup.Workspace",
         [
-            new("/teacher-dashboard/teacher-dashboard.html", "Nav.Overview", "home", @"^/teacher-dashboard/teacher-dashboard\.html$", "^/teacher-index"),
+            new(AppRoutes.TeacherDashboard, "Nav.Overview", "home", "^/teacher/dashboard"),
             // My Resources has no entry of its own: /teacher/resources still works and is reached from Lessons, so it highlights Lessons.
             new("/teacher/lesson-workspace", "Nav.Lessons", "learn", "^/teacher/lesson-workspace", "^/lesson-planner", "^/teacher/lessons", "^/teacher/ai-studio", "^/teacher/resources"),
+            .. Materials(learningMaterials),
             // One entry for school and independent channels: /teacher/channels; the older list routes still work and redirect there.
-            new("/teacher/channels", "Nav.EducationalChannels", "channel", "^/teacher/channels", "^/channel-workspace", "^/channels?/", "^/school-channels"),
+            new("/teacher/channels", "Nav.EducationalChannels", "channel", "^/teacher/channels", "^/channel-workspace", "^/channels?/", "^/school-channels", "^/videos"),
             new("/school-announcements", "Nav.SchoolAnnouncements", "bell", "^/school-announcements"),
-            new("/lab/lab.html", "Nav.Lab", "lab", "^/(lab|car-lab)/"),
+            new(AppRoutes.Lab, "Nav.Lab", "lab", "^/(lab|car-lab)($|/)"),
             new("/teacher/exams", "Nav.Exams", "award", "^/teacher/exams"),
-            new("/teacher-dashboard/timetable", "Nav.Timetable", "planner", "^/teacher-dashboard/timetable")
+            new(AppRoutes.TeacherTimetable, "Nav.Timetable", "planner", "^/teacher/timetable"),
+            .. reports ? new[] { new NavItem("/teacher/reports", "Nav.Reports", "chart", "^/teacher/reports") } : Array.Empty<NavItem>()
         ]),
         new("NavGroup.Career",
         [
-            new("/account-profile/account-profile.html", "Nav.Profile", "profile", "^/account(?!/teacher-invitations|/teaching-profile)"),
-            new("/teacher-profile/teacher-profile.html", "Nav.Portfolio", "profile", "^/teacher-profile/", "^/account/teaching-profile"),
-            new("/jobs/jobs.html", "Nav.TeachingOpportunities", "jobs", "^/jobs"),
-            new("/applications/applications.html", "Nav.MyApplications", "jobs", "^/applications/"),
-            new("/meetings", "Nav.Interviews", "video", "^/meetings$", "^/meetings/interviews"),
+            new(AppRoutes.Profile, "Nav.Profile", "profile", "^/account(?!/teacher-invitations|/teaching-profile|/settings)"),
+            new("/account/teaching-profile", "Nav.Portfolio", "profile", "^/teachers/", "^/account/teaching-profile"),
+            new(AppRoutes.Jobs, "Nav.TeachingOpportunities", "jobs", "^/jobs"),
+            new(AppRoutes.Applications, "Nav.MyApplications", "jobs", "^/applications($|/)"),
+            new("/meetings/learning", "Nav.Meetings", "video", "^/meetings"),
             new("/account/teacher-invitations", "Nav.Invitations", "users", "^/account/teacher-invitations")
         ]),
         new("NavGroup.General",
         [
-            new("/notifications/notifications.html", "Nav.Notifications", "bell", "^/notifications"),
-            new("/settings/settings.html", "Nav.Settings", "settings", "^/settings/"),
+            new(AppRoutes.Notifications, "Nav.Notifications", "bell", "^/notifications"),
+            new(AppRoutes.Settings, "Nav.Settings", "settings", "^/account/settings"),
             new("/subscriptions/teacher", "Nav.Plans", "orbit", "^/subscriptions/teacher$", "^/schools/[^/]+/teacher-subscription$", "^/pricing")
         ])
     ];
@@ -155,29 +179,30 @@ public static class WorkspaceNavigation
     [
         new("NavGroup.Operations",
         [
-            new("/admin", "Nav.AdminOverview", "home", "^/admin/?$"),
+            new(AppRoutes.AdminDashboard, "Nav.AdminOverview", "home", "^/admin/dashboard"),
+            // One workspace with two tabs. Only the third entry is in the sidebar, see TabsOfSchoolManagement.
             new("/admin/school-reviews", "Nav.AdminSchoolReviews", "school", "^/admin/school-reviews"),
             new("/admin/schools", "Nav.AdminSchools", "school", "^/admin/schools"),
+            new("/admin/schools", "Nav.AdminSchoolManagement", "school", "^/admin/schools", "^/admin/school-reviews"),
             new("/admin/users", "Nav.AdminUsers", "users", "^/admin/users"),
             new("/admin/subscriptions", "Nav.AdminSubscriptions", "card", "^/admin/subscriptions", "^/admin/subscription-actions"),
-            new("/admin/ai", "Nav.AdminAi", "learn", "^/admin/ai")
+            new("/admin/ai", "Nav.AdminAi", "ai", "^/admin/ai")
         ]),
         new("NavGroup.TrustSafety",
         [
             new("/admin/moderation", "Nav.AdminModeration", "shield", "^/admin/moderation"),
             new("/admin/recruitment", "Nav.AdminRecruitment", "jobs", "^/admin/recruitment"),
-            new("/admin/audit-logs", "Nav.AdminAccountAudit", "list", "^/admin/audit-logs"),
             new("/admin/insights/audit", "Nav.AdminAuditHistory", "list", "^/admin/insights/audit")
         ]),
         new("NavGroup.Insights",
         [
-            new("/admin/insights/reports", "Nav.AdminReports", "chart", "^/admin/insights/reports"),
-            new("/admin/insights/health", "Nav.AdminHealth", "chart", "^/admin/insights/health")
+            new("/admin/reports", "Nav.AdminReports", "chart", "^/admin/reports", "^/admin/insights/reports"),
+            .. (ShowSystemHealth ? new[] { new NavItem("/admin/insights/health", "Nav.AdminHealth", "chart", "^/admin/insights/health") } : [])
         ]),
         new("NavGroup.General",
         [
-            new("/admin/settings", "Nav.AdminSettings", "settings", "^/admin/settings"),
-            new("/account-profile/account-profile.html", "Nav.AdminProfile", "profile", "^/account")
+            .. (ShowAdminSettings ? new[] { new NavItem("/admin/settings", "Nav.AdminSettings", "settings", "^/admin/settings") } : []),
+            new(AppRoutes.Profile, "Nav.AdminProfile", "profile", "^/account(?!/settings)")
         ])
     ];
 
@@ -185,34 +210,34 @@ public static class WorkspaceNavigation
     {
         var general = new NavGroup("NavGroup.General",
         [
-            new("/account-profile/account-profile.html", "Nav.SchoolProfile", "profile", "^/account"),
-            new("/notifications/notifications.html", "Nav.Notifications", "bell", "^/notifications"),
-            new("/settings/settings.html", "Nav.Settings", "settings", "^/settings/")
+            new(AppRoutes.Profile, "Nav.SchoolProfile", "profile", "^/account(?!/settings)"),
+            new(AppRoutes.Notifications, "Nav.Notifications", "bell", "^/notifications"),
+            new(AppRoutes.Settings, "Nav.Settings", "settings", "^/account/settings")
         ]);
         if (schoolId is not { } id)
             return [new("NavGroup.AcademicManagement",
-                [new("/school-dashboard/school-dashboard.html", "Nav.SchoolDashboard", "home", "^/school-(dashboard|management)/")]), general];
+                [new(AppRoutes.SchoolDashboard, "Nav.SchoolDashboard", "home", "^/school/(dashboard|management)")]), general];
         var s = $"/schools/{id}";
         return
         [
             new("NavGroup.AcademicManagement",
             [
-                new($"/school-management/school-management.html?schoolId={id}", "Nav.AcademicDashboard", "home", "^/school-(dashboard|management)/"),
+                new($"{AppRoutes.SchoolManagement}?schoolId={id}", "Nav.AcademicDashboard", "home", "^/school/(dashboard|management)"),
                 new($"{s}/academic-years", "Nav.AcademicYears", "planner", "^/schools/[^/]+/academic-years", "^/schools/[^/]+/teachers/[^/]+/subscription-permissions$"),
                 new($"{s}/subjects", "Nav.Subjects", "learn", "^/schools/[^/]+/subjects"),
-                .. (schoolAiEnabled ? new[] { new NavItem($"{s}/ai/knowledge", "Nav.SchoolAiKnowledge", "shield", "^/schools/[^/]+/ai/knowledge") } : Array.Empty<NavItem>()),
+                .. (schoolAiEnabled ? new[] { new NavItem($"{s}/ai/knowledge", "Nav.SchoolAiKnowledge", "shield", "^/schools/[^/]+/ai/(knowledge|materials)") } : Array.Empty<NavItem>()),
                 new($"{s}/exam-grades", "Nav.ExamsGrades", "award", "^/schools/[^/]+/exam-grades"),
                 new($"{s}/promotions", "Nav.Promotions", "profile", "^/schools/[^/]+/promotions"),
-                new($"{s}/academic-monitoring", "Nav.Monitoring", "learn", "^/schools/[^/]+/academic-monitoring"),
-                new($"{s}/evaluations", "Nav.Evaluations", "award", "^/schools/[^/]+/evaluations"),
-                new($"/school-channels?schoolId={id}", "Nav.SchoolChannels", "channel", "^/school-channels", "^/channel-workspace"),
+                new($"{s}/academic-monitoring", "Nav.Monitoring", "award", "^/schools/[^/]+/(academic-monitoring|evaluations)"),
+                new($"/reports?school={id}", "Nav.Reports", "chart", "^/reports"),
+                new($"/school-channels?schoolId={id}", "Nav.SchoolChannels", "channel", "^/school-channels", "^/channel-workspace", "^/videos"),
                 new("/school-announcements", "Nav.SchoolAnnouncements", "bell", "^/school-announcements")
             ]),
             new("NavGroup.Recruitment",
             [
-                new($"{s}/opportunities", "Nav.JobOpportunities", "jobs", "^/schools/[^/]+/opportunities", "^/jobs", "^/applications/"),
-                new($"/teacher-directory/teacher-directory.html?schoolId={id}", "Nav.TeacherDiscovery", "profile", "^/teacher-directory/", "^/teacher-profile/"),
-                new($"/meetings?schoolId={id}", "Nav.Interviews", "video", "^/meetings(?:$|\\?)", "^/meetings/interviews")
+                new($"{s}/opportunities", "Nav.JobOpportunities", "jobs", "^/schools/[^/]+/opportunities", "^/jobs", "^/applications($|/)"),
+                new($"{AppRoutes.SchoolTeachers}?schoolId={id}", "Nav.TeacherDiscovery", "profile", "^/school/teachers", "^/teachers/"),
+                new($"/meetings?schoolId={id}", "Nav.Meetings", "video", "^/meetings")
             ]),
             new("NavGroup.General",
             [

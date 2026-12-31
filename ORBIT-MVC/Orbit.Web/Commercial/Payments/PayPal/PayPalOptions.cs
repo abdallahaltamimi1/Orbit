@@ -12,6 +12,9 @@ public sealed class PayPalOptions
     public string ClientId { get; set; } = "";
     public string Secret { get; set; } = "";
 
+    /// <summary>Optional, development only: the encrypted file written by Set-PayPalSandbox.ps1. Used when no id and secret are configured.</summary>
+    public string? CredentialFile { get; set; }
+
     /// <summary>The address PayPal sends the buyer back to, e.g. https://localhost:5153. Configured, never taken from
     /// the request's Host header.</summary>
     public string PublicBaseUrl { get; set; } = "";

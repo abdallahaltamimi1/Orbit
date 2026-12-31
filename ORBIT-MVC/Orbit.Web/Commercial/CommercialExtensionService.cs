@@ -60,7 +60,15 @@ public sealed class CommercialExtensionService(OrbitIdentityContext db)
                                     join file in db.Set<ChannelPostFile>().AsNoTracking() on post.Id equals file.PostId
                                     where channel.Kind == "Independent" && channel.OwnerUserId == ownerId
                                     select (long?)file.Size).SumAsync(ct) ?? 0;
-                return cv + posts;
+                // Videos belong to the teacher who uploads them, whichever channels they are shown in.
+                var videos = 0L;
+                if (await ClassroomAvailability.IsReadyAsync(db, ct))
+                {
+                    var own = db.Set<EducationalVideo>().AsNoTracking().Where(video => video.OwnerUserId == ownerId && video.Status != "Removed");
+                    videos = (await own.SumAsync(video => (long?)video.Size, ct) ?? 0) +
+                        (await db.Set<EducationalVideoFile>().AsNoTracking().Where(file => own.Any(video => video.Id == file.VideoId)).SumAsync(file => (long?)file.Size, ct) ?? 0);
+                }
+                return cv + posts + videos;
             }
             case "Student":
             {

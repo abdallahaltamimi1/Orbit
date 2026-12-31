@@ -10,7 +10,7 @@
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
-<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="@back">@S["Nav.AdminSubscriptions"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page">@L["Subs.DowngradeTitle"]</span></nav>
+<a orbit-back href="@back">@S["Nav.AdminSubscriptions"]</a>
 <div class="o-pagehead compact o-canvas-text"><div><h1>@L["Subs.DowngradeTitle"]</h1><p class="o-lead"><bdi>@Model.OwnerName</bdi> · @(planKey is null ? Model.CurrentPlan : L[planKey])@if (Model.CurrentExpiry is DateTimeOffset expiry) { <text> · @L["Subs.EndsOn", new Microsoft.AspNetCore.Html.HtmlString("<bdi>" + expiry.ToString("yyyy-MM-dd") + "</bdi>")]</text> }</p></div></div>
 <form class="o-card o-stack-lg" method="post" action="/admin/subscriptions/@Model.Kind/@Model.OwnerId/downgrade">
     @Html.AntiForgeryToken()

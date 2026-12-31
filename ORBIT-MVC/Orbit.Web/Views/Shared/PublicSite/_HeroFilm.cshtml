@@ -1,0 +1,40 @@
+@* Keep the localized headline independent of playback, including the closing montage. *@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.PublicSiteResource> T
+@{
+    var lang = OrbitCulture.Code == "en" ? "en" : "ar";
+    var role = WorkspaceShell.RoleOf(User, Context);
+}
+<section id="hero" data-hero-media="cinematic" class="hero-commercial" aria-labelledby="film-title" data-film data-film-lang="@lang">
+    <div class="film-stage">
+        <canvas class="film-ambience" aria-hidden="true" width="96" height="54"></canvas>
+        <picture>
+            <source media="(max-width: 700px)" srcset="/public-site/film/start-@(lang)-small.webp?v=3" />
+            <img class="film-poster" src="/public-site/film/start-@(lang)-wide.webp?v=3" alt="" width="1920" height="1080" fetchpriority="high" />
+        </picture>
+        <video class="film-video" muted loop playsinline preload="none" width="1920" height="1080" tabindex="-1" aria-label="@T["Film.Label"]"></video>
+    </div>
+    <div class="film-overlay">
+        <h1 id="film-title">
+            @if (lang == "ar")
+            {
+                <span>حيث يلتقي <em>التعليم</em></span> <span>ب<em>الذكاء</em> <em>والفرص</em>.</span>
+            }
+            else
+            {
+                <span>Where <em>Education</em></span> <span>Meets <em>Intelligence</em></span> <span>and <em>Opportunity</em>.</span>
+            }
+        </h1>
+        <div class="film-actions">
+            <a class="film-start" href="#features">@T["Film.Start"]</a>
+            @if (role is null)
+            {
+                <a class="film-join" href="@AppRoutes.Register">@T["Nav.Signup"]</a>
+            }
+            <button type="button" class="film-toggle" hidden data-play="@T["Film.Play"]" data-pause="@T["Film.Pause"]" aria-label="@T["Film.Play"]">
+                <svg data-icon="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg>
+                <svg data-icon="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+            </button>
+        </div>
+    </div>
+</section>
+<script src="/public-site/film.js" asp-append-version="true" defer></script>

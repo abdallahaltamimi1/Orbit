@@ -10,7 +10,7 @@
 }
 @section WorkspaceHead { <link rel="stylesheet" href="/lesson-planner/lesson-planner-mvc.css" /> }
 <div class="lesson-planner-mvc">
-    <header class="planner-head"><div><h1>@W["Planner.Templates"]</h1><p>@T["Templates.Help"]</p></div><a class="btn soft" href="/lesson-planner/lesson-planner.html">@T["Planner.MyPlans"]</a></header>
+    <header class="planner-head"><div><h1>@W["Planner.Templates"]</h1><p>@T["Templates.Help"]</p></div><a class="btn soft" asp-area="Teacher" asp-controller="LessonPlans" asp-action="Index">@T["Planner.MyPlans"]</a></header>
     @if (Model.Count == 0)
     {
         <section class="planner-card"><p>@T["Templates.Empty"]</p></section>

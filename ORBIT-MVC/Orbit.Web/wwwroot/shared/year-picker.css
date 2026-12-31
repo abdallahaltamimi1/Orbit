@@ -1,0 +1,17 @@
+.o-year-original { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.o-year-control { display: block; min-width: 0; }
+.o-year-trigger { text-align: start; cursor: pointer; }
+/* The dialog frame, header and backdrop come from the shared modal (.o-modal). Only the year grid is styled here. */
+.o-year-head { display: flex; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: 1rem; }
+.o-year-head button, .o-year-grid button, .o-year-other button {
+  min-width: 2.5rem; min-height: 2.5rem; border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-md); background: var(--ds-surface); color: var(--ds-ink);
+  font: inherit; cursor: pointer;
+}
+.o-year-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; }
+.o-year-grid button[aria-pressed="true"], .o-year-other button[aria-pressed="true"] {
+  background: var(--ds-primary); color: var(--ds-on-primary);
+}
+.o-year-grid button:disabled { opacity: .35; cursor: default; }
+.o-year-other { display: flex; gap: .5rem; margin-top: .75rem; }
+.o-year-dialog button:focus-visible, .o-year-trigger:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }

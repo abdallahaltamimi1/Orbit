@@ -17,7 +17,7 @@
     var role = admin ? "Admin" : school ? "School" : teacher ? "Teacher" : "Student";
     var label = L[school ? "Personal.Manager" : "Profile.Role." + role].Value;
     var icon = admin ? "shield" : school ? "school" : teacher ? "book" : "grad";
-    var email = User.FindFirstValue(ClaimTypes.Email);
+    var email = ViewData["AccountEmail"] as string;
     string? edit = "/account/edit";
     if (admin)
     {
@@ -27,24 +27,23 @@
     var actions = new List<(string Url, string Text, string Icon)>();
     if (student)
     {
-        actions.Add(("/student-dashboard/student-dashboard.html", L["Profile.StudentDashboard"], "home"));
-        actions.Add(("/school-tour/school-tour.html", L["Profile.SchoolTour"], "school"));
+        actions.Add((AppRoutes.StudentDashboard, L["Profile.StudentDashboard"], "home"));
         actions.Add(("/subscriptions/student", L["Profile.MyCredits"], "card"));
     }
     if (teacher)
     {
-        actions.Add(("/teacher-dashboard/teacher-dashboard.html", L["Profile.TeacherDashboard"], "home"));
+        actions.Add((AppRoutes.TeacherDashboard, L["Profile.TeacherDashboard"], "home"));
         actions.Add(("/account/teacher-invitations", L["Profile.TeacherInvitations"], "mail"));
         actions.Add(("/subscriptions/teacher", L["Profile.MyPlan"], "card"));
     }
-    if (school) { actions.Add(("/school-dashboard/school-dashboard.html", L["Profile.SchoolDashboard"], "school")); }
+    if (school) { actions.Add((AppRoutes.SchoolManagement, L["Profile.SchoolDashboard"], "school")); }
 }
 @await Html.PartialAsync("_ProfileIdentity", (Model.DisplayName, label, L["Profile.Eyebrow"].Value, (string?)null, L["Settings.EditProfile"].Value, edit, icon))
 @if (teacher)
 {
     <partial name="_TeacherProfileNav" model='@("account")' />
     <div id="vacancy-return" hidden>
-        <a class="o-btn soft" href="/jobs/jobs.html">@OrbitIcons.Svg("briefcase","sm")@T["Career.Return"]</a>
+        <a class="o-btn soft" asp-area="" asp-controller="Recruitment" asp-action="Jobs">@OrbitIcons.Svg("briefcase","sm")@T["Career.Return"]</a>
     </div>
     <script src="/teacher-dashboard/vacancy-return.js" asp-append-version="true" defer></script>
 }
@@ -56,27 +55,30 @@
                 <div><dt>@L["Personal.Name"]</dt><dd><bdi>@Model.DisplayName</bdi></dd></div>
                 @if (!student && !string.IsNullOrWhiteSpace(email))
                 {
-                    <div><dt>@L["Personal.Email"]</dt><dd><bdi>@email</bdi></dd></div>
+                    <div class="pf-email"><dt>@L["Personal.Email"]</dt><dd><bdi dir="ltr">@email</bdi></dd></div>
                 }
             </dl>
-            @if (school || teacher)
+            @if (!admin && (student || school || teacher))
             {
                 <div data-pf-load="/account/edit?profileCard=contact" hidden aria-live="polite"
                      data-failed="@L["Personal.ContactFailed"]" data-retry="@L["Personal.Retry"]"></div>
             }
-            <p class="pf-note">@OrbitIcons.Svg("lock","sm")<span>@L[admin ? "Personal.AdminRole" : "Personal.Managed"]</span></p>
+            @if (school || admin)
+            {
+                <p class="pf-note">@OrbitIcons.Svg("lock","sm")<span>@L[admin ? "Personal.AdminRole" : "Personal.ManagerEdit"]</span></p>
+            }
         </section>
         @if (admin)
         {
             <nav class="o-card pf-panel pf-options" aria-label="@L["Profile.AdminConsole"]">
                 <h2>@OrbitIcons.Svg("layers")@L["Profile.Shortcuts"]</h2>
-                <a href="/admin">@OrbitIcons.Svg("home")@L["Profile.AdminConsole"]</a>
-                <a href="/admin/settings">@OrbitIcons.Svg("settings")@S["Nav.AdminSettings"]</a>
+                <a asp-area="Admin" asp-controller="AdminOverview" asp-action="Index">@OrbitIcons.Svg("home")@L["Profile.AdminConsole"]</a>
+                @if (Orbit.Web.Models.WorkspaceNavigation.ShowAdminSettings) { <a href="/admin/settings">@OrbitIcons.Svg("settings")@S["Nav.AdminSettings"]</a> }
             </nav>
         }
         @if (student || teacher)
         {
-            var source = student ? "/student-dashboard/student-dashboard.html" : "/teacher-dashboard/teacher-dashboard.html";
+            var source = student ? AppRoutes.StudentDashboard : AppRoutes.TeacherDashboard;
             <section class="o-card pf-panel">
                 <h2>@OrbitIcons.Svg(student ? "grad" : "school")@L[student ? "Personal.Enrollment" : "Personal.Teaching"]</h2>
                 <div data-pf-load="@source?profileCard=school" aria-live="polite"
@@ -96,7 +98,7 @@
                         @if (item.Status == "Approved" && item.MembershipStatus == "Active")
                         {
                             <div class="pf-links">
-                                <a class="o-btn soft sm" href="/school-management/school-management.html?schoolId=@item.Id">@SP["School.List.Manage"]</a>
+                                <a class="o-btn soft sm" asp-area="" asp-controller="Account" asp-action="SchoolManagement" asp-route-schoolId="@item.Id">@SP["School.List.Manage"]</a>
                                 <a class="o-link" href="/schools/@item.Id/academic-years">@L["Profile.AcademicYears"]</a>
                                 <a class="o-link" href="/schools/@item.Id/subjects">@L["Profile.Subjects"]</a>
                                 <a class="o-link" href="/schools/@item.Id/subscription">@L["Profile.SchoolPlan"]</a>
@@ -124,7 +126,7 @@
             <a href="/account/change-email">@OrbitIcons.Svg("mail")@L["Profile.ChangeEmail"]</a>
             <a href="/account/change-password?returnUrl=%2Faccount">@OrbitIcons.Svg("lock")@L["Profile.ChangePassword"]</a>
             <h2>@OrbitIcons.Svg("settings")@L["Profile.Settings"]</h2>
-            <a href="/settings/settings.html">
+            <a asp-area="" asp-controller="Public" asp-action="Settings">
                 @OrbitIcons.Svg("globe")
                 <span>@L["Profile.AppSettings"]<span class="pf-mode">
                     @(OrbitCulture.IsRtl ? "العربية" : "English") · <span class="pf-day">@L["Settings.Light"]</span><span class="pf-night">@L["Settings.Dark"]</span>
@@ -134,7 +136,7 @@
             @* The workspace rail already provides logout. Retain the fallback for a standalone account. *@
             @if (!WorkspaceShell.Active(User, Context))
             {
-                <form action="/logout" method="post">
+                <form action="@Url.Action("Logout", "Account", new { area = "" })" method="post">
                     @Html.AntiForgeryToken()
                     <button type="submit" class="o-btn secondary sm">@L["Profile.Logout"]</button>
                 </form>

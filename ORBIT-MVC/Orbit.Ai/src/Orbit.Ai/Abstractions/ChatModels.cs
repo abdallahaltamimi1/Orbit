@@ -1,8 +1,24 @@
 namespace Orbit.Ai.Abstractions;
 
-public enum ChatRole { System, User, Assistant }
+/// <summary>Tool is the result of a tool the model asked for (see <see cref="ToolCall"/>).</summary>
+public enum ChatRole { System, User, Assistant, Tool }
 
-public sealed record ChatMessage(ChatRole Role, string Content);
+public sealed record ChatMessage(ChatRole Role, string Content)
+{
+    /// <summary>On an assistant message: the tools the model asked for.</summary>
+    public IReadOnlyList<ToolCall>? ToolCalls { get; init; }
+    /// <summary>On a tool message: which call this is the result of.</summary>
+    public string? ToolCallId { get; init; }
+}
+
+/// <summary>A tool the model may ask for. It only describes the tool: the application decides whether and how a call is carried out.</summary>
+/// <param name="ParametersJson">A JSON Schema object for the arguments.</param>
+public sealed record ToolDefinition(string Name, string Description, string ParametersJson);
+
+/// <summary>What the model asked for. The arguments are text written by a model: they must be parsed and checked like any other untrusted input.</summary>
+public sealed record ToolCall(string Id, string Name, string ArgumentsJson);
+
+public enum ToolChoice { Auto, Required, None }
 
 /// <summary>
 /// Provider-neutral generation request. Model is optional: the provider falls back to its configured default.
@@ -17,7 +33,12 @@ public sealed record ChatRequest(
     int? MaxOutputTokens = null,
     TimeSpan? Timeout = null,
     ResponseSchema? Schema = null,
-    string? Purpose = null);
+    string? Purpose = null)
+{
+    /// <summary>Sent only to a provider with <see cref="ProviderCapabilities.ToolCalling"/>; any other provider ignores it.</summary>
+    public IReadOnlyList<ToolDefinition>? Tools { get; init; }
+    public ToolChoice ToolChoice { get; init; }
+}
 
 /// <summary>A JSON schema for structured output. <see cref="Json"/> is a JSON Schema object (draft 2020-12 subset: object, array, string, integer).</summary>
 public sealed record ResponseSchema(string Name, string Json);
@@ -32,7 +53,9 @@ public enum FinishReason
     /// <summary>The output limit was reached: the text may be cut off.</summary>
     Length,
     /// <summary>The provider's safety system stopped or refused the answer.</summary>
-    ContentFilter
+    ContentFilter,
+    /// <summary>The model stopped to ask for a tool.</summary>
+    ToolCalls
 }
 
 public sealed record ChatResponse(
@@ -49,6 +72,10 @@ public sealed record ChatResponse(
     private readonly FinishReason? finish;
     /// <summary>True when the provider enforced the request's schema (the text is then JSON). False for text answers.</summary>
     public bool Structured { get; init; }
+    /// <summary>Length of the reasoning the provider returned apart from the answer. The reasoning itself is dropped: it is not verified, stored or shown.</summary>
+    public int ReasoningChars { get; init; }
+    /// <summary>The tools the model asked for. Empty for an ordinary answer.</summary>
+    public IReadOnlyList<ToolCall> ToolCalls { get; init; } = [];
 }
 
 /// <summary>How a provider can constrain its output format.</summary>
@@ -71,7 +98,11 @@ public sealed record ProviderCapabilities(
     bool ReportsTokenUsage = false,
     bool ReportsTruncation = false,
     /// <summary>The provider can return verbatim cited spans of supplied documents (not used yet; see the Step 5 report).</summary>
-    bool DocumentCitations = false)
+    bool DocumentCitations = false,
+    /// <summary>The provider was seen to follow a large nested schema (a whole lesson), not only a small one. Set per model, after a test.</summary>
+    bool NestedJson = false,
+    /// <summary>The provider accepts tool definitions and returns tool calls.</summary>
+    bool ToolCalling = false)
 {
     public static ProviderCapabilities TextOnly(bool isLocal) => new(isLocal);
 }

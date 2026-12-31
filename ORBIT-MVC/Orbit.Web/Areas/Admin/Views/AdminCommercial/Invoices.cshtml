@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = L["Invoices.Title"].Value;
 }
-<div class="o-pagehead o-canvas-text"><div><h1>@L["Invoices.Title"]</h1></div></div>
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(L["Invoices.Title"].Value))" />
 @await Html.PartialAsync("_Nav")
 
 <section class="o-card" aria-label="@L["Invoices.Title"].Value">

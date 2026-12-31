@@ -1,11 +1,86 @@
-.account-notifications { position:relative; z-index:20; display:flex; justify-content:flex-end; padding:var(--ds-s-2) clamp(var(--ds-s-3), 3vw, var(--ds-s-8)); color:var(--ds-ink); }
-.account-notifications details { position:relative; }
-.account-notifications summary { cursor:pointer; display:flex; align-items:center; gap:var(--ds-s-2); min-block-size:44px; padding:var(--ds-s-2) var(--ds-s-3); border-radius:var(--ds-r-sm); }
-.account-notifications summary:hover { background:var(--ds-surface-2); }
-.account-notifications summary:focus-visible, .account-notification-panel button:focus-visible { outline:2px solid var(--ds-focus); outline-offset:2px; }
-.account-notification-panel { position:absolute; inset-inline-end:0; width:min(20rem, calc(100vw - 2rem)); padding:var(--ds-s-3); border:1px solid var(--ds-border); border-radius:var(--ds-r-md); box-shadow:var(--ds-shadow-2); background:var(--ds-surface); color:var(--ds-ink); }
-.account-notification-panel ul { margin:0 0 .5rem; padding:0; list-style:none; }
-.account-notification-panel form { margin:.4rem 0; }
-.account-notification-panel button { border:0; background:transparent; color:inherit; text-align:start; font:inherit; cursor:pointer; overflow-wrap:anywhere; }
-.account-notification-panel small { display:block; }
+/* Notifications: the bell with its dropdown (every signed-in page) and the rows of the notifications page. Colours only from --ds-* tokens. */
+.account-notifications { position: relative; z-index: 20; display: flex; justify-content: flex-end; padding: var(--ds-s-2) clamp(var(--ds-s-3), 3vw, var(--ds-s-8)); color: var(--ds-ink); }
 
+.ntf { position: relative; }
+.ntf > .ntf-bell {
+  box-sizing: border-box; position: relative; display: grid; place-items: center; min-width: 42px; min-height: 42px;
+  border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface); color: var(--ds-ink); list-style: none; cursor: pointer;
+}
+.ntf > .ntf-bell::-webkit-details-marker { display: none; }
+.ntf > .ntf-bell:hover { background: var(--ds-surface-2); }
+.ntf[open] > .ntf-bell { border-color: var(--ds-primary); color: var(--ds-primary-ink); box-shadow: 0 0 0 1px var(--ds-primary); }
+.ntf-count {
+  position: absolute; top: -8px; inset-inline-end: -7px; box-sizing: border-box; display: grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px;
+  border: 2px solid var(--ds-surface); border-radius: var(--ds-r-full); background: var(--ds-primary); color: var(--ds-on-primary); font: 700 11px/1 var(--ds-font-body);
+}
+
+.ntf-panel {
+  position: absolute; z-index: var(--ds-z-menu, 60); inset-inline-end: 0; top: calc(100% + 12px); box-sizing: border-box; width: min(390px, calc(100vw - 24px));
+  border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); background: var(--ds-surface); color: var(--ds-ink); box-shadow: var(--ds-shadow-3);
+  font: 400 var(--ds-fs-sm)/1.6 var(--ds-font-body); text-align: start;
+}
+/* The small arrow that points at the bell. */
+.ntf-panel::before {
+  content: ""; position: absolute; top: -7px; inset-inline-end: 15px; width: 12px; height: 12px; transform: rotate(45deg);
+  background: var(--ds-surface); border: solid var(--ds-border); border-width: 1px 0 0 1px;
+}
+.ntf-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-4) 0; }
+.ntf-head > strong { font: 700 var(--ds-fs-lg)/1.5 var(--ds-font-display); }
+.ntf-head form { margin: 0; }
+.ntf-link { min-height: 36px; padding: 0 var(--ds-s-1); border: 0; background: none; color: var(--ds-primary-ink); font: 600 var(--ds-fs-sm)/1.4 var(--ds-font-body); cursor: pointer; }
+.ntf-link:hover { text-decoration: underline; }
+.ntf-link[disabled] { color: var(--ds-muted); cursor: default; }
+
+.ntf-tabs { display: flex; gap: var(--ds-s-5); padding: 0 var(--ds-s-4); border-block-end: 1px solid var(--ds-border); }
+.ntf-tabs > :is(button, a) {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 var(--ds-s-1); margin-block-end: -1px; border: 0; border-block-end: 3px solid transparent;
+  background: none; color: var(--ds-muted); font: 600 var(--ds-fs-sm)/1.4 var(--ds-font-body); text-decoration: none; cursor: pointer;
+}
+.ntf-tabs > :is(button, a):hover { color: var(--ds-ink); }
+.ntf-tabs > :is([aria-selected="true"], [aria-current="page"]) { border-block-end-color: var(--ds-primary); color: var(--ds-primary-ink); }
+
+.ntf-scroll { max-height: min(400px, calc(100vh - 260px)); min-height: 90px; overflow-y: auto; overscroll-behavior: contain; }
+.ntf-scroll[hidden], .ntf-error[hidden] { display: none; }
+.ntf-list { margin: 0; padding: 0; list-style: none; }
+.ntf-row + .ntf-row { border-block-start: 1px solid var(--ds-border); }
+.ntf-row form { display: flex; align-items: center; margin: 0; }
+.ntf-row.unread { background: var(--ds-surface-2); }
+.ntf-open {
+  display: flex; flex: 1; align-items: flex-start; gap: var(--ds-s-3); min-width: 0; padding: var(--ds-s-3) var(--ds-s-4);
+  border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.ntf-open:hover { background: var(--ds-selected-bg); }
+.ntf-ico { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--ds-r-md); background: var(--ds-primary-soft); color: var(--ds-primary-ink); }
+.ntf-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ntf-text { display: grid; flex: 1; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ntf-text strong { font-weight: 700; }
+.ntf-text > span { color: var(--ds-muted); text-align: start; }
+.ntf-text small { color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+.ntf-dot { flex: none; align-self: center; width: 9px; height: 9px; border-radius: 50%; background: var(--ds-primary); }
+.ntf-read { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin-inline-end: var(--ds-s-3); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface); color: var(--ds-primary-ink); cursor: pointer; }
+.ntf-read:hover { border-color: var(--ds-primary); }
+.ntf-empty { display: grid; justify-items: center; gap: var(--ds-s-1); padding: var(--ds-s-6) var(--ds-s-4); text-align: center; }
+.ntf-empty p { margin: 0; color: var(--ds-muted); }
+.ntf-error { margin: 0; padding: var(--ds-s-2) var(--ds-s-4); background: var(--ds-danger-soft); color: var(--ds-danger); }
+.ntf-panel .ntf-foot {
+  display: flex; align-items: center; justify-content: center; gap: var(--ds-s-2); min-height: 48px; border-block-start: 1px solid var(--ds-border);
+  border-end-start-radius: var(--ds-r-lg); border-end-end-radius: var(--ds-r-lg); color: var(--ds-primary-ink); font-weight: 600; text-decoration: none;
+}
+.ntf-foot:hover { background: var(--ds-surface-2); }
+.ntf-foot svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; transform: rotate(-90deg); }
+[dir="rtl"] .ntf-foot svg { transform: rotate(90deg); }
+:is(.ntf, .ntf-page) :is(button, a, summary):focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -2px; }
+
+/* The full page: the same rows inside one card. */
+.o-card.ntf-page { padding: 0; overflow: hidden; }
+.ntf-page .ntf-head { flex-wrap: wrap; padding: 0 var(--ds-s-4) 0 0; border-block-end: 1px solid var(--ds-border); }
+[dir="rtl"] .ntf-page .ntf-head { padding: 0 0 0 var(--ds-s-4); }
+.ntf-page .ntf-tabs { border-block-end: 0; }
+
+/* On a phone the panel spans the top bar, so it never leaves the screen. */
+@media (max-width: 560px) {
+  .orbit-workspace-actions details.ntf, .account-notifications .ntf { position: static; }
+  .ntf-panel { inset-inline: 12px; top: 100%; width: auto; }
+  .ntf-panel::before { display: none; }
+}
+@media print { .ntf { display: none; } }

@@ -1,0 +1,24 @@
+@* The answer to one question. Each source answers under its own name; two sources are never written into one text. *@
+@using Orbit.Web.Ai.StudentLearning
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> T
+@model Orbit.Web.Ai.Materials.MaterialAnswer
+@if (Model.Status != "Ok")
+{
+    var known = T["Materials.Status." + Model.Status];
+    <p class="o-alert warning" role="status">@OrbitIcons.Svg("info", "sm")<span>@(known.ResourceNotFound ? T["Materials.Status.Error"] : known)</span></p>
+    return;
+}
+@if (!Model.Parts[0].School) { <p class="o-alert info" role="status">@OrbitIcons.Svg("info", "sm")<span>@T["Materials.FromOrbitOnly"]</span></p> }
+@foreach (var part in Model.Parts)
+{
+    var citations = part.Citations.Select(x => new LearningCitation(x.Marker, x.SourceTitle, x.Version, x.PageStart, x.PageEnd)).ToList();
+    <article class="lm-answer">
+        <h3><span class="o-badge @(part.School ? "brand" : "info")">@T[part.School ? "Materials.FromSchool" : "Materials.FromOrbit"]</span></h3>
+        <div class="lm-text" dir="auto">@LessonText.Render(part.Text, citations, summary: !part.School)</div>
+        <ul class="lm-sources" id="@(part.School ? "sa-sources" : "sa-summary-sources")" aria-label="@T["Materials.Sources"].Value">
+            @foreach (var source in citations) { <li>[@source.Marker] <bdi>@source.SourceTitle</bdi>, <span dir="ltr">@(source.PageStart == source.PageEnd ? source.PageStart : $"{source.PageStart}-{source.PageEnd}")</span></li> }
+        </ul>
+    </article>
+}
+<partial name="_SourceDifferences" model="Model.Differences" />

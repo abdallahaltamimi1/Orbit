@@ -1,0 +1,89 @@
+@* The final practice of a lesson: every question with the student's own answers, feedback and what is left to try. The answer of an open question is
+   never in the page. An answer is sent by student-ai.js, which replaces only this part of the page; without JavaScript the page is loaded again. *@
+@model Orbit.Web.Models.StudentAiSessionPage
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<StudentAiResource> L
+@{
+    var id = Model.Session.Id;
+    var lang = Model.Session.Language;
+    var dir = lang == "ar" ? "rtl" : "ltr";
+    var canAnswer = Model.Session.Stage is "Practice" or "Understand";
+    Microsoft.AspNetCore.Html.IHtmlContent T(string text) => LessonText.Render(text, []);
+}
+<div class="sl-questions">
+    @foreach (var question in Model.Questions)
+    {
+        var open = question.CanRetry && canAnswer;
+        var state = question.Solved ? "correct" : question.Attempts.Count > 0 ? "wrong" : "open";
+        <article class="sl-question" data-state="@state" aria-labelledby="sa-q@(question.Number)">
+            <p class="sl-question-number">@L["Practice.Question", question.Number, Model.Questions.Count]</p>
+            <h3 id="sa-q@(question.Number)" lang="@lang" dir="@dir">@T(question.Prompt)</h3>
+            <form method="post" action="/student/ai-learning/@id/answer" data-sa-live="sa-work sa-steps" data-sa-focus-on="sa-f@(question.Number)" data-sa-working="@L["Practice.Checking"]">
+                @Html.AntiForgeryToken()<input type="hidden" name="number" value="@question.Number" />
+                @if (question.Kind == "MC")
+                {
+                    <fieldset class="sl-options" lang="@lang" dir="@dir"><legend class="o-sr-only">@question.Prompt</legend>
+                        @for (var i = 0; i < question.Options.Count; i++)
+                        {
+                            var wrong = question.WrongChoice(i + 1);
+                            var right = !question.CanRetry && question.Options[i] == question.Answer;
+                            <label class="sl-option @(right ? "is-right" : wrong ? "is-wrong" : "")">
+                                <input type="radio" name="answer" value="@(i + 1)" required disabled="@(wrong || !open)" checked="@(question.Solved && right)" />
+                                <span>@T(question.Options[i])</span>
+                                @if (right) { <span class="sl-mark">@OrbitIcons.Svg("check", "sm")<span class="o-sr-only">@L["Practice.RightChoice"]</span></span> }
+                                else if (wrong) { <span class="sl-mark">@OrbitIcons.Svg("x", "sm")<span class="o-sr-only">@L["Practice.YourChoice"]</span></span> }
+                            </label>
+                        }
+                    </fieldset>
+                }
+                else
+                {
+                    @foreach (var attempt in question.Attempts)
+                    {
+                        <p class="sl-given @(attempt.Correct ? "is-right" : "is-wrong")">@OrbitIcons.Svg(attempt.Correct ? "check" : "x", "sm") @L["Practice.Given"] <bdi>@T(attempt.GivenAnswer)</bdi></p>
+                    }
+                    @if (open)
+                    {
+                        <label for="sa-answer-@question.Number">@L["ShortAnswer"]</label>
+                        <input id="sa-answer-@question.Number" class="o-input" name="answer" maxlength="300" required autocomplete="off" dir="auto" />
+                    }
+                }
+                @if (question.Attempts.Count > 0)
+                {
+                    <div class="sl-feedback @(question.Solved ? "is-right" : "is-wrong")" id="sa-f@(question.Number)" tabindex="-1" role="status">
+                        <strong>@L[question.Solved ? "Correct" : question.CanRetry ? "Retry" : "Practice.Finished"]</strong>
+                        @if (!question.CanRetry)
+                        {
+                            @if (!question.Solved && question.Answer is { Length: > 0 } answer)
+                            { <p>@L["Practice.Answer"] <bdi>@T(answer)</bdi></p> }
+                            @if (question.Why is { } why) { <p><b>@L["Practice.FromLesson"]</b> <span lang="@lang" dir="@dir">@T(why)</span></p> }
+                        }
+                        else
+                        {
+                            <p><b>@L["Hint"]:</b> <span lang="@lang">@T(string.IsNullOrEmpty(question.Hint) ? L["DefaultHint"].Value : question.Hint)</span></p>
+                        }
+                        @* The usual mistake helps after a second try; on the first one the hint is enough. *@
+                        @if (!question.Solved && question.Attempts.Count > 1 && !string.IsNullOrEmpty(question.Misconception))
+                        { <p><b>@L["Misconception"]:</b> <span lang="@lang">@T(question.Misconception)</span></p> }
+                        @if (open) { <p class="sl-tries">@L[question.TriesLeft == 1 ? "Practice.LastTry" : "Practice.Tries", question.TriesLeft]</p> }
+                    </div>
+                }
+                @if (open) { <button class="o-btn" type="submit">@L["SubmitAnswer"]</button> }
+            </form>
+        </article>
+    }
+</div>
+@if (canAnswer && Model.Session.Stage == "Understand" && !Model.PracticeFinished)
+{
+    <div class="sl-more-help">
+        @if (Model.AlternativeExplanation is { } simpler)
+        { <div class="sl-note" lang="@lang" dir="@dir"><strong>@L["Scene.Simpler"]</strong><p class="sa-generated">@T(simpler)</p></div> }
+        else
+        {
+            <form method="post" action="/student/ai-learning/@id/simpler" data-sa-live="sa-work" data-sa-working="@L["WorkingSimpler"]">@Html.AntiForgeryToken()
+                <button class="o-btn ghost sm" type="submit">@OrbitIcons.Svg("refresh", "sm") @L["Simpler"]</button></form>
+        }
+    </div>
+}

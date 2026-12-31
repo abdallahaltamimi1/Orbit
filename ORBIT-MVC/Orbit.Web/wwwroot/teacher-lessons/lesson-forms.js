@@ -180,7 +180,8 @@
       note.hidden = false;
     });
     assignment.addEventListener("change", showAssignmentSummary);
-    if (catalog.assignments.length === 1 && !assignment.getAttribute("data-selected"))
+    // Only the preparation page works for a class. A new lesson starts without one, and the teacher may add it.
+    if (matched && catalog.assignments.length === 1 && !assignment.getAttribute("data-selected"))
       choose(assignment, catalog.assignments[0].id);
   }
 
@@ -306,6 +307,9 @@
     }
     if (firstInvalid) {
       event.preventDefault();
+      // On the Create page some fields are in a dialog: open it, so the field and its message are visible.
+      var dialog = firstInvalid.closest("dialog");
+      if (dialog && window.OrbitUI) window.OrbitUI.open(dialog);
       firstInvalid.focus();
       return;
     }

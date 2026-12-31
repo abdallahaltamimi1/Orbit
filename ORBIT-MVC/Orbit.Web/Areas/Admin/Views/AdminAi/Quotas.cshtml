@@ -24,7 +24,7 @@
 
 @if (Model.Rules.Count == 0)
 {
-    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("settings")</span><h3>@L["Quotas.EmptyTitle"]</h3><p>@L["Quotas.EmptyText"]</p></div>
+    <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "settings", L["Quotas.EmptyTitle"].Value, L["Quotas.EmptyText"].Value, Class: "o-card"))" />
 }
 else
 {

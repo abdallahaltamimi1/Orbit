@@ -266,15 +266,22 @@ public class ProviderArchitectureTests
         var refused = await blocked.AskAsync(Prepare(false));
         Assert.Equal(AnswerStatus.Rejected, refused.Status);
         Assert.Empty(hosted.Requests);
-        var (approved, approvedChat) = await EngineAsync(new SimulatedProvider("hosted", false) { Reply = _ => GoodText }, o => o.Providers.HostedTextbookTransmissionApproved = true);
+        var (approved, approvedChat) = await EngineAsync(new SimulatedProvider("hosted", false) { Reply = _ => GoodText }, o => { o.Providers.HostedTextbookTransmissionApproved = true; o.Providers.HostedUserTextApproved = true; });
         Assert.Equal(AnswerStatus.Grounded, (await approved.AskAsync(Prepare(false))).Status);
         Assert.Single(approvedChat.Requests);
+    }
+
+    [Fact] public async Task Typed_text_never_reaches_a_hosted_provider_without_its_own_approval()
+    {
+        var (rag, hosted) = await EngineAsync(new SimulatedProvider("hosted", false) { Reply = _ => GoodText }, o => o.Providers.HostedTextbookTransmissionApproved = true);
+        Assert.Equal(AnswerStatus.Rejected, (await rag.AskAsync(Prepare(false))).Status);
+        Assert.Empty(hosted.Requests);
     }
 
     [Fact] public async Task Private_school_material_never_reaches_a_hosted_provider_even_with_textbook_approval()
     {
         var (rag, hosted) = await EngineAsync(new SimulatedProvider("hosted", false) { Reply = _ => GoodText },
-            o => o.Providers.HostedTextbookTransmissionApproved = true, SourceScope.School);
+            o => { o.Providers.HostedTextbookTransmissionApproved = true; o.Providers.HostedUserTextApproved = true; }, SourceScope.School);
         var answer = await rag.AskAsync(new AiRequest(T.SchoolAdminA, EducationalTask.Explain, "force mass acceleration newtons", ResponseLanguage: "en"));
         Assert.Equal(AnswerStatus.Rejected, answer.Status);
         Assert.Empty(hosted.Requests);

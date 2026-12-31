@@ -196,7 +196,7 @@
   <data name="Version.Rejected" xml:space="preserve"><value>Rejected</value></data>
   <data name="Details.Approve" xml:space="preserve"><value>Approve</value></data>
   <data name="Details.ApproveTitle" xml:space="preserve"><value>Approve a version</value></data>
-  <data name="Details.ApproveText" xml:space="preserve"><value>This version will replace the current one for the AI:</value></data>
+  <data name="Details.ApproveText" xml:space="preserve"><value>The AI will use this version:</value></data>
   <data name="Details.Approved" xml:space="preserve"><value>The version was approved.</value></data>
   <data name="Details.LicenceNote" xml:space="preserve"><value>Licence note</value></data>
   <data name="Details.LicenceHint" xml:space="preserve"><value>Record where the permission comes from, such as a Ministry letter number or a publisher agreement.</value></data>
@@ -396,4 +396,24 @@
   <data name="Error.Extraction.Pages" xml:space="preserve"><value>Page numbers are not valid. Use 1 to 9999, with the last page after the first.</value></data>
   <data name="Error.Extraction.Duplicate" xml:space="preserve"><value>Two titles under the same parent are the same. Change or remove one of them.</value></data>
   <data name="Extract.Warn.ModelDisagreed" xml:space="preserve"><value>The AI model disagreed with the printed words (such as “Unit” or “Lesson”) on {0} lines; the printed words were used. Review the list.</value></data>
+  <data name="Approval.Basis" xml:space="preserve"><value>Licence basis</value></data>
+  <data name="Approval.Basis.WrittenPermission" xml:space="preserve"><value>Written permission of the rights holder</value></data>
+  <data name="Approval.Basis.Owned" xml:space="preserve"><value>ORBIT owns the content</value></data>
+  <data name="Approval.Basis.OpenLicence" xml:space="preserve"><value>Open licence that allows it</value></data>
+  <data name="Approval.Basis.PublicDomain" xml:space="preserve"><value>Public domain</value></data>
+  <data name="Approval.Basis.OrbitOnly" xml:space="preserve"><value>The permission covers ORBIT only</value></data>
+  <data name="Approval.Processing" xml:space="preserve"><value>AI processing</value></data>
+  <data name="Approval.External" xml:space="preserve"><value>ORBIT and NVIDIA</value></data>
+  <data name="Approval.Local" xml:space="preserve"><value>Inside ORBIT only</value></data>
+  <data name="Approval.Update" xml:space="preserve"><value>Update approval</value></data>
+  <data name="Approval.Hint" xml:space="preserve"><value>The first group also allows sending passages to NVIDIA, a company outside ORBIT, for lessons and tutor sessions. Choose it only if the permission covers external processing.</value></data>
+  <data name="Approval.NoBasis" xml:space="preserve"><value>This approval does not state a licence basis, so the textbook stays inside ORBIT. Use "Update approval" beside the active version to state it.</value></data>
+  <data name="Error.Source.Basis" xml:space="preserve"><value>Choose the licence basis.</value></data>
+  <data name="Error.Material.NotReady" xml:space="preserve"><value>Learning materials are not available yet. ORBIT's database needs an update first.</value></data>
+  <data name="Error.Material.Year" xml:space="preserve"><value>Choose a current or upcoming academic year of your school.</value></data>
+  <data name="Error.Material.Subject" xml:space="preserve"><value>Choose an active subject of your school.</value></data>
+  <data name="Error.Material.Grade" xml:space="preserve"><value>Choose an active grade of your school.</value></data>
+  <data name="Error.Material.Sections" xml:space="preserve"><value>The chosen classes do not belong to this grade and academic year.</value></data>
+  <data name="Error.Material.Mode" xml:space="preserve"><value>Choose which sources AI uses.</value></data>
+  <data name="Error.Material.Changed" xml:space="preserve"><value>Another manager changed these settings. Refresh the page, check them and save again.</value></data>
 </root>

@@ -47,3 +47,94 @@
   display:grid; gap:.5rem; align-content:start;
 }
 .billing-page .o-limit .o-kpi-v { color:var(--ds-primary-ink); font-size:1.4rem; }
+/* Checkout: the payment method beside the order, one below the other on a phone. */
+.billing-checkout { display:grid; gap:var(--ds-s-5); grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); align-items:start; }
+.billing-checkout h2 { margin:0 0 var(--ds-s-4); font:650 1.2rem/1.4 var(--ds-font-display); }
+.billing-pay, .billing-methods { display:grid; gap:var(--ds-s-4); }
+.billing-pay h2 { margin:0; }
+.billing-choice {
+  display:flex; align-items:center; gap:var(--ds-s-3); padding:var(--ds-s-4);
+  border:1px solid var(--ds-border); border-radius:var(--ds-r-lg); cursor:pointer;
+}
+.billing-choice:has(input:checked) { border-color:var(--ds-primary); background:var(--ds-primary-soft); }
+.billing-choice:has(input:focus-visible) { outline:2px solid var(--ds-focus); outline-offset:2px; }
+.billing-choice.off { cursor:not-allowed; background:var(--ds-surface-2); }
+.billing-choice.off strong { color:var(--ds-muted); }
+.billing-choice input { flex:none; width:18px; height:18px; accent-color:var(--ds-primary); }
+.billing-choice .o-badge { flex:none; }
+.billing-page small { display:block; color:var(--ds-muted); font-size:var(--ds-fs-sm); line-height:1.6; font-weight:400; }
+.billing-pay .billing-note { margin:0; }
+.billing-facts { display:flex; justify-content:space-between; margin:var(--ds-s-3) 0 0; color:var(--ds-muted); font-size:var(--ds-fs-sm); }
+.billing-facts dd { margin:0; }
+@media (max-width:860px) { .billing-checkout { grid-template-columns:minmax(0,1fr); } .billing-order { order:-1; } }
+@media (max-width:520px) { .billing-choice { flex-wrap:wrap; } }
+
+/* Focused payment confirmation: compact, calm and centered in the available workspace. */
+.billing-result-page { display:grid; justify-items:center; }
+.billing-result { width:min(100%,42rem); display:grid; gap:var(--ds-s-4); animation:billing-enter .48s ease-out both; }
+.billing-result .billing-status { padding:var(--ds-s-5) var(--ds-s-4); }
+.billing-result-copy { margin:.25rem 0; color:var(--ds-muted); }
+.billing-plan-name { margin:.25rem 0; color:var(--ds-ink); font-weight:600; }
+.billing-result-amount { display:block; margin-block-start:var(--ds-s-3); font-size:clamp(1.25rem,3vw,1.75rem)!important; color:var(--ds-ink)!important; font-weight:700; }
+.billing-result-ref { margin:.5rem 0 0; color:var(--ds-muted); font-size:var(--ds-fs-sm); }
+.billing-success-mark { display:grid; place-items:center; width:4.5rem; height:4.5rem; margin-inline:auto; position:relative; }
+.billing-success-mark::before,.billing-success-mark::after { content:""; position:absolute; inset:0; border:1px solid var(--ds-success); border-radius:50%; opacity:0; animation:billing-ring 1.8s ease-out infinite; }
+.billing-success-mark::after { animation-delay:.55s; }
+.billing-success-mark svg { position:relative; width:3rem; height:3rem; padding:.65rem; border-radius:50%; box-sizing:content-box; color:var(--ds-success); background:var(--ds-success-soft); }
+.billing-success-particle { --particle-x:1.8rem; --particle-y:-1.6rem; position:absolute; inset-block-start:50%; inset-inline-start:50%; inline-size:.28rem; block-size:.28rem; border-radius:50%; background:var(--ds-primary); animation:billing-particle .72s .24s ease-out both; }
+.billing-success-particle:nth-of-type(2) { --particle-x:-1.8rem; --particle-y:-1.5rem; animation-delay:.34s; }
+.billing-success-particle:nth-of-type(3) { --particle-x:1.9rem; --particle-y:1.4rem; animation-delay:.42s; }
+.billing-success-particle:nth-of-type(4) { --particle-x:-1.8rem; --particle-y:1.5rem; animation-delay:.5s; }
+.billing-success-ring { fill:none; stroke:currentColor; stroke-width:1.6; opacity:.4; }
+.billing-success-tick { fill:none; stroke:currentColor; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:40; stroke-dashoffset:40; animation:billing-draw .48s .2s ease-out forwards; }
+@keyframes billing-enter { from { opacity:0; transform:translateY(var(--ds-s-3)); } to { opacity:1; transform:none; } }
+@keyframes billing-ring { 0% { transform:scale(.7); opacity:.45; } 100% { transform:scale(1.7); opacity:0; } }
+@keyframes billing-draw { to { stroke-dashoffset:0; } }
+@keyframes billing-particle { from { opacity:0; scale:.3; translate:0 0; } 35% { opacity:.8; scale:1; } to { opacity:0; scale:.2; translate:var(--particle-x) var(--particle-y); } }
+
+/* Receipt printer uses the same tokens as the ORBIT shell; paper is real HTML for access and printing. */
+.receipt-experience { width:min(100%,48rem); margin:0 auto var(--ds-s-6); display:grid; justify-items:center; }
+.receipt-printer { position:relative; width:min(100%,31rem); height:5rem; padding:.65rem 1rem; border:1px solid var(--ds-border-strong); border-radius:var(--ds-r-lg); background:linear-gradient(180deg,var(--ds-surface),var(--ds-surface-2)); box-shadow:var(--ds-shadow-2); opacity:0; animation:receipt-printer-in .52s .66s cubic-bezier(.2,.75,.25,1) forwards; }
+.receipt-printer-top { height:1.2rem; border-block-end:1px solid var(--ds-border); }
+.receipt-printer-light { display:block; inline-size:.45rem; block-size:.45rem; margin-inline-start:.35rem; border-radius:50%; background:var(--ds-success); box-shadow:0 0 0 .2rem var(--ds-success-soft); }
+.receipt-experience.is-printing .receipt-printer-light { animation:receipt-led .8s ease-in-out infinite alternate; }
+.receipt-slot { position:absolute; inset-inline:.8rem; inset-block-end:.7rem; height:.65rem; border-radius:var(--ds-r-sm); background:var(--ds-ink); box-shadow:inset 0 1px 3px var(--ds-border); overflow:hidden; }
+.receipt-slot span { display:block; height:100%; background:repeating-linear-gradient(90deg,transparent 0 .45rem,var(--ds-surface) .45rem .52rem); }
+.receipt-experience.is-printing .receipt-slot span { animation:receipt-rollers .24s linear infinite; }
+.receipt-printer-base { position:absolute; inset-inline:1rem; inset-block-end:-.35rem; height:.35rem; border-radius:0 0 var(--ds-r-lg) var(--ds-r-lg); background:var(--ds-surface-2); }
+.receipt-feed-viewport { width:min(88%,27rem); height:0; overflow:hidden; }
+.receipt-paper { position:relative; padding:var(--ds-s-5) var(--ds-s-5) var(--ds-s-6); color:var(--ds-ink); background:var(--ds-surface); border-inline:1px solid var(--ds-border); box-shadow:0 .3rem .45rem var(--ds-border); text-align:center; transform-origin:top center; }
+.receipt-perf { display:block; height:.5rem; margin-block-start:-.2rem; background:radial-gradient(circle at .4rem 0,var(--ds-surface-2) .28rem,transparent .3rem) repeat-x; background-size:.8rem .5rem; }
+.receipt-perf-bottom { position:absolute; inset-inline:0; inset-block-end:-.35rem; transform:rotate(180deg); }
+.receipt-brand { display:grid; justify-items:center; gap:.2rem; margin-block:var(--ds-s-3); }
+.receipt-brand .orbit-logo { display:block; width:7rem; height:2.5rem; }
+.receipt-brand p,.receipt-thanks { margin:0; color:var(--ds-muted); font-size:var(--ds-fs-sm); }
+.receipt-paper h2 { margin:var(--ds-s-4) 0; font-size:var(--ds-fs-lg); }
+.receipt-meta { display:grid; gap:.45rem; margin:0; text-align:start; font-size:var(--ds-fs-sm); }
+.receipt-meta div,.receipt-lines li,.receipt-total { display:flex; justify-content:space-between; gap:var(--ds-s-3); }
+.receipt-meta dt { color:var(--ds-muted); }.receipt-meta dd { margin:0; text-align:end; overflow-wrap:anywhere; }
+.receipt-dash { margin:var(--ds-s-4) 0; border-block-start:1px dashed var(--ds-border-strong); }
+.receipt-lines { display:grid; gap:var(--ds-s-3); margin:0; padding:0; list-style:none; text-align:start; }
+.receipt-lines li { align-items:start; }.receipt-lines li > span { overflow-wrap:anywhere; }.receipt-lines bdi { white-space:nowrap; }
+.receipt-total { align-items:baseline; margin-block-start:var(--ds-s-4); padding-block-start:var(--ds-s-3); border-block-start:2px solid var(--ds-ink); font-weight:700; }
+.receipt-thanks { margin-block-start:var(--ds-s-5); }
+.receipt-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--ds-s-3); margin-block-start:var(--ds-s-5); visibility:hidden; opacity:0; transform:translateY(var(--ds-s-2)); transition:opacity .34s ease,transform .34s ease,visibility .34s; }
+.receipt-experience.is-ready .receipt-actions { visibility:visible; opacity:1; transform:none; }
+.receipt-experience.is-ready .receipt-actions > :nth-child(2) { transition-delay:.06s; }.receipt-experience.is-ready .receipt-actions > :nth-child(3) { transition-delay:.12s; }.receipt-experience.is-ready .receipt-actions > :nth-child(4) { transition-delay:.18s; }.receipt-experience.is-ready .receipt-actions > :nth-child(5) { transition-delay:.24s; }.receipt-experience.is-ready .receipt-actions > :nth-child(6) { transition-delay:.3s; }
+.receipt-experience.is-torn .receipt-paper { animation:receipt-tear .75s cubic-bezier(.5,.05,.8,.4) forwards; }
+.receipt-experience.is-torn .receipt-torn-message { display:block; margin:var(--ds-s-3) 0 0; color:var(--ds-muted); }
+@keyframes receipt-printer-in { from { opacity:0; transform:translateY(calc(var(--ds-s-2) * -1)) scale(.985); } to { opacity:1; transform:none; } }
+@keyframes receipt-led { from { opacity:.55; } to { opacity:1; } }
+@keyframes receipt-rollers { to { background-position:var(--ds-s-3) 0; } }
+@keyframes receipt-tear { 35% { transform:rotate(-1deg) translateY(.5rem); clip-path:polygon(0 0,100% 0,100% 92%,94% 90%,87% 94%,79% 89%,70% 93%,62% 89%,53% 94%,43% 89%,34% 93%,24% 89%,15% 94%,7% 90%,0 93%); } 100% { opacity:0; transform:rotate(2deg) translateY(5rem); clip-path:polygon(0 0,100% 0,100% 100%,0 100%); } }
+@media print {
+  html.orbit-receipt-printing body * { visibility:hidden!important; }
+  html.orbit-receipt-printing .receipt-experience,html.orbit-receipt-printing .receipt-experience * { visibility:visible!important; }
+  html.orbit-receipt-printing .receipt-experience { position:absolute; inset:0; width:100%; margin:0; }
+  .receipt-printer,.receipt-actions,.receipt-torn-message,.billing-invoice-head { display:none!important; }
+  .receipt-feed-viewport { width:100%; height:auto!important; overflow:visible; filter:none; }
+  .receipt-paper { border:0; transform:none!important; box-shadow:none; }
+  .receipt-experience.is-torn .receipt-paper { animation:none; opacity:1; transform:none; clip-path:none; }
+}
+@media (max-width:520px) { .receipt-paper { padding-inline:var(--ds-s-4); }.receipt-actions { display:grid; width:100%; grid-template-columns:1fr; } }
+@media (prefers-reduced-motion:reduce) { .billing-result,.billing-success-mark::before,.billing-success-mark::after,.billing-success-particle,.billing-success-tick,.receipt-printer,.receipt-experience.is-torn .receipt-paper { animation:none!important; transition:none!important; }.billing-success-tick { stroke-dashoffset:0; }.receipt-printer { opacity:1; transform:none; }.receipt-experience.is-torn .receipt-paper { opacity:.25; } }

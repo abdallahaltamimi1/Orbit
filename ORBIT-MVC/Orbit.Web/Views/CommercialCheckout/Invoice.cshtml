@@ -6,32 +6,17 @@
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["School.Plan.Invoice.Title"].Value + " " + Model.Invoice.InvoiceNumber;
-    ViewData["PageClass"] = "narrow billing-page";
+    ViewData["PageClass"] = "narrow billing-page billing-invoice-page";
     string Money(int cents) => (cents / 100m).ToString("0.00");
 }
 @section Head { <link rel="stylesheet" href="/shared/billing.css" asp-append-version="true" /> }
-<div class="o-pagehead o-canvas-text">
+<div class="o-pagehead o-canvas-text billing-invoice-head">
     <div><h1>@L["School.Plan.Invoice.Title"] <bdi>@Model.Invoice.InvoiceNumber</bdi></h1>
         <span class="o-sub">@L["School.Plan.Invoice.Issued"]: <bdi>@Model.Invoice.IssuedAt.ToString("yyyy-MM-dd")</bdi></span>
     </div>
-    <a class="o-btn secondary" href="/invoices/@Model.Invoice.Id/download">@OrbitIcons.Svg("download", "sm") @L["School.Plan.Invoice.Download"]</a>
 </div>
 
-<section class="o-card" aria-labelledby="inv-lines">
-    <div class="o-card-h"><h2 id="inv-lines">@L["School.Plan.OrderSummary"]</h2></div>
-    <ul class="o-list">
-        @foreach (var line in Model.Lines)
-        {
-            <li><span class="o-ico">@OrbitIcons.Svg("card", "sm")</span>
-                <span class="o-grow">@line.Description @(line.Quantity > 1 ? $"× {line.Quantity}" : "")</span>
-                <span class="o-num"><bdi>@Model.Invoice.Currency @Money(line.LineTotalCents)</bdi></span></li>
-        }
-    </ul>
-    <div class="billing-total">
-        <span>@L["School.Plan.Invoice.Total"]</span>
-        <span class="o-num"><bdi>@Model.Invoice.Currency @Money(Model.Invoice.TotalCents)</bdi></span>
-    </div>
-</section>
+<partial name="_ReceiptExperience" model="@(new Orbit.Web.Controllers.CommercialCheckoutController.ReceiptExperienceModel(Model.Invoice, Model.Lines, Model.Payment, Model.TestPayment, Model.OrderLines))" />
 
 <p class="o-sub o-canvas-text">@L["School.Plan.Invoice.FrozenPriceNote"]</p>
 

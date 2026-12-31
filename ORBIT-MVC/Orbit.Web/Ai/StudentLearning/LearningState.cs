@@ -6,14 +6,28 @@ namespace Orbit.Web.Ai.StudentLearning;
 /// <summary>Only the server reads this JSON. Correct answers are never copied into a browser model.</summary>
 public sealed class LearningState
 {
+    /// <summary>True when this session is written from the lesson title, without a textbook. Decided by its first text and never changed, so a session is always
+    /// one or the other and the page can say which.</summary>
+    public bool General { get; set; }
+    /// <summary>The proof that the topic is part of the curriculum. Null for sessions from before this check; they are checked before their next text.</summary>
+    public Validation.TopicCheck? Topic { get; set; }
+    /// <summary>What the student said they know before the lesson, see <see cref="PriorKnowledge"/>. Null for sessions made without this choice.</summary>
+    public string? Prior { get; set; }
+    /// <summary>The student ticked the agreement for interactive learning in the setup dialog of this session. It is never assumed.</summary>
+    public bool TutorAgreed { get; set; }
     public string? Explanation { get; set; }
     public List<LearningCitation> ExplanationCitations { get; set; } = [];
     public string? Summary { get; set; }
     public List<LearningCitation> SummaryCitations { get; set; } = [];
     public List<LearningQuestion> Questions { get; set; } = [];
     public List<LearningAttempt> Attempts { get; set; } = [];
+    /// <summary>The results of earlier practice sets of this lesson.</summary>
+    public List<PracticeResult> PracticeHistory { get; set; } = [];
     public List<LearningTurn> Turns { get; set; } = [];
     public List<LearningSourceStamp> Sources { get; set; } = [];
+    public const int MaxDifferences = 5;
+    /// <summary>Where the school's material and ORBIT's curriculum say different things about this lesson. Null when nothing was found.</summary>
+    public List<Materials.SourceDifference>? Differences { get; set; }
     public string? AlternativeExplanation { get; set; }
     /// <summary>One solved example taken from the approved sources (asked for on demand from the Learn stage).</summary>
     public string? WorkedExample { get; set; }
@@ -31,6 +45,8 @@ public sealed class LearningState
     public int QuizCount { get; set; }
     /// <summary>When the student started the current attempt (set by "start", cleared by submission and by a new quiz).</summary>
     public DateTimeOffset? QuizAttemptStartedAt { get; set; }
+    /// <summary>The adaptive tutor of this session, when the student has used it.</summary>
+    public Tutor.TutorState? Tutor { get; set; }
 }
 
 /// <summary>A verified quiz: only questions whose keys passed every check (see RagService.CheckQuizAsync). <see cref="Requested"/> is
@@ -53,6 +69,7 @@ public sealed record LearningSourceStamp(string SourceId, int Version);
 public sealed record LearningQuestion(int Number, string Kind, string Prompt, List<string> Options,
     string CorrectAnswer, string Hint, string Misconception);
 public sealed record LearningAttempt(int Number, string GivenAnswer, bool Correct, DateTimeOffset At);
+public sealed record PracticeResult(int Questions, int Correct, int Attempts, DateTimeOffset At);
 /// <summary>A tutor question and its answer; SceneId is the lesson scene it was asked about (null for questions about the whole topic).</summary>
 public sealed record LearningTurn(string Question, string Answer, List<LearningCitation> Citations, string? SceneId = null);
 
@@ -69,7 +86,9 @@ public static partial class LearningPracticeParser
     /// help). A hint that would reveal the answer is dropped, never shown. Lines that are not MC or SHORT lines (a title,
     /// for example) are ignored.
     /// </summary>
-    public static IReadOnlyList<LearningQuestion> Parse(string text, int expectedCount)
+    /// <param name="sourced">False for questions written without a textbook: they have no source marker.</param>
+    /// <param name="bothKinds">Student practice needs one question of each kind. A teacher's set is read line by line and does not.</param>
+    public static IReadOnlyList<LearningQuestion> Parse(string text, int expectedCount, bool bothKinds = true, bool sourced = true)
     {
         if (text.Length > 6000) return [];
         var lines = text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
@@ -79,7 +98,7 @@ public static partial class LearningPracticeParser
         var questions = new List<LearningQuestion>();
         foreach (var line in lines)
         {
-            if (!CitationMarker().IsMatch(line)) return [];
+            if (sourced && !CitationMarker().IsMatch(line)) return [];
             var parts = CitationMarker().Replace(line, "").Trim().Split('|', StringSplitOptions.TrimEntries);
             string Optional(int index) => parts.Length > index && parts[index].Length is >= 2 and <= 300 ? parts[index] : "";
             if (parts[0] == "MC" && parts.Length is >= 6 and <= 8)
@@ -101,7 +120,7 @@ public static partial class LearningPracticeParser
             }
             else return [];
         }
-        return questions.Any(q => q.Kind == "MC") && questions.Any(q => q.Kind == "SHORT") ? questions : [];
+        return !bothKinds || questions.Any(q => q.Kind == "MC") && questions.Any(q => q.Kind == "SHORT") ? questions : [];
     }
 
     public static List<LearningCitation> Citations(AiAnswer answer) =>

@@ -1,0 +1,493 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav.Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Nav.Features" xml:space="preserve"><value>Features</value></data>
+  <data name="Nav.Pricing" xml:space="preserve"><value>Plans &amp; Pricing</value></data>
+  <data name="Nav.About" xml:space="preserve"><value>About ORBIT</value></data>
+  <data name="Nav.Contact" xml:space="preserve"><value>Contact Us</value></data>
+  <data name="Nav.Label" xml:space="preserve"><value>Main navigation</value></data>
+  <data name="Nav.Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="Nav.Login" xml:space="preserve"><value>Log in</value></data>
+  <data name="Nav.Signup" xml:space="preserve"><value>Sign up</value></data>
+  <data name="Nav.Workspace" xml:space="preserve"><value>My workspace</value></data>
+  <data name="Nav.Skip" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="Nav.Brand" xml:space="preserve"><value>ORBIT home</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>ORBIT · Where education meets intelligence</value></data>
+  <data name="Home.Description" xml:space="preserve"><value>One education platform for teachers, students and schools, assisted by AI.</value></data>
+  <data name="Hero.Eyebrow" xml:space="preserve"><value>One platform for teachers, students and schools</value></data>
+  <data name="Hero.Line1" xml:space="preserve"><value>Teach smarter.</value></data>
+  <data name="Hero.Line2" xml:space="preserve"><value>Learn better.</value></data>
+  <data name="Hero.Line3" xml:space="preserve"><value>Stay connected.</value></data>
+  <data name="Hero.Line4" xml:space="preserve"><value>Where education meets intelligence.</value></data>
+  <data name="Hero.Cta" xml:space="preserve"><value>Get started</value></data>
+  <data name="Hero.Pause" xml:space="preserve"><value>Pause animation</value></data>
+  <data name="Hero.Play" xml:space="preserve"><value>Play animation</value></data>
+  <data name="Hero.Replay" xml:space="preserve"><value>Replay</value></data>
+  <data name="Hero.Scene" xml:space="preserve"><value>One maths lesson shown on the teacher’s laptop, on printed slides, on a student’s phone and on the school’s follow-up screen. All data is invented.</value></data>
+  <data name="Hero.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="Hero.TeacherDoes" xml:space="preserve"><value>Prepares the lesson with AI, then reviews it</value></data>
+  <data name="Hero.Student" xml:space="preserve"><value>Student</value></data>
+  <data name="Hero.StudentDoes" xml:space="preserve"><value>Receives the lesson in the class channel</value></data>
+  <data name="Hero.School" xml:space="preserve"><value>School</value></data>
+  <data name="Hero.SchoolDoes" xml:space="preserve"><value>Follows submissions and activity</value></data>
+  <data name="Hero.DemoData" xml:space="preserve"><value>Real ORBIT screens with demonstration data</value></data>
+  <data name="Eco.Title" xml:space="preserve"><value>One system, not three separate apps</value></data>
+  <data name="Eco.Lead" xml:space="preserve"><value>What a teacher prepares reaches the class, and what happens in class reaches the school.</value></data>
+  <data name="Eco.TeacherTitle" xml:space="preserve"><value>The teacher prepares and decides</value></data>
+  <data name="Eco.TeacherText" xml:space="preserve"><value>Picks the subject and lesson, reads and edits the content. Nothing reaches students before it is approved.</value></data>
+  <data name="Eco.StudentTitle" xml:space="preserve"><value>The student learns with the class</value></data>
+  <data name="Eco.StudentText" xml:space="preserve"><value>Lessons, files, assignments and discussion live in the class channel, on a phone or a computer.</value></data>
+  <data name="Eco.SchoolTitle" xml:space="preserve"><value>The school sees the whole picture</value></data>
+  <data name="Eco.SchoolText" xml:space="preserve"><value>Years, grades, sections and timetables, with submissions and activity read from the platform’s own records.</value></data>
+  <data name="Eco.TeacherShot" xml:space="preserve"><value>The teacher’s lesson review page</value></data>
+  <data name="Eco.StudentShot" xml:space="preserve"><value>The lesson in the class channel on a student’s phone</value></data>
+  <data name="Eco.SchoolShot" xml:space="preserve"><value>The school’s academic follow-up summary</value></data>
+  <data name="Ai.Title" xml:space="preserve"><value>AI whose work you can check</value></data>
+  <data name="Ai.Lead" xml:space="preserve"><value>This is what happens when a maths teacher asks for one lesson.</value></data>
+  <data name="Ai.Ask" xml:space="preserve"><value>The teacher asks</value></data>
+  <data name="Ai.Grade" xml:space="preserve"><value>Grade 8</value></data>
+  <data name="Ai.Subject" xml:space="preserve"><value>Mathematics</value></data>
+  <data name="Ai.Topic" xml:space="preserve"><value>Solving linear equations in one variable</value></data>
+  <data name="Ai.Duration" xml:space="preserve"><value>45 minutes</value></data>
+  <data name="Ai.Answer" xml:space="preserve"><value>ORBIT prepares</value></data>
+  <data name="Ai.TabObjectives" xml:space="preserve"><value>Objectives</value></data>
+  <data name="Ai.TabQuestions" xml:space="preserve"><value>Check questions</value></data>
+  <data name="Ai.TabSlides" xml:space="preserve"><value>Slides</value></data>
+  <data name="Ai.Objective1" xml:space="preserve"><value>Identify the variable, coefficient and constant in a linear equation with one variable.</value></data>
+  <data name="Ai.Objective2" xml:space="preserve"><value>Solve a linear equation with one variable using the properties of equality.</value></data>
+  <data name="Ai.Objective3" xml:space="preserve"><value>Check a solution by substituting it into the original equation.</value></data>
+  <data name="Ai.Question1" xml:space="preserve"><value>Solve the equation 2x + 3 = 11.</value></data>
+  <data name="Ai.Answer1" xml:space="preserve"><value>x = 4, because 2 × 4 + 3 = 11</value></data>
+  <data name="Ai.Question2" xml:space="preserve"><value>Solve 3x + 4 = 19. What is x?</value></data>
+  <data name="Ai.Answer2" xml:space="preserve"><value>x = 5, because 3 × 5 + 4 = 19</value></data>
+  <data name="Ai.ShowAnswer" xml:space="preserve"><value>Show the answer</value></data>
+  <data name="Ai.Slide1" xml:space="preserve"><value>The objectives slide of the presentation</value></data>
+  <data name="Ai.Slide2" xml:space="preserve"><value>The concepts slide of the presentation</value></data>
+  <data name="Ai.Note" xml:space="preserve"><value>A real ORBIT lesson from a short demonstration text, translated here from Arabic. The teacher reads and approves it before students see it.</value></data>
+  <data name="Ai.FlowTitle" xml:space="preserve"><value>From the same lesson</value></data>
+  <data name="Ai.Flow1" xml:space="preserve"><value>A PowerPoint deck for the classroom</value></data>
+  <data name="Ai.Flow2" xml:space="preserve"><value>Word and PDF files for preparation</value></data>
+  <data name="Ai.Flow3" xml:space="preserve"><value>Sharing to the class channel, without the answer key</value></data>
+  <data name="Ai.Experimental" xml:space="preserve"><value>Still experimental: a personal AI tutor for students. It is not one of the finished features yet.</value></data>
+  <data name="Try.Title" xml:space="preserve"><value>Try it yourself</value></data>
+  <data name="Try.Lead" xml:space="preserve"><value>Two small activities from two different lessons. They run in your browser, with no account and no AI.</value></data>
+  <data name="Try.TabBalance" xml:space="preserve"><value>Maths: balance the equation</value></data>
+  <data name="Try.TabMotion" xml:space="preserve"><value>Physics: force and motion</value></data>
+  <data name="Try.BalanceAsk" xml:space="preserve"><value>Change x until the scale is level: 2x + 3 = 11</value></data>
+  <data name="Try.BalanceValue" xml:space="preserve"><value>Value of x</value></data>
+  <data name="Try.BalanceLow" xml:space="preserve"><value>The left side is lighter. Try a larger value.</value></data>
+  <data name="Try.BalanceHigh" xml:space="preserve"><value>The left side is heavier. Try a smaller value.</value></data>
+  <data name="Try.BalanceEqual" xml:space="preserve"><value>Level: x = 4 solves the equation.</value></data>
+  <data name="Try.MotionAsk" xml:space="preserve"><value>Change the force and the mass, then run the cart and compare.</value></data>
+  <data name="Try.Force" xml:space="preserve"><value>Force (newtons)</value></data>
+  <data name="Try.Mass" xml:space="preserve"><value>Mass (kilograms)</value></data>
+  <data name="Try.Acceleration" xml:space="preserve"><value>Acceleration</value></data>
+  <data name="Try.Unit" xml:space="preserve"><value>m/s²</value></data>
+  <data name="Try.Run" xml:space="preserve"><value>Run the cart</value></data>
+  <data name="Try.Law" xml:space="preserve"><value>Newton’s second law: acceleration = force ÷ mass, on a surface without friction.</value></data>
+  <data name="Connect.Title" xml:space="preserve"><value>Connect and grow</value></data>
+  <data name="Connect.Lead" xml:space="preserve"><value>ORBIT is more than a classroom. Teachers find openings here, and schools find teachers.</value></data>
+  <data name="Connect.Teacher" xml:space="preserve"><value>For teachers</value></data>
+  <data name="Connect.Teacher1" xml:space="preserve"><value>A professional portfolio, typed or filled from your CV</value></data>
+  <data name="Connect.Teacher2" xml:space="preserve"><value>Browse published openings and apply</value></data>
+  <data name="Connect.Teacher3" xml:space="preserve"><value>Follow your applications and interview times</value></data>
+  <data name="Connect.School" xml:space="preserve"><value>For schools</value></data>
+  <data name="Connect.School1" xml:space="preserve"><value>Publish your vacancies</value></data>
+  <data name="Connect.School2" xml:space="preserve"><value>Discover teachers and invite them</value></data>
+  <data name="Connect.School3" xml:space="preserve"><value>Arrange interviews with the platform’s meetings</value></data>
+  <data name="Connect.Jobs" xml:space="preserve"><value>Browse openings</value></data>
+  <data name="Connect.Join" xml:space="preserve"><value>Register as a teacher or school</value></data>
+  <data name="Faq.Title" xml:space="preserve"><value>Frequently asked questions</value></data>
+  <data name="Faq.Q1" xml:space="preserve"><value>What is ORBIT?</value></data>
+  <data name="Faq.A1" xml:space="preserve"><value>One education platform for teachers, students and schools: lessons, class channels, assignments, academic management and openings for teachers.</value></data>
+  <data name="Faq.Q2" xml:space="preserve"><value>Who can register?</value></data>
+  <data name="Faq.A2" xml:space="preserve"><value>Students, teachers and schools. ORBIT reviews a school’s application before activating its workspace, and a school can add its teachers and students one by one or from an Excel file.</value></data>
+  <data name="Faq.Q3" xml:space="preserve"><value>What does the AI do here?</value></data>
+  <data name="Faq.A3" xml:space="preserve"><value>It helps a teacher prepare a lesson with its questions and files, and an assistant inside the platform helps people use it. The teacher reviews and approves the content, and AI use has limits shown on the plans page.</value></data>
+  <data name="Faq.Q4" xml:space="preserve"><value>Do I have to pay to start?</value></data>
+  <data name="Faq.A4" xml:space="preserve"><value>No. There is a free plan for students, teachers and schools. Paid plans and add-ons are listed on the Plans &amp; Pricing page.</value></data>
+  <data name="Faq.Q5" xml:space="preserve"><value>Does it work in Arabic and English?</value></data>
+  <data name="Faq.A5" xml:space="preserve"><value>Yes. The whole interface is available in both, and you can switch at the top of the page.</value></data>
+  <data name="Faq.Q6" xml:space="preserve"><value>Is ORBIT only for physics?</value></data>
+  <data name="Faq.A6" xml:space="preserve"><value>No. The lab is one part of it. Channels, assignments and lesson preparation work across subjects.</value></data>
+  <data name="Faq.Q7" xml:space="preserve"><value>How do I contact you?</value></data>
+  <data name="Faq.A7" xml:space="preserve"><value>Through the Contact Us page.</value></data>
+  <data name="Cta.Title" xml:space="preserve"><value>Start where you are: teacher, student or school</value></data>
+  <data name="Cta.Register" xml:space="preserve"><value>Create a free account</value></data>
+  <data name="Cta.Plans" xml:space="preserve"><value>See the plans</value></data>
+  <data name="Footer.Tagline" xml:space="preserve"><value>Where Education Meets Intelligence.</value></data>
+  <data name="Footer.Description" xml:space="preserve"><value>An educational platform connecting students, teachers and schools in one digital environment, making learning more interactive, organized and connected.</value></data>
+  <data name="Footer.Social" xml:space="preserve"><value>Contact and social links</value></data>
+  <data name="Footer.EmailLabel" xml:space="preserve"><value>Email ORBIT</value></data>
+  <data name="Footer.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Footer.WhatsAppLabel" xml:space="preserve"><value>Contact ORBIT on WhatsApp</value></data>
+  <data name="Footer.WhatsApp" xml:space="preserve"><value>WhatsApp</value></data>
+  <data name="Footer.Platform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Footer.Features" xml:space="preserve"><value>Features</value></data>
+  <data name="Footer.Services" xml:space="preserve"><value>Services</value></data>
+  <data name="Footer.Plans" xml:space="preserve"><value>Plans</value></data>
+  <data name="Footer.Labs" xml:space="preserve"><value>Interactive labs</value></data>
+  <data name="Footer.Quick" xml:space="preserve"><value>Quick links</value></data>
+  <data name="Footer.Channels" xml:space="preserve"><value>Channels</value></data>
+  <data name="Footer.Questions" xml:space="preserve"><value>FAQ</value></data>
+  <data name="Footer.Contact" xml:space="preserve"><value>Contact us</value></data>
+  <data name="Footer.Motto" xml:space="preserve"><value>Learning connects us.</value></data>
+  <data name="Footer.Copyright" xml:space="preserve"><value>© ORBIT {0}. All rights reserved.</value></data>
+  <data name="Footer.Top" xml:space="preserve"><value>Back to top</value></data>
+  <data name="Footer.Explore" xml:space="preserve"><value>Explore</value></data>
+  <data name="Footer.Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Footer.SchoolLogin" xml:space="preserve"><value>School sign-in</value></data>
+  <data name="Footer.Openings" xml:space="preserve"><value>Teaching openings</value></data>
+  <data name="Footer.Lessons" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Footer.Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Footer.Faq" xml:space="preserve"><value>FAQ</value></data>
+  <data name="Footer.Rights" xml:space="preserve"><value>© {0} ORBIT</value></data>
+  <data name="About.Title" xml:space="preserve"><value>About ORBIT · A journey of discovery</value></data>
+  <data name="About.Heading" xml:space="preserve"><value>Learning is a journey of discovery</value></data>
+  <data name="About.Intro" xml:space="preserve"><value>We believe meaningful education begins with curiosity, grows through experimentation, and becomes stronger when students, teachers and schools come together in one world.</value></data>
+  <data name="About.Mission" xml:space="preserve"><value>Our mission</value></data>
+  <data name="About.MissionText" xml:space="preserve"><value>Bring students, teachers and schools into a learning environment where lessons, communication and progress are easier to follow.</value></data>
+  <data name="About.Vision" xml:space="preserve"><value>Our vision</value></data>
+  <data name="About.VisionText" xml:space="preserve"><value>A connected learning community where curiosity, practice and collaboration help every learner move forward.</value></data>
+  <data name="About.More" xml:space="preserve"><value>Learning is more than receiving information</value></data>
+  <data name="About.Point1" xml:space="preserve"><value>Ideas you can experiment with</value></data>
+  <data name="About.Point1Text" xml:space="preserve"><value>Change variables in physics simulations and observe the result.</value></data>
+  <data name="About.Point2" xml:space="preserve"><value>Content with a learning path</value></data>
+  <data name="About.Point2Text" xml:space="preserve"><value>Explanations, practice and teacher-published lessons.</value></data>
+  <data name="About.Point3" xml:space="preserve"><value>A classroom that connects</value></data>
+  <data name="About.Point3Text" xml:space="preserve"><value>Educational channels, assignments and classroom discussion.</value></data>
+  <data name="About.Point4" xml:space="preserve"><value>A next step you can see</value></data>
+  <data name="About.Point4Text" xml:space="preserve"><value>Return to saved learning progress and earned achievements.</value></data>
+  <data name="Contact.Title" xml:space="preserve"><value>Contact us · ORBIT</value></data>
+  <data name="Contact.Heading" xml:space="preserve"><value>Contact us</value></data>
+  <data name="Contact.Start" xml:space="preserve"><value>Let’s</value></data>
+  <data name="Contact.Emphasis" xml:space="preserve"><value>talk.</value></data>
+  <data name="Contact.Intro" xml:space="preserve"><value>Have a question about a lesson or an idea for ORBIT? We’d love to hear what’s on your mind.</value></data>
+  <data name="Contact.Write" xml:space="preserve"><value>Send a message</value></data>
+  <data name="Contact.NameHint" xml:space="preserve"><value>Enter your full name</value></data>
+  <data name="Contact.MessageHint" xml:space="preserve"><value>What would you like to share?</value></data>
+  <data name="Contact.Minimum" xml:space="preserve"><value>At least 10 characters</value></data>
+  <data name="Contact.Another" xml:space="preserve"><value>Write another message</value></data>
+  <data name="Contact.Lead" xml:space="preserve"><value>A question, a suggestion or feedback? Write to us.</value></data>
+  <data name="Contact.Name" xml:space="preserve"><value>Full name</value></data>
+  <data name="Contact.Email" xml:space="preserve"><value>Email address</value></data>
+  <data name="Contact.Message" xml:space="preserve"><value>Your message</value></data>
+  <data name="Contact.Send" xml:space="preserve"><value>Send message</value></data>
+  <data name="Contact.Before" xml:space="preserve"><value>Before you write</value></data>
+  <data name="Contact.BeforeText" xml:space="preserve"><value>You may find your answer here.</value></data>
+  <data name="Contact.ErrName" xml:space="preserve"><value>Please enter your full name.</value></data>
+  <data name="Contact.ErrNameRequired" xml:space="preserve"><value>Name is required.</value></data>
+  <data name="Contact.ErrEmail" xml:space="preserve"><value>Enter a valid email address.</value></data>
+  <data name="Contact.ErrEmailRequired" xml:space="preserve"><value>Email is required.</value></data>
+  <data name="Contact.ErrTooLong" xml:space="preserve"><value>Please keep your message under 2,000 characters.</value></data>
+  <data name="Contact.ErrShort" xml:space="preserve"><value>Please enter at least 10 characters.</value></data>
+  <data name="Contact.ErrMessageRequired" xml:space="preserve"><value>Message is required.</value></data>
+  <data name="Contact.Unavailable" xml:space="preserve"><value>Message delivery is not connected yet. Your message was not sent or saved. Please email us instead.</value></data>
+  <data name="Contact.Sending" xml:space="preserve"><value>Sending message…</value></data>
+  <data name="Contact.Sent" xml:space="preserve"><value>Thanks, your message was sent.</value></data>
+  <data name="Contact.Failed" xml:space="preserve"><value>We couldn’t send your message. Please try again.</value></data>
+  <data name="Assistant.Title" xml:space="preserve"><value>ORBIT assistant</value></data>
+  <data name="Assistant.Note" xml:space="preserve"><value>Your guide to ORBIT</value></data>
+  <data name="Assistant.Greeting" xml:space="preserve"><value>Welcome to ORBIT! 👋 We're glad you're here. How can I help you today?</value></data>
+  <data name="Assistant.Open" xml:space="preserve"><value>Open the ORBIT assistant</value></data>
+  <data name="Assistant.Close" xml:space="preserve"><value>Close the assistant</value></data>
+  <data name="Assistant.Dismiss" xml:space="preserve"><value>Dismiss the welcome</value></data>
+  <data name="Assistant.Start" xml:space="preserve"><value>Start a chat</value></data>
+  <data name="Assistant.Input" xml:space="preserve"><value>Tell me where you'd like to go...</value></data>
+  <data name="Assistant.Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Assistant.You" xml:space="preserve"><value>You</value></data>
+  <data name="Assistant.Topics" xml:space="preserve"><value>Quick topics</value></data>
+  <data name="Assistant.Error" xml:space="preserve"><value>I couldn’t reach the page finder. Please try again.</value></data>
+  <data name="Assistant.TooMany" xml:space="preserve"><value>Too many questions in a short time. Wait a minute and try again.</value></data>
+  <data name="Assistant.Chip.About" xml:space="preserve"><value>What is ORBIT?</value></data>
+  <data name="Assistant.Chip.Register" xml:space="preserve"><value>Registration</value></data>
+  <data name="Assistant.Chip.Jobs" xml:space="preserve"><value>Teaching openings</value></data>
+  <data name="Assistant.Link.Forgot" xml:space="preserve"><value>Reset your password</value></data>
+  <data name="Assistant.Link.SchoolRegister" xml:space="preserve"><value>Register a school</value></data>
+  <data name="Assistant.Link.Example" xml:space="preserve"><value>See an example</value></data>
+  <data name="Assistant.Link.Lab" xml:space="preserve"><value>Open the lab</value></data>
+  <data name="Assistant.A.greeting" xml:space="preserve"><value>Hello! Ask me about ORBIT: features, registration, plans or teaching openings.</value></data>
+  <data name="Assistant.A.fallback" xml:space="preserve"><value>I don’t have a reliable answer to that. I can help with features, registration, plans and teaching openings, or write to us from the Contact Us page.</value></data>
+  <data name="Assistant.A.about" xml:space="preserve"><value>ORBIT is one education platform for teachers, students and schools: lessons, class channels, assignments, academic management and openings for teachers.</value></data>
+  <data name="Assistant.A.features" xml:space="preserve"><value>ORBIT’s main features: lesson preparation with its files, class channels and assignments, academic management for schools, and professional portfolios with teaching openings.</value></data>
+  <data name="Assistant.A.students" xml:space="preserve"><value>Students follow lessons, files, assignments and class discussion in their class channel, on a phone or a computer. There is a free plan for students.</value></data>
+  <data name="Assistant.A.teachers" xml:space="preserve"><value>Teachers prepare lessons with AI help and review them before sharing, run their class channels and assignments, and build a portfolio to apply for openings.</value></data>
+  <data name="Assistant.A.schools" xml:space="preserve"><value>Schools manage years, grades, sections and timetables, add teachers and students one by one or from an Excel file, follow submissions and activity, and publish vacancies.</value></data>
+  <data name="Assistant.A.register" xml:space="preserve"><value>A student registers with a name, an email and a password of at least 10 characters. A teacher also gives a Jordanian mobile number and a subject. A school applies with its details and a supporting document, and ORBIT reviews it before activating its workspace.</value></data>
+  <data name="Assistant.A.pricing" xml:space="preserve"><value>Students, teachers and schools each have a free plan, and there are paid plans for teachers and schools. See Plans &amp; Pricing for details.</value></data>
+  <data name="Assistant.A.jobs" xml:space="preserve"><value>Approved schools publish their openings and anyone can browse them. Teachers apply after signing in, then follow their application and interview times.</value></data>
+  <data name="Assistant.A.ai" xml:space="preserve"><value>AI helps a teacher prepare a lesson with its questions and files, and the teacher reviews and approves it. The personal AI tutor for students is still experimental.</value></data>
+  <data name="Assistant.A.lab" xml:space="preserve"><value>ORBIT has an interactive physics lab with equipment you move yourself. It is one part of the platform, not the whole of it.</value></data>
+  <data name="Assistant.A.language" xml:space="preserve"><value>The whole interface is available in Arabic and English. You can switch at the top of the page.</value></data>
+  <data name="Assistant.A.password" xml:space="preserve"><value>Use “Forgot your password?” on the sign-in page.</value></data>
+  <data name="Assistant.A.contact" xml:space="preserve"><value>You can write to us from the Contact Us page.</value></data>
+  <data name="About.Lead" xml:space="preserve"><value>Learning begins</value></data>
+  <data name="About.Emphasis" xml:space="preserve"><value>with a question.</value></data>
+  <data name="About.Summary" xml:space="preserve"><value>ORBIT brings students, teachers and schools together so a question raised in class can lead to a lesson, an experiment or a conversation at home.</value></data>
+  <data name="About.Story" xml:space="preserve"><value>Our story</value></data>
+  <data name="About.Alt" xml:space="preserve"><value>Two students and their teacher explore how a Newton’s cradle works.</value></data>
+  <data name="About.Why" xml:space="preserve"><value>Why ORBIT exists</value></data>
+  <data name="About.Reason" xml:space="preserve"><value>The bell rings. Curiosity stays.</value></data>
+  <data name="About.Challenge" xml:space="preserve"><value>A teacher shares a lesson in one place, the assignment arrives in another, and a student has a question about yesterday’s experiment. We built ORBIT to keep those parts of learning together.</value></data>
+  <data name="About.Purpose" xml:space="preserve"><value>Give students a clear next step after every lesson and teachers a way to see where their class needs help.</value></data>
+  <data name="About.Future" xml:space="preserve"><value>We want every school to be a place where students can test ideas, learn from mistakes and bring better questions back to class.</value></data>
+  <data name="About.People" xml:space="preserve"><value>Inside ORBIT</value></data>
+  <data name="About.Together" xml:space="preserve"><value>One lesson, three perspectives.</value></data>
+  <data name="About.Student" xml:space="preserve"><value>Students</value></data>
+  <data name="About.Teacher" xml:space="preserve"><value>Teachers</value></data>
+  <data name="About.School" xml:space="preserve"><value>Schools</value></data>
+  <data name="About.StudentCopy" xml:space="preserve"><value>Revisit a class explanation, try a practice question and submit your work. Your saved progress shows where to pick up next time.</value></data>
+  <data name="About.TeacherCopy" xml:space="preserve"><value>Prepare a lesson with AI, refine the examples and share it in a private class channel. Review responses and see what needs another explanation.</value></data>
+  <data name="About.SchoolCopy" xml:space="preserve"><value>Organize learning materials by grade and subject, follow participation across classes and find teachers for open positions.</value></data>
+  <data name="About.StudentAlt" xml:space="preserve"><value>A student opens a shared algebra lesson on a phone.</value></data>
+  <data name="About.TeacherAlt" xml:space="preserve"><value>A teacher reviews an algebra lesson in the lesson studio.</value></data>
+  <data name="About.SchoolAlt" xml:space="preserve"><value>A school’s academic monitoring view on a tablet.</value></data>
+  <data name="About.Explore" xml:space="preserve"><value>Explore lessons</value></data>
+  <data name="About.Progress" xml:space="preserve"><value>My progress</value></data>
+  <data name="About.Channels" xml:space="preserve"><value>Explore channels</value></data>
+  <data name="About.Jobs" xml:space="preserve"><value>Teaching opportunities</value></data>
+  <data name="About.Intelligence" xml:space="preserve"><value>AI in learning</value></data>
+  <data name="About.Question" xml:space="preserve"><value>Why does the ball at the other end move?</value></data>
+  <data name="About.Example" xml:space="preserve"><value>A student can ask the AI tutor for a simpler explanation of momentum, then check their understanding with a practice question. A teacher can use the same idea to prepare a lesson and choose the examples that suit the class.</value></data>
+  <data name="About.Sources" xml:space="preserve"><value>When students ask about school materials, ORBIT shows the pages behind the answer so they can check the source themselves.</value></data>
+  <data name="About.Lab" xml:space="preserve"><value>Explore the physics lab</value></data>
+  <data name="About.Cradle" xml:space="preserve"><value>Newton’s cradle</value></data>
+  <data name="About.Release" xml:space="preserve"><value>Release the ball</value></data>
+  <data name="About.Explain" xml:space="preserve"><value>The collision transfers momentum through the row and the ball at the far end swings out.</value></data>
+  <data name="About.Close" xml:space="preserve"><value>Where education meets intelligence.</value></data>
+  <data name="About.Start" xml:space="preserve"><value>Join ORBIT</value></data>
+  <data name="About.Features" xml:space="preserve"><value>Explore features</value></data>
+  <data name="Guide.Option.question" xml:space="preserve"><value>I Have a Question</value></data>
+  <data name="Guide.Option.explore" xml:space="preserve"><value>Let's Explore ORBIT</value></data>
+  <data name="Guide.Option.register" xml:space="preserve"><value>Create an account</value></data>
+  <data name="Guide.Option.school" xml:space="preserve"><value>Register a school</value></data>
+  <data name="Guide.Option.pricing" xml:space="preserve"><value>Plans and subscriptions</value></data>
+  <data name="Guide.Option.contact" xml:space="preserve"><value>Contact us</value></data>
+  <data name="Guide.Option.login" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Guide.Option.students" xml:space="preserve"><value>Student Experience</value></data>
+  <data name="Guide.Option.teachers" xml:space="preserve"><value>Teacher Experience</value></data>
+  <data name="Guide.Option.schools" xml:space="preserve"><value>School Experience</value></data>
+  <data name="Guide.Answer.question" xml:space="preserve"><value>Of course! What would you like to know?</value></data>
+  <data name="Guide.Answer.explore" xml:space="preserve"><value>ORBIT brings a class together around its lessons, practice and conversations. Whose day would you like to explore?</value></data>
+  <data name="Guide.Answer.register" xml:space="preserve"><value>Choose Student or Teacher on the sign-up page, then follow the steps for your account. You can register a school there too.</value></data>
+  <data name="Guide.Answer.school" xml:space="preserve"><value>Start with your school’s details, then follow the steps to provide the requested documents and submit your application for review.</value></data>
+  <data name="Guide.Answer.pricing" xml:space="preserve"><value>You can compare teacher and school plans side by side. The pricing page shows current prices and what each plan includes.</value></data>
+  <data name="Guide.Answer.contact" xml:space="preserve"><value>Use the Contact Us form to share your name, email and message. If the form is unavailable, the page offers an email alternative.</value></data>
+  <data name="Guide.Answer.login" xml:space="preserve"><value>I’ll point you to the secure sign-in page. Enter your details there and keep your password out of this chat.</value></data>
+  <data name="Guide.Answer.students" xml:space="preserve"><value>Missed a step in class? Revisit the lesson in your channel, ask a question and practise in the interactive physics lab.</value></data>
+  <data name="Guide.Answer.teachers" xml:space="preserve"><value>Start with a lesson idea. In Lesson Studio you can prepare a draft with AI, refine it and share it with your class.</value></data>
+  <data name="Guide.Answer.schools" xml:space="preserve"><value>Schools can organize classes, manage teachers and students, and follow learning activity across sections.</value></data>
+  <data name="Guide.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Guide.Menu" xml:space="preserve"><value>Main menu</value></data>
+  <data name="Guide.Restart" xml:space="preserve"><value>Restart conversation</value></data>
+  <data name="Guide.Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="Guide.Typing" xml:space="preserve"><value>ORBIT is typing</value></data>
+  <data name="Guide.SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Guide.ContactLink" xml:space="preserve"><value>Open Contact Page</value></data>
+  <data name="Guide.Taking" xml:space="preserve"><value>I’ll take you to {0} now.</value></data>
+  <data name="Guide.Here" xml:space="preserve"><value>Here’s the link to {0}.</value></data>
+  <data name="Guide.Fallback" xml:space="preserve"><value>I can open public pages such as Features, Pricing or Contact. Choose a topic or try a page name.</value></data>
+  <data name="Guide.Page.home" xml:space="preserve"><value>the homepage</value></data>
+  <data name="Guide.Page.about" xml:space="preserve"><value>About ORBIT</value></data>
+  <data name="Guide.Page.features" xml:space="preserve"><value>Features</value></data>
+  <data name="Guide.Page.faq" xml:space="preserve"><value>the FAQ</value></data>
+  <data name="Guide.Page.contact" xml:space="preserve"><value>Contact Us</value></data>
+  <data name="Guide.Page.login" xml:space="preserve"><value>sign-in</value></data>
+  <data name="Guide.Page.register" xml:space="preserve"><value>registration</value></data>
+  <data name="Guide.Page.school" xml:space="preserve"><value>school registration</value></data>
+  <data name="Guide.Page.pricing" xml:space="preserve"><value>plans and pricing</value></data>
+  <data name="Visitor.Title" xml:space="preserve"><value>Your learning advisor</value></data>
+  <data name="Visitor.Welcome" xml:space="preserve"><value>Welcome to ORBIT! 👋 I’m glad you’re here. What should I call you?</value></data>
+  <data name="Visitor.Name" xml:space="preserve"><value>Your preferred name</value></data>
+  <data name="Visitor.Save" xml:space="preserve"><value>Continue</value></data>
+  <data name="Visitor.Skip" xml:space="preserve"><value>Skip for now</value></data>
+  <data name="Visitor.Private" xml:space="preserve"><value>Only in this tab</value></data>
+  <data name="Visitor.Invalid" xml:space="preserve"><value>Use 1–32 letters. Spaces, apostrophes and hyphens are welcome.</value></data>
+  <data name="Visitor.Hello" xml:space="preserve"><value>Welcome, {name}! I’m glad to be your guide as you explore ORBIT.</value></data>
+  <data name="Visitor.Guest" xml:space="preserve"><value>Welcome! Tell me what you’d like to do and I’ll suggest a first step.</value></data>
+  <data name="Visitor.Question" xml:space="preserve"><value>What would you like to know, {name}?</value></data>
+  <data name="Visitor.QuestionGuest" xml:space="preserve"><value>What would you like to know?</value></data>
+  <data name="Visitor.Options" xml:space="preserve"><value>Advisor settings</value></data>
+  <data name="Visitor.Change" xml:space="preserve"><value>Change my name</value></data>
+  <data name="Visitor.Set" xml:space="preserve"><value>Add my name</value></data>
+  <data name="Visitor.Forget" xml:space="preserve"><value>Forget my name</value></data>
+  <data name="Visitor.Restart" xml:space="preserve"><value>Restart advisor</value></data>
+  <data name="Visitor.Edit" xml:space="preserve"><value>What would you like me to call you?</value></data>
+  <data name="Visitor.Settings" xml:space="preserve"><value>Your name and choices stay in this tab only. What would you like to change?</value></data>
+  <data name="Visitor.Forgot" xml:space="preserve"><value>I’ve forgotten your name. You can still explore everything.</value></data>
+  <data name="Visitor.Destination" xml:space="preserve"><value>Where would you like to go?</value></data>
+  <data name="Visitor.Directions" xml:space="preserve"><value>Tell me which public page to open. Try “Take me to pricing”.</value></data>
+  <data name="Visitor.Go" xml:space="preserve"><value>Go</value></data>
+  <data name="Visitor.Searching" xml:space="preserve"><value>Finding your page…</value></data>
+  <data name="Visitor.More" xml:space="preserve"><value>Explore more</value></data>
+  <data name="Visitor.Start" xml:space="preserve"><value>Start the tour</value></data>
+  <data name="Visitor.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Visitor.End" xml:space="preserve"><value>End tour</value></data>
+  <data name="Visitor.SkipTour" xml:space="preserve"><value>Skip tour</value></data>
+  <data name="Visitor.TourIntro" xml:space="preserve"><value>Let’s start with the homepage. We’ll explore how ORBIT works, watch the introduction if you like, then visit our story. You choose when to move on.</value></data>
+  <data name="Visitor.Tour" xml:space="preserve"><value>Guided tour</value></data>
+  <data name="Visitor.Done" xml:space="preserve"><value>That’s the tour! You can compare plans or ask me a question whenever you’re ready.</value></data>
+  <data name="Visitor.features" xml:space="preserve"><value>Here, {name}, you can see how students learn, teachers share lessons and schools connect with teachers.</value></data>
+  <data name="Visitor.featuresGuest" xml:space="preserve"><value>See how ORBIT connects students, teachers and schools.</value></data>
+  <data name="Visitor.services" xml:space="preserve"><value>Follow a lesson from a teacher’s channel to a student’s assignment and feedback.</value></data>
+  <data name="Visitor.video" xml:space="preserve"><value>{name}, this short introduction gives you a closer look at learning with ORBIT. Press play when you’re ready.</value></data>
+  <data name="Visitor.videoGuest" xml:space="preserve"><value>Play the introduction for a closer look at learning with ORBIT.</value></data>
+  <data name="Visitor.faq" xml:space="preserve"><value>Open any question to see its answer. You can also use the guide to find a page.</value></data>
+  <data name="Visitor.about" xml:space="preserve"><value>Let me show you our story and what we hope to change in education, {name}.</value></data>
+  <data name="Visitor.aboutGuest" xml:space="preserve"><value>Discover why we built ORBIT and how we see the future of learning.</value></data>
+  <data name="Visitor.contact" xml:space="preserve"><value>{name}, you can reach us here through the contact form.</value></data>
+  <data name="Visitor.contactGuest" xml:space="preserve"><value>You can send us a question or suggestion through the form here.</value></data>
+  <data name="Visitor.pricing" xml:space="preserve"><value>Compare the plans here, {name}, and find the one that fits you best.</value></data>
+  <data name="Visitor.pricingGuest" xml:space="preserve"><value>Compare the features and prices of each plan here.</value></data>
+  <data name="Visitor.register" xml:space="preserve"><value>Ready to start, {name}? You can create your account here.</value></data>
+  <data name="Visitor.registerGuest" xml:space="preserve"><value>Choose your role here to start creating your account.</value></data>
+  <data name="Visitor.school" xml:space="preserve"><value>Start your school’s application here and follow the steps to submit it for review.</value></data>
+  <data name="Visitor.login" xml:space="preserve"><value>Sign in on this page. Keep your password in the sign-in form only.</value></data>
+  <data name="Visitor.jobs" xml:space="preserve"><value>Browse teaching opportunities and open a listing for its details.</value></data>
+  <data name="Visitor.lessons" xml:space="preserve"><value>Explore the lessons here and choose a topic to get started.</value></data>
+  <data name="Visitor.labs" xml:space="preserve"><value>Choose a simulation to explore a physics concept for yourself.</value></data>
+  <data name="Visitor.StepFeatures" xml:space="preserve"><value>Features</value></data>
+  <data name="Visitor.StepServices" xml:space="preserve"><value>Services</value></data>
+  <data name="Visitor.StepVideo" xml:space="preserve"><value>Introduction video</value></data>
+  <data name="Visitor.StepFaq" xml:space="preserve"><value>FAQ</value></data>
+  <data name="Visitor.StepAbout" xml:space="preserve"><value>About ORBIT</value></data>
+  <data name="Visitor.Open" xml:space="preserve"><value>Open educational advisor</value></data>
+  <data name="Visitor.Close" xml:space="preserve"><value>Dismiss advisor</value></data>
+  <data name="Visitor.Answers" xml:space="preserve"><value>Other questions</value></data>
+  <data name="Visitor.Discover" xml:space="preserve"><value>Find out how ORBIT can help me</value></data>
+  <data name="Visitor.Audience" xml:space="preserve"><value>Let’s get to know you, {name}. Are you a student, a teacher or a school administrator?</value></data>
+  <data name="Visitor.AudienceGuest" xml:space="preserve"><value>Which best describes you?</value></data>
+  <data name="Visitor.student" xml:space="preserve"><value>Student</value></data>
+  <data name="Visitor.teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="Visitor.manager" xml:space="preserve"><value>School administrator</value></data>
+  <data name="Visitor.studentAsk" xml:space="preserve"><value>Where would you like to start with your studies?</value></data>
+  <data name="Visitor.teacherAsk" xml:space="preserve"><value>Which part of your work would you like help with?</value></data>
+  <data name="Visitor.managerAsk" xml:space="preserve"><value>What would you like to improve at your school?</value></data>
+  <data name="Visitor.MyAdvice" xml:space="preserve"><value>Show my recommendation</value></data>
+  <data name="Visitor.ChangeGoal" xml:space="preserve"><value>Change goal</value></data>
+  <data name="Visitor.ChangeProfile" xml:space="preserve"><value>Change role or goal</value></data>
+  <data name="Visitor.ClearProfile" xml:space="preserve"><value>Clear role and interests</value></data>
+  <data name="Visitor.Cleared" xml:space="preserve"><value>Your role and interests have been cleared. You can start again whenever you like.</value></data>
+  <data name="Visitor.studentFeatures" xml:space="preserve"><value>Start with one topic. Try the explanation, then check what you understood with a question.</value></data>
+  <data name="Visitor.teacherFeatures" xml:space="preserve"><value>Pick one lesson you teach often. You can plan it, share it in a channel and set an assignment.</value></data>
+  <data name="Visitor.managerFeatures" xml:space="preserve"><value>Start with one section and its teachers. You can then build its timetable and follow assignments.</value></data>
+  <data name="Visitor.studentPricing" xml:space="preserve"><value>Look at the student section for storage and monthly credits. You don’t need a teacher plan.</value></data>
+  <data name="Visitor.teacherPricing" xml:space="preserve"><value>Compare the teacher plans by the number of private channels and assignments you need.</value></data>
+  <data name="Visitor.managerPricing" xml:space="preserve"><value>Compare school plans by the reports and monthly allowances your team needs.</value></data>
+  <data name="Visitor.studentRegister" xml:space="preserve"><value>Choose Student. After signing in, start with one lesson on the topic you picked.</value></data>
+  <data name="Visitor.teacherRegister" xml:space="preserve"><value>Choose Teacher. You can complete your professional profile after registration.</value></data>
+  <data name="Visitor.managerRegister" xml:space="preserve"><value>Choose School and submit the application for review. Have your supporting documents ready.</value></data>
+  <data name="Visitor.BrowseLessons" xml:space="preserve"><value>Browse lessons</value></data>
+  <data name="Visitor.BrowseJobs" xml:space="preserve"><value>Explore teaching jobs</value></data>
+  <data name="Visitor.TeacherPlan" xml:space="preserve"><value>Compare teacher plans</value></data>
+  <data name="Visitor.SchoolPlan" xml:space="preserve"><value>Compare school plans</value></data>
+  <data name="Visitor.StudentAccount" xml:space="preserve"><value>Create a student account</value></data>
+  <data name="Visitor.TeacherAccount" xml:space="preserve"><value>Create a teacher account</value></data>
+  <data name="Visitor.ApplySchool" xml:space="preserve"><value>Start a school application</value></data>
+  <data name="Visitor.ExploreFeatures" xml:space="preserve"><value>Explore ORBIT features</value></data>
+  <data name="Visitor.understandGoal" xml:space="preserve"><value>Understand a lesson</value></data>
+  <data name="Visitor.understandTitle" xml:space="preserve"><value>Make sense of a formula</value></data>
+  <data name="Visitor.understandAdvice" xml:space="preserve"><value>Open a lesson and read its explanation. Before moving on to practice, try explaining the formula in your own words and give an example.</value></data>
+  <data name="Visitor.understandFeatures" xml:space="preserve"><value>Try a lesson at your level. Once the explanation makes sense, use the first practice question to check your understanding.</value></data>
+  <data name="Visitor.practiceGoal" xml:space="preserve"><value>Practise questions</value></data>
+  <data name="Visitor.practiceTitle" xml:space="preserve"><value>Find the step you missed</value></data>
+  <data name="Visitor.practiceAdvice" xml:space="preserve"><value>Try a practice question in a lesson. If you get it wrong, check the hint and compare your steps with the solution before trying again.</value></data>
+  <data name="Visitor.practiceFeatures" xml:space="preserve"><value>In the lesson catalogue, pick a topic you find difficult and try its practice questions before rereading the explanation.</value></data>
+  <data name="Visitor.organiseGoal" xml:space="preserve"><value>Organise my study time</value></data>
+  <data name="Visitor.organiseTitle" xml:space="preserve"><value>Plan around your next class</value></data>
+  <data name="Visitor.organiseAdvice" xml:space="preserve"><value>Once your school publishes your timetable, check tomorrow’s classes in My Schedule. Pick one lesson to review and start with the assignment due first.</value></data>
+  <data name="Visitor.organiseFeatures" xml:space="preserve"><value>Use your school timetable to pick a review topic, then look for the matching lesson in your teacher’s channel.</value></data>
+  <data name="Visitor.contentGoal" xml:space="preserve"><value>Find learning materials</value></data>
+  <data name="Visitor.contentTitle" xml:space="preserve"><value>Start with the lesson catalogue</value></data>
+  <data name="Visitor.contentAdvice" xml:space="preserve"><value>Choose a topic in Lessons to start studying now. For class-specific material, open your teacher’s channel and look for the lesson shared there.</value></data>
+  <data name="Visitor.contentFeatures" xml:space="preserve"><value>Look for learning channels if you need the same material your teacher shared with the class.</value></data>
+  <data name="Visitor.prepareGoal" xml:space="preserve"><value>Save time planning lessons</value></data>
+  <data name="Visitor.prepareTitle" xml:space="preserve"><value>Reuse a lesson plan</value></data>
+  <data name="Visitor.prepareAdvice" xml:space="preserve"><value>In Lesson Planner, duplicate a plan you’ve already taught. Adjust the activity for the next class while keeping your original intact.</value></data>
+  <data name="Visitor.prepareFeatures" xml:space="preserve"><value>In the teacher workspace, use a saved plan as a starting point for the next class. Change just the activity or examples.</value></data>
+  <data name="Visitor.preparePricing" xml:space="preserve"><value>Look for lesson planning in the teacher plans. If you also share assignments, compare the monthly assignment allowances.</value></data>
+  <data name="Visitor.createGoal" xml:space="preserve"><value>Create learning materials</value></data>
+  <data name="Visitor.createTitle" xml:space="preserve"><value>Pair a lesson with a task</value></data>
+  <data name="Visitor.createAdvice" xml:space="preserve"><value>Share a short explanation in your teaching channel, then add an assignment based on one example. Students can read and apply the idea in the same channel.</value></data>
+  <data name="Visitor.createFeatures" xml:space="preserve"><value>Try organising a channel around one topic, with a lesson followed by an assignment that uses it.</value></data>
+  <data name="Visitor.createPricing" xml:space="preserve"><value>For shared learning materials, compare publishing and file storage in the teacher plans.</value></data>
+  <data name="Visitor.classesGoal" xml:space="preserve"><value>Manage my classes</value></data>
+  <data name="Visitor.classesTitle" xml:space="preserve"><value>Track one assignment at a time</value></data>
+  <data name="Visitor.classesAdvice" xml:space="preserve"><value>Post an assignment in the class channel. Review submissions there and leave feedback so students know what to improve next.</value></data>
+  <data name="Visitor.classesFeatures" xml:space="preserve"><value>Look for Assignments &amp; Feedback. The submission list shows whose work is ready for review.</value></data>
+  <data name="Visitor.workGoal" xml:space="preserve"><value>Find teaching opportunities</value></data>
+  <data name="Visitor.workTitle" xml:space="preserve"><value>Narrow your search first</value></data>
+  <data name="Visitor.workAdvice" xml:space="preserve"><value>Filter teaching vacancies by subject and location. Check the grade and experience requirements before choosing where to apply.</value></data>
+  <data name="Visitor.workFeatures" xml:space="preserve"><value>The teaching opportunities section connects you with school vacancies. Start with your subject and preferred location.</value></data>
+  <data name="Visitor.workPricing" xml:space="preserve"><value>Looking for a position? Start with the teaching vacancies and their requirements before comparing plans.</value></data>
+  <data name="Visitor.rosterGoal" xml:space="preserve"><value>Manage students and teachers</value></data>
+  <data name="Visitor.rosterTitle" xml:space="preserve"><value>Start with the school lists</value></data>
+  <data name="Visitor.rosterAdvice" xml:space="preserve"><value>Use the separate Excel templates for students and teachers. Import one list at a time and review the results before assigning teachers to sections.</value></data>
+  <data name="Visitor.rosterFeatures" xml:space="preserve"><value>For a new term, organise students by section and import the teacher list separately to avoid entering records one by one.</value></data>
+  <data name="Visitor.scheduleGoal" xml:space="preserve"><value>Organise school timetables</value></data>
+  <data name="Visitor.scheduleTitle" xml:space="preserve"><value>Check the draft before publishing</value></data>
+  <data name="Visitor.scheduleAdvice" xml:space="preserve"><value>Build a draft timetable for one section. Check when its teachers are busy before publishing, so students see the agreed schedule.</value></data>
+  <data name="Visitor.scheduleFeatures" xml:space="preserve"><value>Assign teachers to subjects and sections first. Then check their busy periods as you prepare the timetable.</value></data>
+  <data name="Visitor.monitorGoal" xml:space="preserve"><value>Monitor academic progress</value></data>
+  <data name="Visitor.monitorTitle" xml:space="preserve"><value>Find where follow-up is needed</value></data>
+  <data name="Visitor.monitorAdvice" xml:space="preserve"><value>In Academic Monitoring, compare assignment submission rates by section. Check the subject breakdown before deciding which teacher to follow up with.</value></data>
+  <data name="Visitor.monitorFeatures" xml:space="preserve"><value>Compare submissions by section, then by subject. A low submission rate is a reason to ask questions, not a grade.</value></data>
+  <data name="Visitor.monitorPricing" xml:space="preserve"><value>Compare basic and advanced reporting in the school plans and look for school statistics if your team needs them.</value></data>
+  <data name="Visitor.hireGoal" xml:space="preserve"><value>Recruit teachers</value></data>
+  <data name="Visitor.hireTitle" xml:space="preserve"><value>Follow a vacancy through to interview</value></data>
+  <data name="Visitor.hireAdvice" xml:space="preserve"><value>Publish a teaching vacancy with the subject and grade. Review applications for that position and arrange interviews with suitable candidates in ORBIT.</value></data>
+  <data name="Visitor.hireFeatures" xml:space="preserve"><value>The school recruitment tools group applications by vacancy, so you can move from reviewing a role to arranging interviews.</value></data>
+  <data name="Visitor.hirePricing" xml:space="preserve"><value>Estimate how many vacancies you publish in a busy month. Compare that with the job posting limit in each school plan.</value></data>
+  <data name="Visitor.repeatGoal" xml:space="preserve"><value>Your last choice</value></data>
+  <data name="Visitor.studentLessons" xml:space="preserve"><value>Choose a topic and start with its explanation or practice questions.</value></data>
+  <data name="Visitor.workJobs" xml:space="preserve"><value>Start with subject and location. Use the experience filter to narrow down the vacancies that fit you.</value></data>
+  <data name="Visitor.hireJobs" xml:space="preserve"><value>Read a vacancy as an applicant would. Include the subject, grade and experience when you post yours.</value></data>
+  <data name="Nav.Services" xml:space="preserve"><value>Our Services</value></data>
+  <data name="Film.Title" xml:space="preserve"><value>Every question opens a new world.</value></data>
+  <data name="Film.Start" xml:space="preserve"><value>Start exploring</value></data>
+  <data name="Film.Play" xml:space="preserve"><value>Play the film</value></data>
+  <data name="Film.Pause" xml:space="preserve"><value>Pause the film</value></data>
+  <data name="Film.Label" xml:space="preserve"><value>The ORBIT film, without sound</value></data>
+  <data name="Film.Student" xml:space="preserve"><value>She learns from her teacher.</value></data>
+  <data name="Film.Teacher" xml:space="preserve"><value>He shares what he knows.</value></data>
+  <data name="Film.School" xml:space="preserve"><value>And a school discovers him.</value></data>
+  <data name="Film.Promise" xml:space="preserve"><value>Learning, teaching and school life. One platform.</value></data>
+  <data name="Community.Label" xml:space="preserve"><value>One education platform</value></data>
+  <data name="Community.Title" xml:space="preserve"><value>Where Education</value></data>
+  <data name="Community.Accent" xml:space="preserve"><value>Meets Intelligence and Opportunity.</value></data>
+  <data name="Community.Description" xml:space="preserve"><value>ORBIT brings students, teachers and schools together to share lessons, learn with AI and discover teaching opportunities.</value></data>
+  <data name="Community.Pause" xml:space="preserve"><value>Pause illustration motion</value></data>
+  <data name="Community.Explore" xml:space="preserve"><value>Explore ORBIT</value></data>
+  <data name="Community.Channels" xml:space="preserve"><value>Learning channels</value></data>
+  <data name="Community.Lessons" xml:space="preserve"><value>Interactive lessons and activities</value></data>
+  <data name="Community.AI" xml:space="preserve"><value>AI learning</value></data>
+  <data name="Community.Practice" xml:space="preserve"><value>Personalized help and practice</value></data>
+  <data name="Community.Schools" xml:space="preserve"><value>School management</value></data>
+  <data name="Community.Progress" xml:space="preserve"><value>Classes and performance</value></data>
+  <data name="Community.Teaching" xml:space="preserve"><value>Teaching opportunities</value></data>
+  <data name="Community.Positions" xml:space="preserve"><value>Open school positions</value></data>
+  <data name="Visitor.Page.Label" xml:space="preserve"><value>Page guide</value></data>
+  <data name="Visitor.Page.More" xml:space="preserve"><value>Show me more</value></data>
+  <data name="Visitor.Page.Close" xml:space="preserve"><value>Dismiss this message</value></data>
+  <data name="Visitor.Page.Hello" xml:space="preserve"><value>Welcome, {name}! 👋</value></data>
+  <data name="Visitor.Page.HelloGuest" xml:space="preserve"><value>Hello and welcome! 👋</value></data>
+  <data name="Visitor.Page.Tip" xml:space="preserve"><value>Quick tip, {name}:</value></data>
+  <data name="Visitor.Page.home" xml:space="preserve"><value>You’ll find ORBIT’s features, services and answers to common questions on this page. I can also show you around.</value></data>
+  <data name="Visitor.Page.features" xml:space="preserve"><value>See what ORBIT offers students, teachers and schools, then start with the part that matters most to you.</value></data>
+  <data name="Visitor.Page.about" xml:space="preserve"><value>This is the story behind ORBIT: why we built it, and how it brings students, teachers and schools together.</value></data>
+  <data name="Visitor.Page.contact" xml:space="preserve"><value>Have a question or an idea for us? You can write it in the form on this page.</value></data>
+  <data name="Visitor.Page.pricing" xml:space="preserve"><value>Compare the teacher and school plans, and see what each one includes before you choose.</value></data>
+  <data name="Visitor.Page.register" xml:space="preserve"><value>Your account starts with your role: student, teacher or school. A few short steps follow.</value></data>
+  <data name="Visitor.Page.school" xml:space="preserve"><value>Register your school here. Have its details and supporting documents ready, and we’ll review the application.</value></data>
+  <data name="Visitor.Page.login" xml:space="preserve"><value>Sign in here to return to your workspace. New to ORBIT? You can create an account from this page too.</value></data>
+  <data name="Visitor.Page.jobs" xml:space="preserve"><value>Browse teaching vacancies at schools on ORBIT, and filter by subject or location to find ones that suit you.</value></data>
+  <data name="Visitor.Page.vacancy" xml:space="preserve"><value>Check the subject, grades and experience this vacancy asks for. To apply, sign in with a teacher account.</value></data>
+  <data name="Visitor.Page.lessons" xml:space="preserve"><value>Pick a lesson and read the explanation, then try the practice questions to check what you understood.</value></data>
+  <data name="Visitor.Page.lab" xml:space="preserve"><value>Choose a physics experiment and try it yourself: change the values and watch what happens.</value></data>
+  <data name="Visitor.Page.labs" xml:space="preserve"><value>Choose a simulation, change its settings and see how the motion responds.</value></data>
+  <data name="Visitor.SettingsMember" xml:space="preserve"><value>Your choices stay in this tab only. What would you like to change?</value></data>
+</root>

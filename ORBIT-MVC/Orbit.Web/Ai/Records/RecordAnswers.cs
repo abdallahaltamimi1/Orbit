@@ -114,9 +114,10 @@ public static class RecordText
     {
         var ar = language == "ar";
         var sb = new StringBuilder();
-        sb.Append(r.Title(language)).Append(ar ? ": " : ": ");
+        if (r.Lead(language) is { } lead) sb.Append(lead).Append('\n');
+        sb.Append(r.Title(language)).Append(": ");
         if (r.Columns.Count > 0 || r.Facts.Count == 0) sb.Append(r.TotalRows == 0 ? (ar ? "لا توجد سجلات مطابقة." : "no matching records.")
-            : ar ? $"{RecordArgs.Number(r.TotalRows)} {(r.TotalRows == 1 ? "سجل" : "سجلات")}." : $"{RecordArgs.Number(r.TotalRows)} record{(r.TotalRows == 1 ? "" : "s")}.");
+            : ar ? $"{RecordArgs.Number(r.TotalRows)} {(r.TotalRows % 100 is >= 3 and <= 10 ? "سجلات" : "سجل")}." : $"{RecordArgs.Number(r.TotalRows)} record{(r.TotalRows == 1 ? "" : "s")}.");
         foreach (var fact in r.Facts) sb.Append(' ').Append(fact.Label(language)).Append(": ").Append(fact.Value).Append('.');
         if (r.IsEmpty && r.Scope(language) is { } scope) sb.Append(" (").Append(scope).Append(')');
         return sb.ToString();

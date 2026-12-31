@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { registerSchool, verifySchool } = require('./school-application-fixture.cjs');
 const catalog = require('./isolated-catalog.cjs');
 const { randomUUID } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
@@ -78,11 +79,7 @@ async function main() {
     const schools = [];
     for (const name of (classesSections || studentEnrollment || teaching || teacherLinks || timetables ? ["a","b"] : ["a","b","rejected"])) {
       const context = await session();
-      const signup = await post(context,"/register",{
-        Role:"School", Name:"Phase4 "+tag+" "+name, Email:email(name),
-        Password:fixturePassword, ConfirmPassword:fixturePassword,
-        SchoolType:"Private", Location:"Amman", Contact:"Synthetic test", Levels:"Primary"
-      });
+      const signup = await registerSchool(context,"Phase4 "+tag+" "+name,email(name),fixturePassword);
       assert.equal(signup.status(),302,name+" signup");
       const login = await post(context,"/school-login/school-login.html",{Email:email(name),Password:fixturePassword});
       assert.equal(login.status(),302,name+" login");
@@ -103,8 +100,10 @@ async function main() {
     const decide = (school,action,reason) => post(admin,path(school,action),{reason},reviewList);
     if (classesSections || studentEnrollment || teaching || teacherLinks || timetables) {
       console.log("Isolated fixture tag "+tag);
-      for (const school of schools)
-        assert.equal((await decide(school,"approve","Isolated Classes and Sections fixture")).status(),302);
+      for (const school of schools) {
+        assert.equal((await verifySchool(admin,school.review)).status(),302);
+        assert.equal((await decide(school,"approve")).status(),302);
+      }
       await prepareClassYears(...schools);
       if (timetables) await verifyTimetables(...schools, session);
       else if (teacherLinks) await verifyTeacherLinks(...schools, session);
@@ -114,7 +113,9 @@ async function main() {
       return;
     }
     assert.equal((await admin.post(path(schools[0],"approve"),{form:{reason:"Synthetic test"},maxRedirects:0})).status(),400);
-    assert.equal((await decide(schools[0],"approve","   ")).status(),400);
+    assert.equal((await decide(schools[0],"approve")).status(),409,"approval needs verification");
+    assert.equal((await decide(schools[2],"reject","   ")).status(),400);
+    for (const school of schools.slice(0,2)) assert.equal((await verifySchool(admin,school.review)).status(),302);
     assert.equal((await decide(schools[0],"approve","Synthetic approval A")).status(),302);
     assert.equal((await decide(schools[0],"approve","Duplicate approval")).status(),409);
     assert.equal((await decide(schools[0],"reject","Conflicting rejection")).status(),409);
@@ -125,14 +126,14 @@ async function main() {
     for (const [index, school] of schools.entries()) {
       const status = index === 2 ? "Rejected" : "Approved";
       const membership = index === 2 ? "Removed" : "Active";
-      const reason = ["Synthetic approval A","Synthetic approval B","Synthetic rejection"][index];
+      const reason = index === 2 ? "r.Reason=N'Synthetic rejection'" : "r.Reason IS NULL"; // only a rejection needs a reason
       assert.equal(sql(`
         SELECT COUNT(*) FROM dbo.SchoolRegistrationReviews r
         JOIN dbo.Schools s ON s.Id=r.SchoolId
         JOIN dbo.SchoolMemberships m ON m.SchoolId=s.Id AND m.UserId=r.RequestedById AND m.MembershipRole='Manager'
         JOIN dbo.AspNetUsers u ON u.Id=r.DecidedById
         WHERE r.Id='${school.review}' AND r.Status='${status}' AND s.Status='${status}'
-          AND m.Status='${membership}' AND r.Reason=N'${reason}' AND r.DecidedAt IS NOT NULL
+          AND m.Status='${membership}' AND ${reason} AND r.DecidedAt IS NOT NULL
           AND u.NormalizedUserName=UPPER('${adminEmail}')
           AND ${index === 2 ? "m.JoinedAt IS NULL" : "m.JoinedAt=r.DecidedAt"};
       `),"1");
@@ -608,8 +609,8 @@ async function verifyTeacherLinks(a,b,session) {
   for(const name of ["recipient","stranger","archived"]){
     const context=await session();
     const address=email(name);
-    assert.equal((await post(context,"/register",{Role:"Teacher",Name:"Link test "+tag+" "+name,Email:address,
-      Password:fixturePassword,ConfirmPassword:fixturePassword,SubjectId:catalogId})).status(),302);
+    assert.equal((await post(context,"/register",{Role:"Teacher",Name:"Link test "+name,Email:address,
+      Password:fixturePassword,ConfirmPassword:fixturePassword,Phone:"079 123 4567",SubjectId:catalogId})).status(),302);
     assert.equal((await post(context,"/login",{Email:address,Password:fixturePassword})).status(),302);
     const [userId,teacherId]=sql("SELECT CONCAT(u.Id,':',t.Id) FROM dbo.AspNetUsers u JOIN dbo.Teachers t ON t.UserId=u.Id WHERE u.Email=N'"+address+"';").split(":");
     assert.match(userId,/^[0-9a-f-]{36}$/i);

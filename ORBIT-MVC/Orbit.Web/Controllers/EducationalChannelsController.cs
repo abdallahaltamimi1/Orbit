@@ -112,7 +112,7 @@ public sealed class EducationalChannelsController(OrbitIdentityContext db, UserM
             schoolTotal, owned.Count, joined.Count, owned.Count(card => !card.IsPrivate), owned.Count(card => card.IsPrivate),
             schoolPage, scopes, assignments, independentPage, matches, page, Math.Max(1, (matches + PageSize - 1) / PageSize),
             schoolId, yearId, visibility, search, canCreateIndependent, canCreatePrivate, personal?.Plan.Name,
-            personal?.Plan.Limits.Classes, subjects, canJoin, Request.Query["create"] == "true"));
+            personal?.Plan.Limits.Classes, subjects, canJoin, Request.Query["create"] == "true", await ClassroomAvailability.IsReadyAsync(db, ct)));
     }
 
     public sealed record EducationalChannelsPage(string Tab, bool ShowSchool, bool ShowIndependent, bool ShowJoined,
@@ -121,7 +121,7 @@ public sealed class EducationalChannelsController(OrbitIdentityContext db, UserM
         IReadOnlyList<IndependentCard> IndependentChannels, int Matches, int Page, int PageCount,
         Guid? SchoolId, Guid? YearId, string? Visibility, string? Search,
         bool CanCreateIndependent, bool CanCreatePrivate, string? PlanName, int? PrivateLimit,
-        IReadOnlyList<SubjectCatalogEntry> Subjects, bool CanJoin, bool OpenCreate)
+        IReadOnlyList<SubjectCatalogEntry> Subjects, bool CanJoin, bool OpenCreate, bool HasVideos)
     {
         public bool Filtered => YearId.HasValue || SchoolId.HasValue || Visibility is not null || Search is not null;
         public bool CanCreateSchool => Assignments.Count > 0;

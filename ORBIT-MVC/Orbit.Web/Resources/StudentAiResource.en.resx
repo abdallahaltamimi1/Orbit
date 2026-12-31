@@ -6,58 +6,47 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>AI Learning</value></data>
   <data name="Welcome" xml:space="preserve"><value>What would you like to learn?</value></data>
-  <data name="Intro" xml:space="preserve"><value>Choose a lesson from your textbook. Add a topic if you want to focus on one idea.</value></data>
-  <data name="Topic" xml:space="preserve"><value>Learning topic</value></data>
-  <data name="TopicHint" xml:space="preserve"><value>Describe a topic, or leave this blank to use the selected lesson.</value></data>
-  <data name="Mode" xml:space="preserve"><value>Learning mode</value></data>
+  <data name="Intro" xml:space="preserve"><value>Write the title of a lesson and choose how you want to learn it.</value></data>
+  <data name="Topic" xml:space="preserve"><value>Lesson title</value></data>
+  <data name="TopicHint" xml:space="preserve"><value>For example: Newton's third law</value></data>
   <data name="Mode.Smart" xml:space="preserve"><value>Smart Learning</value></data>
   <data name="Mode.FromScratch" xml:space="preserve"><value>From Scratch</value></data>
   <data name="Mode.QuickReview" xml:space="preserve"><value>Quick Review</value></data>
   <data name="Mode.Examples" xml:space="preserve"><value>Examples &amp; Applications</value></data>
-  <data name="NewSession" xml:space="preserve"><value>New Learning Session</value></data>
-  <data name="Explorer" xml:space="preserve"><value>Curriculum Explorer</value></data>
-  <data name="ExplorerHint" xml:space="preserve"><value>Select a subject, unit or lesson from the real curriculum tree.</value></data>
-  <data name="NoCurriculum" xml:space="preserve"><value>No active curriculum edition and subject are available for this account yet. Ask an ORBIT administrator to check the curriculum or your school grade.</value></data>
-  <data name="Selected" xml:space="preserve"><value>Selected curriculum</value></data>
-  <data name="Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="NewSession" xml:space="preserve"><value>Start learning</value></data>
+  <data name="NoCurriculum" xml:space="preserve"><value>ORBIT has no active curriculum yet. Subjects will appear here once they are added.</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
-  <data name="History" xml:space="preserve"><value>Learning History</value></data>
   <data name="Continue" xml:space="preserve"><value>Continue Learning</value></data>
   <data name="Progress" xml:space="preserve"><value>Learning Progress</value></data>
   <data name="NoHistory" xml:space="preserve"><value>Your learning sessions will appear here.</value></data>
-  <data name="VerifiedGrade" xml:space="preserve"><value>Verified school grade: {0}</value></data>
-  <data name="Independent" xml:space="preserve"><value>Select your curriculum and grade to begin.</value></data>
+  <data name="VerifiedGrade" xml:space="preserve"><value>Your registered grade: {0}</value></data>
   <data name="Stage.Discover" xml:space="preserve"><value>Discover</value></data>
   <data name="Stage.Learn" xml:space="preserve"><value>Learn</value></data>
   <data name="Stage.Practice" xml:space="preserve"><value>Practice</value></data>
   <data name="Stage.Understand" xml:space="preserve"><value>Understand</value></data>
   <data name="Stage.Experiment" xml:space="preserve"><value>Experiment</value></data>
   <data name="Stage.Master" xml:space="preserve"><value>Review</value></data>
-  <data name="StartLearn" xml:space="preserve"><value>Start learning</value></data>
-  <data name="Explanation" xml:space="preserve"><value>Grounded explanation</value></data>
   <data name="Sources" xml:space="preserve"><value>Verified sources</value></data>
-  <data name="FollowUp" xml:space="preserve"><value>Ask a follow-up</value></data>
-  <data name="FollowUpHint" xml:space="preserve"><value>Ask about this lesson</value></data>
-  <data name="Ask" xml:space="preserve"><value>Ask ORBIT</value></data>
-  <data name="GeneratePractice" xml:space="preserve"><value>Practice this lesson</value></data>
-  <data name="PracticeIntro" xml:space="preserve"><value>Practice is formative. It does not affect school marks.</value></data>
+  <data name="FollowUp" xml:space="preserve"><value>Ask about this part</value></data>
+  <data name="FollowUpHint" xml:space="preserve"><value>Ask about this part of the lesson</value></data>
+  <data name="Ask" xml:space="preserve"><value>Send question</value></data>
+  <data name="GeneratePractice" xml:space="preserve"><value>Start practice</value></data>
+  <data name="PracticeIntro" xml:space="preserve"><value>This practice is only for you. It does not affect your school grades.</value></data>
   <data name="SubmitAnswer" xml:space="preserve"><value>Check answer</value></data>
   <data name="ShortAnswer" xml:space="preserve"><value>Your short answer</value></data>
-  <data name="Correct" xml:space="preserve"><value>Correct. Nice reasoning.</value></data>
-  <data name="Retry" xml:space="preserve"><value>Try again. Review the misconception and hint below.</value></data>
+  <data name="Correct" xml:space="preserve"><value>Correct, well done!</value></data>
+  <data name="Retry" xml:space="preserve"><value>Good try, but this is not the answer. Have another go.</value></data>
   <data name="Hint" xml:space="preserve"><value>Hint</value></data>
   <data name="Misconception" xml:space="preserve"><value>Common misconception</value></data>
-  <data name="Simpler" xml:space="preserve"><value>Give me a simpler explanation</value></data>
-  <data name="Experiment" xml:space="preserve"><value>Explore an experiment</value></data>
+  <data name="Simpler" xml:space="preserve"><value>Explain more simply</value></data>
+  <data name="Experiment" xml:space="preserve"><value>Try it in the lab</value></data>
   <data name="Lab" xml:space="preserve"><value>Open the related ORBIT lab</value></data>
   <data name="NoLab" xml:space="preserve"><value>No matching ORBIT lab is available for this topic. You can continue.</value></data>
   <data name="Finish" xml:space="preserve"><value>Finish and summarize</value></data>
   <data name="Working" xml:space="preserve"><value>ORBIT is preparing your next step…</value></data>
   <data name="CancelRequest" xml:space="preserve"><value>Cancel request</value></data>
   <data name="Summary" xml:space="preserve"><value>Lesson summary</value></data>
-  <data name="Completed" xml:space="preserve"><value>Completed learning session</value></data>
-  <data name="PracticeScore" xml:space="preserve"><value>{0} of {1} questions answered correctly · {2} attempts</value></data>
-  <data name="ReviewMore" xml:space="preserve"><value>Review the questions you have not answered correctly yet.</value></data>
+  <data name="Completed" xml:space="preserve"><value>Completed</value></data>
   <data name="Status.Ok" xml:space="preserve"><value>Saved.</value></data>
   <data name="Status.Invalid" xml:space="preserve"><value>Check your selection or answer and try again.</value></data>
   <data name="Status.GradeMismatch" xml:space="preserve"><value>Choose a lesson matching your verified school grade.</value></data>
@@ -66,44 +55,31 @@
   <data name="Status.QuotaClosed" xml:space="preserve"><value>AI Learning is not available for your account yet.</value></data>
   <data name="Status.NoRelevantSources" xml:space="preserve"><value>ORBIT could not find this topic in the approved textbook. Try different words, or choose another lesson.</value></data>
   <data name="Status.NoSources" xml:space="preserve"><value>No verified citation was produced. Try another topic.</value></data>
-  <data name="Status.InvalidModelOutput" xml:space="preserve"><value>Practice questions could not be validated. Try again later.</value></data>
+  <data name="Status.InvalidModelOutput" xml:space="preserve"><value>Reliable questions could not be prepared this time and nothing was charged. Try again.</value></data>
   <data name="Status.AnswerRevealed" xml:space="preserve"><value>A safe hint was unavailable. Use the existing hint and try again.</value></data>
   <data name="Status.ProviderUnavailable" xml:space="preserve"><value>The AI service is not responding right now. Your lesson is saved. Try again in a minute.</value></data>
   <data name="Status.Timeout" xml:space="preserve"><value>The AI took too long to answer. Your lesson is saved. Try again.</value></data>
-  <data name="Status.ModelMissing" xml:space="preserve"><value>The AI model is not installed on this server. Please tell an ORBIT administrator.</value></data>
+  <data name="Status.ModelMissing" xml:space="preserve"><value>The AI service is not available right now. Tell an ORBIT administrator if this continues.</value></data>
   <data name="Status.Cancelled" xml:space="preserve"><value>The request was cancelled. Your lesson is saved. You can try again.</value></data>
   <data name="Status.Rejected" xml:space="preserve"><value>The AI request could not be completed safely.</value></data>
   <data name="Status.Error" xml:space="preserve"><value>Something went wrong. No learning progress was changed.</value></data>
   <data name="Status.Busy" xml:space="preserve"><value>This session is busy. Please retry.</value></data>
   <data name="Status.SourcesUnavailable" xml:space="preserve"><value>The approved textbook for this subject is not available yet, so a lesson cannot start. Ask an ORBIT administrator to approve it.</value></data>
-  <data name="Grade" xml:space="preserve"><value>Grade</value></data>
-  <data name="Subject" xml:space="preserve"><value>Subject</value></data>
-  <data name="ChooseLesson" xml:space="preserve"><value>Choose a lesson from the curriculum to begin.</value></data>
-  <data name="NeedChoice" xml:space="preserve"><value>Choose a curriculum lesson first, then start your session.</value></data>
-  <data name="AutoSelected" xml:space="preserve"><value>Selected automatically because it is the only available lesson.</value></data>
-  <data name="NotReadyBadge" xml:space="preserve"><value>No approved textbook yet</value></data>
-  <data name="Building" xml:space="preserve"><value>ORBIT is preparing your lesson from the approved textbook. This can take up to a minute. Please keep this page open.</value></data>
-  <data name="WorkingExplain" xml:space="preserve"><value>ORBIT is writing your explanation from the approved textbook. This can take up to a minute.</value></data>
-  <data name="RetryExplain" xml:space="preserve"><value>Generate the explanation again</value></data>
-  <data name="RetryIntro" xml:space="preserve"><value>Your explanation was not generated yet. Your lesson choice is saved, so you can try again.</value></data>
+  <data name="RetryExplain" xml:space="preserve"><value>Create the lesson</value></data>
+  <data name="RetryIntro" xml:space="preserve"><value>Your choice is saved, but the lesson has not been written yet. You can create it now.</value></data>
   <data name="ExperimentTip" xml:space="preserve"><value>In the lab, change one thing at a time and compare what you see with the explanation you just learned.</value></data>
   <data name="ShowExample" xml:space="preserve"><value>Show a worked example</value></data>
-  <data name="WorkedExample" xml:space="preserve"><value>Worked example from the textbook</value></data>
-  <data name="WorkingExample" xml:space="preserve"><value>ORBIT is finding a solved example in the approved textbook. This can take up to a minute.</value></data>
+  <data name="WorkingExample" xml:space="preserve"><value>Preparing a worked example</value></data>
   <data name="Status.NoExample" xml:space="preserve"><value>ORBIT could not find a solved example for this topic in the approved textbook. You can continue with practice.</value></data>
-  <data name="DefaultHint" xml:space="preserve"><value>Re-read the explanation and the cited textbook pages, then try again.</value></data>
-  <data name="PersonalLesson" xml:space="preserve"><value>Your personal lesson</value></data>
-  <data name="Lesson.Structured" xml:space="preserve"><value>Complete structured lesson</value></data>
-  <data name="Lesson.FallbackBadge" xml:space="preserve"><value>Simple explanation (fallback)</value></data>
+  <data name="DefaultHint" xml:space="preserve"><value>Re-read the explanation, then try again.</value></data>
   <data name="Lesson.LangAr" xml:space="preserve"><value>Arabic</value></data>
   <data name="Lesson.LangEn" xml:space="preserve"><value>English</value></data>
-  <data name="Lesson.Minutes" xml:space="preserve"><value>About {0} min</value></data>
-  <data name="Lesson.FallbackNote" xml:space="preserve"><value>The complete structured lesson could not be made this time, so ORBIT shows one verified explanation from the sources instead. You can try to create the complete lesson again.</value></data>
+  <data name="Lesson.FallbackNote" xml:space="preserve"><value>This is a short explanation of the lesson. You can create the complete lesson with its examples and summary.</value></data>
   <data name="Lesson.TryFull" xml:space="preserve"><value>Create the complete lesson</value></data>
-  <data name="WorkingLesson" xml:space="preserve"><value>ORBIT is writing your lesson from the approved sources… this can take a minute.</value></data>
-  <data name="SceneOf" xml:space="preserve"><value>Scene {0} of {1}</value></data>
-  <data name="SceneList" xml:space="preserve"><value>Lesson scenes</value></data>
-  <data name="SceneNav" xml:space="preserve"><value>Scene navigation</value></data>
+  <data name="WorkingLesson" xml:space="preserve"><value>Preparing your lesson. This can take about a minute.</value></data>
+  <data name="SceneOf" xml:space="preserve"><value>Part {0} of {1}</value></data>
+  <data name="SceneList" xml:space="preserve"><value>Parts of the lesson</value></data>
+  <data name="SceneNav" xml:space="preserve"><value>Move between parts</value></data>
   <data name="Purpose.hook" xml:space="preserve"><value>Opening</value></data>
   <data name="Purpose.objectives" xml:space="preserve"><value>Objectives</value></data>
   <data name="Purpose.concept" xml:space="preserve"><value>Concept</value></data>
@@ -118,48 +94,36 @@
   <data name="Example.FindEn" xml:space="preserve"><value>Find</value></data>
   <data name="Example.AnswerAr" xml:space="preserve"><value>الجواب:</value></data>
   <data name="Example.AnswerEn" xml:space="preserve"><value>Answer:</value></data>
-  <data name="WorkingSimpler" xml:space="preserve"><value>ORBIT is writing a simpler explanation of this scene…</value></data>
-  <data name="Scene.Simpler" xml:space="preserve"><value>Explain this scene more simply</value></data>
-  <data name="Scene.Ask" xml:space="preserve"><value>Ask about this scene</value></data>
+  <data name="WorkingSimpler" xml:space="preserve"><value>Preparing a simpler explanation</value></data>
+  <data name="Scene.Simpler" xml:space="preserve"><value>Explain more simply</value></data>
   <data name="Scene.Previous" xml:space="preserve"><value>Previous</value></data>
   <data name="Scene.Next" xml:space="preserve"><value>Next</value></data>
-  <data name="Scene.AskTitle" xml:space="preserve"><value>A question about the scene</value></data>
-  <data name="Scene.AskAbout" xml:space="preserve"><value>Scene:</value></data>
-  <data name="Scene.AskHint" xml:space="preserve"><value>ORBIT answers only from the lesson's approved sources, and the question and answer are saved in your learning history.</value></data>
   <data name="Scene.Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="Step.Select" xml:space="preserve"><value>Choose lesson</value></data>
-  <data name="Step.Lesson" xml:space="preserve"><value>Personal lesson</value></data>
+  <data name="Step.Lesson" xml:space="preserve"><value>Lesson</value></data>
   <data name="Step.Video" xml:space="preserve"><value>Educational video</value></data>
-  <data name="Step.Quiz" xml:space="preserve"><value>Quiz</value></data>
-  <data name="Step.Results" xml:space="preserve"><value>Results and feedback</value></data>
-  <data name="Soon" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="Step.Quiz" xml:space="preserve"><value>Practice</value></data>
+  <data name="Step.Results" xml:space="preserve"><value>Results</value></data>
   <data name="NextSteps" xml:space="preserve"><value>Next steps</value></data>
-  <data name="VideoSoon" xml:space="preserve"><value>This lesson will become an educational video in an upcoming stage.</value></data>
-  <data name="QuizIntro" xml:space="preserve"><value>Short practice questions whose answers ORBIT checked against the sources.</value></data>
-  <data name="WorkingPractice" xml:space="preserve"><value>ORBIT is preparing practice questions and checking their answers…</value></data>
-  <data name="Setup.Title" xml:space="preserve"><value>Set up your lesson</value></data>
+  <data name="QuizIntro" xml:space="preserve"><value>Two questions to check your understanding, with feedback on every answer.</value></data>
+  <data name="WorkingPractice" xml:space="preserve"><value>Preparing practice questions and checking their answers</value></data>
+  <data name="Setup.Title" xml:space="preserve"><value>How do you want to learn?</value></data>
   <data name="Setup.Language" xml:space="preserve"><value>Lesson language</value></data>
-  <data name="Setup.Length" xml:space="preserve"><value>Lesson length</value></data>
-  <data name="Setup.Length.short" xml:space="preserve"><value>Short</value></data>
-  <data name="Setup.Length.standard" xml:space="preserve"><value>Standard</value></data>
-  <data name="Setup.Hint" xml:space="preserve"><value>The lesson language is independent of the interface language. The lesson is written only from your grade's approved books.</value></data>
-  <data name="Setup.Generate" xml:space="preserve"><value>Create the lesson</value></data>
+  <data name="Setup.Generate" xml:space="preserve"><value>Start</value></data>
   <data name="MyLessons" xml:space="preserve"><value>My lessons</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete permanently</value></data>
   <data name="DeleteTitle" xml:space="preserve"><value>Delete this lesson permanently?</value></data>
   <data name="DeleteConfirm" xml:space="preserve"><value>The lesson "{0}" will be deleted with your questions and progress in it, and cannot be recovered.</value></data>
   <data name="DeleteLabel" xml:space="preserve"><value>Delete lesson {0}</value></data>
   <data name="Status.LessonReady" xml:space="preserve"><value>Your personal lesson is ready.</value></data>
-  <data name="Status.LessonFallback" xml:space="preserve"><value>The complete lesson could not be made, so a verified explanation is shown instead.</value></data>
-  <data name="Status.LessonIncomplete" xml:space="preserve"><value>The complete lesson could not be made this time; the current explanation stays as it is. Try again later.</value></data>
+  <data name="Status.LessonFallback" xml:space="preserve"><value>A short explanation of this lesson is ready.</value></data>
+  <data name="Status.LessonIncomplete" xml:space="preserve"><value>The complete lesson could not be created this time. The current explanation is unchanged. Try again later.</value></data>
   <data name="Status.Deleted" xml:space="preserve"><value>The lesson was deleted.</value></data>
   <data name="Player.Focus"><value>Focus mode</value></data>
   <data name="Player.Exit"><value>Exit focus mode</value></data>
   <data name="Player.Concept"><value>Concept explanation</value></data>
-  <data name="Player.Help"><value>Lesson assistant</value></data>
   <data name="Player.SolutionEn"><value>Solution steps</value></data>
   <data name="Player.SolutionAr"><value>خطوات الحل</value></data>
-  <data name="Player.Review"><value>Review lesson</value></data>
+  <data name="Player.Review" xml:space="preserve"><value>Review the lesson</value></data>
   <data name="Player.ConceptAr"><value>شرح المفهوم</value></data>
   <data name="Player.Opening"><value>Opening</value></data>
   <data name="Player.OpeningAr"><value>البداية</value></data>
@@ -169,15 +133,14 @@
   <data name="Workspace.Quizzes" xml:space="preserve"><value>Quizzes · Preview</value></data>
   <data name="Workspace.Library" xml:space="preserve"><value>My library and progress</value></data>
   <data name="Workspace.Slides" xml:space="preserve"><value>Lesson slides</value></data>
-  <data name="Workspace.Export" xml:space="preserve"><value>Choose a lesson to present its slides in focus mode. PowerPoint file export is unavailable for students.</value></data>
+  <data name="Workspace.Export" xml:space="preserve"><value>Choose a lesson to show it part by part in focus mode.</value></data>
   <data name="Workspace.ChooseQuiz" xml:space="preserve"><value>Development preview. Choose a lesson to create a quiz or see its scores and previous attempts. Questions follow the lesson language.</value></data>
   <data name="Workspace.ChoosePractice" xml:space="preserve"><value>Choose a lesson to practise or review your work.</value></data>
   <data name="Workspace.NeedLesson" xml:space="preserve"><value>Create a lesson first. It will appear here when it’s ready.</value></data>
-  <data name="Workspace.Optional" xml:space="preserve"><value>(optional)</value></data>
-  <data name="Workspace.Completed" xml:space="preserve"><value>Sessions completed</value></data>
+  <data name="Workspace.Completed" xml:space="preserve"><value>Lessons completed</value></data>
   <data name="Workspace.Videos" xml:space="preserve"><value>Recent videos</value></data>
-  <data name="Workspace.Recent" xml:space="preserve"><value>Up to 30 recent sessions. Each topic shows where you left off.</value></data>
-  <data name="Workspace.PracticeRecord" xml:space="preserve"><value>Practice · {0} correct · {1} answers submitted</value></data>
+  <data name="Workspace.Recent" xml:space="preserve"><value>Your last 30 lessons. Continue each one where you stopped.</value></data>
+  <data name="Workspace.PracticeRecord" xml:space="preserve"><value>Correct answers: {0} of {1}</value></data>
   <data name="Quiz.History" xml:space="preserve"><value>Quiz history</value></data>
   <data name="Quiz.Preview" xml:space="preserve"><value>Development preview</value></data>
   <data name="Quiz.Configure" xml:space="preserve"><value>Set up a quiz</value></data>
@@ -250,4 +213,96 @@
   <data name="Workspace.Download" xml:space="preserve"><value>Download PowerPoint</value></data>
   <data name="Quiz.Background" xml:space="preserve"><value>You can leave this page while ORBIT checks the questions.</value></data>
   <data name="Quiz.Paused" xml:space="preserve"><value>Unable to refresh quiz progress. Reconnecting…</value></data>
+  <data name="NoReadyBook" xml:space="preserve"><value>No subject is available for a new lesson yet. Your earlier lessons are still available.</value></data>
+  <data name="OwnGradeNotReady" xml:space="preserve"><value>No subject is available for grade {0} yet. You can learn from the other grades.</value></data>
+  <data name="Status.TextbookNotApproved" xml:space="preserve"><value>The textbook of this earlier lesson cannot be used for new AI text. Start a new lesson with the same title to continue. Nothing was charged.</value></data>
+  <data name="Status.SchoolMaterialPrivate" xml:space="preserve"><value>This lesson uses your school's private documents, which are never sent outside ORBIT.</value></data>
+  <data name="Status.PersonalDetails" xml:space="preserve"><value>The text seems to hold a name, an e-mail address or a personal number, so it was not sent. Remove it and create the lesson again.</value></data>
+  <data name="Status.ExternalNotAllowed" xml:space="preserve"><value>Creating lessons is not available to this account.</value></data>
+  <data name="Status.ProviderKey" xml:space="preserve"><value>The AI service is paused and nothing was charged. Tell an ORBIT administrator.</value></data>
+  <data name="Status.ProviderBusy" xml:space="preserve"><value>The service is busy right now and nothing was charged. Wait a minute and try again.</value></data>
+  <data name="Lesson.GeneralNote" xml:space="preserve"><value>Source: a general explanation of the topic, not from a schoolbook.</value></data>
+  <data name="Status.TopicUnclear" xml:space="preserve"><value>We are not sure what you would like to learn here. Write the idea or your question about it.</value></data>
+  <data name="Status.TopicUnrelated" xml:space="preserve"><value>This is not part of this subject. Write a topic or a question from the subject of your lesson.</value></data>
+  <data name="Status.TopicNotCovered" xml:space="preserve"><value>We did not find this topic in the curriculum of this grade. Try another topic from your book.</value></data>
+  <data name="Status.NotVerified" xml:space="preserve"><value>An accurate text could not be written this time and nothing was charged. Try again.</value></data>
+  <data name="Place" xml:space="preserve"><value>Subject and grade</value></data>
+  <data name="Place.Choose" xml:space="preserve"><value>Choose a subject and grade</value></data>
+  <data name="Way.Together" xml:space="preserve"><value>Learn with me</value></data>
+  <data name="Way.Together.About" xml:space="preserve"><value>One idea at a time, with examples and questions that adapt to your answers.</value></data>
+  <data name="Way.Smart" xml:space="preserve"><value>Lesson explanation</value></data>
+  <data name="Way.Smart.About" xml:space="preserve"><value>A complete lesson to read: concepts, relations and examples.</value></data>
+  <data name="Way.QuickReview" xml:space="preserve"><value>Quick review</value></data>
+  <data name="Way.QuickReview.About" xml:space="preserve"><value>The most important ideas in a few minutes.</value></data>
+  <data name="Prior" xml:space="preserve"><value>What do you know about this lesson?</value></data>
+  <data name="Prior.First" xml:space="preserve"><value>Learning this for the first time</value></data>
+  <data name="Prior.Basics" xml:space="preserve"><value>I know the basics</value></data>
+  <data name="Prior.Challenge" xml:space="preserve"><value>Challenge me</value></data>
+  <data name="Setup.Privacy" xml:space="preserve"><value>By pressing Start you agree that the text of the lesson and your answers are sent to an external AI service. Do not write your name or other personal information.</value></data>
+  <data name="IdeaOf" xml:space="preserve"><value>Idea {0} of {1}</value></data>
+  <data name="Pages" xml:space="preserve"><value>Pages {0}–{1}</value></data>
+  <data name="WorkingSceneExample" xml:space="preserve"><value>Preparing another example</value></data>
+  <data name="WorkingAnswer" xml:space="preserve"><value>Preparing the answer to your question</value></data>
+  <data name="Scene.Example" xml:space="preserve"><value>Another example</value></data>
+  <data name="Practice.Title" xml:space="preserve"><value>Final practice</value></data>
+  <data name="Practice.Ready" xml:space="preserve"><value>Ready to practise?</value></data>
+  <data name="Practice.Reviewed" xml:space="preserve"><value>Review your answers</value></data>
+  <data name="Practice.Question" xml:space="preserve"><value>Question {0} of {1}</value></data>
+  <data name="Practice.Checking" xml:space="preserve"><value>Checking your answer</value></data>
+  <data name="Practice.Given" xml:space="preserve"><value>Your answer:</value></data>
+  <data name="Practice.YourChoice" xml:space="preserve"><value>Your choice</value></data>
+  <data name="Practice.RightChoice" xml:space="preserve"><value>Correct answer</value></data>
+  <data name="Practice.Answer" xml:space="preserve"><value>The correct answer:</value></data>
+  <data name="Practice.Finished" xml:space="preserve"><value>No attempts are left for this question. Here is how it works.</value></data>
+  <data name="Practice.Tries" xml:space="preserve"><value>Attempts left: {0}</value></data>
+  <data name="Practice.LastTry" xml:space="preserve"><value>This is your last attempt.</value></data>
+  <data name="Results.All" xml:space="preserve"><value>Well done! You answered every question.</value></data>
+  <data name="Results.Some" xml:space="preserve"><value>Good progress. There is still something to review.</value></data>
+  <data name="Results.None" xml:space="preserve"><value>This is a start. Review the lesson, then try again.</value></data>
+  <data name="Results.Score" xml:space="preserve"><value>Correct answers: {0} of {1}</value></data>
+  <data name="Results.Again" xml:space="preserve"><value>Ideas worth more practice</value></data>
+  <data name="Results.New" xml:space="preserve"><value>New practice</value></data>
+  <data name="Results.Earlier" xml:space="preserve"><value>Your earlier practice:</value></data>
+  <data name="Status.Failed" xml:space="preserve"><value>The connection failed. Your progress is saved. Please try again.</value></data>
+  <data name="Status.NotFound" xml:space="preserve"><value>This lesson was not found. Return to the learning page and choose a lesson.</value></data>
+  <data name="NeedsScript" xml:space="preserve"><value>Interactive learning needs JavaScript to be enabled in the browser.</value></data>
+  <data name="Practice.FromLesson" xml:space="preserve"><value>From the lesson:</value></data>
+  <data name="More.Title" xml:space="preserve"><value>Learn with a Teacher</value></data>
+  <data name="More.Video" xml:space="preserve"><value>Video</value></data>
+  <data name="More.Lesson" xml:space="preserve"><value>Teacher explanation</value></data>
+  <data name="More.File" xml:space="preserve"><value>File</value></data>
+  <data name="More.Plan" xml:space="preserve"><value>Shared lesson</value></data>
+  <data name="More.Practice" xml:space="preserve"><value>Questions and activities</value></data>
+  <data name="More.Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Status.SchoolMaterialsOnly" xml:space="preserve"><value>Your school's materials do not cover this topic, and your school uses only its own materials. Nothing was charged.</value></data>
+  <data name="Status.SchoolSourcesChanged" xml:space="preserve"><value>The sources your school allows for this lesson have changed. Start a new lesson with the same title. Nothing was charged.</value></data>
+  <data name="Feedback.Unclear.Title" xml:space="preserve"><value>What would you like to learn?</value></data>
+  <data name="Feedback.Unclear.Text" xml:space="preserve"><value>We are not sure which idea you mean by “{0}”. Write the name of a {1} topic, or a question you have about it.</value></data>
+  <data name="Feedback.Misspelled.Title" xml:space="preserve"><value>Did you mean “{4}”?</value></data>
+  <data name="Feedback.Misspelled.Text" xml:space="preserve"><value>“{0}” seems to have a small spelling mistake. Choose the right topic, or change what you wrote.</value></data>
+  <data name="Feedback.Unrelated.Title" xml:space="preserve"><value>This is not a {1} topic</value></data>
+  <data name="Feedback.Unrelated.Text" xml:space="preserve"><value>You chose {1}, and “{0}” is about something else. Write a {1} topic, or choose the subject that fits your question.</value></data>
+  <data name="Feedback.NotCovered.Title" xml:space="preserve"><value>This topic is not in the grade you chose</value></data>
+  <data name="Feedback.NotCovered.Text" xml:space="preserve"><value>We looked for “{0}” in {1}, {2}, and did not find it. Try another topic from your book.</value></data>
+  <data name="Feedback.OtherGrade.Title" xml:space="preserve"><value>You will find this topic in another grade</value></data>
+  <data name="Feedback.OtherGrade.Text" xml:space="preserve"><value>“{0}” is taught in {3}. Choose that grade to start the lesson, or try a topic from {2}.</value></data>
+  <data name="Feedback.School.Title" xml:space="preserve"><value>This topic is not in your school’s materials</value></data>
+  <data name="Feedback.School.Text" xml:space="preserve"><value>Your lessons here come only from your school’s materials, and “{0}” is not in them. Try another topic, or ask your teacher.</value></data>
+  <data name="Feedback.Private.Title" xml:space="preserve"><value>This lesson is not available yet</value></data>
+  <data name="Feedback.Private.Text" xml:space="preserve"><value>This topic uses private materials of your school, and a lesson cannot be made from them right now. Try another topic, or ask your teacher.</value></data>
+  <data name="Feedback.Account.Title" xml:space="preserve"><value>Smart lessons are not active for your account</value></data>
+  <data name="Feedback.Account.Text" xml:space="preserve"><value>There is nothing wrong with your topic, but your account cannot start a new lesson right now. Ask your teacher or your school.</value></data>
+  <data name="Feedback.Personal.Title" xml:space="preserve"><value>Write only the topic</value></data>
+  <data name="Feedback.Personal.Text" xml:space="preserve"><value>Your text seems to include a name, an email address or a personal number. Remove it to protect your privacy, then start again.</value></data>
+  <data name="Feedback.NoBook.Title" xml:space="preserve"><value>The book for this subject is not ready yet</value></data>
+  <data name="Feedback.NoBook.Text" xml:space="preserve"><value>A lesson cannot start here for now. Choose another subject or grade from the list.</value></data>
+  <data name="Feedback.Invalid.Title" xml:space="preserve"><value>One small step is missing</value></data>
+  <data name="Feedback.Invalid.Text" xml:space="preserve"><value>Write a topic of at least two letters, and choose the subject and grade.</value></data>
+  <data name="Feedback.Limit.Title" xml:space="preserve"><value>Your lesson library is full</value></data>
+  <data name="Feedback.Limit.Text" xml:space="preserve"><value>Delete an old lesson you no longer need, then start the new one.</value></data>
+  <data name="Feedback.Service.Title" xml:space="preserve"><value>The lesson could not start right now</value></data>
+  <data name="Feedback.Service.Text" xml:space="preserve"><value>This is a temporary problem and not your mistake. What you wrote is still here. Wait a minute, then try again.</value></data>
+  <data name="Feedback.Choose" xml:space="preserve"><value>Choose the topic:</value></data>
+  <data name="Feedback.Near" xml:space="preserve"><value>Close to what you wrote:</value></data>
+  <data name="Status.TopicMisspelled" xml:space="preserve"><value>There seems to be a small spelling mistake. Check the word and write it again.</value></data>
 </root>

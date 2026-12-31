@@ -1,0 +1,16 @@
+@* One component of /shared/stage-six on a page: its texts, its data and the script that connects it. See docs/STAGE-6-UI.md. *@
+@model Orbit.Web.Models.StageSixMount
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<StageSixResource> Strings
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@if (Context.Items.TryAdd("orbit-stage-six-style", true))
+{
+    <link rel="stylesheet" href="/shared/stage-six/studio.css" asp-append-version="true" />
+}
+<div data-orbit-stage-six="@Model.App" data-token="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
+    <script type="application/json" data-stage-six-labels>@Json.Serialize(Strings.GetAllStrings(true).ToDictionary(s => s.Name, s => s.Value))</script>
+    <script type="application/json" data-stage-six-data>@Json.Serialize(Model.Data)</script>
+    <div data-stage-six-content></div>
+</div>
+<script type="module" src="/shared/stage-six/@(Model.App).js" asp-append-version="true"></script>

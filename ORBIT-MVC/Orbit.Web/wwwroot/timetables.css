@@ -29,13 +29,83 @@ button.sp-cell[draggable="true"] { cursor: grab; }
 .sp-grid-wrap .sp-mobile-day { display: none; }
 @media (max-width: 650px) { .sp-grid-wrap .sp-mobile-day { display: grid; } }
 
-/* Published timetables only. Leave editable school timetable controls intact. */
-[aria-labelledby="published-context"] .sp-grid { border-spacing:5px; }
-[aria-labelledby="published-context"] .sp-grid thead th { color:var(--ds-primary-ink); border-bottom:2px solid var(--ds-border); }
-[aria-labelledby="published-context"] .sp-cell {
-  min-height:4.5rem; display:flex; flex-direction:column; justify-content:center;
-  border:0; border-inline-start:3px solid var(--ds-primary);
+/* Published views share one treatment across School, Teacher and Student. */
+.sp-heading { display: grid; gap: var(--ds-s-1); }
+.sp-heading h2 { margin: 0; font-size: var(--ds-fs-xl); }
+.sp-year { margin: 0; color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.sp-published .sp-grid { border-spacing: var(--ds-s-1); }
+.sp-published .sp-grid thead th { border: 0; color: var(--ds-muted); border-radius: var(--ds-r-md); }
+.sp-published .sp-grid thead th[aria-current="date"] {
+  background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink);
+  box-shadow: inset 0 -2px var(--ds-primary); font-weight: 700;
 }
-[aria-labelledby="published-context"] .sp-cell.sp-empty { border:0; background:var(--ds-surface-2); text-align:center; }
-[aria-labelledby="published-context"] .sp-empty strong { font-size:.8rem; }
-[aria-labelledby="published-context"] .sp-grid tbody th { font-variant-numeric:tabular-nums; color:var(--ds-ink); }
+.sp-published .sp-grid td.study-today { background: transparent; }
+.sp-published .sp-grid .sp-cell {
+  --subject-accent: var(--ds-primary);
+  min-height: 4rem; padding: var(--ds-s-2) var(--ds-s-3);
+  display: flex; flex-direction: column; justify-content: center;
+  border: 1px solid var(--ds-border); border-inline-start: 3px solid var(--subject-accent);
+  border-radius: var(--ds-r-md);
+  background: color-mix(in srgb, var(--subject-accent) 7%, var(--ds-surface));
+  transition: background-color var(--ds-dur-fast), border-color var(--ds-dur-fast);
+}
+.sp-published .sp-grid .sp-cell[data-subject-tone="1"] { --subject-accent: var(--ds-info); }
+.sp-published .sp-grid .sp-cell[data-subject-tone="2"] { --subject-accent: var(--ds-twilight-water); }
+.sp-published .sp-grid .sp-cell[data-subject-tone="3"] { --subject-accent: var(--ds-muted); }
+.sp-published .sp-cell:not(.sp-empty):hover { border-color: var(--subject-accent); }
+.sp-published .sp-cell strong { color: var(--ds-ink); line-height: 1.5; }
+.sp-published .sp-cell small { margin-block-start: var(--ds-s-1); color: var(--ds-muted); font-size: var(--ds-fs-sm); line-height: 1.5; }
+.sp-published .sp-grid .sp-empty { border-color: transparent; background: color-mix(in srgb, var(--ds-surface-2) 45%, var(--ds-surface)); text-align: center; }
+.sp-published .sp-empty strong { font-size: var(--ds-fs-xs); font-weight: 400; color: var(--ds-muted); }
+.sp-published .sp-grid tbody th { font-variant-numeric: tabular-nums; color: var(--ds-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .sp-published .sp-cell:not(.sp-empty) { animation: sp-enter var(--ds-dur-base) var(--ds-ease) both; }
+  .sp-published tr:nth-child(2) .sp-cell { animation-delay: 30ms; }
+  .sp-published tr:nth-child(3) .sp-cell { animation-delay: 60ms; }
+  .sp-published tr:nth-child(n+4) .sp-cell { animation-delay: 90ms; }
+  @keyframes sp-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) { .sp-published .sp-cell { transition: none; } }
+@media (max-width: 650px) {
+  .sp-published .sp-grid th:first-child { width: var(--ds-s-10); }
+  .sp-published .sp-grid .sp-cell { min-height: 3.5rem; }
+}
+
+/* The school's page: one grid with two tabs, and the ways to fill it. */
+.tt [hidden] { display: none; }
+.tt-bar, .tt-actions, .tt-tabs, .tt-state, .tt-section, .tt-bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-2) var(--ds-s-3); }
+.tt-bar { justify-content: space-between; }
+.tt-section .o-select { inline-size: auto; min-inline-size: 11rem; }
+.tt-tabs .o-btn { min-inline-size: 6.5rem; text-decoration: none; }
+.tt-actions p { margin: 0; }
+.tt-publish { margin-inline-start: auto; }
+.tt .sp-grid { border-spacing: 4px; }
+.tt .sp-cell { min-height: 58px; padding: 6px 8px; }
+.tt .sp-cell small { margin-block-start: 2px; }
+.tt .sp-empty { display: grid; place-items: center; }
+.tt .sp-empty strong { font-size: var(--ds-fs-xs); }
+
+.tt-palette { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
+.tt-lesson { display: grid; grid-template-columns: auto auto; gap: 0 var(--ds-s-3); align-items: center; padding: 6px var(--ds-s-3); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface); color: var(--ds-ink); font: 400 var(--ds-fs-sm) / 1.4 var(--ds-font-body); text-align: start; cursor: grab; }
+.tt-lesson small { grid-row: 2; color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+.tt-lesson:hover, .tt-lesson[aria-pressed="true"] { border-color: var(--ds-primary); }
+.tt-lesson[aria-pressed="true"] { background: var(--ds-primary-soft); }
+.tt-lesson:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.tt-count { grid-row: 1 / span 2; padding: 2px 8px; border-radius: var(--ds-r-full); background: var(--ds-surface-2); font-size: var(--ds-fs-xs); }
+.tt-bulk { display: flex; flex-wrap: wrap; align-items: end; gap: var(--ds-s-3); padding: var(--ds-s-3); border: 1px solid var(--ds-primary); border-radius: var(--ds-r-md); background: var(--ds-surface-2); }
+.tt-bulk .o-field { flex: 1 1 10rem; }
+.tt-picked { flex: 1 1 12rem; margin: 0; align-self: center; font-size: var(--ds-fs-sm); }
+.tt-warn { color: var(--ds-danger); font-weight: 600; }
+
+/* What a period is: changed since the publication, changed on the page, chosen, or in conflict. Each also has a text for screen readers. */
+.sp-cell.sp-changed { border-inline-start: 4px solid var(--ds-warning); }
+.sp-cell.sp-edited { border-style: dashed; border-color: var(--ds-primary); }
+.sp-cell.sp-picked { outline: 2px solid var(--ds-primary); outline-offset: 1px; background: var(--ds-selected-bg); }
+.sp-cell.sp-over { border-color: var(--ds-primary); background: var(--ds-selected-bg); }
+.sp-cell.sp-conflict { border: 2px solid var(--ds-danger); background: var(--ds-danger-soft); }
+.sp-cell.sp-conflict small { color: var(--ds-danger); font-weight: 600; }
+@media (max-width: 650px) {
+  .tt-section, .tt-section .o-select, .tt-tabs { flex: 1 1 100%; }
+  .tt-tabs .o-btn { flex: 1; }
+  .tt-publish { margin-inline-start: 0; }
+}

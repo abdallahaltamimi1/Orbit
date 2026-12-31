@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Orbit.Web.Areas.Admin.Models;
 using Orbit.Web.Data;
 using Orbit.Web.Resources;
 
@@ -74,18 +75,23 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
         var name = await EligibleOwner(ownerKind, ownerId, ct);
         if (name is null) return NotFound();
         var row = await Subscription(ownerKind, ownerId).AsNoTracking().SingleOrDefaultAsync(ct);
-        var current = SubscriptionCatalog.Effective(row, ownerKind, DateTimeOffset.UtcNow);
+        var now = DateTimeOffset.UtcNow;
+        if (ProActions.Of(row, ownerKind, now).Intent is not { } intent) return Conflict(err["Err.ProNoEnd"].Value);
+        var current = SubscriptionCatalog.Effective(row, ownerKind, now);
         return View(new ActivationForm(kind, ownerId, name, current.Name,
-            row?.ProExpiresAt, row is null ? "none" : Convert.ToHexString(row.Version)));
+            row?.ProExpiresAt, row is null ? "none" : Convert.ToHexString(row.Version), intent));
     }
 
+    /// <summary>Activates, extends or renews Pro. The version stops a second click from adding the period twice.
+    /// <paramref name="intent"/> is the action the administrator saw; when the status has changed since (for example Pro
+    /// expired while the dialog was open) nothing is saved.</summary>
     [HttpPost("{kind}/{ownerId:guid}/activate")]
     public async Task<IActionResult> Activate(string kind, Guid ownerId, string duration, string? reason,
-        string version, bool confirmed, CancellationToken ct)
+        string version, bool confirmed, CancellationToken ct, ProIntent? intent = null)
     {
         var ownerKind = OwnerKind(kind);
         if (ownerKind is null) return NotFound();
-        if (!confirmed || duration is not ("ThirtyDays" or "NinetyDays" or "OneYear") ||
+        if (!ModelState.IsValid || !confirmed || duration is not ("ThirtyDays" or "NinetyDays" or "OneYear") ||
             string.IsNullOrWhiteSpace(reason) || reason.Length > 500 || string.IsNullOrWhiteSpace(version) ||
             (version != "none" && (version.Length != 16 || !version.All(Uri.IsHexDigit)))) return BadRequest();
         if (!Guid.TryParse(users.GetUserId(User), out var adminId)) return Forbid();
@@ -105,6 +111,10 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
             return Conflict(err["Err.SubChanged"].Value);
 
         var now = DateTimeOffset.UtcNow;
+        var available = ProActions.Of(existing, ownerKind, now).Intent;
+        // Pro without an end date: adding a period would shorten it instead of extending it.
+        if (available is null) return Conflict(err["Err.ProNoEnd"].Value);
+        if (intent is not null && intent != available) return Conflict(err["Err.SubChanged"].Value);
         var result = await activation.ActivateOrExtendAsync(ownerKind, ownerId, Enum.Parse<ProDuration>(duration), now, ct);
         db.Add(new SubscriptionAdminAudit { Id = Guid.NewGuid(), SubscriptionId = result.Row.Id,
             AdminId = adminId, Action = result.Action, Reason = reason.Trim(), PreviousPlanId = result.PreviousPlanId,
@@ -201,7 +211,7 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
     }
 
     public sealed record ActivationForm(string Kind, Guid OwnerId, string OwnerName,
-        string CurrentPlan, DateTimeOffset? CurrentExpiry, string Version);
+        string CurrentPlan, DateTimeOffset? CurrentExpiry, string Version, ProIntent Intent);
     public sealed record DowngradeForm(string Kind, Guid OwnerId, string OwnerName,
         string CurrentPlan, DateTimeOffset? CurrentExpiry, string Version);
     public sealed record AuditRow(DateTimeOffset At, string Action, string PreviousPlan,

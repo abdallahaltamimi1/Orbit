@@ -10,7 +10,7 @@ namespace Orbit.Web.Controllers;
 
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class TeacherLinksController(OrbitIdentityContext db, SchoolAccess access, UserManager<OrbitUser> users) : Controller
+public sealed class TeacherLinksController(OrbitIdentityContext db, SchoolAccess access, UserManager<OrbitUser> users, AccountMail mail) : Controller
 {
     [Authorize(Roles = "School")]
     [HttpGet("/schools/{schoolId:guid}/academic-years/{yearId:guid}/teachers/invitations")]
@@ -72,7 +72,10 @@ public sealed class TeacherLinksController(OrbitIdentityContext db, SchoolAccess
             SchoolId = schoolId, AcademicYearId = yearId, TeacherId = teacherId,
             TargetUserId = target.Id, RequestedById = manager
         });
-        return await Commit(transaction, RedirectToAction(nameof(SchoolInvitations), new { schoolId, yearId }), ct);
+        var sent = RedirectToAction(nameof(SchoolInvitations), new { schoolId, yearId });
+        var result = await Commit(transaction, sent, ct);
+        if (result == sent) await mail.TeacherInvitation(target.Id);   // only when the invitation was saved
+        return result;
     }
 
     [Authorize(Roles = "School")]

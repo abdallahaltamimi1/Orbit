@@ -1,0 +1,55 @@
+@* The video library: everything the reader may watch, from their channels and from the whole platform. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model VideoLibraryPage
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    Layout = "_OrbitWorkspaceLayout";
+    ViewData["Title"] = T["Video.Library"].Value;
+    var filter = Model.Filter;
+}
+@section Head {
+    <link rel="stylesheet" href="/shared/classroom.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/shared/videos.css" asp-append-version="true" />
+}
+<header class="o-pagehead">
+    <div><h1>@T["Video.Library"]</h1><p class="o-muted">@T[Model.CanAdd ? "Video.LibraryTeacher" : "Video.LibraryStudent"]</p></div>
+    @if (Model.CanAdd) { <button type="button" class="o-btn" data-o-open="#video-editor" data-o-url="/videos/editor">@OrbitIcons.Svg("plus", "sm") @T["Video.Add"]</button> }
+</header>
+@if (Model.CanAdd)
+{
+    <div class="o-seg vd-scope" role="group" aria-label="@T["Video.Show"]">
+        <a href="/videos" aria-current="@(filter.Mine ? null : "true")">@T["Video.All"]</a>
+        <a href="/videos?mine=true" aria-current="@(filter.Mine ? "true" : null)">@T["Video.Mine"]</a>
+    </div>
+}
+<form class="o-toolbar" method="get" action="/videos" role="search" data-video-filter>
+    @if (filter.Mine) { <input type="hidden" name="mine" value="true" /> }
+    <div class="o-search">@OrbitIcons.Svg("search")<input class="o-input" type="search" name="q" value="@filter.Q" maxlength="100" placeholder="@T["Video.Find"]" aria-label="@T["Video.Find"]" /></div>
+    <select class="o-select" name="subjectId" aria-label="@T["Video.Subject"]">
+        <option value="">@T["Video.AllSubjects"]</option>
+        @foreach (var subject in Model.Subjects) { <option value="@subject.Id" selected="@(subject.Id == filter.SubjectId)">@subject.Name</option> }
+    </select>
+    <select class="o-select" name="grade" aria-label="@T["Video.Grade"]">
+        <option value="">@T["Video.AllGrades"]</option>
+        @for (var grade = 1; grade <= 12; grade++) { <option value="@grade" selected="@(grade == filter.Grade)">@T["Video.GradeN", grade]</option> }
+    </select>
+    <select class="o-select" name="language" aria-label="@T["Video.Language"]">
+        <option value="">@T["Video.AllLanguages"]</option><option value="ar" selected="@(filter.Language == "ar")">العربية</option><option value="en" selected="@(filter.Language == "en")">English</option>
+    </select>
+    <button type="submit" class="o-btn secondary">@T["Channel.Filter"]</button>
+</form>
+@if (Model.Videos.Count == 0)
+{
+    <div class="o-card"><div class="o-state" role="status"><span class="o-ico">@OrbitIcons.Svg("video")</span><h3>@T[filter.Any ? "Video.NoneFound" : "Video.None"]</h3>@if (filter.Any) { <a class="o-btn secondary sm" href="/videos">@T["Video.Clear"]</a> }</div></div>
+}
+else
+{
+    <div class="vd-grid">@foreach (var card in Model.Videos) { <partial name="~/Views/Shared/Channel/_VideoCard.cshtml" model="card" /> }</div>
+}
+@if (Model.CanAdd) { <partial name="~/Views/Shared/Channel/_VideoDialog.cshtml" /> }
+@section Scripts {
+    @if (Model.CanAdd) { <script src="/shared/channel-head.js" asp-append-version="true"></script> <partial name="_EditorScripts" /> }
+    else { <script src="/shared/videos.js" asp-append-version="true"></script> }
+}

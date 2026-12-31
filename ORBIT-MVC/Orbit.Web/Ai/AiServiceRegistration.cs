@@ -6,6 +6,7 @@ using Orbit.Web.Data;
 using Orbit.Web.Ai.Entitlement;
 using Orbit.Web.Ai.StudentLearning;
 using Orbit.Web.Ai.TeacherStudio;
+using Orbit.Ai.Security;
 using Orbit.Ai;
 using Orbit.Ai.Abstractions;
 using Orbit.Ai.Contracts;
@@ -59,17 +60,22 @@ public sealed class AiOptionsValidator(IOptions<AiFeatureOptions> feature) : IVa
             problems.Add("Orbit:Ai:Ollama:EmbedTimeout must be between 1 second and 5 minutes.");
         if (ollama.ContextTokens is < 512 or > 32768) problems.Add("Orbit:Ai:Ollama:ContextTokens must be between 512 and 32768.");
         if (ollama.MaxOutputTokens is < 16 or > 4096) problems.Add("Orbit:Ai:Ollama:MaxOutputTokens must be between 16 and 4096.");
+        foreach (var (setting, timeout) in new[] { ("GenerationTimeout", options.Lessons.GenerationTimeout), ("TextTimeout", options.Lessons.TextTimeout) })
+            if (timeout < TimeSpan.FromSeconds(30) || timeout > TimeSpan.FromMinutes(10)) problems.Add($"Orbit:Ai:Lessons:{setting} must be between 30 seconds and 10 minutes.");
         // Step 5: provider selection. Names only (no secrets live in these options). Anything other than the built-in local "ollama" may send
         // prompts off the server, so it needs the explicit HostedAllowed switch; textbook passages additionally need HostedTextbookTransmissionApproved
         // (enforced per request by the engine).
         var providers = options.Providers;
         foreach (var (setting, provider) in new[] { ("Orbit:Ai:Providers:Chat", providers.Chat) }
-                     .Concat(providers.Routes.Select(route => ($"Orbit:Ai:Providers:Routes:{route.Key}", route.Value))))
+                     .Concat(providers.Routes.Select(route => ($"Orbit:Ai:Providers:Routes:{route.Key}", route.Value)))
+                     .Concat(providers.Fallbacks.SelectMany(task => task.Value.Select(name => ($"Orbit:Ai:Providers:Fallbacks:{task.Key}", name)))))
         {
             if (string.IsNullOrWhiteSpace(provider) || !System.Text.RegularExpressions.Regex.IsMatch(provider, "^[a-z][a-z0-9-]{1,30}$"))
                 problems.Add($"{setting} must be a provider name such as 'ollama' (lower-case letters, digits and '-').");
             else if (provider != AiProviderOptions.OllamaName && !providers.HostedAllowed)
                 problems.Add($"{setting} selects '{provider}'. Providers other than the local 'ollama' need Orbit:Ai:Providers:HostedAllowed=true, which requires approval.");
+            else if (providers.Hosted.TryGetValue(provider, out var selected) && selected.EvaluationOnly)
+                problems.Add($"{setting} selects '{provider}', which is for manual evaluation only. Set Orbit:Ai:Providers:Hosted:{provider}:EvaluationOnly=false only after it was accepted.");
         }
         // Step 6: hosted entries. No secret may live in these options; ApiKeySetting is the NAME of a user secret / environment variable.
         if (providers.ExternalBudgetUsd < 0) problems.Add("Orbit:Ai:Providers:ExternalBudgetUsd cannot be negative.");
@@ -92,7 +98,12 @@ public sealed class AiOptionsValidator(IOptions<AiFeatureOptions> feature) : IVa
             if (hosted.MaxRetries is < 0 or > 3) problems.Add($"{prefix}:MaxRetries must be between 0 and 3.");
             if (hosted.MinRequestIntervalMs is < 0 or > 120000) problems.Add($"{prefix}:MinRequestIntervalMs must be between 0 and 120000.");
             // G1/G2 settings.
-            if (hosted.ReasoningEffort is not ("" or "low" or "medium" or "high")) problems.Add($"{prefix}:ReasoningEffort must be empty, low, medium or high.");
+            if (hosted.ReasoningEffort is not ("" or "none" or "low" or "medium" or "high")) problems.Add($"{prefix}:ReasoningEffort must be empty, none, low, medium or high.");
+            if (!string.IsNullOrWhiteSpace(hosted.ExtraBodyJson) &&
+                (Orbit.Ai.Providers.Hosted.OpenAiCompatibleChatProvider.ExtraBody(hosted.ExtraBodyJson) is not { } extraFields ||
+                 extraFields.Any(field => Orbit.Ai.Providers.Hosted.OpenAiCompatibleChatProvider.ReservedFields.Contains(field.Key))))
+                problems.Add($"{prefix}:ExtraBodyJson must be a JSON object without fields that ORBIT sets itself (model, messages, max_tokens, ...).");
+            if (hosted.ToolCalling && hosted.Kind != HostedProviderOptions.OpenAiCompatibleKind) problems.Add($"{prefix}:ToolCalling is supported for 'openai-compatible' providers only.");
             if (hosted.MaxTokensParameter is not ("max_tokens" or "max_completion_tokens")) problems.Add($"{prefix}:MaxTokensParameter must be max_tokens or max_completion_tokens.");
             if (hosted.ReasoningTokenAllowance is < 0 or > 16000) problems.Add($"{prefix}:ReasoningTokenAllowance must be between 0 and 16000.");
             if (hosted.TokensPerMinute is < 0 or > 10_000_000) problems.Add($"{prefix}:TokensPerMinute must be between 0 and 10000000.");
@@ -102,6 +113,17 @@ public sealed class AiOptionsValidator(IOptions<AiFeatureOptions> feature) : IVa
         foreach (var task in providers.Routes.Keys)
             if (!Enum.TryParse<Orbit.Ai.Rag.EducationalTask>(task, ignoreCase: true, out _))
                 problems.Add($"Orbit:Ai:Providers:Routes has an unknown task '{task}'.");
+        // Only teachers and students, and only the tasks that work with curriculum text. The chatbot and the reports read private records.
+        foreach (var (role, tasks) in providers.HostedAccess)
+        {
+            if (role is not (nameof(Orbit.Ai.Security.AiRole.Teacher) or nameof(Orbit.Ai.Security.AiRole.Student))) problems.Add($"Orbit:Ai:Providers:HostedAccess allows Teacher and Student only, not '{role}'.");
+            foreach (var task in tasks.Where(task => !Enum.TryParse<Orbit.Ai.Rag.EducationalTask>(task, ignoreCase: true, out var known) ||
+                         known is Orbit.Ai.Rag.EducationalTask.Chat or Orbit.Ai.Rag.EducationalTask.ReportAnalysis))
+                problems.Add($"Orbit:Ai:Providers:HostedAccess:{role} may not contain the task '{task}'.");
+        }
+        // The lesson and tutor engines have no second provider, so a setting for them would promise something that does not happen.
+        foreach (var task in providers.Fallbacks.Keys.Where(task => !task.Equals(nameof(Orbit.Ai.Rag.EducationalTask.ReportAnalysis), StringComparison.OrdinalIgnoreCase)))
+            problems.Add($"Orbit:Ai:Providers:Fallbacks is supported for ReportAnalysis only, not for '{task}'.");
         if (rag.TopK is < 1 or > 20) problems.Add("Orbit:Ai:Rag:TopK must be between 1 and 20.");
         if (rag.MaxContextChars is < 500 or > 20000) problems.Add("Orbit:Ai:Rag:MaxContextChars must be between 500 and 20000.");
         if (rag.ChunkTargetChars is < 200 or > 4000) problems.Add("Orbit:Ai:Rag:ChunkTargetChars must be between 200 and 4000.");
@@ -133,6 +155,12 @@ public static class AiServiceRegistration
         // Reads a textbook's table of contents and proposes units and lessons for an admin to review (drafts only; see the service).
         services.AddScoped<AiCurriculumExtractionService>();
         services.AddScoped<AiSourceAdminService>();
+        // A school's own learning materials: which ones a person may use, the school's decision about external processing, and the comparison with ORBIT's curriculum.
+        services.AddScoped<Materials.SchoolMaterialSources>();
+        services.AddScoped<Materials.MaterialQuestions>();
+        services.AddScoped<Materials.MaterialLibrary>();
+        services.AddSingleton<Materials.SourceComparison>();
+        services.AddSingleton<Orbit.Ai.Security.ISchoolMaterialConsent, Materials.SchoolMaterialConsent>();
         services.AddScoped<AiQuotaService>();
         services.AddScoped<AiUsageReportService>();
         services.AddScoped<AiHealthService>();
@@ -165,9 +193,17 @@ public static class AiServiceRegistration
         services.AddSingleton<Jobs.AiJobProcessor>();
         services.AddScoped<Jobs.AiJobIdentity>();
         services.AddScoped<Jobs.AiJobService>();
+        services.AddScoped<TeacherStudio.Planning.LessonOutputService>();
         services.AddScoped<Jobs.IAiJobHandler, Jobs.TeacherLessonJobHandler>();
         services.AddScoped<Jobs.IAiJobHandler, Jobs.StudentLessonJobHandler>();
         services.AddScoped<Jobs.IAiJobHandler, Jobs.StudentQuizJobHandler>();
+        // The classroom: suggestions for a video, a draft of an assignment, and hints for reading written answers.
+        services.AddScoped<Classroom.ClassroomWriter>();
+        services.AddScoped<Classroom.CvAssistant>();
+        services.AddScoped<Data.IContentMeaning, Classroom.LocalContentMeaning>();
+        services.AddScoped<Jobs.IAiJobHandler, Classroom.VideoDetailsJobHandler>();
+        services.AddScoped<Jobs.IAiJobHandler, Classroom.AssignmentDraftJobHandler>();
+        services.AddScoped<Jobs.IAiJobHandler, Classroom.AnswerReviewJobHandler>();
         // Educational video (one more job kind per role): verified lesson scenes -> local narration -> FFmpeg. Off unless Orbit:Ai:Video:Enabled.
         services.AddOptions<Video.VideoOptions>().BindConfiguration(Video.VideoOptions.SectionName)
             .Validate(o => o.Width is >= 320 and <= 1920 && o.Height is >= 240 and <= 1080 && o.MaxScenes is >= 1 and <= 60 &&
@@ -195,16 +231,63 @@ public static class AiServiceRegistration
             .Validate(o => o.MaxMessageChars is >= 50 and <= 2000 && o.MaxStoredTurns is >= 2 and <= 100 &&
                            o.MaxHistoryMessagesForModel is >= 0 and <= 12 && o.IdleMinutes is >= 1 and <= 240 &&
                            o.MaxAgeMinutes >= o.IdleMinutes && o.MaxAgeMinutes <= 1440 && o.MaxConversationsPerUser is >= 1 and <= 10 &&
-                           o.MaxActiveRequests is >= 1 and <= 100 && o.MessagesPerMinute is >= 1 and <= 120,
+                           o.MaxActiveRequests is >= 1 and <= 100 && o.MessagesPerMinute is >= 1 and <= 120 &&
+                           o.AnswerTimeoutSeconds is >= 5 and <= 120 && o.SchoolModelSeconds >= 0 && o.SchoolModelSeconds < o.AnswerTimeoutSeconds,
                 "Orbit:Ai:Chat limits are out of range (message 50-2000 characters, history 0-12 messages, idle 1-240 minutes, ...).")
             .ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ChatConversationPersistence>();   // durable owner-only copy in ai.ChatConversations (PersistConversations)
         services.AddSingleton<ChatConversationStore>();   // working copy in memory: see ChatConversationStore for the retention rules
         services.AddSingleton<ChatCapacity>();
+        services.AddScoped<Structured.StructuredAi>();   // checked JSON answers for any feature; AI Reports is the first one
         services.AddScoped<ChatNavigator>();
+        services.AddScoped<INavigationAccess, NavigationAccess>();
+        services.AddScoped<NavigationRegistry>();
+        services.AddScoped<PlatformGuides>();
+        services.AddScoped<PlatformAssistant>();
+        services.AddOptions<AssistantOptions>().BindConfiguration(AssistantOptions.SectionName)
+            .Validate(o => o.Timeout >= TimeSpan.FromSeconds(3) && o.Timeout <= TimeSpan.FromMinutes(1), "Orbit:Ai:Assistant:Timeout must be between 3 seconds and 1 minute.").ValidateOnStart();
+        services.AddScoped<AssistantIntents>();
+        services.AddScoped<AssistantIntentReader>();
+        services.AddScoped<ChannelFacts>();
+        services.AddScoped<ChatRecords>();
+        services.AddScoped<ChatAnalytics>();
+        services.AddScoped<WhoseData>();
+        services.AddScoped<AssistantRouter>();
+        // The access rules of the pages themselves. Program.cs registers them too; a host without them still gets the same ones here.
+        services.TryAddScoped<Data.SchoolAccess>();
+        services.TryAddScoped<Data.SchoolChannelAccess>();
+        services.TryAddScoped<Data.LearningMeetingAccess>();
+        services.AddScoped<SchoolDocumentAnswer>();
         services.AddScoped<AiChatService>();
         AddRecords(services);
+        AddActions(services);
+    }
+
+    /// <summary>
+    /// What the assistant can carry out: one class per action. To add an action, write a class that inherits <see cref="Actions.AssistantAction"/> and add its line here.
+    /// The list is written out on purpose: nothing becomes an action because it happens to exist in the project.
+    /// </summary>
+    private static void AddActions(IServiceCollection services)
+    {
+        services.AddHttpContextAccessor();
+        services.TryAddScoped<NotificationReader>();
+        services.AddSingleton<Actions.ActionPlanStore>();
+        services.AddScoped<Actions.ActionAudit>();
+        services.AddScoped<Actions.NativePages>();
+        foreach (var action in new[]
+                 {
+                     typeof(Actions.RegisterStudentAction), typeof(Actions.ImportStudentsAction), typeof(Actions.CreateGradesAction), typeof(Actions.CreateSectionsAction),
+                     typeof(Actions.AssignTeacherAction), typeof(Actions.TransferChannelAction), typeof(Actions.SchoolAnnouncementAction), typeof(Actions.SchoolMeetingAction),
+                     typeof(Actions.CreateLessonAction), typeof(Actions.CreateSchoolChannelAction), typeof(Actions.CreatePublicChannelAction), typeof(Actions.ChannelPostAction),
+                     typeof(Actions.ChannelAssignmentAction), typeof(Actions.TeacherMeetingAction),
+                     typeof(Actions.PersonalLessonAction), typeof(Actions.LearnTogetherAction), typeof(Actions.JoinChannelAction), typeof(Actions.ReadNotificationsAction),
+                     typeof(Actions.RequestInformationAction)
+                 })
+            services.AddScoped(typeof(Actions.AssistantAction), action);
+        services.AddScoped<Actions.ActionRegistry>();
+        services.AddScoped<Actions.ActionReader>();
+        services.AddScoped<Actions.ActionAssistant>();
     }
 
     /// <summary>
@@ -225,10 +308,34 @@ public static class AiServiceRegistration
                      typeof(Records.TeacherClassesTool), typeof(Records.TeacherScheduleTool), typeof(Records.TeacherLessonPlansTool), typeof(Records.TeacherAssignmentsTool), typeof(Records.TeacherAssignmentRosterTool),
                      typeof(Records.TeacherRosterTool), typeof(Records.TeacherStudentProgressTool),
                      typeof(Records.StudentScheduleTool), typeof(Records.StudentSubjectsTool), typeof(Records.StudentAssignmentsTool), typeof(Records.StudentMaterialsTool),
-                     typeof(Records.StudentProgressTool), typeof(Records.StudentLessonsTool)
+                     typeof(Records.StudentProgressTool), typeof(Records.StudentLessonsTool),
+                     typeof(Records.PlatformModerationTool), typeof(Records.PlatformHealthTool),
+                     typeof(Records.TeacherAttendanceTool), typeof(Records.TeacherFreePeriodsTool), typeof(Records.OpenVacanciesTool), typeof(Records.TeacherApplicationsTool),
+                     typeof(Records.StudentAttendanceTool), typeof(Records.StudentReportCardsTool), typeof(Records.StudentAchievementsTool), typeof(Records.StudentExchangeTool), typeof(Records.StudentLabTool)
                  })
             services.AddScoped(typeof(Records.IRecordTool), tool);
+        // Tools of several roles: one copy for each, and each copy checks its own role.
+        foreach (var (tool, roles) in new (Type, AiRole[])[]
+                 {
+                     (typeof(Records.AnnouncementsTool), [AiRole.Student, AiRole.Teacher, AiRole.SchoolAdmin]),
+                     (typeof(Records.NotificationsTool), [AiRole.Student, AiRole.Teacher, AiRole.SchoolAdmin, AiRole.PlatformAdmin]),
+                     (typeof(Records.MeetingsTool), [AiRole.Student, AiRole.Teacher, AiRole.SchoolAdmin]),
+                     (typeof(Records.InterviewsTool), [AiRole.Teacher, AiRole.SchoolAdmin]),
+                     (typeof(Records.ExamsTool), [AiRole.Teacher, AiRole.SchoolAdmin])
+                 })
+            foreach (var role in roles)
+                services.AddScoped(typeof(Records.IRecordTool), provider => ActivatorUtilities.CreateInstance(provider, tool, role));
+        // The reports of ORBIT, read through the report service.
+        foreach (var source in Records.ReportRecordTool.All)
+            services.AddScoped<Records.IRecordTool>(provider => ActivatorUtilities.CreateInstance<Records.ReportRecordTool>(provider, source));
+        // What these tools read with. TryAdd: the application registers them already, a small host may not.
+        services.TryAddScoped<NotificationReader>();
+        services.TryAddScoped<LearningMeetingAccess>();
+        services.TryAddScoped<SchoolAccess>();
+        services.TryAddScoped<ExamGradeQueries>();
+        services.TryAddScoped<StudentProgressReader>();
         services.AddScoped<Records.RecordToolRegistry>();
+        services.AddScoped<Records.RecordRunner>();
         services.AddScoped<Records.RecordAssistant>();
     }
 
@@ -237,6 +344,18 @@ public static class AiServiceRegistration
     {
         if (configuration.GetValue<bool>(Records.RecordOptions.SectionName + ":Enabled") && !environment.IsDevelopment() && !environment.IsEnvironment("AreaMigrationTest"))
             throw new InvalidOperationException(Records.RecordOptions.SectionName + ":Enabled is permitted only in Development and AreaMigrationTest.");
+        return services;
+    }
+
+    /// <summary>Start-up guard: a hosted model may read what people type to the assistant only in Development and the isolated AreaMigrationTest environment.</summary>
+    public static IServiceCollection CheckAssistantEnvironment(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        var provider = configuration[AssistantOptions.SectionName + ":Provider"];
+        if (string.IsNullOrEmpty(provider)) return services;
+        if (!environment.IsDevelopment() && !environment.IsEnvironment("AreaMigrationTest"))
+            throw new InvalidOperationException(AssistantOptions.SectionName + ":Provider is permitted only in Development and AreaMigrationTest.");
+        if (!configuration.GetSection("Orbit:Ai:Providers:Hosted:" + provider).Exists())
+            throw new InvalidOperationException($"{AssistantOptions.SectionName}:Provider names '{provider}', which is not among Orbit:Ai:Providers:Hosted.");
         return services;
     }
 
@@ -262,7 +381,9 @@ public static class AiServiceRegistration
         services.AddOptions<AiOptions>().ValidateOnStart();
 
         // ORBIT-specific parts. Singletons for things that hold no per-request state, scoped for things that use the DbContext.
-        services.AddSingleton<IKnowledgeStore, SqlServerKnowledgeStore>();
+        services.AddSingleton<SqlServerKnowledgeStore>();
+        services.AddSingleton<HostedTextbooks>();
+        services.AddSingleton<IKnowledgeStore, CancellationAwareKnowledgeStore>();
         services.AddScoped<IAiPrincipalResolver, AiPrincipalResolver>();
         services.AddScoped<IAiUsageLog, SqlServerAiUsageLog>();
         services.AddSingleton<IAiQuotaPolicy, ClosedAiQuotaPolicy>();
@@ -272,7 +393,13 @@ public static class AiServiceRegistration
 
         AddAdminManagement(services, configuration);
         AddChat(services);
+        services.AddScoped<StudentLearning.General.StudentGeneralWriter>();
+        services.AddScoped<Orbit.Web.Lab.LabSessionService>();   // the laboratory itself uses no AI; its tutor reads the sessions
+        services.AddScoped<StudentLearning.Laboratory.LabTutor>();
+        services.AddScoped<StudentLearning.Validation.CurriculumGate>();
         services.AddScoped<StudentAiLearningService>();
+        services.Configure<StudentLearning.Tutor.TutorOptions>(configuration.GetSection(StudentLearning.Tutor.TutorOptions.SectionName));
+        services.AddScoped<TeacherStudio.General.GeneralLessonWriter>();
         services.AddScoped<TeacherStudioService>();
         AddJobs(services, configuration);
         services.AddScoped<TeacherLessonSharing>();
@@ -286,6 +413,7 @@ public static class AiServiceRegistration
         // Phase 2C: picks lesson-preparation-ar.docx or -en.docx by the draft's saved language and reuses the engine above (no fallback).
         services.AddSingleton<LocalizedPreparationTemplates>();
         services.AddSingleton<LessonPreparationPagination>();
+        services.AddSingleton<Orbit.Web.Documents.IPdfConverter>(s => s.GetRequiredService<LessonPreparationPagination>());
         return services;
     }
 }

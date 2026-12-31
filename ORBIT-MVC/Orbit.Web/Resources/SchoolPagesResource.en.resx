@@ -69,8 +69,8 @@
   <data name="School.Home.LinkPromotionsText" xml:space="preserve"><value>Move students to the next grade.</value></data>
   <data name="School.Home.LinkChannels" xml:space="preserve"><value>School channels</value></data>
   <data name="School.Home.LinkChannelsText" xml:space="preserve"><value>Educational communication channels.</value></data>
-  <data name="School.Home.LinkEvaluations" xml:space="preserve"><value>School evaluations</value></data>
-  <data name="School.Home.LinkEvaluationsText" xml:space="preserve"><value>Teacher and school evaluations.</value></data>
+  <data name="School.Home.LinkEvaluations" xml:space="preserve"><value>Academic monitoring</value></data>
+  <data name="School.Home.LinkEvaluationsText" xml:space="preserve"><value>Assignments, evaluations and student engagement.</value></data>
   <data name="School.Home.LinkDirectory" xml:space="preserve"><value>Teacher discovery</value></data>
   <data name="School.Home.LinkDirectoryText" xml:space="preserve"><value>Teachers who opted in to school visibility.</value></data>
   <data name="School.Home.LinkPlan" xml:space="preserve"><value>Plan and subscription</value></data>
@@ -114,6 +114,8 @@
   <data name="School.Years.Title" xml:space="preserve"><value>Academic years</value></data>
   <data name="School.Years.Subtitle" xml:space="preserve"><value>Create and activate a year, then manage its grades, sections, roster, teachers and timetables.</value></data>
   <data name="School.Years.New" xml:space="preserve"><value>New year</value></data>
+  <data name="School.Years.Select" xml:space="preserve"><value>Academic year</value></data>
+  <data name="School.Years.SelectHint" xml:space="preserve"><value>Choosing a year only changes what is shown. It does not activate it.</value></data>
   <data name="School.Years.Empty" xml:space="preserve"><value>No academic years yet</value></data>
   <data name="School.Years.EmptyText" xml:space="preserve"><value>Create the first academic year to start setting up the school.</value></data>
   <data name="School.Years.EditTitle" xml:space="preserve"><value>Edit academic year</value></data>
@@ -126,9 +128,10 @@
   <data name="School.Years.Saved" xml:space="preserve"><value>The academic year was saved.</value></data>
   <data name="School.Years.Activated" xml:space="preserve"><value>The academic year was activated.</value></data>
   <data name="School.Years.Sections" xml:space="preserve"><value>Grades &amp; sections</value></data>
-  <data name="School.Years.Roster" xml:space="preserve"><value>Student roster</value></data>
+  <data name="School.Years.Roster" xml:space="preserve"><value>Student records</value></data>
   <data name="School.Years.Teachers" xml:space="preserve"><value>Teachers</value></data>
   <data name="School.Years.Timetables" xml:space="preserve"><value>Timetables</value></data>
+  <data name="School.Years.Planning" xml:space="preserve"><value>Smart Timetable</value></data>
   <data name="School.Years.Promotions" xml:space="preserve"><value>Promotions</value></data>
   <data name="School.Sections.Title" xml:space="preserve"><value>Grades &amp; sections</value></data>
   <data name="School.Sections.ManageGrades" xml:space="preserve"><value>Manage grades</value></data>
@@ -288,7 +291,7 @@
   <data name="School.Subjects.AlreadyAdopted" xml:space="preserve"><value>Already adopted</value></data>
   <data name="School.Subjects.AddSelected" xml:space="preserve"><value>Add selected subjects</value></data>
   <data name="School.Subjects.CustomCreated" xml:space="preserve"><value>Custom subject created.</value></data>
-  <data name="School.Subjects.MigrationPending" xml:space="preserve"><value>Custom subjects will be available after the approved database update.</value></data>
+  <data name="School.Subjects.MigrationPending" xml:space="preserve"><value>Custom subjects are not available yet.</value></data>
   <data name="School.Subjects.Name" xml:space="preserve"><value>Subject name</value></data>
   <data name="School.Subjects.Translated" xml:space="preserve"><value>Translated name (optional)</value></data>
   <data name="School.Subjects.Description" xml:space="preserve"><value>Description (optional)</value></data>
@@ -379,7 +382,7 @@
   <data name="School.Promo.NoSource" xml:space="preserve"><value>No active source year</value></data>
   <data name="School.Promo.NoSourceText" xml:space="preserve"><value>Activate an academic year first to promote its students.</value></data>
   <data name="School.Promo.SelectTitle" xml:space="preserve"><value>Students and decisions</value></data>
-  <data name="School.Promo.SelectHint" xml:space="preserve"><value>Pick the target section for promotion and repeating. Leave it empty for excluding or graduating.</value></data>
+  <data name="School.Promo.SelectHint" xml:space="preserve"><value>ORBIT suggests a decision and a section for each student. Review them, change what you need, then open the preview. Nothing is carried out before you confirm.</value></data>
   <data name="School.Promo.NoStudents" xml:space="preserve"><value>No students on this page</value></data>
   <data name="School.Promo.Include" xml:space="preserve"><value>Include</value></data>
   <data name="School.Promo.IncludeStudent" xml:space="preserve"><value>Include {0} in the batch</value></data>
@@ -397,7 +400,6 @@
   <data name="School.Promo.StudentsPagination" xml:space="preserve"><value>Student pages</value></data>
   <data name="School.Promo.PrevBatches" xml:space="preserve"><value>Previous batches</value></data>
   <data name="School.Promo.OlderBatches" xml:space="preserve"><value>Older batches</value></data>
-  <data name="School.Promo.AmmanTime" xml:space="preserve"><value>Amman time</value></data>
   <data name="School.Promo.Outcome.Promote" xml:space="preserve"><value>Promote</value></data>
   <data name="School.Promo.Outcome.Repeat" xml:space="preserve"><value>Repeat grade</value></data>
   <data name="School.Promo.Outcome.Exclude" xml:space="preserve"><value>Exclude</value></data>
@@ -515,6 +517,13 @@
   <data name="School.Recruit.Pending" xml:space="preserve"><value>Pending</value></data>
   <data name="School.Recruit.Message" xml:space="preserve"><value>Applicant's message</value></data>
   <data name="School.Plan.Title" xml:space="preserve"><value>Plan and subscription</value></data>
+  <data name="School.Plan.Overview" xml:space="preserve"><value>Review your plan limits and compare features.</value></data>
+  <data name="School.Plan.MonthlyLabs" xml:space="preserve"><value>Labs per month</value></data>
+  <data name="School.Plan.MonthlyAssignments" xml:space="preserve"><value>Assignments per month</value></data>
+  <data name="School.Plan.MonthlyJobs" xml:space="preserve"><value>Job posts per month</value></data>
+  <data name="School.Plan.Unlimited" xml:space="preserve"><value>There are no limits on teachers, students, school classes or lessons.</value></data>
+  <data name="School.Plan.Comparison" xml:space="preserve"><value>Feature comparison</value></data>
+  <data name="School.Plan.CurrentBadge" xml:space="preserve"><value>Current</value></data>
   <data name="School.Plan.Current" xml:space="preserve"><value>Current plan</value></data>
   <data name="School.Plan.SchoolTeacherNote" xml:space="preserve"><value>The school's plan and the teacher permissions set by the school manager apply to your work in this school.</value></data>
   <data name="School.Plan.ExpiresOn" xml:space="preserve"><value>Paid subscription ends: {0}</value></data>
@@ -545,15 +554,15 @@
   <data name="School.Plan.ViewInvoice" xml:space="preserve"><value>View invoice</value></data>
   <data name="School.Plan.OrderSummary" xml:space="preserve"><value>Order summary</value></data>
   <data name="School.Plan.TotalDueToday" xml:space="preserve"><value>Total due today</value></data>
-  <data name="School.Plan.PaymentPlaceholder" xml:space="preserve"><value>Payments aren't connected yet in this build. No card details are collected or stored, and nothing real will be charged.</value></data>
+  <data name="School.Plan.PaymentPlaceholder" xml:space="preserve"><value>No real money is charged.</value></data>
   <data name="School.Plan.JodPreview" xml:space="preserve"><value>You will be charged via JoPACC:</value></data>
-  <data name="School.Plan.JodRateUnavailable" xml:space="preserve"><value>JOD settlement is unavailable because no approved USD-to-JOD exchange rate is configured. You can return after an administrator sets the rate.</value></data>
-  <data name="School.Plan.OnlinePaymentUnavailable" xml:space="preserve"><value>Online payment is not available yet because no approved payment provider is configured. Nothing was charged and no plan was activated. Please contact ORBIT support.</value></data>
+  <data name="School.Plan.JodRateUnavailable" xml:space="preserve"><value>Payment in JOD is not available right now. Try again later or contact ORBIT support.</value></data>
+  <data name="School.Plan.OnlinePaymentUnavailable" xml:space="preserve"><value>Online payment is not available yet. Nothing was charged and no plan was activated. Contact ORBIT support.</value></data>
   <data name="School.Plan.PriceUnavailable" xml:space="preserve"><value>This plan price is currently unavailable, so checkout cannot be started.</value></data>
   <data name="School.Plan.Pay" xml:space="preserve"><value>Pay</value></data>
   <data name="School.Plan.PayWithPayPal" xml:space="preserve"><value>Pay with PayPal</value></data>
   <data name="School.Plan.PayWithJopacc" xml:space="preserve"><value>Pay with JoPACC (CliQ)</value></data>
-  <data name="School.Plan.PayPalNote" xml:space="preserve"><value>PayPal Sandbox: you sign in and approve on PayPal's own page with a test account, and no real money is charged. The plan is activated after PayPal confirms the payment was captured.</value></data>
+  <data name="School.Plan.PayPalNote" xml:space="preserve"><value>Test payment · No real money is charged.</value></data>
   <data name="School.Plan.JopaccNote" xml:space="preserve"><value>This is the JoPACC sandbox: the plan is activated after a platform administrator verifies the settlement.</value></data>
   <data name="School.Plan.JopaccPendingNote" xml:space="preserve"><value>The payment request was sent to the JoPACC sandbox and is waiting for a platform administrator to verify the settlement. The plan is not active yet.</value></data>
   <data name="School.Plan.PaymentPending" xml:space="preserve"><value>Payment not completed yet</value></data>
@@ -561,10 +570,10 @@
   <data name="School.Plan.PayPalPendingNote" xml:space="preserve"><value>PayPal has not confirmed this payment yet, so the plan is not active. You can continue on PayPal or cancel the payment.</value></data>
   <data name="School.Plan.ContinuePayPal" xml:space="preserve"><value>Continue with PayPal</value></data>
   <data name="School.Plan.CancelPayment" xml:space="preserve"><value>Cancel payment</value></data>
-  <data name="School.Plan.ProviderUnreachable" xml:space="preserve"><value>The payment provider could not be reached right now. No plan was activated. Please try again shortly.</value></data>
-  <data name="School.Plan.PaymentSucceeded" xml:space="preserve"><value>Payment received and the plan is now active.</value></data>
+  <data name="School.Plan.ProviderUnreachable" xml:space="preserve"><value>The payment service could not be reached right now. No plan was activated. Try again shortly.</value></data>
+  <data name="School.Plan.PaymentSucceeded" xml:space="preserve"><value>Payment successful</value></data>
   <data name="School.Plan.PaymentFailed" xml:space="preserve"><value>The payment couldn't be completed. Nothing was charged.</value></data>
-  <data name="School.Plan.DemoSettleNote" xml:space="preserve"><value>This is the simulated demo payment provider. You can settle this pending demo payment now.</value></data>
+  <data name="School.Plan.DemoSettleNote" xml:space="preserve"><value>This is a pending demo payment. You can complete it now.</value></data>
   <data name="School.Plan.DemoSettleSucceed" xml:space="preserve"><value>Complete the demo payment</value></data>
   <data name="School.Plan.DemoSettleFail" xml:space="preserve"><value>Mark the demo payment as failed</value></data>
   <data name="School.Plan.Invoice.Title" xml:space="preserve"><value>Invoice</value></data>
@@ -677,15 +686,12 @@
   <data name="Announcements.RemoveAttachment" xml:space="preserve"><value>Remove attachment</value></data>
   <data name="Announcements.ConfirmRemoveAttachment" xml:space="preserve"><value>Remove this attachment?</value></data>
   <data name="School.Roster.Import" xml:space="preserve"><value>Import from Excel</value></data>
-  <data name="School.Roster.ImportHelp" xml:space="preserve"><value>Upload one .xlsx sheet with columns Name, Email, Grade, Section, in that order. Use grade 1–12 and section letter A–Z. Up to 100 new students; existing accounts require an invitation. The download contains one-time passwords and must be stored securely.</value></data>
+  <data name="School.Roster.ImportHelp" xml:space="preserve"><value>Download the template, fill it in, then upload it. You review the list before any account is created.</value></data>
   <data name="School.Roster.ImportFile" xml:space="preserve"><value>Excel workbook</value></data>
-  <data name="School.Roster.ImportSubmit" xml:space="preserve"><value>Create students and download credentials</value></data>
-  <data name="School.Roster.ImportInvalid" xml:space="preserve"><value>Check the workbook format and confirmation.</value></data>
-  <data name="School.Roster.ImportDuplicate" xml:space="preserve"><value>The workbook contains duplicate students or email addresses.</value></data>
+  <data name="School.Roster.ImportInvalid" xml:space="preserve"><value>Review the list and confirm creating the accounts.</value></data>
   <data name="School.Roster.ImportClosed" xml:space="preserve"><value>Archived years are read only.</value></data>
   <data name="School.Roster.ImportFailed" xml:space="preserve"><value>Student registration could not be completed.</value></data>
   <data name="School.Roster.ImportRow" xml:space="preserve"><value>Row {0} cannot be registered. Check the account and school roster.</value></data>
-  <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>The school or section in row {0} is unavailable for adding the student.</value></data>
   <data name="School.Roster.ReissueTitle" xml:space="preserve"><value>Temporary password</value></data>
   <data name="School.Roster.ReissueHelp" xml:space="preserve"><value>This student has not signed in with their own password yet. If the temporary password was lost or its download expired, issue a new one. The previous temporary password stops working.</value></data>
   <data name="School.Roster.ReissueAction" xml:space="preserve"><value>Issue a new temporary password</value></data>
@@ -700,36 +706,6 @@
   <data name="School.Roster.ImportHeader" xml:space="preserve"><value>The first row must contain the columns Name, Email, Grade, Section, in that order.</value></data>
   <data name="School.Roster.ImportEmpty" xml:space="preserve"><value>The workbook has no student rows.</value></data>
   <data name="School.Roster.ImportTooMany" xml:space="preserve"><value>Row {0}: a workbook can add at most 100 students.</value></data>
-  <data name="School.Roster.ImportRowName" xml:space="preserve"><value>Row {0}: enter the student's full name (2 to 160 characters).</value></data>
-  <data name="School.Roster.ImportRowEmail" xml:space="preserve"><value>Row {0}: the e-mail address is not valid.</value></data>
-  <data name="School.Roster.ImportRowGrade" xml:space="preserve"><value>Row {0}: the grade must be a number from 1 to 12.</value></data>
-  <data name="School.Roster.ImportRowSection" xml:space="preserve"><value>Row {0}: the section must be one letter from A to Z.</value></data>
-  <data name="School.Roster.ImportNoSection" xml:space="preserve"><value>Row {0}: grade {1} section {2} does not exist in this academic year. Create it under Sections first.</value></data>
-  <data name="School.Roster.ImportExisting" xml:space="preserve"><value>Row {0}: an account with this e-mail already exists. Remove the row or add the existing student from the roster.</value></data>
-  <data name="School.Roster.ImportNameExists" xml:space="preserve"><value>Row {0}: a student with this name is already registered in the school.</value></data>
-  <data name="School.Roster.Invitations" xml:space="preserve"><value>Invite existing students</value></data>
-  <data name="School.Roster.InviteHelp" xml:space="preserve"><value>Invite an existing student account into this school and year. The student must accept before enrollment. Accepting a transfer ends their prior active enrollment while preserving its records.</value></data>
-  <data name="School.Roster.Back" xml:space="preserve"><value>Back to roster</value></data>
-  <data name="School.Roster.InviteEmail" xml:space="preserve"><value>Student email</value></data>
-  <data name="School.Roster.InviteSection" xml:space="preserve"><value>Section</value></data>
-  <data name="School.Roster.InviteChoose" xml:space="preserve"><value>Choose a section</value></data>
-  <data name="School.Roster.InviteConfirm" xml:space="preserve"><value>I confirm this invitation is for the correct student.</value></data>
-  <data name="School.Roster.InviteSend" xml:space="preserve"><value>Send invitation</value></data>
-  <data name="School.Roster.InvitationHistory" xml:space="preserve"><value>Invitation history</value></data>
-  <data name="School.Roster.InviteNone" xml:space="preserve"><value>No invitations yet.</value></data>
-  <data name="School.Roster.InviteStatus" xml:space="preserve"><value>Status</value></data>
-  <data name="School.Roster.InviteCancel" xml:space="preserve"><value>Cancel invitation</value></data>
-  <data name="School.Roster.StudentInvitations" xml:space="preserve"><value>School invitations</value></data>
-  <data name="School.Roster.StudentInviteHelp" xml:space="preserve"><value>Accepting an invitation may transfer your current school enrollment. Your prior school records remain with that school.</value></data>
-  <data name="School.Roster.InviteApprove" xml:space="preserve"><value>Accept</value></data>
-  <data name="School.Roster.InviteDecline" xml:space="preserve"><value>Decline</value></data>
-  <data name="School.Roster.Status.Pending" xml:space="preserve"><value>Pending</value></data>
-  <data name="School.Roster.Status.Approved" xml:space="preserve"><value>Accepted</value></data>
-  <data name="School.Roster.Status.Declined" xml:space="preserve"><value>Declined</value></data>
-  <data name="School.Roster.Status.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
-  <data name="School.Roster.InviteInvalid" xml:space="preserve"><value>Check the email, section, and confirmation.</value></data>
-  <data name="School.Roster.InviteUnavailable" xml:space="preserve"><value>This student invitation is unavailable or no longer eligible.</value></data>
-  <data name="School.Roster.InviteChanged" xml:space="preserve"><value>The invitation changed. Reload the page.</value></data>
   <data name="School.Grades.Subtitle" xml:space="preserve"><value>Manage the school's grades and sections and organise its academic structure.</value></data>
   <data name="School.Grades.StatGrades" xml:space="preserve"><value>Grades</value></data>
   <data name="School.Grades.StatSections" xml:space="preserve"><value>Sections</value></data>
@@ -836,10 +812,308 @@
   <data name="School.Years.First" xml:space="preserve"><value>Make {0} the active academic year for this school?</value></data>
   <data name="School.Years.Change" xml:space="preserve"><value>Activating {0} archives {1} and makes it read-only. Check all promotion decisions now. They cannot be corrected after activation.</value></data>
   <data name="School.Grades.Scope" xml:space="preserve"><value>Grades belong to the school. Add sections for this academic year before enrolling students or building timetables.</value></data>
-  <data name="School.Roster.Options" xml:space="preserve"><value>Invite students with an ORBIT account. Enroll students already linked to the school. Add or import new students only once.</value></data>
+  <data name="School.Roster.Options" xml:space="preserve"><value>Enroll students already linked to the school. Add or import new students only once.</value></data>
   <data name="School.Roster.NoPlacementAvailable" xml:space="preserve"><value>No placements are available. Check the year and its active grades and sections. Archived years are read-only.</value></data>
   <data name="School.Teachers.Options" xml:space="preserve"><value>Invite teachers who already use ORBIT. Issue accounts only for new users. Open a teacher to assign subjects and sections.</value></data>
   <data name="School.Recruit.AfterAcceptance" xml:space="preserve"><value>Acceptance does not link a teacher account. If the teacher is not linked, choose the academic year, open Teachers and send a link invitation.</value></data>
   <data name="School.Eval.CorrectionDraft" xml:space="preserve"><value>Correction draft</value></data>
   <data name="School.Eval.Unmarked" xml:space="preserve"><value>Not evaluated</value></data>
+  <data name="School.List.InfoStatus" xml:space="preserve"><value>Information needed</value></data>
+  <data name="School.List.InfoRequested" xml:space="preserve"><value>The platform asked for more information. Open the application to complete and resubmit it.</value></data>
+  <data name="School.List.OpenApplication" xml:space="preserve"><value>View application</value></data>
+  <data name="School.Promo.FromSection" xml:space="preserve"><value>Current section</value></data>
+  <data name="School.Promo.AllSections" xml:space="preserve"><value>All sections</value></data>
+  <data name="School.Promo.SelectAll" xml:space="preserve"><value>Select all students shown</value></data>
+  <data name="School.Promo.Bulk" xml:space="preserve"><value>Apply to the selected</value></data>
+  <data name="School.Promo.BulkKeep" xml:space="preserve"><value>As suggested</value></data>
+  <data name="School.Promo.BulkDone" xml:space="preserve"><value>Applied to {0} of {1}. The decision or section does not fit the others.</value></data>
+  <data name="School.Promo.ChooseSection" xml:space="preserve"><value>Choose a section</value></data>
+  <data name="School.Promo.NotNeeded" xml:space="preserve"><value>No section needed</value></data>
+  <data name="School.Promo.NoDestination" xml:space="preserve"><value>No section available</value></data>
+  <data name="School.Promo.NotPlaced" xml:space="preserve"><value>Not placed in an active section</value></data>
+  <data name="School.Promo.OpenRoster" xml:space="preserve"><value>Student records</value></data>
+  <data name="School.Promo.GapsTitle" xml:space="preserve"><value>Missing destinations in {0}</value></data>
+  <data name="School.Promo.GapsText" xml:space="preserve"><value>ORBIT never creates a grade or section by itself. Students of these grades stay unselected until the destination exists.</value></data>
+  <data name="School.Promo.GapLevel" xml:space="preserve"><value>{0}: the grade has no level, so the next grade is unknown.</value></data>
+  <data name="School.Promo.GapGrade" xml:space="preserve"><value>{0}: there is no single active next grade.</value></data>
+  <data name="School.Promo.GapSection" xml:space="preserve"><value>{0}: {1} has no active section.</value></data>
+  <data name="School.Promo.OpenGrades" xml:space="preserve"><value>Manage grades and sections</value></data>
+  <data name="School.Promo.Count" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="School.Monitor.Title" xml:space="preserve"><value>Academic monitoring</value></data>
+  <data name="School.Monitor.Subtitle" xml:space="preserve"><value>Assignments, evaluations and student engagement in one place.</value></data>
+  <data name="School.Monitor.TeacherBack" xml:space="preserve"><value>My channels</value></data>
+  <data name="School.Monitor.Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="School.Monitor.Assignments" xml:space="preserve"><value>Assignments</value></data>
+  <data name="School.Monitor.Evaluations" xml:space="preserve"><value>Evaluations</value></data>
+  <data name="School.Monitor.Engagement" xml:space="preserve"><value>Student engagement</value></data>
+  <data name="School.Monitor.View.participation" xml:space="preserve"><value>Student engagement</value></data>
+  <data name="School.Monitor.View.participation-trend" xml:space="preserve"><value>Engagement trends</value></data>
+  <data name="School.Monitor.View.class-engagement" xml:space="preserve"><value>Section comparison</value></data>
+  <data name="School.Monitor.Records" xml:space="preserve"><value>Follow-up records</value></data>
+  <data name="School.Monitor.RecordsText" xml:space="preserve"><value>Notes that the school or its teachers recorded about students.</value></data>
+  <data name="School.Monitor.AddRecord" xml:space="preserve"><value>Add a record</value></data>
+  <data name="School.Monitor.NoRecords" xml:space="preserve"><value>No matching records</value></data>
+  <data name="School.Monitor.Kind" xml:space="preserve"><value>Record type</value></data>
+  <data name="School.Monitor.Created" xml:space="preserve"><value>Recorded on</value></data>
+  <data name="School.Monitor.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="School.Monitor.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="School.Monitor.From" xml:space="preserve"><value>Assignment published from</value></data>
+  <data name="School.Monitor.To" xml:space="preserve"><value>Assignment published to</value></data>
+  <data name="School.Monitor.RateNote" xml:space="preserve"><value>The submission rate covers only assignments whose deadline has passed, for students who were in the section when the assignment was published. A dash means there is no data to calculate from.</value></data>
+  <data name="School.Monitor.Indicators" xml:space="preserve"><value>These are participation indicators to support follow-up. They are not a diagnosis of learning difficulties or a judgement of a student.</value></data>
+  <data name="School.Monitor.Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="School.Monitor.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="School.Monitor.EvalNote" xml:space="preserve"><value>The figures cover the submissions listed here. A draft evaluation counts as waiting until it is released to the student.</value></data>
+  <data name="School.Eval.Waiting" xml:space="preserve"><value>Waiting for evaluation</value></data>
+  <data name="School.Eval.OpenChannel" xml:space="preserve"><value>Open channel</value></data>
+  <data name="School.Eval.Submitted" xml:space="preserve"><value>Submitted on</value></data>
+  <data name="School.Roster.ImportExpired" xml:space="preserve"><value>The review expired. Upload the workbook again.</value></data>
+  <data name="School.Roster.ImportNoPlaces" xml:space="preserve"><value>Add sections to this year's grades (1 to 12) first.</value></data>
+  <data name="School.Import.TeacherTemplate" xml:space="preserve"><value>Download Teacher Registration Template</value></data>
+  <data name="School.Import.Template" xml:space="preserve"><value>Download Excel template</value></data>
+  <data name="School.Import.Review" xml:space="preserve"><value>Review the file</value></data>
+  <data name="School.Import.PreviewTitle" xml:space="preserve"><value>Review students before importing</value></data>
+  <data name="School.Import.Ready" xml:space="preserve"><value>Ready to import</value></data>
+  <data name="School.Import.WithProblems" xml:space="preserve"><value>Need correction</value></data>
+  <data name="School.Import.FixFirst" xml:space="preserve"><value>No account was created. Correct the rows below in the workbook, then upload it again.</value></data>
+  <data name="School.Import.Corrected" xml:space="preserve"><value>Corrected workbook</value></data>
+  <data name="School.Import.ConfirmText" xml:space="preserve"><value>Each student gets an account with a temporary password. You can download the passwords once, within 10 minutes.</value></data>
+  <data name="School.Import.Confirm" xml:space="preserve"><value>Create {0} student accounts</value></data>
+  <data name="School.Import.Row" xml:space="preserve"><value>Row</value></data>
+  <data name="School.Import.RowReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="School.Import.NameMissing" xml:space="preserve"><value>Name is missing</value></data>
+  <data name="School.Import.NameInvalid" xml:space="preserve"><value>The name must have 2 to 160 characters</value></data>
+  <data name="School.Import.NameRepeated" xml:space="preserve"><value>The name is repeated in the file</value></data>
+  <data name="School.Import.NameExists" xml:space="preserve"><value>A student with this name is already in the school</value></data>
+  <data name="School.Import.EmailMissing" xml:space="preserve"><value>Email is missing</value></data>
+  <data name="School.Import.EmailInvalid" xml:space="preserve"><value>The email is not valid</value></data>
+  <data name="School.Import.EmailRepeated" xml:space="preserve"><value>The email is repeated in the file</value></data>
+  <data name="School.Import.EmailExists" xml:space="preserve"><value>An account with this email already exists</value></data>
+  <data name="School.Import.GradeMissing" xml:space="preserve"><value>Grade is missing</value></data>
+  <data name="School.Import.GradeInvalid" xml:space="preserve"><value>The grade must be a number from 1 to 12</value></data>
+  <data name="School.Import.SectionMissing" xml:space="preserve"><value>Section is missing</value></data>
+  <data name="School.Import.SectionUnknown" xml:space="preserve"><value>Grade {0} has no section {1} in this year</value></data>
+  <data name="School.Import.Closed" xml:space="preserve"><value>The school or section is not open for new students</value></data>
+  <data name="School.Plan.CheckoutTitle" xml:space="preserve"><value>Checkout</value></data>
+  <data name="School.Plan.BackToPlan" xml:space="preserve"><value>Back to the plan</value></data>
+  <data name="School.Plan.ForSchool" xml:space="preserve"><value>Your school subscription</value></data>
+  <data name="School.Plan.ForAccount" xml:space="preserve"><value>Your account subscription</value></data>
+  <data name="School.Plan.PaymentMethod" xml:space="preserve"><value>Payment method</value></data>
+  <data name="School.Plan.Simulated" xml:space="preserve"><value>Test payment</value></data>
+  <data name="School.Plan.TestBadge" xml:space="preserve"><value>Test only</value></data>
+  <data name="School.Plan.SandboxBadge" xml:space="preserve"><value>Sandbox</value></data>
+  <data name="School.Plan.UnavailableBadge" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="School.Plan.SoonBadge" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="School.Plan.MethodOff" xml:space="preserve"><value>Not available right now.</value></data>
+  <data name="School.Plan.JopaccSoon" xml:space="preserve"><value>Payment in JOD with CliQ is not available yet.</value></data>
+  <data name="School.Plan.ActivationNote" xml:space="preserve"><value>The plan is activated only after the payment provider confirms the payment.</value></data>
+  <data name="School.Plan.BillingMonthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="School.Plan.BillingAnnual" xml:space="preserve"><value>Yearly</value></data>
+  <data name="School.Plan.Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="School.Plan.TestPayment" xml:space="preserve"><value>This is a test transaction. No real money is charged.</value></data>
+  <data name="School.Plan.TestPaid" xml:space="preserve"><value>Test payment: no real money was charged.</value></data>
+  <data name="School.Timetable.TabDraft" xml:space="preserve"><value>Draft</value></data>
+  <data name="School.Timetable.TabPublished" xml:space="preserve"><value>Published</value></data>
+  <data name="School.Timetable.NeverPublished" xml:space="preserve"><value>Not published yet</value></data>
+  <data name="School.Timetable.Unpublished" xml:space="preserve"><value>Unpublished changes: {0}</value></data>
+  <data name="School.Timetable.SameAsPublished" xml:space="preserve"><value>The draft matches the published timetable</value></data>
+  <data name="School.Timetable.Changed" xml:space="preserve"><value>differs from the published timetable</value></data>
+  <data name="School.Timetable.Bulk" xml:space="preserve"><value>Allocate several periods</value></data>
+  <data name="School.Timetable.Palette" xml:space="preserve"><value>Subjects and teachers of the section</value></data>
+  <data name="School.Timetable.PaletteHint" xml:space="preserve"><value>Drag to a period, or press to choose several periods</value></data>
+  <data name="School.Timetable.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="School.Timetable.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="School.Timetable.ChooseSubject" xml:space="preserve"><value>Choose the subject</value></data>
+  <data name="School.Timetable.ChooseTeacher" xml:space="preserve"><value>Choose the teacher</value></data>
+  <data name="School.Timetable.PickPeriods" xml:space="preserve"><value>Choose the periods in the timetable.</value></data>
+  <data name="School.Timetable.Picked" xml:space="preserve"><value>Chosen periods: {0}</value></data>
+  <data name="School.Timetable.Allocate" xml:space="preserve"><value>Allocate the chosen periods</value></data>
+  <data name="School.Timetable.ClearPicked" xml:space="preserve"><value>Empty the chosen periods</value></data>
+  <data name="School.Timetable.StopPicking" xml:space="preserve"><value>Stop choosing</value></data>
+  <data name="School.Timetable.PeriodsCount" xml:space="preserve"><value>Periods: {0}</value></data>
+  <data name="School.Timetable.BusyIn" xml:space="preserve"><value>The teacher is busy with {0}</value></data>
+  <data name="School.Timetable.ConflictsFound" xml:space="preserve"><value>Periods with a conflict: {0}.</value></data>
+  <data name="School.Timetable.Restore" xml:space="preserve"><value>Start a draft from the published timetable</value></data>
+  <data name="School.Timetable.RestoreText" xml:space="preserve"><value>The current draft is replaced with a copy of the published timetable. The published timetable stays as it is until you publish again.</value></data>
+  <data name="School.Timetable.Restored" xml:space="preserve"><value>The draft is now a copy of the published timetable.</value></data>
+  <data name="School.Timetable.Leave" xml:space="preserve"><value>The draft has changes that are not saved. Leave them?</value></data>
+  <data name="School.Directory.Students" xml:space="preserve"><value>Students</value></data>
+  <data name="School.Directory.ImportStudents" xml:space="preserve"><value>Import students from Excel</value></data>
+  <data name="School.Directory.ImportTeachers" xml:space="preserve"><value>Import teachers from Excel</value></data>
+  <data name="School.Directory.AddTeacher" xml:space="preserve"><value>Add teacher</value></data>
+  <data name="School.Directory.Shown" xml:space="preserve"><value>Shown on this page: {0}</value></data>
+  <data name="School.Directory.Check" xml:space="preserve"><value>Could not confirm account creation. Check the list before retrying.</value></data>
+  <data name="School.Directory.Email" xml:space="preserve"><value>Email (optional)</value></data>
+  <data name="School.Directory.Alias" xml:space="preserve"><value>Leave email blank to generate a sign-in address that has no mailbox.</value></data>
+  <data name="School.Directory.Login" xml:space="preserve"><value>Sign-in address</value></data>
+  <data name="School.Directory.Once" xml:space="preserve"><value>Shown only once</value></data>
+  <data name="School.Directory.Save" xml:space="preserve"><value>I’ve saved it</value></data>
+  <data name="School.Directory.Change" xml:space="preserve"><value>The temporary password must be changed at first sign-in.</value></data>
+  <data name="School.Directory.Sent" xml:space="preserve"><value>A secure password setup link was requested by email.</value></data>
+  <data name="School.Directory.BatchSent" xml:space="preserve"><value>Secure setup links were requested for accounts with email.</value></data>
+  <data name="School.Directory.Offline" xml:space="preserve"><value>Give the sign-in details directly to the account holder. Email setup is unavailable.</value></data>
+  <data name="School.Directory.BatchOffline" xml:space="preserve"><value>Share each login privately. Some setup emails may be unavailable.</value></data>
+  <data name="School.Directory.NoMail" xml:space="preserve"><value>Give the sign-in address and temporary password directly to the account holder.</value></data>
+  <data name="School.Directory.TeachersDone" xml:space="preserve"><value>Teacher import complete</value></data>
+  <data name="School.Directory.StudentsDone" xml:space="preserve"><value>Student import complete</value></data>
+  <data name="School.Directory.Upload" xml:space="preserve"><value>Upload file</value></data>
+  <data name="School.Directory.Review" xml:space="preserve"><value>Review data</value></data>
+  <data name="School.Directory.Done" xml:space="preserve"><value>Imported</value></data>
+  <data name="School.Directory.Created" xml:space="preserve"><value>Accounts created: {0}</value></data>
+  <data name="School.Directory.File" xml:space="preserve"><value>Includes the sign-in address and temporary password for every new account.</value></data>
+  <data name="School.Directory.Sensitive" xml:space="preserve"><value>Sensitive file containing temporary passwords</value></data>
+  <data name="School.Directory.Secure" xml:space="preserve"><value>Store securely and share only with authorized people. One download is available within 10 minutes.</value></data>
+  <data name="School.Directory.Download" xml:space="preserve"><value>Download results</value></data>
+  <data name="School.Directory.Used" xml:space="preserve"><value>Download requested</value></data>
+  <data name="School.Directory.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="School.Directory.Permissions" xml:space="preserve"><value>Subscription permissions</value></data>
+  <data name="School.Directory.Manage" xml:space="preserve"><value>Manage permissions</value></data>
+  <data name="School.Directory.Nothing" xml:space="preserve"><value>No assignments</value></data>
+  <data name="School.Directory.Back" xml:space="preserve"><value>Back to teachers</value></data>
+  <data name="School.Directory.Preview" xml:space="preserve"><value>Review teachers before importing</value></data>
+  <data name="School.Directory.Confirm" xml:space="preserve"><value>Create teacher accounts ({0})</value></data>
+  <data name="School.Directory.Before" xml:space="preserve"><value>Review the entries before confirming. Download temporary passwords once within 10 minutes.</value></data>
+  <data name="School.Directory.Generated" xml:space="preserve"><value>Generated sign-in address</value></data>
+  <data name="School.Directory.NameExists" xml:space="preserve"><value>This teacher name is already in the school</value></data>
+  <data name="School.Directory.Closed" xml:space="preserve"><value>The school cannot add teachers at present</value></data>
+  <data name="School.Directory.Header" xml:space="preserve"><value>Use only the columns Name and Email in that order.</value></data>
+  <data name="School.Directory.Empty" xml:space="preserve"><value>The workbook has no entries.</value></data>
+  <data name="School.Directory.TooMany" xml:space="preserve"><value>The workbook can contain up to 100 accounts.</value></data>
+  <data name="School.Directory.Failed" xml:space="preserve"><value>Could not create the accounts. Check the file and retry.</value></data>
+  <data name="School.Directory.Insecure" xml:space="preserve"><value>Use a secure connection to create accounts.</value></data>
+  <data name="School.Monitor.Channels" xml:space="preserve"><value>Educational channels</value></data>
+  <data name="School.Monitor.NoChannels" xml:space="preserve"><value>No channels match these filters.</value></data>
+  <data name="School.Monitor.Channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="School.Monitor.Content" xml:space="preserve"><value>Content</value></data>
+  <data name="School.Monitor.StudentComments" xml:space="preserve"><value>Student comments</value></data>
+  <data name="School.Monitor.EngagedStudents" xml:space="preserve"><value>Engaged students</value></data>
+  <data name="School.Monitor.LastActivity" xml:space="preserve"><value>Last activity</value></data>
+  <data name="School.Monitor.Lessons" xml:space="preserve"><value>lessons</value></data>
+  <data name="School.Sections.Manual" xml:space="preserve"><value>Add Section Manually</value></data>
+  <data name="School.Promo.Years" xml:space="preserve"><value>Academic years</value></data>
+  <data name="School.Promo.Review" xml:space="preserve"><value>Review decisions</value></data>
+  <data name="School.Promo.Confirm" xml:space="preserve"><value>Confirm execution</value></data>
+  <data name="School.Promo.NoChanges" xml:space="preserve"><value>No student will be moved and no decision will take effect until you confirm in the last step.</value></data>
+  <data name="School.Promo.NoTarget" xml:space="preserve"><value>There is no upcoming year starting after the source year ends.</value></data>
+  <data name="School.Promo.Selected" xml:space="preserve"><value>Selected students: {0}</value></data>
+  <data name="School.Promo.Executed" xml:space="preserve"><value>Executed</value></data>
+  <data name="School.Promo.ExecutionDate" xml:space="preserve"><value>Execution date</value></data>
+  <data name="School.Promo.Acknowledge" xml:space="preserve"><value>I have reviewed the decisions and confirm they should be applied to the selected students.</value></data>
+  <data name="School.Promo.Continue" xml:space="preserve"><value>Continue to confirmation</value></data>
+  <data name="School.Monitor.Ops.Activity" xml:space="preserve"><value>Recent academic activity</value></data>
+  <data name="School.Monitor.Ops.Work" xml:space="preserve"><value>Assignments and submissions</value></data>
+  <data name="School.Monitor.Ops.Assessments" xml:space="preserve"><value>Assessments</value></data>
+  <data name="School.Monitor.Ops.Intro" xml:space="preserve"><value>Follow new publications, check submissions and review assessment records.</value></data>
+  <data name="School.Monitor.Ops.Advanced" xml:space="preserve"><value>Advanced filters</value></data>
+  <data name="School.Monitor.Ops.Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="School.Monitor.Ops.Active" xml:space="preserve"><value>Active filters</value></data>
+  <data name="School.Monitor.Ops.Start" xml:space="preserve"><value>From</value></data>
+  <data name="School.Monitor.Ops.End" xml:space="preserve"><value>To</value></data>
+  <data name="School.Monitor.Ops.NoActivity" xml:space="preserve"><value>No activity matches these filters.</value></data>
+  <data name="School.Monitor.Ops.NoWork" xml:space="preserve"><value>No matching published assignments.</value></data>
+  <data name="School.Monitor.Ops.NoTests" xml:space="preserve"><value>No matching published assessments.</value></data>
+  <data name="School.Monitor.Ops.Unavailable" xml:space="preserve"><value>Assessment records are currently unavailable.</value></data>
+  <data name="School.Monitor.Ops.Time" xml:space="preserve"><value>Date and time</value></data>
+  <data name="School.Monitor.Ops.Event" xml:space="preserve"><value>Activity</value></data>
+  <data name="School.Monitor.Ops.Class" xml:space="preserve"><value>Grade and section</value></data>
+  <data name="School.Monitor.Ops.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="School.Monitor.Ops.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="School.Monitor.Ops.Deadline" xml:space="preserve"><value>Deadline</value></data>
+  <data name="School.Monitor.Ops.Scheduled" xml:space="preserve"><value>Assessment date</value></data>
+  <data name="School.Monitor.Ops.Progress" xml:space="preserve"><value>Student status</value></data>
+  <data name="School.Monitor.Ops.Received" xml:space="preserve"><value>Submitted</value></data>
+  <data name="School.Monitor.Ops.Late" xml:space="preserve"><value>Late</value></data>
+  <data name="School.Monitor.Ops.Missing" xml:space="preserve"><value>Missing</value></data>
+  <data name="School.Monitor.Ops.Pending" xml:space="preserve"><value>Not due yet</value></data>
+  <data name="School.Monitor.Ops.Recorded" xml:space="preserve"><value>Mark recorded</value></data>
+  <data name="School.Monitor.Ops.Absent" xml:space="preserve"><value>Absent</value></data>
+  <data name="School.Monitor.Ops.Unmarked" xml:space="preserve"><value>Unmarked</value></data>
+  <data name="School.Monitor.Ops.NoRoster" xml:space="preserve"><value>No eligible students at publication.</value></data>
+  <data name="School.Monitor.Ops.Roster" xml:space="preserve"><value>Student submissions</value></data>
+  <data name="School.Monitor.Ops.AssignmentsLink" xml:space="preserve"><value>All assignments</value></data>
+  <data name="School.Monitor.Ops.EvaluationsLink" xml:space="preserve"><value>Submission evaluations</value></data>
+  <data name="School.Monitor.Ops.DateNote" xml:space="preserve"><value>By publication date</value></data>
+  <data name="School.Monitor.Ops.Assignment" xml:space="preserve"><value>Assignment published</value></data>
+  <data name="School.Monitor.Ops.Assessment" xml:space="preserve"><value>Assessment published</value></data>
+  <data name="School.Monitor.Ops.Post" xml:space="preserve"><value>Channel post</value></data>
+  <data name="School.Monitor.Ops.Lesson" xml:space="preserve"><value>Lesson published</value></data>
+  <data name="School.Monitor.Ops.Submission" xml:space="preserve"><value>Assignment submitted</value></data>
+  <data name="School.Monitor.Ops.ChannelLink" xml:space="preserve"><value>Open channel</value></data>
+  <data name="School.Monitor.Ops.Check" xml:space="preserve"><value>Details</value></data>
+  <data name="School.Monitor.Ops.Any" xml:space="preserve"><value>All</value></data>
+  <data name="School.Monitor.Ops.Exam" xml:space="preserve"><value>Assessment</value></data>
+  <data name="School.Monitor.Ops.NoResults" xml:space="preserve"><value>No results.</value></data>
+  <data name="School.Monitor.Ops.Review" xml:space="preserve"><value>View submissions</value></data>
+  <data name="School.Monitor.Ops.DetailsNote" xml:space="preserve"><value>Based on placement at publication. Submitted totals include late submissions.</value></data>
+  <data name="School.Monitor.Ops.ExamNote" xml:space="preserve"><value>Status reflects recorded marks and absences for published assessments.</value></data>
+  <data name="School.Monitor.Ops.ViewReports" xml:space="preserve"><value>Reports</value></data>
+  <data name="School.Monitor.Ops.Student" xml:space="preserve"><value>Student</value></data>
+  <data name="School.Monitor.Ops.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Announcements.Hub.ManagerIntro" xml:space="preserve"><value>Publish updates, schedule messages and manage who receives them.</value></data>
+  <data name="Announcements.Hub.All" xml:space="preserve"><value>All</value></data>
+  <data name="Announcements.Hub.Audience" xml:space="preserve"><value>All audiences</value></data>
+  <data name="Announcements.Hub.Search" xml:space="preserve"><value>Search titles and content</value></data>
+  <data name="Announcements.Hub.OnlyPinned" xml:space="preserve"><value>Pinned only</value></data>
+  <data name="Announcements.Hub.NewHint" xml:space="preserve"><value>Use New announcement to share an update with your school.</value></data>
+  <data name="Announcements.Hub.None" xml:space="preserve"><value>No matching announcements</value></data>
+  <data name="Announcements.Hub.Reset" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Announcements.Hub.Try" xml:space="preserve"><value>Try another search or clear the filters.</value></data>
+  <data name="Announcements.Hub.Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Announcements.Hub.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Announcements.Hub.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Announcements.Hub.Saving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="Announcements.Hub.Loading" xml:space="preserve"><value>Loading announcements…</value></data>
+  <data name="Announcements.Hub.Choose" xml:space="preserve"><value>Choose a school</value></data>
+  <data name="Announcements.Hub.Edit" xml:space="preserve"><value>Edit announcement</value></data>
+  <data name="Announcements.Hub.Failed" xml:space="preserve"><value>Couldn’t load the preview. Download the file to view it.</value></data>
+  <data name="Announcements.Hub.Status" xml:space="preserve"><value>Announcement status</value></data>
+  <data name="Announcements.Hub.Find" xml:space="preserve"><value>Search announcements</value></data>
+  <data name="Announcements.Hub.Preview" xml:space="preserve"><value>Loading preview…</value></data>
+  <data name="School.Directory.StudentNo" xml:space="preserve"><value>Student number</value></data>
+  <data name="School.Directory.Clear" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="School.Directory.Match" xml:space="preserve"><value>No matching records</value></data>
+  <data name="School.Directory.Hint" xml:space="preserve"><value>Try a different name or clear the filters.</value></data>
+  <data name="School.Directory.AllAssignments" xml:space="preserve"><value>All assignments</value></data>
+  <data name="School.Directory.Assigned" xml:space="preserve"><value>With active assignments</value></data>
+  <data name="School.Directory.Unassigned" xml:space="preserve"><value>Without active assignments</value></data>
+  <data name="School.Directory.None" xml:space="preserve"><value>No active assignments</value></data>
+  <data name="School.Directory.More" xml:space="preserve"><value>{0} more</value></data>
+  <data name="School.Directory.ImportExcel" xml:space="preserve"><value>Import Excel</value></data>
+  <data name="School.Directory.SearchStudent" xml:space="preserve"><value>Name or student number</value></data>
+  <data name="School.Directory.EmptyTeachers" xml:space="preserve"><value>Add a teacher or import an Excel file to get started.</value></data>
+  <data name="School.Directory.EmptyStudents" xml:space="preserve"><value>Add a student or import an Excel file to get started.</value></data>
+  <data name="School.Plan.Activated" xml:space="preserve"><value>Your subscription is active and ready to use.</value></data>
+  <data name="School.Plan.StartNow" xml:space="preserve"><value>Start now</value></data>
+  <data name="School.Plan.PaymentActions" xml:space="preserve"><value>Payment actions</value></data>
+  <data name="School.Plan.Receipt.Tagline" xml:space="preserve"><value>Where Education Meets Intelligence</value></data>
+  <data name="School.Plan.Receipt.Customer" xml:space="preserve"><value>Customer</value></data>
+  <data name="School.Plan.Receipt.Reference" xml:space="preserve"><value>Transaction reference</value></data>
+  <data name="School.Plan.Receipt.Status" xml:space="preserve"><value>Payment status</value></data>
+  <data name="School.Plan.Receipt.Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="School.Plan.Receipt.Thanks" xml:space="preserve"><value>Thank you for choosing ORBIT.</value></data>
+  <data name="School.Plan.Receipt.Actions" xml:space="preserve"><value>Invoice actions</value></data>
+  <data name="School.Plan.Receipt.Print" xml:space="preserve"><value>Print invoice</value></data>
+  <data name="School.Plan.Receipt.Tear" xml:space="preserve"><value>Tear receipt</value></data>
+  <data name="School.Plan.Receipt.Reprint" xml:space="preserve"><value>Reprint receipt</value></data>
+  <data name="School.Plan.Receipt.Torn" xml:space="preserve"><value>Receipt torn. Your invoice is still available.</value></data>
+  <data name="School.Plan.Receipt.Duration" xml:space="preserve"><value>Subscription duration</value></data>
+  <data name="School.Plan.Receipt.Duration.Monthly" xml:space="preserve"><value>Monthly</value></data>
+  <data name="School.Plan.Receipt.Duration.Annual" xml:space="preserve"><value>One year</value></data>
+  <data name="School.Plan.Receipt.ReturnDashboard" xml:space="preserve"><value>Return to dashboard</value></data>
+  <data name="School.Plan.Receipt.Mode" xml:space="preserve"><value>Payment mode</value></data>
+  <data name="School.Plan.Receipt.Sandbox" xml:space="preserve"><value>Sandbox test · no real charge</value></data>
+  <data name="School.Plan.Receipt.DownloadPdf" xml:space="preserve"><value>Download PDF</value></data>
+  <data name="School.Picker.Title" xml:space="preserve"><value>Add teaching assignments</value></data>
+  <data name="School.Picker.Current" xml:space="preserve"><value>Current assignments</value></data>
+  <data name="School.Picker.Grades" xml:space="preserve"><value>Grades and sections</value></data>
+  <data name="School.Picker.Own" xml:space="preserve"><value>Already assigned</value></data>
+  <data name="School.Picker.Taken" xml:space="preserve"><value>Other teacher</value></data>
+  <data name="School.Picker.Clear" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="School.Picker.Preview" xml:space="preserve"><value>Selected assignments</value></data>
+  <data name="School.Picker.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="School.Picker.Save" xml:space="preserve"><value>Save assignments</value></data>
+  <data name="School.Picker.Saved" xml:space="preserve"><value>Teaching assignments saved.</value></data>
+  <data name="School.Picker.Hint" xml:space="preserve"><value>Choose grades, then sections. Your selections stay when you switch subjects.</value></data>
+  <data name="School.Picker.Empty" xml:space="preserve"><value>Choose a section to add it here.</value></data>
+  <data name="School.Picker.All" xml:space="preserve"><value>Select all available sections</value></data>
 </root>

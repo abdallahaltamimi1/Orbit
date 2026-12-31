@@ -1,40 +1,98 @@
+@* Educational meetings: a teacher plans them and sees them here, an invited student sees and joins them. School managers keep their staff and classroom meetings. *@
 @using Orbit.Web.Controllers
+@using Orbit.Web.Models
 @using Orbit.Web.Resources
 @inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> T
 @model LearningMeetingsController.MeetingIndex
 @{
     Layout = "_OrbitWorkspaceLayout";
-    ViewData["Title"] = T["Meetings.Title"].Value;
+    ViewData["Title"] = T["Nav.Meetings"].Value;
+    var teacher = User.IsInRole("Teacher");
+    var student = User.IsInRole("Student") && !teacher;
+    var amman = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
+    var school = Guid.TryParse(Context.Request.Query["schoolId"], out var schoolId) ? $"&schoolId={schoolId}" : "";
+    var culture = System.Globalization.CultureInfo.GetCultureInfo(OrbitCulture.Code == "ar" ? "ar-JO" : "en-GB");
 }
-<div class="o-pagehead"><div><h1>@T["Meetings.Title"]</h1><p class="o-lead">@T["Meetings.Intro"]</p></div>
-    @if (User.IsInRole("School") || User.IsInRole("Teacher")) { <a class="o-btn secondary" href="/meetings">@T["Meetings.Interviews"]</a> }
-</div>
+@section Head { <link rel="stylesheet" href="/shared/orbit-combo.css" asp-append-version="true" /><link rel="stylesheet" href="/shared/learning-meetings.css" asp-append-version="true" /> }
+@section Scripts {
+    <script src="/shared/orbit-combo.js" asp-append-version="true" defer></script>
+    <script src="/shared/learning-meetings.js" asp-append-version="true" defer></script>
+}
+<header class="o-pagehead">
+    <div><h1>@T["Nav.Meetings"]</h1><p class="o-lead">@T[teacher ? "Meetings.IntroTeacher" : User.IsInRole("Student") ? "Meetings.IntroStudent" : "Meetings.Intro"]</p></div>
+    @if (Model.Options.Count > 0) { <button type="button" class="o-btn" data-o-open="#meeting-create" data-o-keep aria-haspopup="dialog">@OrbitIcons.Svg("plus", "sm")@T["Meetings.Create"]</button> }
+</header>
+<partial name="_MeetingTabs" model='"learning"' />
+@if (teacher && Model.Options.Count == 0) { <p class="o-alert info" role="status">@OrbitIcons.Svg("info", "sm")<span>@T["Meetings.NoChannels"]</span></p> }
+<section class="o-card mt-list" aria-labelledby="mt-title">
+    <header>
+        <h2 id="mt-title">@T[Model.Past ? "Meetings.PastTitle" : "Meetings.UpcomingTitle"]</h2>
+        <nav class="mt-filter" aria-label="@T["Meetings.Status"]">
+            <a class="o-btn sm @(Model.Past ? "ghost" : "soft")" href="/meetings/learning?view=upcoming@(school)" aria-current="@(Model.Past ? null : "true")">@T["Meetings.UpcomingTitle"]</a>
+            <a class="o-btn sm @(Model.Past ? "soft" : "ghost")" href="/meetings/learning?view=past@(school)" aria-current="@(Model.Past ? "true" : null)">@T["Meetings.PastTitle"]</a>
+        </nav>
+    </header>
+    @if (Model.Items.Count == 0)
+    {
+        <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "video", T[Model.Past ? "Meetings.NonePast" : "Meetings.NoneUpcoming"].Value, Class: ""))" />
+    }
+    <ul>
+        @foreach (var item in Model.Items)
+        {
+            var start = TimeZoneInfo.ConvertTimeFromUtc(item.StartAt, amman);
+            <li data-state="@item.State" data-start="@DateTime.SpecifyKind(item.StartAt, DateTimeKind.Utc).ToString("O")" data-end="@DateTime.SpecifyKind(item.EndAt, DateTimeKind.Utc).ToString("O")">
+                <time class="mt-date" datetime="@item.StartAt.ToString("O")"><b>@start.ToString("dd", System.Globalization.CultureInfo.InvariantCulture)</b><span>@start.ToString("MMM", culture)</span></time>
+                <div class="mt-text">
+                    <h3><a href="/meetings/learning/@item.Id" dir="auto">@item.Title</a></h3>
+                    <p class="o-sub">@start.ToString("dddd", culture) · <span dir="ltr">@start.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)</span> · @string.Format(T["Meetings.Minutes"].Value, (int)(item.EndAt - item.StartAt).TotalMinutes)</p>
+                    @if (student && item.Teacher != null) { <p class="mt-teacher">@OrbitIcons.Svg("user", "sm")<bdi>@item.Teacher</bdi></p> }
+                    <p class="o-sub">@if (item.Subject != null) { <bdi>@item.Subject</bdi><text> · </text> }@if (item.Channel != null) { <bdi>@item.Channel</bdi><text> · </text> }@T[item.Kind != "TeacherStudent" ? $"Meetings.Kind.{item.Kind}" : item.ChannelWide ? "Meetings.WholeChannel" : student ? "Meetings.PersonalInvitation" : "Meetings.ChosenStudents"]</p>
+                </div>
+                <span class="o-badge @(item.State switch { "Live" => "success", "Upcoming" => "brand", "Cancelled" => "danger", _ => "" })">@T[$"Meetings.State.{item.State}"]</span>
+                @if (item.State is "Live" or "Upcoming")
+                {
+                    <a class="o-btn sm" href="@item.ExternalUrl" target="_blank" rel="noopener noreferrer">@OrbitIcons.Svg("video", "sm")@T["Meetings.JoinShort"]<span class="o-sr-only">: @item.Title</span></a>
+                }
+                <a class="o-btn ghost sm" href="/meetings/learning/@item.Id">@T["Meetings.Open"]<span class="o-sr-only">: @item.Title</span></a>
+            </li>
+        }
+    </ul>
+</section>
 @if (Model.Options.Count > 0)
 {
-    <section class="o-card"><div class="o-toolbar"><h2>@T["Meetings.Schedule"]</h2><button type="button" class="o-btn" data-o-open="#meeting-create">@T["Meetings.Create"]</button></div></section>
-    <dialog id="meeting-create" class="o-modal lg" aria-labelledby="meeting-create-title"><form method="post" action="/meetings/learning">
-        @Html.AntiForgeryToken()
-        <div class="o-modal-h"><h2 id="meeting-create-title">@T["Meetings.Create"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["Meetings.Close"]">×</button></div>
-        <div class="o-modal-b o-formgrid">
-            <label>@T["Meetings.Audience"] <select name="scope" id="meeting-scope" required>
-                @foreach (var option in Model.Options) { <option value="@option.Kind|@option.SchoolId|@option.ChannelId">@option.Name · @T[$"Meetings.Kind.{option.Kind}"]</option> }
-            </select></label>
-            <input type="hidden" name="Kind" id="meeting-kind" /><input type="hidden" name="SchoolId" id="meeting-school" /><input type="hidden" name="ChannelId" id="meeting-channel" />
-            <label>@T["Meetings.Name"] <input name="Title" maxlength="150" required /></label>
-            <label>@T["Meetings.Subject"] <input name="Subject" maxlength="100" required /></label>
-            <label>@T["Meetings.Description"] <textarea name="Description" maxlength="3000" required></textarea></label>
-            <label>@T["Meetings.Start"] <input type="datetime-local" name="Start" required /></label>
-            <label>@T["Meetings.Duration"] <input type="number" name="DurationMinutes" min="15" max="1440" value="60" required /></label>
-            <label>@T["Meetings.Link"] <input type="url" name="ExternalUrl" maxlength="1000" pattern="https://(meet\.google\.com|([a-zA-Z0-9-]+\.)?zoom\.us)/.*" required /></label>
-        </div><div class="o-modal-f"><button type="button" class="o-btn secondary" data-o-close>@T["Meetings.Close"]</button><button class="o-btn" type="submit">@T["Meetings.Save"]</button></div>
-    </form></dialog>
+    <dialog id="meeting-create" class="o-modal lg" aria-labelledby="meeting-create-title">
+        <form method="post" action="/meetings/learning" data-o-async data-o-success="@T["Meetings.Created"]" data-meeting data-failed="@T["Meetings.StudentsFailed"]" data-none="@T["Meetings.StudentsNone"]" data-loading="@T["Meetings.StudentsLoading"]" data-count="@T["Meetings.StudentsCount"]">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Key" value="@Guid.NewGuid()" />
+            <input type="hidden" name="Kind" /><input type="hidden" name="SchoolId" /><input type="hidden" name="ChannelId" />
+            <div class="o-modal-h"><h2 id="meeting-create-title">@T["Meetings.Create"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["Meetings.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+                <div class="o-formgrid">
+                    <div class="o-field full">
+                        <label class="o-label" for="mt-scope">@T[teacher ? "Meetings.Channel" : "Meetings.Audience"] <span class="o-req" aria-hidden="true">*</span></label>
+                        <select class="o-select" id="mt-scope" data-validation-key="Kind" data-meeting-scope data-o-combo required>
+                            @if (Model.Options.Count > 1) { <option value="">@T["Meetings.Choose"]</option> }
+                            @foreach (var option in Model.Options) { <option value="@option.Kind|@option.SchoolId|@option.ChannelId">@option.Name@(teacher ? "" : " · " + T[$"Meetings.Kind.{option.Kind}"].Value)</option> }
+                        </select>
+                    </div>
+                    @if (teacher)
+                    {
+                        <fieldset class="o-field full mt-audience">
+                            <legend class="o-label">@T["Meetings.Who"]</legend>
+                            <label><input type="radio" name="Audience" value="channel" checked /> @T["Meetings.WholeChannel"]</label>
+                            <label><input type="radio" name="Audience" value="students" /> @T["Meetings.ChosenStudents"]</label>
+                        </fieldset>
+                        <div class="o-field full" data-meeting-students hidden>
+                            <label class="o-label" for="mt-search">@T["Meetings.Students"] <span class="o-sub" data-meeting-count role="status"></span></label>
+                            <input class="o-input" id="mt-search" data-validation-key="PersonIds" type="search" placeholder="@T["Meetings.StudentSearch"]" autocomplete="off" />
+                            <div class="mt-students" data-meeting-list role="group" aria-label="@T["Meetings.Students"]"></div>
+                        </div>
+                    }
+                    <partial name="_MeetingFields" model="null" />
+                </div>
+            </div>
+            <div class="o-modal-f"><button type="button" class="o-btn secondary" data-o-close>@T["Meetings.Close"]</button><button class="o-btn" type="submit">@T["Meetings.Save"]</button></div>
+        </form>
+    </dialog>
 }
-<section class="o-card"><h2>@T["Meetings.All"]</h2>
-    @if (Model.Items.Count == 0) { <p>@T["Meetings.Empty"]</p> }
-    else { <div class="o-tablewrap"><table class="o-table"><thead><tr><th>@T["Meetings.Name"]</th><th>@T["Meetings.Audience"]</th><th>@T["Meetings.Start"]</th><th>@T["Meetings.Status"]</th><th></th></tr></thead><tbody>
-    @foreach (var item in Model.Items) { var state = item.Status == "Cancelled" ? "Cancelled" : item.StartAt > DateTime.UtcNow ? "Upcoming" : item.EndAt > DateTime.UtcNow ? "Live" : "Past";
-        <tr><td><bdi>@item.Title</bdi></td><td>@T[$"Meetings.Kind.{item.Kind}"]</td><td><time datetime="@item.StartAt.ToString("O")" dir="ltr">@TimeZoneInfo.ConvertTimeFromUtc(item.StartAt, TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman")).ToString("yyyy-MM-dd HH:mm")</time></td><td>@T[$"Meetings.State.{state}"]</td><td><a class="o-btn soft sm" href="/meetings/learning/@item.Id">@T["Meetings.Open"]</a></td></tr>
-    }</tbody></table></div> }
-</section>
-<script src="/shared/orbit-ui.js" defer></script>
-<script>document.addEventListener('DOMContentLoaded',()=>{const s=document.getElementById('meeting-scope');if(!s)return;const sync=()=>{const p=s.value.split('|');document.getElementById('meeting-kind').value=p[0]||'';document.getElementById('meeting-school').value=p[1]||'';document.getElementById('meeting-channel').value=p[2]||''};s.addEventListener('change',sync);sync()})</script>

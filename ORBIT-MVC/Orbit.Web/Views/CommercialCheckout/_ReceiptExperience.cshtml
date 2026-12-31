@@ -1,0 +1,74 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SchoolPagesResource> L
+@model Orbit.Web.Controllers.CommercialCheckoutController.ReceiptExperienceModel
+@{
+    string Money(int cents) => (cents / 100m).ToString("0.00");
+    var dashboardUrl = Orbit.Web.Models.WorkspaceNavigation.HomeForRoles(
+        new[] { "Admin", "School", "Teacher", "Student" }.Where(User.IsInRole));
+}
+<section class="receipt-experience" data-receipt data-torn-label="@L["School.Plan.Receipt.Torn"]" aria-busy="true">
+    <div class="receipt-printer" aria-hidden="true">
+        <div class="receipt-printer-top"><span class="receipt-printer-light"></span></div>
+        <div class="receipt-slot"><span></span></div>
+        <div class="receipt-printer-base"></div>
+    </div>
+    <div class="receipt-feed-viewport" aria-hidden="true">
+        <article class="receipt-paper" aria-labelledby="receipt-title">
+            <span class="receipt-perf" aria-hidden="true"></span>
+            <header class="receipt-brand">
+                <span class="orbit-logo" role="img" aria-label="ORBIT"></span>
+                <p>@L["School.Plan.Receipt.Tagline"]</p>
+            </header>
+            <h2 id="receipt-title">@L["School.Plan.Invoice.Title"] <bdi>@Model.Invoice.InvoiceNumber</bdi></h2>
+            <dl class="receipt-meta">
+                <div><dt>@L["School.Plan.Invoice.Issued"]</dt><dd><bdi>@Model.Invoice.IssuedAt.ToString("yyyy-MM-dd")</bdi></dd></div>
+                @if (!string.IsNullOrWhiteSpace(User.Identity?.Name))
+                {
+                    <div><dt>@L["School.Plan.Receipt.Customer"]</dt><dd><bdi>@User.Identity.Name</bdi></dd></div>
+                }
+                @if (Model.Payment is { } payment)
+                {
+                    <div><dt>@L["School.Plan.PaymentMethod"]</dt><dd><bdi>@payment.Provider</bdi></dd></div>
+                    @if (!string.IsNullOrWhiteSpace(payment.ProviderReference))
+                    {
+                        <div><dt>@L["School.Plan.Receipt.Reference"]</dt><dd><bdi>@payment.ProviderReference</bdi></dd></div>
+                    }
+                    <div><dt>@L["School.Plan.Receipt.Status"]</dt><dd>@L["School.Plan.Receipt.Paid"]</dd></div>
+                }
+                @if (Model.TestPayment)
+                {
+                    <div><dt>@L["School.Plan.Receipt.Mode"]</dt><dd><span class="o-badge info">@L["School.Plan.Receipt.Sandbox"]</span></dd></div>
+                }
+                @if (Model.OrderLines.FirstOrDefault(x => x.Kind == "PlanUpgrade") is { BillingInterval.Length: > 0 } subscription)
+                {
+                    var intervalLabel = subscription.BillingInterval == "Annual"
+                        ? L["School.Plan.Receipt.Duration.Annual"]
+                        : L["School.Plan.Receipt.Duration.Monthly"];
+                    <div><dt>@L["School.Plan.Receipt.Duration"]</dt><dd>@intervalLabel</dd></div>
+                }
+            </dl>
+            <div class="receipt-dash" aria-hidden="true"></div>
+            <ul class="receipt-lines">
+                @foreach (var line in Model.Lines)
+                {
+                    <li><span>@line.Description @(line.Quantity > 1 ? $"× {line.Quantity}" : "")</span><bdi>@Model.Invoice.Currency @Money(line.LineTotalCents)</bdi></li>
+                }
+            </ul>
+            <div class="receipt-total"><span>@L["School.Plan.Invoice.Total"]</span><bdi>@Model.Invoice.Currency @Money(Model.Invoice.TotalCents)</bdi></div>
+            <p class="receipt-thanks">@L["School.Plan.Receipt.Thanks"]</p>
+            <span class="receipt-perf receipt-perf-bottom" aria-hidden="true"></span>
+        </article>
+    </div>
+    <p class="receipt-torn-message" role="status" aria-live="polite" hidden></p>
+    <nav class="receipt-actions" aria-label="@L["School.Plan.Receipt.Actions"]" aria-hidden="true">
+        <button class="o-btn primary" type="button" data-receipt-pdf>@OrbitIcons.Svg("pdf", "sm") @L["School.Plan.Receipt.DownloadPdf"]</button>
+        <a class="o-btn secondary" href="/invoices/@Model.Invoice.Id/download">@OrbitIcons.Svg("download", "sm") @L["School.Plan.Invoice.Download"]</a>
+        <button class="o-btn secondary" type="button" data-receipt-print>@L["School.Plan.Receipt.Print"]</button>
+        <button class="o-btn ghost" type="button" data-receipt-tear>@L["School.Plan.Receipt.Tear"]</button>
+        <button class="o-btn ghost" type="button" data-receipt-reprint>@L["School.Plan.Receipt.Reprint"]</button>
+        <a class="o-btn soft" href="@dashboardUrl">@L["School.Plan.StartNow"]</a>
+    </nav>
+</section>
+<noscript><style>.receipt-feed-viewport{height:auto!important}.receipt-actions{visibility:visible;opacity:1;transform:none}</style></noscript>
+<script src="/shared/billing-receipt.js" asp-append-version="true" defer></script>

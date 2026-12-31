@@ -61,7 +61,7 @@ public sealed class TeacherExamsController(OrbitIdentityContext db, UserManager<
         if (actor is null) return Forbid();
         if (!await grades.Ready(ct)) return StatusCode(503);
         if (state is "Missing" or "Absent") score = null;
-        if (!ValidMark(state, score)) return BadRequest(Orbit.Web.ServerText.Say("الدرجة أو الحالة غير صالحة.", "The mark or status is not valid."));
+        if (!CheckMark(state, score)) return BadRequest(ServerText.Say("الدرجة أو الحالة غير صالحة.", "The mark or status is not valid."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var exam = await Mine(actor.Id).SingleOrDefaultAsync(x => x.Id == id && x.State == "Open", ct);
         if (exam is null) return NotFound();
@@ -70,7 +70,7 @@ public sealed class TeacherExamsController(OrbitIdentityContext db, UserManager<
         if (!await db.Database.SqlQuery<int>($"""
             SELECT 1 AS [Value] FROM dbo.Schools WITH (UPDLOCK,HOLDLOCK) WHERE Id={exam.SchoolId}
             """).AnyAsync(ct) || !await Mine(actor.Id).AnyAsync(x => x.Id == id && x.State == "Open", ct)) return NotFound();
-        if (score > exam.MaximumScore) return BadRequest(Orbit.Web.ServerText.Say("الدرجة تتجاوز الحد الأعلى.", "The mark is above the maximum."));
+        if (score > exam.MaximumScore) return this.FieldError(nameof(score), ServerText.Say("الدرجة تتجاوز الحد الأعلى.", "The mark is above the maximum."));
         var student = (await grades.Roster(exam).ToListAsync(ct)).SingleOrDefault(x => x.EnrollmentId == enrollmentId);
         if (student is null) return NotFound();
         var mark = await db.Set<ExamMark>().SingleOrDefaultAsync(x => x.AssessmentId == id && x.EnrollmentId == enrollmentId, ct);
@@ -129,13 +129,14 @@ public sealed class TeacherExamsController(OrbitIdentityContext db, UserManager<
         if (actor is null) return Forbid();
         if (!await grades.Ready(ct)) return StatusCode(503);
         if (state is "Missing" or "Absent") score = null;
-        if (!ValidMark(state, score) || string.IsNullOrWhiteSpace(reason) || reason.Trim().Length > 500) return BadRequest();
+        var validReason = FormValidation.CheckText(ModelState, nameof(reason), reason, 500);
+        if (!CheckMark(state, score) || !validReason) return BadRequest();
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var exam = await Mine(actor.Id).SingleOrDefaultAsync(x => x.Id == id && x.State == "Published", ct);
         if (exam is null) return NotFound();
         if (!await db.Set<AcademicYear>().AnyAsync(x => x.Id == exam.AcademicYearId &&
             x.SchoolId == exam.SchoolId && x.Status == "Active", ct)) return Conflict(Orbit.Web.ServerText.Say("السنة مؤرشفة.", "The year is archived."));
-        if (score > exam.MaximumScore) return BadRequest();
+        if (score > exam.MaximumScore) return this.FieldError(nameof(score), ServerText.Say("الدرجة تتجاوز الحد الأعلى.", "The mark is above the maximum."));
         var mark = await db.Set<ExamMark>().SingleOrDefaultAsync(x => x.Id == markId && x.AssessmentId == id, ct);
         if (mark is null) return NotFound();
         if (await db.Set<ExamMarkCorrection>().AnyAsync(x => x.MarkId == markId && x.State == "Pending", ct)) return Conflict();
@@ -143,6 +144,15 @@ public sealed class TeacherExamsController(OrbitIdentityContext db, UserManager<
             RequestedAt = DateTimeOffset.UtcNow, ProposedState = state, ProposedScore = score, Reason = reason.Trim() });
         await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(Details), new { id });
+    }
+
+    private bool CheckMark(string state, decimal? score)
+    {
+        if (ValidMark(state, score)) return true;
+        if (state == "Recorded")
+            ModelState.AddModelError(nameof(score), ServerText.Say("أدخل درجة غير سالبة بمنزلتين عشريتين على الأكثر.", "Enter a non-negative score with at most two decimal places."));
+        else ModelState.AddModelError(nameof(state), FormValidation.Select);
+        return false;
     }
 
     private static bool ValidMark(string state, decimal? score) => state switch

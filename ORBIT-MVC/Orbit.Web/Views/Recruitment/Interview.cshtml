@@ -24,7 +24,7 @@
 {
     <div class="o-pagehead o-canvas-text">
         <div>
-            <nav class="o-crumbs" aria-label="@T["Career.Meetings"]"><a href="/meetings?schoolId=@row.SchoolId">@T["Career.Meetings"]</a><span aria-hidden="true">/</span><span aria-current="page">@T["Career.Interview"]</span></nav>
+            <a orbit-back href="/meetings?schoolId=@row.SchoolId">@T["Career.Meetings"]</a>
             <h1><bdi>@Model.Job</bdi></h1>
             <div class="o-row wrap o-top"><partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" /><span class="o-badge">@T[$"Career.Mode.{row.Mode}"]</span></div>
         </div>
@@ -49,17 +49,17 @@ else
 {
     <header class="o-pagehead">
         <div>
-            <nav class="o-crumbs" aria-label="@T["Career.Meetings"]"><a href="@list">@T["Career.RecruitmentInterviews"]</a></nav>
+            <a orbit-back href="@list">@T["Career.RecruitmentInterviews"]</a>
             <h1><bdi>@Model.Job</bdi></h1>
             <div class="o-row wrap o-top"><partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" /><span class="o-badge">@T[$"Career.Mode.{row.Mode}"]</span><bdi>@Model.School</bdi></div>
         </div>
     </header>
 }
 <section class="o-card" aria-labelledby="iv-d">
-    <div class="o-card-h"><h2 id="iv-d">@T["Career.Interview"]</h2><div class="o-row"><a class="o-link o-small" href="/applications/@row.ApplicationId">@T["Career.Application"]</a><a class="o-link o-small" href="@(Model.Manager ? $"/schools/{row.SchoolId}/opportunities/{row.OpportunityId}" : $"/jobs/jobs.html?id={row.OpportunityId}")">@T["Career.Opportunity"]</a></div></div>
+    <div class="o-card-h"><h2 id="iv-d">@T["Career.Interview"]</h2><div class="o-row"><a class="o-link o-small" href="/applications/@row.ApplicationId">@T["Career.Application"]</a><a class="o-link o-small" href="@(Model.Manager ? $"/schools/{row.SchoolId}/opportunities/{row.OpportunityId}" : $"{AppRoutes.Jobs}?id={row.OpportunityId}")">@T["Career.Opportunity"]</a></div></div>
     <dl class="o-def">
         <dt>@SP["School.Recruit.ColTeacher"]</dt><dd><bdi>@Model.Teacher</bdi></dd>
-        <dt>@SP["School.Recruit.ColWhen"]</dt><dd><time datetime="@row.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.StartAt).Replace('T', ' ')</time> – <time datetime="@row.EndAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.EndAt).Replace('T', ' ')</time> · @T["Review.Amman"]</dd>
+        <dt>@SP["School.Recruit.ColWhen"]</dt><dd><time datetime="@row.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.StartAt).Replace('T', ' ')</time> – <time datetime="@row.EndAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.EndAt).Replace('T', ' ')</time></dd>
         @if (row.Mode == "InPerson") { <dt>@T["Career.Location"]</dt><dd>@row.Location</dd> }
         @if (row.Mode == "Online" && active) { <dt>@T["Career.ExternalUrl"]</dt><dd><a class="o-link" href="@row.ExternalUrl" rel="noopener noreferrer" dir="ltr">@T["Career.InterviewLink"]</a></dd> }
         @if (row.Notes.Length > 0) { <dt>@T["Career.Notes"]</dt><dd class="o-prewrap">@row.Notes</dd> }

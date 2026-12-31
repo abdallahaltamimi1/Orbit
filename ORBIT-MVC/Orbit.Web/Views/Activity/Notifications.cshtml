@@ -4,42 +4,39 @@
 @model ActivityController.NotificationPage
 @inject IHtmlLocalizer<WorkspaceResource> L
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["Notifications.Title"].Value;
-    const string root = "/notifications/notifications.html";
+    ViewData["PageClass"] = "narrow";
+    const string root = AppRoutes.Notifications;
+    var filter = Model.UnreadOnly ? "filter=unread&" : "";
 }
 <div class="o-pagehead">
     <div>
         <h1>@L["Notifications.Title"]</h1>
-        <p class="o-small"><a href="/account/notification-preferences">@L["Notifications.Preferences"]</a></p>
+        <p class="o-lead">@L["Notifications.Lead"]</p>
     </div>
-    <form method="post" action="/notifications/read-all">
-        @Html.AntiForgeryToken()
-        <button class="o-btn secondary">@L["Notifications.ReadAll"]</button>
-    </form>
+    <a class="o-btn secondary" asp-area="" asp-controller="Public" asp-action="Settings" asp-fragment="notifications">@OrbitIcons.Svg("settings", "sm") @L["Notifications.Preferences"]</a>
 </div>
-@if (Model.Items.Count == 0) { <p class="o-muted" role="status">@L["Notifications.Empty"]</p> }
-<ul class="o-stack" style="padding:0;list-style:none;max-width:760px">
-    @foreach (var item in Model.Items)
-    {
-        <li class="o-card tight">
-            <div class="o-row" style="align-items:flex-start">
-                <p class="o-grow" style="margin:0">@item.Message</p>
-                @if (item.ReadAt is null) { <span class="o-badge brand">@L["Notifications.Unread"]</span> }
-            </div>
-            <p class="o-xs o-muted" style="margin:var(--ds-s-2) 0 0"><time datetime="@item.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.CreatedAt).Replace('T',' ')</time> · @L["Notifications.TimeZone"]</p>
-            @if (item.ReadAt is null || item.Destination is not null)
-            {
-                <form action="/notifications/@item.Id/read" method="post" class="o-row" style="margin-top:var(--ds-s-3)">
-                    @Html.AntiForgeryToken()
-                    @if (item.ReadAt is null) { <button class="o-btn secondary sm">@L["Notifications.MarkRead"]</button> }
-                    @if (item.Destination is not null) { <button class="o-btn sm" name="open" value="true">@L["Notifications.Open"]</button> }
-                </form>
-            }
-        </li>
-    }
-</ul>
-<nav class="o-row" style="margin-top:var(--ds-s-5)" aria-label="@L["Notifications.Pages"]">
-    @if (Model.Page > 1) { <a class="o-btn secondary sm" href="@root?page=@(Model.Page - 1)">@L["Notifications.Previous"]</a> }
-    @if (Model.HasNext) { <a class="o-btn secondary sm" href="@root?page=@(Model.Page + 1)">@L["Notifications.Next"]</a> }
-</nav>
+<section class="o-card ntf-page" aria-label="@L["Notifications.Title"]">
+    <div class="ntf-head">
+        <nav class="ntf-tabs" aria-label="@L["Notifications.Filter"]">
+            <a href="@root" aria-current="@(Model.UnreadOnly ? null : "page")">@L["Notifications.All"]</a>
+            <a href="@root?filter=unread" aria-current="@(Model.UnreadOnly ? "page" : null)">@L["Notifications.UnreadTab"]@if (Model.Unread > 0) {<bdi> (@Model.Unread)</bdi>}</a>
+        </nav>
+        @if (Model.Unread > 0)
+        {
+            <form method="post" action="/notifications/read-all">
+                @Html.AntiForgeryToken()
+                <button class="ntf-link">@L["Notifications.ReadAll"]</button>
+            </form>
+        }
+    </div>
+    <partial name="~/Views/Shared/_NotificationRows.cshtml" model="new NotificationRows(Model.Items, FullPage: true, UnreadOnly: Model.UnreadOnly)" />
+</section>
+@if (Model.Page > 1 || Model.HasNext)
+{
+    <nav class="o-row" aria-label="@L["Notifications.Pages"]">
+        @if (Model.Page > 1) { <a class="o-btn secondary sm" href="@(root)?@(filter)page=@(Model.Page - 1)">@L["Notifications.Previous"]</a> }
+        @if (Model.HasNext) { <a class="o-btn secondary sm" href="@(root)?@(filter)page=@(Model.Page + 1)">@L["Notifications.Next"]</a> }
+    </nav>
+}

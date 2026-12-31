@@ -96,6 +96,7 @@ internal static class AiCoreStep5Checks
             var jsonPage = fromJson.Id is { } b ? await Studio(json, s => s.GetAsync(world.Teacher, b, default)) : null;
             Verify.That(fromJson.Status == "Ok" && structured.StructuredCalls - before.StructuredCalls == 1 && charges.Count - before.Count == 1,
                 $"{language}: a schema-enforcing provider is asked for JSON once, the preparation is accepted and charged once (status {fromJson.Status})");
+            Verify.That(TeacherAssessment.Read(jsonPage?.Draft.AssessmentJson).Models is [{ Length: > 0 }], $"{language}: the saved lesson names the model that wrote it");
             Verify.That(textPage is not null && jsonPage is not null &&
                         textPage.Sections.Select(x => (x.Key, x.Body)).SequenceEqual(jsonPage.Sections.Select(x => (x.Key, x.Body))) &&
                         textPage.Sources.Select(x => x.Marker).SequenceEqual(jsonPage.Sources.Select(x => x.Marker)),
@@ -114,15 +115,29 @@ internal static class AiCoreStep5Checks
         // ---- A hosted provider for lesson plans: no textbook text leaves without approval ----
         var hosted = new StructuredScripted(new ScriptedChatProvider(), isLocal: false);
         var hostedCharges = new CountingConfirmation();
-        using var hostedServices = TestWorld.BuildServices(true, new Dictionary<string, string?> { ["Orbit:Ai:Providers:HostedAllowed"] = "true" }, s =>
+        using var hostedServices = TestWorld.BuildServices(true, new Dictionary<string, string?>
+        {
+            ["Orbit:Ai:Providers:HostedAllowed"] = "true", ["Orbit:Ai:Providers:HostedAccess:Teacher:0"] = "TeacherLessonPlan"
+        }, s =>
         {
             Replace<IAiQuotaPolicy>(s, new VerificationQuotaPolicy());
             Replace<IChatModelProvider>(s, hosted);
             Replace<IAiUsageConfirmation>(s, hostedCharges);
         });
         var refused = await Studio(hostedServices, s => s.GenerateAsync(world.Teacher, Prepare("en"), default));
-        Verify.That(refused.Status == "Rejected" && hosted.Calls == 0 && hostedCharges.Count == 0,
+        Verify.That(refused.Status == AnswerProblem.TextbookNotApproved && hosted.Calls == 0 && hostedCharges.Count == 0,
             $"a hosted provider receives no textbook passage until transmission is approved (status {refused.Status}, calls {hosted.Calls}, charged {hostedCharges.Count})");
+
+        // The administrator's decision opens and closes the same running application. No other setting changes.
+        var ids = (await Run(world.Services, s => s.GetRequiredService<AiSourceAdminService>().ListAsync(default))).Where(x => x.Source.Scope == "Curriculum" && x.ActiveVersion is not null).Select(x => (x.Source.Id, Version: x.ActiveVersion!.Value)).ToList();
+        async Task ApproveAll(string basis) { foreach (var (id, version) in ids) await Run(world.Services, s => s.GetRequiredService<AiSourceAdminService>().ApproveVersionAsync(world.PlatformAdmin, id, version, "Invented text for this check", default, basis)); }
+        await ApproveAll("Owned");
+        var allowed = await Studio(hostedServices, s => s.GenerateAsync(world.Teacher, Prepare("en"), default));
+        Verify.That(ids.Count > 0 && allowed.Status == "Ok" && hosted.Calls > 0 && hostedCharges.Count == 1, $"after an approval that covers it the passages reach the hosted provider, and the lesson is charged once (status {allowed.Status}, calls {hosted.Calls})");
+        var calls = hosted.Calls;
+        await ApproveAll(HostedTextbooks.OrbitOnly);
+        var closed = await Studio(hostedServices, s => s.GenerateAsync(world.Teacher, Prepare("en"), default));
+        Verify.That(closed.Status == AnswerProblem.TextbookNotApproved && hosted.Calls == calls && hostedCharges.Count == 1, $"after an approval for ORBIT only nothing is sent and nothing is charged (status {closed.Status})");
 
         // ---- Start-up validation of the provider settings ----
         ValidateOptionsResult Validate(Action<AiOptions> configure)
@@ -139,5 +154,8 @@ internal static class AiCoreStep5Checks
         Verify.That(Validate(o => { o.Providers.HostedAllowed = true; o.Providers.Routes["LessonMagic"] = "anthropic"; }).Failed &&
                     Validate(o => o.Providers.Chat = "Bad Name!").Failed,
             "an unknown task route or a malformed provider name is refused");
+        Verify.That(Validate(o => o.Lessons.GenerationTimeout = TimeSpan.FromSeconds(300)).Succeeded && Validate(o => o.Lessons.GenerationTimeout = TimeSpan.Zero).Failed &&
+                    Validate(o => o.Lessons.TextTimeout = TimeSpan.FromHours(1)).Failed,
+            "the time limits of a lesson are settings with sensible bounds");
     }
 }

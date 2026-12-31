@@ -54,7 +54,7 @@
     </div>
     @if (Model.Destination != null)
     {
-        <a class="o-btn" href="@Model.Destination">@OrbitIcons.Svg(Model.Destination.StartsWith("/teacher-directory") ? "users" : "edit","sm")@Model.Action</a>
+        <a class="o-btn" href="@Model.Destination">@OrbitIcons.Svg(Model.Destination.StartsWith(AppRoutes.SchoolTeachers) ? "users" : "edit","sm")@Model.Action</a>
     }
 </header>
 

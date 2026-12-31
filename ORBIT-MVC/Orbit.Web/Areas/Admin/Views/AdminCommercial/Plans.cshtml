@@ -4,7 +4,7 @@
     ViewData["Title"] = L["Plans.Title"].Value;
     string Gb(long bytes) => ((bytes / 1024.0 / 1024.0 / 1024.0)).ToString("0.#");
 }
-<div class="o-pagehead o-canvas-text"><div><h1>@L["Plans.Title"]</h1></div></div>
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(L["Plans.Title"].Value))" />
 @await Html.PartialAsync("_Nav")
 
 @foreach (var row in Model.Rows)

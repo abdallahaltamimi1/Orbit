@@ -4,7 +4,7 @@
     ViewData["Title"] = L["Orders.Title"].Value;
     static string StatusBadge(string status) => status switch { "Paid" => "success", "Failed" => "danger", "PendingPayment" => "warning", "Cancelled" => "", _ => "" };
 }
-<div class="o-pagehead o-canvas-text"><div><h1>@L["Orders.Title"]</h1></div></div>
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(L["Orders.Title"].Value))" />
 @await Html.PartialAsync("_Nav")
 
 <section class="o-card" aria-label="@L["Orders.Title"].Value">

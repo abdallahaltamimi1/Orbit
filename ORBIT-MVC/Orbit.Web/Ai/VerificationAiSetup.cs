@@ -143,6 +143,20 @@ public sealed class BoundedVerificationQuotaPolicy(IOptions<BoundedVerificationQ
 public sealed partial class ScriptedChatProvider : IChatModelProvider
 {
     public string Name => "scripted-verification";
+
+    /// <summary>The scripted answer to the engine's question what a student means. It copies the student's words, so the search in the approved sources still decides.</summary>
+    public static string TopicReading(string asked)
+    {
+        var typed = System.Text.RegularExpressions.Regex.Match(asked, "<student_text>(.*)</student_text>", System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value;
+        if (typed.Contains("banana", StringComparison.OrdinalIgnoreCase)) return "VERDICT: UNRELATED\nCONCEPT_AR: NONE\nCONCEPT_EN: NONE\nWORDS: NONE\nRELATED_AR: NONE\nRELATED_EN: NONE";
+        // The invented books of the checks are about force; a title that mentions it, or one of its quantities, means that.
+        var force = System.Text.RegularExpressions.Regex.IsMatch(typed, "force|newton|mass|accelerat|قو[ةى]|القوه|نيوتن|كتل|تسارع", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        // A short question inside a lesson ("And on ice?") names no concept of its own.
+        if (!force && asked.Contains("<open_lesson>")) return "VERDICT: UNCLEAR\nCONCEPT_AR: NONE\nCONCEPT_EN: NONE\nWORDS: NONE\nRELATED_AR: NONE\nRELATED_EN: NONE";
+        var words = System.Text.RegularExpressions.Regex.Replace(typed, @"\b[A-Z]{4,}\w*\b", "").Trim();
+        var arabic = Orbit.Ai.Text.ArabicText.ContainsArabic(words);
+        return $"VERDICT: TOPIC\nCONCEPT_AR: {(force ? "القوة" : arabic ? words : "NONE")}\nCONCEPT_EN: {(force ? "force" : arabic ? "NONE" : words)}\nWORDS: {typed}\nRELATED_AR: NONE\nRELATED_EN: NONE";
+    }
     public bool IsLocal => true;
 
     public async Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken cancellationToken = default)
@@ -156,6 +170,8 @@ public sealed partial class ScriptedChatProvider : IChatModelProvider
         if (question.Contains("FAILTIME")) throw new AiProviderException(AiErrorKind.Timeout, Name, "scripted: timeout");
 
         var system = request.Messages.FirstOrDefault(m => m.Role == ChatRole.System)?.Content ?? "";
+        // The check of a lesson topic (see CurriculumGate): "BANANA" is not a school topic; any other text means the concept it names itself. Words in capitals only steer this script.
+        if (system.StartsWith("You read what a school student typed", StringComparison.Ordinal)) return Reply(TopicReading(asked));
         var source = FirstSourceRegex().Match(system);
         var body = source.Success ? source.Groups[1].Value.Trim() : "";
         // AI quizzes (SCRIPTED VERIFICATION ONLY): six lines about the test book's Newton passage. One multiple-choice question has a wrong

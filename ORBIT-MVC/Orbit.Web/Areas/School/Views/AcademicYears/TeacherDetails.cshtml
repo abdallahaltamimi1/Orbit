@@ -1,3 +1,4 @@
+@using Orbit.Web.Areas.School.Models.AcademicYears
 @model Orbit.Web.Areas.School.Models.AcademicYears.TeacherDetail
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
@@ -9,9 +10,13 @@
     var editable = Model.Year.Status != "Archived" && Model.Teacher.Status == "Active";
     var canAssign = Model.Subjects.Count > 0 && Model.Sections.Count > 0;
 }
+@section Head { <link rel="stylesheet" href="/school/roster.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/school/assignment-picker.css" asp-append-version="true" />
+}
+@section Scripts { <script src="/school/assignment-picker.js" asp-append-version="true" defer></script> }
 <div class="o-pagehead o-canvas-text">
     <div>
-        <nav class="o-crumbs" aria-label="@L["School.Teachers.Title"]"><a href="@teachers">@L["School.Teacher.Back"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@Model.Teacher.Name</bdi></span></nav>
+        <a orbit-back href="@teachers">@L["School.Teacher.Back"]</a>
         <h1><bdi>@Model.Teacher.Name</bdi></h1>
         <div class="o-row wrap o-top">
             <span class="o-badge brand"><bdi>@Model.Year.Name</bdi></span>
@@ -36,29 +41,31 @@
     <div class="o-card-h"><h2 id="as-h">@L["School.Teacher.Assignments"]</h2>
         @if (editable && canAssign) { <button class="o-btn" type="button" data-o-open="#assign-add">@OrbitIcons.Svg("plus", "sm")@L["School.Teacher.AddAssignment"]</button> }</div>
     @if (Model.Year.Status == "Archived") { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Common.ReadOnlyYear"]</span></div> }
-    else if (!canAssign) { <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Teacher.NeedsSetup"]</span></div> }
+    else if (editable && !canAssign) { <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Teacher.NeedsSetup"]</span></div> }
     @if (Model.Assignments.Count == 0)
     {
-        <div class="o-state"><span class="o-ico">@OrbitIcons.Svg("book")</span><h3>@L["School.Teacher.NoAssignments"]</h3><p>@L["School.Teacher.NoAssignmentsText"]</p></div>
+        <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "book", L["School.Teacher.NoAssignments"].Value, L["School.Teacher.NoAssignmentsText"].Value, Class: ""))" />
     }
     else
     {
-        <div class="o-tablewrap">
-            <table class="o-table">
+        <div class="o-tablewrap roster-tablewrap directory-assignment-wrap">
+            <table class="o-table roster-table directory-assignment-table">
                 <thead><tr><th>@L["School.Teacher.Subject"]</th><th>@L["School.Roster.Grade"]</th><th>@L["School.Roster.Section"]</th><th>@L["School.Common.Status"]</th><th class="actions"><span class="o-sr-only">@L["School.Common.Actions"]</span></th></tr></thead>
                 <tbody>
                     @foreach (var assignment in Model.Assignments)
                     {
+                        var grade = AcademicLabels.Grade(assignment.GradeName);
+                        var sectionLabel = AcademicLabels.Section(assignment.SectionName);
                         var live = assignment.Status == "Active" && editable;
                         <tr>
-                            <td><b>@assignment.SubjectName</b></td><td>@assignment.GradeName</td><td>@assignment.SectionName</td>
+                            <td><b>@assignment.SubjectName</b></td><td><bdi>@grade</bdi></td><td><bdi>@sectionLabel</bdi></td>
                             <td><span class="o-badge @(assignment.Status == "Active" ? "success dot" : "")">@(assignment.Status == "Active" ? L["School.Teacher.AssignActive"] : L["School.Teacher.AssignEnded"])</span></td>
                             <td class="actions">
                                 @if (live)
                                 {
                                     <span class="o-rowactions">
-                                        @if (canAssign) { <button class="o-btn ghost sm" type="button" data-o-open="#assign-replace" data-o-set-aid="@assignment.Id" data-o-set-aversion="@Convert.ToHexString(assignment.Version)" data-o-set-alabel="@assignment.SubjectName · @assignment.GradeName · @assignment.SectionName">@L["School.Teacher.Replace"]</button> }
-                                        <button class="o-btn ghost sm" type="button" data-o-open="#assign-end" data-o-set-aid="@assignment.Id" data-o-set-aversion="@Convert.ToHexString(assignment.Version)" data-o-set-alabel="@assignment.SubjectName · @assignment.GradeName · @assignment.SectionName">@L["School.Teacher.End"]</button>
+                                        @if (canAssign) { <button class="o-btn ghost sm" type="button" data-o-open="#assign-replace" data-o-set-aid="@assignment.Id" data-o-set-aversion="@Convert.ToHexString(assignment.Version)" data-o-set-alabel="@assignment.SubjectName · @grade · @sectionLabel">@L["School.Teacher.Replace"]</button> }
+                                        <button class="o-btn ghost sm" type="button" data-o-open="#assign-end" data-o-set-aid="@assignment.Id" data-o-set-aversion="@Convert.ToHexString(assignment.Version)" data-o-set-alabel="@assignment.SubjectName · @grade · @sectionLabel">@L["School.Teacher.End"]</button>
                                     </span>
                                 }
                             </td>
@@ -74,17 +81,7 @@
 {
     @if (canAssign)
     {
-        <dialog id="assign-add" class="o-modal" aria-labelledby="assign-add-t">
-            <form method="post" action="@save" data-o-async data-o-placement data-o-success="@L["School.Teacher.AssignmentSaved"].Value">
-                @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />
-                <div class="o-modal-h"><h2 id="assign-add-t">@L["School.Teacher.AssignTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
-                <div class="o-modal-b">
-                    <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
-                    <partial name="_TeachingFields" model="Model" />
-                </div>
-                <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Teacher.AssignOk"]</button></div>
-            </form>
-        </dialog>
+        <partial name="_AssignmentPicker" model="Model" />
 
         <dialog id="assign-replace" class="o-modal" aria-labelledby="assign-replace-t">
             <form method="post" action="@save" data-o-async data-o-placement data-o-success="@L["School.Teacher.AssignmentSaved"].Value">

@@ -1,0 +1,188 @@
+/* The localized films share the same 16:9 composition. */
+#orbit-page[data-orbit-page="hompage"] #hero.hero-commercial {
+  --headroom: var(--nav-h, 77px);
+  position: relative;
+  isolation: isolate;
+  display: block;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: var(--ds-space);
+}
+.hero-commercial .film-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  cursor: pointer;
+}
+.hero-commercial .film-ambience { display: none; }
+.hero-commercial :is(.film-poster, .film-video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hero-commercial .film-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ds-brand-950) 48%, transparent), transparent calc(var(--headroom) * 1.6));
+}
+.hero-commercial .film-video { opacity: 0; }
+.hero-commercial.is-playing .film-video { opacity: 1; }
+.hero-commercial.is-playing .film-poster { visibility: hidden; }
+
+/* Physical coordinates follow the foreground in both languages. Only
+   the text and action order mirror. Each cut happens at zero opacity. */
+.hero-commercial .film-overlay {
+  position: absolute;
+  left: 4.5%;
+  bottom: 4.5vw;
+  display: grid;
+  width: max-content;
+  gap: clamp(.5rem, 1.6vw, 2rem);
+  text-align: start;
+  pointer-events: none;
+}
+.hero-commercial[data-shot="teacher"] .film-overlay { left: 5%; bottom: 6.6vw; }
+.hero-commercial[data-shot="school"] .film-overlay { left: 3.25%; bottom: 3.25vw; }
+.hero-commercial .film-actions a { pointer-events: auto; }
+#orbit-page #hero #film-title {
+  margin: 0;
+  color: var(--ds-white);
+  opacity: .95;
+  font: 660 clamp(1.2rem, 2.8vw, 4.5rem)/1.17 var(--ds-font-display);
+  letter-spacing: -.044em;
+  text-shadow: 0 1px 4px color-mix(in srgb, var(--ds-space) 68%, transparent);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  -webkit-text-fill-color: currentColor;
+  background: none;
+}
+#orbit-page #hero #film-title:lang(ar) {
+  font-size: clamp(1.3rem, 2.52vw, 4.75rem);
+  line-height: 1.55;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+#film-title > span { display: block; }
+#film-title em { font-style: normal; color: var(--ds-aqua); }
+#hero .film-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+#orbit-page #hero.hero-commercial .film-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: .65rem clamp(.9rem, 1.35vw, 1.6rem);
+  border: 1px solid color-mix(in srgb, var(--ds-white) 52%, transparent);
+  border-radius: var(--ds-control-radius);
+  background: color-mix(in srgb, var(--ds-brand-950) 24%, transparent);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--ds-white) 12%, transparent);
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--ds-brand-950) 55%, transparent);
+  color: var(--ds-white);
+  font: 600 clamp(.9375rem, 1.08vw, 1.125rem)/1.5 var(--ds-font-body);
+  text-decoration: none;
+  text-align: center;
+}
+#orbit-page #hero.hero-commercial .film-actions .film-start {
+  background: color-mix(in srgb, var(--ds-ocean) 55%, transparent);
+  border-color: color-mix(in srgb, var(--ds-aqua) 86%, transparent);
+  color: var(--ds-white);
+}
+#orbit-page .pub-nav--over:not(.is-solid, .is-open) .pub-signup {
+  background: var(--ds-aqua);
+  border-color: var(--ds-aqua);
+  color: var(--ds-navy);
+}
+#orbit-page .pub-nav--over:not(.is-solid, .is-open) {
+  color: var(--ds-white);
+  text-shadow: 0 1px 5px var(--ds-space);
+}
+#orbit-page .pub-nav--over:not(.is-solid, .is-open) .pub-signup { text-shadow: none; }
+#orbit-page .pub-nav--over:not(.is-solid, .is-open) :focus-visible { outline-color: var(--ds-soft-aqua); }
+#orbit-page .hero-commercial .film-toggle {
+  position: absolute;
+  bottom: clamp(8px, 1.5vw, 22px);
+  right: clamp(8px, 1.5vw, 22px);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--ds-white) 55%, transparent);
+  background: color-mix(in srgb, var(--ds-space) 50%, transparent);
+  border-radius: 50%;
+  color: var(--ds-white);
+  cursor: pointer;
+}
+#orbit-page .hero-commercial .film-toggle[hidden] { display: none; }
+#orbit-page .hero-commercial .film-toggle svg { width: 18px; height: 18px; fill: currentColor; }
+#orbit-page .film-toggle [data-icon="play"], #orbit-page .film-toggle[data-state="paused"] [data-icon="pause"] { display: none; }
+#orbit-page .film-toggle[data-state="paused"] [data-icon="play"] { display: block; }
+
+@media (max-width: 65rem) {
+  #orbit-page[data-orbit-page="hompage"] #hero.hero-commercial {
+    padding-top: var(--headroom);
+  }
+  .hero-commercial .film-stage::after { background: none; }
+  #hero .film-actions { gap: .5rem; }
+  #orbit-page #hero.hero-commercial .film-actions a { padding-inline: 1.2vw; font-size: .875rem; }
+}
+@media (max-width: 48rem) {
+  .hero-commercial .film-overlay { left: 2.5%; bottom: 2.25vw; gap: 1.5vw; justify-items: left; }
+  .hero-commercial[data-shot="teacher"] .film-overlay { left: 2%; bottom: 2.6vw; }
+  .hero-commercial[data-shot="school"] .film-overlay { left: 2.5%; bottom: 1.6vw; }
+  #orbit-page #hero #film-title { font-size: min(3.45vw, 1.45rem); line-height: 1.12; }
+  #orbit-page #hero #film-title:lang(ar) { font-size: min(3.55vw, 1.45rem); line-height: 1.39; }
+  #hero .film-actions { gap: 1.2vw; }
+  #orbit-page #hero.hero-commercial .film-actions a {
+    min-height: clamp(32px, 8.75vw, 44px);
+    font-size: clamp(.625rem, 2.8vw, .875rem);
+    padding: .3em clamp(.2rem, 2vw - .25rem, .75rem);
+  }
+}
+@media (max-width: 38rem) {
+  #orbit-page .hero-commercial .film-toggle {
+    width: clamp(28px, 8vw, 44px);
+    height: clamp(28px, 8vw, 44px);
+    bottom: 1.5vw;
+    right: 1.5vw;
+  }
+  #orbit-page .hero-commercial .film-toggle svg { width: 14px; height: 14px; }
+  #orbit-page .hero-commercial .film-toggle::after { content: ""; position: absolute; inset: -6px; }
+}
+@media (max-width: 22.49rem) {
+  #orbit-page #hero.hero-commercial .film-actions a {
+    width: 17vw;
+    padding: .15em;
+    font-size: .6875rem;
+    line-height: 1.15;
+    text-wrap: balance;
+    white-space: normal;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  #orbit-page #hero.hero-commercial .film-actions .film-start:hover {
+    background: color-mix(in srgb, var(--ds-ocean) 78%, transparent);
+    border-color: var(--ds-aqua);
+  }
+  #orbit-page .pub-nav--over:not(.is-solid, .is-open) .pub-signup:hover { background: var(--ds-brand-200); }
+  #orbit-page #hero.hero-commercial .film-actions .film-join:hover {
+    border-color: var(--ds-white);
+    background: color-mix(in srgb, var(--ds-space) 48%, transparent);
+  }
+  #orbit-page #hero .film-toggle:hover { border-color: var(--ds-aqua); background: var(--ds-space); }
+  #orbit-page .pub-nav--over:not(.is-solid, .is-open) a:not(.pub-signup):hover { color: var(--ds-aqua); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #hero .film-actions a:active { scale: .98; }
+  #hero .film-overlay { animation: film-enter .65s var(--ds-ease); }
+  #hero .film-actions a {
+    transition: background-color var(--ds-dur-base), border-color var(--ds-dur-base), scale var(--ds-dur-fast);
+  }
+  #hero :is(a, button), .pub-nav--over:not(.is-solid, .is-open) a {
+    transition: color var(--ds-dur-fast), border-color var(--ds-dur-fast), background-color var(--ds-dur-fast);
+  }
+}
+@keyframes film-enter { from { opacity: 0; } }

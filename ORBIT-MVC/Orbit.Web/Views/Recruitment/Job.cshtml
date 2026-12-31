@@ -6,12 +6,14 @@
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @inject IHtmlLocalizer<SchoolPagesResource> SP
 @inject IStringLocalizer<SharedResource> S
+@inject IStringLocalizer<ApplicantAnalysisResource> A
 @inject Orbit.Web.Data.SchoolLogoStorage SchoolLogos
 @model RecruitmentController.JobPage
 @{
     // The school manager gets the School workspace page; applicants and visitors keep the teacher/public page.
     var manager = Model.Editor is not null;
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["PublicFooter"] = User.Identity?.IsAuthenticated != true;
     ViewData["Recruitment"] = true;
     var job = Model.Detail.Job;
     ViewData["Title"] = job.Title;
@@ -36,6 +38,8 @@
     var stats = Model.Stats ?? new RecruitmentController.ApplicationStats(0, 0, 0, 0, 0, 0);
     var filter = Model.Filter ?? new RecruitmentController.ApplicationFilter(null, null, "newest");
     var isDraft = job.Status == "Draft";
+    // All open applications of the job count here, also those that the filter or the page of the table hides.
+    var canCompare = job.Status == "Published" && stats.New + stats.Review + stats.Shortlisted > 0;
 
     // Builds the link of the applications table. Every filter that is not passed stays off, so a statistic card starts from a clean list.
     string ListUrl(string? search, string? status, string sort, int page = 1)
@@ -66,7 +70,9 @@
 
     <div class="vd">
         <link rel="stylesheet" href="/school-recruitment/vacancy-details.css" asp-append-version="true" />
-        <nav class="o-crumbs o-canvas-text" aria-label="@SP["School.Recruit.Title"]"><a href="@root">@SP["School.Recruit.BackToVacancies"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@job.Title</bdi></span></nav>
+        <link rel="stylesheet" href="/school-recruitment/applicant-analysis.css" asp-append-version="true" />
+        <link rel="stylesheet" href="/school-recruitment/candidate-suggestion.css" asp-append-version="true" />
+        <a orbit-back href="@root">@SP["School.Recruit.BackToVacancies"]</a>
 
         @* ---------- Header: title, status, employment, experience and the two main actions ---------- *@
         <header class="o-card vd-head">
@@ -163,7 +169,8 @@
 
         @* ---------- Applications: search by name, status filter and sort by date are plain links/GET fields, so they work without JavaScript ---------- *@
         <section id="job-apps" class="o-card vd-apps" aria-labelledby="job-a">
-            <h2 id="job-a" class="vd-h o-canvas-text">@L["Jobs.V.AppsTitle", stats.Total]</h2>
+            <div class="o-row wrap"><h2 id="job-a" class="vd-h o-canvas-text">@L["Jobs.V.AppsTitle", stats.Total]</h2>
+                @if (canCompare) { <button class="o-btn o-end" type="button" data-o-open="#candidate-suggestion">@OrbitIcons.Svg("users", "sm")@A["Suggest.Open"]</button> }</div>
             @if (stats.Total == 0)
             {
                 <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model='new UiState("empty", "users", L["Jobs.V.NoneYet"].Value, L["Jobs.V.NoneYetText"].Value)' />
@@ -202,9 +209,14 @@
                                 {
                                     <tr>
                                         <td class="vd-who"><span class="o-avatar" aria-hidden="true">@Initial(row.Teacher)</span><a class="hire-title" href="/applications/@row.Id"><bdi>@row.Teacher</bdi></a></td>
-                                        <td class="o-num"><time datetime="@row.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T', ' ')</time> · @L["Jobs.AmmanTime"]</td>
+                                        <td class="o-num"><time datetime="@row.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T', ' ')</time></td>
                                         <td><partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" /></td>
-                                        <td class="actions"><a class="o-btn soft sm" href="/applications/@row.Id">@L["Jobs.ReviewCandidate"]<span class="o-sr-only"> — <bdi>@row.Teacher</bdi></span></a></td>
+                                        <td class="actions">
+                                            @if (RecruitmentController.CanAnalyse(job.Status, row.Status))
+                                            {
+                                                <button class="o-btn secondary sm" type="button" data-o-open="#applicant-analysis" data-analyse="@row.Id" data-o-set-name="@row.Teacher" aria-label="@A["AnalyseName", row.Teacher]">@OrbitIcons.Svg("clipboard", "sm")@A["Analyse"]</button>
+                                            }
+                                            <a class="o-btn soft sm" href="/applications/@row.Id">@L["Jobs.ReviewCandidate"]<span class="o-sr-only"> — <bdi>@row.Teacher</bdi></span></a></td>
                                     </tr>
                                 }
                             </tbody>
@@ -234,6 +246,11 @@
             </form>
         </dialog>
     }
+    @if (canCompare)
+    {
+        <partial name="_ApplicantAnalysisDialog" />
+        <partial name="_CandidateSuggestionDialog" model="Model.Detail" />
+    }
     @if (Model.History.Count > 0)
     {
         <dialog id="job-history" class="o-modal lg" aria-labelledby="job-history-t">
@@ -245,9 +262,7 @@
 }
 else
 {
-    <nav class="o-crumbs" aria-label="@L["Jobs.Heading"]">
-        <a href="/">ORBIT</a><span aria-hidden="true">/</span><a href="/jobs/jobs.html@(filters)">@L["Jobs.Heading"]</a>
-    </nav>
+    <a orbit-back href="@AppRoutes.Jobs@(filters)">@L["Jobs.Heading"]</a>
     <header class="o-card hire-row hire-profile">
         @{ using var schoolLogo = SchoolLogos.Open(job.SchoolId)?.Stream; }
         <span class="hire-mark" aria-hidden="true">
@@ -293,12 +308,17 @@ else
                 <p>@T["Career.Required"]</p>
                 <p class="o-muted">@T["Career.Check"]</p>
                 <a class="o-btn" href="/account/teaching-profile@(filters.Add("opportunity", job.Id.ToString()))">@T["Profile.Edit"]</a>
-                <a class="o-link" href="/teacher-profile/teacher-profile.html">@T["Profile.Back"]</a>
+                <a class="o-link" asp-area="" asp-controller="TeacherWorkspace" asp-action="Profile">@T["Profile.Back"]</a>
             </aside>
         }
         else if (job.Status == "Published" && User.Identity?.IsAuthenticated != true)
         {
-            <a class="o-btn" href="/login">@L["Jobs.SignInTeacher"]</a>
+            <a class="o-btn" asp-route="Login">@L["Jobs.SignInTeacher"]</a>
         }
     </div>
+    if (User.Identity?.IsAuthenticated != true)
+    {
+        ViewData["VisitorPage"] = "vacancy";
+        <partial name="PublicSite/_Assistant" />
+    }
 }

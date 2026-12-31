@@ -71,7 +71,7 @@
   <data name="Student.Dashboard.AllDoneTitle" xml:space="preserve"><value>You finished every available lesson</value></data>
   <data name="Student.Dashboard.AllDoneText" xml:space="preserve"><value>Review any topic from the lesson list.</value></data>
   <data name="Settings.Title" xml:space="preserve"><value>Settings</value></data>
-  <data name="Settings.Subtitle" xml:space="preserve"><value>Make ORBIT work the way you like.</value></data>
+  <data name="Settings.Subtitle" xml:space="preserve"><value>Appearance, language, account details and notifications in one place.</value></data>
   <data name="Settings.Appearance" xml:space="preserve"><value>Appearance</value></data>
   <data name="Settings.AppearanceText" xml:space="preserve"><value>Choose the look you prefer across ORBIT.</value></data>
   <data name="Settings.Light" xml:space="preserve"><value>Light</value></data>
@@ -79,12 +79,12 @@
   <data name="Settings.Auto" xml:space="preserve"><value>Automatic</value></data>
   <data name="Settings.Language" xml:space="preserve"><value>Language</value></data>
   <data name="Settings.LanguageText" xml:space="preserve"><value>Choose the language you want to use in ORBIT.</value></data>
-  <data name="Settings.Save" xml:space="preserve"><value>Save settings</value></data>
-  <data name="Settings.Cancel" xml:space="preserve"><value>Discard changes</value></data>
+  <data name="Settings.Save" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Settings.Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Settings.AppliedAfterSave" xml:space="preserve"><value>Changes apply after you save.</value></data>
   <data name="Settings.Saved" xml:space="preserve"><value>Settings saved.</value></data>
   <data name="Settings.AccountLinks" xml:space="preserve"><value>Account and security</value></data>
-  <data name="Settings.EditProfile" xml:space="preserve"><value>Edit profile</value></data>
+  <data name="Settings.EditProfile" xml:space="preserve"><value>Edit personal information</value></data>
   <data name="Settings.ChangePassword" xml:space="preserve"><value>Change password</value></data>
   <data name="Settings.ChangeEmail" xml:space="preserve"><value>Change e-mail</value></data>
   <data name="Settings.NotificationPreferences" xml:space="preserve"><value>Notification preferences</value></data>
@@ -208,7 +208,7 @@
   <data name="Channels.Open" xml:space="preserve"><value>Open channel</value></data>
   <data name="Channels.MyTitle" xml:space="preserve"><value>My channels</value></data>
   <data name="Channels.MyLead" xml:space="preserve"><value>Manage the channels you create and share lessons and activities with your students.</value></data>
-  <data name="Channels.StudentLead" xml:space="preserve"><value>The channels you joined and public channels from teachers.</value></data>
+  <data name="Channels.StudentLead" xml:space="preserve"><value>The channels of your class and the teacher channels you joined.</value></data>
   <data name="Channels.CreateButton" xml:space="preserve"><value>Create channel</value></data>
   <data name="Channels.JoinButton" xml:space="preserve"><value>Join a private channel</value></data>
   <data name="Channels.FilterLabel" xml:space="preserve"><value>Filter channels</value></data>
@@ -256,30 +256,56 @@
   <data name="Channels.ManagePrivateNote" xml:space="preserve"><value>This channel is private. Students join with the channel ID and your invitation code.</value></data>
   <data name="Channels.ChangeCode" xml:space="preserve"><value>Change invitation code</value></data>
   <data name="Channels.ConfirmChangeCode" xml:space="preserve"><value>Change the invitation code? The old code will stop working.</value></data>
-  <data name="Exchange.Title" xml:space="preserve"><value>Book exchange</value></data>
-  <data name="Exchange.HeroTitle" xml:space="preserve"><value>Give your books a second journey</value></data>
-  <data name="Exchange.HeroText" xml:space="preserve"><value>Donate or exchange books with other students. Contact details stay private until a request is accepted.</value></data>
-  <data name="Exchange.AddListing" xml:space="preserve"><value>Add a listing</value></data>
+  <data name="Exchange.Guardian" xml:space="preserve"><value>If you’re under 18, use a guardian’s number with their permission.</value></data>
+  <data name="Exchange.Unknown" xml:space="preserve"><value>Not specified</value></data>
+  <data name="Exchange.NoSubject" xml:space="preserve"><value>Subject not listed</value></data>
+  <data name="Exchange.NoGrade" xml:space="preserve"><value>Grade not listed</value></data>
+  <data name="Exchange.NoGov" xml:space="preserve"><value>Governorate not listed</value></data>
+  <data name="Exchange.Published" xml:space="preserve"><value>Your book listing is live.</value></data>
+  <data name="Exchange.Publish" xml:space="preserve"><value>Publish listing</value></data>
+  <data name="Exchange.Archived" xml:space="preserve"><value>Archived listings</value></data>
+  <data name="Exchange.ArchiveNote" xml:space="preserve"><value>This listing is archived. It can no longer be edited or requested.</value></data>
+  <data name="Exchange.NoMatches" xml:space="preserve"><value>No books match your filters</value></data>
+  <data name="Exchange.TryAgain" xml:space="preserve"><value>Try another title or clear your filters to see all listings.</value></data>
+  <data name="Exchange.First" xml:space="preserve"><value>List a book for sale, loan or gift to get started.</value></data>
+  <data name="Exchange.Clear" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Exchange.Loading" xml:space="preserve"><value>Loading books…</value></data>
+  <data name="Exchange.Results" xml:space="preserve"><value>Listings ({0})</value></data>
+  <data name="Exchange.About" xml:space="preserve"><value>Book information</value></data>
+  <data name="Exchange.Terms" xml:space="preserve"><value>Listing details</value></data>
+  <data name="Exchange.Photos" xml:space="preserve"><value>Book photos</value></data>
+  <data name="Exchange.Privacy" xml:space="preserve"><value>Contact privacy</value></data>
+  <data name="Exchange.PrivacyNote" xml:space="preserve"><value>Only an accepted requester can see your contact number.</value></data>
+  <data name="Exchange.CloseDialog" xml:space="preserve"><value>Close</value></data>
+  <data name="Exchange.By" xml:space="preserve"><value>Listed by</value></data>
+  <data name="Exchange.Title" xml:space="preserve"><value>Book marketplace</value></data>
+  <data name="Exchange.HeroTitle" xml:space="preserve"><value>Book marketplace</value></data>
+  <data name="Exchange.HeroText" xml:space="preserve"><value>Buy, borrow or receive books from other students.</value></data>
+  <data name="Exchange.AddListing" xml:space="preserve"><value>Add Listing</value></data>
   <data name="Exchange.Search" xml:space="preserve"><value>Search</value></data>
-  <data name="Exchange.SearchPlaceholder" xml:space="preserve"><value>Book name or description</value></data>
+  <data name="Exchange.SearchPlaceholder" xml:space="preserve"><value>Search books</value></data>
   <data name="Exchange.Type" xml:space="preserve"><value>Listing type</value></data>
   <data name="Exchange.All" xml:space="preserve"><value>All</value></data>
-  <data name="Exchange.Sale" xml:space="preserve"><value>For sale</value></data>
-  <data name="Exchange.Lend" xml:space="preserve"><value>To lend</value></data>
+  <data name="Exchange.Sale" xml:space="preserve"><value>Sale</value></data>
+  <data name="Exchange.Lend" xml:space="preserve"><value>Free Loan</value></data>
+  <data name="Exchange.FormIntro" xml:space="preserve"><value>Choose how to share your book, then add the essentials.</value></data>
+  <data name="Exchange.SalePrice" xml:space="preserve"><value>Sale price (JOD)</value></data>
+  <data name="Exchange.RequestSale" xml:space="preserve"><value>Request to buy</value></data>
+  <data name="Exchange.RequestLoan" xml:space="preserve"><value>Request a loan</value></data>
   <data name="Exchange.Category" xml:space="preserve"><value>Category</value></data>
   <data name="Exchange.Book" xml:space="preserve"><value>Book</value></data>
   <data name="Exchange.Tool" xml:space="preserve"><value>Learning tool</value></data>
   <data name="Exchange.Equipment" xml:space="preserve"><value>Equipment</value></data>
   <data name="Exchange.Mine" xml:space="preserve"><value>My listings</value></data>
-  <data name="Exchange.Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="Exchange.Filter" xml:space="preserve"><value>Apply</value></data>
   <data name="Exchange.PhotoAlt" xml:space="preserve"><value>Photo of {0}</value></data>
   <data name="Exchange.Copies" xml:space="preserve"><value>{0} copies</value></data>
   <data name="Exchange.Price" xml:space="preserve"><value>{0} JOD</value></data>
   <data name="Exchange.Days" xml:space="preserve"><value>{0} days</value></data>
   <data name="Exchange.Mine1" xml:space="preserve"><value>My listing</value></data>
   <data name="Exchange.Other" xml:space="preserve"><value>Student listing</value></data>
-  <data name="Exchange.Details" xml:space="preserve"><value>See details</value></data>
-  <data name="Exchange.Empty" xml:space="preserve"><value>No matching listings yet. Add the first one!</value></data>
+  <data name="Exchange.Details" xml:space="preserve"><value>View details</value></data>
+  <data name="Exchange.Empty" xml:space="preserve"><value>No books listed yet</value></data>
   <data name="Exchange.Incoming" xml:space="preserve"><value>Requests on my listings</value></data>
   <data name="Exchange.NoIncoming" xml:space="preserve"><value>No requests yet.</value></data>
   <data name="Exchange.Student" xml:space="preserve"><value>Student</value></data>
@@ -319,7 +345,7 @@
   <data name="Planner.Draft" xml:space="preserve"><value>Draft</value></data>
   <data name="Planner.Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Planner.Preview" xml:space="preserve"><value>Preview</value></data>
-  <data name="Planner.SchemaUnavailable" xml:space="preserve"><value>Saving lesson plans is unavailable until this feature's database is ready.</value></data>
+  <data name="Planner.SchemaUnavailable" xml:space="preserve"><value>Saving lesson plans is not available right now.</value></data>
   <data name="Teacher.Dashboard.Intro" xml:space="preserve"><value>Your teaching, planning and opportunities in one place.</value></data>
   <data name="Teacher.Dashboard.StudioTitle" xml:space="preserve"><value>AI Lesson Studio</value></data>
   <data name="Teacher.Dashboard.StudioPending" xml:space="preserve"><value>Curriculum-grounded lesson generation is coming with the Grade 9 Physics AI pilot.</value></data>
@@ -343,14 +369,16 @@
   <data name="Student.Home.Recent" xml:space="preserve"><value>Recent lessons</value></data>
   <data name="Student.Home.Browse" xml:space="preserve"><value>Browse the curriculum</value></data>
   <data name="Student.Home.SearchHint" xml:space="preserve"><value>Searches the lessons in the curriculum.</value></data>
-  <data name="Student.Home.AiHint" xml:space="preserve"><value>Choose your curriculum edition and subject on the next page to start AI Learning.</value></data>
-  <data name="Student.Home.AiOpening" xml:space="preserve"><value>Opening AI Learning…</value></data>
+  <data name="Student.Home.AiHint" xml:space="preserve"><value>Write what you want to learn, then choose how to learn it.</value></data>
+  <data name="Student.Home.AiOpening" xml:space="preserve"><value>Opening the learning page…</value></data>
   <data name="Student.Home.AiCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Student.Home.AiCancelled" xml:space="preserve"><value>Opening cancelled. You can try again.</value></data>
-  <data name="Student.Home.AiOpenError" xml:space="preserve"><value>AI Learning could not open. Please try again.</value></data>
+  <data name="Student.Home.AiOpenError" xml:space="preserve"><value>The learning page could not open. Please try again.</value></data>
   <data name="Student.Home.Xp" xml:space="preserve"><value>{0} XP</value></data>
   <data name="Student.Home.Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
   <data name="Student.Home.AtSchool" xml:space="preserve"><value>At school</value></data>
+  <data name="Student.Home.TourInvitation" xml:space="preserve"><value>Take a quick look around your school.</value></data>
+  <data name="Student.Home.ExploreSchool" xml:space="preserve"><value>Explore Your School</value></data>
   <data name="Student.Home.NoRecent" xml:space="preserve"><value>Lessons you open will appear here.</value></data>
   <data name="Student.Home.Done" xml:space="preserve"><value>Done</value></data>
   <data name="Student.Home.NextMeeting" xml:space="preserve"><value>Next meeting</value></data>
@@ -358,7 +386,6 @@
   <data name="Notifications.Preferences" xml:space="preserve"><value>Notification preferences</value></data>
   <data name="Notifications.ReadAll" xml:space="preserve"><value>Mark all as read</value></data>
   <data name="Notifications.Empty" xml:space="preserve"><value>No notifications on this page.</value></data>
-  <data name="Notifications.TimeZone" xml:space="preserve"><value>Amman time</value></data>
   <data name="Notifications.MarkRead" xml:space="preserve"><value>Mark as read</value></data>
   <data name="Notifications.Open" xml:space="preserve"><value>Open</value></data>
   <data name="Notifications.Pages" xml:space="preserve"><value>Notification pages</value></data>
@@ -383,7 +410,7 @@
   <data name="Exchange.ContactMethod" xml:space="preserve"><value>Contact method: {0}</value></data>
   <data name="Exchange.Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Exchange.Delete" xml:space="preserve"><value>Delete</value></data>
-  <data name="Exchange.DeleteConfirm" xml:space="preserve"><value>Delete this listing?</value></data>
+  <data name="Exchange.DeleteConfirm" xml:space="preserve"><value>Close this listing?</value></data>
   <data name="Exchange.RequestSaved" xml:space="preserve"><value>Your request was saved. Status: {0}</value></data>
   <data name="Exchange.NoLongerAvailable" xml:space="preserve"><value>This listing is no longer available.</value></data>
   <data name="Exchange.RequestBuy" xml:space="preserve"><value>Request to buy</value></data>
@@ -409,19 +436,17 @@
   <data name="Exchange.BackToDashboard" xml:space="preserve"><value>Back to the student dashboard</value></data>
   <data name="Exchange.Scope" xml:space="preserve"><value>Listing scope</value></data>
   <data name="Exchange.Independent" xml:space="preserve"><value>Public student listing</value></data>
-  <data name="Exchange.Donate" xml:space="preserve"><value>Donation</value></data>
-  <data name="Exchange.Trade" xml:space="preserve"><value>Exchange</value></data>
+  <data name="Exchange.Donate" xml:space="preserve"><value>Free Gift</value></data>
   <data name="Exchange.Grade" xml:space="preserve"><value>Grade</value></data>
   <data name="Exchange.Subject" xml:space="preserve"><value>Subject</value></data>
   <data name="Exchange.Governorate" xml:space="preserve"><value>Governorate</value></data>
   <data name="Exchange.Choose" xml:space="preserve"><value>Choose</value></data>
-  <data name="Exchange.PrivateContact" xml:space="preserve"><value>Contact number (optional; guardian number preferred for minors)</value></data>
+  <data name="Exchange.PrivateContact" xml:space="preserve"><value>Contact number (optional)</value></data>
   <data name="Exchange.PrivateContactHint" xml:space="preserve"><value>Do not put phone numbers or addresses in the description.</value></data>
   <data name="Exchange.ContactPermission" xml:space="preserve"><value>I have permission to share this number after a request is accepted.</value></data>
   <data name="Exchange.LegacyLocation" xml:space="preserve"><value>Location withheld</value></data>
   <data name="Exchange.CloseListing" xml:space="preserve"><value>Close listing</value></data>
-  <data name="Exchange.RequestDonation" xml:space="preserve"><value>Request donation</value></data>
-  <data name="Exchange.RequestTrade" xml:space="preserve"><value>Request exchange</value></data>
+  <data name="Exchange.RequestDonation" xml:space="preserve"><value>Request this gift</value></data>
   <data name="Exchange.Gov.Amman" xml:space="preserve"><value>Amman</value></data>
   <data name="Exchange.Gov.Irbid" xml:space="preserve"><value>Irbid</value></data>
   <data name="Exchange.Gov.Zarqa" xml:space="preserve"><value>Zarqa</value></data>
@@ -475,7 +500,8 @@
   <data name="Personal.Role" xml:space="preserve"><value>Account role</value></data>
   <data name="Personal.Email" xml:space="preserve"><value>Sign-in email</value></data>
   <data name="Personal.AdminRole" xml:space="preserve"><value>Platform permissions are managed separately.</value></data>
-  <data name="Personal.Managed" xml:space="preserve"><value>An administrator manages your name and role.</value></data>
+  <data name="Personal.Phone" xml:space="preserve"><value>Phone number</value></data>
+  <data name="Personal.ManagerEdit" xml:space="preserve"><value>These changes apply to your personal account. Your school’s official registration stays unchanged.</value></data>
   <data name="Personal.Enrollment" xml:space="preserve"><value>My school and class</value></data>
   <data name="Personal.Teaching" xml:space="preserve"><value>Current teaching assignments</value></data>
   <data name="Personal.Separate" xml:space="preserve"><value>Schools review your professional details separately from this private account.</value></data>
@@ -548,4 +574,87 @@
   <data name="Identity.Conflict" xml:space="preserve"><value>Your profile changed elsewhere. Reload before editing again.</value></data>
   <data name="Identity.Refresh" xml:space="preserve"><value>Reload profile</value></data>
   <data name="Identity.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Settings.Sections" xml:space="preserve"><value>Settings sections</value></data>
+  <data name="Settings.AppearanceLanguage" xml:space="preserve"><value>Appearance and language</value></data>
+  <data name="Settings.Profile" xml:space="preserve"><value>Personal profile</value></data>
+  <data name="Settings.ViewProfile" xml:space="preserve"><value>View profile</value></data>
+  <data name="Settings.Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Settings.PasswordText" xml:space="preserve"><value>Use a password that you use nowhere else.</value></data>
+  <data name="Settings.AdminText" xml:space="preserve"><value>Workspace name and rows per page.</value></data>
+  <data name="Settings.InUse" xml:space="preserve"><value>In use</value></data>
+  <data name="Settings.LightText" xml:space="preserve"><value>Light background</value></data>
+  <data name="Settings.DarkText" xml:space="preserve"><value>Dark background</value></data>
+  <data name="Settings.AutoText" xml:space="preserve"><value>Follows your device</value></data>
+  <data name="Notifications.All" xml:space="preserve"><value>All</value></data>
+  <data name="Notifications.Filter" xml:space="preserve"><value>Filter notifications</value></data>
+  <data name="Notifications.ViewAll" xml:space="preserve"><value>View all notifications</value></data>
+  <data name="Notifications.Lead" xml:space="preserve"><value>Open a notification to go to its page.</value></data>
+  <data name="Notifications.None" xml:space="preserve"><value>No notifications yet</value></data>
+  <data name="Notifications.NoneText" xml:space="preserve"><value>News about your account will appear here.</value></data>
+  <data name="Notifications.CaughtUp" xml:space="preserve"><value>No unread notifications</value></data>
+  <data name="Notifications.CaughtUpText" xml:space="preserve"><value>You have read everything.</value></data>
+  <data name="Notifications.Failed" xml:space="preserve"><value>This could not be saved. Try again.</value></data>
+  <data name="Notifications.UnreadTab" xml:space="preserve"><value>Unread</value></data>
+  <data name="Channels.FilterMine" xml:space="preserve"><value>My channels</value></data>
+  <data name="Channels.FilterSchool" xml:space="preserve"><value>School</value></data>
+  <data name="Channels.FilterIndependent" xml:space="preserve"><value>Independent</value></data>
+  <data name="Channels.FilterDiscover" xml:space="preserve"><value>Public channels to join</value></data>
+  <data name="Channels.JoinThis" xml:space="preserve"><value>Join</value></data>
+  <data name="Progress.Title" xml:space="preserve"><value>My achievements</value></data>
+  <data name="Progress.Lead" xml:space="preserve"><value>Your learning progress. Only you can see it.</value></data>
+  <data name="Progress.Level" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="Progress.Level.1" xml:space="preserve"><value>Beginner</value></data>
+  <data name="Progress.Level.2" xml:space="preserve"><value>Explorer</value></data>
+  <data name="Progress.Level.3" xml:space="preserve"><value>Active Explorer</value></data>
+  <data name="Progress.Level.4" xml:space="preserve"><value>Innovator</value></data>
+  <data name="Progress.Level.5" xml:space="preserve"><value>Knowledge Pioneer</value></data>
+  <data name="Progress.ToNext" xml:space="preserve"><value>Progress to the next level</value></data>
+  <data name="Progress.XpLeft" xml:space="preserve"><value>{0} XP to reach “{1}”.</value></data>
+  <data name="Progress.TopLevel" xml:space="preserve"><value>You reached the highest level.</value></data>
+  <data name="Progress.Xp" xml:space="preserve"><value>Total XP</value></data>
+  <data name="Progress.Lessons" xml:space="preserve"><value>Completed lessons</value></data>
+  <data name="Progress.Earned" xml:space="preserve"><value>Badges earned</value></data>
+  <data name="Progress.Streak" xml:space="preserve"><value>Learning days in a row</value></data>
+  <data name="Progress.LevelsLabel" xml:space="preserve"><value>Levels</value></data>
+  <data name="Progress.EmptyTitle" xml:space="preserve"><value>Your journey starts here</value></data>
+  <data name="Progress.EmptyHint" xml:space="preserve"><value>Finish a first lesson or submit a first assignment to earn your first points.</value></data>
+  <data name="Progress.StartLearning" xml:space="preserve"><value>Start learning</value></data>
+  <data name="Progress.Week" xml:space="preserve"><value>This week's challenges</value></data>
+  <data name="Progress.Challenge.sessions" xml:space="preserve"><value>Complete {0} learning sessions</value></data>
+  <data name="Progress.Challenge.assignments" xml:space="preserve"><value>Submit {0} assignments on time</value></data>
+  <data name="Progress.Challenge.days" xml:space="preserve"><value>Learn on {0} different days</value></data>
+  <data name="Progress.Badges" xml:space="preserve"><value>Badges</value></data>
+  <data name="Progress.BadgeEarned" xml:space="preserve"><value>Earned</value></data>
+  <data name="Progress.BadgeLocked" xml:space="preserve"><value>Locked</value></data>
+  <data name="Progress.Badge.science" xml:space="preserve"><value>Science Explorer</value></data>
+  <data name="Progress.Badge.science.Rule" xml:space="preserve"><value>Complete {0} science lessons.</value></data>
+  <data name="Progress.Badge.lab" xml:space="preserve"><value>Lab Explorer</value></data>
+  <data name="Progress.Badge.lab.Rule" xml:space="preserve"><value>Run your first lab experiment.</value></data>
+  <data name="Progress.Badge.committed" xml:space="preserve"><value>Committed Student</value></data>
+  <data name="Progress.Badge.committed.Rule" xml:space="preserve"><value>Submit {0} assignments on time.</value></data>
+  <data name="Progress.Badge.smart" xml:space="preserve"><value>Smart Learner</value></data>
+  <data name="Progress.Badge.smart.Rule" xml:space="preserve"><value>Score 80% or more in the quizzes of {0} sessions.</value></data>
+  <data name="Progress.Badge.participant" xml:space="preserve"><value>Active Participant</value></data>
+  <data name="Progress.Badge.participant.Rule" xml:space="preserve"><value>Join the discussion on {0} posts with comments the teacher answered.</value></data>
+  <data name="Progress.Badge.week" xml:space="preserve"><value>Week of Excellence</value></data>
+  <data name="Progress.Badge.week.Rule" xml:space="preserve"><value>Learn {0} days in a row.</value></data>
+  <data name="Progress.Badge.seeker" xml:space="preserve"><value>Knowledge Seeker</value></data>
+  <data name="Progress.Badge.seeker.Rule" xml:space="preserve"><value>Complete {0} lessons.</value></data>
+  <data name="Progress.Sources" xml:space="preserve"><value>Where your points come from</value></data>
+  <data name="Progress.Source.session" xml:space="preserve"><value>Completed learning session</value></data>
+  <data name="Progress.Source.assignment" xml:space="preserve"><value>Assignment submitted on time</value></data>
+  <data name="Progress.Source.participation" xml:space="preserve"><value>Comment the teacher answered</value></data>
+  <data name="Progress.Source.challenge" xml:space="preserve"><value>Completed weekly challenge</value></data>
+  <data name="Progress.Source.earlier" xml:space="preserve"><value>Saved achievements</value></data>
+  <data name="Progress.History" xml:space="preserve"><value>Saved achievements</value></data>
+  <data name="Progress.Award" xml:space="preserve"><value>Achievement</value></data>
+  <data name="Progress.Award.lesson" xml:space="preserve"><value>First lesson</value></data>
+  <data name="Progress.Award.practice" xml:space="preserve"><value>Problem solver</value></data>
+  <data name="Progress.Award.homework" xml:space="preserve"><value>First practice homework</value></data>
+  <data name="Progress.Award.lab" xml:space="preserve"><value>Lab explorer</value></data>
+  <data name="Progress.Award.lab-explorer" xml:space="preserve"><value>Lab explorer</value></data>
+  <data name="Progress.Award.quiz" xml:space="preserve"><value>First quiz</value></data>
+  <data name="Progress.Award.first-quiz" xml:space="preserve"><value>First quiz</value></data>
+  <data name="Progress.NotGrades" xml:space="preserve"><value>Points are for motivation only. They are not part of your school grades.</value></data>
+  <data name="Channels.Videos" xml:space="preserve"><value>Video library</value></data>
 </root>

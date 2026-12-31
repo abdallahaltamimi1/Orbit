@@ -1,9 +1,10 @@
+@using static Orbit.Web.ServerText
 @model string
 @{
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "تعذّر حفظ السجل";
+    ViewData["Title"] = Say("تعذّر حفظ السجل", "The record could not be saved");
 }
-<h1>تعذّر حفظ السجل</h1>
+<a orbit-back href="@Context.Request.Path">@Say("العودة إلى السجل", "Back to the record")</a>
+<h1>@ViewData["Title"]</h1>
 <p role="alert">@Model</p>
-<p><a href="@Context.Request.Path">العودة إلى السجل</a></p>
 

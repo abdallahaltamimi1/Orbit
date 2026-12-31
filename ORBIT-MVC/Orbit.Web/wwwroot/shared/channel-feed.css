@@ -4,42 +4,13 @@
 
 .cf { display: flex; flex-direction: column; gap: var(--ds-s-4); min-width: 0; }
 
-/* ---------- Header ---------- */
-.cf-hero {
-    position: relative; display: flex; align-items: flex-start; gap: var(--ds-s-4); padding: var(--ds-s-5);
-    overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg);
-    background: var(--ds-surface); box-shadow: var(--ds-shadow-1);
-}
-.cf-hero::before {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(60% 140% at 0% 0%, color-mix(in srgb, var(--ds-primary) 16%, transparent), transparent 70%);
-}
-html[dir="rtl"] .cf-hero::before { background: radial-gradient(60% 140% at 100% 0%, color-mix(in srgb, var(--ds-primary) 16%, transparent), transparent 70%); }
-.cf-hero > * { position: relative; }
-.cf-hero-icon { width: 56px; height: 56px; border-radius: var(--ds-r-lg); }
-.cf-hero-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--ds-s-2); }
-.cf .cf-hero-main h1 { margin: 0; font: 600 var(--ds-fs-2xl) / 1.25 var(--ds-font-display); overflow-wrap: anywhere; }
-.cf-hero-desc { margin: 0; color: var(--ds-muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.cf-stats { display: flex; flex-wrap: wrap; gap: var(--ds-s-2) var(--ds-s-4); margin: 0; padding: 0; list-style: none; font-size: var(--ds-fs-sm); }
-.cf-stats li { display: inline-flex; align-items: center; gap: 6px; }
-.cf-stats .o-i { color: var(--ds-primary); }
-.cf-hero-actions { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); justify-content: flex-end; }
-
-/* ---------- Tabs ---------- */
-.cf-tabs { display: flex; align-items: flex-end; gap: var(--ds-s-5); }
-.cf-tablist { display: flex; gap: var(--ds-s-5); }
-.cf-tablist .o-tab { display: inline-flex; align-items: center; gap: 6px; }
-.cf-tab-link { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: auto; }
-.cf-count { margin-inline-start: 4px; padding: 1px 7px; border-radius: var(--ds-r-full); background: var(--ds-surface-2); color: var(--ds-muted); font-size: var(--ds-fs-xs); }
-.o-tab[aria-selected="true"] .cf-count { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
-.cf .o-tab:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; border-radius: var(--ds-r-sm); }
-
-/* ---------- Layout: feed + About panel ---------- */
-.cf-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--ds-s-4); align-items: start; }
+/* ---------- The feed ---------- */
 .cf-feed, .cf-posts { display: flex; flex-direction: column; gap: var(--ds-s-3); min-width: 0; }
-.cf-side { position: sticky; inset-block-start: calc(var(--ds-topbar-h, 64px) + var(--ds-s-3)); }
-.cf-side-title { display: flex; align-items: center; gap: var(--ds-s-2); margin-block-end: var(--ds-s-3); }
-.cf-side-title .o-i { color: var(--ds-primary); }
+
+/* A student who has not joined a public channel yet */
+.cf-join { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-2) var(--ds-s-4); padding: var(--ds-s-3) var(--ds-s-4); border-radius: var(--ds-r-lg); background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.cf-join p { margin: 0; font-size: var(--ds-fs-sm); }
+.cf-join.is-small { padding: var(--ds-s-2) var(--ds-s-3); }
 
 /* ---------- Composer (compact; opens the shared modal) ---------- */
 .cf-composer {
@@ -47,6 +18,7 @@ html[dir="rtl"] .cf-hero::before { background: radial-gradient(60% 140% at 100% 
     border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); background: var(--ds-surface); box-shadow: var(--ds-shadow-1);
     color: var(--ds-muted); font: inherit; text-align: start; cursor: pointer;
 }
+.cf-composer[hidden] { display: none; }
 .cf-composer:hover { border-color: var(--ds-primary); }
 .cf-composer:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
 .cf-composer-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -60,6 +32,9 @@ html[dir="rtl"] .cf-hero::before { background: radial-gradient(60% 140% at 100% 
 .cf-post-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
 .cf-post-title { margin: 0; font: 600 var(--ds-fs-md) / 1.4 var(--ds-font-display); overflow-wrap: anywhere; }
 .cf-post-body { margin: 0; line-height: 1.6; }
+/* Arabic and English in one text: every line is read in its own direction and all of them start at the side of the page. */
+.cf-post-title, .cf-post-body, .cf-comment-body p { unicode-bidi: plaintext; text-align: left; }
+html[dir="rtl"] :is(.cf-post-title, .cf-post-body, .cf-comment-body p) { text-align: right; }
 .cf-post:target { border-color: var(--ds-primary); }
 
 /* Attachment cards */
@@ -122,37 +97,9 @@ html[dir="rtl"] .cf-send .o-i { transform: scaleX(-1); }
 .cf-about-actions form { margin: 0; }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 1023px) {
-    .cf-layout { grid-template-columns: minmax(0, 1fr); }
-    .cf-side { display: none; }   /* On small screens the same information opens from the Details button (shared modal). */
-}
 @media (max-width: 720px) {
-    .cf-hero { flex-wrap: wrap; padding: var(--ds-s-4); }
-    .cf-hero-icon { width: 44px; height: 44px; }
-    .cf-hero-main { flex-basis: calc(100% - 44px - var(--ds-s-4)); }
-    .cf-hero-actions { width: 100%; justify-content: flex-start; }
-    .cf .cf-hero-main h1 { font-size: var(--ds-fs-xl); }
-    .cf-tabs { overflow-x: auto; scrollbar-width: none; }
-    .cf-tabs::-webkit-scrollbar { display: none; }
-    .cf-tab-link { margin-inline-start: 0; }
     .cf-composer-icons { display: none; }
     .cf-post { padding: var(--ds-s-3); }
     .cf-post-head { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .cf-act, .cf-composer { transition: none; } }
-
-/* The assignments link arrow points to the reading direction. */
-html[dir="rtl"] .cf-tab-link .o-i { transform: scaleX(-1); }
-
-/* Keep assignments visible alongside the feed filters at phone and zoom widths. */
-@media (max-width: 980px) {
-    body:has(> #orbit-rail[data-workspace="teacher"]) .cf-tabs {
-        flex-wrap: wrap;
-        gap: var(--ds-s-2);
-        overflow: visible;
-    }
-    body:has(> #orbit-rail[data-workspace="teacher"]) .cf-tablist {
-        flex-wrap: wrap;
-        gap: var(--ds-s-2) var(--ds-s-4);
-    }
-}

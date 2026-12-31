@@ -80,11 +80,13 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> Details(Guid id, CancellationToken ct)
+    public async Task<IActionResult> Details(Guid id, CancellationToken ct, int history = 1)
     {
-        if (await Actor(ct) is null) return Forbid();
+        var viewer = await Actor(ct);
+        if (viewer is null) return Forbid();
+        if (history is < 1 or > 100000) return BadRequest();
         if (!await Ready(ct)) return StatusCode(503);
-        ViewData["CanEditProfile"] = await ProfileAuditReady(ct);
+        ViewData["CanEditProfile"] = viewer == id && await ProfileAuditReady(ct);
         ViewData["CanArchive"] = await ArchiveAuditReady(ct);
         var account = await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
         if (account is null) return NotFound();
@@ -101,15 +103,18 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
                 where teacher.UserId == id select roster.SchoolId).Distinct().ToListAsync(ct);
         var schools = await db.Set<Orbit.Web.Data.School>().AsNoTracking().Where(x => schoolIds.Contains(x.Id))
             .Select(x => new SchoolInfo(x.Name, x.Status)).ToListAsync(ct);
+        // Every recorded action on this account, newest first. Nothing is left out: older actions are on the next pages.
+        var auditTotal = await db.Set<AdminAccountAudit>().AsNoTracking().CountAsync(x => x.TargetId == id, ct);
         var audits = await (from audit in db.Set<AdminAccountAudit>().AsNoTracking()
                             join actor in db.Users.AsNoTracking() on audit.ActorId equals actor.Id
                             where audit.TargetId == id
-                            orderby audit.OccurredAt descending
+                            orderby audit.OccurredAt descending, audit.Id descending
                             select new AuditInfo(audit.ActorId, actor.DisplayName, audit.Action, audit.PreviousStatus,
-                                audit.NewStatus, audit.OccurredAt, audit.Reason)).Take(20).ToListAsync(ct);
+                                audit.NewStatus, audit.OccurredAt, audit.Reason))
+            .Skip((history - 1) * HistorySize).Take(HistorySize).ToListAsync(ct);
         var edit = ViewData["CanEditProfile"] is true ? await LoadProfileEdit(id, ct) : null;
         return View(new UserDetails(account.Id, account.DisplayName, account.Email ?? "", account.AccountStatus,
-            account.CreatedAt, account.Version, roles, schools, audits, edit));
+            account.CreatedAt, account.Version, roles, schools, audits, edit, history, auditTotal));
     }
 
     [HttpGet("export.csv")]
@@ -149,9 +154,9 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
     }
 
     [HttpGet("{id:guid}/edit")]
-    public async Task<IActionResult> Edit(Guid id, CancellationToken ct)
+    public async Task<IActionResult> Edit([FromRoute] Guid id, CancellationToken ct)
     {
-        if (await Actor(ct) is null) return Forbid();
+        if (await Actor(ct) != id) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
         if (!await ProfileAuditReady(ct)) return StatusCode(503, err["Err.EditNotReady"].Value);
         var input = await LoadProfileEdit(id, ct);
@@ -164,75 +169,48 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
         var account = await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
         var profile = await db.Set<UserProfile>().AsNoTracking().SingleOrDefaultAsync(x => x.UserId == id, ct);
         if (account is null || profile is null || account.AccountStatus == "Archived") return null;
-        var role = await db.UserRoles.AsNoTracking().Where(x => x.UserId == id)
-            .Join(db.Roles.AsNoTracking(), link => link.RoleId, role => role.Id,
-                (link, role) => role.NormalizedName ?? "").FirstOrDefaultAsync(ct) ?? "";
-        return new ProfileEditInput { Id = id, Name = account.DisplayName, Role = role,
-            Contact = profile.Contact, Location = role == "STUDENT" ? profile.Address : profile.Location,
+        return new ProfileEditInput { Id = id, Name = account.DisplayName,
             Version = Convert.ToHexString(account.Version), ProfileVersion = Convert.ToHexString(profile.Version) };
     }
 
     [HttpPost("{id:guid}/edit")]
-    public async Task<IActionResult> Edit(Guid id, ProfileEditInput input, CancellationToken ct)
+    public async Task<IActionResult> Edit([FromRoute] Guid id, [FromForm] ProfileEditInput input, CancellationToken ct)
     {
         var actor = await Actor(ct);
-        if (actor is null) return Forbid();
+        if (actor != id || input.Id != id) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
         if (!await ProfileAuditReady(ct)) return StatusCode(503, err["Err.EditNotReady"].Value);
-        if (!ModelState.IsValid || input.Id != id || string.IsNullOrWhiteSpace(input.Name) ||
+        if (!ModelState.IsValid || string.IsNullOrWhiteSpace(input.Name) ||
             !ValidVersion(input.Version) || !ValidVersion(input.ProfileVersion)) return BadRequest();
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await db.Database.SqlQuery<int>($"SELECT 1 AS [Value] FROM dbo.AspNetUsers WITH (UPDLOCK,HOLDLOCK) WHERE Id={id}")
             .AnyAsync(ct)) return NotFound();
-        if (!await CurrentAdmin(actor.Value).AnyAsync(ct)) return Forbid();
+        if (!await CurrentAdmin(id).AnyAsync(ct)) return Forbid();
         var account = await db.Users.SingleOrDefaultAsync(x => x.Id == id, ct);
         var profile = await db.Set<UserProfile>().SingleOrDefaultAsync(x => x.UserId == id, ct);
         if (account is null || profile is null || account.AccountStatus == "Archived") return NotFound();
         if (Convert.ToHexString(account.Version) != input.Version ||
             Convert.ToHexString(profile.Version) != input.ProfileVersion) return Conflict(err["Err.ProfileChanged"].Value);
-        var role = await db.UserRoles.Where(x => x.UserId == id)
-            .Join(db.Roles, link => link.RoleId, identityRole => identityRole.Id,
-                (link, identityRole) => identityRole.NormalizedName ?? "").FirstOrDefaultAsync(ct) ?? "";
         var name = input.Name.Trim();
-        var contact = Clean(input.Contact);
-        var location = Clean(input.Location);
-        if (role == "SCHOOL" && (contact is null || location is null))
-            return BadRequest(err["Err.SchoolContact"].Value);
-        var beforeLocation = role == "STUDENT" ? profile.Address : profile.Location;
-        var changed = new List<string>();
-        if (account.DisplayName != name) { account.DisplayName = name; changed.Add("Name"); }
-        if (role != "ADMIN")
-        {
-            if (profile.Contact != contact) { profile.Contact = contact; changed.Add("Contact"); }
-            if (beforeLocation != location)
-            {
-                if (role == "STUDENT") profile.Address = location;
-                else profile.Location = location;
-                changed.Add("Location");
-            }
-        }
-        if (changed.Count == 0) return RedirectToAction(nameof(Details), new { id });
+        if (account.DisplayName == name) return RedirectToAction(nameof(Details), new { id });
+        account.DisplayName = name;
         var now = DateTime.UtcNow;
         account.UpdatedAt = now;
         profile.UpdatedAt = now;
-        db.Add(new AdminAccountAudit { Id = Guid.NewGuid(), ActorId = actor.Value, TargetId = id,
+        db.Add(new AdminAccountAudit { Id = Guid.NewGuid(), ActorId = id, TargetId = id,
             Action = "ProfileEdit", PreviousStatus = account.AccountStatus, NewStatus = account.AccountStatus,
-            OccurredAt = DateTimeOffset.UtcNow, Reason = string.Join(",", changed) });
+            OccurredAt = DateTimeOffset.UtcNow, Reason = "Name" });
         try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Conflict(err["Err.ProfileChanged"].Value); }
         return RedirectToAction(nameof(Details), new { id });
     }
 
     private static bool ValidVersion(string? value) => value is { Length: 16 } && value.All(Uri.IsHexDigit);
-    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     public sealed class ProfileEditInput
     {
         public Guid Id { get; set; }
         [Required, StringLength(100)] public string Name { get; set; } = "";
-        [StringLength(200)] public string? Contact { get; set; }
-        [StringLength(200)] public string? Location { get; set; }
-        public string Role { get; set; } = "";
         [Required] public string Version { get; set; } = "";
         [Required] public string ProfileVersion { get; set; } = "";
     }
@@ -295,6 +273,7 @@ public sealed class AdminUsersController(OrbitIdentityContext db, UserManager<Or
     public sealed record AuditInfo(Guid ActorId, string Actor, string Action, string PreviousStatus, string NewStatus, DateTimeOffset At, string? Reason);
     public sealed record UserDetails(Guid Id, string Name, string Email, string Status, DateTime CreatedAt,
         byte[] Version, IReadOnlyList<string> Roles, IReadOnlyList<SchoolInfo> Schools, IReadOnlyList<AuditInfo> Audits,
-        ProfileEditInput? Edit);
+        ProfileEditInput? Edit, int HistoryPage, int HistoryTotal);
+    public const int HistorySize = 20;
     public sealed record Confirmation(Guid Id, string Name, string Email, string Action, string Version);
 }

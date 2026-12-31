@@ -9,14 +9,28 @@
     var pending = Model.Order.Status == "PendingPayment";
     var cancelled = Model.Order.Status == "Cancelled";
     ViewData["Title"] = L[succeeded ? "School.Plan.PaymentSucceeded" : pending ? "School.Plan.PaymentPending" : cancelled ? "School.Plan.PaymentCancelled" : "School.Plan.PaymentFailed"].Value;
-    ViewData["PageClass"] = "narrow billing-page";
+    ViewData["PageClass"] = "billing-page billing-result-page";
 }
 @section Head { <link rel="stylesheet" href="/shared/billing.css" asp-append-version="true" /> }
-<header class="billing-status @(succeeded ? "paid" : pending ? "pending" : "stopped")">
-    @OrbitIcons.Svg(succeeded ? "check" : pending ? "clock" : "alert", "lg")
-    <h1>@ViewData["Title"]</h1>
-    <bdi class="o-num">@Model.Order.Currency @((Model.Order.TotalCents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))</bdi>
-</header>
+<section class="billing-result">
+    <header class="billing-status @(succeeded ? "paid" : pending ? "pending" : "stopped")">
+        @if (succeeded)
+        {
+            <span class="billing-success-mark" aria-hidden="true"><svg viewBox="0 0 56 56"><circle class="billing-success-ring" cx="28" cy="28" r="25" /><path class="billing-success-tick" d="m16 29 8 8 17-18" /></svg><i class="billing-success-particle"></i><i class="billing-success-particle"></i><i class="billing-success-particle"></i><i class="billing-success-particle"></i></span>
+        }
+        else { @OrbitIcons.Svg(pending ? "clock" : "alert", "lg") }
+        <h1>@ViewData["Title"]</h1>
+        @if (succeeded && Model.Invoice is not null && Model.Lines.FirstOrDefault(x => x.Kind == "PlanUpgrade") is { } planLine)
+        {
+            <p class="billing-result-copy">@L["School.Plan.Activated"]</p>
+            <p class="billing-plan-name">@planLine.Description</p>
+        }
+        <bdi class="o-num billing-result-amount">@Model.Order.Currency @((Model.Order.TotalCents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))</bdi>
+        @if (succeeded && Model.Invoice is not null)
+        {
+            <p class="billing-result-ref">@L["School.Plan.Invoice.Title"] <bdi>@Model.Invoice.InvoiceNumber</bdi></p>
+        }
+    </header>
 
 @if (TempData["PaymentNotice"] is string notice)
 {
@@ -24,9 +38,9 @@
 }
 @if (succeeded)
 {
-    if (Model.Invoice is not null)
+    if (Model.Receipt is not null)
     {
-        <a class="o-btn soft" href="/invoices/@Model.Invoice.Id">@OrbitIcons.Svg("file", "sm") @L["School.Plan.ViewInvoice"]</a>
+        <partial name="_ReceiptExperience" model="Model.Receipt" />
     }
 }
 else if (pending)
@@ -60,3 +74,4 @@ else if (Model.Payment?.FailureReason is { Length: > 0 } reason)
 {
     <div class="o-alert warning">@OrbitIcons.Svg("alert","sm") <span>@reason</span></div>
 }
+</section>

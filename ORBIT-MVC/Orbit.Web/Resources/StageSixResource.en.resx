@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="AllFigures" xml:space="preserve"><value>All figures</value></data>
+  <data name="Value" xml:space="preserve"><value>Value</value></data>
+  <data name="AboutFigures" xml:space="preserve"><value>Sources and definitions</value></data>
+  <data name="Library" xml:space="preserve"><value>Reports</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous period</value></data>
+  <data name="All" xml:space="preserve"><value>All</value></data>
+  <data name="Find" xml:space="preserve"><value>Find an option</value></data>
+  <data name="from" xml:space="preserve"><value>From</value></data>
+  <data name="to" xml:space="preserve"><value>To</value></data>
+  <data name="Search" xml:space="preserve"><value>Search details</value></data>
+  <data name="School" xml:space="preserve"><value>School</value></data>
+  <data name="Year" xml:space="preserve"><value>Academic year</value></data>
+  <data name="Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Section" xml:space="preserve"><value>Section</value></data>
+  <data name="Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="Student" xml:space="preserve"><value>Student</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Role" xml:space="preserve"><value>Role</value></data>
+  <data name="Plan" xml:space="preserve"><value>Plan</value></data>
+  <data name="Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Back" xml:space="preserve"><value>Previous</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Page" xml:space="preserve"><value>Page</value></data>
+  <data name="Details" xml:space="preserve"><value>View details</value></data>
+  <data name="Values" xml:space="preserve"><value>Exact values</value></data>
+  <data name="ChooseStudent" xml:space="preserve"><value>Choose a student to view this report</value></data>
+  <data name="Empty" xml:space="preserve"><value>No results for these filters</value></data>
+  <data name="Available" xml:space="preserve"><value>Available</value></data>
+  <data name="NotRecorded" xml:space="preserve"><value>No data recorded</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="Question" xml:space="preserve"><value>Write your question</value></data>
+  <data name="Ask" xml:space="preserve"><value>Ask ORBIT</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Answered" xml:space="preserve"><value>Answer</value></data>
+  <data name="Calculated" xml:space="preserve"><value>Calculated figures</value></data>
+  <data name="NoMatchingReport" xml:space="preserve"><value>No matching report</value></data>
+  <data name="NoData" xml:space="preserve"><value>No data available</value></data>
+  <data name="Missing" xml:space="preserve"><value>Missing data</value></data>
+  <data name="FollowUp" xml:space="preserve"><value>Academic follow-up indicators</value></data>
+  <data name="Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Create" xml:space="preserve"><value>Create lesson</value></data>
+  <data name="Brief" xml:space="preserve"><value>Choose the lesson, then shape how you will teach it.</value></data>
+  <data name="Recommend" xml:space="preserve"><value>Recommend a strategy</value></data>
+  <data name="Manual" xml:space="preserve"><value>Choose strategies</value></data>
+  <data name="Strategies" xml:space="preserve"><value>Teaching strategies</value></data>
+  <data name="Custom" xml:space="preserve"><value>Other strategy</value></data>
+  <data name="Lesson" xml:space="preserve"><value>Lesson</value></data>
+  <data name="Approach" xml:space="preserve"><value>Teaching approach</value></data>
+  <data name="Resources" xml:space="preserve"><value>Available resources</value></data>
+  <data name="Outputs" xml:space="preserve"><value>Lesson materials</value></data>
+  <data name="Included" xml:space="preserve"><value>Lesson content is included.</value></data>
+  <data name="Preparation" xml:space="preserve"><value>Official preparation</value></data>
+  <data name="Slides" xml:space="preserve"><value>Presentation slides</value></data>
+  <data name="PreviewHint" xml:space="preserve"><value>ORBIT AI divides the lesson into phases when it is generated. To preview the division now, choose the strategies yourself.</value></data>
+  <data name="Minutes" xml:space="preserve"><value>minutes</value></data>
+  <data name="Topic" xml:space="preserve"><value>Topic (optional)</value></data>
+  <data name="Start" xml:space="preserve"><value>Start learning</value></data>
+  <data name="Response" xml:space="preserve"><value>Your response</value></data>
+  <data name="Concepts" xml:space="preserve"><value>Concept progress</value></data>
+  <data name="SearchNote" xml:space="preserve"><value>Search applies to detailed records only.</value></data>
+  <data name="Renew" xml:space="preserve"><value>Review your filters and try again.</value></data>
+  <data name="Denied" xml:space="preserve"><value>Access is unavailable. Return to your workspace.</value></data>
+  <data name="Unknown" xml:space="preserve"><value>This report or year is unavailable. Choose another report.</value></data>
+  <data name="Limit" xml:space="preserve"><value>Wait one minute before trying again.</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>This feature is currently unavailable.</value></data>
+  <data name="Failed" xml:space="preserve"><value>ORBIT could not be reached. Check your connection and try again.</value></data>
+  <data name="Exporting" xml:space="preserve"><value>Preparing the file…</value></data>
+  <data name="NarrowHint" xml:space="preserve"><value>Choose from the lists instead of typing names.</value></data>
+  <data name="UsesFilters" xml:space="preserve"><value>Uses the year and filters chosen on this page.</value></data>
+  <data name="Recent" xml:space="preserve"><value>Continue an earlier session</value></data>
+  <data name="Phases" xml:space="preserve"><value>Lesson phases</value></data>
+  <data name="PhaseName" xml:space="preserve"><value>Phase name</value></data>
+  <data name="TeacherRole" xml:space="preserve"><value>Teacher's role</value></data>
+  <data name="StudentRole" xml:space="preserve"><value>Students' role</value></data>
+  <data name="Check" xml:space="preserve"><value>Check for learning</value></data>
+  <data name="SavePhases" xml:space="preserve"><value>Save phases</value></data>
+  <data name="ChangeStrategy" xml:space="preserve"><value>Change the strategy</value></data>
+  <data name="Replace" xml:space="preserve"><value>Replace the strategy</value></data>
+  <data name="ReplaceAsk" xml:space="preserve"><value>The lesson phases will be replaced with general wording. Continue?</value></data>
+  <data name="NoPlan" xml:space="preserve"><value>This lesson has no plan. Choose a strategy to add one. Its activities stay as they are.</value></data>
+  <data name="General" xml:space="preserve"><value>General wording. Edit it to suit your class.</value></data>
+  <data name="ByTeacher" xml:space="preserve"><value>Chosen by the teacher</value></data>
+  <data name="ByAi" xml:space="preserve"><value>Recommended by AI</value></data>
+  <data name="ByRules" xml:space="preserve"><value>Chosen by ORBIT's fixed rules</value></data>
+  <data name="SaveFirst" xml:space="preserve"><value>Save your lesson edits first.</value></data>
+  <data name="Documents" xml:space="preserve"><value>Lesson documents</value></data>
+  <data name="NotRequested" xml:space="preserve"><value>Not requested</value></data>
+  <data name="Waiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="ReadyWarning" xml:space="preserve"><value>Ready, with a note</value></data>
+  <data name="FailedState" xml:space="preserve"><value>Could not be made</value></data>
+  <data name="Make" xml:space="preserve"><value>Make</value></data>
+  <data name="MakeAgain" xml:space="preserve"><value>Make again</value></data>
+  <data name="Update" xml:space="preserve"><value>Update</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Outdated" xml:space="preserve"><value>The lesson changed after this file was made.</value></data>
+  <data name="OverwriteAsk" xml:space="preserve"><value>You edited this preparation. Replace it?</value></data>
+  <data name="ToQuestions" xml:space="preserve"><value>Review the questions</value></data>
+  <data name="ToReview" xml:space="preserve"><value>Go to what needs review</value></data>
+  <data name="Outcome" xml:space="preserve"><value>Lesson status</value></data>
+  <data name="Verified" xml:space="preserve"><value>Verified by ORBIT</value></data>
+  <data name="TeacherReviewed" xml:space="preserve"><value>Complete, reviewed by the teacher</value></data>
+  <data name="NeedsTeacherReview" xml:space="preserve"><value>Needs the teacher's review</value></data>
+  <data name="ContentIncomplete" xml:space="preserve"><value>Content is incomplete</value></data>
+  <data name="AssessmentIncomplete" xml:space="preserve"><value>The questions do not cover every objective</value></data>
+  <data name="AssessmentMissing" xml:space="preserve"><value>No confirmed questions</value></data>
+  <data name="NotRecordedLesson" xml:space="preserve"><value>This lesson was not checked</value></data>
+  <data name="MissingContent" xml:space="preserve"><value>Missing content</value></data>
+  <data name="Has.Explanation" xml:space="preserve"><value>Explanation</value></data>
+  <data name="Has.Definitions" xml:space="preserve"><value>Definitions</value></data>
+  <data name="Has.Symbols" xml:space="preserve"><value>Meanings of the symbols</value></data>
+  <data name="Has.WorkedExample" xml:space="preserve"><value>Worked example</value></data>
+  <data name="Has.Investigation" xml:space="preserve"><value>Practical activity</value></data>
+  <data name="Has.Procedure" xml:space="preserve"><value>Activity steps</value></data>
+  <data name="Has.Materials" xml:space="preserve"><value>Activity materials</value></data>
+  <data name="Has.Variables" xml:space="preserve"><value>Activity variables</value></data>
+  <data name="Has.ResultsTable" xml:space="preserve"><value>Results table</value></data>
+  <data name="Has.ActivityConsistency" xml:space="preserve"><value>Match between the parts of the activity</value></data>
+  <data name="NeedClass" xml:space="preserve"><value>Choose the class for the official preparation.</value></data>
+  <data name="PrepHint" xml:space="preserve"><value>Made on the official form. Choosing a class is optional.</value></data>
+  <data name="PreviewFailed" xml:space="preserve"><value>The phases could not be previewed.</value></data>
+  <data name="FullReport" xml:space="preserve"><value>Open the full report and export</value></data>
+  <data name="ReportType" xml:space="preserve"><value>Report type</value></data>
+  <data name="ShowReport" xml:space="preserve"><value>Show report</value></data>
+  <data name="MoreFilters" xml:space="preserve"><value>Additional filters</value></data>
+  <data name="NoValue" xml:space="preserve"><value>There is no data to calculate this value. That does not mean zero.</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Records" xml:space="preserve"><value>Records</value></data>
+  <data name="NotEnough" xml:space="preserve"><value>Not enough data</value></data>
+  <data name="NoDataShort" xml:space="preserve"><value>No data</value></data>
+  <data name="Summary" xml:space="preserve"><value>Summary</value></data>
+  <data name="Curriculum" xml:space="preserve"><value>Curriculum</value></data>
+  <data name="Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="SmartTabStandard" xml:space="preserve"><value>Standard reports</value></data>
+  <data name="SmartTab" xml:space="preserve"><value>AI Reports</value></data>
+  <data name="SmartHeading" xml:space="preserve"><value>What would you like to know about your school?</value></data>
+  <data name="SmartDescription" xml:space="preserve"><value>Request a customized report about students, teachers, or academic activities, powered by your school's actual data.</value></data>
+  <data name="SmartRequest" xml:space="preserve"><value>Request</value></data>
+  <data name="SmartPlaceholder" xml:space="preserve"><value>Example: Which sections have the lowest submission rates this month?</value></data>
+  <data name="SmartGenerate" xml:space="preserve"><value>Generate report</value></data>
+  <data name="SmartTooShort" xml:space="preserve"><value>Write what the report should show.</value></data>
+  <data name="SmartBased" xml:space="preserve"><value>The report uses only your school's data recorded in ORBIT.</value></data>
+  <data name="SmartTextOff" xml:space="preserve"><value>AI-written analysis is not available for your account now; the figures are calculated as usual, with an automatic summary.</value></data>
+  <data name="SmartSuggestions" xml:space="preserve"><value>Suggestions you can edit:</value></data>
+  <data name="SmartSuggestEngaged" xml:space="preserve"><value>Most engaged students</value></data>
+  <data name="SmartSuggestEngagedText" xml:space="preserve"><value>Show the five most engaged students this month</value></data>
+  <data name="SmartSuggestFollowUp" xml:space="preserve"><value>Students needing follow-up</value></data>
+  <data name="SmartSuggestFollowUpText" xml:space="preserve"><value>Show students requiring academic follow-up, with recommendations</value></data>
+  <data name="SmartSuggestSubmissions" xml:space="preserve"><value>Assignment submissions</value></data>
+  <data name="SmartSuggestSubmissionsText" xml:space="preserve"><value>Analyze the assignment submission rate by subject</value></data>
+  <data name="SmartSuggestTeachers" xml:space="preserve"><value>Teacher activity</value></data>
+  <data name="SmartSuggestTeachersText" xml:space="preserve"><value>Show the educational content published by teachers this month</value></data>
+  <data name="SmartSuggestCompare" xml:space="preserve"><value>Grades and sections</value></data>
+  <data name="SmartSuggestCompareText" xml:space="preserve"><value>Compare the submission rates of the sections</value></data>
+  <data name="SmartSuggestMonthly" xml:space="preserve"><value>Monthly performance</value></data>
+  <data name="SmartSuggestMonthlyText" xml:space="preserve"><value>Show the monthly assignment submission rate</value></data>
+  <data name="SmartSuggestAssessments" xml:space="preserve"><value>Assessment completion</value></data>
+  <data name="SmartSuggestAssessmentsText" xml:space="preserve"><value>Analyze assessment completion rates across subjects</value></data>
+  <data name="SmartSuggestSummary" xml:space="preserve"><value>School summary</value></data>
+  <data name="SmartSuggestSummaryText" xml:space="preserve"><value>Prepare a comprehensive monthly school performance report</value></data>
+  <data name="SmartFilters" xml:space="preserve"><value>Filters (optional)</value></data>
+  <data name="SmartFiltersHint" xml:space="preserve"><value>You can also write these conditions in the request. If the two conflict, you are asked first.</value></data>
+  <data name="SmartSemester" xml:space="preserve"><value>Semester</value></data>
+  <data name="SmartFirst" xml:space="preserve"><value>First</value></data>
+  <data name="SmartSecond" xml:space="preserve"><value>Second</value></data>
+  <data name="SmartWorking" xml:space="preserve"><value>Preparing your report</value></data>
+  <data name="SmartCancelled" xml:space="preserve"><value>The report was cancelled.</value></data>
+  <data name="SmartStageUnderstanding" xml:space="preserve"><value>Understanding your request</value></data>
+  <data name="SmartStageRetrieving" xml:space="preserve"><value>Retrieving school data</value></data>
+  <data name="SmartStageCalculating" xml:space="preserve"><value>Calculating report metrics</value></data>
+  <data name="SmartStageAnalyzing" xml:space="preserve"><value>Analyzing results</value></data>
+  <data name="SmartStageVerifying" xml:space="preserve"><value>Verifying the report</value></data>
+  <data name="SmartStagePreparing" xml:space="preserve"><value>Preparing the final report</value></data>
+  <data name="SmartReused" xml:space="preserve"><value>You asked for the same report minutes ago, so this is that copy. Use "Update data" to calculate it again.</value></data>
+  <data name="SmartSaved" xml:space="preserve"><value>A saved copy as it was on {0}. Use "Update data" to calculate it again.</value></data>
+  <data name="SmartGone" xml:space="preserve"><value>This report is no longer kept. Generate it again.</value></data>
+  <data name="SmartUpdate" xml:space="preserve"><value>Update data</value></data>
+  <data name="SmartPeriod" xml:space="preserve"><value>Period</value></data>
+  <data name="SmartCoverage" xml:space="preserve"><value>Data used</value></data>
+  <data name="SmartSummary" xml:space="preserve"><value>Executive summary</value></data>
+  <data name="SmartWritten" xml:space="preserve"><value>Written by AI, figures checked by ORBIT</value></data>
+  <data name="SmartAutomatic" xml:space="preserve"><value>Automatic summary by ORBIT</value></data>
+  <data name="SmartChange" xml:space="preserve"><value>Change this report</value></data>
+  <data name="SmartChangePlaceholder" xml:space="preserve"><value>Example: Only show Grade 7</value></data>
+  <data name="SmartApply" xml:space="preserve"><value>Apply change</value></data>
+  <data name="SmartChangePrevious" xml:space="preserve"><value>Compare with the previous period</value></data>
+  <data name="SmartChangeMissing" xml:space="preserve"><value>Include students with missing assignments</value></data>
+  <data name="SmartChangeByTeacher" xml:space="preserve"><value>Group results by teacher</value></data>
+  <data name="SmartChangeTopLow" xml:space="preserve"><value>Show the five highest and lowest results</value></data>
+  <data name="SmartChangeGrades" xml:space="preserve"><value>Add a chart comparing grades</value></data>
+  <data name="SmartEvidence" xml:space="preserve"><value>Based on:</value></data>
+  <data name="SmartFindings" xml:space="preserve"><value>Key findings</value></data>
+  <data name="SmartPatterns" xml:space="preserve"><value>Patterns</value></data>
+  <data name="SmartPatternsNote" xml:space="preserve"><value>An interpretation of the figures, not a recorded fact.</value></data>
+  <data name="SmartAttention" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="SmartRecommendations" xml:space="preserve"><value>Recommendations</value></data>
+  <data name="SmartRecommendationsNote" xml:space="preserve"><value>Suggestions to consider. Nothing is carried out automatically.</value></data>
+  <data name="SmartLimits" xml:space="preserve"><value>Data sources and limitations</value></data>
+  <data name="SmartDefinitions" xml:space="preserve"><value>How the figures are calculated</value></data>
+  <data name="SmartChart" xml:space="preserve"><value>Chart</value></data>
+  <data name="SmartTable" xml:space="preserve"><value>Table</value></data>
+  <data name="SmartAllRows" xml:space="preserve"><value>Show all rows</value></data>
+  <data name="SmartRecent" xml:space="preserve"><value>Recent reports</value></data>
+  <data name="SmartRecentNote" xml:space="preserve"><value>Copies as they were when made. Only you can open them, and each is deleted automatically after {0} days.</value></data>
+  <data name="SmartDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="SmartDeleteSure" xml:space="preserve"><value>Confirm delete</value></data>
+  <data name="SmartRecentTemporary" xml:space="preserve"><value>Copies as they were when made. They are kept for a few hours only, so download what you want to keep.</value></data>
+  <data name="SmartTemporary" xml:space="preserve"><value>Temporary</value></data>
+  <data name="SmartRecentAll" xml:space="preserve"><value>Show all reports</value></data>
+  <data name="SmartOpened" xml:space="preserve"><value>Open now</value></data>
+  <data name="SmartReady" xml:space="preserve"><value>Report ready in {0} s</value></data>
+  <data name="SmartTeacherHeading" xml:space="preserve"><value>What would you like to know about your classes?</value></data>
+  <data name="SmartTeacherDescription" xml:space="preserve"><value>Request a customized report about your own students, classes and subjects, powered by the actual data in ORBIT.</value></data>
+  <data name="SmartTeacherPlaceholder" xml:space="preserve"><value>Example: Which of my sections has the lowest submission rate this month?</value></data>
+  <data name="SmartTeacherBased" xml:space="preserve"><value>The report uses only the classes and subjects assigned to you.</value></data>
+  <data name="SmartTeacherStageRetrieving" xml:space="preserve"><value>Retrieving the data of your classes</value></data>
+  <data name="SmartTeacherSuggestEngaged" xml:space="preserve"><value>Most engaged students</value></data>
+  <data name="SmartTeacherSuggestEngagedText" xml:space="preserve"><value>Show the five most engaged students this month</value></data>
+  <data name="SmartTeacherSuggestFollowUp" xml:space="preserve"><value>Students needing follow-up</value></data>
+  <data name="SmartTeacherSuggestFollowUpText" xml:space="preserve"><value>Show students requiring academic follow-up, with recommendations</value></data>
+  <data name="SmartTeacherSuggestSubmissions" xml:space="preserve"><value>Assignment submissions</value></data>
+  <data name="SmartTeacherSuggestSubmissionsText" xml:space="preserve"><value>Analyze the assignment submission rate by subject</value></data>
+  <data name="SmartTeacherSuggestCompare" xml:space="preserve"><value>My sections</value></data>
+  <data name="SmartTeacherSuggestCompareText" xml:space="preserve"><value>Compare the submission rates of the sections</value></data>
+  <data name="SmartTeacherSuggestMissing" xml:space="preserve"><value>Missing assignments</value></data>
+  <data name="SmartTeacherSuggestMissingText" xml:space="preserve"><value>Identify students with repeated missing assignments</value></data>
+  <data name="SmartTeacherSuggestMonthly" xml:space="preserve"><value>Monthly performance</value></data>
+  <data name="SmartTeacherSuggestMonthlyText" xml:space="preserve"><value>Show the monthly assignment submission rate</value></data>
+  <data name="SmartTeacherSuggestAssessments" xml:space="preserve"><value>Assessment completion</value></data>
+  <data name="SmartTeacherSuggestAssessmentsText" xml:space="preserve"><value>Analyze assessment completion rates across subjects</value></data>
+  <data name="SmartTeacherSuggestSummary" xml:space="preserve"><value>Summary of my classes</value></data>
+  <data name="SmartTeacherSuggestSummaryText" xml:space="preserve"><value>Prepare a comprehensive performance report</value></data>
+  <data name="SmartTeacherChangeBySubject" xml:space="preserve"><value>Group results by subject</value></data>
+  <data name="SmartAdminHeading" xml:space="preserve"><value>What would you like to know about the platform?</value></data>
+  <data name="SmartAdminDescription" xml:space="preserve"><value>Request a customized report about schools, users, subscriptions, revenue, academic activity or AI usage, powered by the actual data in ORBIT.</value></data>
+  <data name="SmartAdminPlaceholder" xml:space="preserve"><value>Example: Compare new users and subscriptions this month with last month</value></data>
+  <data name="SmartAdminBased" xml:space="preserve"><value>The report uses only the platform data recorded in ORBIT.</value></data>
+  <data name="SmartAdminStageRetrieving" xml:space="preserve"><value>Retrieving platform data</value></data>
+  <data name="SmartAdminChangePlaceholder" xml:space="preserve"><value>Example: only the last 30 days</value></data>
+  <data name="SmartAdminSuggestSchools" xml:space="preserve"><value>Schools</value></data>
+  <data name="SmartAdminSuggestSchoolsText" xml:space="preserve"><value>Show the schools on the platform with their activity</value></data>
+  <data name="SmartAdminSuggestUsers" xml:space="preserve"><value>Users</value></data>
+  <data name="SmartAdminSuggestUsersText" xml:space="preserve"><value>Show the user accounts created this month</value></data>
+  <data name="SmartAdminSuggestSubscriptions" xml:space="preserve"><value>Subscriptions</value></data>
+  <data name="SmartAdminSuggestSubscriptionsText" xml:space="preserve"><value>Analyze the subscriptions by plan and status</value></data>
+  <data name="SmartAdminSuggestRevenue" xml:space="preserve"><value>Revenue</value></data>
+  <data name="SmartAdminSuggestRevenueText" xml:space="preserve"><value>Show payments and revenue</value></data>
+  <data name="SmartAdminSuggestActivity" xml:space="preserve"><value>Academic activity</value></data>
+  <data name="SmartAdminSuggestActivityText" xml:space="preserve"><value>Show the monthly academic activity of the platform</value></data>
+  <data name="SmartAdminSuggestAiUsage" xml:space="preserve"><value>AI usage</value></data>
+  <data name="SmartAdminSuggestAiUsageText" xml:space="preserve"><value>Show AI usage by service and role</value></data>
+  <data name="SmartAdminSuggestGrowth" xml:space="preserve"><value>Platform growth</value></data>
+  <data name="SmartAdminSuggestGrowthText" xml:space="preserve"><value>Compare the platform growth of this month with last month</value></data>
+  <data name="SmartAdminSuggestSummary" xml:space="preserve"><value>Platform summary</value></data>
+  <data name="SmartAdminSuggestSummaryText" xml:space="preserve"><value>Prepare a comprehensive platform report</value></data>
+  <data name="SmartAdminChangeDays" xml:space="preserve"><value>Only the last 30 days</value></data>
+  <data name="SmartAdminChangeActivity" xml:space="preserve"><value>Also show academic activity</value></data>
+  <data name="SmartAdminChangeSubscriptions" xml:space="preserve"><value>Also show subscriptions</value></data>
+  <data name="SmartAdminChangeAiUsage" xml:space="preserve"><value>Also show AI usage</value></data>
+  <data name="SmartSteps" xml:space="preserve"><value>Steps of the work</value></data>
+  <data name="SmartNotNeeded" xml:space="preserve"><value>Not needed for this report</value></data>
+  <data name="SmartSeconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="SmartDownloaded" xml:space="preserve"><value>The file was downloaded.</value></data>
+  <data name="SmartDeleted" xml:space="preserve"><value>The report was deleted.</value></data>
+</root>

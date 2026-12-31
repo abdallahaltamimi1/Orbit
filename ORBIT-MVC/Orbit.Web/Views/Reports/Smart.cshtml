@@ -1,0 +1,18 @@
+@* "AI Reports" of a school manager, a teacher or the platform admin: they write what the report should show. smart-reports.js sends it to the role's own address and draws the answer; every check of access and
+   every figure is the server's. *@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@model Orbit.Web.Controllers.SmartReportsBase.SmartReportPage
+@inject IStringLocalizer<StageSixResource> T
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = T["SmartTab"].Value;
+    var school = Guid.TryParse(Context.Request.Query["school"], out var id) ? id : (Guid?)null;
+}
+@section Head {
+    <link rel="stylesheet" href="/shared/stage-six/smart.css" asp-append-version="true" />
+}
+@if (Model.Role == "Admin") { <partial name="~/Areas/Admin/Views/Shared/_ReportTabs.cshtml" model="@("ai")" /> }
+else { <partial name="~/Views/Reports/_SchoolTabs.cshtml" model="@((Model.Root, "ai"))" /> }
+<partial name="_StageSixMount" model="@(new StageSixMount("smart-reports", new { Model.MayWrite, Model.Root, Model.Role, School = school }))" />
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext(Model.AssistantPage, school))" />

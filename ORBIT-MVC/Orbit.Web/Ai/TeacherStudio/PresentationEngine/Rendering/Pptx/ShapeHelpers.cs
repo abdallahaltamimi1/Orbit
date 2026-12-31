@@ -100,12 +100,14 @@ public static class ShapeHelpers
     }
 
     /// <summary>A real, native PowerPoint table. rows[0] is the header row.</summary>
-    public static P.GraphicFrame Table(IReadOnlyList<IReadOnlyList<string>> rows, long x, long y, long w, long h, bool rtl)
+    public static P.GraphicFrame Table(IReadOnlyList<IReadOnlyList<string>> rows, long x, long y, long w, long h, bool rtl, bool mirrored = false)
     {
         var colCount = rows[0].Count;
         var colWidth = w / colCount;
         var table = new D.Table();
-        table.Append(new D.TableProperties(new D.TableStyleId("{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}")) { FirstRow = true, BandRow = true });
+        var properties = new D.TableProperties(new D.TableStyleId("{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}")) { FirstRow = true, BandRow = true };
+        if (mirrored) properties.RightToLeft = true;
+        table.Append(properties);
         var grid = new D.TableGrid();
         for (var c = 0; c < colCount; c++) grid.Append(new D.GridColumn { Width = colWidth });
         table.Append(grid);

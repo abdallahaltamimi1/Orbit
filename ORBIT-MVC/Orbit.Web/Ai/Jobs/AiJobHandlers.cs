@@ -41,11 +41,20 @@ public sealed class TeacherLessonJobHandler(TeacherStudioAccess access, TeacherS
         var form = JsonSerializer.Deserialize<TeacherStudioInput>(job.InputJson, AiJobJson.Options)!;
         await progress.ReportAsync(10, "Generating", ct);
         var result = await studio.GenerateAsync(who, form, ct, job.ResultId);
+        // The documents are made later, from the content the teacher has reviewed and approved.
         return new AiJobRunResult(result.Status == "Ok" && result.Id == job.ResultId, result.Status);
     }
 
     public Task<bool> ResultExistsAsync(AiJob job, CancellationToken ct) =>
         db.Set<TeacherAiDraft>().AsNoTracking().AnyAsync(x => x.Id == job.ResultId && x.TeacherUserId == job.OwnerUserId, ct);
+
+    /// <summary>A planned lesson is saved first and gets its questions afterwards, so a shutdown can fall between the two.</summary>
+    public async Task<bool> ResultCompleteAsync(AiJob job, CancellationToken ct)
+    {
+        var saved = await db.Set<TeacherAiDraft>().AsNoTracking().Where(x => x.Id == job.ResultId && x.TeacherUserId == job.OwnerUserId)
+            .Select(x => new { x.AssessmentJson }).SingleOrDefaultAsync(ct);
+        return saved is not null && !TeacherAssessment.Read(saved.AssessmentJson).QuestionsPending;
+    }
 }
 
 /// <summary>
@@ -74,15 +83,15 @@ public sealed class StudentLessonJobHandler(AiFeatureService features, IAiPrinci
         if (input.ValueKind != JsonValueKind.Object ||
             !input.TryGetProperty("sessionId", out var idValue) || !idValue.TryGetGuid(out var sessionId)) return AiJobPlan.Refused("Invalid");
         var length = input.TryGetProperty("length", out var lengthValue) && lengthValue.ValueKind == JsonValueKind.String
-            ? lengthValue.GetString()! : "standard";
-        if (!PersonalLessonBuilder.Lengths.Contains(length)) return AiJobPlan.Refused("Invalid");
+            ? lengthValue.GetString() : null;
+        if (length is not null && !PersonalLessonBuilder.Lengths.Contains(length)) return AiJobPlan.Refused("Invalid");
         // The service's own owner, school and curriculum checks: another student's session is simply "not found".
         var page = await learning.GetAsync(who, sessionId, ct);
         if (page is null) return AiJobPlan.Refused("NotFound");
         if (!page.ContentAvailable) return AiJobPlan.Refused("SourcesChanged");
         var replacesFallback = page.Session.Stage == "Learn" && page.State.Lesson is { IsStructured: false };
         if (page.Session.Stage != "Discover" && !replacesFallback) return AiJobPlan.Refused("Invalid");
-        return new AiJobPlan(null, JsonSerializer.Serialize(new Input(sessionId, length, replacesFallback), AiJobJson.Options), sessionId);
+        return new AiJobPlan(null, JsonSerializer.Serialize(new Input(sessionId, length ?? PersonalLessonBuilder.LengthFor(page.Session.Mode), replacesFallback), AiJobJson.Options), sessionId);
     }
 
     public async Task<AiJobRunResult> RunAsync(AiPrincipal who, AiJob job, IAiJobProgress progress, CancellationToken ct)

@@ -1,6 +1,7 @@
 // Localization contract check: node tests/localization-contract.cjs
 // 1) every resource has the same keys in the Arabic (neutral) and English files, with no empty values
 // 2) every literal key used as L["Key"] in a view (with SharedResource or WorkspaceResource injected) exists in that resource
+// 3) no view reads .Value of an HTML localizer lookup that has arguments: that returns "{0}" instead of the number
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'Orbit.Web');
 const read = (f) => fs.readFileSync(f, 'utf8');
@@ -41,6 +42,20 @@ for (const file of walk(root)) {
       used++;
       if (!res[resource].has(k[1])) fail(`${path.relative(root, file)}: ${resource} has no key "${k[1]}"`);
     }
+  }
+}
+// An HTML localizer fills its arguments only when it is written to the page, never through .Value or .Name.
+const htmlLocalizers = (text) => [...text.matchAll(/@inject\s+IHtmlLocalizer<\w+>\s+(\w+)/g)].map((m) => m[1]);
+for (const file of walk(root)) {
+  const text = read(file);
+  const names = new Set(htmlLocalizers(text));
+  for (let dir = path.dirname(file); dir.startsWith(root); dir = path.dirname(dir)) {
+    const imports = path.join(dir, '_ViewImports.cshtml');
+    if (fs.existsSync(imports)) for (const name of htmlLocalizers(read(imports))) names.add(name);
+  }
+  for (const name of names) {
+    const lost = new RegExp(String.raw`\b${name}\[\s*"[A-Za-z0-9_.]+"\s*,(?:[^\[\]]|\[[^\]]*\])*\]\.(?:Value|Name)\b`, 'g');
+    for (const m of text.matchAll(lost)) fail(`${path.relative(root, file)}: ${m[0]} loses its arguments; use IStringLocalizer`);
   }
 }
 console.log(`view key references checked: ${used}`);

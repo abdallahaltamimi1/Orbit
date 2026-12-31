@@ -49,8 +49,10 @@ public sealed partial class RagService
     {
         IReadOnlyList<QuizCheck> All(string reason) => candidates.Select(c => new QuizCheck(c.Id, false, reason)).ToList();
         if (request.Principal.Role == AiRole.Anonymous || candidates.Count == 0) return All("not allowed");
+        if (StaysLocal(request)) return await _localEngine!.CheckQuizAsync(request, candidates, ct, enough);
+        if (WhyNotSent(request) is { } notSent) return All("not sent to this provider: " + notSent);
         var lang = request.ResponseLanguage is "ar" or "en" ? request.ResponseLanguage : "ar";
-        var filter = new RetrievalFilter(request.Principal, request.Subject, request.GradeLevel, request.SourceIds, request.CurriculumEditionId, request.GlobalOnly);
+        var filter = FilterOf(request);
         var query = await MaybeTranslateQueryAsync(request with { Input = RetrievalText(request) }, lang, filter, ct);
         var found = await _retriever.RetrieveAsync(query, filter, _opt.Rag.TopK, ct, request.Pages);
         if (!found.Sufficient || found.Chunks.Count == 0) return All("no relevant sources");
@@ -59,8 +61,7 @@ public sealed partial class RagService
         var sourceLanguage = chunks[0].Source.Language;
         const string purpose = nameof(EducationalTask.AnswerQuestion);
         var local = _chat.IsLocalFor(purpose);
-        if (!local && (chunks.Any(c => c.Source.Scope != SourceScope.Curriculum) || !_opt.Providers.HostedTextbookTransmissionApproved))
-            return All("sources may not be sent to this provider");
+        if (!local && !(TextbookMayBeSent(chunks) && await MaterialMayLeaveAsync(request.Principal, chunks.Select(c => c.Source), ct))) return All("sources may not be sent to this provider");
         var support = new SourceSupport(EmbeddingPrivacy.MayEmbed(_embeddings, chunks.Select(c => c.Source.Scope)) ? _embeddings : null, _embeddings?.DefaultModel);
 
         // S2. Questions in another language than the book: all their check lines are translated together (the translator still batches
@@ -203,6 +204,8 @@ public sealed partial class RagService
         async Task<string?> StatementCheck(string statement)
         {
             if (QuizKeyRules.StatementProblem(statement, q.Quote, window) is { } problem) return problem;
+            // The quote itself must have the same "not", "always" or "unless"; one in a neighbouring sentence proves nothing.
+            if (SourcePolarity.Conflict(statement, [q.Quote], cited: true) is { } polarity) return $"the quote does not say this ({polarity})";
             if (await Calibrated(statement)) return null;
             // A two-word claim («الكيلوغرام … الكتلة») is below the calibrated rule's three-word minimum. It is accepted only when both words
             // stand together in ONE short clause of the quote (at most four content words: «والكيلو غرام (kg) للكتلة») and the quote raises no
@@ -239,6 +242,8 @@ public sealed partial class RagService
             if (QuizKeyRules.KeyTerms(inSource[0]).FirstOrDefault(t => !QuizKeyRules.Covered(t, window)) is { } missing)
                 return No("question word not in the quote's passage");
             if (!await Calibrated(inSource[0] + " " + inSource[correct])) return No("question with its answer not supported by the quote's passage");
+            if (SourcePolarity.Conflict(QuizKeyRules.Prepare(inSource[0] + " " + inSource[correct]), [q.Quote], cited: true) is { } polarity)
+                return No($"the quote does not say this ({polarity})");
             // C. No wrong option is printed together with the stem's book words (the stem words the quote prints) in one sentence.
             var stemBookTerms = QuizKeyRules.KeyTerms(inSource[0]).Where(t => QuizKeyRules.Covered(t, q.Quote)).ToList();
             for (var i = 1; i <= q.Options.Count; i++)

@@ -15,7 +15,8 @@ namespace Orbit.Web.Commercial.Payments;
 /// Example:
 ///   Production + nothing configured      -> Unavailable (checkout shows "online payment is not available")
 ///   Production + "Simulated"             -> startup error (a dangerous misconfiguration is refused loudly)
-///   Development + nothing configured     -> Simulated (unchanged developer experience)
+///   Development + nothing configured     -> Unavailable (a missing setting must not look like a working checkout)
+///   Development + "Simulated"            -> Simulated (a deliberate choice)
 ///   AreaMigrationTest + "JopaccSandbox"  -> JopaccSandbox (its own database guard still applies)
 ///   Development + "PayPalSandbox,JopaccSandbox" -> both, offered side by side at checkout (first one is the default)
 /// </summary>
@@ -46,10 +47,10 @@ public static class PaymentProviderSelection
     /// or throws when the configuration asks for something that must never run in this environment.</summary>
     public static string Resolve(string? configuredProvider, IHostEnvironment environment)
     {
-        // Nothing configured: keep the old developer default where it is safe, otherwise switch payments off.
+        // Nothing configured: only the isolated check environment simulates by itself. Everywhere else payments are off.
         if (string.IsNullOrWhiteSpace(configuredProvider))
         {
-            if (IsSimulatedAllowed(environment))
+            if (environment.IsEnvironment("AreaMigrationTest"))
                 return Simulated;
             return Unavailable;
         }

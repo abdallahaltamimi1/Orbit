@@ -18,6 +18,12 @@ public sealed partial class Chunker
     [GeneratedRegex(@"^\s*((الدرس|الوحدة|الفصل)\s+\S+.{0,60}|(Lesson|Unit|Chapter|Section)\s+\d+.{0,60})$", RegexOptions.IgnoreCase)] private static partial Regex HeadingRx();
     [GeneratedRegex(@"(?<=[\.\!\?؟؛:])\s+")] private static partial Regex SentenceSplit();
 
+    /// <summary>
+    /// A short line without any sentence punctuation ("Ohm's law"). Joined with a space it becomes the beginning of the next sentence, and that sentence is
+    /// then neither printed word for word nor a clean piece of evidence.
+    /// </summary>
+    private static bool IsTitle(string unit) => unit.Length is > 1 and <= 60 && unit.Count(x => x == ' ') < 8 && unit.Any(char.IsLetter) && !unit.Any(x => ".!?؟:؛;،,=|".Contains(x));
+
     public List<Chunk> Chunk(string sourceId, int version, IReadOnlyList<ExtractedPage> pages)
     {
         // 1) flatten into sentence-level units carrying page + heading
@@ -51,7 +57,8 @@ public sealed partial class Chunker
         void Emit()
         {
             if (buf.Count == 0) return;
-            var text = string.Join(" ", buf.Select(b => b.Text));
+            // One character between two units, always, so the offsets below stay right. A title ends its line; everything else is running text.
+            var text = string.Concat(buf.Select((b, i) => i == buf.Count - 1 ? b.Text : b.Text + (IsTitle(b.Text) ? "\n" : " ")));
             if (text.Length >= 40)
             {
                 var references = new List<object>();

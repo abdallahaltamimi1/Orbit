@@ -1,16 +1,23 @@
 @import url("/shared/orbit-tokens.css");
 
-/* ORBIT shared sidebar ("rail") — approved Phase 2 design.
+/* ORBIT shared sidebar ("rail"), in the approved Aqua Horizon (light) and Midnight Orbit (dark) identity.
    One stylesheet for the server-rendered rail (WorkspaceRail view component) and the client-built rail in portal-shell.js,
-   which use the same markup. Colours come only from --ds-* tokens (light: white sidebar; dark: near-black "Deep Space").
+   which use the same markup. Colours, the logo and the stars come only from --ds-* tokens (light: a clean white sidebar
+   with no decoration; dark: deep petrol with the night sky and a soft aqua light).
    This file replaces the former layered overrides; page stylesheets must not restyle #orbit-rail. */
 
 /* ---- Page coexistence: the rail is fixed, the page shifts by its width ---- */
 body.orbit-shell-mounted {
   padding-inline-start: var(--ds-sidebar-w);
 }
-body.orbit-shell-mounted.orbit-sidebar-collapsed {
-  padding-inline-start: var(--ds-sidebar-w-collapsed);
+@media (min-width: 781px) {
+  body.orbit-shell-mounted.orbit-sidebar-collapsed {
+    padding-inline-start: var(--ds-sidebar-w-collapsed);
+  }
+}
+@media (min-width: 781px) and (prefers-reduced-motion: no-preference) {
+  body.orbit-shell-mounted { transition: padding-inline-start .22s ease; }
+  #orbit-rail { transition: width .22s ease; }
 }
 #orbit-page .shell,
 #orbit-page .app-shell {
@@ -46,7 +53,7 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   position: fixed;
   inset-block: 0;
   inset-inline-start: 0;
-  z-index: 1100;
+  z-index: var(--ds-z-nav, 1100);
   box-sizing: border-box;
   width: var(--ds-sidebar-w);
   height: 100dvh;
@@ -68,16 +75,37 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
 #orbit-rail > * {
   flex-shrink: 0;
 }
+/* Night sky behind the menu; both variables are "none" in the light theme. */
+#orbit-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--ds-stars), var(--ds-sky-glow);
+}
 #orbit-rail .orbit-rail-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 2px 8px;
+  min-height: 44px;
+  padding: 2px 6px;
   color: var(--ds-sidebar-ink);
   text-decoration: none;
   font: 800 var(--ds-fs-lg) / 1.5 OrbitAuditEnglish, sans-serif;
   letter-spacing: .14em;
 }
+#orbit-rail .orbit-rail-brand .orbit-logo { block-size: 2.5rem; }
+/* The line under the logo, the full width of the menu. */
+#orbit-rail .orbit-identity { position: relative; }
+#orbit-rail .orbit-identity::before {
+  content: "";
+  position: absolute;
+  inset-inline: -1px;
+  inset-block-start: calc(-1 * var(--ds-s-2) - 1px);
+  border-block-start: 1px solid var(--ds-sidebar-line);
+}
+/* The two rules below serve a build made before the logo change (old icon and word). */
 #orbit-rail .orbit-brand-mark {
   display: grid;
   place-items: center;
@@ -96,8 +124,8 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   align-items: center;
   gap: 10px;
   padding: 10px;
-  border: 0;
-  border-radius: var(--ds-r-md);
+  border: 1px solid var(--ds-sidebar-line);
+  border-radius: var(--ds-r-lg);
   background: var(--ds-sidebar-hover);
 }
 #orbit-rail .orbit-avatar {
@@ -162,15 +190,25 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   gap: var(--ds-s-3);
   min-height: 44px;
   margin: 0;
-  padding: 10px 12px;
-  border: 0;
-  border-inline-start: 3px solid transparent;
-  border-radius: var(--ds-r-md);
+  padding: 10px 13px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-r-lg);
   background: transparent;
   color: var(--ds-sidebar-ink);
   text-decoration: none;
   font: 500 var(--ds-fs-control) / 1.5 var(--ds-font-body);
   transition: background-color .15s, color .15s;
+}
+/* Keep Admin labels on one line without shrinking icons, badges or the trailing arrow. */
+#orbit-rail[data-workspace="admin"] .orbit-nav-link {
+  gap: var(--ds-s-2);
+  padding-inline: var(--ds-s-2);
+}
+#orbit-rail[data-workspace="admin"] .orbit-nav-link > span:not(.notification-badge) {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #orbit-rail .orbit-nav-link svg {
   width: 20px;
@@ -181,13 +219,29 @@ body.orbit-shell-mounted.orbit-sidebar-collapsed {
   background: var(--ds-sidebar-hover);
   color: var(--ds-sidebar-ink);
 }
+/* The arrow at the end of each row. Decoration only: drawn by CSS, mirrored in Arabic. */
+#orbit-rail .orbit-nav-link::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: auto;
+  border-block-start: 1.5px solid var(--ds-sidebar-muted);
+  border-inline-end: 1.5px solid var(--ds-sidebar-muted);
+  transform: rotate(45deg);
+  opacity: .65;
+}
+html[dir="rtl"] #orbit-rail .orbit-nav-link::after { transform: rotate(-45deg); }
+#orbit-rail .orbit-nav-link:has(.notification-badge)::after { margin-inline-start: 0; }
 #orbit-rail .orbit-nav-link.is-current {
-  background: var(--ds-sidebar-active-bg);
-  border-inline-start-color: var(--ds-sidebar-indicator);
+  background: var(--ds-sidebar-active-fill);
+  border-color: var(--ds-sidebar-active-line);
+  box-shadow: var(--ds-sidebar-glow);
   color: var(--ds-sidebar-active-ink);
   font-weight: 600;
 }
 #orbit-rail .orbit-nav-link.is-current svg { color: var(--ds-sidebar-indicator); }
+#orbit-rail .orbit-nav-link.is-current::after { border-color: var(--ds-sidebar-active-ink); opacity: 1; }
 #orbit-rail .notification-badge {
   margin-inline-start: auto;
   padding: 1px 6px;
@@ -304,8 +358,14 @@ html[dir="rtl"] #orbit-rail #orbit-logout svg {
   }
   body.orbit-sidebar-collapsed #orbit-rail .orbit-rail-brand {
     justify-content: center;
-    padding: 0;
+    padding-inline: 0;
   }
+  body.orbit-sidebar-collapsed #orbit-rail .orbit-rail-brand .orbit-logo {
+    block-size: 2.25rem;
+    aspect-ratio: 647 / 517;
+    background-image: var(--ds-logo-mark);
+  }
+  body.orbit-sidebar-collapsed #orbit-rail .orbit-nav-link::after { display: none; }
   /* Visually hidden, not display:none, so the brand link keeps its accessible name. */
   body.orbit-sidebar-collapsed #orbit-rail .orbit-rail-brand b {
     position: absolute;
@@ -340,7 +400,7 @@ html[dir="rtl"] #orbit-rail #orbit-logout svg {
   position: fixed;
   inset-block-start: 12px;
   inset-inline-start: 12px;
-  z-index: 1200;
+  z-index: var(--ds-z-nav-over, 1200);
   min-width: 44px;
   min-height: 44px;
   padding: 9px 12px;
@@ -359,7 +419,7 @@ html[dir="rtl"] #orbit-rail #orbit-logout svg {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 1050;
+  z-index: var(--ds-z-nav-shade, 1050);
   border: 0;
   background: var(--ds-overlay);
 }
@@ -368,7 +428,7 @@ html[dir="rtl"] #orbit-rail #orbit-logout svg {
     content: "";
     position: fixed;
     inset: 0 0 auto;
-    z-index: 1190;
+    z-index: var(--ds-z-nav-toggle, 1190);
     height: 68px;
     background: var(--ds-bg);
     pointer-events: none;

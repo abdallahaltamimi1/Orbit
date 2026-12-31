@@ -3,10 +3,21 @@
   const maxFileSize = 5 * 1024 * 1024;
   const maxTotalSize = 15 * 1024 * 1024;
   const acceptedTypes = new Set(["application/pdf", "image/png", "image/jpeg", "image/webp"]);
+  const filters = document.querySelector(".sa-filters");
+  if (filters) {
+    const progress = document.querySelector(".sa-loading");
+    let timer;
+    // Keep fast navigations steady and restore the toolbar on back/forward navigation.
+    filters.addEventListener("submit", () => {
+      timer = window.setTimeout(() => { progress.hidden = false; }, 220);
+    });
+    window.addEventListener("pageshow", () => { clearTimeout(timer); progress.hidden = true; });
+  }
 
   document.querySelectorAll("[data-announcement-form]").forEach((form) => {
     const error = form.querySelector("[data-announcement-error]");
     const submit = form.querySelector("[data-submit]");
+    const progress = form.querySelector("[data-progress]");
     const fileInput = form.querySelector("[name=Files]");
     let files = [];
     const showError = (message) => { error.textContent = message; error.hidden = false; error.scrollIntoView({ block: "nearest" }); };
@@ -99,24 +110,43 @@
       event.preventDefault();
       if (submit.disabled) return;
       clearError();
-      if (!form.querySelector('[name=Id]') && !form.querySelector('[name=TargetKinds]:checked, [name=GradeIds]:checked, [name=SectionIds]:checked, [name=PersonIds]:checked')) {
-        showError(form.dataset.audienceError); return;
+      window.OrbitValidation?.clear(form);
+      if (form.querySelector('.sa-options [name=TargetKinds]') && !form.querySelector('[name=TargetKinds]:checked, [name=GradeIds]:checked, [name=SectionIds]:checked, [name=PersonIds]:checked')) {
+        if (!window.OrbitValidation?.show(form, { TargetKinds: form.dataset.audienceError })) showError(form.dataset.audienceError);
+        return;
       }
       submit.disabled = true; submit.setAttribute('aria-busy', 'true');
+      progress.hidden = false;
       try {
-        const response = await fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin' });
-        if (!response.ok) { showError((await response.text()).replace(/<[^>]*>/g, '').trim() || form.dataset.networkError); return; }
+        const response = await fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { 'X-Orbit-Validation': 'fields' } });
+        if (!response.ok) {
+          if (await window.OrbitValidation?.response(form, response)) return;
+          const message = response.headers.get("content-type")?.startsWith("text/plain") ? await response.text() : "";
+          showError(message.trim() || form.dataset.networkError);
+          return;
+        }
         window.location.assign(response.url);
       } catch { showError(form.dataset.networkError); }
-      finally { submit.disabled = false; submit.removeAttribute('aria-busy'); }
+      finally { progress.hidden = true; submit.disabled = false; submit.removeAttribute('aria-busy'); }
     });
   });
   const previewDialog = document.getElementById('announcement-preview');
   if (previewDialog) {
     const image = previewDialog.querySelector('[data-preview-image]');
+    const status = previewDialog.querySelector('[data-preview-status]');
+    image.addEventListener('load', () => { image.hidden = false; status.hidden = true; });
+    image.addEventListener('error', () => {
+      if (!image.hasAttribute("src")) return;
+      status.classList.add('failed');
+      status.textContent = status.dataset.failed;
+    });
     document.querySelectorAll('[data-announcement-preview]').forEach((link) => {
       link.addEventListener('click', (event) => {
         event.preventDefault();
+        image.hidden = true;
+        status.hidden = false;
+        status.classList.remove('failed');
+        status.textContent = status.dataset.loading;
         image.src = link.href;
         image.alt = link.dataset.previewName;
         previewDialog.showModal();

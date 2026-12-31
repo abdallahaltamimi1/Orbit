@@ -1,0 +1,58 @@
+@model string
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+@inject IHtmlLocalizer<RegistrationResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Focus"] = true;
+    ViewData["AssetBase"] = "/registration/";
+    var school = Model == "School";
+    var title = L[school ? "Join.Done.School" : "Join.Done.Plain"];
+    // The script greets a new student or teacher by name. The name comes from the visitor's own browser, not from the address.
+    var words = new Dictionary<string, string> { ["Done.Student"] = L["Join.Done.Student"].Value };
+}
+@section Head {
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@title</title>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/tokens.css" />
+    <link rel="stylesheet" href="/shared/orbit-components.css" />
+    <link rel="stylesheet" href="/registration/conversation.css" asp-append-version="true" />
+    @if (Environment.WebRootFileProvider.GetFileInfo("shared/orbit-ai-guide/orbit-ai-guide.js").Exists &&
+         Environment.WebRootFileProvider.GetFileInfo("shared/orbit-ai-guide/orbit-ai-guide.css").Exists)
+    {
+        <link rel="stylesheet" href="/shared/orbit-ai-guide/orbit-ai-guide.css" asp-append-version="true" />
+        <script src="/shared/orbit-ai-guide/orbit-ai-guide.js" asp-append-version="true" defer></script>
+    }
+    <script src="/registration/conversation.js" asp-append-version="true" defer></script>
+}
+<div id="orbit-page" class="signup" data-phase="talk">
+    <header class="signup-top">
+        <a class="signup-brand" dir="ltr" asp-area="" asp-controller="Public" asp-action="Landing" aria-label="ORBIT · @L["Registration.Home"]">
+            <span class="orbit-logo" aria-hidden="true"></span>
+        </a>
+    </header>
+    <main class="join">
+        <partial name="_RegistrationGuide" />
+        <section class="signup-done" data-complete="@Model">
+            <h1>@title</h1>
+            @if (school)
+            {
+                <ol class="join-next">
+                    @foreach (var step in new[] { "1", "2", "3" })
+                    {
+                        <li><strong>@L["Join.Done.School" + step]</strong><span>@L["Join.Done.School" + step + "Text"]</span></li>
+                    }
+                </ol>
+            }
+            else
+            {
+                <p>@L["Join.Done.Text" + Model]</p>
+            }
+            <a class="o-btn lg" href="@(school ? AppRoutes.SchoolLogin : AppRoutes.Login)">@L["Registration.SignIn"]</a>
+        </section>
+    </main>
+    <script type="application/json" id="join-words">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(words))</script>
+</div>

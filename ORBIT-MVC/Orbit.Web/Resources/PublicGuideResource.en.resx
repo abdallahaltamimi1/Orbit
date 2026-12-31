@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About.Action.Contact" xml:space="preserve"><value>I'd like to talk to you</value></data>
+  <data name="About.Greeting" xml:space="preserve"><value>{hello}! This is our story. Want the short version?</value></data>
+  <data name="About.Tip.Mission" xml:space="preserve"><value>And this is why we do it.</value></data>
+  <data name="About.Tip.Worlds" xml:space="preserve"><value>It's about three people: a student, a teacher, and a school that brings them together.</value></data>
+  <data name="Contact.Action.Questions" xml:space="preserve"><value>See common questions</value></data>
+  <data name="Contact.Action.Write" xml:space="preserve"><value>I'll write to you</value></data>
+  <data name="Contact.Greeting" xml:space="preserve"><value>Something on your mind? Tell us, we're glad to help.</value></data>
+  <data name="Home.Action.Plans" xml:space="preserve"><value>What does it cost?</value></data>
+  <data name="Home.Greeting" xml:space="preserve"><value>{hello}! I'm ORBIT's guide. Shall we look around together?</value></data>
+  <data name="Home.Tip.Features" xml:space="preserve"><value>Learn, teach, or find your next job. It all happens here.</value></data>
+  <data name="Home.Tip.Questions" xml:space="preserve"><value>Still wondering? The answer may already be here.</value></data>
+  <data name="Home.Tip.Services" xml:space="preserve"><value>This is what ORBIT can do for you, one by one.</value></data>
+  <data name="Home.Tip.Video" xml:space="preserve"><value>Rather watch than read? This short film is for you.</value></data>
+  <data name="Jobs.Action.Search" xml:space="preserve"><value>Yes, let's search</value></data>
+  <data name="Jobs.Greeting" xml:space="preserve"><value>Looking for your next classroom? Let's find it.</value></data>
+  <data name="Lab.Action.Lessons" xml:space="preserve"><value>Show me the lessons</value></data>
+  <data name="Lab.Greeting" xml:space="preserve"><value>Please do touch things! Change a value and watch what happens.</value></data>
+  <data name="Lessons.Action.Lab" xml:space="preserve"><value>Take me to the lab</value></data>
+  <data name="Lessons.Action.Search" xml:space="preserve"><value>Let me search</value></data>
+  <data name="Lessons.Greeting" xml:space="preserve"><value>What are you curious about today?</value></data>
+  <data name="Pricing.Action.School" xml:space="preserve"><value>I represent a school</value></data>
+  <data name="Pricing.Action.Student" xml:space="preserve"><value>I'm learning</value></data>
+  <data name="Pricing.Action.Teacher" xml:space="preserve"><value>I teach</value></data>
+  <data name="Pricing.Greeting" xml:space="preserve"><value>Let's find the plan that fits. Which one is you?</value></data>
+  <data name="Pricing.Say.School" xml:space="preserve"><value>These are for schools. Compare the limits first, they matter most.</value></data>
+  <data name="Pricing.Say.Student" xml:space="preserve"><value>This one is yours. Everything you get is on this card.</value></data>
+  <data name="Pricing.Say.Teacher" xml:space="preserve"><value>Your two choices, side by side. Take your time.</value></data>
+  <data name="Ui.Again" xml:space="preserve"><value>I'm right here. What would you like to see?</value></data>
+  <data name="Ui.Dismiss" xml:space="preserve"><value>Hide the guide for 30 days</value></data>
+  <data name="Ui.Evening" xml:space="preserve"><value>Good evening</value></data>
+  <data name="Ui.Finish" xml:space="preserve"><value>That's ORBIT! It gets better with you in it.</value></data>
+  <data name="Ui.Hello" xml:space="preserve"><value>Hi there</value></data>
+  <data name="Ui.Last" xml:space="preserve"><value>What now?</value></data>
+  <data name="Ui.Later" xml:space="preserve"><value>Maybe later</value></data>
+  <data name="Ui.Minimize" xml:space="preserve"><value>Make the guide small</value></data>
+  <data name="Ui.Morning" xml:space="preserve"><value>Good morning</value></data>
+  <data name="Ui.Name" xml:space="preserve"><value>ORBIT guide</value></data>
+  <data name="Ui.Next" xml:space="preserve"><value>Go on</value></data>
+  <data name="Ui.NotSent" xml:space="preserve"><value>That didn't go through. Your text is safe, so let's try again.</value></data>
+  <data name="Ui.Open" xml:space="preserve"><value>Call the ORBIT guide</value></data>
+  <data name="Ui.Sent" xml:space="preserve"><value>It's on its way. Thank you for writing!</value></data>
+  <data name="Ui.SignUp" xml:space="preserve"><value>Join ORBIT</value></data>
+  <data name="Ui.Stop" xml:space="preserve"><value>That's enough</value></data>
+  <data name="Ui.Talk" xml:space="preserve"><value>Talk to the ORBIT guide</value></data>
+  <data name="Ui.Tour" xml:space="preserve"><value>Show me around</value></data>
+</root>

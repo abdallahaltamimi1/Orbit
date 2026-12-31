@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai.Chat;
+using Orbit.Web.Areas.School.Models.AcademicYears;
+using Orbit.Web.Data;
 
 namespace Orbit.Web.Ai.Records;
 
@@ -27,7 +29,7 @@ internal static class SchoolChoices
     {
         if (words is null) return (null, null);
         var (match, candidates) = RecordArgs.Resolve(words, options, o => o.Label);
-        return match is not null ? (match, null) : (null, RecordArgs.AskChoice(c, "الشعبة", "class", (candidates.Count > 0 ? candidates : options).Select(o => o.Label)));
+        return match is not null ? (match, null) : (null, RecordArgs.AskChoice(c, "الشعبة", "class", (candidates.Count > 0 ? candidates : options).Select(o => o.Label), candidates.Count > 0 ? null : words));
     }
 
     /// <summary>One student from the person's words among <paramref name="students"/> (already the caller's scope).</summary>
@@ -48,7 +50,7 @@ public sealed class SchoolOverviewTool(RecordScopes scopes) : RecordTool("school
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
         if (await scopes.ManagerAsync(c, ct) is not { } m) return NoAccess(c);
-        if (m.YearId is not { } year) return RecordOutcome.Ask("لا توجد سنة دراسية نشطة في مدرستك.", "Your school has no active academic year.");
+        if (m.YearId is not { } year) return NoYear(c);
         var counts = (await scopes.Db.Database.SqlQuery<Counts>($"""
             SELECT (SELECT COUNT(*) FROM dbo.Grades g WHERE g.SchoolId = {m.SchoolId} AND g.Status = 'Active') AS Grades,
                    (SELECT COUNT(*) FROM dbo.Sections s WHERE s.SchoolId = {m.SchoolId} AND s.AcademicYearId = {year} AND s.Status = 'Active') AS Sections,
@@ -57,11 +59,13 @@ public sealed class SchoolOverviewTool(RecordScopes scopes) : RecordTool("school
             """).ToListAsync(ct)).Single();
         var sections = await SchoolChoices.SectionsAsync(scopes, m.SchoolId, year, ct);
         var students = await scopes.PlacedStudentsAsync(m.SchoolId, sections.Select(s => s.Id).ToList(), c.UtcNow, ct);
+        var enrolled = await scopes.Db.Set<StudentEnrollment>().AsNoTracking().CountAsync(e => e.SchoolId == m.SchoolId && e.AcademicYearId == year && e.Status == "Enrolled" && e.EndedAt == null, ct);
         return RecordOutcome.Ok(new RecordResult(Name, "نظرة عامة على المدرسة", "School overview", [], [],
         [
             new("year", "السنة الدراسية", "Academic year", m.YearName ?? "-", RecordValueKind.Text),
             new("grades", "الصفوف", "Grades", RecordArgs.Number(counts.Grades)), new("sections", "الشعب", "Classes", RecordArgs.Number(counts.Sections)),
-            new("students", "الطلبة الملتحقون بشعب", "Students placed in classes", RecordArgs.Number(students.Count)),
+            new("enrolled", "الطلبة المسجلون", "Enrolled students", RecordArgs.Number(enrolled)),
+            new("students", "منهم ملتحقون بشعب", "Of them placed in classes", RecordArgs.Number(students.Count)),
             new("teachers", "المعلمون النشطون", "Active teachers", RecordArgs.Number(counts.Teachers)), new("subjects", "المواد", "Subjects", RecordArgs.Number(counts.Subjects))
         ], 0, 1, 1, [new ChatLink(c.T("الشعب", "Classes"), $"/schools/{m.SchoolId}/academic-years/{year}/sections")]));
     }
@@ -69,13 +73,16 @@ public sealed class SchoolOverviewTool(RecordScopes scopes) : RecordTool("school
 
 public sealed class SchoolTeachersTool(RecordScopes scopes, IOptions<RecordOptions> options) : RecordTool("school.teachers", AiRole.SchoolAdmin,
     "Teachers of the user's school with the subjects and classes each one teaches this year.",
-    new RecordParameter("search", "part of a teacher's name (optional)"))
+    new RecordParameter("search", "part of a teacher's name, or a subject or class they teach (optional)"))
 {
-    private sealed record Row(Guid Id, string Name, string Status, string? Teaching);
+    public override IReadOnlyList<string> Columns => ["name", "teaching", "assigned"];
+
+    private sealed record Row(Guid Id, string Name, string Status, string? Teaching, int Assigned);
 
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.ManagerAsync(c, ct) is not { } m || m.YearId is not { } year) return NoAccess(c);
+        if (await scopes.ManagerAsync(c, ct) is not { } m) return NoAccess(c);
+        if (m.YearId is not { } year) return NoYear(c);
         var rows = await scopes.Db.Database.SqlQuery<Row>($"""
             SELECT r.Id, t.FullName AS Name, r.Status,
                    (SELECT STRING_AGG(CONCAT(subject.Name, N' – ', g.Name, N' ', s.Name), N'; ')
@@ -83,40 +90,57 @@ public sealed class SchoolTeachersTool(RecordScopes scopes, IOptions<RecordOptio
                     JOIN dbo.Sections s ON s.Id = x.SectionId AND s.SchoolId = x.SchoolId AND s.Status = 'Active'
                     JOIN dbo.Grades g ON g.Id = s.GradeId AND g.SchoolId = s.SchoolId
                     JOIN dbo.SchoolSubjects subject ON subject.Id = x.SubjectId AND subject.SchoolId = x.SchoolId
-                    WHERE x.SchoolTeacherId = r.Id AND x.SchoolId = r.SchoolId AND x.AcademicYearId = {year} AND x.Status = 'Active') AS Teaching
+                    WHERE x.SchoolTeacherId = r.Id AND x.SchoolId = r.SchoolId AND x.AcademicYearId = {year} AND x.Status = 'Active') AS Teaching,
+                   (SELECT COUNT(*) FROM dbo.TeachingAssignments x JOIN dbo.Sections s ON s.Id = x.SectionId AND s.SchoolId = x.SchoolId AND s.Status = 'Active'
+                    WHERE x.SchoolTeacherId = r.Id AND x.SchoolId = r.SchoolId AND x.AcademicYearId = {year} AND x.Status = 'Active') AS Assigned
             FROM dbo.SchoolTeachers r JOIN dbo.Teachers t ON t.Id = r.TeacherId
             WHERE r.SchoolId = {m.SchoolId} AND r.Status = 'Active'
-            ORDER BY t.FullName
+            ORDER BY t.FullName, r.Id
             """).ToListAsync(ct);
-        if (a["search"] is { } search) rows = rows.Where(r => RecordArgs.Key(r.Name).Contains(RecordArgs.Key(search), StringComparison.Ordinal)).ToList();
-        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
+        if (a["search"] is { } search) rows = rows.Where(r => RecordTable.Contains($"{r.Name} {r.Teaching}", search)).ToList();
+        var (page, total, number) = RecordArgs.Page(rows, a, options.Value.PageSize);
         return RecordOutcome.Ok(new RecordResult(Name, "معلمو المدرسة", "School teachers",
-            [new("name", "المعلم", "Teacher", RecordValueKind.Person), new("teaching", "المواد والشعب", "Subjects and classes")],
-            page.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["name"] = r.Name, ["teaching"] = r.Teaching ?? c.T("لا توجد شعب مسندة", "No classes assigned") }).ToList(),
-            [new("teachers", "عدد المعلمين", "Teachers", RecordArgs.Number(total))], total, number, options.Value.PageSize,
+            [new("name", "المعلم", "Teacher", RecordValueKind.Person), new("teaching", "المواد والشعب", "Subjects and classes"), new("assigned", "عدد الإسنادات", "Assigned classes", RecordValueKind.Number)],
+            page.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["name"] = r.Name, ["teaching"] = r.Teaching ?? c.T("لا توجد شعب مسندة", "No classes assigned"), ["assigned"] = RecordArgs.Number(r.Assigned) }).ToList(),
+            [new("teachers", "عدد المعلمين", "Teachers", RecordArgs.Number(total)), new("unassigned", "بلا شعب مسندة", "Without a class", RecordArgs.Number(rows.Count(r => r.Assigned == 0)))], total, number, options.Value.PageSize,
             [new ChatLink(c.T("المعلمون", "Teachers"), $"/schools/{m.SchoolId}/academic-years/{year}/teachers"),
              .. page.Take(3).Select(r => new ChatLink(r.Name, $"/schools/{m.SchoolId}/academic-years/{year}/teachers/{r.Id}"))]));
     }
 }
 
 public sealed class SchoolClassesTool(RecordScopes scopes, IOptions<RecordOptions> options) : RecordTool("school.classes", AiRole.SchoolAdmin,
-    "Classes (grade sections) of the user's school this year with their number of students and subjects taught.")
+    "Classes (grade sections) of the user's school this year with their number of students and subjects taught.",
+    new RecordParameter("section", "a grade or a class (optional)"), new RecordParameter("status", "archived = the closed classes instead of the open ones (optional)"))
 {
-    private sealed record Row(Guid Id, string Grade, string Section, int Subjects);
+    public override IReadOnlyList<string> Columns => ["grade", "section", "students", "subjects"];
+
+    private sealed record Row(Guid Id, string Grade, byte? Level, string Section, int Subjects);
 
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.ManagerAsync(c, ct) is not { } m || m.YearId is not { } year) return NoAccess(c);
+        if (await scopes.ManagerAsync(c, ct) is not { } m) return NoAccess(c);
+        if (m.YearId is not { } year) return NoYear(c);
+        // An archived class, or a class of an archived grade, takes no part in the year any more. It is only shown when it is asked for, never counted with the others.
+        var archived = a["status"] is { } state && RecordArgs.Key(state) is var key && (key.Contains("archiv") || key.Contains("مؤرشف") || key.Contains("ارشيف") || key.Contains("مورشف"));
         var rows = await scopes.Db.Database.SqlQuery<Row>($"""
-            SELECT s.Id, g.Name AS Grade, s.Name AS Section,
+            SELECT s.Id, g.Name AS Grade, g.NumericLevel AS [Level], s.Name AS Section,
                    (SELECT COUNT(*) FROM dbo.TeachingAssignments x WHERE x.SectionId = s.Id AND x.SchoolId = s.SchoolId AND x.Status = 'Active') AS Subjects
-            FROM dbo.Sections s JOIN dbo.Grades g ON g.Id = s.GradeId AND g.SchoolId = s.SchoolId AND g.Status = 'Active'
-            WHERE s.SchoolId = {m.SchoolId} AND s.AcademicYearId = {year} AND s.Status = 'Active'
+            FROM dbo.Sections s JOIN dbo.Grades g ON g.Id = s.GradeId AND g.SchoolId = s.SchoolId
+            WHERE s.SchoolId = {m.SchoolId} AND s.AcademicYearId = {year} AND {archived} = CASE WHEN s.Status = 'Active' AND g.Status = 'Active' THEN 0 ELSE 1 END
             ORDER BY g.NumericLevel, g.Name, s.Name
             """).ToListAsync(ct);
+        if (a["section"] is { } place)
+        {
+            // "Grade 9" means all of its classes, and "9 A" one of them.
+            var (one, near) = RecordArgs.Resolve(place, rows, r => $"{r.Grade} {r.Section}");
+            var level = GradeNames.FindStandardLevel(place);
+            var found = one is not null ? [one] : level is not null && rows.Any(r => r.Level == level) ? rows.Where(r => r.Level == level).ToList() : near.Count > 0 && near.Select(r => r.Grade).Distinct().Count() == 1 ? near.ToList() : [];
+            if (found.Count == 0) return RecordArgs.AskChoice(c, "الشعبة", "class", (near.Count > 0 ? near : rows).Select(r => $"{r.Grade} {r.Section}"), near.Count > 0 ? null : place);
+            rows = found;
+        }
         var students = await scopes.PlacedStudentsAsync(m.SchoolId, rows.Select(r => r.Id).ToList(), c.UtcNow, ct);
-        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
-        return RecordOutcome.Ok(new RecordResult(Name, "الشعب", "Classes",
+        var (page, total, number) = RecordArgs.Page(rows, a, options.Value.PageSize);
+        return RecordOutcome.Ok(new RecordResult(Name, archived ? "الشعب المؤرشفة" : "الشعب", archived ? "Archived classes" : "Classes",
             [new("grade", "الصف", "Grade"), new("section", "الشعبة", "Section"), new("students", "الطلبة", "Students", RecordValueKind.Number),
              new("subjects", "المواد المسندة", "Subjects assigned", RecordValueKind.Number)],
             page.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string>
@@ -132,15 +156,18 @@ public sealed class SchoolStudentsTool(RecordScopes scopes, IOptions<RecordOptio
     "Students of the user's school this year with their class and student code; can filter by class or part of a name.",
     new RecordParameter("section", "class/section as the user wrote it, e.g. 'grade 9 A' (optional)"), new RecordParameter("search", "part of a student's name (optional)"))
 {
+    public override IReadOnlyList<string> Columns => ["name", "code", "class"];
+
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.ManagerAsync(c, ct) is not { } m || m.YearId is not { } year) return NoAccess(c);
+        if (await scopes.ManagerAsync(c, ct) is not { } m) return NoAccess(c);
+        if (m.YearId is not { } year) return NoYear(c);
         var sections = await SchoolChoices.SectionsAsync(scopes, m.SchoolId, year, ct);
         var (section, ask) = SchoolChoices.Section(c, a["section"], sections);
         if (ask is not null) return ask;
         var students = await scopes.PlacedStudentsAsync(m.SchoolId, section is null ? sections.Select(s => s.Id).ToList() : [section.Id], c.UtcNow, ct);
-        if (a["search"] is { } search) students = students.Where(s => RecordArgs.Key(s.Name).Contains(RecordArgs.Key(search), StringComparison.Ordinal)).ToList();
-        var (page, total, number) = RecordArgs.Page(students, a.Page, options.Value.PageSize);
+        if (a["search"] is { } search) students = students.Where(s => RecordTable.Contains(s.Name, search)).ToList();
+        var (page, total, number) = RecordArgs.Page(students, a, options.Value.PageSize);
         return RecordOutcome.Ok(new RecordResult(Name, section is null ? "طلبة المدرسة" : "طلبة " + section.Label, section is null ? "School students" : "Students of " + section.Label,
             [new("name", "الطالب", "Student", RecordValueKind.Person), new("code", "الرقم", "Code"), new("class", "الشعبة", "Class")],
             page.Select(s => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["name"] = s.Name, ["code"] = s.Code, ["class"] = s.Class }).ToList(),
@@ -153,18 +180,24 @@ public sealed class SchoolStudentsTool(RecordScopes scopes, IOptions<RecordOptio
 public sealed class SchoolAttendanceTool(RecordScopes scopes, IOptions<RecordOptions> options) : RecordTool("school.attendance", AiRole.SchoolAdmin,
     "Attendance of the user's school between two dates: present, absent and late counts per student; can filter by class or one student.",
     new RecordParameter("section", "class/section as the user wrote it (optional)"), new RecordParameter("student", "a student's name (optional)"),
-    new RecordParameter("from", "start date yyyy-MM-dd (optional, default: last 30 days)"), new RecordParameter("to", "end date yyyy-MM-dd (optional)"))
+    RecordPeriod.Parameter)
 {
+    public override IReadOnlyList<string> Columns => ["name", "class", "present", "absent", "late", "rate"];
+
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.ManagerAsync(c, ct) is not { } m || m.YearId is not { } year) return NoAccess(c);
+        if (await scopes.ManagerAsync(c, ct) is not { } m) return NoAccess(c);
+        if (m.YearId is not { } year) return NoYear(c);
         var sections = await SchoolChoices.SectionsAsync(scopes, m.SchoolId, year, ct);
         var (section, askSection) = SchoolChoices.Section(c, a["section"], sections);
         if (askSection is not null) return askSection;
         var students = await scopes.PlacedStudentsAsync(m.SchoolId, section is null ? sections.Select(s => s.Id).ToList() : [section.Id], c.UtcNow, ct);
         var (student, askStudent) = SchoolChoices.Student(c, a["student"], students, required: false);
         if (askStudent is not null) return askStudent;
-        var (from, to, _) = RecordArgs.Dates(a["from"], a["to"], c.UtcNow);
+        var (period, askPeriod) = RecordPeriod.Read(c, a);
+        if (askPeriod is not null) return askPeriod;
+        var today = RecordPeriod.LocalDay(c.UtcNow);
+        var (from, to) = period is null ? (today.AddDays(-29), today) : (period.From, period.To);   // without a period: the last 30 days, and the answer says so
         var records = await RecordQueries.AttendanceAsync(scopes.Db, m.SchoolId, year, from, to, ct);
         var scope = student is null ? students : [student];
         var rows = scope.Select(s =>
@@ -172,20 +205,23 @@ public sealed class SchoolAttendanceTool(RecordScopes scopes, IOptions<RecordOpt
             var mine = records.Where(r => r.EnrollmentId == s.EnrollmentId && (section is null || r.SectionId == section.Id)).ToList();
             return (Student: s, Present: mine.Count(r => r.Classification == "Present"), Absent: mine.Count(r => r.Classification == "Absent"), Late: mine.Count(r => r.Classification == "Late"));
         }).Where(r => student is not null || r.Present + r.Absent + r.Late > 0).OrderByDescending(r => r.Absent).ThenBy(r => r.Student.Name).ToList();
-        var (page, total, number) = RecordArgs.Page(rows, a.Page, options.Value.PageSize);
+        var (page, total, number) = RecordArgs.Page(rows, a, options.Value.PageSize);
         var range = $"{RecordArgs.Date(from)} – {RecordArgs.Date(to)}";
         return RecordOutcome.Ok(new RecordResult(Name, "الحضور والغياب", "Attendance",
             [new("name", "الطالب", "Student", RecordValueKind.Person), new("class", "الشعبة", "Class"), new("present", "حاضر", "Present", RecordValueKind.Number),
-             new("absent", "غائب", "Absent", RecordValueKind.Number), new("late", "متأخر", "Late", RecordValueKind.Number)],
+             new("absent", "غائب", "Absent", RecordValueKind.Number), new("late", "متأخر", "Late", RecordValueKind.Number),
+             new("rate", "نسبة الحضور", "Attendance rate", RecordValueKind.Number)],
             page.Select(r => (IReadOnlyDictionary<string, string>)new Dictionary<string, string>
             {
-                ["name"] = r.Student.Name, ["class"] = r.Student.Class, ["present"] = RecordArgs.Number(r.Present), ["absent"] = RecordArgs.Number(r.Absent), ["late"] = RecordArgs.Number(r.Late)
+                ["name"] = r.Student.Name, ["class"] = r.Student.Class, ["present"] = RecordArgs.Number(r.Present), ["absent"] = RecordArgs.Number(r.Absent), ["late"] = RecordArgs.Number(r.Late), ["rate"] = RecordQueries.AttendanceRate(r.Present, r.Absent, r.Late)
             }).ToList(),
             [
                 new("period", "الفترة", "Period", range, RecordValueKind.Date),
                 new("present", "مجموع الحضور", "Total present", RecordArgs.Number(rows.Sum(r => r.Present))),
                 new("absent", "مجموع الغياب", "Total absent", RecordArgs.Number(rows.Sum(r => r.Absent))),
-                new("late", "مجموع التأخر", "Total late", RecordArgs.Number(rows.Sum(r => r.Late)))
+                new("late", "مجموع التأخر", "Total late", RecordArgs.Number(rows.Sum(r => r.Late))),
+                new("rate", "نسبة الحضور", "Attendance rate", RecordQueries.AttendanceRate(rows.Sum(r => r.Present), rows.Sum(r => r.Absent), rows.Sum(r => r.Late))),
+                new("unrecorded", "طلبة بلا سجل حضور في الفترة", "Students without a record in the period", RecordArgs.Number(scope.Count(s => records.All(r => r.EnrollmentId != s.EnrollmentId))))
             ],
             total, number, options.Value.PageSize,
             [new ChatLink(c.T("المتابعة الأكاديمية", "Academic monitoring"), $"/schools/{m.SchoolId}/academic-monitoring?YearId={year}{(section is null ? "" : "&SectionId=" + section.Id)}&Kind=Attendance")],
@@ -197,11 +233,14 @@ public sealed class SchoolTimetableTool(RecordScopes scopes) : RecordTool("schoo
     "The published weekly timetable of one class of the user's school.",
     new RecordParameter("section", "class/section as the user wrote it"))
 {
+    public override IReadOnlyList<string> Columns => ["day", "period", "subject", "teacher"];
+
     private sealed record Cell(int DayNumber, int PeriodNumber, string SubjectName, string TeacherName);
 
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.ManagerAsync(c, ct) is not { } m || m.YearId is not { } year) return NoAccess(c);
+        if (await scopes.ManagerAsync(c, ct) is not { } m) return NoAccess(c);
+        if (m.YearId is not { } year) return NoYear(c);
         var sections = await SchoolChoices.SectionsAsync(scopes, m.SchoolId, year, ct);
         if (a["section"] is null) return RecordArgs.AskChoice(c, "الشعبة", "class", sections.Select(s => s.Label));
         var (section, ask) = SchoolChoices.Section(c, a["section"], sections);
@@ -229,9 +268,12 @@ public sealed class SchoolStudentResultsTool(RecordScopes scopes) : RecordTool("
     "Released academic results of one student of the user's school: published exam marks and released assignment results.",
     new RecordParameter("student", "the student's name as the user wrote it"))
 {
+    public override IReadOnlyList<string> Columns => ["kind", "subject", "title", "result", "date"];
+
     public override async Task<RecordOutcome> RunAsync(RecordContext c, RecordArguments a, CancellationToken ct)
     {
-        if (await scopes.ManagerAsync(c, ct) is not { } m || m.YearId is not { } year) return NoAccess(c);
+        if (await scopes.ManagerAsync(c, ct) is not { } m) return NoAccess(c);
+        if (m.YearId is not { } year) return NoYear(c);
         var sections = await SchoolChoices.SectionsAsync(scopes, m.SchoolId, year, ct);
         var students = await scopes.PlacedStudentsAsync(m.SchoolId, sections.Select(s => s.Id).ToList(), c.UtcNow, ct);
         var (student, ask) = SchoolChoices.Student(c, a["student"], students, required: true);

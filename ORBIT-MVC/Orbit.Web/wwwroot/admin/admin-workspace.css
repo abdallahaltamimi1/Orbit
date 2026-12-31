@@ -38,6 +38,11 @@ html[dir="rtl"] .a-next .o-i, html[dir="rtl"] .a-sep .o-i, html[dir="rtl"] .a-ar
 .a-chart-axis { display: flex; justify-content: space-between; margin-block-start: var(--ds-s-2); }
 .a-fold { margin-block-start: var(--ds-s-4); box-shadow: none; }
 
+/* System health: one card for each service. */
+.a-health { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--ds-s-4); }
+.a-health h3 { display: inline-flex; align-items: center; gap: var(--ds-s-2); }
+.a-health dd { overflow-wrap: anywhere; }
+
 /* Audit read markers (cosmetic, kept per browser). */
 .o-btn.a-read { opacity: 1; color: var(--ds-success); }
 

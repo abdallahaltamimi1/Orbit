@@ -11,9 +11,16 @@ public enum PreparationPaginationState { Ready, Overflow, VerificationUnavailabl
 public sealed record PreparationPaginationResult(PreparationPaginationState State, int? Pages, string? Detail);
 
 /// <summary>Checks actual DOCX pagination with an isolated LibreOffice profile and pdfinfo.</summary>
-public sealed class LessonPreparationPagination(IConfiguration configuration)
+public sealed class LessonPreparationPagination(IConfiguration configuration, ILogger<LessonPreparationPagination>? log = null) : Orbit.Web.Documents.IPdfConverter
 {
+    private const string SofficeSetting = "Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath";
     private static readonly SemaphoreSlim Workers = new(2, 2);
+
+    /// <summary>Where the LibreOffice installers put the program. Fixed folders only: the PATH of the user is not searched.</summary>
+    private static readonly string[] StandardSofficePaths = OperatingSystem.IsWindows()
+        ? [Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "LibreOffice", "program", "soffice.exe"),
+           Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "LibreOffice", "program", "soffice.exe")]
+        : ["/usr/bin/soffice", "/usr/lib/libreoffice/program/soffice"];
 
     public async Task<PreparationPaginationResult> VerifyAsync(byte[] docx, CancellationToken cancellationToken = default)
     {
@@ -94,13 +101,13 @@ public sealed class LessonPreparationPagination(IConfiguration configuration)
     }
 
     /// <summary>
-    /// The Word file converted to PDF by the same isolated LibreOffice run used for pagination checks. Null when the renderer is not
-    /// configured (Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath) or the conversion fails; nothing is cached or kept.
+    /// The Word file converted to PDF by the same isolated LibreOffice run used for pagination checks. Null when LibreOffice is not
+    /// installed or the conversion fails, and the reason is then in the log as an error. Nothing is cached or kept.
     /// </summary>
     public async Task<byte[]?> ConvertToPdfAsync(byte[] docx, CancellationToken cancellationToken = default)
     {
-        var soffice = configuration["Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath"];
-        if (!File.Exists(soffice) || docx.Length == 0) return null;
+        if (docx.Length == 0) return Failed("The Word file is empty.");
+        if (FindSoffice() is not { } soffice) return null;
         var timeoutSeconds = ReadBoundedInt("TimeoutSeconds", 60, 5, 180);
         var tempRoot = configuration["Orbit:TeacherStudio:PreparationTemplate:Renderer:TemporaryDirectory"];
         var parent = string.IsNullOrWhiteSpace(tempRoot) ? Path.GetTempPath() : Path.GetFullPath(tempRoot);
@@ -120,20 +127,40 @@ public sealed class LessonPreparationPagination(IConfiguration configuration)
             await File.WriteAllBytesAsync(input, docx, cancellationToken);
             var args = new[] { "-env:UserInstallation=" + new Uri(profile + Path.DirectorySeparatorChar).AbsoluteUri,
                 "--headless", "--convert-to", "pdf", "--outdir", output, input };
-            var converted = await RunAsync(soffice!, args, timeoutCts.Token, timeoutSeconds);
+            var converted = await RunAsync(soffice, args, timeoutCts.Token, timeoutSeconds);
             var pdf = Path.Combine(output, "preparation.pdf");
-            if (converted.ExitCode != 0 || !File.Exists(pdf)) return null;
+            if (converted.ExitCode != 0 || !File.Exists(pdf))
+                return Failed($"LibreOffice made no PDF. Exit code {converted.ExitCode}, output: {converted.Output.Trim()}");
             var bytes = await File.ReadAllBytesAsync(pdf, cancellationToken);
-            return bytes.Length >= 8 && bytes.AsSpan(0, 5).SequenceEqual("%PDF-"u8) ? bytes : null;
+            return bytes.Length >= 8 && bytes.AsSpan(0, 5).SequenceEqual("%PDF-"u8) ? bytes : Failed("The file LibreOffice made is not a PDF.");
         }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return null; }
-        catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception or UnauthorizedAccessException) { return null; }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested) { return Failed($"LibreOffice did not finish within {timeoutSeconds} seconds.", ex); }
+        catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception or UnauthorizedAccessException) { return Failed($"LibreOffice could not run. Program {soffice}, temporary folder {parent}", ex); }
         finally
         {
             try { if (Directory.Exists(root)) Directory.Delete(root, true); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             if (acquired) Workers.Release();
         }
+    }
+
+    /// <summary>The configured program. Without a setting, LibreOffice in its standard folder. A wrong setting is an error, not a reason to use another program.</summary>
+    private string? FindSoffice()
+    {
+        var configured = configuration[SofficeSetting];
+        var found = string.IsNullOrWhiteSpace(configured) ? StandardSofficePaths.FirstOrDefault(File.Exists) : File.Exists(configured) ? configured : null;
+        if (found is null)
+            Failed(string.IsNullOrWhiteSpace(configured)
+                ? $"LibreOffice was not found in {string.Join(" or ", StandardSofficePaths)}. Install it, or set {SofficeSetting}."
+                : $"The program in {SofficeSetting} does not exist: {configured}");
+        return found;
+    }
+
+    /// <summary>Records why there is no PDF, with the trace id that the browser shows, so the two can be matched.</summary>
+    private byte[]? Failed(string reason, Exception? exception = null)
+    {
+        log?.LogError(exception, "PDF export failed: {Reason} TraceId: {TraceId}", reason, Activity.Current?.Id);
+        return null;
     }
 
     private int ReadBoundedInt(string name, int fallback, int min, int max)

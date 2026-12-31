@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Areas.Admin.Controllers;
 
@@ -23,7 +24,7 @@ public sealed class AdminOverviewController(OrbitIdentityContext db, UserManager
             select account.Id).AnyAsync(ct);
     }
 
-    [HttpGet("")]
+    [HttpGet("dashboard")]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
         if (!await ActiveAdmin(ct)) return Forbid();
@@ -31,10 +32,7 @@ public sealed class AdminOverviewController(OrbitIdentityContext db, UserManager
         var schoolCounts = await db.Set<Orbit.Web.Data.School>().AsNoTracking().GroupBy(x => x.Status)
             .Select(x => new { Status = x.Key, Count = x.Count() }).ToListAsync(ct);
         var countByStatus = schoolCounts.ToDictionary(x => x.Status, x => x.Count);
-        var pendingReviews = await (from review in db.Set<SchoolRegistrationReview>().AsNoTracking()
-            join school in db.Set<Orbit.Web.Data.School>().AsNoTracking() on review.SchoolId equals school.Id
-            where review.Status == "Pending" && school.Status == "Pending"
-            select review.Id).CountAsync(ct);
+        var pendingReviews = await PendingRequestsAsync(ct);
         var roleCounts = await (from member in db.UserRoles.AsNoTracking()
             join role in db.Roles.AsNoTracking() on member.RoleId equals role.Id
             group member by role.Name into grouped
@@ -96,6 +94,14 @@ public sealed class AdminOverviewController(OrbitIdentityContext db, UserManager
             recentUsers, months, health));
     }
 
+    /// <summary>Registration requests that wait for a decision: the same rows as the Registration Requests tab (SchoolReviewController.Index).</summary>
+    private Task<int> PendingRequestsAsync(CancellationToken ct) =>
+        (from review in db.Set<SchoolRegistrationReview>().AsNoTracking()
+         join school in db.Set<Orbit.Web.Data.School>().AsNoTracking() on review.SchoolId equals school.Id
+         where review.Status == "Pending" && school.Status == "Pending"
+         select review.Id).CountAsync(ct);
+
+    /// <summary>School Management, tab "Registered Schools". The other tab is SchoolReviewController.Index; both keep their own address and filters.</summary>
     [HttpGet("schools")]
     public async Task<IActionResult> Schools(string? search, string? status, int page = 1, CancellationToken ct = default)
     {
@@ -115,7 +121,7 @@ public sealed class AdminOverviewController(OrbitIdentityContext db, UserManager
             .Skip((page - 1) * size).Take(size)
             .Select(x => new SchoolRow(x.Id, x.Name, x.Location, x.Status, x.CreatedAt))
             .ToListAsync(ct);
-        return View(new SchoolDirectory(rows, search, status, page, size, count));
+        return View(new SchoolDirectory(rows, search, status, page, size, count, await PendingRequestsAsync(ct)));
     }
 
     [HttpGet("schools/{id:guid}")]
@@ -147,28 +153,13 @@ public sealed class AdminOverviewController(OrbitIdentityContext db, UserManager
             school.CreatedAt, levels, reviews, reviewerNames, managers));
     }
 
+    /// <summary>The old list of account actions. The unified audit log holds the same rows, so its address opens there: accounts only, the last year.</summary>
     [HttpGet("audit-logs")]
-    public async Task<IActionResult> AuditLogs(int page = 1, CancellationToken ct = default)
-    {
-        if (!await ActiveAdmin(ct)) return Forbid();
-        if (page is < 1 or > 100000) return BadRequest();
-        const int size = 30;
-        var query = db.Set<AdminAccountAudit>().AsNoTracking();
-        var count = await query.CountAsync(ct);
-        var rows = await (from audit in query
-            join actor in db.Users.AsNoTracking() on audit.ActorId equals actor.Id
-            join target in db.Users.AsNoTracking() on audit.TargetId equals target.Id
-            orderby audit.OccurredAt descending, audit.Id descending
-            select new AuditRow(audit.Id, audit.ActorId, actor.DisplayName, audit.TargetId,
-                target.DisplayName, audit.Action, audit.PreviousStatus, audit.NewStatus,
-                audit.OccurredAt, audit.Reason)).Skip((page - 1) * size).Take(size).ToListAsync(ct);
-        return View(new AuditDirectory(rows, page, size, count));
-    }
+    public IActionResult AuditLogs() =>
+        LocalRedirect($"/admin/insights/audit?category=Account&from={DateTime.UtcNow.AddDays(-365).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)}");
 
     public sealed record RoleCount(string Role, int Count);
     public sealed record SchoolRow(Guid Id, string Name, string Location, string Status, DateTime CreatedAt);
-    public sealed record AuditRow(Guid Id, Guid ActorId, string Actor, Guid TargetId, string Target,
-        string Action, string PreviousStatus, string NewStatus, DateTimeOffset At, string? Reason);
     public sealed record RecentUser(Guid Id, string Name, string Status, string Role, DateTime CreatedAt);
     public sealed record MonthCount(DateTime Month, int Count);
     public sealed record Dashboard(int Users, int Schools, int PendingReviews, int ApprovedSchools,
@@ -177,7 +168,7 @@ public sealed class AdminOverviewController(OrbitIdentityContext db, UserManager
         int? ExpiringSubscriptions, IReadOnlyList<RecentUser> RecentUsers, IReadOnlyList<MonthCount> Months,
         AdminInsightsController.HealthPage Health);
     public sealed record SchoolDirectory(IReadOnlyList<SchoolRow> Schools, string? Search, string? Status,
-        int Page, int PageSize, int Total);
+        int Page, int PageSize, int Total, int PendingRequests);
     public sealed record ReviewRow(Guid Id, string Status, string? Reason, DateTime CreatedAt,
         DateTime? DecidedAt, Guid RequestedById, string RequestedBy, Guid? DecidedById);
     public sealed record ManagerRow(Guid Id, string Name, string Email, string AccountStatus, string MembershipStatus);
@@ -185,5 +176,4 @@ public sealed class AdminOverviewController(OrbitIdentityContext db, UserManager
         string Contact, string? Address, string? Phone, string? Website, DateTime CreatedAt,
         IReadOnlyList<string> Levels, IReadOnlyList<ReviewRow> Reviews,
         IReadOnlyDictionary<Guid, string> ReviewerNames, IReadOnlyList<ManagerRow> Managers);
-    public sealed record AuditDirectory(IReadOnlyList<AuditRow> Rows, int Page, int PageSize, int Total);
 }

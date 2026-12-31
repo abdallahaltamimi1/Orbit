@@ -370,3 +370,54 @@
 .pf-portfolio .pf-credentials .pf-certificates > li { padding-block:.7rem; border-block-start:1px solid var(--ds-border); }
 .pf-portfolio .pf-contributions > li { border-inline-start:3px solid var(--ds-accent); padding-inline-start:1rem; }
 @media(max-width:560px) { .pf-invite > .o-btn { width:100%; } }
+
+/* Recruitment uses the professional profile with a read-only public feed. */
+.pf-review { justify-content: space-between; }
+.pf-engagement > p { margin-block-start: var(--ds-s-4); }
+.pf-public-post + .pf-public-post { border-block-start: 1px solid var(--ds-border); }
+.pf-public-post > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ds-s-3);
+  padding: var(--ds-s-3) var(--ds-s-2);
+  border-radius: var(--ds-r-md);
+  list-style: none;
+  cursor: pointer;
+}
+.pf-public-post > summary::-webkit-details-marker { display: none; }
+.pf-public-post > summary:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.pf-public-post > summary > svg { color: var(--ds-primary-ink); }
+.pf-public-post[open] > summary { background: var(--ds-surface-2); }
+.pf-public-post[open] > summary > svg { transform: rotate(180deg); }
+.pf-public-post > p { padding: var(--ds-s-3) var(--ds-s-2) var(--ds-s-5); max-inline-size: 70ch; }
+.pf-public-work > nav { margin-block-start: var(--ds-s-4); }
+@media (hover: hover) and (pointer: fine) {
+  .pf-public-post > summary:hover { background: var(--ds-hover-bg); color: var(--ds-primary-ink); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-review + .pf-identity, .pf-review ~ .pf-portfolio > .pf-stack,
+  .pf-public-post[open] > p { animation: pf-review-in var(--ds-dur-base) var(--ds-ease) backwards; }
+  .pf-review ~ .pf-portfolio > .pf-stack { animation-delay: 55ms; }
+  .pf-review ~ .pf-portfolio > aside { animation-delay: 95ms; }
+  .pf-public-post > summary { transition: background-color var(--ds-dur-fast), color var(--ds-dur-fast); }
+  .pf-public-post > summary > svg { transition: transform var(--ds-dur-fast) var(--ds-ease); }
+}
+@keyframes pf-review-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* Keep long addresses readable without splitting the form or reversing LTR data in Arabic. */
+.pf-person .pf-facts > div, .pf-email, .pf-email bdi { min-inline-size: 0; overflow-wrap: anywhere; white-space: normal; }
+.pf-person .pf-facts:has(.pf-email) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.pf-person .pf-facts dd { margin-inline: 0; }
+.pf-personal .o-field { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--ds-s-1); }
+.pf-personal .o-input { inline-size: 100%; }
+[dir="rtl"] .pf-personal .o-input[dir="ltr"] { text-align: right; }
+.pf-personal .field-validation-valid { display: none; }
+@media (max-width: 680px) {
+  .pf-person .pf-facts:has(.pf-email) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-personal, .pf-person { animation: pf-review-in var(--ds-dur-base) var(--ds-ease) backwards; }
+  .pf-personal .o-btn, .pf-identity .o-btn { transition: transform var(--ds-dur-fast), background-color var(--ds-dur-fast); }
+  .pf-personal .o-btn:active, .pf-identity .o-btn:active { transform: scale(.98); }
+}

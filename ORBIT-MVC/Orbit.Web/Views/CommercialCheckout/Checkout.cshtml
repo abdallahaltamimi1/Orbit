@@ -8,83 +8,75 @@
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["School.Plan.OrderSummary"].Value;
-    ViewData["PageClass"] = "narrow billing-page";
+    ViewData["PageClass"] = "billing-page";
+    var back = Model.Order.OwnerKind switch { "School" => $"/schools/{Model.Order.OwnerId}/subscription", "Teacher" => "/subscriptions/teacher", _ => "/subscriptions/student" };
+    var paypal = Model.Options.Contains(PaymentProviderSelection.PayPalSandbox);
+    var simulated = Model.Options.Contains(PaymentProviderSelection.Simulated);
     string Money(int cents) => (cents / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
 }
 @section Head { <link rel="stylesheet" href="/shared/billing.css" asp-append-version="true" /> }
 
-<section class="o-card" aria-labelledby="co-lines">
-    <div class="o-card-h"><h1 id="co-lines">@L["School.Plan.OrderSummary"]</h1></div>
-    <ul class="o-list">
-        @foreach (var line in Model.Lines)
-        {
-            <li>
-                <span class="o-ico">@OrbitIcons.Svg("card", "sm")</span>
-                @* Plan lines store the English catalog name when the order is created; show it in the visitor's language.
-                   Display only - the stored order line, its price and every payment rule are untouched. *@
-                <span class="o-grow">@(line.Kind == "PlanUpgrade" ? Orbit.Web.Commercial.PlanNames.Display(PublicT, line.ReferenceId, line.Description) : line.Description) @(line.Quantity > 1 ? $"× {line.Quantity}" : "")</span>
-                <span class="o-num"><bdi>@Model.Order.Currency @Money(line.LineTotalCents)</bdi></span>
-            </li>
-        }
-    </ul>
-    <div class="billing-total">
-        <span>@L["School.Plan.TotalDueToday"]</span>
-        <span class="o-num"><bdi>@Model.Order.Currency @Money(Model.Order.TotalCents)</bdi></span>
-    </div>
-</section>
-
+<div class="o-pagehead"><div>
+    <a orbit-back href="@back">@L["School.Plan.BackToPlan"]</a>
+    <h1>@L["School.Plan.CheckoutTitle"]</h1>
+    <p class="o-lead">@L[Model.Order.OwnerKind == "School" ? "School.Plan.ForSchool" : "School.Plan.ForAccount"]</p>
+</div></div>
 @if (Model.Message is { } message)
 {
-    <div class="o-alert warning" role="alert"><span>@OrbitIcons.Svg("alert", "sm")</span><span>@message</span></div>
+    <div class="o-alert warning" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@message</span></div>
 }
-
-@if (Model.ShowTestControls)
-{
-    <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Plan.TestControlsNote"]</span></div>
-}
-<form asp-action="Pay" asp-route-orderId="@Model.Order.Id" method="post" class="o-stack">
-    @if (Model.ShowTestControls)
-    {
-        <label class="o-field"><span class="o-label">@L["School.Plan.TestScenarioLabel"]</span>
-            <select name="testScenario" class="o-select">
-                <option value="">@L["School.Plan.TestScenarioSucceed"]</option>
-                <option value="pending">@L["School.Plan.TestScenarioPending"]</option>
-                <option value="fail">@L["School.Plan.TestScenarioFail"]</option>
-                <option value="cancel">@L["School.Plan.TestScenarioCancel"]</option>
-            </select>
-        </label>
-    }
-    <div class="billing-options">
-        @if (Model.Options.Count == 0)
+<div class="billing-checkout">
+    <form action="/commercial/checkout/@Model.Order.Id/pay" method="post" class="o-card billing-pay" aria-labelledby="co-methods">
+        @Html.AntiForgeryToken()
+        <h2 id="co-methods">@L["School.Plan.PaymentMethod"]</h2>
+        <div class="billing-methods">
+            @if (simulated)
+            {
+                <label class="billing-choice"><input type="radio" name="provider" value="@PaymentProviderSelection.Simulated" checked />
+                    <span class="o-ico">@OrbitIcons.Svg("card")</span><span class="o-grow"><strong>@L["School.Plan.Simulated"]</strong><small>@L["School.Plan.PaymentPlaceholder"]</small></span></label>
+            }
+            else
+            {
+                <label class="billing-choice@(paypal ? "" : " off")"><input type="radio" name="provider" value="@PaymentProviderSelection.PayPalSandbox" checked="@paypal" disabled="@(!paypal)" />
+                    <span class="o-ico">@OrbitIcons.Svg("card")</span><span class="o-grow"><strong><bdi>PayPal</bdi></strong><small>@L[paypal ? "School.Plan.PayPalNote" : "School.Plan.MethodOff"]</small></span>
+                    @if (!paypal) { <span class="o-badge">@L["School.Plan.UnavailableBadge"]</span> }</label>
+            }
+            <label class="billing-choice off"><input type="radio" disabled />
+                <span class="o-ico">@OrbitIcons.Svg("card")</span><span class="o-grow"><strong><bdi>JoPACC · CliQ</bdi></strong></span>
+                <span class="o-badge">@L["School.Plan.SoonBadge"]</span></label>
+        </div>
+        @if (Model.ShowTestControls)
         {
-            <button type="submit" class="o-btn primary" disabled>@OrbitIcons.Svg("check", "sm") @L["School.Plan.Pay"]</button>
+            <label class="o-field"><span class="o-label">@L["School.Plan.TestScenarioLabel"]</span>
+                <select name="testScenario" class="o-select">
+                    <option value="">@L["School.Plan.TestScenarioSucceed"]</option>
+                    <option value="pending">@L["School.Plan.TestScenarioPending"]</option>
+                    <option value="fail">@L["School.Plan.TestScenarioFail"]</option>
+                    <option value="cancel">@L["School.Plan.TestScenarioCancel"]</option>
+                </select>
+            </label>
         }
-        @for (var i = 0; i < Model.Options.Count; i++)
-        {
-            var option = Model.Options[i];
-            var name = option.Provider;
-            <section class="billing-method">
-                @if (name == PaymentProviderSelection.PayPalSandbox || name == PaymentProviderSelection.JopaccSandbox)
-                {
-                    <h2>@OrbitIcons.Svg("card") <bdi>@(name == PaymentProviderSelection.PayPalSandbox ? "PayPal" : "JoPACC · CliQ")</bdi></h2>
-                }
-                @if (option.Provider == PaymentProviderSelection.PayPalSandbox)
-                {
-                    <div class="billing-note"><span>@L["School.Plan.PayPalNote"]</span></div>
-                }
-                else if (option.JodAmount is { } jod)
-                {
-                    <div class="billing-note">
-                        <span>@L["School.Plan.JodPreview"] <bdi><strong>@jod.Amount.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) JOD</strong></bdi>
-                            (<bdi>1 @Model.Order.Currency = @jod.Rate.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) JOD</bdi>). @L["School.Plan.JopaccNote"]</span></div>
-                }
-                else
-                {
-                    <div class="billing-note"><span>@L["School.Plan.PaymentPlaceholder"]</span></div>
-                }
-                <button type="submit" name="provider" value="@name" class="o-btn @(i == 0 ? "primary" : "secondary")">@OrbitIcons.Svg(name == PaymentProviderSelection.Simulated ? "check" : "card", "sm")
-                    @L[name switch { PaymentProviderSelection.PayPalSandbox => "School.Plan.PayWithPayPal", PaymentProviderSelection.JopaccSandbox => "School.Plan.PayWithJopacc", _ => "School.Plan.Pay" }]</button>
-            </section>
-        }
-    </div>
-</form>
+        <button type="submit" class="o-btn primary lg" disabled="@(Model.Options.Count == 0)">@OrbitIcons.Svg("lock", "sm") @L[paypal ? "School.Plan.PayWithPayPal" : "School.Plan.Pay"]</button>
+        <p class="billing-note">@L["School.Plan.ActivationNote"]</p>
+    </form>
+    <section class="o-card billing-order" aria-labelledby="co-lines">
+        <h2 id="co-lines">@L["School.Plan.OrderSummary"]</h2>
+        <ul class="o-list">
+            @foreach (var line in Model.Lines)
+            {
+                <li>
+                    @* Plan lines store the English catalog name when the order is created; show it in the visitor's language.
+                       Display only - the stored order line, its price and every payment rule are untouched. *@
+                    <span class="o-grow"><strong>@(line.Kind == "PlanUpgrade" ? Orbit.Web.Commercial.PlanNames.Display(PublicT, line.ReferenceId, line.Description) : line.Description) @(line.Quantity > 1 ? $"× {line.Quantity}" : "")</strong>
+                        @if (line.BillingInterval is "Monthly" or "Annual") { <small>@L["School.Plan.Billing" + line.BillingInterval]</small> }</span>
+                    <span class="o-num"><bdi>@Model.Order.Currency @Money(line.LineTotalCents)</bdi></span>
+                </li>
+            }
+        </ul>
+        <dl class="billing-facts"><dt>@L["School.Plan.Currency"]</dt><dd><bdi>@Model.Order.Currency</bdi></dd></dl>
+        <div class="billing-total">
+            <span>@L["School.Plan.TotalDueToday"]</span>
+            <span class="o-num"><bdi>@Model.Order.Currency @Money(Model.Order.TotalCents)</bdi></span>
+        </div>
+    </section>
+</div>

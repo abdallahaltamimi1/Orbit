@@ -49,7 +49,7 @@
             }
             else
             {
-                <a class="o-btn" href="/lesson-planner/lesson-planner.html">@L["Teacher.Home.Saved"]</a>
+                <a class="o-btn" asp-area="Teacher" asp-controller="LessonPlans" asp-action="Index">@L["Teacher.Home.Saved"]</a>
             }
         </div>
     </div>
@@ -59,9 +59,9 @@
 <nav class="o-card th-tools" aria-labelledby="quick-title">
     <h2 id="quick-title">@L["Teacher.Home.Quick"]</h2>
     <a class="o-btn secondary" href="/teacher/lesson-workspace">@OrbitIcons.Svg("book") @Shared["Lessons.Title"]</a>
-    <button class="o-btn secondary" type="button" data-o-open="#th-upload" data-o-url="/lesson-planner/lesson-planner.html?attach=true" aria-haspopup="dialog">@OrbitIcons.Svg("upload") @T["Flow.Attach"]</button>
+    <button class="o-btn secondary" type="button" data-o-open="#th-upload" data-o-url="@AppRoutes.LessonPlanner?attach=true" aria-haspopup="dialog">@OrbitIcons.Svg("upload") @T["Flow.Attach"]</button>
     <a class="o-btn secondary" href="/channel-workspace?create=true">@OrbitIcons.Svg("users") @L["Teacher.Dashboard.CreateChannel"]</a>
-    <a class="o-btn secondary" href="/teacher-dashboard/timetable">@OrbitIcons.Svg("calendar") @L["Teacher.Home.Weekly"]</a>
+    <a class="o-btn secondary" asp-area="" asp-controller="PublishedTimetables" asp-action="Teacher">@OrbitIcons.Svg("calendar") @L["Teacher.Home.Weekly"]</a>
 </nav>
 <dialog class="o-modal" id="th-upload" data-o-remote data-o-loading="@L["Teacher.Home.Upload"]" aria-labelledby="th-upload-t"></dialog>
 
@@ -71,7 +71,7 @@
         <div class="th-row">
             @OrbitIcons.Svg("clipboard", "lg")
             <div>
-                <a class="th-target" href="/teacher-dashboard/timetable">@T["Flow.Timetable"]</a>
+                <a class="th-target" asp-area="" asp-controller="PublishedTimetables" asp-action="Teacher">@T["Flow.Timetable"]</a>
                 @if (Model.Assignments.Count == 0) { <p>@L["Teacher.Dashboard.NoAssignments"]</p> }
                 @foreach (var a in Model.Assignments.Take(4))
                 {
@@ -105,7 +105,7 @@
 
     <section class="o-card th-profile" aria-labelledby="profile-title">
         <div class="o-row between">
-            <h2 id="profile-title"><a href="/teacher-profile/teacher-profile.html">@L["Teacher.Dashboard.ProfileTitle"]</a></h2>
+            <h2 id="profile-title"><a asp-area="" asp-controller="TeacherWorkspace" asp-action="Profile">@L["Teacher.Dashboard.ProfileTitle"]</a></h2>
             <a class="o-btn ghost icon" href="/account/teaching-profile" aria-label="@L["Teacher.Dashboard.EditTeachingProfile"]" title="@L["Teacher.Dashboard.EditTeachingProfile"]">@OrbitIcons.Svg("edit")</a>
         </div>
         @* The dashboard has no vacancy-specific eligibility decision. Only JobPage.CanApply supplies one. *@
@@ -114,9 +114,9 @@
             <p class="o-muted o-small">@T["Career.Optional"]</p>
             <a class="o-link" href="/account/teaching-profile">@T["Career.Review"]</a>
         </div>
-        <a class="o-btn soft" href="/jobs/jobs.html">@L["Nav.TeachingOpportunities"] @OrbitIcons.Svg("arrow", "sm o-i-flip")</a>
+        <a class="o-btn soft" asp-area="" asp-controller="Recruitment" asp-action="Jobs">@L["Nav.TeachingOpportunities"] @OrbitIcons.Svg("arrow", "sm o-i-flip")</a>
         <div class="th-career">
-            <a href="/applications/applications.html">@OrbitIcons.Svg("file","sm")@L["Nav.MyApplications"]</a>
+            <a asp-area="" asp-controller="Recruitment" asp-action="MyApplications">@OrbitIcons.Svg("file","sm")@L["Nav.MyApplications"]</a>
             <a href="/meetings">@OrbitIcons.Svg("calendar","sm")@L["Teacher.Home.Interviews"]</a>
             <a href="/account/teacher-invitations">@OrbitIcons.Svg("mail","sm")@Shared["Nav.Invitations"]</a>
         </div>
@@ -148,6 +148,7 @@
         {
             <span>@L[item.LabelKey] <bdi dir="ltr">@item.Used / @item.Limit</bdi></span>
         }
-        <a href="/pricing/pricing.html">@L["Teacher.Dashboard.ViewPlans"]</a>
+        <a asp-area="" asp-controller="Public" asp-action="Plans">@L["Teacher.Dashboard.ViewPlans"]</a>
     </div>
 </details>
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("teacher-dashboard"))" />

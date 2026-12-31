@@ -15,9 +15,10 @@ public sealed partial class AcademicYearsController
     public async Task<IActionResult> Sections(Guid schoolId, Guid yearId, CancellationToken ct)
     {
         if (!await Allowed(schoolId, ct)) return Forbid();
-        var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
+        var years = await ReadYears(schoolId, ct);
+        var year = years.SingleOrDefault(row => row.Id == yearId);
         if (year is null) return NotFound();
-        return View(await ReadGradesPage(schoolId, year, ct));
+        return View(await ReadGradesPage(schoolId, year, ct) with { Years = years });
     }
 
     /// <summary>
@@ -396,7 +397,7 @@ public sealed partial class AcademicYearsController
 
     private sealed record SectionState(Guid GradeId, string Status, byte[] Version);
 
-    private static readonly string[] ArabicSections =
+    internal static readonly string[] ArabicSections =
         ["أ","ب","ج","د","ه","و","ز","ح","ط","ي","ك","ل","م","ن","س","ع","ف","ص","ق","ر","ش","ت","ث","خ","ذ","ض"];
 
 

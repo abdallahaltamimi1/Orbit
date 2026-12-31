@@ -96,6 +96,8 @@ public sealed class KnowledgeSource
     public SchoolSourceKind? SchoolKind { get; set; }
     /// <summary>Only for School-scope sources: who in the owning school may use it. Left at "None" it reads nothing (fail closed).</summary>
     public SourceAudience Audience { get; set; } = SourceAudience.None;
+    /// <summary>Only for a school's own learning material: the subject, grade, year and classes it is for. Null for every other source.</summary>
+    public MaterialPlace? Place { get; set; }
     public AuthorizationStatus Authorization { get; set; } = AuthorizationStatus.Unverified;
     public string? LicenseNote { get; set; }
 }

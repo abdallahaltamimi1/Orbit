@@ -24,12 +24,14 @@ public sealed partial class AcademicYearsController
         var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
         if (year is null) return NotFound();
         if (year.Status == "Archived") return Conflict(Orbit.Web.ServerText.Say("السنة المؤرشفة للقراءة فقط.", "Archived years are read-only."));
-        if (!ModelState.IsValid || !input.Confirmed || string.IsNullOrWhiteSpace(input.Name))
+        if (!input.Confirmed) ModelState.AddModelError(nameof(input.Confirmed), ServerText.Say("أكّد إصدار الحساب.", "Confirm account creation."));
+        if (string.IsNullOrWhiteSpace(input.Name)) ModelState.AddModelError(nameof(input.Name), FormValidation.Required);
+        if (!ModelState.IsValid || input.Name is null)
             return BadRequest(Orbit.Web.ServerText.Say("راجع بيانات المعلم وأكّد إصدار الحساب.", "Check the teacher details and confirm issuing the account."));
         if (!await entitlements.CanAddTeacher(schoolId, ct))
             return Conflict(Orbit.Web.ServerText.Say("المدرسة غير متاحة لإضافة المعلم.", "The school is not available for adding the teacher."));
 
-        var email = input.Email.Trim();
+        var email = SchoolLogin(input.Email);
         var name = input.Name.Trim();
         if (string.Equals(email, OrbitAuthentication.DevelopmentAdminEmail, StringComparison.OrdinalIgnoreCase) ||
             await users.FindByEmailAsync(email) is not null || await users.FindByNameAsync(email) is not null)
@@ -69,7 +71,8 @@ public sealed partial class AcademicYearsController
         {
             return Conflict(Orbit.Web.ServerText.Say("تغيّرت بيانات المعلم أثناء الحفظ. أعد تحميل الصفحة.", "The teacher details changed while saving. Reload the page."));
         }
-        return View("IssuedStudent", new IssuedStudent(email, password, schoolId, yearId, IsTeacher: true));
+        var mailStatus = await mail.SchoolSetup(user, users);
+        return View("IssuedStudent", new IssuedStudent(email, password, schoolId, yearId, true, name, mailStatus));
     }
 
     [HttpPost("{yearId:guid}/teachers/{teacherId:guid}/remove")]

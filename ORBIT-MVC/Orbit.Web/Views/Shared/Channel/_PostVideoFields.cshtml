@@ -1,0 +1,37 @@
+@* The video of a post: the source, and the subject and grade when the channel does not say them. ViewData["Prefix"] keeps the ids of two forms apart. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model PostVideoForm
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{ var prefix = ViewData["Prefix"] as string ?? "cf"; }
+<partial name="~/Views/Shared/Channel/_VideoSource.cshtml" model="Model.Source" />
+@if (Model.AskSubject || Model.AskGrade)
+{
+    @* Shown once a video is chosen. Until then the two lists are switched off, so a post without a video never asks for them. *@
+    <div class="o-formgrid" data-video-details hidden>
+        @if (Model.AskSubject)
+        {
+            <div class="o-field">
+                <label class="o-label" for="@prefix-video-subject">@T["Video.Subject"] <span class="o-req" aria-hidden="true">*</span></label>
+                <select class="o-select" id="@prefix-video-subject" name="VideoSubjectId" data-cf-required disabled>
+                    <option value="">@T["Video.Pick"]</option>
+                    @foreach (var subject in Model.Subjects) { <option value="@subject.Id" selected="@(subject.Id == Model.SubjectId)">@subject.Name</option> }
+                </select>
+                <p class="o-error cf-field-error" hidden></p>
+            </div>
+        }
+        @if (Model.AskGrade)
+        {
+            <div class="o-field">
+                <label class="o-label" for="@prefix-video-grade">@T["Video.Grade"] <span class="o-req" aria-hidden="true">*</span></label>
+                <select class="o-select" id="@prefix-video-grade" name="VideoGrade" data-cf-required disabled>
+                    <option value="">@T["Video.Pick"]</option>
+                    @for (var grade = 1; grade <= 12; grade++) { <option value="@grade" selected="@(grade == Model.Grade)">@T["Video.GradeN", grade]</option> }
+                </select>
+                <p class="o-error cf-field-error" hidden></p>
+            </div>
+        }
+    </div>
+}
+<div class="o-progress o-progress-lg" role="progressbar" aria-label="@T["Video.Uploading"]" aria-valuemin="0" aria-valuemax="100" data-o-progress hidden><i></i></div>

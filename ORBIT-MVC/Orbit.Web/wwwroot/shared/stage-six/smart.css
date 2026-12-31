@@ -1,0 +1,126 @@
+/* "AI Reports": the suggestions, the work as an orbit, the way a finished report appears and the history. Everything that moves is at the end of a real event and
+   is switched off with "reduce motion" (last block). Colours, times and shadows are the tokens of the design system. */
+@property --o6-sweep{syntax:"<percentage>";inherits:false;initial-value:100%}
+
+/* ---- Suggestions: a small drawing of what the report shows. It draws itself again when the pointer or the focus comes. */
+.o6-ideas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+@container(max-width:52rem){.o6-ideas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.o6 .o6-idea{display:flex;align-items:center;gap:.7rem;padding:.55rem .75rem;border:1px solid var(--ds-border);border-radius:.9rem;text-align:start;font-weight:600;transition:border-color var(--ds-dur-fast),box-shadow var(--ds-dur-base),transform var(--ds-dur-base) var(--ds-ease);animation:o6-rise .4s var(--ds-ease) calc(var(--n)*35ms) backwards}
+.o6 .o6-idea:hover:enabled,.o6 .o6-idea:focus-visible{border-color:var(--ds-primary);background:var(--ds-surface);box-shadow:var(--ds-shadow-1);transform:translateY(-2px)}
+.o6-idea svg{flex:none;width:2.3rem;height:2.3rem;padding:.45rem;border-radius:.65rem;background:var(--ds-primary-soft);color:var(--ds-primary)}
+@container(max-width:26rem){.o6 .o6-idea{gap:.5rem;padding:.5rem;font-size:.92rem}.o6 .o6-idea svg{width:1.9rem;height:1.9rem;padding:.35rem}}
+.o6-drawing{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.o6-idea:is(:hover,:focus-visible):enabled path{stroke-dasharray:1;animation:o6-draw .7s var(--ds-ease)}
+.o6-smart textarea.o6-filled{animation:o6-light .7s ease-out}
+
+/* ---- The work: one orbit, one station for each step */
+.o6-card.o6-work{display:grid;grid-template-columns:minmax(9rem,13rem) minmax(0,1fr);gap:1rem 2rem;align-items:center;view-transition-name:o6-work}
+.o6-work>*+*{margin:0}
+.o6-work>div:last-child{display:grid;gap:.5rem}
+.o6-orbit{--at:0;position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%}
+.o6-orbit>svg:first-child{width:100%;height:100%;overflow:visible}
+.o6-orbit circle{fill:none;stroke-width:3}
+.o6-orbit .track{stroke:var(--ds-border)}
+.o6-orbit .arc{stroke:var(--ds-primary);stroke-width:4;stroke-dasharray:6;stroke-dashoffset:calc(6 - var(--at));transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .5s var(--ds-ease)}
+.o6-orbit .station{fill:var(--ds-surface);stroke:var(--ds-border-strong);stroke-width:2.5;transition:fill var(--ds-dur-base),stroke var(--ds-dur-base)}
+.o6-orbit .station.done{fill:var(--ds-primary);stroke:var(--ds-primary)}
+.o6-orbit .station.skipped{stroke-dasharray:3 3}
+.o6-orbit .satellite{transform:rotate(calc(var(--at)*60deg));transform-origin:50% 50%;transition:transform .5s var(--ds-ease)}
+.o6-orbit .satellite circle{fill:var(--ds-primary)}
+.o6-orbit .satellite .halo{opacity:.22;transform-box:fill-box;transform-origin:center;animation:o6-pulse 1.6s ease-in-out infinite}
+.o6-core{position:absolute;display:grid;place-items:center;width:44%;aspect-ratio:1;border-radius:50%;background:var(--ds-primary-soft);color:var(--ds-primary)}
+.o6-core svg{width:52%;height:52%;animation:o6-appear .3s var(--ds-ease)}
+.o6-core path{stroke-dasharray:1;animation:o6-trace 2.4s ease-in-out infinite}
+.o6 .o6-now{font:650 1.15rem/1.4 var(--ds-font-display);color:var(--ds-primary-ink)}
+.o6-now{min-height:1.4em}
+.o6-progress{scroll-margin-block:1rem}
+.o6-clock{font-variant-numeric:tabular-nums;min-height:1.4em}
+.o6-steps{display:grid;gap:.35rem;padding:0;list-style:none;color:var(--ds-muted)}
+.o6-steps li{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .6rem;padding-inline-start:1.5rem}
+.o6-steps li:before{content:"";position:absolute;inset-inline-start:.1rem;inset-block-start:.5em;width:.65rem;height:.65rem;border-radius:50%;border:2px solid var(--ds-border-strong);transition:background var(--ds-dur-base),border-color var(--ds-dur-base)}
+.o6-steps .done{color:var(--ds-ink)}
+.o6-steps .done:before,.o6-steps .now:before{border-color:var(--ds-primary)}
+.o6-steps .done:before{background:var(--ds-primary)}
+.o6-steps .now{color:var(--ds-primary-ink);font-weight:650}
+.o6-steps .skipped:before{border-style:dashed}
+.o6-steps .done small{animation:o6-appear .35s var(--ds-ease)}
+@container(max-width:36rem){.o6-card.o6-work{grid-template-columns:1fr}.o6-work>.o6-orbit{max-width:9.5rem;margin-inline:auto}}
+
+/* The finished work: the orbit closes and becomes small */
+.o6-strip.o6-trail{align-items:start;flex-wrap:wrap;padding-block:.5rem;view-transition-name:o6-work}
+.o6-trail>b{padding-block:.35rem}
+.o6-trail>details{flex:1 1 16rem}
+.o6-trail summary{width:max-content}
+.o6-orbit.small{flex:none;width:2.2rem;color:var(--ds-primary)}
+.o6-orbit.small .arc{stroke-width:14;stroke-dasharray:none}
+.o6-orbit.small .o6-drawing{position:absolute;width:62%;height:62%;stroke-width:2.6}
+.o6-orbit.small path{stroke-dasharray:1;animation:o6-draw .5s var(--ds-ease) .15s backwards}
+
+/* ---- A report appears part by part, when each part comes into view */
+.o6-result{view-transition-name:o6-result;scroll-margin-block-start:5rem;transition:opacity var(--ds-dur-base)}
+.o6-smart[aria-busy=true] .o6-result{opacity:.6}
+.o6-wait{opacity:0}
+.o6-in{animation:o6-rise .45s var(--ds-ease) calc(var(--i)*55ms) backwards}
+.o6-in :is(.o6-points>li,tbody tr){animation:o6-rise .4s var(--ds-ease) calc(var(--i)*55ms + 120ms + var(--n,0)*45ms) backwards}
+.o6-in svg rect[data-tip]{transform-box:fill-box;transform-origin:50% 100%;animation:o6-grow .6s var(--ds-ease) calc(var(--i)*55ms + 120ms + var(--n,0)*35ms) backwards}
+.o6-in svg line[stroke-width]{stroke-dasharray:1;animation:o6-draw .25s linear calc(var(--i)*55ms + 120ms + var(--n,0)*70ms) backwards}
+.o6-in svg :is(circle[r="4.5"],.value){animation:o6-appear .3s ease-out calc(var(--i)*55ms + 200ms + var(--n,0)*60ms) backwards}
+.o6-in .o6-donut>svg{-webkit-mask:conic-gradient(var(--ds-ink) var(--o6-sweep),transparent 0);mask:conic-gradient(var(--ds-ink) var(--o6-sweep),transparent 0);animation:o6-sweep .8s var(--ds-ease) calc(var(--i)*55ms + 120ms) backwards}
+.o6-kpi strong.o6-changed{animation:o6-mark 1.4s ease-out}
+
+/* ---- The report itself: findings beside recommendations, one row to change it, and the switch between chart and table */
+.o6-insight{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.75rem 2rem}
+.o6-report .o6-card.o6-insight>*+*{margin:0}
+.o6-smart .o6-result .o6-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr))}
+.o6-smart .o6-insight h2{font-size:1.1rem;margin-block-end:.4rem}
+.o6-refine{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem}
+.o6-refine .o6-field{flex:1 1 16rem}
+.o6-pick{margin-inline-start:auto;flex:none}
+.o6 .o6-pick button{border:0;padding:.4rem .9rem;background:transparent;color:var(--ds-muted)}
+.o6 .o6-pick button[aria-pressed=true]{background:var(--ds-surface);color:var(--ds-primary-ink)}
+
+/* The "i" beside a chart is a line drawing and not a part of the chart. */
+.o6-smart .o6-chart .o6-info svg{fill:none}
+
+/* ---- Files: the button turns until the file has arrived, then shows a tick */
+.o6-file svg path{transition:opacity var(--ds-dur-fast)}
+.o6-file:is([aria-busy=true],.ready){position:relative}
+.o6-file:is([aria-busy=true],.ready) svg path{opacity:0}
+.o6-file:is([aria-busy=true],.ready) svg{border-radius:50%}
+.o6-file[aria-busy=true] svg{border:2px solid var(--ds-border-strong);border-block-start-color:currentColor;animation:o6-turn .8s linear infinite}
+.o6-file.ready svg{background:currentColor;clip-path:polygon(14% 52%,24% 42%,41% 59%,76% 22%,87% 32%,41% 80%);animation:o6-appear .3s var(--ds-ease)}
+
+/* ---- The history: a line through time */
+.o6-recent{display:grid;padding:0;list-style:none}
+.o6-recent li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap;padding-block:.75rem;padding-inline-start:1.6rem}
+.o6-recent li:before{content:"";position:absolute;inset-inline-start:.42rem;inset-block:0;width:2px;background:var(--ds-border)}
+.o6-recent li:first-child:before{inset-block-start:1.4rem}
+.o6-recent li:last-child:before{inset-block-end:calc(100% - 1.4rem)}
+.o6-recent li:after{content:"";position:absolute;inset-inline-start:.08rem;inset-block-start:1.05rem;width:.8rem;height:.8rem;border-radius:50%;border:2px solid var(--ds-border-strong);background:var(--ds-surface);transition:background var(--ds-dur-base),border-color var(--ds-dur-base)}
+.o6-recent li:is(:hover,:focus-within):after{border-color:var(--ds-primary)}
+.o6-recent li[aria-current]:after{border-color:var(--ds-primary);background:var(--ds-primary)}
+.o6-recent li>div:first-child{flex:1 1 18rem;min-width:0}
+.o6-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-block-start:.3rem}
+
+/* ---- Changing from one state to the next. Only the named parts blend, and the page can be used meanwhile. */
+.o6-flow{view-transition-name:none}
+.o6-flow::view-transition{pointer-events:none}
+.o6-flow::view-transition-group(o6-work),.o6-flow::view-transition-group(o6-result){animation-duration:.35s;animation-timing-function:var(--ds-ease)}
+.o6-flow::view-transition-old(o6-work),.o6-flow::view-transition-new(o6-work){height:100%;object-fit:contain;object-position:left top;overflow:clip}
+
+@keyframes o6-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes o6-appear{from{opacity:0;transform:scale(.85)}}
+@keyframes o6-grow{from{transform:scaleY(0)}}
+@keyframes o6-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes o6-trace{0%{stroke-dashoffset:1}55%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+@keyframes o6-sweep{from{--o6-sweep:0%}}
+@keyframes o6-pulse{50%{transform:scale(1.35);opacity:.08}}
+@keyframes o6-turn{to{transform:rotate(1turn)}}
+@keyframes o6-light{from{background:var(--ds-primary-soft);border-color:var(--ds-primary)}}
+@keyframes o6-mark{0%,45%{color:var(--ds-primary-ink)}}
+
+@media print{.o6-wait{opacity:1}.o6-smart :is(.o6-in,.o6-in *){animation:none}}
+@media(prefers-reduced-motion:reduce){
+  .o6-smart,.o6-smart *,.o6-smart :before,.o6-smart :after{animation:none!important;transition:none!important}
+  .o6-core path,.o6-orbit.small path,.o6-in svg line[stroke-width]{stroke-dasharray:none}
+}

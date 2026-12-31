@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = L["Overview.Title"].Value;
 }
-<div class="o-pagehead o-canvas-text"><div><h1>@L["Overview.Title"]</h1></div></div>
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(L["Overview.Title"].Value))" />
 @await Html.PartialAsync("_Nav")
 
 <section class="o-gridcards" aria-label="@L["Overview.Title"].Value">
@@ -16,3 +16,4 @@
     <div class="o-card tight o-limit"><span class="o-kpi-v o-num"><bdi>@Model.PendingRefunds</bdi></span><span class="o-kpi-l">@L["Overview.PendingRefunds"]</span></div>
 </section>
 <p class="o-sub o-canvas-text">@L["Overview.RevenueNote"]</p>
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("admin-commercial"))" />

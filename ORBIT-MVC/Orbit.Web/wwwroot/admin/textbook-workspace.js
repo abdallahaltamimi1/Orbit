@@ -25,6 +25,7 @@
   const grade = page.querySelector("[data-tx-grade]");
   const subject = page.querySelector("[data-tx-subject]");
   const status = page.querySelector("[data-tx-status]");
+  const processing = page.querySelector("[data-tx-processing]");
   const noMatch = page.querySelector("[data-tx-no-match]");
   const filter = () => {
     const term = search.value.trim().toLocaleLowerCase();
@@ -33,13 +34,13 @@
       const text = `${card.dataset.title} ${card.dataset.path}`.toLocaleLowerCase();
       const matches = text.includes(term) && (!grade.value || card.dataset.grade === grade.value) &&
         (!subject.value || card.dataset.subject === subject.value) &&
-        (!status.value || card.dataset.status === status.value);
+        (!status.value || card.dataset.status === status.value) && (!processing.value || card.dataset.processing === processing.value);
       card.hidden = !matches;
       if (matches) shown++;
     }
     if (noMatch) noMatch.hidden = shown !== 0;
   };
-  [search, grade, subject, status].forEach(control => control.addEventListener("input", filter));
+  [search, grade, subject, status, processing].forEach(control => control.addEventListener("input", filter));
 
   const dialog = document.querySelector("[data-tx-wizard]");
   if (query.get("add") === "1") page.querySelector('[data-o-open="#textbook-add"]')?.click();

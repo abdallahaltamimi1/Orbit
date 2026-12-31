@@ -13,18 +13,23 @@ public sealed partial class ChannelWorkspaceController
         var actor = await Actor();
         if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
-        if (string.IsNullOrWhiteSpace(body) || body.Trim().Length > 2000) return BadRequest();
+        if (string.IsNullOrWhiteSpace(body) || body.Trim().Length > 2000)
+            return this.FieldError(nameof(body), string.IsNullOrWhiteSpace(body) ? FormValidation.Required : FormValidation.Length(2000));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(id, ct)) return NotFound();
         var grant = await Grant(id, actor, ct);
         if (grant is not { Writable: true } || !(grant.CanInteract || grant.CanPost)) return NotFound();
-        if (!await db.Set<ChannelPost>().AnyAsync(x => x.Id == postId && x.ChannelId == id && x.DeletedAt == null && !x.IsHidden, ct)) return NotFound();
+        var author = await OpenPost(id, postId).Select(x => (Guid?)x.AuthorId).SingleOrDefaultAsync(ct);
+        if (author is null) return NotFound();
         if (parentId.HasValue && !await db.Set<ChannelComment>().AnyAsync(x => x.Id == parentId &&
             x.PostId == postId && x.DeletedAt == null, ct)) return BadRequest();
         var now = DateTimeOffset.UtcNow;
-        db.Add(new ChannelComment { Id = Guid.NewGuid(), PostId = postId, AuthorId = actor.Id,
-            ParentId = parentId, Body = body.Trim(), CreatedAt = now, UpdatedAt = now });
-        await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
+        var comment = new ChannelComment { Id = Guid.NewGuid(), PostId = postId, AuthorId = actor.Id,
+            ParentId = parentId, Body = body.Trim(), CreatedAt = now, UpdatedAt = now };
+        db.Add(comment);
+        await db.SaveChangesAsync(ct);
+        await notifications.PostComment(grant.Channel, postId, author.Value, comment, ct);
+        await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -35,7 +40,8 @@ public sealed partial class ChannelWorkspaceController
         var actor = await Actor();
         if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
-        if (string.IsNullOrWhiteSpace(body) || body.Trim().Length > 2000) return BadRequest();
+        if (string.IsNullOrWhiteSpace(body) || body.Trim().Length > 2000)
+            return this.FieldError(nameof(body), string.IsNullOrWhiteSpace(body) ? FormValidation.Required : FormValidation.Length(2000));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(id, ct)) return NotFound();
         var grant = await Grant(id, actor, ct);
@@ -88,14 +94,21 @@ public sealed partial class ChannelWorkspaceController
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(id, ct)) return NotFound();
         var grant = await Grant(id, actor, ct);
-        if (grant is not { Writable: true } || !(grant.CanInteract || grant.CanPost) ||
-            !await db.Set<ChannelPost>().AnyAsync(x => x.Id == postId && x.ChannelId == id && x.DeletedAt == null && !x.IsHidden, ct)) return NotFound();
+        if (grant is not { Writable: true } || !(grant.CanInteract || grant.CanPost)) return NotFound();
+        var author = await OpenPost(id, postId).Select(x => (Guid?)x.AuthorId).SingleOrDefaultAsync(ct);
+        if (author is null) return NotFound();
         var current = await db.Set<ChannelPostLike>().SingleOrDefaultAsync(x => x.PostId == postId && x.UserId == actor.Id, ct);
         if (liked && current is null) db.Add(new ChannelPostLike { PostId = postId, UserId = actor.Id, CreatedAt = DateTimeOffset.UtcNow });
         if (!liked && current is not null) db.Remove(current);
-        await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
+        await db.SaveChangesAsync(ct);
+        if (liked && current is null) await notifications.PostLike(grant.Channel, postId, author.Value, actor.Id, ct);
+        await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(Details), new { id });
     }
+
+    /// <summary>A post of this channel that is neither deleted nor hidden by moderation.</summary>
+    private IQueryable<ChannelPost> OpenPost(Guid channelId, Guid postId) => db.Set<ChannelPost>()
+        .Where(x => x.Id == postId && x.ChannelId == channelId && x.DeletedAt == null && !x.IsHidden);
 
     private async Task<List<SubmissionAttachment>?> ReadFiles(List<IFormFile> files, CancellationToken ct)
     {
@@ -118,16 +131,16 @@ public sealed partial class ChannelWorkspaceController
         var actor = await Actor();
         if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
+        if (!User.IsInRole("Teacher")) return Forbid();
         if (files.Count == 0) return BadRequest();
         var uploaded = await ReadFiles(files, ct);
         if (uploaded is null) return BadRequest(Orbit.Web.ServerText.Say("المرفق غير مسموح.", "The attachment is not allowed."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(id, ct)) return NotFound();
         var grant = await Grant(id, actor, ct);
-        if (grant is not { Writable: true }) return NotFound();
-        var post = await db.Set<ChannelPost>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == postId &&
-            x.ChannelId == id && x.DeletedAt == null && !x.IsHidden, ct);
-        if (post is null || (post.AuthorId != actor.Id && !grant.CanModerate)) return NotFound();
+        if (grant is not { CanAuthor: true }) return NotFound();
+        var post = await (await EditablePost(id, postId, ct)).AsNoTracking().SingleOrDefaultAsync(ct);
+        if (post is null || !grant.CanEdit(post.AuthorId, actor.Id)) return NotFound();
         var limits = uploadOptions.Value;
         var existing = await db.Set<ChannelPostFile>().Where(x => x.PostId == postId).Select(x => x.Size).ToListAsync(ct);
         if (existing.Count + uploaded.Count > limits.FileCount || existing.Sum() + uploaded.Sum(x => x.Size) > limits.TotalBytes)
@@ -145,10 +158,12 @@ public sealed partial class ChannelWorkspaceController
         var actor = await Actor();
         if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
-        if (await Grant(id, actor, ct) is null) return NotFound();
-        var file = await (from post in db.Set<ChannelPost>().AsNoTracking()
+        if (await Grant(id, actor, ct) is not { } grant) return NotFound();
+        // The files of a waiting post can already be opened by the people who may publish it.
+        var posts = grant.CanPost ? await EditablePost(id, postId, ct) : OpenPost(id, postId);
+        var file = await (from post in posts.AsNoTracking()
                           join item in db.Set<ChannelPostFile>().AsNoTracking() on post.Id equals item.PostId
-                          where post.Id == postId && post.ChannelId == id && post.DeletedAt == null && !post.IsHidden && item.Id == fileId
+                          where item.Id == fileId
                           select item).SingleOrDefaultAsync(ct);
         if (file is null) return NotFound();
         Response.Headers["X-Content-Type-Options"] = "nosniff";

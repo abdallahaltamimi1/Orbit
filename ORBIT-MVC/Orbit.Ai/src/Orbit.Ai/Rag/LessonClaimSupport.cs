@@ -102,6 +102,15 @@ public static partial class LessonClaimSupport
         return EnglishScience().IsMatch(words) || ArabicScience().IsMatch(" " + ArabicText.Normalize(words) + " ");
     }
 
+    [GeneratedRegex(@"^\W*(?:name|state|identify|recall|list|give|write|define)\s+(?:the|a|an)\s+[\p{L}\s'’-]+[.\s]*$", RegexOptions.IgnoreCase)] private static partial Regex NamingAim();
+    [GeneratedRegex(@"\b(?:is|are|was|were|equals?|means?|that|as|called)\b", RegexOptions.IgnoreCase)] private static partial Regex Asserts();
+
+    /// <summary>
+    /// An aim that names what students should know and says nothing about it: "Name the unit of force." There is nothing to look up in a source, while
+    /// "Explain that density is measured in newtons." states something and is checked.
+    /// </summary>
+    public static bool OnlyNamesAnAim(string objective) => NamingAim().IsMatch(objective) && !Asserts().IsMatch(objective);
+
     /// <summary>The sentence without a leading field label ("Outcomes:").</summary>
     public static string StripLabel(string sentence) => FieldLabel().Replace(sentence.Trim(), "");
 
@@ -126,6 +135,8 @@ public static partial class LessonClaimSupport
         if (plain.Length == 0) return null;
         var evidence = markers.Count > 0 ? markers : Enumerable.Range(1, sources.Count).ToList();
         var cite = string.Concat(evidence.Select(n => $"[S{n}]"));
+        // Text extraction can lose an exponent ("V = πr²h" became "V = πrh"), so a wrong formula may be printed in the stored passage.
+        if (ImpossibleGeometry(plain)) return "incorrect formula";
         var rest = plain;
         // Arithmetic between quantities ("6 N ÷ 2 kg = 3 m/s²", "72 km/h = 20 m/s") is not a symbolic formula: it is evaluated (P5) and must be
         // right; its "=" and operators are then removed so the formula check does not read "kg = 3" as a formula. Its quantities stay and
@@ -167,6 +178,15 @@ public static partial class LessonClaimSupport
         }
         return null;
     }
+
+    // V (volume) or A (area) as an optional number, π and a product of lengths: "V = πr²h", "A = 2πrh", "V = 4/3 πr³".
+    [GeneratedRegex(@"(?<![\p{L}\p{N}])(?<of>[VA])\s*=\s*(?:\d+(?:[./]\d+)?\s*[×·*]?\s*)?π(?:\s*[×·*]?\s*(?<len>[rRhHlLwd])(?<pow>²|³|\^?[23])?)+(?![\p{L}\p{N}²³^/])")]
+    private static partial Regex CircleGeometry();
+
+    /// <summary>A volume must multiply three lengths and an area two; anything else is wrong whatever the source text shows.</summary>
+    private static bool ImpossibleGeometry(string text) => CircleGeometry().Matches(text).Any(m =>
+        m.Groups["len"].Captures.Count + m.Groups["pow"].Captures.Sum(p => p.Value is "²" or "2" or "^2" ? 1 : 2)
+            != (m.Groups["of"].Value == "V" ? 3 : 2));
 
     private static IEnumerable<string> NumbersIn(string text) =>
         Regex.Matches(ArabicText.Normalize(text), @"\d+(?:[.,٫]\d+)?").Select(m => Canonical(m.Value));

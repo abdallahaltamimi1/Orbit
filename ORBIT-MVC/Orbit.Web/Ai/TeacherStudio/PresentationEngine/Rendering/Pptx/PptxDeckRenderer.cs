@@ -31,6 +31,8 @@ public static class PptxDeckRenderer
             var presentationPart = doc.AddPresentationPart();
             var master = presentationPart.AddNewPart<SlideMasterPart>();
             var layout = master.AddNewPart<SlideLayoutPart>();
+            // The link back to the master. Without it Microsoft PowerPoint refuses the file (other programs and the schema check do not notice).
+            layout.AddPart(master);
             layout.SlideLayout = new P.SlideLayout(new P.CommonSlideData(EmptyTree()), new P.ColorMapOverride(new D.MasterColorMapping())) { Type = P.SlideLayoutValues.Blank };
             master.SlideMaster = new P.SlideMaster(new P.CommonSlideData(EmptyTree()),
                 new P.ColorMap { Background1 = D.ColorSchemeIndexValues.Light1, Text1 = D.ColorSchemeIndexValues.Dark1,
@@ -57,6 +59,8 @@ public static class PptxDeckRenderer
                 slidePart.AddPart(layout);
                 slidePart.Slide = SlideRenderers.Render(slidePart, slideSpec, rtl);
                 AddNotes(slidePart, notesMaster, slideSpec, rtl);
+                ArabicSlideNotation.Apply(slidePart.Slide);
+                ArabicSlideNotation.Apply(slidePart.NotesSlidePart!.NotesSlide!);
                 ids.Append(new P.SlideId { Id = slideId++, RelationshipId = presentationPart.GetIdOfPart(slidePart) });
             }
 
@@ -88,6 +92,7 @@ public static class PptxDeckRenderer
             new P.ShapeProperties()));
         var notesText = BuildNotesText(slide.Notes);
         var body = new P.TextBody(new D.BodyProperties(), new D.ListStyle());
+        if (notesText.Count == 0) notesText.Add("");   // a text body needs at least one paragraph
         foreach (var line in notesText)
         {
             var para = new D.Paragraph(new D.ParagraphProperties { RightToLeft = rtl });
@@ -104,7 +109,9 @@ public static class PptxDeckRenderer
 
     private static List<string> BuildNotesText(SlideNotes notes)
     {
-        var lines = new List<string> { $"⏱ {notes.DurationMinutes} min / دقيقة" };
+        // Zero minutes: the slide has no time of its own (its phase is timed on another slide, or the copy is for students).
+        var lines = new List<string>();
+        if (notes.DurationMinutes > 0) lines.Add($"⏱ {notes.DurationMinutes} min / دقيقة");
         foreach (var (step, i) in notes.TeachingSteps.Select((s, i) => (s, i))) lines.Add($"{i + 1}) {step}");
         if (notes.CheckQuestion is not null) lines.Add($"؟ {notes.CheckQuestion}");
         if (notes.CommonMisconception is not null) lines.Add($"⚠ {notes.CommonMisconception}");
@@ -150,17 +157,17 @@ public static class PptxDeckRenderer
             new D.Accent5Color(new D.RgbColorModelHex { Val = OrbitDeckTheme.Amber }),
             new D.Accent6Color(new D.RgbColorModelHex { Val = OrbitDeckTheme.Surface2 }),
             new D.Hyperlink(new D.RgbColorModelHex { Val = OrbitDeckTheme.PrimaryDark }),
-            new D.FollowedHyperlinkColor(new D.RgbColorModelHex { Val = OrbitDeckTheme.Slate })) { Name = "ORBIT Aqua & Teal" };
+            new D.FollowedHyperlinkColor(new D.RgbColorModelHex { Val = OrbitDeckTheme.Slate })) { Name = "ORBIT Aqua Horizon" };
         var fonts = new D.FontScheme(
             new D.MajorFont(new D.LatinFont { Typeface = "Cairo" }, new D.EastAsianFont { Typeface = "" }, new D.ComplexScriptFont { Typeface = "Cairo" }),
             new D.MinorFont(new D.LatinFont { Typeface = "Cairo" }, new D.EastAsianFont { Typeface = "" }, new D.ComplexScriptFont { Typeface = "Cairo" }))
-        { Name = "ORBIT Aqua & Teal" };
+        { Name = "ORBIT Aqua Horizon" };
         D.SolidFill White() => new(new D.RgbColorModelHex { Val = OrbitDeckTheme.White });
         D.Outline Line() => new(White()) { Width = 12700 };
         var format = new D.FormatScheme(new D.FillStyleList(White(), White(), White()),
             new D.LineStyleList(Line(), Line(), Line()),
             new D.EffectStyleList(new D.EffectStyle(new D.EffectList()), new D.EffectStyle(new D.EffectList()), new D.EffectStyle(new D.EffectList())),
-            new D.BackgroundFillStyleList(White(), White(), White())) { Name = "ORBIT Aqua & Teal" };
-        return new D.Theme(new D.ThemeElements(colors, fonts, format)) { Name = "ORBIT Aqua & Teal" };
+            new D.BackgroundFillStyleList(White(), White(), White())) { Name = "ORBIT Aqua Horizon" };
+        return new D.Theme(new D.ThemeElements(colors, fonts, format)) { Name = "ORBIT Aqua Horizon" };
     }
 }

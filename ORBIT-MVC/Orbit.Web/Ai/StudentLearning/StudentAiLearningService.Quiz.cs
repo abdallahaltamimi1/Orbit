@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Ai.Rag;
 using Orbit.Ai.Security;
+using Orbit.Web.Ai.Materials;
 using Orbit.Web.Data;
 
 namespace Orbit.Web.Ai.StudentLearning;
@@ -42,6 +43,8 @@ public sealed partial class StudentAiLearningService
         if (page is null) return new("NotFound");
         if (!page.ContentAvailable) return new("SourcesChanged");
         if (page.State.Lesson is null && page.State.Explanation is null) return new("NoLesson");
+        // The keys of a quiz are verified against the pages of a textbook, which this lesson does not have.
+        if (page.State.General) return new("QuizUnconfirmed", id);
         if (page.State.Quiz?.Id == quizId.ToString("N")) return new("QuizReady", id);   // already made by an earlier run of this job
         var language = page.Session.Language;
         // S3: steer retrieval to the pages the lesson itself cited (its own evidence), not to other lessons of the book.
@@ -50,21 +53,26 @@ public sealed partial class StudentAiLearningService
         for (var round = 1; round <= QuizGenerationRounds && confirmed.Count < QuizSize; round++)
         {
             // Not charged here (confirm: false): only a saved quiz is charged, once, below.
-            var (status, answer) = await AskAsync(who, page.Session, EducationalTask.PracticeQuestions,
-                QuizRequest(page.Session.Topic, language), ct, maxTokens: QuizTokens, confirm: false, pages: pages, maxPassages: QuizPassages);
+            var (status, answer) = await AskAsync(who, page, EducationalTask.PracticeQuestions,
+                _ => QuizRequest(page.Session.Topic, language), ct, maxTokens: QuizTokens, confirm: false, pages: pages, maxPassages: QuizPassages);
             if (answer is null) { if (round == 1) return new(status); break; }
             var candidates = QuizParser.Parse(answer.Text, language)
                 .Where(c => !confirmed.Any(q => QuizParser.SameQuestion(q.Prompt, c.Prompt))).ToList();
             if (candidates.Count == 0) { log.LogInformation("Quiz round {Round}: no readable question", round); continue; }
             // S4: the solver stops once the quiz has enough verified questions; a second round is generated only when it has not.
-            var checks = await engine.CheckQuizAsync(CheckRequest(who, page.Session, pages), candidates, ct, enough: QuizSize - confirmed.Count);
-            foreach (var (candidate, check) in candidates.Zip(checks))
+            // The answers are checked against the same sources the questions were written from.
+            var (plan, fromSchool, problem) = await SourcesOfAsync(who, page, ct);
+            if (problem is not null) return new(problem, id);
+            var check = CheckRequest(who, page.Session, pages);
+            var checks = await engine.CheckQuizAsync(fromSchool ? plan.FromSchool(check) : check, candidates, ct, enough: QuizSize - confirmed.Count);
+            var origin = plan.Any ? $" ({SchoolMaterialSources.Origin(fromSchool, language == "ar")})" : "";
+            foreach (var (candidate, result) in candidates.Zip(checks))
             {
-                if (!check.Confirmed || check.Evidence is not { } e || confirmed.Count >= QuizSize) continue;
-                var relation = candidate.Kind == QuizKind.Numerical ? check.Reason.Replace("calculation ", "") : null;
+                if (!result.Confirmed || result.Evidence is not { } e || confirmed.Count >= QuizSize) continue;
+                var relation = candidate.Kind == QuizKind.Numerical ? result.Reason.Replace("calculation ", "") : null;
                 confirmed.Add(new LearningQuizQuestion(QuizParser.NewId(), QuizParser.KindCode(candidate.Kind), candidate.Prompt,
-                    candidate.Options.ToList(), candidate.Key, check.ExplanationVerified ? candidate.Explanation : null, candidate.Corrected, relation,
-                    new LearningQuizEvidence(e.SourceTitle, e.Version, e.PageStart, e.PageEnd, e.Quote, e.Passage)));
+                    candidate.Options.ToList(), candidate.Key, result.ExplanationVerified ? candidate.Explanation : null, candidate.Corrected, relation,
+                    new LearningQuizEvidence(e.SourceTitle + origin, e.Version, e.PageStart, e.PageEnd, e.Quote, e.Passage)));
             }
             log.LogInformation("Quiz round {Round}: {Candidates} candidates, {Confirmed} confirmed so far", round, candidates.Count, confirmed.Count);
         }
@@ -74,9 +82,8 @@ public sealed partial class StudentAiLearningService
         fresh.State.QuizCount++;
         fresh.State.Quiz = new LearningQuiz(quizId.ToString("N"), fresh.State.QuizCount, language, DateTimeOffset.UtcNow, QuizSize, confirmed);
         fresh.State.QuizAttemptStartedAt = null;
-        var saved = await SaveAsync(fresh, ct);
+        var saved = await SaveAndChargeAsync(who, fresh, EducationalTask.PracticeQuestions, ct);
         if (saved.Status != "Ok") return saved;
-        await confirmation.ConfirmSuccessfulUseAsync(who, EducationalTask.PracticeQuestions, ct);
         return new("QuizReady", id);
     }
 
@@ -159,7 +166,7 @@ public sealed partial class StudentAiLearningService
     {
         "mcq" => given == q.Key,
         "tf" => (given.ToLowerInvariant() is "true" or "صح" ? "true" : given.ToLowerInvariant() is "false" or "خطأ" or "خطا" ? "false" : "") == q.Key,
-        "num" => CalculationCheck.SameQuantity(given, q.Key),
+        "num" => Numeric.NumericAnswer.Same(given, q.Key),
         _ => false
     };
 

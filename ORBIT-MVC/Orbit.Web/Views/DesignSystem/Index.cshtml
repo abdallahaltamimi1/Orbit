@@ -15,7 +15,7 @@
         ("--ds-success", "Success"), ("--ds-warning", "Warning"), ("--ds-danger", "Error"), ("--ds-info", "Information"),
         ("--ds-sidebar-bg", "Sidebar"), ("--ds-sidebar-active-bg", "Active sidebar item"), ("--ds-space", "Deep hero panels"), ("--ds-focus", "Focus ring")
     ];
-    var header = new UiPageHeader("Design system", "First Light, Meridian Edition. Shared colours, typography and interaction patterns for every ORBIT role.", "ORBIT");
+    var header = new UiPageHeader("Design system", "ORBIT Aqua Horizon (light) and Midnight Orbit (dark), the approved identity. Shared colours, typography and interaction patterns for every ORBIT role.", "ORBIT");
     var stat = new UiStat("Open requests", "24", "+3 since yesterday", "users");
     var emptyAction = new Microsoft.AspNetCore.Html.HtmlString("<button class=\"o-btn\" type=\"button\">Add the first item</button>");
 }
@@ -36,17 +36,17 @@
 
 <section id="tokens" class="ds-section">
     <h2>Design tokens</h2>
-    <p class="o-lead">One file defines every colour, size and shadow: <code>wwwroot/shared/orbit-tokens.css</code>. Light and Deep Space dark are switched with the theme button in the top bar. Use the semantic names; never a hex value.</p>
+    <p class="o-lead">One file defines every colour, size and shadow: <code>wwwroot/shared/orbit-tokens.css</code>. Aqua Horizon (light) and Midnight Orbit (dark) are switched with the theme button in the top bar. Use the semantic names; never a hex value.</p>
     <div class="o-card o-stack-lg">
         <div>
-            <h3>Meridian palette and teal ramp</h3>
+            <h3>Ocean teal and aqua ramp</h3>
             <div class="ds-swatches">
                 @foreach (var step in brandRamp)
                 {
                     <div class="ds-swatch" data-ds-swatch><div class="ds-chip" style="background:var(--ds-brand-@step)"></div><b>brand-@step</b><code data-ds-value></code></div>
                 }
-                <div class="ds-swatch" data-ds-swatch><div class="ds-chip" style="background:var(--ds-navy)"></div><b>navy (Deep navy)</b><code data-ds-value></code></div>
-                <div class="ds-swatch" data-ds-swatch><div class="ds-chip" style="background:var(--ds-sky)"></div><b>sky (Light background)</b><code data-ds-value></code></div>
+                <div class="ds-swatch" data-ds-swatch><div class="ds-chip" style="background:var(--ds-navy)"></div><b>navy (Deep petrol)</b><code data-ds-value></code></div>
+                <div class="ds-swatch" data-ds-swatch><div class="ds-chip" style="background:var(--ds-sky)"></div><b>sky (Page background)</b><code data-ds-value></code></div>
             </div>
         </div>
         <div>
@@ -63,7 +63,7 @@
             <h3>Type, spacing, radius, elevation</h3>
             <p class="o-small">Alexandria 550 for Arabic headings, IBM Plex Sans Arabic for reading. Inter 660 for English headings, 400 for reading.</p>
             <div class="meridian-banner">
-                <div><h2>First Light</h2><p>Use the shared _PlanArtwork illustration once per page, outside the reading area.</p></div>
+                <div><h2>Hero illustration</h2><p>Use the shared _PlanArtwork illustration once per page, outside the reading area.</p></div>
                 <partial name="_PlanArtwork" model='@("teacher")' />
             </div>
             <div class="o-stack">
@@ -215,7 +215,7 @@
     var teacherId = Guid.NewGuid();
     var demoWhen = new DateTimeOffset(2026, 12, 3, 8, 0, 0, TimeSpan.Zero);
     var demoAuthors = new Dictionary<Guid, string> { [me] = "You (Demo)", [teacherId] = "Huda Karim (Demo)" };
-    var demoInfo = new Orbit.Web.Controllers.ChannelWorkspaceController.ChannelInfo("Demo School", "2026-2027", "Mathematics", "Huda Karim (Demo)", "You (Demo)", 48, false, false, 4, 5 * 1024 * 1024);
+    var demoInfo = new Orbit.Web.Controllers.ChannelWorkspaceController.ChannelInfo(new Orbit.Web.Models.ChannelHeader(demoChannel, "Huda Karim (Demo)") { School = "Demo School", Year = "2026-2027", Subject = "Mathematics", Members = 48 }, "You (Demo)", 4, 5 * 1024 * 1024);
     var lesson = new Orbit.Web.Data.ChannelPost { Id = Guid.NewGuid(), AuthorId = me, Kind = "Lesson", Title = "Patterns", Body = "Find the next term in 2, 4, 6 and explain your answer.", CreatedAt = demoWhen, Version = new byte[8] };
     var notice = new Orbit.Web.Data.ChannelPost { Id = Guid.NewGuid(), AuthorId = teacherId, Kind = "Announcement", Title = "Math studio schedule", Body = "Bring your workbook on Monday.", CreatedAt = demoWhen, Version = new byte[8] };
     var firstComment = new Orbit.Web.Data.ChannelComment { Id = Guid.NewGuid(), PostId = notice.Id, AuthorId = me, Body = "Will do, thank you!", CreatedAt = demoWhen, Version = new byte[8] };

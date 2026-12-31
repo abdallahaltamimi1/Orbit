@@ -23,15 +23,15 @@ host.stderr.on('data', chunk => { hostOutput += chunk; });
   try {
     let page;
     for (let attempt = 0; attempt < 40; attempt++) {
-      try { page = await fetch(`${origin}/lab/lab.html`); break; }
+      try { page = await fetch(`${origin}/lab/simulations.html`); break; }
       catch { await new Promise(resolve => setTimeout(resolve, 250)); }
     }
     assert.ok(page, `MVC host started: ${hostOutput.slice(0, 3500)}`);
     assert.equal(page.status, 200);
     const html = await page.text();
     const token = html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/)?.[1];
-    assert.ok(token, 'lab page supplies antiforgery token');
-    assert.match(html, /mvc-lab-session\.js/, 'lab page loads server bridge');
+    assert.ok(token, 'simulations page supplies antiforgery token');
+    assert.match(html, /mvc-lab-session\.js/, 'simulations page loads server bridge');
     const cookie = page.headers.get('set-cookie')?.split(';')[0];
     assert.ok(cookie, 'antiforgery cookie supplied');
 

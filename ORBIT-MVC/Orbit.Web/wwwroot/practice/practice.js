@@ -156,7 +156,7 @@ const contextQuery =
 const id = topics[params.get("topic")] ? params.get("topic") : "forces",
   topic = topics[id],
   text = (a) => t(...a),
-  isPractice = location.pathname.includes("/practice/");
+  isPractice = location.pathname.endsWith("/practice");
 if (selectedLevel === "primary") {
   const basic = {
     forces: [
@@ -270,7 +270,7 @@ function catalog() {
     )
       .map(
         ([key, x]) =>
-          `<a class="card" href="../lesson/lesson.html?topic=${key}"><span class="topic-symbol">${x.symbol}</span><h2>${text(x.name)}</h2><p>${text(x.summary)}</p><span class="btn soft">${t("Explore topic", "افتح الموضوع")} ↗</span></a>`,
+          `<a class="card" href="/lesson?topic=${key}"><span class="topic-symbol">${x.symbol}</span><h2>${text(x.name)}</h2><p>${text(x.summary)}</p><span class="btn soft">${t("Explore topic", "افتح الموضوع")} ↗</span></a>`,
       )
       .join("")}</div>`,
   );
@@ -287,7 +287,7 @@ function lesson() {
   );
   O.shell(
     text(topic.name),
-    `<a href="../lessons/lessons.html" class="btn soft">← ${t("All topics", "كل المواضيع")}</a><section class="hero"><span>${t("Understand the relationship", "افهم العلاقة")}</span><h2 dir="ltr">${topic.formula}</h2><p>${text(topic.summary)}</p></section><section class="card"><h2>${t("A simple explanation", "شرح مبسّط")}</h2><p>${text(topic.simple)}</p><p>${selectedLevel === "primary" ? t("Start by observing everyday examples, then use the relationship with small numbers.", "ابدأ بملاحظة أمثلة من يومك، ثم جرّب العلاقة بأرقام صغيرة.") : selectedLevel === "university" ? t("Define the system, assumptions and SI units before using the model. Check dimensions and explain the limits of the relationship.", "حدد النظام والافتراضات ووحدات SI قبل استخدام النموذج. تحقق من الأبعاد وفسّر حدود العلاقة.") : t("Identify the known quantities, rearrange the formula, then substitute with correct units.", "حدد المعطيات، أعد ترتيب القانون، ثم عوّض بالوحدات الصحيحة.")}</p><p class="pill">${t("Level", "المستوى")}: ${selectedLevel === "primary" ? t("Primary", "أساسي") : selectedLevel === "university" ? t("University", "جامعي") : t("Secondary", "ثانوي")}</p><button id="mark-understood" class="btn soft">${t("I understood this explanation", "فهمت الشرح")}</button><p id="learning-progress" role="status"></p><progress id="learning-meter" max="100" value="0" aria-label="Learning progress"></progress><a class="btn" href="../practice/practice.html?topic=${id}${contextQuery}">${t("Try questions", "جرّب الأسئلة")}</a> <a class="btn soft" href="../lab/lab.html">${t("Explore experiments", "استكشف التجارب")}</a></section><section class="card"><h2>${t("Suggested teacher videos", "فيديوهات معلمين مقترحة")}</h2><p class="muted">${t("Videos tagged with this topic. Private classroom videos require membership.", "فيديوهات نشرها المعلمون وربطوها بهذا الموضوع. فيديوهات الصف الخاص تحتاج عضوية.")}</p>${videos.map((p) => `<article><h3>${esc(p.title)}</h3><p>${esc(O.teacher(O.channels().find((c) => c.id === p.channel).teacher))}</p>${O.attachment(p)}<a class="btn soft" href="../channel/channel.html?id=${encodeURIComponent(p.channel)}">${t("View source channel", "شاهد القناة المصدر")}</a></article>`).join("") || `<p>${t("No teacher has added a video for this topic yet.", "لم ينشر معلم فيديو لهذا الموضوع بعد.")}</p>`}</section>${aiBox()}`,
+    `<a href="/lessons" class="btn soft">← ${t("All topics", "كل المواضيع")}</a><section class="hero"><span>${t("Understand the relationship", "افهم العلاقة")}</span><h2 dir="ltr">${topic.formula}</h2><p>${text(topic.summary)}</p></section><section class="card"><h2>${t("A simple explanation", "شرح مبسّط")}</h2><p>${text(topic.simple)}</p><p>${selectedLevel === "primary" ? t("Start by observing everyday examples, then use the relationship with small numbers.", "ابدأ بملاحظة أمثلة من يومك، ثم جرّب العلاقة بأرقام صغيرة.") : selectedLevel === "university" ? t("Define the system, assumptions and SI units before using the model. Check dimensions and explain the limits of the relationship.", "حدد النظام والافتراضات ووحدات SI قبل استخدام النموذج. تحقق من الأبعاد وفسّر حدود العلاقة.") : t("Identify the known quantities, rearrange the formula, then substitute with correct units.", "حدد المعطيات، أعد ترتيب القانون، ثم عوّض بالوحدات الصحيحة.")}</p><p class="pill">${t("Level", "المستوى")}: ${selectedLevel === "primary" ? t("Primary", "أساسي") : selectedLevel === "university" ? t("University", "جامعي") : t("Secondary", "ثانوي")}</p><button id="mark-understood" class="btn soft">${t("I understood this explanation", "فهمت الشرح")}</button><p id="learning-progress" role="status"></p><progress id="learning-meter" max="100" value="0" aria-label="Learning progress"></progress><a class="btn" href="/student/practice?topic=${id}${contextQuery}">${t("Try questions", "جرّب الأسئلة")}</a> <a class="btn soft" href="/lab">${t("Explore experiments", "استكشف التجارب")}</a></section><section class="card"><h2>${t("Suggested teacher videos", "فيديوهات معلمين مقترحة")}</h2><p class="muted">${t("Videos tagged with this topic. Private classroom videos require membership.", "فيديوهات نشرها المعلمون وربطوها بهذا الموضوع. فيديوهات الصف الخاص تحتاج عضوية.")}</p>${videos.map((p) => `<article><h3>${esc(p.title)}</h3><p>${esc(O.teacher(O.channels().find((c) => c.id === p.channel).teacher))}</p>${O.attachment(p)}<a class="btn soft" href="/channel-workspace/${encodeURIComponent(p.channel)}">${t("View source channel", "شاهد القناة المصدر")}</a></article>`).join("") || `<p>${t("No teacher has added a video for this topic yet.", "لم ينشر معلم فيديو لهذا الموضوع بعد.")}</p>`}</section>${aiBox()}`,
   );
   bindAI();
   const savedLearning = O.get("orbit.learning." + O.user.email, {})[id + "-" + selectedLevel];
@@ -332,7 +332,7 @@ function practice() {
   const learningKey = "orbit.learning." + (O.user.email || "guest"),
     attemptKey = "orbit.practice." + (O.user.email || "guest"),
     entryKey = id + "-" + selectedLevel;
-  const lessonUrl = "../lesson/lesson.html?topic=" + id + contextQuery;
+  const lessonUrl = "/lesson?topic=" + id + contextQuery;
   const entry = () => O.get(learningKey, {})[entryKey] || { understood: false, correct: [] };
   const solved = () =>
     new Set(
@@ -424,4 +424,4 @@ function practice() {
   refresh();
 }
 
-isPractice ? practice() : location.pathname.includes("/lessons/") ? catalog() : lesson();
+isPractice ? practice() : location.pathname.startsWith("/lessons") ? catalog() : lesson();

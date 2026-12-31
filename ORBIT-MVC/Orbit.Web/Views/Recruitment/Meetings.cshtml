@@ -4,20 +4,22 @@
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @inject IHtmlLocalizer<SchoolPagesResource> SP
+@inject IStringLocalizer<SharedResource> S
 @model RecruitmentController.MeetingPage
 @{
     var school = User.IsInRole("School");
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Recruitment"] = true;
-    ViewData["Title"] = T["Career.Meetings"].Value;
+    ViewData["Title"] = S["Nav.Meetings"].Value;
     string PageUrl(int page) => $"/meetings?schoolId={Model.SchoolId}&status={Model.Status}&page={page}";
 }
 @if (school)
 {
     <div class="o-pagehead o-canvas-text">
-        <div><h1>@T["Career.Meetings"]</h1><p class="o-lead">@SP["School.Recruit.MeetingsHint"]</p></div>
+        <div><h1>@S["Nav.Meetings"]</h1><p class="o-lead">@SP["School.Recruit.MeetingsHint"]</p></div>
         @if (Model.SchoolId.HasValue) { <a class="o-btn secondary" href="/schools/@Model.SchoolId/opportunities">@SP["School.Recruit.BackToVacancies"]</a> }
     </div>
+    <partial name="_MeetingTabs" model='"interviews"' />
     <form class="o-card o-toolbar" method="get" action="/meetings">
         @if (Model.SchoolId.HasValue) { <input name="SchoolId" type="hidden" value="@Model.SchoolId" /> }
         <div class="o-field"><label class="o-label" for="mt-status">@T["Career.Status"]</label>
@@ -29,7 +31,7 @@
     </form>
     @if (Model.Interviews.Count == 0)
     {
-        <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("video")</span><h3>@SP["School.Recruit.NoMeetings"]</h3><p>@SP["School.Recruit.NoMeetingsText"]</p></div></div>
+        <div class="o-card"><partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "video", SP["School.Recruit.NoMeetings"].Value, SP["School.Recruit.NoMeetingsText"].Value, Class: ""))" /></div>
     }
     else
     {
@@ -39,9 +41,9 @@
                 <tbody>
                     @foreach (var item in Model.Interviews)
                     {
-                        <tr>
+                        <tr data-state="@item.Status" data-start="@item.StartAt.UtcDateTime.ToString("O")">
                             <td data-label="@SP["School.Recruit.ColInterview"].Value"><b><bdi>@item.Job</bdi></b></td><td data-label="@SP["School.Recruit.ColTeacher"].Value"><bdi>@item.Teacher</bdi></td>
-                            <td data-label="@SP["School.Recruit.ColWhen"].Value" class="o-num"><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T', ' ')</time> · @T["Review.Amman"]</td>
+                            <td data-label="@SP["School.Recruit.ColWhen"].Value" class="o-num"><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T', ' ')</time></td>
                             <td data-label="@SP["School.Recruit.ColStatus"].Value"><partial name="~/Views/Shared/_HiringStatus.cshtml" model="item.Status" /></td>
                             <td class="actions"><a class="o-btn soft sm" href="/meetings/interviews/@item.Id">@SP["School.Common.Open"]</a></td>
                         </tr>
@@ -59,11 +61,12 @@
 else
 {
     <header class="o-pagehead">
-        <h1>@T["Career.RecruitmentInterviews"]</h1>
+        <h1>@S["Nav.Meetings"]</h1>
         <div class="o-row wrap">
-            <a class="o-btn secondary" href="/applications/applications.html">@T["Career.MyApplications"]</a>
+            <a class="o-btn secondary" asp-area="" asp-controller="Recruitment" asp-action="MyApplications">@T["Career.MyApplications"]</a>
         </div>
     </header>
+    <partial name="_MeetingTabs" model='"interviews"' />
     <form class="o-card o-toolbar" method="get" action="/meetings">
         @if (Model.SchoolId.HasValue) { <input name="SchoolId" type="hidden" value="@Model.SchoolId" /> }
         <h2 class="o-grow">@T["Career.Filter"]</h2>
@@ -82,12 +85,12 @@ else
                 <div class="o-grow">
                     <h3><a class="hire-title" href="/meetings/interviews/@item.Id?page=@Model.Page&amp;status=@Model.Status">@T["Career.Interview"] · <bdi>@item.Job</bdi></a></h3>
                     <p><bdi>@item.Teacher</bdi> · <bdi>@item.School</bdi></p>
-                    <p class="o-small o-muted"><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T',' ')</time> · @T["Review.Amman"]</p>
+                    <p class="o-small o-muted"><time datetime="@item.StartAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(item.StartAt).Replace('T',' ')</time></p>
                 </div>
                 <partial name="~/Views/Shared/_HiringStatus.cshtml" model="item.Status" />
                 <div class="o-row wrap">
                     <a class="o-link" href="/applications/@item.ApplicationId">@T["Career.Application"]</a>
-                    <a class="o-link" href="/jobs/jobs.html?id=@item.OpportunityId">@T["Career.Opportunity"]</a>
+                    <a class="o-link" asp-area="" asp-controller="Recruitment" asp-action="Jobs" asp-route-id="@item.OpportunityId">@T["Career.Opportunity"]</a>
                 </div>
             </article>
         }

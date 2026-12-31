@@ -1,70 +1,168 @@
 @model Orbit.Web.Controllers.ExchangeController.ExchangeIndex
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
+@using Microsoft.AspNetCore.WebUtilities
 @inject IHtmlLocalizer<WorkspaceResource> L
 @functions {
-    // Request statuses are stored in English; show a translated label when one exists, otherwise the stored value.
     string StatusLabel(string status) => L["Status." + status].IsResourceNotFound ? status : L["Status." + status].Value;
 }
-@{ Layout = "~/Views/Exchange/_ExchangeLayout.cshtml"; ViewData["Title"] = L["Exchange.Title"].Value; }
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <h1>@L["Exchange.HeroTitle"]</h1>
-        <p class="o-muted ex-lead">@L["Exchange.HeroText"]</p>
-    </div>
-    <a class="o-btn" href="/exchange/new">@L["Exchange.AddListing"]</a>
-</div>
-
-<form class="o-card ex-filter" method="get" action="/exchange" role="search">
-    <div class="o-field ex-grow"><label class="o-label" for="ex-search">@L["Exchange.Search"]</label><input class="o-input" id="ex-search" name="search" value="@Model.Search" maxlength="100" placeholder="@L["Exchange.SearchPlaceholder"]" /></div>
-    <div class="o-field"><label class="o-label" for="ex-type">@L["Exchange.Type"]</label><select class="o-select" id="ex-type" name="type"><option value="">@L["Exchange.All"]</option><option value="donate" selected="@(Model.Type == "donate")">@L["Exchange.Donate"]</option><option value="exchange" selected="@(Model.Type == "exchange")">@L["Exchange.Trade"]</option></select></div>
-    <div class="o-field"><label class="o-label" for="ex-grade">@L["Exchange.Grade"]</label><select class="o-select" id="ex-grade" name="grade"><option value="">@L["Exchange.All"]</option>@for (var grade = 1; grade <= 12; grade++) { <option value="@grade" selected="@(Model.Grade == grade)">@grade</option> }</select></div>
-    <div class="o-field"><label class="o-label" for="ex-subject">@L["Exchange.Subject"]</label><select class="o-select" id="ex-subject" name="subjectId"><option value="">@L["Exchange.All"]</option>@foreach (var subject in Model.Subjects) { <option value="@subject.Id" selected="@(Model.SubjectId == subject.Id)">@subject.Name</option> }</select></div>
-    <div class="o-field"><label class="o-label" for="ex-governorate">@L["Exchange.Governorate"]</label><select class="o-select" id="ex-governorate" name="governorate"><option value="">@L["Exchange.All"]</option>@foreach (var gov in new[] { "Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Karak", "Tafileh", "Maan", "Aqaba", "Jerash", "Ajloun", "Mafraq" }) { <option value="@gov" selected="@(Model.Governorate == gov)">@L["Exchange.Gov." + gov]</option> }</select></div>
-    <label class="o-check"><input type="checkbox" name="mine" value="true" checked="@Model.Mine" /> @L["Exchange.Mine"]</label>
-    <button class="o-btn secondary">@L["Exchange.Filter"]</button>
-</form>
-
-<div class="ex-grid">
-@foreach (var item in Model.Listings)
-{
-    <article class="o-card ex-card">
-        @if (Model.Images.TryGetValue(item.Id, out var imageId)) { <img class="book-photo" src="/exchange/@item.Id/images/@imageId" alt="@L["Exchange.PhotoAlt", item.Title]" loading="lazy" /> }
-        <div class="o-row"><span class="o-badge @(item.Type == "sale" ? "gold" : "brand")">@L[item.Type switch { "donate" => "Exchange.Donate", "exchange" => "Exchange.Trade", "sale" => "Exchange.Sale", _ => "Exchange.Lend" }]</span><span class="o-badge">@L[item.OwnerId == Model.ActorId ? "Exchange.Mine1" : "Exchange.Other"]</span></div>
-        <h2>@item.Title</h2>
-        <p class="o-small o-muted">@(item.Governorate is null ? L["Exchange.LegacyLocation"].Value : L["Exchange.Gov." + item.Governorate].Value) · @L["Exchange.Copies", item.Quantity]</p>
-        @if (item.GradeLevel.HasValue) { <p class="o-small">@L["Exchange.Grade"] @item.GradeLevel</p> }
-        <a class="o-btn secondary sm" href="/exchange/@item.Id">@L["Exchange.Details"]</a>
-    </article>
+@{
+    Layout = "~/Views/Exchange/_ExchangeLayout.cshtml";
+    ViewData["Title"] = L["Exchange.Title"].Value;
+    var filtered = Model.Type != null || Model.Search != null || Model.Mine || Model.Grade != null ||
+        Model.SubjectId != null || Model.Governorate != null;
+    var subjects = Model.Subjects.ToDictionary(s => s.Id, s => s.Name);
+    string TabUrl(string type) => QueryHelpers.AddQueryString("/exchange", new Dictionary<string, string?>
+    {
+        ["type"] = type == "" ? null : type, ["search"] = Model.Search, ["grade"] = Model.Grade?.ToString(),
+        ["subjectId"] = Model.SubjectId?.ToString(), ["governorate"] = Model.Governorate, ["mine"] = Model.Mine ? "true" : null
+    });
+    var tabs = new[] { ("", "All"), ("sale", "Sale"), ("lend", "Lend"), ("donate", "Donate") };
 }
-</div>
-@if (Model.Listings.Count == 0) { <p class="o-muted" role="status">@L["Exchange.Empty"]</p> }
-
-<div class="o-grid">
-<section class="o-card o-c-6"><h2 class="ex-h2">@L["Exchange.Incoming"]</h2>
-@if (Model.Incoming.Count == 0) { <p class="o-small o-muted">@L["Exchange.NoIncoming"]</p> }
-<ul class="o-list">
-@foreach (var item in Model.Incoming)
-{
-    <li class="ex-request">
-        <div class="o-grow">
-            <strong><a href="/exchange/@item.ListingId">@item.Title</a></strong> · @(Model.Names.GetValueOrDefault(item.RequesterId) ?? L["Exchange.Student"].Value)
-            @if (item.Status == "Accepted") { <p class="o-small">@item.Message</p> }
-            <p class="o-xs o-muted">@L["Exchange.Status", StatusLabel(item.Status)]</p>
-            @if (item.Status == "Accepted" && !string.IsNullOrEmpty(item.Contact)) { <p class="o-xs">@L["Exchange.Contact", item.Contact]</p> }
-            @if (item.Status == "Pending")
+<header class="o-pagehead o-canvas-text ex-heading">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="o-muted">@L["Exchange.HeroText"]</p>
+    </div>
+    <a class="o-btn" href="/exchange/new">@OrbitIcons.Svg("plus") @L["Exchange.AddListing"]</a>
+</header>
+<div class="ex-market" data-market>
+    <section class="o-card ex-tools" aria-label="@L["Exchange.Search"]">
+        <nav class="o-tabs ex-tabs" aria-label="@L["Exchange.Type"]">
+            @foreach (var (value, key) in tabs)
             {
-                <form class="o-row" method="post" action="/exchange/@item.ListingId/requests/@item.Id/decision">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(item.Version)" /><button class="o-btn sm" name="decision" value="Accepted">@L["Exchange.Accept"]</button><button class="o-btn secondary sm" name="decision" value="Rejected">@L["Exchange.Reject"]</button></form>
+                var active = (Model.Type ?? "") == value;
+                <a class="o-tab ex-choice" data-type="@value" aria-current="@(active ? "page" : null)"
+                   href="@TabUrl(value)">@L["Exchange." + key]</a>
+            }
+        </nav>
+        <form class="ex-toolbar" method="get" action="/exchange" role="search">
+            <input type="hidden" name="type" value="@Model.Type" />
+            <div class="o-search ex-keywords">
+                @OrbitIcons.Svg("search", "sm")
+                <input class="o-input" type="search" id="ex-search" name="search" value="@Model.Search" maxlength="100"
+                       aria-label="@L["Exchange.Search"]" placeholder="@L["Exchange.SearchPlaceholder"]" />
+            </div>
+            <select class="o-select" id="ex-grade" name="grade" aria-label="@L["Exchange.Grade"]">
+                <option value="">@L["Exchange.Grade"]</option>
+                @for (var grade = 1; grade <= 12; grade++)
+                {
+                    <option value="@grade" selected="@(Model.Grade == grade)">@L["Exchange.Grade"] @grade</option>
+                }
+            </select>
+            <select class="o-select" id="ex-subject" name="subjectId" aria-label="@L["Exchange.Subject"]">
+                <option value="">@L["Exchange.Subject"]</option>
+                @foreach (var subject in Model.Subjects)
+                {
+                    <option value="@subject.Id" selected="@(Model.SubjectId == subject.Id)">@subject.Name</option>
+                }
+            </select>
+            <select class="o-select ex-place" id="ex-governorate" name="governorate" aria-label="@L["Exchange.Governorate"]">
+                <option value="">@L["Exchange.Governorate"]</option>
+                @foreach (var gov in new[] { "Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Karak", "Tafileh", "Maan", "Aqaba", "Jerash", "Ajloun", "Mafraq" })
+                {
+                    <option value="@gov" selected="@(Model.Governorate == gov)">@L["Exchange.Gov." + gov]</option>
+                }
+            </select>
+            <label class="o-check ex-mine"><input type="checkbox" name="mine" value="true" checked="@Model.Mine" /> @L["Exchange.Mine"]</label>
+            <button id="ex-apply" class="o-btn secondary">@OrbitIcons.Svg("filter", "sm") @L["Exchange.Filter"]</button>
+        </form>
+    </section>
+    <div class="ex-body">
+        <div class="ex-results" aria-live="polite">
+            <div class="o-row between o-canvas-text">
+                <h2>@L["Exchange.Results", Model.Listings.Count]</h2>
+                @if (filtered) { <a class="ex-reset" href="/exchange">@L["Exchange.Clear"]</a> }
+            </div>
+            @if (Model.Listings.Count == 0)
+            {
+                var state = new UiState("empty", filtered ? "search" : "book", L[filtered ? "Exchange.NoMatches" : "Exchange.Empty"].Value,
+                    L[filtered ? "Exchange.TryAgain" : "Exchange.First"].Value, Class: "o-card");
+                <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="state" />
+            }
+            else
+            {
+                <div class="ex-shelf">
+                @foreach (var item in Model.Listings)
+                {
+                    var subject = item.CatalogSubjectId is Guid id ? subjects.GetValueOrDefault(id) : null;
+                    <article class="o-card ex-book">
+                        <div class="ex-art">
+                            @if (item.CoverId is Guid cover)
+                            {
+                                <img src="/exchange/@item.Id/images/@cover" loading="lazy" decoding="async" alt="@L["Exchange.PhotoAlt", item.Title]" />
+                            }
+                            else { <partial name="_Cover" /> }
+                            @if (item.OwnerId == Model.ActorId) { <span class="o-badge ex-owned">@L["Exchange.Mine1"]</span> }
+                        </div>
+                        <div class="o-row between ex-offer">
+                            <partial name="_Type" model="item.Type" />
+                            @if (item.Type == "sale" && item.Price is decimal price) { <strong><bdi>@L["Exchange.Price", price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)]</bdi></strong> }
+                            @if (item.Type == "lend" && item.LoanDays is int days) { <span class="o-small">@L["Exchange.Days", days]</span> }
+                        </div>
+                        <h3 title="@item.Title"><bdi>@item.Title</bdi></h3>
+                        <div class="ex-meta">
+                            <p>@OrbitIcons.Svg("book","sm") <span>@(subject ?? L["Exchange.NoSubject"].Value)</span></p>
+                            <p>@OrbitIcons.Svg("grad","sm") <span>@(item.GradeLevel.HasValue ? L["Exchange.Grade"].Value + " " + item.GradeLevel : L["Exchange.NoGrade"].Value)</span></p>
+                            <p>@OrbitIcons.Svg("pin","sm") <span>@L[item.Governorate == null ? "Exchange.NoGov" : "Exchange.Gov." + item.Governorate]</span></p>
+                            <p>@OrbitIcons.Svg("layers","sm") @L["Exchange.Available", Math.Max(0, item.Available)]</p>
+                        </div>
+                        <a class="o-btn secondary" href="/exchange/@item.Id">@L["Exchange.Details"]<span class="o-sr-only"> @item.Title</span>@OrbitIcons.Svg("arrow","sm o-i-flip")</a>
+                    </article>
+                }
+                </div>
+            }
+            @if (Model.Archive.Count > 0)
+            {
+                <section class="o-card o-stack">
+                    <h2>@L["Exchange.Archived"]</h2>
+                    @foreach (var item in Model.Archive) { <a href="/exchange/@item.Id"><bdi>@item.Title</bdi></a> }
+                </section>
             }
         </div>
-    </li>
-}
-</ul>
-</section>
-<section class="o-card o-c-6"><h2 class="ex-h2">@L["Exchange.Outgoing"]</h2>
-@if (Model.Outgoing.Count == 0) { <p class="o-small o-muted">@L["Exchange.NoOutgoing"]</p> }
-<ul class="o-list">
-@foreach (var item in Model.Outgoing) { <li><a class="o-grow" href="/exchange/@item.ListingId">@item.Title</a><span class="o-badge">@StatusLabel(item.Status)</span></li> }
-</ul>
-</section>
+        <div class="ex-loading" hidden role="status">
+            <span>@L["Exchange.Loading"]</span>
+            <div class="ex-shelf" aria-hidden="true">
+                @for (var i = 0; i < 4; i++) { <div class="o-card ex-placeholder"></div> }
+            </div>
+        </div>
+        <aside class="ex-inbox">
+            <section class="o-card ex-requests" id="ex-incoming">
+            <h2 class="o-row"><span class="o-ico">@OrbitIcons.Svg("mail")</span>@L["Exchange.Incoming"]</h2>
+            @if (Model.Incoming.Count == 0) { <p class="o-small o-muted">@L["Exchange.NoIncoming"]</p> }
+            <ul class="o-list">
+            @foreach (var item in Model.Incoming)
+            {
+                <li class="ex-request">
+                    <div class="o-grow o-stack">
+                        <strong><a href="/exchange/@item.ListingId"><bdi>@item.Title</bdi></a></strong>
+                        <div class="o-row wrap o-small"><bdi>@(Model.Names.GetValueOrDefault(item.RequesterId) ?? L["Exchange.Student"].Value)</bdi>
+                            <span class="o-badge @(item.Status == "Pending" ? "gold" : "brand")">@StatusLabel(item.Status)</span>
+                        </div>
+                        @if (item.Status == "Accepted") { <p class="o-small">@item.Message</p> }
+                        @if (item.Status == "Accepted" && !string.IsNullOrEmpty(item.Contact)) { <p class="o-xs">@L["Exchange.Contact", item.Contact]</p> }
+                        @if (item.Status == "Pending")
+                        {
+                            <form class="o-row" method="post" action="/exchange/@item.ListingId/requests/@item.Id/decision">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="version" value="@Convert.ToHexString(item.Version)" />
+                                <button class="o-btn sm" name="decision" value="Accepted">@L["Exchange.Accept"]</button>
+                                <button class="o-btn secondary sm" name="decision" value="Rejected">@L["Exchange.Reject"]</button>
+                            </form>
+                        }
+                    </div>
+                </li>
+            }
+            </ul>
+            </section>
+            <section class="o-card ex-requests">
+            <h2 class="o-row"><span class="o-ico">@OrbitIcons.Svg("send")</span>@L["Exchange.Outgoing"]</h2>
+            @if (Model.Outgoing.Count == 0) { <p class="o-small o-muted">@L["Exchange.NoOutgoing"]</p> }
+            <ul class="o-list">
+            @foreach (var item in Model.Outgoing) { <li><a class="o-grow" href="/exchange/@item.ListingId"><bdi>@item.Title</bdi></a><span class="o-badge">@StatusLabel(item.Status)</span></li> }
+            </ul>
+            </section>
+        </aside>
+    </div>
 </div>
+<script src="/exchange/market.js" asp-append-version="true" defer></script>

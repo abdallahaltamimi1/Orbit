@@ -198,7 +198,7 @@
           "job-match:" + job.id + sig,
           "A matching opportunity: " + job.title,
           "فرصة مناسبة: " + job.title,
-          "../jobs/jobs.html?id=" + job.id,
+          "/jobs?id=" + job.id,
         );
         notify(
           d,
@@ -207,7 +207,7 @@
           "teacher-match:" + job.id + ":" + p.id + sig,
           "A teacher matches " + job.title,
           "معلم يطابق بيانات " + job.title,
-          "../school-dashboard/school-dashboard.html?tab=discover&job=" + job.id,
+          "/school/dashboard?tab=discover&job=" + job.id,
         );
       }
     }
@@ -335,7 +335,7 @@
       "application:" + a.id,
       "New application: " + p.name,
       "طلب جديد من " + p.name,
-      "../school-dashboard/school-dashboard.html?tab=applications&job=" + jobId,
+      "/school/dashboard?tab=applications&job=" + jobId,
     );
     save(d);
     return a;
@@ -403,15 +403,15 @@
           withdrawn: "منسحب",
         }[status],
       u.role === "school"
-        ? "../applications/applications.html"
-        : "../school-dashboard/school-dashboard.html?tab=applications&job=" + a.jobId,
+        ? "/applications"
+        : "/school/dashboard?tab=applications&job=" + a.jobId,
     );
     save(d);
   }
   function notifications() {
     const u = current();
     if (!["teacher", "school"].includes(u.role)) throw Error("ROLE_DENIED");
-    const meetings=window.OrbitMeetings,ids=new Set(meetings?.recruitmentInterviews().map(m=>m.id)||[]),interviews=(meetings?.notifications()||[]).filter(n=>ids.has(n.meetingId)).map(n=>({...n,url:(u.role==='school'?'../school-dashboard/school-dashboard.html?tab=interviews&interview=':'../applications/applications.html?interview=')+encodeURIComponent(n.meetingId)+'#interviews'}));
+    const meetings=window.OrbitMeetings,ids=new Set(meetings?.recruitmentInterviews().map(m=>m.id)||[]),interviews=(meetings?.notifications()||[]).filter(n=>ids.has(n.meetingId)).map(n=>({...n,url:(u.role==='school'?'/school/dashboard?tab=interviews&interview=':'/applications?interview=')+encodeURIComponent(n.meetingId)+'#interviews'}));
     return newest([...data().notifications.filter((n) => n.recipient === u.email),...interviews]);
   }
   function readNotification(id) {
@@ -436,7 +436,7 @@
       "interest:" + u.email + ":" + p.id,
       "A school is interested in your profile",
       "مدرسة أبدت اهتمامًا بملفك",
-      "../jobs/jobs.html",
+      "/jobs",
     );
     save(d);
     return true;
@@ -806,7 +806,7 @@
       "interview-cancel:" + record.id,
       "Interview cancelled",
       "أُلغيت المقابلة",
-      "../applications/applications.html#interviews",
+      "/applications#interviews",
     );
     save(d);
   }

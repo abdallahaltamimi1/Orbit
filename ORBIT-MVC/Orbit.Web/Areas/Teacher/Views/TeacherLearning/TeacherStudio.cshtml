@@ -19,7 +19,7 @@
         <p>@L["Studio.HeroText"]</p>
         <div class="wp-actions">
             <a class="wp-btn" href="/channel-workspace?create=true">@L["Studio.CreateChannel"]</a>
-            <a class="wp-btn soft" href="/lesson-planner/lesson-planner.html">@L["Studio.PlanLesson"]</a>
+            <a class="wp-btn soft" asp-area="Teacher" asp-controller="LessonPlans" asp-action="Index">@L["Studio.PlanLesson"]</a>
             <a class="wp-btn soft" href="/school-channels">@L["Studio.SchoolChannels"]</a>
         </div>
     </section>

@@ -21,7 +21,7 @@
         </div>
         <div class="o-small o-muted">
             <b>@T["Career.Applied"]</b>
-            <div><time datetime="@row.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T',' ')</time> · @L["Jobs.AmmanTime"]</div>
+            <div><time datetime="@row.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T',' ')</time></div>
         </div>
         <partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" />
         <a class="o-btn soft" href="/applications/@(row.Id)@pageQuery">@L["Jobs.ViewApplication"]<span class="o-sr-only"> — @row.Job</span></a>

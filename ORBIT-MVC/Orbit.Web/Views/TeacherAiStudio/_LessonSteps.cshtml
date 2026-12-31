@@ -1,0 +1,28 @@
+@* The three stages of a created lesson. Used by the setup form and by the lesson page, so the teacher always sees where they are. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@model Orbit.Web.Models.LessonSteps
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    var root = Model.Lesson is { } lesson ? $"/teacher/ai-studio/{lesson}" : null;
+    (int Number, string Key, string? Link, bool Done)[] steps =
+    [
+        (1, "Lw.Step.Setup", null, Model.Lesson is not null),
+        (2, "Lw.Step.Content", root is null ? null : root + "?stage=content", Model.Approved),
+        (3, "Lw.Step.Documents", root is not null && Model.Approved ? root + "?stage=documents" : null, false),
+    ];
+}
+<nav class="lw-steps" aria-label="@L["Lw.Steps"]">
+    <ol>
+        @foreach (var step in steps)
+        {
+            var current = step.Number == Model.Current;
+            <li class="@(current ? "is-current" : "") @(step.Done && !current ? "is-done" : "")" aria-current="@(current ? "step" : null)">
+                <span class="lw-step-mark" aria-hidden="true">@if (step.Done && !current) { @OrbitIcons.Svg("check", "sm") } else { @step.Number }</span>
+                @if (step.Number == 1 && Model.Lesson is not null && !current) { <button type="button" data-o-open="#lw-facts" aria-haspopup="dialog">@L[step.Key]</button> }
+                else if (step.Link is not null && !current) { <a href="@step.Link">@L[step.Key]</a> }
+                else { <span>@L[step.Key]</span> }
+            </li>
+        }
+    </ol>
+</nav>

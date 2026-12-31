@@ -1,0 +1,14 @@
+/* Learning materials of the school (student and teacher). Layout only: every component is shared. Logical properties, so one file serves both directions. */
+.lm-ask { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr) auto; gap: var(--ds-s-3); align-items: end; margin-block: var(--ds-s-3); }
+.lm-answer { margin-block-start: var(--ds-s-4); padding: var(--ds-s-4); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); }
+.lm-text { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.8; margin-block: var(--ds-s-3); }
+.lm-sources { margin: 0; padding: 0; list-style: none; color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.lm-list { margin: 0; padding: 0; list-style: none; }
+.lm-list > li { display: flex; align-items: center; gap: var(--ds-s-3); padding-block: var(--ds-s-3); border-block-end: 1px solid var(--ds-border); }
+.lm-list > li:last-child { border-block-end: 0; }
+.lm-list > li > div { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.lm-list h3, .lm-list p { margin: 0; }
+@media (max-width: 720px) {
+  .lm-ask { grid-template-columns: minmax(0, 1fr); }
+  .lm-list > li { flex-wrap: wrap; }
+}

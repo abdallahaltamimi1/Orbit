@@ -1,0 +1,142 @@
+@* The inside of the assignment dialog (remote dialog of shared/orbit-ui.js). Scripts: shared/question-editor.js and shared/assignment-work.js. *@
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Controllers
+@using Orbit.Web.Data
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model AssignmentEditor
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    var saved = Model.Assignment;
+    var setting = Model.Setting;
+    var root = $"/school-channels/{Model.Context.ChannelId}/assignments";
+    // A week is the usual time for an assignment. The teacher sees it and can change it.
+    var deadline = saved is null ? AmmanTime.Field(DateTimeOffset.UtcNow.AddDays(7))[..10] + "T23:59" : AmmanTime.Field(saved.DueAt);
+    var questions = AssignmentQuestions.Read(Model.QuestionsJson).Count;
+    var extra = setting?.LessonPostId is not null || setting?.VideoId is not null || !string.IsNullOrEmpty(setting?.Rubric);
+    // Questions have their own answer fields. A text or files beside them make sense only when the teacher says so, or when a lesson also brought an activity.
+    var alsoOther = setting is null ? !string.IsNullOrWhiteSpace(Model.Seed?.Instructions) : setting.AcceptsText || setting.AcceptsFiles;
+}
+<form method="post" action="@(saved is null ? root : $"{root}/{saved.Id}")" data-o-async data-o-success="@T["ChannelUi.Saved"]" data-aw-form data-aw-mode="manual" data-channel="@Model.Context.ChannelId"
+      data-t-not-set="@T["Work.NotSet"]" data-t-now="@T["Room.Now"]" data-m-topic="@T["Work.NeedTopic"]" data-m-text="@T["Work.NeedText"]" data-m-past="@T["Work.PastDeadline"]"
+      data-m-order="@T["Assignment.Error.DeadlineBeforePublish"]" data-m-publish="@T["Work.PastPublish"]" data-m-sections="@T["Assignment.Error.SectionRequired"]" data-m-way="@T["Work.NeedWay"]">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Complete" value="true" />
+    <input type="hidden" name="Version" value="@(saved is null ? "" : Convert.ToHexString(saved.Version))" />
+    <div class="o-modal-h"><span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("clipboard")</span><h2>@T[saved is null ? "Work.New" : "Work.Edit"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-modal-b aw-body">
+        <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+        @if (Model.HasClassroom)
+        {
+            @* The three ways fill the same question editor. Changing the way never removes what is already there. *@
+            <div class="o-seg aw-modes" role="group" aria-label="@T["Work.Modes"]">
+                <button type="button" data-aw-choose="manual" aria-pressed="true">@OrbitIcons.Svg("edit", "sm") @T["Work.Manual"]</button>
+                <button type="button" data-aw-choose="ai" aria-pressed="false" hidden>@OrbitIcons.Svg("sparkles", "sm") @T["Work.AiMode"]</button>
+                <button type="button" data-aw-choose="import" aria-pressed="false">@OrbitIcons.Svg("book", "sm") @T["Work.Import"]</button>
+            </div>
+        }
+        <section class="aw-part" aria-labelledby="aw-part-info" data-aw-part="info">
+            <h3 id="aw-part-info">@T["Work.PartInfo"]</h3>
+            <div class="o-field"><label class="o-label" for="aw-title">@T["Assignment.Name"] <span class="o-req" aria-hidden="true">*</span></label>
+                <input class="o-input" id="aw-title" name="Title" maxlength="160" value="@(saved?.Title ?? Model.Seed?.Title)" required autocomplete="off" dir="auto" list="aw-topics" data-required-message="@T["Work.NeedTitle"]" />
+                <datalist id="aw-topics">@foreach (var title in Model.Lessons.Select(x => x.Title).Concat(Model.Sources.Select(x => x.Title)).Distinct()) { <option value="@title"></option> }</datalist>
+                @if (Model.HasClassroom) { <p class="o-hint" data-aw-only="ai" hidden>@OrbitIcons.Svg("sparkles", "sm") @T["Work.TitleHint"]</p> }</div>
+            <div class="o-field"><label class="o-label" for="aw-text">@T["Assignment.Description"]</label><textarea class="o-textarea" id="aw-text" name="Instructions" maxlength="8000" rows="@(Model.Seed is { Instructions.Length: > 200 } ? 7 : 3)" dir="auto" required="@(!Model.HasClassroom)" placeholder="@(Model.HasClassroom ? T["Work.InstructionsHint"].Value : null)" data-required-message="@T["Work.NeedText"]">@(saved?.Instructions ?? Model.Seed?.Instructions)</textarea></div>
+            @if (Model.Outline is { Topics.Count: > 0 } units) { <partial name="~/Views/Shared/Channel/_TopicSelect.cshtml" model='new TopicSelect(units, "aw-unit", "TopicId", setting?.TopicId)' /> }
+        </section>
+        @if (Model.HasClassroom)
+        {
+            <section class="aw-part" aria-labelledby="aw-part-questions" data-aw-part="questions">
+                <h3 id="aw-part-questions">@T["Work.Questions"] <span class="o-badge brand o-num" data-aw-total hidden></span></h3>
+                <div class="aw-panel" data-aw-only="ai" data-aw-panel hidden>
+                    <details class="o-fold aw-fold" open data-aw-setup>
+                        <summary>@OrbitIcons.Svg("sparkles") @T["Work.AiSettings"] <span class="aw-chosen" data-aw-chosen></span><span class="o-chev" aria-hidden="true">⌄</span></summary>
+                        <div class="o-fold-b aw-foldbody">
+                            <div class="aw-counts">
+                                @foreach (var (name, label, count) in new[] { ("choice", "Q.Mcq", 4), ("trueFalse", "Q.Tf", 2), ("written", "Q.Short", 1) })
+                                {
+                                    <div class="o-field"><label class="o-label" for="aw-@name">@T[label]</label><select class="o-select" id="aw-@name" data-aw-count="@name" data-validation-key="Ai.@name" data-label="@T[label]">@for (var i = 0; i <= 10; i++) { <option selected="@(i == count)">@i</option> }</select></div>
+                                }
+                                <div class="o-field"><label class="o-label" for="aw-language">@T["Work.Language"]</label><select class="o-select" id="aw-language" data-aw-language><option value="ar" selected="@(OrbitCulture.Code == "ar")">العربية</option><option value="en" selected="@(OrbitCulture.Code == "en")">English</option></select></div>
+                            </div>
+                            <div class="o-field"><label class="o-label" for="aw-wish">@T["Work.Wish"]</label><input class="o-input" id="aw-wish" maxlength="500" autocomplete="off" dir="auto" placeholder="@T["Work.WishHint"]" data-aw-wish /></div>
+                            <label class="o-check"><input type="checkbox" data-aw-activity /> @T["Work.WithActivity"]</label>
+                            <div class="aw-go"><button type="button" class="o-btn ai" data-aw-generate data-done="@T["Work.AiDone"]" data-many="@T["Work.AiMany"]" data-none="@T["Work.AiNone"]">@OrbitIcons.Svg("sparkles", "sm") @T["Work.Generate"]</button></div>
+                            <p class="o-hint">@T["Work.AiNote"]</p>
+                        </div>
+                    </details>
+                    <p class="aw-state" role="status" data-aw-state></p>
+                </div>
+                <div class="aw-panel" data-aw-only="import" data-aw-panel data-t-none="@T["Work.NothingPicked"]" data-t-done="@T["Work.Imported"]" data-t-failed="@T["ChannelUi.ActionFailed"]" hidden>
+                    @if (Model.Sources.Count == 0) { <p class="o-alert info">@T["Work.NoLessons"]</p> }
+                    else
+                    {
+                        <div class="o-field"><label class="o-label" for="aw-lesson">@T["Work.MyLesson"]</label>
+                            <select class="o-select" id="aw-lesson" data-aw-lesson>
+                                <option value="">@T["Video.Pick"]</option>
+                                @foreach (var lesson in Model.Sources) { <option value="@lesson.Kind/@lesson.Id">@lesson.Title@(lesson.Unit is null ? "" : $" · {lesson.Unit}")@(lesson.Questions > 0 ? $" ({T.GetString("Work.QuestionCount", lesson.Questions).Value})" : "")</option> }
+                            </select></div>
+                        <div class="aw-picks" data-aw-picks></div>
+                        <div class="aw-go"><button type="button" class="o-btn" data-aw-add hidden>@OrbitIcons.Svg("plus", "sm") @T["Work.AddPicked"]</button></div>
+                        <p class="aw-state" role="status" data-aw-state></p>
+                    }
+                </div>
+                <div data-aw-editor>
+                    <p class="o-hint" data-aw-empty hidden>@T["Work.QuestionsOptional"]</p>
+                    <partial name="~/Views/Shared/Channel/_QuestionEditor.cshtml" model='new QuestionEditor("aw-qe", Model.QuestionsJson, Written: true)' />
+                </div>
+            </section>
+        }
+        <section class="aw-part" aria-labelledby="aw-part-submit" data-aw-part="submit">
+            <h3 id="aw-part-submit">@T["Work.PartSubmit"]</h3>
+            <fieldset class="aw-set"><legend class="o-label">@T["Assignment.Targets"] <span class="o-req" aria-hidden="true">*</span></legend>
+                <div class="aw-chips">@foreach (var target in Model.Targets) { <label class="o-check"><input type="checkbox" name="SectionIds" value="@target.Id" checked="@(Model.Targets.Count == 1 || Model.Selected.Contains(target.Id))" /><bdi>@target.Name</bdi></label> }</div>
+                @if (Model.Targets.Count > 1) { <button type="button" class="o-btn ghost sm" data-aw-all>@T["Work.AllSections"]</button> }
+            </fieldset>
+            <div class="o-formgrid">
+                <div class="o-field"><label class="o-label" for="aw-due">@T["Assignment.Deadline"] <span class="o-req" aria-hidden="true">*</span></label><input class="o-input" id="aw-due" type="datetime-local" name="Deadline" value="@deadline" required data-required-message="@T["Work.NeedDeadline"]" /></div>
+                <div class="o-field"><label class="o-label" for="aw-max">@T["Assignment.MaximumScore"] <span class="o-req" aria-hidden="true">*</span></label><input class="o-input" id="aw-max" type="number" name="MaximumScore" min="0.01" max="10000" step="0.01" value="@((saved?.MaximumScore ?? 100m).ToString("0.##", CultureInfo.InvariantCulture))" required data-required-message="@T["Work.NeedScore"]" /></div>
+            </div>
+            @if (Model.HasClassroom)
+            {
+                <partial name="~/Views/Shared/Channel/_ScheduleField.cshtml" model='new ScheduleField("aw-when", "PublishAt", setting?.PublishAt is { } at ? AmmanTime.Field(at) : null)' />
+                @* Without questions a text or files are the answer, so the choice is always there. With questions the teacher opens it. *@
+                <label class="o-check" data-aw-also hidden><input type="checkbox" data-aw-other checked="@alsoOther" /> @T["Work.AlsoOther"]</label>
+                <fieldset class="aw-set" data-aw-ways><legend class="o-label">@T["Work.AnswerWith"]</legend>
+                    <div class="aw-chips">
+                        <label class="o-check"><input type="checkbox" name="AcceptsText" value="true" checked="@(setting?.AcceptsText ?? true)" />@OrbitIcons.Svg("edit", "sm") @T["Work.TextAnswer"]</label>
+                        <label class="o-check"><input type="checkbox" name="AcceptsFiles" value="true" checked="@(setting?.AcceptsFiles ?? true)" />@OrbitIcons.Svg("paperclip", "sm") @T["Work.FileAnswer"]</label>
+                    </div>
+                </fieldset>
+                <details class="o-fold aw-fold" open="@extra" data-aw-more>
+                    <summary>@OrbitIcons.Svg("link") @T["Work.More"]<span class="o-chev" aria-hidden="true">⌄</span></summary>
+                    <div class="o-fold-b aw-foldbody">
+                        <div class="o-formgrid">
+                            <div class="o-field"><label class="o-label" for="aw-link-lesson">@T["Work.LinkLesson"]</label><select class="o-select" id="aw-link-lesson" name="LessonPostId"><option value="">@T["Work.NoLink"]</option>@foreach (var link in Model.Lessons) { <option value="@link.Id" selected="@(link.Id == setting?.LessonPostId)">@link.Title</option> }</select></div>
+                            <div class="o-field"><label class="o-label" for="aw-link-video">@T["Work.LinkVideo"]</label><select class="o-select" id="aw-link-video" name="VideoId"><option value="">@T["Work.NoLink"]</option>@foreach (var link in Model.Videos) { <option value="@link.Id" selected="@(link.Id == setting?.VideoId)">@link.Title</option> }</select></div>
+                        </div>
+                        <div class="o-field"><label class="o-label" for="aw-rubric">@T["Work.Rubric"]</label><textarea class="o-textarea" id="aw-rubric" name="Rubric" rows="3" maxlength="4000" dir="auto">@setting?.Rubric</textarea><p class="o-hint">@OrbitIcons.Svg("eyeoff", "sm") @T["Work.RubricNote"]</p></div>
+                    </div>
+                </details>
+            }
+        </section>
+        @* Filled in by assignment-work.js from the fields above, so the teacher checks everything in one place before publishing. *@
+        <section class="aw-part" aria-labelledby="aw-part-review">
+            <h3 id="aw-part-review">@T["Work.PartReview"]</h3>
+            <dl class="o-def aw-review-list">
+                <dt>@T["Assignment.Name"]</dt><dd data-aw-show="title"></dd>
+                @if (Model.HasClassroom) { <dt>@T["Work.Questions"]</dt><dd data-aw-show="questions"></dd> <dt>@T["Work.AnswerWith"]</dt><dd data-aw-show="ways"></dd> }
+                <dt>@T["Assignment.Targets"]</dt><dd data-aw-show="sections"></dd>
+                @if (Model.HasClassroom) { <dt>@T["Room.PublishTime"]</dt><dd data-aw-show="publish"></dd> }
+                <dt>@T["Assignment.Deadline"]</dt><dd data-aw-show="deadline"></dd>
+                <dt>@T["Assignment.MaximumScore"]</dt><dd data-aw-show="score"></dd>
+            </dl>
+        </section>
+    </div>
+    <div class="o-modal-f aw-foot">
+        <button type="button" class="o-btn ghost aw-look" data-aw-preview>@OrbitIcons.Svg("eye", "sm") @T["Work.Preview"]</button>
+        <button type="submit" class="o-btn secondary" name="Operation" value="draft">@T["Assignment.SaveDraft"]</button>
+        <button type="submit" class="o-btn" name="Operation" value="publish">@T["Channel.Publish"]</button>
+    </div>
+</form>

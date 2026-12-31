@@ -24,13 +24,14 @@
     }
     string[] keys = [
         "Title", "TeacherLesson", "StudentLesson", "Sending", "Queued", "Running", "Starting", "Cancelling",
-        "Completed", "LessonFallback", "Failed", "Cancelled", "Cancel", "Retry", "Open", "Recent", "Background",
+        "Completed", "LessonFallback", "Failed", "Cancelled", "Cancel", "Retry", "Open", "Background",
         "Pending", "NoCost", "Cost", "Attempt", "Invalid", "SourcesChanged", "TemplateMissing", "QuotaClosed",
         "Limit", "Unavailable", "Network", "Offline", "Changed", "Temporary", "Dismiss"
     ];
     var labels = keys.ToDictionary(key => key, key => L["Job." + key].Value);
     string[] errors = ["NoSources", "NoRelevantSources", "Timeout", "ProviderUnavailable", "ModelMissing", "CustomNoSources",
-        "GradeMismatch", "LessonIncomplete", "InvalidCurriculum", "SubscriptionClosed", "Rejected"];
+        "GradeMismatch", "LessonIncomplete", "InvalidCurriculum", "SubscriptionClosed", "Rejected",
+        "TextbookNotApproved", "SchoolMaterialPrivate", "PersonalDetails", "ExternalNotAllowed", "ProviderKey", "ProviderBusy", "TopicUnclear", "TopicMisspelled", "TopicUnrelated", "TopicNotCovered", "NotVerified", "SchoolMaterialsOnly", "SchoolSourcesChanged"];
     foreach (var error in errors)
     {
         var label = teacher ? TeacherLabels["Status." + error] : StudentLabels["Status." + error];
@@ -61,7 +62,6 @@
     </div>
     <div role="alert"></div>
     <div data-current></div>
-    <details><summary>@L["Job.Recent"]</summary><div data-recent></div></details>
 </section>
 <div id="ai-job-announcement" class="o-sr-only" role="status" aria-atomic="true"></div>
 <script id="ai-job-labels" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(labels))</script>

@@ -1,20 +1,22 @@
 const ORBIT_ROUTES = {
-  "student-dashboard.html": "../student-dashboard/student-dashboard.html",
-  "channels.html": "../channels/channels.html",
-  "channel.html": "../channel/channel.html",
-  "teacher-studio.html": "../teacher-studio/teacher-studio.html",
-  "teacher-profile.html": "../teacher-profile/teacher-profile.html",
-  "teachers.html": "../teacher-directory/teacher-directory.html",
-  "class-details.html": "../class-details/class-details.html",
-  "lessons.html": "../lessons/lessons.html",
-  "lesson.html": "../lesson/lesson.html",
-  "practice.html": "../practice/practice.html",
-  "lab.html": "../lab/forces.html",
-  "achievements.html": "../achievements/achievements.html",
-  "exchange.html": "../exchange/exchange.html",
-  "login.html": "../login/login.html",
-  "messages.html": "../channels/channels.html",
-  "index.html": "../student-dashboard/student-dashboard.html",
+  "student-dashboard.html": "/student/dashboard",
+  "channels.html": "/channel-workspace",
+  "channel.html": "/channel-workspace",
+  "teacher-studio.html": "/teacher/studio",
+  "teacher-profile.html": "/teachers/profile",
+  "teachers.html": "/school/teachers",
+  "class-details.html": "/lessons",
+  "quiz.html": "/student/quiz",
+  "result.html": "/student/quiz-result",
+  "lessons.html": "/lessons",
+  "lesson.html": "/lesson",
+  "practice.html": "/student/practice",
+  "lab.html": "/lab/forces",
+  "achievements.html": "/student/achievements",
+  "exchange.html": "/exchange",
+  "login.html": "/account/login",
+  "messages.html": "/channel-workspace",
+  "index.html": "/student/dashboard",
 };
 function orbitRoute(url) {
   if (url.startsWith("../")) return url;
@@ -45,7 +47,7 @@ function parsed(k) {
 }
 const progressKey = "orbit.mvc.quiz." + document.getElementById("orbit-page").dataset.progressOwner;
 // Practice and achievements are Student-only, so the server always supplies the owner there. The public forces
-// lab (/lab/forces.html) shares this script: without an owner it only runs the simulation, with no XP, saving or sample data.
+// lab (/lab/forces) shares this script: without an owner it only runs the simulation, with no XP, saving or sample data.
 const signedInStudent = Boolean(document.getElementById("orbit-page").dataset.progressOwner);
 const prefs = parsed("orbit.student.v1") || {};
 let state = Object.assign(
@@ -96,7 +98,7 @@ function award(id, xp) {
   }
 }
 function dashboard() {
-  return `<section class="hero"><div><span class="pill">♨ ${t("5 day streak", "سلسلة إنجاز 5 أيام")}</span><h1>${t("Hi", "مرحبًا")} ${esc(state.name)}, ${t("ready for today?", "جاهز لليوم؟")}</h1><p>${t("Finish two tasks to hit your daily goal and earn 80 XP. One homework is late, start there.", "أنجز مهمتين لتصل لهدفك اليومي وتكسب 80 XP. لديك واجب متأخر، ابدأ به.")}</p><div class="actions">${btn("▷ " + t("Continue learning", "تابع التعلم"), "../lesson/lesson.html", "gold-button")}${btn("⚒ " + t("Daily challenge", "التحدي اليومي"), "../practice/practice.html", "secondary")}</div></div><div class="ring"><div><strong>${Math.min(100, 60 + state.done.length * 10)}%</strong><small>${t("daily goal", "الهدف اليومي")}</small></div></div></section>
+  return `<section class="hero"><div><span class="pill">♨ ${t("5 day streak", "سلسلة إنجاز 5 أيام")}</span><h1>${t("Hi", "مرحبًا")} ${esc(state.name)}, ${t("ready for today?", "جاهز لليوم؟")}</h1><p>${t("Finish two tasks to hit your daily goal and earn 80 XP. One homework is late, start there.", "أنجز مهمتين لتصل لهدفك اليومي وتكسب 80 XP. لديك واجب متأخر، ابدأ به.")}</p><div class="actions">${btn("▷ " + t("Continue learning", "تابع التعلم"), "/lesson", "gold-button")}${btn("⚒ " + t("Daily challenge", "التحدي اليومي"), "/student/practice", "secondary")}</div></div><div class="ring"><div><strong>${Math.min(100, 60 + state.done.length * 10)}%</strong><small>${t("daily goal", "الهدف اليومي")}</small></div></div></section>
 <section class="stats" aria-label="${t("Your statistics", "إحصائياتك")}">${[
     [
       "▣",
@@ -130,10 +132,10 @@ function dashboard() {
     )
     .join("")}</section>
 <div class="columns"><div class="stack"><section class="card"><div class="card-title"><h2>${t("What to do next", "ماذا تفعل الآن؟")}</h2><span class="pill gold">ϟ 80 XP ${t("available", "متاحة")}</span></div><div class="muted">${t("Sorted by what matters today.", "مرتبة حسب الأولوية اليوم.")}</div>
-<div class="task ${state.done.includes("homework") ? "" : "late"}">${icon("◴", "rose")}<div class="task-text"><h3>${t("Maths worksheet 5", "ورقة الرياضيات 5")}</h3><p>${state.done.includes("homework") ? t("Submitted — well done!", "تم التسليم — أحسنت!") : t("Was due yesterday, you can still submit", "كان موعدها أمس، ما زال بإمكانك التسليم")}</p></div><span class="pill gold">ϟ 30 XP</span>${btn(t("Finish now", "أكمل الآن"), "../practice/practice.html?task=homework")}</div>
-<div class="task">${icon("▤", "orange")}<div class="task-text"><h3>${t("Homework 3: Newton’s second law", "الواجب 3: قانون نيوتن الثاني")}</h3><p>${t("Physics, Grade 9A, due tomorrow", "الفيزياء، الصف 9A، موعده غدًا")}</p></div><span class="pill gold">ϟ 50 XP</span>${btn(t("Start", "ابدأ"), "../practice/practice.html")}</div>
+<div class="task ${state.done.includes("homework") ? "" : "late"}">${icon("◴", "rose")}<div class="task-text"><h3>${t("Maths worksheet 5", "ورقة الرياضيات 5")}</h3><p>${state.done.includes("homework") ? t("Submitted — well done!", "تم التسليم — أحسنت!") : t("Was due yesterday, you can still submit", "كان موعدها أمس، ما زال بإمكانك التسليم")}</p></div><span class="pill gold">ϟ 30 XP</span>${btn(t("Finish now", "أكمل الآن"), "/student/practice?task=homework")}</div>
+<div class="task">${icon("▤", "orange")}<div class="task-text"><h3>${t("Homework 3: Newton’s second law", "الواجب 3: قانون نيوتن الثاني")}</h3><p>${t("Physics, Grade 9A, due tomorrow", "الفيزياء، الصف 9A، موعده غدًا")}</p></div><span class="pill gold">ϟ 50 XP</span>${btn(t("Start", "ابدأ"), "/student/practice")}</div>
 <div class="task">${icon("♙", "mint")}<div class="task-text"><h3>${t("Homework 2 was graded: 82%", "تم تقييم الواجب 2: ‏82%")}</h3><p>${t("Mr. Khaled left you a note", "ترك لك الأستاذ خالد ملاحظة")}</p></div><button class="btn outline" data-action="feedback">${t("See result", "عرض النتيجة")}</button></div></section>
-<section class="card"><div class="card-title"><h2>${t("Pick up where you left off", "تابع من حيث توقفت")}</h2><a class="link" href="../lessons/lessons.html">${t("All lessons", "جميع الدروس")}</a></div><div class="lesson-grid">${lessonTile(t("Newton’s laws", "قوانين نيوتن"), t("Intermediate level", "المستوى المتوسط"), "⚛", 60, "../lesson/lesson.html", t("3 of 5 parts", "3 من 5 أجزاء"), 20)}${lessonTile(t("Reading force graphs", "قراءة منحنيات القوى"), t("Beginner level", "المستوى المبتدئ"), "⌁", 25, "../lesson/lesson.html?topic=graphs", t("1 of 4 parts", "1 من 4 أجزاء"), 35)}</div><div class="lab-banner">${icon("♧")}<div class="task-text"><h3>${t("Try the lab: force and acceleration", "جرّب المختبر: القوة والتسارع")}</h3><p>${t("Change the mass and watch what happens. 5 minutes", "غيّر الكتلة وراقب ما يحدث. 5 دقائق")}</p></div><span class="pill green">ϟ 15 XP</span>${btn(t("Try the lab", "جرّب المختبر"), "../lab/lab.html")}</div></section></div>
+<section class="card"><div class="card-title"><h2>${t("Pick up where you left off", "تابع من حيث توقفت")}</h2><a class="link" href="/lessons">${t("All lessons", "جميع الدروس")}</a></div><div class="lesson-grid">${lessonTile(t("Newton’s laws", "قوانين نيوتن"), t("Intermediate level", "المستوى المتوسط"), "⚛", 60, "/lesson", t("3 of 5 parts", "3 من 5 أجزاء"), 20)}${lessonTile(t("Reading force graphs", "قراءة منحنيات القوى"), t("Beginner level", "المستوى المبتدئ"), "⌁", 25, "/lesson?topic=graphs", t("1 of 4 parts", "1 من 4 أجزاء"), 35)}</div><div class="lab-banner">${icon("♧")}<div class="task-text"><h3>${t("Try the lab: force and acceleration", "جرّب المختبر: القوة والتسارع")}</h3><p>${t("Change the mass and watch what happens. 5 minutes", "غيّر الكتلة وراقب ما يحدث. 5 دقائق")}</p></div><span class="pill green">ϟ 15 XP</span>${btn(t("Try the lab", "جرّب المختبر"), "/lab")}</div></section></div>
 <div class="stack right-stack"><section class="card"><div class="card-title"><h2>${t("Class leaderboard", "متصدرو الصف")}</h2><small class="muted">${t("This week", "هذا الأسبوع")}</small></div>${[
     ["RM", "Rami M.", 1640],
     ["OK", "Omar K.", 1410],
@@ -147,8 +149,8 @@ function dashboard() {
     .join(
       "",
     )}<span class="muted">${t("Keep learning to climb the ranks.", "واصل التعلم لتتقدم في الترتيب.")}</span></section>
-<section class="card"><div class="card-title"><h2>${t("Your badges", "شاراتك")}</h2><a class="link" href="../achievements/achievements.html">${t("See all 24", "عرض الـ24")}</a></div><div class="badges">${badge("♨", "var(--ds-warning)", "5", t("day streak", "أيام متتالية"))}${badge("♧", "var(--ds-primary)", "Lab", t("explorer", "مستكشف"))}${badge("✓", "var(--ds-success)", "10", t("tasks", "مهام"))}${badge("♧", "var(--ds-muted)", t("Perfect", "أسبوع"), t("week", "مثالي"))}</div></section>
-<section class="card"><div class="card-title"><h2>${t("From the exchange", "من سوق التبادل")}</h2><a href="../exchange/exchange.html" class="link">${t("Browse", "تصفح")}</a></div><a href="../exchange/exchange.html" class="exchange-row">${icon("▣", "blue")}<div><h3>${t("Physics 9 textbook", "كتاب فيزياء 9")}</h3><small>${t("Good condition", "بحالة جيدة")}</small></div><b>5 JD</b></a><a href="../exchange/exchange.html" class="exchange-row">${icon("◇", "mint")}<div><h3>${t("Geometry set", "طقم هندسة")}</h3><small>${t("For lending", "للإعارة")}</small></div><b>3 JD</b></a></section></div></div>`;
+<section class="card"><div class="card-title"><h2>${t("Your badges", "شاراتك")}</h2><a class="link" href="/student/achievements">${t("See all 24", "عرض الـ24")}</a></div><div class="badges">${badge("♨", "var(--ds-warning)", "5", t("day streak", "أيام متتالية"))}${badge("♧", "var(--ds-primary)", "Lab", t("explorer", "مستكشف"))}${badge("✓", "var(--ds-success)", "10", t("tasks", "مهام"))}${badge("♧", "var(--ds-muted)", t("Perfect", "أسبوع"), t("week", "مثالي"))}</div></section>
+<section class="card"><div class="card-title"><h2>${t("From the exchange", "من سوق التبادل")}</h2><a href="/exchange" class="link">${t("Browse", "تصفح")}</a></div><a href="/exchange" class="exchange-row">${icon("▣", "blue")}<div><h3>${t("Physics 9 textbook", "كتاب فيزياء 9")}</h3><small>${t("Good condition", "بحالة جيدة")}</small></div><b>5 JD</b></a><a href="/exchange" class="exchange-row">${icon("◇", "mint")}<div><h3>${t("Geometry set", "طقم هندسة")}</h3><small>${t("For lending", "للإعارة")}</small></div><b>3 JD</b></a></section></div></div>`;
 }
 function lessonTile(title, sub, symbol, progress, url, parts, xp) {
   return `<a class="lesson-tile" href="${url}"><div class="lesson-top">${icon(symbol)}<div><h3>${title}</h3><span class="muted">${sub}</span></div></div><div class="bar"><span style="width:${progress}%"></span></div><div class="lesson-meta"><span>${parts}</span><b>+${xp} XP ${t("left", "متبقية")}</b></div></a>`;
@@ -178,7 +180,7 @@ function contentPage() {
   const graphs = new URLSearchParams(location.search).get("topic") === "graphs";
   if (page === "class-details" || page === "lessons") {
     title = t("Physics 11 · Your learning space", "فيزياء 11 · مساحة تعلمك");
-    body = `<section class="hero"><div><span class="pill">${t("Mr. Khaled · Grade 11", "الأستاذ خالد · الصف 11")}</span><h1>${t("A little progress, every day.", "خطوة صغيرة، كل يوم.")}</h1><p>${t("Unit 2: Forces and motion · 3 of 5 lessons completed", "الوحدة 2: القوى والحركة · أنجزت 3 من 5 دروس")}</p>${btn(t("Continue lesson", "تابع الدرس"), "../lesson/lesson.html", "gold-button")}</div>${icon("⚛")}</section><div class="lesson-grid">${lessonTile(t("Newton’s laws", "قوانين نيوتن"), t("Learn with examples", "تعلم مع الأمثلة"), "⚛", 60, "../lesson/lesson.html", "3 / 5", 20)}${lessonTile(t("Reading force graphs", "قراءة منحنيات القوى"), t("Discover the relationship", "اكتشف العلاقة"), "⌁", 25, "../lesson/lesson.html?topic=graphs", "1 / 4", 35)}</div><p>${btn(t("Practice homework", "تدرب على الواجب"), "../practice/practice.html")} ${btn(t("Interactive lab", "المختبر التفاعلي"), "../lab/lab.html")}</p>`;
+    body = `<section class="hero"><div><span class="pill">${t("Mr. Khaled · Grade 11", "الأستاذ خالد · الصف 11")}</span><h1>${t("A little progress, every day.", "خطوة صغيرة، كل يوم.")}</h1><p>${t("Unit 2: Forces and motion · 3 of 5 lessons completed", "الوحدة 2: القوى والحركة · أنجزت 3 من 5 دروس")}</p>${btn(t("Continue lesson", "تابع الدرس"), "/lesson", "gold-button")}</div>${icon("⚛")}</section><div class="lesson-grid">${lessonTile(t("Newton’s laws", "قوانين نيوتن"), t("Learn with examples", "تعلم مع الأمثلة"), "⚛", 60, "/lesson", "3 / 5", 20)}${lessonTile(t("Reading force graphs", "قراءة منحنيات القوى"), t("Discover the relationship", "اكتشف العلاقة"), "⌁", 25, "/lesson?topic=graphs", "1 / 4", 35)}</div><p>${btn(t("Practice homework", "تدرب على الواجب"), "/student/practice")} ${btn(t("Interactive lab", "المختبر التفاعلي"), "/lab")}</p>`;
   }
   if (page === "lesson") {
     title = graphs
@@ -190,7 +192,7 @@ function contentPage() {
     title = homework
       ? t("Maths worksheet 5", "ورقة الرياضيات 5")
       : t("Practice: force and acceleration", "تدريب: القوة والتسارع");
-    body = `<form class="card reading" id="practice-form"><h2>${t("Your turn", "دورك الآن")}</h2><p>${homework ? t("Solve: 3x + 6 = 21. What is x?", "حل: 3x + 6 = 21. ما قيمة x؟") : t("A 4 kg object is pushed with a net force of 20 N. What is its acceleration in m/s²?", "جسم كتلته 4 كغ تؤثر عليه قوة محصلة 20 نيوتن. ما تسارعه بوحدة م/ث²؟")}</p><label for="answer">${t("Your answer", "إجابتك")}</label><input id="answer" class="form-field" type="number" step="any" required><button class="btn" type="submit">${t("Check & submit", "تحقق وسلّم")}</button><p id="practice-feedback" role="status"></p>${btn(t("Continue to the lab", "تابع إلى المختبر"), "../lab/forces.html", "outline")}</form>`;
+    body = `<form class="card reading" id="practice-form"><h2>${t("Your turn", "دورك الآن")}</h2><p>${homework ? t("Solve: 3x + 6 = 21. What is x?", "حل: 3x + 6 = 21. ما قيمة x؟") : t("A 4 kg object is pushed with a net force of 20 N. What is its acceleration in m/s²?", "جسم كتلته 4 كغ تؤثر عليه قوة محصلة 20 نيوتن. ما تسارعه بوحدة م/ث²؟")}</p><label for="answer">${t("Your answer", "إجابتك")}</label><input id="answer" class="form-field" type="number" step="any" required><button class="btn" type="submit">${t("Check & submit", "تحقق وسلّم")}</button><p id="practice-feedback" role="status"></p>${btn(t("Continue to the lab", "تابع إلى المختبر"), "/lab/forces", "outline")}</form>`;
   }
   if (page === "lab") {
     title = t("Interactive lab: force & acceleration", "مختبر تفاعلي: القوة والتسارع");
@@ -206,7 +208,7 @@ function contentPage() {
           "أول درس",
           "Complete your first lesson.",
           "أكمل أول درس.",
-          "../lesson/lesson.html",
+          "/lesson",
         ],
         [
           "practice",
@@ -214,7 +216,7 @@ function contentPage() {
           "حلّال المسائل",
           "Complete the force calculation practice.",
           "أكمل تدريب حساب القوى.",
-          "../practice/practice.html",
+          "/student/practice",
         ],
         [
           "lab",
@@ -222,7 +224,7 @@ function contentPage() {
           "مستكشف المختبر",
           "Run the force and acceleration experiment.",
           "شغّل تجربة القوة والتسارع.",
-          "../lab/forces.html",
+          "/lab/forces",
         ],
         [
           "all",
@@ -230,7 +232,7 @@ function contentPage() {
           "رحلة التعلّم",
           "Complete all three learning activities.",
           "أكمل الأنشطة التعليمية الثلاثة.",
-          "../student-dashboard/student-dashboard.html#learning-details",
+          "/student/dashboard#learning-details",
         ],
       ].map((x) => ({
         x,
@@ -260,7 +262,7 @@ function contentPage() {
     title = t("Welcome to ORBIT", "أهلًا بك في ORBIT");
     body = `<form id="login-form" class="card reading"><label for="student-name">${t("Student name", "اسم الطالب")}</label><input id="student-name" class="form-field" value="${esc(state.name)}" maxlength="40" required><p class="muted">${t("Local demo profile — name and preferences stay on this device.", "ملف تجريبي محلي — يُحفظ الاسم والإعدادات على هذا الجهاز.")}</p><button class="btn">${t("Enter dashboard", "الدخول للوحة الطالب")}</button></form>`;
   }
-  return `<header class="page-head"><a class="link" href="../student-dashboard/student-dashboard.html">← ${t("Dashboard", "لوحة الطالب")}</a><h1>${title}</h1></header>${stages.includes(page) ? cycleNav() : ""}${body}`;
+  return `<header class="page-head"><a class="link" href="/student/dashboard">← ${t("Dashboard", "لوحة الطالب")}</a><h1>${title}</h1></header>${stages.includes(page) ? cycleNav() : ""}${body}`;
 }
 function render() {
   document.documentElement.lang = state.lang;
@@ -273,10 +275,9 @@ function render() {
     ["▣", "Lessons", "الدروس", "lessons"],
     ["♧", "Lab", "المختبر", "lab"],
     ["◉", "My classes", "صفوفي", "class-details"],
-    ["♙", "Achievements", "الإنجازات", "achievements"],
   ];
   document.getElementById("app").innerHTML =
-    `<div class="shell"><aside class="sidebar"><a class="brand" href="../student-dashboard/student-dashboard.html"><span class="logo">♧</span><div><strong>ORBIT</strong><small>${t("Learn and level up", "تعلم وارتقِ")}</small></div></a><div class="level"><div class="level-top">${icon("L7")}<div><b>${t("Level 7 · Explorer", "المستوى 7 · مستكشف")}</b><br><small>${t("Physics · Your orbit", "الفيزياء · مدارك")}</small></div></div><div class="bar"><span style="width:${Math.min(100, state.xp / 20)}%"></span></div><div class="level-foot"><span>${state.xp.toLocaleString()} XP</span><span>2,000 XP</span></div></div><nav aria-label="${t("Main navigation", "التنقل الرئيسي")}">${navs.map((n) => `<a href="${orbitRoute(n[3] + ".html")}" class="${page === n[3] ? "active" : ""}"><span aria-hidden="true">${n[0]}</span>${t(n[1], n[2])}</a>`).join("")}</nav><div class="sidebar-bottom"><div class="streak">${icon("♨")}<div><b>${t("5 day streak", "5 أيام متتالية")}</b><small>${t("Study today to keep it", "تعلم اليوم لتحافظ عليها")}</small></div></div><button class="settings" data-action="settings">⚙ ${t("Settings", "الإعدادات")}</button></div></aside><main class="main"><header class="topbar"><input class="search" id="search" aria-label="${t("Search lessons", "ابحث في الدروس")}" placeholder="⌕ ${t("Search lessons, classes, teachers", "ابحث عن دروس، صفوف، معلمين")}"><div class="top-right"><span class="pill gold">ϟ ${state.xp.toLocaleString()} XP</span><div class="controls"><button data-action="language" aria-label="${t("Switch to Arabic", "التبديل إلى الإنجليزية")}">${state.lang === "en" ? "عربي" : "EN"}</button><button data-action="theme" aria-label="${t("Toggle color theme", "تبديل المظهر")}">${state.theme === "dark" ? "☀" : "☾"}</button><button data-action="mood" aria-label="${t("Toggle fun or calm mood", "تبديل المرح والهدوء")}">${state.mood === "fun" ? "☺" : "◌"}</button><a class="btn outline" href="../channels/channels.html" aria-label="${t("Messages", "الرسائل")}">♧</a></div><a class="user" href="../login/login.html"><span class="avatar">${initials()}</span><div><strong>${esc(state.name)}</strong><small>${t("Grade 9A", "الصف 9A")}</small></div></a></div></header><div class="content">${page === "student-dashboard" || page === "index" ? dashboard() : contentPage()}<div class="footer">ORBIT · ${t("Small steps. Bigger possibilities.", "خطوات صغيرة. إمكانيات أكبر.")}</div></div></main></div><dialog id="settings-dialog" class="o-modal sm" aria-labelledby="preferences-title"><header class="o-modal-h"><h2 id="preferences-title">${t("Your preferences", "إعداداتك")}</h2><button class="o-iconbtn" data-action="close" aria-label="${t("Close","إغلاق")}">×</button></header><div class="o-modal-b">${[
+    `<div class="shell"><aside class="sidebar"><a class="brand" href="/student/dashboard"><div><span class="orbit-logo" role="img" aria-label="ORBIT"></span><small>${t("Learn and level up", "تعلم وارتقِ")}</small></div></a><div class="level"><div class="level-top">${icon("L7")}<div><b>${t("Level 7 · Explorer", "المستوى 7 · مستكشف")}</b><br><small>${t("Physics · Your orbit", "الفيزياء · مدارك")}</small></div></div><div class="bar"><span style="width:${Math.min(100, state.xp / 20)}%"></span></div><div class="level-foot"><span>${state.xp.toLocaleString()} XP</span><span>2,000 XP</span></div></div><nav aria-label="${t("Main navigation", "التنقل الرئيسي")}">${navs.map((n) => `<a href="${orbitRoute(n[3] + ".html")}" class="${page === n[3] ? "active" : ""}"><span aria-hidden="true">${n[0]}</span>${t(n[1], n[2])}</a>`).join("")}</nav><div class="sidebar-bottom"><div class="streak">${icon("♨")}<div><b>${t("5 day streak", "5 أيام متتالية")}</b><small>${t("Study today to keep it", "تعلم اليوم لتحافظ عليها")}</small></div></div><button class="settings" data-action="settings">⚙ ${t("Settings", "الإعدادات")}</button></div></aside><main class="main"><header class="topbar"><input class="search" id="search" aria-label="${t("Search lessons", "ابحث في الدروس")}" placeholder="⌕ ${t("Search lessons, classes, teachers", "ابحث عن دروس، صفوف، معلمين")}"><div class="top-right"><span class="pill gold">ϟ ${state.xp.toLocaleString()} XP</span><div class="controls"><button data-action="language" aria-label="${t("Switch to Arabic", "التبديل إلى الإنجليزية")}">${state.lang === "en" ? "عربي" : "EN"}</button><button data-action="theme" aria-label="${t("Toggle color theme", "تبديل المظهر")}">${state.theme === "dark" ? "☀" : "☾"}</button><button data-action="mood" aria-label="${t("Toggle fun or calm mood", "تبديل المرح والهدوء")}">${state.mood === "fun" ? "☺" : "◌"}</button><a class="btn outline" href="/channel-workspace" aria-label="${t("Messages", "الرسائل")}">♧</a></div><a class="user" href="/account/login"><span class="avatar">${initials()}</span><div><strong>${esc(state.name)}</strong><small>${t("Grade 9A", "الصف 9A")}</small></div></a></div></header><div class="content">${page === "student-dashboard" || page === "index" ? dashboard() : contentPage()}<div class="footer">ORBIT · ${t("Small steps. Bigger possibilities.", "خطوات صغيرة. إمكانيات أكبر.")}</div></div></main></div><dialog id="settings-dialog" class="o-modal sm" aria-labelledby="preferences-title"><header class="o-modal-h"><h2 id="preferences-title">${t("Your preferences", "إعداداتك")}</h2><button class="o-iconbtn" data-action="close" aria-label="${t("Close","إغلاق")}">×</button></header><div class="o-modal-b">${[
       [
         "lang",
         t("Language", "اللغة"),
@@ -308,7 +309,7 @@ function render() {
       )
       .join(
         "",
-      )}</div><footer class="o-modal-f"><a class="o-btn secondary" href="../login/login.html">${t("Edit student name", "تعديل اسم الطالب")}</a><button class="o-btn" data-action="close">${t("Done", "تم")}</button></footer></dialog>`;
+      )}</div><footer class="o-modal-f"><a class="o-btn secondary" href="/account/login">${t("Edit student name", "تعديل اسم الطالب")}</a><button class="o-btn" data-action="close">${t("Done", "تم")}</button></footer></dialog>`;
   bindForms();
 }
 document.addEventListener("click", async (e) => {
@@ -336,10 +337,10 @@ document.addEventListener("click", async (e) => {
   }
   if (a === "settings") document.getElementById("settings-dialog").showModal();
   if (a === "close") document.getElementById("settings-dialog").close();
-  if (a === "feedback") location.href = "../channel/channel.html?id=9b";
+  if (a === "feedback") location.href = "/channel-workspace/9b";
   if (a === "lesson") {
     award("lesson", 20);
-    location.href = "../practice/practice.html";
+    location.href = "/student/practice";
   }
   if (a === "reserve") {
     storage.set("orbit.exchange.interest", b.dataset.item);
@@ -386,7 +387,7 @@ document.addEventListener("input", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.target.id === "search" && e.key === "Enter") location.href = "../lessons/lessons.html";
+  if (e.target.id === "search" && e.key === "Enter") location.href = "/lessons";
 });
 function bindForms() {
   document.getElementById("login-form")?.addEventListener("submit", (e) => {
@@ -395,7 +396,7 @@ function bindForms() {
     if (!name) return;
     state.name = name;
     save();
-    location.href = "../student-dashboard/student-dashboard.html";
+    location.href = "/student/dashboard";
   });
   document.getElementById("practice-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -416,6 +417,7 @@ function bindForms() {
           "Try again. Divide both sides by 3, or use a = F / m.",
           "حاول مجددًا. اقسم الطرفين على 3، أو استخدم a = F / m.",
         );
+    if (typeof ok === "boolean") window.OrbitPersonality?.show?.(feedback, ok ? "correct" : "incorrect");
   });
 }
 
@@ -562,7 +564,7 @@ const allPosts = () => [
 ];
 const label = (x) => esc(state.lang === "ar" ? x.ar : x.en),
   person = (id) => people.find((p) => p.id === id) || people[0],
-  channelURL = (c) => `../channel/channel.html?id=${encodeURIComponent(c.id)}`,
+  channelURL = (c) => `/channel-workspace/${encodeURIComponent(c.id)}`,
   subj = (s) =>
     ({
       physics: t("Physics", "الفيزياء"),
@@ -592,12 +594,12 @@ function postCard(p) {
     liked = db.likes.includes(p.id),
     saved = db.saved.includes(p.id),
     comments = db.comments[p.id] || [];
-  return `<article class="post card" data-post="${esc(p.id)}"><header class="post-head"><a class="mini-avatar ${c.color}" href="../teacher-profile/teacher-profile.html?id=${teacher.id}">${teacher.letters}</a><div><a class="post-author" href="../teacher-profile/teacher-profile.html?id=${teacher.id}">${label(teacher)}</a><a class="post-channel" href="${channelURL(c)}">${label(c)} · ${typeName(p.type)}</a></div><button class="icon-button ${saved ? "selected" : ""}" data-v2="save" data-id="${esc(p.id)}" aria-pressed="${saved}" aria-label="${t("Save post", "حفظ المنشور")}">${saved ? "◆" : "◇"}</button></header><h2>${esc(state.lang === "ar" ? p.titleAr || p.title : p.titleEn || p.title)}</h2><p class="post-body">${esc(state.lang === "ar" ? p.bodyAr || p.body : p.bodyEn || p.body)}</p>${p.type === "lesson" ? `<a class="lesson-preview" href="../lesson/lesson.html"><span class="play-circle">▷</span><div><strong>${t("A little curiosity goes a long way.", "قليل من الفضول يفتح عالمًا.")}</strong><small>${t("Interactive lesson · 5 min", "درس تفاعلي · 5 دقائق")}</small></div><span class="preview-atom">⚛</span></a>` : ""}${p.type === "video" && (p.url || p.videoAsset) ? `<video controls preload="metadata" src="${esc(p.url || "")}" data-orbit-media="${esc(p.videoAsset || "")}"></video>` : ""}${p.type === "assignment" ? `<div class="assignment-preview"><span>${t("Ready for your next step?", "جاهز للخطوة القادمة؟")}</span>${btn(t("Open assignment", "افتح الواجب"), "../practice/practice.html")}</div>` : ""}<footer class="post-actions"><button class="reaction ${liked ? "selected" : ""}" data-v2="like" data-id="${esc(p.id)}" aria-pressed="${liked}">${liked ? "♥" : "♡"} ${p.likes + Number(liked)}</button><button class="reaction" data-v2="comment" data-id="${esc(p.id)}">☏ ${comments.length} ${t("Comments", "تعليقات")}</button><span class="muted">${t("Demo classroom activity", "نشاط صفّي تجريبي")}</span></footer>${comments.length ? `<div class="comments">${comments.map((m) => `<p><b>${esc(m.authorId ? OrbitProfiles.read(m.authorId).name || m.name : m.name)}</b> ${esc(m.text)}</p>`).join("")}</div>` : ""}<form class="comment-form" data-comment="${esc(p.id)}" hidden><label class="sr-only" for="comment-${esc(p.id)}">${t("Your comment", "تعليقك")}</label><input id="comment-${esc(p.id)}" name="comment" required maxlength="300" placeholder="${t("Add to the conversation…", "شارك بالنقاش…")}"><button class="btn">${t("Post", "نشر")}</button></form></article>`;
+  return `<article class="post card" data-post="${esc(p.id)}"><header class="post-head"><a class="mini-avatar ${c.color}" href="/teachers/profile?id=${teacher.id}">${teacher.letters}</a><div><a class="post-author" href="/teachers/profile?id=${teacher.id}">${label(teacher)}</a><a class="post-channel" href="${channelURL(c)}">${label(c)} · ${typeName(p.type)}</a></div><button class="icon-button ${saved ? "selected" : ""}" data-v2="save" data-id="${esc(p.id)}" aria-pressed="${saved}" aria-label="${t("Save post", "حفظ المنشور")}">${saved ? "◆" : "◇"}</button></header><h2>${esc(state.lang === "ar" ? p.titleAr || p.title : p.titleEn || p.title)}</h2><p class="post-body">${esc(state.lang === "ar" ? p.bodyAr || p.body : p.bodyEn || p.body)}</p>${p.type === "lesson" ? `<a class="lesson-preview" href="/lesson"><span class="play-circle">▷</span><div><strong>${t("A little curiosity goes a long way.", "قليل من الفضول يفتح عالمًا.")}</strong><small>${t("Interactive lesson · 5 min", "درس تفاعلي · 5 دقائق")}</small></div><span class="preview-atom">⚛</span></a>` : ""}${p.type === "video" && (p.url || p.videoAsset) ? `<video controls preload="metadata" src="${esc(p.url || "")}" data-orbit-media="${esc(p.videoAsset || "")}"></video>` : ""}${p.type === "assignment" ? `<div class="assignment-preview"><span>${t("Ready for your next step?", "جاهز للخطوة القادمة؟")}</span>${btn(t("Open assignment", "افتح الواجب"), "/student/practice")}</div>` : ""}<footer class="post-actions"><button class="reaction ${liked ? "selected" : ""}" data-v2="like" data-id="${esc(p.id)}" aria-pressed="${liked}">${liked ? "♥" : "♡"} ${p.likes + Number(liked)}</button><button class="reaction" data-v2="comment" data-id="${esc(p.id)}">☏ ${comments.length} ${t("Comments", "تعليقات")}</button><span class="muted">${t("Demo classroom activity", "نشاط صفّي تجريبي")}</span></footer>${comments.length ? `<div class="comments">${comments.map((m) => `<p><b>${esc(m.authorId ? OrbitProfiles.read(m.authorId).name || m.name : m.name)}</b> ${esc(m.text)}</p>`).join("")}</div>` : ""}<form class="comment-form" data-comment="${esc(p.id)}" hidden><label class="sr-only" for="comment-${esc(p.id)}">${t("Your comment", "تعليقك")}</label><input id="comment-${esc(p.id)}" name="comment" required maxlength="300" placeholder="${t("Add to the conversation…", "شارك بالنقاش…")}"><button class="btn">${t("Post", "نشر")}</button></form></article>`;
 }
 const basePage = contentPage,
   baseRender = render;
 dashboard = () =>
-  `<div class="welcome-line"><div><span class="eyebrow">${t("YOUR LEARNING ORBIT", "مدارك التعليمي")}</span><h1>${t("Good to see you", "أهلًا برجعتك")}, ${esc(state.name)} <span class="wave">✦</span></h1></div><button class="btn outline" data-v2="join">＋ ${t("Join a channel", "انضم لقناة")}</button></div><section class="orbit-hero"><div class="hero-copy"><span class="hero-kicker">✧ ${t("A new idea is waiting for you", "فكرة جديدة بانتظارك")}</span><h2>${t("Your next discovery<br>starts with a channel.", "اكتشافك القادم<br>يبدأ من قناة.")}</h2><p>${t("Your teachers. Your questions. A whole world to explore.", "أساتذتك، أسئلتك، وعالم كامل لتكتشفه.")}</p><div class="actions">${btn(t("Explore channels", "استكشف القنوات") + " ↗", "../channels/channels.html", "white-button")}${btn(t("Continue learning", "تابع التعلم"), "../lesson/lesson.html", "secondary")}</div></div><div class="orbital-art" aria-hidden="true"><div class="orbit-line one"></div><div class="orbit-line two"></div><span class="orbit-dot"></span><div class="planet">⚛</div><div class="floating-note note-a">ϟ <b>+${state.xp.toLocaleString()} XP</b></div><div class="floating-note note-b">✓ ${t("Keep growing", "واصل التقدم")}</div><span class="star s1">✧</span><span class="star s2">✦</span></div></section><div class="metric-strip">${[
+  `<div class="welcome-line"><div><span class="eyebrow">${t("YOUR LEARNING ORBIT", "مدارك التعليمي")}</span><h1>${t("Good to see you", "أهلًا برجعتك")}, ${esc(state.name)} <span class="wave">✦</span></h1></div><button class="btn outline" data-v2="join">＋ ${t("Join a channel", "انضم لقناة")}</button></div><section class="orbit-hero"><div class="hero-copy"><span class="hero-kicker">✧ ${t("A new idea is waiting for you", "فكرة جديدة بانتظارك")}</span><h2>${t("Your next discovery<br>starts with a channel.", "اكتشافك القادم<br>يبدأ من قناة.")}</h2><p>${t("Your teachers. Your questions. A whole world to explore.", "أساتذتك، أسئلتك، وعالم كامل لتكتشفه.")}</p><div class="actions">${btn(t("Explore channels", "استكشف القنوات") + " ↗", "/channel-workspace", "white-button")}${btn(t("Continue learning", "تابع التعلم"), "/lesson", "secondary")}</div></div><div class="orbital-art" aria-hidden="true"><div class="orbit-line one"></div><div class="orbit-line two"></div><span class="orbit-dot"></span><div class="planet">⚛</div><div class="floating-note note-a">ϟ <b>+${state.xp.toLocaleString()} XP</b></div><div class="floating-note note-b">✓ ${t("Keep growing", "واصل التقدم")}</div><span class="star s1">✧</span><span class="star s2">✦</span></div></section><div class="metric-strip">${[
     ["♨", "amber", "5", t("day streak", "أيام متتالية")],
     ["ϟ", "violet", state.xp.toLocaleString(), "XP"],
     ["◎", "mint", db.joined.length, t("channels joined", "قنواتك")],
@@ -609,7 +611,7 @@ dashboard = () =>
     )
     .join(
       "",
-    )}</div><div class="section-heading"><div><h2>${t("Your channels", "قنواتك")}</h2><span>${t("A little closer to your teachers.", "أقرب لأساتذتك، كل يوم.")}</span></div><a class="link" href="../channels/channels.html">${t("View all", "عرض الكل")} ↗</a></div><div class="channel-grid">${
+    )}</div><div class="section-heading"><div><h2>${t("Your channels", "قنواتك")}</h2><span>${t("A little closer to your teachers.", "أقرب لأساتذتك، كل يوم.")}</span></div><a class="link" href="/channel-workspace">${t("View all", "عرض الكل")} ↗</a></div><div class="channel-grid">${
     allChannels()
       .filter((c) => db.joined.includes(c.id))
       .map(chCard)
@@ -621,7 +623,7 @@ dashboard = () =>
     .map(postCard)
     .join(
       "",
-    )}</div><aside class="stack companion"><section class="card mission-card"><span class="eyebrow">${t("TODAY’S SMALL WIN", "إنجازك الصغير اليوم")}</span><h2>${t("A little effort.<br>A bigger orbit.", "جهد صغير.<br>ومدار أكبر.")}</h2><div class="mission-progress"><strong>${Math.min(100, 60 + state.done.length * 10)}%</strong><div class="bar"><span style="width:${Math.min(100, 60 + state.done.length * 10)}%"></span></div></div><p>${t("Finish a lesson or try an experiment. Your progress adds up.", "أنهِ درسًا أو جرّب تجربة. كل خطوة تفرق.")}</p>${btn(t("Try the force lab", "جرّب مختبر القوى") + " ↗", "../lab/lab.html")}</section><section class="card"><div class="card-title"><h2>${t("Your next lesson", "درسك القادم")}</h2><span class="pill violet">5 ${t("min", "دقائق")}</span></div>${lessonTile(t("Newton’s laws", "قوانين نيوتن"), t("Physics 11", "فيزياء 11"), "⚛", 60, "../lesson/lesson.html", "3 / 5", 20)}</section><section class="card"><h2>${t("Class leaderboard", "متصدرو الصف")}</h2>${[
+    )}</div><aside class="stack companion"><section class="card mission-card"><span class="eyebrow">${t("TODAY’S SMALL WIN", "إنجازك الصغير اليوم")}</span><h2>${t("A little effort.<br>A bigger orbit.", "جهد صغير.<br>ومدار أكبر.")}</h2><div class="mission-progress"><strong>${Math.min(100, 60 + state.done.length * 10)}%</strong><div class="bar"><span style="width:${Math.min(100, 60 + state.done.length * 10)}%"></span></div></div><p>${t("Finish a lesson or try an experiment. Your progress adds up.", "أنهِ درسًا أو جرّب تجربة. كل خطوة تفرق.")}</p>${btn(t("Try the force lab", "جرّب مختبر القوى") + " ↗", "/lab")}</section><section class="card"><div class="card-title"><h2>${t("Your next lesson", "درسك القادم")}</h2><span class="pill violet">5 ${t("min", "دقائق")}</span></div>${lessonTile(t("Newton’s laws", "قوانين نيوتن"), t("Physics 11", "فيزياء 11"), "⚛", 60, "/lesson", "3 / 5", 20)}</section><section class="card"><h2>${t("Class leaderboard", "متصدرو الصف")}</h2>${[
     ["RM", t("Rami", "رامي"), 1640],
     ["OK", t("Omar", "عمر"), 1410],
     [initials(), t("You", "أنت"), state.xp],
@@ -633,7 +635,7 @@ dashboard = () =>
     )
     .join(
       "",
-    )}</section><a href="../exchange/exchange.html" class="exchange-teaser">◇ ${t("Give a book a new orbit.", "امنح كتابًا مدارًا جديدًا.")}<span>${t("Visit the exchange", "تصفح التبادل")} ↗</span></a></aside></div>`;
+    )}</section><a href="/exchange" class="exchange-teaser">◇ ${t("Give a book a new orbit.", "امنح كتابًا مدارًا جديدًا.")}<span>${t("Visit the exchange", "تصفح التبادل")} ↗</span></a></aside></div>`;
 contentPage = () => {
   let title = "",
     body = "";
@@ -674,7 +676,7 @@ contentPage = () => {
       joined = db.joined.includes(c.id),
       teach = db.role === "teacher";
     title = label(c);
-    body = `<section class="channel-banner ${c.color}"><span class="channel-symbol">${c.symbol}</span><div><span class="eyebrow">${c.private ? t("PRIVATE CLASSROOM", "صف خاص") : t("PUBLIC CHANNEL", "قناة عامة")}</span><h2>${label(c)}</h2><p>${esc(state.lang === "ar" ? c.descAr : c.descEn)}</p><a href="../teacher-profile/teacher-profile.html?id=${c.teacher}" class="link">${label(person(c.teacher))} ↗</a></div><button class="btn ${joined ? "outline" : ""}" data-v2="${joined ? "leave" : c.private ? "join" : "follow"}" data-id="${esc(c.id)}">${joined ? t("✓ Joined · leave", "✓ عضو · مغادرة") : t("Join channel", "انضم للقناة")}</button></section>${
+    body = `<section class="channel-banner ${c.color}"><span class="channel-symbol">${c.symbol}</span><div><span class="eyebrow">${c.private ? t("PRIVATE CLASSROOM", "صف خاص") : t("PUBLIC CHANNEL", "قناة عامة")}</span><h2>${label(c)}</h2><p>${esc(state.lang === "ar" ? c.descAr : c.descEn)}</p><a href="/teachers/profile?id=${c.teacher}" class="link">${label(person(c.teacher))} ↗</a></div><button class="btn ${joined ? "outline" : ""}" data-v2="${joined ? "leave" : c.private ? "join" : "follow"}" data-id="${esc(c.id)}">${joined ? t("✓ Joined · leave", "✓ عضو · مغادرة") : t("Join channel", "انضم للقناة")}</button></section>${
       c.private && !joined && !teach
         ? `<section class="card locked"><span>◈</span><h2>${t("A space just for your classroom.", "مساحة خاصة بصفك.")}</h2><p>${t("Enter your teacher’s code to see the posts.", "أدخل كود المعلم لعرض المنشورات.")}</p><button class="btn" data-v2="join">${t("Enter code", "أدخل الكود")}</button></section>`
         : `${teach ? `<div class="toolbar"><span class="muted">${t("Teacher demo view", "عرض المعلم التجريبي")}</span><button class="btn" data-v2="compose" data-id="${esc(c.id)}">＋ ${t("Create a post", "أضف منشورًا")}</button></div>` : ""}<div class="channel-posts">${
@@ -701,7 +703,7 @@ contentPage = () => {
             )}</div><section class="card plan-card"><div><span class="pill gold">ORBIT PLUS · ${t("Concept", "تصور")}</span><h2>${t("More room for your ideas.", "مساحة أكبر لأفكارك.")}</h2><p>${t("Longer videos, more storage and richer insights. No payment is connected in this demo.", "فيديوهات أطول، مساحة أكبر وتحليلات أوسع. الدفع غير مربوط في هذه النسخة.")}</p></div><button class="btn outline" data-v2="premium">${t("Explore Plus", "اكتشف Plus")}</button></section>`;
   } else if (page === "teachers") {
     title = t("Discover the teacher behind the lesson.", "اكتشف المعلم وراء الدرس.");
-    body = `<section class="teacher-filters card"><label>${t("Subject", "التخصص")}<select id="teacher-subject"><option value="all">${t("All subjects", "جميع التخصصات")}</option><option value="physics">${subj("physics")}</option><option value="math">${subj("math")}</option>${["arabic", "english", "chemistry", "biology"].map((s) => `<option value="${s}">${subj(s)}</option>`).join("")}</select></label><label>${t("Experience", "الخبرة")}<select id="teacher-exp"><option value="0">${t("Any experience", "أي خبرة")}</option><option value="6">${t("6+ years", "6 سنوات فأكثر")}</option></select></label></section><div class="teacher-grid">${people.map((p) => `<article class="teacher-card card" data-teacher data-subject="${p.subject}" data-exp="${p.experience}"><div class="teacher-cover ${p.style}">✧</div><span class="profile-avatar ${p.style}">${p.letters}</span><h2>${label(p)}</h2><span class="pill violet">${subj(p.subject)}</span><p>${esc(state.lang === "ar" ? p.bioAr : p.bioEn)}</p><div class="teacher-meta">${p.experience} ${t("years · Secondary education", "سنوات · تعليم ثانوي")}</div>${btn(t("View teaching portfolio", "شاهد الملف المهني") + " ↗", "../teacher-profile/teacher-profile.html?id=" + p.id, "outline")}</article>`).join("")}</div><p id="teacher-empty" class="empty" hidden>${t("No teachers match these filters.", "لا يوجد معلمون يطابقون الفلاتر.")}</p><p class="demo-hint">${t("Sample profiles. Credentials are self-reported, not verified.", "ملفات نموذجية. المؤهلات معلنة ذاتيًا وغير موثقة.")}</p>`;
+    body = `<section class="teacher-filters card"><label>${t("Subject", "التخصص")}<select id="teacher-subject"><option value="all">${t("All subjects", "جميع التخصصات")}</option><option value="physics">${subj("physics")}</option><option value="math">${subj("math")}</option>${["arabic", "english", "chemistry", "biology"].map((s) => `<option value="${s}">${subj(s)}</option>`).join("")}</select></label><label>${t("Experience", "الخبرة")}<select id="teacher-exp"><option value="0">${t("Any experience", "أي خبرة")}</option><option value="6">${t("6+ years", "6 سنوات فأكثر")}</option></select></label></section><div class="teacher-grid">${people.map((p) => `<article class="teacher-card card" data-teacher data-subject="${p.subject}" data-exp="${p.experience}"><div class="teacher-cover ${p.style}">✧</div><span class="profile-avatar ${p.style}">${p.letters}</span><h2>${label(p)}</h2><span class="pill violet">${subj(p.subject)}</span><p>${esc(state.lang === "ar" ? p.bioAr : p.bioEn)}</p><div class="teacher-meta">${p.experience} ${t("years · Secondary education", "سنوات · تعليم ثانوي")}</div>${btn(t("View teaching portfolio", "شاهد الملف المهني") + " ↗", "/teachers/profile?id=" + p.id, "outline")}</article>`).join("")}</div><p id="teacher-empty" class="empty" hidden>${t("No teachers match these filters.", "لا يوجد معلمون يطابقون الفلاتر.")}</p><p class="demo-hint">${t("Sample profiles. Credentials are self-reported, not verified.", "ملفات نموذجية. المؤهلات معلنة ذاتيًا وغير موثقة.")}</p>`;
   } else if (page === "teacher-profile") {
     const p = person(new URLSearchParams(location.search).get("id"));
     title = label(p);
@@ -735,7 +737,7 @@ render = () => {
     a.innerHTML = `<span>${n[0]}</span>${n[1]}`;
     nav.prepend(a);
   });
-  document.querySelector('.controls a[href="../channels/channels.html"]')?.remove();
+  document.querySelector('.controls a[href="/channel-workspace"]')?.remove();
   document
     .querySelector(".content")
     .insertAdjacentHTML("beforeend", '<dialog class="o-modal" id="channel-dialog"></dialog>');
@@ -915,10 +917,10 @@ document.addEventListener("change", (e) => {
     persist();
     location.href =
       db.role === "teacher"
-        ? "../teacher-studio/teacher-studio.html"
+        ? "/teacher/studio"
         : db.role === "school"
-          ? "../teacher-directory/teacher-directory.html"
-          : "../student-dashboard/student-dashboard.html";
+          ? "/school/teachers"
+          : "/student/dashboard";
   }
   if (["teacher-subject", "teacher-exp"].includes(e.target.id)) {
     const sub = document.getElementById("teacher-subject").value,
@@ -1047,7 +1049,7 @@ render = () => {
     }
   }
 };
-if (page === "quiz" || page === "result") location.replace("/lab/forces.html");
+if (page === "quiz" || page === "result") location.replace("/lab/forces");
 else if (!signedInStudent) render();
 else OrbitLearningApi.request("summary").then(summary => {
   state.xp = summary.xp;

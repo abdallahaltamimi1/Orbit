@@ -1,0 +1,77 @@
+@* The stream supplies live counts. The final partial supplies the authoritative totals. *@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Ai.Recruitment
+@using Orbit.Web.Controllers
+@using Orbit.Web.Resources
+@model RecruitmentController.JobDetail
+@inject IStringLocalizer<ApplicantAnalysisResource> A
+@inject IStringLocalizer<SharedResource> S
+@inject ApplicantAi Ai
+@{
+    var states = new[] { (Support.Documented, "check"), (Support.ByMeaning, "sparkles"), (Support.Partly, "more"), (Support.NotDocumented, "file"), (Support.ToVerify, "eye") };
+    // A little longer than the server allows itself, so its own message normally arrives first.
+    var seconds = RecruitmentController.AnalysisLimit.TotalSeconds + (!Ai.IsOn ? 0 : Ai.ReadsLocally(false) ? (Ai.Options.LocalTotal + 2 * Ai.Options.LocalPerCall).TotalSeconds
+        : (Ai.Options.Total + 2 * Ai.Options.PerCall).TotalSeconds) + 10;
+}
+<dialog id="candidate-suggestion" class="o-modal lg aa cs" aria-labelledby="cs-title" data-state="working" data-url="/schools/@Model.Job.SchoolId/opportunities/@Model.Job.Id/suggestion" data-seconds="@((int)seconds)"
+        data-working="@A["Suggest.Working"]" data-ready="@A["Suggest.Ready"]" data-failed="@A["Failed"]" data-offline="@A["Offline"]" data-busy="@A["Busy"]" data-gone="@A["Suggest.Gone"]"
+        data-timedout="@A["TimedOut"]" data-timedout-title="@A["TimedOutTitle"]" data-failed-title="@A["ErrorTitle"]" data-stopped="@A["Suggest.Stopped"]" data-stopped-title="@A["Suggest.StoppedTitle"]"
+        data-time="@A["Board.Time", "{0}"]" data-records="@A["Suggest.Records", "{0}"]" data-reading="@A["Board.reading"]" data-ai="@A["Board.ai"]">
+    @Html.AntiForgeryToken()
+    <div class="o-modal-h">
+        <div class="cs-heading">
+            <span class="cs-symbol" aria-hidden="true">@OrbitIcons.Svg("users", "lg")<span>@OrbitIcons.Svg("sparkles", "sm")</span></span>
+            <div class="cs-job">
+                <h2 id="cs-title"><span class="o-sr-only">@A["Suggest.Title"] — </span><bdi>@Model.Job.Title</bdi></h2>
+                <div class="cs-meta">
+                    <span>@OrbitIcons.Svg("users", "sm")@A["Board.Applicants"] <b data-cs-count>—</b></span>
+                    <span>@OrbitIcons.Svg("list", "sm")@A["Board.Needs"] <b data-cs-total>—</b></span>
+                    <span data-cs-duration hidden>@OrbitIcons.Svg("clock", "sm")<bdi data-cs-trail></bdi></span>
+                </div>
+            </div>
+            <button type="button" class="o-btn secondary sm cs-toggle" aria-expanded="false" aria-controls="cs-history" data-cs-toggle>
+                @A["Board.Steps"]@OrbitIcons.Svg("down", "sm")
+            </button>
+        </div>
+        <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+    </div>
+    <div class="o-modal-b">
+        <p class="o-sr-only" role="status" data-cs-say></p>
+        <div class="aa-view cs-body">
+            <div id="cs-history" hidden></div>
+            <div data-cs-view></div>
+        </div>
+    </div>
+    <div class="o-modal-f">
+        <p class="aa-rules">@OrbitIcons.Svg("shield", "sm")<span>@A["Board.School"]</span></p>
+        <button class="o-btn secondary aa-when-working" type="button" data-cs-stop>@A["Suggest.Stop"]</button>
+        <button class="o-btn secondary aa-when-ended" type="button" data-o-close>@S["Ui.Close"]</button>
+    </div>
+
+    <template data-cs-work>
+        <section class="cs-work">
+            <div class="cs-live">
+                <h3 data-cs-current>@A["Suggest.Working"]</h3>
+                <div class="o-progress" role="progressbar" aria-label="@A["Board.Progress"]" aria-valuemin="0" aria-valuenow="0" aria-valuemax="@RecruitmentController.SuggestionSteps.Length"><i data-cs-bar></i></div>
+            </div>
+            <ol class="aa-steps cs-stages">
+                @foreach (var step in RecruitmentController.SuggestionSteps)
+                {
+                    <li data-step="@step"><span class="aa-step-i" aria-hidden="true">@OrbitIcons.Svg("check", "sm")</span><span>@A["Suggest.Step." + step]</span><small></small></li>
+                }
+            </ol>
+            <ul class="cs-roster" data-cs-people></ul>
+        </section>
+    </template>
+    <template data-cs-person>
+        <li class="cs-person"><span class="o-avatar" aria-hidden="true"></span><div class="cs-who"><bdi></bdi><small></small></div><span class="cs-records"></span><ol class="cs-cells"></ol></li>
+    </template>
+    <template data-cs-cell>
+        <li class="cs-cell">@foreach (var (state, icon) in states) { <span data-for="@state">@OrbitIcons.Svg(icon, "sm")<span class="o-sr-only">@A["Support." + state]</span></span> }</li>
+    </template>
+    <template data-cs-end>
+        <div class="o-state cs-end"><span class="o-ico" aria-hidden="true"><span data-for="failed">@OrbitIcons.Svg("alert")</span><span data-for="timedout">@OrbitIcons.Svg("clock")</span><span data-for="stopped">@OrbitIcons.Svg("x")</span></span>
+            <h3 data-cs-end-title></h3><p data-cs-end-text></p><button class="o-btn secondary" type="button" data-cs-again>@OrbitIcons.Svg("refresh", "sm")@A["Again"]</button></div>
+    </template>
+</dialog>
+<script type="module" src="/school-recruitment/candidate-suggestion.js" asp-append-version="true"></script>

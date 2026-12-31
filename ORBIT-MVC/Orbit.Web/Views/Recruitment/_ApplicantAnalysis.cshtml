@@ -1,0 +1,178 @@
+@* The finished comparison of one applicant. It shows statuses and evidence, and on purpose no score, no total and no advice about the decision. *@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Controllers
+@using Orbit.Web.Recruitment
+@using Orbit.Web.Resources
+@using Orbit.Web.Routing
+@model RecruitmentController.AnalysisView
+@inject IStringLocalizer<ApplicantAnalysisResource> A
+@inject IStringLocalizer<TeacherPagesResource> T
+@{
+    var application = Model.Application;
+    var record = Model.Record;
+    var missing = Model.Findings.Where(row => row.Status == FindingStatus.NotDocumented).ToList();
+    var kinds = new[] { EvidenceKind.Degree, EvidenceKind.Position, EvidenceKind.Certificate, EvidenceKind.Skill };
+    var emptyKinds = kinds.Where(kind => record.Evidence.All(item => item.Kind != kind)).ToList();
+    var nothingMissing = missing.Count == 0 && emptyKinds.Count == 0 && record.Differences.Count == 0 && record.Portfolio == SourceState.Read && record.Cv == SourceState.Read;
+
+    // A stored choice such as "بكالوريوس" is shown in the language of the reader; the applicant's own words stay as they are.
+    string Words(string text) => PortfolioText.Record(text);
+    string Sources(Evidence item) => string.Join(OrbitCulture.IsRtl ? "، " : ", ",
+        Enum.GetValues<EvidenceSource>().Where(source => item.Sources.HasFlag(source)).Select(source => A["Source." + source].Value));
+    string First(EvidenceKind kind) => record.Evidence.FirstOrDefault(item => item.Kind == kind && item.Sources.HasFlag(EvidenceSource.Application)) is { } item ? Words(item.Text) : A["NotStated"].Value;
+    string KindIcon(EvidenceKind kind) => kind switch { EvidenceKind.Degree => "grad", EvidenceKind.Position => "briefcase", EvidenceKind.Certificate => "award", _ => "layers" };
+    // Tone and icon together carry the status, never the colour alone. Red is not used: no status is a failure of the applicant.
+    (string Tone, string Icon) Look(FindingStatus status) => status switch { FindingStatus.Met => ("success", "check"), FindingStatus.Partial => ("info", "more"), FindingStatus.Manual => ("warning", "eye"), _ => ("", "file") };
+    var facts = new List<UiFact>
+    {
+        new("book", A["Kind.Subject"].Value, First(EvidenceKind.Subject)),
+        new("clock", A["Kind.Years"].Value, First(EvidenceKind.Years)),
+        new("grad", A["Kind.Degree"].Value, First(EvidenceKind.Degree)),
+        new("calendar", A["Applied"].Value, EducationalAssignmentsController.LocalDeadline(application.CreatedAt)[..10], "ltr")
+    };
+    var portfolioUrl = $"{AppRoutes.TeacherProfile}?id={application.TeacherId}&schoolId={application.SchoolId}";
+    var cvUrl = $"{AppRoutes.TeacherCvFile}?id={application.TeacherId}&schoolId={application.SchoolId}";
+}
+<details class="aa-trail" data-aa-part>
+    <summary>@OrbitIcons.Svg("check", "sm")<span data-aa-trail></span><span class="aa-more">@A["TrailSteps"]@OrbitIcons.Svg("down", "sm")</span></summary>
+    <div data-aa-steps></div>
+</details>
+
+<section class="aa-part" data-aa-part aria-labelledby="aa-overview">
+    <div class="aa-title"><h3 id="aa-overview" tabindex="-1">@A["Overview"]</h3><partial name="~/Views/Shared/_HiringStatus.cshtml" model="application.Status" /></div>
+    <partial name="~/Views/Shared/Ui/_Facts.cshtml" model="facts" />
+    <h4>@A["Sources"]</h4>
+    <ul class="aa-sources">
+        <li class="on">@OrbitIcons.Svg("check", "sm")<span><b>@A["Source.Application"]</b><small>@A["Application.Read"]</small></span></li>
+        <li class="@(record.Portfolio == SourceState.Read ? "on" : null)">@OrbitIcons.Svg(record.Portfolio == SourceState.Read ? "check" : "lock", "sm")
+            <span><b>@A["Source.Portfolio"]</b><small>@A["Portfolio." + record.Portfolio]</small>@if (record.Portfolio == SourceState.Read) { <a href="@portfolioUrl" target="_blank" rel="noopener">@A["OpenPortfolio"]</a> }</span></li>
+        <li class="@(record.Cv is SourceState.Read or SourceState.PartlyRead ? "on" : null)">@OrbitIcons.Svg(record.Cv switch { SourceState.NotShared => "lock", SourceState.Unreadable => "alert", _ => "check" }, "sm")
+            <span><b>@A["Source.Cv"]</b><small>@A["Cv." + record.Cv]</small>@if (record.Cv != SourceState.NotShared) { <a href="@cvUrl">@A["OpenCv"]</a> }</span></li>
+    </ul>
+</section>
+
+<section class="aa-part" data-aa-part aria-labelledby="aa-needs">
+    <h3 id="aa-needs">@A["Requirements"]</h3>
+    <p class="aa-lead">@A["RequirementsLead"]</p>
+    <ul class="aa-needs">
+        @foreach (var need in Model.Requirements)
+        {
+            <li><button type="button" data-aa-go="aa-row-@need.Number"><small>@A["Requirement." + need.Kind]</small><bdi>@need.Text</bdi></button></li>
+        }
+    </ul>
+</section>
+
+<section class="aa-part" aria-labelledby="aa-compare">
+    <div class="aa-title"><h3 id="aa-compare">@A["Comparison"]</h3>
+        @if (Model.Findings.Any(row => row.Evidence.Count > 0))
+        {
+            <button class="o-btn ghost sm" type="button" aria-pressed="false" data-aa-all data-hide="@A["EvidenceHide"]" data-show="@A["EvidenceShow"]">@A["EvidenceShow"]</button>
+        }
+    </div>
+    <ol class="aa-rows">
+        @foreach (var row in Model.Findings)
+        {
+            var look = Look(row.Status);
+            <li class="aa-row @look.Tone" id="aa-row-@row.Requirement.Number" tabindex="-1" data-aa-part>
+                <div class="aa-need"><small>@A["Requirement." + row.Requirement.Kind]</small><p dir="auto">@row.Requirement.Text</p></div>
+                <div class="aa-link" aria-hidden="true"><span class="aa-mark">@OrbitIcons.Svg(look.Icon, "sm")</span></div>
+                <div class="aa-finding">
+                    <span class="o-badge @look.Tone">@A["Status." + row.Status]</span>
+                    <p>@A["Reason." + row.Reason]</p>
+                    @if (row.Evidence.Count > 0)
+                    {
+                        <details class="aa-proof">
+                            <summary>@A["Evidence"] <span class="o-num">(@row.Evidence.Count)</span>@OrbitIcons.Svg("down", "sm")</summary>
+                            <ul>
+                                @foreach (var item in row.Evidence)
+                                {
+                                    <li><small>@A["Kind." + item.Kind]</small><bdi>@Words(item.Text)</bdi><span>@A["From", Sources(item)]</span></li>
+                                }
+                            </ul>
+                        </details>
+                    }
+                </div>
+            </li>
+        }
+    </ol>
+</section>
+
+<section class="aa-part" data-aa-part aria-labelledby="aa-documented">
+    <h3 id="aa-documented">@A["Documented"]</h3>
+    <p class="aa-lead">@A["DocumentedLead"]</p>
+    @if (emptyKinds.Count == kinds.Length) { <p class="o-sub">@A["DocumentedNone"]</p> }
+    <div class="aa-groups">
+        @foreach (var kind in kinds.Except(emptyKinds))
+        {
+            <div class="@(kind == EvidenceKind.Skill ? "aa-chips" : null)">
+                <h4>@OrbitIcons.Svg(KindIcon(kind), "sm")@A["Kind." + kind]</h4>
+                <ul>
+                    @foreach (var item in record.Evidence.Where(item => item.Kind == kind)) { <li><bdi>@Words(item.Text)</bdi> <span>@Sources(item)</span></li> }
+                </ul>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="aa-part" data-aa-part aria-labelledby="aa-missing">
+    <h3 id="aa-missing">@A["Missing"]</h3>
+    @if (nothingMissing) { <p class="o-sub">@A["MissingNone"]</p> }
+    else
+    {
+        <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@A["MissingLead"]</span></div>
+        <dl class="aa-gaps">
+            @if (missing.Count > 0)
+            {
+                <dt>@A["MissingRequirements"]</dt>
+                <dd><ul>@foreach (var row in missing) { <li><small>@A["Requirement." + row.Requirement.Kind]</small> <bdi>@row.Requirement.Text</bdi></li> }</ul></dd>
+            }
+            @if (emptyKinds.Count > 0)
+            {
+                <dt>@A["MissingKinds"]</dt>
+                <dd><ul>@foreach (var kind in emptyKinds) { <li>@A["Kind." + kind]</li> }</ul></dd>
+            }
+            @if (record.Portfolio != SourceState.Read || record.Cv != SourceState.Read)
+            {
+                <dt>@A["Sources"]</dt>
+                <dd><ul>
+                    @if (record.Portfolio != SourceState.Read) { <li>@A["MissingPortfolio"]</li> }
+                    @if (record.Cv != SourceState.Read) { <li>@A[record.Cv switch { SourceState.Unreadable => "MissingCvUnreadable", SourceState.PartlyRead => "MissingCvPartly", _ => "MissingCv" }]</li> }
+                </ul></dd>
+            }
+            @if (record.Differences.Count > 0)
+            {
+                <dt>@A["Differences"]</dt>
+                <dd><ul>@foreach (var change in record.Differences) { <li><b>@A["Kind." + change.Kind]</b> <bdi>@A["DifferenceText", Words(change.InApplication), Words(change.InPortfolio)]</bdi></li> }</ul></dd>
+            }
+        </dl>
+    }
+</section>
+
+@* Only when there is something to show. An empty section would look like a disadvantage of a new account. *@
+@if (Model.Channels.Count + Model.Posts.Count > 0)
+{
+    <section class="aa-part aa-extra" data-aa-part aria-labelledby="aa-extra">
+        <h3 id="aa-extra">@A["Contributions"]</h3>
+        <p class="aa-lead">@A["ContributionsLead"]</p>
+        <ul class="aa-links">
+            @foreach (var channel in Model.Channels)
+            {
+                <li><a href="/channel-workspace/@channel.Id" target="_blank" rel="noopener"><span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("users", "sm")</span><span><bdi>@(OrbitCulture.IsRtl ? channel.NameAr ?? channel.NameEn : channel.NameEn)</bdi><small>@A["Channel"]</small></span></a></li>
+            }
+            @foreach (var post in Model.Posts)
+            {
+                <li><a href="/channel-workspace/@post.ChannelId#post-@post.Id" target="_blank" rel="noopener"><span class="o-ico" aria-hidden="true">@OrbitIcons.Svg(post.Kind == "Lesson" ? "book" : post.Kind == "Announcement" ? "megaphone" : "file", "sm")</span><span><bdi>@post.Title</bdi><small>@T[$"Profile.PostType.{post.Kind}"]</small></span></a></li>
+            }
+        </ul>
+    </section>
+}
+
+<details class="aa-limits" data-aa-part>
+    <summary>@OrbitIcons.Svg("info", "sm")@A["Limits"]@OrbitIcons.Svg("down", "sm")</summary>
+    <ul>
+        @if (!string.IsNullOrWhiteSpace(Model.Job.Description)) { <li>@A["LimitDescription"]</li> }
+        @if (!string.IsNullOrWhiteSpace(application.Message)) { <li>@A["LimitMessage"]</li> }
+        <li>@A["LimitPlace"]</li>
+        <li>@A["LimitWords"]</li>
+    </ul>
+</details>

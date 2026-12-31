@@ -26,5 +26,5 @@
             <li><label class="o-row o-grow" for="perm-@item.Name"><span class="o-grow">@item.Label</span><span class="o-switch"><input id="perm-@item.Name" type="checkbox" name="@item.Name" value="true" checked="@item.Value" /><i></i></span></label></li>
         }
     </ul>
-    <div class="o-row"><button class="o-btn" type="submit">@L["School.Perm.Save"]</button><a class="o-btn ghost" href="/school-management/school-management.html?schoolId=@Model.SchoolId">@S["Ui.Cancel"]</a></div>
+    <div class="o-row"><button class="o-btn" type="submit">@L["School.Perm.Save"]</button><a class="o-btn ghost" asp-area="" asp-controller="Account" asp-action="SchoolManagement" asp-route-schoolId="@Model.SchoolId">@S["Ui.Cancel"]</a></div>
 </form>

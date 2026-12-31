@@ -5,6 +5,7 @@
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = T["Knowledge.Title"].Value;
+    ViewData["PageClass"] = "school-knowledge";
     var root = $"/schools/{Model.SchoolId}/ai/knowledge";
     // The shared jobs table shows a "Retry" button when the page tells it where retry requests go.
     ViewData["RetryBase"] = root + "/jobs";
@@ -17,8 +18,10 @@
     <link rel="stylesheet" href="/admin/admin-workspace.css" />
     <link rel="stylesheet" href="/admin/ai-source-details.css" />
     <link rel="stylesheet" href="/school-ai/school-ai.css" />
+    <link rel="stylesheet" href="/shared/orbit-combo.css" />
     <script src="/admin/admin-workspace.js" defer></script>
     <script src="/school-ai/school-ai.js" defer></script>
+    <script src="/shared/orbit-combo.js" defer></script>
 }
 
 <div class="o-pagehead o-canvas-text">
@@ -27,13 +30,16 @@
         <h1>@T["Knowledge.Title"]</h1>
         <p class="o-lead">@T["Knowledge.Lead"]</p>
     </div>
-    <button class="o-btn" type="button" data-o-open="#source-add">@OrbitIcons.Svg("upload", "sm")@T["Knowledge.Add"]</button>
+    @if (Model.Materials is null)
+    {
+        <button class="o-btn" type="button" data-o-open="#source-add">@OrbitIcons.Svg("upload", "sm")@T["Knowledge.Add"]</button>
+    }
 </div>
 
 <div class="o-alert info" role="note">@OrbitIcons.Svg("shield", "sm")<span>@T["Knowledge.PrivacyNote"]</span></div>
 
 <section class="o-grid" aria-label="@T["Knowledge.Summary"].Value">
-    <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("book", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.AllSources.Count</span><span class="o-kpi-l">@T["Kpi.Total"]</span></span></div>
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(T["Kpi.Total"].Value, $"{Model.AllSources.Count}", Icon: "book", Class: "o-c-3"))" />
     <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("check", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@inUse</span><span class="o-kpi-l">@T["Kpi.InUse"]</span></span></div>
     <div class="o-card o-kpi o-c-3"><span class="o-ico@(pending > 0 ? " gold" : "")">@OrbitIcons.Svg("clock", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@pending</span><span class="o-kpi-l">@T["Kpi.Pending"]</span></span></div>
     <div class="o-card o-kpi o-c-3"><span class="o-ico">@OrbitIcons.Svg("refresh", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@processing</span><span class="o-kpi-l">@T["Kpi.Processing"]</span></span></div>
@@ -47,7 +53,11 @@
     }
 </nav>
 
-@if (Model.Sources.Count == 0)
+@if (Model.Materials is { } materials)
+{
+    <partial name="~/Areas/School/Views/SchoolMaterials/_Workspace.cshtml" model="materials" />
+}
+else if (Model.Sources.Count == 0)
 {
     <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("book")</span>
         <h3>@(Model.KindFilter is null ? T["Empty.Title"] : T["Empty.FilteredTitle"])</h3>
@@ -80,6 +90,8 @@ else
     </div>
 }
 
+@if (Model.Materials is null)
+{
 <section class="o-card" aria-labelledby="jobs-h">
     <div class="o-card-h"><h2 id="jobs-h">@T["Jobs.Title"]</h2><a class="o-btn soft sm" href="@root">@OrbitIcons.Svg("refresh", "sm")@T["Jobs.Refresh"]</a></div>
     <p class="o-muted o-small">@T["Jobs.AutoRefresh"]</p>
@@ -87,7 +99,10 @@ else
         <partial name="~/Areas/Admin/Views/Shared/_Jobs.cshtml" model="Model.Jobs" />
     </div>
 </section>
+}
 
+@if (Model.Materials is null)
+{
 <dialog id="source-add" class="o-modal" aria-labelledby="source-add-t">
     <form method="post" action="@root" enctype="multipart/form-data" data-o-async data-o-success="@T["Form.Created"].Value" data-school-ai-create>
         @Html.AntiForgeryToken()
@@ -102,3 +117,4 @@ else
         <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@T["Form.Upload"]</button></div>
     </form>
 </dialog>
+}

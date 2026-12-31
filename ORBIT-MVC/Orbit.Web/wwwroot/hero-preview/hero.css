@@ -1,0 +1,231 @@
+/* All layout and artwork here belong to the standalone preview. */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-body);
+}
+main {
+  --light-x: 18%;
+  overflow: clip;
+  background: radial-gradient(ellipse 57% 77% at var(--light-x) 55%, var(--ds-primary-soft), transparent);
+  min-height: calc(100svh - 77px);
+  display: grid;
+  align-content: center;
+  padding-block: clamp(32px, 5vh, 80px);
+}
+html:lang(en) main { --light-x: 82%; }
+.intro {
+  display: grid;
+  grid-template-columns: 45% 53%;
+  gap: 2%;
+  align-items: center;
+}
+.copy { padding-block-end: 2%; }
+.kicker {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--ds-primary-ink);
+  margin: 0 0 20px;
+  font-size: 1.025rem;
+  font-weight: 600;
+}
+.kicker::before { content: ""; width: 36px; height: 3px; border-radius: 3px; background: var(--ds-accent); }
+h1 {
+  margin: 0;
+  color: var(--ds-petrol);
+  font: 700 clamp(2.55rem, 4.55vw, 3.65rem)/1.46 var(--ds-font-display);
+}
+h1 > span { display: block; }
+h1 em { color: var(--ds-primary); font-style: normal; }
+h1:lang(en) {
+  font-size: clamp(2.5rem, 4.95vw, 3.9rem);
+  font-weight: 690;
+  line-height: 1.08;
+  letter-spacing: -.049em;
+  word-spacing: .035em;
+}
+.summary {
+  font-size: clamp(1.08rem, 1.52vw, 1.26rem);
+  line-height: 1.82;
+  color: color-mix(in srgb, var(--ds-ink) 42%, var(--ds-muted));
+  max-width: 31rem;
+  margin: 22px 0 0;
+  text-wrap: pretty;
+}
+.summary:lang(en) { font-size: clamp(1.0625rem, 1.45vw, 1.1875rem); line-height: 1.65; }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 32px;
+  --ds-control-radius: var(--ds-r-lg);
+  --ds-fs-md: 1.0625rem;
+  --ds-s-2: 13px;
+  --ds-s-6: 30px;
+}
+.actions a:first-child { box-shadow: 0 9px 22px -9px color-mix(in srgb, var(--ds-primary) 46%, transparent); }
+.actions a:last-child { min-inline-size: 8.25rem; }
+
+/* The photo and the device screenshots are never reflected in RTL. */
+.scene {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.12;
+  --slant: -25deg;
+}
+.sky, .portrait {
+  position: absolute;
+  inset: 4% 7% 19% 5%;
+  border-radius: 56% 44% 45% 55% / 51% 53% 47% 49%;
+}
+.sky {
+  background: var(--ds-brand-200);
+  transform: rotate(-12deg) translate(1%, -2.5%);
+}
+.portrait { overflow: hidden; }
+.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 52% center; }
+.track {
+  position: absolute;
+  width: 110%;
+  height: 60%;
+  top: 18%;
+  left: -6.5%;
+  border-radius: 50%;
+  transform: rotate(var(--slant));
+}
+.far { border: 2px solid color-mix(in srgb, var(--ds-accent) 70%, transparent); }
+.near {
+  border: 2px solid var(--ds-accent);
+  clip-path: inset(44% -8% -15%);
+}
+.track i {
+  position: absolute;
+  border-radius: 50%;
+  width: 3.8%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 36% 20%, var(--ds-white), var(--ds-accent) 31%, var(--ds-primary) 77%);
+  box-shadow: var(--ds-shadow-2);
+}
+.track i:first-child { left: 8.2%; top: 76%; }
+.track i:last-child { right: .45%; top: 60%; width: 2.5%; }
+.products {
+  position: absolute;
+  inset: auto -3% 0 auto;
+  width: 57%;
+  aspect-ratio: 1.62;
+  pointer-events: none;
+}
+.products img { position: absolute; height: auto; }
+.tablet { width: 95%; right: -2%; bottom: -2%; }
+.phone { width: 29%; left: 1%; bottom: -2%; transform: rotate(-5deg); }
+html:lang(en) .products { left: -3%; right: auto; }
+html:lang(en) .phone { left: auto; right: -2%; transform: rotate(6deg); }
+html:lang(en) .tablet { left: -3%; right: auto; }
+
+/* A single row of links mirrors the existing public navigation destinations. */
+.topics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block-start: 1px solid var(--ds-border);
+  padding-top: clamp(24px, 3.7vh, 42px);
+  margin-top: clamp(32px, 5vh, 56px);
+}
+.topic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 4px 12px;
+  color: var(--ds-ink);
+  text-decoration: none;
+}
+.topic + .topic { border-inline-start: 1px solid var(--ds-border); }
+.topic-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  color: var(--ds-primary);
+  background: var(--ds-primary-soft);
+  --ds-icon-lg: 27px;
+}
+.topic strong, .topic small { display: block; }
+.topic strong { font-size: 1.14rem; line-height: 1.5; font-weight: 600; }
+.topic:lang(en) strong { font-size: 1.05rem; letter-spacing: -.025em; }
+.topic small { color: var(--ds-muted); font-size: .94rem; margin-block-start: 4px; }
+.topic:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 4px; border-radius: var(--ds-r-md); }
+
+@media (min-width: 70rem) and (max-height: 53rem) {
+  main { padding-block: 26px; }
+  .scene { width: min(100%, max(510px, 75vh)); justify-self: center; }
+  .topics { padding-top: 22px; margin-top: 30px; }
+}
+@media (max-width: 70rem) {
+  .intro, .topics { width: 92%; }
+  .topic { gap: 10px; }
+  .topic-symbol { width: 44px; height: 44px; --ds-icon-lg: 23px; }
+  .topic strong, .topic:lang(en) strong { font-size: 1rem; }
+  .topic small { font-size: .85rem; }
+  .actions { --ds-s-6: 22px; }
+  h1 { font-size: 4.4vw; }
+  h1:lang(en) { font-size: 4.65vw; }
+}
+@media (max-width: 60rem) {
+  .topics { grid-template-columns: 1fr 1fr; row-gap: 24px; }
+  .topic { justify-content: flex-start; padding-inline-start: 10%; gap: 14px; }
+  .topic:nth-child(odd) { border-inline-start: 0; }
+  .actions { --ds-s-6: 16px; --ds-s-2: 11px; --ds-fs-md: 1rem; gap: 10px; }
+  .actions a:last-child { min-inline-size: 6.25rem; }
+}
+@media (max-width: 49rem) {
+  main { padding-block: 32px; background: radial-gradient(ellipse 78% 42% at 44% 64%, var(--ds-primary-soft), transparent); }
+  .intro { grid-template-columns: 1fr; gap: 24px; }
+  .copy { padding: 0; text-align: center; }
+  .kicker, .actions { justify-content: center; }
+  .kicker { font-size: .95rem; margin-bottom: 12px; }
+  .kicker::after { content: ""; width: 36px; height: 3px; border-radius: 3px; background: var(--ds-accent); }
+  h1 { font-size: clamp(1.85rem, 9.25vw, 3rem); }
+  h1:lang(en) { font-size: clamp(1.825rem, 9.6vw, 3.2rem); }
+  .summary { margin: 14px auto 0; font-size: 1.05rem; line-height: 1.7; text-wrap: balance; }
+  .summary:lang(en) { font-size: 1rem; line-height: 1.53; }
+  .actions { margin-top: 22px; --ds-s-6: clamp(14px, 5vw, 24px); }
+  .scene { width: min(96%, 490px); justify-self: center; }
+  .topics { max-width: 520px; }
+}
+@media (max-width: 34rem) {
+  .topic { flex-direction: column; text-align: center; padding: 2px 4px; gap: 7px; }
+  .topic strong, .topic:lang(en) strong { font-size: .94rem; }
+  .topic small { font-size: .82rem; }
+  .topics { row-gap: 20px; }
+  .near, .far { border-width: 1.5px; }
+}
+@media (max-width: 23rem) {
+  .actions { --ds-s-6: 13px; --ds-fs-md: .94rem; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .topic:hover { color: var(--ds-primary-ink); }
+  .topic:hover .topic-symbol { background: var(--ds-primary); color: var(--ds-on-primary); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .copy > :is(p, h1, .actions), .scene, .topics { animation: arrive .72s var(--ds-ease) backwards; }
+  .copy h1 { animation-delay: 60ms; }
+  .copy .summary { animation-delay: .12s; }
+  .copy .actions { animation-delay: .18s; }
+  .products { animation: arrive .85s var(--ds-ease) .18s backwards; }
+  .topics { animation-delay: .25s; }
+  .track i { animation: settle 3.8s ease-in-out .4s; }
+  .actions a, .topic-symbol { transition: transform .22s var(--ds-ease), background-color .18s ease, color .18s ease; }
+  .actions a:active { transform: scale(.98); }
+  @media (hover: hover) and (pointer: fine) {
+    .actions a:hover, .topic:hover .topic-symbol { transform: translateY(-2px); }
+  }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+@keyframes settle { 50% { transform: translate(5px, 3px); } }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .products, .near { transition: translate .55s var(--ds-ease); } }

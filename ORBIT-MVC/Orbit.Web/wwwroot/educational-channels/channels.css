@@ -75,3 +75,4 @@ html:not([dir="rtl"]) .ec-prev .o-i, html[dir="rtl"] .ec-next .o-i { transform: 
 /* ---------- Create form: a private channel the plan does not allow (text keeps full contrast) ---------- */
 .o-tile.ec-tile-off { border-style: dashed; background: var(--ds-surface-2); cursor: not-allowed; }
 .o-tile.ec-tile-off .o-ico { color: var(--ds-muted); }
+.ec-videos { margin-inline-start: auto; }

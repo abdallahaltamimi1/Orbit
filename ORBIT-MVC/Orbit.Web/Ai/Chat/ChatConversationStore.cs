@@ -26,6 +26,12 @@ public sealed class ChatConversation
     public List<ChatTurn> Turns { get; } = [];
     /// <summary>The last records query of this conversation (tool, words, page), so "show more" re-runs it for the next page. Re-checked on every run.</summary>
     public Records.RecordQuery? LastRecordQuery { get; set; }
+    /// <summary>What the last question about ORBIT meant, so that a follow-up can be understood. Kept in memory only.</summary>
+    public ReadIntent? LastIntent { get; set; }
+    /// <summary>The last list, also when it was complete, for "which of them ...". In memory only.</summary>
+    public Records.RecordQuery? LastList { get; set; }
+    /// <summary>The last analysis, for "only Grade 7" and for the answer to a question back. In memory only.</summary>
+    public AnalysisMemory? LastAnalysis { get; set; }
     public bool Busy { get; set; }
 }
 
@@ -166,6 +172,7 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
     /// <summary>
     /// The earlier messages that go to the model with a follow-up question: only complete pairs (question + real answer),
     /// newest last, and never more than the configured number. Failed or refused messages give the model nothing.
+    /// Only answers from learning sources count: figures, records and account facts stay on the server.
     /// </summary>
     public IReadOnlyList<ChatMessage> HistoryForModel(ChatConversation conversation)
     {
@@ -173,7 +180,7 @@ public sealed class ChatConversationStore(IOptions<ChatOptions> options, TimePro
         var history = new List<ChatMessage>();
         for (var i = 0; i + 1 < turns.Count; i++)
         {
-            if (turns[i].FromUser && !turns[i + 1].FromUser && turns[i + 1].Status == ChatStatus.Answered)
+            if (turns[i].FromUser && !turns[i + 1].FromUser && turns[i + 1] is { Status: ChatStatus.Answered, Kind: ChatKinds.Knowledge })
             {
                 history.Add(new ChatMessage(ChatRole.User, turns[i].Text));
                 history.Add(new ChatMessage(ChatRole.Assistant, turns[i + 1].Text));

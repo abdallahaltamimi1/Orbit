@@ -70,6 +70,11 @@ public interface IAiJobHandler
     Task<AiJobRunResult> RunAsync(AiPrincipal who, AiJob job, IAiJobProgress progress, CancellationToken ct);
     /// <summary>True when the result of this job already exists (an earlier attempt saved it before the process stopped).</summary>
     Task<bool> ResultExistsAsync(AiJob job, CancellationToken ct);
+    /// <summary>
+    /// True when nothing is missing from the saved result. A result that is saved in one step is complete as soon as it exists. An interrupted job
+    /// whose result is not complete runs again and must only add what is missing, never create or charge a second result.
+    /// </summary>
+    Task<bool> ResultCompleteAsync(AiJob job, CancellationToken ct) => ResultExistsAsync(job, ct);
 }
 
 /// <summary>

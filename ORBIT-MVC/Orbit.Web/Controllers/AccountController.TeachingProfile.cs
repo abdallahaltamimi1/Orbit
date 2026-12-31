@@ -45,7 +45,7 @@ public sealed partial class AccountController
         if (input.Version is not { Length: 16 } || !input.Version.All(Uri.IsHexDigit)) return BadRequest();
         if (cv is not null && (cv.Length is < 1 or > 5_242_880 ||
             !cv.FileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ||
-            cv.ContentType != "application/pdf")) return BadRequest(text["Profile.CvInvalid"].Value);
+            cv.ContentType != "application/pdf")) return this.FieldError(nameof(cv), text["Profile.CvInvalid"]);
         byte[]? document = null;
         if (cv is not null)
         {
@@ -53,11 +53,11 @@ public sealed partial class AccountController
             await cv.CopyToAsync(stream, ct);
             document = stream.ToArray();
             if (document.Length < 5 || !document.AsSpan(0, 5).SequenceEqual("%PDF-"u8))
-                return BadRequest(text["Profile.CvInvalid"].Value);
+                return this.FieldError(nameof(cv), text["Profile.CvInvalid"]);
         }
         if (input.PrimarySubjectId is Guid subject &&
             !await db.Set<SubjectCatalogEntry>().AnyAsync(item => item.Id == subject && item.IsActive, ct))
-            return BadRequest(text["Profile.SubjectInvalid"].Value);
+            return this.FieldError(nameof(input.PrimarySubjectId), text["Profile.SubjectInvalid"]);
         await using var tx = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
         var account = await users.GetUserAsync(User);
         if (account is not { AccountStatus: "Active", MustChangePassword: false }) return Forbid();
@@ -85,9 +85,16 @@ public sealed partial class AccountController
                 Size = document.Length, UploadedAt = DateTime.UtcNow });
         }
         else if (removeCv && existing is not null) db.Remove(existing);
+        // Contact details belong to the account. They are sent only when the teacher took them over from the CV, and an empty field changes nothing.
+        if (Clean(input.Contact) is not null || Clean(input.Location) is not null)
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                UPDATE dbo.UserProfiles SET Contact = COALESCE({Clean(input.Contact)}, Contact), Location = COALESCE({Clean(input.Location)}, Location),
+                    UpdatedAt = SYSUTCDATETIME() WHERE UserId = {id}
+                """, ct);
         try { await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Conflict(text["Profile.Changed"].Value); }
-        return RedirectToAction(nameof(Profile));
+        // The teacher stays in the editor. Only the way back to a vacancy goes through the account page, which reads it from the address.
+        return Request.Query.ContainsKey("opportunity") ? RedirectToAction(nameof(Profile)) : LocalRedirect("/account/teaching-profile");
     }
 
     public sealed class TeachingProfileInput
@@ -105,6 +112,8 @@ public sealed partial class AccountController
         public bool ShareCV { get; set; }
         public bool NotifyInterest { get; set; }
         public bool HasCv { get; set; }
+        [StringLength(200)] public string? Contact { get; set; }
+        [StringLength(200)] public string? Location { get; set; }
         [Required] public string? Version { get; set; }
     }
 }

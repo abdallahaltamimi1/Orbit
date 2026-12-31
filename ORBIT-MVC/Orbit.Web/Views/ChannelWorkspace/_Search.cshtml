@@ -1,0 +1,26 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model ChannelSearchPage
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    static (string Icon, string Label) Look(string kind) => kind switch
+    {
+        "Lesson" => ("book", "Channel.Lesson"), "Announcement" => ("megaphone", "Channel.Announcement"), "File" => ("paperclip", "Room.File"),
+        "Video" => ("video", "Room.Video"), "Assignment" => ("clipboard", "Room.Assignment"), _ => ("comment", "Channel.Post")
+    };
+}
+@if (Model.Hits.Count == 0)
+{
+    <p class="o-muted o-small">@T[Model.Query.Length < 2 ? "Room.SearchStart" : "Room.SearchNone"]</p>
+}
+else
+{
+    <ul class="ch-hits">
+        @foreach (var hit in Model.Hits)
+        {
+            var (icon, label) = Look(hit.Kind);
+            <li><a href="@hit.Href"><span class="o-ico">@OrbitIcons.Svg(icon, "sm")</span><span><strong><bdi>@hit.Title</bdi></strong>@if (!string.IsNullOrEmpty(hit.Extract)) { <small dir="auto">@hit.Extract</small> }</span><span class="o-badge">@T[label]</span></a></li>
+        }
+    </ul>
+}

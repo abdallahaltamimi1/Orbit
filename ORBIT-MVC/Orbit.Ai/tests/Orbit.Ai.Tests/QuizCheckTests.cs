@@ -233,6 +233,22 @@ public class QuizCheckTests
         Assert.False((await CheckAsync(negated, Chat("true", Significant))).Confirmed);
     }
 
+    private const string CellBook = "الدرس الأول: الخلية. الخلية النباتية لها جدار خلوي يدعمها ويحميها. الخلية الحيوانية ليس لها جدار خلوي يدعمها. للخلية نواة تنظم نشاطها.";
+
+    /// <summary>RB-1 in the quiz: the "not" of the sentence after the quote does not make a negated statement true.</summary>
+    [Theory]
+    [InlineData("الخلية النباتية لها جدار خلوي يدعمها ويحميها", true)]
+    [InlineData("الخلية النباتية ليس لها جدار خلوي يدعمها ويحميها", false)]
+    public async Task A_negation_of_the_neighbouring_sentence_does_not_confirm_a_key(string statement, bool confirmed)
+    {
+        const string quote = "الخلية النباتية لها جدار خلوي يدعمها ويحميها";
+        var trueFalse = new QuizCandidate("t", QuizKind.TrueFalse, "ar", statement, [], "true", quote);
+        Assert.Equal(confirmed, (await CheckAsync(trueFalse, Chat("true", quote), book: CellBook, query: "الخلية النباتية جدار خلوي")).Confirmed);
+        var words = statement.Split(' ');
+        var choice = new QuizCandidate("m", QuizKind.MultipleChoice, "ar", string.Join(' ', words[..^1]), [words[^1], "وينظمها", "ويغذيها"], "1", quote);
+        Assert.Equal(confirmed, (await CheckAsync(choice, Chat("1", quote), book: CellBook, query: "الخلية النباتية جدار خلوي")).Confirmed);
+    }
+
     private const string UnitsBook = "الدرس الأول: الوحدات. في النظام المتري اعتمدت وحدات قياس هي المتر (m) للمسافة، والكيلو غرام (kg) للكتلة، والثانية (s) للزمن. " +
                                      "ويوجد نظام آخر يعتمد الغرام للكتلة.";
     private const string UnitsQuote = "المتر (m) للمسافة، والكيلو غرام (kg) للكتلة، والثانية (s) للزمن";

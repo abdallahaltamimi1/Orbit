@@ -13,9 +13,10 @@ public sealed class TeacherLessonWorkspaceController(TeacherStudioAccess studioA
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        // Both AI workflows follow the existing access policy.
-        var studioAvailable = await studioAccess.EnterAsync(User, ct) is not null;
-        return View(studioAvailable);
+        // Keep the sidebar and bookmarked URL. Teachers without Studio access still have
+        // their manual plans and resources, without opening a gated creation form.
+        if (await studioAccess.EnterAsync(User, ct) is null) return View();
+        return Redirect("/teacher/lessons/create");
     }
 
     [HttpGet("preparations")]
@@ -32,6 +33,9 @@ public sealed class TeacherLessonWorkspaceController(TeacherStudioAccess studioA
         ViewData["Archived"] = archived;
         ViewData["Status"] = TempData["TeacherStudioStatus"] as string;
         var drafts = archived ? await studio.ListArchivedAsync(who, ct) : await studio.ListAsync(who, ct);
-        return View("Saved", drafts.Where(x => x.Workflow == workflow).ToList());
+        var saved = drafts.Where(x => x.Workflow == workflow).ToList();
+        // The drawer uses the same authorized records and existing actions as the saved page.
+        if (workflow == "Create" && Request.Query["drawer"] == "true") return PartialView("_SavedDrawer", saved);
+        return View("Saved", saved);
     }
 }

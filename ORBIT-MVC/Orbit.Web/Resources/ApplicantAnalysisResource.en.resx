@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Analyse" xml:space="preserve"><value>Analyse</value></data>
+  <data name="AnalyseName" xml:space="preserve"><value>Analyse the application of {0}</value></data>
+  <data name="Title" xml:space="preserve"><value>Applicant analysis</value></data>
+  <data name="Lead" xml:space="preserve"><value>Documented information compared with the job requirements</value></data>
+  <data name="Working" xml:space="preserve"><value>Comparing</value></data>
+  <data name="Ready" xml:space="preserve"><value>The comparison is ready.</value></data>
+  <data name="Trail" xml:space="preserve"><value>Steps finished in {0} s</value></data>
+  <data name="TrailSteps" xml:space="preserve"><value>Show the steps</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Again" xml:space="preserve"><value>Try again</value></data>
+  <data name="OpenApplication" xml:space="preserve"><value>Open the application</value></data>
+  <data name="NoAi" xml:space="preserve"><value>Fixed rules, no AI. The decision is yours.</value></data>
+  <data name="Step.Requirements" xml:space="preserve"><value>Reading the job requirements</value></data>
+  <data name="Step.Application" xml:space="preserve"><value>Reading the application</value></data>
+  <data name="Step.Portfolio" xml:space="preserve"><value>Reading the portfolio</value></data>
+  <data name="Step.Cv" xml:space="preserve"><value>Reading the CV</value></data>
+  <data name="Step.Compare" xml:space="preserve"><value>Comparing each requirement with the evidence</value></data>
+  <data name="Step.Prepare" xml:space="preserve"><value>Preparing the result</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>Analysis is available only for open applications of a published job. Refresh the page to see the current status.</value></data>
+  <data name="Failed" xml:space="preserve"><value>The comparison failed because of a server error. Nothing in the application has changed.</value></data>
+  <data name="Busy" xml:space="preserve"><value>Too many requests within one minute. Wait a moment and try again.</value></data>
+  <data name="Gone" xml:space="preserve"><value>This application is no longer available to your account. Refresh the page.</value></data>
+  <data name="Offline" xml:space="preserve"><value>The server could not be reached. Check the connection and try again.</value></data>
+  <data name="ErrorTitle" xml:space="preserve"><value>The comparison was not completed</value></data>
+  <data name="Overview" xml:space="preserve"><value>Applicant overview</value></data>
+  <data name="Kind.Subject" xml:space="preserve"><value>Specialization</value></data>
+  <data name="Kind.Years" xml:space="preserve"><value>Stated years of experience</value></data>
+  <data name="Kind.Degree" xml:space="preserve"><value>Qualification</value></data>
+  <data name="Kind.Position" xml:space="preserve"><value>Teaching and work experience</value></data>
+  <data name="Kind.Certificate" xml:space="preserve"><value>Certificates and courses</value></data>
+  <data name="Kind.Skill" xml:space="preserve"><value>Skills</value></data>
+  <data name="Applied" xml:space="preserve"><value>Applied on</value></data>
+  <data name="NotStated" xml:space="preserve"><value>Not stated</value></data>
+  <data name="Sources" xml:space="preserve"><value>Sources used</value></data>
+  <data name="Source.Application" xml:space="preserve"><value>Application</value></data>
+  <data name="Source.Portfolio" xml:space="preserve"><value>Portfolio</value></data>
+  <data name="Source.Cv" xml:space="preserve"><value>CV</value></data>
+  <data name="Application.Read" xml:space="preserve"><value>Copy from the day of applying</value></data>
+  <data name="Portfolio.Read" xml:space="preserve"><value>Shared with schools</value></data>
+  <data name="Portfolio.NotShared" xml:space="preserve"><value>Not shared with schools at present</value></data>
+  <data name="Cv.Read" xml:space="preserve"><value>Read automatically</value></data>
+  <data name="Cv.PartlyRead" xml:space="preserve"><value>Read in part</value></data>
+  <data name="Cv.Unreadable" xml:space="preserve"><value>The file could not be read</value></data>
+  <data name="Cv.NotShared" xml:space="preserve"><value>No CV is shared with schools</value></data>
+  <data name="OpenPortfolio" xml:space="preserve"><value>Open the portfolio</value></data>
+  <data name="OpenCv" xml:space="preserve"><value>Download the CV</value></data>
+  <data name="Requirements" xml:space="preserve"><value>Job requirements</value></data>
+  <data name="RequirementsLead" xml:space="preserve"><value>As the school wrote them. Choose one to go to its comparison.</value></data>
+  <data name="Requirement.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Requirement.Experience" xml:space="preserve"><value>Minimum experience</value></data>
+  <data name="Requirement.Qualification" xml:space="preserve"><value>Qualification</value></data>
+  <data name="Requirement.Skill" xml:space="preserve"><value>Skill</value></data>
+  <data name="Requirement.Grades" xml:space="preserve"><value>Grades</value></data>
+  <data name="Comparison" xml:space="preserve"><value>Requirement by requirement</value></data>
+  <data name="Status.Met" xml:space="preserve"><value>Requirement met</value></data>
+  <data name="Status.Partial" xml:space="preserve"><value>Partially documented</value></data>
+  <data name="Status.NotDocumented" xml:space="preserve"><value>Not documented</value></data>
+  <data name="Status.Manual" xml:space="preserve"><value>Requires manual verification</value></data>
+  <data name="Evidence" xml:space="preserve"><value>Supporting evidence</value></data>
+  <data name="EvidenceShow" xml:space="preserve"><value>Show all evidence</value></data>
+  <data name="EvidenceHide" xml:space="preserve"><value>Hide all evidence</value></data>
+  <data name="From" xml:space="preserve"><value>From: {0}</value></data>
+  <data name="Reason.SubjectFound" xml:space="preserve"><value>The required subject is recorded in the applicant’s information.</value></data>
+  <data name="Reason.SubjectInPositions" xml:space="preserve"><value>The subject appears in the experience only, not as a stated specialization.</value></data>
+  <data name="Reason.SubjectOther" xml:space="preserve"><value>A different subject is stated. Check with the applicant whether they teach the required one.</value></data>
+  <data name="Reason.SubjectNone" xml:space="preserve"><value>No specialization is recorded in the shared information.</value></data>
+  <data name="Reason.YearsReached" xml:space="preserve"><value>The stated number of years reaches the minimum. ORBIT has not verified it.</value></data>
+  <data name="Reason.YearsInPositions" xml:space="preserve"><value>Experience is recorded, but no total number of years is stated. ORBIT does not add up periods.</value></data>
+  <data name="Reason.YearsFewer" xml:space="preserve"><value>The stated number of years is lower than the written minimum. Some experience may not be recorded, so check with the applicant.</value></data>
+  <data name="Reason.YearsDiffer" xml:space="preserve"><value>The sources state different numbers of years. Check with the applicant.</value></data>
+  <data name="Reason.YearsNone" xml:space="preserve"><value>No years of experience are recorded in the shared information.</value></data>
+  <data name="Reason.DegreeFound" xml:space="preserve"><value>A recorded qualification matches the required text.</value></data>
+  <data name="Reason.DegreeLevelOnly" xml:space="preserve"><value>The level of the qualification is documented. The rules did not find the rest of the text, such as the field, in the same record.</value></data>
+  <data name="Reason.DegreeOther" xml:space="preserve"><value>The recorded qualification has a different level from the required one. Another may not be recorded, so check with the applicant.</value></data>
+  <data name="Reason.DegreeUnread" xml:space="preserve"><value>A qualification is recorded, but its level is unclear or it is not finished yet.</value></data>
+  <data name="Reason.DegreeNone" xml:space="preserve"><value>No qualification is recorded in the shared information.</value></data>
+  <data name="Reason.TextFound" xml:space="preserve"><value>A record names this requirement.</value></data>
+  <data name="Reason.TextPartly" xml:space="preserve"><value>A related record exists, but it does not name everything in the requirement.</value></data>
+  <data name="Reason.TextNone" xml:space="preserve"><value>No record that names this requirement was found in the shared information.</value></data>
+  <data name="Reason.TextUnclear" xml:space="preserve"><value>Fixed rules cannot judge this text. Please check it yourself.</value></data>
+  <data name="Reason.Grades" xml:space="preserve"><value>ORBIT does not record which grades a teacher has taught. Ask the applicant.</value></data>
+  <data name="Documented" xml:space="preserve"><value>Documented qualifications</value></data>
+  <data name="DocumentedLead" xml:space="preserve"><value>These are the applicant’s own statements. ORBIT has not verified them.</value></data>
+  <data name="DocumentedNone" xml:space="preserve"><value>No qualifications are recorded in the shared information.</value></data>
+  <data name="Missing" xml:space="preserve"><value>Missing or undocumented information</value></data>
+  <data name="MissingLead" xml:space="preserve"><value>Missing information does not mean a missing qualification. You can ask the applicant about it.</value></data>
+  <data name="MissingNone" xml:space="preserve"><value>Nothing is missing in this comparison.</value></data>
+  <data name="MissingRequirements" xml:space="preserve"><value>Requirements without a record</value></data>
+  <data name="MissingKinds" xml:space="preserve"><value>Sections without records</value></data>
+  <data name="MissingPortfolio" xml:space="preserve"><value>The portfolio is not shared with schools at present, so only the application was used.</value></data>
+  <data name="MissingCv" xml:space="preserve"><value>No CV is shared with schools.</value></data>
+  <data name="MissingCvUnreadable" xml:space="preserve"><value>The CV could not be read automatically. It may be a scan. Open the file to read it.</value></data>
+  <data name="MissingCvPartly" xml:space="preserve"><value>Not every part of the CV could be read with certainty. Open the file before you rely on a gap.</value></data>
+  <data name="Differences" xml:space="preserve"><value>Changed since the application</value></data>
+  <data name="DifferenceText" xml:space="preserve"><value>In the application: {0} · In the portfolio now: {1}</value></data>
+  <data name="Contributions" xml:space="preserve"><value>Additional ORBIT contributions</value></data>
+  <data name="ContributionsLead" xml:space="preserve"><value>Extra public information that is not part of the comparison.</value></data>
+  <data name="Channel" xml:space="preserve"><value>Public educational channel</value></data>
+  <data name="Post" xml:space="preserve"><value>Public post</value></data>
+  <data name="Limits" xml:space="preserve"><value>What was not compared?</value></data>
+  <data name="LimitDescription" xml:space="preserve"><value>The job description, because it is free text.</value></data>
+  <data name="LimitMessage" xml:space="preserve"><value>The applicant’s message. You find it on the application page.</value></data>
+  <data name="LimitPlace" xml:space="preserve"><value>The location and the type of employment.</value></data>
+  <data name="LimitWords" xml:space="preserve"><value>Fixed rules may not recognise different words with the same meaning.</value></data>
+  <data name="TimedOut" xml:space="preserve"><value>The comparison took longer than allowed and was stopped. Nothing in the applications has changed. Try again in a moment.</value></data>
+  <data name="TimedOutTitle" xml:space="preserve"><value>Time is up</value></data>
+  <data name="Reason.SubjectDiffers" xml:space="preserve"><value>The sources state different subjects, one of them the required one. Check with the applicant.</value></data>
+  <data name="Suggest.Open" xml:space="preserve"><value>Compare applicants</value></data>
+  <data name="Suggest.Title" xml:space="preserve"><value>Compare applicants</value></data>
+  <data name="Suggest.Working" xml:space="preserve"><value>Comparing the applicants</value></data>
+  <data name="Suggest.Ready" xml:space="preserve"><value>The comparison is ready.</value></data>
+  <data name="Suggest.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Suggest.StoppedTitle" xml:space="preserve"><value>The comparison was stopped</value></data>
+  <data name="Suggest.Stopped" xml:space="preserve"><value>Nothing was saved and no status has changed.</value></data>
+  <data name="Suggest.Gone" xml:space="preserve"><value>This job is no longer available to your account. Refresh the page.</value></data>
+  <data name="Suggest.NoneOpen" xml:space="preserve"><value>There are no open applications to compare. Refresh the page to see the current status.</value></data>
+  <data name="Suggest.TooMany" xml:space="preserve"><value>At most {0} open applications can be compared at once. Use “Analyse” for each applicant instead.</value></data>
+  <data name="Suggest.YourDecision" xml:space="preserve"><value>The decision is yours. ORBIT changes no application.</value></data>
+  <data name="Suggest.Step.Requirements" xml:space="preserve"><value>Job requirements</value></data>
+  <data name="Suggest.Step.Evidence" xml:space="preserve"><value>Reading the shared information</value></data>
+  <data name="Suggest.Step.Compare" xml:space="preserve"><value>Comparing with fixed rules</value></data>
+  <data name="Suggest.Step.Ai" xml:space="preserve"><value>Reading the meaning with AI</value></data>
+  <data name="Suggest.Step.Decide" xml:space="preserve"><value>Checking whether the evidence is sufficient</value></data>
+  <data name="Suggest.Partly" xml:space="preserve"><value>Not every applicant could be read</value></data>
+  <data name="Suggest.Records" xml:space="preserve"><value>Records: {0}</value></data>
+  <data name="Read.Off" xml:space="preserve"><value>Fixed rules, no AI</value></data>
+  <data name="Read.NoConsent" xml:space="preserve"><value>Invited by the school without an application consent, so fixed rules only</value></data>
+  <data name="Read.NothingToRead" xml:space="preserve"><value>No information suitable for AI, fixed rules only</value></data>
+  <data name="Read.Read" xml:space="preserve"><value>Fixed rules and a reading by AI</value></data>
+  <data name="Read.Unavailable" xml:space="preserve"><value>AI was not available, the fixed rules remain</value></data>
+  <data name="Read.TimedOut" xml:space="preserve"><value>AI took too long, the fixed rules remain</value></data>
+  <data name="Read.Refused" xml:space="preserve"><value>The AI answer did not pass the check, the fixed rules remain</value></data>
+  <data name="Support.Documented" xml:space="preserve"><value>Documented</value></data>
+  <data name="Support.ByMeaning" xml:space="preserve"><value>Documented in other words (read by AI)</value></data>
+  <data name="Support.Partly" xml:space="preserve"><value>Partially documented</value></data>
+  <data name="Support.NotDocumented" xml:space="preserve"><value>Not documented</value></data>
+  <data name="Support.ToVerify" xml:space="preserve"><value>Requires manual verification</value></data>
+  <data name="Suggest.Label" xml:space="preserve"><value>Suggested candidate</value></data>
+  <data name="Suggest.Why" xml:space="preserve"><value>The shared information documents {0} of the {1} requirements that can be compared, including every condition about subject, experience and degree. No other open application with documented conditions documents as many.</value></data>
+  <data name="Suggest.WhyOnly" xml:space="preserve"><value>The shared information documents {0} of the {1} requirements that can be compared, including every condition about subject, experience and degree. This is the only open application.</value></data>
+  <data name="Suggest.Matches" xml:space="preserve"><value>Why it matches the requirements</value></data>
+  <data name="Suggest.Summary" xml:space="preserve"><value>AI summary of the named records</value></data>
+  <data name="Suggest.Topic.Experience" xml:space="preserve"><value>Teaching experience</value></data>
+  <data name="Suggest.Topic.Qualifications" xml:space="preserve"><value>Qualifications</value></data>
+  <data name="Suggest.Topic.Skills" xml:space="preserve"><value>Skills</value></data>
+  <data name="Suggest.Verify" xml:space="preserve"><value>Check before you decide</value></data>
+  <data name="Suggest.Full" xml:space="preserve"><value>Full comparison</value></data>
+  <data name="Suggest.NoneTitle" xml:space="preserve"><value>No suggestion</value></data>
+  <data name="Suggest.RulesTitle" xml:space="preserve"><value>Comparison with fixed rules</value></data>
+  <data name="Suggest.No.AiOff" xml:space="preserve"><value>The reading by AI is not used here, so ORBIT suggests nobody. The results below show what the shared information documents for each applicant.</value></data>
+  <data name="Suggest.No.AiIncomplete" xml:space="preserve"><value>AI did not finish for every applicant. A suggestion now would be unfair to those who were not read. The results of the fixed rules are complete below.</value></data>
+  <data name="Suggest.No.NotEnough" xml:space="preserve"><value>For no applicant does the shared information document every condition about subject, experience and degree and at least half of the requirements. The information may be incomplete. That does not mean that qualifications are missing.</value></data>
+  <data name="Suggest.No.Equal" xml:space="preserve"><value>More than one applicant documents the same number of requirements. The evidence is not sufficient to prefer one of them.</value></data>
+  <data name="Suggest.No.FullestNotRead" xml:space="preserve"><value>The most complete information belongs to an application that AI did not read. ORBIT therefore suggests nobody.</value></data>
+  <data name="Suggest.All" xml:space="preserve"><value>All open applications ({0})</value></data>
+  <data name="Suggest.AllLead" xml:space="preserve"><value>In the order of applying. The cells follow the numbers of the requirements.</value></data>
+  <data name="Suggest.Details" xml:space="preserve"><value>What was found?</value></data>
+  <data name="Suggest.AboutAi" xml:space="preserve"><value>AI read only the subject, years of experience, degrees, positions, certificates, skills and titles of public lessons in ORBIT, without names, places or dates. Each of its matches is marked and shown with its record, and can be wrong. Records of real applicants are read inside ORBIT and are not sent to an outside provider. Nothing about the applicants is stored.</value></data>
+  <data name="Suggest.AboutRules" xml:space="preserve"><value>Nothing was sent to AI, and nothing is stored.</value></data>
+  <data name="Kind.Activity" xml:space="preserve"><value>Published lessons in ORBIT</value></data>
+  <data name="Source.Orbit" xml:space="preserve"><value>ORBIT, public lesson</value></data>
+  <data name="Read.Limit" xml:space="preserve"><value>The AI usage limit is reached, the fixed rules remain</value></data>
+  <data name="Suggest.Step.Explain" xml:space="preserve"><value>Explaining the suggestion with AI</value></data>
+  <data name="Suggest.NoneReadable" xml:space="preserve"><value>Every applicant was invited by the school and gave no application consent</value></data>
+  <data name="Suggest.ReadsLocally" xml:space="preserve"><value>Inside ORBIT, one applicant after the other. This can take a few minutes</value></data>
+  <data name="Suggest.NothingToExplain" xml:space="preserve"><value>No suggestion to explain</value></data>
+  <data name="Suggest.NotExplained" xml:space="preserve"><value>No AI explanation, the rule remains</value></data>
+  <data name="Suggest.Topic.Contributions" xml:space="preserve"><value>Professional activity in ORBIT</value></data>
+  <data name="Suggest.No.NotConfirmed" xml:space="preserve"><value>The rule and the reading by AI did not lead to the same application. The case is not clear, so ORBIT suggests nobody. Check the matches marked as read by AI below against their evidence.</value></data>
+  <data name="Suggest.Confirmed" xml:space="preserve"><value>AI compared the applications without names and found that this one documents the requirements most fully. Its sentences are marked below.</value></data>
+  <data name="Suggest.ConfirmedOnly" xml:space="preserve"><value>AI read this application without a name. Its sentences are marked below.</value></data>
+  <data name="Suggest.RuleOnly" xml:space="preserve"><value>AI could not explain this suggestion. The reasons below come from the fixed comparison.</value></data>
+  <data name="Suggest.OnlyHere" xml:space="preserve"><value>Among all open applications, only this one documents:</value></data>
+  <data name="Suggest.AiSays" xml:space="preserve"><value>AI explanation</value></data>
+  <data name="Suggest.ContributionsLead" xml:space="preserve"><value>Public lessons of the applicant. They are extra information and never decide a suggestion.</value></data>
+  <data name="Board.Applicants" xml:space="preserve"><value>Applicants</value></data>
+  <data name="Board.Needs" xml:space="preserve"><value>Requirements</value></data>
+  <data name="Board.Time" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Board.Steps" xml:space="preserve"><value>Analysis details</value></data>
+  <data name="Board.Progress" xml:space="preserve"><value>Analysis progress</value></data>
+  <data name="Board.Review" xml:space="preserve"><value>Review profile</value></data>
+  <data name="Board.Chosen" xml:space="preserve"><value>Recommended for review</value></data>
+  <data name="Board.Why" xml:space="preserve"><value>This application documents {0} of {1} comparable requirements, the most among those meeting the subject, experience and degree criteria.</value></data>
+  <data name="Board.WhyOnly" xml:space="preserve"><value>The only open application documents {0} of {1} comparable requirements, including all subject, experience and degree criteria.</value></data>
+  <data name="Board.Confirmed" xml:space="preserve"><value>AI agreed with the comparison after reviewing anonymised records.</value></data>
+  <data name="Board.RuleOnly" xml:space="preserve"><value>Based on fixed rules. No AI explanation was available.</value></data>
+  <data name="Board.Check" xml:space="preserve"><value>To check</value></data>
+  <data name="Board.More" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="Board.Compare" xml:space="preserve"><value>Comparison</value></data>
+  <data name="Board.Profiles" xml:space="preserve"><value>Profiles</value></data>
+  <data name="Board.PrivacyNote" xml:space="preserve"><value>AI can review the subject, years of experience, degrees, positions, certificates, skills and public lesson titles without names, places or dates. Real applicants’ records stay inside ORBIT. Check AI matches against their sources, as they can be wrong. This comparison stores no applicant data.</value></data>
+  <data name="Board.Matrix" xml:space="preserve"><value>Applicants by job requirement</value></data>
+  <data name="Board.Hint" xml:space="preserve"><value>Select a status to inspect the evidence.</value></data>
+  <data name="Board.Documented" xml:space="preserve"><value>Documented</value></data>
+  <data name="Board.ByMeaning" xml:space="preserve"><value>AI match</value></data>
+  <data name="Board.Partly" xml:space="preserve"><value>Partial</value></data>
+  <data name="Board.NotDocumented" xml:space="preserve"><value>No record</value></data>
+  <data name="Board.ToVerify" xml:space="preserve"><value>Check manually</value></data>
+  <data name="Board.Tip.Documented" xml:space="preserve"><value>Recorded in shared information</value></data>
+  <data name="Board.Tip.ByMeaning" xml:space="preserve"><value>AI found equivalent wording</value></data>
+  <data name="Board.Tip.Partly" xml:space="preserve"><value>Only partly documented</value></data>
+  <data name="Board.Tip.NotDocumented" xml:space="preserve"><value>No supporting record found</value></data>
+  <data name="Board.Tip.ToVerify" xml:space="preserve"><value>Needs manual verification</value></data>
+  <data name="Board.reading" xml:space="preserve"><value>Reading records</value></data>
+  <data name="Board.ai" xml:space="preserve"><value>AI review in progress</value></data>
+  <data name="Board.Order" xml:space="preserve"><value>In application order</value></data>
+  <data name="Board.Privacy" xml:space="preserve"><value>Sources and privacy</value></data>
+  <data name="Board.School" xml:space="preserve"><value>Your school decides whom to hire. Applications stay unchanged.</value></data>
+</root>

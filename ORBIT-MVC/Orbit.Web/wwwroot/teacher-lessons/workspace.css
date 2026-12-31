@@ -1,25 +1,159 @@
-.ls-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-5); max-inline-size: 960px; }
-.ls-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-s-3); min-block-size: 300px; }
-.ls-card h2, .ls-card p { margin: 0; }
-.ls-card h2 { font-size: var(--ds-fs-xl); }
-.ls-icon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: var(--ds-r-md); background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
-.ls-icon .o-i { inline-size: 24px; block-size: 24px; }
-.ls-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); margin-block-start: auto; padding-block-start: var(--ds-s-4); }
-.ls-text-link { color: var(--ds-link); text-underline-offset: 3px; }
-.ls-unavailable { max-inline-size: 32ch; }
-.ls-grid .ls-card { min-inline-size: 0; min-block-size: 0; overflow-wrap: anywhere; }
-.ls-actions, .ls-actions .o-btn { max-inline-size: 100%; }
-.ls-actions .o-btn { min-inline-size: 0; white-space: normal; text-align: center; height: auto; }
-.ls-actions[hidden], .ls-actions:not(:has(*)) { display: none; }
-.ls-preparation { border-block-start: 1px solid var(--ds-border); padding-block-start: var(--ds-s-3); }
-.ls-preparation h3 { margin: 0; flex-basis: 100%; font-size: var(--ds-fs-md); }
-.ls-manual .ls-studio { grid-column: 1 / -1; }
-@media (min-width: 761px) { .ls-manual .ls-studio { grid-row: 2; } }
-@media (max-width: 480px) {
-  .ls-actions, .ls-actions .o-btn { inline-size: 100%; }
-  .ls-grid .ls-card { padding: var(--ds-s-4); }
+/* Teacher lesson workspace: two AI starting points, then one shelf for saved work. Every colour is a --ds-* token; logical properties for RTL/LTR. */
+.ls-start { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--ds-s-5); }
+.ls-studio, .ls-prepare { position: relative; isolation: isolate; overflow: hidden; min-inline-size: 0; border-radius: var(--ds-r-xl); }
+.ls-copy { display: grid; justify-items: start; align-content: start; gap: var(--ds-s-3); min-inline-size: 0; }
+#orbit-page .ls-start .ls-copy :is(h2, p) { margin: 0; }
+#orbit-page .ls-start .ls-copy h2 { font: 650 clamp(1.4rem, 2vw, 1.75rem) / 1.3 var(--ds-font-display); text-wrap: balance; }
+#orbit-page .ls-start .ls-studio .ls-copy h2 { font-size: clamp(1.7rem, 2.6vw, 2.25rem); color: var(--ds-space-ink); }
+.ls-copy p { max-inline-size: 38ch; line-height: 1.65; }
+.ls-copy .o-btn { max-inline-size: 100%; margin-block-start: var(--ds-s-3); white-space: normal; block-size: auto; text-align: center; }
+
+/* Lesson Studio: the stage. The artwork shows what one lesson becomes. */
+.ls-studio {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); align-items: center; gap: var(--ds-s-3);
+  min-block-size: 22rem; padding: clamp(1.25rem, 2.4vw, 2.25rem); padding-inline-end: var(--ds-s-2);
+  background: var(--ds-navy) url("/shared/ds/stars-a.svg") center / 520px; color: var(--ds-space-ink);
 }
-.ls-saved { display: grid; gap: var(--ds-s-3); max-inline-size: 960px; margin: 0; padding: 0; list-style: none; }
-.ls-saved li { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ds-s-3); }
-.ls-saved a { margin-inline-end: auto; color: var(--ds-link); text-underline-offset: 3px; }
-@media (max-width: 760px) { .ls-grid { grid-template-columns: 1fr; } .ls-card { min-block-size: 0; } }
+.ls-studio p { color: var(--ds-space-muted); }
+.ls-art { display: block; inline-size: 100%; block-size: auto; }
+.ls-studio .ls-launch { background: var(--ds-fresh); color: var(--ds-fresh-ink); border-color: var(--ds-fresh); }
+.ls-studio .ls-launch:hover { background: var(--ds-white); border-color: var(--ds-white); color: var(--ds-navy); }
+.ls-studio .ls-launch:focus-visible { outline: 3px solid var(--ds-white); outline-offset: 3px; }
+
+/* Lesson preparation: the official form rises from the lower edge of its own sheet. */
+.ls-prepare {
+  display: flex; flex-direction: column; gap: var(--ds-s-5);
+  padding: clamp(1.25rem, 2.4vw, 2.25rem); padding-block-end: 0;
+  background: linear-gradient(var(--ds-surface) 45%, var(--ds-primary-soft)); border: 1px solid var(--ds-border);
+}
+.ls-prepare p { color: var(--ds-muted); }
+.ls-form-art { display: block; inline-size: min(100%, 19rem); block-size: auto; margin-block-start: auto; margin-inline: auto; filter: drop-shadow(0 -6px 18px rgb(16 47 59 / 12%)); }
+[dir="rtl"] .ls-form-art { transform: scaleX(-1); }
+
+/* The shelf: every saved kind once, in one surface. */
+.ls-shelf { margin-block-start: var(--ds-s-6); }
+#orbit-page .ls-shelf > h2#ls-shelf-title { margin: 0 0 var(--ds-s-4); font: 620 var(--ds-fs-lg) / 1.4 var(--ds-font-display); }
+.ls-shelf ul {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); gap: 1px;
+  margin: 0; padding: 0; overflow: hidden; list-style: none;
+  background: var(--ds-border); border: 1px solid var(--ds-border); border-radius: var(--ds-r-xl);
+}
+.ls-shelf li { display: grid; background: var(--ds-surface); }
+.ls-shelf a { display: flex; align-items: flex-start; gap: var(--ds-s-3); padding: var(--ds-s-5); color: var(--ds-ink); text-decoration: none; }
+.ls-shelf a > .o-i { flex: none; margin-block-start: .1rem; color: var(--ds-primary-ink); }
+.ls-shelf a > span { display: grid; gap: .2rem; min-inline-size: 0; }
+.ls-shelf strong { font-weight: 620; line-height: 1.4; }
+.ls-shelf small { color: var(--ds-muted); font-size: var(--ds-fs-sm); line-height: 1.5; }
+.ls-shelf a:hover { background: var(--ds-hover-bg); }
+.ls-shelf a:hover strong { color: var(--ds-link); }
+.ls-shelf a:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: -3px; }
+
+.ls-notice { margin: 0; padding: var(--ds-s-4) var(--ds-s-5); background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); border-radius: var(--ds-r-lg); }
+
+@media (max-width: 1180px) {
+  .ls-studio { grid-template-columns: minmax(0, 1fr); gap: var(--ds-s-4); padding-block-end: var(--ds-s-4); padding-inline-end: clamp(1.25rem, 2.4vw, 2.25rem); }
+  .ls-art { inline-size: min(100%, 25rem); margin-inline: auto; }
+}
+@media (max-width: 860px) {
+  .ls-start { grid-template-columns: minmax(0, 1fr); }
+  .ls-studio { min-block-size: 0; }
+}
+@media (max-width: 480px) {
+  .ls-copy .o-btn { inline-size: 100%; }
+  .ls-art { inline-size: min(100%, 18rem); }
+  .ls-form-art { inline-size: min(100%, 16rem); }
+  .ls-shelf a { padding: var(--ds-s-4); }
+  .ls-library li > .o-grow { flex-basis: calc(100% - 3rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ls-shelf a { transition: background-color var(--ds-dur-fast) var(--ds-ease); }
+}
+
+/* Saved lessons and preparations. */
+.ls-saved-tabs, .ls-saved {
+  display: grid;
+  min-inline-size: 0;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-lg);
+}
+.ls-saved-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-s-1);
+  padding: var(--ds-s-1);
+}
+.ls-saved-tabs a {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--ds-control-height);
+  border-radius: var(--ds-r-md);
+  color: var(--ds-muted);
+  font-weight: 600;
+  font-size: var(--ds-fs-sm);
+  text-decoration: none;
+}
+.ls-saved-tabs a:hover { background: var(--ds-surface-2); }
+.ls-saved-tabs a[aria-current] { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.ls-saved { margin: 0; padding: 0; list-style: none; }
+.ls-saved li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--ds-s-3);
+  align-items: center;
+  padding: var(--ds-s-3) var(--ds-s-4);
+}
+.ls-saved li + li { border-block-start: 1px solid var(--ds-border); }
+.ls-saved li:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+.ls-saved li:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+.ls-saved li:is(:hover, :focus-within) { background: var(--ds-surface-2); }
+.ls-record > a { font-weight: 600; color: var(--ds-ink); text-decoration: none; overflow-wrap: anywhere; }
+.ls-record > a:hover { color: var(--ds-link); text-decoration: underline; }
+.ls-record > a:focus-visible, .ls-saved-tabs a:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.ls-meta, .ls-meta > span { display: flex; align-items: center; gap: var(--ds-s-1); }
+.ls-meta {
+  flex-wrap: wrap;
+  column-gap: var(--ds-s-3);
+  margin-block-start: var(--ds-s-1);
+  color: var(--ds-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--ds-fs-sm);
+}
+@media (max-width: 480px) {
+  .ls-saved li { padding: var(--ds-s-3); gap: var(--ds-s-2); }
+  .ls-meta { font-size: var(--ds-fs-xs); }
+}
+
+/* Lesson resources: one library surface with its sections, not a stack of sparse cards. */
+.ls-library { overflow: hidden; background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: var(--ds-r-xl); }
+.ls-library > section { padding: clamp(1rem, 2vw, 1.5rem); }
+.ls-library > section + section { border-block-start: 1px solid var(--ds-border); }
+#orbit-page .ls-library > section h2 { margin: 0 0 var(--ds-s-2); font: 620 var(--ds-fs-lg) / 1.4 var(--ds-font-display); }
+.ls-library p { margin: 0; color: var(--ds-muted); }
+.ls-library li > .o-i { flex: none; color: var(--ds-primary-ink); }
+.ls-library li time { margin-inline-start: var(--ds-s-2); }
+.ls-library-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-4); background: var(--ds-surface-2); }
+
+/* Saved work is the existing native dialog, aligned to the reading end. */
+dialog.tl-saved-drawer.lg {
+  --drawer-offset: 100%;
+  position: fixed; inset-block: 0; inset-inline: auto 0;
+  margin: 0; inline-size: min(30rem, 100%); max-inline-size: 100%;
+  block-size: 100dvh; max-block-size: 100dvh; border-radius: 0;
+  border-block: 0; border-inline-end: 0;
+}
+dialog.tl-saved-drawer.lg:dir(rtl) { --drawer-offset: -100%; }
+dialog.tl-saved-drawer.lg[open] { display: flex; flex-direction: column; animation: none; }
+dialog.tl-saved-drawer.lg > :first-child, dialog.tl-saved-drawer.lg > :last-child { flex: none; }
+dialog.tl-saved-drawer.lg > .o-modal-b { flex: 1; min-block-size: 0; overflow-y: auto; }
+dialog.tl-saved-drawer.lg .ls-saved { border: 0; }
+dialog.tl-saved-drawer.lg .ls-saved li { padding-inline: 0; }
+dialog.tl-saved-drawer.lg .ls-record > a { line-height: 1.6; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.tl-saved-drawer.lg {
+    opacity: 0; transform: translateX(var(--drawer-offset));
+    transition: transform var(--ds-dur-base) var(--ds-ease), opacity var(--ds-dur-base), display var(--ds-dur-base) allow-discrete, overlay var(--ds-dur-base) allow-discrete;
+  }
+  dialog.tl-saved-drawer.lg[open] { opacity: 1; transform: none; }
+  @starting-style { dialog.tl-saved-drawer.lg[open] { opacity: 0; transform: translateX(var(--drawer-offset)); } }
+}
+@media (prefers-reduced-motion: reduce) { dialog.tl-saved-drawer.lg { transition: none; } }

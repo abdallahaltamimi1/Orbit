@@ -22,7 +22,7 @@ public sealed class StudentLearningController(OrbitIdentityContext db) : Control
         var quiz = await db.StudentQuizAttempts.AsNoTracking().Where(x => x.UserId == userId)
             .OrderByDescending(x => x.SubmittedAt).ThenByDescending(x => x.Id)
             .Select(x => new { x.Correct, x.Score, Date = x.SubmittedAt }).FirstOrDefaultAsync(ct);
-        var topics = await db.StudentLearningProgress.AsNoTracking().Where(x => x.UserId == userId)
+        var topics = await db.StudentLearningProgress.AsNoTracking().Where(x => x.UserId == userId && !x.TopicKey.StartsWith("quest-"))
             .Select(x => new { x.TopicKey, x.Understood, x.CorrectQuestions }).ToListAsync(ct);
         return Ok(new { xp = awards.Sum(x => x.Xp), done = awards.Select(x => x.Key), quiz,
             topics = topics.ToDictionary(x => x.TopicKey,

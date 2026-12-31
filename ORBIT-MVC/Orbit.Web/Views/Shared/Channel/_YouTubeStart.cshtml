@@ -1,0 +1,14 @@
+@* A YouTube video that loads only when the reader asks for it (shared/videos.js). The model is the id of the video, ViewData["VideoTitle"] its name. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@model string
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{ var title = ViewData["VideoTitle"] as string ?? "YouTube"; }
+<div class="vd-player">
+    <button type="button" class="vd-start" data-youtube="@Model" data-title="@title" aria-label="@T["Video.Play"]: @title">
+        <img src="https://i.ytimg.com/vi/@Model/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" data-o-hide-on-error />
+        <span class="vd-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></span>
+    </button>
+</div>
+@* A teacher can forbid the player of YouTube on other sites, and a school network can block it. This page cannot see that, so the way out is always there. *@
+<p class="vd-note"><a href="https://www.youtube.com/watch?v=@Model" target="_blank" rel="noopener noreferrer">@OrbitIcons.Svg("link", "sm") @T["Video.OnYouTube"]</a></p>

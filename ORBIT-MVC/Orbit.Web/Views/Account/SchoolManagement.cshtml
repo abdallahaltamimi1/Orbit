@@ -14,7 +14,7 @@
 }
 @if (home is null)
 {
-    <div class="o-state"><span class="o-ico">@OrbitIcons.Svg("school")</span><h3>@S["Nav.AcademicDashboard"]</h3><p>@L["School.Home.NoSchools"]</p></div>
+    <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "school", S["Nav.AcademicDashboard"].Value, L["School.Home.NoSchools"].Value, Class: ""))" />
     return;
 }
 @{
@@ -44,7 +44,7 @@
     <div class="o-row wrap">
         @if (Model.Count > 1)
         {
-            <form method="get" action="/school-management/school-management.html" class="o-row">
+            <form method="get" action="@Url.Action("SchoolManagement", "Account", new { area = "" })" class="o-row">
                 <label class="o-sr-only" for="school-switch">@L["School.Home.SwitchSchool"]</label>
                 <select id="school-switch" name="schoolId" class="o-select o-select-auto" data-o-autosubmit>
                     @foreach (var option in Model) { <option value="@option.Id" selected="@(option.Id == school.Id)">@option.Name</option> }
@@ -54,6 +54,12 @@
         <span class="o-badge @(readyYear ? "brand" : "warning")">@(readyYear ? L["School.Home.ActiveYear", home.Year!.Name] : L["School.Home.NoYear"])</span>
     </div>
 </div>
+
+@if (ViewData["WaitingSchool"] is string waiting)
+{
+    <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span><bdi>@waiting</bdi> · <a class="o-link" href="/school-application">@L["School.List.OpenApplication"]</a></span></div>
+}
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("school-dashboard", school.Id))" />
 
 <section class="o-grid" aria-label="@L["School.Home.Eyebrow"]">
     <a class="o-card o-kpi o-c-3" href="@Y("roster")"><span class="o-ico">@OrbitIcons.Svg("grad", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@home.Students</span><span class="o-kpi-l">@L["School.Home.Students"]</span><span class="o-kpi-d">@L["School.Home.StudentsHint"]</span></span></a>
@@ -162,7 +168,7 @@
                 {
                     <a class="o-btn secondary sm" href="@Y("teachers/invitations")">@OrbitIcons.Svg("mail", "sm")@L["School.Invite.Title"]</a>
                 }
-                <a class="o-btn secondary sm" href="/meetings?schoolId=@school.Id">@OrbitIcons.Svg("calendar","sm")@S["Nav.Interviews"]</a>
+                <a class="o-btn secondary sm" href="/meetings?schoolId=@school.Id">@OrbitIcons.Svg("calendar","sm")@S["Nav.Meetings"]</a>
                 <a class="o-btn sm" href="@root/opportunities">@OrbitIcons.Svg("briefcase","sm")@L["School.Home.ManageVacancies"]</a>
             </div>
         </div>
@@ -195,8 +201,8 @@
         <a class="o-card tight o-link-card" href="@root/subjects"><span class="o-ico">@OrbitIcons.Svg("book")</span><div class="o-grow"><b>@L["School.Home.LinkSubjects"]</b><span>@L["School.Home.LinkSubjectsText"]</span></div></a>
         <a class="o-card tight o-link-card" href="@root/promotions"><span class="o-ico">@OrbitIcons.Svg("grad")</span><div class="o-grow"><b>@L["School.Home.LinkPromotions"]</b><span>@L["School.Home.LinkPromotionsText"]</span></div></a>
         <a class="o-card tight o-link-card" href="/school-channels?schoolId=@school.Id"><span class="o-ico">@OrbitIcons.Svg("megaphone")</span><div class="o-grow"><b>@L["School.Home.LinkChannels"]</b><span>@L["School.Home.LinkChannelsText"]</span></div></a>
-        <a class="o-card tight o-link-card" href="@root/evaluations"><span class="o-ico">@OrbitIcons.Svg("shield")</span><div class="o-grow"><b>@L["School.Home.LinkEvaluations"]</b><span>@L["School.Home.LinkEvaluationsText"]</span></div></a>
-        <a class="o-card tight o-link-card" href="/teacher-directory/teacher-directory.html?schoolId=@school.Id"><span class="o-ico">@OrbitIcons.Svg("search")</span><div class="o-grow"><b>@L["School.Home.LinkDirectory"]</b><span>@L["School.Home.LinkDirectoryText"]</span></div></a>
+        <a class="o-card tight o-link-card" href="@root/academic-monitoring"><span class="o-ico">@OrbitIcons.Svg("chart")</span><div class="o-grow"><b>@L["School.Home.LinkEvaluations"]</b><span>@L["School.Home.LinkEvaluationsText"]</span></div></a>
+        <a class="o-card tight o-link-card" asp-area="" asp-controller="TeacherWorkspace" asp-action="Directory" asp-route-schoolId="@school.Id"><span class="o-ico">@OrbitIcons.Svg("search")</span><div class="o-grow"><b>@L["School.Home.LinkDirectory"]</b><span>@L["School.Home.LinkDirectoryText"]</span></div></a>
         <a class="o-card tight o-link-card" href="@root/subscription"><span class="o-ico">@OrbitIcons.Svg("card")</span><div class="o-grow"><b>@L["School.Home.LinkPlan"]</b><span>@L["School.Home.LinkPlanText"]</span></div></a>
     </div>
 </section>

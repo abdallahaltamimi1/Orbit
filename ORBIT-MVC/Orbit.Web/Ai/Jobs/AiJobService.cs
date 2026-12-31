@@ -28,7 +28,8 @@ public sealed partial class AiJobService(OrbitIdentityContext db, IEnumerable<IA
     [GeneratedRegex("^[A-Za-z0-9_-]{8,64}$")] private static partial Regex KeyFormat();
 
     /// <summary>Failures that would fail again in the same way: retrying them is refused (submit a new request instead).</summary>
-    private static readonly HashSet<string> FinalErrors = ["AccessChanged", "Invalid", "InvalidCurriculum", "NotFound", "UnknownKind"];
+    private static readonly HashSet<string> FinalErrors = ["AccessChanged", "Invalid", "InvalidCurriculum", "NotFound", "UnknownKind",
+        "PersonalDetails", "SchoolMaterialPrivate", "ExternalNotAllowed", "SchoolMaterialsOnly", "SchoolSourcesChanged"];
 
     public IAiJobHandler? HandlerFor(string kind) => handlers.FirstOrDefault(h => h.Kind == kind);
 

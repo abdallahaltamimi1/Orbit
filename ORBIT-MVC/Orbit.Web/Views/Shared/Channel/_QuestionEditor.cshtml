@@ -1,0 +1,23 @@
+@* The questions of a video or an assignment. The script shared/question-editor.js draws them from the hidden field and writes every change back,
+   so the form sends one value and the server checks it again. The answers stay on the teacher's side. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model QuestionEditor
+@inject IHtmlLocalizer<TeacherPagesResource> T
+<div class="qe" id="@Model.Id" data-qe data-max="@Model.MaxQuestions" data-written="@(Model.Written ? "true" : "false")"
+     data-t-mcq="@T["Q.Mcq"]" data-t-tf="@T["Q.Tf"]" data-t-short="@T["Q.Short"]" data-t-prompt="@T["Q.Prompt"]" data-t-option="@T["Q.Option"].Value"
+     data-t-right="@T["Q.Right"]" data-t-add-option="@T["Q.AddOption"]" data-t-remove="@T["Q.Remove"]" data-t-remove-option="@T["Q.RemoveOption"]"
+     data-t-up="@T["Q.Up"]" data-t-down="@T["Q.Down"]" data-t-true="@T["Q.True"]" data-t-false="@T["Q.False"]" data-t-model="@T["Q.Model"]" data-t-doubt="@T["Q.Doubt"]"
+     data-m-prompt="@T["Q.NeedPrompt"]" data-m-option="@T["Q.NeedOption"]" data-m-right="@T["Q.NeedRight"]" data-m-model="@T["Q.NeedModel"]"
+     data-max-prompt="@Model.MaxPrompt" data-max-option="@Model.MaxOption" data-max-answer="@Model.MaxAnswer">
+    <input type="hidden" name="@Model.Name" value="@Model.Json" data-qe-value />
+    <ol class="qe-list" data-qe-list></ol>
+    <div class="qe-add" role="group" aria-label="@T["Q.Add"]">
+        <button type="button" class="o-btn soft sm" data-qe-add="mcq">@OrbitIcons.Svg("plus", "sm") @T["Q.Mcq"]</button>
+        <button type="button" class="o-btn soft sm" data-qe-add="tf">@OrbitIcons.Svg("plus", "sm") @T["Q.Tf"]</button>
+        @if (Model.Written) { <button type="button" class="o-btn soft sm" data-qe-add="short">@OrbitIcons.Svg("plus", "sm") @T["Q.Short"]</button> }
+    </div>
+    <p class="o-hint">@OrbitIcons.Svg("eyeoff", "sm") @T["Q.KeyNote"]</p>
+    <template data-qe-icons><span data-up>@OrbitIcons.Svg("arrow", "sm")</span><span data-trash>@OrbitIcons.Svg("trash", "sm")</span><span data-x>@OrbitIcons.Svg("x", "sm")</span><span data-alert>@OrbitIcons.Svg("alert", "sm")</span><span data-plus>@OrbitIcons.Svg("plus", "sm")</span></template>
+</div>

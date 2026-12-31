@@ -19,5 +19,5 @@
 <section class="@(signedIn ? "o-card pf-form" : null)">
     <h1>@L["Personal.Security"]</h1>
     <p role="status" dir="auto">@message</p>
-    <a class="@(signedIn ? "o-link" : null)" href="@(signedIn ? "/account" : "/login")">@S[signedIn ? "Error.MyAccount" : "Error.SignIn"]</a>
+    <a class="@(signedIn ? "o-link" : null)" href="@(signedIn ? AppRoutes.Profile : AppRoutes.Login)">@S[signedIn ? "Error.MyAccount" : "Error.SignIn"]</a>
 </section>

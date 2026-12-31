@@ -1,5 +1,6 @@
 @* One source: details, versions (with the approval workflow) and its recent ingestion jobs. *@
 @model Orbit.Web.Areas.Admin.Models.AiSourceDetailsPage
+@using Orbit.Web.Ai
 @inject IHtmlLocalizer<AiAdminResource> L
 @inject IStringLocalizer<SharedResource> S
 @{
@@ -7,7 +8,9 @@
     var id = source.Id;
     var authorized = source.Authorization == "Authorized";
     ViewData["Title"] = source.Title;
-    var hasActive = Model.Details.Versions.Any(v => v.IsActive);
+    var approval = Model.Details.Approval ?? new TextbookApproval(false);
+    var active = Model.Details.Versions.FirstOrDefault(v => v.IsActive);
+    var textbook = source.Scope == "Curriculum";
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><link rel="stylesheet" href="/admin/ai-source-details.css" /><link rel="stylesheet" href="/admin/curriculum-extraction.css" /><script src="/admin/admin-workspace.js" defer></script><script src="/admin/textbook-workspace.js" defer></script> }
 
@@ -35,13 +38,17 @@
         <dt>@L["Textbook.Semester"]</dt><dd>@(source.Semester is null ? L["Textbook.NotSpecified"] : L[$"Textbook.Semester.{source.Semester}"])</dd>
         <dt>@L["Textbook.BookType"]</dt><dd>@(source.BookType is null ? L["Textbook.NotSpecified"] : L[$"Textbook.Type.{source.BookType}"])</dd>
         <dt>@L["Details.Licence"]</dt><dd dir="auto"><bdi>@(string.IsNullOrEmpty(source.LicenseNote) ? "—" : source.LicenseNote)</bdi></dd>
+        @if (approval.Basis is { } chosen) { <dt>@L["Approval.Basis"]</dt><dd>@L[$"Approval.Basis.{chosen}"]</dd> }
+        <dt>@L["Approval.Processing"]</dt><dd><span class="o-badge dot @(approval.External ? "success" : "")">@(approval.External ? L["Approval.External"] : L["Approval.Local"])</span></dd>
     </dl>
     <div class="o-rowactions o-top">
         @if (authorized) { <button class="o-btn soft sm" type="button" data-o-open="#source-revoke">@L["Details.Revoke"]</button> }
-        else if (hasActive) { <button class="o-btn soft sm" type="button" data-o-open="#source-restore">@L["Details.Restore"]</button> }
+        else if (textbook && active is not null) { <button class="o-btn soft sm" type="button" data-o-open="#version-approve" data-o-set-number="@active.Number">@L["Details.Restore"]</button> }
+        else if (active is not null) { <button class="o-btn soft sm" type="button" data-o-open="#source-restore">@L["Details.Restore"]</button> }
         <button class="o-btn soft sm" type="button" data-o-open="#source-retire">@L["Details.Retire"]</button>
     </div>
     @if (!authorized) { <p class="o-muted o-small o-top">@L["Details.NotServed"]</p> }
+    else if (textbook && active is not null && approval.Basis is null) { <p class="o-muted o-small o-top">@L["Approval.NoBasis"]</p> }
 </section>
 
 <section class="o-card ai-source-versions" aria-labelledby="versions-h">
@@ -75,6 +82,10 @@
                                 {
                                     <button class="o-btn soft sm" type="button" data-o-open="#version-approve" data-o-set-number="@version.Number">@L["Details.Approve"]</button>
                                     <button class="o-btn soft sm" type="button" data-o-open="#version-reject" data-o-set-number="@version.Number">@L["Details.Reject"]</button>
+                                }
+                                else if (version.IsActive && textbook && authorized)
+                                {
+                                    <button class="o-btn soft sm" type="button" data-o-open="#version-approve" data-o-set-number="@version.Number">@L["Approval.Update"]</button>
                                 }
                             </span></td>
                         </tr>
@@ -169,6 +180,14 @@
         <div class="o-modal-b">
             <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
             <p class="o-modal-msg">@L["Details.ApproveText"] <b>v<bdi data-o-bind="number"></bdi></b></p>
+            @if (textbook)
+            {
+                <div class="o-field"><label class="o-label" for="version-approve-basis">@L["Approval.Basis"]</label>
+                    <select id="version-approve-basis" class="o-select" name="basis" required><option value="">@L["Textbook.Select"]</option>
+                        <optgroup label="@L["Approval.External"].Value">@foreach (var basis in HostedTextbooks.ExternalBases) { <option value="@basis" selected="@(basis == approval.Basis)">@L[$"Approval.Basis.{basis}"]</option> }</optgroup>
+                        <optgroup label="@L["Approval.Local"].Value"><option value="@HostedTextbooks.OrbitOnly" selected="@(approval.Basis == HostedTextbooks.OrbitOnly)">@L["Approval.Basis.OrbitOnly"]</option></optgroup>
+                    </select><span class="o-hint">@L["Approval.Hint"]</span></div>
+            }
             <div class="o-field"><label class="o-label" for="version-approve-note">@L["Details.LicenceNote"]</label><textarea id="version-approve-note" class="o-textarea" name="licenseNote" maxlength="1000" required>@source.LicenseNote</textarea><span class="o-hint">@L["Details.LicenceHint"]</span></div>
         </div>
         <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Details.Approve"]</button></div>

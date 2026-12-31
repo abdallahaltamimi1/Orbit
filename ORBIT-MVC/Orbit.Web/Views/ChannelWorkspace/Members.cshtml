@@ -1,0 +1,54 @@
+@* The Members tab. The teacher and the managers of the school see the students by class; a student sees the teacher and a number. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model ChannelMembersPage
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    Layout = "_OrbitWorkspaceLayout";
+    ViewData["Title"] = $"{T["ChannelUi.Members"].Value} · {Model.Header.Name}";
+    var groups = Model.Students?.GroupBy(member => member.Class).ToList();
+}
+@section Head {
+    <link rel="stylesheet" href="/shared/channel-feed.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/shared/channel-head.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/shared/classroom.css" asp-append-version="true" />
+}
+<div class="cf">
+    <partial name="~/Views/Shared/Channel/_ChannelHead.cshtml" model="Model.Header" view-data='new ViewDataDictionary(ViewData) { ["ChannelTab"] = "members", ["ChannelReadOnly"] = Model.ReadOnly }' />
+    <section class="o-card cr-teacher">
+        <span class="o-avatar" aria-hidden="true">@ChannelFeedFormat.Initials(Model.Header.Teacher)</span>
+        <div><strong><bdi>@Model.Header.Teacher</bdi></strong><p class="o-muted o-small">@T[Model.Header.Channel.Kind == "School" ? "ChannelUi.Teacher" : "ChannelUi.Owner"]</p></div>
+        <span class="o-badge brand"><span class="o-num">@Model.Header.Members</span> @T["Room.Students"]</span>
+    </section>
+    @if (groups is null)
+    {
+        <p class="o-muted o-small">@T["Room.MembersPrivate"]</p>
+    }
+    else if (groups.Count == 0)
+    {
+        <div class="o-card"><partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "users", T["Room.NoStudents"].Value, Class: ""))" /></div>
+    }
+    else
+    {
+        <section class="o-card cr-members">
+            @if (Model.Students!.Count > 8)
+            {
+                <div class="o-search">@OrbitIcons.Svg("search")<input class="o-input" type="search" data-cr-find aria-label="@T["Room.FindStudent"]" placeholder="@T["Room.FindStudent"]" autocomplete="off" /></div>
+            }
+            @foreach (var group in groups)
+            {
+                <div data-cr-group>
+                    @if (group.Key is not null) { <h2 class="cr-class"><bdi>@group.Key</bdi> <span class="o-muted o-num">@group.Count()</span></h2> }
+                    <ul class="cr-people">
+                        @foreach (var student in group)
+                        {
+                            <li data-cr-person><span class="o-avatar" aria-hidden="true">@ChannelFeedFormat.Initials(student.Name)</span><span><bdi>@student.Name</bdi>@if (student.JoinedAt is { } joined) { <small class="o-muted">@T["Room.Joined"] <span dir="ltr">@ChannelFeedFormat.Day(joined)</span></small> }</span></li>
+                        }
+                    </ul>
+                </div>
+            }
+        </section>
+    }
+</div>
+@section Scripts { <script src="/shared/channel-head.js" asp-append-version="true"></script> }

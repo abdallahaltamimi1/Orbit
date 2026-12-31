@@ -5,19 +5,28 @@
 @{
     string Ui(string key) => Model.Ui.GetValueOrDefault(key, "");
     // The config block is JSON for the script; "<" is escaped so no text can ever close the script tag.
-    var config = System.Text.Json.JsonSerializer.Serialize(new { greeting = Model.Greeting, suggestions = Model.Suggestions, ui = Model.Ui, maxChars = Model.MaxMessageChars },
+    var config = System.Text.Json.JsonSerializer.Serialize(new { greeting = Model.Greeting, suggestions = Model.Suggestions, actions = Model.Actions.Select(a => new { id = a.Id, title = a.Title }), maxFileBytes = Model.MaxFileBytes, timeoutMs = Model.TimeoutMs, ui = Model.Ui, maxChars = Model.MaxMessageChars,
+            page = Model.Page is { } page ? new { key = page.Page, school = page.School, report = page.Report, filters = page.Filters, open = page.Open } : null },
         new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }).Replace("<", "\\u003c");
 }
 <link rel="stylesheet" href="/shared/ai-chatbot.css" asp-append-version="true" />
+<link rel="stylesheet" href="/shared/ai-chatbot-voice.css" asp-append-version="true" />
+<link rel="stylesheet" href="/shared/orbit-companion/orbit-companion.css" asp-append-version="true" />
 <div id="orbit-chat" class="oc" data-state="closed" data-role="@Model.Role">
     @Html.AntiForgeryToken()
     <button type="button" id="oc-launcher" class="oc-launcher" aria-expanded="false" aria-controls="oc-panel" aria-label="@Ui("Open")" title="@Ui("Open")">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01" /></svg>
+        @* The official ORBIT robot (shared/orbit-ai-guide). The button's label names it. *@
+        <img src="/shared/orbit-ai-guide/assets/stills/face.webp" alt="" width="46" height="46" />
         <span class="oc-dot" aria-hidden="true"></span>
+        @* On a desktop screen the robot sits here on a small beach and reads (shared/orbit-companion). Decoration only. *@
+        <span class="orc" aria-hidden="true">
+            <span class="orc-sea"><img src="/shared/orbit-companion/assets/beach.webp" alt="" width="264" height="188" data-on /></span>
+            <span class="orc-robot"><img src="/shared/orbit-companion/assets/reading.webp" alt="" width="264" height="188" data-on /></span>
+        </span>
     </button>
     <section id="oc-panel" class="oc-panel" role="dialog" aria-modal="false" aria-labelledby="oc-title" hidden>
         <header class="oc-head">
-            <span class="oc-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-35 12 12)" /><circle cx="12" cy="12" r="3" /></svg></span>
+            <span class="oc-avatar" aria-hidden="true"><img src="/shared/orbit-ai-guide/assets/stills/face.webp" alt="" width="40" height="40" /></span>
             <div class="oc-headtext"><h2 id="oc-title">@Ui("Title")</h2><p>@Ui("Subtitle")</p></div>
             <div class="oc-actions">
                 <button type="button" class="oc-iconbtn" data-oc="history" title="@Ui("History")" aria-label="@Ui("History")" aria-expanded="false" aria-controls="oc-history">
@@ -41,7 +50,20 @@
             <div class="oc-suggestions" id="oc-suggestions"></div>
         </div>
         <form class="oc-composer" id="oc-form" autocomplete="off">
+            @if (Model.Actions.Count > 0)
+            {
+                <div class="oc-menu" id="oc-menu" role="group" aria-label="@Ui("Actions")" hidden></div>
+            }
             <div class="oc-row">
+                @if (Model.Actions.Count > 0)
+                {
+                    <button type="button" class="oc-tool" id="oc-menu-button" aria-label="@Ui("Actions")" title="@Ui("Actions")" aria-expanded="false" aria-controls="oc-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+                }
+                @if (Model.Actions.Any(a => a.File))
+                {
+                    <button type="button" class="oc-tool" id="oc-attach" aria-label="@Ui("Attach")" title="@Ui("Attach")"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L14.5 7.2" /></svg></button>
+                    <input type="file" id="oc-file" accept=".xlsx" hidden aria-hidden="true" tabindex="-1" />
+                }
                 <textarea id="oc-input" rows="1" maxlength="@Model.MaxMessageChars" placeholder="@Ui("Placeholder")" aria-label="@Ui("Placeholder")"></textarea>
                 <button type="submit" class="oc-send" id="oc-send" aria-label="@Ui("Send")" title="@Ui("Send")" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
                 <button type="button" class="oc-stop" id="oc-stop" aria-label="@Ui("Stop")" title="@Ui("Stop")" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg></button>
@@ -51,4 +73,11 @@
     </section>
     <script id="oc-config" type="application/json">@Html.Raw(config)</script>
 </div>
+<script src="/shared/assistant-navigation.js" asp-append-version="true" defer></script>
+<script src="/shared/ai-chatbot-card.js" asp-append-version="true" defer></script>
+<script src="/shared/ai-chatbot-records.js" asp-append-version="true" defer></script>
 <script src="/shared/ai-chatbot.js" asp-append-version="true" defer></script>
+<script src="/shared/ai-chatbot-speech.js" asp-append-version="true" defer></script>
+<script src="/shared/ai-chatbot-voice.js" asp-append-version="true" defer></script>
+<script src="/shared/orbit-companion/orbit-companion-lines.js" asp-append-version="true" defer></script>
+<script src="/shared/orbit-companion/orbit-companion.js" asp-append-version="true" defer></script>

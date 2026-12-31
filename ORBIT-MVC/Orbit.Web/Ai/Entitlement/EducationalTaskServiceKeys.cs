@@ -21,6 +21,8 @@ public static class EducationalTaskServiceKeys
     {
         EducationalTask.Chat => "Chat",
         EducationalTask.Explain => "Explain",
+        // A tutor explanation is an explanation. The tutor's free steps (checking answers, next questions) are never confirmed as a use.
+        EducationalTask.Tutor => "Explain",
         EducationalTask.PracticeQuestions => "Practice",
         EducationalTask.TeacherLessonPlan => "LessonPrep",
         _ => null

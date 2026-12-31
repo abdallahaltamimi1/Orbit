@@ -1,531 +1,203 @@
-@inject Microsoft.Extensions.Configuration.IConfiguration Settings
-@* The saved lesson: preview, edit, regenerate one section, save, and download. Used by Create Lesson Content and Prepare Lesson (and the original studio).
-   Built from the shared o-* components; the class names tai-page, tai-edit-form, tai-number and the data-* hooks are what teacher-ai.js looks for. *@
+@* A saved preparation (Prepare Lesson): the official form as a readable page. Each field opens in one dialog; the created lessons have their own page, Lesson.cshtml. *@
 @model Orbit.Web.Ai.TeacherStudio.TeacherDraftView
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Ai.TeacherStudio
+@using Orbit.Web.Ai.TeacherStudio.Content
 @using Orbit.Web.Resources
-@inject IHtmlLocalizer<TeacherPagesResource> T
 @inject IHtmlLocalizer<TeacherAiResource> L
-@inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
-@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> VideoText
-@inject Orbit.Web.Ai.Video.ISpeechSynthesizer Speech
+@inject Microsoft.Extensions.Configuration.IConfiguration Settings
 @{
-    var lesson = Model.Page;
+    var page = Model.Page;
+    var draft = page.Draft;
+    var (id, version) = (draft.Id, Convert.ToHexString(draft.Version));
+    var root = $"/teacher/ai-studio/{id}";
     Layout = "_OrbitLayout";
-    ViewData["Title"] = lesson.Draft.Topic;
+    ViewData["Title"] = draft.Topic;
     ViewData["Shell"] = "full";
     ViewData["TeacherSkip"] = true;
-    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons teacher-ai\"";
-    var id = lesson.Draft.Id;
-    var version = Convert.ToHexString(lesson.Draft.Version);
-    var create = lesson.Draft.Workflow == "Create";
-    // An archived draft is read-only (the service refuses edits too): it can be read, downloaded, duplicated, restored or deleted.
-    var archived = lesson.Draft.ArchivedAt is not null;
-    var back = create ? "studio" : "preparations";
-    var fromResources = Context.Request.Query["from"] == "resources";
-    var listUrl = fromResources ? "/teacher/resources" : "/teacher/lesson-workspace/" + back + (archived ? "?view=archived" : "");
-    var listTitle = fromResources ? "Lessons.Resources.Title" : create ? "Lessons.Studio.Saved" : "Lessons.Planner.Saved";
-    string[] successStatuses = ["ArchivedOk", "RestoredOk", "SharedOk", "AssessmentOk", "AssessmentPartial", "AssessmentSaved"];
-    var shareTargets = Model.ShareTargets ?? [];
-    var canShare = create && !archived && lesson.SourcesReadable;
-    var assessment = TeacherAssessment.Read(lesson.Draft.AssessmentJson);
-    var questionCount = assessment.Questions.Count;
-    var arabicLesson = lesson.Draft.Language == "ar";
-    string Letter(int i) => arabicLesson ? "أبجد"[i].ToString() : ((char)('A' + i)).ToString();
-    // A video is made from the saved lesson by the existing background job; the tracker on this page shows its progress and result.
-    var canVideo = create && !archived && lesson.SourcesReadable && VideoSettings.Value.Enabled;
-    var narrated = canVideo && Speech.CanSpeak(lesson.Draft.Language);
-    var videoReady = narrated || (canVideo && VideoSettings.Value.AllowSilentVideo);
+    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons lw-body\"";
+    // An archived draft is read-only: it can be read, downloaded, duplicated, restored or deleted.
+    var canEdit = draft.ArchivedAt is null;
+    var general = Orbit.Web.Ai.TeacherStudio.General.GeneralLesson.Is(draft);
     var template = Model.Template;
-    // A created lesson offers the three formats the export supports, the format chosen when generating first. A preparation is a Word
-    // document (the official template when it is ready) or a print/PDF copy; slides make no sense for it.
-    var formats = create ? new[] { "pptx", "docx", "pdf" } : new[] { "docx", "pdf" };
-    var main = formats.Contains(lesson.Draft.Format) ? lesson.Draft.Format : formats[0];
-    string FormatLabel(string code) => code switch { "pptx" => L["PowerPoint"].Value, "docx" => L["Word"].Value, _ => L["PrintPdf"].Value };
-    string FormatIcon(string code) => code switch { "pptx" => "presentation", "docx" => "word", _ => "file" };
+    var pdf = System.IO.File.Exists(Settings["Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath"]);
+    var targets = Model.ShareTargets ?? [];
+    var assessment = TeacherAssessment.Read(draft.AssessmentJson);
 
-    // A Prepare draft saved after the four-stage template redesign shows its stages grouped, in the official template's own order
-    // (Engagement/Explanation+Differentiation/Elaboration/Closing, duration right after each stage, Reflection last), with every
-    // duration as a number field instead of free text. A draft still in the old flat ten-section shape (saved before the redesign,
-    // see TeacherStudioParser.PrepareKeysLegacy), and every Create Lesson draft, keep today's plain editable list.
+    // The official form has four stages, each with a teacher action, a learner action and its minutes. A draft saved before that layout keeps its plain list.
     var durationKeys = TeacherStudioParser.PrepareDurationKeys.ToHashSet();
-    var isStageShaped = !create && lesson.Sections.Select(x => x.Key).OrderBy(x => x)
-        .SequenceEqual(TeacherStudioParser.PrepareKeys.OrderBy(x => x));
-    var displaySections = isStageShaped
-        ? TeacherLessonOptions.PrepareDisplayOrder.Select(key => lesson.Sections.First(x => x.Key == key)).ToList()
-        : lesson.Sections;
-    // The official template's own bilingual stage names (see docs/PREPARE-LESSON-OFFICIAL-TEMPLATE-GAP-ANALYSIS.md): shown exactly as
-    // printed, in both languages together, whatever language the teacher is using - they are the approved template's own wording, not
-    // translated UI chrome.
-    var stageHeadingBefore = new Dictionary<string, string>
+    var staged = page.Sections.Select(x => x.Key).OrderBy(x => x).SequenceEqual(TeacherStudioParser.PrepareKeys.OrderBy(x => x));
+    var sections = staged ? TeacherLessonOptions.PrepareDisplayOrder.Select(key => page.Sections.First(x => x.Key == key)).ToList() : page.Sections;
+    // The stage names are the approved template's own wording, printed in both languages together.
+    var stages = new Dictionary<string, string>
     {
         ["EngagementTeacher"] = "1 - التهيئة والاندماج / Engagement",
         ["ExplanationTeacher"] = "2 - الشرح والتفصيل / Explanation",
         ["ElaborationTeacher"] = "3 - التوسع ودعم التميز / Elaboration",
         ["ClosingTeacher"] = "4 - تأكيد التعلم (الغلق) / Closing",
     };
+    string StageOf(string key) => stages.FirstOrDefault(x => x.Key[..^"Teacher".Length] is var stage && key.StartsWith(stage, StringComparison.Ordinal)).Value ?? key;
+    string Name(TeacherStudioSection part) => part.Key.EndsWith("Teacher", StringComparison.Ordinal) && stages.ContainsKey(part.Key) ? L["Lesson.Prepare.TeacherAction"].Value
+        : part.Key.EndsWith("Learner", StringComparison.Ordinal) && staged ? L["Lesson.Prepare.LearnerAction"].Value : part.Heading;
+
+    void FileLink(string format, string icon, string kind, string label) { <a class="o-btn o-file @kind" href="@root/export/@format" data-lw-file>@OrbitIcons.Svg(icon, "sm")<span>@L[label]</span></a> }
 }
 @section Head {
     <title>@ViewData["Title"] - ORBIT</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script src="/shared/public-appearance.js"></script>
+    @if (!WorkspaceShell.Active(User, Context)) { <link rel="stylesheet" href="/shared/orbit-ui.css" asp-append-version="true" /> }
     <link rel="stylesheet" href="/teacher-lessons/lesson-forms.css" asp-append-version="true" />
-    <script src="/teacher-ai/teacher-ai.js" asp-append-version="true" defer></script>
+    <link rel="stylesheet" href="/teacher-ai/lesson-workspace.css" asp-append-version="true" />
+    <script src="/teacher-ai/lesson-workspace.js" asp-append-version="true" defer></script>
 }
-<main id="main-content" class="tai-page tl-page" data-working="@L["Working"]" data-cancel="@L["Cancel"]" data-save-first="@L["SaveFirst"]" data-save-first-download="@L["Lesson.Draft.SaveFirstDownload"]">
-    <nav class="o-crumbs" aria-label="@VideoText["Lessons.Title"]">
-        <a href="/teacher/lesson-workspace">@VideoText["Lessons.Title"]</a>
-        <span aria-hidden="true">/</span><a href="@listUrl">@VideoText[listTitle]</a>
-        <span aria-hidden="true">/</span><span aria-current="page"><bdi>@lesson.Draft.Topic</bdi></span></nav>
-    <header class="o-pagehead tl-head o-canvas-text">
-        <div class="tl-head-title">
-            <span class="tl-head-icon" aria-hidden="true">@OrbitIcons.Svg(create ? "presentation" : "clipboard", "lg")</span>
-            <div>
-                <h1><bdi>@lesson.Draft.Topic</bdi></h1>
-                <p class="o-lead">@L["Lesson.Draft.Summary", Model.SubjectName, Model.GradeName, lesson.Draft.DurationMinutes]</p>
-                @if (!create)
-                {
-                    <p class="o-muted">
-                        @if (!string.IsNullOrWhiteSpace(Model.UnitTitle)) { <text>@L["Lesson.Field.Unit"]: <bdi>@Model.UnitTitle</bdi> · </text> }
-                        @if (!string.IsNullOrWhiteSpace(Model.SectionName)) { <text>@L["Lesson.Field.GradeSection"]: <bdi>@Model.GradeName - @Model.SectionName</bdi> · </text> }
-                        @L["Lesson.Field.PeriodCount"]: @TeacherLessonOptions.PeriodCount(lesson.Draft.DurationMinutes)
-                        @if (Model.Period is { } period) { <text> · @L["Lesson.Field.PeriodOrder"]: @period.Period</text> }
-                    </p>
-                }
-            </div>
-        </div>
-        <div class="o-row wrap tl-statuses">
-            <span class="o-badge ai">@L[lesson.Draft.Workflow]</span>
-            <span class="o-badge">@L["Private"]</span>
-            @* The label says what the lesson is based on, so a typed lesson is never mistaken for an official curriculum lesson. *@
-            @if (lesson.Draft.LessonSource == "Custom") { <span class="o-badge warning">@L["Lesson.Draft.Custom"]</span> }
-            else { <span class="o-badge success">@L["Lesson.Draft.Official"]</span> }
-        </div>
-    </header>
-    @if (lesson.Draft.LessonSource == "Custom")
-    {
-        <div class="o-alert warning" role="note">@OrbitIcons.Svg("info", "sm")<span>@L["Lesson.Draft.CustomNote"]@if (!string.IsNullOrWhiteSpace(lesson.Draft.UnitTitle)) { <text> · @L["Lesson.Field.Unit"]: <bdi>@lesson.Draft.UnitTitle</bdi></text> }</span></div>
-    }
-    @* Every generated lesson stays an editable draft: the teacher must read and correct it before using or sharing it. *@
-    <div class="o-alert info" role="note">@OrbitIcons.Svg("info", "sm")<span>@L["Lesson.Draft.ReviewNote"]</span></div>
-
-    @if (lesson.Status == "Ok") { <div class="o-alert success" role="status">@OrbitIcons.Svg("check", "sm")<span>@L["Lesson.Draft.Saved"]</span></div> }
-    else if (lesson.Status is { } done && successStatuses.Contains(done))
-    {
-        <div class="o-alert success" role="status">@OrbitIcons.Svg("check", "sm")<span>@L[$"Status.{done}"]@if (done == "SharedOk" && Model.SharedChannelId is { } sharedChannel) { <text> <a href="/channel-workspace/@sharedChannel">@L["Lesson.Share.OpenChannel"]</a></text> }</span></div>
-    }
-    else if (lesson.Status is { } status) { <div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L[$"Status.{status}"]</span></div> }
-    @if (archived) { <div class="o-alert warning" role="note">@OrbitIcons.Svg("info", "sm")<span>@L["Lesson.Draft.ArchivedBanner"]</span></div> }
-    @if (!lesson.SourcesReadable) { <div class="o-alert warning" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L["SourcesChanged"]</span></div> }
+<main id="main-content" class="tl-page tl-studio lw lw-prepare" data-lw-page>
+    <partial name="_LessonHead" model="Model" />
+    @if (!page.SourcesReadable) { <div class="o-alert warning" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L["SourcesChanged"]</span></div> }
     else
     {
-        <div class="tl-unsaved" role="status" aria-atomic="true">
-            <div class="o-alert warning" data-tl-unsaved hidden>
-                <span>@L["Draft.Unsaved"]</span>
-                <button class="o-btn sm" type="submit" form="tl-content">@L["Save"]</button>
+        <div class="o-card lw-top">
+            <div>
+                <h2>@L["Lw.File.Form"]</h2>
+                <p class="o-muted">
+                    @if (!string.IsNullOrWhiteSpace(Model.UnitTitle)) { <text>@L["Lesson.Field.Unit"]: <bdi>@Model.UnitTitle</bdi> · </text> }
+                    @if (!string.IsNullOrWhiteSpace(Model.SectionName)) { <text>@L["Lesson.Field.GradeSection"]: <bdi>@Model.GradeName - @Model.SectionName</bdi> · </text> }
+                    @L["Lesson.Field.PeriodCount"]: @TeacherLessonOptions.PeriodCount(draft.DurationMinutes)
+                    @if (Model.Period is { } period) { <text> · @L["Lesson.Field.PeriodOrder"]: @period.Period</text> }
+                </p>
+            </div>
+            <div class="lw-top-files">
+                @if (template.IsReady)
+                {
+                    FileLink("template", "word", "word", "Lesson.Draft.Template");
+                    if (pdf) { FileLink("template-pdf", "pdf", "pdf", "Lesson.Draft.TemplatePdf"); }
+                }
+                else { FileLink("docx", "word", "word", "Lesson.Draft.PlainWord"); FileLink("pdf", "pdf", "pdf", "PrintPdf"); }
             </div>
         </div>
-        <nav class="tl-tools" aria-label="@L["Lesson.Hub.Title"]">
-            <button type="button" class="o-btn" data-o-open="#tl-preview">@OrbitIcons.Svg("book", "sm")@L["Draft.SavedPreview"]</button>
-            @if (canVideo) { <a href="#tl-video-title">@OrbitIcons.Svg("video", "sm") @VideoText["Video.Nav"]</a> }
-            <a href="#tl-content">@OrbitIcons.Svg("edit","sm") @L["Draft.Edit"]</a>
-            <a href="#tl-downloads-title">@OrbitIcons.Svg(create ? "presentation" : "download","sm") @(create ? T["Flow.Slides"] : L["Lesson.Draft.Download"])</a>
-            @if (canShare) { <a href="#tl-share-title">@OrbitIcons.Svg("users","sm") @L["Lesson.Share.Title"]</a> }
-            <a href="#tl-assessment">@OrbitIcons.Svg("list","sm") @L["Lesson.Assess.Title"]</a>
-            <a href="#tl-manage-title">@L["Lesson.Draft.Manage"]</a>
-        </nav>
-        <dialog class="o-modal lg" id="tl-preview" aria-labelledby="tl-preview-heading">
-            <div class="o-modal-h"><h2 id="tl-preview-heading">@L["Draft.SavedPreview"]</h2>
-                <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button>
-            </div>
-            <div class="o-modal-b tl-reading @(create ? "tl-deck" : "tl-paper")" tabindex="0" lang="@lesson.Draft.Language" dir="@(arabicLesson ? "rtl" : "ltr")">
-                <h2><bdi>@lesson.Draft.Topic</bdi></h2>
-                @* Render the same saved revision referenced by the share form's version token. *@
-                @foreach (var part in displaySections)
-                {
-                    @if (isStageShaped && stageHeadingBefore.TryGetValue(part.Key, out var previewStage))
-                    {
-                        <h3 class="tl-stage-heading"><bdi>@previewStage</bdi></h3>
-                    }
-                    var previewDuration = durationKeys.Contains(part.Key);
-                    <section class="@(previewDuration ? "tl-duration" : "")">
-                        <h3>@(previewDuration ? L["Lesson.Prepare.Duration"].Value : part.Heading)</h3>
-                        <p>@part.Body</p>
-                    </section>
-                }
-            </div>
-        </dialog>
-        @if (!create)
-        {
-            @* Attendance and a real delivery date only ever come from here: marking delivery is the one real, teacher-set fact that
-               unlocks them (see TeacherStudioService.MarkDeliveredAsync). Self-reflection itself needs no unlocking - it was always
-               editable - this only ever adds information, never removes the ability to keep writing it. *@
-            <section class="o-card tl-card" aria-labelledby="tl-delivery-title">
-                <h2 id="tl-delivery-title" class="tl-card-title">@OrbitIcons.Svg("check", "sm")@L["Lesson.Delivery.Title"]</h2>
-                @if (lesson.Draft.DeliveredAt is { } delivered)
-                {
-                    <p class="o-muted">@L["Lesson.Delivery.Done", delivered.ToLocalTime().ToString("yyyy-MM-dd")]</p>
-                    @if (Model.Attendance is { } attendance)
-                    {
-                        <p class="o-muted">@L["Lesson.Delivery.Attendance", attendance.Absent, attendance.Present + attendance.Absent + attendance.Late]</p>
-                    }
-                    else if (lesson.Draft.SectionId is not null)
-                    {
-                        <p class="o-hint">@L["Lesson.Delivery.NoAttendance"]</p>
-                    }
-                }
-                else
-                {
-                    <p class="o-hint">@L["Lesson.Delivery.NotYet"]</p>
-                    <form method="post" action="/teacher/ai-studio/@id/deliver">@Html.AntiForgeryToken()<button type="submit" class="o-btn secondary">@L["Lesson.Delivery.Mark"]</button></form>
-                }
-            </section>
-        }
-        <section class="o-card tl-card" aria-labelledby="tl-downloads-title">
-            <h2 id="tl-downloads-title" class="tl-card-title">@OrbitIcons.Svg("download", "sm")@L["Lesson.Draft.Download"]</h2>
-            <div class="o-row wrap tl-actions">
-                @if (!create && template.IsReady)
-                {
-                    <a class="o-btn lg" href="/teacher/ai-studio/@id/export/template" data-tl-download>@OrbitIcons.Svg("word", "sm")@L["Lesson.Draft.Template"]</a>
-                    @if (System.IO.File.Exists(Settings["Orbit:TeacherStudio:PreparationTemplate:Renderer:SofficePath"]))
-                    {
-                        <a class="o-btn secondary" href="/teacher/ai-studio/@id/export/template-pdf" data-tl-download>@OrbitIcons.Svg("file", "sm")@L["Lesson.Draft.TemplatePdf"]</a>
-                    }
-                }
-                @foreach (var code in formats)
-                {
-                    <a class="o-btn @(create && code == main ? "lg" : "secondary")" href="/teacher/ai-studio/@id/export/@code" data-tl-download>@OrbitIcons.Svg(FormatIcon(code), "sm")@(!create && code == "docx" ? L["Lesson.Draft.PlainWord"].Value : FormatLabel(code))</a>
-                }
-            </div>
-            @if (!create && !template.IsReady)
+        @if (!template.IsReady) { <div class="o-alert warning" role="status">@OrbitIcons.Svg("info", "sm")<span>@L[template.State == PreparationTemplateState.Invalid ? "Lesson.Template.Invalid" : "Lesson.Template.Missing"]</span></div> }
+        <article class="o-card lw-sheet">
+            @foreach (var part in sections)
             {
-                <div class="o-alert warning" role="status">@OrbitIcons.Svg("info", "sm")<span>@L[template.State == PreparationTemplateState.Invalid ? "Lesson.Template.Invalid" : "Lesson.Template.Missing"]</span></div>
-            }
-            <p class="o-hint">@L["Lesson.Draft.Hint"]</p>
-            <div class="o-row wrap tl-actions">
-                <form method="post" action="/teacher/ai-studio/@id/duplicate">@Html.AntiForgeryToken()<button type="submit" class="o-btn ghost">@L["Duplicate"]</button></form>
-                @if (create && template.IsReady && !archived)
+                if (durationKeys.Contains(part.Key)) { continue; }
+                if (staged && stages.TryGetValue(part.Key, out var stage))
                 {
-                    var draft = lesson.Draft;
-                    var preparation = System.Text.Json.JsonSerializer.Serialize(new {
-                        nodeId = draft.CurriculumNodeId, draft.Topic, draft.LessonSource, draft.UnitTitle,
-                        draft.DurationMinutes, draft.Language, workflow = "Prepare", draft.Strategy, format = "docx"
-                    });
-                    <form method="post" action="/teacher/ai-studio/@id/prepare" data-ai-form data-job="TeacherLesson"
-                          data-preparation="@preparation" data-readable="@(lesson.SourcesReadable ? "true" : "false")">@Html.AntiForgeryToken()<button type="submit" class="o-btn soft">@OrbitIcons.Svg("clipboard", "sm")@L["Prepare"]</button></form>
-                }
-                @if (!create && !archived)
-                {
-                    <form method="post" action="/teacher/ai-studio/@id/planner">@Html.AntiForgeryToken()<button type="submit" class="o-btn ghost">@L["Lesson.Draft.Planner"]</button></form>
-                }
-                <a class="o-btn ghost" href="@(create ? "/teacher/lessons/create" : "/teacher/lessons/prepare")">@VideoText[create ? "Lessons.Studio.New" : "Lessons.Planner.New"]</a>
-            </div>
-        </section>
-
-        @if (canVideo)
-        {
-            <section class="o-card tl-card" aria-labelledby="tl-video-title">
-                <h2 id="tl-video-title" class="tl-card-title">@OrbitIcons.Svg("video", "sm")@VideoText["Video.Nav"]</h2>
-                <p class="o-hint">@VideoText["Video.TeacherIntro"] @VideoText[narrated ? "Video.AutoNote" : videoReady ? "Video.SilentNote" : "Video.NoVoice"]</p>
-                <form method="post" class="o-row wrap tl-actions" data-job="TeacherLessonVideo">
-                    <input type="hidden" name="lesson" value="@id" />
-                    @* data-tl-download: with unsaved edits the page asks to save first, because the video uses the saved lesson. *@
-                    <button type="submit" class="o-btn" data-tl-download disabled="@(!videoReady)">@OrbitIcons.Svg("video", "sm")@VideoText["Video.New"]</button>
-                    <a class="o-btn ghost" href="/teacher/ai-studio?studio=video&amp;lesson=@id">@VideoText["Video.Library"]</a>
-                </form>
-            </section>
-        }
-        @if (canShare)
-        {
-            @* Sharing (Create lessons only): a copy of the SAVED lesson goes to one of the teacher's own class channels as a lesson post.
-               The dialog asks the teacher to confirm the review; answer keys are never included. *@
-            <section class="o-card tl-card" aria-labelledby="tl-share-title">
-                <h2 id="tl-share-title" class="tl-card-title">@OrbitIcons.Svg("users", "sm")@L["Lesson.Share.Title"]</h2>
-                <p class="o-hint">@L["Lesson.Share.Hint"]</p>
-                @if (shareTargets.Count == 0) { <p class="o-muted">@L["Lesson.Share.NoChannels"]</p> }
-                else { <div><button class="o-btn" type="button" data-o-open="#tl-share-dialog">@OrbitIcons.Svg("send", "sm")@L["Lesson.Share.Open"]</button></div> }
-            </section>
-        }
-        @* Questions (with the teacher-only answer key) and learning activities. Generated keys were confirmed from the sources; every item stays
-           editable. Students only ever receive the questions and activities (shared lesson, assignment worksheet), never the answers. *@
-        <section id="tl-assessment" class="o-card tl-card" aria-labelledby="tl-assessment-title">
-            <div class="o-row between wrap">
-                <h2 id="tl-assessment-title" class="tl-card-title">@OrbitIcons.Svg("list", "sm")@L["Lesson.Assess.Title"]</h2>
-                @if (!archived)
-                {
-                    <div class="o-row wrap tl-actions">
-                        <form method="post" action="/teacher/ai-studio/@id/assessment/generate" data-ai-form>@Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><button type="submit" class="o-btn soft">@OrbitIcons.Svg("sparkles", "sm")@L["Lesson.Assess.Generate"]</button></form>
-                        <button class="o-btn secondary" type="button" data-o-open="#tl-question-dialog" data-o-set-itemid="" data-o-set-type="mcq" data-o-set-correct="1" data-o-set-tf="true">@OrbitIcons.Svg("plus", "sm")@L["Lesson.Assess.AddQuestion"]</button>
-                        <button class="o-btn secondary" type="button" data-o-open="#tl-activity-dialog" data-o-set-itemid="" data-o-set-minutes="10">@OrbitIcons.Svg("plus", "sm")@L["Lesson.Assess.AddActivity"]</button>
+                    var minutes = page.Sections.FirstOrDefault(x => durationKeys.Contains(x.Key) && x.Key.StartsWith(part.Key[..^"Teacher".Length], StringComparison.Ordinal))?.Body;
+                    <div class="lw-stage"><h2><bdi>@stage</bdi></h2>
+                        @if (minutes is not null)
+                        {
+                            if (canEdit) { <button type="button" class="o-btn ghost sm" data-o-open="#lw-durations" aria-haspopup="dialog">@OrbitIcons.Svg("clock", "sm")@L["Lesson.Assess.Minutes", minutes]</button> }
+                            else { <span class="o-badge">@L["Lesson.Assess.Minutes", minutes]</span> }
+                        }
                     </div>
                 }
-            </div>
-            <p class="o-hint">@L["Lesson.Assess.Hint"]</p>
-            @if (assessment.IsEmpty)
-            {
-                <p class="o-muted">@L["Lesson.Assess.Empty"]</p>
-            }
-            @if (assessment.Questions.Count > 0)
-            {
-                <h3 class="tl-sub-title">@L["Lesson.Assess.Questions", assessment.Questions.Count]</h3>
-                <ol class="tl-items">
-                    @foreach (var q in assessment.Questions)
-                    {
-                        <li class="o-card flat tl-item">
-                            <div class="o-row between wrap">
-                                <span class="o-badge brand">@L[$"Lesson.Assess.Type.{q.Type}"]</span>
-                                @if (!archived)
+                <section class="lw-part" id="lw-@part.Key">
+                    <header>
+                        <h3>@Name(part)</h3>
+                        @if (canEdit)
+                        {
+                            <div class="lw-part-tools">
+                                <button type="button" class="o-iconbtn" aria-label="@L["Lesson.Assess.Edit"] @Name(part)" data-o-open="#lw-section" data-o-set-key="@part.Key" data-o-set-title="@Name(part)" data-o-set-heading="@part.Heading" data-o-set-body="@part.Body">@OrbitIcons.Svg("edit", "sm")</button>
+                                @if (!general && part.Key != "Reflection")
                                 {
-                                    <div class="o-row">
-                                        <button class="o-iconbtn" type="button" aria-label="@L["Lesson.Assess.Edit"]" data-o-open="#tl-question-dialog"
-                                                data-o-set-itemid="@q.Id" data-o-set-type="@q.Type" data-o-set-prompt="@q.Prompt" data-o-set-explanation="@(q.Explanation ?? "")"
-                                                data-o-set-opt1="@(q.Options.ElementAtOrDefault(0) ?? "")" data-o-set-opt2="@(q.Options.ElementAtOrDefault(1) ?? "")"
-                                                data-o-set-opt3="@(q.Options.ElementAtOrDefault(2) ?? "")" data-o-set-opt4="@(q.Options.ElementAtOrDefault(3) ?? "")"
-                                                data-o-set-correct="@(q.Type == "mcq" ? q.Answer : "1")" data-o-set-tf="@(q.Type == "tf" ? q.Answer : "true")"
-                                                data-o-set-short="@(q.Type == "short" ? q.Answer : "")">@OrbitIcons.Svg("edit", "sm")</button>
-                                        <form method="post" action="/teacher/ai-studio/@id/assessment/@q.Id/delete" data-o-confirm="@L["Lesson.Assess.DeleteConfirm"].Value" data-o-confirm-tone="danger">
-                                            @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="confirmed" value="true" />
-                                            <button class="o-iconbtn" type="submit" aria-label="@L["Lesson.Assess.Delete"]">@OrbitIcons.Svg("trash", "sm")</button>
-                                        </form>
-                                    </div>
+                                    <span class="o-pop">
+                                        <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["Lw.More"] @Name(part)">@OrbitIcons.Svg("more", "sm")</button>
+                                        <span class="o-menu" role="menu"><button role="menuitem" type="submit" form="lw-post" formaction="@root/regenerate?key=@part.Key" data-lw-ai data-o-confirm="@L["Lw.Ai.Rewrite"].Value" data-o-confirm-ok="@L["Lw.Ai.Rewrite.Ok"].Value">@OrbitIcons.Svg("sparkles", "sm")@L["Lw.Ai.Rewrite.Ok"]</button></span>
+                                    </span>
                                 }
                             </div>
-                            <p class="tl-item-text" dir="auto"><bdi>@q.Prompt</bdi></p>
-                            @if (q.Type == "mcq")
-                            {
-                                <ul class="tl-options">
-                                    @for (var o = 0; o < q.Options.Count; o++)
-                                    {
-                                        var right = q.Answer == (o + 1).ToString();
-                                        <li class="@(right ? "is-correct" : "")"><span aria-hidden="true">@Letter(o))</span> <bdi>@q.Options[o]</bdi>@if (right) { <span class="o-badge success">@L["Lesson.Assess.Correct"]</span> }</li>
-                                    }
-                                </ul>
-                            }
-                            else
-                            {
-                                <p class="tl-answer"><span class="o-label">@L["Lesson.Assess.Answer"]</span> <bdi>@(q.Type == "tf" ? L[q.Answer == "true" ? "Lesson.Assess.True" : "Lesson.Assess.False"].Value : q.Answer)</bdi></p>
-                            }
-                            @if (!string.IsNullOrWhiteSpace(q.Explanation)) { <p class="o-muted" dir="auto"><bdi>@q.Explanation</bdi></p> }
-                        </li>
-                    }
-                </ol>
-                <p class="o-hint">@OrbitIcons.Svg("lock", "sm") @L["Lesson.Assess.TeacherOnly"]</p>
-            }
-            @if (assessment.Activities.Count > 0)
-            {
-                <h3 class="tl-sub-title">@L["Lesson.Assess.Activities", assessment.Activities.Count]</h3>
-                <ol class="tl-items">
-                    @foreach (var a in assessment.Activities)
-                    {
-                        <li class="o-card flat tl-item">
-                            <div class="o-row between wrap">
-                                <strong><bdi>@a.Title</bdi></strong>
-                                <div class="o-row">
-                                    <span class="o-badge">@L["Lesson.Assess.Minutes", a.Minutes]</span>
-                                    @if (!archived)
-                                    {
-                                        <button class="o-iconbtn" type="button" aria-label="@L["Lesson.Assess.Edit"]" data-o-open="#tl-activity-dialog"
-                                                data-o-set-itemid="@a.Id" data-o-set-title="@a.Title" data-o-set-minutes="@a.Minutes" data-o-set-steps="@a.Steps">@OrbitIcons.Svg("edit", "sm")</button>
-                                        <form method="post" action="/teacher/ai-studio/@id/assessment/@a.Id/delete" data-o-confirm="@L["Lesson.Assess.DeleteConfirm"].Value" data-o-confirm-tone="danger">
-                                            @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="confirmed" value="true" />
-                                            <button class="o-iconbtn" type="submit" aria-label="@L["Lesson.Assess.Delete"]">@OrbitIcons.Svg("trash", "sm")</button>
-                                        </form>
-                                    }
-                                </div>
-                            </div>
-                            <p class="tl-item-text o-prewrap" dir="auto">@a.Steps</p>
-                        </li>
-                    }
-                </ol>
-            }
-            @if (!archived)
-            {
-                <div class="o-row wrap tl-actions">
-                    <form method="post" action="/teacher/ai-studio/@id/assessment/activities">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><button type="submit" class="o-btn ghost">@OrbitIcons.Svg("refresh", "sm")@L["Lesson.Assess.ImportActivities"]</button></form>
-                </div>
-            }
-            @if (!assessment.IsEmpty && !archived)
-            {
-                <div class="tl-use">
-                    <h3 class="tl-sub-title">@L["Lesson.Assess.Use"]</h3>
-                    @if (!create) { <p class="o-hint">@L["Lesson.Assess.UsePlanner"]</p> }
-                    @if (shareTargets.Count == 0) { <p class="o-muted">@L["Lesson.Share.NoChannels"]</p> }
-                    else
-                    {
-                        <p class="o-hint">@L["Lesson.Assess.UseAssignment"]</p>
-                        <div class="o-row wrap tl-actions">
-                            @foreach (var target in shareTargets)
-                            {
-                                <a class="o-btn secondary" href="/school-channels/@target.ChannelId/assignments?worksheetDraftId=@id">@OrbitIcons.Svg("clipboard", "sm")<bdi>@target.Name</bdi></a>
-                            }
-                        </div>
-                    }
-                </div>
-            }
-        </section>
-        <form method="post" action="/teacher/ai-studio/@id/save" id="tl-content" class="tai-edit-form tl-form">
-            @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
-            <fieldset class="tl-fieldset" disabled="@archived">
-            <div class="tl-sections" data-sections>
-            @for (var i = 0; i < displaySections.Count; i++)
-            {
-                var part = displaySections[i];
-                var isDuration = durationKeys.Contains(part.Key);
-                var isReflection = !create && part.Key == "Reflection";
-                if (stageHeadingBefore.TryGetValue(part.Key, out var stageHeading))
-                {
-                    <h3 class="tl-stage-heading"><bdi>@stageHeading</bdi></h3>
-                }
-                <section class="o-card tl-card tl-section @(isDuration ? "tl-duration-card" : "")" data-section>
-                    <div class="o-row between">
-                        <span class="o-badge brand"><span class="tai-number">@(i + 1).</span></span>
-                        @if (create)
-                        {
-                            <div class="o-row">
-                                <button type="button" class="o-iconbtn tl-move-up" data-move="up" aria-label="@L["Lesson.Move.Up"]">@OrbitIcons.Svg("down", "sm")</button>
-                                <button type="button" class="o-iconbtn" data-move="down" aria-label="@L["Lesson.Move.Down"]">@OrbitIcons.Svg("down", "sm")</button>
-                            </div>
                         }
-                    </div>
-                    <input type="hidden" name="sections[@i].Key" value="@part.Key" data-field="Key" />
-                    @if (isDuration)
-                    {
-                        @* A stage duration is a teacher-set number (the official 5/20/15/5 default, editable), never AI content: no heading to edit, no regenerate. *@
-                        <input type="hidden" name="sections[@i].Heading" value="@part.Heading" data-field="Heading" />
-                        <div class="o-field tl-duration-field">
-                            <label class="o-label" for="tai-body-@i">@L["Lesson.Prepare.Duration"]</label>
-                            <input id="tai-body-@i" class="o-input tl-duration-input" type="number" min="1" max="@lesson.Draft.DurationMinutes" name="sections[@i].Body" value="@part.Body" data-field="Body" required />
-                        </div>
-                    }
-                    else
-                    {
-                        var label = !create && part.Key is "EngagementTeacher" or "ExplanationTeacher" or "ElaborationTeacher" or "ClosingTeacher" ? L["Lesson.Prepare.TeacherAction"]
-                            : !create && part.Key is "EngagementLearner" or "ExplanationLearner" or "ElaborationLearner" or "ClosingLearner" ? L["Lesson.Prepare.LearnerAction"]
-                            : (Microsoft.AspNetCore.Html.IHtmlContent?)null;
-                        if (label is null)
-                        {
-                            <div class="o-field"><label class="o-label" for="tai-title-@i">@L["SectionHeading"]</label><input id="tai-title-@i" class="o-input" name="sections[@i].Heading" value="@part.Heading" maxlength="100" data-field="Heading" required /></div>
-                        }
-                        else
-                        {
-                            @* The stage name is already shown by the heading above; the teacher/learner action needs only its own short label. *@
-                            <input type="hidden" name="sections[@i].Heading" value="@part.Heading" data-field="Heading" />
-                            <p class="o-label">@label</p>
-                        }
-                        <div class="o-field"><label class="o-label" for="tai-body-@i">@L["SectionContent"]</label><textarea id="tai-body-@i" class="o-textarea" name="sections[@i].Body" maxlength="4000" rows="7" data-field="Body" dir="auto" required="@(!isReflection)">@part.Body</textarea></div>
-                        @if (!isReflection) { <div><button type="submit" class="o-btn secondary sm" form="tai-regen-@i">@OrbitIcons.Svg("refresh", "sm")@L["Regenerate"]</button></div> }
-                    }
+                    </header>
+                    <p class="o-prewrap lw-text" lang="@draft.Language" dir="auto">@part.Body</p>
                 </section>
             }
-            </div>
-            @if (!create) { <p class="o-hint">@L["Status.StageDurationMismatch"]</p> }
-            <div class="tl-submit"><button class="o-btn lg" type="submit">@L["Save"]</button></div>
-            </fieldset>
-        </form>
-        @for (var i = 0; i < displaySections.Count; i++)
-        {
-            @if (!durationKeys.Contains(displaySections[i].Key) && (create || displaySections[i].Key != "Reflection"))
+            @foreach (var part in new[] { LessonParts.Questions, LessonParts.ClassActivities })
             {
-                <form id="tai-regen-@i" method="post" action="/teacher/ai-studio/@id/regenerate" data-ai-form>
-                    @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="key" value="@displaySections[i].Key" />
+                var questions = part == LessonParts.Questions;
+                if (!canEdit && (questions ? assessment.Questions.Count : assessment.Activities.Count) == 0) { continue; }
+                var heading = L["Lw.Part." + part].Value;
+                <section class="lw-part" id="lw-@part" aria-labelledby="lw-@part-t">
+                    <header>
+                        <h2 id="lw-@part-t">@heading</h2>
+                        @if (canEdit)
+                        {
+                            <div class="lw-part-tools">
+                                @if (questions && !general) { <button type="submit" class="o-btn ghost sm" form="lw-post" formaction="@root/assessment/generate" data-lw-ai data-o-confirm="@L["Lw.Ai.Questions"].Value" data-o-confirm-ok="@L["Lesson.Assess.Generate"].Value">@OrbitIcons.Svg("sparkles", "sm")@L["Lesson.Assess.Generate"]</button> }
+                                <button type="button" class="o-btn ghost sm" data-o-open="#@(questions ? "lw-question" : "lw-activity")" data-o-set-itemid="" data-o-set-type="mcq" data-o-set-correct="1" data-o-set-tf="true" data-o-set-minutes="10">@OrbitIcons.Svg("plus", "sm")@L["Lw.Add"]<span class="o-sr-only"> @heading</span></button>
+                            </div>
+                        }
+                    </header>
+                    <partial name="_LessonQuestions" model="@(new Orbit.Web.Models.LessonQuestionsView(Model, part))" />
+                </section>
+            }
+            <section class="lw-part" id="lw-sources" aria-labelledby="lw-sources-t">
+                <header><h2 id="lw-sources-t">@L["Sources"]</h2></header>
+                <partial name="_SourceDifferences" model="page.Differences" />
+                @if (general) { <p class="o-muted">@L["Lesson.Draft.GeneralSources"]</p> }
+                <ol class="lw-sources">
+                    @foreach (var source in page.Sources) { <li><bdi>@source.Title</bdi>, @L["Lw.Pages", source.PageStart == source.PageEnd ? $"{source.PageStart}" : $"{source.PageStart}-{source.PageEnd}"]</li> }
+                </ol>
+            </section>
+        </article>
+        <div class="lw-uses">
+            @* The real delivery date and the attendance come only from the teacher marking the lesson as delivered here. *@
+            <div class="o-card lw-use">
+                <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("check")</span>
+                <div><h3>@L["Lesson.Delivery.Title"]</h3>
+                    @if (draft.DeliveredAt is { } delivered)
+                    {
+                        <p class="o-muted">@L["Lesson.Delivery.Done", delivered.ToLocalTime().ToString("yyyy-MM-dd")]
+                            @if (Model.Attendance is { } attendance) { <text> @L["Lesson.Delivery.Attendance", attendance.Absent, attendance.Present + attendance.Absent + attendance.Late]</text> }
+                            else if (draft.SectionId is not null) { <text> @L["Lesson.Delivery.NoAttendance"]</text> }
+                        </p>
+                    }
+                    else { <p class="o-muted">@L["Lesson.Delivery.NotYet"]</p> }
+                </div>
+                @if (draft.DeliveredAt is null) { <button type="submit" class="o-btn secondary" form="lw-manage" formaction="@root/deliver">@L["Lesson.Delivery.Mark"]</button> }
+            </div>
+            @if (canEdit && targets.Count > 0 && !assessment.ForStudents().IsEmpty)
+            {
+                <div class="o-card lw-use">
+                    <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("clipboard")</span>
+                    <div><h3>@L["Lw.Assign"]</h3><p class="o-muted">@L["Lesson.Assess.UseAssignment"]</p></div>
+                    <div class="o-row wrap">@foreach (var target in targets) { <a class="o-btn secondary" href="/school-channels/@target.ChannelId/assignments?worksheetDraftId=@id"><bdi>@target.Name</bdi></a> }</div>
+                </div>
+            }
+        </div>
+        @if (canEdit)
+        {
+            <partial name="_LessonQuestionDialogs" model="Model" />
+            <dialog id="lw-section" class="o-modal" aria-labelledby="lw-section-t" data-lw-guard data-o-modal-static>
+                <form method="post" action="@root/section" data-lw-async>
+                    @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="key" data-o-field="key" />
+                    <div class="o-modal-h"><h2 id="lw-section-t" data-o-bind="title"></h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div>
+                    <div class="o-modal-b">
+                        <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                        <input type="hidden" name="heading" data-o-field="heading" />
+                        <div class="o-field"><label class="o-label" for="lw-section-body">@L["SectionContent"]</label><textarea id="lw-section-body" class="o-textarea" name="body" maxlength="4000" rows="9" dir="auto" data-o-field="body"></textarea></div>
+                    </div>
+                    <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@L["Cancel"]</button><button class="o-btn" type="submit">@L["Save"]</button></div>
                 </form>
+            </dialog>
+            @if (staged)
+            {
+                <dialog id="lw-durations" class="o-modal sm" aria-labelledby="lw-durations-t" data-lw-guard data-o-modal-static>
+                    <form method="post" action="@root/durations" data-lw-async>
+                        @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
+                        <div class="o-modal-h"><h2 id="lw-durations-t">@L["Lesson.Prepare.Duration"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div>
+                        <div class="o-modal-b">
+                            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                            @foreach (var part in sections.Where(x => durationKeys.Contains(x.Key)))
+                            {
+                                <div class="o-field"><label class="o-label" for="lw-m-@part.Key"><bdi>@StageOf(part.Key)</bdi></label><input id="lw-m-@part.Key" class="o-input lw-minutes" type="number" min="1" max="@draft.DurationMinutes" name="minutes[@part.Key]" value="@part.Body" required /></div>
+                            }
+                            <p class="o-hint">@L["Status.StageDurationMismatch"]</p>
+                        </div>
+                        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@L["Cancel"]</button><button class="o-btn" type="submit">@L["Save"]</button></div>
+                    </form>
+                </dialog>
             }
         }
-        <section class="o-card tl-card"><h2 class="tl-card-title">@OrbitIcons.Svg("book", "sm")@L["Sources"]</h2><ol class="tl-sources">@foreach (var source in lesson.Sources)
-        {
-            <li><bdi>@source.Title</bdi> · @L["Draft.SourceRef", source.Version, source.PageStart, source.PageEnd]</li>
-        }</ol></section>
     }
-    @if (canShare && shareTargets.Count > 0)
-    {
-        <dialog id="tl-share-dialog" class="o-modal lg" aria-labelledby="tl-share-dialog-t">
-            <form method="post" action="/teacher/ai-studio/@id/share">
-                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
-                <div class="o-modal-h"><h2 id="tl-share-dialog-t">@L["Lesson.Share.Title"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Cancel"]">@OrbitIcons.Svg("x")</button></div>
-                <div class="o-modal-b tl-share-body">
-                    <fieldset class="tl-share-group">
-                        <legend class="o-label">@L["Lesson.Share.Class"]</legend>
-                        @for (var t = 0; t < shareTargets.Count; t++)
-                        {
-                            <label class="o-check"><input type="radio" name="channelId" value="@shareTargets[t].ChannelId" required checked="@(shareTargets.Count == 1)" /><span><bdi>@shareTargets[t].Name</bdi>@if (shareTargets[t].Sections.Length > 0) { <span class="o-muted"> · <bdi>@shareTargets[t].Sections</bdi></span> }</span></label>
-                        }
-                    </fieldset>
-                    <fieldset class="tl-share-group">
-                        <legend class="o-label">@L["Lesson.Share.Sections"]</legend>
-                        @foreach (var part in lesson.Sections)
-                        {
-                            <label class="o-check"><input type="checkbox" name="sections" value="@part.Key" checked="@(part.Key != "Assessment")" /><bdi>@part.Heading</bdi></label>
-                        }
-                        <p class="o-hint">@L["Lesson.Share.SectionsHint"]</p>
-                    </fieldset>
-                    <fieldset class="tl-share-group">
-                        <legend class="o-label">@L["Lesson.Share.Include"]</legend>
-                        <label class="o-check"><input type="checkbox" name="includeSlides" value="true" checked /><span>@L["Lesson.Share.Slides"]</span></label>
-                        @if (questionCount > 0) { <label class="o-check"><input type="checkbox" name="includeQuestions" value="true" /><span>@L["Lesson.Share.Questions", questionCount]</span></label> }
-                        <p class="o-hint">@L["Lesson.Share.NoAnswers"]</p>
-                    </fieldset>
-                    <div class="o-alert info" role="note">@OrbitIcons.Svg("info", "sm")<span>@L["Lesson.Share.SavedOnly"]</span></div>
-                    <label class="o-check"><input type="checkbox" name="approved" value="true" required /><strong>@L["Lesson.Share.Approve"]</strong></label>
-                </div>
-                <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@L["Cancel"]</button><button class="o-btn" type="submit">@OrbitIcons.Svg("send", "sm")@L["Lesson.Share.Submit"]</button></div>
-            </form>
-        </dialog>
-    }
-    @if (!archived)
-    {
-        <dialog id="tl-question-dialog" class="o-modal lg" aria-labelledby="tl-question-dialog-t">
-            <form method="post" action="/teacher/ai-studio/@id/assessment/question" data-tl-question>
-                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="itemId" data-o-field="itemid" />
-                <div class="o-modal-h"><h2 id="tl-question-dialog-t">@L["Lesson.Assess.QuestionDialog"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Cancel"]">@OrbitIcons.Svg("x")</button></div>
-                <div class="o-modal-b tl-share-body">
-                    <div class="o-field"><label class="o-label" for="tl-q-type">@L["Lesson.Assess.TypeLabel"]</label>
-                        <select id="tl-q-type" class="o-input" name="type" data-o-field="type" data-tl-qtype>
-                            <option value="mcq">@L["Lesson.Assess.Type.mcq"]</option><option value="tf">@L["Lesson.Assess.Type.tf"]</option><option value="short">@L["Lesson.Assess.Type.short"]</option>
-                        </select></div>
-                    <div class="o-field"><label class="o-label" for="tl-q-prompt">@L["Lesson.Assess.Prompt"]</label><textarea id="tl-q-prompt" class="o-textarea" name="prompt" rows="3" maxlength="500" required dir="auto" data-o-field="prompt"></textarea></div>
-                    <fieldset class="tl-share-group" data-tl-for="mcq">
-                        <legend class="o-label">@L["Lesson.Assess.Options"]</legend>
-                        @for (var o = 1; o <= 4; o++)
-                        {
-                            <div class="o-field"><label class="o-label" for="tl-q-opt@(o)">@L["Lesson.Assess.Option", Letter(o - 1)]</label><input id="tl-q-opt@(o)" class="o-input" name="opt@(o)" maxlength="200" dir="auto" data-o-field="opt@(o)" /></div>
-                        }
-                        <div class="o-field"><label class="o-label" for="tl-q-correct">@L["Lesson.Assess.CorrectOption"]</label>
-                            <select id="tl-q-correct" class="o-input" name="correct" data-o-field="correct">@for (var o = 1; o <= 4; o++) { <option value="@o">@Letter(o - 1)</option> }</select></div>
-                    </fieldset>
-                    <div class="o-field" data-tl-for="tf"><label class="o-label" for="tl-q-tf">@L["Lesson.Assess.Answer"]</label>
-                        <select id="tl-q-tf" class="o-input" name="tf" data-o-field="tf"><option value="true">@L["Lesson.Assess.True"]</option><option value="false">@L["Lesson.Assess.False"]</option></select></div>
-                    <div class="o-field" data-tl-for="short"><label class="o-label" for="tl-q-short">@L["Lesson.Assess.Answer"]</label><input id="tl-q-short" class="o-input" name="shortAnswer" maxlength="300" dir="auto" data-o-field="short" /></div>
-                    <div class="o-field"><label class="o-label" for="tl-q-expl">@L["Lesson.Assess.Explanation"]</label><textarea id="tl-q-expl" class="o-textarea" name="explanation" rows="2" maxlength="500" dir="auto" data-o-field="explanation"></textarea></div>
-                    <p class="o-hint">@L["Lesson.Assess.TeacherOnly"]</p>
-                </div>
-                <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@L["Cancel"]</button><button class="o-btn" type="submit">@L["Save"]</button></div>
-            </form>
-        </dialog>
-        <dialog id="tl-activity-dialog" class="o-modal" aria-labelledby="tl-activity-dialog-t">
-            <form method="post" action="/teacher/ai-studio/@id/assessment/activity">
-                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="itemId" data-o-field="itemid" />
-                <div class="o-modal-h"><h2 id="tl-activity-dialog-t">@L["Lesson.Assess.ActivityDialog"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Cancel"]">@OrbitIcons.Svg("x")</button></div>
-                <div class="o-modal-b tl-share-body">
-                    <div class="o-field"><label class="o-label" for="tl-a-title">@L["Lesson.Assess.ActivityTitle"]</label><input id="tl-a-title" class="o-input" name="title" maxlength="160" required dir="auto" data-o-field="title" /></div>
-                    <div class="o-field"><label class="o-label" for="tl-a-minutes">@L["Lesson.Assess.ActivityMinutes"]</label><input id="tl-a-minutes" class="o-input" type="number" name="minutes" min="1" max="240" required data-o-field="minutes" /></div>
-                    <div class="o-field"><label class="o-label" for="tl-a-steps">@L["Lesson.Assess.ActivitySteps"]</label><textarea id="tl-a-steps" class="o-textarea" name="steps" rows="5" maxlength="1500" required dir="auto" data-o-field="steps"></textarea></div>
-                </div>
-                <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@L["Cancel"]</button><button class="o-btn" type="submit">@L["Save"]</button></div>
-            </form>
-        </dialog>
-    }
-    @* Manage: archive or restore in one step; delete is permanent and asks first (shared confirmation dialog). Shown even when the
-       sources changed, because a draft that can no longer be opened for editing can still be archived or removed by its owner. *@
-    <section class="o-card tl-card" aria-labelledby="tl-manage-title">
-        <h2 id="tl-manage-title" class="tl-card-title">@OrbitIcons.Svg("settings", "sm")@L["Lesson.Draft.Manage"]</h2>
-        <div class="o-row wrap tl-actions">
-            <form method="post" action="/teacher/ai-studio/@id/@(archived ? "restore" : "archive")">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><button type="submit" class="o-btn secondary">@OrbitIcons.Svg(archived ? "refresh" : "layers", "sm")@L[archived ? "Lessons.Drafts.Restore" : "Lessons.Drafts.Archive"]</button></form>
-            <form method="post" action="/teacher/ai-studio/@id/delete" data-o-confirm="@string.Format(L["Lessons.Drafts.DeleteConfirm"].Value, lesson.Draft.Topic)" data-o-confirm-title="@L["Lessons.Drafts.DeleteTitle"].Value" data-o-confirm-ok="@L["Lessons.Drafts.Delete"].Value" data-o-confirm-tone="danger">
-                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="back" value="@(archived ? back + "-archived" : back)" /><input type="hidden" name="confirmed" value="true" />
-                <button type="submit" class="o-btn danger">@OrbitIcons.Svg("trash", "sm")@L["Lessons.Drafts.Delete"]</button>
-            </form>
-        </div>
-    </section>
 </main>
 <partial name="~/Views/Shared/Ui/_UiScript.cshtml" />

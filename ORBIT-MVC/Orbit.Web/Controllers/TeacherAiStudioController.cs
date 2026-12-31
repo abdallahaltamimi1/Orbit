@@ -22,7 +22,7 @@ public sealed record PreparationOverflowView(Guid DraftId, string Language);
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("teacher/ai-studio")]
-public sealed class TeacherAiStudioController(TeacherStudioAccess access,
+public sealed partial class TeacherAiStudioController(TeacherStudioAccess access,
     TeacherStudioService studio, TeacherLessonSharing sharing, AiCurriculumService curriculum, TeacherStudioExport exports,
     LocalizedPreparationTemplates templates, LessonPreparationPagination pagination, IConfiguration configuration,
     IStringLocalizer<TeacherAiResource> text) : Controller
@@ -37,7 +37,7 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> Draft(Guid id, CancellationToken ct)
+    public async Task<IActionResult> Draft(Guid id, string? stage = null, CancellationToken ct = default)
     {
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
@@ -50,8 +50,16 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         var targets = page.Draft.ArchivedAt is null ? await sharing.TargetsAsync(who, ct) : [];
         // TempData returns a GUID-shaped string as a Guid, so it is read through ToString().
         Guid? shared = Guid.TryParse(TempData["TeacherStudioShared"]?.ToString(), out var channel) ? channel : null;
-        return View(new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, templates.Status(page.Draft.Language),
-            unitTitle, sectionName, period, attendance, targets, shared));
+        var view = new TeacherDraftView(page with { Status = TempData["TeacherStudioStatus"] as string }, subject, grade, templates.Status(page.Draft.Language),
+            unitTitle, sectionName, period, attendance, targets, shared);
+        if (page.Draft.Workflow != "Create") return View(view);
+        // A created lesson has its own page: the content is reviewed first, and the documents come after it was approved.
+        var approved = TeacherStudioService.IsApproved(page);
+        return View("Lesson", view with
+        {
+            Approved = approved, ShowDocuments = stage == DocumentsStage || (approved && stage != ContentStage), Preparation = await studio.PreparationStateAsync(who, page, ct),
+            Documents = page.SourcesReadable ? studio.ForDocuments(page) : page
+        });
     }
 
     [HttpPost("{id:guid}/deliver")]
@@ -107,8 +115,9 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         return BackToForm(input, [], result.Status);
     }
 
+    // Arabic letters take six bytes each in a posted form, and a planned lesson has more text; the service still limits the lesson itself.
     [HttpPost("{id:guid}/save")]
-    [RequestSizeLimit(64 * 1024)]
+    [RequestSizeLimit(256 * 1024)]
     public async Task<IActionResult> Save(Guid id, List<TeacherStudioSectionInput> sections, string version, CancellationToken ct)
     {
         var who = await EnterAsync(ct);
@@ -175,7 +184,7 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     {
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
-        if (!confirmed) return BadRequest();
+        if (!confirmed) return Refuse(id, "NotConfirmed");
         var result = await studio.DeleteAsync(who, id, version ?? "", ct);
         // The draft page no longer exists after a delete, so the teacher goes back to the list it came from.
         return FinishManaged(result, id, back);
@@ -185,7 +194,6 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     private IActionResult FinishManaged(TeacherStudioResult result, Guid id, string? back)
     {
         if (result.Status == "NotFound") return NotFound();
-        if (result.Status == "Busy") return Conflict();
         TempData["TeacherStudioStatus"] = result.Status;
         return back switch
         {
@@ -210,11 +218,12 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         if (who is null) return NotFound();
         var page = await studio.GetAsync(who, id, ct);
         if (page is null) return NotFound();
+        if (!TeacherStudioService.IsApproved(page)) return Refuse(id, "ApproveFirst");
         var (subject, grade) = await WhereAsync(page, ct);
         var result = await sharing.ShareAsync(who, id,
             new LessonShareRequest(channelId, version ?? "", sections ?? [], includeSlides, includeQuestions, approved), subject, grade, ct);
         if (result.Status == "SharedOk") TempData["TeacherStudioShared"] = result.Id?.ToString();
-        return Finish(result, id);
+        return Finish(result, id, DocumentsStage);
     }
 
     /// <summary>Generates questions (keys confirmed from the sources) and, when there are none yet, adds the lesson's own activities.</summary>
@@ -282,8 +291,17 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     {
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
-        if (!confirmed) return BadRequest();
+        if (!confirmed) return Refuse(id, "NotConfirmed");
         return FinishAt(await studio.DeleteAssessmentItemAsync(who, id, version ?? "", itemId, ct), id, AssessmentAnchor);
+    }
+
+    /// <summary>The teacher takes one line or question of the review list as it is.</summary>
+    [HttpPost("{id:guid}/review/{itemId}")]
+    public async Task<IActionResult> AcceptReviewItem(Guid id, string itemId, string version, CancellationToken ct)
+    {
+        var who = await EnterAsync(ct);
+        if (who is null) return NotFound();
+        return FinishAt(await studio.AcceptReviewItemAsync(who, id, version ?? "", itemId, ct), id, "tl-review");
     }
 
     private const string AssessmentAnchor = "tl-assessment";
@@ -291,9 +309,9 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     private IActionResult FinishAt(TeacherStudioResult result, Guid id, string anchor)
     {
         if (result.Status == "NotFound") return NotFound();
-        if (result.Status is "Busy" or "InvalidOrBusy") return Conflict();
+        if (!Succeeded(result.Status)) return Refuse(id, result.Status, ContentStage);
         TempData["TeacherStudioStatus"] = result.Status;
-        return RedirectToAction(nameof(Draft), null, new { id }, anchor);
+        return RedirectToAction(nameof(Draft), null, new { id, stage = ContentStage }, anchor);
     }
 
     [HttpPost("{id:guid}/planner")]
@@ -308,19 +326,26 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     }
 
     [HttpGet("{id:guid}/export/{format}")]
+    [EnableRateLimiting(Orbit.Web.Infrastructure.WorkRateLimits.LessonFiles)]
     public async Task<IActionResult> Export(Guid id, string format, bool allowMultipage = false, CancellationToken ct = default)
     {
         var who = await EnterAsync(ct);
         if (who is null) return NotFound();
         var page = await studio.GetAsync(who, id, ct);
         if (page is null) return NotFound();
-        if (!page.SourcesReadable) return Conflict();
+        if (!page.SourcesReadable) return Refuse(id, "SourcesChanged");
+        // The documents of a created lesson show the content the teacher approved, as it is saved now, without the parts they left out.
+        if (page.Draft.Workflow == "Create")
+        {
+            if (!TeacherStudioService.IsApproved(page)) return Refuse(id, "ApproveFirst");
+            page = studio.ForDocuments(page);
+        }
         if (format == "pdf")
         {
             // A real PDF file of the lesson (its Word export converted by the document renderer); the printable page stays the fallback
             // on a machine without the renderer.
-            var lessonPdf = await pagination.ConvertToPdfAsync(exports.Word(page), ct);
-            return lessonPdf is null ? View("Print", page) : File(lessonPdf, "application/pdf", $"orbit-lesson-{id:N}.pdf");
+            var lessonPdf = await pagination.ConvertToPdfAsync(exports.Word(page, await WhereAsync(page, ct)), ct);
+            return lessonPdf is null ? View("Print", page) : File(lessonPdf, "application/pdf", FileName(page, "", "pdf"));
         }
         if (format == "template-pdf")
         {
@@ -328,15 +353,12 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
             var form = await ExportTemplateAsync(who, page, true, ct);
             if (form is not FileContentResult word) return form;
             var formPdf = await pagination.ConvertToPdfAsync(word.FileContents, ct);
-            return formPdf is null
-                ? StatusCode(503, Orbit.Web.ServerText.Say("تصدير PDF يتطلب محوّل المستندات (LibreOffice) على الخادم، وهو غير مُعدّ. نزّل ملف Word بدلًا من ذلك.",
-                    "PDF export needs the document renderer (LibreOffice) on the server, which is not configured. Download the Word file instead."))
-                : File(formPdf, "application/pdf", $"orbit-lesson-preparation-{id:N}.pdf");
+            return formPdf is null ? Refuse(id, "PdfUnavailable") : File(formPdf, "application/pdf", FileName(page, PreparationName(page), "pdf"));
         }
         if (format == "template") return await ExportTemplateAsync(who, page, allowMultipage, ct);
         if (format == "pptx") return await ExportPowerPointAsync(page, ct);
         if (format != "docx") return NotFound();
-        return File(exports.Word(page), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-{id:N}.docx");
+        return File(exports.Word(page, await WhereAsync(page, ct)), WordType, FileName(page, "", "docx"));
     }
 
     /// <summary>
@@ -347,9 +369,10 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
     private async Task<IActionResult> ExportPowerPointAsync(TeacherStudioPage page, CancellationToken ct)
     {
         var (subject, grade) = await WhereAsync(page, ct);
-        var deck = TeacherStudioDeckAdapter.Build(page, subject, grade);
+        // A planned lesson gets the students' classroom slides; an older lesson keeps its slides.
+        var deck = StudentDeckBuilder.Build(page, subject, grade);
         var bytes = PptxDeckRenderer.Render(deck);
-        return File(bytes, "application/vnd.openxmlformats-officedocument.presentationml.presentation", $"orbit-lesson-{page.Draft.Id:N}.pptx");
+        return File(bytes, "application/vnd.openxmlformats-officedocument.presentationml.presentation", FileName(page, "", "pptx"));
     }
 
     /// <summary>The saved preparation placed into the official Word template as a NEW file. Only Prepare drafts, and only while the template is ready.</summary>
@@ -366,22 +389,19 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         var values = LessonPreparationTemplate.Values(page, subject, grade, unitTitle, sectionName, period, attendance, teacherName);
         if (configuration.GetValue<bool>("Orbit:TeacherStudio:PreparationTemplate:LocalizedExportEnabled"))
         {
-            if (!PreparationLanguage.IsSupported(page.Draft.Language)) return BadRequest(text["Lesson.Export.Invalid"].Value);
+            if (!PreparationLanguage.IsSupported(page.Draft.Language)) return Refuse(page.Draft.Id, "FileFailed");
             var bytes = templates.Fill(values, page.Draft.Language);
-            if (bytes is null) return NotFound(text["Lesson.Template.Missing"].Value);
+            if (bytes is null) return Refuse(page.Draft.Id, "TemplateMissing");
             var result = await pagination.VerifyAsync(bytes, ct);
-            if (result.State == PreparationPaginationState.InvalidContent) return BadRequest(text["Lesson.Export.Invalid"].Value);
-            if (result.State == PreparationPaginationState.VerificationUnavailable)
-                return StatusCode(503, text["Lesson.Export.PaginationUnavailable"].Value);
-            if (result.State == PreparationPaginationState.ExportFailure)
-                return StatusCode(500, text["Lesson.Export.Failed"].Value);
+            if (result.State == PreparationPaginationState.InvalidContent) return Refuse(page.Draft.Id, "FileFailed");
+            if (result.State == PreparationPaginationState.VerificationUnavailable) return Refuse(page.Draft.Id, "PaginationUnavailable");
+            if (result.State == PreparationPaginationState.ExportFailure) return Refuse(page.Draft.Id, "FileFailed");
             if (result.State == PreparationPaginationState.Overflow && !allowMultipage)
                 return View("PreparationOverflow", new PreparationOverflowView(page.Draft.Id, page.Draft.Language));
-            return File(bytes, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-preparation-{page.Draft.Id:N}.docx");
+            return File(bytes, WordType, FileName(page, PreparationName(page), "docx"));
         }
         var bytesLegacy = templates.For(page.Draft.Language).Fill(values, PreparationLanguage.IsRightToLeft(page.Draft.Language));
-        if (bytesLegacy is null) return Conflict();
-        return File(bytesLegacy, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-preparation-{page.Draft.Id:N}.docx");
+        return bytesLegacy is null ? Refuse(page.Draft.Id, "TemplateMissing") : File(bytesLegacy, WordType, FileName(page, PreparationName(page), "docx"));
     }
 
     /// <summary>
@@ -425,12 +445,12 @@ public sealed class TeacherAiStudioController(TeacherStudioAccess access,
         catch (JsonException) { return null; }   // a damaged value just means an empty form
     }
 
-    private IActionResult Finish(TeacherStudioResult result, Guid id)
+    private IActionResult Finish(TeacherStudioResult result, Guid id, string? stage = null)
     {
         if (result.Status == "NotFound") return NotFound();
-        if (result.Status is "Busy" or "InvalidOrBusy") return Conflict();
+        if (!Succeeded(result.Status)) return Refuse(id, result.Status, stage);
         TempData["TeacherStudioStatus"] = result.Status;
-        return RedirectToAction(nameof(Draft), new { id });
+        return RedirectToAction(nameof(Draft), new { id, stage });
     }
 
     // Feature gate, active teacher and unambiguous school: the same check the Create Lesson pages use.

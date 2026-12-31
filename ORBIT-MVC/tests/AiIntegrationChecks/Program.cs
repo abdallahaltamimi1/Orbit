@@ -9,7 +9,47 @@ Console.WriteLine("ORBIT Phase 5.2 AI integration checks");
 var world = new TestWorld();
 try
 {
+    if (args.Contains("--navigation"))
+    {
+        await NavigationChecks.RunAsync();
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count;
+    }
+    if (args.Contains("--assistant-live")) return await ReportFigureChecks.ActionsLiveAsync(args);   // twelve requests with invented sentences, only with --send; no database
+    if (args.Contains("--lab-live")) return await LabChecks.LiveAsync(args);   // the laboratory tutor with invented readings, only with --send; no database
+    if (args.Contains("--cv-live")) return await CvChecks.LiveAsync(args);   // two requests with invented CVs, only with --send; no database
+    if (args.Contains("--cv"))   // invented CVs and a stand-in model; no database
+    {
+        await CvChecks.RunAsync();
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--applicant"))   // invented applicants and fixed rules; no database and no model
+    {
+        ApplicantAnalysisChecks.Run();
+        await CandidateSuggestionChecks.RunAsync();
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--scheduling-engine"))   // Smart Academic Scheduling: solvers, checks and the reading of instructions; no database and no model
+    {
+        SchedulingChecks.RunEngine();
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
     await world.PrepareAsync();
+    if (args.Contains("--scheduling"))   // the same feature through the real controller, on the isolated database
+    {
+        await SchedulingChecks.RunWorkflowAsync(world);
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--admin-security")) { await AdminSecurityChecks.RunAsync(); foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure); return Verify.Failures.Count; }
+    if (args.Contains("--hosted-lesson")) return await HostedLessonEvaluation.RunAsync(world, args);   // one lesson, see the class; offline unless --send
     if (args.Contains("--school-growth"))
     {
         await SchoolGrowthChecks.RunAsync(world);
@@ -32,9 +72,70 @@ try
         foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
         return Verify.Failures.Count == 0 ? 0 : 1;
     }
+    if (args.Contains("--tutor-numeric"))
+    {
+        await NumericTutorChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
     if (args.Contains("--quizzes"))
     {
         await QuizChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--cancellation"))
+    {
+        // Cancellation, shutdown and database failures only; the full run below includes them too.
+        await CancellationChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--general-lessons"))
+    {
+        await GeneralLessonChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--student-live")) return await StudentGeneralChecks.LiveAsync(world, args[Array.IndexOf(args, "--student-live") + 1]);   // real hosted model, invented student
+    if (args.Contains("--student-general"))
+    {
+        await StudentGeneralChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--curriculum-gate"))
+    {
+        // Which requests of a student become a lesson. Scripted models; the full run below includes it too.
+        await CurriculumGateChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--chat"))
+    {
+        // The chatbot only: its boundaries, conversations and the questions about a school. Scripted models; the full run below includes it too.
+        await ChatChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--materials"))
+    {
+        // The schools' own learning materials: who may read them, which source answers, and what may leave ORBIT. Scripted models; the full run below includes it too.
+        await LearningMaterialChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--lab"))
+    {
+        // The physics laboratory only; the full run below includes it too.
+        await LabChecks.RunAsync(world);
         Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
         foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
         return Verify.Failures.Count == 0 ? 0 : 1;
@@ -56,33 +157,128 @@ try
         Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
         return Verify.Failures.Count == 0 ? 0 : 1;
     }
-    await SchemaChecksAsync(world);
-    await StoreChecks.RunAsync(world);
-    await StoreChecks.RetrievalAsync(world);
-    await PrincipalChecks.RunAsync(world);
-    await CompositionChecks.RunAsync(world);
-    await AdminChecks.RunAsync(world);
-    await SchoolChecks.RunAsync(world);
-    await ChatChecks.RunAsync(world);
-    await StudentAiLearningChecks.RunAsync(world);
-    await TeacherStudioChecks.RunAsync(world);
-    await PrepareStep2Checks.RunAsync(world);
-    await AiCoreStep4Checks.RunAsync(world);
-    await AiCoreStep5Checks.RunAsync(world);
-    await AiCoreStep6Checks.RunAsync();
-    await CurriculumExtractionChecks.RunAsync(world);
-    await RecordsChecks.RunAsync(world);
-    await TeacherWorkflowChecks.RunAsync(world);
-    await StudentLessonChecks.RunAsync(world);
-    await QuizChecks.RunAsync(world);
-    await AiJobChecks.RunAsync(world);
-    await VideoChecks.RunAsync(world);
-    await PiperChecks.RunAsync(world);
-    await AdminSecurityChecks.RunAsync();
+    if (args.Contains("--boundaries"))
+    {
+        // Who can reach what through the report, lesson plan, tutor and test page controllers; uses the school of the records checks.
+        await RecordsChecks.RunAsync(world);
+        await ControllerBoundaryChecks.RunAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--hosted-report")) return await ReportFigureChecks.HostedAsync(world, args);   // at most five requests, see the method; offline unless --send
+    if (args.Contains("--smart-live")) return await ReportFigureChecks.SmartLiveAsync(world, args);   // AI Reports: at most twelve requests, see the method; offline unless --send
+    if (args.Contains("--report-figures") || args.Contains("--school-pages") || args.Contains("--classroom") || args.Contains("--actions"))
+    {
+        // The 16 school reports against an invented school whose figures were worked out by hand.
+        await ReportFigureChecks.RunAsync(world, args.Contains("--school-pages"), args.Contains("--assistant"), args.Contains("--classroom"), args.Contains("--actions"));
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--assistant-roles-live")) return await ReportFigureChecks.AssistantRolesLiveAsync(world, args);   // the four roles with the real model, at most eight requests, only with --send
+    if (args.Contains("--assistant-coverage"))   // the chat for all four roles, with a stand-in model
+    {
+        await ReportFigureChecks.AssistantCoverageAsync(world);
+        foreach (var failure in Verify.Failures) Console.WriteLine("  FAILED: " + failure);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--smart-acceptance"))
+    {
+        // The questions of the acceptance test, and requests nobody prepared for. Stand-in model only.
+        await ReportFigureChecks.SmartAcceptanceAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--smart-findings"))
+    {
+        // What AI Reports finds and advises by itself, for one group, no data, equal values and few records. Stand-in model only.
+        await ReportFigureChecks.SmartFindingsAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--smart-general"))
+    {
+        // Any question to AI Reports: with a stand-in model, with --model and a real one on this computer, or with --hosted --send and the hosted one.
+        if (args.Contains("--model") || args.Contains("--hosted")) return await ReportFigureChecks.SmartGeneralLiveAsync(world, args);
+        await ReportFigureChecks.SmartGeneralAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--smart-roles"))
+    {
+        // The same reports for teachers and the platform admin. No model outside this computer is asked.
+        await ReportFigureChecks.SmartRolesAsync(world);
+        await ReportFigureChecks.SmartStoryAsync();
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--smart-reports"))
+    {
+        // "AI Reports" (/reports/ai): requests, figures, access and the checks of the written text. No model outside this computer is asked.
+        await ReportFigureChecks.SmartReportsAsync(world);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    if (args.Contains("--student-workspace"))
+    {
+        await ReportFigureChecks.RunAsync(world, studentWorkspaceOnly: true);
+        Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed.");
+        return Verify.Failures.Count == 0 ? 0 : 1;
+    }
+    // The full suite, in five parts that need nothing from each other. Without --part all of them run one after another.
+    bool Runs(int part) => TestWorld.Part == 0 || TestWorld.Part == part;
+    if (Runs(1))
+    {
+        await SchemaChecksAsync(world);
+        await StoreChecks.RunAsync(world);
+        await StoreChecks.RetrievalAsync(world);
+        await PrincipalChecks.RunAsync(world);
+        await CompositionChecks.RunAsync(world);
+        await AdminChecks.RunAsync(world);
+        await SchoolChecks.RunAsync(world);
+        await LearningMaterialChecks.RunAsync(world);
+        await ChatChecks.RunAsync(world);
+    }
+    if (Runs(2))
+    {
+        await StudentAiLearningChecks.RunAsync(world);
+        await TeacherStudioChecks.RunAsync(world);
+        await PrepareStep2Checks.RunAsync(world);
+        await AiCoreStep4Checks.RunAsync(world);
+        await AiCoreStep5Checks.RunAsync(world);
+        await GeneralLessonChecks.RunAsync(world);
+        await StudentGeneralChecks.RunAsync(world);
+        await CurriculumGateChecks.RunAsync(world);
+        // The save, edit, regenerate and copy paths of a lesson, with everything they are built on.
+        if (args.Contains("--teacher-studio")) { Console.WriteLine($"{Verify.Passed} passed, {Verify.Failures.Count} failed."); return Verify.Failures.Count == 0 ? 0 : 1; }
+        await AiCoreStep6Checks.RunAsync();
+        await CurriculumExtractionChecks.RunAsync(world);
+    }
+    if (Runs(3))
+    {
+        await RecordsChecks.RunAsync(world);
+        await TeacherWorkflowChecks.RunAsync(world);
+        await StudentLessonChecks.RunAsync(world);
+        await LabChecks.RunAsync(world);
+        await QuizChecks.RunAsync(world);
+        await ControllerBoundaryChecks.RunAsync(world);
+    }
+    if (Runs(4))
+    {
+        await VideoChecks.RunAsync(world);
+        await ReportFigureChecks.RunAsync(world);
+    }
+    if (Runs(5))
+    {
+        await AiJobChecks.RunAsync(world);
+        await CancellationChecks.RunAsync(world);
+        await PiperChecks.RunAsync(world);
+        await AdminSecurityChecks.RunAsync();
+    }
 }
 catch (Exception ex)
 {
-    Verify.That(false, $"unexpected exception: {ex.GetType().Name}: {ex.Message}");
+    Verify.That(false, $"unexpected exception: {ex.GetType().Name}: {ex.Message} {ex.InnerException?.Message}");
     Console.WriteLine(ex.StackTrace?.Split('\n').FirstOrDefault(line => line.Contains("Orbit") || line.Contains("Checks")));
 }
 finally
@@ -109,10 +305,11 @@ static async Task SchemaChecksAsync(TestWorld world)
             $"the whole chain applied ({applied.Count} migrations) with nothing pending, and the textbook metadata migration is part of it");
         var tables = await db.Database.SqlQueryRaw<string>(
             "SELECT TABLE_NAME AS [Value] FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'ai' ORDER BY TABLE_NAME").ToListAsync();
-        Verify.That(tables.SequenceEqual(new[] { "AdminAudit", "AiJobs", "CreditLedgers", "CreditPackages", "CreditTransactions", "CurriculumExtractions", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
+        Verify.That(tables.Order(StringComparer.Ordinal).SequenceEqual(new[] { "AdminAudit", "AiJobs", "CreditLedgers", "CreditPackages", "CreditTransactions", "CurriculumExtractions", "CurriculumNodes", "FeatureSwitches", "IngestionJobs", "KnowledgeChunks",
                 "KnowledgeSources", "LearningQuizAttempts", "LearningSessions", "OriginalDocuments", "QuotaRules", "ServicePricing", "SourceVersions", "StoreRevision", "TeacherStudioDrafts", "UsageLog"}
-                .Append("ChatConversations").Order(StringComparer.Ordinal)),
-            "the 'ai' schema contains exactly the twenty-one AI and commercial credit tables (AiJobs: AI Job service; LearningQuizAttempts: AI quizzes; ChatConversations: persistent assistant conversations)");
+                .Append("ChatConversations").Append("ContentEmbeddings").Append("ContentSuggestions")
+                .Append("SchoolMaterials").Append("SchoolMaterialSections").Append("SchoolMaterialSettings").Append("SmartReports").Order(StringComparer.Ordinal)),
+            "the 'ai' schema contains exactly the twenty-seven AI and commercial credit tables (AiJobs: AI Job service; LearningQuizAttempts: AI quizzes; ChatConversations: persistent assistant conversations; ContentEmbeddings and ContentSuggestions: smart channels; SchoolMaterial...: learning materials of the schools; SmartReports: kept AI reports)");
         Verify.That(await db.Database.SqlQueryRaw<int>("SELECT CAST(Revision AS int) AS [Value] FROM ai.StoreRevision").SingleAsync() == 0,
             "the revision row is seeded by the migration");
         Verify.That(await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM ai.FeatureSwitches WHERE IsEnabled = 0").SingleAsync() == 4,

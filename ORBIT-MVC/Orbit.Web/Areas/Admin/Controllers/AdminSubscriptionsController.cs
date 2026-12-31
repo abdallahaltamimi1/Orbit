@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Orbit.Web.Areas.Admin.Models;
 using Orbit.Web.Data;
 
 namespace Orbit.Web.Areas.Admin.Controllers;
@@ -69,7 +70,7 @@ public sealed class AdminSubscriptionsController(OrbitIdentityContext db, UserMa
         var rows = owners.Select(x => new SubscriptionRow(x.Id, x.Name,
             SubscriptionCatalog.Effective(x.Subscription, kind, now).Name,
             x.Subscription?.ProExpiresAt, x.Subscription is not null,
-            x.Subscription?.PlanId is SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId,
+            ProActions.Of(x.Subscription, kind, now),
             SubscriptionCatalog.Effective(x.Subscription, kind, now).Id,
             x.Subscription is null ? "none" : Convert.ToHexString(x.Subscription.Version))).ToList();
         return View(new SubscriptionDirectory(kind, term, page, size, total, rows));
@@ -77,7 +78,7 @@ public sealed class AdminSubscriptionsController(OrbitIdentityContext db, UserMa
 
     private sealed record OwnerRecord(Guid Id, string Name, OrbitSubscription? Subscription);
     public sealed record SubscriptionRow(Guid Id, string Name, string EffectivePlan,
-        DateTimeOffset? ProExpiresAt, bool HasRecord, bool HasProRecord, string EffectivePlanId, string Version);
+        DateTimeOffset? ProExpiresAt, bool HasRecord, ProActions Actions, string EffectivePlanId, string Version);
     public sealed record SubscriptionDirectory(string Kind, string? Search, int Page, int PageSize,
         int Total, IReadOnlyList<SubscriptionRow> Rows);
 }

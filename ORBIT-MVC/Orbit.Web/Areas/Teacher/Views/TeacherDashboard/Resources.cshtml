@@ -9,15 +9,18 @@
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["Teacher.Resources.Title"].Value;
 }
+@section Head {
+    <link rel="stylesheet" href="/teacher-lessons/workspace.css" asp-append-version="true" />
+}
 <header class="o-pagehead o-canvas-text">
     <div>
         <a class="o-link" href="/teacher/lesson-workspace">@Shared["Lessons.Title"]</a>
         <h1>@L["Teacher.Resources.Title"]</h1>
         <p class="o-lead">@T["Flow.AttachHelp"]</p>
     </div>
-    <a class="o-btn secondary" href="/lesson-planner/lesson-planner.html">@T["Flow.Manual"]</a>
 </header>
-<section class="o-card o-stack" aria-labelledby="resource-files">
+<div class="ls-library">
+<section aria-labelledby="resource-files">
     <h2 id="resource-files">@T["Flow.Files"]</h2>
     @if (Model.Files.Count == 0)
     {
@@ -29,6 +32,7 @@
         @foreach (var file in Model.Files)
         {
             <li class="o-row wrap">
+                @OrbitIcons.Svg("paperclip")
                 <div class="o-grow"><strong><bdi>@file.DisplayName</bdi></strong>
                     <time class="o-muted o-small" datetime="@file.UploadedAt.ToString("O")">@file.UploadedAt.ToLocalTime().ToString("d")</time>
                 </div>
@@ -41,12 +45,13 @@
 </section>
 @if (Model.AiDrafts.Count > 0)
 {
-    <section class="o-card o-stack" aria-labelledby="resource-drafts">
+    <section aria-labelledby="resource-drafts">
         <h2 id="resource-drafts">@L["Nav.TeacherAiStudio"]</h2>
         <ul class="o-list">
         @foreach (var draft in Model.AiDrafts)
         {
             <li class="o-row wrap">
+                @OrbitIcons.Svg(draft.Workflow == "Prepare" ? "clipboard" : "presentation")
                 <a class="o-link o-grow" href="/teacher/ai-studio/@draft.Id?from=resources"><bdi>@draft.Topic</bdi></a>
                 <span class="o-badge">@Studio[draft.Workflow]</span>
                 <time class="o-muted o-small" datetime="@draft.UpdatedAt.ToString("O")">@draft.UpdatedAt.ToLocalTime().ToString("d")</time>
@@ -55,8 +60,8 @@
         </ul>
     </section>
 }
-<section class="o-card o-stack">
-    <h2>@T["Flow.Shared"]</h2>
-    <p>@T["Flow.Copies"]</p>
-    <div><a class="o-link" href="/teacher/channels?tab=school">@T["Flow.Classes"]</a></div>
+<section class="ls-library-foot" aria-labelledby="resource-shared">
+    <div><h2 id="resource-shared">@T["Flow.Shared"]</h2><p>@T["Flow.Copies"]</p></div>
+    <a class="o-btn secondary" href="/teacher/channels?tab=school">@T["Flow.Classes"]</a>
 </section>
+</div>

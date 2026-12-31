@@ -42,6 +42,7 @@ const pairs = [
   ['--ds-primary-ink', '--ds-primary-soft', 4.5, 'primary-ink on primary-soft'],
   ['--ds-danger', '--ds-sidebar-bg', 4.5, 'sidebar-danger on sidebar-bg'],
   ['--ds-sidebar-indicator', '--ds-sidebar-active-bg', 3, 'selected navigation marker'],
+  ['--ds-sidebar-muted', '--ds-sidebar-hover', 4.5, 'sidebar name and role card'],
   ['--ds-teaching-deep', '--ds-teaching-action', 4.5, 'teacher dashboard action'],
   ['--ds-navy', '--ds-teaching-action', 4.5, 'illustrated action'],
   ['--ds-orbit-light', '--ds-teaching-teal', 4.5, 'illustrated panel link'],
@@ -74,9 +75,17 @@ for (const [themeName, theme] of [['light', light], ['dark', dark]]) {
     if (!ok) { failures++; console.error(`FAIL ${themeName}: ${what} (${fg} on ${bg}) ${value.toFixed(2)} < ${minimum}`); }
   }
 }
-// The approved palette values must stay as approved.
-if (resolve(dark, '--ds-bg') !== '#0B1921') { failures++; console.error('FAIL Lagoon night background'); }
-const approved = { '--ds-brand-500': '#006D68', '--ds-brand-300': '#78F0DA', '--ds-sky': '#F5FCFA', '--ds-navy': '#102339', '--ds-white': '#FFFFFF' };
-for (const [name, value] of Object.entries(approved)) if (resolve(light, name).toUpperCase() !== value) { failures++; console.error(`FAIL approved palette: ${name} must be ${value}`); }
+// The approved palette values must stay as approved (Aqua Horizon and Midnight Orbit).
+const approved = {
+  light: { '--ds-petrol': '#062F3B', '--ds-ocean': '#006B73', '--ds-aqua': '#20D5CF', '--ds-soft-aqua': '#DDF5F4', '--ds-secondary': '#617D86', '--ds-brand-500': '#006B73', '--ds-sky': '#F3F9FA', '--ds-white': '#FFFFFF', '--ds-ink': '#102F3B', '--ds-navy': '#062F3B' },
+  dark: { '--ds-bg': '#07141F', '--ds-surface': '#102630', '--ds-sidebar-bg': '#06212D', '--ds-primary': '#20D5CF', '--ds-ink': '#DDF5F4', '--ds-muted': '#9BB7C2' },
+};
+for (const [themeName, theme] of [['light', light], ['dark', dark]])
+  for (const [name, value] of Object.entries(approved[themeName]))
+    if (resolve(theme, name).toUpperCase() !== value) { failures++; console.error(`FAIL approved palette (${themeName}): ${name} must be ${value}`); }
+// Text on the gradients is checked at every stop.
+for (const [themeName, stops] of [['light', ['#006B73', '#00828A']], ['dark', ['#075761', '#006B73']]])
+  for (const stop of stops) if (ratio(toRgb('#FFFFFF'), toRgb(stop)) < 4.5) { failures++; console.error(`FAIL ${themeName}: white on the active sidebar gradient stop ${stop}`); }
+for (const stop of ['#062F3B', '#006B73', '#005961']) if (ratio(toRgb('#C4E2E6'), toRgb(stop)) < 4.5) { failures++; console.error('FAIL assistant header text on ' + stop); }
 console.log(`${pairs.length * 2} contrast pairs checked (light and dark), ${failures} failure(s)`);
 process.exit(failures === 0 ? 0 : 1);

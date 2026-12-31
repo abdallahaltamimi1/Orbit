@@ -4,8 +4,20 @@
 }
 @section Head {
     <link rel="stylesheet" href="/account-profile/profile.css" asp-append-version="true" />
+    @if (ViewData["Portfolio"] is true)
+    {
+        <link rel="stylesheet" href="/account-profile/portfolio.css" asp-append-version="true" />
+        <link rel="stylesheet" href="/shared/year-picker.css" asp-append-version="true" />
+    }
 }
 @section Scripts {
     <script src="/account-profile/profile.js" asp-append-version="true" defer></script>
+    @if (ViewData["Portfolio"] is true)
+    {
+        <script src="/shared/orbit-combo.js" asp-append-version="true" defer></script>
+        <script src="/shared/year-picker.js" asp-append-version="true" defer></script>
+        <script src="/account-profile/portfolio.js" asp-append-version="true" defer></script>
+        <script src="/account-profile/cv-reader.js" asp-append-version="true" defer></script>
+    }
 }
 @RenderBody()

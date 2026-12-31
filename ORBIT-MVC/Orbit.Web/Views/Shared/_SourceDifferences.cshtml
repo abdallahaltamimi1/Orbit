@@ -1,0 +1,21 @@
+@* Where the school's material and ORBIT's curriculum say different things: both sentences, each with its own source. Shown nowhere when nothing was found. *@
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> T
+@model IReadOnlyList<Orbit.Web.Ai.Materials.SourceDifference>
+@if (Model is { Count: > 0 })
+{
+    <section class="o-alert warning" role="note">
+        @OrbitIcons.Svg("alert", "sm")
+        <div>
+            <strong>@T["Materials.Differ"]</strong>
+            <p>@T["Materials.DifferText"]</p>
+            @foreach (var item in Model)
+            {
+                <dl class="o-def">
+                    <dt>@T["Materials.FromSchool"]</dt><dd dir="auto">@item.School @if (item.SchoolSource.Length > 0) { <span class="o-muted o-small"><bdi>(@item.SchoolSource)</bdi></span> }</dd>
+                    <dt>@T["Materials.FromOrbit"]</dt><dd dir="auto">@item.Orbit <span class="o-muted o-small"><bdi>(@item.OrbitSource)</bdi></span></dd>
+                </dl>
+            }
+        </div>
+    </section>
+}

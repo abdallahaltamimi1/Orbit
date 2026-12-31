@@ -6,7 +6,7 @@
     var root = $"/schools/{schoolId}/exam-grades";
 }
 @section Head { <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>ORBIT · الامتحانات والدرجات</title><link rel="stylesheet" href="/shared/tokens.css" /><link rel="stylesheet" href="/shared/recruitment.css" /> }
-<main class="wrap" dir="rtl"><h1>الامتحانات والدرجات</h1><p><a href="/schools/@schoolId/academic-years">السنوات الدراسية</a></p>
+<main class="wrap" dir="rtl"><a orbit-back href="/schools/@schoolId/academic-years">السنوات الدراسية</a><h1>الامتحانات والدرجات</h1>
     <section class="card"><h2>سياسات التقييم</h2>
         <form method="post" action="@root/policies">@Html.AntiForgeryToken()
             <label>السنة <select name="yearId" required>@foreach (var year in Model.Years.Where(x => x.Status != "Archived")) { <option value="@year.Id">@year.Name</option> }</select></label>

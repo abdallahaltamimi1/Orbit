@@ -1,5 +1,6 @@
 // Final verification fixture: this script can connect only to the dedicated LocalDB catalog.
 const assert = require('node:assert/strict');
+const { registerSchool, verifySchool } = require('./school-application-fixture.cjs');
 const { randomUUID } = require('node:crypto');
 const { spawn, execFileSync } = require('node:child_process');
 const { createServer } = require('node:net');
@@ -63,11 +64,10 @@ async function main() {
     }
     for (const role of ['Student', 'Teacher', 'School', 'School2']) {
       const ctx = await session(), school = role.startsWith('School'), email = `final-${tag}-${role.toLowerCase()}@example.test`;
-      const fields = { Role: school ? 'School' : role, Name: `Final ${tag} ${role}`, Email: email,
+      const fields = { Role: school ? 'School' : role, Name: school ? `Final ${tag} ${role}` : `Final ${role}`, Email: email,
         Password: password, ConfirmPassword: password };
-      if (role === 'Teacher') Object.assign(fields, { SubjectId: subjects, Qualification: 'Test degree', ExperienceYears: '3', TeacherLocation: 'Amman' });
-      if (school) Object.assign(fields, { SchoolType: 'Private', Location: 'Amman', Contact: 'Test contact', Levels: 'primary,secondary' });
-      assert.equal((await postForm(ctx, '/register', fields)).status(), 302, `${role} registration`);
+      if (role === 'Teacher') Object.assign(fields, { SubjectId: subjects, Phone: '079 123 4567', Qualification: 'Test degree', ExperienceYears: '3', TeacherLocation: 'Amman' });
+      assert.equal((school ? await registerSchool(ctx, fields.Name, email, password) : await postForm(ctx, '/register', fields)).status(), 302, `${role} registration`);
       assert.equal((await postForm(ctx, school ? '/school-login/school-login.html' : '/login',
         { Email: email, Password: password })).status(), 302, `${role} sign-in`);
       accounts.push({ role, ctx, email });
@@ -81,6 +81,7 @@ async function main() {
     const schoolIds = accounts.slice(2).map(account => sql(`SELECT m.SchoolId FROM dbo.SchoolMemberships m JOIN dbo.AspNetUsers u ON u.Id=m.UserId WHERE u.Email=N'${account.email}';`));
     for (const schoolId of schoolIds) {
       const reviewId = sql(`SELECT Id FROM dbo.SchoolRegistrationReviews WHERE SchoolId='${schoolId}';`);
+      assert.equal((await verifySchool(admin, reviewId)).status(), 302, 'school verification');
       assert.equal((await postForm(admin, `/admin/school-reviews/${reviewId}/approve`,
         { reason: 'Final verification fixture' }, '/admin/school-reviews')).status(), 302, 'school approval');
     }
@@ -491,16 +492,16 @@ async function main() {
     assert.equal((await postForm(requester, '/login', { Email: secondEmail, Password: secondPassword })).status(), 302);
     assert.equal((await postForm(requester, '/account/change-password', { CurrentPassword: secondPassword,
       NewPassword: password, ConfirmPassword: password })).status(), 302);
-    // Book Exchange business rules: only books, only donations or exchanges (never a sale, a loan or a price), a governorate, a grade
+    // Book Exchange business rules: books for sale, free loan or free gift, a governorate, a grade
     // and a catalog subject are required, and the owner's phone number stays hidden until the owner accepts a request.
     // A title or description may not contain a phone-like run of digits, so the random tag is written with letters here.
     const letters = tag.replace(/\d/g, digit => 'ghijklmnop'[digit]);
-    const listingTitle = `Final ${letters} Book`, exchangeTitle = `Final ${letters} Swap`;
+    const listingTitle = `Final ${letters} Book`;
     const ownerPhone = '0791234567', requesterPhone = '0797654321';
     const listingFields = { schoolId: schoolIds[0], type: 'donate', category: 'book', condition: 'good', title: listingTitle,
       description: 'Physics book', governorate: 'Amman', gradeLevel: '9', catalogSubjectId: subjects, contact: ownerPhone,
       contactConsent: 'true', quantity: '1' };
-    for (const [label, change] of [['sale', { type: 'sale' }], ['loan', { type: 'lend' }], ['price', { price: '5' }],
+    for (const [label, change] of [['trade', { type: 'exchange' }], ['unpriced sale', { type: 'sale' }], ['loan without terms', { type: 'lend' }], ['price', { price: '5' }],
       ['loan days', { loanDays: '7' }], ['return terms', { returnTerms: 'Return it' }], ['not a book', { category: 'toy' }],
       ['no governorate', { governorate: '' }], ['no grade', { gradeLevel: '' }], ['no subject', { catalogSubjectId: '' }],
       ['phone in title', { title: 'Call 0791234567' }], ['contact without consent', { contactConsent: 'false' }]])
@@ -508,10 +509,7 @@ async function main() {
         'Exchange refuses: ' + label);
     assert.equal(sql(`SELECT COUNT(*) FROM dbo.ExchangeListings WHERE Title LIKE N'Final ${letters}%';`), '0', 'refused listings are not stored');
     assert.equal((await postForm(enrolled, '/exchange', listingFields, '/exchange/new')).status(), 302, 'Exchange donation listing');
-    assert.equal((await postForm(enrolled, '/exchange', { ...listingFields, type: 'exchange', title: exchangeTitle },
-      '/exchange/new')).status(), 302, 'Exchange swap listing');
     const listingId = sql(`SELECT Id FROM dbo.ExchangeListings WHERE Title=N'${listingTitle}';`);
-    assert.equal(sql(`SELECT Type FROM dbo.ExchangeListings WHERE Title=N'${exchangeTitle}';`), 'exchange');
     assert.equal((await postForm(enrolled, `/exchange/${listingId}/requests`,
       { contact: requesterPhone, message: 'Mine', consent: 'true' }, `/exchange/${listingId}`)).status(), 404, 'owner cannot request own listing');
     assert.equal((await postForm(requester, `/exchange/${listingId}/requests`,
@@ -673,10 +671,29 @@ async function main() {
     }
     sql(`UPDATE dbo.Subscriptions SET ProActivatedAt=DATEADD(day,-3,SYSUTCDATETIME()),
       ProExpiresAt=DATEADD(day,-2,SYSUTCDATETIME()) WHERE SchoolId='${schoolIds[0]}' AND PlanId='school-pro';`);
-    assert.ok((await (await school.get(`/schools/${schoolIds[0]}/subscription`)).text()).includes('Free School'),
-      'expired school Pro resolves to Free School');
-    assert.ok((await (await teacher.get(`/schools/${schoolIds[0]}/teacher-subscription`)).text()).includes('Free School'),
-      'school teacher sees expired effective plan');
+    async function checkSchoolPlan(premium) {
+      // Inspect only the current plan. Both tiers also appear in the comparison table.
+      for (const [ctx, route, pattern] of [
+        [school, 'subscription', /id="plan-current"[^<]*<\/span>\s*<strong><bdi>([^<]+)/],
+        [teacher, 'teacher-subscription', /class="o-badge brand"><bdi>([^<]+)/]
+      ]) {
+        for (const language of ['ar', 'en']) {
+          const state = await ctx.storageState();
+          state.cookies = state.cookies.filter(cookie => cookie.name !== '.AspNetCore.Culture');
+          state.cookies.push({ name: '.AspNetCore.Culture', value: 'c%3D' + language + '%7Cuic%3D' + language,
+            domain: 'localhost', path: '/', expires: -1, httpOnly: false, secure: true, sameSite: 'Lax' });
+          const localized = await request.newContext({ baseURL, storageState: state, ignoreHTTPSErrors: true, maxRedirects: 0 });
+          try {
+            const response = await localized.get('/schools/' + schoolIds[0] + '/' + route);
+            assert.equal(response.status(), 200);
+            const label = (await response.text()).match(pattern)?.[1].replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
+            const expected = premium ? ['مدرسة مميزة', 'School Premium'] : ['مدرسة مجانية', 'Free School'];
+            assert.equal(label, expected[language === 'ar' ? 0 : 1], route + ' current plan ' + language);
+          } finally { await localized.dispose(); }
+        }
+      }
+    }
+    await checkSchoolPlan(false);
     assert.equal((await enrolled.get(`${assignmentRoot}/${worksheetId}`)).status(), 200,
       'published assignment retained after school expiration');
     const schoolSubscriptionVersion = sql(`SELECT CONVERT(varchar(16),CONVERT(binary(8),Version),2)
@@ -684,8 +701,7 @@ async function main() {
     assert.equal((await postForm(admin, `/admin/subscriptions/school/${schoolIds[0]}/activate`,
       { duration: 'ThirtyDays', reason: 'Final verification renewal', version: schoolSubscriptionVersion,
         confirmed: 'true' })).status(), 302, 'manual school Pro reactivation');
-    assert.ok((await (await school.get(`/schools/${schoolIds[0]}/subscription`)).text()).includes('School Pro'),
-      'renewed school Pro visible');
+    await checkSchoolPlan(true);
     const planVersionForExpiry = sql(`SELECT CONVERT(varchar(16),CONVERT(binary(8),Version),2)
       FROM dbo.LessonPlans WHERE Id='${planId}';`);
     sql(`UPDATE dbo.Subscriptions SET ProActivatedAt=DATEADD(day,-3,SYSUTCDATETIME()),

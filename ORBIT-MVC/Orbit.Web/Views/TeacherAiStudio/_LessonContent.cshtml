@@ -1,0 +1,282 @@
+@* Stage 2: the whole lesson on one readable page. Each item has its own Edit button; the forms are the dialogs of _LessonDialogs. *@
+@model Orbit.Web.Ai.TeacherStudio.TeacherDraftView
+@using System.Text.RegularExpressions
+@using Microsoft.AspNetCore.Html
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Ai.TeacherStudio
+@using Orbit.Web.Ai.TeacherStudio.Content
+@using Orbit.Web.Ai.TeacherStudio.Model
+@using Orbit.Web.Ai.TeacherStudio.Planning
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherAiResource> L
+@inject System.Text.Encodings.Web.HtmlEncoder Encoder
+@{
+    var page = Model.Page;
+    var draft = page.Draft;
+    var root = $"/teacher/ai-studio/{draft.Id}";
+    var canEdit = draft.ArchivedAt is null;
+    var arabic = draft.Language == "ar";
+    var arabicUi = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var general = Orbit.Web.Ai.TeacherStudio.General.GeneralLesson.Is(draft);
+    var lesson = LessonRevision.Of(page);
+    var assessment = TeacherAssessment.Read(draft.AssessmentJson);
+    var plan = assessment.Plan;
+    var hidden = assessment.Hidden ?? [];
+    var review = TeacherStudioService.ReviewItems(page);
+    // The parts a textbook lesson can have written again by AI. The keys are those of the lesson's sections.
+    string[] rewritable = [LessonParts.Objectives, LessonParts.Introduction, LessonParts.Concepts, LessonParts.Examples, LessonParts.Phases, LessonParts.Summary];
+    int CountOf(string part) => part switch
+    {
+        LessonParts.Phases when plan is not null => plan.Phases.Count, LessonParts.Questions => assessment.Questions.Count + LessonParts.Blocks(lesson, part).Count,
+        LessonParts.ClassActivities => assessment.Activities.Count, _ => LessonParts.Blocks(lesson, part).Count
+    };
+
+    // A citation mark becomes a small number that leads to its source at the end of the page.
+    IHtmlContent Cited(string text) => new HtmlString(Regex.Replace(Encoder.Encode(text), @"\[S(\d{1,2})\]", x => int.Parse(x.Groups[1].Value) <= page.Sources.Count
+        ? $"<sup class=\"lw-ref\"><a href=\"#lw-source-{x.Groups[1].Value}\">{x.Groups[1].Value}</a></sup>" : ""));
+
+    void Labelled(string key, string text) { if (text.Length > 0) { <p><b>@L["Lw.F." + key]:</b> <bdi>@Cited(text)</bdi></p> } }
+    void Listed(string key, IEnumerable<string>? items) { if (items?.Any() == true) { <p><b>@L["Lw.F." + key]:</b> <bdi>@Cited(string.Join(arabic ? "، " : ", ", items))</bdi></p> } }
+    void Steps(IEnumerable<string> steps) { <ol class="lw-steps-list">@foreach (var step in steps) { <li><bdi>@Cited(step)</bdi></li> }</ol> }
+
+    void Item(LessonItem item, string part)
+    {
+        switch (item)
+        {
+            case Definition x: <p><b>@Cited(x.Term)</b>: @Cited(x.Meaning)</p> break;
+            case Orbit.Web.Ai.TeacherStudio.Model.Formula x:
+                <p class="lw-formula" dir="@(x.Expression.Any(c => c is >= '\u0600' and <= '\u06FF') ? "rtl" : "ltr")">@Cited(x.Expression)</p>
+                @if (x.Symbols.Count > 0) { <ul class="lw-symbols">@foreach (var symbol in x.Symbols) { <li><bdi dir="ltr">@symbol.Symbol</bdi>: @symbol.Quantity@(symbol.Unit.Length > 0 ? $" ({symbol.Unit})" : "")</li> }</ul> }
+                break;
+            case Misconception x:
+                <p class="lw-wrong"><b>@L["Lw.F.Wrong"]:</b> <bdi>@Cited(x.Wrong)</bdi></p>
+                <p class="lw-right"><b>@L["Lw.F.Right"]:</b> <bdi>@Cited(x.Right)</bdi></p>
+                break;
+            case WorkedExample x:
+                Labelled("Given", x.Given); Labelled("Asked", x.Asked); Steps(x.Steps); Labelled("Answer", x.Answer);
+                break;
+            case PracticalActivity x:
+                Labelled("Question", x.Question); Labelled("Prediction", x.Prediction); Listed("Materials", x.Materials); Steps(x.Steps);
+                Listed("Independent", x.Variables?.Independent); Listed("Dependent", x.Variables?.Dependent); Listed("Controlled", x.Variables?.Controlled);
+                Listed("Columns", x.Results?.Columns.Select(y => y.Unit is null ? y.Name : $"{y.Name} ({y.Unit})"));
+                foreach (var line in x.Analysis) { Labelled("Analysis", line); }
+                Labelled("Conclusion", x.Conclusion); Labelled("Outcome", x.Outcome);
+                break;
+            default:
+                <p>@Cited(part == LessonParts.Homework ? LessonParts.HomeworkText(string.Join(' ', item.Lines().Select(x => x.Text))) : string.Join(' ', item.Lines().Select(x => x.Text)))</p>
+                break;
+        }
+    }
+
+    void Move(string part, string itemId, int at, int count)
+    {
+        @if (at > 0) { <button role="menuitem" type="submit" form="lw-post" formaction="@root/content/item/@itemId/move?part=@part&amp;up=true"><span class="lw-up">@OrbitIcons.Svg("down", "sm")</span>@L["Lesson.Move.Up"]</button> }
+        @if (at < count - 1) { <button role="menuitem" type="submit" form="lw-post" formaction="@root/content/item/@itemId/move?part=@part&amp;up=false">@OrbitIcons.Svg("down", "sm")@L["Lesson.Move.Down"]</button> }
+    }
+    void Delete(string address)
+    {
+        <button role="menuitem" type="submit" class="danger" form="lw-post" formaction="@address" data-o-confirm="@L["Lw.DeleteConfirm"].Value" data-o-confirm-ok="@L["Lesson.Assess.Delete"].Value" data-o-confirm-tone="danger">@OrbitIcons.Svg("trash", "sm")@L["Lesson.Assess.Delete"]</button>
+    }
+}
+@functions {
+    // The fields of an item as data-o-set-* attributes: opening the dialog copies them into its form.
+    private Microsoft.AspNetCore.Html.IHtmlContent SetFields(IReadOnlyDictionary<string, string> fields)
+    {
+        var attributes = new HtmlContentBuilder();
+        foreach (var (name, value) in fields) attributes.AppendHtml(" data-o-set-" + name + "=\"").Append(value).AppendHtml("\"");
+        return attributes;
+    }
+}
+@if (canEdit && !Model.Approved)
+{
+    <div class="lw-formats">
+        <span>@L["Lw.Content.Lead"]</span>
+        <ul>
+            <li><span class="o-filemark ppt" aria-hidden="true">@OrbitIcons.Svg("presentation", "sm")</span>PowerPoint</li>
+            <li><span class="o-filemark word" aria-hidden="true">@OrbitIcons.Svg("word", "sm")</span>Word</li>
+            <li><span class="o-filemark pdf" aria-hidden="true">@OrbitIcons.Svg("pdf", "sm")</span>PDF</li>
+        </ul>
+    </div>
+}
+@if (review.Count > 0)
+{
+    <details class="o-fold lw-review" id="tl-review" open="@(review.Count <= 3)">
+        <summary>@OrbitIcons.Svg("alert", "sm")<span>@L["Review.Title", review.Count]</span><span class="o-chev" aria-hidden="true">@OrbitIcons.Svg("down", "sm")</span></summary>
+        <div class="o-fold-b">
+            <p class="o-hint">@L["Review.Hint"]</p>
+            <ul class="lw-review-list">
+                @foreach (var item in review)
+                {
+                    <li>
+                        <div>
+                            @if (item.Text.Length > 0) { <p dir="auto"><bdi>@item.Text</bdi></p> }
+                            <p class="o-muted">@L[$"Review.Reason.{item.Reason}"]</p>
+                        </div>
+                        @if (canEdit) { <button type="submit" class="o-btn secondary sm" form="lw-post" formaction="@root/review/@item.Id">@OrbitIcons.Svg("check", "sm")@L["Review.Accept"]</button> }
+                    </li>
+                }
+            </ul>
+        </div>
+    </details>
+}
+<div class="lw-layout">
+    <nav class="lw-nav" aria-label="@L["Lw.Parts"]">
+        <h2>@L["Lw.Parts"]</h2>
+        <ul>
+            @foreach (var part in LessonParts.All)
+            {
+                var count = CountOf(part);
+                <li><a href="#lw-@part" class="@(count == 0 ? "is-empty" : "")"><span>@L["Lw.Part." + part].Value</span>@if (hidden.Contains(part)) { @OrbitIcons.Svg("eyeoff", "sm") }</a></li>
+            }
+        </ul>
+    </nav>
+    <article class="o-card lw-sheet">
+        @foreach (var part in LessonParts.All)
+        {
+            var blocks = LessonParts.Blocks(lesson, part);
+            var count = CountOf(part);
+            var shown = !hidden.Contains(part);
+            // The phases and questions of a planned lesson, and the class activities, have their own dialogs.
+            var lines = part != LessonParts.ClassActivities && !(plan is not null && part is LessonParts.Phases or LessonParts.Questions) && part != LessonParts.Questions;
+            var heading = L["Lw.Part." + part].Value;
+            if (count == 0 && !canEdit) { continue; }
+            <section class="lw-part @(count == 0 ? "is-empty" : "") @(shown ? "" : "is-hidden")" id="lw-@part" aria-labelledby="lw-@part-t">
+                <header>
+                    <h2 id="lw-@part-t">@heading</h2>
+                    @if (canEdit)
+                    {
+                        <div class="lw-part-tools">
+                            @if (count > 0 && part != LessonParts.Objectives)
+                            {
+                                <button type="submit" class="@(shown ? "o-iconbtn" : "o-btn ghost sm") lw-shown" form="lw-post" formaction="@root/content/include?part=@part&amp;shown=@(shown ? "false" : "true")" aria-pressed="@(shown ? "true" : "false")" title="@L[shown ? "Lw.Shown.Hint" : "Lw.Hidden.Hint"]">@OrbitIcons.Svg(shown ? "eye" : "eyeoff", "sm")<span class="@(shown ? "o-sr-only" : "")">@L[shown ? "Lw.Shown" : "Lw.Hidden"]</span></button>
+                            }
+                            @if (part == LessonParts.Phases && plan is not null)
+                            {
+                                <button type="button" class="o-btn ghost sm" data-o-open="#lw-phase" data-o-set-number="0" data-o-set-stage="Explanation" data-o-set-minutes="5" data-lw-new>@OrbitIcons.Svg("plus", "sm")@L["Lw.Add"]<span class="o-sr-only"> @heading</span></button>
+                            }
+                            else if (part == LessonParts.Questions)
+                            {
+                                <button type="button" class="o-btn ghost sm" data-o-open="#lw-question" data-o-set-itemid="" data-o-set-type="mcq" data-o-set-correct="1" data-o-set-tf="true">@OrbitIcons.Svg("plus", "sm")@L["Lw.Add"]<span class="o-sr-only"> @heading</span></button>
+                            }
+                            else if (part == LessonParts.ClassActivities)
+                            {
+                                <button type="button" class="o-btn ghost sm" data-o-open="#lw-activity" data-o-set-itemid="" data-o-set-minutes="10">@OrbitIcons.Svg("plus", "sm")@L["Lw.Add"]<span class="o-sr-only"> @heading</span></button>
+                            }
+                            else if (part != LessonParts.Investigation || count == 0)
+                            {
+                                var kinds = LessonItemForm.KindsOf(part);
+                                <button type="button" class="o-btn ghost sm" data-o-open="#lw-item" data-o-set-part="@part" data-o-set-itemid="" data-o-set-kind="@kinds[0]" data-o-set-title="@heading" data-lw-kinds="@string.Join(',', kinds)">@OrbitIcons.Svg("plus", "sm")@L["Lw.Add"]<span class="o-sr-only"> @heading</span></button>
+                            }
+                            @if (!general && (rewritable.Contains(part) && count > 0 || part == LessonParts.Questions) || part == LessonParts.ClassActivities || (part == LessonParts.Phases))
+                            {
+                                <span class="o-pop">
+                                    <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["Lw.More"] @heading">@OrbitIcons.Svg("more", "sm")</button>
+                                    <span class="o-menu" role="menu">
+                                        @if (part == LessonParts.Phases) { <button role="menuitem" type="button" data-o-open="#lw-strategy">@OrbitIcons.Svg("grad", "sm")@L["Lw.Strategy.Change"]</button> }
+                                        @if (part == LessonParts.ClassActivities) { <button role="menuitem" type="submit" form="lw-post" formaction="@root/assessment/activities">@OrbitIcons.Svg("refresh", "sm")@L["Lesson.Assess.ImportActivities"]</button> }
+                                        @if (!general && part == LessonParts.Questions) { <button role="menuitem" type="submit" form="lw-post" formaction="@root/assessment/generate" data-lw-ai data-o-confirm="@L["Lw.Ai.Questions"].Value" data-o-confirm-ok="@L["Lesson.Assess.Generate"].Value">@OrbitIcons.Svg("sparkles", "sm")@L["Lesson.Assess.Generate"]</button> }
+                                        @if (!general && rewritable.Contains(part)) { <button role="menuitem" type="submit" form="lw-post" formaction="@root/regenerate?key=@part" data-lw-ai data-o-confirm="@L[part == LessonParts.Phases && plan is not null ? "Lw.Ai.Phases" : "Lw.Ai.Rewrite"].Value" data-o-confirm-ok="@L["Lw.Ai.Rewrite.Ok"].Value">@OrbitIcons.Svg("sparkles", "sm")@L["Lw.Ai.Rewrite.Ok"]</button> }
+                                    </span>
+                                </span>
+                            }
+                        </div>
+                    }
+                </header>
+                @if (part == LessonParts.Phases && plan is not null)
+                {
+                    <p class="o-muted lw-strategy">@string.Join(" · ", plan.StrategyNames(arabicUi)) · @L["Lesson.Assess.Minutes", plan.Phases.Sum(x => x.Minutes)]</p>
+                    <ol class="lw-items lw-phases">
+                        @for (var i = 0; i < plan.Phases.Count; i++)
+                        {
+                            var phase = plan.Phases[i];
+                            <li class="lw-item">
+                                <div class="lw-item-body" lang="@draft.Language" dir="@(arabic ? "rtl" : "ltr")">
+                                    <h3>@(i + 1). @phase.Name <span class="o-badge">@L["Lesson.Assess.Minutes", phase.Minutes]</span></h3>
+                                    @{ Labelled("Teacher", phase.Teacher); Labelled("Students", phase.Students); }
+                                </div>
+                                @if (canEdit)
+                                {
+                                    <div class="lw-item-tools">
+                                        <button type="button" class="o-iconbtn" aria-label="@L["Lesson.Assess.Edit"] @phase.Name" data-o-open="#lw-phase" data-o-set-number="@(i + 1)" data-o-set-stage="@phase.Stage" data-o-set-name="@phase.Name" data-o-set-minutes="@phase.Minutes"
+                                                data-o-set-teacher="@LessonItemForm.Clean(phase.Teacher)" data-o-set-students="@LessonItemForm.Clean(phase.Students)">@OrbitIcons.Svg("edit", "sm")</button>
+                                        <span class="o-pop">
+                                            <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["Lw.More"] @phase.Name">@OrbitIcons.Svg("more", "sm")</button>
+                                            <span class="o-menu" role="menu">
+                                                @if (i > 0 && plan.Phases[i - 1].Stage == phase.Stage) { <button role="menuitem" type="submit" form="lw-post" formaction="@root/content/phase/@(i + 1)/move?up=true"><span class="lw-up">@OrbitIcons.Svg("down", "sm")</span>@L["Lesson.Move.Up"]</button> }
+                                                @if (i < plan.Phases.Count - 1 && plan.Phases[i + 1].Stage == phase.Stage) { <button role="menuitem" type="submit" form="lw-post" formaction="@root/content/phase/@(i + 1)/move?up=false">@OrbitIcons.Svg("down", "sm")@L["Lesson.Move.Down"]</button> }
+                                                @{ Delete($"{root}/content/phase/{i + 1}/delete?confirmed=true"); }
+                                            </span>
+                                        </span>
+                                    </div>
+                                }
+                            </li>
+                        }
+                        <li class="lw-item">
+                            <div class="lw-item-body" lang="@draft.Language" dir="@(arabic ? "rtl" : "ltr")">@{ Labelled("Check", plan.Check.Length > 0 ? plan.Check : "..."); }</div>
+                            @if (canEdit) { <div class="lw-item-tools"><button type="button" class="o-iconbtn" aria-label="@L["Lesson.Assess.Edit"] @L["Lw.F.Check"]" data-o-open="#lw-check" data-o-set-check="@LessonItemForm.Clean(plan.Check)">@OrbitIcons.Svg("edit", "sm")</button></div> }
+                        </li>
+                    </ol>
+                }
+                else if (blocks.Count > 0)
+                {
+                    <ul class="lw-items lw-kind-@part">
+                        @for (var i = 0; i < blocks.Count; i++)
+                        {
+                            if (blocks[i].Item is not { } item) { continue; }
+                            var kind = LessonItemForm.KindOf(item);
+                            <li class="lw-item is-@kind.ToLowerInvariant()">
+                                <div class="lw-item-body" lang="@draft.Language" dir="@(arabic ? "rtl" : "ltr")">
+                                    @if (kind is not (LessonItemForm.Line or LessonItemForm.Idea or LessonItemForm.Term or LessonItemForm.Experiment)) { <span class="lw-kind">@L["Lw.Kind." + kind]</span> }
+                                    @if (item.Check.Status == ItemStatus.NeedsReview) { <span class="o-badge warning">@L["Lw.NeedsReview"]</span> }
+                                    @{ Item(item, part); }
+                                </div>
+                                @if (canEdit)
+                                {
+                                    <div class="lw-item-tools">
+                                        <button type="button" class="o-iconbtn" aria-label="@L["Lesson.Assess.Edit"]" data-o-open="#lw-item" data-o-set-part="@part" data-o-set-itemid="@item.Id" data-o-set-kind="@kind" data-o-set-title="@heading" data-lw-kinds="@kind" @SetFields(LessonItemForm.Fields(item))>@OrbitIcons.Svg("edit", "sm")</button>
+                                        <span class="o-pop">
+                                            <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["Lw.More"]">@OrbitIcons.Svg("more", "sm")</button>
+                                            <span class="o-menu" role="menu">@{ Move(part, item.Id, i, blocks.Count); Delete($"{root}/content/item/{item.Id}/delete?part={part}&confirmed=true"); }</span>
+                                        </span>
+                                    </div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (part is LessonParts.Questions or LessonParts.ClassActivities) { <partial name="_LessonQuestions" model="@(new Orbit.Web.Models.LessonQuestionsView(Model, part))" /> }
+            </section>
+        }
+        <section class="lw-part" id="lw-sources" aria-labelledby="lw-sources-t">
+            <header><h2 id="lw-sources-t">@L["Sources"]</h2></header>
+            <partial name="_SourceDifferences" model="page.Differences" />
+            @if (general) { <p class="o-muted">@L["Lesson.Draft.GeneralSources"]</p> }
+            <ol class="lw-sources">
+                @for (var i = 0; i < page.Sources.Count; i++)
+                {
+                    var source = page.Sources[i];
+                    <li id="lw-source-@(i + 1)"><bdi>@source.Title</bdi>, @L["Lw.Pages", source.PageStart == source.PageEnd ? $"{source.PageStart}" : $"{source.PageStart}-{source.PageEnd}"]</li>
+                }
+            </ol>
+        </section>
+    </article>
+</div>
+@if (canEdit)
+{
+    <div class="lw-bar">
+        @if (Model.Approved)
+        {
+            <p class="lw-approved">@OrbitIcons.Svg("check", "sm")<span>@L["Lw.Approved"]</span></p>
+            <a class="o-btn" href="@root?stage=documents">@L["Lw.ToDocuments"]</a>
+        }
+        else
+        {
+            <p>@L["Lw.Approve.Note"]</p>
+            @if (review.Count > 0)
+            {
+                <button type="submit" class="o-btn" form="lw-post" formaction="@root/content/approve" data-o-confirm="@string.Format(L["Lw.Approve.Open"].Value, review.Count)" data-o-confirm-title="@L["Lw.Approve"].Value" data-o-confirm-ok="@L["Lw.Approve"].Value">@OrbitIcons.Svg("check", "sm")@L["Lw.Approve"]</button>
+            }
+            else { <button type="submit" class="o-btn" form="lw-post" formaction="@root/content/approve">@OrbitIcons.Svg("check", "sm")@L["Lw.Approve"]</button> }
+        }
+    </div>
+}

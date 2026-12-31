@@ -1,4 +1,5 @@
 @model Orbit.Web.Areas.Admin.Models.AiSourcesPage
+@using Orbit.Web.Ai
 @inject IHtmlLocalizer<AiAdminResource> L
 @inject IStringLocalizer<SharedResource> S
 @{
@@ -37,6 +38,7 @@
             @foreach (var row in Model.Curriculum.Where(row => row.Node.Kind == "Subject" && row.Node.IsActive)) { <option value="@row.Node.Code">@(arabic ? row.Node.NameAr : row.Node.NameEn)</option> }
         </select></label>
         <label class="o-field">@L["Textbook.Status"]<select class="o-select" data-tx-status><option value="">@L["Textbook.All"]</option><option value="authorized">@L["Auth.Authorized"]</option><option value="unverified">@L["Auth.Unverified"]</option></select></label>
+        <label class="o-field">@L["Approval.Processing"]<select class="o-select" data-tx-processing><option value="">@L["Textbook.All"]</option><option value="external">@L["Approval.External"]</option><option value="local">@L["Approval.Local"]</option></select></label>
         @if (general && Model.Choices.Count > 0) { <button class="o-btn secondary" type="button" data-o-open="#source-add">@L["Sources.Add"]</button> }
     </div>
     @if (visible.Count == 0) {
@@ -46,13 +48,15 @@
         @foreach (var row in visible) {
             var source = row.Source;
             var authorized = source.Authorization == "Authorized";
+            var external = row.Approval?.External == true;
             var latestJob = Model.Jobs.FirstOrDefault(job => job.SourceId == source.Id);
-            <article class="o-card tx-book" data-tx-book data-title="@source.Title" data-path="@row.CurriculumPath" data-grade="@source.GradeLevel" data-subject="@source.Subject" data-status="@(authorized ? "authorized" : "unverified")">
+            <article class="o-card tx-book" data-tx-book data-title="@source.Title" data-path="@row.CurriculumPath" data-grade="@source.GradeLevel" data-subject="@source.Subject" data-status="@(authorized ? "authorized" : "unverified")" data-processing="@(external ? "external" : "local")">
                 <div class="tx-cover" aria-hidden="true">@OrbitIcons.Svg("book")<strong><bdi>@source.Subject</bdi></strong></div>
                 <div class="tx-book-body"><h2><a href="/admin/ai/sources/@source.Id"><bdi>@source.Title</bdi></a></h2>
                     <p><bdi>@(arabic ? row.CurriculumPathAr : row.CurriculumPath)</bdi></p>
                     <div class="tx-meta"><span>@L["Textbook.Grade"] <bdi>@source.GradeLevel</bdi></span><span>@(source.BookType is null ? L["Textbook.Unclassified"] : L[$"Textbook.Type.{source.BookType}"])</span></div>
                     <div class="tx-status"><span class="o-badge dot @(authorized ? "success" : "warning")">@(authorized ? L["Auth.Authorized"] : L["Auth.Unverified"])</span>
+                        @if (authorized) { <span class="o-badge">@(external ? L["Approval.External"] : L["Approval.Local"])</span> }
                         @if (row.PendingVersions > 0) { <span class="o-badge warning">@L["Textbook.PendingReview"]</span> }
                         @if (latestJob is not null && latestJob.Status != "Succeeded") { <span class="o-badge">@L[$"Textbook.Job.{latestJob.Status}"]</span> }</div>
                 </div>

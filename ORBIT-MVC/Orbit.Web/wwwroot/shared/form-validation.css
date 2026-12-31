@@ -1,0 +1,29 @@
+/* Shared feedback keeps the form's typography, theme and reading direction. */
+form :is(input, select, textarea):is([data-orbit-invalid], .input-validation-error, [aria-invalid="true"]) {
+    border-color: var(--ds-danger);
+    outline: 1px solid var(--ds-danger);
+    outline-offset: 0;
+    scroll-margin-block: 5rem;
+}
+form :is(input, select, textarea)[aria-invalid="true"]:focus-visible {
+    outline-width: 2px;
+    outline-offset: 2px;
+}
+form [data-orbit-message], form .field-validation-error, [data-orbit-summary] {
+    display: block;
+    flex-basis: 100%;
+    color: var(--ds-danger);
+    font-size: var(--ds-fs-sm, .875rem);
+    line-height: 1.5;
+    margin-block-start: .25rem;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+[data-orbit-summary] {
+    background: var(--ds-danger-soft);
+    padding: .6rem .8rem;
+    border-inline-start: 3px solid currentColor;
+    border-radius: var(--ds-r-sm, .5rem);
+    margin-block: 0 .75rem;
+}
+form .o-field[hidden] { display: none; }

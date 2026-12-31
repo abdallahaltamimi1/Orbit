@@ -23,6 +23,7 @@ internal static class AdminChecks
         await AccessAndFeaturesAsync(w);
         await CurriculumAsync(w);
         await SourceLifecycleAsync(w);
+        await HostedAuthorizationAsync(w);
         await CurriculumIsolationAsync(w);
         await UploadRulesAndFailuresAsync(w);
         await WorkerRecoveryAsync(w);
@@ -211,6 +212,74 @@ internal static class AdminChecks
     }
 
     // ---- 4. upload validation and failures ----------------------------------------------------------------------------
+
+    // ---- 3b. the same approval: may a textbook be sent to the hosted model ----
+
+    private static async Task HostedAuthorizationAsync(TestWorld w)
+    {
+        Verify.Section("Admin AI: one approval decides also whether a textbook may be sent to NVIDIA");
+        await w.ResetAiTablesAsync();
+        var node = await CreateSubjectNodeAsync(w);
+        async Task<string> Add(string scope, string text)
+        {
+            var id = (await Run<AiSourceAdminService, AiAdminResult>(w, s => s.CreateAsync(w.PlatformAdmin, new SourceInput("Book", scope, node, "ar", null, null), Upload("b.txt", text), default))).Value!;
+            await RunNextJobAsync(w);
+            return id;
+        }
+        string one = await Add("Curriculum", FirstText), two = await Add("Curriculum", SecondText), teacherOnly = await Add("TeacherOnly", ThirdText);
+        async Task<string?> ApproveAs(string id, int version, string? basis, string note = "Letter 12") =>
+            (await Run<AiSourceAdminService, AiAdminResult>(w, s => s.ApproveVersionAsync(w.PlatformAdmin, id, version, note, default, basis))).ErrorKey;
+        async Task<TextbookApproval> State(string id) => (await ListSourcesAsync(w)).Single(x => x.Source.Id == id).Approval!;
+        // What the engine itself may send: read the way a request does it, through the knowledge store.
+        async Task<string> Sent()
+        {
+            await StudentSeesAsync(w);
+            var list = w.Services.GetRequiredService<IOptions<AiOptions>>().Value.Providers.HostedApprovedSourceIds;
+            return string.Join(" ", new[] { (one, "one"), (two, "two"), (teacherOnly, "teacher") }.Where(x => list.Contains(x.Item1)).Select(x => x.Item2));
+        }
+        Verify.That(await Sent() == "", "a textbook that waits for approval is not sent");
+        Verify.That(await ApproveAs(one, 1, "") == "Error.Source.Basis" && await ApproveAs(one, 1, "Other") == "Error.Source.Basis" && await ApproveAs(one, 1, "Owned", " ") == "Error.Source.LicenseNote" && await Sent() == "",
+            "a missing or unknown basis and a missing note stop the approval");
+        Verify.That(await ApproveAs(one, 1, "Owned") is null && await Sent() == "one" && await StudentTextAsync(w, "النظام الدولي") > 0, "one approval opens the textbook for ORBIT and for NVIDIA, without a restart");
+        Verify.That(await State(one) is { External: true, Basis: "Owned", At: not null }, "the page of the book shows the basis");
+        Verify.That(await ApproveAs(two, 1, HostedTextbooks.OrbitOnly) is null && await Sent() == "one" && await State(two) is { External: false, Basis: HostedTextbooks.OrbitOnly }, "a permission for ORBIT only never opens the external model");
+        Verify.That(await ApproveAs(teacherOnly, 1, "Owned") is null && await Sent() == "one" && await State(teacherOnly) is { External: false, Basis: null }, "teacher-only material is approved without a basis and never sent");
+        await Run<AiSourceAdminService, AiAdminResult>(w, s => s.UpdateAsync(w.PlatformAdmin, teacherOnly, new SourceInput("Book", "Curriculum", node, "ar", null, null), default));
+        Verify.That(await Sent() == "one", "changing its scope to a textbook later does not open it");
+
+        Verify.That(await ApproveAs(two, 1, "WrittenPermission") is null && await Sent() == "one two" && await ApproveAs(one, 1, HostedTextbooks.OrbitOnly) is null && await Sent() == "two" && await StudentTextAsync(w, "النظام الدولي") > 0,
+            "updating the approval opens and closes the sending, and the book stays in the knowledge base");
+        await UploadAndRunAsync(w, two, "v2.txt", ThirdText);
+        Verify.That(await Sent() == "two", "a version that waits for review changes nothing");
+        await Approve(w, two, 2, "v2 [Owned]: New edition");
+        Verify.That(await Sent() == "" && await State(two) is { External: false, Basis: null, At: not null }, "an approval without a basis, also an old one, stays inside ORBIT, and a note cannot imitate a basis");
+        await ApproveAs(two, 2, "OpenLicence");
+        Verify.That(await Sent() == "two" && await ApproveAs(two, 1, "Owned") == "Error.Source.NotPending", "the new version is approved by itself; an old version cannot be approved again");
+        await Run<AiSourceAdminService, AiAdminResult>(w, s => s.RevokeAuthorizationAsync(w.PlatformAdmin, two, "Licence withdrawn", default));
+        Verify.That(await Sent() == "", "withdrawing the licence stops the sending");
+        await Run<AiSourceAdminService, AiAdminResult>(w, s => s.RestoreAuthorizationAsync(w.PlatformAdmin, two, "Licence renewed", default));
+        Verify.That(await Sent() == "", "restoring it without a basis does not restore the sending");
+        await ApproveAs(two, 2, "OpenLicence");
+        Verify.That(await Sent() == "two", "approving it again does");
+        await Run<AiSourceAdminService, AiAdminResult>(w, s => s.RetireAsync(w.PlatformAdmin, two, default));
+        Verify.That(await Sent() == "", "a retired book is not sent");
+        await using (var scope = w.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
+            var now = DateTimeOffset.UtcNow;
+            db.Add(new AiKnowledgeSource { Id = "school-file", Title = "School file", Subject = "Physics", GradeLevel = "9", Language = "ar", Scope = "School", OwnerSchoolId = w.SchoolA,
+                Audience = Orbit.Ai.Knowledge.SourceAudience.Management, Authorization = "Unverified", CreatedAt = now, UpdatedAt = now });
+            await db.SaveChangesAsync();
+            db.Add(new AiSourceVersion { SourceId = "school-file", Number = 1, ContentHash = "x", IngestedAt = now, PageCount = 1 });
+            await db.SaveChangesAsync();
+        }
+        var school = await Run<AiSourceAdminService, AiAdminResult>(w, s => s.ApproveVersionAsync(new AiPrincipal(w.SchoolAdminA.ToString(), AiRole.SchoolAdmin, w.SchoolA.ToString()), "school-file", 1, "Approved by the school", default, "Owned"));
+        await StudentSeesAsync(w);
+        Verify.That(school.Ok && w.Services.GetRequiredService<IOptions<AiOptions>>().Value.Providers.HostedApprovedSourceIds.Count == 0, "a school's own document is approved for the school and never sent, whatever the request says");
+        using var configured = TestWorld.BuildServices(true, new Dictionary<string, string?> { ["Orbit:Ai:Providers:HostedApprovedSourceIds:0"] = one });
+        await configured.GetRequiredService<IKnowledgeStore>().GetReadableChunksAsync(new RetrievalFilter(w.Student), false);
+        Verify.That(configured.GetRequiredService<IOptions<AiOptions>>().Value.Providers.HostedApprovedSourceIds.Count == 0, "a list in the settings opens nothing");
+    }
 
     private static async Task CurriculumIsolationAsync(TestWorld w)
     {

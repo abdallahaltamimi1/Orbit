@@ -68,6 +68,28 @@
     applyDefault();
   });
 
+  // 4. Learning materials: only the classes of the chosen year and grade can be ticked. A hidden class is switched off, so it is never sent.
+  document.querySelectorAll("[data-material-place]").forEach((place) => {
+    const form = place.closest("form");
+    const classes = form?.querySelector("[data-material-sections]");
+    if (!classes) return;
+    const year = place.querySelector("[data-material-year]");
+    const grade = place.querySelector("[data-material-grade]");
+    const update = () => {
+      let any = false;
+      classes.querySelectorAll("[data-grade]").forEach((label) => {
+        const fits = label.dataset.year === year.value && label.dataset.grade === grade.value;
+        label.hidden = !fits;
+        label.querySelector("input").disabled = !fits;
+        any ||= fits;
+      });
+      classes.hidden = !any;
+    };
+    [year, grade].forEach((select) => select.addEventListener("change", update));
+    form.closest("dialog")?.addEventListener("orbit:open", update);
+    update();
+  });
+
   document.querySelectorAll("[data-school-ai-jobs]").forEach((box) => {
     const isBusy = () => box.querySelector("[data-jobs-active='true']") !== null;
     if (!isBusy()) return;

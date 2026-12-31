@@ -33,3 +33,11 @@ body[data-theme="dark"] #orbit-page[data-orbit-page="school-channels"] .btn.soft
 #orbit-page[data-orbit-page="school-channels"] .wp-hero h1{color:inherit}
 #orbit-page[data-orbit-page="school-channels"] .wp-hero-eyebrow{display:none}
 @media(max-width:650px){#orbit-page[data-orbit-page="school-channels"] main.wrap{width:calc(100% - 32px);padding:18px 0 48px}#orbit-page[data-orbit-page="school-channels"] main.wrap>.card,#orbit-page[data-orbit-page="school-channels"] main.wrap>form,#orbit-page[data-orbit-page="school-channels"] main.wrap>details.card{padding:16px}#orbit-page[data-orbit-page="school-channels"] .grid{grid-template-columns:minmax(0,1fr)}#orbit-page[data-orbit-page="school-channels"] :is(input,textarea,select){width:100%}}
+/* The assignment form: one field per row, with the deadline beside the maximum score. */
+#orbit-page[data-orbit-page="school-channels"] .assign-fields{display:grid;gap:14px;max-width:720px;margin-block:14px}
+#orbit-page[data-orbit-page="school-channels"] .assign-fields label.o-field{display:grid}
+#orbit-page[data-orbit-page="school-channels"] .assign-fields .o-field{margin:0}
+#orbit-page[data-orbit-page="school-channels"] .assign-fields textarea{height:auto;line-height:1.6}
+#orbit-page[data-orbit-page="school-channels"] .assign-fields input[type=checkbox]{flex:none;width:18px;min-width:18px}
+#orbit-page[data-orbit-page="school-channels"] .assign-fields :is(.o-input,textarea){width:100%}
+#orbit-page[data-orbit-page="school-channels"] .assign-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}

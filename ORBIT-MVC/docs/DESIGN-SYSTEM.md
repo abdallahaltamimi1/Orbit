@@ -91,20 +91,24 @@ as rules yet.
 
 ## 4. Visual identity
 
-The approved **First Light, Meridian Edition** identity applies across roles and replaces the earlier palette:
+**The approved identity (owner, 2026-12-27) is Aqua Horizon in light mode and Midnight Orbit in dark mode.** Positioning: Intelligent Education Ecosystem. Tagline: Where Education Meets Intelligence / حيث يلتقي التعليم بالذكاء. Education and AI lead; orbits and stars only support. Lagoon, Meridian, Emerald and Aqua & Teal are retired. The only source of the values is `orbit-tokens.css`; this table is a summary of it.
 
-| Role | Color |
-|---|---|
-| Primary | `#006C68` |
-| Accent | `#4DDFCA` |
-| Light background | `#EFF4F8` |
-| Marine navigation selection | `#0C3150` |
-| Daylight surface / sidebar | `#FFFFFF` |
-| Deep Space sky / sidebar / surface | `#050507` / `#090E14` / `#0E1B2D` |
-| Assistant action, day / night | `#285BA5` / `#9FC5FF` |
+| Role | Aqua Horizon (light) | Midnight Orbit (dark) |
+|---|---|---|
+| Page / space background | `#F3F9FA` | `#07141F` |
+| Surface | `#FFFFFF` | `#102630` |
+| Sidebar | `#FFFFFF` | `#06212D` |
+| Primary (actions) | `#006B73` | `#20D5CF` |
+| Orbit aqua (accent, glow) | `#20D5CF` | `#20D5CF` |
+| Soft aqua / selected | `#DDF5F4` | `#0D3F46` |
+| Deep petrol | `#062F3B` | `#062F3B` |
+| Primary text | `#102F3B` | `#DDF5F4` |
+| Secondary text | `#617D86` (small text: `#54707A`) | `#9BB7C2` |
 
-- **Light mode:** white sidebar. **Dark mode:** Deep Space sidebar. (Both already implemented via
-  `--ds-sidebar-bg`.)
+- **Semantic states:** success green, warning amber, error red, each with a soft background, plus disabled and focus, only through their tokens. Green never stands for the brand and red only for errors and destructive actions (the documented logout and recording indicator stay).
+- **Logo:** the approved artwork only (`wwwroot/brand`, class `.orbit-logo`), in the light or dark variant.
+- **Sidebar:** logo at the top, teal-to-aqua current item with white text, chevrons that follow the reading direction. Light: plain white. Dark: petrol with stars and a soft aqua light.
+- **Assistant:** the official robot on a deep petrol circle with an aqua ring, fixed at the bottom of the reading end; compact panel with a petrol-to-teal header.
 - **Centralized tokens, no exceptions.** Every color, spacing, radius, type size and motion value comes from
   `orbit-tokens.css`'s `--ds-*` tokens. No page or component ever writes a literal hex/`rgb()` color, and no
   page introduces its own spacing or radius scale.

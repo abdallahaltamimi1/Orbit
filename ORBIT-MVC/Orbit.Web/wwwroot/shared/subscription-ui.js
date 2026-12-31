@@ -81,7 +81,7 @@
       return;
     }
     const context = S.effective();
-    panel.innerHTML = `<header><div><span class="orbit-plan-pill">${esc(context.plan?.name || "")}</span><h2>${t("Your subscription & usage", "اشتراكك واستخدامك")}</h2></div><a class="orbit-access-button secondary" href="../pricing/pricing.html">${t("View plans", "عرض الخطط")}</a></header><p>${context.allowed ? (context.record.status === "trialing" ? t("School trial ends: ", "تنتهي تجربة المدرسة: ") + date(context.record.trialExpiration) : t("Current plan is available.", "الخطة الحالية متاحة.")) : t("Subscription expired. Public previews remain available.", "انتهى الاشتراك. المعاينات العامة متاحة.")}${context.schoolId && context.user.role === "teacher" ? ` · ${t("Included through your school", "مشمول من خلال مدرستك")}` : ""}</p>${usageMarkup(context)}<div class="orbit-access-actions"><button type="button" class="orbit-access-button secondary" data-progress-report>${t("Advanced progress report", "تقرير تقدم متقدم")}</button>${context.user.role === "teacher" ? `<a class="orbit-access-button secondary" href="../lesson-planner/lesson-planner.html">${t("Lesson planning", "تحضير الدروس")}</a>` : ""}</div><p class="orbit-local-note">${t("Billing is unavailable here, so no payment is taken or paid plan activated. Plan access is stored in this browser.", "الدفع غير متاح هنا، لذلك لن تُخصم رسوم ولن تُفعّل خطة مدفوعة. تُحفظ صلاحيات الخطة في هذا المتصفح.")}</p>`;
+    panel.innerHTML = `<header><div><span class="orbit-plan-pill">${esc(context.plan?.name || "")}</span><h2>${t("Your subscription & usage", "اشتراكك واستخدامك")}</h2></div><a class="orbit-access-button secondary" href="/pricing">${t("View plans", "عرض الخطط")}</a></header><p>${context.allowed ? (context.record.status === "trialing" ? t("School trial ends: ", "تنتهي تجربة المدرسة: ") + date(context.record.trialExpiration) : t("Current plan is available.", "الخطة الحالية متاحة.")) : t("Subscription expired. Public previews remain available.", "انتهى الاشتراك. المعاينات العامة متاحة.")}${context.schoolId && context.user.role === "teacher" ? ` · ${t("Included through your school", "مشمول من خلال مدرستك")}` : ""}</p>${usageMarkup(context)}<div class="orbit-access-actions"><button type="button" class="orbit-access-button secondary" data-progress-report>${t("Advanced progress report", "تقرير تقدم متقدم")}</button>${context.user.role === "teacher" ? `<a class="orbit-access-button secondary" href="/lesson-planner">${t("Lesson planning", "تحضير الدروس")}</a>` : ""}</div><p class="orbit-local-note">${t("Billing is unavailable here, so no payment is taken or paid plan activated. Plan access is stored in this browser.", "الدفع غير متاح هنا، لذلك لن تُخصم رسوم ولن تُفعّل خطة مدفوعة. تُحفظ صلاحيات الخطة في هذا المتصفح.")}</p>`;
     const progress = report(context);
     panel.querySelector("[data-progress-report]").onclick = progress.advanced;
     panel.insertAdjacentHTML(
@@ -163,7 +163,7 @@
   function mount() {
     const user = OrbitAuth.current();
     if (!user || !["teacher", "school"].includes(user.role)) return;
-    if (!/\/(teacher-dashboard|school-dashboard)\//.test(location.pathname)) return;
+    if (!/^\/(teacher|school)\/dashboard/.test(location.pathname)) return;
     const host = document.querySelector("#overview") || document.querySelector("#app main");
     if (!host) return;
     let panel = document.getElementById("orbit-subscription-panel");
@@ -178,7 +178,7 @@
   function pricing() {
     const currentUser = OrbitAuth.current();
     if (currentUser?.role === "student") {
-      location.replace("../student-dashboard/student-dashboard.html");
+      location.replace("/student/dashboard");
       return;
     }
     const planRole = currentUser?.role === "teacher" || currentUser?.role === "school"
@@ -255,7 +255,7 @@
     if (!user) {
       S.remember(location.pathname);
       location.href =
-        "../registration/registration.html?role=" +
+        "/account/register?role=" +
         plan.accountType +
         "&next=" +
         encodeURIComponent(location.pathname);
@@ -268,21 +268,21 @@
     if (id === "teacher-free") {
       S.modal(
         t("Teacher Free", "Teacher Free"),
-        `<p>${t("Your free workspace is available within its limits. No payment is required. School coverage stays selected unless you explicitly choose a personal plan.", "مساحتك المجانية متاحة ضمن حدودها دون دفع. تبقى تغطية المدرسة مختارة ما لم تختَر خطة شخصية منفصلة.")}</p><a class="orbit-access-button" href="../teacher-dashboard/teacher-dashboard.html">${t("Open teacher workspace", "افتح مساحة المعلم")}</a>`,
+        `<p>${t("Your free workspace is available within its limits. No payment is required. School coverage stays selected unless you explicitly choose a personal plan.", "مساحتك المجانية متاحة ضمن حدودها دون دفع. تبقى تغطية المدرسة مختارة ما لم تختَر خطة شخصية منفصلة.")}</p><a class="orbit-access-button" href="/teacher/dashboard">${t("Open teacher workspace", "افتح مساحة المعلم")}</a>`,
       );
       return;
     }
     if (id === "school-starter") {
       S.modal(
         t("Free School", "المدرسة المجانية"),
-        `<p>${t("Publish up to 3 job opportunities per month, receive applications, review applicants, schedule interviews, and discover teachers. Drafts can still be saved after reaching the publishing limit.", "انشر حتى 3 فرص تدريس شهريًا، واستقبل الطلبات وراجعها، وجدول المقابلات، واستكشف المعلمين. يمكنك حفظ المسودات بعد بلوغ حد النشر.")}</p><a class="orbit-access-button" href="../school-dashboard/school-dashboard.html">${t("Open school workspace", "افتح مساحة المدرسة")}</a>`,
+        `<p>${t("Publish up to 3 job opportunities per month, receive applications, review applicants, schedule interviews, and discover teachers. Drafts can still be saved after reaching the publishing limit.", "انشر حتى 3 فرص تدريس شهريًا، واستقبل الطلبات وراجعها، وجدول المقابلات، واستكشف المعلمين. يمكنك حفظ المسودات بعد بلوغ حد النشر.")}</p><a class="orbit-access-button" href="/school/dashboard">${t("Open school workspace", "افتح مساحة المدرسة")}</a>`,
       );
       return;
     }
     const endpoint = OrbitConfig.subscriptionCheckoutEndpoint;
     const dialog = S.modal(
       t("Pricing coming soon", "الأسعار قريبًا"),
-      `<p>${t("This paid plan is not activated yet. You have not been charged.", "هذه الخطة المدفوعة غير مفعّلة بعد. لم تُخصم أي رسوم.")}</p>${endpoint && plan.price ? `<button class="orbit-access-button" data-real-checkout>${t("Continue to payment provider", "المتابعة إلى مزود الدفع")}</button><p role="status"></p>` : ""}<a class="orbit-access-button secondary" href="../pricing/pricing.html">${t("Review plans", "راجع الخطط")}</a>`,
+      `<p>${t("This paid plan is not activated yet. You have not been charged.", "هذه الخطة المدفوعة غير مفعّلة بعد. لم تُخصم أي رسوم.")}</p>${endpoint && plan.price ? `<button class="orbit-access-button" data-real-checkout>${t("Continue to payment provider", "المتابعة إلى مزود الدفع")}</button><p role="status"></p>` : ""}<a class="orbit-access-button secondary" href="/pricing">${t("Review plans", "راجع الخطط")}</a>`,
     );
     dialog.querySelector("[data-real-checkout]")?.addEventListener("click", async (event) => {
       event.target.disabled = true;
@@ -310,7 +310,7 @@
   }
   window.OrbitSubscriptionUI = { pricing, mount, usageMarkup };
   document.addEventListener("DOMContentLoaded", () => {
-    if (location.pathname.includes("/pricing/")) pricing();
+    if (location.pathname.startsWith("/pricing")) pricing();
     else mount();
     const root = document.getElementById("app") || document.getElementById("teacher-app");
     if (root) new MutationObserver(mount).observe(root, { childList: true, subtree: true });

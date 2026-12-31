@@ -35,6 +35,9 @@ public static class SlideRenderers
             case SlideLayout.Assessment: RenderAssessment(tree, slide.Assessment!, rtl); break;
             case SlideLayout.Summary: RenderSummary(tree, slide.Summary!, rtl); break;
             case SlideLayout.Section: RenderSection(tree, slide.Section!, rtl); break;
+            case SlideLayout.Question: RenderQuestion(tree, slide.Question!, rtl); break;
+            case SlideLayout.Diagram: RenderDiagram(tree, slide.Diagram!, rtl); break;
+            case SlideLayout.Chart: RenderChart(tree, part, slide.Chart!, rtl); break;
         }
         return slideEl;
     }
@@ -53,9 +56,11 @@ public static class SlideRenderers
         var color = onDark ? OrbitDeckTheme.White : OrbitDeckTheme.Navy;
         var paras = new List<Para> { Tx(heading, bold: true) };
         tree.Append(TextBox("Heading", MarginX, In(0.35), In(SlideWIn) - 2 * MarginX, In(0.9), paras, 28, color, rtl, rtl ? "r" : "l"));
+        // Aqua reads on the dark slides only; on a light slide the subheading uses the dark teal.
+        var subColor = onDark ? OrbitDeckTheme.Accent : OrbitDeckTheme.PrimaryDark;
         if (englishSub is not null)
             tree.Append(TextBox("HeadingEn", MarginX, In(0.95), In(SlideWIn) - 2 * MarginX, In(0.4),
-                new List<Para> { Tx(englishSub, colorHex: OrbitDeckTheme.Accent) }, 13, OrbitDeckTheme.Accent, false, "l"));
+                new List<Para> { Tx(englishSub, colorHex: subColor) }, 13, subColor, false, "l"));
     }
 
     private static void RenderTitle(P.ShapeTree tree, SlidePart part, TitleContent c, bool rtl)
@@ -70,7 +75,7 @@ public static class SlideRenderers
         tree.Append(TextBox("TopicEn", In(0.8), In(3.85), In(7.4), In(0.5),
             new List<Para> { Tx(c.EnglishSubheading) }, 16, OrbitDeckTheme.Accent, subRtl, subRtl ? "r" : "l"));
         tree.Append(TextBox("Hook", In(0.8), In(4.5), In(7.4), In(1.3),
-            new List<Para> { Tx(c.HookQuestion) }, 15, "CFE3E5", rtl, rtl ? "r" : "l"));
+            c.HookQuestion.Split('\n').Select(x => Tx(x)).ToList(), 15, OrbitDeckTheme.TextOnNavy, rtl, rtl ? "r" : "l"));
     }
 
     private static void RenderObjectivesGrid(P.ShapeTree tree, SlidePart part, ObjectivesGridContent c, bool rtl)
@@ -96,7 +101,7 @@ public static class SlideRenderers
         tree.Append(TextBox("Intro", MarginX, In(1.4), In(SlideWIn) - 2 * MarginX, In(0.5),
             new List<Para> { Tx(c.Intro) }, 13, OrbitDeckTheme.Slate, rtl, rtl ? "r" : "l"));
         var tableH = c.CalloutFormula is null ? In(4.6) : In(3.6);
-        tree.Append(Table(c.Rows, MarginX, In(2.0), In(SlideWIn) - 2 * MarginX, tableH, rtl));
+        tree.Append(Table(c.Rows, MarginX, In(2.0), In(SlideWIn) - 2 * MarginX, tableH, rtl, rtl && c.FollowsDirection));
         if (c.CalloutFormula is not null)
         {
             var y = In(5.75);
@@ -258,6 +263,74 @@ public static class SlideRenderers
             tree.Append(TextBox($"SumText{i}", MarginX + In(0.5), y, In(SlideWIn) - 2 * MarginX - In(0.5), In(0.8),
                 new List<Para> { Tx(c.Points[i]) }, 17, OrbitDeckTheme.White, rtl, rtl ? "r" : "l"));
         }
+    }
+
+    private static void RenderQuestion(P.ShapeTree tree, QuestionContent c, bool rtl)
+    {
+        Heading(tree, c.Heading, rtl, false);
+        var width = In(SlideWIn) - 2 * MarginX;
+        tree.Append(Filled("QuestionBox", D.ShapeTypeValues.RoundRectangle, MarginX, In(1.6), width, In(1.9), OrbitDeckTheme.White,
+            textColorHex: OrbitDeckTheme.Navy, text: c.Text, textSizePt: c.Text.Length <= 160 ? 22 : 17, rtl: rtl));
+        if (c.Options.Count == 0)
+        {
+            tree.Append(Filled("AnswerLine1", D.ShapeTypeValues.Rectangle, MarginX, In(4.7), width, In(0.03), OrbitDeckTheme.Slate));
+            tree.Append(Filled("AnswerLine2", D.ShapeTypeValues.Rectangle, MarginX, In(5.6), width, In(0.03), OrbitDeckTheme.Slate));
+            return;
+        }
+        for (var i = 0; i < c.Options.Count; i++)
+            tree.Append(Filled($"Option{i}", D.ShapeTypeValues.RoundRectangle, MarginX, In(3.75) + i * In(0.85), width, In(0.72), OrbitDeckTheme.Primary,
+                textColorHex: OrbitDeckTheme.White, text: c.Options[i], textSizePt: c.Options[i].Length <= 90 ? 17 : 13, rtl: rtl));
+    }
+
+    /// <summary>One object on a surface (or above the ground) with labelled arrows. Directions are physical, so they are the same in both languages.</summary>
+    private static void RenderDiagram(P.ShapeTree tree, DiagramContent c, bool rtl)
+    {
+        Heading(tree, c.Heading, rtl, false);
+        void Label(string name, long x, long y, long w, string text, string color) =>
+            tree.Append(TextBox(name, x, y, w, In(0.45), new List<Para> { Tx(text, bold: true) }, 16, color, rtl, "ctr"));
+        void Arrow(string name, D.ShapeTypeValues shape, long x, long y, long w, long h, string color) => tree.Append(Filled(name, shape, x, y, w, h, color));
+        void Object(string name, long x, long y, string fill, string text) =>
+            tree.Append(Filled(name, D.ShapeTypeValues.Rectangle, x, y, In(2.4), In(1.5), fill, textColorHex: OrbitDeckTheme.White, text: text, textSizePt: 18, rtl: rtl));
+        tree.Append(Filled("Surface", D.ShapeTypeValues.Rectangle, In(1.2), In(5.5), In(10.9), In(0.08), OrbitDeckTheme.Slate));
+        switch (c.Kind)
+        {
+            case DiagramKind.Weight:
+                Object("Object", In(5.45), In(1.7), OrbitDeckTheme.Primary, c.Body);
+                Arrow("WeightArrow", D.ShapeTypeValues.DownArrow, In(6.35), In(3.2), In(0.6), In(1.7), OrbitDeckTheme.Coral);
+                Label("WeightLabel", In(7.1), In(3.8), In(4.6), c.Main, OrbitDeckTheme.Coral);
+                break;
+            case DiagramKind.NetForce:
+                Object("Object", In(3.2), In(4.0), OrbitDeckTheme.Primary, c.Body);
+                Arrow("ForceArrow", D.ShapeTypeValues.RightArrow, In(5.6), In(4.45), In(3.4), In(0.6), OrbitDeckTheme.Coral);
+                Label("ForceLabel", In(5.6), In(3.95), In(5.2), c.Main, OrbitDeckTheme.Coral);
+                Arrow("AccelerationArrow", D.ShapeTypeValues.RightArrow, In(3.3), In(3.2), In(2.2), In(0.45), OrbitDeckTheme.PrimaryDark);
+                Label("AccelerationLabel", In(2.0), In(2.7), In(4.8), c.Second, OrbitDeckTheme.PrimaryDark);
+                break;
+            default: // Work and Speed: the object at its start and at its end, with the distance between them.
+                Object("Start", In(1.5), In(4.0), OrbitDeckTheme.Primary, c.Body);
+                Object("End", In(9.4), In(4.0), OrbitDeckTheme.Accent, "");
+                if (c.Kind == DiagramKind.Work)
+                {
+                    Arrow("ForceArrow", D.ShapeTypeValues.RightArrow, In(3.9), In(4.45), In(2.6), In(0.6), OrbitDeckTheme.Coral);
+                    Label("ForceLabel", In(3.9), In(3.95), In(4.4), c.Main, OrbitDeckTheme.Coral);
+                }
+                else
+                {
+                    Arrow("VelocityArrow", D.ShapeTypeValues.RightArrow, In(1.6), In(3.3), In(2.2), In(0.45), OrbitDeckTheme.PrimaryDark);
+                    Label("VelocityLabel", In(1.2), In(2.8), In(4.4), c.Main, OrbitDeckTheme.PrimaryDark);
+                }
+                Arrow("DistanceArrow", D.ShapeTypeValues.LeftRightArrow, In(2.7), In(5.7), In(7.9), In(0.35), OrbitDeckTheme.Navy);
+                Label("DistanceLabel", In(3.9), In(6.05), In(5.5), c.Second, OrbitDeckTheme.Navy);
+                break;
+        }
+        tree.Append(TextBox("Caption", MarginX, In(6.55), In(SlideWIn) - 2 * MarginX, In(0.6), new List<Para> { Tx(c.Caption) }, 14, OrbitDeckTheme.Slate, rtl, rtl ? "r" : "l"));
+    }
+
+    private static void RenderChart(P.ShapeTree tree, SlidePart part, ChartContent c, bool rtl)
+    {
+        Heading(tree, c.Heading, rtl, false);
+        tree.Append(NativeChart.Add(part, c, In(1.6), In(1.5), In(10.1), In(4.9), rtl));
+        tree.Append(TextBox("Caption", MarginX, In(6.55), In(SlideWIn) - 2 * MarginX, In(0.6), new List<Para> { Tx(c.Caption) }, 14, OrbitDeckTheme.Slate, rtl, rtl ? "r" : "l"));
     }
 
     /// <summary>Plain heading + paragraphs - see <see cref="SlideLayout.Section"/>. One paragraph per line, no

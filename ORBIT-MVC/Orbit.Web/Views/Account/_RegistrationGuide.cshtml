@@ -1,0 +1,17 @@
+@* The room of the ORBIT robot, for the registration and its last page. The robot is shared/orbit-ai-guide; conversation.js puts it here.
+   Its place is reserved from the beginning, so nothing jumps when it arrives. Without it the page works as well. *@
+<div class="join-room" aria-hidden="true"><i></i><i></i></div>
+<div class="join-stage">
+    <div class="join-say" hidden><p aria-hidden="true"></p></div>
+    <div class="join-robot">
+        @* The ring on the floor shows how far the visitor is. *@
+        <svg class="join-ring" aria-hidden="true" viewBox="0 0 400 110" fill="none">
+            <ellipse cx="200" cy="55" rx="190" ry="48" />
+            <path class="way" pathLength="100" d="M200 103A190 48 0 0 1 200 7A190 48 0 0 1 200 103" />
+            <path class="bead" pathLength="100" d="M200 103A190 48 0 0 1 200 7A190 48 0 0 1 200 103" />
+        </svg>
+        <div class="join-floor-name" aria-hidden="true"><span></span></div>
+        <div class="join-mount" id="registration-guide"></div>
+    </div>
+    <p class="o-sr-only" role="status" data-spoken></p>
+</div>

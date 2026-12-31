@@ -1,0 +1,95 @@
+@* The applicant's own school application: status, the admin's note, and the form when information was requested (SchoolApplicationController). *@
+@model Orbit.Web.Controllers.SchoolApplicationController.ApplicationPage
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Data
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<RegistrationResource> L
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["SchoolApplication.PageTitle"].Value;
+    var input = Model.Input;
+    var tone = Model.Status switch { "Approved" => "success", "Rejected" => "danger", "InformationRequested" => "warning", _ => "info" };
+    var licensed = SchoolApplicationRules.NeedsLicense(input.SchoolType);
+    var typeKey = input.SchoolType switch { "Private" => "Registration.Private", "Public" => "Registration.Public", "International" => "Registration.International", _ => null };
+    string Kind(string kind) => kind == SchoolApplicationDocument.Authorization ? L["SchoolApplication.LetterName"].Value : L["SchoolApplication.EvidenceReview"].Value;
+    bool Has(string kind) => Model.Documents.Any(x => x.Kind == kind);
+    string Error(string field) => ViewData.ModelState[field]?.Errors.FirstOrDefault()?.ErrorMessage ?? "";
+    var fields = new (string Name, string Label, string? Value, int Max, string Type, bool Licensed)[]
+    {
+        ("EducationDirectorate", "SchoolApplication.Directorate", input.EducationDirectorate, 120, "text", false),
+        ("Address", "SchoolApplication.Address", input.Address, 300, "text", false),
+        ("Phone", "SchoolApplication.Phone", input.Phone, 40, "tel", false),
+        ("OfficialEmail", "SchoolApplication.OfficialEmail", input.OfficialEmail, 256, "email", false),
+        ("ApplicantName", "SchoolApplication.ApplicantName", input.ApplicantName, 160, "text", false),
+        ("ApplicantJobTitle", "SchoolApplication.JobTitle", input.ApplicantJobTitle, 120, "text", false),
+        ("LicenseNumber", "SchoolApplication.LicenseNumber", input.LicenseNumber, 40, "text", true),
+        ("NationalNumber", "SchoolApplication.NationalNumber", input.NationalNumber, 20, "text", true)
+    };
+}
+@section Head { @if (Model.CanEdit) { <script src="/school-registration/school-application.js" defer></script> } }
+
+<div class="o-pagehead o-canvas-text">
+    <div><h1>@L["SchoolApplication.PageTitle"]</h1><p class="o-lead"><bdi>@Model.SchoolName</bdi></p></div>
+    <a class="o-btn secondary" asp-area="" asp-controller="Account" asp-action="SchoolDashboard">@L["SchoolApplication.GoToSchools"]</a>
+</div>
+
+@if (TempData["SchoolApplicationSent"] is not null) { <div class="o-alert success" role="status">@OrbitIcons.Svg("check", "sm")<span>@L["SchoolApplication.Sent"]</span></div> }
+<div class="o-alert @tone" data-application-status="@Model.Status">@OrbitIcons.Svg(tone is "success" ? "check" : tone is "info" ? "info" : "alert", "sm")
+    <span><b>@L["SchoolApplication.Status." + Model.Status]</b>
+        @if (!string.IsNullOrWhiteSpace(Model.Message)) { <span>@L["SchoolApplication.Message"]: <bdi>@Model.Message</bdi></span> }</span>
+</div>
+
+@if (Model.CanEdit)
+{
+    <form id="school-application-form" class="o-card o-stack" action="/school-application" method="post" enctype="multipart/form-data" data-file-invalid="@L["SchoolApplication.FileClientInvalid"].Value">
+        @Html.AntiForgeryToken()
+        <p class="o-muted">@L["SchoolApplication.Purpose"]</p>
+        @if (Error("") is { Length: > 0 } general) { <div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@general</span></div> }
+        <div class="o-field"><label class="o-label" for="f-Name">@L["SchoolRegistration.SchoolName"]</label><input id="f-Name" class="o-input" name="Name" value="@input.Name" maxlength="160" required /><span class="field-error">@Error("Name")</span></div>
+        <div class="o-field"><label class="o-label" for="f-SchoolType">@L["Registration.SchoolType"]</label>
+            <select id="f-SchoolType" class="o-select" name="SchoolType" required>
+                @foreach (var type in new[] { "Public", "Private", "International" }) { <option value="@type" selected="@(input.SchoolType == type)">@L["Registration." + type]</option> }
+            </select><span class="field-error">@Error("SchoolType")</span></div>
+        <div class="o-field"><label class="o-label" for="f-Governorate">@L["SchoolApplication.Governorate"]</label>
+            <select id="f-Governorate" class="o-select" name="Governorate" required>
+                <option value="">@L["SchoolApplication.ChooseGovernorate"]</option>
+                @foreach (var code in SchoolApplicationRules.Governorates) { <option value="@code" selected="@(input.Governorate == code)">@SchoolApplicationRules.GovernorateName(code)</option> }
+            </select><span class="field-error">@Error("Governorate")</span></div>
+        @foreach (var field in fields)
+        {
+            <div class="o-field" data-for-type="@(field.Licensed ? "licensed" : "all")"><label class="o-label" for="f-@field.Name">@L[field.Label]</label><input id="f-@field.Name" class="o-input" name="@field.Name" type="@field.Type" value="@field.Value" maxlength="@field.Max" required /><span class="field-error">@Error(field.Name)</span></div>
+        }
+        <div class="o-field"><label class="o-label" for="f-Evidence"><span data-for-type="licensed">@L["SchoolApplication.License"]</span><span data-for-type="government">@L["SchoolApplication.Evidence"]</span></label>
+            <input id="f-Evidence" class="o-input" name="Evidence" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" /><span class="o-hint">@L["SchoolApplication.DocumentHint"] @if (Has(SchoolApplicationDocument.Evidence)) { @L["SchoolApplication.KeepFile"] }</span><span class="field-error">@Error("Evidence")</span></div>
+        <div class="o-field"><label class="o-label" for="f-AuthorizationLetter">@L["SchoolApplication.Letter"]</label>
+            <input id="f-AuthorizationLetter" class="o-input" name="AuthorizationLetter" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" /><span class="o-hint">@L["SchoolApplication.LetterHint"] @if (Has(SchoolApplicationDocument.Authorization)) { @L["SchoolApplication.KeepFile"] }</span><span class="field-error">@Error("AuthorizationLetter")</span></div>
+        <p class="o-muted o-small">@L["SchoolApplication.Privacy"]</p>
+        <div><button class="o-btn" type="submit">@L["SchoolApplication.Resubmit"]</button></div>
+    </form>
+}
+else
+{
+    <section class="o-card" aria-labelledby="details-h">
+        <div class="o-card-h"><h2 id="details-h">@L["SchoolApplication.Details"]</h2></div>
+        <dl class="o-def">
+            <dt>@L["Registration.SchoolType"]</dt><dd>@(typeKey is null ? input.SchoolType : L[typeKey])</dd>
+            @if (input.Governorate is not null) { <dt>@L["SchoolApplication.Governorate"]</dt><dd>@SchoolApplicationRules.GovernorateName(input.Governorate)</dd> }
+            @foreach (var field in fields.Where(x => !string.IsNullOrEmpty(x.Value) && (licensed || !x.Licensed)))
+            {
+                <dt>@L[field.Label]</dt><dd><bdi>@field.Value</bdi></dd>
+            }
+        </dl>
+    </section>
+}
+@if (Model.Documents.Count > 0)
+{
+    <section class="o-card" aria-labelledby="docs-h">
+        <div class="o-card-h"><h2 id="docs-h">@L["SchoolApplication.Documents"]</h2></div>
+        <dl class="o-def">
+            @foreach (var file in Model.Documents)
+            {
+                <dt>@Kind(file.Kind)</dt><dd><a class="o-link" href="/school-application/documents/@file.Id" target="_blank" rel="noopener"><bdi>@file.Name</bdi></a></dd>
+            }
+        </dl>
+    </section>
+}

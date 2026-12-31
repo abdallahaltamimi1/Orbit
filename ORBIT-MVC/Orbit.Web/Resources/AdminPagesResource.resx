@@ -48,15 +48,15 @@
   <data name="Health.Schema" xml:space="preserve"><value>هيكل البيانات</value></data>
   <data name="Health.QueryTime" xml:space="preserve"><value>زمن الفحص: {0} مللي ثانية</value></data>
   <data name="Health.Eyebrow" xml:space="preserve"><value>التحليلات</value></data>
-  <data name="Health.Lead" xml:space="preserve"><value>فحوصات مباشرة وقت الطلب. لا تمثل مراقبة مستمرة أو حالة خدمات خارجية.</value></data>
+  <data name="Health.Lead" xml:space="preserve"><value>"سليم" يعني أنه تأكد الآن أو خلال آخر 24 ساعة. "غير مؤكد" يعني أنه مُعدّ دون دليل حديث على عمله.</value></data>
   <data name="Health.Refresh" xml:space="preserve"><value>تحديث الآن</value></data>
   <data name="Health.QueryTimeLabel" xml:space="preserve"><value>مدة استعلام الفحص (مللي ثانية)</value></data>
   <data name="Health.External" xml:space="preserve"><value>الخدمات الخارجية</value></data>
   <data name="Health.ExternalNote" xml:space="preserve"><value>غير مفحوصة</value></data>
   <data name="Health.LastCheck" xml:space="preserve"><value>آخر فحص</value></data>
   <data name="Status.Health.Healthy" xml:space="preserve"><value>سليم</value></data>
-  <data name="Status.Health.Unhealthy" xml:space="preserve"><value>غير سليم</value></data>
-  <data name="Status.Health.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Status.Health.Unhealthy" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Status.Health.Unknown" xml:space="preserve"><value>غير مؤكد</value></data>
   <data name="Common.Status" xml:space="preserve"><value>الحالة</value></data>
   <data name="Common.AllStatuses" xml:space="preserve"><value>كل الحالات</value></data>
   <data name="Common.Search" xml:space="preserve"><value>بحث</value></data>
@@ -96,18 +96,18 @@
   <data name="Role.Name.School" xml:space="preserve"><value>مدرسة</value></data>
   <data name="Role.Name.Teacher" xml:space="preserve"><value>معلم</value></data>
   <data name="Role.Name.Student" xml:space="preserve"><value>طالب</value></data>
-  <data name="Action.Suspend" xml:space="preserve"><value>تعليق</value></data>
+  <data name="Action.Suspend" xml:space="preserve"><value>تعليق الحساب</value></data>
   <data name="Action.Reactivate" xml:space="preserve"><value>إعادة تفعيل</value></data>
-  <data name="Action.Archive" xml:space="preserve"><value>أرشفة</value></data>
-  <data name="Action.ProfileEdit" xml:space="preserve"><value>تعديل الملف</value></data>
-  <data name="Action.Hide" xml:space="preserve"><value>إخفاء</value></data>
-  <data name="Action.Restore" xml:space="preserve"><value>استعادة</value></data>
-  <data name="Action.Dismiss" xml:space="preserve"><value>رفض البلاغات</value></data>
-  <data name="Action.Approved" xml:space="preserve"><value>اعتماد</value></data>
-  <data name="Action.Rejected" xml:space="preserve"><value>رفض</value></data>
-  <data name="Action.Activate" xml:space="preserve"><value>تفعيل</value></data>
-  <data name="Action.Extend" xml:space="preserve"><value>تمديد</value></data>
-  <data name="Action.Downgrade" xml:space="preserve"><value>عودة للمجاني</value></data>
+  <data name="Action.Archive" xml:space="preserve"><value>أرشفة الحساب</value></data>
+  <data name="Action.ProfileEdit" xml:space="preserve"><value>تعديل البيانات</value></data>
+  <data name="Action.Hide" xml:space="preserve"><value>إخفاء المنشور</value></data>
+  <data name="Action.Restore" xml:space="preserve"><value>استعادة المنشور</value></data>
+  <data name="Action.Dismiss" xml:space="preserve"><value>إغلاق البلاغات</value></data>
+  <data name="Action.Approved" xml:space="preserve"><value>اعتماد المدرسة</value></data>
+  <data name="Action.Rejected" xml:space="preserve"><value>رفض الطلب</value></data>
+  <data name="Action.Activate" xml:space="preserve"><value>تفعيل الاشتراك</value></data>
+  <data name="Action.Extend" xml:space="preserve"><value>تمديد الاشتراك</value></data>
+  <data name="Action.Downgrade" xml:space="preserve"><value>العودة إلى المجانية</value></data>
   <data name="Category.Account" xml:space="preserve"><value>الحسابات</value></data>
   <data name="Category.School" xml:space="preserve"><value>المدارس</value></data>
   <data name="Category.Moderation" xml:space="preserve"><value>المحتوى</value></data>
@@ -118,7 +118,7 @@
   <data name="Plan.SchoolPro" xml:space="preserve"><value>مدرسة Pro</value></data>
   <data name="School.Type.Private" xml:space="preserve"><value>خاصة</value></data>
   <data name="School.Type.Public" xml:space="preserve"><value>حكومية</value></data>
-  <data name="School.Type.International" xml:space="preserve"><value>دولية</value></data>
+  <data name="School.Type.International" xml:space="preserve"><value>أجنبية</value></data>
   <data name="Schools.Eyebrow" xml:space="preserve"><value>سجل المدارس</value></data>
   <data name="Schools.SearchLabel" xml:space="preserve"><value>ابحث عن مدرسة</value></data>
   <data name="Schools.SearchPlaceholder" xml:space="preserve"><value>الاسم أو الموقع…</value></data>
@@ -128,6 +128,9 @@
   <data name="Schools.ColSchool" xml:space="preserve"><value>المدرسة</value></data>
   <data name="Schools.ColLocation" xml:space="preserve"><value>الموقع</value></data>
   <data name="Schools.Review" xml:space="preserve"><value>مراجعة الطلب</value></data>
+  <data name="Schools.TabRegistered" xml:space="preserve"><value>المدارس المسجّلة</value></data>
+  <data name="Schools.TabRequests" xml:space="preserve"><value>طلبات التسجيل</value></data>
+  <data name="Schools.Lead" xml:space="preserve"><value>كل المدارس في ORBIT وحالة كل منها. افتح المدرسة لرؤية بياناتها ومديريها وسجل اعتمادها.</value></data>
   <data name="School.Eyebrow" xml:space="preserve"><value>تفاصيل المدرسة</value></data>
   <data name="School.OpenReviews" xml:space="preserve"><value>فتح طلبات المدارس</value></data>
   <data name="School.Subscription" xml:space="preserve"><value>الاشتراك</value></data>
@@ -152,7 +155,7 @@
   <data name="AccountAudit.ColAccount" xml:space="preserve"><value>الحساب</value></data>
   <data name="AccountAudit.ColTransition" xml:space="preserve"><value>تغيّر الحالة</value></data>
   <data name="Audit.Eyebrow" xml:space="preserve"><value>التدقيق</value></data>
-  <data name="Audit.Lead" xml:space="preserve"><value>قرارات الحسابات والمدارس ومراجعة المحتوى والاشتراكات اليدوية.</value></data>
+  <data name="Audit.Lead" xml:space="preserve"><value>كل قرارات الإدارة في مكان واحد. افتح الحساب لرؤية سجله الكامل.</value></data>
   <data name="Audit.SearchLabel" xml:space="preserve"><value>ابحث في سجل التدقيق</value></data>
   <data name="Audit.SearchPlaceholder" xml:space="preserve"><value>المسؤول أو الكيان أو السبب…</value></data>
   <data name="Audit.AllCategories" xml:space="preserve"><value>كل الفئات</value></data>
@@ -173,6 +176,21 @@
   <data name="Audit.MarkRead" xml:space="preserve"><value>تعليم كمقروء</value></data>
   <data name="Audit.Read" xml:space="preserve"><value>مقروء</value></data>
   <data name="Audit.ReadNote" xml:space="preserve"><value>علامات القراءة محفوظة في هذا المتصفح فقط؛ سجلات التدقيق محفوظة على الخادم.</value></data>
+  <data name="Audit.ListSeparator" xml:space="preserve"><value>، </value></data>
+  <data name="Audit.By" xml:space="preserve"><value>بواسطة</value></data>
+  <data name="Audit.Range" xml:space="preserve"><value>عرض {0} إلى {1} من {2}</value></data>
+  <data name="Audit.UnreadOnPage" xml:space="preserve"><value>غير مقروء في هذه الصفحة:</value></data>
+  <data name="Audit.MarkPageRead" xml:space="preserve"><value>تعليم الصفحة كمقروءة</value></data>
+  <data name="Audit.MarkUnread" xml:space="preserve"><value>تعليم كغير مقروء</value></data>
+  <data name="Audit.Unread" xml:space="preserve"><value>غير مقروء</value></data>
+  <data name="Audit.ShowDetails" xml:space="preserve"><value>عرض تفاصيل السجل</value></data>
+  <data name="Audit.StatusChange" xml:space="preserve"><value>تغيّر الحالة</value></data>
+  <data name="Audit.RecordId" xml:space="preserve"><value>رقم السجل</value></data>
+  <data name="Audit.PostId" xml:space="preserve"><value>رقم المنشور</value></data>
+  <data name="Audit.NoReason" xml:space="preserve"><value>لم يُسجَّل سبب</value></data>
+  <data name="Audit.OpenRequest" xml:space="preserve"><value>فتح الطلب</value></data>
+  <data name="Audit.OpenAccount" xml:space="preserve"><value>فتح سجل الحساب</value></data>
+  <data name="Audit.ReportedPost" xml:space="preserve"><value>منشور مُبلَّغ عنه</value></data>
   <data name="Users.Eyebrow" xml:space="preserve"><value>إدارة الحسابات</value></data>
   <data name="Users.Lead" xml:space="preserve"><value>ابحث عن حساب، وراجع دوره وحالته، وافتح التفاصيل قبل اتخاذ أي إجراء.</value></data>
   <data name="Users.Export" xml:space="preserve"><value>تنزيل تقرير الحسابات (CSV)</value></data>
@@ -211,7 +229,7 @@
   <data name="Users.Schools" xml:space="preserve"><value>المدارس المرتبطة</value></data>
   <data name="Users.NoSchools" xml:space="preserve"><value>لا توجد مدرسة مرتبطة.</value></data>
   <data name="Users.SchoolsNote" xml:space="preserve"><value>إعادة تفعيل الحساب لا تغيّر حالة المدرسة أو العضوية.</value></data>
-  <data name="Users.Activity" xml:space="preserve"><value>آخر إجراءات الحساب</value></data>
+  <data name="Users.Activity" xml:space="preserve"><value>سجل إجراءات الحساب</value></data>
   <data name="Users.NoActivity" xml:space="preserve"><value>لا توجد إجراءات مسجلة.</value></data>
   <data name="Users.ChangedFields" xml:space="preserve"><value>حقول معدّلة: {0}</value></data>
   <data name="Users.FieldName" xml:space="preserve"><value>الاسم المعروض</value></data>
@@ -242,11 +260,27 @@
   <data name="Subs.RecordDefault" xml:space="preserve"><value>مجاني افتراضي</value></data>
   <data name="Subs.Activate" xml:space="preserve"><value>تفعيل Pro</value></data>
   <data name="Subs.Downgrade" xml:space="preserve"><value>العودة إلى المجاني</value></data>
+  <data name="Subs.Expired" xml:space="preserve"><value>انتهت Pro</value></data>
+  <data name="Subs.EndedOn" xml:space="preserve"><value>انتهت في {0}</value></data>
+  <data name="Subs.Extend" xml:space="preserve"><value>تمديد الاشتراك</value></data>
+  <data name="Subs.ExtendTitle" xml:space="preserve"><value>تمديد اشتراك Pro</value></data>
+  <data name="Subs.ExtendNote" xml:space="preserve"><value>تُضاف المدة إلى نهاية Pro الحالية، فلا يضيع أي يوم متبقٍ.</value></data>
+  <data name="Subs.ReasonExtend" xml:space="preserve"><value>سبب التمديد</value></data>
+  <data name="Subs.ExtendConfirm" xml:space="preserve"><value>تأكيد التمديد</value></data>
+  <data name="Subs.DoneExtend" xml:space="preserve"><value>تم تمديد اشتراك Pro.</value></data>
+  <data name="Subs.ConfirmExtendCheck" xml:space="preserve"><value>أؤكد تمديد اشتراك Pro لهذا الحساب</value></data>
+  <data name="Subs.Renew" xml:space="preserve"><value>تجديد Pro</value></data>
+  <data name="Subs.RenewTitle" xml:space="preserve"><value>تجديد باقة Pro</value></data>
+  <data name="Subs.RenewNote" xml:space="preserve"><value>انتهت باقة Pro السابقة. تبدأ المدة الجديدة من وقت التأكيد.</value></data>
+  <data name="Subs.ReasonRenew" xml:space="preserve"><value>سبب التجديد</value></data>
+  <data name="Subs.RenewConfirm" xml:space="preserve"><value>تأكيد التجديد</value></data>
+  <data name="Subs.DoneRenew" xml:space="preserve"><value>تم تجديد باقة Pro.</value></data>
+  <data name="Subs.ConfirmRenewCheck" xml:space="preserve"><value>أؤكد تجديد باقة Pro لهذا الحساب</value></data>
   <data name="Subs.History" xml:space="preserve"><value>السجل</value></data>
   <data name="Subs.ActivateTitle" xml:space="preserve"><value>تفعيل باقة Pro</value></data>
   <data name="Subs.CurrentPlan" xml:space="preserve"><value>الباقة الحالية</value></data>
   <data name="Subs.CurrentEnd" xml:space="preserve"><value>نهاية Pro الحالية</value></data>
-  <data name="Subs.ActivateNote" xml:space="preserve"><value>إذا كانت باقة Pro فعالة، تُضاف المدة إلى نهايتها الحالية. وإلا تبدأ من وقت التأكيد.</value></data>
+  <data name="Subs.ActivateNote" xml:space="preserve"><value>تبدأ باقة Pro من وقت التأكيد وتستمر للمدة المختارة.</value></data>
   <data name="Subs.Duration" xml:space="preserve"><value>المدة</value></data>
   <data name="Subs.D30" xml:space="preserve"><value>30 يومًا</value></data>
   <data name="Subs.D90" xml:space="preserve"><value>90 يومًا</value></data>
@@ -270,7 +304,7 @@
   <data name="Subs.ColPrevEnd" xml:space="preserve"><value>النهاية السابقة</value></data>
   <data name="Subs.ColNewEnd" xml:space="preserve"><value>النهاية الجديدة</value></data>
   <data name="Mod.Eyebrow" xml:space="preserve"><value>الثقة والأمان</value></data>
-  <data name="Mod.Lead" xml:space="preserve"><value>المنشورات المبلّغ عنها في القنوات. افتح بلاغًا لمراجعة المحتوى واتخاذ القرار.</value></data>
+  <data name="Mod.Lead" xml:space="preserve"><value>ما أبلغ عنه المستخدمون في القنوات وتبادل الكتب.</value></data>
   <data name="Mod.Summary" xml:space="preserve"><value>ملخص البلاغات</value></data>
   <data name="Mod.CountTotal" xml:space="preserve"><value>كل المنشورات المبلّغ عنها</value></data>
   <data name="Mod.CountPending" xml:space="preserve"><value>قيد المراجعة</value></data>
@@ -295,6 +329,7 @@
   <data name="Mod.School" xml:space="preserve"><value>المدرسة</value></data>
   <data name="Mod.Independent" xml:space="preserve"><value>مستقلة</value></data>
   <data name="Mod.FileSize" xml:space="preserve"><value>{0} ك.ب</value></data>
+  <data name="Mod.Video" xml:space="preserve"><value>الفيديو المرفق</value></data>
   <data name="Mod.Reports" xml:space="preserve"><value>البلاغات</value></data>
   <data name="Mod.ReportOpen" xml:space="preserve"><value>قيد المراجعة</value></data>
   <data name="Mod.ReportDone" xml:space="preserve"><value>تمت المراجعة</value></data>
@@ -331,20 +366,19 @@
   <data name="Rec.ColSchool" xml:space="preserve"><value>المدرسة</value></data>
   <data name="Rec.ColApplications" xml:space="preserve"><value>الطلبات</value></data>
   <data name="Reviews.Eyebrow" xml:space="preserve"><value>العمليات</value></data>
-  <data name="Reviews.Lead" xml:space="preserve"><value>طلبات تسجيل المدارس بانتظار القرار. يتطلب كل قرار سببًا مكتوبًا.</value></data>
+  <data name="Reviews.Lead" xml:space="preserve"><value>طلبات تسجيل المدارس بانتظار المراجعة. افتح الطلب للتحقق منه واتخاذ القرار.</value></data>
   <data name="Reviews.EmptyTitle" xml:space="preserve"><value>لا توجد طلبات معلقة</value></data>
   <data name="Reviews.EmptyText" xml:space="preserve"><value>تمت مراجعة كل الطلبات.</value></data>
   <data name="Reviews.ColSchool" xml:space="preserve"><value>المدرسة</value></data>
   <data name="Reviews.ColType" xml:space="preserve"><value>النوع</value></data>
-  <data name="Reviews.ColRequester" xml:space="preserve"><value>مقدم الطلب</value></data>
-  <data name="Reviews.ColContact" xml:space="preserve"><value>التواصل العام</value></data>
+  <data name="Reviews.ColRequester" xml:space="preserve"><value>مقدّم الطلب</value></data>
   <data name="Reviews.ColDate" xml:space="preserve"><value>تاريخ الطلب</value></data>
   <data name="Reviews.Approve" xml:space="preserve"><value>اعتماد</value></data>
   <data name="Reviews.Reject" xml:space="preserve"><value>رفض</value></data>
   <data name="Reviews.ApproveTitle" xml:space="preserve"><value>اعتماد المدرسة</value></data>
   <data name="Reviews.ApproveText" xml:space="preserve"><value>ستصبح المدرسة معتمدة ويصبح مقدّم الطلب مديرًا نشطًا لها.</value></data>
   <data name="Reviews.RejectTitle" xml:space="preserve"><value>رفض المدرسة</value></data>
-  <data name="Reviews.RejectText" xml:space="preserve"><value>سيُرفض الطلب وتُزال عضوية مقدّمه في المدرسة.</value></data>
+  <data name="Reviews.RejectText" xml:space="preserve"><value>يُرفض الطلب وتُزال عضوية مقدّم الطلب، ويظهر له السبب.</value></data>
   <data name="Reviews.ApproveConfirm" xml:space="preserve"><value>تأكيد الاعتماد</value></data>
   <data name="Reviews.RejectConfirm" xml:space="preserve"><value>تأكيد الرفض</value></data>
   <data name="Reviews.DoneApprove" xml:space="preserve"><value>تم اعتماد المدرسة.</value></data>
@@ -353,7 +387,7 @@
   <data name="Reviews.ReasonHint" xml:space="preserve"><value>من حرف واحد إلى 500 حرف.</value></data>
   <data name="Reports.Eyebrow" xml:space="preserve"><value>التحليلات</value></data>
   <data name="Reports.Lead" xml:space="preserve"><value>الأرقام الحالية منفصلة عن النشاط بين {0} و{1} (UTC). المدارس غير النشطة تشمل كل حالة غير معتمدة.</value></data>
-  <data name="Reports.Export" xml:space="preserve"><value>تنزيل CSV للإحصاءات</value></data>
+  <data name="Reports.Export" xml:space="preserve"><value>تنزيل Excel (CSV)</value></data>
   <data name="Reports.School" xml:space="preserve"><value>المدرسة</value></data>
   <data name="Reports.AllSchools" xml:space="preserve"><value>كل المدارس</value></data>
   <data name="Reports.Category" xml:space="preserve"><value>الفئة</value></data>
@@ -362,7 +396,7 @@
   <data name="Reports.CatUsers" xml:space="preserve"><value>المستخدمون</value></data>
   <data name="Reports.CatRecruitment" xml:space="preserve"><value>التوظيف</value></data>
   <data name="Reports.CatModeration" xml:space="preserve"><value>مراجعة المحتوى</value></data>
-  <data name="Reports.SchoolsTitle" xml:space="preserve"><value>المدارس · الوضع الحالي</value></data>
+  <data name="Reports.SchoolsTitle" xml:space="preserve"><value>المدارس</value></data>
   <data name="Reports.AllSchoolsCount" xml:space="preserve"><value>إجمالي المدارس</value></data>
   <data name="Reports.Approved" xml:space="preserve"><value>معتمدة</value></data>
   <data name="Reports.OtherStatuses" xml:space="preserve"><value>حالات أخرى</value></data>
@@ -374,7 +408,7 @@
   <data name="Reports.ColTeachers" xml:space="preserve"><value>المعلمون</value></data>
   <data name="Reports.ColVacancies" xml:space="preserve"><value>الفرص</value></data>
   <data name="Reports.ColApplications" xml:space="preserve"><value>طلبات الفترة</value></data>
-  <data name="Reports.UsersTitle" xml:space="preserve"><value>المستخدمون · الوضع الحالي</value></data>
+  <data name="Reports.UsersTitle" xml:space="preserve"><value>المستخدمون</value></data>
   <data name="Reports.UsersNoteAll" xml:space="preserve"><value>أعداد الحسابات بحسب الدور على المنصة.</value></data>
   <data name="Reports.UsersNoteSchool" xml:space="preserve"><value>أعداد الروابط المدرسية الحالية؛ مديرو المدارس النشطون فقط.</value></data>
   <data name="Reports.Students" xml:space="preserve"><value>طلاب</value></data>
@@ -392,7 +426,7 @@
   <data name="Reports.Applications" xml:space="preserve"><value>كل الطلبات</value></data>
   <data name="Reports.VacanciesInRange" xml:space="preserve"><value>فرص أُنشئت خلال الفترة</value></data>
   <data name="Reports.ApplicationsInRange" xml:space="preserve"><value>طلبات خلال الفترة</value></data>
-  <data name="Reports.ModerationTitle" xml:space="preserve"><value>مراجعة المحتوى</value></data>
+  <data name="Reports.ModerationTitle" xml:space="preserve"><value>البلاغات والإشراف</value></data>
   <data name="Reports.AllReports" xml:space="preserve"><value>كل البلاغات</value></data>
   <data name="Reports.PendingReports" xml:space="preserve"><value>بلاغات معلّقة</value></data>
   <data name="Reports.HiddenPosts" xml:space="preserve"><value>منشورات مخفية الآن</value></data>
@@ -412,9 +446,9 @@
   <data name="Dash.LinkUsers" xml:space="preserve"><value>البحث في الحسابات وإدارتها</value></data>
   <data name="Dash.LinkSchools" xml:space="preserve"><value>سجل المدارس وحالاتها</value></data>
   <data name="Dash.LinkSubscriptions" xml:space="preserve"><value>باقات المعلمين والمدارس</value></data>
-  <data name="Dash.LinkModeration" xml:space="preserve"><value>مراجعة المنشورات المبلّغ عنها</value></data>
+  <data name="Dash.LinkModeration" xml:space="preserve"><value>البلاغات والقرارات</value></data>
   <data name="Dash.LinkRecruitment" xml:space="preserve"><value>الفرص وطلبات التقديم</value></data>
-  <data name="Dash.LinkReports" xml:space="preserve"><value>أرقام مجمّعة وتصدير CSV</value></data>
+  <data name="Dash.LinkReports" xml:space="preserve"><value>الأرقام والتقارير والتصدير</value></data>
   <data name="Dash.CommercialTitle" xml:space="preserve"><value>النظام التجاري</value></data>
   <data name="Dash.LinkCommercial" xml:space="preserve"><value>الأسعار، الطلبات، الفواتير والاسترداد</value></data>
   <data name="Err.ReviewReason" xml:space="preserve"><value>أدخل سبب القرار من حرف واحد إلى 500 حرف.</value></data>
@@ -427,6 +461,103 @@
   <data name="Err.ArchiveEmail" xml:space="preserve"><value>اكتب البريد الإلكتروني للحساب حرفيًا للتأكيد.</value></data>
   <data name="Err.LastAdmin" xml:space="preserve"><value>لا يمكن تعليق آخر مدير نشط.</value></data>
   <data name="Err.SubChanged" xml:space="preserve"><value>تغير الاشتراك. أعد تحميل الصفحة.</value></data>
+  <data name="Err.ProNoEnd" xml:space="preserve"><value>باقة Pro هذه بلا تاريخ نهاية، فلا حاجة إلى تمديدها.</value></data>
   <data name="Err.SubSave" xml:space="preserve"><value>تعذر حفظ الاشتراك. أعد تحميل الصفحة.</value></data>
   <data name="Err.NoPro" xml:space="preserve"><value>لا توجد باقة Pro مسجلة.</value></data>
+  <data name="Status.Application.Ready" xml:space="preserve"><value>جاهز للمراجعة</value></data>
+  <data name="Status.Application.InformationRequested" xml:space="preserve"><value>بانتظار مقدّم الطلب</value></data>
+  <data name="Status.Application.Incomplete" xml:space="preserve"><value>بيانات غير مكتملة</value></data>
+  <data name="Reviews.Open" xml:space="preserve"><value>مراجعة الطلب</value></data>
+  <data name="Reviews.ColStatus" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Review.Title" xml:space="preserve"><value>مراجعة طلب المدرسة</value></data>
+  <data name="Review.Purpose" xml:space="preserve"><value>هذا تحقق خاص بمنصة ORBIT وليس ترخيصًا حكوميًا.</value></data>
+  <data name="Review.SchoolInfo" xml:space="preserve"><value>بيانات المدرسة</value></data>
+  <data name="Review.Governorate" xml:space="preserve"><value>المحافظة</value></data>
+  <data name="Review.Directorate" xml:space="preserve"><value>مديرية التربية والتعليم</value></data>
+  <data name="Review.OfficialEmail" xml:space="preserve"><value>البريد الرسمي للمدرسة</value></data>
+  <data name="Review.LicenseNumber" xml:space="preserve"><value>رقم ترخيص الوزارة</value></data>
+  <data name="Review.NationalNumber" xml:space="preserve"><value>الرقم الوطني للمدرسة</value></data>
+  <data name="Review.Applicant" xml:space="preserve"><value>مقدّم الطلب</value></data>
+  <data name="Review.ApplicantName" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Review.JobTitle" xml:space="preserve"><value>صفة مقدّم الطلب أو مسمّاه الوظيفي</value></data>
+  <data name="Review.Account" xml:space="preserve"><value>حساب الدخول</value></data>
+  <data name="Review.Submitted" xml:space="preserve"><value>تاريخ الإرسال</value></data>
+  <data name="Review.Documents" xml:space="preserve"><value>الوثائق</value></data>
+  <data name="Review.NoDocuments" xml:space="preserve"><value>لم تُرفع وثائق.</value></data>
+  <data name="Review.License" xml:space="preserve"><value>رخصة المدرسة</value></data>
+  <data name="Review.Evidence" xml:space="preserve"><value>إثبات رسمي من المدرسة</value></data>
+  <data name="Review.Letter" xml:space="preserve"><value>إثبات صفة مقدّم الطلب</value></data>
+  <data name="Review.Preview" xml:space="preserve"><value>معاينة</value></data>
+  <data name="Review.OpenDocument" xml:space="preserve"><value>فتح في نافذة جديدة</value></data>
+  <data name="Review.Verification" xml:space="preserve"><value>التحقق</value></data>
+  <data name="Review.VerificationHint" xml:space="preserve"><value>يجب تأكيد البنود الثلاثة وحفظها قبل الموافقة.</value></data>
+  <data name="Review.Legitimacy" xml:space="preserve"><value>المدرسة حقيقية وقائمة</value></data>
+  <data name="Review.Information" xml:space="preserve"><value>البيانات المُدخلة صحيحة ومطابقة للوثائق</value></data>
+  <data name="Review.Authorization" xml:space="preserve"><value>مقدّم الطلب مخوّل بتمثيل المدرسة</value></data>
+  <data name="Review.AuthorizationNote" xml:space="preserve"><value>كيف تم التحقق من صلاحية مقدّم الطلب؟</value></data>
+  <data name="Review.AuthorizationNoteHint" xml:space="preserve"><value>مطلوب عند عدم وجود كتاب تفويض، مثل الاتصال بهاتف المدرسة الرسمي.</value></data>
+  <data name="Review.SaveVerification" xml:space="preserve"><value>حفظ التحقق</value></data>
+  <data name="Review.Saved" xml:space="preserve"><value>تم حفظ التحقق.</value></data>
+  <data name="Review.Decision" xml:space="preserve"><value>القرار</value></data>
+  <data name="Review.NotReady" xml:space="preserve"><value>احفظ البنود الثلاثة أولًا لتفعيل الموافقة.</value></data>
+  <data name="Review.Waiting" xml:space="preserve"><value>بانتظار رد مقدّم الطلب على المعلومات المطلوبة.</value></data>
+  <data name="Review.Legacy" xml:space="preserve"><value>هذا الطلب أقدم من نظام التحقق ولا يحتوي على البيانات المطلوبة. اطلب المعلومات الناقصة ليكملها مقدّم الطلب.</value></data>
+  <data name="Review.Similar" xml:space="preserve"><value>مدارس أخرى بالاسم نفسه</value></data>
+  <data name="Review.Request" xml:space="preserve"><value>طلب معلومات ناقصة</value></data>
+  <data name="Review.RequestText" xml:space="preserve"><value>سيتلقى مقدّم الطلب إشعارًا ويمكنه تعديل الطلب وإعادة إرساله.</value></data>
+  <data name="Review.RequestMessage" xml:space="preserve"><value>ما المعلومات المطلوبة؟</value></data>
+  <data name="Review.RequestHint" xml:space="preserve"><value>من حرف واحد إلى 1000 حرف. تظهر لمقدّم الطلب.</value></data>
+  <data name="Review.RequestDone" xml:space="preserve"><value>تم إرسال الطلب إلى مقدّم الطلب.</value></data>
+  <data name="Review.Requests" xml:space="preserve"><value>المعلومات المطلوبة سابقًا</value></data>
+  <data name="Review.Answered" xml:space="preserve"><value>تم الرد</value></data>
+  <data name="Review.Unanswered" xml:space="preserve"><value>بانتظار الرد</value></data>
+  <data name="Review.DecidedBy" xml:space="preserve"><value>صاحب القرار</value></data>
+  <data name="Review.DecidedAt" xml:space="preserve"><value>تاريخ القرار</value></data>
+  <data name="Err.AuthorizationNote" xml:space="preserve"><value>لا يوجد كتاب تفويض. اكتب كيف تم التحقق من صلاحية مقدّم الطلب، أو اطلب الكتاب.</value></data>
+  <data name="Err.ReviewMessage" xml:space="preserve"><value>اكتب المعلومات المطلوبة، من حرف واحد إلى 1000 حرف.</value></data>
+  <data name="Err.ReviewIncomplete" xml:space="preserve"><value>لا يمكن الموافقة قبل اكتمال البيانات والوثائق وتأكيد بنود التحقق الثلاثة.</value></data>
+  <data name="Mod.TabPosts" xml:space="preserve"><value>منشورات القنوات</value></data>
+  <data name="Reports.TabReports" xml:space="preserve"><value>التقارير</value></data>
+  <data name="Reports.TabOverview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="Health.Summary" xml:space="preserve"><value>ملخص الحالة</value></data>
+  <data name="Health.GroupPlatform" xml:space="preserve"><value>المنصة</value></data>
+  <data name="Health.GroupAi" xml:space="preserve"><value>الذكاء الاصطناعي</value></data>
+  <data name="Health.GroupServices" xml:space="preserve"><value>البريد والدفع</value></data>
+  <data name="Health.ApplicationOk" xml:space="preserve"><value>التطبيق يعمل.</value></data>
+  <data name="Health.Uptime" xml:space="preserve"><value>يعمل منذ</value></data>
+  <data name="Health.UptimeValue" xml:space="preserve"><value>{0} س {1} د</value></data>
+  <data name="Health.DatabaseOk" xml:space="preserve"><value>قاعدة البيانات تستجيب.</value></data>
+  <data name="Health.DatabaseDown" xml:space="preserve"><value>قاعدة البيانات لا تستجيب.</value></data>
+  <data name="Health.SchemaOk" xml:space="preserve"><value>الجداول الأساسية موجودة.</value></data>
+  <data name="Health.SchemaMissing" xml:space="preserve"><value>بعض الجداول الأساسية ناقصة.</value></data>
+  <data name="Health.SchemaUnknown" xml:space="preserve"><value>لم يُفحص هيكل البيانات.</value></data>
+  <data name="Health.Errors" xml:space="preserve"><value>آخر الأخطاء التقنية</value></data>
+  <data name="Health.NoErrors" xml:space="preserve"><value>لا توجد أخطاء تقنية مسجلة خلال آخر 30 يومًا.</value></data>
+  <data name="Health.ColSource" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Health.ColSubject" xml:space="preserve"><value>الجزء</value></data>
+  <data name="Health.ColProblem" xml:space="preserve"><value>المشكلة</value></data>
+  <data name="Category.Assistant" xml:space="preserve"><value>مساعد أوربت</value></data>
+  <data name="Action.Confirmed" xml:space="preserve"><value>تم التأكيد</value></data>
+  <data name="Action.Completed" xml:space="preserve"><value>تم التنفيذ</value></data>
+  <data name="Action.Refused" xml:space="preserve"><value>لم يتم التنفيذ</value></data>
+  <data name="Action.Queued" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="Assistant.school.student" xml:space="preserve"><value>تسجيل طالب</value></data>
+  <data name="Assistant.school.import" xml:space="preserve"><value>تسجيل طلبة من Excel</value></data>
+  <data name="Assistant.school.grades" xml:space="preserve"><value>إنشاء صفوف</value></data>
+  <data name="Assistant.school.sections" xml:space="preserve"><value>إنشاء شعب</value></data>
+  <data name="Assistant.school.teacher" xml:space="preserve"><value>تكليف معلم</value></data>
+  <data name="Assistant.school.channel" xml:space="preserve"><value>نقل قناة</value></data>
+  <data name="Assistant.school.announcement" xml:space="preserve"><value>نشر إعلان مدرسي</value></data>
+  <data name="Assistant.school.meeting" xml:space="preserve"><value>جدولة اجتماع مدرسي</value></data>
+  <data name="Assistant.teacher.lesson" xml:space="preserve"><value>إنشاء درس</value></data>
+  <data name="Assistant.teacher.channel" xml:space="preserve"><value>إنشاء قناة لشُعب</value></data>
+  <data name="Assistant.teacher.public_channel" xml:space="preserve"><value>إنشاء قناة عامة</value></data>
+  <data name="Assistant.teacher.post" xml:space="preserve"><value>نشر منشور</value></data>
+  <data name="Assistant.teacher.assignment" xml:space="preserve"><value>إنشاء واجب</value></data>
+  <data name="Assistant.teacher.meeting" xml:space="preserve"><value>جدولة اجتماع مع الطلبة</value></data>
+  <data name="Assistant.student.lesson" xml:space="preserve"><value>إنشاء درس شخصي</value></data>
+  <data name="Assistant.student.session" xml:space="preserve"><value>بدء جلسة تعلّم</value></data>
+  <data name="Assistant.student.join" xml:space="preserve"><value>الانضمام إلى قناة</value></data>
+  <data name="Assistant.student.notifications" xml:space="preserve"><value>تعليم الإشعارات كمقروءة</value></data>
+  <data name="Assistant.admin.information" xml:space="preserve"><value>طلب معلومات من مدرسة</value></data>
 </root>

@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using Orbit.Ai.Abstractions;
 using Orbit.Ai.Rag;
@@ -10,7 +11,11 @@ using Orbit.Web.Ai.Chat;
 namespace Orbit.Web.Ai.Records;
 
 /// <summary>A records question as the router understood it: which tool, with which words. Kept per conversation for "show more".</summary>
-public sealed record RecordQuery(string Tool, RecordArguments Arguments, string Language);
+public sealed record RecordQuery(string Tool, RecordArguments Arguments, string Language)
+{
+    /// <summary>For "which of them ...": whom the list before was about. In memory only, so no name is stored with a conversation.</summary>
+    [JsonIgnore] public IReadOnlySet<string>? Previous { get; init; }
+}
 
 /// <summary>A records answer for the chat: the wording (validated or deterministic) and the result to show as a table.</summary>
 public sealed record RecordAnswer(string Text, bool AiWorded, RecordView View, RecordQuery Query);
@@ -23,7 +28,7 @@ public sealed record RecordAnswer(string Text, bool AiWorded, RecordView View, R
 /// (<see cref="ProviderLocality"/>). Otherwise no model sees them: routing falls back to local embeddings and the answer is the plain result.
 /// </summary>
 public sealed class RecordAssistant(RecordToolRegistry registry, IChatModelProvider chat, IEmbeddingProvider embeddings, IOptions<AiOptions> ai,
-    IOptions<RecordOptions> options, ILogger<RecordAssistant> log, RecordScopes scopes)
+    IOptions<RecordOptions> options, ILogger<RecordAssistant> log, RecordScopes scopes, RecordRunner runner)
 {
     private const string Purpose = nameof(EducationalTask.Chat);
 
@@ -52,16 +57,16 @@ public sealed class RecordAssistant(RecordToolRegistry registry, IChatModelProvi
     /// <summary>Runs the query for the person and words the answer. Page 1 is AI-worded (when allowed); later pages are plain.</summary>
     public async Task<RecordAnswer> AnswerAsync(RecordContext context, RecordQuery query, string? question, CancellationToken ct)
     {
-        var tool = registry.Find(context.Who.Role, query.Tool) ?? throw new InvalidOperationException("Tool not available for this role.");
-        var outcome = await tool.RunAsync(context, query.Arguments, ct);
+        if (await runner.RunAsync(context, query, ct) is not { } ran) throw new InvalidOperationException("Tool not available for this role.");
+        (var outcome, query) = ran;
         if (outcome.Result is not { } result)
         {
-            log.LogInformation("AI records tool={Tool} role={Role} school={School} outcome=clarification", tool.Name, context.Who.Role, context.SchoolId);
+            log.LogInformation("AI records tool={Tool} role={Role} school={School} outcome=clarification", query.Tool, context.Who.Role, context.SchoolId);
             var clarification = context.T(outcome.ClarificationAr ?? "", outcome.ClarificationEn ?? "");
             return new(clarification, false, RecordView.Clarify(context.Language, outcome.Options ?? []), query);
         }
         log.LogInformation("AI records tool={Tool} role={Role} school={School} rows={Rows} total={Total} page={Page}",
-            tool.Name, context.Who.Role, context.SchoolId, result.Rows.Count, result.TotalRows, result.Page);
+            query.Tool, context.Who.Role, context.SchoolId, result.Rows.Count, result.TotalRows, result.Page);
 
         var text = RecordText.Deterministic(result, context.Language);
         var worded = false;
@@ -218,12 +223,19 @@ public sealed class RecordAssistant(RecordToolRegistry registry, IChatModelProvi
 public sealed record RecordView(string Title, IReadOnlyList<string> Columns, IReadOnlyList<IReadOnlyList<string>> Rows, IReadOnlyList<RecordViewFact> Facts,
     string? Notice, bool HasMore, string? Scope, IReadOnlyList<string> Options, IReadOnlyList<ChatLink> Links)
 {
+    /// <summary>What each column holds ("Number", "Date", "Person", "Status" or "Text"), so that the page can align it.</summary>
+    public IReadOnlyList<string> Kinds { get; init; } = [];
+    /// <summary>What a reader must know about the figures.</summary>
+    public IReadOnlyList<string> Notes { get; init; } = [];
+    /// <summary>The answers to the other parts of a combined question, and the further tables of an analysis.</summary>
+    public IReadOnlyList<RecordView> Parts { get; init; } = [];
+
     public static RecordView From(RecordResult r, string language) => new(
         r.Title(language),
         r.Columns.Select(c => c.Label(language)).ToList(),
         r.Rows.Select(row => (IReadOnlyList<string>)r.Columns.Select(c => row.GetValueOrDefault(c.Key, "")).ToList()).ToList(),
         r.Facts.Select(f => new RecordViewFact(f.Label(language), f.Value)).ToList(),
-        RecordText.PageNotice(r, language), r.HasMore, r.Scope(language), [], r.Links);
+        RecordText.PageNotice(r, language), r.HasMore, r.Scope(language), [], r.Links) { Kinds = r.Columns.Select(c => c.Kind.ToString()).ToList(), Notes = r.Notes };
 
     public static RecordView Clarify(string language, IReadOnlyList<string> options) => new("", [], [], [], null, false, null, options, []);
 }

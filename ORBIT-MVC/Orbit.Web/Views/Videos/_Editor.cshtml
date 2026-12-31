@@ -1,0 +1,123 @@
+@* The inside of the video dialog (remote dialog of shared/orbit-ui.js). Script: shared/videos.js. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Data
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model VideoEditor
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    var video = Model.Video;
+    var isNew = video is null;
+    var published = video?.Status == "Published";
+    var language = video?.Language ?? OrbitCulture.Code;
+    var platform = video?.Visibility == "Platform";
+    var tags = string.Join(OrbitCulture.Code == "ar" ? "، " : ", ", VideoFormat.ReadTags(video?.TagsJson));
+}
+<form method="post" action="@(isNew ? "/videos" : $"/videos/{video!.Id}")" enctype="multipart/form-data" data-o-async data-o-success="@T["ChannelUi.Saved"]" data-video-form>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="Version" value="@(isNew ? "" : Convert.ToHexString(video!.Version))" />
+    @if (!isNew) { <input type="hidden" name="Seconds" value="@video!.Seconds" /> }
+    <input type="hidden" name="TopicChannelId" value="@Model.Outline?.ChannelId" />
+    <div class="o-modal-h"><span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("video")</span><h2>@T[isNew ? "Video.Add" : "Video.Edit"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-modal-b">
+        <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+        @if (isNew)
+        {
+            <partial name="~/Views/Shared/Channel/_VideoSource.cshtml" model="new VideoSourceFields(Model.MaxVideoBytes, Model.FreeBytes)" />
+        }
+        <div class="o-field">
+            <div class="vd-labelrow">
+                <label class="o-label" for="ve-title">@T["Video.Title"] <span class="o-req" aria-hidden="true">*</span></label>
+                <button type="button" class="o-btn ai sm" data-video-suggest data-done="@T["Video.Suggested"]">@OrbitIcons.Svg("sparkles", "sm") @T["Video.Suggest"]</button>
+            </div>
+            <input class="o-input" id="ve-title" name="Title" value="@video?.Title" maxlength="160" required autocomplete="off" dir="auto" />
+            <p class="o-hint" role="status" data-video-suggest-state hidden></p>
+        </div>
+        <div class="o-field">
+            <label class="o-label" for="ve-description">@T["Video.Description"]</label>
+            <textarea class="o-textarea" id="ve-description" name="Description" rows="2" maxlength="2000" dir="auto">@video?.Description</textarea>
+        </div>
+        <div class="o-formgrid">
+            <div class="o-field">
+                <label class="o-label" for="ve-subject">@T["Video.Subject"] <span class="o-req" aria-hidden="true">*</span></label>
+                <select class="o-select" id="ve-subject" name="SubjectId" required data-video-place>
+                    <option value="">@T["Video.Pick"]</option>
+                    @foreach (var subject in Model.Subjects) { <option value="@subject.Id" selected="@(subject.Id == Model.SubjectId)">@subject.Name</option> }
+                </select>
+            </div>
+            <div class="o-field">
+                <label class="o-label" for="ve-grade">@T["Video.Grade"] <span class="o-req" aria-hidden="true">*</span></label>
+                <select class="o-select" id="ve-grade" name="Grade" required data-video-place>
+                    <option value="">@T["Video.Pick"]</option>
+                    @for (var grade = 1; grade <= 12; grade++) { <option value="@grade" selected="@(grade == Model.Grade)">@T["Video.GradeN", grade]</option> }
+                </select>
+            </div>
+            <div class="o-field">
+                <label class="o-label" for="ve-unit">@T["Video.Unit"]</label>
+                <input class="o-input" id="ve-unit" name="Unit" value="@video?.Unit" maxlength="160" list="ve-units" autocomplete="off" dir="auto" data-video-unit />
+                <datalist id="ve-units"></datalist>
+            </div>
+            <div class="o-field">
+                <label class="o-label" for="ve-lesson">@T["Video.Lesson"]</label>
+                <input class="o-input" id="ve-lesson" name="Lesson" value="@video?.Lesson" maxlength="160" list="ve-lessons" autocomplete="off" dir="auto" />
+                <datalist id="ve-lessons"></datalist>
+            </div>
+            <div class="o-field">
+                <label class="o-label" for="ve-tags">@T["Video.Tags"]</label>
+                <input class="o-input" id="ve-tags" name="Tags" value="@tags" maxlength="400" autocomplete="off" dir="auto" placeholder="@T["Video.TagsHint"]" />
+            </div>
+            <div class="o-field">
+                <label class="o-label" for="ve-language">@T["Video.Language"]</label>
+                <select class="o-select" id="ve-language" name="Language"><option value="ar" selected="@(language == "ar")">العربية</option><option value="en" selected="@(language == "en")">English</option></select>
+            </div>
+        </div>
+        <fieldset class="vd-where">
+            <legend class="o-label">@T["Video.Where"]</legend>
+            <div class="vd-choices">
+                @foreach (var channel in Model.Channels)
+                {
+                    <label class="o-check"><input type="checkbox" name="ChannelIds" value="@channel.Id" checked="@Model.Chosen.Contains(channel.Id)" /><bdi>@channel.Name</bdi></label>
+                }
+                @if (Model.Channels.Count == 0) { <p class="o-hint">@T["Video.NoChannels"]</p> }
+            </div>
+            <input type="hidden" name="Visibility" value="@(platform ? "Platform" : "Channels")" />
+            @if (Model.CanSharePlatform || platform)
+            {
+                <label class="o-check vd-platform"><input type="checkbox" data-video-platform checked="@platform" disabled="@(!Model.CanSharePlatform && !platform)" /><span><strong>@T["Video.ShareAll"]</strong><small class="o-muted">@T["Video.ShareAllNote"]</small></span></label>
+            }
+        </fieldset>
+        @if (Model.Outline is { Topics.Count: > 0 } || !published)
+        {
+            <div class="o-formgrid">
+                @if (Model.Outline is { Topics.Count: > 0 } outline) { <partial name="~/Views/Shared/Channel/_TopicSelect.cshtml" model='new TopicSelect(outline, "ve-topic", "TopicId", Model.TopicId)' /> }
+                @if (!published) { <partial name="~/Views/Shared/Channel/_ScheduleField.cshtml" model='new ScheduleField("ve-when", "PublishAt", video?.PublishAt is { } at ? AmmanTime.Field(at) : null)' /> }
+            </div>
+        }
+        <details class="o-fold vd-fold">
+            <summary>@OrbitIcons.Svg("paperclip") @T["Video.Files"] @if (Model.Files.Count > 0) { <span class="o-badge brand o-num">@Model.Files.Count</span> }<span class="o-chev" aria-hidden="true">⌄</span></summary>
+            <div class="o-fold-b">
+                @foreach (var file in Model.Files)
+                {
+                    <label class="o-check"><input type="checkbox" name="RemoveFiles" value="@file.Id" /><span>@T["Video.RemoveFile"] <bdi>@file.Name</bdi></span></label>
+                }
+                <partial name="~/Views/Shared/Ui/_AttachmentPicker.cshtml" model='new UiAttachmentPicker("ve", Model.MaxFiles, Model.MaxFileBytes)' />
+            </div>
+        </details>
+        <details class="o-fold vd-fold">
+            <summary>@OrbitIcons.Svg("clipboard") @T["Video.Practice"] <span class="o-badge brand o-num" data-qe-count hidden></span><span class="o-chev" aria-hidden="true">⌄</span></summary>
+            <div class="o-fold-b"><partial name="~/Views/Shared/Channel/_QuestionEditor.cshtml" model='new QuestionEditor("ve-questions", video?.QuestionsJson ?? "[]", Written: false)' /></div>
+        </details>
+        <div class="o-progress o-progress-lg" role="progressbar" aria-label="@T["Video.Uploading"]" aria-valuemin="0" aria-valuemax="100" data-o-progress hidden><i></i></div>
+    </div>
+    <div class="o-modal-f">
+        @if (published)
+        {
+            <button type="submit" class="o-btn" name="Operation" value="publish">@T["ChannelUi.SaveChanges"]</button>
+        }
+        else
+        {
+            <button type="submit" class="o-btn secondary" name="Operation" value="draft">@T["Assignment.SaveDraft"]</button>
+            <button type="submit" class="o-btn" name="Operation" value="publish">@T["Channel.Publish"]</button>
+        }
+    </div>
+</form>

@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { registerSchool } = require('./school-application-fixture.cjs');
 const fs = require("node:fs");
 const path = require("node:path");
 const {randomUUID} = require("node:crypto");
@@ -36,7 +37,7 @@ exports.verify = async function verify(fixture) {
     const signIn = async (actor,address,secret) => assert.equal((await post(actor,"/login",await token(actor,"/login"),
         {Email:address,Password:secret})).status(),302);
     const messages = () => fs.readdirSync(pickup).map(file => JSON.parse(fs.readFileSync(path.join(pickup,file),"utf8")));
-    const extract = (mail) => Object.fromEntries(new URLSearchParams(new URL(mail.body).hash.slice(1)).entries());
+    const extract = (mail) => Object.fromEntries(new URLSearchParams(new URL(mail.body.match(/https:\/\/\S+/)[0]).hash.slice(1)).entries());
     const getMail = address => messages().filter(item=>item.recipient===address).at(-1);
     const linkFields = mail => {
         assert.ok(mail);
@@ -196,10 +197,7 @@ exports.offline = async function offline({sql,token,people,anonymous}) {
 
 exports.registration = async function registration({sql,token,session,registrationEmail,fixturePassword}) {
     const actor = await session();
-    const csrf = await token(actor,"/register");
-    const registration = await post(actor,"/register",csrf,{Role:"School",Name:"Pending "+registrationEmail.slice(0,34),
-        Email:registrationEmail,Password:fixturePassword,ConfirmPassword:fixturePassword,
-        SchoolType:"Private",Location:"Amman",Contact:"Synthetic registration",Levels:"Primary"});
+    const registration = await registerSchool(actor,"Pending "+registrationEmail.slice(0,34),registrationEmail,fixturePassword);
     assert.equal(registration.status(),302);
     const school = sql(`SELECT s.Id FROM dbo.Schools s JOIN dbo.SchoolMemberships m ON s.Id=m.SchoolId
         JOIN dbo.AspNetUsers u ON u.Id=m.UserId JOIN dbo.SchoolRegistrationReviews r ON r.SchoolId=s.Id

@@ -136,6 +136,9 @@ function cleanup() {
         (SELECT Id FROM dbo.AspNetUsers WHERE NormalizedEmail=UPPER('${registrationEmail}'));
     DECLARE @registeredSchool uniqueidentifier =
         (SELECT SchoolId FROM dbo.SchoolMemberships WHERE UserId=@registeredUser AND MembershipRole='Manager');
+    DELETE dbo.SchoolApplicationDocuments WHERE SchoolId=@registeredSchool;
+    DELETE dbo.SchoolInformationRequests WHERE ReviewId IN (SELECT Id FROM dbo.SchoolRegistrationReviews WHERE SchoolId=@registeredSchool);
+    DELETE dbo.SchoolApplications WHERE SchoolId=@registeredSchool;
     DELETE dbo.SchoolRegistrationReviews WHERE SchoolId=@registeredSchool AND RequestedById=@registeredUser;
     DELETE dbo.SchoolLevels WHERE SchoolId=@registeredSchool;
     DELETE dbo.SchoolMemberships WHERE SchoolId=@registeredSchool AND UserId=@registeredUser;

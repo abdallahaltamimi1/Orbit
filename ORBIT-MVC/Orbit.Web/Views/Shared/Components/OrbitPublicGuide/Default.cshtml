@@ -1,0 +1,28 @@
+@using System.Text.Json
+@model Orbit.Web.ViewComponents.PublicGuideModel
+@* The guide stays hidden until its script decides whether, where and how it appears. Without JavaScript the page is as before. *@
+<link rel="stylesheet" href="/shared/orbit-ai-guide/orbit-ai-guide.css" asp-append-version="true" />
+<link rel="stylesheet" href="/shared/orbit-public-guide/orbit-public-guide.css" asp-append-version="true" />
+<aside class="opg" id="orbit-public-guide" aria-label="@Model.Ui["Name"]" data-page="@Model.Page" data-side="right" hidden>
+    <div class="opg-voice" id="orbit-public-guide-voice" hidden>
+        <div class="opg-tools">
+            <button type="button" class="opg-icon" data-guide="minimize" aria-label="@Model.Ui["Minimize"]" title="@Model.Ui["Minimize"]"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 14h10" /></svg></button>
+            <button type="button" class="opg-icon" data-guide="dismiss" aria-label="@Model.Ui["Dismiss"]" title="@Model.Ui["Dismiss"]"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" /></svg></button>
+        </div>
+        <div class="opg-words">
+            <p class="opg-text" aria-hidden="true"></p>
+            <div class="opg-way" aria-hidden="true" hidden></div>
+        </div>
+        <div class="opg-replies"></div>
+    </div>
+    @* The same words in one piece for screen readers. Outside the voice, because a status must exist before its text changes. *@
+    <p class="opg-status" role="status"></p>
+    <div class="opg-robot">
+        <div class="opg-figure"></div>
+        <button type="button" class="opg-touch" data-guide="talk" aria-label="@Model.Ui["Talk"]" aria-controls="orbit-public-guide-voice" aria-expanded="false"></button>
+    </div>
+    <button type="button" class="opg-chip" data-guide="open" aria-label="@Model.Ui["Open"]" title="@Model.Ui["Open"]" hidden><img src="/shared/orbit-ai-guide/assets/stills/face.webp" alt="" width="62" height="62" /></button>
+</aside>
+<script type="application/json" id="orbit-public-guide-data">@Html.Raw(JsonSerializer.Serialize(Model, JsonSerializerOptions.Web))</script>
+<script src="/shared/orbit-ai-guide/orbit-ai-guide.js" asp-append-version="true" defer></script>
+<script src="/shared/orbit-public-guide/orbit-public-guide.js" asp-append-version="true" defer></script>

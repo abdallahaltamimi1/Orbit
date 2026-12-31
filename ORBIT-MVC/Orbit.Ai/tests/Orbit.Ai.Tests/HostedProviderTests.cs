@@ -45,6 +45,44 @@ public class HostedProviderTests
 
     private static HttpResponseMessage Status(HttpStatusCode code, string body = "{\"error\":{\"status\":\"SOMETHING\",\"message\":\"free text that must not leak\"}}") => FakeHandler.Json(body, code);
 
+    // ---- NVIDIA NIM --------------------------------------------------------------------------------------------------------
+
+    private static HostedProviderOptions NvidiaOptions() => CompatOptions("https://integrate.api.nvidia.com/v1/", "nvidia/test-model", o =>
+    { o.StructuredOutput = false; o.ExtraBodyJson = """{"chat_template_kwargs":{"enable_thinking":false},"model":"other"}"""; });
+
+    [Fact] public async Task Nvidia_request_is_not_streamed_and_extra_fields_cannot_replace_the_model()
+    {
+        Uri? url = null; string body = "";
+        var h = new FakeHandler(async (r, ct) => { url = r.RequestUri; body = await r.Content!.ReadAsStringAsync(ct);
+            return FakeHandler.Json("""{"model":"nvidia/test-model","choices":[{"message":{"content":"ok"},"finish_reason":"stop"}]}"""); });
+        await Compat(h, NvidiaOptions()).ChatAsync(Req());
+        using var sent = JsonDocument.Parse(body);
+        Assert.Equal("https://integrate.api.nvidia.com/v1/chat/completions", url!.ToString());
+        Assert.False(sent.RootElement.GetProperty("stream").GetBoolean());
+        Assert.False(sent.RootElement.GetProperty("chat_template_kwargs").GetProperty("enable_thinking").GetBoolean());
+        Assert.Equal("nvidia/test-model", sent.RootElement.GetProperty("model").GetString());
+        Assert.False(sent.RootElement.TryGetProperty("response_format", out _));
+    }
+
+    [Theory]
+    [InlineData("""{"content":"answer","reasoning_content":"secret steps"}""", "answer", 12)]
+    [InlineData("""{"content":"<think>secret steps</think>\nanswer"}""", "answer", 19)]
+    [InlineData("""{"content":"<think>never finished"}""", "", 21)]
+    public async Task Reasoning_is_never_part_of_the_answer(string message, string answer, int reasoning)
+    {
+        var h = new FakeHandler((_, _) => Task.FromResult(FakeHandler.Json("{\"choices\":[{\"message\":" + message + ",\"finish_reason\":\"stop\"}]}")));
+        var reply = await Compat(h, NvidiaOptions()).ChatAsync(Req());
+        Assert.Equal((answer, reasoning), (reply.Text, reply.ReasoningChars));
+    }
+
+    [Fact] public async Task A_queued_request_is_unavailable_and_not_sent_again()
+    {
+        var h = new FakeHandler((_, _) => Task.FromResult(FakeHandler.Json("{}", HttpStatusCode.Accepted)));
+        var error = await Assert.ThrowsAsync<AiProviderException>(() => Compat(h, NvidiaOptions()).ChatAsync(Req()));
+        Assert.Equal(AiErrorKind.Unavailable, error.Kind);
+        Assert.Equal(1, h.Calls);
+    }
+
     // ---- Gemini ---------------------------------------------------------------------------------------------------------
 
     [Fact] public async Task Gemini_builds_a_generateContent_request_with_the_key_only_in_the_header()
@@ -240,6 +278,41 @@ public class HostedProviderTests
         var h = new FakeHandler((_, _) => Task.FromResult(FakeHandler.Json($$"""{"choices":[{"message":{"content":"t"},"finish_reason":"{{reason}}"}]}""")));
         var response = await Compat(h, CompatOptions("https://api.groq.com/openai/v1", "m")).ChatAsync(Req());
         Assert.Equal((expected, truncated), (response.Finish, response.Truncated));
+    }
+
+    // ---- Tool calling ------------------------------------------------------------------------------------------------------
+
+    private static ChatRequest WithTools(ToolChoice choice = ToolChoice.Required) => new(
+        [new ChatMessage(ChatRole.System, "rules"), new ChatMessage(ChatRole.User, "question"),
+         new ChatMessage(ChatRole.Assistant, "") { ToolCalls = [new ToolCall("c1", "run_report", "{\"report\":\"classes\"}")] }, new ChatMessage(ChatRole.Tool, "E1 | Classes | 3") { ToolCallId = "c1" }])
+        { Tools = [new ToolDefinition("run_report", "Runs a report.", "{\"type\":\"object\",\"properties\":{\"report\":{\"type\":\"string\"}}}")], ToolChoice = choice };
+
+    [Fact] public async Task Tools_and_their_results_are_sent_in_the_openai_form_and_a_tool_request_is_read()
+    {
+        string body = "";
+        var h = new FakeHandler(async (r, ct) => { body = await r.Content!.ReadAsStringAsync(ct);
+            return FakeHandler.Json("""{"choices":[{"message":{"content":null,"tool_calls":[{"id":"c2","type":"function","function":{"name":"compare","arguments":"{\"report\":\"classes\"}"}}]},"finish_reason":"tool_calls"}]}"""); });
+        var provider = Compat(h, CompatOptions("https://integrate.api.nvidia.com/v1", "m", o => o.ToolCalling = true));
+        var reply = await provider.ChatAsync(WithTools());
+        using var sent = JsonDocument.Parse(body);
+        var (root, messages) = (sent.RootElement, sent.RootElement.GetProperty("messages"));
+        Assert.True(provider.Capabilities.ToolCalling);
+        Assert.Equal("run_report", root.GetProperty("tools")[0].GetProperty("function").GetProperty("name").GetString());
+        Assert.Equal("object", root.GetProperty("tools")[0].GetProperty("function").GetProperty("parameters").GetProperty("type").GetString());
+        Assert.Equal("required", root.GetProperty("tool_choice").GetString());
+        Assert.False(root.GetProperty("parallel_tool_calls").GetBoolean());
+        Assert.Equal("c1", messages[2].GetProperty("tool_calls")[0].GetProperty("id").GetString());
+        Assert.Equal(("tool", "c1"), (messages[3].GetProperty("role").GetString(), messages[3].GetProperty("tool_call_id").GetString()));
+        Assert.Equal((FinishReason.ToolCalls, "c2", "compare", "{\"report\":\"classes\"}"), (reply.Finish, reply.ToolCalls[0].Id, reply.ToolCalls[0].Name, reply.ToolCalls[0].ArgumentsJson));
+    }
+
+    [Fact] public async Task Without_tools_the_request_has_no_tool_field()
+    {
+        string body = "";
+        var h = new FakeHandler(async (r, ct) => { body = await r.Content!.ReadAsStringAsync(ct); return FakeHandler.Json("""{"choices":[{"message":{"content":"ok"},"finish_reason":"stop"}]}"""); });
+        await Compat(h, CompatOptions("https://integrate.api.nvidia.com/v1", "m", o => o.ToolCalling = true)).ChatAsync(Req());
+        Assert.DoesNotContain("tool", body);
+        Assert.False(Compat(h, CompatOptions("https://integrate.api.nvidia.com/v1", "m")).Capabilities.ToolCalling);
     }
 
     // ---- Registration ------------------------------------------------------------------------------------------------------

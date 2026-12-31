@@ -33,11 +33,27 @@ public static partial class ArabicNotationRuns
 
     // An island starts and ends with a letter, digit, superscript/subscript, % or bracket, and may contain spaces and operators inside.
     // U+00B2, U+00B3 and U+00B9 are the superscript digits outside the U+2070 block (10³ uses U+00B3).
-    [GeneratedRegex(@"[A-Za-z0-9Α-ω²³¹⁰-₟(][A-Za-z0-9Α-ω²³¹⁰-₟.,×·=+\-−/()^%°' ]*[A-Za-z0-9Α-ω²³¹⁰-₟)%°]|[A-Za-zΑ-ω]")]
+    // The arrows of chemical equations and food chains and the signs of mathematics belong to the island: without them "2H2 + O2 → 2H2O" is two islands and is
+    // drawn with its sides exchanged. A sign in front belongs to it too ("-4", which is drawn as "4-" otherwise).
+    [GeneratedRegex(@"(?:(?<![\p{L}\p{N}])[+\-−±√](?=[A-Za-z0-9Α-ω√(]))?(?:[A-Za-z0-9Α-ωµ²³¹⁰-₟(√][A-Za-z0-9Α-ωµ²³¹⁰-₟.,×·÷*=≠≈<>≤≥±√+\-−/()^%°'→⟶⇌ ]*[A-Za-z0-9Α-ω²³¹⁰-₟)%°]|[A-Za-zΑ-ω]|(?<=[+\-−±√])[0-9])")]
     private static partial Regex Island();
 
     [GeneratedRegex(@"^[0-9.,]+$")]
     private static partial Regex BareNumber();
+
+    /// <summary>The parts of an Arabic text in their order: ordinary text, and notation that must be written from left to right.</summary>
+    internal static IReadOnlyList<(string Text, bool Notation)> Pieces(string text)
+    {
+        var (pieces, position) = (new List<(string, bool)>(), 0);
+        foreach (var island in Islands(text))
+        {
+            if (island.Index > position) pieces.Add((text[position..island.Index], false));
+            pieces.Add((island.Value, true));
+            position = island.Index + island.Length;
+        }
+        if (position < text.Length) pieces.Add((text[position..], false));
+        return pieces;
+    }
 
     /// <summary>Applies the step to a whole exported Word file (main document only; the templates have no headers with controls).</summary>
     public static byte[] Apply(byte[] docx)
@@ -97,8 +113,20 @@ public static partial class ArabicNotationRuns
         return value.Length >= 3 && value[0] == LeftToRightMark && value[^1] == LeftToRightMark;
     }
 
-    private static List<Match> Islands(string text) =>
-        Island().Matches(text).Where(match => !BareNumber().IsMatch(match.Value)).ToList();
+    private static List<(int Index, int Length, string Value)> Islands(string text)
+    {
+        var islands = new List<(int Index, int Length, string Value)>();
+        foreach (Match match in Island().Matches(text))
+        {
+            var (from, to) = (match.Index, match.Index + match.Length);
+            // A bracket whose partner stands in the Arabic text belongs to the Arabic text: «(العدد 2)» would be drawn with two opening brackets otherwise.
+            while (to > from && (Open(text[from..to]) < 0 && text[to - 1] == ')' || text[to - 1] == ' ')) to--;
+            while (to > from && (Open(text[from..to]) > 0 && text[from] == '(' || text[from] == ' ')) from++;
+            if (from < to && !BareNumber().IsMatch(text[from..to])) islands.Add((from, to - from, text[from..to]));
+        }
+        return islands;
+    }
+    private static int Open(string text) => text.Count(x => x == '(') - text.Count(x => x == ')');
 
     private static int SplitMultiLine(Run run)
     {

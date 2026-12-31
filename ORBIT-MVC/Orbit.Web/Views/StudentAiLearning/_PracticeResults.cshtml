@@ -1,0 +1,47 @@
+@* The result of the final practice. Every figure is counted from the student's saved answers. It is practice, never a school grade. *@
+@model Orbit.Web.Models.StudentAiSessionPage
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<StudentAiResource> L
+@{
+    var id = Model.Session.Id;
+    var again = Model.Questions.Where(question => !question.Solved || question.Attempts.Count > 1).Select(question => question.Idea is { Length: > 0 } idea ? idea : Model.Session.Topic).Distinct().ToList();
+    var lang = Model.Session.Language;
+    var dir = lang == "ar" ? "rtl" : "ltr";
+    var ownSummary = Model.Session.Stage == "Master";
+}
+<section class="o-card sl-results" id="sa-results" tabindex="-1" aria-labelledby="sa-results-title">
+    <div class="sl-score">
+        <div class="sl-ring" style="--p:@Model.Percent" aria-hidden="true"><bdi dir="ltr">@Model.Percent%</bdi></div>
+        <div>
+            <h2 id="sa-results-title">@L[Model.Percent == 100 ? "Results.All" : Model.Percent > 0 ? "Results.Some" : "Results.None"]</h2>
+            <p>@L["Results.Score", Model.Solved, Model.Questions.Count]</p>
+            <p class="sa-muted">@L["PracticeIntro"]</p>
+        </div>
+    </div>
+    @if (again.Count > 0)
+    {
+        <div><h3>@L["Results.Again"]</h3>
+            <ul class="sl-again" lang="@lang" dir="@dir">@foreach (var idea in again) { <li>@LessonText.Render(idea, [])</li> }</ul></div>
+    }
+    <div class="sl-actions">
+        <form method="post" action="/student/ai-learning/@id/practice" data-sa-live="sa-work sa-steps" data-sa-focus-on="sa-quiz" data-sa-working="@L["WorkingPractice"]">@Html.AntiForgeryToken()
+            <button class="o-btn" type="submit">@L["Results.New"]</button></form>
+        <a class="o-btn secondary" href="@(Model.Lesson is null && Model.Tutoring is not null ? $"/student/ai-learning/tutor?session={id}" : "#sa-player")">@L["Player.Review"]</a>
+        @if (Model.LabHref is { } lab) { <a class="o-btn ghost" href="@lab">@OrbitIcons.Svg("flask", "sm") @L["Experiment"]</a> }
+    </div>
+    @if (ownSummary && !string.IsNullOrWhiteSpace(Model.Summary))
+    {
+        <details class="sl-summary"><summary>@L["Summary"]</summary>
+            <ul lang="@lang" dir="@dir">@foreach (var line in Model.Summary.Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <li>@LessonText.Render(line, Model.SummaryCitations, summary: true)</li> }</ul>
+            <div id="sa-summary-sources"><partial name="_StudentAiCitations" model="Model.SummaryCitations" /></div></details>
+    }
+    else if (!ownSummary)
+    {
+        <form method="post" action="/student/ai-learning/@id/complete" data-sa-live="sa-work sa-steps" data-sa-focus-on="sa-results" data-sa-working="@L["Working"]">@Html.AntiForgeryToken()
+            <button class="o-btn secondary" type="submit">@L["Finish"]</button></form>
+    }
+    @if (Model.EarlierPractice is { Count: > 0 } earlier)
+    { <p class="sa-muted">@L["Results.Earlier"] <bdi dir="ltr">@string.Join("  ", earlier.TakeLast(5).Select(result => $"{result.Correct}/{result.Questions}"))</bdi></p> }
+</section>

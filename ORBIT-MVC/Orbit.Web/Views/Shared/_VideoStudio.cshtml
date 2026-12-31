@@ -15,10 +15,7 @@
         .ToDictionary(key => key, key => L["Video." + key].Value);
 }
 <main id="main-content" class="vs-page" data-video-studio data-kind="@Model.Kind" data-home="@home">
-    <nav class="o-crumbs" aria-label="@L["Video.Title"]">
-        <a href="@back">@L[teacher ? "Video.TeacherBack" : "Video.StudentBack"]</a>
-        <span aria-hidden="true">/</span><span aria-current="page">@L["Video.Title"]</span>
-    </nav>
+    <a orbit-back href="@back">@L[teacher ? "Video.TeacherBack" : "Video.StudentBack"]</a>
     <header class="vs-heading">
         <h1>@L["Video.Title"]</h1>
         <span class="o-badge brand">@OrbitIcons.Svg("lock", "sm") @L["Video.Private"]</span>

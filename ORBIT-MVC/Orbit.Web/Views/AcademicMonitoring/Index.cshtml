@@ -1,75 +1,207 @@
 @using Orbit.Web.Controllers
+@using Orbit.Web.Resources
 @using Microsoft.AspNetCore.WebUtilities
 @model AcademicMonitoringController.Overview
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SchoolPagesResource> T
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "المتابعة الأكاديمية";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = T[Model.Tab == "records" ? "School.Monitor.Records" : "School.Monitor.Title"].Value;
+    ViewData["PageClass"] = "school-monitoring";
     var root = $"/schools/{Model.SchoolId}/academic-monitoring";
-    var totals = Model.Totals;
-    string Rate(int numerator, int denominator) => denominator == 0 ? "—" : $"{100m * numerator / denominator:0.##}%";
-    var filters = Model.Selectors.Where(item => item.Selected.HasValue)
-        .ToDictionary(item => item.Field, item => (string?)item.Selected.GetValueOrDefault().ToString());
-    if (Model.Filter.Kind is string kind) filters["Kind"] = kind;
-    string PageUrl(int page) => QueryHelpers.AddQueryString(root, filters.Append(new("Page", page.ToString())));
-}
-<p><a href="@(User.IsInRole("School") ? $"/schools/{Model.SchoolId}/academic-years" : "/school-channels")">العودة</a></p>
-<h1>المتابعة الأكاديمية</h1>
-<p><a class="btn" href="@root/create">إضافة سجل</a></p>
-<form class="card" method="get" action="@root">
-    @foreach (var selector in Model.Selectors)
+    var f = Model.Filter;
+    var records = Model.Tab == "records";
+    var detail = Model.Tab == "assignments" && f.AssignmentId.HasValue && Model.WorkItems.Count == 1;
+    var carry = MonitoringHead.Carry(f.YearId, f.GradeId, f.SectionId, f.SubjectId, f.TeacherId, null, f.From, f.To);
+    var hidden = new Dictionary<string, string?> { ["tab"] = Model.Tab };
+    var selects = Model.Selectors.Where(s => Model.Manager || s.Field != "TeacherId")
+        .Select(s => new FilterSelect(s.Field, s.Label, s.Selected?.ToString(), s.Options.Select(o => (o.Id.ToString(), o.Name)).ToList(), s.Required)).ToList();
+    if (records)
+        selects.Add(new("Kind", T["School.Monitor.Kind"], f.Kind, AcademicMonitoringController.Kinds.Select(k => (k, AcademicMonitoringController.Kind(k))).ToList()));
+    string Ops(string key) => T["School.Monitor.Ops." + key].Value;
+    string Stamp(DateTimeOffset at) => EducationalAssignmentsController.LocalDeadline(at).Replace('T', ' ');
+    string PageUrl(int n) => QueryHelpers.AddQueryString(root, new Dictionary<string, string?>(carry)
+        { ["tab"] = Model.Tab, ["Page"] = n.ToString(), ["Kind"] = records ? f.Kind : null, ["AssignmentId"] = detail ? f.AssignmentId.ToString() : null });
+    string Exam(Guid id) => Model.Manager ? $"/schools/{Model.SchoolId}/exam-grades/assessments/{id}" : $"/teacher/exams/{id}";
+    string Roster(Guid id, Guid section, Guid? channel = null) => !Model.Manager && channel.HasValue
+        ? $"/school-channels/{channel}/assignments/{id}"
+        : $"{root}?tab=assignments&YearId={f.YearId}&AssignmentId={id}&SectionId={section}";
+    string Evaluations(Guid? assignment = null, Guid? student = null)
     {
-        <p><label>@selector.Label <select name="@selector.Field" style="max-width:100%">
-            <option value="">الكل</option>
-            @foreach (var option in selector.Options)
+        // A learner can change section between publication and submission.
+        var query = student.HasValue ? new Dictionary<string, string?> { ["YearId"] = f.YearId.ToString(), ["Focus"] = "true" }
+            : new Dictionary<string, string?>(carry);
+        query["AssignmentId"] = assignment?.ToString();
+        query["StudentId"] = student?.ToString();
+        return QueryHelpers.AddQueryString($"/schools/{Model.SchoolId}/evaluations", query);
+    }
+}
+@section Head { <link rel="stylesheet" href="/school/academic-monitoring.css" asp-append-version="true" /> }
+<partial name="_MonitoringHead" model="@(new MonitoringHead(Model.SchoolId, Model.Tab, Model.Manager, carry))" />
+@if (!detail)
+{
+    <partial name="_FilterForm" model="@(new FilterForm(root, selects, !records, f.From, f.To, hidden))" />
+}
+@if (records)
+{
+    @if (Model.Records.Count == 0)
+    {
+        <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("list")</span><h2>@T["School.Monitor.NoRecords"]</h2></div></div>
+    }
+    else
+    {
+        <div class="o-tablewrap"><table class="o-table">
+            <thead><tr><th>@T["School.Eval.Student"]</th><th>@T["School.Monitor.Kind"]</th><th>@T["School.Eval.Section"]</th><th>@T["School.Monitor.Created"]</th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Records)
+                {
+                    <tr>
+                        <td><a href="@root/@row.Id"><bdi>@row.Student</bdi></a></td><td>@AcademicMonitoringController.Kind(row.Kind)</td><td><bdi>@row.Section</bdi></td>
+                        <td><time datetime="@row.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T', ' ')</time></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+}
+else
+{
+    var chosen = new { year = f.YearId, grade = f.GradeId, section = f.SectionId, subject = f.SubjectId, teacher = Model.Manager ? f.TeacherId : null, from = f.From, to = f.To };
+    <partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext(Model.Manager ? "academic-monitoring" : "teacher-reports", Model.SchoolId, chosen, Open: Context.Request.Query["tab"] == "ai"))" />
+    @if (!Model.ExamsAvailable)
+    {
+        <div class="o-alert info">@OrbitIcons.Svg("info", "sm")@Ops("Unavailable")</div>
+    }
+    @if (Model.Tab == "overview")
+    {
+        <div class="am-row"><h2>@Ops("Activity")</h2></div>
+        @if (Model.Events.Count == 0) { <p class="am-empty">@Ops("NoActivity")</p> }
+        else
+        {
+            <ol class="am-feed">
+                @foreach (var e in Model.Events)
+                {
+                    var icon = e.Kind switch { "Assignment" => "clipboard", "Submission" => "check", "Assessment" => "award", "Lesson" => "book", _ => "comment" };
+                    var link = e.Kind switch
+                    {
+                        "Assignment" or "Submission" => Roster(e.Id, e.SectionId, e.ChannelId),
+                        "Assessment" => Exam(e.Id),
+                        _ => $"/channel-workspace/{e.Id}"
+                    };
+                    <li>
+                        <a href="@link">
+                            <span class="o-ico">@OrbitIcons.Svg(icon)</span>
+                            <span class="am-cell"><span>@Ops(e.Kind) · <bdi>@e.Person</bdi></span><strong><bdi>@e.Title</bdi></strong></span>
+                            <span class="am-cell"><bdi>@e.Subject</bdi><span><bdi>@e.Class</bdi></span></span>
+                            <time dir="ltr" datetime="@e.At.ToString("O")">@Stamp(e.At)</time>
+                            <span class="am-arrow">@OrbitIcons.Svg("arrow", "sm")</span>
+                        </a>
+                    </li>
+                }
+            </ol>
+        }
+    }
+    else if (detail)
+    {
+        var work = Model.WorkItems[0];
+        <div class="am-row">
+            <a orbit-back href="@root?tab=assignments&YearId=@f.YearId&SectionId=@work.SectionId">@Ops("AssignmentsLink")</a>
+            <a class="o-btn secondary sm" href="/channel-workspace/@work.ChannelId">@OrbitIcons.Svg("book", "sm")@Ops("ChannelLink")</a>
+        </div>
+        <section class="am-brief">
+            <div><h2><bdi>@work.Title</bdi></h2><p class="o-sub"><bdi>@work.Teacher</bdi> · <bdi>@work.Subject</bdi> · <bdi>@work.Class</bdi></p></div>
+            <div class="am-meta">@Ops("Published") <bdi dir="ltr">@Stamp(work.Published)</bdi> · @Ops("Deadline") <bdi dir="ltr">@Stamp(work.Due!.Value)</bdi></div>
+            @if (!string.IsNullOrWhiteSpace(work.Instructions)) { <p class="o-prewrap" dir="auto">@work.Instructions</p> }
+        </section>
+        <div class="am-row">
+            <h2>@Ops("Roster")</h2>
+            <a class="o-btn soft sm" href="@Evaluations(work.Id)">@OrbitIcons.Svg("clipboard", "sm")@Ops("EvaluationsLink")</a>
+        </div>
+        @if (Model.Submissions.Count == 0) { <p class="am-empty">@Ops("NoRoster")</p> }
+        else
+        {
+            <div class="o-tablewrap">
+                <table class="o-table">
+                    <thead><tr><th>@Ops("Student")</th><th>@T["School.Eval.Status"]</th><th>@T["School.Eval.Submitted"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var s in Model.Submissions)
+                    {
+                        var state = s.Late ? "Late" : s.SubmittedAt.HasValue ? "Received" : s.Due ? "Missing" : "Pending";
+                        var tone = state switch { "Received" => "success", "Late" => "warning", "Missing" => "danger", _ => "" };
+                        <tr>
+                            <td>
+                                @if (s.SubmittedAt.HasValue)
+                                {
+                                    <a class="o-link" href="@Evaluations(work.Id, s.StudentId)"><bdi>@s.Name</bdi></a>
+                                }
+                                else { <bdi>@s.Name</bdi> }
+                            </td>
+                            <td><span class="o-badge dot @tone">@Ops(state)</span></td>
+                            <td>@if (s.SubmittedAt is { } at) { <time dir="ltr" datetime="@at.ToString("O")">@Stamp(at)</time> } else { <text>—</text> }</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+    else
+    {
+        var exam = Model.Tab == "assessments";
+        <div class="am-row">
+            <p class="o-sub">@Ops(exam ? "ExamNote" : "DetailsNote")</p>
+            @if (!exam && Model.Manager)
             {
-                <option value="@option.Id" selected="@(selector.Selected == option.Id)">@option.Name</option>
+                <a class="o-btn secondary sm" href="@Evaluations()">@OrbitIcons.Svg("clipboard", "sm")@Ops("EvaluationsLink")</a>
             }
-        </select></label></p>
-    }
-    <p><label>نوع السجل <select name="Kind">
-        <option value="">الكل</option>
-        @foreach (var kindOption in AcademicMonitoringController.Kinds)
+        </div>
+        @if (Model.WorkItems.Count == 0)
         {
-            <option value="@kindOption.Key" selected="@(Model.Filter.Kind == kindOption.Key)">@kindOption.Value</option>
+            @if (Model.ExamsAvailable) { <p class="am-empty">@Ops(exam ? "NoTests" : "NoWork")</p> }
         }
-    </select></label></p>
-    <button class="btn">تصفية</button>
-</form>
-<section class="card" aria-labelledby="monitoring-stats">
-    <h2 id="monitoring-stats">إحصاءات الواجبات</h2>
-    <dl>
-        <dt>نسبة التسليم</dt><dd id="submission-rate"><bdi>@Rate(totals.Submitted, totals.Opportunities)</bdi> (@totals.Submitted من @totals.Opportunities)</dd>
-        <dt>نسبة التسليم المتأخر</dt><dd id="late-rate"><bdi>@Rate(totals.Late, totals.Submitted)</bdi> (@totals.Late من @totals.Submitted)</dd>
-        <dt>متوسط التقييمات المنشورة</dt><dd id="evaluation-average"><bdi>@(totals.Average is decimal average ? $"{average:0.##}%" : "—")</bdi></dd>
-    </dl>
-    <p>يُحسب التسليم للطلبة المؤهلين عند نشر الواجب. ويُحسب التأخر من التسليمات الفعلية. تُحوّل الدرجات المنشورة إلى نسب مئوية قبل حساب المتوسط. تشير الشرطة إلى عدم توفر بيانات للحساب.</p>
-</section>
-<h2>السجلات</h2>
-@if (Model.Records.Count == 0)
-{
-    <p>لا توجد سجلات مطابقة.</p>
+        else
+        {
+            <div class="am-sheet">
+                <table class="am-table">
+                    <thead><tr>
+                        <th>@(exam ? Ops("Exam") : T["School.Eval.Assignment"].Value) · @Ops("Teacher")</th>
+                        <th>@T["School.Monitor.Subject"] · @Ops("Class")</th>
+                        <th>@Ops("Published")</th><th>@Ops(exam ? "Scheduled" : "Deadline")</th>
+                        <th>@Ops("Progress")</th><th><span class="o-sr-only">@Ops("Check")</span></th>
+                    </tr></thead>
+                    <tbody>
+                    @foreach (var w in Model.WorkItems)
+                    {
+                        var href = exam ? Exam(w.Id) : Roster(w.Id, w.SectionId, w.ChannelId);
+                        <tr>
+                            <td><span class="am-cell"><a class="o-link" href="@href"><bdi>@w.Title</bdi></a><span><bdi>@w.Teacher</bdi></span></span></td>
+                            <td><span class="am-cell"><bdi>@w.Subject</bdi><span><bdi>@w.Class</bdi></span></span></td>
+                            <td data-label="@Ops("Published")"><time dir="ltr">@Stamp(w.Published)</time></td>
+                            <td data-label="@Ops(exam ? "Scheduled" : "Deadline")"><bdi dir="ltr">@(exam ? w.Scheduled?.ToString("yyyy-MM-dd") : Stamp(w.Due!.Value))</bdi></td>
+                            <td>
+                                <div class="am-status">
+                                    <strong>@Ops(exam ? "Recorded" : "Received") <bdi dir="ltr">@w.Received / @w.Expected</bdi></strong>
+                                    @if (w.Missing > 0) { <span class="o-badge danger">@Ops(exam ? "Unmarked" : "Missing") @w.Missing</span> }
+                                    @if (w.Absent > 0) { <span class="o-badge warning">@Ops("Absent") @w.Absent</span> }
+                                    @if (w.Late > 0) { <span class="o-badge warning">@Ops("Late") @w.Late</span> }
+                                    @if (!exam && w.Expected > w.Received + w.Missing) { <span class="o-badge">@Ops("Pending") @(w.Expected - w.Received - w.Missing)</span> }
+                                </div>
+                            </td>
+                            <td><a href="@href" class="o-btn soft sm">@Ops(exam ? "Check" : "Review")</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
 }
-<ul class="grid">
-    @foreach (var row in Model.Records)
-    {
-        <li class="card" style="overflow-wrap:anywhere">
-            <h3><a href="@root/@row.Id">@row.Student · @AcademicMonitoringController.Kinds[row.Kind]</a></h3>
-            <p>@row.Year · @row.Section</p>
-            <time datetime="@row.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T', ' ')</time> · توقيت عمّان
-        </li>
-    }
-</ul>
-@if (Model.Filter.Page > 1 || Model.HasNext)
+@if (f.Page > 1 || Model.HasNext)
 {
-    <nav aria-label="صفحات سجلات المتابعة">
-        @if (Model.Filter.Page > 1)
-        {
-            <a href="@PageUrl(Model.Filter.Page - 1)">السابقة</a>
-        }
-        @if (Model.HasNext)
-        {
-            <a href="@PageUrl(Model.Filter.Page + 1)">التالية</a>
-        }
+    <nav class="o-table-foot" aria-label="@T["School.Monitor.Title"]">
+        <span>@T["School.Common.Page", f.Page]</span>
+        <span class="o-pages">
+            @if (f.Page > 1) { <a href="@PageUrl(f.Page - 1)">@T["School.Monitor.Previous"]</a> }
+            @if (Model.HasNext) { <a href="@PageUrl(f.Page + 1)">@T["School.Monitor.Next"]</a> }
+        </span>
     </nav>
 }
-

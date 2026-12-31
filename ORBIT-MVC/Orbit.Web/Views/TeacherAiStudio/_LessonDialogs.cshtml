@@ -1,0 +1,127 @@
+@* The edit dialogs of the content stage. One dialog serves every item of its kind: the button that opens it fills its fields (data-o-set-*). *@
+@model Orbit.Web.Ai.TeacherStudio.TeacherDraftView
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Ai.TeacherStudio
+@using Orbit.Web.Ai.TeacherStudio.Content
+@using Orbit.Web.Ai.TeacherStudio.Planning
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    var draft = Model.Page.Draft;
+    var root = $"/teacher/ai-studio/{draft.Id}";
+    var version = Convert.ToHexString(draft.Version);
+    var arabicUi = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var plan = TeacherAssessment.Read(draft.AssessmentJson).Plan;
+    string[] kinds = [LessonItemForm.Line, LessonItemForm.Idea, LessonItemForm.Term, LessonItemForm.Law, LessonItemForm.Formula, LessonItemForm.Life, LessonItemForm.Mistake, LessonItemForm.Picture, LessonItemForm.Example, LessonItemForm.Experiment];
+    var stages = LessonTeachingPlan.Stages;
+
+    // A text box of the item dialog. "kinds" are the kinds of item it belongs to; the script shows the boxes of the chosen kind only.
+    void Box(string kinds, string field, string label, int rows, bool required, bool list = false)
+    {
+        var name = "lw-f-" + field + "-" + kinds.Split(' ')[0];
+        <div class="o-field" data-lw-for="@kinds">
+            <label class="o-label" for="@name">@L["Lw.F." + label]@if (!required) { <span class="o-muted"> @L["Lw.Optional"]</span> }</label>
+            @if (rows == 1) { <input id="@name" class="o-input" name="@field" maxlength="1000" dir="auto" data-o-field="@field" required="@required" /> }
+            else { <textarea id="@name" class="o-textarea" name="@field" rows="@rows" maxlength="4000" dir="auto" data-o-field="@field" required="@required"></textarea> }
+            @if (list) { <p class="o-hint">@L[field == "symbols" ? "Lw.F.SymbolsHint" : "Lw.F.OnePerLine"]</p> }
+        </div>
+    }
+    void Head(string title, string id) { <div class="o-modal-h"><h2 id="@id">@title</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div> }
+    void Foot()
+    {
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@L["Cancel"]</button><button class="o-btn" type="submit">@L["Save"]</button></div>
+    }
+    void Error() { <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div> }
+    void Token() { @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /> }
+}
+<dialog id="lw-item" class="o-modal" aria-labelledby="lw-item-t" data-lw-guard data-o-modal-static>
+    <form method="post" action="@root/content/item" data-lw-async>
+        @{ Token(); }<input type="hidden" name="part" data-o-field="part" /><input type="hidden" name="itemId" data-o-field="itemid" />
+        <div class="o-modal-h"><h2 id="lw-item-t" data-o-bind="title"></h2><button class="o-iconbtn" type="button" data-o-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            @{ Error(); }
+            <div class="o-field" data-lw-kind-field><label class="o-label" for="lw-kind">@L["Lw.F.Kind"]</label>
+                <select id="lw-kind" class="o-select" name="kind" data-o-field="kind" data-lw-kind>@foreach (var kind in kinds) { <option value="@kind">@L["Lw.Kind." + kind]</option> }</select></div>
+            @{
+                Box("Line Idea Law Life Picture", "text", "Text", 4, true);
+                Box("Term", "name", "Term", 1, true);
+                Box("Term", "meaning", "Meaning", 3, true);
+                Box("Formula", "text", "Expression", 1, true);
+                Box("Formula", "symbols", "Symbols", 4, false, list: true);
+                Box("Mistake", "wrong", "Wrong", 2, true);
+                Box("Mistake", "right", "Right", 2, true);
+                Box("Example", "given", "Given", 2, true);
+                Box("Example", "asked", "Asked", 2, true);
+                Box("Example", "steps", "Steps", 5, true, list: true);
+                Box("Example", "answer", "Answer", 1, true);
+                Box("Experiment", "text", "Question", 2, true);
+                Box("Experiment", "materials", "Materials", 3, false, list: true);
+                Box("Experiment", "steps", "Steps", 6, true, list: true);
+            }
+            <details class="o-fold" data-lw-for="Experiment">
+                <summary>@L["Lw.F.MoreDetails"]<span class="o-chev" aria-hidden="true">@OrbitIcons.Svg("down", "sm")</span></summary>
+                <div class="o-fold-b">
+                    @{
+                        Box("Experiment", "prediction", "Prediction", 2, false);
+                        Box("Experiment", "independent", "Independent", 2, false, list: true);
+                        Box("Experiment", "dependent", "Dependent", 2, false, list: true);
+                        Box("Experiment", "controlled", "Controlled", 2, false, list: true);
+                        Box("Experiment", "columns", "Columns", 3, false, list: true);
+                        Box("Experiment", "analysis", "Analysis", 3, false, list: true);
+                        Box("Experiment", "conclusion", "Conclusion", 2, false);
+                        Box("Experiment", "outcome", "Outcome", 2, false);
+                    }
+                </div>
+            </details>
+        </div>
+        @{ Foot(); }
+    </form>
+</dialog>
+<partial name="_LessonQuestionDialogs" model="Model" />
+@if (plan is not null)
+{
+    <dialog id="lw-phase" class="o-modal" aria-labelledby="lw-phase-t" data-lw-guard data-o-modal-static>
+        <form method="post" action="@root/content/phase" data-lw-async>
+            @{ Token(); }<input type="hidden" name="number" data-o-field="number" />
+            @{ Head(L["Lw.Phase"].Value, "lw-phase-t"); }
+            <div class="o-modal-b">
+                @{ Error(); }
+                <div class="o-field" data-lw-new-only><label class="o-label" for="lw-p-stage">@L["Lw.Phase.Stage"]</label><select id="lw-p-stage" class="o-select" name="stage" data-o-field="stage">@foreach (var stage in stages) { <option value="@stage">@L["Lw.Stage." + stage]</option> }</select></div>
+                <div class="o-field"><label class="o-label" for="lw-p-name">@L["Lw.Phase.Name"]</label><input id="lw-p-name" class="o-input" name="name" maxlength="100" required dir="auto" data-o-field="name" /></div>
+                <div class="o-field"><label class="o-label" for="lw-p-minutes">@L["Lesson.Assess.ActivityMinutes"]</label><input id="lw-p-minutes" class="o-input lw-minutes" type="number" name="minutes" min="1" max="@draft.DurationMinutes" required data-o-field="minutes" aria-describedby="lw-p-minutes-hint" /><p class="o-hint" id="lw-p-minutes-hint">@L["Lw.Phase.TimeHint", draft.DurationMinutes]</p></div>
+                <div class="o-field"><label class="o-label" for="lw-p-teacher">@L["Lw.F.Teacher"]</label><textarea id="lw-p-teacher" class="o-textarea" name="teacher" rows="4" maxlength="1500" required dir="auto" data-o-field="teacher"></textarea></div>
+                <div class="o-field"><label class="o-label" for="lw-p-students">@L["Lw.F.Students"]</label><textarea id="lw-p-students" class="o-textarea" name="students" rows="4" maxlength="1500" required dir="auto" data-o-field="students"></textarea></div>
+            </div>
+            @{ Foot(); }
+        </form>
+    </dialog>
+    <dialog id="lw-check" class="o-modal" aria-labelledby="lw-check-t" data-lw-guard data-o-modal-static>
+        <form method="post" action="@root/content/check" data-lw-async>
+            @{ Token(); Head(L["Lw.F.Check"].Value, "lw-check-t"); }
+            <div class="o-modal-b">@{ Error(); }<div class="o-field"><label class="o-label" for="lw-c-text">@L["Lw.F.Text"]</label><textarea id="lw-c-text" class="o-textarea" name="check" rows="3" maxlength="500" dir="auto" required data-o-field="check"></textarea></div></div>
+            @{ Foot(); }
+        </form>
+    </dialog>
+}
+<dialog id="lw-strategy" class="o-modal" aria-labelledby="lw-strategy-t" data-lw-guard data-o-modal-static>
+    <form method="post" action="@root/content/strategy" data-lw-async>
+        @{ Token(); }<input type="hidden" name="confirmed" value="true" />
+        @{ Head(L["Lw.Strategy.Change"].Value, "lw-strategy-t"); }
+        <div class="o-modal-b">
+            @{ Error(); }
+            <div class="o-alert warning" role="note">@OrbitIcons.Svg("info", "sm")<span>@L["Lw.Strategy.Note"]</span></div>
+            <fieldset class="lw-choices">
+                <legend class="o-label">@L["Lw.Strategy.Choose", TeachingStrategies.MaxStrategies]</legend>
+                <div class="lw-strategies" data-lw-max="@TeachingStrategies.MaxStrategies">
+                    @foreach (var strategy in TeacherLessonOptions.Strategies)
+                    {
+                        if (TeachingStrategies.Find(strategy.Code) is not { } known) { continue; }
+                        <label class="o-check"><input type="checkbox" name="strategies" value="@strategy.Code" checked="@(plan?.Strategies.Contains(strategy.Code) == true)" /><span>@known.Name.In(arabicUi)</span></label>
+                    }
+                </div>
+            </fieldset>
+            <div class="o-field"><label class="o-label" for="lw-s-custom">@L["Lw.Strategy.Own"]<span class="o-muted"> @L["Lw.Optional"]</span></label><input id="lw-s-custom" class="o-input" name="customStrategy" maxlength="@TeacherLessonOptions.MaxCustomStrategyLength" dir="auto" value="@plan?.CustomStrategy" /></div>
+        </div>
+        @{ Foot(); }
+    </form>
+</dialog>

@@ -1,7 +1,8 @@
-/* ORBIT Lagoon. Approved brand colours live here only.
+/* ORBIT identity: Aqua Horizon (light) and Midnight Orbit (dark). Approved brand colours live here only.
    Use the semantic role, including its paired foreground, in every view.
    Keep both themes in sync with tests/design-contrast.cjs. */
 
+@import url("/shared/orbit-brand.css");
 @font-face {
   font-family: OrbitAuditArabic;
   src: url('../student-dashboard/assets/IBMPlexSansArabic-Regular.ttf') format('truetype');
@@ -29,45 +30,68 @@
 .settings-world[data-preview="light"],
 :root {
   /* ===== 1. PALETTE ===== */
-  --ds-brand-50: #F5FCFA;
-  --ds-brand-100: #D6F5EC;
-  --ds-brand-200: #A8F6E7;
-  --ds-brand-300: #78F0DA;   /* banner action */
-  --ds-brand-400: #54CBBE;
-  --ds-brand-500: #006D68;   /* approved Primary (brand) */
-  --ds-brand-600: #005954;
-  --ds-brand-700: #00615C;   /* text and links on white and on the light background */
-  --ds-brand-800: #004B47;
-  --ds-brand-900: #0A3849;
-  --ds-brand-925: #102F3B;
-  --ds-brand-950: #0B1921;
-  --ds-navy: #102339;        /* approved Deep navy */
-  --ds-sky: #F5FCFA;         /* approved Light background */
+  /* The approved names. Prefer the semantic roles below in components. */
+  --ds-petrol: #062F3B;      /* Deep Petrol */
+  --ds-ocean: #006B73;       /* Primary Ocean Teal */
+  --ds-aqua: #20D5CF;        /* Orbit Aqua: accent and glow, never small text on white */
+  --ds-soft-aqua: #DDF5F4;   /* Soft Aqua */
+  --ds-secondary: #617D86;   /* approved secondary: large text and marks; --ds-muted is its readable variant */
+  --ds-brand-50: #F3F9FA;
+  --ds-brand-100: #DDF5F4;
+  --ds-brand-200: #A8EAE7;
+  --ds-brand-300: #20D5CF;   /* banner action */
+  --ds-brand-400: #12B5B5;
+  --ds-brand-500: #006B73;   /* approved Primary (brand) */
+  --ds-brand-600: #005961;
+  --ds-brand-700: #006269;   /* text and links on white and on the light background */
+  --ds-brand-800: #00474E;
+  --ds-brand-900: #063844;
+  --ds-brand-925: #062F3B;
+  --ds-brand-950: #07141F;
+  --ds-navy: #062F3B;        /* approved Deep navy */
+  --ds-sky: #F3F9FA;         /* approved Light background */
   --ds-white: #FFFFFF;       /* approved Light surface */
+
+  /* Miniature day/night artwork. Fixed endpoints let the sky blend without a
+     palette jump when the surrounding interface changes theme. */
+  --ds-twilight-day-top: #82BFC6;
+  --ds-twilight-day-horizon: #E2EFDC;
+  --ds-twilight-night-top: #102630;
+  --ds-twilight-night-horizon: #326272;
+  --ds-twilight-sun: #F5C76C;
+  --ds-twilight-sun-edge: #DCA14D;
+  --ds-twilight-sun-light: #FFF2CE;
+  --ds-twilight-moon: #CBE6EA;
+  --ds-twilight-water: #3E8993;
+  --ds-twilight-edge: #062F3B;
 
   /* ===== 2. SEMANTIC - LIGHT THEME ===== */
   /* Page and surfaces */
   --ds-bg: var(--ds-sky);
   --ds-surface: var(--ds-white);
-  --ds-surface-2: #EAF7F4;
-  --ds-border: #CDE5E1;
-  --ds-border-strong: #648487;
+  --ds-surface-2: #EBF6F7;
+  /* File types, in the colours people know them by */
+  --ds-file-ppt: #B8420F;
+  --ds-file-word: #1F5FB8;
+  --ds-file-pdf: #C2263B;
+  --ds-border: #D3E7E9;
+  --ds-border-strong: #628790;
   /* Text */
   --ds-ink: #102F3B;
-  --ds-muted: #415E66;
+  --ds-muted: #54707A;
   --ds-faint: var(--ds-muted);
   --ds-link: var(--ds-brand-700);
   --ds-link-hover: var(--ds-primary-active);
   /* Brand and actions */
   --ds-brand: var(--ds-primary);          /* decoration, indicators, chart fills (never small text) */
-  --ds-accent: var(--ds-brand-400);
+  --ds-accent: var(--ds-brand-300);
   --ds-primary: var(--ds-brand-500);
   --ds-primary-hover: var(--ds-brand-600);
   --ds-primary-active: var(--ds-brand-800);
   --ds-on-primary: var(--ds-white);
   --ds-primary-ink: var(--ds-link);    /* teal text on white or on the light background */
   --ds-primary-soft: var(--ds-brand-100);
-  --ds-primary-soft-ink: #064D49;
+  --ds-primary-soft-ink: #00474E;
   --ds-disabled-bg: #E8EDF1;
   --ds-disabled-ink: #485969;
   /* Interaction states */
@@ -75,7 +99,7 @@
   --ds-selected-bg: var(--ds-primary-soft);
   --ds-focus: var(--ds-link);
   --ds-focus-ring: 0 0 0 3px var(--ds-focus);
-  --ds-overlay: rgb(16 47 59 / 55%);
+  --ds-overlay: rgb(6 47 59 / 55%);
   /* AI (the assistant, AI pages): the same action pair as the rest of the workspace */
   --ds-ai: var(--ds-primary);
   --ds-ai-soft: var(--ds-primary-soft);
@@ -93,15 +117,23 @@
   --ds-gold-ink: var(--ds-warning);
   /* Sidebar and top bar (light: white sidebar) */
   --ds-sidebar-bg: var(--ds-surface);
-  --ds-sidebar-ink: #143643;
-  --ds-sidebar-muted: #48646B;
-  --ds-sidebar-line: #D0E6E3;
-  --ds-sidebar-hover: #EAF7F4;
-  --ds-sidebar-active-bg: #D6F5EC;
-  --ds-sidebar-active-ink: #004D48;
-  --ds-sidebar-indicator: var(--ds-primary);
+  --ds-sidebar-ink: #062F3B;
+  --ds-sidebar-muted: #54707A;
+  --ds-sidebar-line: #E0EEF0;
+  --ds-sidebar-hover: #EFF8F9;
+  --ds-sidebar-active-bg: #006B73;
+  --ds-sidebar-active-ink: #FFFFFF;
+  --ds-sidebar-indicator: #FFFFFF;
   --ds-topbar-bg: var(--ds-surface);
   --ds-topbar-border: var(--ds-border);
+  --ds-sidebar-active-fill: linear-gradient(var(--ds-fill-angle, 90deg), var(--ds-ocean), #00828A);
+  --ds-sidebar-active-line: transparent;
+  --ds-sidebar-glow: 0 6px 16px rgb(32 213 207 / 26%);
+  /* Assistant header and launcher: deep petrol in both themes. */
+  --ds-chat-head: linear-gradient(120deg, var(--ds-petrol), var(--ds-ocean));
+  --ds-chat-head-ink: #FFFFFF;
+  --ds-chat-head-muted: #C4E2E6;
+  --ds-chat-glow: rgb(32 213 207 / 45%);
   /* Teacher workspace: the banner keeps its contrast in both themes. */
   --ds-teaching-canvas: var(--ds-bg);
   --ds-teaching-deep: var(--ds-navy);
@@ -109,21 +141,21 @@
   --ds-teaching-action: var(--ds-brand-300);
   --ds-teaching-spark: #FFE48E;
   /* "Space" surfaces: deep hero panels that are dark in both themes */
-  --ds-space: #0A3849;
+  --ds-space: #062F3B;
   --ds-orbit-light: var(--ds-teaching-action);
-  --ds-orbit-sea: #1973A1;
+  --ds-orbit-sea: #00828A;
   --ds-orbit-halo: var(--ds-teaching-action);
   --ds-orbit-glow: var(--ds-space);
   --ds-space-2: var(--ds-space);
   --ds-space-ink: var(--ds-white);
-  --ds-space-muted: #D2E1EE;
-  --ds-space-line: rgb(227 238 241 / 14%);
+  --ds-space-muted: #C4E2E6;
+  --ds-space-line: rgb(221 245 244 / 14%);
   --ds-fresh: var(--ds-teaching-action);          /* bright accent on a space surface */
   --ds-fresh-ink: var(--ds-navy);
   /* Elevation (navy-tinted, subtle) */
-  --ds-shadow-1: 0 3px 12px #103E400D;
+  --ds-shadow-1: 0 3px 12px #062F3B0D;
   --ds-shadow-2: var(--ds-shadow-1);
-  --ds-shadow-3: 0 16px 40px #103E4024;
+  --ds-shadow-3: 0 16px 40px #062F3B24;
   /* Student shortcuts follow the same surface and border roles as other cards. */
   --ds-home-bg-top: var(--ds-bg);
   --ds-home-bg-bottom: var(--ds-bg);
@@ -155,12 +187,27 @@
   --ds-dur-fast: .15s; --ds-dur-base: .25s; --ds-ease: cubic-bezier(.2, .7, .2, 1);
   /* Shared control geometry */
   --ds-control-height: 2.75rem;
+
+  /* Icon sizes: the o-i icon classes (sm, default, lg). */
+  --ds-icon-sm: 16px; --ds-icon-md: 20px; --ds-icon-lg: 24px;
+  /* Layers, lowest to highest. Use these instead of a new z-index number. */
+  --ds-z-dropdown: 30; --ds-z-topbar: 40; --ds-z-menu: 60; --ds-z-chat: 900; --ds-z-nav-shade: 1050; --ds-z-nav: 1100; --ds-z-nav-toggle: 1190; --ds-z-nav-top: 1191; --ds-z-nav-over: 1200; --ds-z-toast: 1400; --ds-z-skip: 1500;
   --ds-control-radius: var(--ds-r-md);
   /* Layout */
   --ds-sidebar-w: 248px;
   --ds-sidebar-w-collapsed: 76px;
   --ds-topbar-h: 64px;
 }
+
+/* The night sky (orbit-brand.css): star light, the two soft glows and the layer behind the page. */
+:root {
+  --ds-star: #DDF5F4;
+  --ds-sky-aqua: rgb(32 213 207 / 11%);
+  --ds-sky-teal: rgb(0 107 115 / 20%);
+  --ds-z-backdrop: -1;
+}
+/* Gradients start where reading starts. */
+html[dir="rtl"] { --ds-fill-angle: 270deg; }
 
 html:lang(en) {
   --ds-fw-display: 660;
@@ -170,30 +217,33 @@ html:lang(en) {
   --ds-font-display: OrbitAuditEnglish, OrbitAuditHeading, sans-serif;
 }
 
-/* ===== 2. SEMANTIC - DARK THEME (Lagoon) ===== */
+/* ===== 2. SEMANTIC - DARK THEME (Midnight Orbit) ===== */
 :root[data-theme="dark"],
 body[data-theme="dark"],
 .settings-world[data-preview="dark"] {
-  --ds-bg: #0B1921;
+  --ds-bg: #07141F;
   --ds-teaching-canvas: var(--ds-bg);
-  --ds-surface: #122731;
-  --ds-surface-2: #193740;
-  --ds-border: #2C4B54;
-  --ds-border-strong: #769EA7;
-  --ds-ink: #E6FAF7;
-  --ds-muted: #AAC9CE;
+  --ds-surface: #102630;
+  --ds-surface-2: #17323D;
+  --ds-file-ppt: #FFAA7F;
+  --ds-file-word: #93C1FF;
+  --ds-file-pdf: #FF9DAA;
+  --ds-border: #22424E;
+  --ds-border-strong: #6E98A4;
+  --ds-ink: #DDF5F4;
+  --ds-muted: #9BB7C2;
   --ds-faint: var(--ds-muted);
-  --ds-link: #8BEEDA;
+  --ds-link: #63E3DE;
   --ds-link-hover: var(--ds-primary-active);
   --ds-brand: var(--ds-primary);
-  --ds-accent: #67ECD2;
-  --ds-primary: #6FE6CF;
-  --ds-primary-hover: #96F1E0;
-  --ds-primary-active: #B9F8ED;
-  --ds-on-primary: #072C2B;
+  --ds-accent: #20D5CF;
+  --ds-primary: #20D5CF;
+  --ds-primary-hover: #55E0DB;
+  --ds-primary-active: #8BEAE7;
+  --ds-on-primary: #04262E;
   --ds-primary-ink: var(--ds-link);
-  --ds-primary-soft: #14463F;
-  --ds-primary-soft-ink: #ACF7E8;
+  --ds-primary-soft: #0D3F46;
+  --ds-primary-soft-ink: #B9F3F0;
   --ds-disabled-bg: #283848;
   --ds-disabled-ink: #B7C7D6;
   --ds-hover-bg: var(--ds-surface-2);
@@ -214,15 +264,19 @@ body[data-theme="dark"],
   --ds-info-soft: #123958;
   --ds-gold-soft: var(--ds-warning-soft);
   --ds-gold-ink: var(--ds-warning);
-  --ds-sidebar-bg: #0D2029;
-  --ds-sidebar-ink: #E8FAF8;
-  --ds-sidebar-muted: #AFCBCC;
-  --ds-sidebar-line: #274750;
-  --ds-sidebar-hover: #1E383F;
-  --ds-sidebar-active-bg: #174B47;
-  --ds-sidebar-active-ink: #BEFFF2;
-  --ds-sidebar-indicator: #67ECD2;
-  --ds-space: #103543;
+  --ds-sidebar-bg: #06212D;
+  --ds-sidebar-ink: #DDF5F4;
+  --ds-sidebar-muted: #9BB7C2;
+  --ds-sidebar-line: #173B47;
+  --ds-sidebar-hover: #0D303D;
+  --ds-sidebar-active-bg: #075761;
+  --ds-sidebar-active-ink: #FFFFFF;
+  --ds-sidebar-indicator: #20D5CF;
+  --ds-sidebar-active-fill: linear-gradient(var(--ds-fill-angle, 90deg), #075761, #006B73);
+  --ds-sidebar-active-line: rgb(32 213 207 / 55%);
+  --ds-sidebar-glow: 0 0 18px rgb(32 213 207 / 22%);
+  --ds-chat-head: linear-gradient(120deg, #062F3B, #005961);
+  --ds-space: #0A3440;
   --ds-space-2: var(--ds-space);
   --ds-fresh: var(--ds-teaching-action);
   --ds-shadow-1: 0 4px 16px #00000033;
@@ -239,4 +293,25 @@ body[data-theme="dark"],
   --ds-home-tile-active-border: var(--ds-primary);
   --ds-home-tile-lab-bg: var(--ds-ai-soft);
   --ds-home-lab-icon: var(--ds-ai-ink);
+}
+
+/* ORBIT Quest (game preview): illustration colours for its two planets, sky and mascot. Used only by wwwroot/quest.
+   Interface text and actions there still use the semantic roles above. */
+:root {
+  --quest-sky-top: #BDEBF4; --quest-sky-mid: #E3F6F3; --quest-sky-low: #FFF3E0;
+  --quest-haze-a: #C9B8FF; --quest-haze-b: #FFC9BD;
+  --quest-math: #FF8A5B; --quest-math-deep: #B9422A; --quest-math-light: #FFD9A8;
+  --quest-lang: #8B6CF0; --quest-lang-deep: #47309E; --quest-lang-light: #DCCFFF;
+  --quest-leaf: #3FCB96; --quest-leaf-deep: #17805C;
+  --quest-sun: #FFC93C; --quest-sun-deep: #B97E00; --quest-rose: #FF6F91;
+  --quest-rock: #6B7C93; --quest-rock-deep: #3C4A62;
+  --quest-orbi: #35E0CE; --quest-orbi-deep: #008C8C; --quest-orbi-belly: #DFFFF5;
+  --quest-cream: #FFF9EF; --quest-dark: #0D2B3A;
+  --quest-panel: rgb(255 255 255 / 82%); --quest-star: #FFFFFF;
+  --quest-ocean: #3BA9E0; --quest-reef: #17B8B0;
+}
+:root[data-theme="dark"], body[data-theme="dark"] {
+  --quest-sky-top: #10264A; --quest-sky-mid: #123A55; --quest-sky-low: #1C4E5C;
+  --quest-haze-a: #5B45B0; --quest-haze-b: #8A3F6B;
+  --quest-panel: rgb(16 38 48 / 85%); --quest-star: #DDF5F4;
 }

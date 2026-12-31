@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>مختبر الفيزياء</value></data>
+  <data name="Lead" xml:space="preserve"><value>تجارب بأجهزة تحركها بيدك، وقراءات تحسبها قوانين الفيزياء.</value></data>
+  <data name="Start" xml:space="preserve"><value>ابدأ التجربة</value></data>
+  <data name="Continue" xml:space="preserve"><value>تابع التجربة</value></data>
+  <data name="Open" xml:space="preserve"><value>افتح التجربة</value></data>
+  <data name="Done" xml:space="preserve"><value>مكتملة</value></data>
+  <data name="InProgress" xml:space="preserve"><value>قيد العمل</value></data>
+  <data name="FromLesson" xml:space="preserve"><value>من درسك: {0}</value></data>
+  <data name="History" xml:space="preserve"><value>تجاربي</value></data>
+  <data name="Experiment" xml:space="preserve"><value>التجربة</value></data>
+  <data name="Rows" xml:space="preserve"><value>القراءات</value></data>
+  <data name="LastActivity" xml:space="preserve"><value>آخر نشاط</value></data>
+  <data name="Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Report" xml:space="preserve"><value>التقرير</value></data>
+  <data name="Action" xml:space="preserve"><value>الإجراء</value></data>
+  <data name="More" xml:space="preserve"><value>محاكاة أخرى</value></data>
+  <data name="More.Projectile" xml:space="preserve"><value>المقذوفات</value></data>
+  <data name="More.Spring" xml:space="preserve"><value>النابض</value></data>
+  <data name="More.Forces" xml:space="preserve"><value>القوى والحركة</value></data>
+  <data name="More.Car" xml:space="preserve"><value>مختبر السيارة</value></data>
+  <data name="Back" xml:space="preserve"><value>المختبر</value></data>
+  <data name="Predict" xml:space="preserve"><value>التوقع</value></data>
+  <data name="Measure" xml:space="preserve"><value>القياس</value></data>
+  <data name="Conclude" xml:space="preserve"><value>الاستنتاج</value></data>
+  <data name="Tutor" xml:space="preserve"><value>المعلّم</value></data>
+  <data name="Guide" xml:space="preserve"><value>الإرشاد</value></data>
+  <data name="Run.newton" xml:space="preserve"><value>أطلق العربة</value></data>
+  <data name="Run.freefall" xml:space="preserve"><value>أسقط الكرة</value></data>
+  <data name="Run.pendulum" xml:space="preserve"><value>اترك الكرة</value></data>
+  <data name="Again" xml:space="preserve"><value>أعد التشغيل</value></data>
+  <data name="Reset" xml:space="preserve"><value>أعد الأجهزة</value></data>
+  <data name="Record" xml:space="preserve"><value>سجّل القراءة</value></data>
+  <data name="Watch.Start" xml:space="preserve"><value>شغّل ساعتك</value></data>
+  <data name="Watch.Stop" xml:space="preserve"><value>أوقف ساعتك</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>قرّب</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>بعّد</value></data>
+  <data name="Home" xml:space="preserve"><value>المنظر الأول</value></data>
+  <data name="Fullscreen" xml:space="preserve"><value>ملء الشاشة</value></data>
+  <data name="Panel" xml:space="preserve"><value>إظهار اللوحة أو إخفاؤها</value></data>
+  <data name="Loading" xml:space="preserve"><value>يُجهَّز المختبر…</value></data>
+  <data name="NoWebGl" xml:space="preserve"><value>لا يستطيع هذا المتصفح عرض المختبر. استخدم إصدارًا حديثًا من Edge أو Chrome أو Firefox.</value></data>
+  <data name="NeedsScript" xml:space="preserve"><value>شغّل JavaScript في المتصفح لتستخدم المختبر.</value></data>
+  <data name="StageLabel" xml:space="preserve"><value>طاولة المختبر ثلاثية الأبعاد. كل ما تحركه بيدك متاح أيضًا في أدوات التحكم أسفلها.</value></data>
+  <data name="NotMoved" xml:space="preserve"><value>لم تتحرك العربة. سجّل ذلك أو غيّر الإعداد.</value></data>
+  <data name="BeforeYouStart" xml:space="preserve"><value>قبل أن تقيس</value></data>
+  <data name="ExploreFirst" xml:space="preserve"><value>جرّب الأجهزة أولًا</value></data>
+  <data name="PredictFirst" xml:space="preserve"><value>اختر توقعك أولًا، ثم سجّل القراءة.</value></data>
+  <data name="YourPrediction" xml:space="preserve"><value>توقعك</value></data>
+  <data name="Empty" xml:space="preserve"><value>سجّل قراءتك الأولى لتظهر هنا.</value></data>
+  <data name="Aim" xml:space="preserve"><value>الهدف</value></data>
+  <data name="HowTo" xml:space="preserve"><value>كيف تعمل</value></data>
+  <data name="Graph" xml:space="preserve"><value>الرسم البياني</value></data>
+  <data name="Slope" xml:space="preserve"><value>الميل</value></data>
+  <data name="Remove" xml:space="preserve"><value>احذف القراءة {0}</value></data>
+  <data name="Number" xml:space="preserve"><value>#</value></data>
+  <data name="NoReading" xml:space="preserve"><value>لا قراءة</value></data>
+  <data name="Findings" xml:space="preserve"><value>ما تُظهره قراءاتك</value></data>
+  <data name="Kind.Result" xml:space="preserve"><value>نتيجة</value></data>
+  <data name="Kind.Mistake" xml:space="preserve"><value>راجع</value></data>
+  <data name="Kind.Unexpected" xml:space="preserve"><value>غير متوقع</value></data>
+  <data name="Kind.Tip" xml:space="preserve"><value>نصيحة</value></data>
+  <data name="Observation" xml:space="preserve"><value>ماذا لاحظت؟</value></data>
+  <data name="Conclusion" xml:space="preserve"><value>ماذا تستنتج؟</value></data>
+  <data name="Missing" xml:space="preserve"><value>بقي لإنهاء التجربة</value></data>
+  <data name="Missing.Prediction" xml:space="preserve"><value>اختيار توقعك</value></data>
+  <data name="Missing.Rows" xml:space="preserve"><value>القراءات: {0} من {1}</value></data>
+  <data name="Missing.Conclusion" xml:space="preserve"><value>كتابة استنتاجك</value></data>
+  <data name="Finish" xml:space="preserve"><value>أنهِ التجربة</value></data>
+  <data name="Right" xml:space="preserve"><value>توقعك صحيح</value></data>
+  <data name="Wrong" xml:space="preserve"><value>توقعك لم يكن صحيحًا</value></data>
+  <data name="Expected" xml:space="preserve"><value>توقعت</value></data>
+  <data name="Happened" xml:space="preserve"><value>الإجابة الصحيحة</value></data>
+  <data name="Repeat" xml:space="preserve"><value>أعد التجربة</value></data>
+  <data name="OpenReport" xml:space="preserve"><value>افتح التقرير</value></data>
+  <data name="Saving" xml:space="preserve"><value>يُحفظ…</value></data>
+  <data name="Saved" xml:space="preserve"><value>محفوظ</value></data>
+  <data name="Failed" xml:space="preserve"><value>تعذر الاتصال. أعد المحاولة.</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>للتجربة فقط: تُحفظ القراءات في حساب الطالب.</value></data>
+  <data name="Ask.Explain" xml:space="preserve"><value>اشرح التجربة</value></data>
+  <data name="Ask.Hint" xml:space="preserve"><value>تلميح</value></data>
+  <data name="Ask.Question" xml:space="preserve"><value>اسألني</value></data>
+  <data name="Ask.Check" xml:space="preserve"><value>راجع قراءاتي</value></data>
+  <data name="Ask.Placeholder" xml:space="preserve"><value>اسأل عن هذه التجربة</value></data>
+  <data name="Send" xml:space="preserve"><value>أرسل</value></data>
+  <data name="Thinking" xml:space="preserve"><value>ينظر إلى تجربتك…</value></data>
+  <data name="Prepared" xml:space="preserve"><value>إرشاد من المختبر</value></data>
+  <data name="Consent" xml:space="preserve"><value>تُرسل إعدادات التجربة وقراءاتك وما تكتبه هنا إلى خدمة ذكاء اصطناعي خارجية، من دون اسمك.</value></data>
+  <data name="Agree" xml:space="preserve"><value>أوافق</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="CanBeWrong" xml:space="preserve"><value>قد يخطئ المعلّم. القراءات والحسابات من المختبر نفسه.</value></data>
+  <data name="Feedback" xml:space="preserve"><value>ملاحظات المعلّم</value></data>
+  <data name="GetFeedback" xml:space="preserve"><value>اطلب ملاحظات المعلّم</value></data>
+  <data name="Print" xml:space="preserve"><value>اطبع</value></data>
+  <data name="Law" xml:space="preserve"><value>الفيزياء وراء التجربة</value></data>
+  <data name="ReportOf" xml:space="preserve"><value>تقرير تجربة: {0}</value></data>
+  <data name="Finished" xml:space="preserve"><value>انتهت في {0}</value></data>
+  <data name="NoText" xml:space="preserve"><value>لم يُكتب شيء.</value></data>
+  <data name="Live.t" xml:space="preserve"><value>الزمن</value></data>
+  <data name="Live.speed" xml:space="preserve"><value>السرعة</value></data>
+  <data name="Live.travel" xml:space="preserve"><value>المسافة</value></data>
+  <data name="Live.height" xml:space="preserve"><value>الارتفاع</value></data>
+  <data name="Live.angle" xml:space="preserve"><value>الزاوية</value></data>
+  <data name="Live.swings" xml:space="preserve"><value>الذبذبات</value></data>
+  <data name="Live.volts" xml:space="preserve"><value>فرق الجهد</value></data>
+  <data name="Live.amps" xml:space="preserve"><value>التيار</value></data>
+  <data name="Live.reflected" xml:space="preserve"><value>الانعكاس</value></data>
+  <data name="Live.refracted" xml:space="preserve"><value>الانكسار</value></data>
+  <data name="Live.none" xml:space="preserve"><value>لا يخرج</value></data>
+  <data name="Part.cart" xml:space="preserve"><value>العربة: اضغطها لإطلاقها</value></data>
+  <data name="Part.gate" xml:space="preserve"><value>البوابة الضوئية: اسحبها لتغيير المسافة</value></data>
+  <data name="Part.gate.pendulum" xml:space="preserve"><value>بوابة ضوئية تعد الذبذبات</value></data>
+  <data name="Part.weights" xml:space="preserve"><value>الكتلة المعلقة</value></data>
+  <data name="Part.timer" xml:space="preserve"><value>مؤقت رقمي</value></data>
+  <data name="Part.track" xml:space="preserve"><value>مسار هوائي مع مسطرة</value></data>
+  <data name="Part.pulley" xml:space="preserve"><value>بكرة</value></data>
+  <data name="Part.magnet" xml:space="preserve"><value>المغناطيس: اسحبه لتغيير الارتفاع</value></data>
+  <data name="Part.ball" xml:space="preserve"><value>الكرة: اضغطها لإسقاطها</value></data>
+  <data name="Part.plate" xml:space="preserve"><value>لوح يوقف المؤقت</value></data>
+  <data name="Part.rule" xml:space="preserve"><value>مسطرة</value></data>
+  <data name="Part.bob" xml:space="preserve"><value>الكرة: اسحبها لتغيير الزاوية، واضغطها لتركها</value></data>
+  <data name="Part.stopwatch" xml:space="preserve"><value>ساعتك: اضغطها للتشغيل والإيقاف</value></data>
+  <data name="Part.protractor" xml:space="preserve"><value>منقلة</value></data>
+  <data name="Part.knob" xml:space="preserve"><value>مقبض الجهد: اسحبه</value></data>
+  <data name="Part.switch" xml:space="preserve"><value>المفتاح: اضغطه</value></data>
+  <data name="Part.ammeter" xml:space="preserve"><value>أميتر: يقيس التيار</value></data>
+  <data name="Part.voltmeter" xml:space="preserve"><value>فولتميتر: يقيس فرق الجهد</value></data>
+  <data name="Part.component" xml:space="preserve"><value>القطعة التي تختبرها</value></data>
+  <data name="Part.supply" xml:space="preserve"><value>مصدر الجهد</value></data>
+  <data name="Part.laser" xml:space="preserve"><value>الليزر: اسحبه لتغيير الزاوية</value></data>
+  <data name="Part.mirror" xml:space="preserve"><value>مرآة</value></data>
+  <data name="Part.block" xml:space="preserve"><value>قطعة شفافة نصف دائرية</value></data>
+  <data name="Part.dial" xml:space="preserve"><value>قرص الزوايا</value></data>
+</root>

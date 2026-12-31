@@ -25,13 +25,23 @@ public sealed partial class RagService
     // Optional: the same embedding provider retrieval uses. Teacher documents use it to compare paraphrases with their cited passages.
     private readonly IEmbeddingProvider? _embeddings;
 
+    // Optional: the same engine with the local model only, for the tasks that are configured to stay local while others are routed to a hosted model. It is
+    // never a second try: a request that belongs to the hosted model and may not be sent, or fails there, is refused with its reason.
+    private readonly RagService? _localEngine;
+
+    // Optional: asks the host whether a school allows its learning material to leave ORBIT. Without it that material is never sent.
+    private readonly ISchoolMaterialConsent? _consent;
+
     public RagService(HybridRetriever retriever, IChatModelProvider chat, IOptions<AiOptions> options, ILogger<RagService> log,
-        IEmbeddingProvider? embeddings = null)
-    { _retriever = retriever; _chat = chat; _opt = options.Value; _log = log; _embeddings = embeddings; }
+        IEmbeddingProvider? embeddings = null, RagService? localEngine = null, ISchoolMaterialConsent? consent = null)
+    { _retriever = retriever; _chat = chat; _opt = options.Value; _log = log; _embeddings = embeddings; _localEngine = localEngine; _consent = consent; }
 
     // accepts [S1], [S1, S2], [S1,S2] and Arabic comma; grouped markers are rewritten to [S1][S2]
     [GeneratedRegex(@"\[(S\d+(?:\s*[,\u060C;]\s*S?\d+)*)\]")] private static partial Regex MarkerRx();
     [GeneratedRegex(@"\d+")] private static partial Regex Digits();
+
+    // A teacher lesson request also carries ORBIT's own phase list; every other request is text typed by a user.
+    private static int MaxInput(EducationalTask task) => task == EducationalTask.TeacherLessonPlan ? 8000 : 2000;
 
     public async Task<AiAnswer> AskAsync(AiRequest request, CancellationToken ct = default)
     {
@@ -40,14 +50,21 @@ public sealed partial class RagService
         AiAnswer Fail(AnswerStatus s, string text, string mode = "n/a", double cov = 0, params string[] warn) => new(s, text, Array.Empty<Citation>(), lang, null, sw.Elapsed, mode, cov, warn);
 
         if (request.Principal.Role == AiRole.Anonymous) return Fail(AnswerStatus.Rejected, "Sign-in required.");
-        if (string.IsNullOrWhiteSpace(request.Input) || request.Input.Length > 2000 || request.RetrievalQuery?.Length > 500) return Fail(AnswerStatus.Rejected, lang == "ar" ? "السؤال فارغ أو طويل جدًا." : "The request is empty or too long.");
+        if (string.IsNullOrWhiteSpace(request.Input) || request.Input.Length > MaxInput(request.Task) || request.RetrievalQuery?.Length > 500) return Fail(AnswerStatus.Rejected, lang == "ar" ? "السؤال فارغ أو طويل جدًا." : "The request is empty or too long.");
         if (request.Task == EducationalTask.TeacherLessonPlan && request.Principal.Role is not (AiRole.Teacher or AiRole.SchoolAdmin or AiRole.PlatformAdmin))
             return Fail(AnswerStatus.Rejected, lang == "ar" ? "هذه الميزة متاحة للمعلمين فقط." : "This feature is available to teachers only.");
 
+        // Before anything else, because even the search below may ask a model to translate the question.
+        if (StaysLocal(request)) return await _localEngine!.AskAsync(request, ct);
+        if (WhyNotSent(request) is { } notSent)
+        {
+            _log.LogInformation("AI request not sent to the hosted provider: {Problem} task={Task}", notSent, request.Task);
+            return Fail(AnswerStatus.Rejected, "This request may not be sent to an external AI provider.") with { Problem = notSent };
+        }
+
         try
         {
-            var filter = new RetrievalFilter(request.Principal, request.Subject, request.GradeLevel, request.SourceIds,
-                request.CurriculumEditionId, request.GlobalOnly);
+            var filter = FilterOf(request);
             var retrievalQuery = await MaybeTranslateQueryAsync(request with { Input = RetrievalText(request) }, lang, filter, ct);
             var retrievalStarted = sw.Elapsed;
             var found = await _retriever.RetrieveAsync(retrievalQuery, filter, _opt.Rag.TopK, ct, request.Pages);
@@ -57,7 +74,8 @@ public sealed partial class RagService
                 request.Task, found.Mode, found.Sufficient, found.TermCoverage,
                 (sw.Elapsed - retrievalStarted).TotalMilliseconds,
                 string.Join(",", found.Chunks.Select(c => $"{c.Chunk.Id}@{c.Chunk.PageStart}-{c.Chunk.PageEnd}:{c.Score:F2}")));
-            if (request.Task == EducationalTask.AnswerQuestion &&
+            var ruleSolvers = request is { Task: EducationalTask.AnswerQuestion, KeyCheckedByCaller: false };
+            if (ruleSolvers &&
                 SourceSignificantFiguresSolver.IsQuestion(request.Input) &&
                 !SourceSignificantFiguresSolver.TrySolve(request.Input, found.Chunks, out _))
             {
@@ -69,7 +87,7 @@ public sealed partial class RagService
                 if (SourceSignificantFiguresSolver.TrySolve(request.Input, ruleFound.Chunks, out _))
                     found = ruleFound;
             }
-            if (request.Task == EducationalTask.AnswerQuestion &&
+            if (ruleSolvers &&
                 SourceSignificantFiguresSolver.TrySolve(request.Input, found.Chunks, out var figures))
             {
                 var verifiedFigures = figures!;
@@ -84,7 +102,7 @@ public sealed partial class RagService
                     found.Mode, found.TermCoverage,
                     ["The count was calculated deterministically using the cited leading-zero rule."]);
             }
-            if (request.Task == EducationalTask.AnswerQuestion && SourceWorkPowerSolver.IsQuestion(request.Input))
+            if (ruleSolvers && SourceWorkPowerSolver.IsQuestion(request.Input))
             {
                 var formulaFound = await _retriever.RetrieveAsync(
                     "WF = F d P = WF / Δt الشغل يساوي التغير في الطاقة الحركية",
@@ -113,14 +131,14 @@ public sealed partial class RagService
                 }
             }
             IReadOnlyList<RetrievedChunk> speedSources = found.Chunks;
-            if (request.Task == EducationalTask.AnswerQuestion && SourceSpeedSolver.IsQuestion(request.Input) &&
+            if (ruleSolvers && SourceSpeedSolver.IsQuestion(request.Input) &&
                 !SourceConversionSolver.TryFindRelation("min", "s", speedSources, out _, out _))
             {
                 var relationFound = await _retriever.RetrieveAsync("1 min = 60 s", filter, _opt.Rag.TopK, ct);
                 speedSources = speedSources.Concat(relationFound.Chunks)
                     .DistinctBy(chunk => chunk.Chunk.Id).ToList();
             }
-            if (request.Task == EducationalTask.AnswerQuestion &&
+            if (ruleSolvers &&
                 SourceSpeedSolver.TrySolve(request.Input, speedSources, out var speedProof))
             {
                 var proof = speedProof!;
@@ -143,7 +161,7 @@ public sealed partial class RagService
                     found.Mode, found.TermCoverage,
                     ["The speed was calculated deterministically from cited problem data and a cited formula."]);
             }
-            if (request.Task == EducationalTask.AnswerQuestion &&
+            if (ruleSolvers &&
                 SourceConversionSolver.TrySolve(request.Input, found.Chunks, out var verified))
             {
                 var c = verified!;
@@ -164,7 +182,11 @@ public sealed partial class RagService
             }
             if (!found.Sufficient)
             {
-                _log.LogInformation("AI rejected at retrieval task={Task}", request.Task);
+                // Everything that decided it: what was searched, in which languages, and which limit was missed. Never the query itself.
+                var searched = await _retriever.SourceLanguagesAsync(filter, ct);
+                _log.LogInformation("AI rejected at retrieval task={Task} reason={Reason} subject={Subject} grade={Grade} edition={Edition} queryLanguage={QueryLanguage} sourceLanguages={SourceLanguages} officialTitleInSourceLanguage={TitleUsed} queryWords={Words} bestSources={Sources}",
+                    request.Task, found.Rejection ?? "not sufficient", request.Subject, request.GradeLevel, request.CurriculumEditionId, LanguageOf(retrievalQuery),
+                    string.Join("+", searched), retrievalQuery != RetrievalText(request), found.QueryTerms.Count, string.Join("+", found.Chunks.Select(c => c.Source.Id).Distinct()));
                 return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, null, sw.Elapsed, found.Mode, found.TermCoverage, Array.Empty<string>());
             }
 
@@ -178,11 +200,16 @@ public sealed partial class RagService
             // will actually answer THIS task (a task can be routed to another provider by configuration).
             var purpose = request.Task.ToString();
             var local = _chat.IsLocalFor(purpose);
-            if (!local && found.Chunks.Any(c => c.Source.Scope != SourceScope.Curriculum))
-                return Fail(AnswerStatus.Rejected, "Private school material cannot be sent to an external AI provider.", found.Mode, found.TermCoverage);
+            // The one exception is learning material of a school that opted in; the host is asked again for every request.
+            if (!local && !await MaterialMayLeaveAsync(request.Principal, found.Chunks.Select(c => c.Source), ct))
+                return Fail(AnswerStatus.Rejected, "Private school material cannot be sent to an external AI provider.", found.Mode, found.TermCoverage) with { Problem = AnswerProblem.SchoolMaterialPrivate };
             // Step 5: textbook (curriculum) passages go to a hosted provider only after that has been explicitly approved.
-            if (!local && found.Chunks.Count > 0 && !_opt.Providers.HostedTextbookTransmissionApproved)
-                return Fail(AnswerStatus.Rejected, "Textbook passages may not be sent to an external AI provider until this has been approved.", found.Mode, found.TermCoverage);
+            if (!local && !TextbookMayBeSent(found.Chunks))
+                return Fail(AnswerStatus.Rejected, "Textbook passages may not be sent to an external AI provider until this has been approved.", found.Mode, found.TermCoverage) with { Problem = AnswerProblem.TextbookNotApproved };
+
+            // Phase 2: a lesson as typed parts, from a provider that can write them. See RagService.StructuredLesson.cs.
+            if (request is { Task: EducationalTask.TeacherLessonPlan, Design: { } design } && _chat.CapabilitiesFor(purpose) is { NestedJson: true, StructuredOutput: StructuredOutputSupport.JsonSchema })
+                return await StructuredLessonAsync(request, design, lang, purpose, found, sw, ct);
 
             var messages = PromptBuilder.Build(request, lang, found.Chunks, _opt.Rag.MaxContextChars);
             var generationStarted = sw.Elapsed;
@@ -193,7 +220,7 @@ public sealed partial class RagService
             // turn), that the JSON schema's format wins.
             if (structuredFields is not null) messages = WithFormatNote(messages, KeyedDocument.FormatNote(lang));
             var reply = await _chat.ChatAsync(new ChatRequest(messages, request.Model, Temperature: request.Task == EducationalTask.PracticeQuestions ? 0.5 : 0.15,
-                MaxOutputTokens: request.MaxOutputTokens, Schema: structuredFields is null ? null : KeyedDocument.Schema(structuredFields), Purpose: purpose), ct);
+                MaxOutputTokens: request.MaxOutputTokens, Timeout: request.Task == EducationalTask.TeacherLessonPlan && !local ? _opt.Lessons.TextTimeout : null, Schema: structuredFields is null ? null : KeyedDocument.Schema(structuredFields), Purpose: purpose), ct);
             if (structuredFields is not null && reply.Structured)
             {
                 // The JSON becomes the same keyed text a text provider writes; everything below checks it exactly as before. JSON that cannot be
@@ -209,6 +236,10 @@ public sealed partial class RagService
             _log.LogInformation("AI generation task={Task} model={Model} elapsedMs={ElapsedMs} promptTokens={PromptTokens} outputTokens={OutputTokens} truncated={Truncated}",
                 request.Task, reply.Model, (sw.Elapsed - generationStarted).TotalMilliseconds, reply.PromptTokens, reply.OutputTokens, reply.Truncated);
 
+            // The tutor's PLAN line only names the ideas that follow, so it is kept apart from the text whose claims are checked.
+            var planLine = request.Task == EducationalTask.Tutor ? EducationalContentCheck.TutorPlan().Match(reply.Text).Value.Trim() : "";
+            if (planLine.Length > 0) reply = reply with { Text = EducationalContentCheck.TutorPlan().Replace(reply.Text, "").Trim() };
+
             if (DeclinedByModel(reply.Text))
             {
                 _log.LogInformation("AI rejected by model refusal task={Task}", request.Task);
@@ -222,14 +253,73 @@ public sealed partial class RagService
             // (it would return "no score" anyway); its claims were compared one by one instead, after a short translation.
             var wordOverlapScreen = true;
             IReadOnlyList<LessonEvidence>? lessonEvidence = null;
-            if (request.Task == EducationalTask.TeacherLessonPlan)
+            List<ContentFinding> findings = [];
+            if (request.Task is EducationalTask.TeacherLessonPlan or EducationalTask.Tutor)
             {
-                var lesson = await CheckLessonClaimsAsync(text, request, lang, found.Chunks, ct);
+                // The model often keeps the section names of its instruction, so an Arabic lesson gets their Arabic names here.
+                if (lang == "ar" && request.Task == EducationalTask.TeacherLessonPlan) text = EducationalContentCheck.WithArabicHeadings(text);
+                var passages = lang == "ar" && request.Task == EducationalTask.TeacherLessonPlan ? string.Join('\n', found.Chunks.Select(c => c.Chunk.Text)) : null;
+                if (passages is not null) text = LessonContentCheck.CorrectTerms(text, passages);
+                // A student is waiting for a tutor step, so it gets one correction round, not two.
+                var corrections = request.Task == EducationalTask.Tutor ? 1 : LineCorrections;
+                var create = IsCreateLesson(request);
+                // Lines that no correction could save are not in the lesson; the teacher is told which ones.
+                var leftOut = new List<ContentFinding>();
+                // A line loses its marker the first time it is checked, so what was found then is kept.
+                var unsupported = new List<string>();
+                async Task<LessonVerdict> CheckAsync(string lessonText)
+                {
+                    var verdict = await CheckLessonClaimsAsync(lessonText, request, lang, found.Chunks, ct);
+                    LogRefusedLines("source check", lessonText, verdict.Refused, found.Chunks);
+                    unsupported.AddRange(verdict.Unsupported);
+                    return verdict;
+                }
+                var checkedFirst = await CheckAsync(text);
+                var lesson = lang == "ar" && (request.Task == EducationalTask.Tutor || create) ? WithEnglishWords(checkedFirst, text, request.Task) : checkedFirst;
+                // A few refused lines are rewritten by the model and the WHOLE lesson is then verified again by the same rules.
+                for (var round = 1; round <= corrections && !lesson.Supported; round++)
+                {
+                    if (await CorrectRefusedLinesAsync(messages, text, lesson.Refused, request, lang, purpose, ct) is not { } corrected) break;
+                    // The model repeated the refused lines: asking again would give the same.
+                    if (corrected == text) break;
+                    text = ValidateCitations(corrected, found.Chunks.Count).Text;
+                    if (passages is not null) text = LessonContentCheck.CorrectTerms(text, passages);
+                    lesson = await CheckAsync(text);
+                    if (create && lang == "ar") lesson = WithEnglishWords(lesson, text, request.Task);
+                }
+                // Lines that are still wrong after the corrections are left out, and the shorter lesson must pass every check again.
+                for (var round = 1; round <= LineCorrections && create && !lesson.Supported && lesson.Refused.Count is > 0 and <= MaxCorrectedLines; round++)
+                {
+                    _log.LogInformation("AI lesson lines left out task={Task} lines={Lines} reasons={Reasons}", request.Task, lesson.Refused.Count,
+                        string.Join("; ", lesson.Refused.Select(r => r.Reason).Distinct()));
+                    leftOut.AddRange(lesson.Refused.Select(r => new ContentFinding(ContentFinding.LeftOut, PlainLine(text, r), r.Reason)));
+                    text = WithoutRefusedLines(text, lesson.Refused);
+                    lesson = await CheckAsync(text);
+                }
+                // Only the language was wrong and the rewrite did not pass: the verified first draft stays, and the tutor leaves out its mixed lines.
+                if (!lesson.Supported && checkedFirst.Supported) lesson = checkedFirst;
                 if (!lesson.Supported)
                 {
-                    _log.LogInformation("AI rejected at lesson claim check task={Task} reason={Reason}", request.Task, lesson.Reason);
+                    LogRefusedLines("final rejection", text, lesson.Refused, found.Chunks);
+                    _log.LogInformation("AI rejected at lesson claim check task={Task} reason={Reason} refused={Refused} correctable={Correctable} reasons={Reasons}", request.Task, lesson.Reason,
+                        lesson.Refused.Count, MaxCorrectedLines, string.Join("; ", lesson.Refused.GroupBy(r => r.Reason).Select(g => $"{g.Key} ({g.Count()})")));
                     return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, reply.Model,
                         sw.Elapsed, found.Mode, found.TermCoverage, new[] { $"The generated lesson was discarded: {lesson.Reason}." });
+                }
+                if (create)
+                {
+                    async Task<LessonVerdict> CheckAgainAsync(string lessonText)
+                    {
+                        lessonText = ValidateCitations(lessonText, found.Chunks.Count).Text;
+                        if (passages is not null) lessonText = LessonContentCheck.CorrectTerms(lessonText, passages);
+                        var verdict = await CheckAsync(lessonText);
+                        return lang == "ar" ? WithEnglishWords(verdict, lessonText, request.Task) : verdict;
+                    }
+                    // The first draft with an English word is only used when nothing was left out of it.
+                    if (ReferenceEquals(lesson, checkedFirst)) leftOut.Clear();
+                    (lesson, findings) = await ReviewAsAdviceAsync(lesson, messages, CheckAgainAsync, request, lang, purpose, found.Chunks, ct);
+                    findings.AddRange(StillUnsupported(unsupported, lesson.Text, findings));
+                    findings.AddRange(leftOut);
                 }
                 // The verifier's text has decorative markers removed (and, for the evidence format, the fields without markers), so the
                 // citations are read again from it.
@@ -240,7 +330,7 @@ public sealed partial class RagService
                 // for the inline format in the sources' language.
                 wordOverlapScreen = !LessonVerifier.HasEvidenceBlock(lesson.Text) && found.Chunks.All(c => c.Source.Language == lang);
             }
-            var claimsSupported = request.Task != EducationalTask.AnswerQuestion ||
+            var claimsSupported = request.Task != EducationalTask.AnswerQuestion || request.KeyCheckedByCaller ||
                 await ClaimsSupportedAsync(text, request.Input, lang, found.Chunks, request.Model, ct);
             if (!claimsSupported)
             {
@@ -273,6 +363,41 @@ public sealed partial class RagService
                         new[] { "The generated answer was discarded because its cited passages did not verify every claim." });
                 }
             }
+            // Teacher question sets: one question with an unexpected character does not cost the others. Every question is still confirmed on its own.
+            if (request is { DropUnreadableLines: true, Task: EducationalTask.PracticeQuestions } && EducationalContentCheck.HasForeignScript(text))
+            {
+                var lines = text.Split('\n');
+                var kept = lines.Where(line => !EducationalContentCheck.HasForeignScript(line)).ToList();
+                _log.LogInformation("AI question lines left out reason={Reason} lines={Lines}", EducationalContentCheck.ForeignScript, lines.Length - kept.Count);
+                if (kept.Any(line => line.Any(char.IsLetter))) (text, cited) = ValidateCitations(string.Join('\n', kept), found.Chunks.Count);
+            }
+            // Explanations, summaries, hints and answers for a student: a sentence that denies what its source says is left out.
+            if (IsStudentText(request))
+            {
+                var kept = WithoutOpposites(text, lang, found.Chunks);
+                if (kept is null)
+                {
+                    _log.LogInformation("AI rejected at polarity check task={Task}", request.Task);
+                    return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, reply.Model, sw.Elapsed,
+                        found.Mode, found.TermCoverage, new[] { "The generated answer was discarded because it contradicts its sources." });
+                }
+                if (kept != text) (text, cited) = ValidateCitations(kept, found.Chunks.Count);
+            }
+            // Wrong units and unexpected scripts: teacher and tutor text was checked line by line above, an answer in ClaimsSupportedAsync.
+            // Practice options may pair units wrongly on purpose, so only their script is checked.
+            var contentProblem = request.Task switch
+            {
+                EducationalTask.AnswerQuestion when request.KeyCheckedByCaller => EducationalContentCheck.FirstProblem(text),
+                EducationalTask.TeacherLessonPlan or EducationalTask.Tutor or EducationalTask.AnswerQuestion => null,
+                EducationalTask.PracticeQuestions => EducationalContentCheck.HasForeignScript(text) ? EducationalContentCheck.ForeignScript : null,
+                _ => EducationalContentCheck.FirstProblem(text)
+            };
+            if (contentProblem is not null)
+            {
+                _log.LogInformation("AI rejected at content check task={Task} reason={Reason}", request.Task, contentProblem);
+                return new AiAnswer(AnswerStatus.NoRelevantSources, PromptBuilder.NotFoundMessage(lang), Array.Empty<Citation>(), lang, reply.Model, sw.Elapsed,
+                    found.Mode, found.TermCoverage, new[] { $"The generated answer was discarded: {contentProblem}." });
+            }
             // Lexical grounding check: every sentence must be mostly made of words found in the chunks it cites (or in all retrieved chunks if it cites none).
             // Catches answers written from the model's own knowledge with decorative citations (observed with gemma3:4b on a question outside the book).
             // Formative question wording includes directions and choices, so word-overlap scoring would reject
@@ -287,18 +412,19 @@ public sealed partial class RagService
             var warnings = new List<string>();
             if (reply.Truncated) warnings.Add("The answer reached the length limit and may be cut off.");
             if (cited.Count == 0) warnings.Add("The model did not cite any source; sources are listed as related reading only.");
-            var citations = found.Chunks.Select((c, i) => new Citation($"S{i + 1}", c.Source.Id, c.Source.Title, c.Chunk.Version, c.Chunk.PageStart, c.Chunk.PageEnd, c.Chunk.Heading, Excerpt(c.Chunk.Text), cited.Contains(i + 1), c.Chunk.RegionMetadata))
+            var citations = found.Chunks.Select((c, i) => new Citation($"S{i + 1}", c.Source.Id, c.Source.Title, c.Chunk.Version, c.Chunk.PageStart, c.Chunk.PageEnd, c.Chunk.Heading, Excerpt(c.Chunk.Text), cited.Contains(i + 1), c.Chunk.RegionMetadata) { Passage = c.Chunk.Text })
                 .Where(c => cited.Count == 0 || c.Cited).ToList();
             if (grounding is { } g2 && g2 < 0.55) warnings.Add($"Weak grounding ({g2:0.00}): verify against the cited pages.");
             _log.LogInformation("AI accepted task={Task} citations={Citations} grounding={Grounding} totalMs={ElapsedMs}",
                 request.Task, cited.Count, grounding, sw.Elapsed.TotalMilliseconds);
+            if (planLine.Length > 0) text += "\n" + planLine;
             return new AiAnswer(AnswerStatus.Grounded, text, citations, lang, reply.Model, sw.Elapsed, found.Mode, found.TermCoverage, warnings, grounding)
-                { Evidence = lessonEvidence };
+                { Evidence = lessonEvidence, Findings = findings, Passages = found.Chunks.Select(c => c.Chunk.Text).ToList() };
         }
         catch (AiProviderException ex)
         {
             _log.LogWarning("AI request failed: {Kind} ({Provider})", ex.Kind, ex.Provider);
-            return ex.Kind switch
+            var failed = ex.Kind switch
             {
                 AiErrorKind.Unavailable => Fail(AnswerStatus.ProviderUnavailable, PromptBuilder.UnavailableMessage(lang)),
                 AiErrorKind.Timeout => Fail(AnswerStatus.Timeout, PromptBuilder.TimeoutMessage(lang)),
@@ -308,6 +434,7 @@ public sealed partial class RagService
                 AiErrorKind.RateLimited => Fail(AnswerStatus.ProviderUnavailable, PromptBuilder.UnavailableMessage(lang), warn: "The AI provider is limiting requests."),
                 _ => Fail(AnswerStatus.Error, PromptBuilder.UnavailableMessage(lang), warn: ex.Message)
             };
+            return failed with { Problem = ProblemOf(ex) };
         }
     }
 
@@ -366,9 +493,87 @@ public sealed partial class RagService
         return scores.Count == 0 ? null : scores.Average();
     }
 
+    /// <summary>
+    /// Whether the local engine is the one that is meant to answer: the task is routed to the local model, or it is a smaller task (questions, answers) that
+    /// this role does not have at the hosted model. A teacher lesson or a tutor step that is routed to a hosted model never changes to the local one.
+    /// </summary>
+    private bool StaysLocal(AiRequest request) => _localEngine is not null && (request.KeepLocal || _chat.IsLocalFor(request.Task.ToString()) ||
+        request.Task is not (EducationalTask.TeacherLessonPlan or EducationalTask.Tutor) && !MayUseHosted(request.Principal, request.Task));
+
+    /// <summary>
+    /// Why what a person typed may not reach the providers this request can use (the task's own, the one that answers and translates checks and the default),
+    /// or null when it may. The role comes from the server's own record of the account, never from the request.
+    /// </summary>
+    private string? WhyNotSent(AiRequest request, params string?[] alsoSent)
+    {
+        if (_chat.IsLocalFor(request.Task.ToString()) && _chat.IsLocalFor(nameof(EducationalTask.AnswerQuestion)) && _chat.IsLocalFor(null)) return null;
+        if (request.KeepLocal) return AnswerProblem.SchoolMaterialPrivate;
+        if (!MayUseHosted(request.Principal, request.Task)) return AnswerProblem.ExternalNotAllowed;
+        if (request.Task == EducationalTask.Tutor && !request.HostedSessionApproved) return AnswerProblem.ConsentNeeded;
+        IEnumerable<string?> typed = [request.Input, request.RetrievalQuery, request.Design?.Topic, request.Design?.Unit, request.Design?.Wish, request.Design?.AvailableResources,
+            .. request.History?.Select(x => x.Content) ?? [], .. alsoSent];
+        return typed.Any(PersonalDetails.Found) ? AnswerProblem.PersonalDetails : null;
+    }
+
+    /// <summary>What may be searched. Chosen sources without an id mean "nothing", never "everything".</summary>
+    private static RetrievalFilter FilterOf(AiRequest request) => request.ChosenSources
+        ? new(request.Principal, SourceIds: request.SourceIds ?? [], GlobalOnly: request.GlobalOnly)
+        : new(request.Principal, request.Subject, request.GradeLevel, request.SourceIds, request.CurriculumEditionId, request.GlobalOnly);
+
+    /// <summary>Whether this account may use a hosted model for a task: by its role (HostedAccess), as a listed test account, or because everybody may.</summary>
+    private bool MayUseHosted(AiPrincipal who, EducationalTask task) => _opt.Providers.HostedUserTextApproved ||
+        (!string.IsNullOrEmpty(who.UserId) && _opt.Providers.HostedTestUserIds.Contains(who.UserId, StringComparer.OrdinalIgnoreCase)) ||
+        (_opt.Providers.HostedAccess.TryGetValue(who.Role.ToString(), out var tasks) && tasks.Contains(task.ToString(), StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>Whether this account's tutor sessions go to a hosted model, so the student has to agree to that first.</summary>
+    public bool ExperimentalTutorAvailable(AiPrincipal who) => !_chat.IsLocalFor(nameof(EducationalTask.Tutor)) && MayUseHosted(who, EducationalTask.Tutor);
+
+    private static string? ProblemOf(AiProviderException error) => error.Kind switch
+    {
+        AiErrorKind.RateLimited => AnswerProblem.ProviderBusy,
+        AiErrorKind.Unauthorized => AnswerProblem.ProviderKey,
+        AiErrorKind.Rejected when error.Provider != AiProviderOptions.OllamaName => AnswerProblem.ProviderKey,      // the provider asks for payment
+        _ => null
+    };
+
+    /// <summary>The name people see for the model that wrote a text.</summary>
+    public string ModelName(string model) =>
+        _opt.Providers.Hosted.FirstOrDefault(x => x.Value.Model.Equals(model, StringComparison.OrdinalIgnoreCase)) is { Value: { } hosted } entry
+            ? hosted.DisplayName.Length > 0 ? hosted.DisplayName : $"{entry.Key} ({model})" : $"Ollama ({model})";
+
+    /// <summary>The name of the model that answers this role's requests for a task. No other model answers them.</summary>
+    public string ModelNameFor(AiRole role, EducationalTask task)
+    {
+        var hosted = !StaysLocal(new AiRequest(new AiPrincipal("", role), task, "")) && _opt.Providers.Routes.TryGetValue(task.ToString(), out var route)
+            ? _opt.Providers.Hosted.GetValueOrDefault(route) : null;
+        return ModelName(hosted?.Model ?? _opt.Ollama.ChatModel);
+    }
+
+    /// <summary>
+    /// Whether the curriculum passages among these may reach a hosted model: only when textbook passages were approved in general
+    /// (HostedTextbookTransmissionApproved) or every one comes from a source approved by name (HostedApprovedSourceIds).
+    /// Passages that are not curriculum are judged by <see cref="MaterialMayLeaveAsync"/>; both checks must pass.
+    /// </summary>
+    private bool TextbookMayBeSent(IReadOnlyList<RetrievedChunk> chunks) => _opt.Providers.HostedTextbookTransmissionApproved ||
+        chunks.Where(c => c.Source.Scope == SourceScope.Curriculum).All(c => _opt.Providers.HostedApprovedSourceIds.Contains(c.Source.Id, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Whether everything among these sources that is not national curriculum may reach a hosted model. That is so only for learning material of the caller's
+    /// own school, and only while the school allows it. Policies, instructions, teacher-only and private documents never may.
+    /// </summary>
+    private async Task<bool> MaterialMayLeaveAsync(AiPrincipal who, IEnumerable<KnowledgeSource> sources, CancellationToken ct)
+    {
+        var own = sources.Where(s => s.Scope != SourceScope.Curriculum).DistinctBy(s => s.Id).ToList();
+        if (own.Count == 0) return true;
+        return _consent is not null && who.SchoolId is { } school &&
+            own.All(s => s is { Scope: SourceScope.School, Place: not null } && s.OwnerSchoolId == school) &&
+            await _consent.MayLeaveAsync(school, own.Select(s => s.Id).ToList(), ct);
+    }
+
     private async Task<bool> ClaimsSupportedAsync(string answer, string question, string responseLanguage,
         IReadOnlyList<RetrievedChunk> chunks, string? model, CancellationToken ct)
     {
+        if (EducationalContentCheck.FirstProblem(answer) is not null) return false;
         var languages = chunks.Select(c => c.Source.Language).Distinct().ToList();
         if (languages.Count != 1) return false;
         if (languages[0] == responseLanguage)
@@ -435,11 +640,21 @@ public sealed partial class RagService
     /// Cross-lingual retrieval without a multilingual embedding model: when the question language differs from the language of
     /// the readable sources, ask the model to translate the question for retrieval only. Falls back to the original text on failure.
     /// </summary>
+    private static string LanguageOf(string text) => ArabicText.ArabicRatio(text) >= 0.4 ? "ar" : "en";
+
     private async Task<string> MaybeTranslateQueryAsync(AiRequest r, string lang, RetrievalFilter filter, CancellationToken ct)
     {
+        // An official lesson has its title in both languages. When no readable source is in the title's language, the title in the sources' language
+        // is searched instead. The lesson is still written in the language the teacher chose, and every limit stays the same.
+        if (r.Pages is { TitleAr: not null } or { TitleEn: not null })
+        {
+            var languages = await _retriever.SourceLanguagesAsync(filter, ct);
+            if (languages.Count > 0 && !languages.Contains(LanguageOf(r.Input)) &&
+                languages.Select(x => r.Pages.TitleIn(x, r.Input)).FirstOrDefault(x => x is not null) is { } title) return title;
+        }
         // A multilingual embedding model bridges languages itself (measured: English questions hit the Arabic textbook 11/11), so skip the extra model call.
         if (!string.IsNullOrWhiteSpace(_embeddings?.DefaultModel)) return r.Input;
-        var inputLang = ArabicText.ArabicRatio(r.Input) >= 0.4 ? "ar" : "en";
+        var inputLang = LanguageOf(r.Input);
         var sources = await _retriever.SourceLanguagesAsync(filter, ct);
         if (sources.Count == 0 || sources.Contains(inputLang)) return r.Input;
         var target = sources.First();

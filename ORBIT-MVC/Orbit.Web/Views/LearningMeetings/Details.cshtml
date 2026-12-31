@@ -1,34 +1,116 @@
 @using Orbit.Web.Controllers
+@using Orbit.Web.Models
 @using Orbit.Web.Resources
 @inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> T
 @model LearningMeetingsController.MeetingDetails
 @{
     Layout = "_OrbitWorkspaceLayout";
-    ViewData["Title"] = Model.Meeting.Title;
-    var startLocal = TimeZoneInfo.ConvertTimeFromUtc(Model.Meeting.StartAt, TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
+    var meeting = Model.Meeting;
+    ViewData["Title"] = meeting.Title;
+    var culture = System.Globalization.CultureInfo.GetCultureInfo(OrbitCulture.Code == "ar" ? "ar-JO" : "en-GB");
+    var start = TimeZoneInfo.ConvertTimeFromUtc(meeting.StartAt, TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman"));
+    var version = Convert.ToHexString(meeting.Version);
 }
-<div class="o-pagehead"><div><h1><bdi>@Model.Meeting.Title</bdi></h1><p class="o-lead">@T[$"Meetings.Kind.{Model.Meeting.Kind}"] · @T[$"Meetings.State.{Model.State}"]</p></div><a class="o-btn secondary" href="/meetings/learning">@T["Meetings.Back"]</a></div>
-<section class="o-card"><h2><bdi>@Model.Meeting.Subject</bdi></h2><p style="white-space:pre-wrap;overflow-wrap:anywhere"><bdi>@Model.Meeting.Description</bdi></p>
-    <p>@T["Meetings.Start"]: <time datetime="@Model.Meeting.StartAt.ToString("O")" dir="ltr">@startLocal.ToString("yyyy-MM-dd HH:mm")</time> · @T["Meetings.Duration"]: @((int)(Model.Meeting.EndAt - Model.Meeting.StartAt).TotalMinutes)</p>
-    @if (Model.State == "Live" || Model.State == "Upcoming") { <a class="o-btn" href="@Model.Meeting.ExternalUrl" target="_blank" rel="noopener noreferrer">@T["Meetings.Join"]</a> }
-</section>
-@if (Model.CanManage) {
-    <section class="o-card"><h2>@T["Meetings.Manage"]</h2>
-        <button class="o-btn secondary" type="button" data-o-open="#meeting-edit">@T["Meetings.Edit"]</button>
-        <form method="post" action="/meetings/learning/@Model.Meeting.Id/cancel" data-o-confirm-tone="danger" data-o-confirm="@T["Meetings.ConfirmCancel"]">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(Model.Meeting.Version)" /><button class="o-btn secondary" type="submit">@T["Meetings.Cancel"]</button></form>
-    </section>
-    <dialog id="meeting-edit" class="o-modal lg" aria-labelledby="meeting-edit-title"><form method="post" action="/meetings/learning">
-        @Html.AntiForgeryToken()<input type="hidden" name="Id" value="@Model.Meeting.Id" /><input type="hidden" name="Version" value="@Convert.ToHexString(Model.Meeting.Version)" />
-        <input type="hidden" name="Kind" value="@Model.Meeting.Kind" /><input type="hidden" name="SchoolId" value="@Model.Meeting.SchoolId" /><input type="hidden" name="ChannelId" value="@Model.Meeting.ChannelId" />
-        <div class="o-modal-h"><h2 id="meeting-edit-title">@T["Meetings.Edit"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["Meetings.Close"]">×</button></div>
-        <div class="o-modal-b o-formgrid">
-            <label>@T["Meetings.Name"] <input name="Title" maxlength="150" value="@Model.Meeting.Title" required /></label>
-            <label>@T["Meetings.Subject"] <input name="Subject" maxlength="100" value="@Model.Meeting.Subject" required /></label>
-            <label>@T["Meetings.Description"] <textarea name="Description" maxlength="3000" required>@Model.Meeting.Description</textarea></label>
-            <label>@T["Meetings.Start"] <input type="datetime-local" name="Start" value="@startLocal.ToString("yyyy-MM-ddTHH:mm")" required /></label>
-            <label>@T["Meetings.Duration"] <input type="number" name="DurationMinutes" min="15" max="1440" value="@((int)(Model.Meeting.EndAt - Model.Meeting.StartAt).TotalMinutes)" required /></label>
-            <label>@T["Meetings.Link"] <input type="url" name="ExternalUrl" value="@Model.Meeting.ExternalUrl" maxlength="1000" required /></label>
-        </div><div class="o-modal-f"><button type="button" class="o-btn secondary" data-o-close>@T["Meetings.Close"]</button><button class="o-btn" type="submit">@T["Meetings.Save"]</button></div>
-    </form></dialog>
+@section Head { <link rel="stylesheet" href="/shared/learning-meetings.css" asp-append-version="true" /> }
+@if (User.IsInRole("School")) { <link rel="stylesheet" href="/shared/meeting-hub.css" asp-append-version="true" /> }
+<a orbit-back href="/meetings/learning">@T["Meetings.Back"]</a>
+<article class="o-card mt-details" aria-labelledby="mt-title">
+    <header class="mt-heading">
+        <div class="mt-title">
+            <h1 id="mt-title"><bdi>@meeting.Title</bdi></h1>
+            <span class="o-badge @(Model.State switch { "Live" => "success", "Upcoming" => "brand", "Cancelled" => "danger", _ => "" })">@T[$"Meetings.State.{Model.State}"]</span>
+        </div>
+        @if (Model.State is "Live" or "Upcoming")
+        {
+            <a class="o-btn mt-join" href="@meeting.ExternalUrl" target="_blank" rel="noopener noreferrer">@OrbitIcons.Svg("video")@T["Meetings.Join"]</a>
+        }
+    </header>
+    <dl class="mt-facts mt-schedule">
+        <div>
+            <dt>@OrbitIcons.Svg("calendar", "sm")@T["Meetings.Date"]</dt>
+            <dd><time datetime="@start.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">@start.ToString("dddd d MMMM yyyy", culture)</time></dd>
+        </div>
+        <div>
+            <dt>@OrbitIcons.Svg("clock", "sm")@T["Meetings.Start"]</dt>
+            <dd><time dir="ltr" datetime="@meeting.StartAt.ToString("O")">@start.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)</time></dd>
+        </div>
+        <div>
+            <dt>
+                <svg class="o-i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v4l5 5-5 5v4M17 3v4l-5 5 5 5v4M9 7h6" /></svg>
+                @T["Meetings.DurationLabel"]
+            </dt>
+            <dd>@string.Format(T["Meetings.Minutes"].Value, (int)(meeting.EndAt - meeting.StartAt).TotalMinutes)</dd>
+        </div>
+    </dl>
+    <dl class="mt-facts mt-people">
+        <div>
+            <dt>@OrbitIcons.Svg("user", "sm")@T["Meetings.Organizer"]</dt>
+            <dd><bdi>@Model.Organizer</bdi></dd>
+        </div>
+        @if (Model.Channel != null)
+        {
+            <div>
+                <dt>@OrbitIcons.Svg("book", "sm")@T["Meetings.Channel"]</dt>
+                <dd><bdi>@Model.Channel</bdi></dd>
+            </div>
+        }
+        <div class="mt-participants">
+            <dt>@OrbitIcons.Svg("users", "sm")@T["Meetings.Audience"]</dt>
+            <dd>
+                @if (Model.Invited.Count > 0)
+                {
+                    @foreach (var person in Model.Invited)
+                    {
+                        <span class="o-badge"><bdi>@person.Name</bdi></span>
+                    }
+                }
+                else
+                {
+                    @T[meeting.Kind != "TeacherStudent" ? $"Meetings.Kind.{meeting.Kind}" : Model.ChannelWide ? "Meetings.WholeChannel" : meeting.OrganizerId.ToString() == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ? "Meetings.ChosenStudents" : "Meetings.PersonalInvitation"]
+                }
+            </dd>
+        </div>
+    </dl>
+    @if (meeting.Subject != meeting.Title && meeting.Subject.Length > 0 && !meeting.Title.StartsWith(meeting.Subject, StringComparison.Ordinal))
+    {
+        <dl class="mt-facts">
+            <div>
+                <dt>@OrbitIcons.Svg("layers", "sm")@T["Meetings.Subject"]</dt>
+                <dd><bdi>@meeting.Subject</bdi></dd>
+            </div>
+        </dl>
+    }
+    @if (meeting.Description.Length > 0)
+    {
+        <section class="mt-description">
+            <h2>@OrbitIcons.Svg("file", "sm")@T["Meetings.Description"]</h2>
+            <p class="o-prewrap" dir="auto">@meeting.Description</p>
+        </section>
+    }
+    @if (Model.CanManage)
+    {
+        <div class="mt-actions">
+            <button class="o-btn secondary" type="button" data-o-open="#meeting-edit" aria-haspopup="dialog">@OrbitIcons.Svg("edit", "sm")@T["Meetings.Reschedule"]</button>
+            <form method="post" action="/meetings/learning/@meeting.Id/cancel" data-o-async data-o-success="@T["Meetings.State.Cancelled"]" data-o-confirm-tone="danger" data-o-confirm="@T["Meetings.ConfirmCancel"]" data-o-confirm-ok="@T["Meetings.Cancel"]">
+                @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" />
+                <button class="o-btn ghost mt-cancel" type="submit">@OrbitIcons.Svg("x", "sm")@T["Meetings.Cancel"]</button>
+            </form>
+        </div>
+    }
+</article>
+@if (Model.CanManage)
+{
+    <dialog id="meeting-edit" class="o-modal lg" aria-labelledby="meeting-edit-title">
+        <form method="post" action="/meetings/learning" data-o-async data-o-success="@T["Meetings.Saved"]">
+            @Html.AntiForgeryToken()<input type="hidden" name="Id" value="@meeting.Id" /><input type="hidden" name="Version" value="@version" />
+            <input type="hidden" name="Kind" value="@meeting.Kind" /><input type="hidden" name="SchoolId" value="@meeting.SchoolId" /><input type="hidden" name="ChannelId" value="@meeting.ChannelId" />
+            <div class="o-modal-h"><h2 id="meeting-edit-title">@T["Meetings.Reschedule"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["Meetings.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+                <div class="o-formgrid"><partial name="_MeetingFields" model="meeting" /></div>
+                <p class="o-sub">@T["Meetings.SameAudience"]</p>
+            </div>
+            <div class="o-modal-f"><button type="button" class="o-btn secondary" data-o-close>@T["Meetings.Close"]</button><button class="o-btn" type="submit">@T["Meetings.Save"]</button></div>
+        </form>
+    </dialog>
 }
-<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />

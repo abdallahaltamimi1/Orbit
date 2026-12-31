@@ -1,0 +1,37 @@
+@* The bell with its dropdown, the same for every role (WorkspaceActions and NotificationBell). Behaviour: shared/notifications.js. *@
+@model NotificationMenu
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<WorkspaceResource> L
+@inject IStringLocalizer<SharedResource> S
+<details class="ntf" data-ntf data-label="@S["Shell.Notifications"]">
+    <summary class="ntf-bell" aria-label="@S["Shell.NotificationsUnread", Model.Unread]">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+        @if (Model.Unread > 0) { <span class="ntf-count">@(Model.Unread > 99 ? "99+" : Model.Unread)</span> }
+    </summary>
+    <div class="ntf-panel" role="group" aria-label="@L["Notifications.Title"]">
+        <div class="ntf-head">
+            <strong>@L["Notifications.Title"]</strong>
+            @if (Model.Unread > 0)
+            {
+                <form action="/notifications/read-all" method="post" data-ntf-all>
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="ntf-link">@L["Notifications.ReadAll"]</button>
+                </form>
+            }
+        </div>
+        <div class="ntf-tabs" role="tablist" aria-label="@L["Notifications.Filter"]">
+            <button type="button" role="tab" id="ntf-tab-all" aria-controls="ntf-all" aria-selected="true">@L["Notifications.All"]</button>
+            <button type="button" role="tab" id="ntf-tab-unread" aria-controls="ntf-unread" aria-selected="false" tabindex="-1">@L["Notifications.UnreadTab"]@if (Model.Unread > 0) {<bdi data-ntf-number> (@Model.Unread)</bdi>}</button>
+        </div>
+        <div class="ntf-scroll" id="ntf-all" role="tabpanel" aria-labelledby="ntf-tab-all">
+            <partial name="~/Views/Shared/_NotificationRows.cshtml" model="new NotificationRows(Model.Recent)" />
+        </div>
+        <div class="ntf-scroll" id="ntf-unread" role="tabpanel" aria-labelledby="ntf-tab-unread" hidden>
+            <partial name="~/Views/Shared/_NotificationRows.cshtml" model="new NotificationRows(Model.RecentUnread, UnreadOnly: true)" />
+        </div>
+        <template data-ntf-done><partial name="~/Views/Shared/_NotificationRows.cshtml" model="new NotificationRows([], UnreadOnly: true)" /></template>
+        <p class="ntf-error" role="alert" hidden>@L["Notifications.Failed"]</p>
+        <a class="ntf-foot" asp-area="" asp-controller="Activity" asp-action="Notifications">@L["Notifications.ViewAll"]@OrbitIcons.Svg("down", "sm")</a>
+    </div>
+</details>

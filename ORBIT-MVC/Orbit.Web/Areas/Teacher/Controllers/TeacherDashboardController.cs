@@ -8,6 +8,7 @@ using Orbit.Web.Ai;
 using Orbit.Ai.Security;
 
 using Orbit.Web.Areas.Teacher.Models.TeacherDashboard;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Areas.Teacher.Controllers;
 
@@ -23,11 +24,7 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
     Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.PublicPagesResource> planText) : Controller
 {
     [Authorize(Roles = "Teacher")]
-    [HttpGet("/teacher-index.html")]
-    public IActionResult Index() => LocalRedirect("/teacher-dashboard/teacher-dashboard.html");
-
-    [Authorize(Roles = "Teacher")]
-    [HttpGet("/teacher-dashboard/teacher-dashboard.html")]
+    [HttpGet(AppRoutes.TeacherDashboard)]
     public async Task<IActionResult> Dashboard(CancellationToken ct)
     {
         var user = await users.GetUserAsync(User);

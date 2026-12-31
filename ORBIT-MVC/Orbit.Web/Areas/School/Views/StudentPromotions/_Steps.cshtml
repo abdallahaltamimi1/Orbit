@@ -1,0 +1,13 @@
+@model int
+@{
+    string[] titles = ["Years", "SelectTitle", "Review", "Confirm"];
+}
+<ol class="promo-steps" aria-label="@L["School.Promo.Title"]">
+    @for (var i = 1; i <= titles.Length; i++)
+    {
+        <li aria-current="@(i == Model ? "step" : null)" class="@(i < Model ? "complete" : null)">
+            <span class="promo-number" aria-hidden="true">@i</span>
+            <span>@L["School.Promo." + titles[i - 1]]</span>
+        </li>
+    }
+</ol>

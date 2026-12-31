@@ -1,0 +1,197 @@
+/* The rail can collapse independently of the viewport. Size the dashboard to its usable width. */
+main.teacher-plan {
+    container: plans / inline-size;
+    width: 100%;
+    max-width: none;
+    gap: var(--ds-s-4);
+    padding-inline: clamp(1rem, 2.2vw, 2.5rem);
+    font-variant-numeric: tabular-nums;
+}
+.teacher-plan :where(ul, dl, dd) { margin: 0; padding: 0; list-style: none; }
+.tp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--ds-s-4);
+}
+.tp-summary-top, .tp-actions, .tp-identity, .tp-renew, .tp-benefits, .tp-line, .tp-limit,
+.tp-limit dt, .tp-meter h2, .tp-shop h2, .tp-history h2, .tp-record, .tp-credit-body {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-s-3);
+}
+.tp-summary-top, .tp-renew, .tp-line, .tp-limit, .tp-record {
+    justify-content: space-between;
+}
+.tp-summary-top, .tp-actions, .tp-renew, .tp-benefits, .tp-line, .tp-record { flex-wrap: wrap; }
+.tp-summary, .tp-limits, .tp-meter, .tp-shop, .tp-history {
+    display: grid;
+    gap: var(--ds-s-3);
+    grid-template-columns: minmax(0, 1fr);
+}
+.teacher-plan .tp-summary {
+    background: linear-gradient(var(--ds-fill-angle, 90deg), var(--ds-primary-soft), var(--ds-surface) 84%);
+    border-color: color-mix(in srgb, var(--ds-primary) 20%, var(--ds-border));
+    padding-inline: clamp(1rem, 2cqi, 2rem);
+    gap: var(--ds-s-4);
+}
+.tp-icon, .tp-emblem {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    border-radius: var(--ds-r-md);
+    background: var(--ds-primary-soft);
+    color: var(--ds-primary-ink);
+}
+.tp-emblem {
+    width: 3.5rem;
+    border-radius: var(--ds-r-lg);
+    background: var(--ds-primary);
+    color: var(--ds-on-primary);
+    --ds-icon-lg: 1.9rem;
+}
+.tp-kicker {
+    color: var(--ds-primary-ink);
+    font-size: var(--ds-fs-sm);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+.tp-kicker::before {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: var(--ds-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-primary) 12%, transparent);
+}
+.tp-identity h2 bdi { font-size: var(--ds-fs-2xl); }
+.tp-renew p { flex: 1 1 24rem; }
+.tp-benefits {
+    border-block-start: 1px solid color-mix(in srgb, var(--ds-primary) 16%, transparent);
+    padding-block-start: var(--ds-s-3);
+    gap: .5rem 1.5rem;
+    font-size: var(--ds-fs-sm);
+    font-weight: 500;
+}
+.tp-benefits li { display: inline-flex; align-items: center; gap: .45rem; }
+.tp-benefits svg { color: var(--ds-primary-ink); stroke-width: 2.5; }
+.tp-note, .tp-empty, .tp-storage p, .tp-balances { font-size: var(--ds-fs-sm); color: var(--ds-muted); }
+.tp-note svg { vertical-align: middle; }
+.tp-limits .tp-grid { grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; grid-template-columns: none; }
+.teacher-plan .tp-limit { padding: var(--ds-s-4) var(--ds-s-5); }
+.tp-limit dt { font-size: var(--ds-fs-sm); font-weight: 600; text-wrap: balance; }
+.tp-limit dd { white-space: nowrap; flex: none; font: 650 var(--ds-fs-3xl)/1.2 var(--ds-font-display); }
+.tp-meter { grid-template-rows: auto 1fr; }
+.tp-meter h2 svg, .tp-shop h2 svg, .tp-history h2 svg, .tp-ring svg { color: var(--ds-primary-ink); }
+.tp-credit-body { gap: clamp(1rem, 2.5cqi, 2.5rem); }
+.tp-ring {
+    position: relative;
+    flex: none;
+    width: clamp(6.25rem, 10cqi, 7.5rem);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font: 650 var(--ds-fs-2xl)/1.2 var(--ds-font-display);
+}
+.tp-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tp-ring small { font: 500 var(--ds-fs-sm)/1.5 var(--ds-font-body); }
+.tp-balances { flex: 1; }
+.tp-balances > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; }
+.tp-balances > div + div { margin-block-start: .65rem; padding-block-start: .65rem; border-block-start: 1px solid var(--ds-border); }
+.tp-balances strong, .tp-storage strong { color: var(--ds-ink); font: 650 var(--ds-fs-xl)/1.4 var(--ds-font-display); }
+.tp-storage bdi[dir="ltr"] { gap: 0; }
+.tp-storage { display: grid; align-content: center; gap: var(--ds-s-3); }
+.tp-storage [role="meter"] { height: .625rem; }
+.tp-storage [role="status"] { color: var(--ds-ink); }
+.tp-fill { transform-origin: left; }
+.tp-fill:dir(rtl) { transform-origin: right; }
+
+.tp-shop { grid-template-columns: minmax(12rem, 1fr) minmax(0, 2.4fr); align-items: center; gap: var(--ds-s-5); }
+.tp-pack {
+    display: grid;
+    grid-column: -2 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 1.5fr) auto;
+    align-items: center;
+    gap: var(--ds-s-4);
+}
+.tp-pack + .tp-pack, .tp-record + .tp-record { border-block-start: 1px solid var(--ds-border); padding-block-start: var(--ds-s-3); }
+.tp-pack label { cursor: pointer; }
+.teacher-plan .tp-step { width: 100%; gap: .25rem; }
+.teacher-plan .tp-step button { width: 2.5rem; height: 2.5rem; font-size: 1.25rem; }
+.tp-step input { min-height: 2.5rem; appearance: textfield; }
+.tp-step input::-webkit-inner-spin-button, .tp-step input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.tp-total { display: grid; margin-inline-start: auto; text-align: end; color: var(--ds-primary-ink); }
+.tp-total bdi { justify-self: end; }
+.tp-selection:focus-within .tp-total bdi { text-decoration: underline; text-decoration-color: var(--ds-accent); text-underline-offset: .25em; }
+.tp-history { align-content: start; }
+.tp-history ul { display: grid; gap: var(--ds-s-3); }
+.tp-record { font-size: var(--ds-fs-sm); }
+.tp-record > :first-child { flex: 1 1 8rem; }
+.tp-record > bdi { font-weight: 600; }
+.tp-empty { padding-block: var(--ds-s-2); }
+
+@container plans (max-width: 57rem) {
+    .tp-shop { grid-template-columns: minmax(0, 1fr); gap: var(--ds-s-3); }
+}
+@container plans (min-width: 41rem) and (max-width: 53rem) {
+    .teacher-plan .tp-limit { padding: .875rem; gap: .5rem; }
+    .tp-limit dt { gap: .5rem; font-size: .8125rem; }
+    .tp-limit dd { font-size: var(--ds-fs-2xl); }
+    .tp-icon { width: 2.25rem; --ds-icon-lg: 1.25rem; }
+    .tp-record > a { width: 100%; }
+    .tp-balances > div { flex-direction: column; align-items: flex-start; }
+}
+@container plans (max-width: 41rem) {
+    .tp-limits .tp-grid { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-s-2); }
+    .tp-limit, .tp-limit dt { flex-direction: column; text-align: center; gap: .5rem; }
+    .teacher-plan .tp-limit { padding: .85rem .3rem; }
+    .tp-limit dd { font-size: var(--ds-fs-2xl); }
+    .tp-line { gap: .4rem; }
+    .tp-actions { gap: var(--ds-s-2); }
+}
+@container plans (max-width: 35rem) {
+    .teacher-plan :is(.tp-summary, .tp-meter, .tp-shop, .tp-history) { padding: var(--ds-s-4); }
+    .tp-actions, .tp-actions > *, .tp-actions button, .tp-renew form, .tp-renew button { width: 100%; }
+    .tp-benefits { gap: .4rem 1rem; }
+    .tp-pack { grid-template-columns: minmax(0, 1fr); gap: var(--ds-s-3); }
+    .tp-pack label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem .75rem; }
+    .tp-selection { grid-column: 1/-1; grid-row: 2; }
+    .tp-record > a { flex: 1 1 auto; }
+    .tp-record { gap: .5rem; }
+    .tp-ring { width: 5.5rem; font-size: var(--ds-fs-xl); }
+    .tp-limit dt { font-size: .8125rem; }
+}
+@container plans (max-width: 23rem) {
+    .tp-limits .tp-grid { grid-template-columns: 1fr; }
+    .tp-limit, .tp-limit dt { flex-direction: row; text-align: start; gap: .75rem; }
+    .teacher-plan .tp-limit { padding: .65rem 1rem; }
+    .tp-icon { width: 2.25rem; }
+}
+@container plans (max-width: 21rem) {
+    .tp-credit-body { flex-direction: column; }
+    .tp-balances { width: 100%; }
+    .tp-step { flex-wrap: wrap; }
+    .teacher-plan .tp-step button { width: 2.25rem; height: 2.25rem; }
+}
+@media (hover: hover) and (pointer: fine) {
+    .tp-limit:hover, .tp-meter:hover { border-color: color-mix(in srgb, var(--ds-primary) 42%, var(--ds-border)); }
+    .tp-limit:hover .tp-icon { background: var(--ds-primary); color: var(--ds-on-primary); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .tp-enter { animation: tp-arrive var(--ds-dur-base) var(--ds-ease) backwards; }
+    .tp-limits { animation-delay: 40ms; }
+    .tp-usage { animation-delay: 80ms; }
+    .tp-shop, .tp-records { animation-delay: 120ms; }
+    .tp-arc { animation: tp-draw 550ms var(--ds-ease) 100ms backwards; }
+    .tp-fill { animation: tp-grow 550ms var(--ds-ease) 100ms backwards; }
+    .tp-limit, .tp-meter, .tp-icon { transition: border-color var(--ds-dur-fast), background-color var(--ds-dur-fast), color var(--ds-dur-fast); }
+    .teacher-plan :is(button, a) { transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast), border-color var(--ds-dur-fast); }
+    .teacher-plan :is(button:enabled, a):active { transform: scale(.97); }
+}
+@keyframes tp-arrive { from { opacity: 0; transform: translateY(6px); } }
+@keyframes tp-draw { from { stroke-dashoffset: 100; } }
+@keyframes tp-grow { from { transform: scaleX(0); } }

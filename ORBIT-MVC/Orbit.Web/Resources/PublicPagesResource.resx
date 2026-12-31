@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
   <data name="Login.Title" xml:space="preserve"><value>تسجيل الدخول · ORBIT</value></data>
-  <data name="Login.Badge" xml:space="preserve"><value>أكمل رحلتك</value></data>
-  <data name="Login.Discovery" xml:space="preserve"><value>اكتشافك</value></data>
-  <data name="Login.Hero" xml:space="preserve"><value>القادم بانتظارك.</value></data>
-  <data name="Login.HeroBody" xml:space="preserve"><value>عُد إلى عالمك التعليمي وواصل الاستكشاف والتعلّم.</value></data>
-  <data name="Login.Footer" xml:space="preserve"><value>تعلّم. علّم. اكتشف.</value></data>
-  <data name="Login.Welcome" xml:space="preserve"><value>مرحبًا بعودتك</value></data>
-  <data name="Login.Heading" xml:space="preserve"><value>تسجيل الدخول إلى حسابك</value></data>
-  <data name="Login.Continue" xml:space="preserve"><value>تابع من حيث توقفت.</value></data>
+  <data name="Login.Tagline" xml:space="preserve"><value>حيث يلتقي التعليم بالذكاء.</value></data>
+  <data name="Login.Ecosystem" xml:space="preserve"><value>منظومة تعليمية ذكية</value></data>
+  <data name="Login.Headline" xml:space="preserve"><value>أهلاً بعودتك إلى ORBIT</value></data>
+  <data name="Login.Audience" xml:space="preserve"><value>دخول واحد للطلاب والمعلمين والمدارس.</value></data>
+  <data name="Login.BackHome" xml:space="preserve"><value>العودة إلى الرئيسية</value></data>
+  <data name="Login.PageLinks" xml:space="preserve"><value>روابط الصفحة</value></data>
+  <data name="Login.EmailRequired" xml:space="preserve"><value>أدخل بريدك الإلكتروني.</value></data>
+  <data name="Login.EmailInvalid" xml:space="preserve"><value>اكتب البريد بالشكل name@example.com.</value></data>
+  <data name="Login.PasswordRequired" xml:space="preserve"><value>أدخل كلمة المرور.</value></data>
   <data name="Login.StudentOnly" xml:space="preserve"><value>هذه الصفحة مخصّصة لحسابات الطلاب. سجّل الدخول بحساب طالب للمتابعة، وسنعيدك إليها مباشرة.</value></data>
   <data name="Login.Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
   <data name="Login.Password" xml:space="preserve"><value>كلمة المرور</value></data>
@@ -30,6 +31,48 @@
   <data name="Common.Pricing" xml:space="preserve"><value>الباقات</value></data>
   <data name="Common.Navigation" xml:space="preserve"><value>التنقل الرئيسي</value></data>
   <data name="Pricing.Title" xml:space="preserve"><value>ORBIT · الباقات</value></data>
+  <data name="Pricing.PageTitle" xml:space="preserve"><value>الباقات والأسعار</value></data>
+  <data name="Pricing.Overview" xml:space="preserve"><value>قارن بين الأدوات ومساحة التخزين والحدود الشهرية لكل باقة.</value></data>
+  <data name="Pricing.Audience" xml:space="preserve"><value>نوع الحساب</value></data>
+  <data name="Pricing.AnnualBilling" xml:space="preserve"><value>الدفع السنوي</value></data>
+  <data name="Pricing.Premium" xml:space="preserve"><value>مميزة</value></data>
+  <data name="Pricing.StartTeacher" xml:space="preserve"><value>لتخطيط الدروس ونشر الواجبات.</value></data>
+  <data name="Pricing.StartSchool" xml:space="preserve"><value>لإدارة الواجبات ونشر فرص التدريس.</value></data>
+  <data name="Pricing.SaveYear" xml:space="preserve"><value>وفّر {0} سنويًا عند الدفع السنوي</value></data>
+  <data name="Pricing.Saved" xml:space="preserve"><value>توفّر {0} مقارنةً بالدفع الشهري</value></data>
+  <data name="Pricing.LabCount" xml:space="preserve"><value>مختبرات شهريًا</value></data>
+  <data name="Pricing.LabCountLarge" xml:space="preserve"><value>مختبر شهريًا</value></data>
+  <data name="Pricing.TaskCount" xml:space="preserve"><value>واجبات شهريًا</value></data>
+  <data name="Pricing.TaskCountLarge" xml:space="preserve"><value>واجبًا شهريًا</value></data>
+  <data name="Pricing.TaskCountHundred" xml:space="preserve"><value>واجب شهريًا</value></data>
+  <data name="Pricing.PostCount" xml:space="preserve"><value>فرص تدريس شهريًا</value></data>
+  <data name="Pricing.PostCountLarge" xml:space="preserve"><value>فرصة تدريس شهريًا</value></data>
+  <data name="Pricing.StorageCount" xml:space="preserve"><value>للتخزين</value></data>
+  <data name="Pricing.FreeAction" xml:space="preserve"><value>سجّل الدخول للبدء</value></data>
+  <data name="Pricing.PremiumAction" xml:space="preserve"><value>سجّل الدخول للباقة المميزة</value></data>
+  <data name="Pricing.FeatureLabel" xml:space="preserve"><value>الميزة</value></data>
+  <data name="Pricing.Lead" xml:space="preserve"><value>الباقات</value></data>
+  <data name="Pricing.Accent" xml:space="preserve"><value>والأسعار.</value></data>
+  <data name="Pricing.Guide" xml:space="preserve"><value>اختر نوع الحساب لتتعرّف على مزايا كل باقة.</value></data>
+  <data name="Pricing.Students" xml:space="preserve"><value>الطلاب</value></data>
+  <data name="Pricing.Educators" xml:space="preserve"><value>المعلمون</value></data>
+  <data name="Pricing.Institutions" xml:space="preserve"><value>المدارس</value></data>
+  <data name="Pricing.Month" xml:space="preserve"><value>شهري</value></data>
+  <data name="Pricing.Year" xml:space="preserve"><value>سنوي</value></data>
+  <data name="Pricing.MonthlyRate" xml:space="preserve"><value>/ شهر</value></data>
+  <data name="Pricing.AnnualRate" xml:space="preserve"><value>/ سنة</value></data>
+  <data name="Pricing.Bonus" xml:space="preserve"><value>شهران مجانًا</value></data>
+  <data name="Pricing.Labs" xml:space="preserve"><value>المختبرات شهريًا</value></data>
+  <data name="Pricing.Assignments" xml:space="preserve"><value>الواجبات شهريًا</value></data>
+  <data name="Pricing.Channels" xml:space="preserve"><value>القنوات الخاصة</value></data>
+  <data name="Pricing.Jobs" xml:space="preserve"><value>فرص التدريس شهريًا</value></data>
+  <data name="Pricing.Capacity" xml:space="preserve"><value>مساحة التخزين</value></data>
+  <data name="Pricing.Included" xml:space="preserve"><value>متاح</value></data>
+  <data name="Pricing.Excluded" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Pricing.Extras" xml:space="preserve"><value>إضافات لحسابك</value></data>
+  <data name="Pricing.Details" xml:space="preserve"><value>كيف تعمل الباقات؟</value></data>
+  <data name="Pricing.StudentIntro" xml:space="preserve"><value>يشمل حساب الطالب</value></data>
+  <data name="Pricing.Compare" xml:space="preserve"><value>مقارنة المزايا</value></data>
   <data name="Pricing.Heading" xml:space="preserve"><value>باقات ORBIT</value></data>
   <data name="Pricing.Hero" xml:space="preserve"><value>باقة تناسب خطوتك الجاية</value></data>
   <data name="Pricing.Intro" xml:space="preserve"><value>قارن الأسعار الفعلية والمزايا والحدود للطلاب والمعلمين والمدارس.</value></data>
@@ -150,7 +193,6 @@
   <data name="Jobs.Form.SaveDraft" xml:space="preserve"><value>حفظ المسودة</value></data>
   <data name="Jobs.Form.SaveChanges" xml:space="preserve"><value>حفظ التعديلات</value></data>
   <data name="Jobs.NoApplications" xml:space="preserve"><value>لا توجد طلبات.</value></data>
-  <data name="Jobs.AmmanTime" xml:space="preserve"><value>توقيت عمّان</value></data>
   <data name="Jobs.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
   <data name="Jobs.Review" xml:space="preserve"><value>قيد المراجعة</value></data>
   <data name="Jobs.Shortlisted" xml:space="preserve"><value>القائمة المختصرة</value></data>

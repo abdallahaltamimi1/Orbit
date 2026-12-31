@@ -1,5 +1,5 @@
 /* "My channels" page behaviour. Three small jobs, each in its own section below:
-   1. Filter (all / public / private), search and paging of the cards that the server already rendered.
+   1. Filter (the kinds of channels, one card may have two), search and paging of the cards that the server already rendered.
    2. Create channel and change invitation code: post the existing forms with fetch, then show the result in the shared dialogs.
    3. Copy buttons (channel ID, invitation code).
    The shared dialogs, menus and confirmations come from /shared/orbit-ui.js (window.OrbitUI); nothing here replaces them. */
@@ -20,7 +20,7 @@
   const pager = page.querySelector("[data-tc-pager]");
   const pagesBox = page.querySelector("[data-tc-pages]");
   const rangeText = page.querySelector("[data-tc-range]");
-  let activeFilter = "all";
+  let activeFilter = filterButtons.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.tcFilter || "all";
   let currentPage = 1;
 
   // Compare text without case, Arabic diacritics or alef/yeh/teh-marbuta variants, so "فيزياء" finds "الفيزياء".
@@ -33,7 +33,7 @@
   function matchingCards() {
     const query = fold(searchInput ? searchInput.value : "");
     return cards.filter((card) => {
-      const kindMatches = activeFilter === "all" || card.dataset.tcKind === activeFilter;
+      const kindMatches = activeFilter === "all" || card.dataset.tcKind.split(" ").includes(activeFilter);
       return kindMatches && (!query || fold(card.dataset.tcText).includes(query));
     });
   }
@@ -165,14 +165,18 @@
       // redirect: "manual" because a redirect only means "created"; we do not need to download the next page.
       const response = await fetch(form.action, {
         method: "POST", body: new FormData(form), credentials: "same-origin", redirect: "manual",
-        headers: { "X-Requested-With": "XMLHttpRequest" }
+        headers: { "X-Requested-With": "XMLHttpRequest", "X-Orbit-Validation": "fields" }
       });
       if (response.type === "opaqueredirect") {
         window.OrbitUI.flash(text("msgCreated"));
         window.location.reload();
         return;
       }
-      if (!response.ok) { restore(); showFormError(form, await failureMessage(response)); return; }
+      if (!response.ok) {
+        restore();
+        if (!await window.OrbitValidation?.response(form, response)) showFormError(form, await failureMessage(response));
+        return;
+      }
       const answer = new DOMParser().parseFromString(await response.text(), "text/html");
       const code = answer.querySelector("[data-join-code]")?.textContent.trim();
       const channelId = answer.querySelector("[data-join-channel-id]")?.textContent.trim();

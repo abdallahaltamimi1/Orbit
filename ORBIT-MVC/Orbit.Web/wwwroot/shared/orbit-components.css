@@ -7,9 +7,9 @@
    New and migrated pages use these classes instead of page-specific rules; legacy pages are unaffected (every class is o- prefixed). */
 
 .o-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.o-i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.o-i.sm { width: 16px; height: 16px; }
-.o-i.lg { width: 24px; height: 24px; }
+.o-i { width: var(--ds-icon-md, 20px); height: var(--ds-icon-md, 20px); flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.o-i.sm { width: var(--ds-icon-sm, 16px); height: var(--ds-icon-sm, 16px); }
+.o-i.lg { width: var(--ds-icon-lg, 24px); height: var(--ds-icon-lg, 24px); }
 html[dir="rtl"] .o-i-flip { transform: scaleX(-1); }
 /* Containers set their own text colour so components stay legible in both themes without a page-level colour rule. */
 .o-pagehead, .o-card, .o-tablewrap, .o-state, .o-menu, .o-msg, .o-composer { color: var(--ds-ink); }
@@ -67,6 +67,7 @@ html[dir="rtl"] .o-i-flip { transform: scaleX(-1); }
 /* ---- Forms ---- */
 .o-field { display: flex; flex-direction: column; gap: 6px; }
 .o-label { font-size: var(--ds-fs-sm); font-weight: 600; }
+.o-req { color: var(--ds-danger); }   /* the asterisk after a required field's label (aria-hidden; the control itself carries "required") */
 .o-hint { font-size: var(--ds-fs-xs); color: var(--ds-muted); }
 .o-error { display: flex; align-items: center; gap: 6px; font-size: var(--ds-fs-xs); color: var(--ds-danger); }
 .o-input, .o-select, .o-textarea { box-sizing: border-box; width: 100%; min-width: 0; height: var(--ds-control-height); padding: 0 var(--ds-s-3); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-control-radius); background: var(--ds-surface); color: var(--ds-ink); font: 400 var(--ds-fs-md) / 1.5 var(--ds-font-body); }
@@ -98,7 +99,7 @@ html[dir="rtl"] .o-switch input:checked + i::after { transform: translateX(-16px
 
 /* ---- Tooltip: add data-o-tip="Text" to any control (also shown on keyboard focus). Keep the text short; never hide essential information in it. ---- */
 [data-o-tip] { position: relative; }
-[data-o-tip]::after { content: attr(data-o-tip); position: absolute; inset-block-end: calc(100% + 8px); inset-inline-start: 50%; z-index: 1400; transform: translateX(-50%); width: max-content; max-width: 240px; padding: 6px 10px; border-radius: var(--ds-r-sm); background: var(--ds-navy); color: var(--ds-white); font: 500 var(--ds-fs-xs) / 1.4 var(--ds-font-body); text-align: center; box-shadow: var(--ds-shadow-2); opacity: 0; pointer-events: none; transition: opacity var(--ds-dur-fast); }
+[data-o-tip]::after { content: attr(data-o-tip); position: absolute; inset-block-end: calc(100% + 8px); inset-inline-start: 50%; z-index: var(--ds-z-toast, 1400); transform: translateX(-50%); width: max-content; max-width: 240px; padding: 6px 10px; border-radius: var(--ds-r-sm); background: var(--ds-navy); color: var(--ds-white); font: 500 var(--ds-fs-xs) / 1.4 var(--ds-font-body); text-align: center; box-shadow: var(--ds-shadow-2); opacity: 0; pointer-events: none; transition: opacity var(--ds-dur-fast); }
 html[dir="rtl"] [data-o-tip]::after { transform: translateX(50%); }
 [data-o-tip]:hover::after, [data-o-tip]:focus-visible::after { opacity: 1; }
 
@@ -119,7 +120,7 @@ a.o-card:hover { border-color: var(--ds-primary); box-shadow: var(--ds-shadow-2)
 .o-badge.brand { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
 .o-badge.dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .o-tabs { scrollbar-width: thin; scrollbar-color: var(--ds-border-strong) transparent; display: flex; gap: var(--ds-s-5); overflow-x: auto; border-block-end: 1px solid var(--ds-border); }
-.o-tab { margin-block-end: -1px; padding: 10px 2px; border: 0; border-block-end: 2px solid transparent; background: none; color: var(--ds-muted); font: 600 var(--ds-fs-sm) / 1.4 var(--ds-font-body); white-space: nowrap; cursor: pointer; }
+.o-tab { margin-block-end: 0; padding: 10px 2px; border: 0; border-block-end: 2px solid transparent; background: none; color: var(--ds-muted); font: 600 var(--ds-fs-sm) / 1.4 var(--ds-font-body); white-space: nowrap; cursor: pointer; }
 .o-tab:hover { color: var(--ds-ink); }
 .o-tab:is([aria-selected="true"], [aria-current="page"]) { color: var(--ds-primary-ink); border-block-end-color: var(--ds-primary); }
 .o-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-r-full); background: var(--ds-surface); color: var(--ds-ink); font: 400 var(--ds-fs-sm) / 1 var(--ds-font-body); cursor: pointer; }
@@ -162,6 +163,11 @@ a.o-card:hover { border-color: var(--ds-primary); box-shadow: var(--ds-shadow-2)
 .o-crumbs a { color: var(--ds-muted); text-decoration: none; }
 .o-crumbs a:hover { color: var(--ds-primary); }
 .o-crumbs [aria-current] { color: var(--ds-ink); font-weight: 600; }
+/* The shared back button (OrbitBackTagHelper): directly above the heading. The arrow points to the start of the line: left in English, right in Arabic. */
+.o-back { inline-size: fit-content; max-inline-size: 100%; align-self: flex-start; justify-self: start; margin-block-end: var(--ds-s-3); }
+.o-page > .o-back { margin-block-end: 0; }
+.o-back > .o-i { transform: scaleX(-1); }
+html[dir="rtl"] .o-back > .o-i { transform: none; }
 .o-pages { display: flex; align-items: center; gap: 4px; }
 .o-pages button { display: inline-grid; place-items: center; min-width: 36px; height: 36px; border: 1px solid var(--ds-border); border-radius: var(--ds-r-sm); background: var(--ds-surface); color: var(--ds-ink); font: 400 var(--ds-fs-sm) / 1 var(--ds-font-body); cursor: pointer; }
 .o-pages button[aria-current="page"] { background: var(--ds-primary); border-color: var(--ds-primary); color: var(--ds-on-primary); font-weight: 600; }

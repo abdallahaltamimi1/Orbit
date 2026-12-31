@@ -1,5 +1,5 @@
 /* Admin workspace behaviour: (1) tables that scroll sideways on narrow screens become keyboard-focusable regions;
-   (2) audit history: */
+   (2) the read markers of the audit page as it was before 2026-12-28. The page now uses audit-log.js; remove part 2 once the server has been rebuilt. */
 /* Audit history: per-browser "read" markers (cosmetic only; the audit records stay on the server).
    Markup contract (unchanged from the legacy console): [data-admin-event-list][data-admin-reader] > button[data-admin-event-id][data-read-label]. */
 (() => {

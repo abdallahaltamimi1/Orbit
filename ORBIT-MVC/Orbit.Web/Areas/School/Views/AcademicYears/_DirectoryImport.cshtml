@@ -1,0 +1,27 @@
+@model bool
+@{
+    var directory = Model ? "teachers" : "roster";
+    var path = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{ViewContext.RouteData.Values["yearId"]}/{directory}/import";
+}
+<dialog id="@(directory)-import" class="o-modal" aria-labelledby="upload-title">
+    <form method="post" action="@path" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+        <div class="o-modal-h">
+            <h2 id="upload-title">@L[Model ? "School.Directory.ImportTeachers" : "School.Directory.ImportStudents"]</h2>
+            <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+        </div>
+        <div class="o-modal-b">
+            <p>@L["School.Roster.ImportHelp"]</p>
+            <a class="o-btn secondary o-file excel" href="@path/template" download>@OrbitIcons.Svg("excel","sm")@L[Model ? "School.Import.TeacherTemplate" : "School.Import.Template"]</a>
+            <label class="o-field roster-file">
+                <span class="o-label">@L["School.Roster.ImportFile"]</span>
+                <input class="o-input" type="file" name="workbook" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required />
+            </label>
+            <p class="o-sub">@L["School.Directory.Alias"]</p>
+        </div>
+        <div class="o-modal-f">
+            <button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button>
+            <button class="o-btn" type="submit">@L["School.Import.Review"]</button>
+        </div>
+    </form>
+</dialog>

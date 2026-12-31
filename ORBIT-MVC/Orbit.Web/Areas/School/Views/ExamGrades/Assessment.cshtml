@@ -6,7 +6,7 @@
     var root = $"/schools/{exam.SchoolId}/exam-grades";
 }
 @section Head { <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>ORBIT · مراجعة الامتحان</title><link rel="stylesheet" href="/shared/tokens.css" /><link rel="stylesheet" href="/shared/recruitment.css" /> }
-<main class="wrap" dir="rtl"><p><a href="@root">الامتحانات والدرجات</a></p><h1>@exam.Title</h1>
+<main class="wrap" dir="rtl"><a orbit-back href="@root">الامتحانات والدرجات</a><h1>@exam.Title</h1>
     <p>الفصل @exam.SemesterNumber · @exam.ScheduledAt.ToString("yyyy-MM-dd") · الدرجة القصوى @exam.MaximumScore · @exam.State</p>
     @if (exam.State == "Draft")
     {

@@ -4,7 +4,7 @@
 @{
     ViewData["Title"] = L["Payments.Title"].Value;
 }
-<div class="o-pagehead o-canvas-text"><div><h1>@L["Payments.Title"]</h1></div></div>
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(L["Payments.Title"].Value))" />
 @await Html.PartialAsync("_Nav")
 @if (TempData["CommercialError"] is string error) { <div class="o-alert warning" role="alert">@error</div> }
 

@@ -16,22 +16,42 @@ public static class ChatProviderSelection
 {
     public static IChatModelProvider Build(IServiceProvider services, AiProviderOptions options)
     {
-        IChatModelProvider Resolve(string name)
-        {
-            var provider = string.Equals(name, AiProviderOptions.OllamaName, StringComparison.OrdinalIgnoreCase)
-                ? services.GetRequiredService<OllamaProvider>()
-                : services.GetKeyedService<IChatModelProvider>(name)
-                  ?? throw new InvalidOperationException($"Orbit:Ai:Providers names the chat provider '{name}', but no provider with that name is registered.");
-            if (!provider.IsLocal && !options.HostedAllowed)
-                throw new InvalidOperationException($"The chat provider '{name}' sends prompts outside ORBIT's infrastructure. " +
-                                                    "Set Orbit:Ai:Providers:HostedAllowed to true only after this has been approved.");
-            return provider;
-        }
-
+        IChatModelProvider Resolve(string name) => ChatProviderSelection.Resolve(services, options, name);
         var fallback = Resolve(options.Chat);
         if (options.Routes.Count == 0) return fallback;
         var routes = options.Routes.ToDictionary(route => route.Key, route => Resolve(route.Value), StringComparer.OrdinalIgnoreCase);
         return new RoutingChatProvider(fallback, routes);
+    }
+
+    /// <summary>The provider with this name, if the settings allow its use at all.</summary>
+    internal static IChatModelProvider Resolve(IServiceProvider services, AiProviderOptions options, string name)
+    {
+        var provider = string.Equals(name, AiProviderOptions.OllamaName, StringComparison.OrdinalIgnoreCase)
+            ? services.GetRequiredService<OllamaProvider>()
+            : services.GetKeyedService<IChatModelProvider>(name)
+              ?? throw new InvalidOperationException($"Orbit:Ai:Providers names the chat provider '{name}', but no provider with that name is registered.");
+        if (!provider.IsLocal && !options.HostedAllowed)
+            throw new InvalidOperationException($"The chat provider '{name}' sends prompts outside ORBIT's infrastructure. " +
+                                                "Set Orbit:Ai:Providers:HostedAllowed to true only after this has been approved.");
+        if (options.Hosted.TryGetValue(name, out var hosted) && hosted.EvaluationOnly)
+            throw new InvalidOperationException($"The chat provider '{name}' is for manual evaluation only (EvaluationOnly). ORBIT cannot use it for real tasks.");
+        return provider;
+    }
+}
+
+/// <summary>One provider that could answer a task, with what it can do and where its data goes.</summary>
+public sealed record ChatCandidate(IChatModelProvider Provider, bool IsLocal, ProviderCapabilities Capabilities);
+
+/// <summary>
+/// The providers of a task in the order to try them: the configured one, then <see cref="AiProviderOptions.Fallbacks"/>. It only lists them. The caller decides
+/// for each one whether the data may go there, so a fallback can never quietly turn a local request into an external one.
+/// </summary>
+public sealed class ChatFallbacks(IServiceProvider services, IChatModelProvider chat, Microsoft.Extensions.Options.IOptions<AiOptions> options)
+{
+    public IReadOnlyList<ChatCandidate> For(string purpose)
+    {
+        var others = options.Value.Providers.Fallbacks.GetValueOrDefault(purpose, []).Select(name => ChatProviderSelection.Resolve(services, options.Value.Providers, name));
+        return [new ChatCandidate(chat, chat.IsLocalFor(purpose), chat.CapabilitiesFor(purpose)), .. others.Select(p => new ChatCandidate(p, p.IsLocal, p.Capabilities))];
     }
 }
 

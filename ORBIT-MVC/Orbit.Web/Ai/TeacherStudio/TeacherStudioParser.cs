@@ -19,6 +19,9 @@ public static partial class TeacherStudioParser
     public static readonly string[] CreateKeys =
         ["Objectives", "Introduction", "Concepts", "Examples", "Activities", "Assessment", "Summary"];
 
+    /// <summary>Sections ORBIT adds to a lesson that has a teaching plan. The model's seven sections above stay the same.</summary>
+    public static readonly string[] PlannedCreateKeys = [Planning.LessonTeachingText.Investigation, "Resources", "Differentiation"];
+
     /// <summary>
     /// What the model writes for a preparation: outcomes and prior knowledge, then the four official lesson stages (Engagement,
     /// Explanation, Elaboration, Closing), each as a teacher-action and a learner-action field. The official template's own
@@ -63,6 +66,9 @@ public static partial class TeacherStudioParser
 
     /// <summary>The longest section of a NUMBERED answer (Create, and the legacy numbered preparation): unchanged from before.</summary>
     public const int MaxNumberedSectionLength = 4000;
+
+    /// <summary>The Activities of a planned lesson hold up to ten phases with both roles, so they may be longer.</summary>
+    public const int MaxActivitiesLength = 12000;
 
     /// <summary>The label of the separate evidence list that follows the ten keyed fields (see TeacherLessonOptions).</summary>
     public const string EvidenceLabel = "Evidence";
@@ -275,9 +281,9 @@ public static partial class TeacherStudioParser
             // A draft saved before the four-stage template redesign still has the old ten-key shape; both are accepted so it keeps loading.
             ? ShapeMatches(PrepareKeys) || ShapeMatches(PrepareKeysLegacy)
             // A created lesson may leave out the parts the teacher did not tick, but never the required ones, and no key twice.
-            : sections.Select(x => x.Key).Distinct().Count() == sections.Count && sections.All(x => CreateKeys.Contains(x.Key)) &&
+            : sections.Select(x => x.Key).Distinct().Count() == sections.Count && sections.All(x => CreateKeys.Contains(x.Key) || PlannedCreateKeys.Contains(x.Key)) &&
               TeacherLessonOptions.RequiredCreateKeys.All(required => sections.Any(x => x.Key == required));
         return shapeOk && sections.All(x => x.Heading.Length is >= 2 and <= 100 &&
-            x.Body.Length <= MaxNumberedSectionLength && (x.Key == "Reflection" || x.Body.Length >= 1));
+            x.Body.Length <= (x.Key == "Activities" && workflow == "Create" ? MaxActivitiesLength : MaxNumberedSectionLength) && (x.Key == "Reflection" || x.Body.Length >= 1));
     }
 }

@@ -20,6 +20,8 @@ public sealed record GradeCard(Guid Id, string Name, byte? Level, byte[] Version
 /// <param name="CountsAvailable">False when the enrollment tables are missing, so student counts cannot be shown.</param>
 public sealed record GradesPage(YearRow Year, IReadOnlyList<GradeCard> Grades, IReadOnlySet<int> ExistingLevels, bool CountsAvailable)
 {
+    /// <summary>Every year of the school, for the year list at the top. Empty for the small detail dialogs.</summary>
+    public IReadOnlyList<YearRow> Years { get; init; } = [];
     public int SectionTotal => Grades.Sum(grade => grade.Sections.Count);
     public int StudentTotal => Grades.Sum(grade => grade.StudentCount);
 }

@@ -1,0 +1,36 @@
+@* The one layout of the public website: header, footer and the public assistant. The public site is always light, so this layout
+   never reads a saved theme. Signed-in workspaces use _OrbitLayout and keep their own dark mode. *@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.PublicSiteResource> T
+<!doctype html>
+@Html.Raw("<html " + OrbitCulture.HtmlAttributes("data-theme=\"light\"") + ">")
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="orbit-culture" content="@OrbitCulture.Code" />
+    <title>@ViewData["Title"]</title>
+    @if (ViewData["Description"] is string description) { <meta name="description" content="@description" /> }
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/png/apple-touch-icon.png" />
+    <partial name="~/Views/Shared/_PersonalityAssets.cshtml" />
+    <script src="/shared/culture-sync.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Head", required: false)
+    <link rel="stylesheet" href="/shared/orbit-tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/shared/orbit-components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/shared/meridian.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/public-site/public.css" asp-append-version="true" />
+    <partial name="~/Views/Shared/_FormValidation.cshtml" />
+</head>
+<body class="ps-body">
+    <a class="ps-skip" href="#main">@T["Nav.Skip"]</a>
+    <partial name="PublicSite/_Header" />
+    <main id="main" class="@ViewData["MainClass"]" tabindex="-1">
+        @RenderBody()
+    </main>
+    <partial name="PublicSite/_Footer" />
+    <partial name="PublicSite/_Assistant" />
+    <script src="/public-site/public.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -10,6 +10,7 @@
 .school-ai-activity > li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ds-s-1) var(--ds-s-4); overflow-wrap: anywhere; }
 
 .school-ai-sources td { overflow-wrap: anywhere; }
+.school-ai-sources .o-badge { white-space: nowrap; }
 
 /* Narrow screens: every source and every processing job becomes a small card (the same pattern the versions table uses).
    The selectors are a little long on purpose: the shared table rule `.o-tablewrap > .o-table { min-width: 640px }` must lose. */
@@ -42,3 +43,10 @@
 
 .school-ai-filter a { justify-content:center; flex:1 1 auto; }
 .school-ai-filter { margin-block:.4rem; }
+
+/* The two decisions about learning materials: each choice with its explanation below it. */
+.school-ai-choice { margin-block-start: var(--ds-s-3); font-weight: 600; }
+.school-ai-choice + .o-hint { display: block; margin-inline-start: var(--ds-s-6); }
+fieldset.school-ai-audience[hidden], .school-ai-audience label[hidden] { display: none; }
+
+body:has(.oc) .school-knowledge { padding-block-end: calc(6rem + env(safe-area-inset-bottom)); }

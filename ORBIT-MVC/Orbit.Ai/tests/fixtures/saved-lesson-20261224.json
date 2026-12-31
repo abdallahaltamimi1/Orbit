@@ -1,0 +1,795 @@
+{
+ "about": "The lesson of the manual acceptance test of 2026-12-24, as it was saved: a worked example and an activity that only copy one source sentence. The source was written for the trial, from no book. No person, school or account is in it.",
+ "topic": "القانون الثاني لنيوتن",
+ "source": "الدرس الخامس: القانون الثاني لنيوتن\nينص القانون الثاني لنيوتن على أن تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته.\nيعبر عن القانون الثاني بالعلاقة F = m a، حيث F القوة المحصلة، و m الكتلة، و a التسارع.\nتقاس القوة بوحدة النيوتن (N).\nعندما تبقى الكتلة ثابتة يزداد التسارع كلما زادت القوة المحصلة.\nعندما تبقى القوة المحصلة ثابتة يقل التسارع كلما زادت الكتلة.\nاتجاه التسارع هو اتجاه القوة المحصلة نفسه.\nمثال: صندوق كتلته 4 kg تؤثر فيه قوة محصلة مقدارها 12 N، فيكون تسارعه 3 m/s².\nمثال من الحياة: يدفع عامل عربة تسوق فارغة ثم عربة مملوءة بالقوة نفسها، فتتسارع العربة الفارغة أكثر.\nخطأ شائع: ضرب القوة في الكتلة لحساب التسارع. لحساب التسارع نقسم القوة المحصلة على الكتلة.",
+ "sections": [
+  {
+   "key": "Objectives",
+   "heading": "الأهداف",
+   "body": "- يذكر الطالب العلاقة بين القوة المحصلة والكتلة والتسارع كما ورد في القانون الثاني لنيوتن.\n- يحسب الطالب التسارع من القوة المحصلة والكتلة باستخدام العلاقة F = m a.\n- يقارن الطالب بين تسارع جسمين عند تأثير قوة محصلة واحدة فيهما."
+  },
+  {
+   "key": "Introduction",
+   "heading": "التمهيد والتعلم القبلي",
+   "body": "- القوة دفع أو سحب يؤثر في الجسم، والقوة المحصلة هي القوة الواحدة التي لها أثر القوى المؤثرة كلها معًا. [S1]\n- الجسم الذي تزداد سرعته أو تقل سرعته أو يتغير اتجاه حركته له تسارع. [S1]"
+  },
+  {
+   "key": "Concepts",
+   "heading": "المفاهيم",
+   "body": "- الفكرة: ينص القانون الثاني لنيوتن على أن تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته. [S1]\n- الفكرة: يعبر عن القانون الثاني بالعلاقة F = m a، حيث F القوة المحصلة، و m الكتلة، و a التسارع. [S1]\n- الفكرة: اتجاه التسارع هو اتجاه القوة المحصلة نفسه. [S1]\n- تعريف: القوة المحصلة: القوة الواحدة التي لها أثر القوى المؤثرة كلها معًا. [S1]\n- تعريف: الكتلة: الكتلة هي مقدار المادة في الجسم، ولا تتغير الكتلة بتغير المكان. [S1]\n- تعريف: التسارع: الجسم الذي تزداد سرعته أو تقل سرعته أو يتغير اتجاه حركته له تسارع. [S1]\n- القانون: تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته. [S1]\n- القانون: عندما تبقى الكتلة ثابتة يزداد التسارع كلما زادت القوة المحصلة. [S1]\n- القانون: عندما تبقى القوة المحصلة ثابتة يقل التسارع كلما زادت الكتلة. [S1]\n- العلاقة الرياضية: يعبر عن القانون الثاني بالعلاقة F = m a، حيث F القوة المحصلة، و m الكتلة، و a التسارع. [S1]\n- الرموز والوحدات: F القوة المحصلة (N); m الكتلة (kg); a التسارع (m/s²)\n- خطأ شائع: الظن أن الجسم السريع له دائمًا تسارع كبير.\n- التصحيح: السرعة تصف مقدار الحركة، والتسارع يصف تغير السرعة. [S1]\n- خطأ شائع: ضرب القوة في الكتلة لحساب التسارع.\n- التصحيح: لحساب التسارع نقسم القوة المحصلة على الكتلة. [S1]"
+  },
+  {
+   "key": "Examples",
+   "heading": "الأمثلة",
+   "body": "- المعطيات: صندوق كتلته 4 kg تؤثر فيه قوة محصلة مقدارها 12 N، فيكون تسارعه 3 m/s². [S1]\n- المطلوب: ما تسارع الصندوق؟\n- خطوة: مثال: صندوق كتلته 4 kg تؤثر فيه قوة محصلة مقدارها 12 N، فيكون تسارعه 3 m/s². [S1]\n- الجواب: تسارع الصندوق 3 m/s². [S1]\n- من الحياة اليومية: يدفع عامل عربة تسوق فارغة ثم عربة مملوءة بالقوة نفسها، فتتسارع العربة الفارغة أكثر. [S1]"
+  },
+  {
+   "key": "Activities",
+   "heading": "الأنشطة",
+   "body": "المرحلة 1: عرض المشكلة (5 دقائق)\n- دور المعلم: يعرض مشكلة يومية عن دفع صناديق بأوزان مختلفة.\n- دور الطلبة: يصفون ما يلاحظونه من اختلاف في الحركة.\nالمرحلة 2: بناء الحل (10 دقائق)\n- دور المعلم: يشرح العلاقة بين القوة والكتلة والتسارع.\n- دور الطلبة: يسجلون الصيغة ويحددون الرموز والوحدات.\nالمرحلة 3: جولات اللعب (10 دقائق)\n- دور المعلم: يوزع مجموعات لتجربة دفع صناديق بختلفة الكتل.\n- دور الطلبة: يقيسون الزمن ويسجلون النتائج في جدول.\nالمرحلة 4: مناقشة الحلول (8 دقائق)\n- دور المعلم: يدير مناقشة حول نتائج المجموعات.\n- دور الطلبة: يشرحون سبب اختلاف التسارع بين الصناديق.\nالمرحلة 5: مراجعة ما تعلمناه (8 دقائق)\n- دور المعلم: يلخص النقاط الرئيسية للقانون الثاني لنيوتن.\n- دور الطلبة: يذكرون العلاقة وقواعد التناسب العكسي وال طردي.\nالمرحلة 6: غلق وتحقق من الفهم (4 دقائق)\n- دور المعلم: يطلب من كل طالب كتابة مثال واحد من الحياة.\n- دور الطلبة: يكتبون مثالًا ويطبقون عليه القانون.\n- التحقق من الفهم: يجيب الطالب على سؤال قصير عن العلاقة."
+  },
+  {
+   "key": "Investigation",
+   "heading": "النشاط العملي",
+   "body": "- سؤال النشاط: ما تسارع صندوق كتلته 4 kg تؤثر فيه قوة محصلة مقدارها 12 N؟\n- التوقع: تسارع الصندوق 3 m/s².\n- خطوة: مثال: صندوق كتلته 4 kg تؤثر فيه قوة محصلة مقدارها 12 N، فيكون تسارعه 3 m/s².\n- الاستنتاج: ينص القانون الثاني لنيوتن على أن تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته. [S1]\n- نتيجة التعلم من النشاط: يقارن الطالب بين تسارع جسمين عند تأثير قوة محصلة واحدة فيهما.\n- مصدر النشاط: نشاط مقترح من ORBIT مبني على مفاهيم الدرس، وليس من الكتاب المدرسي"
+  },
+  {
+   "key": "Resources",
+   "heading": "المصادر والوسائل المطلوبة",
+   "body": "- صندوقان\n- خيط\n- ميزان\n- ساعة"
+  },
+  {
+   "key": "Differentiation",
+   "heading": "مراعاة مستويات الطلبة",
+   "body": "- دعم: يبدأ الطالب بصندوق خفيف ثم ثقيل مع نفس القوة.\n- توسع: يحسب الطالب التسارع لقيم مختلفة من القوة والكتلة."
+  },
+  {
+   "key": "Assessment",
+   "heading": "التقويم",
+   "body": "1. احسب التسارع لجسم كتلته 5 kg تؤثر فيه قوة محصلة 20 N. [الهدف 2]"
+  },
+  {
+   "key": "Summary",
+   "heading": "الخلاصة",
+   "body": "- ينص القانون الثاني لنيوتن على أن تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته. [S1]\n- يعبر عن القانون الثاني بالعلاقة F = m a، حيث F القوة المحصلة، و m الكتلة، و a التسارع. [S1]"
+  }
+ ],
+ "sources": [
+  {
+   "sourceId": "tutor-demo-physics-ar",
+   "version": 1,
+   "title": "فيزياء تجريبية: نص أصلي",
+   "pageStart": 3,
+   "pageEnd": 8,
+   "marker": "S1",
+   "evidence": null
+  }
+ ],
+ "assessment": {
+  "questions": [
+   {
+    "id": "d821182ce106",
+    "type": "short",
+    "prompt": "احسب التسارع لجسم كتلته 5 kg تؤثر فيه قوة محصلة 20 N.",
+    "options": [],
+    "answer": "4 m/s²",
+    "explanation": "التفسير من المصدر: يعبر عن القانون الثاني بالعلاقة F = m a، حيث F القوة المحصلة، و m الكتلة، و a التسارع. تلميح: اقسم القوة على الكتلة.",
+    "source": "فيزياء تجريبية: نص أصلي",
+    "objective": 2,
+    "check": "confirmed",
+    "checkReason": null,
+    "shows": "Calculate"
+   },
+   {
+    "id": "3f41f317f69f",
+    "type": "mcq",
+    "prompt": "ماذا يحدث للتسارع إذا زادت القوة المحصلة والكتلة ثابتة؟",
+    "options": [
+     "يزداد",
+     "يقل",
+     "لا يتغير"
+    ],
+    "answer": "1",
+    "explanation": "تلميح: راجع قاعدة التناسب طرديًا.",
+    "source": "فيزياء تجريبية: نص أصلي",
+    "objective": 1,
+    "check": "review",
+    "checkReason": "TwoAnswers",
+    "shows": "Understand"
+   },
+   {
+    "id": "1eec929b1d45",
+    "type": "mcq",
+    "prompt": "عند تأثير قوة محصلة واحدة في صندوقين، أحدهما كتلته 4 kg والآخر كتلته 8 kg، أيهما يتسارع أكثر؟",
+    "options": [
+     "الصندوق كتلته 4 kg",
+     "الصندوق كتلته 8 kg",
+     "يتسارعان بنفس المقدار"
+    ],
+    "answer": "1",
+    "explanation": "تلميح: عند ثبات القوة، كلما زادت الكتلة قل التسارع فهم خاطئ شائع: الظن أن الجسم الأكبر كتلة يتسارع أكثر",
+    "source": "فيزياء تجريبية: نص أصلي",
+    "objective": 3,
+    "check": "review",
+    "checkReason": "Underdetermined",
+    "shows": "Analyze"
+   }
+  ],
+  "activities": [],
+  "plan": {
+   "strategies": [
+    "pbl",
+    "game"
+   ],
+   "customStrategy": null,
+   "chosenBy": "Teacher",
+   "reason": null,
+   "availableResources": null,
+   "phases": [
+    {
+     "stage": "Engagement",
+     "strategy": "pbl",
+     "name": "عرض المشكلة",
+     "minutes": 5,
+     "teacher": "يعرض مشكلة يومية عن دفع صناديق بأوزان مختلفة.",
+     "students": "يصفون ما يلاحظونه من اختلاف في الحركة.",
+     "general": false
+    },
+    {
+     "stage": "Explanation",
+     "strategy": "pbl",
+     "name": "بناء الحل",
+     "minutes": 10,
+     "teacher": "يشرح العلاقة بين القوة والكتلة والتسارع.",
+     "students": "يسجلون الصيغة ويحددون الرموز والوحدات.",
+     "general": false
+    },
+    {
+     "stage": "Explanation",
+     "strategy": "game",
+     "name": "جولات اللعب",
+     "minutes": 10,
+     "teacher": "يوزع مجموعات لتجربة دفع صناديق بختلفة الكتل.",
+     "students": "يقيسون الزمن ويسجلون النتائج في جدول.",
+     "general": false
+    },
+    {
+     "stage": "Elaboration",
+     "strategy": "pbl",
+     "name": "مناقشة الحلول",
+     "minutes": 8,
+     "teacher": "يدير مناقشة حول نتائج المجموعات.",
+     "students": "يشرحون سبب اختلاف التسارع بين الصناديق.",
+     "general": false
+    },
+    {
+     "stage": "Elaboration",
+     "strategy": "game",
+     "name": "مراجعة ما تعلمناه",
+     "minutes": 8,
+     "teacher": "يلخص النقاط الرئيسية للقانون الثاني لنيوتن.",
+     "students": "يذكرون العلاقة وقواعد التناسب العكسي وال طردي.",
+     "general": false
+    },
+    {
+     "stage": "Closing",
+     "strategy": "pbl",
+     "name": "غلق وتحقق من الفهم",
+     "minutes": 4,
+     "teacher": "يطلب من كل طالب كتابة مثال واحد من الحياة.",
+     "students": "يكتبون مثالًا ويطبقون عليه القانون.",
+     "general": false
+    }
+   ],
+   "check": "يجيب الطالب على سؤال قصير عن العلاقة.",
+   "outputs": [
+    "preparation",
+    "pptx"
+   ],
+   "outputErrors": {}
+  },
+  "verification": {
+   "complete": true,
+   "findings": [
+    {
+     "id": "02372e293aa4",
+     "rule": "Statement",
+     "text": "الكتلة: الكتلة هي مقدار المادة في الجسم، ولا تتغير الكتلة بتغير المكان.",
+     "reason": "the review found a changed meaning: Adds a fact the source does not have",
+     "located": true,
+     "accepted": false,
+     "itemId": "def-64568972"
+    },
+    {
+     "id": "1ea8f2416a57",
+     "rule": "Statement",
+     "text": "التسارع: الجسم الذي تزداد سرعته أو تقل سرعته أو يتغير اتجاه حركته له تسارع.",
+     "reason": "the review found a changed meaning: Not a complete sentence that makes sense",
+     "located": true,
+     "accepted": false,
+     "itemId": "def-956bfda4"
+    },
+    {
+     "id": "2b45f453f945",
+     "rule": "Statement",
+     "text": "تسارع الصندوق 3 m/s².",
+     "reason": "the review found a changed meaning: adds a fact",
+     "located": true,
+     "accepted": false,
+     "itemId": "example-a8c40697"
+    }
+   ]
+  },
+  "lesson": {
+   "schemaVersion": 1,
+   "textHash": "205c7a0aa32cb450",
+   "objectives": [
+    {
+     "text": "يذكر الطالب العلاقة بين القوة المحصلة والكتلة والتسارع كما ورد في القانون الثاني لنيوتن.",
+     "id": "obj-7735ac8e",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "text": "يحسب الطالب التسارع من القوة المحصلة والكتلة باستخدام العلاقة F = m a.",
+     "id": "obj-7145464e",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "text": "يقارن الطالب بين تسارع جسمين عند تأثير قوة محصلة واحدة فيهما.",
+     "id": "obj-15195f71",
+     "check": {
+      "status": "NotRequired"
+     }
+    }
+   ],
+   "claims": [
+    {
+     "kind": "PriorKnowledge",
+     "text": "القوة دفع أو سحب يؤثر في الجسم، والقوة المحصلة هي القوة الواحدة التي لها أثر القوى المؤثرة كلها معًا. [S1]",
+     "id": "claim-f8eab58f",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "والقوة المحصلة هي القوة الواحدة التي لها أثر القوى المؤثرة كلها معًا"
+      }
+     },
+     "serves": [
+      "obj-7735ac8e"
+     ]
+    },
+    {
+     "kind": "PriorKnowledge",
+     "text": "الجسم الذي تزداد سرعته أو تقل سرعته أو يتغير اتجاه حركته له تسارع. [S1]",
+     "id": "claim-fdf5c512",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "الجسم الذي تزداد سرعته أو تقل سرعته أو يتغير اتجاه حركته له تسارع"
+      }
+     },
+     "serves": [
+      "obj-7735ac8e"
+     ]
+    },
+    {
+     "kind": "Law",
+     "text": "تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته. [S1]",
+     "id": "claim-bd9a8e3e",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "الدرس الخامس: القانون الثاني لنيوتن ينص القانون الثاني لنيوتن على أن تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته"
+      }
+     },
+     "serves": [
+      "obj-7735ac8e"
+     ]
+    },
+    {
+     "kind": "Law",
+     "text": "عندما تبقى الكتلة ثابتة يزداد التسارع كلما زادت القوة المحصلة. [S1]",
+     "id": "claim-3b938266",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "عندما تبقى الكتلة ثابتة يزداد التسارع كلما زادت القوة المحصلة"
+      }
+     },
+     "serves": [
+      "obj-7735ac8e",
+      "obj-15195f71"
+     ]
+    },
+    {
+     "kind": "Law",
+     "text": "عندما تبقى القوة المحصلة ثابتة يقل التسارع كلما زادت الكتلة. [S1]",
+     "id": "claim-093d63e9",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "عندما تبقى القوة المحصلة ثابتة يقل التسارع كلما زادت الكتلة"
+      }
+     },
+     "serves": [
+      "obj-7735ac8e",
+      "obj-15195f71"
+     ]
+    },
+    {
+     "kind": "Application",
+     "text": "يدفع عامل عربة تسوق فارغة ثم عربة مملوءة بالقوة نفسها، فتتسارع العربة الفارغة أكثر. [S1]",
+     "id": "claim-0e925309",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "مثال من الحياة: يدفع عامل عربة تسوق فارغة ثم عربة مملوءة بالقوة نفسها، فتتسارع العربة الفارغة أكثر"
+      }
+     },
+     "serves": [
+      "obj-15195f71"
+     ]
+    },
+    {
+     "kind": "Summary",
+     "text": "ينص القانون الثاني لنيوتن على أن تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته. [S1]",
+     "id": "claim-73d40c30",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "الدرس الخامس: القانون الثاني لنيوتن ينص القانون الثاني لنيوتن على أن تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته"
+      }
+     },
+     "serves": [
+      "obj-7735ac8e"
+     ]
+    },
+    {
+     "kind": "Summary",
+     "text": "يعبر عن القانون الثاني بالعلاقة F = m a، حيث F القوة المحصلة، و m الكتلة، و a التسارع. [S1]",
+     "id": "claim-46f7e330",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "يعبر عن القانون الثاني بالعلاقة F = m a، حيث F القوة المحصلة، و m الكتلة، و a التسارع"
+      }
+     },
+     "serves": [
+      "obj-7735ac8e",
+      "obj-7145464e"
+     ]
+    }
+   ],
+   "explanations": [
+    {
+     "text": "ينص القانون الثاني لنيوتن على أن تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته. [S1]",
+     "labelled": true,
+     "id": "exp-09c59371",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "الدرس الخامس: القانون الثاني لنيوتن ينص القانون الثاني لنيوتن على أن تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته"
+      }
+     },
+     "serves": [
+      "obj-7735ac8e"
+     ]
+    },
+    {
+     "text": "يعبر عن القانون الثاني بالعلاقة F = m a، حيث F القوة المحصلة، و m الكتلة، و a التسارع. [S1]",
+     "labelled": true,
+     "id": "exp-cd20273f",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "يعبر عن القانون الثاني بالعلاقة F = m a، حيث F القوة المحصلة، و m الكتلة، و a التسارع"
+      }
+     },
+     "serves": [
+      "obj-7735ac8e",
+      "obj-7145464e"
+     ]
+    },
+    {
+     "text": "اتجاه التسارع هو اتجاه القوة المحصلة نفسه. [S1]",
+     "labelled": true,
+     "id": "exp-54810dea",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "اتجاه التسارع هو اتجاه القوة المحصلة نفسه"
+      }
+     },
+     "serves": [
+      "obj-7735ac8e"
+     ]
+    }
+   ],
+   "definitions": [
+    {
+     "term": "القوة المحصلة",
+     "meaning": "القوة الواحدة التي لها أثر القوى المؤثرة كلها معًا. [S1]",
+     "id": "def-33c62837",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "والقوة المحصلة هي القوة الواحدة التي لها أثر القوى المؤثرة كلها معًا"
+      }
+     }
+    },
+    {
+     "term": "الكتلة",
+     "meaning": "الكتلة هي مقدار المادة في الجسم، ولا تتغير الكتلة بتغير المكان. [S1]",
+     "id": "def-64568972",
+     "check": {
+      "status": "NeedsReview",
+      "rule": "Statement",
+      "reason": "the review found a changed meaning: Adds a fact the source does not have",
+      "findingId": "02372e293aa4"
+     }
+    },
+    {
+     "term": "التسارع",
+     "meaning": "الجسم الذي تزداد سرعته أو تقل سرعته أو يتغير اتجاه حركته له تسارع. [S1]",
+     "id": "def-956bfda4",
+     "check": {
+      "status": "NeedsReview",
+      "rule": "Statement",
+      "reason": "the review found a changed meaning: Not a complete sentence that makes sense",
+      "findingId": "1ea8f2416a57"
+     }
+    }
+   ],
+   "formulas": [
+    {
+     "expression": "يعبر عن القانون الثاني بالعلاقة F = m a، حيث F القوة المحصلة، و m الكتلة، و a التسارع. [S1]",
+     "symbols": [
+      {
+       "symbol": "F",
+       "quantity": "القوة المحصلة",
+       "unit": "N"
+      },
+      {
+       "symbol": "m",
+       "quantity": "الكتلة",
+       "unit": "kg"
+      },
+      {
+       "symbol": "a",
+       "quantity": "التسارع",
+       "unit": "m/s²"
+      }
+     ],
+     "id": "formula-d8565904",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "يعبر عن القانون الثاني بالعلاقة F = m a، حيث F القوة المحصلة، و m الكتلة، و a التسارع"
+      }
+     }
+    }
+   ],
+   "examples": [
+    {
+     "given": "صندوق كتلته 4 kg تؤثر فيه قوة محصلة مقدارها 12 N، فيكون تسارعه 3 m/s². [S1]",
+     "asked": "ما تسارع الصندوق؟",
+     "steps": [
+      "مثال: صندوق كتلته 4 kg تؤثر فيه قوة محصلة مقدارها 12 N، فيكون تسارعه 3 m/s². [S1]"
+     ],
+     "answer": "تسارع الصندوق 3 m/s². [S1]",
+     "id": "example-a8c40697",
+     "check": {
+      "status": "NeedsReview",
+      "rule": "Statement",
+      "reason": "the review found a changed meaning: adds a fact",
+      "findingId": "2b45f453f945"
+     },
+     "serves": [
+      "obj-7145464e"
+     ]
+    }
+   ],
+   "misconceptions": [
+    {
+     "wrong": "الظن أن الجسم السريع له دائمًا تسارع كبير.",
+     "right": "السرعة تصف مقدار الحركة، والتسارع يصف تغير السرعة. [S1]",
+     "id": "mistake-397f207e",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "السرعة تصف مقدار الحركة، والتسارع يصف تغير السرعة"
+      }
+     }
+    },
+    {
+     "wrong": "ضرب القوة في الكتلة لحساب التسارع.",
+     "right": "لحساب التسارع نقسم القوة المحصلة على الكتلة. [S1]",
+     "id": "mistake-6a8e3ed2",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "لحساب التسارع نقسم القوة المحصلة على الكتلة"
+      }
+     }
+    }
+   ],
+   "diagrams": [],
+   "experiments": [
+    {
+     "question": "ما تسارع صندوق كتلته 4 kg تؤثر فيه قوة محصلة مقدارها 12 N؟",
+     "prediction": "تسارع الصندوق 3 m/s².",
+     "materials": [],
+     "steps": [
+      "مثال: صندوق كتلته 4 kg تؤثر فيه قوة محصلة مقدارها 12 N، فيكون تسارعه 3 m/s²."
+     ],
+     "analysis": [],
+     "conclusion": "ينص القانون الثاني لنيوتن على أن تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته. [S1]",
+     "outcome": "يقارن الطالب بين تسارع جسمين عند تأثير قوة محصلة واحدة فيهما.",
+     "origin": "نشاط مقترح من ORBIT مبني على مفاهيم الدرس، وليس من الكتاب المدرسي",
+     "id": "experiment-6f88bf82",
+     "check": {
+      "status": "Verified",
+      "basis": "Source",
+      "evidence": {
+       "reference": "S1",
+       "sentence": "الدرس الخامس: القانون الثاني لنيوتن ينص القانون الثاني لنيوتن على أن تسارع الجسم يتناسب طرديًا مع القوة المحصلة المؤثرة فيه، وعكسيًا مع كتلته"
+      }
+     }
+    }
+   ],
+   "notes": [
+    {
+     "kind": "Resource",
+     "text": "صندوقان",
+     "id": "note-2a9666a6",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "kind": "Resource",
+     "text": "خيط",
+     "id": "note-6f1de9d8",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "kind": "Resource",
+     "text": "ميزان",
+     "id": "note-77ee1e1b",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "kind": "Resource",
+     "text": "ساعة",
+     "id": "note-44c3abfb",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "kind": "Support",
+     "text": "دعم: يبدأ الطالب بصندوق خفيف ثم ثقيل مع نفس القوة.",
+     "id": "note-7c1bbea7",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "kind": "Support",
+     "text": "توسع: يحسب الطالب التسارع لقيم مختلفة من القوة والكتلة.",
+     "id": "note-820fe8bb",
+     "check": {
+      "status": "NotRequired"
+     }
+    }
+   ],
+   "phases": [
+    {
+     "print": "f5a86932bb6a02da",
+     "id": "phase-744289ec",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "print": "bcdcf818352fd1c4",
+     "id": "phase-e14218c4",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "print": "0ae3ab079e4ef86b",
+     "id": "phase-28e94a8d",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "print": "8f2fff33b7588b94",
+     "id": "phase-9e4ed828",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "print": "2282582aec28e706",
+     "id": "phase-eff946db",
+     "check": {
+      "status": "NotRequired"
+     }
+    },
+    {
+     "print": "b1383d6d750b44f6",
+     "id": "phase-8b11effe",
+     "check": {
+      "status": "NotRequired"
+     }
+    }
+   ],
+   "assessment": [
+    {
+     "objectiveId": "obj-7145464e",
+     "id": "d821182ce106",
+     "check": {
+      "status": "Verified",
+      "basis": "AnswerKey"
+     }
+    },
+    {
+     "objectiveId": "obj-7735ac8e",
+     "id": "3f41f317f69f",
+     "check": {
+      "status": "NeedsReview",
+      "rule": "TwoAnswers"
+     }
+    },
+    {
+     "objectiveId": "obj-15195f71",
+     "id": "1eec929b1d45",
+     "check": {
+      "status": "NeedsReview",
+      "rule": "Underdetermined"
+     }
+    }
+   ],
+   "worksheet": [],
+   "outline": [
+    {
+     "key": "Objectives",
+     "heading": "الأهداف",
+     "items": [
+      "obj-7735ac8e",
+      "obj-7145464e",
+      "obj-15195f71"
+     ],
+     "from": "Items"
+    },
+    {
+     "key": "Introduction",
+     "heading": "التمهيد والتعلم القبلي",
+     "items": [
+      "claim-f8eab58f",
+      "claim-fdf5c512"
+     ],
+     "from": "Items"
+    },
+    {
+     "key": "Concepts",
+     "heading": "المفاهيم",
+     "items": [
+      "exp-09c59371",
+      "exp-cd20273f",
+      "exp-54810dea",
+      "def-33c62837",
+      "def-64568972",
+      "def-956bfda4",
+      "claim-bd9a8e3e",
+      "claim-3b938266",
+      "claim-093d63e9",
+      "formula-d8565904",
+      "mistake-397f207e",
+      "mistake-6a8e3ed2"
+     ],
+     "from": "Items"
+    },
+    {
+     "key": "Examples",
+     "heading": "الأمثلة",
+     "items": [
+      "example-a8c40697",
+      "claim-0e925309"
+     ],
+     "from": "Items"
+    },
+    {
+     "key": "Activities",
+     "heading": "الأنشطة",
+     "items": [],
+     "from": "Plan"
+    },
+    {
+     "key": "Investigation",
+     "heading": "النشاط العملي",
+     "items": [
+      "experiment-6f88bf82"
+     ],
+     "from": "Items"
+    },
+    {
+     "key": "Resources",
+     "heading": "المصادر والوسائل المطلوبة",
+     "items": [
+      "note-2a9666a6",
+      "note-6f1de9d8",
+      "note-77ee1e1b",
+      "note-44c3abfb"
+     ],
+     "from": "Items"
+    },
+    {
+     "key": "Differentiation",
+     "heading": "مراعاة مستويات الطلبة",
+     "items": [
+      "note-7c1bbea7",
+      "note-820fe8bb"
+     ],
+     "from": "Items"
+    },
+    {
+     "key": "Assessment",
+     "heading": "التقويم",
+     "items": [],
+     "from": "Questions"
+    },
+    {
+     "key": "Summary",
+     "heading": "الخلاصة",
+     "items": [
+      "claim-73d40c30",
+      "claim-46f7e330"
+     ],
+     "from": "Items"
+    }
+   ]
+  },
+  "isEmpty": false
+ }
+}

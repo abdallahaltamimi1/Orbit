@@ -4,7 +4,7 @@
 @model Orbit.Web.Models.UiStat
 @{
     var tinted = Model.Tone is "brand" or "info" or "success" or "warning" or "danger";
-    var cardClass = "o-card o-kpi" + (tinted ? " " + Model.Tone : "");
+    var cardClass = $"o-card o-kpi {(tinted ? Model.Tone : "")} {Model.Class}".Replace("  ", " ").Trim();
     var iconClass = tinted ? "" : Model.Tone;
     Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> content = @<text>
         @if (!string.IsNullOrEmpty(Model.Icon)) { <span class="o-ico @iconClass" aria-hidden="true">@OrbitIcons.Svg(Model.Icon, "lg")</span> }

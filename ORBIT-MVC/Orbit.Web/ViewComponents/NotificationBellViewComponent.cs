@@ -15,13 +15,7 @@ public sealed class NotificationBellViewComponent(NotificationReader notificatio
             !Guid.TryParse(users.GetUserId(HttpContext.User), out var recipient))
             return Content("");
         HttpContext.Response.Headers.CacheControl = "private, no-store";
-        var query = notifications.Owned(recipient, HttpContext.User.IsInRole("School"));
-        var ct = HttpContext.RequestAborted;
-        var unread = await query.CountAsync(row => row.ReadAt == null, ct);
-        var recent = await query.OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id).Take(5).ToListAsync(ct);
-        return View(new Bell(unread, recent));
+        return View(await notifications.MenuAsync(recipient, HttpContext.User.IsInRole("School"), HttpContext.RequestAborted));
     }
-
-    public sealed record Bell(int Unread, List<OrbitNotification> Recent);
 }
 

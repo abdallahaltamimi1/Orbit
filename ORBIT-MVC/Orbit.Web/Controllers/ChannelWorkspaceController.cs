@@ -17,7 +17,8 @@ namespace Orbit.Web.Controllers;
 [Route("channel-workspace")]
 public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, UserManager<OrbitUser> users,
     SchoolChannelAccess schoolChannels, SchoolAccess schools, IOptions<SubmissionUploadLimits> uploadOptions,
-    SubscriptionEntitlements entitlements, PublicationClock publicationClock) : Controller
+    SubscriptionEntitlements entitlements, PublicationClock publicationClock, NotificationWriter notifications,
+    ChannelVideos channelVideos, VideoFiles films, IOptions<VideoUploadLimits> videoLimits) : Controller
 {
     private async Task<OrbitUser?> Actor() =>
         (await users.GetUserAsync(User)) is { AccountStatus: "Active", MustChangePassword: false } user ? user : null;
@@ -42,10 +43,13 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
             var student = User.IsInRole("Student") && channel.Status == "Active" && year.Status == "Active" &&
                 await schoolChannels.StudentChannels(actor.Id, DateTime.UtcNow).ContainsAsync(channelId, ct);
             if (!manager && !teacher && !student) return null;
-            return new(channel, true, (teacher && channel.OwnerUserId == actor.Id) || manager,
-                manager, student, year.Status == "Active" && channel.Status == "Active");
+            return ChannelGrant.ForSchool(channel, actor.Id, manager, teacher, student, year.Status == "Active");
         }
         if (channel.Kind != "Independent" || channel.Status != "Active") return null;
+        // A school can only read a public independent channel. A second role must
+        // not turn a recruiter into a participant, author or moderator here.
+        if (User.IsInRole("School"))
+            return channel.IsPrivate ? null : new(channel, true, false, false, false, false);
         var owner = User.IsInRole("Teacher") && channel.OwnerUserId == actor.Id;
         var member = User.IsInRole("Student") && await db.Set<ChannelMembership>().AnyAsync(x =>
             x.ChannelId == channelId && x.UserId == actor.Id && x.Status == "Active" && x.LeftAt == null, ct);
@@ -75,6 +79,7 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
         if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
         var isTeacher = User.IsInRole("Teacher");
+        if (User.IsInRole("Student") && !isTeacher && !User.IsInRole("School")) return View(new ChannelList(await StudentCards(actor.Id, ct), [], await ClassroomReady(ct)));
         // A teacher's channel lists live together on /teacher/channels (Educational Channels); this address keeps working.
         if (isTeacher && !User.IsInRole("Student") && !User.IsInRole("School"))
             return LocalRedirect("/teacher/channels?tab=independent" + (Request.Query["create"] == "true" ? "&create=true" : ""));
@@ -90,6 +95,48 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
         var subjects = isTeacher ? await db.Set<SubjectCatalogEntry>().AsNoTracking()
             .Where(x => x.IsActive).OrderBy(x => x.NameEn).ToListAsync(ct) : [];
         return View(new ChannelList(cards, subjects));
+    }
+
+    /// <summary>
+    /// "My channels" of a student: the school channels of the student's class, the independent channels the student joined, and the public
+    /// channels that can be joined. Which school channels belong to the student is decided by SchoolChannelAccess, as on the channel itself.
+    /// </summary>
+    private async Task<IReadOnlyList<ChannelCard>> StudentCards(Guid studentId, CancellationToken ct)
+    {
+        var ofSchool = schoolChannels.StudentChannels(studentId, DateTime.UtcNow);
+        var joined = await db.Set<ChannelMembership>().Where(x => x.UserId == studentId && x.Status == "Active" && x.LeftAt == null)
+            .Select(x => x.ChannelId).ToListAsync(ct);
+        var channels = await db.Set<EducationalChannel>().AsNoTracking().Where(x => x.Status == "Active" &&
+            (x.Kind == "Independent" && (!x.IsPrivate || joined.Contains(x.Id)) ||
+             x.Kind == "School" && ofSchool.Contains(x.Id) &&
+                 db.Set<AcademicYear>().Any(year => year.Id == x.AcademicYearId && year.Status == "Active")))
+            .OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
+        var cards = (await BuildChannelCards(db, channels, studentId, ct)).ToDictionary(card => card.Id);
+
+        var ownerIds = channels.Select(x => x.OwnerUserId).Distinct().ToList();
+        var owners = await db.Users.AsNoTracking().Where(x => ownerIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x.DisplayName, ct);
+        var schoolIds = channels.Where(x => x.Kind == "School").Select(x => x.SchoolId).Distinct().ToList();
+        var schoolNames = await db.Set<School>().AsNoTracking().Where(x => schoolIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x.Name, ct);
+        var subjectIds = channels.Where(x => x.Kind == "School").Select(x => x.SubjectId).Distinct().ToList();
+        var subjects = await db.Set<SchoolSubject>().AsNoTracking().Where(x => subjectIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id, ct);
+        var useArabic = OrbitCulture.Code == "ar";
+        var result = new List<ChannelCard>();
+        foreach (var channel in channels)
+        {
+            var card = cards[channel.Id] with { Owner = owners.GetValueOrDefault(channel.OwnerUserId), IsJoined = joined.Contains(channel.Id) };
+            if (channel.Kind == "School")
+            {
+                var subject = channel.SubjectId is Guid id ? subjects.GetValueOrDefault(id) : null;
+                card = card with
+                {
+                    School = channel.SchoolId is Guid school ? schoolNames.GetValueOrDefault(school) : null, IsJoined = true,
+                    SubjectName = subject is null ? null : useArabic ? subject.NameAr ?? subject.Name : subject.NameEn ?? subject.Name,
+                    StudentCount = await schoolChannels.StudentChannelSections(null, DateTime.UtcNow, channel.Id).Select(x => x.UserId).Distinct().CountAsync(ct)
+                };
+            }
+            result.Add(card);
+        }
+        return result;
     }
 
     /// <summary>
@@ -144,8 +191,11 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
         var actor = await Actor();
         if (actor is null || !User.IsInRole("Teacher")) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
-        if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 160 || description?.Length > 4000 ||
-            !await db.Set<SubjectCatalogEntry>().AnyAsync(x => x.Id == subjectId && x.IsActive, ct)) return BadRequest();
+        var validName = FormValidation.CheckText(ModelState, nameof(name), name, 160);
+        if (description?.Length > 4000) ModelState.AddModelError(nameof(description), FormValidation.Length(4000));
+        var activeSubject = await db.Set<SubjectCatalogEntry>().AnyAsync(x => x.Id == subjectId && x.IsActive, ct);
+        if (!activeSubject) ModelState.AddModelError(nameof(subjectId), FormValidation.Select);
+        if (!validName || description?.Length > 4000 || !activeSubject) return BadRequest();
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await db.Database.SqlQuery<int>($"SELECT 1 AS [Value] FROM dbo.AspNetUsers WITH (UPDLOCK,HOLDLOCK) WHERE Id={actor.Id}").AnyAsync(ct))
             return Forbid();
@@ -229,9 +279,26 @@ public sealed partial class ChannelWorkspaceController(OrbitIdentityContext db, 
     }
 
     public sealed record ChannelGrant(EducationalChannel Channel, bool CanRead, bool CanPost,
-        bool CanModerate, bool CanInteract, bool Writable);
+        bool CanModerate, bool CanInteract, bool Writable)
+    {
+        // Membership and the teacher's current assignment are verified in Grant, including for native AI actions.
+        internal static ChannelGrant ForSchool(EducationalChannel channel, Guid actorId, bool manager,
+            bool assignedTeacher, bool student, bool activeYear) =>
+            new(channel, true, !manager && assignedTeacher && channel.OwnerUserId == actorId,
+                manager, student || manager, activeYear && channel.Status == "Active");
+
+        public bool CanAuthor => Writable && CanPost;
+        public bool CanEdit(Guid authorId, Guid actorId) => CanAuthor && authorId == actorId;
+        public bool CanRemove(Guid authorId, Guid actorId) => CanEdit(authorId, actorId) || (Writable && CanModerate);
+    }
     public sealed record ChannelCard(Guid Id, string Name, string? Description, string? SubjectName, string? SubjectCode,
-        bool IsPrivate, bool IsOwner, int StudentCount, int PostCount, string Version);
-    public sealed record ChannelList(IReadOnlyList<ChannelCard> Channels, IReadOnlyList<SubjectCatalogEntry> Subjects);
+        bool IsPrivate, bool IsOwner, int StudentCount, int PostCount, string Version)
+    {
+        /// <summary>The next three are filled for a student's list only.</summary>
+        public string? Owner { get; init; }
+        public string? School { get; init; }
+        public bool IsJoined { get; init; }
+    }
+    public sealed record ChannelList(IReadOnlyList<ChannelCard> Channels, IReadOnlyList<SubjectCatalogEntry> Subjects, bool HasVideos = false);
     public sealed record JoinCodePage(Guid ChannelId, string Code);
 }

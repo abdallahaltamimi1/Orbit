@@ -1,0 +1,81 @@
+/* Audit log (Areas/Admin/Views/AdminInsights/Audit.cshtml). Colours come from the shared --ds-* tokens, directions from logical properties. */
+
+/* Number of records on each category tab. */
+.audit-count { min-inline-size: 1.25rem; padding: 3px 7px; border-radius: var(--ds-r-full); background: var(--ds-surface-2); color: var(--ds-muted); font-size: var(--ds-fs-xs); font-variant-numeric: tabular-nums; text-align: center; }
+[aria-current="page"] > .audit-count { background: var(--ds-surface); color: var(--ds-primary-ink); }
+
+/* One panel: the bar on top, the table under it. */
+.audit-log { overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); background: var(--ds-surface); color: var(--ds-ink); box-shadow: var(--ds-shadow-1); }
+.audit-scroll.audit-scroll { border: 0; border-radius: 0; }
+.audit-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--ds-s-2) var(--ds-s-4); min-block-size: 48px; box-sizing: border-box; padding: var(--ds-s-2) var(--ds-s-4); color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.audit-bar-read { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--ds-s-2); }
+.audit-bar-read[hidden] { display: none; }
+.audit-bar b { color: var(--ds-ink); }
+
+/* Fixed widths: a long name or reason can never squeeze the other columns. */
+.audit-table { table-layout: fixed; }
+.audit-table th.audit-time { inline-size: 8.5rem; }
+.audit-table th.audit-action { inline-size: 11.5rem; }
+.audit-table th.audit-entity { inline-size: 24%; }
+.audit-table th.audit-by { inline-size: 17%; }
+.audit-table th.audit-tools { inline-size: 6.5rem; }
+.audit-table td { line-height: 1.5; overflow-wrap: anywhere; }
+.audit-table td.audit-tools { text-align: end; }
+.audit-table td > small { display: block; margin-block-start: 2px; color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+.audit-table .audit-state { white-space: nowrap; }
+/* The reason is previewed on two lines; the whole text is in the details. */
+.audit-clip { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--ds-muted); }
+/* A reason keeps its own writing direction but always starts at the side its column starts. */
+.audit-clip, .audit-fold dd { text-align: match-parent; }
+
+/* Unread: a dot beside the date and a stronger date. The state is also in the name of the read button. */
+.audit-row { cursor: pointer; }
+.audit-table .audit-time { position: relative; padding-inline-start: var(--ds-s-6); white-space: nowrap; }
+.audit-dot { position: absolute; inset-inline-start: 9px; inset-block-start: 50%; inline-size: 7px; block-size: 7px; margin-block-start: -3px; border-radius: 50%; background: var(--ds-primary); }
+.audit-row.is-unread td.audit-time > bdi { font-weight: 600; }
+.audit-row:not(.is-unread) .audit-dot { opacity: 0; transform: scale(.3); }
+.audit-read > .o-i:last-child, .audit-row:not(.is-unread) .audit-read > .o-i:first-child { display: none; }
+.audit-row:not(.is-unread) .audit-read > .o-i:last-child { display: block; }
+.audit-row:not(.is-unread) .audit-read { color: var(--ds-success); }
+
+/* Details: a second row that opens by growing from zero height. "visibility" also hides the closed text from the keyboard and screen readers. */
+.audit-table .audit-row.is-open { background: var(--ds-selected-bg); }
+.audit-row.is-open .audit-toggle > .o-i { transform: rotate(180deg); }
+.audit-table .audit-detail > td { padding: 0; border: 0; background: var(--ds-surface-2); }
+.audit-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+.audit-fold > div { min-block-size: 0; overflow: hidden; padding-inline: var(--ds-s-6); }
+.audit-fold dl { padding-block: var(--ds-s-4); }
+.audit-fold .audit-open { margin-block-end: var(--ds-s-4); }
+.audit-detail.is-open .audit-fold { grid-template-rows: 1fr; visibility: visible; }
+.audit-id { font-size: var(--ds-fs-xs); }
+@media (scripting: none) { .audit-fold { grid-template-rows: 1fr; visibility: visible; } }
+
+/* Phones and small tablets: the administrator and the reason move to the details, so the table needs no sideways scrolling.
+   The four remaining columns add up to 100%, which leaves no width for the two hidden ones. */
+@media (max-width: 900px) {
+  .audit-log .audit-scroll .audit-table.audit-table { min-inline-size: 0; }
+  .audit-table :is(.audit-by, .audit-reason) { display: none; }
+  .audit-table th.audit-time { inline-size: 22%; }
+  .audit-table th.audit-action { inline-size: 26%; }
+  .audit-table th.audit-entity { inline-size: 38%; }
+  .audit-table th.audit-tools { inline-size: 14%; }
+}
+@media (max-width: 600px) {
+  .audit-table :is(th, td):not(.audit-time) { padding-inline: var(--ds-s-1); }
+  .audit-table td.audit-time, .audit-table th.audit-time { padding-inline: var(--ds-s-5) 0; font-size: var(--ds-fs-xs); }
+  .audit-table th.audit-time { inline-size: 29%; }
+  .audit-table th.audit-action { inline-size: 32%; }
+  .audit-table th.audit-entity { inline-size: 26%; }
+  .audit-table th.audit-tools { inline-size: 13%; }
+  .audit-table .audit-state { white-space: normal; }
+  .audit-table .audit-buttons { flex-direction: column; }
+  .audit-dot { inset-inline-start: 7px; }
+  .audit-fold > div { padding-inline: var(--ds-s-5); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .audit-row { animation: audit-in var(--ds-dur-base) var(--ds-ease) both; }
+  .audit-row, .audit-toggle > .o-i, .audit-dot { transition: background-color var(--ds-dur-fast), opacity var(--ds-dur-base), transform var(--ds-dur-base) var(--ds-ease); }
+  .audit-fold { transition: grid-template-rows var(--ds-dur-base) var(--ds-ease), visibility var(--ds-dur-base); }
+}
+@keyframes audit-in { from { opacity: 0; } }
