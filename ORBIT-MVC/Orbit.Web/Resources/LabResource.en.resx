@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Physics Lab</value></data>
+  <data name="Lead" xml:space="preserve"><value>Experiments with equipment you move yourself, and readings that follow the laws of physics.</value></data>
+  <data name="Start" xml:space="preserve"><value>Start the experiment</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Open" xml:space="preserve"><value>Open the experiment</value></data>
+  <data name="Done" xml:space="preserve"><value>Completed</value></data>
+  <data name="InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="FromLesson" xml:space="preserve"><value>From your lesson: {0}</value></data>
+  <data name="History" xml:space="preserve"><value>My experiments</value></data>
+  <data name="Experiment" xml:space="preserve"><value>Experiment</value></data>
+  <data name="Rows" xml:space="preserve"><value>Readings</value></data>
+  <data name="LastActivity" xml:space="preserve"><value>Last activity</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Report" xml:space="preserve"><value>Report</value></data>
+  <data name="Action" xml:space="preserve"><value>Action</value></data>
+  <data name="More" xml:space="preserve"><value>More simulations</value></data>
+  <data name="More.Projectile" xml:space="preserve"><value>Projectile motion</value></data>
+  <data name="More.Spring" xml:space="preserve"><value>Spring</value></data>
+  <data name="More.Forces" xml:space="preserve"><value>Forces and motion</value></data>
+  <data name="More.Car" xml:space="preserve"><value>Car lab</value></data>
+  <data name="Back" xml:space="preserve"><value>Lab</value></data>
+  <data name="Predict" xml:space="preserve"><value>Prediction</value></data>
+  <data name="Measure" xml:space="preserve"><value>Measuring</value></data>
+  <data name="Conclude" xml:space="preserve"><value>Conclusion</value></data>
+  <data name="Tutor" xml:space="preserve"><value>Tutor</value></data>
+  <data name="Guide" xml:space="preserve"><value>Guidance</value></data>
+  <data name="Run.newton" xml:space="preserve"><value>Release the cart</value></data>
+  <data name="Run.freefall" xml:space="preserve"><value>Drop the ball</value></data>
+  <data name="Run.pendulum" xml:space="preserve"><value>Let the ball swing</value></data>
+  <data name="Again" xml:space="preserve"><value>Run again</value></data>
+  <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="Record" xml:space="preserve"><value>Record the reading</value></data>
+  <data name="Watch.Start" xml:space="preserve"><value>Start your stopwatch</value></data>
+  <data name="Watch.Stop" xml:space="preserve"><value>Stop your stopwatch</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="Home" xml:space="preserve"><value>First view</value></data>
+  <data name="Fullscreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="Panel" xml:space="preserve"><value>Show or hide the panel</value></data>
+  <data name="Loading" xml:space="preserve"><value>Preparing the lab…</value></data>
+  <data name="NoWebGl" xml:space="preserve"><value>This browser cannot show the lab. Use a recent version of Edge, Chrome or Firefox.</value></data>
+  <data name="NeedsScript" xml:space="preserve"><value>Turn on JavaScript in the browser to use the lab.</value></data>
+  <data name="StageLabel" xml:space="preserve"><value>The laboratory bench in 3D. Everything you can move by hand is also available in the controls below it.</value></data>
+  <data name="NotMoved" xml:space="preserve"><value>The cart did not move. Record this, or change the setup.</value></data>
+  <data name="BeforeYouStart" xml:space="preserve"><value>Before you measure</value></data>
+  <data name="ExploreFirst" xml:space="preserve"><value>Try the equipment first</value></data>
+  <data name="PredictFirst" xml:space="preserve"><value>Choose your prediction first, then record the reading.</value></data>
+  <data name="YourPrediction" xml:space="preserve"><value>Your prediction</value></data>
+  <data name="Empty" xml:space="preserve"><value>Record your first reading and it appears here.</value></data>
+  <data name="Aim" xml:space="preserve"><value>Aim</value></data>
+  <data name="HowTo" xml:space="preserve"><value>What to do</value></data>
+  <data name="Graph" xml:space="preserve"><value>Graph</value></data>
+  <data name="Slope" xml:space="preserve"><value>Slope</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove reading {0}</value></data>
+  <data name="Number" xml:space="preserve"><value>#</value></data>
+  <data name="NoReading" xml:space="preserve"><value>None</value></data>
+  <data name="Findings" xml:space="preserve"><value>What your readings show</value></data>
+  <data name="Kind.Result" xml:space="preserve"><value>Result</value></data>
+  <data name="Kind.Mistake" xml:space="preserve"><value>Check this</value></data>
+  <data name="Kind.Unexpected" xml:space="preserve"><value>Unexpected</value></data>
+  <data name="Kind.Tip" xml:space="preserve"><value>Tip</value></data>
+  <data name="Observation" xml:space="preserve"><value>What did you notice?</value></data>
+  <data name="Conclusion" xml:space="preserve"><value>What do you conclude?</value></data>
+  <data name="Missing" xml:space="preserve"><value>Left before you can finish</value></data>
+  <data name="Missing.Prediction" xml:space="preserve"><value>Choosing your prediction</value></data>
+  <data name="Missing.Rows" xml:space="preserve"><value>Readings: {0} of {1}</value></data>
+  <data name="Missing.Conclusion" xml:space="preserve"><value>Writing your conclusion</value></data>
+  <data name="Finish" xml:space="preserve"><value>Finish the experiment</value></data>
+  <data name="Right" xml:space="preserve"><value>Your prediction was right</value></data>
+  <data name="Wrong" xml:space="preserve"><value>Your prediction was not right</value></data>
+  <data name="Expected" xml:space="preserve"><value>You predicted</value></data>
+  <data name="Happened" xml:space="preserve"><value>The right answer</value></data>
+  <data name="Repeat" xml:space="preserve"><value>Repeat the experiment</value></data>
+  <data name="OpenReport" xml:space="preserve"><value>Open the report</value></data>
+  <data name="Saving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="Failed" xml:space="preserve"><value>No connection. Try again.</value></data>
+  <data name="NotSaved" xml:space="preserve"><value>Just for trying: readings are saved in a student account.</value></data>
+  <data name="Ask.Explain" xml:space="preserve"><value>Explain the experiment</value></data>
+  <data name="Ask.Hint" xml:space="preserve"><value>Hint</value></data>
+  <data name="Ask.Question" xml:space="preserve"><value>Ask me</value></data>
+  <data name="Ask.Check" xml:space="preserve"><value>Check my readings</value></data>
+  <data name="Ask.Placeholder" xml:space="preserve"><value>Ask about this experiment</value></data>
+  <data name="Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Thinking" xml:space="preserve"><value>Looking at your experiment…</value></data>
+  <data name="Prepared" xml:space="preserve"><value>Guidance from the lab</value></data>
+  <data name="Consent" xml:space="preserve"><value>The settings, your readings and what you write here are sent to an external AI service, without your name.</value></data>
+  <data name="Agree" xml:space="preserve"><value>I agree</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CanBeWrong" xml:space="preserve"><value>The tutor can be wrong. Readings and calculations come from the lab itself.</value></data>
+  <data name="Feedback" xml:space="preserve"><value>Feedback from the tutor</value></data>
+  <data name="GetFeedback" xml:space="preserve"><value>Get feedback from the tutor</value></data>
+  <data name="Print" xml:space="preserve"><value>Print</value></data>
+  <data name="Law" xml:space="preserve"><value>The physics behind it</value></data>
+  <data name="ReportOf" xml:space="preserve"><value>Lab report: {0}</value></data>
+  <data name="Finished" xml:space="preserve"><value>Finished on {0}</value></data>
+  <data name="NoText" xml:space="preserve"><value>Nothing was written.</value></data>
+  <data name="Live.t" xml:space="preserve"><value>Time</value></data>
+  <data name="Live.speed" xml:space="preserve"><value>Speed</value></data>
+  <data name="Live.travel" xml:space="preserve"><value>Distance</value></data>
+  <data name="Live.height" xml:space="preserve"><value>Height</value></data>
+  <data name="Live.angle" xml:space="preserve"><value>Angle</value></data>
+  <data name="Live.swings" xml:space="preserve"><value>Swings</value></data>
+  <data name="Live.volts" xml:space="preserve"><value>Voltage</value></data>
+  <data name="Live.amps" xml:space="preserve"><value>Current</value></data>
+  <data name="Live.reflected" xml:space="preserve"><value>Reflection</value></data>
+  <data name="Live.refracted" xml:space="preserve"><value>Refraction</value></data>
+  <data name="Live.none" xml:space="preserve"><value>None leaves</value></data>
+  <data name="Part.cart" xml:space="preserve"><value>Cart: press it to release it</value></data>
+  <data name="Part.gate" xml:space="preserve"><value>Light gate: drag it to change the distance</value></data>
+  <data name="Part.gate.pendulum" xml:space="preserve"><value>Light gate that counts the swings</value></data>
+  <data name="Part.weights" xml:space="preserve"><value>Hanging mass</value></data>
+  <data name="Part.timer" xml:space="preserve"><value>Digital timer</value></data>
+  <data name="Part.track" xml:space="preserve"><value>Air track with a scale</value></data>
+  <data name="Part.pulley" xml:space="preserve"><value>Pulley</value></data>
+  <data name="Part.magnet" xml:space="preserve"><value>Magnet: drag it to change the height</value></data>
+  <data name="Part.ball" xml:space="preserve"><value>Ball: press it to drop it</value></data>
+  <data name="Part.plate" xml:space="preserve"><value>Plate that stops the timer</value></data>
+  <data name="Part.rule" xml:space="preserve"><value>Ruler</value></data>
+  <data name="Part.bob" xml:space="preserve"><value>Ball: drag it to change the angle, press it to let go</value></data>
+  <data name="Part.stopwatch" xml:space="preserve"><value>Your stopwatch: press to start and stop</value></data>
+  <data name="Part.protractor" xml:space="preserve"><value>Protractor</value></data>
+  <data name="Part.knob" xml:space="preserve"><value>Voltage knob: drag it</value></data>
+  <data name="Part.switch" xml:space="preserve"><value>Switch: press it</value></data>
+  <data name="Part.ammeter" xml:space="preserve"><value>Ammeter: measures the current</value></data>
+  <data name="Part.voltmeter" xml:space="preserve"><value>Voltmeter: measures the voltage</value></data>
+  <data name="Part.component" xml:space="preserve"><value>The component you test</value></data>
+  <data name="Part.supply" xml:space="preserve"><value>Power supply</value></data>
+  <data name="Part.laser" xml:space="preserve"><value>Laser: drag it to change the angle</value></data>
+  <data name="Part.mirror" xml:space="preserve"><value>Mirror</value></data>
+  <data name="Part.block" xml:space="preserve"><value>Clear half-round block</value></data>
+  <data name="Part.dial" xml:space="preserve"><value>Angle dial</value></data>
+</root>

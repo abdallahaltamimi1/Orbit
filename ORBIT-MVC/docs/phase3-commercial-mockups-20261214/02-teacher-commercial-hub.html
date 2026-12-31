@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>ORBIT · Subscription &amp; billing</title>
+<link rel="stylesheet" href="_tokens.css">
+<style>
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar { width: var(--ds-sidebar-w); background: var(--ds-sidebar-bg); color: var(--ds-sidebar-ink); flex-shrink: 0; padding: 20px 0; }
+  .sidebar .brand { font-weight: 700; font-size: 17px; padding: 0 20px 20px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--ds-sidebar-line); margin-bottom: 14px; }
+  .sidebar .dot { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ds-sidebar-active-ink); }
+  .sidebar nav a { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: var(--ds-fs-md); color: var(--ds-sidebar-muted); text-decoration: none; position: relative; }
+  .sidebar nav a .ic { width: 18px; height: 18px; border-radius: 4px; background: rgba(255,255,255,.12); flex-shrink: 0; }
+  .sidebar nav a.active { background: var(--ds-sidebar-active-bg); color: var(--ds-sidebar-active-ink); font-weight: 600; }
+  .sidebar nav a.active::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px; width: 3px; background: var(--ds-sidebar-indicator); border-radius: 0 3px 3px 0; }
+  [dir="rtl"] .sidebar nav a.active::before { border-radius: 3px 0 0 3px; }
+  .main { flex: 1; min-width: 0; }
+  .topbar { height: var(--ds-topbar-h); background: var(--ds-surface); border-bottom: 1px solid var(--ds-border); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
+  .who { display: flex; align-items: center; gap: 10px; font-size: var(--ds-fs-md); font-weight: 600; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--ds-primary-soft); color: var(--ds-primary-ink); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .lang-toggle { font-family: var(--font); background: var(--ds-surface); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-md); padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .content { padding: 28px 32px 60px; max-width: 980px; }
+  .pagehead { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; }
+  .pagehead h1 { font-size: var(--ds-fs-2xl); margin: 0 0 4px; }
+  .pagehead p { margin: 0; color: var(--ds-muted); font-size: var(--ds-fs-md); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 24px; }
+  .section { margin-bottom: 28px; }
+  .section h2 { font-size: var(--ds-fs-lg); margin: 0 0 12px; }
+  .row { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 16px; }
+  .plancard { padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .plancard .top { display: flex; justify-content: space-between; align-items: center; }
+  .plancard .top .name { font-size: var(--ds-fs-xl); font-weight: 700; }
+  .meter { height: 8px; background: var(--ds-surface-2); border-radius: var(--ds-r-full); overflow: hidden; }
+  .meter > div { height: 100%; background: var(--ds-primary); border-radius: var(--ds-r-full); }
+  .meter-label { display: flex; justify-content: space-between; font-size: var(--ds-fs-sm); color: var(--ds-muted); margin-top: 4px; }
+  .hist { padding: 20px; }
+  .hist table { width: 100%; border-collapse: collapse; font-size: var(--ds-fs-sm); }
+  .hist th { text-align: start; color: var(--ds-muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--ds-border); }
+  .hist td { padding: 9px 8px; border-bottom: 1px solid var(--ds-border); }
+  .upsell { padding: 22px; display: flex; align-items: center; justify-content: space-between; background: var(--ds-primary-soft); border: 1px dashed var(--ds-primary); box-shadow: none; }
+  .upsell .copy strong { display: block; font-size: var(--ds-fs-lg); margin-bottom: 2px; }
+  .upsell .copy span { color: var(--ds-primary-soft-ink); font-size: var(--ds-fs-sm); }
+  .buy-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+  .buy-grid button { font-family: var(--font); background: var(--ds-surface); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-md); padding: 14px 8px; cursor: pointer; text-align: center; }
+  .buy-grid button .n { font-size: var(--ds-fs-lg); font-weight: 700; }
+  .buy-grid button .p { font-size: var(--ds-fs-xs); color: var(--ds-muted); margin-top: 2px; }
+  .banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-radius: var(--ds-r-md); margin-bottom: 16px; font-size: var(--ds-fs-sm); flex-wrap: wrap; }
+  .banner.warn { background: var(--ds-warning-soft); color: #7A560F; }
+  .banner.danger { background: var(--ds-danger-soft); color: var(--ds-danger); }
+  .banner.info { background: var(--ds-info-soft); color: var(--ds-info); }
+  .example-card { padding: 18px; }
+  .example-card .tag { font-size: 11px; color: var(--ds-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+  .lifecycle-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+  .modal-wrap { min-height: 220px; background: rgba(18,26,36,0.45); display: flex; align-items: center; justify-content: center; border-radius: var(--ds-r-lg); padding: 16px; }
+  .modal { background: var(--ds-surface); border-radius: var(--ds-r-lg); padding: 22px; width: 300px; }
+  .modal h3 { margin: 0 0 8px; font-size: var(--ds-fs-lg); }
+  .modal p { margin: 0 0 16px; font-size: var(--ds-fs-sm); color: var(--ds-muted); }
+  .modal .actions { display: flex; gap: 10px; justify-content: flex-end; }
+  @media (max-width: 480px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; padding: 10px 0; }
+    .sidebar nav { display: flex; overflow-x: auto; }
+    .sidebar nav a { white-space: nowrap; padding: 8px 14px; }
+    .sidebar nav a.active::before { display: none; }
+    .content { padding: 18px 16px 50px; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .row { grid-template-columns: 1fr; }
+    .lifecycle-grid { grid-template-columns: 1fr; }
+    .buy-grid { grid-template-columns: 1fr 1fr; }
+    .a-tabs { overflow-x: auto; flex-wrap: nowrap; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sidebar">
+    <div class="brand"><span class="dot"></span>ORBIT</div>
+    <nav>
+      <a href="#" data-i18n="nav.overview">Overview</a>
+      <a href="#" data-i18n="nav.timetable">Timetable</a>
+      <a href="#" data-i18n="nav.resources">My resources</a>
+      <a href="#" data-i18n="nav.planner">Lesson planner</a>
+      <a href="#" data-i18n="nav.channels">My channels</a>
+      <a href="#" data-i18n="nav.studio">AI lesson studio</a>
+      <a href="#" class="active" data-i18n="nav.billing">Subscription &amp; billing</a>
+      <a href="#" data-i18n="nav.settings">Settings</a>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="lang-toggle" data-next="ar">العربية</button>
+      <div class="who"><div class="avatar">DF</div>Dalia Farah</div>
+    </div>
+    <div class="content">
+      <div class="pagehead">
+        <div><h1 data-i18n="h1">Subscription &amp; billing</h1><p data-i18n="sub">Manage your plan, AI credits and storage.</p></div>
+        <span class="o-badge success" data-i18n="badge.active">Teacher Pro · active</span>
+      </div>
+
+      <div class="banner info" id="banner-renew">
+        <span data-i18n="banner.renew">Your Teacher Pro renews in <bdi>5 days</bdi> (<bdi>$20.00</bdi>, charged automatically).</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" data-i18n="btn.manageRenew">Manage auto-renew</button>
+        </div>
+      </div>
+
+      <div class="a-tabs" style="margin-bottom:20px">
+        <button class="active" data-i18n="tab.overview">Overview</button>
+        <button data-i18n="tab.upgrade">Upgrade / change plan</button>
+        <button data-i18n="tab.credits">AI credits</button>
+        <button data-i18n="tab.storage">Storage</button>
+        <button data-i18n="tab.billing">Billing history</button>
+      </div>
+      <div class="kpis">
+        <div class="o-kpi"><div class="label" data-i18n="kpi.credits">AI credits left</div><div class="value"><bdi>640</bdi><span style="font-size:14px;color:var(--ds-muted);font-weight:500"> <bdi>/ 1,000</bdi></span></div></div>
+        <div class="o-kpi"><div class="label" data-i18n="kpi.storage">Storage used</div><div class="value"><bdi>6.1</bdi><span style="font-size:14px;color:var(--ds-muted);font-weight:500"> <bdi>/ 20 GB</bdi></span></div></div>
+        <div class="o-kpi"><div class="label" data-i18n="kpi.channels">Channels</div><div class="value"><bdi>3</bdi><span style="font-size:14px;color:var(--ds-muted);font-weight:500"> <bdi>/ 5</bdi></span></div></div>
+        <div class="o-kpi"><div class="label" data-i18n="kpi.renews">Renews</div><div class="value" style="font-size:18px"><bdi>Jun 1, 2027</bdi></div></div>
+      </div>
+      <div class="section row">
+        <div class="o-card plancard">
+          <div class="top"><span class="name">Teacher Pro</span><span class="o-badge brand"><bdi>$20/mo</bdi></span></div>
+          <div>
+            <div class="meter-label"><span data-i18n="meter.credits">AI credits this month</span><span><bdi>640 / 1,000</bdi></span></div>
+            <div class="meter"><div style="width:64%"></div></div>
+          </div>
+          <div>
+            <div class="meter-label"><span data-i18n="meter.storage">Storage</span><span><bdi>6.1 GB / 20 GB</bdi></span></div>
+            <div class="meter"><div style="width:30%"></div></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px;flex-wrap:wrap">
+            <button class="btn btn-ghost" data-i18n="btn.changePlan">Upgrade / downgrade plan</button>
+            <button class="btn btn-ghost" data-i18n="btn.manageRenew">Manage auto-renew</button>
+            <button class="btn btn-ghost" id="open-cancel" data-i18n="btn.cancelRenew">Cancel renewal</button>
+          </div>
+        </div>
+        <div class="o-card upsell">
+          <div class="copy"><strong data-i18n="upsell.title">Need more storage?</strong><span data-i18n="upsell.sub">Add 10 GB for $2/mo</span></div>
+          <button class="btn btn-primary" data-i18n="btn.addStorage">Add storage</button>
+        </div>
+      </div>
+      <div class="section">
+        <h2 data-i18n="h2.buyCredits">Buy AI credits (never expire)</h2>
+        <div class="buy-grid">
+          <button><div class="n">100</div><div class="p">$1</div></button>
+          <button><div class="n">500</div><div class="p">$5</div></button>
+          <button><div class="n">1,000</div><div class="p">$10</div></button>
+          <button><div class="n">5,000</div><div class="p">$50</div></button>
+        </div>
+        <button class="btn btn-primary" data-i18n="btn.buyCredits">Buy selected credits</button>
+      </div>
+      <div class="section">
+        <h2 data-i18n="h2.billing">Billing history</h2>
+        <div class="o-card hist">
+          <table>
+            <tr><th data-i18n="th.date">Date</th><th data-i18n="th.desc">Description</th><th data-i18n="th.amount">Amount</th><th data-i18n="th.status">Status</th><th></th></tr>
+            <tr><td><bdi>Nov 3, 2026</bdi></td><td data-i18n="row.ext">Teacher Pro — 6 months (extended)</td><td><bdi>$120.00</bdi></td><td><span class="o-badge success" data-i18n="st.paid">Paid</span></td><td><a href="07-invoice-view.html" data-i18n="link.invoice">Invoice</a></td></tr>
+            <tr><td><bdi>Oct 2, 2026</bdi></td><td data-i18n="row.credits">1,000 AI credits</td><td><bdi>$10.00</bdi></td><td><span class="o-badge success" data-i18n="st.paid">Paid</span></td><td><a href="07-invoice-view.html" data-i18n="link.invoice">Invoice</a></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 data-i18n="h2.lifecycle">Renewal, downgrade and cancellation</h2>
+        <div class="lifecycle-grid">
+          <div class="o-card example-card">
+            <div class="tag" data-i18n="tag.expired">If a renewal is missed</div>
+            <div class="banner danger" style="margin-bottom:0">
+              <span data-i18n="banner.expired">A previous Teacher Pro period expired on <bdi>Dec 2, 2026</bdi> — you're back on Teacher Free until you renew.</span>
+            </div>
+          </div>
+          <div>
+            <div class="modal-wrap">
+              <div class="modal">
+                <h3 data-i18n="modal.cancel.title">Cancel auto-renewal?</h3>
+                <p data-i18n="modal.cancel.body">You'll keep Teacher Pro until <bdi>Jun 1, 2027</bdi>, then return to Teacher Free. No refund is issued for time already paid.</p>
+                <div class="actions"><button class="btn btn-ghost" data-i18n="btn.keep">Keep auto-renew</button><button class="btn btn-primary" data-i18n="btn.confirmCancel">Confirm cancellation</button></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="modal-wrap">
+              <div class="modal">
+                <h3 data-i18n="modal.downgrade.title">Switch to Teacher Free?</h3>
+                <p data-i18n="modal.downgrade.body">Takes effect at your next renewal (<bdi>Jun 1, 2027</bdi>). You'll keep full Pro access until then.</p>
+                <div class="actions"><button class="btn btn-ghost" data-i18n="btn.stayPro">Stay on Pro</button><button class="btn btn-primary" data-i18n="btn.confirmDowngrade">Confirm downgrade</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+window.I18N_DEFAULT = 'en';
+window.I18N = {
+  en: {
+    'nav.overview':'Overview','nav.timetable':'Timetable','nav.resources':'My resources','nav.planner':'Lesson planner',
+    'nav.channels':'My channels','nav.studio':'AI lesson studio','nav.billing':'Subscription & billing','nav.settings':'Settings',
+    'h1':'Subscription & billing','sub':'Manage your plan, AI credits and storage.','badge.active':'Teacher Pro · active',
+    'banner.renew':"Your Teacher Pro renews in <bdi>5 days</bdi> (<bdi>$20.00</bdi>, charged automatically).",
+    'banner.expired':"A previous Teacher Pro period expired on <bdi>Dec 2, 2026</bdi> — you're back on Teacher Free until you renew.",
+    'tag.expired':'If a renewal is missed',
+    'btn.manageRenew':'Manage auto-renew','btn.renewNow':'Renew Teacher Pro',
+    'tab.overview':'Overview','tab.upgrade':'Upgrade / change plan','tab.credits':'AI credits','tab.storage':'Storage','tab.billing':'Billing history',
+    'kpi.credits':'AI credits left','kpi.storage':'Storage used','kpi.channels':'Channels','kpi.renews':'Renews',
+    'meter.credits':'AI credits this month','meter.storage':'Storage',
+    'btn.changePlan':'Upgrade / downgrade plan','btn.cancelRenew':'Cancel renewal',
+    'upsell.title':'Need more storage?','upsell.sub':'Add 10 GB for $2/mo','btn.addStorage':'Add storage',
+    'h2.buyCredits':'Buy AI credits (never expire)','btn.buyCredits':'Buy selected credits',
+    'h2.billing':'Billing history','th.date':'Date','th.desc':'Description','th.amount':'Amount','th.status':'Status',
+    'row.ext':'Teacher Pro — 6 months (extended)','row.credits':'1,000 AI credits','st.paid':'Paid','link.invoice':'Invoice',
+    'h2.lifecycle':'Renewal, downgrade and cancellation',
+    'modal.cancel.title':'Cancel auto-renewal?','modal.cancel.body':"You'll keep Teacher Pro until <bdi>Jun 1, 2027</bdi>, then return to Teacher Free. No refund is issued for time already paid.",
+    'btn.keep':'Keep auto-renew','btn.confirmCancel':'Confirm cancellation',
+    'modal.downgrade.title':'Switch to Teacher Free?','modal.downgrade.body':"Takes effect at your next renewal (<bdi>Jun 1, 2027</bdi>). You'll keep full Pro access until then.",
+    'btn.stayPro':'Stay on Pro','btn.confirmDowngrade':'Confirm downgrade'
+  },
+  ar: {
+    'nav.overview':'الرئيسية','nav.timetable':'الجدول','nav.resources':'مصادري','nav.planner':'مخطط الدروس',
+    'nav.channels':'قنواتي','nav.studio':'استوديو الدروس الذكي','nav.billing':'الاشتراك والفوترة','nav.settings':'الإعدادات',
+    'h1':'الاشتراك والفوترة','sub':'إدارة باقتك، رصيد الذكاء الاصطناعي، والتخزين.','badge.active':'Teacher Pro · نشط',
+    'banner.renew':'سيتجدد اشتراك Teacher Pro خلال <bdi>5 أيام</bdi> (سيُخصم <bdi>20 $</bdi> تلقائيًا).',
+    'banner.expired':'انتهت فترة Teacher Pro السابقة في <bdi>2 ديسمبر 2026</bdi> — أنت الآن على الباقة المجانية حتى التجديد.',
+    'tag.expired':'عند تفويت التجديد',
+    'btn.manageRenew':'إدارة التجديد التلقائي','btn.renewNow':'تجديد Teacher Pro',
+    'tab.overview':'نظرة عامة','tab.upgrade':'الترقية / تغيير الباقة','tab.credits':'رصيد الذكاء الاصطناعي','tab.storage':'التخزين','tab.billing':'سجل الفوترة',
+    'kpi.credits':'الرصيد المتبقي','kpi.storage':'التخزين المستخدم','kpi.channels':'القنوات','kpi.renews':'يتجدد في',
+    'meter.credits':'رصيد الذكاء الاصطناعي هذا الشهر','meter.storage':'التخزين',
+    'btn.changePlan':'ترقية / خفض الباقة','btn.cancelRenew':'إلغاء التجديد',
+    'upsell.title':'تحتاج مساحة أكبر؟','upsell.sub':'أضف 10 GB مقابل 2 $/شهريًا','btn.addStorage':'إضافة مساحة',
+    'h2.buyCredits':'شراء رصيد ذكاء اصطناعي (لا تنتهي صلاحيته)','btn.buyCredits':'شراء الرصيد المحدد',
+    'h2.billing':'سجل الفوترة','th.date':'التاريخ','th.desc':'الوصف','th.amount':'المبلغ','th.status':'الحالة',
+    'row.ext':'Teacher Pro — 6 أشهر (تمديد)','row.credits':'1,000 رصيد ذكاء اصطناعي','st.paid':'مدفوع','link.invoice':'الفاتورة',
+    'h2.lifecycle':'التجديد، الخفض، والإلغاء',
+    'modal.cancel.title':'إلغاء التجديد التلقائي؟','modal.cancel.body':'ستستمر باقة Teacher Pro حتى <bdi>1 يونيو 2027</bdi>، ثم تعود للباقة المجانية. لا يوجد استرداد عن المدة المدفوعة.',
+    'btn.keep':'إبقاء التجديد التلقائي','btn.confirmCancel':'تأكيد الإلغاء',
+    'modal.downgrade.title':'التحول إلى الباقة المجانية؟','modal.downgrade.body':'يسري عند التجديد القادم (<bdi>1 يونيو 2027</bdi>). تحتفظ بكامل مزايا Pro حتى ذلك الحين.',
+    'btn.stayPro':'البقاء على Pro','btn.confirmDowngrade':'تأكيد الخفض'
+  }
+};
+</script>
+<script src="_i18n.js"></script>
+</body>
+</html>

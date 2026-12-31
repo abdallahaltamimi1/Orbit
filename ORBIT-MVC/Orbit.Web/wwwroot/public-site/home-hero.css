@@ -1,0 +1,322 @@
+/* The homepage keeps the shared navigation, including its measured height and mobile menu. */
+html:has(#top .community) { scroll-padding-block-start: var(--nav-h); }
+.orbit-homepage #orbit-page {
+  --co-ink: color-mix(in srgb, var(--ds-petrol) 45%, var(--ds-brand-950));
+  --co-sky: color-mix(in srgb, var(--ds-brand-200) 35%, var(--ds-sky));
+  --co-line: color-mix(in srgb, var(--ds-ocean) 22%, transparent);
+  --co-side: 84%;
+}
+.orbit-homepage:dir(rtl) #orbit-page { --co-side: 16%; }
+#orbit-page .pub-nav.pub-nav--over {
+  background: radial-gradient(ellipse 85% 340% at var(--co-side) 100%, var(--co-sky), var(--ds-white));
+  color: var(--co-ink);
+  border-color: transparent;
+}
+#orbit-page .pub-nav.pub-nav--over .orbit-logo { background-image: url("/brand/orbit-logo.svg"); }
+#orbit-page .pub-nav .pub-links a:is(:hover, [aria-current]) { border-color: var(--ds-ocean); }
+#orbit-page .pub-nav .pub-language { border-color: var(--co-line); }
+#orbit-page .pub-nav.pub-nav--over .pub-signup { color: var(--ds-white); background: var(--ds-ocean); }
+#orbit-page .pub-nav.pub-nav--over .pub-signup:hover { background: var(--ds-brand-600); }
+@media (min-width: 1101px) {
+  #orbit-page .pub-nav .pub-nav-row { width: min(85.6%, 1540px); min-height: clamp(70px, 4.8vw, 86px); }
+  #orbit-page .pub-nav .orbit-logo { block-size: clamp(2.4rem, 3vw, 3.375rem); }
+  #orbit-page .pub-nav a { font-size: clamp(.875rem, 1.05vw, 1.15rem); font-weight: 600; }
+  #orbit-page .pub-nav .pub-links { gap: clamp(16px, 1.5vw, 28px); }
+  #orbit-page .pub-nav .pub-signup { padding-inline: 1.15em; border-radius: .8em; }
+}
+#orbit-page #top #hero.community {
+  position: relative;
+  height: auto;
+  isolation: isolate;
+  overflow: clip;
+  padding-block-start: var(--nav-h);
+  min-height: min(100svh, 61vw);
+  font-family: var(--ds-font-body);
+  color: var(--co-ink);
+  background: radial-gradient(ellipse 74% 62% at var(--co-side) 20%, var(--co-sky), transparent),
+              linear-gradient(to bottom, var(--ds-white) 25%, var(--ds-sky) 75%, var(--ds-white));
+}
+#orbit-page .community-stage {
+  display: grid;
+  grid-template-columns: 36% 61%;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  max-width: 1800px;
+  margin-inline: auto;
+  padding-inline-start: 5.8%;
+  min-height: min(40.1vw, 722px);
+}
+#orbit-page .community-copy { min-width: 0; padding-block: 2rem 3rem; }
+#orbit-page .community-label {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  font-weight: 700;
+  color: var(--ds-brand-700);
+  font-size: clamp(1rem, 1.28vw, 1.45rem);
+  margin: 0 0 1.05em;
+  line-height: 1.6;
+}
+#orbit-page .community-label::before {
+  content: "";
+  width: 2em;
+  height: .18em;
+  background: var(--ds-brand-400);
+  border-radius: 1em;
+}
+#orbit-page #community-title {
+  color: var(--co-ink);
+  font: 740 min(3.63vw, 4.08rem)/1.48 var(--ds-font-display);
+  letter-spacing: normal;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#orbit-page #community-title em { display: block; font-style: normal; color: var(--ds-ocean); }
+#orbit-page #community-title:lang(en) {
+  font-size: min(3.78vw, 4.25rem);
+  line-height: 1.09;
+  font-weight: 725;
+  letter-spacing: -.05em;
+}
+#orbit-page .community-description {
+  font-size: clamp(1rem, 1.355vw, 1.54rem);
+  line-height: 1.8;
+  color: var(--co-ink);
+  margin: 1.18em 0 0;
+  text-wrap: pretty;
+}
+#orbit-page .community-description:lang(en) { font-size: clamp(1rem, 1.2vw, 1.35rem); line-height: 1.6; }
+#orbit-page .community-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .85em;
+  margin-block-start: 1.85em;
+  font-size: clamp(1rem, 1.27vw, 1.425rem);
+}
+#orbit-page .community-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  padding: .52em 1.8em;
+  min-height: max(46px, 3.12em);
+  font-weight: 700;
+  line-height: 1.5;
+  color: inherit;
+  border: 1.5px solid currentColor;
+  border-radius: .88em;
+  text-decoration: none;
+}
+#orbit-page .community-actions .community-register { color: var(--co-ink); }
+#orbit-page .community-actions .community-start {
+  color: var(--ds-white);
+  border-color: var(--ds-ocean);
+  background: var(--ds-ocean);
+  box-shadow: 0 .4em .85em color-mix(in srgb, var(--ds-ocean) 19%, transparent);
+}
+#orbit-page .community-start svg { width: 1em; height: 1em; stroke: currentColor; stroke-width: 1.8; fill: none; }
+#orbit-page .community-start:dir(rtl) svg { transform: scaleX(-1); }
+#orbit-page .community a:focus-visible,
+#orbit-page .community-motion:focus-within { outline: 3px solid var(--ds-ocean); outline-offset: 4px; }
+
+/* Only the illustration changes sides. Leave the people and the school sign unmirrored. */
+#orbit-page .community-art {
+  position: relative;
+  width: 106%;
+  aspect-ratio: 3 / 2;
+  justify-self: end;
+  grid-column: 2;
+  grid-row: 1;
+}
+#orbit-page .community-art img,
+#orbit-page .community-orbits { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#orbit-page .community-art img {
+  --fade: to left;
+  mask-image: linear-gradient(var(--fade), black 76%, transparent 100%), linear-gradient(transparent, black 4%, black 94%, transparent);
+  mask-composite: intersect;
+}
+#orbit-page .community:dir(rtl) .community-art img { --fade: to right; }
+#orbit-page .community-orbits { color: var(--ds-white); overflow: visible; }
+.co-float { filter: drop-shadow(0 0 7px var(--ds-brand-200)); }
+.co-glow { filter: blur(12px); stroke: var(--ds-brand-200); }
+
+.co-sweep { stroke: var(--ds-white); }
+#orbit-page .community-motion {
+  position: absolute;
+  inset: auto 4% 6% auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--ds-white);
+  border: 1px solid var(--co-line);
+  border-radius: 50%;
+  color: var(--ds-ocean);
+  opacity: 0;
+}
+#orbit-page .community-motion input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.community-motion svg { width: 18px; height: 18px; fill: currentColor; }
+.community-motion input:not(:checked) + svg path:last-child,
+.community-motion input:checked + svg path:first-child { display: none; }
+#orbit-page .community-art:is(:hover,:focus-within) .community-motion,
+#orbit-page .community-motion:has(:checked) { opacity: 1; }
+.community-motion:has(:checked) ~ svg * { animation-play-state: paused; }
+
+/* The curved wash meets a single row of real links below the art. */
+#orbit-page .community-topics {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(88%, 1584px);
+  margin: 0 auto;
+  padding-block: min(1.8vw, 2rem) min(4.6vw, 5rem);
+  border-top: 1px solid color-mix(in srgb, var(--ds-ocean) 9%, transparent);
+}
+#orbit-page .community-topics::before {
+  content: "";
+  position: absolute;
+  z-index: var(--ds-z-backdrop);
+  pointer-events: none;
+  width: 116%;
+  height: 86%;
+  left: -8%;
+  top: -44%;
+  background: linear-gradient(var(--ds-brand-200), transparent 95%);
+  clip-path: polygon(0 67%, 10% 54%, 24% 49%, 80% 51%, 88% 37%, 94% 21%, 100% 0, 100% 100%, 0 100%);
+  opacity: .55;
+}
+#orbit-page .community-topics a {
+  color: var(--co-ink);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.5vw, 26px);
+  padding: .12rem .55rem;
+  line-height: 1.65;
+  min-width: 0;
+}
+#orbit-page .community-topics a + a { border-inline-start: 1px solid var(--co-line); }
+#orbit-page .community-topics svg {
+  width: clamp(44px, 3.75vw, 68px);
+  height: auto;
+  flex: none;
+  padding: .7em;
+  font-size: clamp(14px, 1.25vw, 22px);
+  border-radius: 50%;
+  color: var(--ds-ocean);
+  background: color-mix(in srgb, var(--ds-brand-200) 30%, var(--ds-soft-aqua));
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+#orbit-page .community-topics strong { display: block; font: 660 clamp(1rem, 1.28vw, 1.44rem)/1.65 var(--ds-font-display); }
+#orbit-page .community-topics small { display: block; font-size: clamp(.9rem, 1.14vw, 1.28rem); color: color-mix(in srgb, var(--co-ink) 70%, var(--ds-ocean)); }
+#orbit-page .community-topics:lang(en) strong { font-size: clamp(.95rem, 1.13vw, 1.28rem); }
+#orbit-page .community-topics:lang(en) small { font-size: clamp(.8rem, .94vw, 1.06rem); text-wrap: balance; }
+
+@media (min-width: 1801px) {
+  #orbit-page .community-stage { padding-inline-start: 108px; }
+  #orbit-page .community-art img { mask-image: linear-gradient(to right, transparent, black 10%, black 86%, transparent), linear-gradient(transparent, black 7%, black 91%, transparent); }
+}
+@media (max-width: 1140px) {
+  #orbit-page .community-stage { grid-template-columns: 40% 58%; padding-inline-start: 4%; }
+  #orbit-page .community-art { width: 104%; }
+  #orbit-page .community-copy { padding-block: 2.2rem; }
+  #orbit-page .community-topics { width: 94%; }
+  #orbit-page .community-topics a { gap: .65rem; }
+  #orbit-page .community-actions a { padding-inline: 1.2em; }
+}
+@media (min-width: 1001px) and (max-width: 1250px) {
+  #orbit-page .community-topics { width: 95%; }
+  #orbit-page .community-topics a { padding-inline: .3rem; gap: .6rem; }
+  #orbit-page .community-topics strong { font-size: 1.36vw; }
+  #orbit-page .community-topics small { font-size: .86rem; }
+}
+@media (max-width: 1000px) {
+  #orbit-page .community-topics { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 1.45rem; padding-block: 1.8rem; }
+  #orbit-page .community-topics a { justify-content: start; padding-inline-start: 12%; gap: 1rem; }
+  #orbit-page .community-topics a:nth-child(odd) { border-inline-start: none; }
+  #orbit-page .community-actions { font-size: .95rem; gap: .6rem; }
+  #orbit-page .community-actions a { padding-inline: 1em; gap: .6em; }
+  #orbit-page .community-stage { grid-template-columns: 43% 56%; }
+  #orbit-page .community-copy { padding-block: 2rem; }
+  #orbit-page .community-description { margin-top: .9em; }
+  #orbit-page .community-actions { margin-top: 1.25em; }
+  #orbit-page #community-title { font-size: 4.4vw; }
+}
+@media (max-width: 760px) {
+  #orbit-page .community-stage { display: flex; flex-direction: column; padding: 0; }
+  #orbit-page .community-copy { text-align: center; width: min(100% - 2.25rem, 32rem); padding-block: 1.65rem .4rem; }
+  #orbit-page .community-label { justify-content: center; font-size: .94rem; margin-bottom: .65rem; }
+  #orbit-page .community-label::after { content: ""; width: 2em; height: .18em; background: var(--ds-brand-400); border-radius: 1em; }
+  #orbit-page #community-title { font-size: clamp(1.68rem, 8.8vw, 3rem); }
+  #orbit-page #community-title:lang(en) { font-size: clamp(1.95rem, 8.6vw, 3rem); }
+  #orbit-page .community-description { text-wrap: balance; margin-top: .8rem; line-height: 1.65; }
+  #orbit-page .community-actions { justify-content: center; margin-top: 1.1rem; }
+  #orbit-page .community-art { width: min(100%, 580px); }
+  #orbit-page .community-motion { inset: auto 2% 5% auto; }
+  #orbit-page .community:dir(ltr) .community-motion { inset-inline: 2% auto; }
+  #orbit-page .community .community-art img {
+    mask-image: linear-gradient(transparent, black 9%, black 92%, transparent), radial-gradient(ellipse 75% 72%, black 74%, transparent);
+  }
+  #orbit-page .community-topics::before { top: -25%; height: 50%; }
+  #orbit-page .community-topics { width: min(100% - 1.25rem, 35rem); row-gap: 1.1rem; padding-block: 1.2rem 2rem; }
+  #orbit-page .community-topics a { flex-direction: column; text-align: center; gap: .3rem; padding: 0 .3rem; }
+  #orbit-page .community-topics strong, #orbit-page .community-topics:lang(en) strong { font-size: clamp(.88rem, 3.7vw, 1rem); }
+  #orbit-page .community-topics small { font-size: .85rem; text-wrap: balance; }
+  #orbit-page .community-topics svg { width: 42px; }
+}
+@media (max-width: 480px) {
+  /* Keep labels clear of the existing floating assistant in either direction. */
+  #orbit-page .community-topics {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    width: calc(100% - 2.5rem);
+    padding-block: .4rem 1rem;
+  }
+  #orbit-page .community-topics a {
+    flex-direction: row;
+    gap: .85rem;
+    padding: .72rem 0;
+    padding-inline-end: 3.25rem;
+    text-align: start;
+  }
+  #orbit-page .community-topics a + a { border-inline: 0; border-block-start: 1px solid var(--co-line); }
+  #orbit-page .community-topics::before { top: -15%; height: 30%; }
+}
+@media (hover: none) {
+  #orbit-page .community-motion { opacity: .85; }
+}
+@keyframes community-enter { from { opacity: 0; transform: translateY(10px); } }
+@keyframes community-drift { to { transform: translateY(-10px); } }
+@keyframes community-pass { to { transform: translate(15px,-17px) rotate(4deg); } }
+@keyframes community-light { to { stroke-dashoffset: -2268; } }
+@media (prefers-reduced-motion: no-preference) {
+  .co-float { animation: community-drift 4.6s ease-in-out infinite alternate; }
+  .co-badges > g:nth-child(even) .co-float { animation-delay: -4s; animation-duration: 5.8s; }
+  .co-badges > g:nth-child(3n) .co-float { animation-delay: -2s; }
+  .co-satellite { animation: community-pass 9s ease-in-out infinite alternate; }
+  .co-sweep { animation: community-light 16s linear infinite; }
+  #orbit-page .community-copy > * { animation: community-enter .55s var(--ds-ease) backwards; }
+  #orbit-page #community-title { animation-delay: 70ms; }
+  #orbit-page .community-description { animation-delay: 140ms; }
+  #orbit-page .community-actions { animation-delay: 210ms; }
+  #orbit-page .community :is(a, .community-motion, .community-topics svg) { transition: transform .22s var(--ds-ease), background-color .2s, color .2s, opacity .2s; }
+}
+@media (hover: hover) {
+  #orbit-page .community-start:hover { background: var(--ds-brand-600); }
+  #orbit-page .community-register:hover { background: var(--ds-soft-aqua); }
+  #orbit-page .community-topics a:hover { color: var(--ds-brand-700); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #orbit-page .community-actions a:hover, #orbit-page .community-topics a:hover svg { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #orbit-page .community-motion { display: none; }
+}

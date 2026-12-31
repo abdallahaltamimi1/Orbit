@@ -7,6 +7,8 @@
     <data name="School.Home.Eyebrow" xml:space="preserve"><value>مساحة المدرسة</value></data>
   <data name="School.Home.ActiveYear" xml:space="preserve"><value>السنة النشطة: {0}</value></data>
   <data name="School.Home.NoYear" xml:space="preserve"><value>لا توجد سنة دراسية نشطة</value></data>
+  <data name="School.Home.TagYear" xml:space="preserve"><value>السنة الدراسية</value></data>
+  <data name="School.Home.MsgNoYear" xml:space="preserve"><value>أنشئ سنة دراسية أو فعّلها قبل إدارة الطلاب والشعب والمعلمين والجداول.</value></data>
   <data name="School.Home.NoSchools" xml:space="preserve"><value>لا توجد مدارس معتمدة متاحة لإدارتها.</value></data>
   <data name="School.Home.SwitchSchool" xml:space="preserve"><value>المدرسة</value></data>
   <data name="School.Home.Students" xml:space="preserve"><value>طلاب</value></data>
@@ -67,8 +69,8 @@
   <data name="School.Home.LinkPromotionsText" xml:space="preserve"><value>انقل الطلبة إلى الصف التالي.</value></data>
   <data name="School.Home.LinkChannels" xml:space="preserve"><value>قنوات المدرسة</value></data>
   <data name="School.Home.LinkChannelsText" xml:space="preserve"><value>قنوات التواصل التعليمي.</value></data>
-  <data name="School.Home.LinkEvaluations" xml:space="preserve"><value>تقييمات المدرسة</value></data>
-  <data name="School.Home.LinkEvaluationsText" xml:space="preserve"><value>تقييمات المعلمين والمدرسة.</value></data>
+  <data name="School.Home.LinkEvaluations" xml:space="preserve"><value>المتابعة الأكاديمية</value></data>
+  <data name="School.Home.LinkEvaluationsText" xml:space="preserve"><value>الواجبات والتقييمات وتفاعل الطلبة.</value></data>
   <data name="School.Home.LinkDirectory" xml:space="preserve"><value>اكتشاف المعلمين</value></data>
   <data name="School.Home.LinkDirectoryText" xml:space="preserve"><value>معلمون وافقوا على الظهور للمدارس.</value></data>
   <data name="School.Home.LinkPlan" xml:space="preserve"><value>الخطة والاشتراك</value></data>
@@ -112,6 +114,8 @@
   <data name="School.Years.Title" xml:space="preserve"><value>السنوات الدراسية</value></data>
   <data name="School.Years.Subtitle" xml:space="preserve"><value>أنشئ سنة دراسية وفعّلها، ثم أدر صفوفها وشعبها وسجل الطلبة والمعلمين والجداول.</value></data>
   <data name="School.Years.New" xml:space="preserve"><value>سنة جديدة</value></data>
+  <data name="School.Years.Select" xml:space="preserve"><value>السنة الدراسية</value></data>
+  <data name="School.Years.SelectHint" xml:space="preserve"><value>اختيار السنة يغيّر المعروض فقط ولا يفعّلها.</value></data>
   <data name="School.Years.Empty" xml:space="preserve"><value>لا توجد سنوات دراسية بعد</value></data>
   <data name="School.Years.EmptyText" xml:space="preserve"><value>أنشئ أول سنة دراسية لبدء إعداد المدرسة.</value></data>
   <data name="School.Years.EditTitle" xml:space="preserve"><value>تعديل السنة الدراسية</value></data>
@@ -127,6 +131,7 @@
   <data name="School.Years.Roster" xml:space="preserve"><value>سجل الطلبة</value></data>
   <data name="School.Years.Teachers" xml:space="preserve"><value>المعلمون</value></data>
   <data name="School.Years.Timetables" xml:space="preserve"><value>الجداول</value></data>
+  <data name="School.Years.Planning" xml:space="preserve"><value>الجدول الدراسي الذكي</value></data>
   <data name="School.Years.Promotions" xml:space="preserve"><value>الترفيع</value></data>
   <data name="School.Sections.Title" xml:space="preserve"><value>الصفوف والشعب</value></data>
   <data name="School.Sections.ManageGrades" xml:space="preserve"><value>إدارة الصفوف</value></data>
@@ -286,7 +291,7 @@
   <data name="School.Subjects.AlreadyAdopted" xml:space="preserve"><value>معتمدة بالفعل</value></data>
   <data name="School.Subjects.AddSelected" xml:space="preserve"><value>إضافة المواد المحددة</value></data>
   <data name="School.Subjects.CustomCreated" xml:space="preserve"><value>تم إنشاء المادة المخصصة.</value></data>
-  <data name="School.Subjects.MigrationPending" xml:space="preserve"><value>ستتوفر المواد المخصصة بعد اعتماد تحديث قاعدة البيانات.</value></data>
+  <data name="School.Subjects.MigrationPending" xml:space="preserve"><value>المواد المخصصة غير متاحة بعد.</value></data>
   <data name="School.Subjects.Name" xml:space="preserve"><value>اسم المادة</value></data>
   <data name="School.Subjects.Translated" xml:space="preserve"><value>الاسم المترجم (اختياري)</value></data>
   <data name="School.Subjects.Description" xml:space="preserve"><value>الوصف (اختياري)</value></data>
@@ -322,7 +327,7 @@
   <data name="School.Timetable.UpcomingDraft" xml:space="preserve"><value>سنة قادمة · إعداد المسودة فقط</value></data>
   <data name="School.Timetable.ActiveYear" xml:space="preserve"><value>سنة نشطة</value></data>
   <data name="School.Timetable.Draft" xml:space="preserve"><value>مسودة الجدول</value></data>
-  <data name="School.Timetable.DraftHint" xml:space="preserve"><value>اضغط على فترة لتعديلها أو اسحبها لتبديلها، ثم احفظ المسودة.</value></data>
+  <data name="School.Timetable.DraftHint" xml:space="preserve"><value>اضغط على حصة لتعديلها أو اسحبها لتبديلها، ثم احفظ المسودة.</value></data>
   <data name="School.Timetable.SaveDraft" xml:space="preserve"><value>حفظ المسودة</value></data>
   <data name="School.Timetable.Preview" xml:space="preserve"><value>معاينة</value></data>
   <data name="School.Timetable.PreviewTitle" xml:space="preserve"><value>معاينة المسودة</value></data>
@@ -338,15 +343,15 @@
   <data name="School.Timetable.CopyText" xml:space="preserve"><value>ستُستبدل مسودة هذه الشعبة بالمسودة المنسوخة.</value></data>
   <data name="School.Timetable.CopyOk" xml:space="preserve"><value>نسخ المسودة</value></data>
   <data name="School.Timetable.PickSection" xml:space="preserve"><value>اختر الشعبة</value></data>
-  <data name="School.Timetable.EditPeriod" xml:space="preserve"><value>تعديل الفترة</value></data>
+  <data name="School.Timetable.EditPeriod" xml:space="preserve"><value>تعديل الحصة</value></data>
   <data name="School.Timetable.SubjectTeacher" xml:space="preserve"><value>المادة والمعلم</value></data>
-  <data name="School.Timetable.EmptyPeriod" xml:space="preserve"><value>فترة فارغة</value></data>
-  <data name="School.Timetable.SwapWith" xml:space="preserve"><value>تبديل مع فترة أخرى</value></data>
+  <data name="School.Timetable.EmptyPeriod" xml:space="preserve"><value>حصة فارغة</value></data>
+  <data name="School.Timetable.SwapWith" xml:space="preserve"><value>تبديل مع حصة أخرى</value></data>
   <data name="School.Timetable.NoSwap" xml:space="preserve"><value>بدون تبديل</value></data>
   <data name="School.Timetable.Apply" xml:space="preserve"><value>تطبيق على المسودة</value></data>
-  <data name="School.Timetable.Period" xml:space="preserve"><value>الفترة</value></data>
+  <data name="School.Timetable.Period" xml:space="preserve"><value>الحصة</value></data>
   <data name="School.Timetable.Day" xml:space="preserve"><value>اليوم</value></data>
-  <data name="School.Timetable.Grid" xml:space="preserve"><value>الفترات الدراسية</value></data>
+  <data name="School.Timetable.Grid" xml:space="preserve"><value>الحصص الدراسية</value></data>
   <data name="School.Timetable.Day0" xml:space="preserve"><value>الأحد</value></data>
   <data name="School.Timetable.Day1" xml:space="preserve"><value>الاثنين</value></data>
   <data name="School.Timetable.Day2" xml:space="preserve"><value>الثلاثاء</value></data>
@@ -377,7 +382,7 @@
   <data name="School.Promo.NoSource" xml:space="preserve"><value>لا توجد سنة مصدر نشطة</value></data>
   <data name="School.Promo.NoSourceText" xml:space="preserve"><value>فعّل سنة دراسية أولًا لتتمكن من ترفيع طلبتها.</value></data>
   <data name="School.Promo.SelectTitle" xml:space="preserve"><value>اختيار الطلبة والقرارات</value></data>
-  <data name="School.Promo.SelectHint" xml:space="preserve"><value>اختر الشعبة المستهدفة للترفيع وإعادة الصف. اتركها فارغة للاستبعاد أو التخرّج.</value></data>
+  <data name="School.Promo.SelectHint" xml:space="preserve"><value>اقترح النظام القرار والشعبة لكل طالب. راجعها وعدّل ما يلزم، ثم افتح المعاينة. لا يُنفّذ شيء قبل تأكيدك.</value></data>
   <data name="School.Promo.NoStudents" xml:space="preserve"><value>لا يوجد طلبة متاحون في هذه الصفحة</value></data>
   <data name="School.Promo.Include" xml:space="preserve"><value>إدراج</value></data>
   <data name="School.Promo.IncludeStudent" xml:space="preserve"><value>إدراج {0} في الدفعة</value></data>
@@ -395,7 +400,6 @@
   <data name="School.Promo.StudentsPagination" xml:space="preserve"><value>صفحات الطلبة</value></data>
   <data name="School.Promo.PrevBatches" xml:space="preserve"><value>الدفعات السابقة</value></data>
   <data name="School.Promo.OlderBatches" xml:space="preserve"><value>دفعات أقدم</value></data>
-  <data name="School.Promo.AmmanTime" xml:space="preserve"><value>توقيت عمّان</value></data>
   <data name="School.Promo.Outcome.Promote" xml:space="preserve"><value>ترفيع</value></data>
   <data name="School.Promo.Outcome.Repeat" xml:space="preserve"><value>إعادة الصف</value></data>
   <data name="School.Promo.Outcome.Exclude" xml:space="preserve"><value>استبعاد</value></data>
@@ -513,16 +517,20 @@
   <data name="School.Recruit.Pending" xml:space="preserve"><value>بانتظار المراجعة</value></data>
   <data name="School.Recruit.Message" xml:space="preserve"><value>رسالة المتقدم</value></data>
   <data name="School.Plan.Title" xml:space="preserve"><value>الباقة والاشتراك</value></data>
+  <data name="School.Plan.Overview" xml:space="preserve"><value>تعرّف على حدود باقتك وقارن المزايا المتاحة.</value></data>
+  <data name="School.Plan.MonthlyLabs" xml:space="preserve"><value>مختبر شهريًا</value></data>
+  <data name="School.Plan.MonthlyAssignments" xml:space="preserve"><value>واجب شهريًا</value></data>
+  <data name="School.Plan.MonthlyJobs" xml:space="preserve"><value>وظائف شهريًا</value></data>
+  <data name="School.Plan.Unlimited" xml:space="preserve"><value>لا قيود على عدد المعلمين أو الطلاب أو الصفوف المدرسية أو الدروس.</value></data>
+  <data name="School.Plan.Comparison" xml:space="preserve"><value>مقارنة المزايا</value></data>
+  <data name="School.Plan.CurrentBadge" xml:space="preserve"><value>الحالية</value></data>
   <data name="School.Plan.Current" xml:space="preserve"><value>الباقة الحالية</value></data>
   <data name="School.Plan.SchoolTeacherNote" xml:space="preserve"><value>تُطبّق باقة المدرسة وصلاحيات المعلم التي يحددها مدير المدرسة على عملك ضمن هذه المدرسة.</value></data>
   <data name="School.Plan.ExpiresOn" xml:space="preserve"><value>نهاية الاشتراك المدفوع: {0}</value></data>
   <data name="School.Plan.FreeFallback" xml:space="preserve"><value>تُعرض الباقة المجانية تلقائيًا إذا انتهى الاشتراك المدفوع.</value></data>
   <data name="School.Plan.Limits" xml:space="preserve"><value>حدود الباقة</value></data>
-  <data name="School.Plan.LimitTeachers" xml:space="preserve"><value>المعلمون</value></data>
-  <data name="School.Plan.LimitStudents" xml:space="preserve"><value>الطلاب</value></data>
-  <data name="School.Plan.LimitClasses" xml:space="preserve"><value>الصفوف</value></data>
-  <data name="School.Plan.LimitPerClass" xml:space="preserve"><value>الطلاب في الصف</value></data>
-  <data name="School.Plan.LimitLessons" xml:space="preserve"><value>الدروس</value></data>
+  <data name="School.Plan.LimitPrivateChannels" xml:space="preserve"><value>القنوات الخاصة</value></data>
+  <data name="School.Plan.NoQuantityLimits" xml:space="preserve"><value>لا تحدّ باقتك من عدد المعلمين أو الطلاب أو الصفوف المدرسية أو الدروس. والمخصصات أعلاه هي الحدود الوحيدة.</value></data>
   <data name="School.Plan.LimitLabs" xml:space="preserve"><value>المختبرات</value></data>
   <data name="School.Plan.LimitAssignments" xml:space="preserve"><value>الواجبات</value></data>
   <data name="School.Plan.LimitJobs" xml:space="preserve"><value>الوظائف</value></data>
@@ -535,6 +543,84 @@
   <data name="School.Plan.ViewPlan" xml:space="preserve"><value>عرض الباقة والصلاحيات</value></data>
   <data name="School.Plan.Compare" xml:space="preserve"><value>مقارنة جميع الباقات</value></data>
   <data name="School.Plan.Back" xml:space="preserve"><value>العودة إلى الحساب</value></data>
+  <data name="School.Plan.UpgradeToPro" xml:space="preserve"><value>الترقية إلى {0}</value></data>
+  <data name="School.Plan.NameSchoolPremium" xml:space="preserve"><value>مدرسة مميزة</value></data>
+  <data name="School.Plan.CreditsHeading" xml:space="preserve"><value>رصيد الذكاء الاصطناعي</value></data>
+  <data name="School.Plan.CreditsIncluded" xml:space="preserve"><value>الرصيد الشهري المتضمن</value></data>
+  <data name="School.Plan.CreditsPurchased" xml:space="preserve"><value>رصيد مُشترى (لا تنتهي صلاحيته)</value></data>
+  <data name="School.Plan.BuyCredits" xml:space="preserve"><value>شراء رصيد</value></data>
+  <data name="School.Plan.BillingHeading" xml:space="preserve"><value>سجل الفوترة</value></data>
+  <data name="School.Plan.BillingEmpty" xml:space="preserve"><value>لا توجد فواتير بعد.</value></data>
+  <data name="School.Plan.ViewInvoice" xml:space="preserve"><value>عرض الفاتورة</value></data>
+  <data name="School.Plan.OrderSummary" xml:space="preserve"><value>ملخص الطلب</value></data>
+  <data name="School.Plan.TotalDueToday" xml:space="preserve"><value>الإجمالي المستحق اليوم</value></data>
+  <data name="School.Plan.PaymentPlaceholder" xml:space="preserve"><value>لن يُخصم مال حقيقي.</value></data>
+  <data name="School.Plan.JodPreview" xml:space="preserve"><value>سيتم الدفع عبر JoPACC بمبلغ:</value></data>
+  <data name="School.Plan.JodRateUnavailable" xml:space="preserve"><value>الدفع بالدينار غير متاح الآن. حاول لاحقًا أو تواصل مع دعم ORBIT.</value></data>
+  <data name="School.Plan.OnlinePaymentUnavailable" xml:space="preserve"><value>الدفع الإلكتروني غير متاح بعد. لم يُخصم أي مبلغ ولم يُفعَّل أي اشتراك. تواصل مع دعم ORBIT.</value></data>
+  <data name="School.Plan.PriceUnavailable" xml:space="preserve"><value>سعر هذه الباقة غير متاح حاليًا، لذلك لا يمكن بدء الشراء.</value></data>
+  <data name="School.Plan.Pay" xml:space="preserve"><value>ادفع</value></data>
+  <data name="School.Plan.PayWithPayPal" xml:space="preserve"><value>ادفع عبر PayPal</value></data>
+  <data name="School.Plan.PayWithJopacc" xml:space="preserve"><value>ادفع عبر JoPACC (كليك)</value></data>
+  <data name="School.Plan.PayPalNote" xml:space="preserve"><value>دفع تجريبي · لن يُخصم مال حقيقي.</value></data>
+  <data name="School.Plan.JopaccNote" xml:space="preserve"><value>هذه بيئة JoPACC التجريبية: تُفعَّل الباقة بعد أن يتحقق مسؤول المنصة من التسوية.</value></data>
+  <data name="School.Plan.JopaccPendingNote" xml:space="preserve"><value>أُرسل طلب الدفع إلى بيئة JoPACC التجريبية، وهو بانتظار أن يتحقق مسؤول المنصة من التسوية. لم تُفعَّل الباقة بعد.</value></data>
+  <data name="School.Plan.PaymentPending" xml:space="preserve"><value>الدفع لم يكتمل بعد</value></data>
+  <data name="School.Plan.PaymentCancelled" xml:space="preserve"><value>أُلغيت عملية الدفع. لم يُخصم أي مبلغ.</value></data>
+  <data name="School.Plan.PayPalPendingNote" xml:space="preserve"><value>لم يؤكد PayPal هذه الدفعة بعد، ولم تُفعَّل الباقة. يمكنك إكمال الدفع في PayPal أو إلغاؤه.</value></data>
+  <data name="School.Plan.ContinuePayPal" xml:space="preserve"><value>أكمل الدفع في PayPal</value></data>
+  <data name="School.Plan.CancelPayment" xml:space="preserve"><value>إلغاء الدفع</value></data>
+  <data name="School.Plan.ProviderUnreachable" xml:space="preserve"><value>تعذّر الوصول إلى خدمة الدفع الآن. لم تُفعَّل أي باقة. حاول بعد قليل.</value></data>
+  <data name="School.Plan.PaymentSucceeded" xml:space="preserve"><value>تم الدفع بنجاح</value></data>
+  <data name="School.Plan.PaymentFailed" xml:space="preserve"><value>تعذّر إتمام الدفع. لم يُخصم أي مبلغ.</value></data>
+  <data name="School.Plan.DemoSettleNote" xml:space="preserve"><value>هذه دفعة تجريبية معلّقة. يمكنك إنهاؤها الآن.</value></data>
+  <data name="School.Plan.DemoSettleSucceed" xml:space="preserve"><value>إتمام الدفعة التجريبية</value></data>
+  <data name="School.Plan.DemoSettleFail" xml:space="preserve"><value>اعتبار الدفعة التجريبية فاشلة</value></data>
+  <data name="School.Plan.Invoice.Title" xml:space="preserve"><value>فاتورة</value></data>
+  <data name="School.Plan.Invoice.Issued" xml:space="preserve"><value>تاريخ الإصدار</value></data>
+  <data name="School.Plan.Invoice.Total" xml:space="preserve"><value>الإجمالي المدفوع</value></data>
+  <data name="School.Plan.Invoice.FrozenPriceNote" xml:space="preserve"><value>يعكس هذا السعر ما دُفع فعليًا وقت الشراء ولن يتغير حتى لو تغيّرت الأسعار لاحقًا.</value></data>
+  <data name="School.Plan.RenewalHeading" xml:space="preserve"><value>التجديد التلقائي</value></data>
+  <data name="School.Plan.RenewNow" xml:space="preserve"><value>جدّد الآن</value></data>
+  <data name="School.Plan.CancelAutoRenew" xml:space="preserve"><value>إلغاء التجديد التلقائي</value></data>
+  <data name="School.Plan.ResumeAutoRenew" xml:space="preserve"><value>استئناف التجديد التلقائي</value></data>
+  <data name="School.Plan.AutoRenewOnNote" xml:space="preserve"><value>سيستمر وصولك الكامل حتى تاريخ الانتهاء. يمكنك إلغاء التجديد التلقائي في أي وقت دون فقدان الأيام المتبقية.</value></data>
+  <data name="School.Plan.AutoRenewOffNote" xml:space="preserve"><value>تم إلغاء التجديد التلقائي. سيستمر وصولك الكامل حتى تاريخ الانتهاء، ثم تعود تلقائيًا إلى الباقة المجانية.</value></data>
+  <data name="School.Plan.CreditsUnit" xml:space="preserve"><value>رصيد</value></data>
+  <data name="School.Plan.Buy" xml:space="preserve"><value>شراء</value></data>
+  <data name="School.Plan.StorageHeading" xml:space="preserve"><value>مساحة التخزين</value></data>
+  <data name="School.Plan.StorageMb" xml:space="preserve"><value>ميجابايت</value></data>
+  <data name="School.Plan.StorageExhausted" xml:space="preserve"><value>استُنفدت مساحة التخزين. لن تتمكن من رفع ملفات جديدة حتى تُرقي باقتك أو تشتري مساحة إضافية. لن تُحذف أي ملفات حالية.</value></data>
+  <data name="School.Plan.StorageWarning" xml:space="preserve"><value>اقتربت من حد مساحة التخزين المتاحة لك.</value></data>
+  <data name="School.Plan.BuyStorage" xml:space="preserve"><value>شراء مساحة تخزين إضافية</value></data>
+  <data name="School.Plan.StoragePackageLabel" xml:space="preserve"><value>+{0} جيجابايت تخزين</value></data>
+  <data name="School.Plan.PerMonthEach" xml:space="preserve"><value>${0} شهريًا لكل حزمة</value></data>
+  <data name="School.Plan.Decrease" xml:space="preserve"><value>تقليل</value></data>
+  <data name="School.Plan.Increase" xml:space="preserve"><value>زيادة</value></data>
+  <data name="School.Plan.StepperMax" xml:space="preserve"><value>الحد الأقصى {max} — أدخل {max} أو أقل.</value></data>
+  <data name="School.Plan.ExtensionsHeading" xml:space="preserve"><value>باقات التوسعة</value></data>
+  <data name="School.Plan.StudentsPackageLabel" xml:space="preserve"><value>+{0} طالب</value></data>
+  <data name="School.Plan.TeachersPackageLabel" xml:space="preserve"><value>+{0} معلم</value></data>
+  <data name="School.Plan.ActiveExtensions" xml:space="preserve"><value>التوسعات المفعّلة حاليًا</value></data>
+  <data name="School.Plan.Invoice.Download" xml:space="preserve"><value>تنزيل الفاتورة</value></data>
+  <data name="School.Plan.Refund.Heading" xml:space="preserve"><value>طلب استرداد</value></data>
+  <data name="School.Plan.Refund.StatusPending" xml:space="preserve"><value>قيد المراجعة</value></data>
+  <data name="School.Plan.Refund.StatusApproved" xml:space="preserve"><value>تمت الموافقة</value></data>
+  <data name="School.Plan.Refund.StatusDenied" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="School.Plan.Refund.Requested" xml:space="preserve"><value>طُلب بتاريخ {0}</value></data>
+  <data name="School.Plan.Refund.Executed" xml:space="preserve"><value>تم استرداده</value></data>
+  <data name="School.Plan.Refund.WindowNote" xml:space="preserve"><value>هذه الفاتورة ضمن فترة الاسترداد المسموح بها (7 أيام). سيراجع فريقنا طلبك.</value></data>
+  <data name="School.Plan.Refund.ReasonLabel" xml:space="preserve"><value>سبب طلب الاسترداد</value></data>
+  <data name="School.Plan.Refund.Submit" xml:space="preserve"><value>إرسال الطلب</value></data>
+  <data name="School.Plan.Refund.WindowExpired" xml:space="preserve"><value>انتهت فترة الاسترداد المسموح بها لهذه الفاتورة.</value></data>
+  <data name="Student.Plan.Title" xml:space="preserve"><value>رصيد الذكاء الاصطناعي والتخزين</value></data>
+  <data name="Student.Plan.Subtitle" xml:space="preserve"><value>تابع رصيدك من الذكاء الاصطناعي ومساحة التخزين، واشترِ المزيد عند الحاجة.</value></data>
+  <data name="School.Plan.TestControlsNote" xml:space="preserve"><value>هذا الخيار متاح فقط في بيئة التحقق المعزولة لاختبار كل مسارات الدفع، ولن يظهر أبدًا في بيئة الإنتاج الحقيقية.</value></data>
+  <data name="School.Plan.TestScenarioLabel" xml:space="preserve"><value>نتيجة الدفع المحاكاة (للتحقق فقط)</value></data>
+  <data name="School.Plan.TestScenarioSucceed" xml:space="preserve"><value>نجاح الدفع</value></data>
+  <data name="School.Plan.TestScenarioPending" xml:space="preserve"><value>دفع معلّق</value></data>
+  <data name="School.Plan.TestScenarioFail" xml:space="preserve"><value>فشل الدفع</value></data>
+  <data name="School.Plan.TestScenarioCancel" xml:space="preserve"><value>إلغاء الدفع</value></data>
   <data name="School.Invite.Title" xml:space="preserve"><value>دعوات ربط المعلمين</value></data>
   <data name="School.Invite.Subtitle" xml:space="preserve"><value>أرسل دعوة لربط حساب معلم موجود بالمدرسة. يقبل المعلم الدعوة من حسابه.</value></data>
   <data name="School.Invite.New" xml:space="preserve"><value>دعوة جديدة</value></data>
@@ -600,38 +686,26 @@
   <data name="Announcements.RemoveAttachment" xml:space="preserve"><value>إزالة المرفق</value></data>
   <data name="Announcements.ConfirmRemoveAttachment" xml:space="preserve"><value>هل تريد إزالة هذا المرفق؟</value></data>
   <data name="School.Roster.Import" xml:space="preserve"><value>استيراد من Excel</value></data>
-  <data name="School.Roster.ImportHelp" xml:space="preserve"><value>ارفع ورقة ‎.xlsx‎ واحدة بأعمدة Name وEmail وGrade وSection بهذا الترتيب. أدخل الصف من 1 إلى 12 وحرف الشعبة من A إلى Z. الحد 100 طالب جديد؛ الحسابات الموجودة تحتاج دعوة. يحتوي الملف الناتج على كلمات مرور مؤقتة ويجب حفظه بأمان.</value></data>
+  <data name="School.Roster.ImportHelp" xml:space="preserve"><value>نزّل القالب، املأه، ثم ارفعه. ستراجع الأسماء قبل إنشاء أي حساب.</value></data>
   <data name="School.Roster.ImportFile" xml:space="preserve"><value>ملف Excel</value></data>
-  <data name="School.Roster.ImportSubmit" xml:space="preserve"><value>إنشاء الطلبة وتنزيل بيانات الدخول</value></data>
-  <data name="School.Roster.ImportInvalid" xml:space="preserve"><value>راجع تنسيق الملف وتأكيد العملية.</value></data>
-  <data name="School.Roster.ImportDuplicate" xml:space="preserve"><value>يحتوي الملف على طلبة أو عناوين بريد مكررة.</value></data>
+  <data name="School.Roster.ImportInvalid" xml:space="preserve"><value>راجع القائمة وأكّد إنشاء الحسابات.</value></data>
   <data name="School.Roster.ImportClosed" xml:space="preserve"><value>السنة المؤرشفة للقراءة فقط.</value></data>
   <data name="School.Roster.ImportFailed" xml:space="preserve"><value>تعذر إكمال تسجيل الطلبة.</value></data>
   <data name="School.Roster.ImportRow" xml:space="preserve"><value>تعذر تسجيل الصف {0}. راجع الحساب وسجل المدرسة.</value></data>
-  <data name="School.Roster.ImportCapacity" xml:space="preserve"><value>يتجاوز الصف {0} سعة الطلبة أو الشعبة.</value></data>
-  <data name="School.Roster.Invitations" xml:space="preserve"><value>دعوة الطلبة الحاليين</value></data>
-  <data name="School.Roster.InviteHelp" xml:space="preserve"><value>ادعُ حساب طالب موجودًا إلى هذه المدرسة والسنة. لا يبدأ التسجيل حتى يقبل الطالب. ينهي قبول النقل تسجيله النشط السابق مع حفظ سجلاته.</value></data>
-  <data name="School.Roster.Back" xml:space="preserve"><value>العودة إلى السجل</value></data>
-  <data name="School.Roster.InviteEmail" xml:space="preserve"><value>بريد الطالب</value></data>
-  <data name="School.Roster.InviteSection" xml:space="preserve"><value>الشعبة</value></data>
-  <data name="School.Roster.InviteChoose" xml:space="preserve"><value>اختر شعبة</value></data>
-  <data name="School.Roster.InviteConfirm" xml:space="preserve"><value>أؤكد أن الدعوة موجهة للطالب الصحيح.</value></data>
-  <data name="School.Roster.InviteSend" xml:space="preserve"><value>إرسال الدعوة</value></data>
-  <data name="School.Roster.InvitationHistory" xml:space="preserve"><value>سجل الدعوات</value></data>
-  <data name="School.Roster.InviteNone" xml:space="preserve"><value>لا توجد دعوات بعد.</value></data>
-  <data name="School.Roster.InviteStatus" xml:space="preserve"><value>الحالة</value></data>
-  <data name="School.Roster.InviteCancel" xml:space="preserve"><value>إلغاء الدعوة</value></data>
-  <data name="School.Roster.StudentInvitations" xml:space="preserve"><value>دعوات المدارس</value></data>
-  <data name="School.Roster.StudentInviteHelp" xml:space="preserve"><value>قد ينقل قبول الدعوة تسجيلك المدرسي الحالي. تبقى سجلاتك السابقة محفوظة لدى المدرسة السابقة.</value></data>
-  <data name="School.Roster.InviteApprove" xml:space="preserve"><value>قبول</value></data>
-  <data name="School.Roster.InviteDecline" xml:space="preserve"><value>رفض</value></data>
-  <data name="School.Roster.Status.Pending" xml:space="preserve"><value>معلقة</value></data>
-  <data name="School.Roster.Status.Approved" xml:space="preserve"><value>مقبولة</value></data>
-  <data name="School.Roster.Status.Declined" xml:space="preserve"><value>مرفوضة</value></data>
-  <data name="School.Roster.Status.Cancelled" xml:space="preserve"><value>ملغاة</value></data>
-  <data name="School.Roster.InviteInvalid" xml:space="preserve"><value>راجع البريد والشعبة وتأكيد العملية.</value></data>
-  <data name="School.Roster.InviteUnavailable" xml:space="preserve"><value>هذه الدعوة غير متاحة أو لم يعد الطالب مؤهلًا لها.</value></data>
-  <data name="School.Roster.InviteChanged" xml:space="preserve"><value>تغيّرت الدعوة. أعد تحميل الصفحة.</value></data>
+  <data name="School.Roster.ReissueTitle" xml:space="preserve"><value>كلمة المرور المؤقتة</value></data>
+  <data name="School.Roster.ReissueHelp" xml:space="preserve"><value>لم يسجّل هذا الطالب الدخول بكلمة مرور خاصة به بعد. إذا فُقدت كلمة المرور المؤقتة أو انتهت مدة تنزيلها، أصدر كلمة جديدة. تتوقف كلمة المرور المؤقتة السابقة عن العمل.</value></data>
+  <data name="School.Roster.ReissueAction" xml:space="preserve"><value>إصدار كلمة مرور مؤقتة جديدة</value></data>
+  <data name="School.Roster.ReissueConfirm" xml:space="preserve"><value>إصدار كلمة مرور مؤقتة جديدة؟ ستتوقف الكلمة السابقة عن العمل.</value></data>
+  <data name="School.Roster.ReissueDone" xml:space="preserve"><value>تم إصدار كلمة مرور مؤقتة جديدة للطالب {0}:</value></data>
+  <data name="School.Roster.ImportDone" xml:space="preserve"><value>تم إنشاء {0} من حسابات الطلبة وتسجيلهم. كلمات المرور المؤقتة جاهزة:</value></data>
+  <data name="School.Roster.ImportDownload" xml:space="preserve"><value>تنزيل كلمات المرور المؤقتة (CSV، تنزيل واحد خلال 10 دقائق)</value></data>
+  <data name="School.Roster.ImportInsecure" xml:space="preserve"><value>استخدم اتصالًا آمنًا (HTTPS) لإنشاء حسابات الطلبة.</value></data>
+  <data name="School.Roster.ImportNoFile" xml:space="preserve"><value>اختر ملف Excel بصيغة ‎.xlsx‎ لا يزيد حجمه عن 1 ميغابايت.</value></data>
+  <data name="School.Roster.ImportUnreadable" xml:space="preserve"><value>تعذّرت قراءة الملف كملف Excel. احفظه بصيغة ‎.xlsx‎ وحاول مرة أخرى.</value></data>
+  <data name="School.Roster.ImportFormula" xml:space="preserve"><value>يحتوي الملف على صيغ حسابية. الصق القيم فقط وحاول مرة أخرى.</value></data>
+  <data name="School.Roster.ImportHeader" xml:space="preserve"><value>يجب أن يحتوي الصف الأول على الأعمدة Name وEmail وGrade وSection بهذا الترتيب.</value></data>
+  <data name="School.Roster.ImportEmpty" xml:space="preserve"><value>لا يحتوي الملف على أي صف لطالب.</value></data>
+  <data name="School.Roster.ImportTooMany" xml:space="preserve"><value>الصف {0}: يمكن إضافة 100 طالب كحد أقصى في الملف الواحد.</value></data>
   <data name="School.Grades.Subtitle" xml:space="preserve"><value>إدارة الصفوف والشعب وتنظيم الهيكل الأكاديمي للمدرسة.</value></data>
   <data name="School.Grades.StatGrades" xml:space="preserve"><value>الصفوف</value></data>
   <data name="School.Grades.StatSections" xml:space="preserve"><value>الشعب</value></data>
@@ -726,4 +800,320 @@
   <data name="Announcements.Count" xml:space="preserve"><value>معروض</value></data>
   <data name="Announcements.EmptyHint" xml:space="preserve"><value>ستظهر هنا إعلانات مدرستك الجديدة.</value></data>
   <data name="Announcements.Recent" xml:space="preserve"><value>الإعلانات</value></data>
+  <data name="School.Home.NoTeachers" xml:space="preserve"><value>لا يوجد معلمون بعد</value></data>
+  <data name="School.Home.WaitSections" xml:space="preserve"><value>أضف الشعب أولاً</value></data>
+  <data name="School.Home.StaffStep" xml:space="preserve"><value>ادعُ المعلمين أو أنشئ حساباتهم، ثم أسند إليهم المواد والشعب.</value></data>
+  <data name="School.Home.Vacancies" xml:space="preserve"><value>عرض الشواغر</value></data>
+  <data name="School.List.PendingStatus" xml:space="preserve"><value>بانتظار الموافقة</value></data>
+  <data name="School.List.RejectedStatus" xml:space="preserve"><value>مرفوضة</value></data>
+  <data name="School.List.InactiveStatus" xml:space="preserve"><value>الوصول غير متاح</value></data>
+  <data name="School.Years.Prepare" xml:space="preserve"><value>قبل الانتقال إلى العام التالي، سجّل قرار ترفيع لكل طالب مسجّل. لا يمكن تصحيح القرارات بعد أرشفة العام الحالي.</value></data>
+  <data name="School.Years.Decisions" xml:space="preserve"><value>مراجعة الترفيعات</value></data>
+  <data name="School.Years.First" xml:space="preserve"><value>هل تريد اعتماد {0} عامًا دراسيًا نشطًا لهذه المدرسة؟</value></data>
+  <data name="School.Years.Change" xml:space="preserve"><value>سيؤدي تفعيل {0} إلى أرشفة {1} وجعله للقراءة فقط. راجع قرارات الترفيع الآن، إذ لا يمكن تصحيحها بعد التفعيل.</value></data>
+  <data name="School.Grades.Scope" xml:space="preserve"><value>الصفوف تخص المدرسة. أضف شعب هذا العام الدراسي قبل تسجيل الطلاب أو إعداد الجداول.</value></data>
+  <data name="School.Roster.Options" xml:space="preserve"><value>سجّل الطلاب المرتبطين بالمدرسة، وأضف الطلاب الجدد أو استوردهم مرة واحدة فقط.</value></data>
+  <data name="School.Roster.NoPlacementAvailable" xml:space="preserve"><value>لا تتوفر أماكن للتسجيل. راجع العام الدراسي والصفوف والشعب النشطة. الأعوام المؤرشفة للقراءة فقط.</value></data>
+  <data name="School.Teachers.Options" xml:space="preserve"><value>ادعُ المعلمين الذين يستخدمون ORBIT، وأصدر حسابات للمستخدمين الجدد فقط. افتح ملف المعلم لإسناد المواد والشعب.</value></data>
+  <data name="School.Recruit.AfterAcceptance" xml:space="preserve"><value>قبول الطلب لا يربط حساب المعلم بالمدرسة. إذا لم يكن الحساب مرتبطًا، فاختر العام الدراسي وافتح المعلمين ثم أرسل دعوة ربط.</value></data>
+  <data name="School.Eval.CorrectionDraft" xml:space="preserve"><value>مسودة تصحيح</value></data>
+  <data name="School.Eval.Unmarked" xml:space="preserve"><value>لم يُقيّم</value></data>
+  <data name="School.List.InfoStatus" xml:space="preserve"><value>معلومات مطلوبة</value></data>
+  <data name="School.List.InfoRequested" xml:space="preserve"><value>طلبت إدارة المنصة معلومات إضافية. افتح الطلب لإكماله وإعادة إرساله.</value></data>
+  <data name="School.List.OpenApplication" xml:space="preserve"><value>عرض طلب التسجيل</value></data>
+  <data name="School.Promo.FromSection" xml:space="preserve"><value>الشعبة الحالية</value></data>
+  <data name="School.Promo.AllSections" xml:space="preserve"><value>كل الشعب</value></data>
+  <data name="School.Promo.SelectAll" xml:space="preserve"><value>تحديد كل الطلبة المعروضين</value></data>
+  <data name="School.Promo.Bulk" xml:space="preserve"><value>تطبيق على المحددين</value></data>
+  <data name="School.Promo.BulkKeep" xml:space="preserve"><value>حسب الاقتراح</value></data>
+  <data name="School.Promo.BulkDone" xml:space="preserve"><value>طُبّق على {0} من {1}. الباقي لا يناسبه هذا القرار أو هذه الشعبة.</value></data>
+  <data name="School.Promo.ChooseSection" xml:space="preserve"><value>اختر الشعبة</value></data>
+  <data name="School.Promo.NotNeeded" xml:space="preserve"><value>لا يحتاج شعبة</value></data>
+  <data name="School.Promo.NoDestination" xml:space="preserve"><value>لا توجد شعبة متاحة</value></data>
+  <data name="School.Promo.NotPlaced" xml:space="preserve"><value>غير موزع على شعبة نشطة</value></data>
+  <data name="School.Promo.OpenRoster" xml:space="preserve"><value>سجل الطلبة</value></data>
+  <data name="School.Promo.GapsTitle" xml:space="preserve"><value>وجهات ناقصة في {0}</value></data>
+  <data name="School.Promo.GapsText" xml:space="preserve"><value>لن يُنشئ النظام صفًا أو شعبة تلقائيًا. طلبة هذه الصفوف غير محددين إلى أن تُضاف الوجهة.</value></data>
+  <data name="School.Promo.GapLevel" xml:space="preserve"><value>{0}: لم يُحدد مستوى الصف، لذلك لا يُعرف الصف التالي.</value></data>
+  <data name="School.Promo.GapGrade" xml:space="preserve"><value>{0}: لا يوجد صف تالٍ واحد ونشط.</value></data>
+  <data name="School.Promo.GapSection" xml:space="preserve"><value>{0}: لا توجد شعبة نشطة في {1}.</value></data>
+  <data name="School.Promo.OpenGrades" xml:space="preserve"><value>إدارة الصفوف والشعب</value></data>
+  <data name="School.Promo.Count" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="School.Monitor.Title" xml:space="preserve"><value>المتابعة الأكاديمية</value></data>
+  <data name="School.Monitor.Subtitle" xml:space="preserve"><value>الواجبات والتقييمات وتفاعل الطلبة في مكان واحد.</value></data>
+  <data name="School.Monitor.TeacherBack" xml:space="preserve"><value>قنواتي</value></data>
+  <data name="School.Monitor.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="School.Monitor.Assignments" xml:space="preserve"><value>الواجبات</value></data>
+  <data name="School.Monitor.Evaluations" xml:space="preserve"><value>التقييمات</value></data>
+  <data name="School.Monitor.Engagement" xml:space="preserve"><value>تفاعل الطلبة</value></data>
+  <data name="School.Monitor.View.participation" xml:space="preserve"><value>تفاعل الطلبة</value></data>
+  <data name="School.Monitor.View.participation-trend" xml:space="preserve"><value>تطور التفاعل</value></data>
+  <data name="School.Monitor.View.class-engagement" xml:space="preserve"><value>مقارنة الشعب</value></data>
+  <data name="School.Monitor.Records" xml:space="preserve"><value>سجلات المتابعة</value></data>
+  <data name="School.Monitor.RecordsText" xml:space="preserve"><value>الملاحظات التي سجلتها المدرسة أو المعلمون عن الطلبة.</value></data>
+  <data name="School.Monitor.AddRecord" xml:space="preserve"><value>إضافة سجل</value></data>
+  <data name="School.Monitor.NoRecords" xml:space="preserve"><value>لا توجد سجلات مطابقة</value></data>
+  <data name="School.Monitor.Kind" xml:space="preserve"><value>نوع السجل</value></data>
+  <data name="School.Monitor.Created" xml:space="preserve"><value>تاريخ التسجيل</value></data>
+  <data name="School.Monitor.Previous" xml:space="preserve"><value>السابقة</value></data>
+  <data name="School.Monitor.Next" xml:space="preserve"><value>التالية</value></data>
+  <data name="School.Monitor.From" xml:space="preserve"><value>نُشر الواجب من</value></data>
+  <data name="School.Monitor.To" xml:space="preserve"><value>نُشر الواجب حتى</value></data>
+  <data name="School.Monitor.RateNote" xml:space="preserve"><value>نسبة التسليم تخص الواجبات التي انتهى موعدها فقط، للطلبة الذين كانوا في الشعبة عند نشر الواجب. الشرطة تعني عدم توفر بيانات للحساب.</value></data>
+  <data name="School.Monitor.Indicators" xml:space="preserve"><value>هذه مؤشرات مشاركة تساعد على المتابعة. ليست تشخيصًا لصعوبات تعلم ولا حكمًا على الطالب.</value></data>
+  <data name="School.Monitor.Grade" xml:space="preserve"><value>الصف</value></data>
+  <data name="School.Monitor.Subject" xml:space="preserve"><value>المادة</value></data>
+  <data name="School.Monitor.EvalNote" xml:space="preserve"><value>الأرقام للتسليمات المعروضة هنا. مسودة التقييم تُحسب ضمن ما ينتظر التقييم حتى تُنشر للطالب.</value></data>
+  <data name="School.Eval.Waiting" xml:space="preserve"><value>تنتظر التقييم</value></data>
+  <data name="School.Eval.OpenChannel" xml:space="preserve"><value>فتح القناة</value></data>
+  <data name="School.Eval.Submitted" xml:space="preserve"><value>تاريخ التسليم</value></data>
+  <data name="School.Roster.ImportExpired" xml:space="preserve"><value>انتهت صلاحية المراجعة. ارفع الملف مرة أخرى.</value></data>
+  <data name="School.Roster.ImportNoPlaces" xml:space="preserve"><value>أضف شعبًا لصفوف هذه السنة (من 1 إلى 12) أولًا.</value></data>
+  <data name="School.Import.TeacherTemplate" xml:space="preserve"><value>تحميل قالب تسجيل المعلمين</value></data>
+  <data name="School.Import.Template" xml:space="preserve"><value>تحميل قالب تسجيل الطلاب</value></data>
+  <data name="School.Import.Review" xml:space="preserve"><value>مراجعة الملف</value></data>
+  <data name="School.Import.PreviewTitle" xml:space="preserve"><value>مراجعة الطلاب قبل الاستيراد</value></data>
+  <data name="School.Import.Ready" xml:space="preserve"><value>جاهز للاستيراد</value></data>
+  <data name="School.Import.WithProblems" xml:space="preserve"><value>بحاجة إلى تصحيح</value></data>
+  <data name="School.Import.FixFirst" xml:space="preserve"><value>لم يُنشأ أي حساب. صحّح الصفوف أدناه في الملف ثم ارفعه من جديد.</value></data>
+  <data name="School.Import.Corrected" xml:space="preserve"><value>الملف بعد التصحيح</value></data>
+  <data name="School.Import.ConfirmText" xml:space="preserve"><value>سيُنشأ حساب بكلمة مرور مؤقتة لكل طالب. يمكنك تنزيل كلمات المرور مرة واحدة خلال 10 دقائق.</value></data>
+  <data name="School.Import.Confirm" xml:space="preserve"><value>إنشاء {0} من حسابات الطلاب</value></data>
+  <data name="School.Import.Row" xml:space="preserve"><value>الصف في الملف</value></data>
+  <data name="School.Import.RowReady" xml:space="preserve"><value>جاهز</value></data>
+  <data name="School.Import.NameMissing" xml:space="preserve"><value>الاسم ناقص</value></data>
+  <data name="School.Import.NameInvalid" xml:space="preserve"><value>الاسم يجب أن يكون من 2 إلى 160 حرفًا</value></data>
+  <data name="School.Import.NameRepeated" xml:space="preserve"><value>الاسم مكرر في الملف</value></data>
+  <data name="School.Import.NameExists" xml:space="preserve"><value>يوجد طالب بهذا الاسم في المدرسة</value></data>
+  <data name="School.Import.EmailMissing" xml:space="preserve"><value>البريد الإلكتروني ناقص</value></data>
+  <data name="School.Import.EmailInvalid" xml:space="preserve"><value>البريد الإلكتروني غير صالح</value></data>
+  <data name="School.Import.EmailRepeated" xml:space="preserve"><value>البريد الإلكتروني مكرر في الملف</value></data>
+  <data name="School.Import.EmailExists" xml:space="preserve"><value>يوجد حساب بهذا البريد الإلكتروني</value></data>
+  <data name="School.Import.GradeMissing" xml:space="preserve"><value>الصف ناقص</value></data>
+  <data name="School.Import.GradeInvalid" xml:space="preserve"><value>الصف يجب أن يكون رقمًا من 1 إلى 12</value></data>
+  <data name="School.Import.SectionMissing" xml:space="preserve"><value>الشعبة ناقصة</value></data>
+  <data name="School.Import.SectionUnknown" xml:space="preserve"><value>لا توجد شعبة {1} للصف {0} في هذه السنة</value></data>
+  <data name="School.Import.Closed" xml:space="preserve"><value>المدرسة أو الشعبة غير متاحة لإضافة طلاب</value></data>
+  <data name="School.Plan.CheckoutTitle" xml:space="preserve"><value>إتمام الاشتراك</value></data>
+  <data name="School.Plan.BackToPlan" xml:space="preserve"><value>العودة إلى الباقة</value></data>
+  <data name="School.Plan.ForSchool" xml:space="preserve"><value>اشتراك مدرستك</value></data>
+  <data name="School.Plan.ForAccount" xml:space="preserve"><value>اشتراك حسابك</value></data>
+  <data name="School.Plan.PaymentMethod" xml:space="preserve"><value>طريقة الدفع</value></data>
+  <data name="School.Plan.Simulated" xml:space="preserve"><value>دفع تجريبي</value></data>
+  <data name="School.Plan.TestBadge" xml:space="preserve"><value>للاختبار فقط</value></data>
+  <data name="School.Plan.SandboxBadge" xml:space="preserve"><value>بيئة تجريبية</value></data>
+  <data name="School.Plan.UnavailableBadge" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="School.Plan.SoonBadge" xml:space="preserve"><value>قريبًا</value></data>
+  <data name="School.Plan.MethodOff" xml:space="preserve"><value>غير متاح حاليًا.</value></data>
+  <data name="School.Plan.JopaccSoon" xml:space="preserve"><value>الدفع بالدينار عبر كليك غير متاح بعد.</value></data>
+  <data name="School.Plan.ActivationNote" xml:space="preserve"><value>تُفعَّل الباقة فقط بعد أن يؤكد مزوّد الدفع استلام الدفعة.</value></data>
+  <data name="School.Plan.BillingMonthly" xml:space="preserve"><value>شهريًا</value></data>
+  <data name="School.Plan.BillingAnnual" xml:space="preserve"><value>سنويًا</value></data>
+  <data name="School.Plan.Currency" xml:space="preserve"><value>العملة</value></data>
+  <data name="School.Plan.TestPayment" xml:space="preserve"><value>هذه عملية تجريبية. لا يُخصم أي مال حقيقي.</value></data>
+  <data name="School.Plan.TestPaid" xml:space="preserve"><value>دفعة تجريبية: لم يُخصم أي مال حقيقي.</value></data>
+  <data name="School.Timetable.TabDraft" xml:space="preserve"><value>المسودة</value></data>
+  <data name="School.Timetable.TabPublished" xml:space="preserve"><value>المنشور</value></data>
+  <data name="School.Timetable.NeverPublished" xml:space="preserve"><value>لم يُنشر بعد</value></data>
+  <data name="School.Timetable.Unpublished" xml:space="preserve"><value>تغييرات غير منشورة: {0}</value></data>
+  <data name="School.Timetable.SameAsPublished" xml:space="preserve"><value>المسودة مطابقة للمنشور</value></data>
+  <data name="School.Timetable.Changed" xml:space="preserve"><value>يختلف عن الجدول المنشور</value></data>
+  <data name="School.Timetable.Bulk" xml:space="preserve"><value>تخصيص عدة حصص</value></data>
+  <data name="School.Timetable.Palette" xml:space="preserve"><value>مواد الشعبة ومعلموها</value></data>
+  <data name="School.Timetable.PaletteHint" xml:space="preserve"><value>اسحب المادة إلى حصة، أو اضغط لاختيار عدة حصص</value></data>
+  <data name="School.Timetable.Subject" xml:space="preserve"><value>المادة</value></data>
+  <data name="School.Timetable.Teacher" xml:space="preserve"><value>المعلم</value></data>
+  <data name="School.Timetable.ChooseSubject" xml:space="preserve"><value>اختر المادة</value></data>
+  <data name="School.Timetable.ChooseTeacher" xml:space="preserve"><value>اختر المعلم</value></data>
+  <data name="School.Timetable.PickPeriods" xml:space="preserve"><value>اختر الحصص من الجدول.</value></data>
+  <data name="School.Timetable.Picked" xml:space="preserve"><value>الحصص المختارة: {0}</value></data>
+  <data name="School.Timetable.Allocate" xml:space="preserve"><value>تخصيص الحصص المختارة</value></data>
+  <data name="School.Timetable.ClearPicked" xml:space="preserve"><value>تفريغ الحصص المختارة</value></data>
+  <data name="School.Timetable.StopPicking" xml:space="preserve"><value>إنهاء الاختيار</value></data>
+  <data name="School.Timetable.PeriodsCount" xml:space="preserve"><value>الحصص: {0}</value></data>
+  <data name="School.Timetable.BusyIn" xml:space="preserve"><value>المعلم مشغول مع {0}</value></data>
+  <data name="School.Timetable.ConflictsFound" xml:space="preserve"><value>حصص فيها تعارض: {0}.</value></data>
+  <data name="School.Timetable.Restore" xml:space="preserve"><value>بدء مسودة من الجدول المنشور</value></data>
+  <data name="School.Timetable.RestoreText" xml:space="preserve"><value>تُستبدل المسودة الحالية بنسخة من الجدول المنشور. يبقى الجدول المنشور كما هو حتى تنشر من جديد.</value></data>
+  <data name="School.Timetable.Restored" xml:space="preserve"><value>المسودة الآن نسخة من الجدول المنشور.</value></data>
+  <data name="School.Timetable.Leave" xml:space="preserve"><value>توجد تغييرات غير محفوظة في المسودة. هل تريد تركها؟</value></data>
+  <data name="School.Directory.Students" xml:space="preserve"><value>الطلاب</value></data>
+  <data name="School.Directory.ImportStudents" xml:space="preserve"><value>استيراد الطلاب من Excel</value></data>
+  <data name="School.Directory.ImportTeachers" xml:space="preserve"><value>استيراد المعلمين من Excel</value></data>
+  <data name="School.Directory.AddTeacher" xml:space="preserve"><value>إضافة معلم</value></data>
+  <data name="School.Directory.Shown" xml:space="preserve"><value>المعروض في الصفحة: {0}</value></data>
+  <data name="School.Directory.Check" xml:space="preserve"><value>تعذر تأكيد إنشاء الحساب. راجع القائمة قبل المحاولة مجددًا.</value></data>
+  <data name="School.Directory.Email" xml:space="preserve"><value>البريد الإلكتروني (اختياري)</value></data>
+  <data name="School.Directory.Alias" xml:space="preserve"><value>عند ترك البريد فارغًا، ينشئ أوربت عنوانًا لتسجيل الدخول فقط.</value></data>
+  <data name="School.Directory.Login" xml:space="preserve"><value>عنوان تسجيل الدخول</value></data>
+  <data name="School.Directory.Once" xml:space="preserve"><value>تظهر مرة واحدة فقط</value></data>
+  <data name="School.Directory.Save" xml:space="preserve"><value>تم الحفظ</value></data>
+  <data name="School.Directory.Change" xml:space="preserve"><value>يجب تغيير كلمة المرور المؤقتة عند أول تسجيل دخول.</value></data>
+  <data name="School.Directory.Sent" xml:space="preserve"><value>طُلب إرسال رابط آمن لتعيين كلمة المرور إلى البريد الإلكتروني.</value></data>
+  <data name="School.Directory.BatchSent" xml:space="preserve"><value>طُلب إرسال رابط آمن لتعيين كلمة المرور للحسابات التي لها بريد إلكتروني.</value></data>
+  <data name="School.Directory.Offline" xml:space="preserve"><value>سلّم بيانات الدخول مباشرة لصاحب الحساب. تعذر طلب إرسال رابط بالبريد.</value></data>
+  <data name="School.Directory.BatchOffline" xml:space="preserve"><value>سلّم بيانات الدخول لكل شخص مباشرة. قد لا تصل روابط الإعداد لبعض الحسابات.</value></data>
+  <data name="School.Directory.NoMail" xml:space="preserve"><value>سلّم عنوان الدخول وكلمة المرور المؤقتة لصاحب الحساب مباشرة.</value></data>
+  <data name="School.Directory.TeachersDone" xml:space="preserve"><value>اكتمل استيراد المعلمين</value></data>
+  <data name="School.Directory.StudentsDone" xml:space="preserve"><value>اكتمل استيراد الطلاب</value></data>
+  <data name="School.Directory.Upload" xml:space="preserve"><value>رفع الملف</value></data>
+  <data name="School.Directory.Review" xml:space="preserve"><value>مراجعة البيانات</value></data>
+  <data name="School.Directory.Done" xml:space="preserve"><value>تم الاستيراد</value></data>
+  <data name="School.Directory.Created" xml:space="preserve"><value>عدد الحسابات الجديدة: {0}</value></data>
+  <data name="School.Directory.File" xml:space="preserve"><value>يتضمن الملف عنوان الدخول وكلمة المرور المؤقتة لكل حساب جديد.</value></data>
+  <data name="School.Directory.Sensitive" xml:space="preserve"><value>ملف حساس يحتوي على كلمات مرور مؤقتة</value></data>
+  <data name="School.Directory.Secure" xml:space="preserve"><value>احفظه في مكان آمن ولا تشاركه مع غير المخوّلين. التنزيل متاح مرة واحدة خلال ١٠ دقائق.</value></data>
+  <data name="School.Directory.Download" xml:space="preserve"><value>تنزيل ملف النتائج</value></data>
+  <data name="School.Directory.Used" xml:space="preserve"><value>طُلب التنزيل</value></data>
+  <data name="School.Directory.Teacher" xml:space="preserve"><value>المعلم</value></data>
+  <data name="School.Directory.Permissions" xml:space="preserve"><value>صلاحيات الاشتراك</value></data>
+  <data name="School.Directory.Manage" xml:space="preserve"><value>إدارة الصلاحيات</value></data>
+  <data name="School.Directory.Nothing" xml:space="preserve"><value>بلا تكليفات</value></data>
+  <data name="School.Directory.Back" xml:space="preserve"><value>العودة إلى المعلمين</value></data>
+  <data name="School.Directory.Preview" xml:space="preserve"><value>مراجعة المعلمين قبل الاستيراد</value></data>
+  <data name="School.Directory.Confirm" xml:space="preserve"><value>إنشاء حسابات المعلمين ({0})</value></data>
+  <data name="School.Directory.Before" xml:space="preserve"><value>راجع البيانات قبل التأكيد. يمكنك تنزيل ملف كلمات المرور المؤقتة مرة واحدة خلال ١٠ دقائق.</value></data>
+  <data name="School.Directory.Generated" xml:space="preserve"><value>عنوان دخول تلقائي</value></data>
+  <data name="School.Directory.NameExists" xml:space="preserve"><value>يوجد معلم بهذا الاسم في المدرسة</value></data>
+  <data name="School.Directory.Closed" xml:space="preserve"><value>المدرسة غير متاحة لإضافة معلمين</value></data>
+  <data name="School.Directory.Header" xml:space="preserve"><value>يجب أن يبدأ الملف بعمودين بالترتيب Name وEmail فقط.</value></data>
+  <data name="School.Directory.Empty" xml:space="preserve"><value>لا يحتوي الملف على بيانات.</value></data>
+  <data name="School.Directory.TooMany" xml:space="preserve"><value>الحد الأقصى ١٠٠ حساب في الملف.</value></data>
+  <data name="School.Directory.Failed" xml:space="preserve"><value>تعذّر إنشاء الحسابات. راجع الملف وأعد المحاولة.</value></data>
+  <data name="School.Directory.Insecure" xml:space="preserve"><value>استخدم اتصالاً آمنًا لإنشاء الحسابات.</value></data>
+  <data name="School.Monitor.Channels" xml:space="preserve"><value>القنوات التعليمية</value></data>
+  <data name="School.Monitor.NoChannels" xml:space="preserve"><value>لا توجد قنوات ضمن هذه المرشحات.</value></data>
+  <data name="School.Monitor.Channel" xml:space="preserve"><value>القناة</value></data>
+  <data name="School.Monitor.Content" xml:space="preserve"><value>المحتوى</value></data>
+  <data name="School.Monitor.StudentComments" xml:space="preserve"><value>تعليقات الطلبة</value></data>
+  <data name="School.Monitor.EngagedStudents" xml:space="preserve"><value>الطلبة المتفاعلون</value></data>
+  <data name="School.Monitor.LastActivity" xml:space="preserve"><value>آخر نشاط</value></data>
+  <data name="School.Monitor.Lessons" xml:space="preserve"><value>دروس</value></data>
+  <data name="School.Sections.Manual" xml:space="preserve"><value>إضافة شعبة يدويًا</value></data>
+  <data name="School.Promo.Years" xml:space="preserve"><value>السنتان الدراسيتان</value></data>
+  <data name="School.Promo.Review" xml:space="preserve"><value>مراجعة القرارات</value></data>
+  <data name="School.Promo.Confirm" xml:space="preserve"><value>تأكيد التنفيذ</value></data>
+  <data name="School.Promo.NoChanges" xml:space="preserve"><value>لن يُنقل أي طالب أو يُعتمد أي قرار قبل تأكيد التنفيذ في الخطوة الأخيرة.</value></data>
+  <data name="School.Promo.NoTarget" xml:space="preserve"><value>لا توجد سنة قادمة تبدأ بعد انتهاء السنة المصدر.</value></data>
+  <data name="School.Promo.Selected" xml:space="preserve"><value>الطلبة المحددون: {0}</value></data>
+  <data name="School.Promo.Executed" xml:space="preserve"><value>تم التنفيذ</value></data>
+  <data name="School.Promo.ExecutionDate" xml:space="preserve"><value>تاريخ التنفيذ</value></data>
+  <data name="School.Promo.Acknowledge" xml:space="preserve"><value>راجعت القرارات وأؤكد تطبيقها على الطلبة المحددين.</value></data>
+  <data name="School.Promo.Continue" xml:space="preserve"><value>المتابعة إلى التأكيد</value></data>
+  <data name="School.Monitor.Ops.Activity" xml:space="preserve"><value>النشاط الأكاديمي الأخير</value></data>
+  <data name="School.Monitor.Ops.Work" xml:space="preserve"><value>الواجبات والتسليمات</value></data>
+  <data name="School.Monitor.Ops.Assessments" xml:space="preserve"><value>التقييمات</value></data>
+  <data name="School.Monitor.Ops.Intro" xml:space="preserve"><value>تابع ما نُشر، وتحقّق من تسليمات الطلبة ونتائج التقييمات.</value></data>
+  <data name="School.Monitor.Ops.Advanced" xml:space="preserve"><value>عوامل تصفية إضافية</value></data>
+  <data name="School.Monitor.Ops.Apply" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="School.Monitor.Ops.Active" xml:space="preserve"><value>التصفية الحالية</value></data>
+  <data name="School.Monitor.Ops.Start" xml:space="preserve"><value>من تاريخ</value></data>
+  <data name="School.Monitor.Ops.End" xml:space="preserve"><value>إلى تاريخ</value></data>
+  <data name="School.Monitor.Ops.NoActivity" xml:space="preserve"><value>لا يوجد نشاط مطابق للفلاتر الحالية.</value></data>
+  <data name="School.Monitor.Ops.NoWork" xml:space="preserve"><value>لا توجد واجبات منشورة مطابقة.</value></data>
+  <data name="School.Monitor.Ops.NoTests" xml:space="preserve"><value>لا توجد تقييمات منشورة مطابقة.</value></data>
+  <data name="School.Monitor.Ops.Unavailable" xml:space="preserve"><value>بيانات التقييمات غير متاحة حاليًا.</value></data>
+  <data name="School.Monitor.Ops.Time" xml:space="preserve"><value>التاريخ والوقت</value></data>
+  <data name="School.Monitor.Ops.Event" xml:space="preserve"><value>النشاط</value></data>
+  <data name="School.Monitor.Ops.Class" xml:space="preserve"><value>الصف والشعبة</value></data>
+  <data name="School.Monitor.Ops.Teacher" xml:space="preserve"><value>المعلّم</value></data>
+  <data name="School.Monitor.Ops.Published" xml:space="preserve"><value>تاريخ النشر</value></data>
+  <data name="School.Monitor.Ops.Deadline" xml:space="preserve"><value>موعد التسليم</value></data>
+  <data name="School.Monitor.Ops.Scheduled" xml:space="preserve"><value>تاريخ التقييم</value></data>
+  <data name="School.Monitor.Ops.Progress" xml:space="preserve"><value>حالة الطلبة</value></data>
+  <data name="School.Monitor.Ops.Received" xml:space="preserve"><value>تم التسليم</value></data>
+  <data name="School.Monitor.Ops.Late" xml:space="preserve"><value>متأخر</value></data>
+  <data name="School.Monitor.Ops.Missing" xml:space="preserve"><value>لم يسلّم</value></data>
+  <data name="School.Monitor.Ops.Pending" xml:space="preserve"><value>لم يحِن الموعد</value></data>
+  <data name="School.Monitor.Ops.Recorded" xml:space="preserve"><value>رُصدت الدرجة</value></data>
+  <data name="School.Monitor.Ops.Absent" xml:space="preserve"><value>غائب</value></data>
+  <data name="School.Monitor.Ops.Unmarked" xml:space="preserve"><value>دون درجة</value></data>
+  <data name="School.Monitor.Ops.NoRoster" xml:space="preserve"><value>لا يوجد طلبة مستهدفون عند النشر.</value></data>
+  <data name="School.Monitor.Ops.Roster" xml:space="preserve"><value>تسليمات الطلبة</value></data>
+  <data name="School.Monitor.Ops.AssignmentsLink" xml:space="preserve"><value>كل الواجبات</value></data>
+  <data name="School.Monitor.Ops.EvaluationsLink" xml:space="preserve"><value>تقييمات التسليمات</value></data>
+  <data name="School.Monitor.Ops.DateNote" xml:space="preserve"><value>حسب تاريخ النشر</value></data>
+  <data name="School.Monitor.Ops.Assignment" xml:space="preserve"><value>نُشر واجب</value></data>
+  <data name="School.Monitor.Ops.Assessment" xml:space="preserve"><value>نُشرت نتائج تقييم</value></data>
+  <data name="School.Monitor.Ops.Post" xml:space="preserve"><value>منشور في القناة</value></data>
+  <data name="School.Monitor.Ops.Lesson" xml:space="preserve"><value>نُشر درس</value></data>
+  <data name="School.Monitor.Ops.Submission" xml:space="preserve"><value>تسليم واجب</value></data>
+  <data name="School.Monitor.Ops.ChannelLink" xml:space="preserve"><value>فتح القناة</value></data>
+  <data name="School.Monitor.Ops.Check" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="School.Monitor.Ops.Any" xml:space="preserve"><value>الكل</value></data>
+  <data name="School.Monitor.Ops.Exam" xml:space="preserve"><value>التقييم</value></data>
+  <data name="School.Monitor.Ops.NoResults" xml:space="preserve"><value>لا توجد نتائج.</value></data>
+  <data name="School.Monitor.Ops.Review" xml:space="preserve"><value>عرض التسليمات</value></data>
+  <data name="School.Monitor.Ops.DetailsNote" xml:space="preserve"><value>حسب الشعبة وقت نشر الواجب. التأخير محسوب ضمن التسليمات.</value></data>
+  <data name="School.Monitor.Ops.ExamNote" xml:space="preserve"><value>تعكس الحالة الدرجات المرصودة والغياب عند نشر التقييم.</value></data>
+  <data name="School.Monitor.Ops.ViewReports" xml:space="preserve"><value>التقارير</value></data>
+  <data name="School.Monitor.Ops.Student" xml:space="preserve"><value>الطالب</value></data>
+  <data name="School.Monitor.Ops.Back" xml:space="preserve"><value>عودة</value></data>
+  <data name="Announcements.Hub.ManagerIntro" xml:space="preserve"><value>انشر مستجدات المدرسة، وحدّد جمهور كل إعلان وموعد نشره.</value></data>
+  <data name="Announcements.Hub.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Announcements.Hub.Audience" xml:space="preserve"><value>كل الفئات</value></data>
+  <data name="Announcements.Hub.Search" xml:space="preserve"><value>ابحث في العناوين والمحتوى</value></data>
+  <data name="Announcements.Hub.OnlyPinned" xml:space="preserve"><value>المثبّتة فقط</value></data>
+  <data name="Announcements.Hub.NewHint" xml:space="preserve"><value>استخدم «إعلان جديد» لمشاركة المستجدات مع مدرستك.</value></data>
+  <data name="Announcements.Hub.None" xml:space="preserve"><value>لا توجد إعلانات مطابقة</value></data>
+  <data name="Announcements.Hub.Reset" xml:space="preserve"><value>إزالة الفلاتر</value></data>
+  <data name="Announcements.Hub.Try" xml:space="preserve"><value>جرّب كلمات أخرى أو أزل الفلاتر.</value></data>
+  <data name="Announcements.Hub.Created" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
+  <data name="Announcements.Hub.Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Announcements.Hub.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Announcements.Hub.Saving" xml:space="preserve"><value>جارٍ الحفظ…</value></data>
+  <data name="Announcements.Hub.Loading" xml:space="preserve"><value>جارٍ تحميل الإعلانات…</value></data>
+  <data name="Announcements.Hub.Choose" xml:space="preserve"><value>اختر المدرسة</value></data>
+  <data name="Announcements.Hub.Edit" xml:space="preserve"><value>تعديل الإعلان</value></data>
+  <data name="Announcements.Hub.Failed" xml:space="preserve"><value>تعذّرت المعاينة. نزّل الملف لعرضه.</value></data>
+  <data name="Announcements.Hub.Status" xml:space="preserve"><value>حالة الإعلان</value></data>
+  <data name="Announcements.Hub.Find" xml:space="preserve"><value>البحث في الإعلانات</value></data>
+  <data name="Announcements.Hub.Preview" xml:space="preserve"><value>جارٍ تحميل المعاينة…</value></data>
+  <data name="School.Directory.StudentNo" xml:space="preserve"><value>رقم الطالب</value></data>
+  <data name="School.Directory.Clear" xml:space="preserve"><value>مسح الفلاتر</value></data>
+  <data name="School.Directory.Match" xml:space="preserve"><value>لا توجد سجلات مطابقة</value></data>
+  <data name="School.Directory.Hint" xml:space="preserve"><value>جرّب اسمًا آخر أو امسح الفلاتر.</value></data>
+  <data name="School.Directory.AllAssignments" xml:space="preserve"><value>كل التكليفات</value></data>
+  <data name="School.Directory.Assigned" xml:space="preserve"><value>لديهم تكليفات نشطة</value></data>
+  <data name="School.Directory.Unassigned" xml:space="preserve"><value>بلا تكليفات نشطة</value></data>
+  <data name="School.Directory.None" xml:space="preserve"><value>لا توجد تكليفات نشطة</value></data>
+  <data name="School.Directory.More" xml:space="preserve"><value>{0} إضافية</value></data>
+  <data name="School.Directory.ImportExcel" xml:space="preserve"><value>استيراد من Excel</value></data>
+  <data name="School.Directory.SearchStudent" xml:space="preserve"><value>الاسم أو رقم الطالب</value></data>
+  <data name="School.Directory.EmptyTeachers" xml:space="preserve"><value>أضف معلّمًا أو استورد ملف Excel للبدء.</value></data>
+  <data name="School.Directory.EmptyStudents" xml:space="preserve"><value>أضف طالبًا أو استورد ملف Excel للبدء.</value></data>
+  <data name="School.Plan.Activated" xml:space="preserve"><value>اشتراكك مفعّل وجاهز للاستخدام.</value></data>
+  <data name="School.Plan.StartNow" xml:space="preserve"><value>ابدأ الآن</value></data>
+  <data name="School.Plan.PaymentActions" xml:space="preserve"><value>إجراءات الدفع</value></data>
+  <data name="School.Plan.Receipt.Tagline" xml:space="preserve"><value>حيث يلتقي التعليم بالذكاء</value></data>
+  <data name="School.Plan.Receipt.Customer" xml:space="preserve"><value>العميل</value></data>
+  <data name="School.Plan.Receipt.Reference" xml:space="preserve"><value>مرجع المعاملة</value></data>
+  <data name="School.Plan.Receipt.Status" xml:space="preserve"><value>حالة الدفع</value></data>
+  <data name="School.Plan.Receipt.Paid" xml:space="preserve"><value>مدفوع</value></data>
+  <data name="School.Plan.Receipt.Thanks" xml:space="preserve"><value>شكرًا لاختيارك ORBIT.</value></data>
+  <data name="School.Plan.Receipt.Actions" xml:space="preserve"><value>إجراءات الفاتورة</value></data>
+  <data name="School.Plan.Receipt.Print" xml:space="preserve"><value>طباعة الفاتورة</value></data>
+  <data name="School.Plan.Receipt.Tear" xml:space="preserve"><value>مزّق الإيصال</value></data>
+  <data name="School.Plan.Receipt.Reprint" xml:space="preserve"><value>إعادة طباعة الإيصال</value></data>
+  <data name="School.Plan.Receipt.Torn" xml:space="preserve"><value>تمزّق الإيصال. ما تزال فاتورتك متاحة.</value></data>
+  <data name="School.Plan.Receipt.Duration" xml:space="preserve"><value>مدة الاشتراك</value></data>
+  <data name="School.Plan.Receipt.Duration.Monthly" xml:space="preserve"><value>شهري</value></data>
+  <data name="School.Plan.Receipt.Duration.Annual" xml:space="preserve"><value>سنة واحدة</value></data>
+  <data name="School.Plan.Receipt.ReturnDashboard" xml:space="preserve"><value>العودة إلى لوحة التحكم</value></data>
+  <data name="School.Plan.Receipt.Mode" xml:space="preserve"><value>وضع الدفع</value></data>
+  <data name="School.Plan.Receipt.Sandbox" xml:space="preserve"><value>اختبار Sandbox · بلا خصم حقيقي</value></data>
+  <data name="School.Plan.Receipt.DownloadPdf" xml:space="preserve"><value>تنزيل PDF</value></data>
+  <data name="School.Picker.Title" xml:space="preserve"><value>إضافة تكليفات التدريس</value></data>
+  <data name="School.Picker.Current" xml:space="preserve"><value>التكليفات الحالية</value></data>
+  <data name="School.Picker.Grades" xml:space="preserve"><value>الصفوف والشعب</value></data>
+  <data name="School.Picker.Own" xml:space="preserve"><value>مكلّف بها</value></data>
+  <data name="School.Picker.Taken" xml:space="preserve"><value>لمعلم آخر</value></data>
+  <data name="School.Picker.Clear" xml:space="preserve"><value>مسح الاختيار</value></data>
+  <data name="School.Picker.Preview" xml:space="preserve"><value>التكليفات المحددة</value></data>
+  <data name="School.Picker.Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="School.Picker.Save" xml:space="preserve"><value>حفظ التكليفات</value></data>
+  <data name="School.Picker.Saved" xml:space="preserve"><value>تم حفظ تكليفات التدريس.</value></data>
+  <data name="School.Picker.Hint" xml:space="preserve"><value>اختر الصفوف ثم الشعب المطلوبة. يمكنك اختيار مادة أخرى دون فقدان اختياراتك.</value></data>
+  <data name="School.Picker.Empty" xml:space="preserve"><value>اختر شعبة لإضافتها هنا.</value></data>
+  <data name="School.Picker.All" xml:space="preserve"><value>تحديد كل الشعب المتاحة</value></data>
 </root>

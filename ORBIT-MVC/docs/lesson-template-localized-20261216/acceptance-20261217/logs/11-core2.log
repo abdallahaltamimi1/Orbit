@@ -1,0 +1,9 @@
+Phase core2 against https://localhost:5561 / (localdb)\ORBIT_LessonPrepAcceptance_20261217 / ORBIT_LessonPrepAcceptance_20261217
+
+== Overflow drafts (test data), flag absent: exported directly, no pagination step ==
+  PASS  CRD-09  duplicating drafts costs no credits  [tx 4->4]
+  PASS  LANG-DB  an unsupported draft language cannot be persisted: the database CHECK constraint rejects it  [The UPDATE statement conflicted with the CHECK constraint "CK_TeacherStudioDrafts_Language".]
+  PASS  FLAG-01  flag absent: an overflowing draft downloads as before (no overflow page, no renderer)  [200 34 ms]
+  PASS  FLAG-03  flag key absent on this host and the renderer temp root was never used  [LocalizedExportEnabled not set]
+
+core2: 4 passed, 0 failed.

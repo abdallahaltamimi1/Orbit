@@ -1,20 +1,36 @@
-# ORBIT design system (Aqua & Teal) and interaction components
+# ORBIT design system (Aqua Horizon and Midnight Orbit) and interaction components
 
-This is the one document for the shared look and the shared components. Companion files: the live showcase at **`/design-system`** (Admin only) shows every approved component in the current theme; `AGENTS.md` holds the permanent rules for Codex and Claude.
+This document explains the shared look and how the interaction components behave. The list of every component, its files and its users is in [`UI-COMPONENTS.md`](UI-COMPONENTS.md). The live showcase is at **`/design-system`** (Admin only), and `AGENTS.md` holds the permanent rules for Codex and Claude.
 
 ## 1. Identity and tokens
-- Single source of truth: `Orbit.Web/wwwroot/shared/orbit-tokens.css`. Sections: **Palette** (the only place with brand hex values), **Semantic** (what a colour is *for*, light theme then Deep Space dark theme), **Shape** (spacing, radius, type scale, fonts, motion, layout sizes).
-- Approved palette: Primary `#4FA3A5` · Accent `#85CED1` · Light background `#DCE8EB` · Deep navy `#121A24` · Light surface `#FFFFFF`. Darker/lighter steps of the same ramp (`--ds-brand-50 … 950`) carry text and fills where 4.5:1 contrast is needed.
-- Light: white sidebar, soft blue-gray page, white cards, aqua/teal accents, deep navy text, subtle navy-tinted shadows. Dark ("Deep Space"): near-black page with stars, dark sidebar and surfaces, aqua accents, light text. The theme button sets `data-theme` on `html` and `body`.
+- Single source of truth: `Orbit.Web/wwwroot/shared/orbit-tokens.css`. Sections: **Palette** (the only place with brand hex values), **Semantic** (what a colour is *for*, light theme then dark theme), **Shape** (spacing, radius, type scale, fonts, motion, layout sizes).
+- Approved identity (owner, 2026-12-27). **Aqua Horizon** (light): Deep petrol `#062F3B` · Ocean teal `#006B73` · Orbit aqua `#20D5CF` · Soft aqua `#DDF5F4` · Page `#F3F9FA` · Surface `#FFFFFF` · Text `#102F3B` · Secondary `#617D86`. **Midnight Orbit** (dark): Space `#07141F` · Surface `#102630` · Sidebar `#06212D` · Glow `#20D5CF` · Text `#DDF5F4` · Secondary `#9BB7C2`. Darker and lighter steps (`--ds-brand-50 … 950`) carry text and fills where 4.5:1 contrast is needed: small secondary text is `--ds-muted` `#54707A`, because `#617D86` is only 4.1:1 on the page colour.
+- Light: clean white sidebar, very light aqua page, white cards, ocean teal actions, deep petrol text, subtle shadows, no decorative background. Dark: petrol surfaces, a quiet star field behind the workspace and the sidebar (`orbit-brand.css`), aqua actions and light text. The theme button sets `data-theme` on `html` and `body`.
 - Use semantic tokens everywhere: `--ds-bg --ds-surface --ds-surface-2 --ds-border --ds-ink --ds-muted --ds-link --ds-primary --ds-primary-hover --ds-on-primary --ds-primary-soft --ds-focus --ds-success/-warning/-danger/-info (+ -soft) --ds-sidebar-* --ds-space-*`, plus `--ds-s-*` spacing, `--ds-r-*` radius, `--ds-fs-*` type, `--ds-dur-*` motion, `--ds-shadow-1..3`.
 - Legacy names (`--orbit-*`, `--identity-*`, `--orbit-green-*`) are aliases kept in `green-identity.css` / `tokens.css` so older pages follow the tokens. Do not add new legacy names.
 - **To change the palette:** edit `orbit-tokens.css` only, then run `node tests/design-contrast.cjs` (WCAG pairs, both themes) and `node tests/design-palette-scan.cjs` (no retired colour literals). No view needs editing.
-- Retired: the Emerald/cyan identity, `footer-identity-boundary.css` (it froze old colours) and the old palette-preview page (now redirects to `/design-system`).
+- Retired, do not reuse: the Lagoon, Meridian, Emerald/cyan and Aqua & Teal identities, then `footer-identity-boundary.css` (it froze old colours) and the old palette-preview page (now redirects to `/design-system`).
+
+### Typography and illustration
+
+Working surfaces stay opaque. Use a light foreground on deep petrol and ocean teal and a dark foreground on aqua, always through the paired tokens.
+
+| Role | Arabic | English |
+| --- | --- | --- |
+| Display | Alexandria 550, 1.6 leading | Inter 660, 1.25 leading |
+| Reading | IBM Plex Sans Arabic 400 and 600 | Inter 400 and 600 |
+| Sizes | 30 / 24 / 20 px headings, 16 px reading, 14 px secondary | Same scale |
+
+Both layouts use the local faces in `orbit-tokens.css`. The language switches the display family, weight, line height and control size together. Use `--ds-fw-display` and `--ds-lh-display` for headings. `meridian.css` (the file name is historical) applies the type to legacy and current MVC pages. The server-rendered sidebar owns selection, collapse and mobile navigation. Preserve the role-specific routes.
+
+Use the shared `_PlanArtwork` partial inside a hero banner at most once per view. Its teacher, school, student and portfolio scenes are decorative. Give all actions and learning content their own text outside the illustration. Do not place it in data tables, forms or instructional figures.
+
+Check the brand contract and contrast pairs with `node tests/design-contrast.cjs` and `node tests/design-palette-scan.cjs` from ORBIT-MVC. Then check both directions in real workflows, including sign-in, the phone drawer, tables, validation and keyboard focus. Screenshot comparisons alone cannot verify workflow access or accessibility.
 
 ## 2. Shared layout and component catalogue (reuse before creating)
 | Area | Where it lives | Use |
 |---|---|---|
-| Sidebar, top bar, account menu, theme/language | `portal-shell.css`, `workspace-shell.css`, `_OrbitLayout` / `_OrbitWorkspaceLayout` | every role gets the same frame; never restyle `#orbit-rail` in a page |
+| Sidebar, top bar, account menu, theme/language | `portal-shell.css`, `workspace-shell.css`, `workspace-shell.js`, `_OrbitLayout`, `Models/WorkspaceNavigation.cs` | every role gets the same frame; never restyle `#orbit-rail` in a page and never build a sidebar in JavaScript |
 | Page header | `Views/Shared/Ui/_PageHeader.cshtml` (`UiPageHeader`) | one title, optional lead, eyebrow and actions |
 | Statistic card | `_StatCard.cshtml` (`UiStat`), `o-kpi` | KPI with icon, semantic tone, optional link (list filter) and selected state; see "Statistic cards and fact list" |
 | Fact list | `_Facts.cshtml` (`UiFact`), `o-facts` | structured information as icon + label + value |

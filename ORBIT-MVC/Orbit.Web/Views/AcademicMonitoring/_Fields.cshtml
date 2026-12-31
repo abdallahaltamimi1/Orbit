@@ -1,12 +1,13 @@
 @using Orbit.Web.Controllers
+@using static Orbit.Web.ServerText
 @model Orbit.Web.Data.MonitoringRecord
 @if (Model is null || Model.Kind is "Attendance" or "Behavior")
 {
-    <p><label>التصنيف <select name="Classification" required="@(Model is not null)">
-        <option value="">دون تصنيف للأداء والملاحظات العامة</option>
+    <p><label>@Say("التصنيف", "Classification") <select name="Classification" required="@(Model is not null)">
+        <option value="">@Say("دون تصنيف للأداء والملاحظات العامة", "None, for performance and general notes")</option>
         @if (Model is null || Model.Kind == "Attendance")
         {
-            <optgroup label="الحضور">
+            <optgroup label="@Say("الحضور", "Attendance")">
                 @foreach (var value in new[] { "Present", "Absent", "Late" })
                 {
                     <option value="@value" selected="@(Model?.Classification == value)">@AcademicMonitoringController.Classification(value)</option>
@@ -15,7 +16,7 @@
         }
         @if (Model is null || Model.Kind == "Behavior")
         {
-            <optgroup label="السلوك">
+            <optgroup label="@Say("السلوك", "Behaviour")">
                 @foreach (var value in new[] { "Positive", "Concern", "Neutral" })
                 {
                     <option value="@value" selected="@(Model?.Classification == value)">@AcademicMonitoringController.Classification(value)</option>
@@ -24,6 +25,6 @@
         }
     </select></label></p>
 }
-<p><label for="monitoring-notes">الملاحظات</label></p>
+<p><label for="monitoring-notes">@Say("الملاحظات", "Notes")</label></p>
 <p><textarea id="monitoring-notes" name="Notes" maxlength="2000" rows="5" required="@(Model?.Kind is "Performance" or "Note")">@Model?.Notes</textarea></p>
 

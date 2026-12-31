@@ -1,0 +1,91 @@
+@* The questions with their answers, or the learning activities. Their dialogs are in _LessonQuestionDialogs. *@
+@model Orbit.Web.Models.LessonQuestionsView
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Ai.TeacherStudio
+@using Orbit.Web.Ai.TeacherStudio.Content
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    var draft = Model.Lesson.Page.Draft;
+    var part = Model.Part;
+    var root = $"/teacher/ai-studio/{draft.Id}";
+    var canEdit = draft.ArchivedAt is null;
+    var arabic = draft.Language == "ar";
+    var assessment = TeacherAssessment.Read(draft.AssessmentJson);
+    string Letter(int i) => arabic ? "أبجد"[i].ToString() : ((char)('A' + i)).ToString();
+
+    void Move(string part, string itemId, int at, int count)
+    {
+        @if (at > 0) { <button role="menuitem" type="submit" form="lw-post" formaction="@root/content/item/@itemId/move?part=@part&amp;up=true"><span class="lw-up">@OrbitIcons.Svg("down", "sm")</span>@L["Lesson.Move.Up"]</button> }
+        @if (at < count - 1) { <button role="menuitem" type="submit" form="lw-post" formaction="@root/content/item/@itemId/move?part=@part&amp;up=false">@OrbitIcons.Svg("down", "sm")@L["Lesson.Move.Down"]</button> }
+    }
+    void Delete(string address)
+    {
+        <button role="menuitem" type="submit" class="danger" form="lw-post" formaction="@address" data-o-confirm="@L["Lw.DeleteConfirm"].Value" data-o-confirm-ok="@L["Lesson.Assess.Delete"].Value" data-o-confirm-tone="danger">@OrbitIcons.Svg("trash", "sm")@L["Lesson.Assess.Delete"]</button>
+    }
+}
+@if (part == LessonParts.Questions && assessment.Questions.Count > 0)
+{
+    <ol class="lw-items lw-questions">
+        @for (var i = 0; i < assessment.Questions.Count; i++)
+        {
+            var q = assessment.Questions[i];
+            <li class="lw-item">
+                <div class="lw-item-body" lang="@draft.Language" dir="@(arabic ? "rtl" : "ltr")">
+                    @if (!TeacherAssessment.MayReachStudents(q)) { <span class="o-badge warning">@L["Lw.NeedsReview"]</span> }
+                    <p><b>@(i + 1). </b><bdi>@q.Prompt</bdi></p>
+                    @if (q.Type == "mcq")
+                    {
+                        <ul class="lw-options">
+                            @for (var o = 0; o < q.Options.Count; o++)
+                            {
+                                var right = q.Answer == (o + 1).ToString();
+                                <li class="@(right ? "is-correct" : "")"><span aria-hidden="true">@Letter(o))</span> <bdi>@q.Options[o]</bdi>@if (right) { @OrbitIcons.Svg("check", "sm") <span class="o-sr-only">@L["Lesson.Assess.Correct"]</span> }</li>
+                            }
+                        </ul>
+                    }
+                    else { <p class="lw-answer"><b>@L["Lesson.Assess.Answer"]</b> <bdi>@TeacherAssessment.AnswerText(q, arabic)</bdi></p> }
+                    @if (!string.IsNullOrWhiteSpace(q.Explanation)) { <p class="o-muted"><bdi>@q.Explanation</bdi></p> }
+                </div>
+                @if (canEdit)
+                {
+                    <div class="lw-item-tools">
+                        <button type="button" class="o-iconbtn" aria-label="@L["Lesson.Assess.Edit"] @(i + 1)" data-o-open="#lw-question"
+                                data-o-set-itemid="@q.Id" data-o-set-type="@q.Type" data-o-set-prompt="@q.Prompt" data-o-set-explanation="@(q.Explanation ?? "")"
+                                data-o-set-opt1="@(q.Options.ElementAtOrDefault(0) ?? "")" data-o-set-opt2="@(q.Options.ElementAtOrDefault(1) ?? "")"
+                                data-o-set-opt3="@(q.Options.ElementAtOrDefault(2) ?? "")" data-o-set-opt4="@(q.Options.ElementAtOrDefault(3) ?? "")"
+                                data-o-set-correct="@(q.Type == "mcq" ? q.Answer : "1")" data-o-set-tf="@(q.Type == "tf" ? q.Answer : "true")"
+                                data-o-set-short="@(q.Type == "short" ? q.Answer : "")">@OrbitIcons.Svg("edit", "sm")</button>
+                        <span class="o-pop">
+                            <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["Lw.More"] @(i + 1)">@OrbitIcons.Svg("more", "sm")</button>
+                            <span class="o-menu" role="menu">@{ Move("Question", q.Id, i, assessment.Questions.Count); Delete($"{root}/assessment/{q.Id}/delete?confirmed=true"); }</span>
+                        </span>
+                    </div>
+                }
+            </li>
+        }
+    </ol>
+    <p class="o-hint">@OrbitIcons.Svg("lock", "sm") @L["Lw.AnswersPrivate"]</p>
+}
+@if (part == LessonParts.ClassActivities && assessment.Activities.Count > 0)
+{
+    <ul class="lw-items">
+        @for (var i = 0; i < assessment.Activities.Count; i++)
+        {
+            var a = assessment.Activities[i];
+            <li class="lw-item">
+                <div class="lw-item-body" lang="@draft.Language" dir="@(arabic ? "rtl" : "ltr")"><h3><bdi>@a.Title</bdi> <span class="o-badge">@L["Lesson.Assess.Minutes", a.Minutes]</span></h3><p class="o-prewrap" dir="auto">@a.Steps</p></div>
+                @if (canEdit)
+                {
+                    <div class="lw-item-tools">
+                        <button type="button" class="o-iconbtn" aria-label="@L["Lesson.Assess.Edit"] @a.Title" data-o-open="#lw-activity" data-o-set-itemid="@a.Id" data-o-set-title="@a.Title" data-o-set-minutes="@a.Minutes" data-o-set-steps="@a.Steps">@OrbitIcons.Svg("edit", "sm")</button>
+                        <span class="o-pop">
+                            <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["Lw.More"] @a.Title">@OrbitIcons.Svg("more", "sm")</button>
+                            <span class="o-menu" role="menu">@{ Move(part, a.Id, i, assessment.Activities.Count); Delete($"{root}/assessment/{a.Id}/delete?confirmed=true"); }</span>
+                        </span>
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+}

@@ -1,0 +1,30 @@
+@model Orbit.Web.Controllers.RecruitmentController.ApplicantWork
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    string PageUrl(int page) => $"/applications/{Model.ApplicationId}/portfolio?page={page}#public-posts";
+    string? previous = Model.Page > 1 ? PageUrl(Model.Page - 1) : null;
+    string? next = Model.Page < Model.Pages ? PageUrl(Model.Page + 1) : null;
+}
+<section class="o-card pf-panel pf-public-work" aria-labelledby="public-posts">
+    <h2 id="public-posts">@OrbitIcons.Svg("book")@T["Profile.PublicPosts"]</h2>
+    @if (Model.Posts.Count == 0)
+    {
+        <p class="o-sub">@T["Profile.NonePosts"]</p>
+    }
+    @foreach (var post in Model.Posts)
+    {
+        <details class="pf-public-post">
+            <summary>
+                <span class="o-ico">@OrbitIcons.Svg(post.Kind == "Lesson" ? "book" : post.Kind == "Announcement" ? "megaphone" : "file")</span>
+                <span><strong><bdi>@post.Title</bdi></strong>
+                    <span class="pf-mode">@T[$"Profile.PostType.{post.Kind}"] · <time datetime="@post.CreatedAt.ToString("O")">@post.CreatedAt.ToLocalTime().ToString("d")</time></span>
+                </span>
+                @OrbitIcons.Svg("down", "sm")
+            </summary>
+            <p class="o-prewrap" dir="auto">@post.Body</p>
+        </details>
+    }
+    <partial name="~/Views/Recruitment/_Pages.cshtml" model="(previous, next)" />
+</section>

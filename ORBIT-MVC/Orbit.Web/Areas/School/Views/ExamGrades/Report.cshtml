@@ -7,7 +7,7 @@
     var url = $"{root}/reports/{Model.Year.Id}/{Model.Semester}/{Model.Enrollment.Id}";
 }
 @section Head { <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>ORBIT · بطاقة الفصل</title><link rel="stylesheet" href="/shared/tokens.css" /><link rel="stylesheet" href="/shared/recruitment.css" /> }
-<main class="wrap" dir="rtl"><p><a href="@root">الامتحانات والدرجات</a></p><h1>معاينة بطاقة الفصل @Model.Semester</h1><p>@Model.Year.Name</p>
+<main class="wrap" dir="rtl"><a orbit-back href="@root">الامتحانات والدرجات</a><h1>معاينة بطاقة الفصل @Model.Semester</h1><p>@Model.Year.Name</p>
     @if (Model.Preview.Error is not null) { <section class="card"><p role="status">لا يمكن النشر: @Model.Preview.Error</p></section> }
     else
     {

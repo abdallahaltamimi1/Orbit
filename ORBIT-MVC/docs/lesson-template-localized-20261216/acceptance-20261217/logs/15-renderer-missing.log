@@ -1,0 +1,8 @@
+host renderer-missing (pid 1338) login page: 200
+Phase renderer-missing against https://localhost:5561 / (localdb)\ORBIT_LessonPrepAcceptance_20261217 / ORBIT_LessonPrepAcceptance_20261217
+  PASS  REN-MISS-en  renderer not installed (en UI): 503 with a safe localized message, no file  [503 "We could not verify the document's pagination. Try again later; it has not been changed."]
+  PASS  REN-MISS-ar  renderer not installed (ar UI): 503 with a safe localized message, no file  [503 "تعذر التحقق من عدد صفحات المستند. حاول مرة أخرى لاحقاً؛ لم يتم تغيير التحضير."]
+  PASS  REN-MISS-2  no temp files, no credits
+
+renderer-missing: 3 passed, 0 failed.
+host stopped

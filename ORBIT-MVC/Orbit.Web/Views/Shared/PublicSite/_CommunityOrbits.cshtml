@@ -1,0 +1,94 @@
+@* The viewBox follows the photograph. Each icon moves inside its own fixed position. *@
+<svg class="community-orbits" viewBox="0 0 1536 1024" fill="none" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="co-glass" x2=".85" y2="1">
+            <stop stop-color="var(--ds-white)" stop-opacity=".86"/>
+            <stop offset=".17" stop-color="var(--ds-brand-400)" stop-opacity=".43"/>
+            <stop offset=".62" stop-color="var(--ds-brand-700)" stop-opacity=".6"/>
+            <stop offset=".92" stop-color="var(--ds-brand-200)" stop-opacity=".65"/>
+            <stop offset="1" stop-color="var(--ds-white)"/>
+        </linearGradient>
+        <linearGradient id="co-ink" x2=".55" y2="1">
+            <stop stop-color="var(--ds-brand-800)" stop-opacity=".92"/>
+            <stop offset=".6" stop-color="var(--ds-ocean)" stop-opacity=".97"/>
+            <stop offset="1" stop-color="var(--ds-brand-400)" stop-opacity=".35"/>
+        </linearGradient>
+        <linearGradient id="co-arc" x1="0" y1="0" x2="0" y2=".25">
+            <stop stop-color="var(--ds-white)" stop-opacity=".24"/>
+            <stop offset="1" stop-color="var(--ds-white)"/>
+        </linearGradient>
+        <g id="co-tile">
+            <rect x="-82" y="-70" width="164" height="140" rx="32" fill="url(#co-glass)" stroke="var(--ds-white)" stroke-width="4"/>
+            <rect x="-69" y="-58" width="138" height="116" rx="24" fill="url(#co-ink)" stroke="var(--ds-brand-200)" stroke-opacity=".65" stroke-width="2"/>
+            <path d="M-75-34q0-30 29-30h81L-75 25Z" fill="var(--ds-white)" opacity=".12"/>
+        </g>
+        <path id="co-trail" d="M475 420C-62 495-56 761 687 824C1009 847 1539 648 1435 524Q1390 463 1190 430"/>
+        <clipPath id="co-sky">
+            <path d="M0 0h1536v1024H1260V846L934 784V754Q816 731 692 755V784L361 853V1024H0Z"/>
+        </clipPath>
+    </defs>
+    <g clip-path="url(#co-sky)" stroke="var(--ds-white)" stroke-linecap="round">
+        <path d="M1119 179Q1473 295 1393 568M275 275Q57 581 379 786" opacity=".55" stroke-width="3"/>
+        <use href="#co-trail" class="co-glow" stroke-width="22"/>
+        <use href="#co-trail" stroke="url(#co-arc)" stroke-width="10"/>
+        <use href="#co-trail" class="co-sweep" stroke-width="13" stroke-dasharray="148 2120"/>
+    </g>
+    <g class="co-badges" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <g transform="translate(329 212) rotate(2) skewX(-13)">
+            <g class="co-float">
+                <use href="#co-tile"/>
+                <rect x="-34" y="-28" width="68" height="56" rx="7"/>
+                <path d="M-19-28v-12M0-28v-12M19-28v-12M-19 28v12M0 28v12M19 28v12M-34-15h-12M-34 0h-12M-34 15h-12M34-15h12M34 0h12M34 15h12M-20 13l10-26L0 13M-16 4h12M14-13v26M9-13h10M9 13h10"/>
+            </g>
+        </g>
+        <g transform="translate(252 439) rotate(-3) skewX(-16)">
+            <g class="co-float">
+                <use href="#co-tile"/>
+                <path d="M0-26Q-21-38-39-30v58q19-6 39 4 20-10 39-4v-58Q20-38 0-26v58M-30-18q11-2 20 3m-20 11q11-2 20 3m-20 11q11-2 20 3M10-15q10-5 20-3M10-1q10-5 20-3M10 13q10-5 20-3"/>
+            </g>
+        </g>
+        <g transform="translate(265 698) rotate(3) skewX(-10)">
+            <g class="co-float">
+                <use href="#co-tile"/>
+                <path d="M-34 4h16v27h-16zM-8-6H8v37H-8zM18-19h16v50H18z" fill="currentColor" stroke="none"/>
+                <path d="m-33-8 18-12 11 3 29-22m-10 0h10v10"/>
+            </g>
+        </g>
+        <g transform="translate(1140 195) rotate(6) skewX(-9)">
+            <g class="co-float">
+                <use href="#co-tile"/>
+                <path d="m-51-8 51-23L51-8 0 14ZM-30 9v18L0 36l30-9V9L0 22Z" fill="currentColor" stroke="none"/>
+                <path d="M43-4v27"/>
+            </g>
+        </g>
+        <g transform="translate(1334 455) rotate(5) skewX(-10)">
+            <g class="co-float">
+                <use href="#co-tile"/>
+                <path d="M-42 31h84M-36 30V-4h17m38 0h17v34M-19 30v-43L0-27l19 14v43M0-27v-16l16 4-16 5M-7 31V14H7v17M-28 7v4m0 7v4M28 7v4m0 7v4"/>
+                <circle cy="-2" r="6"/>
+            </g>
+        </g>
+        <g transform="translate(1300 735) rotate(7) skewX(-8)">
+            <g class="co-float">
+                <use href="#co-tile"/>
+                <rect x="-37" y="-20" width="74" height="52" rx="6" fill="currentColor"/>
+                <path d="M-15-20v-13q0-4 4-4h22q4 0 4 4v13" stroke-width="7"/>
+                <path d="M-40 1Q0 12 40 1" stroke="var(--ds-ocean)"/>
+                <rect x="-6" width="12" height="12" rx="3" fill="currentColor" stroke="var(--ds-ocean)"/>
+            </g>
+        </g>
+    </g>
+    <g transform="translate(1390 98) rotate(38)">
+        <g class="co-satellite" stroke="var(--ds-white)" stroke-width="2" fill="var(--ds-ocean)">
+            <path d="M-32 0h64M0 9v30" stroke="var(--ds-ocean)" stroke-width="6"/>
+            <rect x="-79" y="-12" width="55" height="24" rx="2"/>
+            <rect x="24" y="-12" width="55" height="24" rx="2"/>
+            <path d="M-60-12v24M-43-12v24M43-12v24M60-12v24M-79 0h55m48 0h55" opacity=".6"/>
+            <rect x="-15" y="-25" width="30" height="46" rx="9"/>
+            <ellipse cy="-23" rx="16" ry="6"/>
+            <ellipse cy="18" rx="14" ry="6"/>
+            <path d="M-17 40Q0 16 17 40Z"/>
+            <path d="M0 41v53" stroke-width="3" opacity=".6"/>
+        </g>
+    </g>
+</svg>

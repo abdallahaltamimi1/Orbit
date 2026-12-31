@@ -1,0 +1,56 @@
+@model IReadOnlyList<Orbit.Web.Data.TeacherAiDraft>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SharedResource> L
+@inject IHtmlLocalizer<TeacherAiResource> T
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    var prepare = (string?)ViewData["Workflow"] == "Prepare";
+    var archived = ViewData["Archived"] is true;
+    var status = ViewData["Status"] as string;
+    var listUrl = prepare ? "/teacher/lesson-workspace/preparations" : "/teacher/lesson-workspace/studio";
+    var back = (prepare ? "preparations" : "studio") + (archived ? "-archived" : "");
+    ViewData["Title"] = L[prepare ? "Lessons.Planner.Saved" : "Lessons.Studio.Saved"].Value;
+    var successStatuses = new[] { "ArchivedOk", "RestoredOk", "DeletedOk" };
+}
+@if (Model.Count == 0)
+{
+    <section class="o-card flat"><p class="o-muted">@(archived ? L["Lessons.Drafts.ArchivedEmpty"] : L[prepare ? "Lessons.Planner.Empty" : "Lessons.Studio.Empty"])</p></section>
+}
+else
+{
+    @if (archived) { <p class="o-hint">@L["Lessons.Drafts.ArchivedHint"]</p> }
+    <ul class="ls-saved">
+        @foreach (var draft in Model)
+        {
+            var version = Convert.ToHexString(draft.Version);
+            var date = (archived ? draft.ArchivedAt ?? draft.UpdatedAt : draft.UpdatedAt).ToString("yyyy-MM-dd");
+            <li>
+                <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg(prepare ? "clipboard" : "presentation")</span>
+                <div class="ls-record">
+                    <a href="/teacher/ai-studio/@draft.Id"><bdi>@draft.Topic</bdi></a>
+                    <div class="ls-meta">
+                        <time datetime="@date" dir="ltr">@date</time>
+                        @if (draft.DurationMinutes > 0) { <span>@OrbitIcons.Svg("clock", "sm")@T["Lesson.Minutes", draft.DurationMinutes]</span> }
+                        @if (archived) { <span class="o-badge">@L["Lessons.Drafts.ArchivedBadge"]</span> }
+                        else if (prepare) { <span class="o-badge brand">@L["Lessons.Private"]</span> }
+                    </div>
+                </div>
+                <div class="o-pop">
+                    <button class="o-iconbtn" type="button" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["Lessons.Drafts.Actions", draft.Topic]">@OrbitIcons.Svg("more")</button>
+                    <div class="o-menu" role="menu">
+                        <a role="menuitem" href="/teacher/ai-studio/@draft.Id">@OrbitIcons.Svg("arrow", "sm") @L["Lessons.Drafts.Open"]</a>
+                        <form method="post" action="/teacher/ai-studio/@draft.Id/@(archived ? "restore" : "archive")">
+                            @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="back" value="@back" />
+                            <button role="menuitem" type="submit">@OrbitIcons.Svg(archived ? "refresh" : "layers", "sm") @L[archived ? "Lessons.Drafts.Restore" : "Lessons.Drafts.Archive"]</button>
+                        </form>
+                        <form method="post" action="/teacher/ai-studio/@draft.Id/delete" data-o-confirm="@string.Format(L["Lessons.Drafts.DeleteConfirm"].Value, draft.Topic)" data-o-confirm-title="@L["Lessons.Drafts.DeleteTitle"].Value" data-o-confirm-ok="@L["Lessons.Drafts.Delete"].Value" data-o-confirm-tone="danger">
+                            @Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /><input type="hidden" name="back" value="@back" /><input type="hidden" name="confirmed" value="true" />
+                            <button role="menuitem" type="submit">@OrbitIcons.Svg("trash", "sm") @L["Lessons.Drafts.Delete"]</button>
+                        </form>
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+}

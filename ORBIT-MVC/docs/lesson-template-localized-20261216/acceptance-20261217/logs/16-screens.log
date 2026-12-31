@@ -1,0 +1,14 @@
+host flag-on (pid 1705) login page: 200
+Phase screens against https://localhost:5561 / (localdb)\ORBIT_LessonPrepAcceptance_20261217 / ORBIT_LessonPrepAcceptance_20261217
+  PASS  SHOT-ar-en-desktop  overflow page, ar draft, en UI, desktop: rendered, direction ltr, no horizontal overflow, both actions present  [overflow-ar-draft-en-ui-desktop.png; "This preparation needs more than one page"]
+  PASS  SHOT-en-en-desktop  overflow page, en draft, en UI, desktop: rendered, direction ltr, no horizontal overflow, both actions present  [overflow-en-draft-en-ui-desktop.png; "This preparation needs more than one page"]
+  PASS  SHOT-ar-en-mobile  overflow page, ar draft, en UI, mobile: rendered, direction ltr, no horizontal overflow, both actions present  [overflow-ar-draft-en-ui-mobile.png; "This preparation needs more than one page"]
+  PASS  SHOT-en-en-mobile  overflow page, en draft, en UI, mobile: rendered, direction ltr, no horizontal overflow, both actions present  [overflow-en-draft-en-ui-mobile.png; "This preparation needs more than one page"]
+  PASS  SHOT-ar-ar-desktop  overflow page, ar draft, ar UI, desktop: rendered, direction rtl, no horizontal overflow, both actions present  [overflow-ar-draft-ar-ui-desktop.png; "يحتاج هذا التحضير إلى أكثر من صفحة"]
+  PASS  SHOT-en-ar-desktop  overflow page, en draft, ar UI, desktop: rendered, direction rtl, no horizontal overflow, both actions present  [overflow-en-draft-ar-ui-desktop.png; "يحتاج هذا التحضير إلى أكثر من صفحة"]
+  PASS  SHOT-ar-ar-mobile  overflow page, ar draft, ar UI, mobile: rendered, direction rtl, no horizontal overflow, both actions present  [overflow-ar-draft-ar-ui-mobile.png; "يحتاج هذا التحضير إلى أكثر من صفحة"]
+  PASS  SHOT-en-ar-mobile  overflow page, en draft, ar UI, mobile: rendered, direction rtl, no horizontal overflow, both actions present  [overflow-en-draft-ar-ui-mobile.png; "يحتاج هذا التحضير إلى أكثر من صفحة"]
+  info  screenshots: overflow-ar-draft-en-ui-desktop.png, overflow-en-draft-en-ui-desktop.png, draft-ar-en-ui-desktop.png, prepare-language-en-ui.png, overflow-ar-draft-en-ui-mobile.png, overflow-en-draft-en-ui-mobile.png, overflow-ar-draft-ar-ui-desktop.png, overflow-en-draft-ar-ui-desktop.png, draft-ar-ar-ui-desktop.png, prepare-language-ar-ui.png, overflow-ar-draft-ar-ui-mobile.png, overflow-en-draft-ar-ui-mobile.png
+
+screens: 8 passed, 0 failed.
+host stopped

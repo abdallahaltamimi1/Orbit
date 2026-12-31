@@ -1,4 +1,4 @@
-@* Subscriptions: real plans of approved schools and active teachers. Activation and downgrade open as dialogs that post the same fields as the confirmation pages. *@
+@* Subscriptions: real plans of approved schools and active teachers. Each row offers only the actions of its effective status (ProActions); they open as dialogs that post the same fields as the confirmation pages. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminSubscriptionsController.SubscriptionDirectory
 @inject IHtmlLocalizer<AdminPagesResource> L
 @inject IStringLocalizer<SharedResource> S
@@ -11,13 +11,7 @@
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <span class="o-eyebrow">@L["Subs.Eyebrow"]</span>
-        <h1>@S["Nav.AdminSubscriptions"]</h1>
-        <p class="o-lead">@L["Subs.Lead"]</p>
-    </div>
-</div>
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(S["Nav.AdminSubscriptions"].Value, L["Subs.Lead"].Value, L["Subs.Eyebrow"].Value))" />
 
 <nav class="a-tabs o-canvas-text" aria-label="@L["Subs.KindLabel"].Value">
     <a href="/admin/subscriptions?kind=School" aria-current="@(teachers ? null : "page")">@OrbitIcons.Svg("school", "sm")@L["Subs.Schools"]</a>
@@ -36,7 +30,7 @@
 
 @if (Model.Rows.Count == 0)
 {
-    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("card")</span><h3>@L["Subs.EmptyTitle"]</h3><p>@L["Subs.EmptyText"]</p></div>
+    <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "card", L["Subs.EmptyTitle"].Value, L["Subs.EmptyText"].Value, Class: "o-card"))" />
 }
 else
 {
@@ -50,15 +44,16 @@ else
                     var planKey = AdminUi.PlanKey(row.EffectivePlanId);
                     var planLabel = planKey is null ? row.EffectivePlan : L[planKey].Value;
                     var pro = AdminUi.IsPro(row.EffectivePlanId);
+                    var ends = row.ProExpiresAt?.ToString("yyyy-MM-dd") ?? "—";
                     var basePath = $"/admin/subscriptions/{kind}/{row.Id}";
                     <tr>
                         <td><a class="o-link" href="@(teachers ? "/admin/users/" : "/admin/schools/")@row.Id"><bdi>@row.Name</bdi></a></td>
-                        <td><span class="o-badge @(pro ? "gold" : "")">@planLabel</span></td>
-                        <td class="o-num o-nowrap">@(row.ProExpiresAt?.ToString("yyyy-MM-dd") ?? "—")@if (pro && row.ProExpiresAt is { } ends && ends <= soon) { <span class="o-badge warning"> @L["Subs.ExpiresSoon"]</span> }</td>
+                        <td><span class="o-badge @(pro ? "gold" : "")">@planLabel</span>@if (row.Actions.Intent == ProIntent.Renew) { <text> </text><span class="o-badge warning">@L["Subs.Expired"]</span> }</td>
+                        <td class="o-num o-nowrap">@ends@if (pro && row.ProExpiresAt <= soon) { <span class="o-badge warning"> @L["Subs.ExpiresSoon"]</span> }</td>
                         <td>@(row.HasRecord ? L["Subs.RecordStored"] : L["Subs.RecordDefault"])</td>
                         <td class="actions"><span class="o-rowactions">
-                            <a class="o-btn soft sm" href="@basePath/activate" data-o-open="#sub-activate" data-o-set-id="@row.Id" data-o-set-version="@row.Version" data-o-set-name="@row.Name" data-o-set-plan="@planLabel" data-o-set-ends="@(row.ProExpiresAt?.ToString("yyyy-MM-dd") ?? "—")">@L["Subs.Activate"]</a>
-                            @if (row.HasProRecord) { <a class="o-btn secondary sm" href="@basePath/downgrade" data-o-open="#sub-downgrade" data-o-set-id="@row.Id" data-o-set-version="@row.Version" data-o-set-name="@row.Name" data-o-set-plan="@planLabel" data-o-set-ends="@(row.ProExpiresAt?.ToString("yyyy-MM-dd") ?? "—")">@L["Subs.Downgrade"]</a> }
+                            @if (row.Actions.Intent is { } intent) { <a class="o-btn soft sm" href="@basePath/activate" data-o-open="#sub-@intent.ToString().ToLowerInvariant()" data-o-set-id="@row.Id" data-o-set-version="@row.Version" data-o-set-name="@row.Name" data-o-set-plan="@planLabel" data-o-set-ends="@ends">@L[$"Subs.{intent}"]</a> }
+                            @if (row.Actions.CanReturnToFree) { <a class="o-btn secondary sm" href="@basePath/downgrade" data-o-open="#sub-downgrade" data-o-set-id="@row.Id" data-o-set-version="@row.Version" data-o-set-name="@row.Name" data-o-set-plan="@planLabel" data-o-set-ends="@ends">@L["Subs.Downgrade"]</a> }
                             @if (row.HasRecord) { <a class="o-btn ghost sm" href="@basePath/history">@L["Subs.History"]</a> }
                         </span></td>
                     </tr>
@@ -69,30 +64,11 @@ else
 }
 @await Html.PartialAsync("_Pager", new AdminPager(Model.Page, Model.PageSize, Model.Total, PageUrl))
 
-<dialog id="sub-activate" class="o-modal" aria-labelledby="sub-activate-t">
-    <form method="post" action="/admin/subscriptions" data-o-action="/admin/subscriptions/@kind/{id}/activate" data-o-async data-o-success="@L["Subs.DoneActivate"].Value">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="version" value="" data-o-field="version" />
-        <input type="hidden" name="confirmed" value="true" />
-        <div class="o-modal-h"><h2 id="sub-activate-t">@L["Subs.ActivateTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
-        <div class="o-modal-b">
-            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
-            <p class="o-modal-msg"><b><bdi data-o-bind="name"></bdi></b></p>
-            <dl class="o-def"><dt>@L["Subs.CurrentPlan"]</dt><dd data-o-bind="plan"></dd><dt>@L["Subs.CurrentEnd"]</dt><dd data-o-bind="ends"></dd></dl>
-            <p class="o-modal-msg">@L["Subs.ActivateNote"]</p>
-            <div class="o-field">
-                <label class="o-label" for="sub-duration">@L["Subs.Duration"]</label>
-                <select id="sub-duration" class="o-select" name="duration" required>
-                    <option value="ThirtyDays">@L["Subs.D30"]</option>
-                    <option value="NinetyDays">@L["Subs.D90"]</option>
-                    <option value="OneYear">@L["Subs.D365"]</option>
-                </select>
-            </div>
-            <div class="o-field"><label class="o-label" for="sub-activate-reason">@L["Subs.ReasonActivate"]</label><textarea id="sub-activate-reason" class="o-textarea" name="reason" maxlength="500" required></textarea></div>
-        </div>
-        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["Subs.ActivateConfirm"]</button></div>
-    </form>
-</dialog>
+@* One dialog per action, so the title, the explanation and the button always say what will happen. *@
+@foreach (var intent in Enum.GetValues<ProIntent>())
+{
+    <partial name="_ProDialog" model="new ProDialog(intent, kind)" />
+}
 
 <dialog id="sub-downgrade" class="o-modal" aria-labelledby="sub-downgrade-t">
     <form method="post" action="/admin/subscriptions" data-o-action="/admin/subscriptions/@kind/{id}/downgrade" data-o-async data-o-success="@L["Subs.DoneDowngrade"].Value">

@@ -42,7 +42,7 @@
   <data name="Back"><value>العودة إلى الاستوديو</value></data>
   <data name="Working"><value>جارٍ إنشاء المحتوى من المصادر المعتمدة…</value></data>
   <data name="Cancel"><value>إلغاء</value></data>
-  <data name="Status.InvalidModelOutput"><value>لم تُنتج الخدمة بنية درس صالحة. حاول مرة أخرى.</value></data>
+  <data name="Status.InvalidModelOutput" xml:space="preserve"><value>لم يكتمل إنشاء المحتوى هذه المرة، ولم يُحتسب شيء. حاول مرة أخرى.</value></data>
   <data name="Status.NoSources"><value>لم يستشهد الرد بأي مصدر معتمد لهذا الدرس، لذلك لم تُنشأ مسودة. جرّب موضوعًا أقرب إلى المصادر المعتمدة.</value></data>
   <data name="Status.QuotaClosed"><value>الوصول إلى الذكاء الاصطناعي مغلق حاليًا.</value></data>
   <data name="Status.SourcesChanged"><value>تغيرت صلاحية المصادر أو عضوية المدرسة.</value></data>
@@ -55,15 +55,15 @@
   <data name="Status.InvalidCurriculum"><value>اختر درسًا نشطًا من المنهج المعتمد.</value></data>
   <data name="Status.Limit"><value>بلغت حد المسودات أو حجم المحتوى المسموح.</value></data>
   <data name="Status.NoRelevantSources"><value>لا يغطي أي مصدر معتمد لهذا الدرس الموضوع المطلوب. اطلب من مدير ORBIT اعتماد مصادر للدرس، أو غيّر الموضوع.</value></data>
-  <data name="Status.ProviderUnavailable"><value>خدمة الذكاء الاصطناعي غير متاحة حاليًا.</value></data>
-  <data name="Status.Timeout"><value>انتهت مهلة الطلب. حاول مرة أخرى.</value></data>
+  <data name="Status.ProviderUnavailable" xml:space="preserve"><value>خدمة الإنشاء غير متاحة الآن، ولم يُحتسب شيء. حاول بعد قليل.</value></data>
+  <data name="Status.Timeout" xml:space="preserve"><value>استغرق الإنشاء وقتًا أطول من المسموح، ولم يُحتسب شيء. حاول مرة أخرى.</value></data>
   <data name="Status.Cancelled"><value>تم إلغاء الطلب.</value></data>
-  <data name="Status.ModelMissing"><value>نموذج الذكاء الاصطناعي غير متاح.</value></data>
+  <data name="Status.ModelMissing" xml:space="preserve"><value>خدمة الإنشاء غير متاحة الآن. أبلغ مسؤول ORBIT إن استمر ذلك.</value></data>
   <data name="Status.Rejected"><value>تعذر إنشاء المحتوى المطلوب.</value></data>
   <data name="Status.Error"><value>حدث خطأ أثناء الإنشاء. حاول مرة أخرى.</value></data>
   <data name="Status.SubscriptionClosed"><value>يتطلب الحفظ في مخطط الدروس صلاحية التخطيط في اشتراكك.</value></data>
-  <data name="Status.Busy"><value>تغيرت المسودة. أعد تحميل الصفحة.</value></data>
-  <data name="Status.InvalidOrBusy"><value>تحقق من الأقسام أو أعد تحميل المسودة.</value></data>
+  <data name="Status.Busy" xml:space="preserve"><value>تغير هذا الدرس في نافذة أخرى. أعد تحميل الصفحة ثم حاول مرة أخرى.</value></data>
+  <data name="Status.InvalidOrBusy" xml:space="preserve"><value>تحقق مما كتبته، أو أعد تحميل الصفحة إن كان الدرس مفتوحًا في نافذة أخرى.</value></data>
   <data name="Lesson.Hub.Title"><value>إنشاء درس</value></data>
   <data name="Lesson.Hub.Lead"><value>اختر ما تريد إنشاءه</value></data>
   <data name="Lesson.Hub.Saved"><value>دروسي ومسوداتي المحفوظة</value></data>
@@ -72,8 +72,8 @@
   <data name="Lesson.Hub.PrepareTitle"><value>تحضير حصة</value></data>
   <data name="Lesson.Hub.PrepareText"><value>إعداد خطة الحصة للمعلم.</value></data>
   <data name="Lesson.Create.Title"><value>إنشاء حصة</value></data>
-  <data name="Lesson.Create.Lead"><value>إنشاء المحتوى التعليمي للحصة باستخدام الذكاء الاصطناعي.</value></data>
-  <data name="Lesson.Create.Submit"><value>توليد الحصة بالذكاء الاصطناعي</value></data>
+  <data name="Lesson.Create.Lead" xml:space="preserve"><value>اكتب عنوان الدرس، ويجهّز ORBIT محتوى الحصة لتراجعه.</value></data>
+  <data name="Lesson.Create.Submit" xml:space="preserve"><value>إنشاء الدرس</value></data>
   <data name="Lesson.Prepare.Title"><value>تحضير حصة</value></data>
   <data name="Lesson.Prepare.Lead"><value>تعبئة نموذج التحضير المعتمد تلقائيًا.</value></data>
   <data name="Lesson.Prepare.Submit"><value>توليد التحضير وملء النموذج</value></data>
@@ -82,6 +82,19 @@
   <data name="Lesson.Field.Subject"><value>المبحث</value></data>
   <data name="Lesson.Field.Grade"><value>الصف</value></data>
   <data name="Lesson.Field.Unit"><value>الوحدة</value></data>
+  <data name="Lesson.Field.PeriodCount"><value>عدد الحصص</value></data>
+  <data name="Lesson.Field.GradeSection"><value>الصف/الشعبة</value></data>
+  <data name="Lesson.Field.PeriodOrder"><value>ترتيب الحصة</value></data>
+  <data name="Lesson.Delivery.Title"><value>تنفيذ الدرس</value></data>
+  <data name="Lesson.Delivery.NotYet"><value>لم يُنفَّذ هذا الدرس بعد. بعد تنفيذه، حدِّد ذلك ليظهر تاريخ التنفيذ الفعلي والحضور المسجَّل (إن وُجد) في النسخة الرسمية.</value></data>
+  <data name="Lesson.Delivery.Mark"><value>تحديد أن الدرس نُفِّذ</value></data>
+  <data name="Lesson.Delivery.Done"><value>نُفِّذ هذا الدرس بتاريخ {0}.</value></data>
+  <data name="Lesson.Delivery.Attendance"><value>الحضور المسجَّل لهذا اليوم: غياب {0} من أصل {1}.</value></data>
+  <data name="Lesson.Delivery.NoAttendance"><value>لا يوجد حضور مسجَّل لهذا الصف والمبحث في هذا اليوم بعد.</value></data>
+  <data name="Lesson.Prepare.TeacherAction"><value>دور المعلم</value></data>
+  <data name="Lesson.Prepare.LearnerAction"><value>دور المتعلم</value></data>
+  <data name="Lesson.Prepare.Duration"><value>الزمن (دقيقة)</value></data>
+  <data name="Status.StageDurationMismatch"><value>زمن المراحل الأربع يجب أن يساوي مجموع مدة الدرس.</value></data>
   <data name="Lesson.Field.Lesson"><value>الدرس</value></data>
   <data name="Lesson.Choose"><value>اختر</value></data>
   <data name="Lesson.ChooseAssignment"><value>اختر صفك (اختياري)</value></data>
@@ -127,11 +140,10 @@
   <data name="Lesson.Language.ar"><value>العربية</value></data>
   <data name="Lesson.Language.en"><value>الإنجليزية</value></data>
   <data name="Lesson.Field.Instructions"><value>تعليمات إضافية (اختياري)</value></data>
-  <data name="Lesson.Instructions.Create"><value>مثلًا: التركيز على التطبيقات العملية، أو إضافة أمثلة من الحياة اليومية.</value></data>
+  <data name="Lesson.Instructions.Create"><value>استخدم أمثلة من الحياة اليومية.</value></data>
   <data name="Lesson.Instructions.Prepare"><value>أي ملاحظات أو متطلبات خاصة بالتحضير.</value></data>
   <data name="Lesson.Loading"><value>ORBIT AI يجهّز الحصة، وقد يستغرق ذلك دقيقة.</value></data>
-  <data name="Lesson.NoCurriculum"><value>لا يوجد منهج معتمد متاح لمباحثك بعد. اطلب من مسؤول ORBIT إضافة الدروس واعتماد مصادرها، أو اكتب خطتك بنفسك من مخطط الدروس.</value></data>
-  <data name="Lesson.OpenPlanner"><value>فتح مخطط الدروس</value></data>
+  <data name="Lesson.NoCurriculum"><value>لا يوجد في ORBIT منهج معتمد بعد. ستظهر المباحث هنا عند اعتماد كتبها.</value></data>
   <data name="Lesson.NeedScript"><value>تحتاج هذه الصفحة إلى تفعيل JavaScript لاختيار الدرس.</value></data>
   <data name="Lesson.Template.Title"><value>نموذج التحضير المعتمد</value></data>
   <data name="Lesson.Template.Type"><value>قالب رسمي بصيغة Word</value></data>
@@ -140,10 +152,22 @@
   <data name="Lesson.Template.NotReady"><value>غير متاح بعد</value></data>
   <data name="Lesson.Template.Missing"><value>لم يُضف القالب الرسمي للتحضير بعد، لذلك لا يمكن توليد التحضير الآن. سيعمل الزر فور إضافته.</value></data>
   <data name="Lesson.Template.Invalid"><value>القالب موجود لكنه غير مكتمل أو غير صالح. تواصل مع مسؤول ORBIT.</value></data>
+  <data name="Lesson.Export.Overflow.Title"><value>يحتاج هذا التحضير إلى أكثر من صفحة</value></data>
+  <data name="Lesson.Export.Overflow.Message"><value>لم يتغير التحضير المحفوظ. يمكنك العودة لمراجعته أو تنزيل المستند كاملاً على عدة صفحات.</value></data>
+  <data name="Lesson.Export.Overflow.Revise"><value>مراجعة التحضير</value></data>
+  <data name="Lesson.Export.Overflow.Download"><value>تنزيل جميع الصفحات</value></data>
+  <data name="Lesson.Export.PaginationUnavailable"><value>تعذر التحقق من عدد صفحات المستند. حاول مرة أخرى لاحقاً؛ لم يتم تغيير التحضير.</value></data>
+  <data name="Lesson.Export.Invalid"><value>تعذر التحقق من مستند التحضير، لذلك لم يُنزّل.</value></data>
+  <data name="Lesson.Export.Failed"><value>تعذر إنشاء مستند التحضير. لم يتغير التحضير المحفوظ.</value></data>
+  <data name="Lesson.Prepare.Language"><value>لغة التحضير</value></data>
+  <data name="Lesson.Prepare.LanguageHint"><value>يُكتب التحضير وملف Word بهذه اللغة، وتُحفظ مع التحضير ولا تتغير إذا غيّرت لغة الواجهة لاحقاً.</value></data>
+  <data name="Lesson.Template.EnglishAdaptation"><value>نسخة إنجليزية مكيّفة من نموذج خطة الدرس الوزاري أعدّتها ORBIT، وليست وثيقة رسمية صادرة عن الوزارة.</value></data>
+  <data name="Status.WrongLanguage"><value>لم يُكتب التحضير المولَّد باللغة التي اخترتها، لذلك لم يُحفظ ولم تُستهلك أي أرصدة. حاول مرة أخرى.</value></data>
   <data name="Status.TemplateMissing"><value>القالب الرسمي للتحضير غير جاهز بعد، لذلك لا يمكن توليد التحضير الآن.</value></data>
   <data name="Lesson.Draft.Back"><value>الرجوع إلى إنشاء درس</value></data>
   <data name="Lesson.Draft.Download"><value>تنزيل الملف</value></data>
   <data name="Lesson.Draft.Template"><value>تنزيل نموذج التحضير (Word)</value></data>
+  <data name="Lesson.Draft.TemplatePdf" xml:space="preserve"><value>النموذج الرسمي (PDF)</value></data>
   <data name="Lesson.Draft.PlainWord"><value>Word عادي (بدون القالب)</value></data>
   <data name="Lesson.Draft.MoreFormats"><value>صيغ أخرى</value></data>
   <data name="Lesson.Draft.Hint"><value>التنزيل يستخدم آخر نسخة محفوظة، لذلك احفظ تعديلاتك أولًا.</value></data>
@@ -168,10 +192,313 @@
   <data name="Lesson.Draft.Official" xml:space="preserve"><value>درس رسمي من المنهاج</value></data>
   <data name="Lesson.Draft.Custom" xml:space="preserve"><value>درس مخصص</value></data>
   <data name="Lesson.Draft.CustomNote" xml:space="preserve"><value>هذا درس كتبه المعلم، وليس درساً رسمياً من المنهاج. كُتب المحتوى فقط من مقاطع الكتب المعتمدة التي طابقت العنوان، ولا يدل على مواءمة رسمية مع المنهاج.</value></data>
-  <data name="Lesson.Draft.ReviewNote" xml:space="preserve"><value>كتب الذكاء الاصطناعي هذا الدرس من مقاطع الكتب المعتمدة، وهو مسودة: اقرأه وصحّحه وأضف إليه تقديرك قبل أن تستخدمه أو تشاركه.</value></data>
-  <data name="Lesson.Submit.ReviewNote" xml:space="preserve"><value>يكتب الذكاء الاصطناعي في أوربت مسودة من مقاطع الكتب المعتمدة، وتراجعها وتعدّلها أنت قبل استخدامها.</value></data>
+  <data name="Lesson.Submit.ReviewNote" xml:space="preserve"><value>راجع التحضير وعدّله قبل استخدامه.</value></data>
   <data name="Field.Grade" xml:space="preserve"><value>اختر الصف من القائمة.</value></data>
   <data name="Field.Unit" xml:space="preserve"><value>اختر وحدة من القائمة.</value></data>
   <data name="Field.CustomLesson" xml:space="preserve"><value>اكتب عنوان درس من حرفين إلى 160 حرفاً.</value></data>
   <data name="Status.CustomNoSources" xml:space="preserve"><value>لا يغطي أي كتاب معتمد هذا العنوان، لذلك لم يكتب ORBIT درساً لا سند له. اختر أقرب درس رسمي أو غيّر العنوان.</value></data>
+  <data name="Status.Archived" xml:space="preserve"><value>هذه المسودة مؤرشفة. استعدها أولًا لتعديلها أو مشاركتها.</value></data>
+  <data name="Status.ArchivedOk" xml:space="preserve"><value>أُرشفت المسودة. يمكنك استعادتها من قائمة المسودات المؤرشفة.</value></data>
+  <data name="Status.RestoredOk" xml:space="preserve"><value>استُعيدت المسودة إلى المسودات النشطة.</value></data>
+  <data name="Status.DeletedOk" xml:space="preserve"><value>حُذفت المسودة نهائيًا.</value></data>
+  <data name="Status.ArchiveLimit" xml:space="preserve"><value>بلغت حد المسودات المؤرشفة (300). احذف بعض المسودات المؤرشفة أولًا.</value></data>
+  <data name="Lesson.Draft.Manage" xml:space="preserve"><value>إدارة المسودة</value></data>
+  <data name="Lesson.Draft.ArchivedBanner" xml:space="preserve"><value>هذه المسودة مؤرشفة: يمكنك قراءتها وتنزيلها، ولا يمكن تعديلها أو مشاركتها حتى تستعيدها.</value></data>
+  <data name="Lesson.Share.Title" xml:space="preserve"><value>مشاركة الدرس مع الطلبة</value></data>
+  <data name="Lesson.Share.Hint" xml:space="preserve"><value>تُرسل نسخة من الدرس المحفوظ إلى قناة أحد صفوفك كمنشور درس، ولا يراها إلا طلبة شُعب تلك القناة. تعديل المسودة أو أرشفتها أو حذفها لاحقًا لا يغير النسخة المشاركة.</value></data>
+  <data name="Lesson.Share.NoChannels" xml:space="preserve"><value>لا توجد لديك قناة صف نشطة تملكها في هذه المدرسة، لذلك لا يمكن مشاركة الدرس الآن.</value></data>
+  <data name="Lesson.Share.Open" xml:space="preserve"><value>مشاركة…</value></data>
+  <data name="Lesson.Share.Class" xml:space="preserve"><value>الصف (قناة الصف)</value></data>
+  <data name="Lesson.Share.Sections" xml:space="preserve"><value>أجزاء الدرس التي تُشارك</value></data>
+  <data name="Lesson.Share.SectionsHint" xml:space="preserve"><value>قسم التقويم غير محدد افتراضيًا لأنه قد يحتوي على إجابات كتبتها للمعلم. حدده فقط إن كان مناسبًا للطلبة.</value></data>
+  <data name="Lesson.Share.Include" xml:space="preserve"><value>مرفقات</value></data>
+  <data name="Lesson.Share.Slides" xml:space="preserve"><value>شرائح PowerPoint للأجزاء المحددة</value></data>
+  <data name="Lesson.Share.Questions" xml:space="preserve"><value>أسئلة التدريب ({0}) دون إجاباتها</value></data>
+  <data name="Lesson.Share.NoAnswers" xml:space="preserve"><value>لا تُشارك مفاتيح الإجابات وشروحاتها مع الطلبة أبدًا.</value></data>
+  <data name="Lesson.Share.SavedOnly" xml:space="preserve"><value>تُشارك آخر نسخة محفوظة. احفظ تعديلاتك قبل المشاركة.</value></data>
+  <data name="Lesson.Share.Approve" xml:space="preserve"><value>راجعت هذا المحتوى وأوافق على مشاركته مع طلبة هذا الصف.</value></data>
+  <data name="Lesson.Share.Submit" xml:space="preserve"><value>مشاركة</value></data>
+  <data name="Lesson.Share.OpenChannel" xml:space="preserve"><value>فتح قناة الصف</value></data>
+  <data name="Status.SharedOk" xml:space="preserve"><value>شُورك الدرس مع الصف.</value></data>
+  <data name="Status.ApprovalRequired" xml:space="preserve"><value>أكد أنك راجعت المحتوى قبل مشاركته.</value></data>
+  <data name="Status.ShareNothing" xml:space="preserve"><value>اختر جزءًا واحدًا على الأقل من الدرس للمشاركة.</value></data>
+  <data name="Status.PublishClosed" xml:space="preserve"><value>لا تسمح صلاحيات المدرسة أو الباقة بنشر دروس في القناة الآن.</value></data>
+  <data name="Status.StorageFull" xml:space="preserve"><value>لا تتوفر مساحة تخزين كافية لمرفق الشرائح. شارك الدرس دون الشرائح أو اطلب من المدرسة توفير مساحة.</value></data>
+  <data name="Lesson.Assess.Title" xml:space="preserve"><value>الأسئلة وأنشطة التعلم</value></data>
+  <data name="Lesson.Assess.Generate" xml:space="preserve"><value>توليد أسئلة</value></data>
+  <data name="Lesson.Assess.AddQuestion" xml:space="preserve"><value>إضافة سؤال</value></data>
+  <data name="Lesson.Assess.AddActivity" xml:space="preserve"><value>إضافة نشاط</value></data>
+  <data name="Lesson.Assess.Hint" xml:space="preserve"><value>يكتب ORBIT أسئلة اختيار من متعدد وإجابة قصيرة من مصادر الدرس المعتمدة، ولا يضيف سؤالًا إلا بعد التحقق من إجابته من المصدر. أسئلة الصح والخطأ تضيفها أنت. الأنشطة مأخوذة من نص الدرس نفسه. راجع كل عنصر وعدّله قبل استخدامه.</value></data>
+  <data name="Lesson.Assess.Empty" xml:space="preserve"><value>لا توجد أسئلة أو أنشطة بعد.</value></data>
+  <data name="Lesson.Assess.Questions" xml:space="preserve"><value>الأسئلة ({0})</value></data>
+  <data name="Lesson.Assess.Activities" xml:space="preserve"><value>أنشطة التعلم ({0})</value></data>
+  <data name="Lesson.Assess.Type.mcq" xml:space="preserve"><value>اختيار من متعدد</value></data>
+  <data name="Lesson.Assess.Type.tf" xml:space="preserve"><value>صح أم خطأ</value></data>
+  <data name="Lesson.Assess.Type.short" xml:space="preserve"><value>إجابة قصيرة</value></data>
+  <data name="Lesson.Assess.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Lesson.Assess.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Lesson.Assess.DeleteConfirm" xml:space="preserve"><value>حذف هذا العنصر من الأسئلة والأنشطة؟</value></data>
+  <data name="Lesson.Assess.Correct" xml:space="preserve"><value>الإجابة الصحيحة</value></data>
+  <data name="Lesson.Assess.Answer" xml:space="preserve"><value>الإجابة:</value></data>
+  <data name="Lesson.Assess.True" xml:space="preserve"><value>صح</value></data>
+  <data name="Lesson.Assess.False" xml:space="preserve"><value>خطأ</value></data>
+  <data name="Lesson.Assess.TeacherOnly" xml:space="preserve"><value>الإجابات والشروحات للمعلم فقط: لا تظهر للطلبة في الدرس المشارك ولا في الواجب.</value></data>
+  <data name="Lesson.Assess.Minutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Lesson.Assess.ImportActivities" xml:space="preserve"><value>إضافة أنشطة الدرس</value></data>
+  <data name="Lesson.Assess.Use" xml:space="preserve"><value>استخدامها مع الطلبة</value></data>
+  <data name="Lesson.Assess.UsePlanner" xml:space="preserve"><value>عند إرسال التحضير إلى مخطط الدروس تُنقل ورقة العمل (دون إجابات) ومفتاح الإجابة إليه.</value></data>
+  <data name="Lesson.Assess.UseAssignment" xml:space="preserve"><value>أنشئ واجبًا من ورقة العمل في قناة أحد صفوفك. يحتوي الواجب على الأسئلة والأنشطة فقط، وتراجعه قبل نشره.</value></data>
+  <data name="Lesson.Assess.QuestionDialog" xml:space="preserve"><value>سؤال</value></data>
+  <data name="Lesson.Assess.TypeLabel" xml:space="preserve"><value>نوع السؤال</value></data>
+  <data name="Lesson.Assess.Prompt" xml:space="preserve"><value>نص السؤال</value></data>
+  <data name="Lesson.Assess.Options" xml:space="preserve"><value>الخيارات (اثنان على الأقل)</value></data>
+  <data name="Lesson.Assess.Option" xml:space="preserve"><value>الخيار {0}</value></data>
+  <data name="Lesson.Assess.CorrectOption" xml:space="preserve"><value>الخيار الصحيح</value></data>
+  <data name="Lesson.Assess.Explanation" xml:space="preserve"><value>شرح للمعلم (اختياري)</value></data>
+  <data name="Lesson.Assess.ActivityDialog" xml:space="preserve"><value>نشاط تعلم</value></data>
+  <data name="Lesson.Assess.ActivityTitle" xml:space="preserve"><value>عنوان النشاط</value></data>
+  <data name="Lesson.Assess.ActivityMinutes" xml:space="preserve"><value>المدة بالدقائق</value></data>
+  <data name="Lesson.Assess.ActivitySteps" xml:space="preserve"><value>الخطوات (خطوة في كل سطر)</value></data>
+  <data name="Status.AssessmentOk" xml:space="preserve"><value>أُضيفت أسئلة تحققت إجاباتها من المصادر. راجعها وعدّلها قبل استخدامها.</value></data>
+  <data name="Status.AssessmentPartial" xml:space="preserve"><value>أُضيفت بعض الأسئلة فقط: لم يُضف سؤال لم يمكن تأكيد إجابته من المصادر.</value></data>
+  <data name="Status.AssessmentSaved" xml:space="preserve"><value>حُفظت الأسئلة والأنشطة.</value></data>
+  <data name="Status.AssessmentUnconfirmed" xml:space="preserve"><value>لم يمكن تأكيد إجابات الأسئلة المولَّدة من المصادر، لذلك لم يُضف أي سؤال ولم تُستهلك أي أرصدة. حاول مرة أخرى أو أضف الأسئلة بنفسك.</value></data>
+  <data name="Status.QuestionInvalid" xml:space="preserve"><value>تحقق من السؤال: يلزم نص السؤال وإجابة صحيحة، وخياران مختلفان على الأقل مع تحديد الخيار الصحيح لسؤال الاختيار من متعدد.</value></data>
+  <data name="Status.ActivityInvalid" xml:space="preserve"><value>تحقق من النشاط: يلزم العنوان والمدة (1 إلى 240 دقيقة) والخطوات.</value></data>
+  <data name="Status.NoActivities" xml:space="preserve"><value>لم يُعثر على أنشطة في نص الدرس لإضافتها.</value></data>
+  <data name="Lessons.Drafts.Archive" xml:space="preserve"><value>أرشفة</value></data>
+  <data name="Lessons.Drafts.Restore" xml:space="preserve"><value>استعادة</value></data>
+  <data name="Lessons.Drafts.Delete" xml:space="preserve"><value>حذف نهائي</value></data>
+  <data name="Lessons.Drafts.DeleteTitle" xml:space="preserve"><value>حذف المسودة نهائيًا؟</value></data>
+  <data name="Lessons.Drafts.DeleteConfirm" xml:space="preserve"><value>ستُحذف مسودة «{0}» ولا يمكن استعادتها. ما شاركته مع الطلبة، وما أنشأته منها في مخطط الدروس أو الواجبات، يبقى كما هو.</value></data>
+  <data name="Draft.Preview"><value>معاينة الدرس</value></data>
+  <data name="Draft.Edit"><value>تعديل المحتوى</value></data>
+  <data name="Lesson.Assignment.Edit"><value>تعديل المادة والصف</value></data>
+  <data name="Draft.Unsaved" xml:space="preserve"><value>تغييرات غير محفوظة. احفظ تعديلاتك قبل المعاينة أو المشاركة.</value></data>
+  <data name="Draft.SavedPreview" xml:space="preserve"><value>معاينة الدرس المحفوظ</value></data>
+  <data name="Draft.SourceRef" xml:space="preserve"><value>الإصدار {0} · الصفحات {1}–{2}</value></data>
+  <data name="Lesson.Strategy.talk" xml:space="preserve"><value>الحوار والمناقشة</value></data>
+  <data name="Lesson.Strategy.proj" xml:space="preserve"><value>التعلم القائم على المشاريع</value></data>
+  <data name="Lesson.Strategy.diff" xml:space="preserve"><value>التعليم المتمايز</value></data>
+  <data name="Lesson.Strategy.game" xml:space="preserve"><value>التعلم القائم على الألعاب</value></data>
+  <data name="Lesson.Error.StrategyLimit" xml:space="preserve"><value>اختر ست استراتيجيات على الأكثر.</value></data>
+  <data name="Status.StrategyTime" xml:space="preserve"><value>مدة الدرس قصيرة لهذا العدد من الاستراتيجيات. قلل عددها أو زد المدة.</value></data>
+  <data name="Status.PlanNeeded" xml:space="preserve"><value>لا توجد لهذا الدرس خطة تدريس بعد. اختر استراتيجية أولًا.</value></data>
+  <data name="Status.PlanInvalid" xml:space="preserve"><value>تحقق من مراحل الدرس: لكل مرحلة اسم وزمن ودور للمعلم ودور للطلبة، مع وجود المراحل الأربع بالترتيب.</value></data>
+  <data name="Status.PlanUnreadable" xml:space="preserve"><value>تعذر حفظ مراحل الحصة. لكل مرحلة اسم وزمن ودور للمعلم ودور للطلبة.</value></data>
+  <data name="Status.RegenerateActivities" xml:space="preserve"><value>يُكتب هذا القسم مع الأنشطة. أعد توليد قسم الأنشطة لتحديثه.</value></data>
+  <data name="Status.PreparationEdited" xml:space="preserve"><value>عدّلت هذا التحضير من قبل. أكد الاستبدال لتحديثه من الدرس.</value></data>
+  <data name="Status.PreparationArchived" xml:space="preserve"><value>التحضير المرتبط بهذا الدرس مؤرشف. استعده أولًا.</value></data>
+  <data name="Status.PreparationTooLong" xml:space="preserve"><value>نص الدرس أطول من أن يتسع له نموذج التحضير. اختصر المراحل ثم أعد المحاولة. الدرس محفوظ.</value></data>
+  <data name="Status.PreparationFailed" xml:space="preserve"><value>تعذر إنشاء التحضير. الدرس محفوظ ويمكنك إعادة المحاولة.</value></data>
+  <data name="Status.PresentationFailed" xml:space="preserve"><value>تعذر إنشاء ملف PowerPoint. الدرس محفوظ ويمكنك إعادة المحاولة.</value></data>
+  <data name="Status.AssignmentMismatch" xml:space="preserve"><value>الصف المختار لا يدرس هذا الصف والمبحث، أو ليس من صفوفك المسندة. اختر صفًا يطابق الدرس.</value></data>
+  <data name="Status.AssessmentMissing" xml:space="preserve"><value>الدرس محفوظ لكن تقويمه غير مكتمل: لا توجد أسئلة مؤكدة بعد. أنشئ الأسئلة أو أضفها قبل استخدام الملف.</value></data>
+  <data name="Status.AssessmentIncomplete" xml:space="preserve"><value>بعض أهداف الدرس لا يقيسها أي سؤال مؤكد بعد. أنشئ أسئلة أخرى أو أضفها.</value></data>
+  <data name="Status.PreparationOverOnePage" xml:space="preserve"><value>يُرجح أن يحتاج التحضير إلى أكثر من صفحة النموذج الرسمي الواحدة، وقد تنتقل التواقيع إلى صفحة ثانية. هذا تقدير: تحقق منه في Word قبل الطباعة واختصر أطول الحقول.</value></data>
+  <data name="Status.LessonNeedsReview" xml:space="preserve"><value>الدرس محفوظ، لكن أجزاء منه تنتظر مراجعتك. افتح صفحة الدرس قبل استخدام الملف.</value></data>
+  <data name="Status.ReviewAccepted" xml:space="preserve"><value>حُفظ قرارك.</value></data>
+  <data name="Status.AssessmentReview" xml:space="preserve"><value>لم يتأكد أي سؤال. الأسئلة المحفوظة أدناه تنتظر مراجعتك ولا تظهر للطلبة. لم يُحتسب أي رصيد.</value></data>
+  <data name="Status.ShareUnverified" xml:space="preserve"><value>لم يُنشر الدرس: في الأجزاء المختارة أسطر تنتظر مراجعتك. صححها أو اعتمدها أولًا.</value></data>
+  <data name="Status.ShareQuestionsUnverified" xml:space="preserve"><value>لم يُنشر الدرس: فيه أسئلة لم تتأكد إجاباتها. راجعها أولًا أو انشر الدرس من دونها.</value></data>
+  <data name="Review.Title" xml:space="preserve"><value>ينتظر مراجعتك ({0})</value></data>
+  <data name="Review.Hint" xml:space="preserve"><value>لا تصل هذه إلى الطلبة قبل أن تصححها أو تعتمدها.</value></data>
+  <data name="Review.Accept" xml:space="preserve"><value>راجعته وأعتمده</value></data>
+  <data name="Review.Reason.Statement" xml:space="preserve"><value>تشك المراجعة في أن هذا السطر يطابق معنى المصدر.</value></data>
+  <data name="Review.Reason.ReviewIncomplete" xml:space="preserve"><value>لم تكتمل المراجعة الآلية للدرس. اقرأ الدرس قبل نشره.</value></data>
+  <data name="Review.Reason.ForeignWord" xml:space="preserve"><value>في هذا السطر كلمة بلغة أخرى.</value></data>
+  <data name="Review.Reason.LeftOut" xml:space="preserve"><value>حُذف هذا السطر من الدرس لأن المصادر لا تدعمه.</value></data>
+  <data name="Review.Reason.More" xml:space="preserve"><value>توجد أسطر أخرى تحتاج إلى مراجعة غير المذكورة هنا. اقرأ الدرس كاملًا.</value></data>
+  <data name="Review.Reason.NotAnswered" xml:space="preserve"><value>ترد كلمات الإجابة في المصدر، لكنه لا يجيب بها عن هذا السؤال.</value></data>
+  <data name="Review.Reason.RelationNotInSource" xml:space="preserve"><value>يتفق الحسابان، لكن لا يذكر أي مصدر في الدرس العلاقة المستخدمة. تأكد من أنها العلاقة الصحيحة.</value></data>
+  <data name="Review.Reason.ReactionNotInSource" xml:space="preserve"><value>المعادلة موزونة، لكن لا يذكر أي مصدر في الدرس هذا التفاعل. تأكد من أنه يحدث فعلًا.</value></data>
+  <data name="Review.Reason.Underdetermined" xml:space="preserve"><value>لا يعطي السؤال معلومات تكفي لتحديد الإجابة. أضف الناقص أو غيّر السؤال.</value></data>
+  <data name="Review.Reason.TwoAnswers" xml:space="preserve"><value>يدعم المصدر أكثر من خيار.</value></data>
+  <data name="Review.Reason.Opposite" xml:space="preserve"><value>لا يتفق السؤال والمصدر في النفي والإثبات.</value></data>
+  <data name="Review.Reason.GivesAnswer" xml:space="preserve"><value>يتضمن السؤال إجابته.</value></data>
+  <data name="Review.Reason.OlderQuestion" xml:space="preserve"><value>أُنشئ هذا السؤال قبل فحص الإجابات الحالي. تحقق من إجابته مرة واحدة.</value></data>
+  <data name="Lesson.Section.Details" xml:space="preserve"><value>بيانات الحصة</value></data>
+  <data name="Lesson.Section.Setup" xml:space="preserve"><value>خيارات التدريس</value></data>
+  <data name="Lesson.Section.More" xml:space="preserve"><value>إعدادات إضافية</value></data>
+  <data name="Lesson.Optional" xml:space="preserve"><value>الأهداف والموارد والتعليمات (اختياري)</value></data>
+  <data name="Lesson.Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Lesson.Preview" xml:space="preserve"><value>معاينة</value></data>
+  <data name="Lesson.Done" xml:space="preserve"><value>تم</value></data>
+  <data name="Lesson.Summary.Recommend" xml:space="preserve"><value>يختارها ORBIT</value></data>
+  <data name="Lesson.Summary.Components" xml:space="preserve"><value>تم اختيار {0}</value></data>
+  <data name="Lesson.Summary.None" xml:space="preserve"><value>لم يُحدد شيء</value></data>
+  <data name="Lesson.Summary.Minutes" xml:space="preserve"><value>المدة الإجمالية {0} دقيقة</value></data>
+  <data name="Lesson.Summary.Phases" xml:space="preserve"><value>عدد المراحل {0} · {1} دقيقة</value></data>
+  <data name="Lesson.Summary.ContentOnly" xml:space="preserve"><value>محتوى الحصة فقط</value></data>
+  <data name="Lesson.Summary.More" xml:space="preserve"><value>(+{0})</value></data>
+  <data name="Lesson.Create.OfficialPlan" xml:space="preserve"><value>إنشاء خطة تحضير رسمية أيضاً.</value></data>
+  <data name="Lesson.Create.ResultNote" xml:space="preserve"><value>ستراجع المحتوى وتعدّله قبل إنشاء أي ملف.</value></data>
+  <data name="Lesson.NoClassCurriculum" xml:space="preserve"><value>لا يوجد كتاب معتمد لصفوفك بعد، والتحضير الرسمي مرتبط بالصف. يمكنك إنشاء درس من أي منهج متاح:</value></data>
+  <data name="Field.Class" xml:space="preserve"><value>اختر الصف الذي تحضّر له.</value></data>
+  <data name="Status.TextbookNotApproved" xml:space="preserve"><value>كتاب هذا الدرس غير معتمد بعد لإنشاء الدروس. اطلب من مسؤول ORBIT اعتماده من صفحة الكتب.</value></data>
+  <data name="Status.SchoolMaterialPrivate" xml:space="preserve"><value>يعتمد هذا الدرس على ملفات خاصة بالمدرسة، ولا تُرسل هذه الملفات خارج ORBIT.</value></data>
+  <data name="Status.PersonalDetails" xml:space="preserve"><value>يبدو أن النص يحتوي على اسم أو بريد أو رقم شخصي، فلم يُرسل. احذفه ثم أنشئ الدرس من جديد.</value></data>
+  <data name="Status.ExternalNotAllowed" xml:space="preserve"><value>إنشاء الدروس غير متاح لهذا الحساب. تواصل مع مسؤول ORBIT.</value></data>
+  <data name="Status.ProviderKey" xml:space="preserve"><value>خدمة الإنشاء متوقفة مؤقتًا، ولم يُحتسب شيء. أبلغ مسؤول ORBIT.</value></data>
+  <data name="Status.ProviderBusy" xml:space="preserve"><value>الطلبات كثيرة الآن، ولم يُحتسب شيء. انتظر دقيقة ثم حاول مرة أخرى.</value></data>
+  <data name="Lesson.Field.Objectives" xml:space="preserve"><value>أهداف الدرس (اختياري)</value></data>
+  <data name="Lesson.Field.ObjectivesHint" xml:space="preserve"><value>إذا تركتها فارغة يقترح ORBIT أهدافًا مناسبة لعنوان الدرس.</value></data>
+  <data name="Lesson.Draft.Grounded" xml:space="preserve"><value>مستند إلى كتاب معتمد</value></data>
+  <data name="Lesson.Draft.CustomGeneralNote" xml:space="preserve"><value>هذا درس كتب المعلم عنوانه، وليس درسًا رسميًا من المنهاج.</value></data>
+  <data name="Lesson.Draft.GeneralSources" xml:space="preserve"><value>أُعدّ هذا الدرس من عنوانه وأهدافه، وليس من كتاب معتمد.</value></data>
+  <data name="Review.Reason.GeneralLesson" xml:space="preserve"><value>هذا الدرس غير مستند إلى كتاب معتمد. اقرأه كاملًا وتأكد من صحته العلمية، ثم اعتمده.</value></data>
+  <data name="Review.Reason.GeneralQuestion" xml:space="preserve"><value>لا يوجد كتاب يؤكد إجابة هذا السؤال. تحقق من الإجابة ثم اعتمد السؤال أو عدّله.</value></data>
+  <data name="Status.GeneralRegenerate" xml:space="preserve"><value>هذا الدرس غير مستند إلى كتاب، فلا يمكن إعادة كتابة جزء منه من الكتاب. عدّل النص بنفسك أو أنشئ الدرس من جديد. لم يُحتسب شيء.</value></data>
+  <data name="Status.GeneralQuestions" xml:space="preserve"><value>هذا الدرس غير مستند إلى كتاب، فلا يمكن توليد أسئلة جديدة وتأكيد إجاباتها. أضف الأسئلة بنفسك أو اعتمد الأسئلة المقترحة. لم يُحتسب شيء.</value></data>
+  <data name="Status.TopicUnclear" xml:space="preserve"><value>لم يتضح أن هذا العنوان موضوع درس في هذا المبحث. اكتب عنوانًا أوضح ثم أعد المحاولة. لم يُحتسب شيء.</value></data>
+  <data name="Lw.Steps" xml:space="preserve"><value>مراحل إنشاء الدرس</value></data>
+  <data name="Lw.Step.Setup" xml:space="preserve"><value>إعداد الدرس</value></data>
+  <data name="Lw.Step.Content" xml:space="preserve"><value>مراجعة المحتوى</value></data>
+  <data name="Lw.Step.Documents" xml:space="preserve"><value>الملفات والمشاركة</value></data>
+  <data name="Lw.Saving" xml:space="preserve"><value>جارٍ الحفظ</value></data>
+  <data name="Lw.Writing" xml:space="preserve"><value>تجري الكتابة. قد يستغرق ذلك دقيقة أو أكثر، فأبقِ الصفحة مفتوحة.</value></data>
+  <data name="Lw.Failed" xml:space="preserve"><value>لم يتم الحفظ. تحقق من اتصالك ثم حاول مرة أخرى.</value></data>
+  <data name="Lw.Limit" xml:space="preserve"><value>طلبات كثيرة خلال وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.</value></data>
+  <data name="Lw.Discard" xml:space="preserve"><value>لم تحفظ ما كتبته في هذه النافذة. هل تريد إغلاقها؟</value></data>
+  <data name="Lw.Discard.Ok" xml:space="preserve"><value>إغلاق دون حفظ</value></data>
+  <data name="Lw.Facts.Subject" xml:space="preserve"><value>المادة</value></data>
+  <data name="Lw.Facts.Grade" xml:space="preserve"><value>الصف</value></data>
+  <data name="Lw.Facts.Duration" xml:space="preserve"><value>المدة</value></data>
+  <data name="Lw.Facts.Language" xml:space="preserve"><value>لغة الدرس</value></data>
+  <data name="Lw.Facts.Hint" xml:space="preserve"><value>لتغيير المادة أو الصف أو المدة أنشئ درسًا جديدًا.</value></data>
+  <data name="Lw.Content.Lead" xml:space="preserve"><value>الصيغ المتاحة بعد اعتماد الدرس</value></data>
+  <data name="Lw.Parts" xml:space="preserve"><value>أقسام الدرس</value></data>
+  <data name="Lw.Add" xml:space="preserve"><value>إضافة</value></data>
+  <data name="Lw.More" xml:space="preserve"><value>خيارات أخرى</value></data>
+  <data name="Lw.Shown" xml:space="preserve"><value>في الملفات</value></data>
+  <data name="Lw.Hidden" xml:space="preserve"><value>غير ظاهر في الملفات</value></data>
+  <data name="Lw.Shown.Hint" xml:space="preserve"><value>يظهر هذا القسم في الملفات. اضغط لإخفائه.</value></data>
+  <data name="Lw.Hidden.Hint" xml:space="preserve"><value>لا يظهر هذا القسم في الملفات. اضغط لإظهاره.</value></data>
+  <data name="Lw.NeedsReview" xml:space="preserve"><value>بحاجة إلى مراجعتك</value></data>
+  <data name="Lw.DeleteConfirm" xml:space="preserve"><value>سيُحذف هذا من الدرس.</value></data>
+  <data name="Lw.AnswersPrivate" xml:space="preserve"><value>الإجابات لك وحدك، ولا تظهر في ملفات الطلبة أو الواجبات.</value></data>
+  <data name="Lw.Pages" xml:space="preserve"><value>الصفحات {0}</value></data>
+  <data name="Lw.Approve" xml:space="preserve"><value>حفظ المحتوى واعتماده</value></data>
+  <data name="Lw.Approve.Note" xml:space="preserve"><value>تُحفظ تعديلاتك فورًا. اعتمد المحتوى لإنشاء الملفات.</value></data>
+  <data name="Lw.Approve.Open" xml:space="preserve"><value>بقي {0} من نقاط المراجعة. يمكنك إنشاء ملفاتك الآن، لكن ما يتعلق بها لا يصل إلى الطلبة قبل أن تعتمدها.</value></data>
+  <data name="Lw.Approved" xml:space="preserve"><value>المحتوى معتمد. أي تعديل سيطلب اعتمادًا جديدًا.</value></data>
+  <data name="Lw.ToDocuments" xml:space="preserve"><value>إلى الملفات والمشاركة</value></data>
+  <data name="Lw.ToContent" xml:space="preserve"><value>العودة إلى المحتوى</value></data>
+  <data name="Lw.Ai.Rewrite" xml:space="preserve"><value>سيُكتب هذا القسم من جديد بدل النص الحالي وتعديلاتك فيه، ويُحتسب من رصيدك. تبقى الأقسام الأخرى كما هي.</value></data>
+  <data name="Lw.Ai.Phases" xml:space="preserve"><value>ستُكتب مراحل الحصة من جديد، ومعها المصادر والتمايز، بدل النص الحالي وتعديلاتك فيها، ويُحتسب ذلك من رصيدك.</value></data>
+  <data name="Lw.Ai.Rewrite.Ok" xml:space="preserve"><value>إعادة الكتابة بالذكاء الاصطناعي</value></data>
+  <data name="Lw.Ai.Questions" xml:space="preserve"><value>ستُكتب أسئلة جديدة بدل الأسئلة التي أنشأها الذكاء الاصطناعي، ويُحتسب ذلك من رصيدك.</value></data>
+  <data name="Lw.Kind.Line" xml:space="preserve"><value>نص</value></data>
+  <data name="Lw.Kind.Idea" xml:space="preserve"><value>فكرة رئيسة</value></data>
+  <data name="Lw.Kind.Term" xml:space="preserve"><value>مصطلح</value></data>
+  <data name="Lw.Kind.Law" xml:space="preserve"><value>قانون</value></data>
+  <data name="Lw.Kind.Formula" xml:space="preserve"><value>معادلة</value></data>
+  <data name="Lw.Kind.Life" xml:space="preserve"><value>تطبيق من الحياة</value></data>
+  <data name="Lw.Kind.Mistake" xml:space="preserve"><value>خطأ شائع</value></data>
+  <data name="Lw.Kind.Picture" xml:space="preserve"><value>رسم توضيحي</value></data>
+  <data name="Lw.Kind.Example" xml:space="preserve"><value>مثال محلول</value></data>
+  <data name="Lw.Kind.Experiment" xml:space="preserve"><value>نشاط عملي</value></data>
+  <data name="Lw.F.Kind" xml:space="preserve"><value>النوع</value></data>
+  <data name="Lw.F.Text" xml:space="preserve"><value>النص</value></data>
+  <data name="Lw.F.Term" xml:space="preserve"><value>المصطلح</value></data>
+  <data name="Lw.F.Meaning" xml:space="preserve"><value>المعنى</value></data>
+  <data name="Lw.F.Expression" xml:space="preserve"><value>المعادلة</value></data>
+  <data name="Lw.F.Symbols" xml:space="preserve"><value>الرموز</value></data>
+  <data name="Lw.F.SymbolsHint" xml:space="preserve"><value>رمز في كل سطر، ثم الكمية ووحدتها. مثال: F القوة (N)</value></data>
+  <data name="Lw.F.OnePerLine" xml:space="preserve"><value>اكتب كل عنصر في سطر.</value></data>
+  <data name="Lw.F.Wrong" xml:space="preserve"><value>الخطأ</value></data>
+  <data name="Lw.F.Right" xml:space="preserve"><value>الصواب</value></data>
+  <data name="Lw.F.Given" xml:space="preserve"><value>المعطيات</value></data>
+  <data name="Lw.F.Asked" xml:space="preserve"><value>المطلوب</value></data>
+  <data name="Lw.F.Steps" xml:space="preserve"><value>الخطوات</value></data>
+  <data name="Lw.F.Answer" xml:space="preserve"><value>الجواب</value></data>
+  <data name="Lw.F.Question" xml:space="preserve"><value>السؤال</value></data>
+  <data name="Lw.F.Prediction" xml:space="preserve"><value>التوقع</value></data>
+  <data name="Lw.F.Materials" xml:space="preserve"><value>المواد</value></data>
+  <data name="Lw.F.Independent" xml:space="preserve"><value>المتغير المستقل</value></data>
+  <data name="Lw.F.Dependent" xml:space="preserve"><value>المتغير التابع</value></data>
+  <data name="Lw.F.Controlled" xml:space="preserve"><value>المتغيرات المضبوطة</value></data>
+  <data name="Lw.F.Columns" xml:space="preserve"><value>أعمدة جدول النتائج</value></data>
+  <data name="Lw.F.Analysis" xml:space="preserve"><value>أسئلة التحليل</value></data>
+  <data name="Lw.F.Conclusion" xml:space="preserve"><value>الاستنتاج</value></data>
+  <data name="Lw.F.Outcome" xml:space="preserve"><value>النتيجة المتوقعة</value></data>
+  <data name="Lw.F.MoreDetails" xml:space="preserve"><value>تفاصيل أخرى</value></data>
+  <data name="Lw.F.Teacher" xml:space="preserve"><value>دور المعلم</value></data>
+  <data name="Lw.F.Students" xml:space="preserve"><value>دور الطلبة</value></data>
+  <data name="Lw.F.Check" xml:space="preserve"><value>سؤال الختام</value></data>
+  <data name="Lw.Optional" xml:space="preserve"><value>(اختياري)</value></data>
+  <data name="Lw.Q.Options" xml:space="preserve"><value>الخيارات، وحدد الإجابة الصحيحة</value></data>
+  <data name="Lw.Phase" xml:space="preserve"><value>مرحلة من الحصة</value></data>
+  <data name="Lw.Phase.Stage" xml:space="preserve"><value>موقعها في الحصة</value></data>
+  <data name="Lw.Phase.Name" xml:space="preserve"><value>اسم المرحلة</value></data>
+  <data name="Lw.Phase.TimeHint" xml:space="preserve"><value>مدة الحصة {0} دقيقة. يُعدَّل زمن أطول مرحلة أخرى تلقائيًا ليبقى المجموع ثابتًا.</value></data>
+  <data name="Lw.Stage.Engagement" xml:space="preserve"><value>التهيئة</value></data>
+  <data name="Lw.Stage.Explanation" xml:space="preserve"><value>الشرح والتفسير</value></data>
+  <data name="Lw.Stage.Elaboration" xml:space="preserve"><value>التوسع والدعم</value></data>
+  <data name="Lw.Stage.Closing" xml:space="preserve"><value>الختام</value></data>
+  <data name="Lw.Strategy.Change" xml:space="preserve"><value>تغيير استراتيجية التدريس</value></data>
+  <data name="Lw.Strategy.Note" xml:space="preserve"><value>تحل مراحل الاستراتيجية الجديدة محل المراحل الحالية وتعديلاتك فيها. لا يُستخدم الذكاء الاصطناعي.</value></data>
+  <data name="Lw.Strategy.Choose" xml:space="preserve"><value>اختر حتى {0} استراتيجيات</value></data>
+  <data name="Lw.Strategy.Own" xml:space="preserve"><value>استراتيجيتك الخاصة</value></data>
+  <data name="Lw.Files" xml:space="preserve"><value>ملفات الدرس</value></data>
+  <data name="Lw.Files.Lead" xml:space="preserve"><value>يُنشأ كل ملف من آخر محتوى اعتمدته، ولا يُحتسب من رصيدك.</value></data>
+  <data name="Lw.File.Slides" xml:space="preserve"><value>تنزيل العرض</value></data>
+  <data name="Lw.File.Slides.Hint" xml:space="preserve"><value>عرض للصف، والإجابات في ملاحظات المقدم.</value></data>
+  <data name="Lw.File.Form" xml:space="preserve"><value>خطة التحضير الرسمية</value></data>
+  <data name="Lw.File.Lesson" xml:space="preserve"><value>الدرس كاملًا</value></data>
+  <data name="Lw.File.Word.Hint" xml:space="preserve"><value>نسخة كاملة من الدرس قابلة للتعديل.</value></data>
+  <data name="Lw.File.Word.Download" xml:space="preserve"><value>تنزيل ملف Word</value></data>
+  <data name="Lw.File.Pdf.Hint" xml:space="preserve"><value>الدرس كاملًا بتنسيق مناسب للطباعة.</value></data>
+  <data name="Lw.File.Pdf.Download" xml:space="preserve"><value>تنزيل ملف PDF</value></data>
+  <data name="Lw.File.PlanWordOnly" xml:space="preserve"><value>التحضير الرسمي متاح حاليًا بصيغة Word فقط.</value></data>
+  <data name="Lw.File.Making" xml:space="preserve"><value>جارٍ إنشاء الملف</value></data>
+  <data name="Lw.File.Ready" xml:space="preserve"><value>الملف جاهز، ويجري تنزيله.</value></data>
+  <data name="Lw.File.Replace" xml:space="preserve"><value>استبدال التحضير</value></data>
+  <data name="Lw.File.NeedsPlan" xml:space="preserve"><value>يحتاج التحضير الرسمي إلى مراحل للحصة. اختر استراتيجية تدريس أولًا.</value></data>
+  <data name="Lw.File.FormOpen" xml:space="preserve"><value>يمكنك إكمال حقول التحضير الرسمي الخاصة به.</value></data>
+  <data name="Lw.File.FormEdited" xml:space="preserve"><value>عدّلت التحضير الرسمي بنفسك، وسنسألك قبل استبداله.</value></data>
+  <data name="Lw.File.OpenForm" xml:space="preserve"><value>فتح التحضير الرسمي</value></data>
+  <data name="Lw.Share" xml:space="preserve"><value>مشاركة الدرس</value></data>
+  <data name="Lw.Share.Lesson" xml:space="preserve"><value>نشر الدرس في قناة الصف</value></data>
+  <data name="Lw.Share.Lesson.Hint" xml:space="preserve"><value>يرى الطلبة الأقسام والعرض الذي تختاره، دون الإجابات.</value></data>
+  <data name="Lw.Share.Review" xml:space="preserve"><value>بقي {0} من نقاط المراجعة. ما يتعلق بها لا يصل إلى الطلبة قبل أن تعتمدها.</value></data>
+  <data name="Lw.Share.ReviewLink" xml:space="preserve"><value>عرض النقاط</value></data>
+  <data name="Lw.Assign" xml:space="preserve"><value>واجب من أسئلة الدرس وأنشطته</value></data>
+  <data name="Lw.Assign.Hint" xml:space="preserve"><value>اختر الأسئلة والأنشطة، ثم حدد الموعد النهائي والعلامة.</value></data>
+  <data name="Lw.Assign.Create" xml:space="preserve"><value>إنشاء واجب</value></data>
+  <data name="Lw.Assign.Choose" xml:space="preserve"><value>محتوى الواجب</value></data>
+  <data name="Lw.Assign.Next" xml:space="preserve"><value>في الخطوة التالية تحدد الموعد النهائي والعلامة العظمى. لا يصل شيء إلى الطلبة قبل أن تؤكد النشر.</value></data>
+  <data name="Lw.Assign.Continue" xml:space="preserve"><value>متابعة</value></data>
+  <data name="Status.ContentApproved" xml:space="preserve"><value>اعتُمد المحتوى. يمكنك الآن إنشاء الملفات ومشاركة الدرس.</value></data>
+  <data name="Status.ApproveFirst" xml:space="preserve"><value>اعتمد محتوى الدرس أولًا، ثم أنشئ الملفات أو شاركه.</value></data>
+  <data name="Status.LastItem" xml:space="preserve"><value>يحتاج هذا القسم إلى عنصر واحد على الأقل. عدّل العنصر بدل حذفه.</value></data>
+  <data name="Status.ItemIncomplete" xml:space="preserve"><value>أكمل الحقول المطلوبة.</value></data>
+  <data name="Status.ItemTooLong" xml:space="preserve"><value>النص طويل. اختصره إلى 1000 حرف أو أقل.</value></data>
+  <data name="Status.SymbolInvalid" xml:space="preserve"><value>اكتب كل رمز في سطر: الرمز ثم الكمية ثم الوحدة بين قوسين. مثال: F القوة (N)</value></data>
+  <data name="Status.ColumnInvalid" xml:space="preserve"><value>اكتب اسم كل عمود في سطر، ووحدته بين قوسين إن وجدت.</value></data>
+  <data name="Status.SectionTooLong" xml:space="preserve"><value>أصبح هذا القسم أطول من الحد. احذف عنصرًا أو اختصره.</value></data>
+  <data name="Status.PhaseTime" xml:space="preserve"><value>لا يتسع زمن الحصة لهذه المدة. اختر دقائق أقل.</value></data>
+  <data name="Status.PhaseLimit" xml:space="preserve"><value>وصلت الحصة إلى الحد الأعلى من المراحل.</value></data>
+  <data name="Status.PhaseNeeded" xml:space="preserve"><value>تحتاج الحصة إلى مرحلة واحدة على الأقل في كل جزء منها. عدّل المرحلة بدل حذفها.</value></data>
+  <data name="Status.NotConfirmed" xml:space="preserve"><value>لم يُحذف شيء لأن الحذف لم يُؤكَّد.</value></data>
+  <data name="Status.FileFailed" xml:space="preserve"><value>تعذر إنشاء الملف. الدرس محفوظ، فحاول مرة أخرى.</value></data>
+  <data name="Status.PdfUnavailable" xml:space="preserve"><value>ملف PDF غير متاح الآن. يمكنك تنزيل ملف Word.</value></data>
+  <data name="Status.PaginationUnavailable" xml:space="preserve"><value>تعذر التحقق من عدد صفحات التحضير الآن. حاول بعد قليل.</value></data>
+  <data name="Status.NotFound" xml:space="preserve"><value>لم يعد هذا العنصر موجودًا. أعد تحميل الصفحة.</value></data>
+  <data name="Status.AssignmentEmpty" xml:space="preserve"><value>لا يوجد في الدرس ما يصلح لواجب. أضف سؤالًا أو نشاطًا أو واجبًا منزليًا، واعتمد ما ينتظر مراجعتك.</value></data>
+  <data name="Status.AssignmentChoose" xml:space="preserve"><value>اختر القناة وعنصرًا واحدًا على الأقل.</value></data>
+  <data name="Lw.Part.Objectives" xml:space="preserve"><value>الأهداف</value></data>
+  <data name="Lw.Part.Introduction" xml:space="preserve"><value>التمهيد</value></data>
+  <data name="Lw.Part.Concepts" xml:space="preserve"><value>الشرح</value></data>
+  <data name="Lw.Part.Examples" xml:space="preserve"><value>الأمثلة</value></data>
+  <data name="Lw.Part.Activities" xml:space="preserve"><value>مراحل الحصة</value></data>
+  <data name="Lw.Part.Investigation" xml:space="preserve"><value>النشاط العملي</value></data>
+  <data name="Lw.Part.Resources" xml:space="preserve"><value>المصادر والوسائل</value></data>
+  <data name="Lw.Part.Differentiation" xml:space="preserve"><value>مراعاة مستويات الطلبة</value></data>
+  <data name="Lw.Part.Assessment" xml:space="preserve"><value>الأسئلة</value></data>
+  <data name="Lw.Part.ClassActivities" xml:space="preserve"><value>أنشطة التعلم</value></data>
+  <data name="Lw.Part.Homework" xml:space="preserve"><value>الواجب المنزلي</value></data>
+  <data name="Lw.Part.Summary" xml:space="preserve"><value>الخلاصة</value></data>
+  <data name="Status.SchoolMaterialsOnly" xml:space="preserve"><value>لا تغطي مواد مدرستك هذا الموضوع، واختارت المدرسة استخدام موادها فقط. لم يُحتسب شيء.</value></data>
+  <data name="Status.SchoolSourcesChanged" xml:space="preserve"><value>تغيّرت المصادر التي تسمح بها مدرستك لهذا الدرس. ابدأ درسًا جديدًا بالعنوان نفسه. لم يُحتسب شيء.</value></data>
 </root>

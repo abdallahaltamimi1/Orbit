@@ -1,3 +1,4 @@
+@inject IHtmlLocalizer<SchoolPagesResource> SP
 @model Orbit.Web.Controllers.TeacherWorkspaceController.DirectoryModel
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
@@ -5,10 +6,11 @@
 @{
     // School teacher discovery: available teachers who opted in to school visibility.
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Recruitment"] = true;
     ViewData["Title"] = T["Directory.Title"].Value;
 }
-<div class="o-pagehead o-canvas-text"><h1>@T["Directory.Title"]</h1></div>
-<form class="o-toolbar" method="get" action="/teacher-directory/teacher-directory.html" role="search">
+<div class="o-pagehead o-canvas-text"><h1>@T["Directory.Title"]</h1><a class="o-btn secondary" href="/schools/@Model.SchoolId/opportunities">@OrbitIcons.Svg("briefcase", "sm")@SP["School.Recruit.Title"]</a></div>
+<form class="o-toolbar o-card hire-search" method="get" action="@Url.Action("Directory", "TeacherWorkspace", new { area = "" })" role="search">
     <input type="hidden" name="schoolId" value="@Model.SchoolId" />
     <div class="o-search"><label class="o-sr-only" for="dir-q">@T["Directory.Query"]</label>@OrbitIcons.Svg("search", "sm")<input id="dir-q" class="o-input" type="search" name="query" maxlength="160" value="@Model.Query" placeholder="@T["Directory.Query"]" /></div>
     <button type="submit" class="o-btn secondary">@T["Directory.Search"]</button>
@@ -19,14 +21,15 @@
 }
 else
 {
-    <div class="o-gridcards">
+    <div class="o-gridcards hire-directory">
         @foreach (var teacher in Model.Teachers)
         {
-            <article class="o-card o-stack">
-                <div class="o-row"><span class="o-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(teacher.FullName) ? "?" : teacher.FullName.Trim()[..1])</span>
-                    <div class="o-grow"><h2 class="o-h2-sm"><bdi>@teacher.FullName</bdi></h2><span class="o-sub">@(OrbitCulture.Code == "ar" ? teacher.SubjectAr ?? teacher.SubjectEn : teacher.SubjectEn ?? teacher.SubjectAr)</span></div></div>
+            <article class="o-card o-stack hire-person">
+                @{ var subjectName = OrbitCulture.Code == "ar" ? teacher.SubjectAr ?? teacher.SubjectEn : teacher.SubjectEn ?? teacher.SubjectAr; }
+                <div class="o-row"><span class="o-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(teacher.FullName) ? "?" : System.Globalization.StringInfo.GetNextTextElement(teacher.FullName.Trim()))@if (teacher.PhotoUrl is string photo) { <img src="@photo" alt="" data-o-hide-on-error /> }</span>
+                    <div class="o-grow"><h2 class="o-h2-sm"><bdi>@teacher.FullName</bdi></h2><span class="o-sub">@if (!string.IsNullOrWhiteSpace(teacher.ProfessionalTitle)) { <bdi>@teacher.ProfessionalTitle</bdi>@(string.IsNullOrWhiteSpace(subjectName) ? "" : " · ") }@subjectName</span></div></div>
                 @if (teacher.ExperienceYears is not null) { <span class="o-badge">@T["Profile.Experience", teacher.ExperienceYears]</span> }
-                <a class="o-btn soft sm" href="/teacher-profile/teacher-profile.html?id=@teacher.Id&amp;schoolId=@Model.SchoolId">@T["Directory.View"]</a>
+                <a class="o-btn soft sm" asp-area="" asp-controller="TeacherWorkspace" asp-action="Profile" asp-route-id="@teacher.Id" asp-route-schoolId="@Model.SchoolId">@T["Directory.View"] @OrbitIcons.Svg("arrow","sm o-i-flip")</a>
             </article>
         }
     </div>

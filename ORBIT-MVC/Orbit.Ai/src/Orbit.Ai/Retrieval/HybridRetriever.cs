@@ -18,9 +18,29 @@ namespace Orbit.Ai.Retrieval;
 public sealed record PageHint(string? SourceId = null, int From = 0, int To = 0, double? MinCoverage = null)
 {
     public bool HasRange => SourceId is not null && From >= 1 && To >= From;
+
+    /// <summary>The official lesson's own title in both languages, as the curriculum stores it. Null for a typed title.</summary>
+    public string? TitleAr { get; init; }
+    public string? TitleEn { get; init; }
+
+    /// <summary>
+    /// The same official title in another language, or null when the query is not this lesson's title. A title is too short for a meaning search
+    /// to find it in a text of another language, and it shares no words with that text.
+    /// </summary>
+    public string? TitleIn(string language, string query)
+    {
+        bool Is(string? title) => string.Equals(title?.Trim(), query.Trim(), StringComparison.OrdinalIgnoreCase);
+        if (!Is(TitleAr) && !Is(TitleEn)) return null;
+        var title = language switch { "ar" => TitleAr, "en" => TitleEn, _ => null };
+        return string.IsNullOrWhiteSpace(title) ? null : title.Trim();
+    }
 }
 
-public sealed record RetrievalResult(IReadOnlyList<RetrievedChunk> Chunks, bool Sufficient, double TermCoverage, string Mode, IReadOnlyList<string> QueryTerms);
+public sealed record RetrievalResult(IReadOnlyList<RetrievedChunk> Chunks, bool Sufficient, double TermCoverage, string Mode, IReadOnlyList<string> QueryTerms)
+{
+    /// <summary>Why the passages are not sufficient, with the measured values and their limits, for the log. Null when they are sufficient. It never contains the query or a source's text.</summary>
+    public string? Rejection { get; init; }
+}
 
 /// <summary>
 /// Permission-filtered hybrid retrieval: BM25 over Arabic/English-normalised tokens, plus cosine similarity when chunk and query
@@ -46,7 +66,8 @@ public sealed class HybridRetriever
         var readable = await _store.GetReadableChunksAsync(filter, includeEmbeddings: true, ct);
         var terms = ArabicText.Tokenize(query).Where(t => t.Length >= 2).Distinct().ToList();
         if (readable.Count == 0 || terms.Count == 0)
-            return new RetrievalResult(Array.Empty<RetrievedChunk>(), false, 0, "empty", terms);
+            return new RetrievalResult(Array.Empty<RetrievedChunk>(), false, 0, "empty", terms)
+            { Rejection = readable.Count == 0 ? "no readable text for this subject, grade and edition" : "the query has no searchable words" };
 
         // ---- lexical (BM25) ----
         var docs = readable.Select(r => ArabicText.Tokenize(r.Chunk.Text, dropStopWords: false)).ToList();
@@ -70,11 +91,13 @@ public sealed class HybridRetriever
 
         // ---- vector ----
         var vec = new double[n]; var mode = "lexical";
-        if (_embeddings is not null && !string.IsNullOrWhiteSpace(_opt.Ollama.EmbeddingModel) && readable.Any(r => r.Chunk.Embedding is not null))
+        // The query is only sent to an embedding provider that may also see the sources being searched (see EmbeddingPrivacy).
+        if (_embeddings is not null && !string.IsNullOrWhiteSpace(EmbeddingModel) && readable.Any(r => r.Chunk.Embedding is not null) &&
+            EmbeddingPrivacy.MayEmbed(_embeddings, readable.Select(r => r.Source.Scope)))
         {
             try
             {
-                var q = (await _embeddings.EmbedAsync(new[] { query }, _opt.Ollama.EmbeddingModel, ct)).Vectors[0];
+                var q = (await _embeddings.EmbedAsync(new[] { query }, EmbeddingModel, ct)).Vectors[0];
                 for (var i = 0; i < n; i++) if (readable[i].Chunk.Embedding is { } e && e.Length == q.Length) vec[i] = Math.Max(0, Cosine(q, e));
                 mode = "hybrid";
             }
@@ -94,8 +117,17 @@ public sealed class HybridRetriever
         var lexicalPass = top.Count > 0 && top.Max(x => x.LexicalScore) >= _opt.Rag.MinRelevance && coverage >= _opt.Rag.MinTermCoverage;
         // With embeddings, semantic similarity is the primary signal (it survives paraphrase and language switches); lexical overlap remains a second route.
         var sufficient = mode == "hybrid" ? bestVec >= VectorThreshold() || lexicalPass : lexicalPass;
-        if (hint?.MinCoverage is { } needed && coverage < needed) sufficient = false;
-        return new RetrievalResult(top, sufficient, coverage, mode, terms);
+        var titleNotCovered = hint?.MinCoverage is { } needed && coverage < needed;
+        if (titleNotCovered) sufficient = false;
+        if (sufficient) return new RetrievalResult(top, true, coverage, mode, terms);
+        var bestLex = top.Max(x => x.LexicalScore);
+        var why = new List<string>();
+        if (titleNotCovered) why.Add(FormattableString.Invariant($"typed title coverage {coverage:F2} is below {hint!.MinCoverage:F2}"));
+        if (mode != "hybrid") why.Add("no meaning search");
+        else if (bestVec < VectorThreshold()) why.Add(FormattableString.Invariant($"meaning {bestVec:F3} is below {VectorThreshold():F2}"));
+        if (bestLex < _opt.Rag.MinRelevance) why.Add(FormattableString.Invariant($"word relevance {bestLex:F3} is below {_opt.Rag.MinRelevance:F2}"));
+        if (coverage < _opt.Rag.MinTermCoverage) why.Add(FormattableString.Invariant($"word coverage {coverage:F2} is below {_opt.Rag.MinTermCoverage:F2}"));
+        return new RetrievalResult(top, false, coverage, mode, terms) { Rejection = string.Join(", ", why) };
     }
 
     /// <summary>
@@ -117,9 +149,15 @@ public sealed class HybridRetriever
         return readable.Select(r => r.Language).Distinct().ToList();
     }
 
+    /// <summary>The sources this principal can read, without their text.</summary>
+    public Task<IReadOnlyList<KnowledgeSource>> SourcesAsync(RetrievalFilter filter, CancellationToken ct = default) => _store.GetReadableSourcesAsync(filter, ct);
+
+    /// <summary>The configured embedding model ("" = none: lexical retrieval only). Step 5: read from the provider, not from Ollama options.</summary>
+    private string EmbeddingModel => _embeddings?.DefaultModel ?? "";
+
     private double VectorThreshold()
     {
-        var name = _opt.Ollama.EmbeddingModel.Split(':')[0];
+        var name = EmbeddingModel.Split(':')[0];
         return _opt.Rag.VectorThresholds.TryGetValue(name, out var t) ? t : _opt.Rag.MinVectorSimilarity;
     }
 

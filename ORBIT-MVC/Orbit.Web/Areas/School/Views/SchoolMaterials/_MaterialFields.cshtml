@@ -1,0 +1,48 @@
+@* The fields shared by "add material" and "edit material". Subject, grade and year are chosen from the school's own records; the classes follow the year and grade. *@
+@using Orbit.Ai.Knowledge
+@using Orbit.Web.Ai.Admin
+@model Orbit.Web.Areas.School.Models.SchoolMaterialFields
+@inject IHtmlLocalizer<SchoolAiResource> T
+@{
+    var id = Model.IdPrefix;
+    var place = Model.Place;
+    var rtl = OrbitCulture.IsRtl;
+    // A stored choice that is no longer offered (an archived year, for example) stays selectable for this material.
+    IEnumerable<MaterialChoice> With(IReadOnlyList<MaterialChoice> choices, Guid? stored, string? ar, string? en) =>
+        stored is { } kept && choices.All(x => x.Id != kept) ? choices.Append(new MaterialChoice(kept, ar ?? "", en ?? "")) : choices;
+}
+<div class="o-field"><label class="o-label" for="@(id)-title">@T["Form.Title"]</label><input id="@(id)-title" class="o-input" name="title" maxlength="300" value="@Model.Source?.Title" required /></div>
+<div class="o-formgrid" data-material-place>
+    <div class="o-field"><label class="o-label" for="@(id)-year">@T["Materials.Year"]</label>
+        <select id="@(id)-year" class="o-select" name="academicYearId" required data-material-year>
+            @foreach (var x in With(Model.Choices.Years, place?.Place.AcademicYearId, place?.Year, place?.Year)) { <option value="@x.Id" selected="@(place?.Place.AcademicYearId == x.Id)">@x.NameEn</option> }
+        </select></div>
+    <div class="o-field"><label class="o-label" for="@(id)-subject">@T["Materials.Subject"]</label>
+        <select id="@(id)-subject" class="o-select" name="subjectId" required data-o-combo data-o-combo-empty="@T["Materials.NoMatch"].Value">
+            <option value="">@T["Materials.Choose"]</option>
+            @foreach (var x in With(Model.Choices.Subjects, place?.Place.SchoolSubjectId, place?.SubjectAr, place?.SubjectEn)) { <option value="@x.Id" selected="@(place?.Place.SchoolSubjectId == x.Id)">@(rtl ? x.NameAr : x.NameEn)</option> }
+        </select></div>
+    <div class="o-field"><label class="o-label" for="@(id)-grade">@T["Materials.Grade"]</label>
+        <select id="@(id)-grade" class="o-select" name="gradeId" required data-material-grade>
+            <option value="">@T["Materials.Choose"]</option>
+            @foreach (var x in With(Model.Choices.Grades, place?.Place.GradeId, place?.Grade, place?.Grade)) { <option value="@x.Id" selected="@(place?.Place.GradeId == x.Id)">@x.NameEn</option> }
+        </select></div>
+    <div class="o-field"><label class="o-label" for="@(id)-language">@T["Form.Language"]</label>
+        <select id="@(id)-language" class="o-select" name="language" required>
+            <option value="ar" selected="@(Model.Source?.Language == "ar")">@T["Lang.ar"]</option><option value="en" selected="@(Model.Source?.Language == "en")">@T["Lang.en"]</option>
+        </select></div>
+</div>
+@if (Model.Choices.Sections.Count > 0)
+{
+    <fieldset class="o-field school-ai-audience" data-material-sections>
+        <legend class="o-label">@T["Materials.Classes"]</legend>
+        <div class="school-ai-audience-options">
+            @foreach (var room in Model.Choices.Sections)
+            {
+                <label class="o-check" data-year="@room.AcademicYearId" data-grade="@room.GradeId"><input type="checkbox" name="sectionIds" value="@room.Id" checked="@(place?.SectionIds.Contains(room.Id) == true)" /><span><bdi>@room.Name</bdi></span></label>
+            }
+        </div>
+        <span class="o-hint">@T["Materials.ClassesHint"]</span>
+    </fieldset>
+}
+<partial name="~/Areas/School/Views/SchoolAiKnowledge/_AudienceFields.cshtml" model="@(new Orbit.Web.Areas.School.Models.SchoolAudienceFields(id, Model.Source?.Audience ?? SourceAudienceDefaults.For(SchoolSourceKind.EducationalMaterial), false))" />

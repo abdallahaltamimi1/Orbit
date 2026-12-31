@@ -1,0 +1,117 @@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Data
+@using Orbit.Web.Resources
+@inject IStringLocalizer<SchoolPagesResource> T
+@inject IStringLocalizer<PublicPagesResource> PublicT
+@model SubscriptionEntitlement
+@{
+    var plans = new[] { SubscriptionCatalog.Get(SubscriptionCatalog.SchoolFreeId), SubscriptionCatalog.Get(SubscriptionCatalog.SchoolProId) };
+    string PlanName(SubscriptionPlan plan) => Orbit.Web.Commercial.PlanNames.Display(PublicT, plan.Id, plan.Name);
+    var limits = Model.Plan.Limits;
+    var allowances = new List<(string Icon, string Value, string Label)>
+    {
+        ("flask", limits.Labs.ToString(), "School.Plan.MonthlyLabs"),
+        ("clipboard", limits.Assignments.ToString(), "School.Plan.MonthlyAssignments")
+    };
+    if (limits.Jobs is int jobs)
+    {
+        allowances.Add(("briefcase", jobs.ToString(), "School.Plan.MonthlyJobs"));
+    }
+    // Show the plan allowance here. The storage section below includes any purchased extensions.
+    var storageGb = limits.StorageBytes / (1024m * 1024 * 1024);
+    allowances.Add(("upload", $"{storageGb:0.##} GB", "School.Plan.StorageHeading"));
+
+    var rows = new (string Icon, string Label, Func<SubscriptionFeatures, bool> Includes)[]
+    {
+        ("layers", "School.Perm.Publishing", f => f.Publishing),
+        ("calendar", "School.Perm.Planning", f => f.Planning),
+        ("chart", "School.Perm.BasicReports", f => f.BasicReports),
+        ("list", "School.Perm.Productivity", f => f.Productivity),
+        ("briefcase", "School.Plan.FeatureRecruitment", f => f.Recruitment),
+        ("presentation", "School.Perm.AdvancedReports", f => f.AdvancedReports),
+        ("school", "School.Plan.FeatureSchoolStats", f => f.SchoolStats)
+    };
+}
+
+<header class="plan-heading o-canvas-text">
+    <span class="plan-mark">@OrbitIcons.Svg("layers", "lg")</span>
+    <div>
+        <h1>@T["School.Plan.TitleSchool"]</h1>
+        <p class="o-sub">@T["School.Plan.Overview"]</p>
+    </div>
+</header>
+
+<section class="o-card plan-summary" aria-labelledby="plan-current">
+    <div>
+        <span class="o-sub" id="plan-current">@T["School.Plan.Current"]</span>
+        <strong><bdi>@PlanName(Model.Plan)</bdi></strong>
+        @if (Model.ProExpiresAt is DateTimeOffset expires)
+        {
+            <span class="o-sub">@T["School.Plan.ExpiresOn", expires.ToString("yyyy-MM-dd")]</span>
+        }
+    </div>
+    <p class="o-sub">@T["School.Plan.FreeFallback"]</p>
+    <a class="o-btn primary" asp-area="" asp-controller="Public" asp-action="Plans">@OrbitIcons.Svg("chart") @T["School.Plan.Compare"]</a>
+</section>
+
+<section class="o-stack" aria-labelledby="pl-l">
+    <h2 class="o-canvas-text" id="pl-l">@T["School.Plan.Limits"]</h2>
+    <div class="o-card tight">
+        <dl class="plan-limits">
+            @foreach (var item in allowances)
+            {
+                <div>
+                    <dt><span class="o-ico">@OrbitIcons.Svg(item.Icon, "lg")</span>@T[item.Label]</dt>
+                    <dd class="o-num"><bdi dir="ltr">@item.Value</bdi></dd>
+                </div>
+            }
+        </dl>
+        <p class="o-sub plan-note">@OrbitIcons.Svg("info", "sm") @T["School.Plan.Unlimited"]</p>
+    </div>
+</section>
+
+<section class="o-stack" aria-labelledby="pl-f">
+    <h2 class="o-canvas-text" id="pl-f">@T["School.Plan.Comparison"]</h2>
+    <div class="o-tablewrap">
+        <table class="o-table plan-comparison" aria-labelledby="pl-f">
+            <thead>
+                <tr>
+                    <th scope="col">@T["School.Plan.Features"]</th>
+                    @foreach (var plan in plans)
+                    {
+                        <th scope="col">
+                            <bdi>@PlanName(plan)</bdi>
+                            @if (Model.Plan.Id == plan.Id)
+                            {
+                                <span class="o-badge brand">@T["School.Plan.CurrentBadge"]</span>
+                            }
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in rows)
+                {
+                    <tr>
+                        <th scope="row"><span>@OrbitIcons.Svg(row.Icon, "sm") @T[row.Label]</span></th>
+                        @foreach (var plan in plans)
+                        {
+                            var included = row.Includes(plan.Features);
+                            <td>
+                                <span class="o-sr-only">@(included ? T["School.Plan.Available"] : T["School.Plan.Unavailable"])</span>
+                                @if (included)
+                                {
+                                    <span class="plan-check">@OrbitIcons.Svg("check", "sm")</span>
+                                }
+                                else
+                                {
+                                    <span aria-hidden="true">—</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

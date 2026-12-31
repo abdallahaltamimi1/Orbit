@@ -10,6 +10,8 @@
         ["video"] = "<rect x=\"3\" y=\"5\" width=\"14\" height=\"14\" rx=\"3\"/><path d=\"m17 10 4-3v10l-4-3\"/>",
         ["users"] = "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>",
         ["home"] = "<path d=\"m3 10 9-7 9 7v10H3Z\"/>",
+        ["calendar"] = "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M3 10h18M8 3v4m8-4v4M7 14h2m3 0h2m-7 3h2m3 0h2\"/>",
+        ["ai"] = "<path d=\"M12 5a3 3 0 0 0-6 0v.6a4 4 0 0 0-2 6.7 4 4 0 0 0 2 6.1 3 3 0 0 0 6-.4ZM6 5.6a3 3 0 0 0 2 2.8M4 12.3a4 4 0 0 0 3 .7M12 14a3 3 0 0 0-3 3M12 8h3l2-2M12 12h7M12 16h3l2 2\"/><circle cx=\"18\" cy=\"5\" r=\"1.5\"/><circle cx=\"20.5\" cy=\"12\" r=\"1.5\"/><circle cx=\"18\" cy=\"19\" r=\"1.5\"/>",
         ["learn"] = "<path d=\"M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3ZM12 6v16\"/>",
         ["lab"] = "<path d=\"M9 3h6M10 3v7l-6 10h16l-6-10V3M7 15h10\"/>",
         ["channel"] = "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M5 6a9 9 0 0 0 0 12M19 6a9 9 0 0 1 0 12\"/>",
@@ -34,7 +36,7 @@
             (Icons.TryGetValue(key, out var paths) ? paths : Icons["home"]) + "</svg>");
 }
 <aside id="orbit-rail" class="orbit-rail" data-workspace="@Model.Role">
-    <a class="orbit-rail-brand" href="@Model.HomeHref"><span class="orbit-brand-mark">@Icon("orbit")</span><b>ORBIT</b></a>
+    <a class="orbit-rail-brand" href="@Model.HomeHref"><span class="orbit-logo" role="img" aria-label="ORBIT"></span></a>
     <button id="orbit-rail-collapse" type="button" aria-expanded="true" aria-label="@L["Shell.CollapseSidebar"]" data-label-collapse="@L["Shell.CollapseSidebar"]" data-label-expand="@L["Shell.ExpandSidebar"]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
     <div class="orbit-identity"><span class="orbit-avatar">@Model.Initials</span><div><strong><bdi>@Model.DisplayName</bdi></strong><small>@L[Model.SubtitleKey]</small></div></div>
     <nav aria-label="@L["Shell.MainNavigation"]" data-label-open="@L["Shell.OpenNavigation"]" data-label-close="@L["Shell.CloseNavigation"]">
@@ -53,7 +55,7 @@
         }
     </nav>
     <div class="orbit-rail-foot">
-        <form action="/logout" method="post" class="orbit-logout-form">
+        <form action="@Url.Action("Logout", "Account", new { area = "" })" method="post" class="orbit-logout-form">
             @Html.AntiForgeryToken()
             <button type="submit" id="orbit-logout" title="@L["Shell.Logout"]" aria-label="@L["Shell.Logout"]">@Icon("logout")<span>@L["Shell.Logout"]</span></button>
         </form>

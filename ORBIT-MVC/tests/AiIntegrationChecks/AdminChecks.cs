@@ -23,9 +23,11 @@ internal static class AdminChecks
         await AccessAndFeaturesAsync(w);
         await CurriculumAsync(w);
         await SourceLifecycleAsync(w);
+        await HostedAuthorizationAsync(w);
         await CurriculumIsolationAsync(w);
         await UploadRulesAndFailuresAsync(w);
         await WorkerRecoveryAsync(w);
+        await WorkerWithAiDisabledAsync(w);
         await MonitoringAndQuotasAsync(w);
     }
 
@@ -211,6 +213,74 @@ internal static class AdminChecks
 
     // ---- 4. upload validation and failures ----------------------------------------------------------------------------
 
+    // ---- 3b. the same approval: may a textbook be sent to the hosted model ----
+
+    private static async Task HostedAuthorizationAsync(TestWorld w)
+    {
+        Verify.Section("Admin AI: one approval decides also whether a textbook may be sent to NVIDIA");
+        await w.ResetAiTablesAsync();
+        var node = await CreateSubjectNodeAsync(w);
+        async Task<string> Add(string scope, string text)
+        {
+            var id = (await Run<AiSourceAdminService, AiAdminResult>(w, s => s.CreateAsync(w.PlatformAdmin, new SourceInput("Book", scope, node, "ar", null, null), Upload("b.txt", text), default))).Value!;
+            await RunNextJobAsync(w);
+            return id;
+        }
+        string one = await Add("Curriculum", FirstText), two = await Add("Curriculum", SecondText), teacherOnly = await Add("TeacherOnly", ThirdText);
+        async Task<string?> ApproveAs(string id, int version, string? basis, string note = "Letter 12") =>
+            (await Run<AiSourceAdminService, AiAdminResult>(w, s => s.ApproveVersionAsync(w.PlatformAdmin, id, version, note, default, basis))).ErrorKey;
+        async Task<TextbookApproval> State(string id) => (await ListSourcesAsync(w)).Single(x => x.Source.Id == id).Approval!;
+        // What the engine itself may send: read the way a request does it, through the knowledge store.
+        async Task<string> Sent()
+        {
+            await StudentSeesAsync(w);
+            var list = w.Services.GetRequiredService<IOptions<AiOptions>>().Value.Providers.HostedApprovedSourceIds;
+            return string.Join(" ", new[] { (one, "one"), (two, "two"), (teacherOnly, "teacher") }.Where(x => list.Contains(x.Item1)).Select(x => x.Item2));
+        }
+        Verify.That(await Sent() == "", "a textbook that waits for approval is not sent");
+        Verify.That(await ApproveAs(one, 1, "") == "Error.Source.Basis" && await ApproveAs(one, 1, "Other") == "Error.Source.Basis" && await ApproveAs(one, 1, "Owned", " ") == "Error.Source.LicenseNote" && await Sent() == "",
+            "a missing or unknown basis and a missing note stop the approval");
+        Verify.That(await ApproveAs(one, 1, "Owned") is null && await Sent() == "one" && await StudentTextAsync(w, "النظام الدولي") > 0, "one approval opens the textbook for ORBIT and for NVIDIA, without a restart");
+        Verify.That(await State(one) is { External: true, Basis: "Owned", At: not null }, "the page of the book shows the basis");
+        Verify.That(await ApproveAs(two, 1, HostedTextbooks.OrbitOnly) is null && await Sent() == "one" && await State(two) is { External: false, Basis: HostedTextbooks.OrbitOnly }, "a permission for ORBIT only never opens the external model");
+        Verify.That(await ApproveAs(teacherOnly, 1, "Owned") is null && await Sent() == "one" && await State(teacherOnly) is { External: false, Basis: null }, "teacher-only material is approved without a basis and never sent");
+        await Run<AiSourceAdminService, AiAdminResult>(w, s => s.UpdateAsync(w.PlatformAdmin, teacherOnly, new SourceInput("Book", "Curriculum", node, "ar", null, null), default));
+        Verify.That(await Sent() == "one", "changing its scope to a textbook later does not open it");
+
+        Verify.That(await ApproveAs(two, 1, "WrittenPermission") is null && await Sent() == "one two" && await ApproveAs(one, 1, HostedTextbooks.OrbitOnly) is null && await Sent() == "two" && await StudentTextAsync(w, "النظام الدولي") > 0,
+            "updating the approval opens and closes the sending, and the book stays in the knowledge base");
+        await UploadAndRunAsync(w, two, "v2.txt", ThirdText);
+        Verify.That(await Sent() == "two", "a version that waits for review changes nothing");
+        await Approve(w, two, 2, "v2 [Owned]: New edition");
+        Verify.That(await Sent() == "" && await State(two) is { External: false, Basis: null, At: not null }, "an approval without a basis, also an old one, stays inside ORBIT, and a note cannot imitate a basis");
+        await ApproveAs(two, 2, "OpenLicence");
+        Verify.That(await Sent() == "two" && await ApproveAs(two, 1, "Owned") == "Error.Source.NotPending", "the new version is approved by itself; an old version cannot be approved again");
+        await Run<AiSourceAdminService, AiAdminResult>(w, s => s.RevokeAuthorizationAsync(w.PlatformAdmin, two, "Licence withdrawn", default));
+        Verify.That(await Sent() == "", "withdrawing the licence stops the sending");
+        await Run<AiSourceAdminService, AiAdminResult>(w, s => s.RestoreAuthorizationAsync(w.PlatformAdmin, two, "Licence renewed", default));
+        Verify.That(await Sent() == "", "restoring it without a basis does not restore the sending");
+        await ApproveAs(two, 2, "OpenLicence");
+        Verify.That(await Sent() == "two", "approving it again does");
+        await Run<AiSourceAdminService, AiAdminResult>(w, s => s.RetireAsync(w.PlatformAdmin, two, default));
+        Verify.That(await Sent() == "", "a retired book is not sent");
+        await using (var scope = w.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
+            var now = DateTimeOffset.UtcNow;
+            db.Add(new AiKnowledgeSource { Id = "school-file", Title = "School file", Subject = "Physics", GradeLevel = "9", Language = "ar", Scope = "School", OwnerSchoolId = w.SchoolA,
+                Audience = Orbit.Ai.Knowledge.SourceAudience.Management, Authorization = "Unverified", CreatedAt = now, UpdatedAt = now });
+            await db.SaveChangesAsync();
+            db.Add(new AiSourceVersion { SourceId = "school-file", Number = 1, ContentHash = "x", IngestedAt = now, PageCount = 1 });
+            await db.SaveChangesAsync();
+        }
+        var school = await Run<AiSourceAdminService, AiAdminResult>(w, s => s.ApproveVersionAsync(new AiPrincipal(w.SchoolAdminA.ToString(), AiRole.SchoolAdmin, w.SchoolA.ToString()), "school-file", 1, "Approved by the school", default, "Owned"));
+        await StudentSeesAsync(w);
+        Verify.That(school.Ok && w.Services.GetRequiredService<IOptions<AiOptions>>().Value.Providers.HostedApprovedSourceIds.Count == 0, "a school's own document is approved for the school and never sent, whatever the request says");
+        using var configured = TestWorld.BuildServices(true, new Dictionary<string, string?> { ["Orbit:Ai:Providers:HostedApprovedSourceIds:0"] = one });
+        await configured.GetRequiredService<IKnowledgeStore>().GetReadableChunksAsync(new RetrievalFilter(w.Student), false);
+        Verify.That(configured.GetRequiredService<IOptions<AiOptions>>().Value.Providers.HostedApprovedSourceIds.Count == 0, "a list in the settings opens nothing");
+    }
+
     private static async Task CurriculumIsolationAsync(TestWorld w)
     {
         Verify.Section("Admin AI: curriculum edition isolation during retrieval");
@@ -347,6 +417,87 @@ internal static class AdminChecks
         Verify.That(final.Single(j => j.Id == running) is { Status: "Failed", ErrorMessage: "Error.Ingestion.Interrupted" }, "a job that was Running during a crash is marked Failed (interrupted)");
         Verify.That(final.Single(j => j.Id == queuedWithoutFile) is { Status: "Failed", ErrorMessage: "Error.Ingestion.FileMissing" }, "a queued job whose file is gone is marked Failed");
         Verify.That(final.Single(j => j.Id == queuedWithFile).Status == "Succeeded", "a queued job with its file is picked up and completed by the worker");
+    }
+
+    // ---- 5b. the worker with AI switched off: maintenance only, no model call, no job lost ---------------------------------
+
+    /// <summary>A model that fails the check if it is ever called: it counts every chat, stream or embedding call.</summary>
+    private sealed class CountingModel : IChatModelProvider, IEmbeddingProvider
+    {
+        public int Calls;
+        public string Name => "counting";
+        public bool IsLocal => true;
+        public string DefaultModel => "counting-embed";
+        public Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken cancellationToken = default) { Calls++; throw new InvalidOperationException("the chat model must not be called while AI is off"); }
+        public IAsyncEnumerable<string> StreamAsync(ChatRequest request, CancellationToken cancellationToken = default) { Calls++; throw new InvalidOperationException("the chat model must not be called while AI is off"); }
+        public Task<ProviderHealth> CheckHealthAsync(CancellationToken cancellationToken = default) => Task.FromResult(new ProviderHealth(true, "0", [], null));
+        public Task<EmbeddingResult> EmbedAsync(IReadOnlyList<string> inputs, string? model = null, CancellationToken cancellationToken = default) { Calls++; throw new InvalidOperationException("the embedding model must not be called while AI is off"); }
+    }
+
+    private static async Task WorkerWithAiDisabledAsync(TestWorld w)
+    {
+        Verify.Section("Admin AI: with AI switched off the worker only repairs the job table - no model call, no job lost");
+        await w.ResetAiTablesAsync();
+        var node = await CreateSubjectNodeAsync(w);
+        var sourceId = (await Run<AiSourceAdminService, AiAdminResult>(w, s => s.CreateAsync(w.PlatformAdmin,
+            new SourceInput("Gate book", "Curriculum", node, "ar", null, null), Upload("gate.txt", FirstText), default))).Value!;
+        var queuedWithFile = (await JobsAsync(w)).Single().Id;   // created by the upload above: file stored, status Queued
+        var running = Guid.NewGuid();
+        var queuedWithoutFile = Guid.NewGuid();
+        await using (var scope = w.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
+            foreach (var (id, status) in new[] { (running, "Running"), (queuedWithoutFile, "Queued") })
+                db.Add(new AiIngestionJob { Id = id, SourceId = sourceId, FileName = "x.txt", FileSizeBytes = 1, Status = status, RequestedByUserId = w.PlatformAdmin, CreatedAt = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync();
+        }
+
+        // 1) A worker started while AI is OFF, with a model that records every call.
+        var model = new CountingModel();
+        using (var closed = TestWorld.BuildServices(aiEnabled: false, customize: services =>
+        {
+            services.AddSingleton<IChatModelProvider>(model);
+            services.AddSingleton<IEmbeddingProvider>(model);
+        }))
+        {
+            Verify.That(!closed.GetRequiredService<AiFeatureGate>().IsEnabled, "the second container really has AI switched off");
+            var worker = ActivatorUtilities.CreateInstance<AiIngestionWorker>(closed);
+            await worker.StartAsync(default);
+            for (var wait = 0; wait < 50; wait++)
+            {
+                var jobs = await JobsAsync(w);
+                if (jobs.Single(j => j.Id == running).Status != "Running" && jobs.Single(j => j.Id == queuedWithoutFile).Status != "Queued") break;
+                await Task.Delay(100);
+            }
+            await Task.Delay(500);   // give a wrongly started job every chance to begin
+            await worker.StopAsync(default);
+
+            var final = await JobsAsync(w);
+            Verify.That(model.Calls == 0, "AI off: no chat or embedding model call was made");
+            Verify.That(final.Single(j => j.Id == queuedWithFile).Status == "Queued", "AI off: a waiting job stays Queued (not started, not failed, not lost)");
+            Verify.That(await UploadExistsAsync(w, queuedWithFile), "AI off: the waiting job keeps its uploaded file");
+            Verify.That(final.Single(j => j.Id == running) is { Status: "Failed", ErrorMessage: "Error.Ingestion.Interrupted" }, "AI off: maintenance still repairs a job that was Running during a crash");
+            Verify.That(final.Single(j => j.Id == queuedWithoutFile) is { Status: "Failed", ErrorMessage: "Error.Ingestion.FileMissing" }, "AI off: maintenance still fails a queued job whose file is gone");
+
+            // 2) Even a direct call to the runner (defence in depth) starts nothing while AI is off.
+            await using (var scope = closed.CreateAsyncScope())
+                await scope.ServiceProvider.GetRequiredService<AiIngestionRunner>().RunAsync(queuedWithFile, default);
+            Verify.That(model.Calls == 0 && (await JobsAsync(w)).Single(j => j.Id == queuedWithFile).Status == "Queued",
+                "AI off: the runner itself refuses to start a job (still Queued, still no model call)");
+        }
+
+        // 3) AI switched back ON (a worker with the normal container): the same job is picked up and completed.
+        var open = ActivatorUtilities.CreateInstance<AiIngestionWorker>(w.Services);
+        await open.StartAsync(default);
+        for (var wait = 0; wait < 100 && (await JobsAsync(w)).Single(j => j.Id == queuedWithFile).Status is "Queued" or "Running"; wait++) await Task.Delay(200);
+        await open.StopAsync(default);
+        Verify.That((await JobsAsync(w)).Single(j => j.Id == queuedWithFile).Status == "Succeeded", "AI back on: the job that waited while AI was off is processed and completes");
+    }
+
+    private static async Task<bool> UploadExistsAsync(TestWorld w, Guid jobId)
+    {
+        await using var scope = w.Services.CreateAsyncScope();
+        return scope.ServiceProvider.GetRequiredService<AiUploadStorage>().Exists(jobId);
     }
 
     // ---- 6. health, usage, quotas -------------------------------------------------------------------------------------

@@ -1,21 +1,15 @@
-@* School directory: search, status filter, paging. Approval decisions stay on the school reviews page. *@
+@* School Management, tab 1: the school directory with search, status filter and paging. Decisions are made from tab 2, Registration Requests. *@
 @model Orbit.Web.Areas.Admin.Controllers.AdminOverviewController.SchoolDirectory
 @inject IHtmlLocalizer<AdminPagesResource> L
 @inject IStringLocalizer<SharedResource> S
 @{
-    ViewData["Title"] = S["Nav.AdminSchools"].Value;
+    ViewData["Title"] = S["Nav.AdminSchoolManagement"].Value;
     var filtered = !string.IsNullOrWhiteSpace(Model.Search) || Model.Status is not null;
     string PageUrl(int page) => Url.Action("Schools", "AdminOverview", new { area = "Admin", search = Model.Search, status = Model.Status, page })!;
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <span class="o-eyebrow">@L["Schools.Eyebrow"]</span>
-        <h1>@S["Nav.AdminSchools"]</h1>
-    </div>
-    <a class="o-btn secondary" href="/admin/school-reviews">@OrbitIcons.Svg("clock", "sm")@S["Nav.AdminSchoolReviews"]</a>
-</div>
+<partial name="_SchoolTabs" model="@(new SchoolTabs("schools", Model.PendingRequests))" />
 
 <form class="o-toolbar" method="get" action="/admin/schools" role="search">
     <div class="o-search">
@@ -44,7 +38,7 @@ else
 {
     <div class="o-tablewrap">
         <table class="o-table">
-            <caption class="o-sr-only">@S["Nav.AdminSchools"]</caption>
+            <caption class="o-sr-only">@L["Schools.TabRegistered"]</caption>
             <thead><tr><th scope="col">@L["Schools.ColSchool"]</th><th scope="col">@L["Schools.ColLocation"]</th><th scope="col">@L["Common.Status"]</th><th scope="col">@L["Common.Registered"]</th><th scope="col" class="actions"><span class="o-sr-only">@L["Table.Actions"]</span></th></tr></thead>
             <tbody>
                 @foreach (var school in Model.Schools)
@@ -65,3 +59,4 @@ else
     </div>
 }
 @await Html.PartialAsync("_Pager", new AdminPager(Model.Page, Model.PageSize, Model.Total, PageUrl))
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("admin-schools"))" />

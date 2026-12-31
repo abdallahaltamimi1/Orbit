@@ -52,10 +52,10 @@ public sealed partial class AcademicYearsController
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
         if (catalogIds is null || catalogIds.Length is < 1 or > 50 || catalogIds.Contains(Guid.Empty) ||
             catalogIds.Distinct().Count() != catalogIds.Length)
-            return BadRequest("اختر مادة واحدة أو أكثر من الدليل.");
+            return BadRequest(Orbit.Web.ServerText.Say("اختر مادة واحدة أو أكثر من الدليل.", "Choose one or more subjects from the catalog."));
         var catalog = await db.Set<Orbit.Web.Data.SubjectCatalogEntry>().AsNoTracking()
             .Where(row => catalogIds.Contains(row.Id) && row.IsActive).ToListAsync(ct);
-        if (catalog.Count != catalogIds.Length) return BadRequest("إحدى المواد غير متاحة في الدليل.");
+        if (catalog.Count != catalogIds.Length) return BadRequest(Orbit.Web.ServerText.Say("إحدى المواد غير متاحة في الدليل.", "One of the subjects is not available in the catalog."));
         var existing = await db.Database.SqlQuery<SubjectIdentityRow>($"""
             SELECT CatalogSubjectId, NormalizedName FROM dbo.SchoolSubjects WHERE SchoolId = {schoolId}
             """).ToListAsync(ct);
@@ -76,7 +76,7 @@ public sealed partial class AcademicYearsController
                 !newNames.Add(normalized) || customNames.Any(row =>
                     new[] { row.Name, row.NameAr, row.NameEn }.Where(value => !string.IsNullOrWhiteSpace(value))
                     .Any(value => aliases.Contains(NormalizeSubjectName(value!)))))
-                return Conflict("مادة معتمدة مسبقًا أو اسم مستخدم في المدرسة.");
+                return Conflict(Orbit.Web.ServerText.Say("مادة معتمدة مسبقًا أو اسم مستخدم في المدرسة.", "A subject is already adopted or the name is used in the school."));
         }
         foreach (var subject in catalog)
         {
@@ -96,16 +96,16 @@ public sealed partial class AcademicYearsController
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
-        if (!await CustomSubjectFieldsAvailable(ct)) return Conflict("تتطلب المادة المخصصة تحديث قاعدة البيانات المعتمد.");
+        if (!await CustomSubjectFieldsAvailable(ct)) return Conflict(Orbit.Web.ServerText.Say("تتطلب المادة المخصصة تحديث قاعدة البيانات المعتمد.", "A custom subject needs the approved database update."));
         var name = input.Name?.Trim() ?? "";
         var translated = input.TranslatedName?.Trim();
         var description = input.Description?.Trim();
         if (!ModelState.IsValid || name.Length is < 1 or > 160 ||
             NormalizeSubjectName(name).Length > 160 ||
             translated?.Length > 160 || description?.Length > 250)
-            return BadRequest("راجع اسم المادة ووصفها.");
+            return BadRequest(Orbit.Web.ServerText.Say("راجع اسم المادة ووصفها.", "Check the subject name and description."));
         if (await SubjectNameExists(schoolId, null, name, translated, ct))
-            return Conflict("اسم المادة مستخدم بالفعل في المدرسة.");
+            return Conflict(Orbit.Web.ServerText.Say("اسم المادة مستخدم بالفعل في المدرسة.", "This subject name is already used in the school."));
         var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
         db.Add(new Orbit.Web.Data.SchoolSubject
         {
@@ -124,22 +124,22 @@ public sealed partial class AcademicYearsController
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
-        if (!await CustomSubjectFieldsAvailable(ct)) return Conflict("تتطلب المادة المخصصة تحديث قاعدة البيانات المعتمد.");
+        if (!await CustomSubjectFieldsAvailable(ct)) return Conflict(Orbit.Web.ServerText.Say("تتطلب المادة المخصصة تحديث قاعدة البيانات المعتمد.", "A custom subject needs the approved database update."));
         var subject = await db.Set<Orbit.Web.Data.SchoolSubject>()
             .SingleOrDefaultAsync(row => row.SchoolId == schoolId && row.Id == subjectId, ct);
         if (subject is null) return NotFound();
         if (subject.CatalogSubjectId is not null) return Forbid();
         if (!ValidVersion(version) || Convert.ToHexString(subject.Version) != version)
-            return Conflict("تغيرت المادة. أعد تحميل الصفحة.");
+            return Conflict(Orbit.Web.ServerText.Say("تغيرت المادة. أعد تحميل الصفحة.", "The subject changed. Reload the page."));
         var name = input.Name?.Trim() ?? "";
         var translated = input.TranslatedName?.Trim();
         var description = input.Description?.Trim();
         if (!ModelState.IsValid || name.Length is < 1 or > 160 ||
             NormalizeSubjectName(name).Length > 160 ||
             translated?.Length > 160 || description?.Length > 250)
-            return BadRequest("راجع اسم المادة ووصفها.");
+            return BadRequest(Orbit.Web.ServerText.Say("راجع اسم المادة ووصفها.", "Check the subject name and description."));
         if (await SubjectNameExists(schoolId, subjectId, name, translated, ct))
-            return Conflict("اسم المادة مستخدم بالفعل في المدرسة.");
+            return Conflict(Orbit.Web.ServerText.Say("اسم المادة مستخدم بالفعل في المدرسة.", "This subject name is already used in the school."));
         var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
         subject.Name = name;
         subject.NormalizedName = NormalizeSubjectName(name);
@@ -148,7 +148,7 @@ public sealed partial class AcademicYearsController
         subject.Description = description;
         subject.UpdatedAt = DateTime.UtcNow;
         try { await db.SaveChangesAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيرت المادة. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Orbit.Web.ServerText.Say("تغيرت المادة. أعد تحميل الصفحة.", "The subject changed. Reload the page.")); }
         await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(Subjects), new { schoolId });
     }
@@ -187,20 +187,20 @@ public sealed partial class AcademicYearsController
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
-        if (!ModelState.IsValid || !confirmed || !ValidVersion(version)) return BadRequest("أكّد تغيير حالة المادة وأعد تحميل الصفحة عند الحاجة.");
+        if (!ModelState.IsValid || !confirmed || !ValidVersion(version)) return BadRequest(Orbit.Web.ServerText.Say("أكّد تغيير حالة المادة وأعد تحميل الصفحة عند الحاجة.", "Confirm changing the subject status, and reload the page if needed."));
         var subject = await db.Database.SqlQuery<SubjectStatusRow>($"""
             SELECT Id, Name, Status, Version FROM dbo.SchoolSubjects WHERE SchoolId = {schoolId} AND Id = {subjectId}
             """).SingleOrDefaultAsync(ct);
         if (subject is null) return NotFound();
         var status = archive ? "Archived" : "Active";
         if (Convert.ToHexString(subject.Version) != version || subject.Status == status)
-            return Conflict("حالة المادة تغيّرت. أعد تحميل الصفحة.");
+            return Conflict(Orbit.Web.ServerText.Say("حالة المادة تغيّرت. أعد تحميل الصفحة.", "The subject status changed. Reload the page."));
         if (archive && await db.Database.SqlQuery<int>($"""
             SELECT 1 AS [Value] FROM dbo.TeachingAssignments a
             JOIN dbo.AcademicYears y ON y.SchoolId = a.SchoolId AND y.Id = a.AcademicYearId
             WHERE a.SchoolId = {schoolId} AND a.SubjectId = {subjectId} AND a.Status = 'Active' AND y.Status <> 'Archived'
             """).AnyAsync(ct))
-            return Conflict("لا يمكن أرشفة مادة لها تكليفات تدريس نشطة.");
+            return Conflict(Orbit.Web.ServerText.Say("لا يمكن أرشفة مادة لها تكليفات تدريس نشطة.", "A subject with active teaching assignments cannot be archived."));
         await db.Database.ExecuteSqlInterpolatedAsync($"""
             UPDATE dbo.SchoolSubjects SET Status = {status}, UpdatedAt = SYSUTCDATETIME()
             WHERE SchoolId = {schoolId} AND Id = {subjectId} AND Version = {subject.Version}
@@ -213,13 +213,16 @@ public sealed partial class AcademicYearsController
     private sealed record SubjectIdentityRow(Guid? CatalogSubjectId, string NormalizedName);
 
     [HttpGet("{yearId:guid}/teachers")]
-    public async Task<IActionResult> Teachers(Guid schoolId, Guid yearId, string? search, CancellationToken ct)
+    public async Task<IActionResult> Teachers(Guid schoolId, Guid yearId, string? search, CancellationToken ct,
+        string? status = null, bool? assigned = null)
     {
         if (!await Allowed(schoolId, ct)) return Forbid();
-        var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
+        var years = await ReadYears(schoolId, ct);
+        var year = years.SingleOrDefault(row => row.Id == yearId);
         if (year is null) return NotFound();
         search = search?.Trim();
         if (search?.Length > 160) return BadRequest();
+        if (status is not (null or "" or "Active" or "Inactive" or "Pending")) return BadRequest();
         var teachers = await db.Database.SqlQuery<TeacherRow>($"""
             SELECT roster.Id, teacher.FullName AS Name, roster.Status, roster.Version,
                    CAST(COALESCE(account.MustChangePassword, 0) AS bit) AS PendingFirstLogin
@@ -229,7 +232,35 @@ public sealed partial class AcademicYearsController
               AND ({search} IS NULL OR {search} = N'' OR CHARINDEX({search}, teacher.FullName) > 0)
             ORDER BY roster.CreatedAt DESC, roster.Id DESC
             """).ToListAsync(ct);
-        return View(new TeacherList(year, teachers, search));
+        teachers = status switch
+        {
+            "Active" => teachers.Where(t => t.Status == "Active" && !t.PendingFirstLogin).ToList(),
+            "Pending" => teachers.Where(t => t.Status == "Active" && t.PendingFirstLogin).ToList(),
+            "Inactive" => teachers.Where(t => t.Status != "Active").ToList(),
+            _ => teachers
+        };
+        var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        var assignments = await db.Database.SqlQuery<DirectoryAssignment>($"""
+            SELECT a.SchoolTeacherId AS TeacherId,
+                   COALESCE(NULLIF(CASE WHEN {arabic} = 1 THEN catalog.NameAr ELSE catalog.NameEn END, N''), subject.Name) AS Subject,
+                   g.Name AS Grade, s.Name AS Section
+            FROM dbo.TeachingAssignments a
+            JOIN dbo.Sections s ON s.SchoolId = a.SchoolId AND s.AcademicYearId = a.AcademicYearId AND s.Id = a.SectionId
+            JOIN dbo.Grades g ON g.SchoolId = s.SchoolId AND g.Id = s.GradeId
+            JOIN dbo.SchoolSubjects subject ON subject.SchoolId = a.SchoolId AND subject.Id = a.SubjectId
+            LEFT JOIN dbo.SubjectCatalog catalog ON catalog.Id = subject.CatalogSubjectId
+            WHERE a.SchoolId = {schoolId} AND a.AcademicYearId = {yearId} AND a.Status = 'Active'
+            ORDER BY subject.Name, g.NumericLevel, s.Name
+            """).ToListAsync(ct);
+        var byTeacher = assignments.ToLookup(a => a.TeacherId);
+        if (assigned.HasValue)
+            teachers = teachers.Where(t => byTeacher.Contains(t.Id) == assigned.Value).ToList();
+        return View(new TeacherList(year, years, teachers, search)
+        {
+            Status = status,
+            Assigned = assigned,
+            Assignments = byTeacher
+        });
     }
 
     [HttpGet("{yearId:guid}/teachers/{teacherId:guid}")]
@@ -239,28 +270,43 @@ public sealed partial class AcademicYearsController
         var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
         var teacher = await ReadTeacher(schoolId, teacherId, ct);
         if (year is null || teacher is null) return NotFound();
+        var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
         var assignments = await db.Database.SqlQuery<AssignmentRow>($"""
             SELECT a.Id, a.Status, a.Version, s.GradeId, a.SectionId, a.SubjectId,
-                   s.Name AS SectionName, g.Name AS GradeName, subject.Name AS SubjectName
+                   s.Name AS SectionName, g.Name AS GradeName,
+                   COALESCE(NULLIF(CASE WHEN {arabic} = 1 THEN catalog.NameAr ELSE catalog.NameEn END, N''), subject.Name) AS SubjectName
             FROM dbo.TeachingAssignments a
             JOIN dbo.Sections s ON s.SchoolId = a.SchoolId AND s.AcademicYearId = a.AcademicYearId AND s.Id = a.SectionId
             JOIN dbo.Grades g ON g.SchoolId = s.SchoolId AND g.Id = s.GradeId
             JOIN dbo.SchoolSubjects subject ON subject.SchoolId = a.SchoolId AND subject.Id = a.SubjectId
+            LEFT JOIN dbo.SubjectCatalog catalog ON catalog.Id = subject.CatalogSubjectId
             WHERE a.SchoolId = {schoolId} AND a.AcademicYearId = {yearId} AND a.SchoolTeacherId = {teacherId}
             ORDER BY a.CreatedAt DESC, a.Id DESC
             """).ToListAsync(ct);
         var writable = year.Status != "Archived" && teacher.Status == "Active";
         var subjects = writable ? await db.Database.SqlQuery<NamedOption>($"""
-            SELECT Id, Name FROM dbo.SchoolSubjects WHERE SchoolId = {schoolId} AND Status = 'Active'
-            ORDER BY CreatedAt DESC, Id DESC
+            SELECT s.Id, COALESCE(NULLIF(CASE WHEN {arabic} = 1 THEN c.NameAr ELSE c.NameEn END, N''), s.Name) AS Name
+            FROM dbo.SchoolSubjects s LEFT JOIN dbo.SubjectCatalog c ON c.Id = s.CatalogSubjectId
+            WHERE s.SchoolId = {schoolId} AND s.Status = 'Active'
+            ORDER BY s.CreatedAt DESC, s.Id DESC
             """).ToListAsync(ct) : [];
         var sections = writable ? await db.Database.SqlQuery<PlacementTarget>($"""
             SELECT s.Id, g.Id AS GradeId, g.Name AS GradeName, s.Name AS SectionName
             FROM dbo.Sections s JOIN dbo.Grades g ON g.SchoolId = s.SchoolId AND g.Id = s.GradeId
             WHERE s.SchoolId = {schoolId} AND s.AcademicYearId = {yearId} AND s.Status = 'Active' AND g.Status = 'Active'
-            ORDER BY s.CreatedAt DESC, s.Id DESC
+            ORDER BY g.NumericLevel, g.Name, s.Name, s.Id
             """).ToListAsync(ct) : [];
-        return View(new TeacherDetail(year, teacher, assignments, subjects, sections));
+        var specialization = writable ? await db.Database.SqlQuery<string>($"""
+            SELECT COALESCE(NULLIF(CASE WHEN {arabic} = 1 THEN c.NameAr ELSE c.NameEn END, N''), c.NameEn) AS [Value]
+            FROM dbo.SchoolTeachers r JOIN dbo.Teachers t ON t.Id = r.TeacherId
+            JOIN dbo.SubjectCatalog c ON c.Id = t.PrimarySubjectId
+            WHERE r.SchoolId = {schoolId} AND r.Id = {teacherId}
+            """).SingleOrDefaultAsync(ct) : null;
+        var occupied = writable ? await db.Set<Orbit.Web.Data.TeachingAssignment>().AsNoTracking()
+            .Where(a => a.SchoolId == schoolId && a.AcademicYearId == yearId && a.Status == "Active")
+            .Select(a => new AssignedSection(a.SubjectId, a.SectionId, a.SchoolTeacherId == teacherId))
+            .ToListAsync(ct) : [];
+        return View(new TeacherDetail(year, teacher, assignments, subjects, sections, specialization, occupied));
     }
 
     [HttpPost("{yearId:guid}/teachers/{teacherId:guid}/assignments")]
@@ -272,13 +318,22 @@ public sealed partial class AcademicYearsController
         var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
         var teacher = await ReadTeacher(schoolId, teacherId, ct);
         if (year is null || teacher is null) return NotFound();
-        if (year.Status == "Archived") return Conflict("السنة المؤرشفة للقراءة فقط.");
+        if (year.Status == "Archived") return Conflict(Orbit.Web.ServerText.Say("السنة المؤرشفة للقراءة فقط.", "Archived years are read-only."));
         var reason = input.Reason?.Trim();
         if (!ModelState.IsValid || !input.Confirmed ||
             (input.AssignmentId.HasValue && (!ValidVersion(input.Version) || string.IsNullOrEmpty(reason))) ||
             (input.Retire && !input.AssignmentId.HasValue))
-            return BadRequest("راجع بيانات التكليف وأكّد العملية.");
-        if (!input.Retire && teacher.Status != "Active") return Conflict("المعلم غير نشط في المدرسة.");
+            return BadRequest(Orbit.Web.ServerText.Say("راجع بيانات التكليف وأكّد العملية.", "Check the assignment details and confirm."));
+        if (!input.Retire && teacher.Status != "Active") return Conflict(Orbit.Web.ServerText.Say("المعلم غير نشط في المدرسة.", "The teacher is not active in the school."));
+
+        // Only additions can be batched. Replacement and retirement retain their version checks.
+        if (input.TargetCount != 0 || input.Targets.Length != 0)
+        {
+            var error = await AddTeachingBatch(schoolId, yearId, teacherId, actor, input, ct);
+            if (error is not null) return error;
+            await transaction.CommitAsync(ct);
+            return RedirectToAction(nameof(TeacherDetails), new { schoolId, yearId, teacherId });
+        }
 
         AssignmentState? old = null;
         if (input.AssignmentId is Guid id)
@@ -289,12 +344,12 @@ public sealed partial class AcademicYearsController
                 """).SingleOrDefaultAsync(ct);
             if (old is null) return NotFound();
             if (old.Status != "Active" || Convert.ToHexString(old.Version) != input.Version)
-                return Conflict("التكليف تغيّر أو أُنهي. أعد تحميل الصفحة.");
+                return Conflict(Orbit.Web.ServerText.Say("التكليف تغيّر أو أُنهي. أعد تحميل الصفحة.", "The assignment changed or ended. Reload the page."));
             if (await HasClassDependencyTable("TimetableCells", ct) && await db.Database.SqlQuery<int>($"""
                 SELECT 1 AS [Value] FROM dbo.TimetableCells
                 WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId} AND AssignmentId = {id}
                 """).AnyAsync(ct))
-                return Conflict("التكليف مرتبط بجدول دراسي. لا يمكن تعديله هنا.");
+                return Conflict(Orbit.Web.ServerText.Say("التكليف مرتبط بجدول دراسي. لا يمكن تعديله هنا.", "The assignment is linked to a timetable and cannot be changed here."));
         }
 
         if (!input.Retire)
@@ -307,59 +362,17 @@ public sealed partial class AcademicYearsController
                   AND s.Id = {input.SectionId} AND s.GradeId = {input.GradeId}
                   AND s.Status = 'Active' AND g.Status = 'Active' AND subject.Status = 'Active'
                 """).AnyAsync(ct))
-                return BadRequest("اختر مادة معتمدة وصفًا وشعبة نشطة في هذه السنة.");
+                return BadRequest(Orbit.Web.ServerText.Say("اختر مادة معتمدة وصفًا وشعبة نشطة في هذه السنة.", "Choose an adopted subject and an active section in this year."));
             if (await db.Database.SqlQuery<int>($"""
                 SELECT 1 AS [Value] FROM dbo.TeachingAssignments
                 WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId}
                   AND SectionId = {input.SectionId} AND SubjectId = {input.SubjectId} AND Status = 'Active'
                 """).AnyAsync(ct))
-                return Conflict("يوجد بالفعل معلم أساسي لهذه المادة والشعبة.");
+                return Conflict(Orbit.Web.ServerText.Say("يوجد بالفعل معلم أساسي لهذه المادة والشعبة.", "This subject and section already have a main teacher."));
         }
-        if (old is not null)
-        {
-            await db.Database.ExecuteSqlInterpolatedAsync($"""
-                UPDATE dbo.TeachingAssignments SET Status = 'Retired', UpdatedAt = SYSUTCDATETIME()
-                WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId} AND Id = {old.Id} AND Version = {old.Version};
-                INSERT dbo.TeachingAssignmentHistory (SchoolId,AcademicYearId,AssignmentId,Action,Reason,ActorId)
-                VALUES ({schoolId},{yearId},{old.Id},'Retired',{reason},{actor});
-                """, ct);
-            var oldTarget = old.Id.ToString("N");
-            await db.Database.ExecuteSqlInterpolatedAsync($"""
-                UPDATE dbo.Channels SET Status = 'Archived', UpdatedAt = SYSUTCDATETIME()
-                WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId} AND Kind = 'School'
-                    AND SchoolTargetKey = {oldTarget} AND Status = 'Active';
-                """, ct);
-        }
-        if (!input.Retire)
-        {
-            var assignment = Guid.NewGuid();
-            await db.Database.ExecuteSqlInterpolatedAsync($"""
-                INSERT dbo.TeachingAssignments (Id,SchoolId,AcademicYearId,SectionId,SubjectId,SchoolTeacherId)
-                VALUES ({assignment},{schoolId},{yearId},{input.SectionId},{input.SubjectId},{teacherId});
-                INSERT dbo.TeachingAssignmentHistory (SchoolId,AcademicYearId,AssignmentId,ReplacesAssignmentId,Action,Reason,ActorId)
-                VALUES ({schoolId},{yearId},{assignment},{(old == null ? (Guid?)null : old.Id)},'Created',{(string.IsNullOrEmpty(reason) ? null : reason)},{actor});
-                """, ct);
-            var channel = Guid.NewGuid();
-            var target = assignment.ToString("N");
-            await db.Database.ExecuteSqlInterpolatedAsync($"""
-                INSERT dbo.Channels (Id,SchoolId,AcademicYearId,SubjectId,OwnerUserId,Kind,NameEn,NameAr,
-                    SchoolTargetKey,IsPrivate,Status,CreatedAt,UpdatedAt)
-                SELECT {channel},a.SchoolId,a.AcademicYearId,a.SubjectId,t.UserId,'School',
-                    LEFT(CONCAT(subject.Name,N' · ',grade.Name,N' / ',section.Name),160),
-                    LEFT(CONCAT(subject.Name,N' · ',grade.Name,N' / ',section.Name),160),
-                    {target},1,'Active',SYSUTCDATETIME(),SYSUTCDATETIME()
-                FROM dbo.TeachingAssignments a
-                JOIN dbo.SchoolTeachers roster ON roster.Id=a.SchoolTeacherId AND roster.SchoolId=a.SchoolId AND roster.Status='Active'
-                JOIN dbo.Teachers t ON t.Id=roster.TeacherId AND t.UserId IS NOT NULL
-                JOIN dbo.SchoolSubjects subject ON subject.Id=a.SubjectId AND subject.SchoolId=a.SchoolId AND subject.Status='Active'
-                JOIN dbo.Sections section ON section.Id=a.SectionId AND section.SchoolId=a.SchoolId AND section.AcademicYearId=a.AcademicYearId AND section.Status='Active'
-                JOIN dbo.Grades grade ON grade.Id=section.GradeId AND grade.SchoolId=a.SchoolId AND grade.Status='Active'
-                WHERE a.Id={assignment} AND a.SchoolId={schoolId} AND a.AcademicYearId={yearId} AND a.Status='Active';
-                IF @@ROWCOUNT <> 1 THROW 51003, 'Channel target changed during assignment.', 1;
-                INSERT dbo.ChannelSections (ChannelId,SchoolId,AcademicYearId,SectionId,SubjectId)
-                VALUES ({channel},{schoolId},{yearId},{input.SectionId},{input.SubjectId});
-                """, ct);
-        }
+        var writer = new Orbit.Web.Data.TeachingAssignmentWriter(db);
+        if (old is not null) await writer.RetireAsync(schoolId, yearId, old.Id, old.Version, reason, actor, ct);
+        if (!input.Retire) await writer.CreateAsync(schoolId, yearId, input.SectionId, input.SubjectId, teacherId, old?.Id, reason, actor, ct);
         await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(TeacherDetails), new { schoolId, yearId, teacherId });
     }

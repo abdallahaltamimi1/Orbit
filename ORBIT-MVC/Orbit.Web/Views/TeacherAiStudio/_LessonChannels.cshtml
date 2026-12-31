@@ -1,0 +1,12 @@
+@* The teacher's own class channels, as one choice. A single channel is chosen already. *@
+@model IReadOnlyList<Orbit.Web.Ai.TeacherStudio.LessonShareTarget>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherAiResource> L
+<fieldset class="lw-choices">
+    <legend class="o-label">@L["Lesson.Share.Class"]</legend>
+    @foreach (var target in Model)
+    {
+        <label class="o-check"><input type="radio" name="channelId" value="@target.ChannelId" required checked="@(Model.Count == 1)" /><span><bdi>@target.Name</bdi>@if (target.Sections.Length > 0) { <span class="o-muted"> · <bdi>@target.Sections</bdi></span> }</span></label>
+    }
+</fieldset>

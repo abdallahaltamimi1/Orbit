@@ -1,0 +1,9 @@
+host renderer-hang (pid 1355) login page: 200
+Phase renderer-hang against https://localhost:5561 / (localdb)\ORBIT_LessonPrepAcceptance_20261217 / ORBIT_LessonPrepAcceptance_20261217
+  PASS  REN-HANG-1  hung renderer (stub sleeps 120 s, timeout 5 s): 503 safe message, no file  [503 after 5637 ms "We could not verify the document's pagination. Try again later; it has not been changed."]
+  PASS  REN-HANG-2  the request returned within the configured timeout window, not after the renderer finished  [5637 ms]
+  PASS  REN-HANG-3  the timed-out renderer process tree was killed (no leftover stub child)  [PING.EXE before 0, after 0]
+  PASS  REN-HANG-4  temp folder removed after the timeout; no credits
+
+renderer-hang: 4 passed, 0 failed.
+host stopped

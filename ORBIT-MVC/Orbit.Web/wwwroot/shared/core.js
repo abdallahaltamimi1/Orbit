@@ -230,19 +230,21 @@
     applyAppearance();
     document.body.dataset.mood = localStorage.getItem("orbit.motion.preference") || "fun";
     document.getElementById("app").innerHTML =
-      `<header class="bar"><a class="logo" href="../${user.role === "school" ? "school-dashboard/school-dashboard" : user.role === "teacher" ? "teacher-dashboard/teacher-dashboard" : "student-dashboard/student-dashboard"}.html">◉ ORBIT</a><nav><a href="../channels/channels.html">${t("Channels", "القنوات")}</a><a href="../lessons/lessons.html">${t("Topics", "الدروس")}</a><a href="../lab/lab.html">${t("Experiments", "المختبر")}</a><a href="../settings/settings.html">${t("Settings", "الإعدادات")}</a></nav></header><main class="wrap"><span class="eyebrow">ORBIT / ${t("EXPLORE · UNDERSTAND", "استكشف · افهم")}</span><h1>${title}</h1>${html}</main>`;
-    if (!user.email) document.querySelector("#app .bar .logo").href = "../hompage/hompage.html";
+      `<header class="bar"><a class="logo" href="/${user.role === "school" || user.role === "teacher" ? user.role : "student"}/dashboard"><span class="orbit-logo" role="img" aria-label="ORBIT"></span></a><nav><a href="/channel-workspace">${t("Channels", "القنوات")}</a><a href="/lessons">${t("Topics", "الدروس")}</a><a href="/lab">${t("Experiments", "المختبر")}</a><a href="/account/settings">${t("Settings", "الإعدادات")}</a></nav></header><main class="wrap"><span class="eyebrow">ORBIT / ${t("EXPLORE · UNDERSTAND", "استكشف · افهم")}</span><h1>${title}</h1>${html}</main>`;
+    if (!user.email) document.querySelector("#app .bar .logo").href = "/";
     hydrate();
   }
   function dialog(html) {
     document.querySelector("#editor")?.remove();
     const d = document.createElement("dialog");
     d.id = "editor";
-    d.innerHTML = `<button class="close" type="button" aria-label="${t("Close dialog", "إغلاق النافذة")}">×</button>${html}`;
+    d.className = "o-modal";
+    d.innerHTML = `<header class="o-modal-h"><button class="o-iconbtn" type="button" aria-label="${t("Close dialog", "إغلاق النافذة")}">×</button></header><div class="o-modal-b">${html}</div>`;
     (document.getElementById("orbit-page") || document.body).append(d);
-    d.querySelector(".close").onclick = () => d.close();
+    d.querySelector(".o-iconbtn").onclick = () => d.close();
     const heading = d.querySelector("h1,h2,h3");
     if (heading) {
+      d.querySelector(".o-modal-h").prepend(heading);
       heading.id = heading.id || "orbit-dialog-title";
       d.setAttribute("aria-labelledby", heading.id);
     }
@@ -284,7 +286,7 @@
             "Create your channel from your dashboard, then publish your lesson or attachment.",
             "أنشئ قناتك من صفحتك، وبعدين انشر الدرس أو المرفق.",
           ) +
-          '</p><a class="btn" href="../teacher-dashboard/teacher-dashboard.html">' +
+          '</p><a class="btn" href="/teacher/dashboard">' +
           t("My dashboard", "صفحتي") +
           "</a>",
       );
@@ -461,7 +463,7 @@
     "click",
     (e) => {
       const b = e.target.closest('[data-action="compose"]');
-      if (b && location.pathname.includes("teacher-dashboard")) {
+      if (b && location.pathname.startsWith("/teacher/dashboard")) {
         e.preventDefault();
         e.stopImmediatePropagation();
         editor(b.dataset.channel);

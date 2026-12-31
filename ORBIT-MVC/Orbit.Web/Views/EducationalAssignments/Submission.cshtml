@@ -1,71 +1,86 @@
+@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
+@* One assignment for a student: what to do, the answers, and later the result. Everything is on one page.
+   Its teacher can open the same page as a preview (Model.Preview), without a way to send anything. *@
 @using Orbit.Web.Controllers
+@using Orbit.Web.Data
+@using Orbit.Web.Models
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @model EducationalAssignmentsController.SubmissionPage
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = T["Assignment.Submission"].Value;
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     var assignment = Model.Assignment;
     var submission = Model.Submission;
+    var work = Model.Work;
+    ViewData["Title"] = assignment.Title;
     var root = $"/school-channels/{assignment.ChannelId}/assignments";
-    var review = $"{root}/{assignment.Id}/submissions/{submission?.Id}";
-    var deadline = EducationalAssignmentsController.LocalDeadline(assignment.DueAt).Replace('T', ' ');
+    var files = $"{root}/{assignment.Id}/submissions/{submission?.Id}/attachments";
+    var due = ChannelFeedFormat.When(assignment.DueAt);
+    var ownText = work is null ? submission?.Text : work.OwnText;
+    var questions = work?.Questions ?? [];
+    var left = assignment.DueAt - DateTimeOffset.UtcNow;
 }
-<p><a href="@root/submissions/mine">@T["Assignment.MySubmissions"]</a> · <a href="@root">@T["Assignment.Title"]</a></p>
-<h1>@T["Assignment.Submission"]</h1>
-<h2>@assignment.Title</h2>
-<p>@T["Assignment.Due"] <time datetime="@assignment.DueAt.ToString("O")" dir="ltr">@deadline</time> · @T["Review.Amman"]</p>
-@if (submission is not null)
+@section Head {
+    <link rel="stylesheet" href="/shared/classroom.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/shared/assignment-work.css" asp-append-version="true" />
+}
+@if (Model.Preview)
 {
-    @await Html.PartialAsync("_SubmissionReceipt", (submission, Model.Attachments, review))
-    <section class="card" aria-labelledby="result-title">
-        <h2 id="result-title">@T["Assignment.Result"]</h2>
-        @if (Model.Result is { } result)
+    <a orbit-back orbit-channel-link href="@root/@assignment.Id">@T["Work.PreviewBack"]</a>
+    <p class="o-alert info" role="note">@OrbitIcons.Svg("eye", "sm") <span><strong>@T["Work.Preview"].</strong> @T["Work.PreviewNote"]</span></p>
+}
+else { <a orbit-back href="@root">@T["Assignment.Title"]</a> }
+<header class="o-pagehead"><div><h1><bdi>@assignment.Title</bdi></h1>
+    <ul class="aw-facts aw-facts-row">
+        <li><span class="o-badge @(Model.Result is not null ? "success" : submission is null ? left < TimeSpan.Zero ? "warning" : "" : submission.Late ? "warning" : "brand")">@T[Model.Result is not null ? "Work.Graded" : submission is null ? left < TimeSpan.Zero ? "Work.Overdue" : "Assignment.NotSent" : submission.Late ? "Review.Late" : "Work.SentBadge"]</span></li>
+        <li>@OrbitIcons.Svg("clock", "sm")@T["Assignment.Due"] <time datetime="@assignment.DueAt.ToString("O")" dir="ltr">@due</time></li>
+        @if (submission is null && left > TimeSpan.Zero && left < TimeSpan.FromDays(3)) { <li class="is-late">@T[left.TotalHours < 24 ? "Work.HoursLeft" : "Work.DaysLeft", left.TotalHours < 24 ? Math.Max(1, (int)left.TotalHours) : (int)left.TotalDays]</li> }
+        <li>@OrbitIcons.Svg("award", "sm")@T["Assignment.MaximumScore"] <span class="o-num">@assignment.MaximumScore.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</span></li>
+    </ul></div></header>
+@if (Model.Result is { } result)
+{
+    <section class="o-card aw-result" aria-labelledby="aw-result">
+        <div class="aw-bigscore" dir="ltr"><strong>@result.Score.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</strong><span>/ @assignment.MaximumScore.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)</span></div>
+        <div><h2 id="aw-result">@T["Assignment.Result"]</h2><p class="aw-text" dir="auto">@result.Feedback</p><p class="o-hint">@T["Assignment.Released"] <time datetime="@result.ReleasedAt.ToString("O")" dir="ltr">@ChannelFeedFormat.When(result.ReleasedAt)</time></p></div>
+    </section>
+}
+else if (submission is not null)
+{
+    <p class="o-alert success">@OrbitIcons.Svg("check", "sm") <span>@T["Work.SentAt"] <time datetime="@submission.UpdatedAt.ToString("O")" dir="ltr">@ChannelFeedFormat.When(submission.UpdatedAt)</time>. @T[Model.Writable ? "Work.CanChange" : "Assignment.Waiting"]</span></p>
+}
+<div class="aw-page">
+    <partial name="_Instructions" model="Model" />
+    @if (Model.Writable)
+    {
+        if (Model.Preview)
         {
-            <p>@T["Assignment.Score"] <bdi>@result.Score.ToString("0.##") / @assignment.MaximumScore.ToString("0.##")</bdi></p>
-            <p style="white-space:pre-wrap;overflow-wrap:anywhere">@result.Feedback</p>
-            <p>@T["Assignment.Released"] <time datetime="@result.ReleasedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(result.ReleasedAt).Replace('T',' ')</time> · @T["Review.Amman"]</p>
+            @* The same fields, but not in a form, so there is nothing to send. *@
+            <div class="o-card aw-box aw-answer" data-aw-answer>
+                <partial name="_AnswerFields" model="Model" />
+                <div class="aw-go"><button type="button" class="o-btn lg" disabled>@OrbitIcons.Svg("send", "sm") @T["Assignment.Submit"]</button><span class="o-hint">@T["Work.PreviewSend"]</span></div>
+            </div>
         }
         else
         {
-            <p>@T["Assignment.Waiting"]</p>
+            <form class="o-card aw-box aw-answer" method="post" enctype="multipart/form-data" action="@root/@assignment.Id/submission" data-o-async data-o-success="@T["Work.SentToast"]" data-aw-answer>
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Version" value="@(submission is null ? "" : Convert.ToHexString(submission.Version))" />
+                <partial name="_AnswerFields" model="Model" />
+                <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+                <div class="o-progress" role="progressbar" aria-label="@T["Work.Sending"]" aria-valuemin="0" aria-valuemax="100" data-o-progress hidden><i></i></div>
+                <div class="aw-go"><button type="submit" class="o-btn lg">@OrbitIcons.Svg("send", "sm") @T[submission is null ? "Assignment.Submit" : "Assignment.SaveChanges"]</button><span class="o-hint">@T["Assignment.EditDeadline"]</span></div>
+            </form>
         }
-    </section>
-}
-else
-{
-    <p>@T["Assignment.NotSubmitted"]</p>
-}
-@if (Model.Writable)
-{
-    <form class="card" method="post" enctype="multipart/form-data" action="@root/@assignment.Id/submission">
-        @Html.AntiForgeryToken()
-        @if (submission is not null)
-        {
-            <input type="hidden" name="Version" value="@Convert.ToHexString(submission.Version)" />
-        }
-        <p id="submission-deadline">@T["Assignment.EditDeadline"]</p>
-        <p><label for="submission-text">@T["Assignment.Text"]</label></p>
-        <textarea id="submission-text" name="Text" maxlength="8000" rows="6" aria-describedby="submission-deadline" required>@submission?.Text</textarea>
-        @if (Model.Attachments.Count > 0)
-        {
-            <fieldset>
-                <legend>@T["Assignment.RemoveFiles"]</legend>
-                @foreach (var file in Model.Attachments)
-                {
-                    <p style="overflow-wrap:anywhere"><label><input name="Remove" type="checkbox" value="@file.Id" /> <bdi>@file.DisplayName</bdi></label></p>
-                }
-            </fieldset>
-        }
-        <p><label for="submission-files">@T["Assignment.AddFiles"]</label></p>
-        <p id="submission-limits">@T["Assignment.FileLimits", Model.Limits.FileCount, Model.Limits.FileBytes.ToString("N0"), Model.Limits.TotalBytes.ToString("N0")]</p>
-        <p><input id="submission-files" name="Files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp" aria-describedby="submission-limits" style="max-width:100%" /></p>
-        <button class="btn">@T[submission is null ? "Assignment.Submit" : "Assignment.SaveChanges"]</button>
-    </form>
-}
-else
-{
-    <p>@T["Assignment.Unavailable"]</p>
-}
-
+    }
+    else if (submission is not null)
+    {
+        <section class="o-card aw-box"><h2>@T["Work.MyAnswer"]</h2>
+            @if (questions.Count > 0) { <partial name="~/Views/Shared/Channel/_QuestionFields.cshtml" model='new QuestionFields(questions, "aq", work!.Answers, ReadOnly: true)' /> }
+            @if (!string.IsNullOrWhiteSpace(ownText)) { <p class="aw-text" dir="auto">@ownText</p> }
+            @foreach (var file in Model.Attachments) { <div class="aw-file"><a href="@files/@file.Id" download>@OrbitIcons.Svg("file", "sm")<bdi>@file.DisplayName</bdi></a><span class="o-muted o-xs" dir="ltr">@ChannelFeedFormat.FileSize(file.Size)</span></div> }
+        </section>
+    }
+    else { <p class="o-alert info">@T["Assignment.Unavailable"]</p> }
+</div>
+@section Scripts { <script src="/shared/assignment-work.js" asp-append-version="true"></script> }

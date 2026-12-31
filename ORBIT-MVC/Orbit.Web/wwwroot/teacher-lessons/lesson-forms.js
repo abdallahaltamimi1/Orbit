@@ -3,7 +3,7 @@
      curriculum and the teacher's own teaching assignments. Nothing is hardcoded here.
    - The official unit and lesson are the default. When the official list has no match (or no entries) the teacher can type a unit and
      lesson title instead; those two boxes are only shown then. The server checks everything again.
-   - Chips (duration, format, language) and the strategy switch, a short validation step, and a busy state while the AI works.
+   - Chips (duration, format, language) and the strategy switch, validation before handing off to the shared job tracker.
    The server validates everything again; this script only makes choosing easy. */
 (function () {
   "use strict";
@@ -139,6 +139,29 @@
 
   // The teaching assignment (optional) fills subject and grade from the curriculum entry that matches it by catalog subject and grade
   // level. When only the subject matches the teacher chooses the grade; when nothing matches the teacher chooses both.
+  // Hide only an exact match. Keep the real controls enabled so the same values post to MVC.
+  var matched = $("tl-matched");
+  function showAssignmentSummary() {
+    if (!matched) return;
+    var row = catalog.assignments.find(function (item) { return item.id === assignment.value; });
+    var exact = row && row.gradeId && catalog.grades.find(function (item) {
+      return item.id === row.gradeId && item.id === grade.value && item.subject === subject.value;
+    });
+    var compact = !!exact && $("tl-grade-error").hidden;
+    subject.closest(".o-field").hidden = compact;
+    grade.closest(".o-field").hidden = compact;
+    matched.hidden = !compact;
+    if (compact) matched.querySelector("span").textContent =
+      subject.selectedOptions[0].textContent + " · " + grade.selectedOptions[0].textContent;
+  }
+  if (matched) {
+    matched.querySelector("button").addEventListener("click", function () {
+      matched.hidden = true;
+      subject.closest(".o-field").hidden = false;
+      grade.closest(".o-field").hidden = false;
+      $("tl-subject").focus();
+    });
+  }
   if (assignment) {
     var note = $("tl-assignment-note");
     setOptions(assignment, catalog.assignments, function (row) { return row.id; }, function (row) { return row.label; }, assignment.options[0].textContent);
@@ -156,6 +179,10 @@
       note.textContent = row.subjectCode ? note.getAttribute("data-subject-only") : note.getAttribute("data-no-match");
       note.hidden = false;
     });
+    assignment.addEventListener("change", showAssignmentSummary);
+    // Only the preparation page works for a class. A new lesson starts without one, and the teacher may add it.
+    if (matched && catalog.assignments.length === 1 && !assignment.getAttribute("data-selected"))
+      choose(assignment, catalog.assignments[0].id);
   }
 
   // After a failed submission the choices come back from the server: select them again, top to bottom.
@@ -183,8 +210,12 @@
       if (lesson.querySelector('option[value="' + CUSTOM + '"]')) choose(lesson, CUSTOM);
     }
   }
-  if (assignment && assignment.getAttribute("data-selected")) assignment.value = assignment.getAttribute("data-selected");
+  if (assignment && assignment.getAttribute("data-selected")) {
+    assignment.value = assignment.getAttribute("data-selected");
+    refreshCombo(assignment);
+  }
   syncCustom();
+  showAssignmentSummary();
 
   // ---- Chips: one value per group, kept in a hidden input -------------------------------------------------
   var duration = $("tl-duration"), customWrap = $("tl-custom-wrap"), customInput = $("tl-custom-minutes");
@@ -206,10 +237,26 @@
         $("tl-pdf-hint").hidden = value !== "pdf";
       } else if (kind === "language") {
         $("tl-language").value = value;
+        showTemplateFor(value);
       }
     });
   });
   if (customInput) customInput.addEventListener("input", function () { duration.value = customInput.value; clearError("tl-duration"); });
+
+  // Prepare Lesson (Phase 2C): each language has its own official template. Show the chosen language's template state and allow
+  // generating only when that template is ready (the server checks this again).
+  function showTemplateFor(language) {
+    var blocks = document.querySelectorAll("[data-tl-template-lang]");
+    if (!blocks.length) return;
+    var ready = false;
+    blocks.forEach(function (block) {
+      var mine = block.getAttribute("data-tl-template-lang") === language;
+      block.hidden = !mine;
+      if (mine) ready = block.getAttribute("data-ready") === "true";
+    });
+    var submit = $("tl-submit");
+    if (submit) submit.disabled = !ready || submit.getAttribute("data-tl-has-grades") !== "true";
+  }
 
   // ---- Teaching strategy: ORBIT AI recommends, or the teacher chooses --------------------------------------
   var manual = $("tl-manual");
@@ -235,9 +282,7 @@
     if (control) control.setAttribute("aria-invalid", "false");
   }
 
-  var busy = false;
   form.addEventListener("submit", function (event) {
-    if (busy) { event.preventDefault(); return; }
     var firstInvalid = null;
     if (!customLessonField.hidden) {
       // A typed lesson: a grade must be chosen and the title needs at least two characters.
@@ -262,23 +307,11 @@
     }
     if (firstInvalid) {
       event.preventDefault();
+      // On the Create page some fields are in a dialog: open it, so the field and its message are visible.
+      var dialog = firstInvalid.closest("dialog");
+      if (dialog && window.OrbitUI) window.OrbitUI.open(dialog);
       firstInvalid.focus();
       return;
     }
-    busy = true;
-    var button = $("tl-submit");
-    button.setAttribute("aria-busy", "true");
-    var loading = $("tl-loading");
-    loading.textContent = loading.getAttribute("data-text");
-    loading.hidden = false;
-  });
-  // Coming back with the browser's Back button must not leave the form stuck in its busy state.
-  window.addEventListener("pageshow", function (event) {
-    if (!event.persisted) return;
-    busy = false;
-    var button = $("tl-submit");
-    if (button) button.removeAttribute("aria-busy");
-    var loading = $("tl-loading");
-    if (loading) loading.hidden = true;
   });
 })();

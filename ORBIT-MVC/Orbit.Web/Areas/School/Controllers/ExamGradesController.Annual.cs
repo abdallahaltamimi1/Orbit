@@ -32,22 +32,22 @@ public sealed partial class ExamGradesController
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(schoolId, ct)) return Forbid();
         if (!await db.Set<AcademicYear>().AnyAsync(x => x.Id == yearId && x.SchoolId == schoolId && x.Status == "Active", ct))
-            return Conflict("السنة المؤرشفة للقراءة فقط.");
+            return Conflict(Orbit.Web.ServerText.Say("السنة المؤرشفة للقراءة فقط.", "Archived years are read-only."));
         if (!await db.Set<StudentEnrollment>().AnyAsync(x => x.Id == enrollmentId && x.SchoolId == schoolId &&
             x.AcademicYearId == yearId, ct)) return NotFound();
         var previous = await db.Set<AnnualReportCard>().Where(x => x.SchoolId == schoolId &&
             x.AcademicYearId == yearId && x.EnrollmentId == enrollmentId)
             .OrderByDescending(x => x.VersionNumber).FirstOrDefaultAsync(ct);
-        if (previous?.Id != previousId) return Conflict("تغيّرت البطاقة السنوية. أعد تحميل الصفحة.");
+        if (previous?.Id != previousId) return Conflict(Orbit.Web.ServerText.Say("تغيّرت البطاقة السنوية. أعد تحميل الصفحة.", "The annual report card changed. Reload the page."));
         reason = reason?.Trim();
         if (previous is not null && (string.IsNullOrWhiteSpace(reason) || reason.Length > 500))
-            return BadRequest("أدخل سببًا للإصدار المصحح.");
+            return BadRequest(Orbit.Web.ServerText.Say("أدخل سببًا للإصدار المصحح.", "Enter a reason for the corrected version."));
         var preview = await grades.CalculateAnnual(schoolId, yearId, enrollmentId, ct);
         if (preview.Semester1?.Id != semester1Id || preview.Semester2?.Id != semester2Id)
-            return Conflict("تغيّرت نسخة أحد الفصلين. أعد مراجعة المعاينة.");
+            return Conflict(Orbit.Web.ServerText.Say("تغيّرت نسخة أحد الفصلين. أعد مراجعة المعاينة.", "A semester version changed. Review the preview again."));
         if (preview.Error is not null || preview.Subjects.Count == 0) return Conflict(preview.Error);
         if (previous is not null && previous.Semester1CardId == semester1Id && previous.Semester2CardId == semester2Id)
-            return Conflict("هذه النسخة السنوية منشورة بالفعل.");
+            return Conflict(Orbit.Web.ServerText.Say("هذه النسخة السنوية منشورة بالفعل.", "This annual version is already published."));
         var card = new AnnualReportCard { Id = Guid.NewGuid(), SchoolId = schoolId,
             AcademicYearId = yearId, EnrollmentId = enrollmentId, VersionNumber = (previous?.VersionNumber ?? 0) + 1,
             Semester1CardId = semester1Id, Semester2CardId = semester2Id, SupersedesId = previous?.Id,

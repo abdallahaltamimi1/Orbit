@@ -131,4 +131,37 @@
   <data name="Action.SourceRetired" xml:space="preserve"><value>إيقاف المصدر</value></data>
   <data name="Action.AudienceChanged" xml:space="preserve"><value>تغيير من يمكنه الوصول</value></data>
   <data name="Action.IngestionRetried" xml:space="preserve"><value>إعادة محاولة المعالجة</value></data>
+  <data name="Action.MaterialCreated" xml:space="preserve"><value>إضافة مادة تعليمية</value></data>
+  <data name="Action.MaterialEdited" xml:space="preserve"><value>تعديل المادة التعليمية</value></data>
+  <data name="Materials.Title" xml:space="preserve"><value>المواد التعليمية</value></data>
+  <data name="Materials.Lead" xml:space="preserve"><value>مواد مدرستك لكل مبحث وصف. يستخدمها الذكاء الاصطناعي أولًا في دروس طلبتك ومعلميك.</value></data>
+  <data name="Materials.Add" xml:space="preserve"><value>إضافة مادة</value></data>
+  <data name="Materials.NeedsRecords" xml:space="preserve"><value>أضف سنة دراسية ومبحثًا وصفًا فعّالًا قبل رفع المواد.</value></data>
+  <data name="Materials.Settings" xml:space="preserve"><value>كيف يستخدم الذكاء الاصطناعي المواد</value></data>
+  <data name="Materials.SettingsChange" xml:space="preserve"><value>تغيير</value></data>
+  <data name="Materials.Mode" xml:space="preserve"><value>المصادر المستخدمة</value></data>
+  <data name="Materials.Mode.SchoolThenOrbit" xml:space="preserve"><value>مواد المدرسة أولًا ثم منهاج ORBIT</value></data>
+  <data name="Materials.Mode.SchoolThenOrbit.Text" xml:space="preserve"><value>إذا لم تتضمن مواد المدرسة الإجابة، تُستخدم مصادر ORBIT ويُذكر ذلك بوضوح. وإذا اختلف المصدران يظهر كل منهما باسمه.</value></data>
+  <data name="Materials.Mode.SchoolOnly" xml:space="preserve"><value>مواد المدرسة فقط</value></data>
+  <data name="Materials.Mode.SchoolOnly.Text" xml:space="preserve"><value>ينطبق على كل مبحث وصف له مادة معتمدة. إذا لم تتضمن المادة الإجابة، يُخبَر المستخدم بذلك. أما المباحث التي لا مواد لها فيبقى منهاج ORBIT متاحًا فيها.</value></data>
+  <data name="Materials.Hosted" xml:space="preserve"><value>المعالجة الخارجية</value></data>
+  <data name="Materials.Hosted.Off" xml:space="preserve"><value>داخل ORBIT فقط</value></data>
+  <data name="Materials.Hosted.Off.Text" xml:space="preserve"><value>لا تُرسل مواد المدرسة خارج ORBIT. قد تستغرق الإجابات والدروس المبنية عليها وقتًا أطول.</value></data>
+  <data name="Materials.Hosted.On" xml:space="preserve"><value>السماح بمزوّد خارجي</value></data>
+  <data name="Materials.Hosted.On.Text" xml:space="preserve"><value>قد تُرسل مقاطع من المواد المعتمدة مع السؤال إلى مزوّد ذكاء اصطناعي خارجي لكتابة الإجابة. وثائق قاعدة المعرفة لا تُرسل أبدًا.</value></data>
+  <data name="Materials.SettingsNote" xml:space="preserve"><value>يسري التغيير على الطلب التالي مباشرة ويُسجّل في سجل النشاط. ما أُرسل سابقًا لا يمكن استرجاعه.</value></data>
+  <data name="Materials.Empty" xml:space="preserve"><value>لا توجد مواد تعليمية بعد</value></data>
+  <data name="Materials.Empty.Text" xml:space="preserve"><value>ارفع أول مادة وحدّد مبحثها وصفها. لا تُستخدم أي مادة قبل أن تعتمدها.</value></data>
+  <data name="Materials.Search" xml:space="preserve"><value>ابحث في المواد</value></data>
+  <data name="Materials.NoMatch" xml:space="preserve"><value>لا توجد نتائج مطابقة</value></data>
+  <data name="Materials.Subject" xml:space="preserve"><value>المبحث</value></data>
+  <data name="Materials.Grade" xml:space="preserve"><value>الصف</value></data>
+  <data name="Materials.Year" xml:space="preserve"><value>السنة الدراسية</value></data>
+  <data name="Materials.Classes" xml:space="preserve"><value>الشعب</value></data>
+  <data name="Materials.AllClasses" xml:space="preserve"><value>كل شعب الصف</value></data>
+  <data name="Materials.ClassesHint" xml:space="preserve"><value>اتركها دون اختيار لتشمل كل شعب الصف.</value></data>
+  <data name="Materials.YearNotActive" xml:space="preserve"><value>ليست السنة الحالية</value></data>
+  <data name="Materials.Choose" xml:space="preserve"><value>اختر</value></data>
+  <data name="Materials.Waiting" xml:space="preserve"><value>بانتظار اعتمادك</value></data>
+  <data name="Materials.Review" xml:space="preserve"><value>مراجعة</value></data>
 </root>

@@ -1,0 +1,4 @@
+﻿"Id","Result","Check","Evidence"
+"TPL-OFF-1","PASS","flag absent, English template missing: English export refused (409), no fallback file","409"
+"TPL-OFF-2","PASS","Arabic export is unaffected","200"
+"TPL-OFF-3","PASS","Prepare page reports English template unavailable, Arabic ready",""

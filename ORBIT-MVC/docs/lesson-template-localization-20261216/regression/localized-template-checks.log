@@ -1,0 +1,59 @@
+Contract
+  PASS  Arabic and English templates offer the identical 23-control contract (tags, kinds, order)
+  PASS  the contract equals the approved candidate's contract
+  PASS  every exporter section field has a control in both templates
+No mixed system labels
+  PASS  Arabic template: no Latin words in system labels ()
+  PASS  English template: no Arabic words in system labels ()
+  PASS  Arabic template: RTL tables (bidiVisual) and RTL paragraphs
+  PASS  English template: no RTL table or paragraph markers (LTR)
+  PASS  English template states it is an ORBIT adaptation, not an official Ministry document
+  PASS  signature area and reflection label present in both
+  PASS  reflection label bold, teacher's reflection text regular weight (both templates)
+Template selection
+  PASS  only the Arabic file installed: Arabic Ready, English FileMissing (no fallback to the Arabic or the bilingual form)
+  PASS  an English export is refused, never filled into another form
+  PASS  both files installed by convention: both Ready
+  PASS  a configured per-language path wins over the convention
+  PASS  language priority: explicit teacher choice, else interface language
+  PASS  export uses the draft's SAVED language, not the current interface language
+Content language validation
+  PASS  Arabic text with equations, SI units and Latin symbols is accepted
+  PASS  English content in an Arabic preparation is detected (Mismatch)
+  PASS  Arabic content in an English preparation is detected (Mismatch)
+  PASS  a legitimate English term inside Arabic text is MixedAllowed, not a mismatch
+  PASS  durations and pure notation are language-neutral
+  PASS  synthetic model answers parse into the ten Prepare sections
+  PASS  a model answer in the wrong language is refused (before charging, inside TeacherStudioService.AskAsync)
+  PASS  a model answer in the right language (with notation) is accepted
+Arabic notation export step
+  PASS  idempotent: applying the step to an exported file changes nothing
+  PASS  deterministic: the same draft exports to byte-identical files
+  PASS  normalization removes only the injected marks; a U+200E typed by the teacher is preserved
+  PASS  notation runs are added only where Arabic text contains notation, and never to English exports
+  PASS  the shared engine itself is unchanged: notation runs come only from the Arabic export step
+Fixture regression (fill each fixture into the template of its own language)
+  PASS  ar-all: 23 fields round-trip exactly into lesson-preparation-ar.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  ar-bidi-stress: 23 fields round-trip exactly into lesson-preparation-ar.docx, 23 controls kept, language mismatches: 0, notation islands: 4
+  PASS  ar-dense: 23 fields round-trip exactly into lesson-preparation-ar.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  ar-empty: 23 fields round-trip exactly into lesson-preparation-ar.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  ar-long: 23 fields round-trip exactly into lesson-preparation-ar.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  ar-overflow: 23 fields round-trip exactly into lesson-preparation-ar.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  ar-physics1: 23 fields round-trip exactly into lesson-preparation-ar.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  ar-physics2: 23 fields round-trip exactly into lesson-preparation-ar.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  ar-reflection: 23 fields round-trip exactly into lesson-preparation-ar.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  ar-symbols: 23 fields round-trip exactly into lesson-preparation-ar.docx, 23 controls kept, language mismatches: 0, notation islands: 2
+  PASS  en-all: 23 fields round-trip exactly into lesson-preparation-en.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  en-bidi-stress: 23 fields round-trip exactly into lesson-preparation-en.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  en-dense: 23 fields round-trip exactly into lesson-preparation-en.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  en-empty: 23 fields round-trip exactly into lesson-preparation-en.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  en-long: 23 fields round-trip exactly into lesson-preparation-en.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  en-overflow: 23 fields round-trip exactly into lesson-preparation-en.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  en-physics1: 23 fields round-trip exactly into lesson-preparation-en.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  en-physics2: 23 fields round-trip exactly into lesson-preparation-en.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  en-reflection: 23 fields round-trip exactly into lesson-preparation-en.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+  PASS  en-symbols: 23 fields round-trip exactly into lesson-preparation-en.docx, 23 controls kept, language mismatches: 0, notation islands: 0
+Reference assets
+  PASS  approved Ministry original is byte-identical (56BBC1287AA0.)
+  PASS  existing installed template is byte-identical (8F5CB154DA21.)
+ALL CHECKS PASSED

@@ -7,22 +7,62 @@
     ViewData["Title"] = L[Model.Id is null ? "Exchange.NewListing" : "Exchange.EditListing"].Value;
     var x = Model.Input;
 }
-<p class="o-small"><a href="/exchange">← @L["Exchange.Title"]</a></p>
-<form class="o-card o-stack ex-form" method="post" action="@(Model.Id is null ? "/exchange" : $"/exchange/{Model.Id}/edit")" enctype="multipart/form-data">
-    @Html.AntiForgeryToken()<h1>@ViewData["Title"]</h1><input type="hidden" name="version" value="@x.Version" />
-    <div class="o-field"><label class="o-label" for="ex-school">@L["Exchange.Scope"]</label><select class="o-select" id="ex-school" name="schoolId"><option value="">@L["Exchange.Independent"]</option>@foreach (var school in Model.Schools) { <option value="@school.Id" selected="@(school.Id == x.SchoolId)">@school.Name</option> }</select></div>
-    <div class="o-field"><label class="o-label" for="listing-type">@L["Exchange.Type"]</label><select class="o-select" name="type" id="listing-type"><option value="donate" selected="@(x.Type == "donate")">@L["Exchange.Donate"]</option><option value="exchange" selected="@(x.Type == "exchange")">@L["Exchange.Trade"]</option></select></div>
+<a orbit-back href="/exchange">@L["Exchange.Title"]</a>
+<header class="ex-heading o-canvas-text">
+    <h1>@ViewData["Title"]</h1>
+    <p class="o-muted">@L["Exchange.FormIntro"]</p>
+</header>
+<form class="ex-editor" method="post" action="@(Model.Id is null ? "/exchange" : $"/exchange/{Model.Id}/edit")"
+      enctype="multipart/form-data" data-exchange-form data-image-error="@L["Exchange.InvalidImages"]">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="version" value="@x.Version" />
     <input type="hidden" name="category" value="book" />
-    <div class="o-field"><label class="o-label" for="ex-title">@L["Exchange.ItemName"]</label><input class="o-input" id="ex-title" name="title" value="@x.Title" maxlength="150" required /></div>
-    <div class="o-field"><label class="o-label" for="ex-grade">@L["Exchange.Grade"]</label><select class="o-select" id="ex-grade" name="gradeLevel" required><option value="">@L["Exchange.Choose"]</option>@for (var grade = 1; grade <= 12; grade++) { <option value="@grade" selected="@(x.GradeLevel == grade)">@grade</option> }</select></div>
-    <div class="o-field"><label class="o-label" for="ex-subject">@L["Exchange.Subject"]</label><select class="o-select" id="ex-subject" name="catalogSubjectId" required><option value="">@L["Exchange.Choose"]</option>@foreach (var subject in Model.Subjects) { <option value="@subject.Id" selected="@(x.CatalogSubjectId == subject.Id)">@subject.Name</option> }</select></div>
-    <div class="o-field"><label class="o-label" for="ex-cond">@L["Exchange.Condition"]</label><select class="o-select" id="ex-cond" name="condition"><option value="new" selected="@(x.Condition == "new")">@L["Exchange.CondNew"]</option><option value="good" selected="@(x.Condition == "good")">@L["Exchange.CondGood"]</option><option value="used" selected="@(x.Condition == "used")">@L["Exchange.CondUsed"]</option></select></div>
-    <div class="o-field"><label class="o-label" for="ex-governorate">@L["Exchange.Governorate"]</label><select class="o-select" id="ex-governorate" name="governorate" required><option value="">@L["Exchange.Choose"]</option>@foreach (var gov in new[] { "Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Karak", "Tafileh", "Maan", "Aqaba", "Jerash", "Ajloun", "Mafraq" }) { <option value="@gov" selected="@(x.Governorate == gov)">@L["Exchange.Gov." + gov]</option> }</select></div>
-    <div class="o-field"><label class="o-label" for="ex-desc">@L["Exchange.Description"]</label><textarea class="o-textarea" id="ex-desc" name="description" maxlength="2000" required>@x.Description</textarea><p class="o-small o-muted">@L["Exchange.PrivateContactHint"]</p></div>
-    <div class="o-field"><label class="o-label" for="ex-qty">@L["Exchange.Quantity"]</label><input class="o-input" id="ex-qty" name="quantity" type="number" min="1" max="100" value="@x.Quantity" required /></div>
-    <div class="o-field"><label class="o-label" for="ex-contact">@L["Exchange.PrivateContact"]</label><input class="o-input" id="ex-contact" name="contact" type="tel" value="@x.Contact" maxlength="30" autocomplete="tel" /></div>
-    <label class="o-check"><input type="checkbox" name="contactConsent" value="true" checked="@x.ContactConsent" /> @L["Exchange.ContactPermission"]</label>
-    <div class="o-field"><label class="o-label" for="ex-images">@L["Exchange.ImagesHelp"]</label><input class="o-input" id="ex-images" type="file" name="images" accept="image/png,image/jpeg,image/webp" multiple /></div>
-    @if (Model.Id is not null) { <label class="o-check"><input type="checkbox" name="removeImages" value="true" /> @L["Exchange.RemoveImages"]</label> }
-    <div><button class="o-btn">@L["Exchange.Save"]</button></div>
+    <section class="o-card o-stack-lg">
+        <h2>@L["Exchange.About"]</h2>
+        <div class="ex-form-grid">
+            <div class="o-field ex-span"><label class="o-label" for="ex-title">@L["Exchange.ItemName"]</label><input class="o-input" id="ex-title" name="title" value="@x.Title" maxlength="150" required /></div>
+            <div class="o-field"><label class="o-label" for="ex-subject">@L["Exchange.Subject"]</label><select class="o-select" id="ex-subject" name="catalogSubjectId" required><option value="">@L["Exchange.Choose"]</option>@foreach (var subject in Model.Subjects) { <option value="@subject.Id" selected="@(x.CatalogSubjectId == subject.Id)">@subject.Name</option> }</select></div>
+            <div class="o-field"><label class="o-label" for="ex-grade">@L["Exchange.Grade"]</label><select class="o-select" id="ex-grade" name="gradeLevel" required><option value="">@L["Exchange.Choose"]</option>@for (var grade = 1; grade <= 12; grade++) { <option value="@grade" selected="@(x.GradeLevel == grade)">@grade</option> }</select></div>
+            <div class="o-field"><label class="o-label" for="ex-cond">@L["Exchange.Condition"]</label><select class="o-select" id="ex-cond" name="condition"><option value="new" selected="@(x.Condition == "new")">@L["Exchange.CondNew"]</option><option value="good" selected="@(x.Condition == "good")">@L["Exchange.CondGood"]</option><option value="used" selected="@(x.Condition == "used")">@L["Exchange.CondUsed"]</option></select></div>
+            <div class="o-field"><label class="o-label" for="ex-governorate">@L["Exchange.Governorate"]</label><select class="o-select" id="ex-governorate" name="governorate" required><option value="">@L["Exchange.Choose"]</option>@foreach (var gov in new[] { "Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Karak", "Tafileh", "Maan", "Aqaba", "Jerash", "Ajloun", "Mafraq" }) { <option value="@gov" selected="@(x.Governorate == gov)">@L["Exchange.Gov." + gov]</option> }</select></div>
+            <div class="o-field ex-span"><label class="o-label" for="ex-desc">@L["Exchange.Description"]</label><textarea class="o-textarea" id="ex-desc" name="description" maxlength="2000" aria-describedby="ex-hint" required>@x.Description</textarea><p id="ex-hint" class="o-small o-muted">@L["Exchange.PrivateContactHint"]</p></div>
+        </div>
+        <div class="o-field">
+            <label class="o-label" for="ex-images">@L["Exchange.Photos"]</label>
+            <input class="o-input" id="ex-images" type="file" name="images" accept="image/png,image/jpeg,image/webp" multiple aria-describedby="ex-limit" />
+            <span class="o-small o-muted" id="ex-limit">@L["Exchange.ImagesHelp"]</span>
+            <div class="ex-preview" aria-live="polite" data-exchange-preview></div>
+        </div>
+        @if (Model.Id is not null) { <label class="o-check"><input type="checkbox" name="removeImages" value="true" /> @L["Exchange.RemoveImages"]</label> }
+    </section>
+    <div class="o-stack-lg">
+        <section class="o-card o-stack-lg">
+            <h2>@L["Exchange.Terms"]</h2>
+            <fieldset class="ex-type-fieldset"><legend class="o-label">@L["Exchange.Type"]</legend><div class="ex-type-grid">
+                <label class="ex-type-option"><input type="radio" name="type" required value="sale" checked="@(x.Type == "sale")" /><span class="ex-type-icon">@OrbitIcons.Svg("card")</span><strong>@L["Exchange.Sale"]</strong></label>
+                <label class="ex-type-option"><input type="radio" name="type" required value="lend" checked="@(x.Type == "lend")" /><span class="ex-type-icon">@OrbitIcons.Svg("clock")</span><strong>@L["Exchange.Lend"]</strong></label>
+                <label class="ex-type-option"><input type="radio" name="type" required value="donate" checked="@(x.Type == "donate")" /><span class="ex-type-icon">@OrbitIcons.Svg("book")</span><strong>@L["Exchange.Donate"]</strong></label>
+            </div></fieldset>
+            <div class="ex-form-grid">
+                <div class="o-field"><label class="o-label" for="ex-qty">@L["Exchange.Quantity"]</label><input class="o-input" id="ex-qty" name="quantity" type="number" min="1" max="100" value="@x.Quantity" required /></div>
+                <div class="o-field ex-terms" data-exchange-type="sale" hidden><label class="o-label" for="ex-price">@L["Exchange.SalePrice"]</label><input class="o-input" id="ex-price" name="price" type="number" min="0.01" max="10000" step="0.01" value="@(x.Price?.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))" disabled required /></div>
+                <div class="o-field ex-terms" data-exchange-type="lend" hidden><label class="o-label" for="ex-days">@L["Exchange.LoanDays"]</label><input class="o-input" id="ex-days" name="loanDays" type="number" min="1" max="365" value="@x.LoanDays" disabled required /></div>
+                <div class="o-field ex-terms ex-span" data-exchange-type="lend" hidden><label class="o-label" for="ex-return">@L["Exchange.ReturnTerms"]</label><input class="o-input" id="ex-return" name="returnTerms" value="@x.ReturnTerms" maxlength="1000" disabled required /></div>
+                <div class="o-field ex-span"><label class="o-label" for="ex-school">@L["Exchange.Scope"]</label><select class="o-select" id="ex-school" name="schoolId" disabled="@(Model.Id != null)"><option value="">@L["Exchange.Independent"]</option>@foreach (var school in Model.Schools) { <option value="@school.Id" selected="@(school.Id == x.SchoolId)">@school.Name</option> }</select></div>
+                @if (Model.Id != null) { <input type="hidden" name="schoolId" value="@x.SchoolId" /> }
+            </div>
+        </section>
+        <section class="o-card o-stack">
+            <h2 class="o-row">@OrbitIcons.Svg("lock","sm") @L["Exchange.Privacy"]</h2>
+            <p class="o-small o-muted">@L["Exchange.PrivacyNote"]</p>
+            <div class="o-field">
+                <label class="o-label" for="ex-contact">@L["Exchange.PrivateContact"]</label>
+                <input class="o-input" id="ex-contact" name="contact" type="tel" value="@x.Contact" maxlength="30" autocomplete="tel" aria-describedby="ex-guardian" />
+                <span class="o-small o-muted" id="ex-guardian">@L["Exchange.Guardian"]</span>
+            </div>
+            <label class="o-check"><input type="checkbox" name="contactConsent" value="true" checked="@x.ContactConsent" /> @L["Exchange.ContactPermission"]</label>
+        </section>
+        <button type="submit" class="o-btn">@OrbitIcons.Svg("check","sm") @L[Model.Id == null ? "Exchange.Publish" : "Exchange.Save"]</button>
+    </div>
 </form>
+<script src="/exchange/exchange-form.js" asp-append-version="true" defer></script>

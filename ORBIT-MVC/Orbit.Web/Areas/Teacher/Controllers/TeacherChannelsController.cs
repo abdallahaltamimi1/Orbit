@@ -26,9 +26,12 @@ public sealed class TeacherChannelsController(OrbitIdentityContext db, SchoolCha
         var actor = await users.GetUserAsync(User);
         if (actor is null) return Challenge();
         var name = input.Name?.Trim();
+        if (string.IsNullOrWhiteSpace(name)) ModelState.AddModelError(nameof(input.Name), FormValidation.Required);
+        if (assignmentIds.Length is < 1 or > 100 || assignmentIds.Distinct().Count() != assignmentIds.Length)
+            ModelState.AddModelError(nameof(assignmentIds), ServerText.Say("اختر شعبًا مختلفة لمادة واحدة.", "Select distinct sections for one subject."));
         if (!ModelState.IsValid || string.IsNullOrWhiteSpace(name) || assignmentIds.Length is < 1 or > 100 ||
             assignmentIds.Distinct().Count() != assignmentIds.Length)
-            return BadRequest("أدخل اسم القناة واختر تكليفات شعب مختلفة لمادة واحدة.");
+            return BadRequest(Orbit.Web.ServerText.Say("أدخل اسم القناة واختر تكليفات شعب مختلفة لمادة واحدة.", "Enter a channel name and choose assignments of different sections for one subject."));
 
         var first = (await channels.Assignments(actor.Id, ct)).SingleOrDefault(row => row.Id == assignmentIds[0]);
         if (first is null) return NotFound();
@@ -37,13 +40,13 @@ public sealed class TeacherChannelsController(OrbitIdentityContext db, SchoolCha
         var eligible = (await channels.Assignments(actor.Id, ct)).Where(row => assignmentIds.Contains(row.Id)).ToList();
         if (eligible.Count != assignmentIds.Length || eligible.Any(row => row.SchoolId != first.SchoolId ||
             row.AcademicYearId != first.AcademicYearId || row.SubjectId != first.SubjectId))
-            return BadRequest("اختر شعبًا تدرّسها لنفس المادة والمدرسة والسنة النشطة.");
+            return this.FieldError(nameof(assignmentIds), Orbit.Web.ServerText.Say("اختر شعبًا تدرّسها لنفس المادة والمدرسة والسنة النشطة.", "Choose sections you teach for the same subject, school and active year."));
         var targetIds = eligible.Select(row => row.SectionId).Distinct().Order().ToArray();
         var targetKey = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(",", targetIds))));
         if (await db.Set<EducationalChannel>().AnyAsync(row => row.Kind == "School" && row.Status == "Active" &&
             row.SchoolId == first.SchoolId && row.AcademicYearId == first.AcademicYearId && row.SubjectId == first.SubjectId &&
             row.SchoolTargetKey == targetKey, ct))
-            return Conflict("توجد قناة نشطة لهذه المادة ومجموعة الشعب.");
+            return Conflict(Orbit.Web.ServerText.Say("توجد قناة نشطة لهذه المادة ومجموعة الشعب.", "An active channel already exists for this subject and set of sections."));
 
         var now = DateTime.UtcNow;
         var channel = new EducationalChannel

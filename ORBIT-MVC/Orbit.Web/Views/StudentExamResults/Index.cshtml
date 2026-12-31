@@ -4,7 +4,7 @@
     ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
 }
 @section Head { <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>ORBIT · نتائج الامتحانات</title><link rel="stylesheet" href="/shared/tokens.css" /><link rel="stylesheet" href="/shared/recruitment.css" /> }
-<main class="wrap" dir="rtl"><p><a href="/student-dashboard/student-dashboard.html">لوحة الطالب</a></p><h1>نتائج الامتحانات المنشورة</h1>
+<main class="wrap" dir="rtl"><a orbit-back href="@Url.Action("Dashboard", "Student", new { area = "Student" })">لوحة الطالب</a><h1>نتائج الامتحانات المنشورة</h1>
     @if (Model.Results.Count == 0) { <p>لا توجد نتائج منشورة بعد.</p> }
     @foreach (var row in Model.Results)
     { <section class="card"><h2>@row.Title</h2><p>@row.Year · الفصل @row.Semester · @row.Subject</p><p>@(row.State == "Recorded" ? $"{row.Score} / {row.Maximum}" : row.State == "Absent" ? "غائب" : "مفقود")</p></section> }

@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>الجدول الدراسي الذكي</value></data>
+  <data name="Lead" xml:space="preserve"><value>حدّد عدد الحصص الأسبوعية لكل مادة. يستخدم الجدول تكليفات التدريس المعتمدة في المدرسة.</value></data>
+  <data name="NotReady" xml:space="preserve"><value>هذه المساحة غير مفعّلة بعد</value></data>
+  <data name="NotReadyText" xml:space="preserve"><value>تحتاج إلى جداول جديدة في قاعدة البيانات. بقية المنصة تعمل كالمعتاد.</value></data>
+  <data name="Tab.Setup" xml:space="preserve"><value>تحديد الأنصبة</value></data>
+  <data name="Tab.Assign" xml:space="preserve"><value>توزيع المعلمين</value></data>
+  <data name="Tab.Timetable" xml:space="preserve"><value>إنشاء الجدول</value></data>
+  <data name="Tab.Rules" xml:space="preserve"><value>تعليمات الذكاء الاصطناعي</value></data>
+  <data name="Tab.Issues" xml:space="preserve"><value>التحقق والتعارضات</value></data>
+  <data name="Tab.Review" xml:space="preserve"><value>التعديل والنشر</value></data>
+  <data name="Loading" xml:space="preserve"><value>جارٍ تحميل بيانات المدرسة</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>تعذر تحميل البيانات. تحقق من الاتصال ثم حاول مجددًا.</value></data>
+  <data name="Retry" xml:space="preserve"><value>حاول مجددًا</value></data>
+  <data name="Failed" xml:space="preserve"><value>تعذر تنفيذ الطلب. حاول مجددًا.</value></data>
+  <data name="Saved" xml:space="preserve"><value>تم الحفظ.</value></data>
+  <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Add" xml:space="preserve"><value>إضافة</value></data>
+  <data name="Edit" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="AllGrades" xml:space="preserve"><value>جميع الصفوف</value></data>
+  <data name="None" xml:space="preserve"><value>بدون</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>السنة المؤرشفة للقراءة فقط.</value></data>
+  <data name="NoSections" xml:space="preserve"><value>لا توجد شعب نشطة في هذه السنة.</value></data>
+  <data name="OpenSections" xml:space="preserve"><value>فتح الصفوف والشعب</value></data>
+  <data name="PeriodsN" xml:space="preserve"><value>{0} حصة</value></data>
+  <data name="Setup.Week" xml:space="preserve"><value>أسبوع الدوام</value></data>
+  <data name="Setup.Needs" xml:space="preserve"><value>الحصص الأسبوعية</value></data>
+  <data name="Setup.Teachers" xml:space="preserve"><value>المعلمون والأنصبة</value></data>
+  <data name="Setup.Rooms" xml:space="preserve"><value>القاعات المشتركة</value></data>
+  <data name="Setup.Optional" xml:space="preserve"><value>اختياري</value></data>
+  <data name="Setup.Default" xml:space="preserve"><value>الافتراضي: 7 حصص</value></data>
+  <data name="Setup.WeekSet" xml:space="preserve"><value>{0} حصة في الأسبوع</value></data>
+  <data name="Setup.NeedsSet" xml:space="preserve"><value>{0} من {1} شعبة جاهزة</value></data>
+  <data name="Setup.TeachersSet" xml:space="preserve"><value>{0} من {1} لديهم نصاب</value></data>
+  <data name="Setup.RoomsSet" xml:space="preserve"><value>{0} قاعات</value></data>
+  <data name="Week.Hint" xml:space="preserve"><value>اختر عدد الحصص لكل يوم. اختر صفرًا ليوم العطلة.</value></data>
+  <data name="Week.Count" xml:space="preserve"><value>حصص {0}</value></data>
+  <data name="Week.Break" xml:space="preserve"><value>الاستراحة بعد الحصة</value></data>
+  <data name="Week.Open" xml:space="preserve"><value>متاحة</value></data>
+  <data name="Week.Closed" xml:space="preserve"><value>مغلقة</value></data>
+  <data name="Week.Period" xml:space="preserve"><value>الحصة {0}</value></data>
+  <data name="Needs.Grade" xml:space="preserve"><value>الصف</value></data>
+  <data name="Needs.Scope" xml:space="preserve"><value>تطبيق على</value></data>
+  <data name="Needs.WholeGrade" xml:space="preserve"><value>جميع شعب الصف</value></data>
+  <data name="Needs.Subject" xml:space="preserve"><value>المادة</value></data>
+  <data name="Needs.Periods" xml:space="preserve"><value>حصص الأسبوع</value></data>
+  <data name="Needs.PerDay" xml:space="preserve"><value>الحد اليومي</value></data>
+  <data name="Needs.Room" xml:space="preserve"><value>قاعة مشتركة</value></data>
+  <data name="Needs.RoomPeriods" xml:space="preserve"><value>حصص القاعة</value></data>
+  <data name="Needs.Total" xml:space="preserve"><value>المجموع {0} من {1}</value></data>
+  <data name="Needs.CopyFrom" xml:space="preserve"><value>نسخ من صف آخر</value></data>
+  <data name="Needs.FromTimetable" xml:space="preserve"><value>تعبئة من الجدول الحالي</value></data>
+  <data name="Needs.FromTimetableNone" xml:space="preserve"><value>لا يوجد جدول محفوظ لهذا الاختيار.</value></data>
+  <data name="Needs.Filled" xml:space="preserve"><value>تمت التعبئة. راجع الأرقام ثم احفظ.</value></data>
+  <data name="Needs.LikeGrade" xml:space="preserve"><value>مثل الصف: {0}</value></data>
+  <data name="Needs.NoSubjects" xml:space="preserve"><value>لا توجد مواد نشطة في المدرسة.</value></data>
+  <data name="Teachers.Name" xml:space="preserve"><value>المعلم</value></data>
+  <data name="Teachers.Subjects" xml:space="preserve"><value>المواد</value></data>
+  <data name="Teachers.Workload" xml:space="preserve"><value>النصاب الأسبوعي</value></data>
+  <data name="Teachers.PerDay" xml:space="preserve"><value>الحد اليومي</value></data>
+  <data name="Teachers.Away" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Teachers.AwayHint" xml:space="preserve"><value>اضغط على الحصص التي لا يستطيع المعلم التدريس فيها.</value></data>
+  <data name="Teachers.NotSet" xml:space="preserve"><value>غير محدد</value></data>
+  <data name="Teachers.Missing" xml:space="preserve"><value>{0} معلمين بلا نصاب. لا يُسند إليهم شيء تلقائيًا.</value></data>
+  <data name="Teachers.SetAll" xml:space="preserve"><value>تعيين النصاب لهم</value></data>
+  <data name="Teachers.FromProfile" xml:space="preserve"><value>من ملف المعلم</value></data>
+  <data name="Teachers.NoSubject" xml:space="preserve"><value>بلا مادة</value></data>
+  <data name="Teachers.NoAccount" xml:space="preserve"><value>بلا حساب</value></data>
+  <data name="Teachers.None" xml:space="preserve"><value>لا يوجد معلمون نشطون في المدرسة.</value></data>
+  <data name="Rooms.Name" xml:space="preserve"><value>اسم القاعة أو المختبر</value></data>
+  <data name="Rooms.Capacity" xml:space="preserve"><value>عدد الشعب في الوقت نفسه</value></data>
+  <data name="Rooms.None" xml:space="preserve"><value>لا توجد قاعات مشتركة. أضف المختبرات التي تتقاسمها الشعب فقط.</value></data>
+  <data name="Rooms.DeleteAsk" xml:space="preserve"><value>سيُحذف «{0}».</value></data>
+  <data name="Assign.Scope" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="Assign.Keep" xml:space="preserve"><value>الإبقاء على المعلمين الحاليين</value></data>
+  <data name="Assign.KeepHint" xml:space="preserve"><value>المواد المستخدمة في جدول حالي تبقى دائمًا لمعلمها.</value></data>
+  <data name="Assign.Generate" xml:space="preserve"><value>اقتراح توزيع</value></data>
+  <data name="Assign.Again" xml:space="preserve"><value>إعادة التوزيع مع المثبت</value></data>
+  <data name="Assign.Manual" xml:space="preserve"><value>توزيع يدوي</value></data>
+  <data name="Assign.Empty" xml:space="preserve"><value>لا يوجد مقترح توزيع مفتوح</value></data>
+  <data name="Assign.EmptyText" xml:space="preserve"><value>اقترح توزيعًا حسب التخصص والنصاب، أو ابدأ يدويًا.</value></data>
+  <data name="Assign.Loads" xml:space="preserve"><value>أنصبة المعلمين</value></data>
+  <data name="Assign.Load" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="Assign.Remaining" xml:space="preserve"><value>المتبقي {0}</value></data>
+  <data name="Assign.Exceeded" xml:space="preserve"><value>الزيادة {0}</value></data>
+  <data name="Assign.Unassigned" xml:space="preserve"><value>بلا معلم</value></data>
+  <data name="Assign.Before" xml:space="preserve"><value>كان: {0}</value></data>
+  <data name="Assign.New" xml:space="preserve"><value>جديد</value></data>
+  <data name="Assign.Fixed" xml:space="preserve"><value>مستخدم في جدول حالي</value></data>
+  <data name="Assign.Done" xml:space="preserve"><value>{0} من {1} مُسندة</value></data>
+  <data name="Assign.DragHint" xml:space="preserve"><value>اختر المعلم من القائمة، أو اسحب المادة إلى بطاقته.</value></data>
+  <data name="Assign.ShowAll" xml:space="preserve"><value>عرض جميع المعلمين</value></data>
+  <data name="Lock" xml:space="preserve"><value>تثبيت</value></data>
+  <data name="Unlock" xml:space="preserve"><value>إلغاء التثبيت</value></data>
+  <data name="Time.Mode" xml:space="preserve"><value>طريقة الإنشاء</value></data>
+  <data name="Mode.New" xml:space="preserve"><value>جدول جديد</value></data>
+  <data name="Mode.Improve" xml:space="preserve"><value>تحسين الحالي</value></data>
+  <data name="Mode.Fill" xml:space="preserve"><value>إكمال الناقص</value></data>
+  <data name="Mode.Manual" xml:space="preserve"><value>تعديل يدوي</value></data>
+  <data name="Mode.NewHint" xml:space="preserve"><value>ينشئ مقترحًا جديدًا دون تغيير الجدول المنشور.</value></data>
+  <data name="Mode.ImproveHint" xml:space="preserve"><value>يبدأ من الجدول الحالي ولا ينقل حصة إلا إذا كان ذلك أفضل.</value></data>
+  <data name="Mode.FillHint" xml:space="preserve"><value>يبقي كل حصة في مكانها ويضيف الحصص الناقصة فقط.</value></data>
+  <data name="Mode.ManualHint" xml:space="preserve"><value>يفتح الجدول الحالي كمقترح لتعديله بالسحب والإفلات.</value></data>
+  <data name="Time.Seconds" xml:space="preserve"><value>مدة البحث</value></data>
+  <data name="Time.SecondsN" xml:space="preserve"><value>{0} ثانية</value></data>
+  <data name="Time.Incomplete" xml:space="preserve"><value>المتابعة رغم نقص بعض البيانات</value></data>
+  <data name="Time.Generate" xml:space="preserve"><value>إنشاء الجدول الدراسي الذكي</value></data>
+  <data name="Time.OpenManual" xml:space="preserve"><value>فتح الجدول للتعديل</value></data>
+  <data name="Time.Continue" xml:space="preserve"><value>من المقترح المفتوح</value></data>
+  <data name="Time.Empty" xml:space="preserve"><value>لا يوجد مقترح جدول مفتوح</value></data>
+  <data name="Time.EmptyText" xml:space="preserve"><value>أنشئ جدولًا من تكليفات التدريس المعتمدة أو افتح مقترحًا محفوظًا.</value></data>
+  <data name="Time.ByClass" xml:space="preserve"><value>حسب الشعبة</value></data>
+  <data name="Time.ByTeacher" xml:space="preserve"><value>حسب المعلم</value></data>
+  <data name="Time.Class" xml:space="preserve"><value>الشعبة</value></data>
+  <data name="Time.Teacher" xml:space="preserve"><value>المعلم</value></data>
+  <data name="Time.After" xml:space="preserve"><value>المقترح</value></data>
+  <data name="Time.Before" xml:space="preserve"><value>قبل</value></data>
+  <data name="Time.Compare" xml:space="preserve"><value>قبل وبعد</value></data>
+  <data name="Time.Tray" xml:space="preserve"><value>حصص بلا موعد</value></data>
+  <data name="Time.TrayDone" xml:space="preserve"><value>لكل الحصص مواعيد.</value></data>
+  <data name="Time.MoveHint" xml:space="preserve"><value>اسحب الحصة إلى موعد آخر، أو اضغط عليها ثم اضغط على الموعد الجديد.</value></data>
+  <data name="Time.Picked" xml:space="preserve"><value>اخترت {0}. اضغط على الموعد الجديد، أو Esc للإلغاء.</value></data>
+  <data name="Time.TakeOut" xml:space="preserve"><value>إخراج من الجدول</value></data>
+  <data name="Time.LockAll" xml:space="preserve"><value>تثبيت الكل</value></data>
+  <data name="Time.UnlockAll" xml:space="preserve"><value>إلغاء تثبيت الكل</value></data>
+  <data name="Time.Free" xml:space="preserve"><value>فارغة</value></data>
+  <data name="Time.Closed" xml:space="preserve"><value>مغلقة</value></data>
+  <data name="Time.Moved" xml:space="preserve"><value>نُقلت</value></data>
+  <data name="Time.Best" xml:space="preserve"><value>أفضل حل ممكن</value></data>
+  <data name="Time.Good" xml:space="preserve"><value>مقترح الجدول</value></data>
+  <data name="Job.Waiting" xml:space="preserve"><value>في الانتظار حتى ينتهي طلب آخر</value></data>
+  <data name="Job.Reading" xml:space="preserve"><value>قراءة تكليفات المدرسة</value></data>
+  <data name="Job.Searching" xml:space="preserve"><value>إنشاء الجدول</value></data>
+  <data name="Job.Explaining" xml:space="preserve"><value>تحديد سبب الحصص الناقصة</value></data>
+  <data name="Job.Verifying" xml:space="preserve"><value>التحقق من التعارضات</value></data>
+  <data name="Job.Saving" xml:space="preserve"><value>إعداد المسودة</value></data>
+  <data name="Job.Cancelled" xml:space="preserve"><value>أُوقف الإنشاء. لم يتغير شيء.</value></data>
+  <data name="Job.Failed" xml:space="preserve"><value>فشل الإنشاء بسبب خطأ في الخادم. لم يتغير شيء.</value></data>
+  <data name="Job.Blocked" xml:space="preserve"><value>لم يُنشأ مقترح. راجع الأسباب.</value></data>
+  <data name="Job.SearchLimit" xml:space="preserve"><value>توقف البحث، ولم يُكتشف تعارض.</value></data>
+  <data name="Job.Done" xml:space="preserve"><value>تم حفظ مسودة غير منشورة.</value></data>
+  <data name="Job.Placed" xml:space="preserve"><value>{0} من {1} في مكانها</value></data>
+  <data name="Job.Solutions" xml:space="preserve"><value>حلول أفضل: {0}</value></data>
+  <data name="Job.Time" xml:space="preserve"><value>{0} ث من {1}</value></data>
+  <data name="Job.Stop" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Rules.Write" xml:space="preserve"><value>اكتب التعليمات</value></data>
+  <data name="Rules.Placeholder" xml:space="preserve"><value>مثال: لا تعطِ معلم الرياضيات الحصة السابعة</value></data>
+  <data name="Rules.Privacy" xml:space="preserve"><value>يفهم الذكاء الاصطناعي الجملة فقط ولا يضع الجدول. لا تُرسل أسماء المعلمين. لا تكتب أسماء الطلبة.</value></data>
+  <data name="Rules.Read" xml:space="preserve"><value>تحويل إلى قواعد</value></data>
+  <data name="Rules.Reading" xml:space="preserve"><value>جارٍ قراءة التعليمات</value></data>
+  <data name="Rules.AiOff" xml:space="preserve"><value>قراءة التعليمات بالذكاء الاصطناعي غير مفعّلة. اختر القواعد من القائمة.</value></data>
+  <data name="Rules.Found" xml:space="preserve"><value>القواعد المفهومة</value></data>
+  <data name="Rules.FoundHint" xml:space="preserve"><value>راجعها قبل إضافتها.</value></data>
+  <data name="Rules.AddFound" xml:space="preserve"><value>إضافة المحدد</value></data>
+  <data name="Rules.Unsupported" xml:space="preserve"><value>غير مدعوم</value></data>
+  <data name="Rules.Questions" xml:space="preserve"><value>يحتاج إلى توضيح</value></data>
+  <data name="Rules.Current" xml:space="preserve"><value>القواعد الحالية</value></data>
+  <data name="Rules.None" xml:space="preserve"><value>لا توجد قواعد بعد. الشروط الأساسية مطبقة دائمًا: لا تعارض لمعلم أو شعبة أو قاعة.</value></data>
+  <data name="Rules.Required" xml:space="preserve"><value>إلزامية</value></data>
+  <data name="Rules.Wish" xml:space="preserve"><value>رغبة</value></data>
+  <data name="Rules.Always" xml:space="preserve"><value>رغبة دائمًا</value></data>
+  <data name="Rules.Choose" xml:space="preserve"><value>إضافة قاعدة من القائمة</value></data>
+  <data name="Rules.Kind" xml:space="preserve"><value>القاعدة</value></data>
+  <data name="Rules.Target" xml:space="preserve"><value>تنطبق على</value></data>
+  <data name="Rules.Item" xml:space="preserve"><value>الاختيار</value></data>
+  <data name="Rules.In" xml:space="preserve"><value>ضمن</value></data>
+  <data name="Rules.Everywhere" xml:space="preserve"><value>كل الشعب</value></data>
+  <data name="Rules.With" xml:space="preserve"><value>الصف أو الشعبة أو المادة</value></data>
+  <data name="Rules.Days" xml:space="preserve"><value>الأيام</value></data>
+  <data name="Rules.Periods" xml:space="preserve"><value>الحصص</value></data>
+  <data name="Rules.Count" xml:space="preserve"><value>العدد</value></data>
+  <data name="Rules.ForAssign" xml:space="preserve"><value>توزيع المعلمين</value></data>
+  <data name="Rules.ForTime" xml:space="preserve"><value>الجدول</value></data>
+  <data name="Rules.Broken" xml:space="preserve"><value>لا تُطبق: {0}</value></data>
+  <data name="Rules.Example1" xml:space="preserve"><value>لا تعطِ معلم الرياضيات الحصة السابعة</value></data>
+  <data name="Rules.Example2" xml:space="preserve"><value>وزع حصص الفيزياء على أيام الأسبوع</value></data>
+  <data name="Rules.Example3" xml:space="preserve"><value>قلل الحصص الفارغة للمعلمين</value></data>
+  <data name="Rules.Example4" xml:space="preserve"><value>وزع الشعب بالتساوي بين معلمي الرياضيات حسب أنصبتهم</value></data>
+  <data name="Kind.Avoid" xml:space="preserve"><value>لا حصص في</value></data>
+  <data name="Kind.Only" xml:space="preserve"><value>الحصص فقط في</value></data>
+  <data name="Kind.MaxPerDay" xml:space="preserve"><value>حد أقصى في اليوم</value></data>
+  <data name="Kind.Spread" xml:space="preserve"><value>توزيع على أيام الأسبوع</value></data>
+  <data name="Kind.NoConsecutive" xml:space="preserve"><value>تجنب الحصص المتتالية</value></data>
+  <data name="Kind.FewerGaps" xml:space="preserve"><value>تقليل الحصص الفارغة</value></data>
+  <data name="Kind.BalanceLoad" xml:space="preserve"><value>توازن الأنصبة</value></data>
+  <data name="Kind.NotAssigned" xml:space="preserve"><value>عدم إسناد</value></data>
+  <data name="Kind.Assigned" xml:space="preserve"><value>إسناد إلى</value></data>
+  <data name="Target.AllTeachers" xml:space="preserve"><value>جميع المعلمين</value></data>
+  <data name="Target.Teacher" xml:space="preserve"><value>معلم</value></data>
+  <data name="Target.SubjectTeachers" xml:space="preserve"><value>معلمو مادة</value></data>
+  <data name="Target.AllSubjects" xml:space="preserve"><value>جميع المواد</value></data>
+  <data name="Target.Subject" xml:space="preserve"><value>مادة</value></data>
+  <data name="Target.Grade" xml:space="preserve"><value>صف</value></data>
+  <data name="Target.Section" xml:space="preserve"><value>شعبة</value></data>
+  <data name="Target.Resource" xml:space="preserve"><value>قاعة</value></data>
+  <data name="Issues.None" xml:space="preserve"><value>لا توجد مشكلات</value></data>
+  <data name="Issues.NoneText" xml:space="preserve"><value>كل القواعد الإلزامية محققة.</value></data>
+  <data name="Issues.NoPlan" xml:space="preserve"><value>لا يوجد مقترح مفتوح للتحقق منه.</value></data>
+  <data name="Issues.Conflict" xml:space="preserve"><value>تعارضات تمنع الاعتماد</value></data>
+  <data name="Issues.Incomplete" xml:space="preserve"><value>بيانات أو حصص ناقصة</value></data>
+  <data name="Issues.Wish" xml:space="preserve"><value>رغبات لم تتحقق</value></data>
+  <data name="Issues.Show" xml:space="preserve"><value>عرض المكان</value></data>
+  <data name="Issues.Suggest" xml:space="preserve"><value>لإكمال الجدول، خفف إحدى هذه القواعد الإلزامية</value></data>
+  <data name="Issues.Last" xml:space="preserve"><value>أسباب توقف آخر إنشاء</value></data>
+  <data name="Issues.More" xml:space="preserve"><value>و{0} أخرى</value></data>
+  <data name="Quality.Placed" xml:space="preserve"><value>الحصص الموضوعة</value></data>
+  <data name="Quality.TeacherGaps" xml:space="preserve"><value>حصص فارغة للمعلمين</value></data>
+  <data name="Quality.ClassGaps" xml:space="preserve"><value>حصص فارغة للشعب</value></data>
+  <data name="Quality.CrowdedSubjects" xml:space="preserve"><value>مواد متراكمة في يوم</value></data>
+  <data name="Quality.Consecutive" xml:space="preserve"><value>حصص متتالية للمادة</value></data>
+  <data name="Quality.UnmetWishes" xml:space="preserve"><value>رغبات لم تتحقق</value></data>
+  <data name="Review.Assign" xml:space="preserve"><value>مقترح توزيع المعلمين</value></data>
+  <data name="Review.Time" xml:space="preserve"><value>مراجعة الجدول</value></data>
+  <data name="Review.None" xml:space="preserve"><value>لا يوجد مقترح مفتوح.</value></data>
+  <data name="Review.Changes" xml:space="preserve"><value>{0} إسناد جديد أو متغير</value></data>
+  <data name="Review.NoChanges" xml:space="preserve"><value>لا تغييرات عن الإسناد الحالي.</value></data>
+  <data name="Review.Approve" xml:space="preserve"><value>اعتماد التوزيع</value></data>
+  <data name="Review.ApproveAsk" xml:space="preserve"><value>سيصبح التوزيع إسنادًا فعليًا، وتُنشأ قناة لكل شعبة ومادة جديدة، وتُؤرشف قناة المعلم السابق.</value></data>
+  <data name="Review.Approved" xml:space="preserve"><value>اعتُمد التوزيع.</value></data>
+  <data name="Review.Draft" xml:space="preserve"><value>حفظ كمسودات</value></data>
+  <data name="Review.DraftAsk" xml:space="preserve"><value>ستُستبدل مسودات {0} شعبة. الجدول المنشور لا يتغير.</value></data>
+  <data name="Review.DraftDone" xml:space="preserve"><value>حُفظت المسودات. يمكنك تعديلها في صفحة الجداول.</value></data>
+  <data name="Review.Publish" xml:space="preserve"><value>نشر الجدول</value></data>
+  <data name="Review.PublishAsk" xml:space="preserve"><value>سيظهر جدول {0} شعبة للمعلمين والطلبة الآن. تبقى النسخ السابقة في السجل.</value></data>
+  <data name="Review.Published" xml:space="preserve"><value>نُشر الجدول للمعلمين والطلبة.</value></data>
+  <data name="Review.OnlyActive" xml:space="preserve"><value>يمكن النشر في السنة النشطة فقط.</value></data>
+  <data name="Review.Incomplete" xml:space="preserve"><value>ينقص {0}. اعتماد غير مكتمل؟</value></data>
+  <data name="Review.IncompleteText" xml:space="preserve"><value>ستبقى المواد أو الحصص الناقصة كما هي، ويمكنك إكمالها لاحقًا.</value></data>
+  <data name="Review.ContinueAnyway" xml:space="preserve"><value>متابعة مع النقص</value></data>
+  <data name="Review.Replace" xml:space="preserve"><value>استبدال التعديل اليدوي</value></data>
+  <data name="Review.Discard" xml:space="preserve"><value>تجاهل المقترح</value></data>
+  <data name="Review.DiscardAsk" xml:space="preserve"><value>سيُغلق المقترح دون أي تغيير في المدرسة.</value></data>
+  <data name="Review.Discarded" xml:space="preserve"><value>أُغلق المقترح.</value></data>
+  <data name="Review.Blocked" xml:space="preserve"><value>توجد {0} تعارضات. أصلحها أولًا.</value></data>
+  <data name="Review.CannotPublish" xml:space="preserve"><value>لا يمكن نشر جدول ناقص. أكمل {0} أولًا.</value></data>
+  <data name="Review.Ready" xml:space="preserve"><value>لا توجد تعارضات أو حصص ناقصة.</value></data>
+  <data name="Status.Draft" xml:space="preserve"><value>مقترح</value></data>
+  <data name="Status.Applied" xml:space="preserve"><value>معتمد</value></data>
+  <data name="Status.Published" xml:space="preserve"><value>منشور</value></data>
+  <data name="Plan.Open" xml:space="preserve"><value>فتح مقترح آخر</value></data>
+  <data name="Plan.Reloaded" xml:space="preserve"><value>تغيّر المقترح في مكان آخر، وحُدّث الآن.</value></data>
+  <data name="Week.Summary" xml:space="preserve"><value>{0} أيام دراسية · {1} حصة متاحة</value></data>
+  <data name="Week.ClosedCount" xml:space="preserve"><value>حصص مغلقة مسبقًا: {0}</value></data>
+  <data name="Flow.Teacher" xml:space="preserve"><value>المعلم المكلّف</value></data>
+  <data name="Flow.Check" xml:space="preserve"><value>راجع تكليفات التدريس في صفحة المعلمين.</value></data>
+  <data name="Flow.Teachers" xml:space="preserve"><value>عرض المعلمين</value></data>
+  <data name="Flow.Missing" xml:space="preserve"><value>لا يوجد معلم مكلّف</value></data>
+  <data name="Flow.Continue" xml:space="preserve"><value>متابعة</value></data>
+  <data name="Flow.SaveNext" xml:space="preserve"><value>حفظ ومتابعة</value></data>
+  <data name="Flow.Unsaved" xml:space="preserve"><value>احفظ التغييرات أو ألغِها قبل المتابعة.</value></data>
+  <data name="Flow.Back" xml:space="preserve"><value>السابق</value></data>
+  <data name="Flow.Scope" xml:space="preserve"><value>نطاق الجدول</value></data>
+  <data name="Flow.Overview" xml:space="preserve"><value>تكليفات التدريس المعتمدة</value></data>
+  <data name="Flow.Classes" xml:space="preserve"><value>الشعب</value></data>
+  <data name="Flow.TeachersCount" xml:space="preserve"><value>المعلمون</value></data>
+  <data name="Flow.Subjects" xml:space="preserve"><value>المواد</value></data>
+  <data name="Flow.Draft" xml:space="preserve"><value>يبقى الجدول مقترحًا خاصًا حتى تنشره.</value></data>
+  <data name="Flow.Saved" xml:space="preserve"><value>عرض الجداول المحفوظة</value></data>
+  <data name="Flow.Existing" xml:space="preserve"><value>فتح الجدول الحالي للتعديل</value></data>
+  <data name="Flow.NoAssignments" xml:space="preserve"><value>لا توجد تكليفات تدريس معتمدة لهذا النطاق.</value></data>
+  <data name="Flow.Weekly" xml:space="preserve"><value>الأنصبة الأسبوعية للمعلمين</value></data>
+  <data name="Flow.Periods" xml:space="preserve"><value>الحصص الأسبوعية للمواد</value></data>
+  <data name="Flow.Unset" xml:space="preserve"><value>غير محدد</value></data>
+  <data name="Flow.NoWeek" xml:space="preserve"><value>حدّد يومًا دراسيًا واحدًا على الأقل.</value></data>
+  <data name="Flow.Issues" xml:space="preserve"><value>ملاحظات الجدول</value></data>
+  <data name="Bulk.Subjects" xml:space="preserve"><value>أنصبة المواد</value></data>
+  <data name="Bulk.Teachers" xml:space="preserve"><value>أنصبة المعلمين</value></data>
+  <data name="Bulk.SubjectsHint" xml:space="preserve"><value>حصص أسبوعية لكل شعبة من الصف. الصق نطاقًا من Excel أو حدّد خلايا بالسحب أو بمفتاح Shift والأسهم.</value></data>
+  <data name="Bulk.TeacherHint" xml:space="preserve"><value>تُحسب الحصص من تكليفات التدريس الحالية لكل شعبة. يمكنك تطبيق نصاب موحّد ثم تعديله لكل معلم.</value></data>
+  <data name="Bulk.Teacher" xml:space="preserve"><value>المعلم</value></data>
+  <data name="Bulk.Specialty" xml:space="preserve"><value>التخصص</value></data>
+  <data name="Bulk.Assignments" xml:space="preserve"><value>تكليفات التدريس</value></data>
+  <data name="Bulk.Required" xml:space="preserve"><value>المطلوب</value></data>
+  <data name="Bulk.Max" xml:space="preserve"><value>الحد الأسبوعي</value></data>
+  <data name="Bulk.Balance" xml:space="preserve"><value>المتبقي</value></data>
+  <data name="Bulk.Short" xml:space="preserve"><value>عجز {0}</value></data>
+  <data name="Bulk.Left" xml:space="preserve"><value>متاح {0}</value></data>
+  <data name="Bulk.Inactive" xml:space="preserve"><value>غير نشط</value></data>
+  <data name="Bulk.Unassigned" xml:space="preserve"><value>لا توجد تكليفات</value></data>
+  <data name="Bulk.Missing" xml:space="preserve"><value>غير محدد</value></data>
+  <data name="Bulk.Unknown" xml:space="preserve"><value>ينقص {0} من الأنصبة</value></data>
+  <data name="Bulk.EmptyGrade" xml:space="preserve"><value>لا توجد صفوف نشطة.</value></data>
+  <data name="Bulk.EmptyTeacher" xml:space="preserve"><value>لا يوجد معلمون في المدرسة.</value></data>
+  <data name="Bulk.Total" xml:space="preserve"><value>المجموع الأسبوعي</value></data>
+  <data name="Bulk.Over" xml:space="preserve"><value>تجاوز السعة بمقدار {0}</value></data>
+  <data name="Bulk.Default" xml:space="preserve"><value>نصاب موحّد</value></data>
+  <data name="Bulk.ApplyAll" xml:space="preserve"><value>تطبيق على الجميع</value></data>
+  <data name="Bulk.Template" xml:space="preserve"><value>تنزيل القالب</value></data>
+  <data name="Bulk.Import" xml:space="preserve"><value>استيراد Excel</value></data>
+  <data name="Bulk.SheetHint" xml:space="preserve"><value>استخدم ملف xlsx حتى 2 ميغابايت. الخلايا الفارغة لا تغيّر القيم. راجع التعديلات قبل الحفظ.</value></data>
+  <data name="Bulk.Imported" xml:space="preserve"><value>تم إدراج {0} من القيم للمراجعة. احفظ لتطبيق التغييرات.</value></data>
+  <data name="Bulk.Timetable" xml:space="preserve"><value>من الجدول الحالي</value></data>
+  <data name="Bulk.ChooseSection" xml:space="preserve"><value>اختر شعبة</value></data>
+  <data name="Bulk.Skip" xml:space="preserve"><value>تخطَّ هذا الصف</value></data>
+  <data name="Bulk.NoneSaved" xml:space="preserve"><value>لا توجد حصص محفوظة لهذا العام.</value></data>
+  <data name="Bulk.SourceHint" xml:space="preserve"><value>اختر شعبة مصدر لكل صف. تُستخدم المسودة إن وُجدت وإلا الجدول المنشور. تُنقل المواد الموجودة فقط.</value></data>
+  <data name="Bulk.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="Bulk.Published" xml:space="preserve"><value>منشور</value></data>
+  <data name="Bulk.Copy" xml:space="preserve"><value>نسخ بين الصفوف</value></data>
+  <data name="Bulk.From" xml:space="preserve"><value>من الصف</value></data>
+  <data name="Bulk.To" xml:space="preserve"><value>إلى الصفوف</value></data>
+  <data name="Bulk.CopyHint" xml:space="preserve"><value>يستبدل النسخ قيم الصفوف المحددة بما فيها الخلايا الفارغة.</value></data>
+  <data name="Bulk.Choose" xml:space="preserve"><value>حدّد وجهة واحدة على الأقل.</value></data>
+  <data name="Bulk.Apply" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="Bulk.Preview" xml:space="preserve"><value>إدراج للمراجعة</value></data>
+  <data name="Bulk.Fill" xml:space="preserve"><value>تعبئة</value></data>
+  <data name="Bulk.Clear" xml:space="preserve"><value>مسح</value></data>
+  <data name="Bulk.Selected" xml:space="preserve"><value>{0} خلايا محددة</value></data>
+  <data name="Bulk.Value" xml:space="preserve"><value>القيمة</value></data>
+  <data name="Bulk.Select" xml:space="preserve"><value>تحديد الكل</value></data>
+  <data name="Bulk.Range" xml:space="preserve"><value>أدخل عددًا صحيحًا من {0} إلى 35.</value></data>
+  <data name="Bulk.NoFit" xml:space="preserve"><value>النطاق أكبر من المساحة المتاحة.</value></data>
+  <data name="Bulk.Fix" xml:space="preserve"><value>صحّح القيم أو المجاميع المميّزة قبل الحفظ.</value></data>
+  <data name="Bulk.Unchanged" xml:space="preserve"><value>لا توجد تعديلات</value></data>
+  <data name="Bulk.Pending" xml:space="preserve"><value>تعديلات غير محفوظة ({0})</value></data>
+  <data name="Bulk.Save" xml:space="preserve"><value>حفظ الأنصبة</value></data>
+  <data name="Bulk.Discard" xml:space="preserve"><value>تراجع عن التعديلات</value></data>
+  <data name="Bulk.DiscardAsk" xml:space="preserve"><value>هل تريد إلغاء جميع التعديلات غير المحفوظة؟</value></data>
+  <data name="Bulk.Exception" xml:space="preserve"><value>أنصبة مختلفة حسب الشعبة</value></data>
+  <data name="Bulk.Replace" xml:space="preserve"><value>ستستبدل التعديلات أنصبة خاصة بالشعب في {0} من الخلايا. هل تريد تطبيقها على جميع الشعب؟</value></data>
+  <data name="Bulk.ExceptionHint" xml:space="preserve"><value>تشير العلامة إلى أنصبة خاصة بالشعب. تعديل الخلية يطبّق القيمة على جميع الشعب.</value></data>
+  <data name="Bulk.Reload" xml:space="preserve"><value>تغيّرت البيانات. أعد تحميل الصفحة قبل الاستيراد.</value></data>
+  <data name="Bulk.GradeCount" xml:space="preserve"><value>{0} صفوف</value></data>
+  <data name="Bulk.TeacherCount" xml:space="preserve"><value>{0} معلمين</value></data>
+  <data name="Bulk.Shortages" xml:space="preserve"><value>معلمون لديهم عجز ({0})</value></data>
+  <data name="Bulk.Capacity" xml:space="preserve"><value>سعة الأسبوع</value></data>
+  <data name="Bulk.LimitHint" xml:space="preserve"><value>السعة المتاحة هي الأصغر بين النصاب المحدد وحصص الأسبوع.</value></data>
+  <data name="Bulk.ClearHint" xml:space="preserve"><value>تفريغ الخلية يزيل النصاب. أدخل صفرًا لتحديد عدم وجود حصص.</value></data>
+  <data name="Job.Validating" xml:space="preserve"><value>التحقق من الأنصبة</value></data>
+  <data name="Smart.Help" xml:space="preserve"><value>اشرح هذه النتيجة</value></data>
+  <data name="Smart.Steps" xml:space="preserve"><value>ما يمكن مراجعته</value></data>
+  <data name="Smart.Note" xml:space="preserve"><value>يكتب ORBIT هذا الشرح من النتيجة نفسها دون نموذج ذكاء اصطناعي. الشرح للقراءة فقط ولا يغيّر شيئًا.</value></data>
+  <data name="Edit4.School" xml:space="preserve"><value>المدرسة</value></data>
+  <data name="Edit4.Undo" xml:space="preserve"><value>تراجع</value></data>
+  <data name="Edit4.Redo" xml:space="preserve"><value>إعادة</value></data>
+  <data name="Edit4.Regen" xml:space="preserve"><value>إعادة إنشاء مع التثبيت</value></data>
+  <data name="Edit4.Accept" xml:space="preserve"><value>قبول المقترح</value></data>
+  <data name="Edit4.Reject" xml:space="preserve"><value>رفض المقترح</value></data>
+  <data name="Edit4.Review" xml:space="preserve"><value>راجع التغييرات قبل القبول</value></data>
+  <data name="Edit4.Pending" xml:space="preserve"><value>تغييرات غير محفوظة</value></data>
+  <data name="Edit4.Missing" xml:space="preserve"><value>حصص ناقصة</value></data>
+  <data name="Edit4.Teacher" xml:space="preserve"><value>تعارضات المعلمين</value></data>
+  <data name="Edit4.Section" xml:space="preserve"><value>تعارضات الشعب</value></data>
+  <data name="Edit4.Load" xml:space="preserve"><value>مخالفات الأنصبة</value></data>
+  <data name="Edit4.Locks" xml:space="preserve"><value>حصص مثبتة</value></data>
+  <data name="Edit4.Valid" xml:space="preserve"><value>مسودة صالحة</value></data>
+  <data name="Edit4.Blocked" xml:space="preserve"><value>أخطاء مانعة</value></data>
+  <data name="Edit4.Warn" xml:space="preserve"><value>تنبيهات</value></data>
+  <data name="Edit4.Save" xml:space="preserve"><value>حفظ المسودة</value></data>
+  <data name="Edit4.Reset" xml:space="preserve"><value>إلغاء التعديلات</value></data>
+  <data name="Edit4.Busy" xml:space="preserve"><value>جارٍ التحقق</value></data>
+  <data name="Edit4.Locked" xml:space="preserve"><value>الحصة مثبتة. ألغِ التثبيت واحفظ أولاً.</value></data>
+  <data name="Edit4.Conflict" xml:space="preserve"><value>المعلم لديه حصة أخرى</value></data>
+  <data name="Edit4.Other" xml:space="preserve"><value>اختر موعدًا فارغًا أو حصة في الشعبة نفسها</value></data>
+  <data name="Edit4.Open" xml:space="preserve"><value>موعد متاح</value></data>
+  <data name="Edit4.Swap" xml:space="preserve"><value>تبديل الحصتين</value></data>
+  <data name="Edit4.Diff" xml:space="preserve"><value>الحصص المنقولة</value></data>
+  <data name="Edit4.Day" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Edit4.Inspect" xml:space="preserve"><value>اختر حصة لعرض التفاصيل، ثم اختر وجهة مميزة للنقل أو التبديل.</value></data>
+  <data name="Edit4.All" xml:space="preserve"><value>كل الصفوف</value></data>
+  <data name="Edit4.Required" xml:space="preserve"><value>المجدول / المطلوب</value></data>
+  <data name="Edit4.Changed" xml:space="preserve"><value>تم التحقق من التعديل</value></data>
+  <data name="Edit4.Reload" xml:space="preserve"><value>أعد فتح المسودة لمراجعة أحدث التعديلات</value></data>
+  <data name="Edit4.Preview" xml:space="preserve"><value>المعاينة</value></data>
+  <data name="Edit4.Same" xml:space="preserve"><value>لا تغيير في المواعيد</value></data>
+  <data name="Edit4.Place" xml:space="preserve"><value>الحصص</value></data>
+  <data name="Edit4.Close" xml:space="preserve"><value>إلغاء التحديد</value></data>
+  <data name="Edit4.Unavailable" xml:space="preserve"><value>المعلم غير متاح</value></data>
+  <data name="Ask.Title" xml:space="preserve"><value>عدّل الجدول بتعليمات</value></data>
+  <data name="Ask.Placeholder" xml:space="preserve"><value>مثال: المعلم عبدالله غير متاح يوم الأحد</value></data>
+  <data name="Ask.Note" xml:space="preserve"><value>يقرأ الذكاء الاصطناعي الجملة فقط دون أسماء المعلمين. يبقى الجدول الحالي حتى تعتمد التغيير.</value></data>
+  <data name="Ask.Send" xml:space="preserve"><value>اقترح تعديلًا</value></data>
+  <data name="Ask.Off" xml:space="preserve"><value>قراءة التعليمات بالذكاء الاصطناعي غير مفعّلة.</value></data>
+  <data name="Ask.SaveFirst" xml:space="preserve"><value>احفظ تعديلاتك أو تراجع عنها أولًا.</value></data>
+  <data name="Ask.Reading" xml:space="preserve"><value>تتم قراءة التعليمات</value></data>
+  <data name="Ask.Arranging" xml:space="preserve"><value>يتم البحث عن أقل تغيير</value></data>
+  <data name="Ask.Unclear" xml:space="preserve"><value>يرجى التوضيح</value></data>
+  <data name="Ask.Changes" xml:space="preserve"><value>التغييرات المقترحة</value></data>
+  <data name="Ask.Moved" xml:space="preserve"><value>حصص تنتقل</value></data>
+  <data name="Ask.Classes" xml:space="preserve"><value>شعب متأثرة</value></data>
+  <data name="Ask.Lessons" xml:space="preserve"><value>جميع الحصص</value></data>
+  <data name="Ask.ClassGaps" xml:space="preserve"><value>فراغات الشعب</value></data>
+  <data name="Ask.TeacherGaps" xml:space="preserve"><value>فراغات المعلمين</value></data>
+  <data name="Ask.New" xml:space="preserve"><value>لم تكن موضوعة</value></data>
+  <data name="Ask.Nothing" xml:space="preserve"><value>لا حاجة إلى نقل أي حصة. تبقى هذه الأوقات فارغة في هذا المقترح.</value></data>
+  <data name="Ask.Kept" xml:space="preserve"><value>الأنصبة الأسبوعية وإسناد المعلمين والحصص المثبتة لم تتغير. القاعدة خاصة بهذا المقترح، ويبدأ أي جدول جديد بالكامل من دونها.</value></data>
+</root>

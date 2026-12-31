@@ -16,9 +16,9 @@
 </div>
 <div class="o-modal-b" tabindex="0">
     <dl class="o-def">
-        <dt>@L["School.Sections.StudentCode"]</dt><dd><span class="o-badge o-trunc" dir="ltr" title="@Model.StudentCode">@Model.StudentCode</span></dd>
+        @if (AcademicLabels.StudentNumber(Model.StudentCode) is string number) { <dt>@L["School.Directory.StudentNo"]</dt><dd><bdi>@number</bdi></dd> }
         <dt>@L["School.Sections.Grade"]</dt><dd><bdi>@GradeNames.DisplayName(Model.GradeName, arabic)</bdi></dd>
-        <dt>@L["School.Sections.Placement"]</dt><dd><bdi>@Model.SectionName</bdi></dd>
+        <dt>@L["School.Sections.Placement"]</dt><dd><bdi>@AcademicLabels.Section(Model.SectionName)</bdi></dd>
     </dl>
     <h3>@L["School.Roster.EnrollmentHistory"]</h3>
     @if (Model.Years.Count == 0) { <p class="o-muted o-small">@L["School.Roster.NoHistory"]</p> }

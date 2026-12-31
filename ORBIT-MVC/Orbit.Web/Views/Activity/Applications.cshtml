@@ -4,12 +4,20 @@
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @model RecruitmentController.ApplicationList
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Recruitment"] = true;
     ViewData["Title"] = T["Career.MyApplications"].Value;
-    const string root = "/applications/applications.html";
+    ViewData["ApplicationListPage"] = Model.Page;
+    const string root = AppRoutes.Applications;
 }
-<h1>@T["Career.MyApplications"]</h1>
-<p><a href="/jobs/jobs.html">@T["Career.Opportunities"]</a> · <a href="/meetings">@T["Career.Interviews"]</a></p>
+<header class="o-pagehead">
+    <h1>@T["Career.MyApplications"]</h1>
+    <div class="o-row wrap">
+        <a class="o-btn soft" href="/meetings?status=Scheduled">@T["Career.ScheduledOnly"]</a>
+        <a class="o-btn secondary" href="/meetings">@OrbitIcons.Svg("calendar","sm")@T["Career.Interviews"]</a>
+        <a class="o-btn" asp-area="" asp-controller="Recruitment" asp-action="Jobs">@OrbitIcons.Svg("briefcase","sm")@T["Career.Opportunities"]</a>
+    </div>
+</header>
 @await Html.PartialAsync("~/Views/Recruitment/_ApplicationCards.cshtml", Model.Items)
 @await Html.PartialAsync("~/Views/Recruitment/_Pages.cshtml", (Model.Page > 1 ? $"{root}?page={Model.Page - 1}" : null, Model.HasNext ? $"{root}?page={Model.Page + 1}" : null))
 

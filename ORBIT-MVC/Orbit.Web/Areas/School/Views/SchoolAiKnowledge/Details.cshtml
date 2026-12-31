@@ -6,7 +6,9 @@
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     var source = Model.Details.Source;
     var id = source.Id;
-    var root = $"/schools/{Model.SchoolId}/ai/knowledge";
+    // A learning material uses this same page under its own address: it has the same versions and approval, and a place instead of a curriculum item.
+    var place = Model.Material?.Place;
+    var root = $"/schools/{Model.SchoolId}/ai/{(place is null ? "knowledge" : "materials")}";
     var path = $"{root}/{id}";
     ViewData["RetryBase"] = root + "/jobs";
     var authorized = source.Authorization == "Authorized";
@@ -14,6 +16,7 @@
     var learningMaterial = source.SchoolKind is "CurriculumResource" or "EducationalMaterial";   // classification only; it says nothing about who may read it
     var curriculumPath = OrbitCulture.IsRtl ? Model.Details.CurriculumPathAr : Model.Details.CurriculumPath;
     ViewData["Title"] = source.Title;
+    ViewData["PageClass"] = "school-knowledge";
 }
 @section Head {
     <link rel="stylesheet" href="/admin/admin-workspace.css" />
@@ -21,11 +24,12 @@
     <link rel="stylesheet" href="/school-ai/school-ai.css" />
     <script src="/admin/admin-workspace.js" defer></script>
     <script src="/school-ai/school-ai.js" defer></script>
+    @if (place is not null) { <link rel="stylesheet" href="/shared/orbit-combo.css" /><script src="/shared/orbit-combo.js" defer></script> }
 }
 
 <div class="o-pagehead o-canvas-text">
     <div>
-        <span class="o-eyebrow"><a class="o-link" href="@root">@T["Knowledge.Title"]</a></span>
+        <span class="o-eyebrow"><a class="o-link" href="@(place is null ? root : $"/schools/{Model.SchoolId}/ai/knowledge?kind=EducationalMaterial")">@(place is null ? T["Knowledge.Title"] : T["Materials.Title"])</a></span>
         <h1><bdi>@source.Title</bdi></h1>
         <p class="o-lead">
             <span class="o-badge dot @(authorized ? "success" : "warning")">@(authorized ? T["Auth.Authorized"] : T["Auth.Unverified"])</span>
@@ -42,15 +46,28 @@
 <section class="o-card ai-source-details" aria-labelledby="meta-h">
     <div class="o-card-h"><h2 id="meta-h">@T["Details.Info"]</h2></div>
     <dl class="o-def">
-        <dt>@T["Details.Audience"]</dt><dd><partial name="_AudienceBadges" model="source.Audience" /></dd>
-        <dt>@T["Details.Curriculum"]</dt><dd><bdi>@(curriculumPath.Length == 0 ? T["Details.NoCurriculum"].Value : curriculumPath)</bdi></dd>
-        @if (learningMaterial)
+        <dt>@T["Details.Audience"]</dt><dd><partial name="~/Areas/School/Views/SchoolAiKnowledge/_AudienceBadges.cshtml" model="source.Audience" /></dd>
+        @if (place is not null)
+        {
+            <dt>@T["Materials.Subject"]</dt><dd><bdi>@(OrbitCulture.IsRtl ? place.SubjectAr : place.SubjectEn)</bdi></dd>
+            <dt>@T["Materials.Grade"]</dt><dd><bdi>@place.Grade</bdi></dd>
+            <dt>@T["Materials.Classes"]</dt><dd><bdi>@(place.Sections.Count == 0 ? T["Materials.AllClasses"].Value : string.Join(OrbitCulture.IsRtl ? "، " : ", ", place.Sections))</bdi></dd>
+            <dt>@T["Materials.Year"]</dt><dd><bdi>@place.Year</bdi>@if (!place.YearActive) { <span class="o-badge warning">@T["Materials.YearNotActive"]</span> }</dd>
+        }
+        else
+        {
+            <dt>@T["Details.Curriculum"]</dt><dd><bdi>@(curriculumPath.Length == 0 ? T["Details.NoCurriculum"].Value : curriculumPath)</bdi></dd>
+        }
+        @if (learningMaterial && place is null)
         {
             <dt>@T["Details.Filters"]</dt><dd dir="ltr"><bdi>@source.GradeLevel / @source.Subject</bdi></dd>
         }
         <dt>@T["Form.Language"]</dt><dd>@T[$"Lang.{source.Language}"]</dd>
-        <dt>@T["Form.Publisher"]</dt><dd><bdi>@(string.IsNullOrEmpty(source.Publisher) ? "—" : source.Publisher)</bdi></dd>
-        <dt>@T["Form.Edition"]</dt><dd><bdi>@(string.IsNullOrEmpty(source.Edition) ? "—" : source.Edition)</bdi></dd>
+        @if (place is null)
+        {
+            <dt>@T["Form.Publisher"]</dt><dd><bdi>@(string.IsNullOrEmpty(source.Publisher) ? "—" : source.Publisher)</bdi></dd>
+            <dt>@T["Form.Edition"]</dt><dd><bdi>@(string.IsNullOrEmpty(source.Edition) ? "—" : source.Edition)</bdi></dd>
+        }
         <dt>@T["Details.ApprovalNote"]</dt><dd dir="auto"><bdi>@(string.IsNullOrEmpty(source.LicenseNote) ? "—" : source.LicenseNote)</bdi></dd>
     </dl>
     <div class="o-rowactions o-top">
@@ -136,7 +153,7 @@
         <div class="o-modal-h"><h2 id="source-audience-t">@T["Audience.ChangeTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
         <div class="o-modal-b">
             <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
-            <partial name="_AudienceFields" model="@(new Orbit.Web.Areas.School.Models.SchoolAudienceFields("source-audience", source.Audience, false))" />
+            <partial name="~/Areas/School/Views/SchoolAiKnowledge/_AudienceFields.cshtml" model="@(new Orbit.Web.Areas.School.Models.SchoolAudienceFields("source-audience", source.Audience, false))" />
             <p class="o-muted o-small">@T["Audience.ChangeText"]</p>
             @if (!authorized) { <p class="o-muted o-small">@T["Audience.Pending"]</p> }
         </div>
@@ -150,7 +167,8 @@
         <div class="o-modal-h"><h2 id="source-edit-t">@T["Details.EditTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
         <div class="o-modal-b">
             <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
-            <partial name="_SourceFields" model="@(new Orbit.Web.Areas.School.Models.SchoolSourceFormFields("source-edit", Model.Choices, source))" />
+            @if (Model.Material is { } material) { <partial name="~/Areas/School/Views/SchoolMaterials/_MaterialFields.cshtml" model="material" /> }
+            else { <partial name="~/Areas/School/Views/SchoolAiKnowledge/_SourceFields.cshtml" model="@(new Orbit.Web.Areas.School.Models.SchoolSourceFormFields("source-edit", Model.Choices, source))" /> }
         </div>
         <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@T["Common.Save"]</button></div>
     </form>

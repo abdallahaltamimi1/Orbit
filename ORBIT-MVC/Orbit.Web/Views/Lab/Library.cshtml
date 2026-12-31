@@ -1,0 +1,109 @@
+@* The physics laboratory: the experiments, and for a student their own attempts. The pictures are photographs of ORBIT's own 3D scenes (tools/physics-lab). *@
+@model Orbit.Web.Controllers.LabLibrary
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<LabResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["PublicFooter"] = User.Identity?.IsAuthenticated != true;
+    ViewData["Title"] = L["Title"].Value;
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas physics-lab\"";
+    // The experiment of the student's own lesson comes first, then the one they have open.
+    var suggested = Model.Suggestions.FirstOrDefault();
+    var open = Model.History.Where(h => !h.Completed).ToDictionary(h => h.Experiment.Id);
+    var done = Model.History.Where(h => h.Completed).Select(h => h.Experiment.Id).ToHashSet();
+    var first = suggested?.Experiment.Id ?? open.Keys.FirstOrDefault();
+    var experiments = Model.Experiments.OrderByDescending(e => e.Id == first).ToList();
+}
+@section Head {
+    <title>@ViewData["Title"] · ORBIT</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/shared/public-appearance.js"></script>
+    @if (!WorkspaceShell.Active(User, Context)) { <link rel="stylesheet" href="/shared/orbit-components.css" asp-append-version="true" /> }
+    <link rel="stylesheet" href="/physics-lab/lab.css" asp-append-version="true" />
+}
+<main id="main-content" class="pl-library">
+    <header class="pl-library-head o-canvas-text">
+        <h1>@L["Title"]</h1>
+        <p>@L["Lead"]</p>
+    </header>
+    <ul class="pl-shelf">
+        @foreach (var experiment in experiments)
+        {
+            var going = open.GetValueOrDefault(experiment.Id);
+            var lesson = Model.Suggestions.FirstOrDefault(s => s.Experiment.Id == experiment.Id)?.Lesson;
+            <li>
+                <a class="pl-tile" href="/lab/@experiment.Id">
+                    <img src="/physics-lab/pictures/@(experiment.Id).webp" alt="" width="960" height="600" loading="@(experiment == experiments[0] ? "eager" : "lazy")" asp-append-version="true" />
+                    <span class="pl-tile-text">
+                        @if (lesson is not null) { <span class="pl-tile-note">@L["FromLesson", lesson]</span> }
+                        <strong>@experiment.Title.Say()</strong>
+                        <span class="pl-tile-aim">@experiment.Aim.Say()</span>
+                        <span class="pl-tile-foot">
+                            <span class="pl-tile-go">@(going is not null ? L["Continue"] : done.Contains(experiment.Id) ? L["Open"] : L["Start"]) @OrbitIcons.Svg("arrow", "sm")</span>
+                            @if (going is { Rows: > 0 }) { <span>@L["Rows"]: @going.Rows</span> }
+                            else if (done.Contains(experiment.Id)) { <span class="pl-tile-done">@OrbitIcons.Svg("check", "sm") @L["Done"]</span> }
+                        </span>
+                    </span>
+                </a>
+            </li>
+        }
+        @if (WorkspaceShell.RoleOf(User, Context) == "student")
+        {
+            var simulations = new[] {
+                ("Projectile", "Labs", "projectile", "/student-dashboard/assets/bench-projectile.webp", "غيّر زاوية الإطلاق وتتبّع مسار الجسم.", "Change the launch angle and trace the flight path."),
+                ("Spring", "Labs", "spring", "/student-dashboard/assets/bench-spring.webp", "راقب تمدّد النابض عند تغيير الحمل.", "See how the spring stretches as the load changes."),
+                ("Forces", "ForcesLab", (string?)null, "/student-dashboard/assets/bench-forces.webp", "استكشف أثر القوى في حركة الأجسام.", "Explore how forces affect motion."),
+                ("Car", "CarLab", (string?)null, "/lab/assets/car-scientific-diorama-v1.webp", "راقب حركة السيارة عند تغيير ظروف التجربة.", "Change the conditions and observe the car’s motion.")
+            };
+            @foreach (var (key, action, experimentId, picture, ar, en) in simulations)
+            {
+                <li>
+                    <a class="pl-tile" asp-area="" asp-controller="Public" asp-action="@action" asp-route-experiment="@experimentId">
+                        <img src="@picture" width="960" height="600" alt="" loading="lazy" asp-append-version="true" />
+                        <span class="pl-tile-text">
+                            <strong>@L["More." + key]</strong>
+                            <span class="pl-tile-aim">@(OrbitCulture.Code == "ar" ? ar : en)</span>
+                            <span class="pl-tile-foot"><span class="pl-tile-go">@L["Start"] @OrbitIcons.Svg("arrow", "sm")</span></span>
+                        </span>
+                    </a>
+                </li>
+            }
+        }
+    </ul>
+    @if (Model.History.Count > 0)
+    {
+        <section class="pl-history" aria-labelledby="pl-history-title">
+            <h2 id="pl-history-title">@L["History"]</h2>
+            <ul class="o-list">
+                @foreach (var item in Model.History)
+                {
+                    <li>
+                        <strong>@item.Experiment.Title.Say()</strong>
+                        <span class="pl-history-facts">
+                            <span>@L["Rows"]: @item.Rows</span>
+                            <time datetime="@item.LastActivityAt.ToString("O", CultureInfo.InvariantCulture)">@item.LastActivityAt.ToString("d MMMM yyyy")</time>
+                        </span>
+                        <span class="o-badge @(item.Completed ? "success" : "info")">@(item.Completed ? L["Done"] : L["InProgress"])</span>
+                        @if (item.Completed) { <a class="o-btn secondary sm" href="/lab/report/@item.Id">@L["Report"]</a> }
+                        else { <a class="o-btn secondary sm" href="/lab/@item.Experiment.Id">@L["Continue"]</a> }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    @if (WorkspaceShell.RoleOf(User, Context) != "student")
+    {
+    <nav class="pl-more o-canvas-text" aria-label="@L["More"]">
+        <span>@L["More"]</span>
+        <a asp-area="" asp-controller="Public" asp-action="Labs" asp-route-experiment="projectile">@L["More.Projectile"]</a>
+        <a asp-area="" asp-controller="Public" asp-action="Labs" asp-route-experiment="spring">@L["More.Spring"]</a>
+        <a asp-area="" asp-controller="Public" asp-action="ForcesLab">@L["More.Forces"]</a>
+        <a asp-area="" asp-controller="Public" asp-action="CarLab">@L["More.Car"]</a>
+    </nav>
+    }
+</main>
+@if (User.Identity?.IsAuthenticated != true) { <partial name="PublicSite/_Assistant" /> }
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />

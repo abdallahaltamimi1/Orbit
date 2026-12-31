@@ -24,7 +24,8 @@ public sealed record SubscriptionEntitlement(Guid OwnerId, string OwnerKind, Gui
     };
 }
 
-public sealed class SubscriptionEntitlements(OrbitIdentityContext db, PublicationClock publicationClock)
+public sealed class SubscriptionEntitlements(OrbitIdentityContext db, PublicationClock publicationClock,
+    Orbit.Web.Commercial.CommercialExtensionService extensions)
 {
     public async Task<SubscriptionEntitlement?> PersonalTeacher(Guid userId, DateTimeOffset utcNow, CancellationToken ct)
     {
@@ -119,26 +120,12 @@ public sealed class SubscriptionEntitlements(OrbitIdentityContext db, Publicatio
         var entitlement = schoolId.HasValue
             ? await SchoolTeacher(teacherUserId, schoolId.Value, now, ct)
             : await PersonalTeacher(teacherUserId, now, ct);
+        // Authorization only: the plan must include publishing and the school (if any) must permit this teacher to
+        // publish lessons. There is NO monthly count limit any more (owner decision 2026-12-18): publishing lessons
+        // is never a commercial quantity restriction. The serialization above is kept so publication stays
+        // correctly ordered against an administrator's downgrade or expiry.
         if (entitlement is null || !entitlement.Allows(SubscriptionFeature.LessonPublishing)) return null;
-        var (start, end) = SubscriptionCatalog.UtcMonthBounds(now);
-        var legacy = schoolId.HasValue
-            ? await (from post in db.Set<ChannelPost>().AsNoTracking()
-                     join owner in db.Set<EducationalChannel>().AsNoTracking() on post.ChannelId equals owner.Id
-                     where owner.Kind == "School" && owner.SchoolId == schoolId && post.Kind == "Lesson" &&
-                           post.CreatedAt >= start && post.CreatedAt < end &&
-                           !db.Set<SubscriptionUsageEvent>().Any(usage => usage.ResourceKind == "Lesson" &&
-                               usage.ResourceId == post.Id)
-                     select post.Id).CountAsync(ct)
-            : await (from post in db.Set<ChannelPost>().AsNoTracking()
-                     join owner in db.Set<EducationalChannel>().AsNoTracking() on post.ChannelId equals owner.Id
-                     where owner.Kind == "Independent" && owner.OwnerUserId == teacherUserId &&
-                           post.Kind == "Lesson" && post.CreatedAt >= start && post.CreatedAt < end &&
-                           !db.Set<SubscriptionUsageEvent>().Any(usage => usage.ResourceKind == "Lesson" &&
-                               usage.ResourceId == post.Id)
-                     select post.Id).CountAsync(ct);
-        var recorded = await MonthlyUsage(entitlement.OwnerKind, entitlement.OwnerId,
-            SubscriptionResourceKind.Lesson, now, ct);
-        return legacy + recorded < entitlement.Plan.Limits.Lessons ? now : null;
+        return now;
     }
 
     public async Task<bool> CanPublishJob(Guid schoolId, DateTimeOffset now, CancellationToken ct)
@@ -158,35 +145,61 @@ public sealed class SubscriptionEntitlements(OrbitIdentityContext db, Publicatio
         return legacy + recorded < entitlement.Plan.Limits.Jobs.GetValueOrDefault();
     }
 
-    public async Task<bool> CanAddTeacher(Guid schoolId, CancellationToken ct)
-    {
-        var plan = await School(schoolId, DateTimeOffset.UtcNow, ct);
-        if (plan is null) return false;
-        var count = await db.Set<SchoolTeacher>().AsNoTracking()
-            .CountAsync(row => row.SchoolId == schoolId && row.Status == "Active", ct);
-        return count < plan.Plan.Limits.Teachers.GetValueOrDefault();
-    }
+    public async Task<bool> CanAddTeacher(Guid schoolId, CancellationToken ct) =>
+        await School(schoolId, DateTimeOffset.UtcNow, ct) is not null;
 
     public async Task<bool> CanAddStudent(Guid schoolId, Guid yearId, Guid sectionId, CancellationToken ct)
     {
-        var plan = await School(schoolId, DateTimeOffset.UtcNow, ct);
-        if (plan is null) return false;
-        var students = await db.Set<SchoolStudent>().AsNoTracking()
-            .CountAsync(row => row.SchoolId == schoolId && row.Status == "Enrolled", ct);
-        if (students >= plan.Plan.Limits.Students.GetValueOrDefault()) return false;
-        var inSection = await db.Set<EnrollmentPlacement>().AsNoTracking()
-            .CountAsync(row => row.SchoolId == schoolId && row.AcademicYearId == yearId &&
-                row.SectionId == sectionId && row.EffectiveTo == null, ct);
-        return inSection < plan.Plan.Limits.StudentsPerClass;
+        if (await School(schoolId, DateTimeOffset.UtcNow, ct) is null) return false;
+        return await db.Set<Section>().AsNoTracking().AnyAsync(row =>
+            row.Id == sectionId && row.SchoolId == schoolId && row.AcademicYearId == yearId &&
+            row.Status == "Active", ct);
+    }
+
+    public sealed record StorageStatus(bool Allowed, long UsedBytes, long LimitBytes)
+    {
+        public double UsedFraction => LimitBytes <= 0 ? 1.0 : Math.Min(1.0, (double)UsedBytes / LimitBytes);
+        public bool AtWarningThreshold => UsedFraction >= 0.8;
+        public bool Exhausted => UsedBytes >= LimitBytes;
+    }
+
+    /// <summary>Real bytes used vs. the owner's real limit (base plan allowance, or the flat Student constant,
+    /// plus any purchased Storage extension packages) - the one place "how much storage does this owner have"
+    /// is computed, so every page and every upload check reads the same number.</summary>
+    public async Task<StorageStatus> StorageStatusAsync(string ownerKind, Guid ownerId, DateTimeOffset now, CancellationToken ct)
+    {
+        long baseLimit;
+        if (ownerKind == "Student")
+        {
+            baseLimit = SubscriptionCatalog.StudentStorageBytes;
+        }
+        else
+        {
+            var entitlement = ownerKind == "Teacher" ? await PersonalTeacher(ownerId, now, ct) : await School(ownerId, now, ct);
+            if (entitlement is null) return new StorageStatus(false, 0, 0);
+            baseLimit = entitlement.Plan.Limits.StorageBytes;
+        }
+        var extraGb = await extensions.ExtraCapacityAsync(ownerKind, ownerId, "Storage", ct);
+        var used = await extensions.UsedStorageBytesAsync(ownerKind, ownerId, ct);
+        return new StorageStatus(true, used, baseLimit + extraGb * 1024L * 1024 * 1024);
+    }
+
+    /// <summary>Server-side enforcement for a new upload of <paramref name="additionalBytes"/> net new bytes -
+    /// never the UI alone. A caller replacing an existing file with a smaller or equal one must pass a
+    /// non-positive delta (or 0), which this always allows: shrinking or deleting content can never be blocked
+    /// by a quota.</summary>
+    public async Task<bool> CanUploadFile(string ownerKind, Guid ownerId, long additionalBytes, DateTimeOffset now, CancellationToken ct)
+    {
+        if (additionalBytes <= 0) return true;
+        var status = await StorageStatusAsync(ownerKind, ownerId, now, ct);
+        return status.Allowed && status.UsedBytes + additionalBytes <= status.LimitBytes;
     }
 
     public async Task<bool> CanAddSections(Guid schoolId, Guid yearId, int requested, CancellationToken ct)
     {
-        var plan = await School(schoolId, DateTimeOffset.UtcNow, ct);
-        if (plan is null) return false;
-        var count = await db.Set<Section>().AsNoTracking()
-            .CountAsync(row => row.SchoolId == schoolId && row.AcademicYearId == yearId && row.Status == "Active", ct);
-        return count + requested <= plan.Plan.Limits.Classes;
+        if (requested <= 0 || await School(schoolId, DateTimeOffset.UtcNow, ct) is null) return false;
+        return await db.Set<AcademicYear>().AsNoTracking().AnyAsync(row =>
+            row.Id == yearId && row.SchoolId == schoolId && row.Status != "Archived", ct);
     }
 
     public async Task<bool> CanCreatePrivateChannel(Guid teacherUserId, CancellationToken ct)
@@ -199,13 +212,13 @@ public sealed class SubscriptionEntitlements(OrbitIdentityContext db, Publicatio
         return count < plan.Plan.Limits.Classes;
     }
 
-    public async Task<bool> CanJoinPrivateChannel(Guid teacherUserId, Guid channelId, CancellationToken ct)
+    /// <summary>Whether the channel owner's plan still allows private channels at all. There is NO limit on how many
+    /// students may join (owner decision 2026-12-18) - who may join is decided only by the join code, the student
+    /// role and the channel's own rules in <c>ChannelWorkspaceController.Join</c>.</summary>
+    public async Task<bool> CanJoinPrivateChannel(Guid teacherUserId, CancellationToken ct)
     {
         var plan = await PersonalTeacher(teacherUserId, DateTimeOffset.UtcNow, ct);
-        if (plan is null || !plan.Allows(SubscriptionFeature.Classes)) return false;
-        var count = await db.Set<ChannelMembership>().AsNoTracking().CountAsync(row =>
-            row.ChannelId == channelId && row.Status == "Active" && row.LeftAt == null, ct);
-        return count < plan.Plan.Limits.StudentsPerClass;
+        return plan is not null && plan.Allows(SubscriptionFeature.Classes);
     }
 
     public async Task RecordPublication(string ownerKind, Guid ownerId, Guid actorId,

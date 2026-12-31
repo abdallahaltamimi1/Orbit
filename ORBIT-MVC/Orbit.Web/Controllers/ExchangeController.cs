@@ -16,8 +16,11 @@ namespace Orbit.Web.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("exchange")]
 public sealed partial class ExchangeController(OrbitIdentityContext db, UserManager<OrbitUser> users,
-    IOptions<SubmissionUploadLimits> uploadOptions, IStringLocalizer<WorkspaceResource> text) : Controller
+    IOptions<SubmissionUploadLimits> uploadOptions, IStringLocalizer<WorkspaceResource> text,
+    NotificationWriter notifications) : Controller
 {
+    // The database still recognizes historical exchanges. Only these types can enter the market.
+    private static readonly string[] MarketTypes = ["sale", "lend", "donate"];
     private static readonly HashSet<string> Governorates = new(StringComparer.OrdinalIgnoreCase)
         { "Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Karak", "Tafileh", "Maan", "Aqaba", "Jerash", "Ajloun", "Mafraq" };
     private static readonly Regex PublicContact = new(@"\+?[\p{Nd}][\p{Nd}\s()\-]{6,}", RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -43,6 +46,10 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
     private async Task<bool> Eligible(Guid userId, Guid? schoolId, CancellationToken ct) =>
         schoolId is null || await EligibleSchools(userId, DateTime.UtcNow).ContainsAsync(schoolId.Value, ct);
 
+    /// <summary>The subjects to choose from, in the language of the page.</summary>
+    private async Task<List<ExchangeSubject>> Subjects(CancellationToken ct) => (await db.Set<SubjectCatalogEntry>().AsNoTracking().Where(x => x.IsActive)
+        .OrderBy(x => x.NameEn).ToListAsync(ct)).Select(x => new ExchangeSubject(x.Id, ServerText.Say(x.NameAr ?? x.NameEn, x.NameEn))).ToList();
+
     private async Task<bool> Lock(Guid id, CancellationToken ct) => await db.Database.SqlQuery<int>($"""
         SELECT 1 AS [Value] FROM dbo.ExchangeListings WITH (UPDLOCK,HOLDLOCK) WHERE Id={id}
         """).AnyAsync(ct);
@@ -54,23 +61,29 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
         var actor = await Actor(); if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
         var schoolIds = await EligibleSchools(actor.Id, DateTime.UtcNow).ToListAsync(ct);
-        if (type is not (null or "donate" or "exchange") || category is not (null or "book") ||
+        if ((type is not null && !MarketTypes.Contains(type)) || category is not (null or "book") ||
             search?.Length > 100 || grade is < 1 or > 12 ||
             governorate is not null && !Governorates.Contains(governorate)) return BadRequest();
-        var query = db.Set<ExchangeListing>().AsNoTracking().Where(x =>
-            (x.SchoolId == null || schoolIds.Contains(x.SchoolId.Value)) && x.DeletedAt == null &&
-            (x.Type == "donate" || x.Type == "exchange" || mine && x.OwnerId == actor.Id));
+        var visible = db.Set<ExchangeListing>().AsNoTracking().Where(x =>
+            (x.SchoolId == null || schoolIds.Contains(x.SchoolId.Value)) && x.DeletedAt == null);
+        var query = visible.Where(x => x.Category == "book" && MarketTypes.Contains(x.Type));
         if (type is not null) query = query.Where(x => x.Type == type);
-        if (category is not null) query = query.Where(x => x.Category == category);
         if (grade.HasValue) query = query.Where(x => x.GradeLevel == grade);
         if (subjectId.HasValue) query = query.Where(x => x.CatalogSubjectId == subjectId);
         if (governorate is not null) query = query.Where(x => x.Governorate == governorate);
         if (mine) query = query.Where(x => x.OwnerId == actor.Id);
         if (!string.IsNullOrWhiteSpace(search)) query = query.Where(x => x.Title.Contains(search.Trim()) || x.Description.Contains(search.Trim()));
-        var listings = await query.OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
-        var ids = listings.Select(x => x.Id).ToArray();
-        var images = await db.Set<ExchangeImage>().AsNoTracking().Where(x => ids.Contains(x.ListingId))
-            .GroupBy(x => x.ListingId).Select(x => new { ListingId = x.Key, ImageId = x.Min(i => i.Id) }).ToDictionaryAsync(x => x.ListingId, x => x.ImageId, ct);
+        // Fetch only public card data. Count accepted requests and pick a cover without loading image bytes.
+        var listings = await query.OrderByDescending(x => x.CreatedAt)
+            .Select(x => new BookCard(x.Id, x.SchoolId, x.OwnerId, x.Title, x.Type, x.Price, x.LoanDays,
+                x.GradeLevel, x.CatalogSubjectId, x.Governorate,
+                x.Quantity - db.Set<ExchangeRequest>().Count(r => r.ListingId == x.Id && r.Status == "Accepted"),
+                db.Set<ExchangeImage>().Where(i => i.ListingId == x.Id).OrderBy(i => i.UploadedAt).ThenBy(i => i.Id)
+                    .Select(i => (Guid?)i.Id).FirstOrDefault())).ToListAsync(ct);
+        var archive = new List<ArchivedBook>();
+        if (mine && type is null && search is null && grade is null && subjectId is null && governorate is null)
+            archive = await visible.Where(x => x.OwnerId == actor.Id && x.Type == "exchange")
+                .Select(x => new ArchivedBook(x.Id, x.Title)).ToListAsync(ct);
         var incoming = await (from request in db.Set<ExchangeRequest>().AsNoTracking()
                               join listing in db.Set<ExchangeListing>().AsNoTracking() on request.ListingId equals listing.Id
                               where listing.OwnerId == actor.Id && (listing.SchoolId == null || schoolIds.Contains(listing.SchoolId.Value))
@@ -85,11 +98,8 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
                                   request.Contact, request.Message, request.Status, request.Version)).ToListAsync(ct);
         var names = await db.Users.AsNoTracking().Where(x => incoming.Select(r => r.RequesterId).Contains(x.Id))
             .ToDictionaryAsync(x => x.Id, x => x.DisplayName, ct);
-        var schools = await db.Set<School>().AsNoTracking().Where(x => schoolIds.Contains(x.Id))
-            .Select(x => new ExchangeSchool(x.Id, x.Name)).ToListAsync(ct);
-        var subjects = await db.Set<SubjectCatalogEntry>().AsNoTracking().Where(x => x.IsActive)
-            .OrderBy(x => x.NameEn).Select(x => new ExchangeSubject(x.Id, x.NameAr ?? x.NameEn)).ToListAsync(ct);
-        return View(new ExchangeIndex(listings, images, incoming, outgoing, names, schools, subjects,
+        var subjects = await Subjects(ct);
+        return View(new ExchangeIndex(listings, archive, incoming, outgoing, names, subjects,
             actor.Id, type, category, search, mine, grade, subjectId, governorate));
     }
 
@@ -101,8 +111,7 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
         var ids = await EligibleSchools(actor.Id, DateTime.UtcNow).ToListAsync(ct);
         var schools = await db.Set<School>().AsNoTracking().Where(x => ids.Contains(x.Id))
             .Select(x => new ExchangeSchool(x.Id, x.Name)).ToListAsync(ct);
-        var subjects = await db.Set<SubjectCatalogEntry>().AsNoTracking().Where(x => x.IsActive)
-            .OrderBy(x => x.NameEn).Select(x => new ExchangeSubject(x.Id, x.NameAr ?? x.NameEn)).ToListAsync(ct);
+        var subjects = await Subjects(ct);
         return View("Form", new ExchangeFormPage(null, new ListingInput(), schools, subjects));
     }
 
@@ -112,23 +121,31 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
         var actor = await Actor(); if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
         var listing = await db.Set<ExchangeListing>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.DeletedAt == null, ct);
-        if (listing is null || !await Eligible(actor.Id, listing.SchoolId, ct) ||
-            listing.Type is "sale" or "lend" && listing.OwnerId != actor.Id) return NotFound();
+        if (listing is null || !await Eligible(actor.Id, listing.SchoolId, ct)) return NotFound();
+        var requested = await db.Set<ExchangeRequest>().AsNoTracking().SingleOrDefaultAsync(x => x.ListingId == id && x.RequesterId == actor.Id, ct);
+        var archived = !MarketTypes.Contains(listing.Type);
+        if (archived && listing.OwnerId != actor.Id && requested is null) return NotFound();
+        var subject = await db.Set<SubjectCatalogEntry>().AsNoTracking()
+            .Where(x => x.Id == listing.CatalogSubjectId).Select(x => new { x.NameAr, x.NameEn }).SingleOrDefaultAsync(ct);
         var accepted = await db.Set<ExchangeRequest>().CountAsync(x => x.ListingId == id && x.Status == "Accepted", ct);
         var images = await db.Set<ExchangeImage>().AsNoTracking().Where(x => x.ListingId == id)
+            .OrderBy(x => x.UploadedAt).ThenBy(x => x.Id)
             .Select(x => new ExchangeImageItem(x.Id, x.DisplayName)).ToListAsync(ct);
-        var requested = await db.Set<ExchangeRequest>().AsNoTracking().SingleOrDefaultAsync(x => x.ListingId == id && x.RequesterId == actor.Id, ct);
         var owner = await db.Users.AsNoTracking().Where(x => x.Id == listing.OwnerId).Select(x => x.DisplayName).SingleAsync(ct);
         return View(new ExchangeDetail(listing, owner, accepted, images, requested?.Status, actor.Id,
-            requested?.Status == "Accepted" ? listing.Contact : null));
+            requested?.Status == "Accepted" ? listing.Contact : null, archived,
+            subject is null ? null : ServerText.Say(subject.NameAr ?? subject.NameEn, subject.NameEn)));
     }
+
+    private IQueryable<ExchangeListing> EditableListings(Guid ownerId) =>
+        db.Set<ExchangeListing>().Where(x => x.OwnerId == ownerId && x.DeletedAt == null && MarketTypes.Contains(x.Type));
 
     [HttpGet("{id:guid}/edit")]
     public async Task<IActionResult> Edit(Guid id, CancellationToken ct)
     {
         var actor = await Actor(); if (actor is null) return Forbid();
         if (!await Ready(ct)) return StatusCode(503);
-        var listing = await db.Set<ExchangeListing>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.OwnerId == actor.Id && x.DeletedAt == null, ct);
+        var listing = await EditableListings(actor.Id).AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
         if (listing is null || !await Eligible(actor.Id, listing.SchoolId, ct)) return NotFound();
         var input = new ListingInput { SchoolId = listing.SchoolId, Type = listing.Type, Category = listing.Category,
             Condition = listing.Condition, Title = listing.Title, Description = listing.Description, Location = listing.Location,
@@ -138,8 +155,7 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
             ReturnTerms = listing.ReturnTerms, Version = Convert.ToHexString(listing.Version) };
         var schools = await db.Set<School>().AsNoTracking().Where(x => x.Id == listing.SchoolId)
             .Select(x => new ExchangeSchool(x.Id, x.Name)).ToListAsync(ct);
-        var subjects = await db.Set<SubjectCatalogEntry>().AsNoTracking().Where(x => x.IsActive)
-            .OrderBy(x => x.NameEn).Select(x => new ExchangeSubject(x.Id, x.NameAr ?? x.NameEn)).ToListAsync(ct);
+        var subjects = await Subjects(ct);
         return View("Form", new ExchangeFormPage(id, input, schools, subjects));
     }
 
@@ -160,6 +176,7 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
         db.AddRange(files.Select(x => new ExchangeImage { Id = x.Id, ListingId = listing.Id,
             DisplayName = x.DisplayName, ContentType = x.ContentType, Size = x.Size, Content = x.Content, UploadedAt = now }));
         await db.SaveChangesAsync(ct);
+        TempData["ExchangeSuccess"] = text["Exchange.Published"].Value;
         return RedirectToAction(nameof(Details), new { id = listing.Id });
     }
 
@@ -172,7 +189,7 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
         if (!await Valid(input, ct)) return BadRequest(text["Exchange.InvalidListing"].Value);
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(id, ct)) return NotFound();
-        var listing = await db.Set<ExchangeListing>().SingleOrDefaultAsync(x => x.Id == id && x.OwnerId == actor.Id && x.DeletedAt == null, ct);
+        var listing = await EditableListings(actor.Id).SingleOrDefaultAsync(x => x.Id == id, ct);
         if (listing is null || input.SchoolId != listing.SchoolId || !await Eligible(actor.Id, listing.SchoolId, ct)) return NotFound();
         if (Convert.ToHexString(listing.Version) != input.Version) return Conflict(text["Exchange.Changed"].Value);
         var accepted = await db.Set<ExchangeRequest>().CountAsync(x => x.ListingId == id && x.Status == "Accepted", ct);
@@ -196,7 +213,7 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
         if (!confirmed) return BadRequest();
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(id, ct)) return NotFound();
-        var listing = await db.Set<ExchangeListing>().SingleOrDefaultAsync(x => x.Id == id && x.OwnerId == actor.Id && x.DeletedAt == null, ct);
+        var listing = await EditableListings(actor.Id).SingleOrDefaultAsync(x => x.Id == id, ct);
         if (listing is null || !await Eligible(actor.Id, listing.SchoolId, ct)) return NotFound();
         if (Convert.ToHexString(listing.Version) != version) return Conflict();
         listing.DeletedAt = DateTimeOffset.UtcNow; listing.UpdatedAt = listing.DeletedAt.Value;
@@ -222,7 +239,7 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
     }
 
     private async Task<bool> Valid(ListingInput x, CancellationToken ct) =>
-        x.Type is "donate" or "exchange" && x.Category == "book" &&
+        ModelState.IsValid && MarketTypes.Contains(x.Type) && x.Category == "book" &&
         x.Condition is "new" or "good" or "used" &&
         !string.IsNullOrWhiteSpace(x.Title) && x.Title.Trim().Length <= 150 && !PublicContact.IsMatch(x.Title) &&
         !string.IsNullOrWhiteSpace(x.Description) && x.Description.Trim().Length <= 2000 &&
@@ -233,8 +250,17 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
         x.Governorate is not null && Governorates.Contains(x.Governorate) &&
         (string.IsNullOrWhiteSpace(x.Contact) || x.ContactConsent && x.Contact.Trim().Length <= 30 &&
             Regex.IsMatch(x.Contact.Trim(), @"^\+?[\p{Nd}\s()\-]{7,30}$")) &&
-        x.Quantity is >= 1 and <= 100 && x.Price is null && x.LoanDays is null &&
-        string.IsNullOrWhiteSpace(x.ReturnTerms);
+        x.Quantity is >= 1 and <= 100 && ValidListingTerms(x);
+
+    private static bool ValidListingTerms(ListingInput x) => x.Type switch
+    {
+        "sale" => x.Price is > 0 and <= 10000 && decimal.Round(x.Price.Value, 2) == x.Price &&
+            x.LoanDays is null && string.IsNullOrWhiteSpace(x.ReturnTerms),
+        "lend" => x.Price is null && x.LoanDays is >= 1 and <= 365 &&
+            !string.IsNullOrWhiteSpace(x.ReturnTerms) && x.ReturnTerms.Trim().Length <= 1000,
+        "donate" => x.Price is null && x.LoanDays is null && string.IsNullOrWhiteSpace(x.ReturnTerms),
+        _ => false
+    };
 
     private static void Copy(ListingInput input, ExchangeListing row)
     {
@@ -243,12 +269,15 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
         row.Location = input.Governorate!; row.Governorate = input.Governorate;
         row.GradeLevel = input.GradeLevel; row.CatalogSubjectId = input.CatalogSubjectId;
         row.Contact = input.Contact?.Trim() ?? ""; row.Quantity = input.Quantity;
-        row.Price = null; row.LoanDays = null; row.ReturnTerms = null;
+        row.Price = input.Type == "sale" ? input.Price : null;
+        row.LoanDays = input.Type == "lend" ? input.LoanDays : null;
+        row.ReturnTerms = input.Type == "lend" ? input.ReturnTerms?.Trim() : null;
     }
 
     public sealed class ListingInput
     {
         public Guid? SchoolId { get; set; }
+        [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired]
         public string Type { get; set; } = "donate";
         public string Category { get; set; } = "book";
         public string Condition { get; set; } = "good";
@@ -261,6 +290,8 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
         public string? Contact { get; set; }
         public bool ContactConsent { get; set; }
         public int Quantity { get; set; } = 1;
+        // Number inputs submit a decimal point even when the page culture uses a comma.
+        [ModelBinder(BinderType = typeof(Orbit.Web.Models.AssignmentDecimalBinder))]
         public decimal? Price { get; set; }
         public int? LoanDays { get; set; }
         public string? ReturnTerms { get; set; }
@@ -272,13 +303,16 @@ public sealed partial class ExchangeController(OrbitIdentityContext db, UserMana
     public sealed record ExchangeRequestItem(Guid Id, Guid ListingId, string Title, Guid RequesterId,
         string Contact, string Message, string Status, byte[] Version);
     public sealed record ExchangeImageItem(Guid Id, string Name);
-    public sealed record ExchangeIndex(IReadOnlyList<ExchangeListing> Listings, IReadOnlyDictionary<Guid, Guid> Images,
+    public sealed record BookCard(Guid Id, Guid? SchoolId, Guid OwnerId, string Title, string Type, decimal? Price,
+        int? LoanDays, byte? GradeLevel, Guid? CatalogSubjectId, string? Governorate, int Available, Guid? CoverId);
+    public sealed record ArchivedBook(Guid Id, string Title);
+    public sealed record ExchangeIndex(IReadOnlyList<BookCard> Listings, IReadOnlyList<ArchivedBook> Archive,
         IReadOnlyList<ExchangeRequestItem> Incoming, IReadOnlyList<ExchangeRequestItem> Outgoing,
-        IReadOnlyDictionary<Guid, string> Names, IReadOnlyList<ExchangeSchool> Schools,
+        IReadOnlyDictionary<Guid, string> Names,
         IReadOnlyList<ExchangeSubject> Subjects, Guid ActorId,
         string? Type, string? Category, string? Search, bool Mine, byte? Grade, Guid? SubjectId, string? Governorate);
     public sealed record ExchangeFormPage(Guid? Id, ListingInput Input, IReadOnlyList<ExchangeSchool> Schools,
         IReadOnlyList<ExchangeSubject> Subjects);
     public sealed record ExchangeDetail(ExchangeListing Listing, string Owner, int Accepted,
-        IReadOnlyList<ExchangeImageItem> Images, string? RequestStatus, Guid ActorId, string? OwnerContact);
+        IReadOnlyList<ExchangeImageItem> Images, string? RequestStatus, Guid ActorId, string? OwnerContact, bool Archived, string? Subject);
 }

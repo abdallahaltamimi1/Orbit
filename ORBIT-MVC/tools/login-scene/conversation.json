@@ -1,0 +1,22 @@
+{
+  "ar": [
+    {
+      "student": "أخلط دائمًا بين البناء الضوئي والتنفس الخلوي",
+      "assistant": "لنربطهما بالطاقة:\nالبناء الضوئي يخزّنها في السكر، والتنفس الخلوي يطلقها.\nدورك الآن: أيهما يستمر في الليل؟"
+    },
+    {
+      "student": "التنفس الخلوي، لأنه لا يحتاج إلى ضوء!",
+      "assistant": "أحسنت، وتعليلك صحيح! هل ننتقل إلى سؤال أصعب؟"
+    }
+  ],
+  "en": [
+    {
+      "student": "I keep mixing up photosynthesis and respiration",
+      "assistant": "Energy tells them apart:\nPhotosynthesis stores it in sugar. Respiration releases it.\nYour turn: which one keeps going at night?"
+    },
+    {
+      "student": "Respiration, because it doesn't need light!",
+      "assistant": "Exactly, and well reasoned! Ready for a harder one?"
+    }
+  ]
+}

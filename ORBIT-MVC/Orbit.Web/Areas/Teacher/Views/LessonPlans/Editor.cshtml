@@ -10,8 +10,8 @@
 }
 @section WorkspaceHead { <link rel="stylesheet" href="/lesson-planner/lesson-planner-mvc.css" /> }
 <div class="lesson-planner-mvc">
-    <header class="planner-head"><div><h1>@ViewData["Title"]</h1><p>@T["Planner.EditorHelp"]</p></div><a href="/lesson-planner/lesson-planner.html">@T["Planner.MyPlans"]</a></header>
-    <form class="planner-card planner-form" method="post" action="@action">
+    <header class="planner-head"><div><h1>@ViewData["Title"]</h1><p>@T["Planner.EditorHelp"]</p></div><a asp-area="Teacher" asp-controller="LessonPlans" asp-action="Index">@T["Planner.MyPlans"]</a></header>
+    <form class="planner-card planner-form" method="post" data-o-async action="@action">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="Input.Version" />
         <label>@T["Planner.Title"] <input asp-for="Input.Title" required maxlength="160" /></label>
@@ -42,7 +42,8 @@
         <label>@T["Planner.VideoLinks"] <textarea asp-for="Input.VideoLinks" maxlength="4000" rows="3"></textarea></label>
         <partial name="~/Areas/Teacher/Views/Shared/_ManualPlannerFields.cshtml" model="Model.Input" />
         <label>@T["Planner.Status"] <select asp-for="Input.Status"><option value="Draft">@T["Planner.Draft"]</option><option value="Ready">@T["Planner.Ready"]</option></select></label>
-        <div class="planner-actions"><button class="btn" type="submit">@T["Planner.Save"]</button><a class="btn soft" href="/lesson-planner/lesson-planner.html">@T["Planner.Cancel"]</a></div>
+        <div class="planner-actions"><button class="btn" type="submit">@T["Planner.Save"]</button><a class="btn soft" asp-area="Teacher" asp-controller="LessonPlans" asp-action="Index">@T["Planner.Cancel"]</a></div>
     </form>
 </div>
 <script src="/lesson-planner/lesson-planner-mvc.js" defer></script>
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />

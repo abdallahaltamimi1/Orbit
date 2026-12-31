@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About.Action.Contact" xml:space="preserve"><value>أودّ التواصل معكم</value></data>
+  <data name="About.Greeting" xml:space="preserve"><value>{hello}! هذه قصتنا. هل أحكيها باختصار؟</value></data>
+  <data name="About.Tip.Mission" xml:space="preserve"><value>ومن أجل هذا نعمل كل يوم.</value></data>
+  <data name="About.Tip.Worlds" xml:space="preserve"><value>تبدأ القصة بثلاثة: طالب، ومعلم، ومدرسة تجمعهما.</value></data>
+  <data name="Contact.Action.Questions" xml:space="preserve"><value>الأسئلة الشائعة</value></data>
+  <data name="Contact.Action.Write" xml:space="preserve"><value>سأكتب لكم</value></data>
+  <data name="Contact.Greeting" xml:space="preserve"><value>يشغلك أمر ما؟ أخبرنا، ويسعدنا أن نساعدك.</value></data>
+  <data name="Home.Action.Plans" xml:space="preserve"><value>كم التكلفة؟</value></data>
+  <data name="Home.Greeting" xml:space="preserve"><value>{hello}! أنا دليلك في ORBIT. نأخذ جولة معًا؟</value></data>
+  <data name="Home.Tip.Features" xml:space="preserve"><value>تعلّم، ودرّس، واعثر على فرصتك القادمة. كل ذلك هنا.</value></data>
+  <data name="Home.Tip.Questions" xml:space="preserve"><value>ما زال لديك سؤال؟ قد تكون إجابته هنا.</value></data>
+  <data name="Home.Tip.Services" xml:space="preserve"><value>هذا ما يقدّمه لك ORBIT، خدمةً بعد أخرى.</value></data>
+  <data name="Home.Tip.Video" xml:space="preserve"><value>المشاهدة أسهل من القراءة؟ هذا الفيلم القصير لك.</value></data>
+  <data name="Jobs.Action.Search" xml:space="preserve"><value>نعم، لنبحث</value></data>
+  <data name="Jobs.Greeting" xml:space="preserve"><value>تبحث عن صفك القادم؟ لنجده معًا.</value></data>
+  <data name="Lab.Action.Lessons" xml:space="preserve"><value>إلى الدروس</value></data>
+  <data name="Lab.Greeting" xml:space="preserve"><value>هنا نتعلّم بالتجربة: غيّر قيمة واحدة، وراقب ما يحدث.</value></data>
+  <data name="Lessons.Action.Lab" xml:space="preserve"><value>إلى المختبر</value></data>
+  <data name="Lessons.Action.Search" xml:space="preserve"><value>سأبحث بنفسي</value></data>
+  <data name="Lessons.Greeting" xml:space="preserve"><value>ما الذي يثير فضولك اليوم؟</value></data>
+  <data name="Pricing.Action.School" xml:space="preserve"><value>أمثّل مدرسة</value></data>
+  <data name="Pricing.Action.Student" xml:space="preserve"><value>أتعلّم</value></data>
+  <data name="Pricing.Action.Teacher" xml:space="preserve"><value>أُدرّس</value></data>
+  <data name="Pricing.Greeting" xml:space="preserve"><value>لنجد الخطة التي تناسبك. ما دورك؟</value></data>
+  <data name="Pricing.Say.School" xml:space="preserve"><value>هذه خطط المدارس. ابدأ بمقارنة الحدود، فهي الأهم.</value></data>
+  <data name="Pricing.Say.Student" xml:space="preserve"><value>هذه لك، وكل ما تحصل عليه مكتوب في هذه البطاقة.</value></data>
+  <data name="Pricing.Say.Teacher" xml:space="preserve"><value>أمامك خياران جنبًا إلى جنب. قارن بينهما على مهلك.</value></data>
+  <data name="Ui.Again" xml:space="preserve"><value>أنا هنا. من أين نبدأ؟</value></data>
+  <data name="Ui.Dismiss" xml:space="preserve"><value>إخفاء الدليل لمدة 30 يومًا</value></data>
+  <data name="Ui.Evening" xml:space="preserve"><value>مساء الخير</value></data>
+  <data name="Ui.Finish" xml:space="preserve"><value>هذا هو ORBIT، ويكتمل بوجودك.</value></data>
+  <data name="Ui.Hello" xml:space="preserve"><value>أهلًا</value></data>
+  <data name="Ui.Last" xml:space="preserve"><value>وماذا الآن؟</value></data>
+  <data name="Ui.Later" xml:space="preserve"><value>ربما لاحقًا</value></data>
+  <data name="Ui.Minimize" xml:space="preserve"><value>تصغير الدليل</value></data>
+  <data name="Ui.Morning" xml:space="preserve"><value>صباح الخير</value></data>
+  <data name="Ui.Name" xml:space="preserve"><value>دليل ORBIT</value></data>
+  <data name="Ui.Next" xml:space="preserve"><value>نكمل</value></data>
+  <data name="Ui.NotSent" xml:space="preserve"><value>لم تصل الرسالة، لكن ما كتبته ما زال هنا. لنحاول مرة أخرى.</value></data>
+  <data name="Ui.Open" xml:space="preserve"><value>استدعاء دليل ORBIT</value></data>
+  <data name="Ui.Sent" xml:space="preserve"><value>وصلت رسالتك. شكرًا لك!</value></data>
+  <data name="Ui.SignUp" xml:space="preserve"><value>الانضمام إلى ORBIT</value></data>
+  <data name="Ui.Stop" xml:space="preserve"><value>يكفي الآن</value></data>
+  <data name="Ui.Talk" xml:space="preserve"><value>التحدث مع دليل ORBIT</value></data>
+  <data name="Ui.Tour" xml:space="preserve"><value>لنبدأ الجولة</value></data>
+</root>

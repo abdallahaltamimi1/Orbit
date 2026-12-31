@@ -10,47 +10,84 @@
   <data name="Status.Unavailable" xml:space="preserve"><value>The AI service is not available right now. Please try again shortly.</value></data>
   <data name="Status.Timeout" xml:space="preserve"><value>The answer took longer than allowed. Try a shorter question or try again.</value></data>
   <data name="Status.Cancelled" xml:space="preserve"><value>The request was stopped.</value></data>
-  <data name="Status.Busy" xml:space="preserve"><value>I am still answering your previous message, or the server is busy. Wait a moment and try again.</value></data>
+  <data name="Status.Busy" xml:space="preserve"><value>I am still answering your previous message, or the service is busy. Wait a moment and try again.</value></data>
   <data name="Status.QuotaClosed" xml:space="preserve"><value>The assistant is not available for your account yet. It will be enabled once usage limits are approved.</value></data>
   <data name="Status.Rejected" xml:space="preserve"><value>The message could not be accepted. Write a message that is not empty and has at most {0} characters.</value></data>
   <data name="Status.Error" xml:space="preserve"><value>Something unexpected went wrong and nothing was changed. Please try again.</value></data>
-  <data name="Suggest.Student.1" xml:space="preserve"><value>Explain an idea from my lesson</value></data>
+  <data name="Suggest.Student.1" xml:space="preserve"><value>How many AI credits do I have left?</value></data>
   <data name="Suggest.Student.2" xml:space="preserve"><value>Where can I find my timetable?</value></data>
-  <data name="Suggest.Student.3" xml:space="preserve"><value>Where are my school channels?</value></data>
-  <data name="Suggest.Teacher.1" xml:space="preserve"><value>Suggest a teaching strategy for a topic</value></data>
-  <data name="Suggest.Teacher.2" xml:space="preserve"><value>Where do I find the lesson planner?</value></data>
-  <data name="Suggest.Teacher.3" xml:space="preserve"><value>Where can I find my timetable?</value></data>
-  <data name="Suggest.SchoolAdmin.1" xml:space="preserve"><value>What does our school policy say about attendance?</value></data>
-  <data name="Suggest.SchoolAdmin.2" xml:space="preserve"><value>Where do I manage academic years?</value></data>
-  <data name="Suggest.SchoolAdmin.3" xml:space="preserve"><value>Where do I review job opportunities?</value></data>
-  <data name="Suggest.PlatformAdmin.1" xml:space="preserve"><value>Where do I find the school reviews?</value></data>
-  <data name="Suggest.PlatformAdmin.2" xml:space="preserve"><value>Where do I find AI management?</value></data>
-  <data name="Suggest.PlatformAdmin.3" xml:space="preserve"><value>Where can I find the audit history?</value></data>
+  <data name="Suggest.Student.3" xml:space="preserve"><value>What are my next meetings?</value></data>
+  <data name="Suggest.Teacher.1" xml:space="preserve"><value>How do I create a lesson?</value></data>
+  <data name="Suggest.Teacher.2" xml:space="preserve"><value>What is the status of my applications?</value></data>
+  <data name="Suggest.Teacher.3" xml:space="preserve"><value>How many AI credits do I have left?</value></data>
+  <data name="Suggest.SchoolAdmin.1" xml:space="preserve"><value>How many students are enrolled now?</value></data>
+  <data name="Suggest.SchoolAdmin.2" xml:space="preserve"><value>How do I publish a class timetable?</value></data>
+  <data name="Suggest.SchoolAdmin.3" xml:space="preserve"><value>How many AI credits does the school have left?</value></data>
+  <data name="Suggest.PlatformAdmin.1" xml:space="preserve"><value>Which schools are the most active?</value></data>
+  <data name="Suggest.PlatformAdmin.2" xml:space="preserve"><value>How do I review a school request?</value></data>
+  <data name="Suggest.PlatformAdmin.3" xml:space="preserve"><value>What is the state of the subscriptions?</value></data>
   <data name="Ui.Title" xml:space="preserve"><value>ORBIT Assistant</value></data>
-  <data name="Ui.Subtitle" xml:space="preserve"><value>Read-only guidance</value></data>
+  <data name="Ui.Subtitle" xml:space="preserve"><value>You confirm every change</value></data>
   <data name="Ui.Open" xml:space="preserve"><value>Open the ORBIT assistant</value></data>
   <data name="Ui.Minimize" xml:space="preserve"><value>Minimize</value></data>
   <data name="Ui.Restore" xml:space="preserve"><value>Restore size</value></data>
   <data name="Ui.Close" xml:space="preserve"><value>Close</value></data>
   <data name="Ui.NewConversation" xml:space="preserve"><value>New conversation</value></data>
   <data name="Ui.Messages" xml:space="preserve"><value>Conversation messages</value></data>
-  <data name="Ui.Placeholder" xml:space="preserve"><value>Type your question here…</value></data>
+  <data name="Ui.Placeholder" xml:space="preserve"><value>Ask, or say what you want done…</value></data>
   <data name="Ui.Send" xml:space="preserve"><value>Send</value></data>
   <data name="Ui.Stop" xml:space="preserve"><value>Stop</value></data>
   <data name="Ui.Thinking" xml:space="preserve"><value>Thinking…</value></data>
   <data name="Ui.Retry" xml:space="preserve"><value>Try again</value></data>
-  <data name="Ui.Suggested" xml:space="preserve"><value>Try asking</value></data>
+  <data name="Ui.Suggested" xml:space="preserve"><value>Suggested questions</value></data>
   <data name="Ui.Sources" xml:space="preserve"><value>Sources</value></data>
   <data name="Ui.Related" xml:space="preserve"><value>Related pages</value></data>
   <data name="Ui.Page" xml:space="preserve"><value>p.</value></data>
   <data name="Ui.Version" xml:space="preserve"><value>version</value></data>
   <data name="Ui.You" xml:space="preserve"><value>You</value></data>
   <data name="Ui.Assistant" xml:space="preserve"><value>Assistant</value></data>
-  <data name="Ui.Notice" xml:space="preserve"><value>I can explain and point you to pages, but I cannot change any data.</value></data>
+  <data name="Ui.Notice" xml:space="preserve"><value>The assistant can make mistakes. Check important details.</value></data>
   <data name="Ui.Expired" xml:space="preserve"><value>The earlier conversation ended, so this is a new conversation.</value></data>
   <data name="Ui.NetworkError" xml:space="preserve"><value>The connection failed. Check your network and try again.</value></data>
+  <data name="Ui.TimedOut" xml:space="preserve"><value>The answer took too long, so I stopped waiting. Please try again.</value></data>
   <data name="Ui.TooMany" xml:space="preserve"><value>You sent many messages. Wait a moment and try again.</value></data>
   <data name="Ui.SignedOut" xml:space="preserve"><value>Your session has ended or you do not have permission. Sign in again.</value></data>
   <data name="Ui.Cancelled" xml:space="preserve"><value>The request was stopped.</value></data>
-  <data name="Ui.ServerError" xml:space="preserve"><value>Something went wrong on the server and nothing was changed. Try again.</value></data>
+  <data name="Ui.ServerError" xml:space="preserve"><value>Something went wrong and nothing was changed. Try again.</value></data>
+  <data name="Status.NoMore" xml:space="preserve"><value>There is nothing more to show for that answer.</value></data>
+  <data name="Records.ShowMore" xml:space="preserve"><value>Show more</value></data>
+  <data name="Ui.FromRecords" xml:space="preserve"><value>From your ORBIT records</value></data>
+  <data name="Ui.FromSources" xml:space="preserve"><value>From approved learning sources</value></data>
+  <data name="Ui.Choose" xml:space="preserve"><value>Choose one</value></data>
+  <data name="Ui.History" xml:space="preserve"><value>Conversation history</value></data>
+  <data name="Ui.HistoryBack" xml:space="preserve"><value>Back to chat</value></data>
+  <data name="Ui.HistoryEmpty" xml:space="preserve"><value>No saved conversations yet.</value></data>
+  <data name="Ui.HistoryLoading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Ui.HistoryDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Ui.HistoryDeleted" xml:space="preserve"><value>Conversation deleted.</value></data>
+  <data name="Ui.HistoryConfirm" xml:space="preserve"><value>Permanently delete this conversation?</value></data>
+  <data name="Ui.HistoryMissing" xml:space="preserve"><value>This conversation is no longer available.</value></data>
+  <data name="Ui.HistoryFailed" xml:space="preserve"><value>Could not update the conversation history. Reopen history to try again.</value></data>
+  <data name="Ui.FromReports" xml:space="preserve"><value>From ORBIT reports</value></data>
+  <data name="Ui.WrittenByAi" xml:space="preserve"><value>Written by AI from calculated figures</value></data>
+  <data name="Ui.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Ui.Attach" xml:space="preserve"><value>Attach an Excel file</value></data>
+  <data name="Ui.FileAttached" xml:space="preserve"><value>File attached</value></data>
+  <data name="Action.FileAttached" xml:space="preserve"><value>File attached</value></data>
+  <data name="Ui.FileType" xml:space="preserve"><value>Attach an Excel file in .xlsx format.</value></data>
+  <data name="Ui.FileTooLarge" xml:space="preserve"><value>The file is larger than 5 MB.</value></data>
+  <data name="Ui.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Ui.Optional" xml:space="preserve"><value>(optional)</value></data>
+  <data name="Ui.ChooseAbove" xml:space="preserve"><value>Complete the choice above first.</value></data>
+  <data name="Ui.StepOf" xml:space="preserve"><value>Step {0} of {1}</value></data>
+  <data name="Ui.Working" xml:space="preserve"><value>Working…</value></data>
+  <data name="Ui.CancelAction" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Ui.OnlyHere" xml:space="preserve"><value>Shown here once and not kept in the conversation.</value></data>
+  <data name="Ui.ActionExpired" xml:space="preserve"><value>This request has expired. Please ask again.</value></data>
+  <data name="Ui.ShowMore" xml:space="preserve"><value>Show more</value></data>
+  <data name="Ui.AllRows" xml:space="preserve"><value>Show all rows</value></data>
+  <data name="Ui.FewerRows" xml:space="preserve"><value>Show fewer rows</value></data>
+  <data name="Ui.Widen" xml:space="preserve"><value>Widen the table</value></data>
+  <data name="Ui.Narrow" xml:space="preserve"><value>Make it narrower</value></data>
+  <data name="Ui.Evidence" xml:space="preserve"><value>Notes on the figures</value></data>
 </root>

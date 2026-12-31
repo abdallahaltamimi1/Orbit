@@ -1,0 +1,63 @@
+@* The visitor's name is held only by this tab. No name field belongs to an account form.
+   A signed-in person is greeted by the first name of their account instead (VisitorName).
+   The page address tells which page this is. A page without a fixed address, such as one vacancy, sets ViewData["VisitorPage"]. *@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.PublicSiteResource> T
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject Orbit.Web.PublicSite.PublicAssistant Guide
+@inject Orbit.Web.PublicSite.VisitorName Visitor
+@{
+    var words = T.GetAllStrings(true).Where(x => x.Name.StartsWith("Visitor."))
+        .ToDictionary(x => x.Name.Substring("Visitor.".Length), x => x.Value);
+    var paths = new { jobs = AppRoutes.Jobs, lessons = AppRoutes.Lessons, lab = AppRoutes.Lab, labs = AppRoutes.Simulations, login = AppRoutes.SchoolLogin };
+    var member = await Visitor.FirstNameAsync(User);
+    var page = ViewData["VisitorPage"] as string;
+}
+<link rel="stylesheet" href="/public-site/assistant.css" asp-append-version="true" />
+<link rel="stylesheet" href="/public-site/companion.css" asp-append-version="true" />
+<link rel="stylesheet" href="/shared/orbit-ai-guide/orbit-ai-guide.css" asp-append-version="true" />
+<aside class="pa" data-assistant hidden aria-label="@T["Visitor.Title"]"
+       data-token="@Antiforgery.GetAndStoreTokens(Context).RequestToken" data-busy="@T["Assistant.TooMany"]"
+       data-error="@T["Assistant.Error"]" data-menu="@T["Guide.Menu"]" data-back="@T["Guide.Back"]">
+    <script type="application/json" data-guide>@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new { guide = Guide.Guide(), words, paths, member, page }))</script>
+    <button type="button" class="pa-launcher" data-launcher aria-controls="pa-panel" aria-expanded="false" aria-label="@T["Visitor.Open"]">
+        <img src="/shared/orbit-ai-guide/assets/stills/face.webp" width="48" height="48" alt="" />
+    </button>
+    <section class="pa-panel" id="pa-panel" aria-labelledby="pa-title" hidden>
+        <header>
+            <strong id="pa-title">@T["Visitor.Title"]</strong>
+            <button type="button" data-settings aria-label="@T["Visitor.Options"]" title="@T["Visitor.Options"]">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1" stroke-width="3.5"/></svg>
+            </button>
+            <button type="button" data-minimize aria-label="@T["Guide.Minimize"]" title="@T["Guide.Minimize"]">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <button type="button" data-close aria-label="@T["Visitor.Close"]" title="@T["Visitor.Close"]">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
+            </button>
+        </header>
+        <div class="pa-story">
+            <div class="pa-host"><img data-mascot alt="" width="80" height="100" /></div>
+            <p data-message role="status" aria-atomic="true" tabindex="-1"></p>
+        </div>
+        <div class="pa-actions" data-actions></div>
+    </section>
+</aside>
+@* The companion: one short message about this page beside the ORBIT robot. companion.js decides where there is room for it. *@
+<aside class="pc" data-companion aria-label="@T["Visitor.Page.Label"]">
+    <p class="pc-spoken" role="status"></p>
+    <div class="pc-card" hidden>
+        <div class="pc-robot" aria-hidden="true"><i class="pc-ring"></i><div class="pc-figure"></div></div>
+        <div class="pc-bubble">
+            <strong class="pc-lead"></strong>
+            <p class="pc-text" aria-hidden="true"></p>
+            <button type="button" class="pc-more">@T["Visitor.Page.More"]</button>
+            <button type="button" class="pc-close" aria-label="@T["Visitor.Page.Close"]" title="@T["Visitor.Page.Close"]">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
+            </button>
+        </div>
+    </div>
+</aside>
+<script src="/shared/assistant-navigation.js" asp-append-version="true" defer></script>
+<script src="/shared/orbit-ai-guide/orbit-ai-guide.js" asp-append-version="true" defer></script>
+<script src="/public-site/companion.js" asp-append-version="true" defer></script>
+<script src="/public-site/assistant.js" asp-append-version="true" defer></script>

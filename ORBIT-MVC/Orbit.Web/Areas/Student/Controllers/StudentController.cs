@@ -6,6 +6,7 @@ using Orbit.Web.Data;
 using Orbit.Web.Ai.Admin;
 
 using Orbit.Web.Areas.Student.Models.StudentDashboard;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Areas.Student.Controllers;
 
@@ -13,9 +14,10 @@ namespace Orbit.Web.Areas.Student.Controllers;
 [Authorize(Roles = "Student")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class StudentController(OrbitIdentityContext db, UserManager<OrbitUser> users,
-    SchoolChannelAccess channelAccess, NotificationReader notificationReader, AiFeatureService aiFeatures) : Controller
+    SchoolChannelAccess channelAccess, NotificationReader notificationReader, AiFeatureService aiFeatures,
+    SchoolLogoStorage schoolLogos) : Controller
 {
-    [HttpGet("/student-dashboard/student-dashboard.html")]
+    [HttpGet(AppRoutes.StudentDashboard)]
     public async Task<IActionResult> Dashboard(CancellationToken ct)
     {
         var user = await users.GetUserAsync(User);
@@ -24,7 +26,7 @@ public sealed class StudentController(OrbitIdentityContext db, UserManager<Orbit
 
         var now = DateTime.UtcNow;
         var enrollments = await db.Database.SqlQuery<Enrollment>($"""
-            SELECT school.Name AS School, year.Name AS AcademicYear,
+            SELECT school.Id AS SchoolId, school.Name AS School, year.Name AS AcademicYear,
                    placement.GradeNameSnapshot AS Grade, placement.SectionNameSnapshot AS Section
             FROM dbo.Students student
             JOIN dbo.StudentEnrollments enrollment ON enrollment.StudentId = student.Id
@@ -46,6 +48,13 @@ public sealed class StudentController(OrbitIdentityContext db, UserManager<Orbit
                 AND enrollment.EnrolledAt <= {now}
             ORDER BY school.Name, year.Name, enrollment.Id
             """).ToListAsync(ct);
+        // The same verified enrollment that powers the school panel controls tour visibility.
+        if (enrollments.FirstOrDefault() is { } tourSchool)
+        {
+            var logo = schoolLogos.Open(tourSchool.SchoolId);
+            ViewData["TourSchoolHasLogo"] = logo is not null;
+            logo?.Stream.Dispose();
+        }
         var channelIds = channelAccess.StudentChannels(user.Id, now);
         var schoolChannels = await db.Set<EducationalChannel>().AsNoTracking()
             .Where(row => row.Status == "Active" && channelIds.Contains(row.Id))
@@ -107,8 +116,6 @@ public sealed class StudentController(OrbitIdentityContext db, UserManager<Orbit
             achievements.Select(row => row.Key).ToList(), continueTopic, lessonProgress));
     }
 
-    [HttpGet("/student-profile/student-profile.html")]
-    public IActionResult Profile() => LocalRedirect("/account-profile/account-profile.html");
 
 
 

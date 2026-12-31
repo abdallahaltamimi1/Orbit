@@ -8,6 +8,7 @@ using Orbit.Web.Ai;
 using Orbit.Ai.Security;
 
 using Orbit.Web.Areas.Teacher.Models.TeacherDashboard;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Areas.Teacher.Controllers;
 
@@ -19,14 +20,11 @@ public sealed record ProfileRow(string? Bio, string? Qualification, byte? Experi
 public sealed class TeacherDashboardController(OrbitIdentityContext db, UserManager<OrbitUser> users,
     NotificationReader notifications, SubscriptionEntitlements entitlements,
     DbContextOptions<OrbitIdentityContext> dbOptions, AiFeatureService aiFeatures,
-    IAiPrincipalResolver aiPrincipals) : Controller
+    IAiPrincipalResolver aiPrincipals,
+    Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.PublicPagesResource> planText) : Controller
 {
     [Authorize(Roles = "Teacher")]
-    [HttpGet("/teacher-index.html")]
-    public IActionResult Index() => LocalRedirect("/teacher-dashboard/teacher-dashboard.html");
-
-    [Authorize(Roles = "Teacher")]
-    [HttpGet("/teacher-dashboard/teacher-dashboard.html")]
+    [HttpGet(AppRoutes.TeacherDashboard)]
     public async Task<IActionResult> Dashboard(CancellationToken ct)
     {
         var user = await users.GetUserAsync(User);
@@ -66,15 +64,6 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
             WHERE channel.OwnerUserId = {user.Id} AND channel.Kind = 'Independent' AND channel.Status = 'Active'
                 AND membership.Status = 'Active' AND membership.LeftAt IS NULL AND membership.UserId <> channel.OwnerUserId
             """).SingleAsync(ct);
-        var meetings = new List<UpcomingMeeting>();
-        if (await db.Database.SqlQuery<int>($"SELECT 1 AS [Value] WHERE OBJECT_ID('dbo.LearningMeetings','U') IS NOT NULL").AnyAsync(ct))
-            meetings = await db.Database.SqlQuery<UpcomingMeeting>($"""
-                SELECT TOP (4) meeting.Id, meeting.Title, meeting.StartAt
-                FROM dbo.LearningMeetings meeting
-                JOIN dbo.Channels channel ON channel.Id = meeting.ChannelId AND channel.Status = 'Active'
-                WHERE meeting.OrganizerId = {user.Id} AND meeting.Status = 'Scheduled' AND meeting.StartAt >= {now.UtcDateTime}
-                ORDER BY meeting.StartAt, meeting.Id
-                """).ToListAsync(ct);
         // Profile completeness from the stored teaching profile: bio, qualification, experience, subject and availability.
         var profile = await db.Database.SqlQuery<ProfileRow>($"""
             SELECT teacher.Bio, teacher.Qualification, teacher.ExperienceYears, teacher.PrimarySubjectId, teacher.Available
@@ -91,18 +80,23 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
         if (entitlement is not null)
         {
             var limits = entitlement.Plan.Limits;
-            usage.Add(new("Teacher.Dashboard.UsageLessons",
-                await entitlements.MonthlyUsage("Teacher", user.Id, SubscriptionResourceKind.Lesson, now, ct), limits.Lessons));
+            // No lessons tile: publishing lessons has no commercial quota (owner decision 2026-12-18).
             usage.Add(new("Teacher.Dashboard.UsageLabs",
                 await entitlements.MonthlyUsage("Teacher", user.Id, SubscriptionResourceKind.Lab, now, ct), limits.Labs));
-            usage.Add(new("Teacher.Dashboard.UsageClasses", channels.Count, limits.Classes));
+            // The allowance (Free 1, Pro 10) counts PRIVATE channels only, so count exactly what the limit counts
+            // (the same rule CanCreatePrivateChannel enforces) instead of every channel the teacher owns.
+            var privateChannels = await db.Set<EducationalChannel>().AsNoTracking().CountAsync(row =>
+                row.Kind == "Independent" && row.OwnerUserId == user.Id && row.IsPrivate && row.Status == "Active", ct);
+            usage.Add(new("Teacher.Dashboard.UsageClasses", privateChannels, limits.Classes));
         }
         var resources = await LessonPlannerAvailability.IsReady(db, dbOptions, ct) &&
             await LessonPlannerPhaseTwoAvailability.IsReady(db, ct)
             ? await OwnedResources(user.Id).Take(4).ToListAsync(ct)
             : [];
-        return View(new DashboardModel(user.DisplayName, assignments, channels, meetings, learners, filled * 20, unread,
-            entitlement?.Plan.Name ?? "Teacher Free", usage, resources));
+        return View(new DashboardModel(user.DisplayName, assignments, channels, learners, filled * 20, unread,
+            // The plan name is shown to the teacher, so it is localized (the catalog name is English internally).
+            Orbit.Web.Commercial.PlanNames.Display(planText, entitlement?.Plan.Id ?? SubscriptionCatalog.TeacherFreeId,
+                entitlement?.Plan.Name ?? "Teacher Free"), usage, resources));
     }
 
     [Authorize(Roles = "Teacher")]
@@ -117,8 +111,9 @@ public sealed class TeacherDashboardController(OrbitIdentityContext db, UserMana
         var items = await OwnedResources(user.Id).ToListAsync(ct);
         var principal = await aiPrincipals.ResolveAsync(User, ct);
         Guid? currentSchool = Guid.TryParse(principal.SchoolId, out var school) ? school : null;
-        var aiDrafts = principal.Role == AiRole.Teacher && await aiFeatures.IsEnabledAsync(AiFeature.TeacherLessonStudio, ct)
-            ? await db.Set<TeacherAiDraft>().AsNoTracking().Where(x => x.TeacherUserId == user.Id && x.SchoolId == currentSchool)
+        var aiDrafts = principal.Role == AiRole.Teacher && await aiFeatures.IsEnabledAsync(AiFeature.TeacherLessonStudio, ct) &&
+            await Orbit.Web.Ai.TeacherStudio.TeacherStudioAccess.SchemaReadyAsync(db, ct)
+            ? await db.Set<TeacherAiDraft>().AsNoTracking().Where(x => x.TeacherUserId == user.Id && x.SchoolId == currentSchool && x.ArchivedAt == null)
                 .OrderByDescending(x => x.UpdatedAt).Take(100).ToListAsync(ct)
             : [];
         return View(new TeacherResourcesPage(items, aiDrafts));

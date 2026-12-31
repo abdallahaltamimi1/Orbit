@@ -1,0 +1,24 @@
+@using Orbit.Web.Areas.School.Models.AcademicYears
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["PageClass"] = "ay-workspace";
+    var head = (YearHead)ViewData["YearHead"]!;
+}
+@section Head {
+    <link rel="stylesheet" href="/school/academic-years.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/school/academic-motion.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+}
+<div class="ay-overview">
+    <partial name="_YearHead" model="head" />
+</div>
+<div class="ay-stage">
+    <div class="ay-content" data-ay-content="@head.Tab">
+        @RenderBody()
+    </div>
+    <partial name="_AcademicLoading" />
+</div>
+@section Scripts {
+    <script src="/school/academic-motion.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+}

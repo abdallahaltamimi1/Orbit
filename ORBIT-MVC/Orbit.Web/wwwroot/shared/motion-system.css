@@ -64,9 +64,9 @@
   outline-offset: 2px;
 }
 #orbit-action-feedback[data-type="error"] {
-  background: #fff0f3;
-  border-color: #f1c5d1;
-  color: #92364b;
+  background: var(--ds-danger-soft);
+  border-color: var(--ds-danger-soft);
+  color: var(--ds-danger);
 }
 body[data-theme="dark"] #orbit-action-feedback {
   background: var(--orbit-elevated);
@@ -74,9 +74,9 @@ body[data-theme="dark"] #orbit-action-feedback {
   color: var(--orbit-ink);
 }
 body[data-theme="dark"] #orbit-action-feedback[data-type="error"] {
-  background: #442c3a;
-  border-color: #794357;
-  color: #ffc5d1;
+  background: var(--ds-danger-soft);
+  border-color: var(--ds-danger-soft);
+  color: var(--ds-danger);
 }
 .orbit-smart-skeleton {
   display: grid;

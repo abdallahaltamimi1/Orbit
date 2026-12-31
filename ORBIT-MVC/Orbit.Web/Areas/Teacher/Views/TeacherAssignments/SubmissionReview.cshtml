@@ -1,16 +1,69 @@
+@addTagHelper Orbit.Web.TagHelpers.TeacherChannelLinkTagHelper, Orbit.Web
+@* One student's work beside its mark. The key and the hints are for the teacher only. *@
 @using Orbit.Web.Controllers
+@using Orbit.Web.Data
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @model EducationalAssignmentsController.SubmissionReviewPage
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = T["Review.Student"].Value;
     var root = $"/school-channels/{Model.ChannelId}/assignments/{Model.Submission.AssignmentId}/submissions";
+    var arabic = OrbitCulture.Code == "ar";
+    var ownText = Model.Answers is null ? Model.Submission.Text : Model.OwnText;
+    var written = Model.Answers?.Any(row => row.Correct is null && row.Answer.Length > 0) == true;
 }
-<p><a href="@root">@T["Review.Submissions"]</a></p>
-<h1 style="overflow-wrap:anywhere">@Model.Name</h1>
-@await Html.PartialAsync("~/Views/EducationalAssignments/_SubmissionReceipt.cshtml", (Model.Submission, Model.Attachments, $"{root}/{Model.Submission.Id}"))
-
-
-@await Html.PartialAsync("_Evaluation", Model)
+@section Head {
+    <link rel="stylesheet" href="/shared/classroom.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/shared/assignment-work.css" asp-append-version="true" />
+}
+<a orbit-back orbit-channel-link href="@(root + Microsoft.AspNetCore.Http.QueryString.Create("filter", Context.Request.Query["filter"].ToString()))">@T["Review.Submissions"]</a>
+<header class="o-pagehead"><div><h1><bdi>@Model.Name</bdi></h1>
+    <p class="o-muted"><bdi>@Model.Title</bdi> · <span class="o-badge @(Model.Submission.Late ? "warning" : "success")">@T[Model.Submission.Late ? "Review.Late" : "Review.OnTime"]</span> <time datetime="@Model.Submission.SubmittedAt.ToString("O")" dir="ltr">@ChannelFeedFormat.When(Model.Submission.SubmittedAt)</time></p></div>
+    @if (Model.Next is { } next) { <a class="o-btn secondary" orbit-channel-link href="@root/@next?filter=pending">@T["Work.NextStudent"] @OrbitIcons.Svg("arrow", "sm")</a> }
+</header>
+<div class="aw-review">
+    <div class="aw-page">
+        @if (Model.Answers is { } answers)
+        {
+            <section class="o-card aw-box" data-aw-marking data-submission="@Model.Submission.Id" data-t-close="@T["Work.HintClose"]" data-t-related="@T["Work.HintRelated"]" data-t-far="@T["Work.HintFar"]">
+                <div class="aw-qhead"><h2>@T["Work.Questions"]</h2>
+                    @if (written && Model.CanEvaluate) { <button type="button" class="o-btn ai sm" data-aw-hints hidden>@OrbitIcons.Svg("sparkles", "sm") @T["Work.CompareAnswers"]</button> }</div>
+                @if (written && Model.CanEvaluate) { <p class="o-hint" role="status" data-aw-state>@T["Work.CompareNote"]</p> }
+                <ol class="aw-marks">
+                    @for (var i = 0; i < answers.Count; i++)
+                    {
+                        var row = answers[i];
+                        // A choice is compared with the key. A written answer has no mark until the teacher gives one.
+                        var level = row.Correct switch { true => "1", false => "0", null => row.Answer.Length == 0 ? "0" : "" };
+                        <li class="aw-mark" data-question="@row.Question.Id">
+                            <p class="aw-prompt" dir="auto"><span class="qe-number">@(i + 1)</span>@row.Question.Prompt</p>
+                            <p class="aw-given @(row.Correct switch { true => "is-right", false => "is-wrong", null => "" })"><small>@T["Work.StudentAnswer"]</small><span dir="auto">@(row.Answer.Length == 0 ? T["Work.NoAnswer"].Value : AssignmentQuestions.AnswerInWords(row.Question, row.Answer, arabic))</span></p>
+                            @if (row.Correct != true) { <p class="aw-keyline"><small>@T["Work.KeyAnswer"]</small><span dir="auto">@AssignmentQuestions.AnswerInWords(row.Question, row.Question.Answer, arabic)</span></p> }
+                            <p class="aw-hint" data-aw-hint hidden></p>
+                            @if (Model.CanEvaluate)
+                            {
+                                <div class="o-seg aw-level" role="group" aria-label="@T["Work.MarkOf", i + 1]">
+                                    @foreach (var (value, label) in new[] { ("1", "Work.LevelRight"), ("0.5", "Work.LevelPart"), ("0", "Work.LevelWrong") }) { <button type="button" data-aw-level="@value" aria-pressed="@(level == value ? "true" : "false")">@T[label]</button> }
+                                </div>
+                            }
+                        </li>
+                    }
+                </ol>
+            </section>
+        }
+        @if (!string.IsNullOrWhiteSpace(ownText) || Model.Attachments.Count > 0)
+        {
+            <section class="o-card aw-box"><h2>@T["Work.Answer"]</h2>
+                @if (!string.IsNullOrWhiteSpace(ownText)) { <p class="aw-text" dir="auto">@ownText</p> }
+                @foreach (var file in Model.Attachments) { <div class="aw-file"><a href="@root/@Model.Submission.Id/attachments/@file.Id" download>@OrbitIcons.Svg("file", "sm")<bdi>@file.DisplayName</bdi></a><span class="o-muted o-xs" dir="ltr">@ChannelFeedFormat.FileSize(file.Size)</span></div> }
+            </section>
+        }
+    </div>
+    <aside class="aw-side">@await Html.PartialAsync("_Evaluation", Model)</aside>
+</div>
+@section Scripts {
+    @if (written && Model.CanEvaluate) { <partial name="~/Views/Shared/Channel/_ClassroomAi.cshtml" /> }
+    <script src="/shared/assignment-work.js" asp-append-version="true"></script>
+}

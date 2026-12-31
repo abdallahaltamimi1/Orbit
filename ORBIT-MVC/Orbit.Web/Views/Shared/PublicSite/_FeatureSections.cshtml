@@ -1,0 +1,57 @@
+@* The Features and Services sections of the original homepage, shared with /features. Arabic comes from home-locale.js. *@
+        <!-- =========================================================
+     FEATURES
+========================================================= -->
+
+        <section class="m-section m-features" id="features" aria-labelledby="features-title">
+          <div class="m-container">
+            <header class="m-head m-head--center m-platform-intro" data-reveal>
+              <p class="orbit-intro-eyebrow" data-locale-ar="ORBIT | منصة تعليمية متكاملة">ORBIT | An integrated educational platform</p><h2 id="features-title"><span id="discover-orbit-title" data-locale-ar="مساحة واحدة تجمع التعليم والفرص">One space for learning and opportunity</span></h2><p data-locale-ar="تجربة رقمية تربط الطلاب والمعلمين والمدارس، وتفتح آفاقاً جديدة للتعلّم والتطوّر المهني.">A digital experience connecting students, teachers, and schools, opening new possibilities for learning and professional growth.</p>
+            </header>
+<div class="orbit-intro-features"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14"/></svg><h3 data-locale-ar="تعلّم">Learn</h3><p data-locale-ar="دروس وقنوات تعليمية">Lessons and educational channels</p></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v12H4zM8 21l4-5 4 5M8 8h8M8 12h5"/></svg><h3 data-locale-ar="درّس">Teach</h3><p data-locale-ar="أنشئ قنواتك وأدر محتواك">Create your channels and manage your content</p></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h16v12H4zM8 8V4h8v4M4 12h16M10 12v3h4v-3"/></svg><h3 data-locale-ar="تقدّم">Advance</h3><p data-locale-ar="اكتشف فرص التدريس">Discover teaching opportunities</p></div></div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+     SERVICES
+========================================================= -->
+
+        <section class="m-section m-services" id="services">
+          <div class="m-container">
+            <header class="m-head m-head--center" data-reveal>
+              <span class="m-badge"> Our services </span>
+              <h2>One Platform, Endless Learning Opportunities</h2>
+              <p>Discover a connected educational environment bringing students, teachers, and schools together.</p>
+            </header>
+
+            <div class="m-services-grid">
+              <article class="m-card m-service-card" data-reveal>
+                <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14M12 7C9.7 5.2 6.5 4.5 3 5.5v13c3.5-1 6.7-.3 9 1.5M12 7c2.3-1.8 5.5-2.5 9-1.5v13c-3.5-1-6.7-.3-9 1.5"/><path d="M6.5 9.5c1.5-.2 2.8.1 4 .8M17.5 9.5c-1.5-.2-2.8.1-4 .8"/></svg></span>
+                <h3>Interactive Learning Channels</h3>
+                <p>Join teacher-led channels and explore lessons and learning activities in one place.</p>
+                <a class="m-service-card__link" asp-area="" asp-controller="ChannelWorkspace" asp-action="Index">Explore →</a>
+              </article>
+
+              <article class="m-card m-service-card" data-reveal>
+                <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.4a5.5 5.5 0 0 1 11 0V20zM16 5.2a3.2 3.2 0 0 1 0 5.8M17 14a4.5 4.5 0 0 1 3.5 4.4V20h-3"/></svg></span>
+                <h3 data-locale-ar="مساحة متكاملة للمعلم">Teacher Workspace</h3>
+                <p>Create channels, share knowledge, and organize assignments and student engagement.</p>
+                <a class="m-service-card__link" href="@(User.IsInRole("Teacher") ? AppRoutes.TeacherDashboard : AppRoutes.About + "#our-worlds")">Explore →</a>
+              </article>
+
+              <article class="m-card m-service-card" data-reveal>
+                <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h18M5 20V8l7-4 7 4v12M9 20v-6h6v6M8 9.5h.01M12 9.5h.01M16 9.5h.01"/><path d="M9 12h.01M15 12h.01"/></svg></span>
+                <h3>Schools &amp; Teaching Opportunities</h3>
+                <p>Discover qualified teachers, publish teaching opportunities, and manage applications and interviews.</p>
+                <a class="m-service-card__link" asp-area="" asp-controller="Recruitment" asp-action="Jobs">Explore →</a>
+              </article>
+
+              <article class="m-card m-service-card" data-reveal>
+                <span class="m-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8l3 3v13H5V4h3Z"/><path d="M9 4v4h6V4M9 13h6M9 17h3"/><path d="m14.5 16 1.3 1.3 2.7-2.8"/></svg></span>
+                <h3 data-locale-ar="واجبات وتقييمات منظمة">Assignments &amp; Feedback</h3>
+                <p>Manage assignments and feedback directly within learning channels.</p>
+                <a class="m-service-card__link" asp-area="" asp-controller="ChannelWorkspace" asp-action="Index">Explore →</a>
+              </article>
+            </div>
+          </div>
+        </section>

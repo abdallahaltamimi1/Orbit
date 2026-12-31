@@ -196,7 +196,7 @@
   <data name="Version.Rejected" xml:space="preserve"><value>مرفوضة</value></data>
   <data name="Details.Approve" xml:space="preserve"><value>اعتماد</value></data>
   <data name="Details.ApproveTitle" xml:space="preserve"><value>اعتماد نسخة</value></data>
-  <data name="Details.ApproveText" xml:space="preserve"><value>ستصبح هذه النسخة هي المستخدمة من الذكاء الاصطناعي بدل النسخة الحالية:</value></data>
+  <data name="Details.ApproveText" xml:space="preserve"><value>سيستخدم الذكاء الاصطناعي هذه النسخة:</value></data>
   <data name="Details.Approved" xml:space="preserve"><value>تم اعتماد النسخة.</value></data>
   <data name="Details.LicenceNote" xml:space="preserve"><value>ملاحظة الترخيص</value></data>
   <data name="Details.LicenceHint" xml:space="preserve"><value>سجّل مصدر الإذن، مثل رقم كتاب وزارة التربية أو اتفاقية الناشر.</value></data>
@@ -396,4 +396,24 @@
   <data name="Error.Extraction.Pages" xml:space="preserve"><value>أرقام الصفحات غير صالحة. يجب أن تكون بين 1 و9999 وأن يكون الأخير بعد الأول.</value></data>
   <data name="Error.Extraction.Duplicate" xml:space="preserve"><value>يوجد عنوانان متشابهان تحت العنصر نفسه. غيّر أحدهما أو احذفه.</value></data>
   <data name="Extract.Warn.ModelDisagreed" xml:space="preserve"><value>اختلف النموذج مع الكلمات المطبوعة في {0} أسطر (مثل «الوحدة» أو «الدرس»)، واعتُمدت الكلمات المطبوعة. راجع القائمة.</value></data>
+  <data name="Approval.Basis" xml:space="preserve"><value>أساس الترخيص</value></data>
+  <data name="Approval.Basis.WrittenPermission" xml:space="preserve"><value>إذن خطي من صاحب الحقوق</value></data>
+  <data name="Approval.Basis.Owned" xml:space="preserve"><value>المحتوى ملك ORBIT</value></data>
+  <data name="Approval.Basis.OpenLicence" xml:space="preserve"><value>رخصة مفتوحة تسمح بذلك</value></data>
+  <data name="Approval.Basis.PublicDomain" xml:space="preserve"><value>ملكية عامة</value></data>
+  <data name="Approval.Basis.OrbitOnly" xml:space="preserve"><value>الإذن يشمل ORBIT فقط</value></data>
+  <data name="Approval.Processing" xml:space="preserve"><value>معالجة الذكاء الاصطناعي</value></data>
+  <data name="Approval.External" xml:space="preserve"><value>ORBIT وNVIDIA</value></data>
+  <data name="Approval.Local" xml:space="preserve"><value>داخل ORBIT فقط</value></data>
+  <data name="Approval.Update" xml:space="preserve"><value>تحديث الاعتماد</value></data>
+  <data name="Approval.Hint" xml:space="preserve"><value>خيارات المجموعة الأولى تسمح أيضًا بإرسال مقاطع إلى NVIDIA، وهي شركة خارج ORBIT، لكتابة الدروس وجلسات المعلم الذكي. اخترها فقط إذا كان الإذن يشمل المعالجة الخارجية.</value></data>
+  <data name="Approval.NoBasis" xml:space="preserve"><value>لا يذكر هذا الاعتماد أساس الترخيص، لذلك يبقى الكتاب داخل ORBIT. استخدم «تحديث الاعتماد» بجانب النسخة الفعالة لتحديده.</value></data>
+  <data name="Error.Source.Basis" xml:space="preserve"><value>اختر أساس الترخيص.</value></data>
+  <data name="Error.Material.NotReady" xml:space="preserve"><value>المواد التعليمية غير متاحة بعد. يحتاج نظام ORBIT إلى تحديث قاعدة البيانات أولًا.</value></data>
+  <data name="Error.Material.Year" xml:space="preserve"><value>اختر سنة دراسية حالية أو قادمة من سنوات مدرستك.</value></data>
+  <data name="Error.Material.Subject" xml:space="preserve"><value>اختر مبحثًا فعّالًا من مباحث مدرستك.</value></data>
+  <data name="Error.Material.Grade" xml:space="preserve"><value>اختر صفًا فعّالًا من صفوف مدرستك.</value></data>
+  <data name="Error.Material.Sections" xml:space="preserve"><value>الشعب المختارة لا تتبع الصف والسنة الدراسية المحددين.</value></data>
+  <data name="Error.Material.Mode" xml:space="preserve"><value>اختر المصادر التي يستخدمها الذكاء الاصطناعي.</value></data>
+  <data name="Error.Material.Changed" xml:space="preserve"><value>غيّر مدير آخر هذه الإعدادات. حدّث الصفحة وراجعها ثم احفظ.</value></data>
 </root>

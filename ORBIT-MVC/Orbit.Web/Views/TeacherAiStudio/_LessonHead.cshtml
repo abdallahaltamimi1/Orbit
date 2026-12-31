@@ -1,0 +1,59 @@
+@* The top of a saved lesson or preparation: its title and what it is based on, the menu of the whole draft, the stages, and the result of the last action. *@
+@model Orbit.Web.Ai.TeacherStudio.TeacherDraftView
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherAiResource> L
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> Shared
+@{
+    var page = Model.Page;
+    var draft = page.Draft;
+    var (id, version) = (draft.Id, Convert.ToHexString(draft.Version));
+    var create = draft.Workflow == "Create";
+    var archived = draft.ArchivedAt is not null;
+    var general = Orbit.Web.Ai.TeacherStudio.General.GeneralLesson.Is(draft);
+    var documents = Model.ShowDocuments && page.SourcesReadable;
+    var back = create ? "studio" : "preparations";
+    var fromResources = Context.Request.Query["from"] == "resources";
+    var listUrl = fromResources ? "/teacher/resources" : "/teacher/lesson-workspace/" + back + (archived ? "?view=archived" : "");
+    // An Arabic subject beside an English label: each keeps its own direction.
+    Microsoft.AspNetCore.Html.IHtmlContent Apart(string? text) => new Microsoft.AspNetCore.Html.HtmlContentBuilder().AppendHtml("<bdi>").Append(text ?? "").AppendHtml("</bdi>");
+    string[] done = ["Ok", "ContentApproved", "ArchivedOk", "RestoredOk", "SharedOk", "AssessmentOk", "AssessmentPartial", "AssessmentSaved", "ReviewAccepted"];
+}
+@* The sentences that lesson-workspace.js says. *@
+<div id="lw-words" hidden data-working="@L["Lw.Saving"]" data-writing="@L["Lw.Writing"]" data-making="@L["Lw.File.Making"]" data-made="@L["Lw.File.Ready"]"
+      data-failed="@L["Lw.Failed"]" data-limit="@L["Lw.Limit"]" data-choose="@L["Status.AssignmentChoose"]" data-discard="@L["Lw.Discard"]" data-discard-ok="@L["Lw.Discard.Ok"]" data-replace="@L["Status.PreparationEdited"]" data-replace-ok="@L["Lw.File.Replace"]"></div>
+<a orbit-back href="@listUrl">@Shared[fromResources ? "Lessons.Resources.Title" : create ? "Lessons.Studio.Saved" : "Lessons.Planner.Saved"]</a>
+@if (create) { <partial name="~/Views/TeacherLessons/_SavedWork.cshtml" /> }
+<header class="lw-head">
+    <div>
+        <h1><bdi>@draft.Topic</bdi></h1>
+        <p class="o-muted">@L["Lesson.Draft.Summary", Apart(Model.SubjectName), Apart(Model.GradeName), draft.DurationMinutes]
+            @* Only a lesson with textbook sources gets this badge. A lesson without a textbook says so once, under its sources. *@
+            @if (!general && page.Sources.Count > 0) { <span class="o-badge success">@L["Lesson.Draft.Grounded"]</span> }
+            @if (draft.LessonSource == "Custom") { <span class="o-badge">@L["Lesson.Draft.Custom"]</span> }
+        </p>
+    </div>
+    <span class="o-pop">
+        <button type="button" class="o-iconbtn" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["Lesson.Draft.Manage"]">@OrbitIcons.Svg("more")</button>
+        <span class="o-menu" role="menu">
+            <a role="menuitem" href="/teacher/lessons/@(create ? "create" : "prepare")">@OrbitIcons.Svg("plus", "sm")@Shared[create ? "Lessons.Studio.New" : "Lessons.Planner.New"]</a>
+                @if (!create && !archived) { <button role="menuitem" type="submit" form="lw-manage" formaction="/teacher/ai-studio/@id/planner">@OrbitIcons.Svg("calendar", "sm")@L["Lesson.Draft.Planner"]</button> }
+            <button role="menuitem" type="submit" form="lw-manage" formaction="/teacher/ai-studio/@id/duplicate">@OrbitIcons.Svg("layers", "sm")@L["Duplicate"]</button>
+            <button role="menuitem" type="submit" form="lw-manage" formaction="/teacher/ai-studio/@id/@(archived ? "restore" : "archive")">@OrbitIcons.Svg(archived ? "refresh" : "lock", "sm")@L[archived ? "Lessons.Drafts.Restore" : "Lessons.Drafts.Archive"]</button>
+            <button role="menuitem" type="submit" class="danger" form="lw-manage" formaction="/teacher/ai-studio/@id/delete?confirmed=true&amp;back=@(back + (archived ? "-archived" : ""))"
+                    data-o-confirm="@string.Format(L["Lessons.Drafts.DeleteConfirm"].Value, draft.Topic)" data-o-confirm-title="@L["Lessons.Drafts.DeleteTitle"].Value" data-o-confirm-ok="@L["Lessons.Drafts.Delete"].Value" data-o-confirm-tone="danger">@OrbitIcons.Svg("trash", "sm")@L["Lessons.Drafts.Delete"]</button>
+        </span>
+    </span>
+</header>
+@if (create) { <partial name="_LessonSteps" model="@(new Orbit.Web.Models.LessonSteps(documents ? 3 : 2, id, Model.Approved))" /> }
+
+@if (page.Status is { } status)
+{
+    var good = done.Contains(status);
+    <div class="o-alert @(good ? "success" : "danger")" role="@(good ? "status" : "alert")" data-lw-status="@(good ? "success" : "danger")">@OrbitIcons.Svg(good ? "check" : "alert", "sm")<span>@L[status == "Ok" ? "Lesson.Draft.Saved" : $"Status.{status}"]@if (status == "SharedOk" && Model.SharedChannelId is { } channel) { <text> <a href="/channel-workspace/@channel">@L["Lesson.Share.OpenChannel"]</a></text> }</span></div>
+}
+@if (archived) { <div class="o-alert warning" role="note">@OrbitIcons.Svg("info", "sm")<span>@L["Lesson.Draft.ArchivedBanner"]</span></div> }
+
+@* One form for every small action of the page. A button names its own address, so a list of items does not need a form for each action. *@
+<form id="lw-post" method="post" action="/teacher/ai-studio/@id/content/item" data-lw-async hidden>@Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /></form>
+<form id="lw-manage" method="post" action="/teacher/ai-studio/@id/duplicate" hidden>@Html.AntiForgeryToken()<input type="hidden" name="version" value="@version" /></form>

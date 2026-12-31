@@ -44,14 +44,14 @@ public sealed class TeacherInvitationsController(OrbitIdentityContext db, School
         var invitation = await db.Set<TeacherLinkInvitation>().SingleOrDefaultAsync(row =>
             row.Id == id && row.SchoolId == schoolId && row.TargetUserId == teacher, ct);
         if (invitation is null) return NotFound();
-        if (!IsPendingVersion(invitation, version)) return Conflict("تغيّرت حالة الدعوة.");
+        if (!IsPendingVersion(invitation, version)) return Conflict(Orbit.Web.ServerText.Say("تغيّرت حالة الدعوة.", "The invitation status changed."));
 
         if (decision == "approve")
         {
             var year = await ReadYear(schoolId, invitation.AcademicYearId, ct);
             if (year is null || year.Status == "Archived" ||
                 !await access.IsManagerAsync(schoolId, invitation.RequestedById, ct))
-                return Conflict("لم تعد الدعوة متاحة للموافقة.");
+                return Conflict(Orbit.Web.ServerText.Say("لم تعد الدعوة متاحة للموافقة.", "The invitation is no longer available for approval."));
             var eligibleAccount = await (
                 from account in db.Users
                 join grant in db.UserRoles on account.Id equals grant.UserId
@@ -61,7 +61,7 @@ public sealed class TeacherInvitationsController(OrbitIdentityContext db, School
                 select account.Id).AnyAsync(ct);
             if (!eligibleAccount || !await db.Set<TeacherRecord>().AnyAsync(row => row.Id == invitation.TeacherId && row.UserId == teacher, ct) ||
                 await HasRosterEntry(schoolId, invitation.TeacherId, ct))
-                return Conflict("لا يمكن ربط حساب المعلم بهذه المدرسة.");
+                return Conflict(Orbit.Web.ServerText.Say("لا يمكن ربط حساب المعلم بهذه المدرسة.", "This teacher account cannot be linked to this school."));
 
             db.Add(new SchoolTeacher { SchoolId = schoolId, TeacherId = invitation.TeacherId });
         }
@@ -104,11 +104,11 @@ public sealed class TeacherInvitationsController(OrbitIdentityContext db, School
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Conflict("تغيّرت حالة الدعوة.");
+            return Conflict(Orbit.Web.ServerText.Say("تغيّرت حالة الدعوة.", "The invitation status changed."));
         }
         catch (DbUpdateException error) when (error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 or 1205 })
         {
-            return Conflict("تغيّرت حالة الدعوة.");
+            return Conflict(Orbit.Web.ServerText.Say("تغيّرت حالة الدعوة.", "The invitation status changed."));
         }
     }
 

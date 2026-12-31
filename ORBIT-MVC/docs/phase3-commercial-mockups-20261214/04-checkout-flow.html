@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>ORBIT · Checkout</title>
+<link rel="stylesheet" href="_tokens.css">
+<style>
+  body { background: var(--ds-bg); }
+  .topbar2 { display:flex; justify-content:flex-end; padding: 16px 24px 0; }
+  .lang-toggle { font-family: var(--font); background: var(--ds-surface); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-md); padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 24px 80px; }
+  .step-row { display:flex; justify-content: center; gap:36px; margin-bottom:40px; }
+  .step { display:flex; align-items:center; gap:8px; font-size:var(--ds-fs-sm); color:var(--ds-faint); font-weight:600; }
+  .step .n { width:22px;height:22px;border-radius:50%;background:var(--ds-surface-2);border:1px solid var(--ds-border-strong);display:flex;align-items:center;justify-content:center;font-size:12px; }
+  .step.done { color: var(--ds-success); } .step.done .n { background: var(--ds-success); border-color: var(--ds-success); color:#fff; }
+  .step.current { color: var(--ds-primary-ink); } .step.current .n { background: var(--ds-primary); border-color: var(--ds-primary); color:#fff; }
+  h2.block-title { font-size: var(--ds-fs-xl); margin: 0 0 24px; text-align:center; }
+  .checkout-grid { display:grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 24px; align-items:start; }
+  .o-card.pad { padding: 22px; }
+  .line { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--ds-border); font-size: var(--ds-fs-md); }
+  .line:last-child { border-bottom:none; }
+  .line .sub3 { font-size: var(--ds-fs-xs); color: var(--ds-muted); }
+  .total-line { display:flex; justify-content:space-between; font-size:var(--ds-fs-lg); font-weight:700; padding-top:14px; margin-top:4px; border-top:1px solid var(--ds-border); }
+  .discount { color: var(--ds-success); }
+  .pay-methods { display:grid; gap:10px; }
+  .pay-opt { display:flex; align-items:center; gap:10px; border:1px solid var(--ds-border-strong); border-radius:var(--ds-r-md); padding:14px; }
+  .pay-opt.selected { border-color: var(--ds-primary); background: var(--ds-primary-soft); }
+  .radio { width:16px;height:16px;border-radius:50%;border:2px solid var(--ds-border-strong); flex-shrink:0; }
+  .pay-opt.selected .radio { border-color: var(--ds-primary); background: radial-gradient(circle, var(--ds-primary) 0 40%, transparent 42%); }
+  .placeholder-note { background: var(--ds-warning-soft); color: #7A560F; font-size: var(--ds-fs-sm); padding: 10px 14px; border-radius: var(--ds-r-md); margin-top: 14px; }
+  .result { text-align:center; padding: 56px 24px; }
+  .result .icon { width:64px;height:64px;border-radius:50%;margin:0 auto 18px; display:flex;align-items:center;justify-content:center;font-size:30px; }
+  .result.ok .icon { background: var(--ds-success-soft); color: var(--ds-success); }
+  .result.fail .icon { background: var(--ds-danger-soft); color: var(--ds-danger); }
+  .result.pending .icon { background: var(--ds-warning-soft); color: #7A560F; }
+  .result.cancelled .icon { background: var(--ds-surface-2); color: var(--ds-muted); }
+  .result h3 { font-size: var(--ds-fs-xl); margin: 0 0 6px; }
+  .result p { color: var(--ds-muted); margin: 0 0 22px; }
+  .states-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; margin-top: 16px; }
+  @media (max-width: 480px) {
+    main { padding: 20px 16px 60px; }
+    .checkout-grid, .states-grid { grid-template-columns: 1fr; }
+    .step-row { gap: 16px; }
+    .block-title { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar2"><button class="lang-toggle" data-next="ar">العربية</button></div>
+<main>
+  <h2 class="block-title" data-i18n="title1">Checkout — Teacher Pro upgrade + 1,000 AI credits</h2>
+  <div class="step-row">
+    <div class="step done"><span class="n">✓</span><span data-i18n="step1">Order summary</span></div>
+    <div class="step current"><span class="n">2</span><span data-i18n="step2">Payment</span></div>
+    <div class="step"><span class="n">3</span><span data-i18n="step3">Confirmation</span></div>
+  </div>
+  <div class="checkout-grid">
+    <div class="o-card pad">
+      <div style="font-weight:700;font-size:var(--ds-fs-lg);margin-bottom:10px" data-i18n="paymethod">Payment method</div>
+      <div class="pay-methods">
+        <div class="pay-opt selected"><span class="radio"></span><div><div style="font-weight:600" data-i18n="card">Credit / debit card</div><div style="font-size:var(--ds-fs-xs);color:var(--ds-muted)" data-i18n="cardsub">Visa, Mastercard, Mada</div></div></div>
+        <div class="pay-opt"><span class="radio"></span><div style="font-weight:600" data-i18n="bank">Bank transfer</div></div>
+      </div>
+      <div class="placeholder-note" data-i18n="placeholder">Payments aren't connected yet in this preview. No card details are collected or stored, and nothing will be charged.</div>
+      <div style="margin-top:20px;display:flex;justify-content:space-between">
+        <button class="btn btn-ghost" data-i18n="back">Back</button>
+        <button class="btn btn-primary" data-i18n="pay">Pay <bdi>$30.00</bdi></button>
+      </div>
+    </div>
+    <div class="o-card pad">
+      <div style="font-weight:700;font-size:var(--ds-fs-lg);margin-bottom:10px" data-i18n="summary">Order summary</div>
+      <div class="line"><div data-i18n="item1"><span>Teacher Pro</span> <div class="sub3" data-i18n="item1sub">Monthly, auto-renews</div></div><div><bdi>$20.00</bdi></div></div>
+      <div class="line"><div data-i18n="item2"><span>1,000 AI credits</span><div class="sub3" data-i18n="item2sub">One-time, never expires</div></div><div><bdi>$10.00</bdi></div></div>
+      <div class="line discount"><div data-i18n="nodiscount">No discount applied</div><div>—</div></div>
+      <div class="total-line"><span data-i18n="total">Total due today</span><span><bdi>$30.00</bdi></span></div>
+      <div style="font-size:var(--ds-fs-xs);color:var(--ds-muted);margin-top:10px" data-i18n="legal">Billed in USD. Teacher Pro renews monthly until you cancel; you keep full access through the paid period even after cancelling.</div>
+    </div>
+  </div>
+
+  <div style="height:48px"></div>
+  <h2 class="block-title" data-i18n="statesTitle">After you pay</h2>
+  <div class="states-grid">
+    <div class="o-card result ok">
+      <div class="icon">✓</div>
+      <h3 data-i18n="ok.title">Payment received</h3>
+      <p data-i18n="ok.body">Teacher Pro is active and 1,000 AI credits were added to your balance.</p>
+      <button class="btn btn-primary" data-i18n="ok.cta">View invoice</button>
+    </div>
+    <div class="o-card result pending">
+      <div class="icon">⏳</div>
+      <h3 data-i18n="pending.title">Payment pending</h3>
+      <p data-i18n="pending.body">We're waiting for your bank to confirm this transfer. Nothing is active yet — we'll email you the moment it clears.</p>
+      <button class="btn btn-ghost" data-i18n="pending.cta">Check status</button>
+    </div>
+    <div class="o-card result fail">
+      <div class="icon">✕</div>
+      <h3 data-i18n="fail.title">Payment couldn't be completed</h3>
+      <p data-i18n="fail.body">Nothing was charged. Your current plan and credits are unchanged.</p>
+      <button class="btn btn-primary" data-i18n="fail.cta">Try again</button>
+    </div>
+    <div class="o-card result cancelled">
+      <div class="icon">↩</div>
+      <h3 data-i18n="cancelled.title">Checkout cancelled</h3>
+      <p data-i18n="cancelled.body">You left before paying. Nothing was charged and your plan is unchanged.</p>
+      <button class="btn btn-ghost" data-i18n="cancelled.cta">Return to pricing</button>
+    </div>
+  </div>
+</main>
+<script>
+window.I18N_DEFAULT='en';
+window.I18N = {
+  en: {
+    title1:'Checkout — Teacher Pro upgrade + 1,000 AI credits', step1:'Order summary', step2:'Payment', step3:'Confirmation',
+    paymethod:'Payment method', card:'Credit / debit card', cardsub:'Visa, Mastercard, Mada', bank:'Bank transfer',
+    placeholder:"Payments aren't connected yet in this preview. No card details are collected or stored, and nothing will be charged.",
+    back:'Back', pay:'Pay <bdi>$30.00</bdi>', summary:'Order summary',
+    item1:'Teacher Pro', item1sub:'Monthly, auto-renews', item2:'1,000 AI credits', item2sub:'One-time, never expires',
+    nodiscount:'No discount applied', total:'Total due today',
+    legal:'Billed in USD. Teacher Pro renews monthly until you cancel; you keep full access through the paid period even after cancelling.',
+    statesTitle:'After you pay',
+    'ok.title':'Payment received','ok.body':'Teacher Pro is active and 1,000 AI credits were added to your balance.','ok.cta':'View invoice',
+    'pending.title':'Payment pending','pending.body':"We're waiting for your bank to confirm this transfer. Nothing is active yet — we'll email you the moment it clears.",'pending.cta':'Check status',
+    'fail.title':"Payment couldn't be completed",'fail.body':'Nothing was charged. Your current plan and credits are unchanged.','fail.cta':'Try again',
+    'cancelled.title':'Checkout cancelled','cancelled.body':'You left before paying. Nothing was charged and your plan is unchanged.','cancelled.cta':'Return to pricing'
+  },
+  ar: {
+    title1:'الدفع — الترقية إلى Teacher Pro + 1,000 رصيد ذكاء اصطناعي', step1:'ملخص الطلب', step2:'الدفع', step3:'التأكيد',
+    paymethod:'طريقة الدفع', card:'بطاقة ائتمان / خصم', cardsub:'فيزا، ماستركارد، مدى', bank:'تحويل بنكي',
+    placeholder:'الدفع غير متصل بعد في هذه المعاينة. لا تُجمع أو تُحفظ أي بيانات بطاقة، ولن يُخصم أي مبلغ.',
+    back:'رجوع', pay:'ادفع <bdi>30 $</bdi>', summary:'ملخص الطلب',
+    item1:'Teacher Pro', item1sub:'شهري، يتجدد تلقائيًا', item2:'1,000 رصيد ذكاء اصطناعي', item2sub:'دفعة واحدة، لا تنتهي صلاحيتها',
+    nodiscount:'لا يوجد خصم', total:'الإجمالي المستحق اليوم',
+    legal:'يُحتسب بالدولار الأمريكي. يتجدد Teacher Pro شهريًا حتى الإلغاء؛ تحتفظ بكامل الوصول حتى نهاية الفترة المدفوعة حتى بعد الإلغاء.',
+    statesTitle:'بعد إتمام الدفع',
+    'ok.title':'تم استلام الدفعة','ok.body':'أصبح Teacher Pro نشطًا وأُضيف 1,000 رصيد ذكاء اصطناعي إلى رصيدك.','ok.cta':'عرض الفاتورة',
+    'pending.title':'الدفعة قيد الانتظار','pending.body':'ننتظر تأكيد البنك لهذا التحويل. لا شيء نشط بعد — سنراسلك فور اكتماله.','pending.cta':'تحقق من الحالة',
+    'fail.title':'تعذّر إتمام الدفع','fail.body':'لم يُخصم أي مبلغ. باقتك ورصيدك دون تغيير.','fail.cta':'إعادة المحاولة',
+    'cancelled.title':'تم إلغاء عملية الدفع','cancelled.body':'غادرت الصفحة قبل الدفع. لم يُخصم أي مبلغ وباقتك دون تغيير.','cancelled.cta':'العودة إلى الأسعار'
+  }
+};
+</script>
+<script src="_i18n.js"></script>
+</body>
+</html>

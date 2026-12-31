@@ -1,0 +1,11 @@
+$ sqllocaldb create ORBIT_LessonPrepAcceptance_20261217
+LocalDB instance "ORBIT_LessonPrepAcceptance_20261217" created with version 17.0.4025.3.
+LocalDB instance "ORBIT_LessonPrepAcceptance_20261217" started.
+Name:               ORBIT_LessonPrepAcceptance_20261217
+Version:            17.0.4025.3
+Shared name:        
+Owner:              DESKTOP-2SGK0CA\user
+Auto-create:        No
+State:              Running
+Last start time:    12/17/2026 12:20:39 AM
+Instance pipe name: np:\\.\pipe\LOCALDB#5F0369D3\tsql\query

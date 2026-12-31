@@ -101,7 +101,7 @@ body[data-theme="dark"] {
 }
 #orbit-page .hero {
   background: linear-gradient(120deg,var(--orbit-accent),var(--orbit-green-500));
-  color: white;
+  color: var(--ds-on-primary);
   border-radius: 24px;
   padding: 30px;
   margin: 25px 0;
@@ -147,7 +147,7 @@ body[data-theme="dark"] {
   display: inline-block;
   border: 0;
   background: var(--purple);
-  color: white;
+  color: var(--ds-on-primary);
   padding: 11px 17px;
   border-radius: 10px;
   margin: 5px 0;
@@ -157,7 +157,7 @@ body[data-theme="dark"] {
   color: var(--purple);
 }
 #orbit-page .btn.danger {
-  background: #a83454;
+  background: var(--ds-danger);
 }
 #orbit-page .toolbar {
   display: flex;
@@ -211,19 +211,6 @@ body[data-theme="dark"] {
   border-radius: 12px;
   margin-top: 15px;
 }
-#orbit-page dialog {
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 26px;
-  width: min(590px,94vw);
-  max-height: 90vh;
-}
-#orbit-page dialog::backdrop {
-  background: color-mix(in srgb,var(--orbit-space) 60.0%,transparent);
-  backdrop-filter: blur(5px);
-}
 #orbit-page .close {
   float: inline-end;
   background: var(--soft);
@@ -235,7 +222,7 @@ body[data-theme="dark"] {
 }
 #orbit-page #publish-error,
 #orbit-page .error {
-  color: #c23c5a;
+  color: var(--ds-danger);
 }
 #orbit-page .solution {
   background: var(--soft);
@@ -246,7 +233,7 @@ body[data-theme="dark"] {
   background: linear-gradient(var(--orbit-green-900),var(--orbit-green-800));
   border-radius: 20px;
   padding: 20px;
-  color: white;
+  color: var(--ds-on-primary);
   position: relative;
 }
 #orbit-page .lab-stage canvas {

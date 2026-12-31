@@ -345,9 +345,6 @@
   <data name="Review.Student" xml:space="preserve">
     <value>Student submission</value>
   </data>
-  <data name="Review.Amman" xml:space="preserve">
-    <value>Amman time</value>
-  </data>
   <data name="Career.MyApplications" xml:space="preserve">
     <value>My applications</value>
   </data>
@@ -589,7 +586,7 @@
     <value>Description and instructions</value>
   </data>
   <data name="Assignment.Deadline" xml:space="preserve">
-    <value>Deadline (Amman time)</value>
+    <value>Deadline</value>
   </data>
   <data name="Assignment.MaximumScore" xml:space="preserve">
     <value>Maximum score</value>
@@ -718,7 +715,7 @@
     <value>No interviews.</value>
   </data>
   <data name="Career.Start" xml:space="preserve">
-    <value>Start (Amman time)</value>
+    <value>Start</value>
   </data>
   <data name="Career.Duration" xml:space="preserve">
     <value>Duration in minutes</value>
@@ -859,6 +856,8 @@
     <value>I confirm this evaluation will be visible to the student</value>
   </data>
   <data name="Directory.View" xml:space="preserve"><value>View professional profile</value></data>
+  <data name="Directory.Invite" xml:space="preserve"><value>Invite to my school</value></data>
+  <data name="Directory.InviteConfirm" xml:space="preserve"><value>Send this teacher an invitation to join your school this academic year? They can accept or decline.</value></data>
   <data name="Directory.Query" xml:space="preserve"><value>Name or specialization</value></data>
   <data name="Directory.None" xml:space="preserve"><value>No matching available profiles.</value></data>
   <data name="Directory.Search" xml:space="preserve"><value>Search</value></data>
@@ -899,6 +898,7 @@
   <data name="Profile.Save" xml:space="preserve"><value>Save changes</value></data>
   <data name="Profile.Back" xml:space="preserve"><value>Back to professional profile</value></data>
   <data name="Profile.CvInvalid" xml:space="preserve"><value>Choose a valid PDF up to 5 MB</value></data>
+  <data name="Profile.StorageExceeded" xml:space="preserve"><value>You've reached your storage limit. Upgrade your plan or buy extra storage to upload more files.</value></data>
   <data name="Profile.SubjectInvalid" xml:space="preserve"><value>The selected subject is invalid</value></data>
   <data name="Profile.Changed" xml:space="preserve"><value>The profile changed; reload the page</value></data>
   <data name="ChannelUi.About" xml:space="preserve"><value>About the channel</value></data>
@@ -911,7 +911,7 @@
   <data name="ChannelUi.ComposerPlaceholder" xml:space="preserve"><value>Write a new post for the channel…</value></data>
   <data name="ChannelUi.ContentTypes" xml:space="preserve"><value>Content types</value></data>
   <data name="ChannelUi.Created" xml:space="preserve"><value>Created</value></data>
-  <data name="ChannelUi.DeletePostMessage" xml:space="preserve"><value>The post and its comments will be removed from the channel. This cannot be undone.</value></data>
+  <data name="ChannelUi.DeletePostMessage" xml:space="preserve"><value>The post, its comments and its attached video will be removed from the channel. This cannot be undone.</value></data>
   <data name="ChannelUi.Deleted" xml:space="preserve"><value>Deleted.</value></data>
   <data name="ChannelUi.Details" xml:space="preserve"><value>Channel details</value></data>
   <data name="ChannelUi.Download" xml:space="preserve"><value>Download</value></data>
@@ -944,4 +944,531 @@
   <data name="ChannelUi.TypePublic" xml:space="preserve"><value>Public independent channel</value></data>
   <data name="ChannelUi.TypeSchool" xml:space="preserve"><value>School channel</value></data>
   <data name="ChannelUi.Year" xml:space="preserve"><value>Academic year</value></data>
+  <data name="ChannelList.Title" xml:space="preserve"><value>Educational Channels</value></data>
+  <data name="ChannelList.LeadTeacher" xml:space="preserve"><value>Create your school channels, organize learning content, and share lessons and resources with your students.</value></data>
+  <data name="ChannelList.LeadStudent" xml:space="preserve"><value>Follow your school channels and find the lessons and resources your teachers share.</value></data>
+  <data name="ChannelList.LeadManager" xml:space="preserve"><value>Review your school's educational channels, their teachers and academic years.</value></data>
+  <data name="ChannelList.ToolbarLabel" xml:space="preserve"><value>Search and filter</value></data>
+  <data name="ChannelList.Year" xml:space="preserve"><value>Academic Year</value></data>
+  <data name="ChannelList.AllYears" xml:space="preserve"><value>All Years</value></data>
+  <data name="ChannelList.SearchLabel" xml:space="preserve"><value>Search channels</value></data>
+  <data name="ChannelList.SearchPlaceholder" xml:space="preserve"><value>Search channels...</value></data>
+  <data name="ChannelList.Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="ChannelList.Clear" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="ChannelList.Create" xml:space="preserve"><value>Create School Channel</value></data>
+  <data name="ChannelList.Independent" xml:space="preserve"><value>Independent Channels &amp; Join by Code</value></data>
+  <data name="ChannelList.HeadingTeacher" xml:space="preserve"><value>My School Channels</value></data>
+  <data name="ChannelList.HeadingStudent" xml:space="preserve"><value>My Class Channels</value></data>
+  <data name="ChannelList.HeadingManager" xml:space="preserve"><value>School Channels</value></data>
+  <data name="ChannelList.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="ChannelList.YearChip" xml:space="preserve"><value>Academic year</value></data>
+  <data name="ChannelList.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="ChannelList.Manage" xml:space="preserve"><value>Manage channel</value></data>
+  <data name="ChannelList.Open" xml:space="preserve"><value>Open channel</value></data>
+  <data name="ChannelList.MoreActions" xml:space="preserve"><value>More actions for {0}</value></data>
+  <data name="ChannelList.EmptyTitle" xml:space="preserve"><value>No school channels yet</value></data>
+  <data name="ChannelList.EmptyTeacherHint" xml:space="preserve"><value>Create your first channel for your sections to share lessons and resources with your students.</value></data>
+  <data name="ChannelList.EmptyTeacherNoAssignments" xml:space="preserve"><value>Your channels will appear here once your school assigns you to teach a section.</value></data>
+  <data name="ChannelList.EmptyStudentHint" xml:space="preserve"><value>Your teachers' school channels will appear here.</value></data>
+  <data name="ChannelList.EmptyManagerHint" xml:space="preserve"><value>Channels created by your school's teachers will appear here.</value></data>
+  <data name="ChannelList.NoResultsTitle" xml:space="preserve"><value>No matching channels</value></data>
+  <data name="ChannelList.NoResultsHint" xml:space="preserve"><value>Try another search term or choose All Years.</value></data>
+  <data name="ChannelList.CreateLead" xml:space="preserve"><value>Choose sections you teach for one subject in the active academic year.</value></data>
+  <data name="ChannelList.Name" xml:space="preserve"><value>Channel name</value></data>
+  <data name="ChannelList.NamePlaceholder" xml:space="preserve"><value>Example: Mathematics — Grade 5</value></data>
+  <data name="ChannelList.DescriptionOptional" xml:space="preserve"><value>Description (optional)</value></data>
+  <data name="ChannelList.Sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="ChannelList.CreateAction" xml:space="preserve"><value>Create channel</value></data>
+  <data name="ChannelList.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ChannelList.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="ChannelList.Created" xml:space="preserve"><value>Channel created.</value></data>
+  <data name="ChannelList.NameRequired" xml:space="preserve"><value>Enter a channel name.</value></data>
+  <data name="ChannelList.SectionsRequired" xml:space="preserve"><value>Choose at least one section.</value></data>
+  <data name="ChannelList.SectionsOneSubject" xml:space="preserve"><value>Choose sections of one subject in the same school and year.</value></data>
+  <data name="ChannelList.Required" xml:space="preserve"><value>required</value></data>
+  <data name="ChannelHub.Lead" xml:space="preserve"><value>Your school and independent channels in one place: create them, organize their content and share it with your students.</value></data>
+  <data name="ChannelHub.TabsLabel" xml:space="preserve"><value>Channel types</value></data>
+  <data name="ChannelHub.TabSchool" xml:space="preserve"><value>School Channels</value></data>
+  <data name="ChannelHub.TabIndependent" xml:space="preserve"><value>Independent Channels</value></data>
+  <data name="ChannelHub.TabJoined" xml:space="preserve"><value>Joined Channels</value></data>
+  <data name="ChannelHub.Visibility" xml:space="preserve"><value>Visibility</value></data>
+  <data name="ChannelHub.AllVisibility" xml:space="preserve"><value>All channels</value></data>
+  <data name="ChannelHub.Public" xml:space="preserve"><value>Public</value></data>
+  <data name="ChannelHub.Private" xml:space="preserve"><value>Private</value></data>
+  <data name="ChannelHub.CreateIndependent" xml:space="preserve"><value>Create Independent Channel</value></data>
+  <data name="ChannelHub.JoinByCode" xml:space="preserve"><value>Join by code</value></data>
+  <data name="ChannelHub.Showing" xml:space="preserve"><value>Showing {0}–{1} of {2}</value></data>
+  <data name="ChannelHub.PagesLabel" xml:space="preserve"><value>Channel pages</value></data>
+  <data name="ChannelHub.PrevPage" xml:space="preserve"><value>Previous page</value></data>
+  <data name="ChannelHub.NextPage" xml:space="preserve"><value>Next page</value></data>
+  <data name="ChannelHub.PageN" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="ChannelHub.EmptyIndependentTitle" xml:space="preserve"><value>You have no independent channels yet</value></data>
+  <data name="ChannelHub.EmptyIndependentHint" xml:space="preserve"><value>An independent channel belongs to you and can be public or private with an invitation code.</value></data>
+  <data name="ChannelHub.EmptyJoinedTitle" xml:space="preserve"><value>You haven't joined any channels yet</value></data>
+  <data name="ChannelHub.EmptyJoinedHint" xml:space="preserve"><value>Channels you join with an invitation code appear here.</value></data>
+  <data name="ChannelHub.PlanNoPublishing" xml:space="preserve"><value>Your current plan doesn't include independent channels.</value></data>
+  <data name="ChannelHub.PlanPrivateLimit" xml:space="preserve"><value>You've reached your plan's private channel limit ({0}). You can still create public channels, or upgrade for more private channels.</value></data>
+  <data name="ChannelHub.PrivateUnavailable" xml:space="preserve"><value>Not available on your current plan.</value></data>
+  <data name="ChannelHub.ViewPlans" xml:space="preserve"><value>View plans</value></data>
+  <data name="ChannelHub.Owner" xml:space="preserve"><value>Channel owner</value></data>
+  <data name="Invite.Approve" xml:space="preserve"><value>Approve account link</value></data>
+  <data name="Invite.Decline" xml:space="preserve"><value>Decline invitation</value></data>
+  <data name="Invite.Empty" xml:space="preserve"><value>You have no school invitations.</value></data>
+  <data name="Invite.Note" xml:space="preserve"><value>Review each school’s invitation to link your teacher account.</value></data>
+  <data name="Invite.Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Invite.Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Invite.Approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="Invite.Declined" xml:space="preserve"><value>Declined</value></data>
+  <data name="Invite.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Profile.Visibility" xml:space="preserve"><value>Visibility and notifications</value></data>
+  <data name="Career.SaveError" xml:space="preserve"><value>Unable to complete this request</value></data>
+  <data name="Career.Applied" xml:space="preserve"><value>Applied on</value></data>
+  <data name="Plans.Both" xml:space="preserve"><value>Start a manual plan or use the approved preparation template.</value></data>
+  <data name="Plans.ManualOnly" xml:space="preserve"><value>Create a private lesson plan or continue a saved one.</value></data>
+  <data name="Plans.Manual" xml:space="preserve"><value>New manual plan</value></data>
+  <data name="Plans.Prepare" xml:space="preserve"><value>Prepare with AI</value></data>
+  <data name="Templates.Help" xml:space="preserve"><value>Use a template to start a new, independent draft.</value></data>
+  <data name="Templates.Empty" xml:space="preserve"><value>No templates yet. Open a lesson plan and save it as a template.</value></data>
+  <data name="Templates.Use" xml:space="preserve"><value>Use template</value></data>
+  <data name="Templates.Edit" xml:space="preserve"><value>Edit template</value></data>
+  <data name="Templates.Delete" xml:space="preserve"><value>Delete template</value></data>
+  <data name="Templates.Confirm" xml:space="preserve"><value>I confirm deleting this template</value></data>
+  <data name="Review.CorrectionDraft" xml:space="preserve"><value>Correction draft</value></data>
+  <data name="Review.OneFile" xml:space="preserve"><value>1 attachment</value></data>
+  <data name="Invite.LinkQuestion" xml:space="preserve"><value>Link your teacher account to {0}?</value></data>
+  <data name="Invite.DeclineQuestion" xml:space="preserve"><value>Decline the invitation from {0}?</value></data>
+  <data name="Invite.LinkEffect" xml:space="preserve"><value>The school will be linked to your teacher account. Cancel to leave the invitation pending.</value></data>
+  <data name="Invite.DeclineEffect" xml:space="preserve"><value>The invitation will be declined and your account will remain unlinked to this school.</value></data>
+  <data name="Career.Required" xml:space="preserve"><value>Teaching applications require your full name and qualifications.</value></data>
+  <data name="Career.Optional" xml:space="preserve"><value>Availability and profile visibility are optional.</value></data>
+  <data name="Career.Check" xml:space="preserve"><value>Review your qualifications and return to the opportunity to check whether you can apply.</value></data>
+  <data name="Career.Return" xml:space="preserve"><value>Return to teaching opportunity</value></data>
+  <data name="Career.Review" xml:space="preserve"><value>Review professional profile</value></data>
+  <data name="Flow.Attach" xml:space="preserve"><value>Attach to a plan</value></data>
+  <data name="Flow.Timetable" xml:space="preserve"><value>Teaching schedule</value></data>
+  <data name="Flow.Independent" xml:space="preserve"><value>Independent channels</value></data>
+  <data name="Flow.Learners" xml:space="preserve"><value>Active learners across your independent channels · {0}</value></data>
+  <data name="Flow.Classes" xml:space="preserve"><value>School channels and assignments</value></data>
+  <data name="Flow.Review" xml:space="preserve"><value>Choose a channel, then open Assignments to review submissions.</value></data>
+  <data name="Flow.Manual" xml:space="preserve"><value>Manual lesson plans</value></data>
+  <data name="Flow.Prepare" xml:space="preserve"><value>Ministry preparation</value></data>
+  <data name="Flow.Slides" xml:space="preserve"><value>PowerPoint and downloads</value></data>
+  <data name="Flow.Files" xml:space="preserve"><value>Plan attachments</value></data>
+  <data name="Flow.VideoIdeas" xml:space="preserve"><value>Video search suggestions</value></data>
+  <data name="Flow.AttachHelp" xml:space="preserve"><value>Open the original plan to manage its attachments or share it with a class.</value></data>
+  <data name="Flow.Shared" xml:space="preserve"><value>Class posts</value></data>
+  <data name="Flow.Copies" xml:space="preserve"><value>Open a school channel to find shared copies of lessons.</value></data>
+  <data name="Flow.ChannelStudio" xml:space="preserve"><value>Independent teaching channels</value></data>
+  <data name="Flow.Teach" xml:space="preserve"><value>Manage posts from your channels. Open Lessons for planning and teaching materials.</value></data>
+  <data name="Class.Submitted" xml:space="preserve"><value>Submitted work · {0}</value></data>
+  <data name="Class.Unreviewed" xml:space="preserve"><value>Not evaluated · {0}</value></data>
+  <data name="Class.Drafts" xml:space="preserve"><value>Draft evaluations · {0}</value></data>
+  <data name="Class.Late" xml:space="preserve"><value>Late · {0}</value></data>
+  <data name="Class.Published" xml:space="preserve"><value>Published · {0}</value></data>
+  <data name="Class.Average" xml:space="preserve"><value>Average of published scores · {0} out of {1} · Count {2}</value></data>
+  <data name="Class.Scope" xml:space="preserve"><value>Only submitted work is listed. The full class roster is unavailable, so missing students cannot be identified here.</value></data>
+  <data name="Class.NoMatch" xml:space="preserve"><value>No submissions match this filter.</value></data>
+  <data name="Planner.OfficialWord" xml:space="preserve"><value>Official form (Word)</value></data>
+  <data name="Planner.OfficialPdf" xml:space="preserve"><value>Official form (PDF)</value></data>
+  <data name="Class.NotSubmitted" xml:space="preserve"><value>Not submitted · {0}</value></data>
+  <data name="Class.ScopeFull" xml:space="preserve"><value>Addressed to {0} students in the targeted sections · {1} submitted · {2} not submitted.</value></data>
+  <data name="Class.NoneMissing" xml:space="preserve"><value>Every student this assignment is addressed to has submitted.</value></data>
+  <data name="Review.NotSubmitted" xml:space="preserve"><value>Not submitted</value></data>
+  <data name="Class.Review" xml:space="preserve"><value>Filter submissions</value></data>
+  <data name="Class.Correction" xml:space="preserve"><value>This correction is a draft. Release it separately after review.</value></data>
+  <data name="Profile.Audience" xml:space="preserve"><value>School visibility</value></data>
+  <data name="Profile.AudienceHelp" xml:space="preserve"><value>Schools can find your profile when you turn on availability and profile visibility. Sharing your CV is a separate choice.</value></data>
+  <data name="Profile.PrivateCv" xml:space="preserve"><value>Your CV download here is for you. Review school visibility in your profile settings.</value></data>
+  <data name="Profile.VisibilityLink" xml:space="preserve"><value>Review sharing settings</value></data>
+  <data name="Career.ConsentNote" xml:space="preserve"><value>Each application asks for consent separately. Your profile visibility settings stay unchanged.</value></data>
+  <data name="Career.FromSchool" xml:space="preserve"><value>School account links are separate from job applications.</value></data>
+  <data name="Career.PendingLinks" xml:space="preserve"><value>Invitations awaiting a decision · {0}</value></data>
+  <data name="Career.AppliedAt" xml:space="preserve"><value>Applied on</value></data>
+  <data name="Career.ScheduledOnly" xml:space="preserve"><value>Scheduled interviews</value></data>
+  <data name="Career.AppliedDetails" xml:space="preserve"><value>Details shared with this application</value></data>
+  <data name="Class.PlansUnavailable" xml:space="preserve"><value>Lesson plans are unavailable. Try again later.</value></data>
+  <data name="Class.PlansEmpty" xml:space="preserve"><value>No lesson plans have been shared in this channel yet.</value></data>
+  <data name="Exam.Title" xml:space="preserve"><value>My exams</value></data>
+  <data name="Exam.Empty" xml:space="preserve"><value>No exams have been assigned to you.</value></data>
+  <data name="Exam.Term" xml:space="preserve"><value>Semester</value></data>
+  <data name="Exam.Max" xml:space="preserve"><value>Maximum score</value></data>
+  <data name="Exam.State" xml:space="preserve"><value>Status</value></data>
+  <data name="Exam.Score" xml:space="preserve"><value>Score</value></data>
+  <data name="Exam.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Exam.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Exam.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Exam.Submitted" xml:space="preserve"><value>Submitted for review</value></data>
+  <data name="Exam.Unrecorded" xml:space="preserve"><value>Not recorded</value></data>
+  <data name="Exam.Recorded" xml:space="preserve"><value>Scored</value></data>
+  <data name="Exam.Missing" xml:space="preserve"><value>Missing</value></data>
+  <data name="Exam.Absent" xml:space="preserve"><value>Absent</value></data>
+  <data name="Exam.EnterScore" xml:space="preserve"><value>Score if marked as scored</value></data>
+  <data name="Exam.Save" xml:space="preserve"><value>Save status</value></data>
+  <data name="Exam.Correction" xml:space="preserve"><value>Corrected status</value></data>
+  <data name="Exam.Reason" xml:space="preserve"><value>Reason for correction</value></data>
+  <data name="Exam.Request" xml:space="preserve"><value>Request correction</value></data>
+  <data name="Exam.Confirm" xml:space="preserve"><value>I recorded a status for each student and confirm submission for review.</value></data>
+  <data name="Exam.Submit" xml:space="preserve"><value>Submit for review</value></data>
+  <data name="Channel.NoCandidates" xml:space="preserve"><value>No other teacher is assigned to this subject in all sections of the channel, so it cannot be transferred now.</value></data>
+  <data name="ChannelUi.Sections" xml:space="preserve"><value>Grade and section</value></data>
+  <data name="ChannelUi.Teacher" xml:space="preserve"><value>Assigned teacher</value></data>
+  <data name="ChannelUi.BackToChannels" xml:space="preserve"><value>Back to Channels</value></data>
+  <data name="ChannelUi.DescriptionOptional" xml:space="preserve"><value>Description (optional)</value></data>
+  <data name="ChannelUi.DescriptionHint" xml:space="preserve"><value>Add a short description of the channel</value></data>
+  <data name="ChannelUi.SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Portfolio.Lead" xml:space="preserve"><value>Manage your professional details</value></data>
+  <data name="Portfolio.Saved" xml:space="preserve"><value>Your portfolio was saved.</value></data>
+  <data name="Portfolio.Unsaved" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="Portfolio.Preview" xml:space="preserve"><value>Preview portfolio</value></data>
+  <data name="Portfolio.PreviewFull" xml:space="preserve"><value>Preview professional portfolio</value></data>
+  <data name="Portfolio.PreviewNote" xml:space="preserve"><value>The preview shows the last saved version.</value></data>
+  <data name="Portfolio.PreviewOn" xml:space="preserve"><value>This is what schools see in your portfolio.</value></data>
+  <data name="Portfolio.PreviewOff" xml:space="preserve"><value>This is what schools would see. Your portfolio is hidden from them now, because availability or school visibility is off.</value></data>
+  <data name="Portfolio.Details" xml:space="preserve"><value>Professional details</value></data>
+  <data name="Portfolio.Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="Portfolio.NoMatch" xml:space="preserve"><value>No results</value></data>
+  <data name="Portfolio.Degree" xml:space="preserve"><value>Academic qualification</value></data>
+  <data name="Portfolio.PickSkills" xml:space="preserve"><value>Choose skills</value></data>
+  <data name="Portfolio.AddSkill" xml:space="preserve"><value>Add</value></data>
+  <data name="Portfolio.NoSkill" xml:space="preserve"><value>No matching skills</value></data>
+  <data name="Portfolio.Full" xml:space="preserve"><value>There is not enough room in this section. Remove an item or shorten the text.</value></data>
+  <data name="Portfolio.Bio" xml:space="preserve"><value>Professional biography</value></data>
+  <data name="Portfolio.BioLabel" xml:space="preserve"><value>Biography text</value></data>
+  <data name="Portfolio.BioHint" xml:space="preserve"><value>Two or three lines about your experience and teaching style are enough.</value></data>
+  <data name="Portfolio.NoBio" xml:space="preserve"><value>No biography yet.</value></data>
+  <data name="Portfolio.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Portfolio.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Portfolio.DeleteConfirm" xml:space="preserve"><value>Delete this record? It takes effect when you save the changes.</value></data>
+  <data name="Portfolio.Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Portfolio.Background" xml:space="preserve"><value>Education and experience</value></data>
+  <data name="Portfolio.EducationHint" xml:space="preserve"><value>Add qualifications, university and graduation year</value></data>
+  <data name="Portfolio.AddEducation" xml:space="preserve"><value>Add qualification</value></data>
+  <data name="Portfolio.Major" xml:space="preserve"><value>Field of study</value></data>
+  <data name="Portfolio.University" xml:space="preserve"><value>University or institute</value></data>
+  <data name="Portfolio.Graduated" xml:space="preserve"><value>Graduation year</value></data>
+  <data name="Portfolio.Experience" xml:space="preserve"><value>Work experience</value></data>
+  <data name="Portfolio.ExperienceHint" xml:space="preserve"><value>Add schools and employment periods</value></data>
+  <data name="Portfolio.AddExperience" xml:space="preserve"><value>Add experience</value></data>
+  <data name="Portfolio.JobTitle" xml:space="preserve"><value>Job title</value></data>
+  <data name="Portfolio.School" xml:space="preserve"><value>School or organisation</value></data>
+  <data name="Portfolio.From" xml:space="preserve"><value>From year</value></data>
+  <data name="Portfolio.To" xml:space="preserve"><value>To year</value></data>
+  <data name="Portfolio.Present" xml:space="preserve"><value>Present</value></data>
+  <data name="Portfolio.YearOrder" xml:space="preserve"><value>The end year is before the start year.</value></data>
+  <data name="Portfolio.Certificates" xml:space="preserve"><value>Certificates and training</value></data>
+  <data name="Portfolio.CertificatesHint" xml:space="preserve"><value>Add certificates and training courses</value></data>
+  <data name="Portfolio.AddCertificate" xml:space="preserve"><value>Add certificate</value></data>
+  <data name="Portfolio.Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="Portfolio.CertificateName" xml:space="preserve"><value>Certificate or course name</value></data>
+  <data name="Portfolio.Issuer" xml:space="preserve"><value>Issued by</value></data>
+  <data name="Portfolio.Year" xml:space="preserve"><value>Year</value></data>
+  <data name="Portfolio.NameMissing" xml:space="preserve"><value>This field is required.</value></data>
+  <data name="Portfolio.Cv" xml:space="preserve"><value>CV</value></data>
+  <data name="Portfolio.CvFile" xml:space="preserve"><value>CV</value></data>
+  <data name="Portfolio.NoCv" xml:space="preserve"><value>No CV uploaded yet.</value></data>
+  <data name="Portfolio.ReplaceFile" xml:space="preserve"><value>Replace file</value></data>
+  <data name="Portfolio.UploadFile" xml:space="preserve"><value>Upload file</value></data>
+  <data name="Portfolio.CvRemoved" xml:space="preserve"><value>The file will be deleted when you save the changes.</value></data>
+  <data name="Portfolio.Visibility" xml:space="preserve"><value>Visibility and privacy</value></data>
+  <data name="Portfolio.VisibilityInfo" xml:space="preserve"><value>Who can see my portfolio?</value></data>
+  <data name="Portfolio.Available" xml:space="preserve"><value>Available for work opportunities</value></data>
+  <data name="Portfolio.ShareSchools" xml:space="preserve"><value>Show my portfolio to schools</value></data>
+  <data name="Portfolio.ShareCv" xml:space="preserve"><value>Share my CV</value></data>
+  <data name="Portfolio.Notify" xml:space="preserve"><value>Notifications about school interest</value></data>
+  <data name="Channel.OpenMeeting" xml:space="preserve"><value>Open the meeting</value></data>
+  <data name="ChannelUi.JoinToInteract" xml:space="preserve"><value>Join the channel to like and comment.</value></data>
+  <data name="ChannelUi.Likes" xml:space="preserve"><value>Likes</value></data>
+  <data name="ChannelUi.Comments" xml:space="preserve"><value>Comments</value></data>
+  <data name="Assignment.PublishConfirm" xml:space="preserve"><value>Students of the selected sections will receive this assignment. Deadline {0}, maximum score {1}. It cannot be edited after it is published.</value></data>
+  <data name="Assignment.CloseConfirm" xml:space="preserve"><value>Students can no longer submit this assignment after you close it.</value></data>
+  <data name="Room.Search" xml:space="preserve"><value>Search this channel</value></data>
+  <data name="Room.SearchHint" xml:space="preserve"><value>A post, lesson, file, video or assignment</value></data>
+  <data name="Room.SearchStart" xml:space="preserve"><value>Type at least two letters.</value></data>
+  <data name="Room.SearchNone" xml:space="preserve"><value>Nothing in this channel matches.</value></data>
+  <data name="Room.WaitsUntil" xml:space="preserve"><value>Will be published on</value></data>
+  <data name="Room.PublishNow" xml:space="preserve"><value>Publish now</value></data>
+  <data name="Room.Pinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="Room.Pin" xml:space="preserve"><value>Pin to the top</value></data>
+  <data name="Room.Unpin" xml:space="preserve"><value>Unpin</value></data>
+  <data name="Room.PinDone" xml:space="preserve"><value>Post pinned.</value></data>
+  <data name="Room.UnpinDone" xml:space="preserve"><value>Post unpinned.</value></data>
+  <data name="Room.OnlyAnnouncements" xml:space="preserve"><value>Announcements only</value></data>
+  <data name="Room.PublishTime" xml:space="preserve"><value>Publication time</value></data>
+  <data name="Room.Now" xml:space="preserve"><value>Now</value></data>
+  <data name="Room.Later" xml:space="preserve"><value>Later</value></data>
+  <data name="Room.Unit" xml:space="preserve"><value>Unit or topic</value></data>
+  <data name="Room.NoUnit" xml:space="preserve"><value>No unit</value></data>
+  <data name="Room.NoUnitsYet" xml:space="preserve"><value>No units yet. Add them from the units panel.</value></data>
+  <data name="Room.Units" xml:space="preserve"><value>Units</value></data>
+  <data name="Room.ManageUnits" xml:space="preserve"><value>Arrange units and topics</value></data>
+  <data name="Room.UnitsEmpty" xml:space="preserve"><value>This channel has no units yet.</value></data>
+  <data name="Room.AllUnits" xml:space="preserve"><value>All content</value></data>
+  <data name="Room.NewUnit" xml:space="preserve"><value>Name of the new unit</value></data>
+  <data name="Room.AddUnit" xml:space="preserve"><value>Add unit</value></data>
+  <data name="Room.NewTopic" xml:space="preserve"><value>A topic in this unit</value></data>
+  <data name="Room.AddTopic" xml:space="preserve"><value>Add topic</value></data>
+  <data name="Room.Rename" xml:space="preserve"><value>Name</value></data>
+  <data name="Room.SaveName" xml:space="preserve"><value>Save name</value></data>
+  <data name="Room.MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Room.DeleteUnitNote" xml:space="preserve"><value>Delete this name? Everything in it stays, without a unit.</value></data>
+  <data name="Room.File" xml:space="preserve"><value>File</value></data>
+  <data name="Room.Video" xml:space="preserve"><value>Video</value></data>
+  <data name="Room.Assignment" xml:space="preserve"><value>Assignment</value></data>
+  <data name="Room.Students" xml:space="preserve"><value>students</value></data>
+  <data name="Room.MembersPrivate" xml:space="preserve"><value>Only the teacher and the school can see the names of the students.</value></data>
+  <data name="Room.NoStudents" xml:space="preserve"><value>This channel has no students yet.</value></data>
+  <data name="Room.FindStudent" xml:space="preserve"><value>Find a student</value></data>
+  <data name="Room.Joined" xml:space="preserve"><value>Joined</value></data>
+  <data name="Q.Mcq" xml:space="preserve"><value>Multiple choice</value></data>
+  <data name="Q.Tf" xml:space="preserve"><value>True or false</value></data>
+  <data name="Q.Short" xml:space="preserve"><value>Written answer</value></data>
+  <data name="Q.Prompt" xml:space="preserve"><value>Question</value></data>
+  <data name="Q.Option" xml:space="preserve"><value>Option {0}</value></data>
+  <data name="Q.Right" xml:space="preserve"><value>Correct answer</value></data>
+  <data name="Q.AddOption" xml:space="preserve"><value>Add option</value></data>
+  <data name="Q.Remove" xml:space="preserve"><value>Remove question</value></data>
+  <data name="Q.RemoveOption" xml:space="preserve"><value>Remove option</value></data>
+  <data name="Q.Up" xml:space="preserve"><value>Move up</value></data>
+  <data name="Q.Down" xml:space="preserve"><value>Move down</value></data>
+  <data name="Q.True" xml:space="preserve"><value>True</value></data>
+  <data name="Q.False" xml:space="preserve"><value>False</value></data>
+  <data name="Q.Model" xml:space="preserve"><value>Model answer</value></data>
+  <data name="Q.Add" xml:space="preserve"><value>Add a question</value></data>
+  <data name="Q.KeyNote" xml:space="preserve"><value>Only you can see the correct answers.</value></data>
+  <data name="Q.Doubt" xml:space="preserve"><value>Check this answer: a second check did not confirm it.</value></data>
+  <data name="Video.GradeN" xml:space="preserve"><value>Grade {0}</value></data>
+  <data name="Video.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Video.Platform" xml:space="preserve"><value>Everyone</value></data>
+  <data name="Video.Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Video.Add" xml:space="preserve"><value>Add video</value></data>
+  <data name="Video.Edit" xml:space="preserve"><value>Edit video</value></data>
+  <data name="Video.TooLarge" xml:space="preserve"><value>The file is larger than {0} MB.</value></data>
+  <data name="Video.BadType" xml:space="preserve"><value>Choose an MP4 or WebM file.</value></data>
+  <data name="Video.BadLink" xml:space="preserve"><value>Paste the link of a YouTube video.</value></data>
+  <data name="Video.Source" xml:space="preserve"><value>Video source</value></data>
+  <data name="Video.Upload" xml:space="preserve"><value>Upload a file</value></data>
+  <data name="Video.Choose" xml:space="preserve"><value>Choose a video or drop it here</value></data>
+  <data name="Video.Limits" xml:space="preserve"><value>MP4 or WebM up to {0} MB. You have {1} MB left.</value></data>
+  <data name="Video.Link" xml:space="preserve"><value>YouTube link</value></data>
+  <data name="Video.Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Video.Suggest" xml:space="preserve"><value>Suggest with AI</value></data>
+  <data name="Video.Suggested" xml:space="preserve"><value>Review the suggestion and change it before you save.</value></data>
+  <data name="Video.Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Video.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Video.Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Video.Pick" xml:space="preserve"><value>Choose</value></data>
+  <data name="Video.Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Video.Lesson" xml:space="preserve"><value>Lesson</value></data>
+  <data name="Video.Tags" xml:space="preserve"><value>Topic tags</value></data>
+  <data name="Video.TagsHint" xml:space="preserve"><value>Separate them with commas</value></data>
+  <data name="Video.Language" xml:space="preserve"><value>Video language</value></data>
+  <data name="Video.Where" xml:space="preserve"><value>Where it appears</value></data>
+  <data name="Video.NoChannels" xml:space="preserve"><value>You have no channels yet.</value></data>
+  <data name="Video.ShareAll" xml:space="preserve"><value>ORBIT library</value></data>
+  <data name="Video.ShareAllNote" xml:space="preserve"><value>Every signed-in teacher and student can watch it.</value></data>
+  <data name="Video.Files" xml:space="preserve"><value>Attached files</value></data>
+  <data name="Video.RemoveFile" xml:space="preserve"><value>Remove</value></data>
+  <data name="Video.Practice" xml:space="preserve"><value>Practice questions</value></data>
+  <data name="Video.Uploading" xml:space="preserve"><value>Uploading the video</value></data>
+  <data name="Video.Library" xml:space="preserve"><value>Video library</value></data>
+  <data name="Video.LibraryTeacher" xml:space="preserve"><value>Your videos and those teachers share with everyone.</value></data>
+  <data name="Video.LibraryStudent" xml:space="preserve"><value>Videos from your channels and those teachers share with everyone.</value></data>
+  <data name="Video.Show" xml:space="preserve"><value>Videos shown</value></data>
+  <data name="Video.All" xml:space="preserve"><value>All videos</value></data>
+  <data name="Video.Mine" xml:space="preserve"><value>My videos</value></data>
+  <data name="Video.Find" xml:space="preserve"><value>Search videos</value></data>
+  <data name="Video.AllSubjects" xml:space="preserve"><value>All subjects</value></data>
+  <data name="Video.AllGrades" xml:space="preserve"><value>All grades</value></data>
+  <data name="Video.AllLanguages" xml:space="preserve"><value>All languages</value></data>
+  <data name="Video.NoneFound" xml:space="preserve"><value>No videos match</value></data>
+  <data name="Video.None" xml:space="preserve"><value>No videos yet</value></data>
+  <data name="Video.Clear" xml:space="preserve"><value>Clear search</value></data>
+  <data name="Video.Play" xml:space="preserve"><value>Play</value></data>
+  <data name="Video.RemoveNote" xml:space="preserve"><value>Delete this video? It disappears from the channels and the library.</value></data>
+  <data name="Video.Right" xml:space="preserve"><value>Correct</value></data>
+  <data name="Video.Wrong" xml:space="preserve"><value>Not correct, try again</value></data>
+  <data name="Video.Missing" xml:space="preserve"><value>Not answered yet</value></data>
+  <data name="Video.Score" xml:space="preserve"><value>{0} of {1} correct</value></data>
+  <data name="Video.Check" xml:space="preserve"><value>Check my answers</value></data>
+  <data name="Video.More" xml:space="preserve"><value>More videos</value></data>
+  <data name="Video.BadCodec" xml:space="preserve"><value>Browsers cannot play the encoding of this video. Save it as an MP4 with H.264 video and AAC sound, then choose it again.</value></data>
+  <data name="Video.CannotPlay" xml:space="preserve"><value>This browser cannot play the video. Try another browser or download the file.</value></data>
+  <data name="Video.CannotLoad" xml:space="preserve"><value>The video could not be loaded. Reload the page: it may have been removed, or your session may have ended.</value></data>
+  <data name="Video.OnYouTube" xml:space="preserve"><value>Watch on YouTube</value></data>
+  <data name="Video.Unpick" xml:space="preserve"><value>Clear the choice</value></data>
+  <data name="Video.Change" xml:space="preserve"><value>Change the video</value></data>
+  <data name="Video.TakeOut" xml:space="preserve"><value>Remove the video</value></data>
+  <data name="Video.TakeOutNote" xml:space="preserve"><value>Remove the video from this post? Its file is deleted for good and the post stays.</value></data>
+  <data name="Video.Details" xml:space="preserve"><value>Video details</value></data>
+  <data name="Video.Manage" xml:space="preserve"><value>Manage the video</value></data>
+  <data name="Ai.Working" xml:space="preserve"><value>Preparing the suggestion…</value></data>
+  <data name="Ai.Waiting" xml:space="preserve"><value>Waiting…</value></data>
+  <data name="Ai.Failed" xml:space="preserve"><value>The suggestion could not be prepared. Try again.</value></data>
+  <data name="Ai.Limit" xml:space="preserve"><value>You have other requests running. Try again shortly.</value></data>
+  <data name="Ai.Quota" xml:space="preserve"><value>You have reached the AI limit of your plan.</value></data>
+  <data name="Ai.Unreadable" xml:space="preserve"><value>The suggestion was not usable. Try again.</value></data>
+  <data name="Ai.Incomplete" xml:space="preserve"><value>Complete the required details first.</value></data>
+  <data name="Work.New" xml:space="preserve"><value>New assignment</value></data>
+  <data name="Work.Edit" xml:space="preserve"><value>Edit assignment</value></data>
+  <data name="Work.Import" xml:space="preserve"><value>Import from a lesson</value></data>
+  <data name="Work.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Work.Wish" xml:space="preserve"><value>Note for the draft</value></data>
+  <data name="Work.WishHint" xml:space="preserve"><value>For example: focus on everyday uses</value></data>
+  <data name="Work.WithActivity" xml:space="preserve"><value>Add a short activity</value></data>
+  <data name="Work.Generate" xml:space="preserve"><value>Prepare draft</value></data>
+  <data name="Work.AiDone" xml:space="preserve"><value>The draft was added below. Review the questions and answers before you publish.</value></data>
+  <data name="Work.AiMany" xml:space="preserve"><value>Choose at most 15 questions.</value></data>
+  <data name="Work.AiNote" xml:space="preserve"><value>The draft comes from general knowledge, not from your textbook. Nothing is published without you.</value></data>
+  <data name="Work.MyLesson" xml:space="preserve"><value>One of my lessons</value></data>
+  <data name="Work.QuestionCount" xml:space="preserve"><value>{0} questions</value></data>
+  <data name="Work.AddPicked" xml:space="preserve"><value>Add selected</value></data>
+  <data name="Work.NothingPicked" xml:space="preserve"><value>Select a question or an activity.</value></data>
+  <data name="Work.Imported" xml:space="preserve"><value>The selection was added to the assignment.</value></data>
+  <data name="Work.InstructionsHint" xml:space="preserve"><value>Write what to do, or add questions below</value></data>
+  <data name="Work.Questions" xml:space="preserve"><value>Questions</value></data>
+  <data name="Work.AllSections" xml:space="preserve"><value>Select all sections</value></data>
+  <data name="Work.AnswerWith" xml:space="preserve"><value>Students answer with</value></data>
+  <data name="Work.TextAnswer" xml:space="preserve"><value>Text</value></data>
+  <data name="Work.FileAnswer" xml:space="preserve"><value>Files and images</value></data>
+  <data name="Work.More" xml:space="preserve"><value>Link to a lesson or video, marking guide</value></data>
+  <data name="Work.LinkLesson" xml:space="preserve"><value>Lesson of the channel</value></data>
+  <data name="Work.LinkVideo" xml:space="preserve"><value>Video</value></data>
+  <data name="Work.NoLink" xml:space="preserve"><value>None</value></data>
+  <data name="Work.Rubric" xml:space="preserve"><value>Marking guide</value></data>
+  <data name="Work.RubricNote" xml:space="preserve"><value>Only you can see it.</value></data>
+  <data name="Work.Show" xml:space="preserve"><value>Assignments shown</value></data>
+  <data name="Work.All" xml:space="preserve"><value>All</value></data>
+  <data name="Work.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Work.Drafts" xml:space="preserve"><value>Drafts</value></data>
+  <data name="Work.Waiting" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="Work.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Work.Todo" xml:space="preserve"><value>To do</value></data>
+  <data name="Work.Sent" xml:space="preserve"><value>Waiting for a mark</value></data>
+  <data name="Work.Graded" xml:space="preserve"><value>Marked</value></data>
+  <data name="Work.Submitted" xml:space="preserve"><value>submitted</value></data>
+  <data name="Work.Review" xml:space="preserve"><value>Mark ({0})</value></data>
+  <data name="Work.SentBadge" xml:space="preserve"><value>Submitted</value></data>
+  <data name="Work.Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Work.EmptyNote" xml:space="preserve"><value>Add questions, or import them from one of your lessons.</value></data>
+  <data name="Work.Overdue" xml:space="preserve"><value>Past the deadline</value></data>
+  <data name="Work.HoursLeft" xml:space="preserve"><value>{0} hours left</value></data>
+  <data name="Work.DaysLeft" xml:space="preserve"><value>{0} days left</value></data>
+  <data name="Work.SentAt" xml:space="preserve"><value>Submitted at</value></data>
+  <data name="Work.CanChange" xml:space="preserve"><value>You can change it until the deadline.</value></data>
+  <data name="Work.StudyFirst" xml:space="preserve"><value>Study first</value></data>
+  <data name="Work.SentToast" xml:space="preserve"><value>Assignment submitted.</value></data>
+  <data name="Work.Answered" xml:space="preserve"><value>{0} of {1} answered</value></data>
+  <data name="Work.TextToo" xml:space="preserve"><value>Note or further answer (optional)</value></data>
+  <data name="Work.Sending" xml:space="preserve"><value>Sending</value></data>
+  <data name="Work.MyAnswer" xml:space="preserve"><value>Your answer</value></data>
+  <data name="Work.NextStudent" xml:space="preserve"><value>Next student</value></data>
+  <data name="Work.HintClose" xml:space="preserve"><value>Very close in meaning to the model answer</value></data>
+  <data name="Work.HintRelated" xml:space="preserve"><value>On the same topic, check the details</value></data>
+  <data name="Work.HintFar" xml:space="preserve"><value>Far from the model answer</value></data>
+  <data name="Work.CompareAnswers" xml:space="preserve"><value>Compare written answers</value></data>
+  <data name="Work.CompareNote" xml:space="preserve"><value>The comparison only measures how near the meaning is. An opposite statement can look near too. You decide.</value></data>
+  <data name="Work.StudentAnswer" xml:space="preserve"><value>Student answer</value></data>
+  <data name="Work.NoAnswer" xml:space="preserve"><value>No answer</value></data>
+  <data name="Work.KeyAnswer" xml:space="preserve"><value>Model answer</value></data>
+  <data name="Work.MarkOf" xml:space="preserve"><value>Mark for question {0}</value></data>
+  <data name="Work.LevelRight" xml:space="preserve"><value>Correct</value></data>
+  <data name="Work.LevelPart" xml:space="preserve"><value>Partly</value></data>
+  <data name="Work.LevelWrong" xml:space="preserve"><value>Wrong</value></data>
+  <data name="Work.Answer" xml:space="preserve"><value>Text and files</value></data>
+  <data name="Work.SaveAndSend" xml:space="preserve"><value>Save and send to student</value></data>
+  <data name="Work.StillToMark" xml:space="preserve"><value>{0} still to mark</value></data>
+  <data name="Work.SuggestedScore" xml:space="preserve"><value>Suggested score: {0}</value></data>
+  <data name="Work.UseSuggestion" xml:space="preserve"><value>Use suggestion</value></data>
+  <data name="Work.FeedbackGood" xml:space="preserve"><value>You answered {0} of {1} correctly.</value></data>
+  <data name="Work.FeedbackPart" xml:space="preserve"><value>Your answer is incomplete in: {0}. Complete the idea.</value></data>
+  <data name="Work.FeedbackWrong" xml:space="preserve"><value>Review the lesson and think again about: {0}.</value></data>
+  <data name="Work.SendConfirm" xml:space="preserve"><value>The student will see the score and the feedback.</value></data>
+  <data name="Work.ToMark" xml:space="preserve"><value>To mark</value></data>
+  <data name="Work.MarkDrafts" xml:space="preserve"><value>Not sent yet</value></data>
+  <data name="Work.Marked" xml:space="preserve"><value>Marked</value></data>
+  <data name="Work.StartMarking" xml:space="preserve"><value>Start marking</value></data>
+  <data name="Work.AverageScore" xml:space="preserve"><value>Average score</value></data>
+  <data name="Assignment.AnswerQuestions" xml:space="preserve"><value>Answer the following questions.</value></data>
+  <data name="Assignment.Error.Questions" xml:space="preserve"><value>Complete the text and options of each question and choose its correct answer.</value></data>
+  <data name="Assignment.Error.NoAnswerWay" xml:space="preserve"><value>Add a question, or allow a text answer or files.</value></data>
+  <data name="Assignment.Error.DeadlineBeforePublish" xml:space="preserve"><value>The deadline must be after the publish time.</value></data>
+  <data name="Cv.Fill" xml:space="preserve"><value>Fill in from my CV</value></data>
+  <data name="Cv.Rule" xml:space="preserve"><value>PDF or Word, up to 5 MB. The file is only read to fill in the fields and is not stored.</value></data>
+  <data name="Cv.Choose" xml:space="preserve"><value>Choose a file</value></data>
+  <data name="Cv.Saved" xml:space="preserve"><value>Your saved CV</value></data>
+  <data name="Cv.Reading" xml:space="preserve"><value>Reading your CV…</value></data>
+  <data name="Cv.Found" xml:space="preserve"><value>Check what was found and clear what you do not want. Nothing is saved until you press "Save changes".</value></data>
+  <data name="Cv.Skipped" xml:space="preserve"><value>Already in your profile and left out: {0}.</value></data>
+  <data name="Cv.Current" xml:space="preserve"><value>Now: {0}</value></data>
+  <data name="Cv.NothingNew" xml:space="preserve"><value>Everything that was found is already in your profile.</value></data>
+  <data name="Cv.Nothing" xml:space="preserve"><value>No certain information was found in this file. You can fill in the fields yourself.</value></data>
+  <data name="Cv.Unclear" xml:space="preserve"><value>Parts that could not be read with certainty and are left for you: {0}.</value></data>
+  <data name="Cv.Apply" xml:space="preserve"><value>Add selected</value></data>
+  <data name="Cv.Added" xml:space="preserve"><value>The selected items were added to the form. Check them, then save the changes.</value></data>
+  <data name="Cv.Contact" xml:space="preserve"><value>Contact details</value></data>
+  <data name="Cv.ContactNote" xml:space="preserve"><value>Saved in your account details. They are not shown in your portfolio.</value></data>
+  <data name="Cv.Failed" xml:space="preserve"><value>The file could not be read right now. Try again, or fill in the fields yourself.</value></data>
+  <data name="Cv.NotSupported" xml:space="preserve"><value>Choose a PDF or Word (DOCX) file up to 5 MB.</value></data>
+  <data name="Cv.Damaged" xml:space="preserve"><value>The file could not be opened. It may be damaged or protected by a password. Choose another file, or fill in the fields yourself.</value></data>
+  <data name="Cv.TooLong" xml:space="preserve"><value>This file is longer than a CV. Choose one with at most 15 pages.</value></data>
+  <data name="Cv.Scanned" xml:space="preserve"><value>There is no text in this file. It may be a scanned picture. Choose a file with text, or fill in the fields yourself.</value></data>
+  <data name="Cv.AiTitle" xml:space="preserve"><value>Extra reading with AI (optional)</value></data>
+  <data name="Cv.AiInfo" xml:space="preserve"><value>The text below is sent to an AI service outside ORBIT to read what was not clear. Your e-mail, personal numbers and contact details were removed, and your name where it was recognised. Check the text and delete anything you do not want to send.</value></data>
+  <data name="Cv.AiText" xml:space="preserve"><value>Show the text that will be sent</value></data>
+  <data name="Cv.AiConsent" xml:space="preserve"><value>I agree to send this text</value></data>
+  <data name="Cv.AiRun" xml:space="preserve"><value>Read with AI</value></data>
+  <data name="Cv.AiWorking" xml:space="preserve"><value>Reading with AI… this can take a minute.</value></data>
+  <data name="Cv.AiNothing" xml:space="preserve"><value>The extra reading found no new certain information.</value></data>
+  <data name="Cv.AiConsentMissing" xml:space="preserve"><value>Agree to send the text first.</value></data>
+  <data name="Cv.AiEmpty" xml:space="preserve"><value>The text is too short to read.</value></data>
+  <data name="Cv.AiPersonal" xml:space="preserve"><value>The text still holds personal details, so it was not sent. Delete them and try again.</value></data>
+  <data name="Cv.AiBusy" xml:space="preserve"><value>The service is busy right now. Wait a minute and try again.</value></data>
+  <data name="Cv.AiUnavailable" xml:space="preserve"><value>Reading with AI is not available to this account. Fill in the fields yourself.</value></data>
+  <data name="Cv.AiFailed" xml:space="preserve"><value>Reading with AI did not work right now. Try later, or fill in the fields yourself.</value></data>
+  <data name="Career.InviteInterview" xml:space="preserve"><value>Invite to interview</value></data>
+  <data name="Portfolio.ViewProfessional" xml:space="preserve"><value>View Professional Portfolio</value></data>
+  <data name="Portfolio.BackApplication" xml:space="preserve"><value>Back to application</value></data>
+  <data name="Portfolio.Unavailable" xml:space="preserve"><value>This professional portfolio is currently unavailable to schools.</value></data>
+  <data name="Portfolio.ReadOnly" xml:space="preserve"><value>Read only</value></data>
+  <data name="Portfolio.Activity" xml:space="preserve"><value>Public engagement</value></data>
+  <data name="Portfolio.ActivityScope" xml:space="preserve"><value>Totals across the teacher’s public posts, including lessons.</value></data>
+  <data name="Portfolio.Posts" xml:space="preserve"><value>Public posts</value></data>
+  <data name="Portfolio.Lessons" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Room.NoLessons" xml:space="preserve"><value>This channel has no lessons yet.</value></data>
+  <data name="Room.NoFiles" xml:space="preserve"><value>This channel has no files yet.</value></data>
+  <data name="Room.EmptyUnit" xml:space="preserve"><value>Nothing in this tab belongs to the chosen unit.</value></data>
+  <data name="Q.Number" xml:space="preserve"><value>Numerical answer</value></data>
+  <data name="Q.Share" xml:space="preserve"><value>Marks: {0}</value></data>
+  <data name="Q.ShareAbout" xml:space="preserve"><value>Marks: about {0}</value></data>
+  <data name="Q.ShareNote" xml:space="preserve"><value>The maximum score is shared equally between the questions. You decide the final score when you mark.</value></data>
+  <data name="Work.NoQuestions" xml:space="preserve"><value>All of this assignment is in the instructions above. It has no separate questions and no stored correct answers.</value></data>
+  <data name="Work.Preview" xml:space="preserve"><value>Preview as Student</value></data>
+  <data name="Work.PreviewNote" xml:space="preserve"><value>This is how students see this assignment. Nothing you enter here is saved.</value></data>
+  <data name="Work.PreviewBack" xml:space="preserve"><value>Back to the assignment</value></data>
+  <data name="Work.PreviewSend" xml:space="preserve"><value>Sending is off in the preview.</value></data>
+  <data name="Work.Modes" xml:space="preserve"><value>How do you want to create it?</value></data>
+  <data name="Work.Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Work.AiMode" xml:space="preserve"><value>AI generation</value></data>
+  <data name="Work.PartInfo" xml:space="preserve"><value>Assignment information</value></data>
+  <data name="Work.PartSubmit" xml:space="preserve"><value>Submission settings</value></data>
+  <data name="Work.PartReview" xml:space="preserve"><value>Review</value></data>
+  <data name="Work.AiSettings" xml:space="preserve"><value>AI settings</value></data>
+  <data name="Work.TitleHint" xml:space="preserve"><value>The AI writes the draft about this title.</value></data>
+  <data name="Work.AiNone" xml:space="preserve"><value>Choose at least one question, or add an activity.</value></data>
+  <data name="Work.NoLessons" xml:space="preserve"><value>None of your lessons has questions or activities to import yet.</value></data>
+  <data name="Work.QuestionsOptional" xml:space="preserve"><value>Questions are optional. Without them, students answer the instructions with text or files.</value></data>
+  <data name="Work.AlsoOther" xml:space="preserve"><value>Also accept text or files beside the questions</value></data>
+  <data name="Work.NotSet" xml:space="preserve"><value>Not set yet</value></data>
+  <data name="Work.NeedTitle" xml:space="preserve"><value>Write a title for the assignment.</value></data>
+  <data name="Work.NeedTopic" xml:space="preserve"><value>Write a title of at least 3 letters, so the AI knows the topic.</value></data>
+  <data name="Work.NeedText" xml:space="preserve"><value>Write what students should do, or add a question.</value></data>
+  <data name="Work.NeedDeadline" xml:space="preserve"><value>Choose the deadline.</value></data>
+  <data name="Work.PastDeadline" xml:space="preserve"><value>Choose a deadline in the future.</value></data>
+  <data name="Work.PastPublish" xml:space="preserve"><value>Choose a publish time in the future.</value></data>
+  <data name="Work.NeedScore" xml:space="preserve"><value>Enter the maximum score.</value></data>
+  <data name="Work.NeedWay" xml:space="preserve"><value>Choose text, files or both.</value></data>
+  <data name="Q.NeedPrompt" xml:space="preserve"><value>Write the question.</value></data>
+  <data name="Q.NeedOption" xml:space="preserve"><value>Write this option, or remove it.</value></data>
+  <data name="Q.NeedRight" xml:space="preserve"><value>Choose the correct answer.</value></data>
+  <data name="Q.NeedModel" xml:space="preserve"><value>Write the model answer.</value></data>
 </root>

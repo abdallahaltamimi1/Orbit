@@ -1,0 +1,43 @@
+@* The rows of the bell and of the notifications page. Every row is a form, because opening a notification also marks it as read. *@
+@model NotificationRows
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<WorkspaceResource> L
+@{
+    var now = DateTimeOffset.UtcNow;
+}
+@if (Model.Items.Count == 0)
+{
+    <div class="ntf-empty"><span class="ntf-ico">@OrbitIcons.Svg("check")</span>
+        <strong>@L[Model.UnreadOnly ? "Notifications.CaughtUp" : "Notifications.None"]</strong>
+        <p>@L[Model.UnreadOnly ? "Notifications.CaughtUpText" : "Notifications.NoneText"]</p></div>
+}
+else
+{
+    <ul class="ntf-list">
+        @foreach (var item in Model.Items)
+        {
+            var unread = item.ReadAt is null;
+            <li class="ntf-row@(unread ? " unread" : "")">
+                <form action="/notifications/@item.Id/read" method="post">
+                    @Html.AntiForgeryToken()
+                    @if (Model.UnreadOnly) { <input type="hidden" name="filter" value="unread" /> }
+                    @* Without a page to open, the row only marks the notification as read. *@
+                    <button type="submit" class="ntf-open" name="open" value="@(item.Destination is null ? "false" : "true")">
+                        <span class="ntf-ico">@OrbitIcons.Svg(NotificationText.Icon(item))</span>
+                        <span class="ntf-text">
+                            <strong>@NotificationText.Title(item)</strong>
+                            <span dir="auto">@NotificationText.Message(item)</span>
+                            <small><time datetime="@item.CreatedAt.ToString("O")" title="@NotificationText.Exact(item.CreatedAt)">@NotificationText.Age(item.CreatedAt, now)</time>@if (Model.FullPage) {<text> · <bdi>@NotificationText.Exact(item.CreatedAt)</bdi></text>}</small>
+                        </span>
+                        @if (unread) { <span class="ntf-dot" role="img" aria-label="@L["Notifications.Unread"]"></span> }
+                    </button>
+                    @if (Model.FullPage && unread)
+                    {
+                        <button type="submit" class="ntf-read" title="@L["Notifications.MarkRead"]" aria-label="@L["Notifications.MarkRead"]: @NotificationText.Title(item)">@OrbitIcons.Svg("check", "sm")</button>
+                    }
+                </form>
+            </li>
+        }
+    </ul>
+}

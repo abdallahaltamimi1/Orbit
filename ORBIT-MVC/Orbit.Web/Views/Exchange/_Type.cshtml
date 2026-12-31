@@ -1,0 +1,7 @@
+@model string
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
+@if (Model == "sale") { <span class="o-badge gold">@L["Exchange.Sale"]</span> }
+else if (Model == "lend") { <span class="o-badge brand">@L["Exchange.Lend"]</span> }
+else if (Model == "donate") { <span class="o-badge success">@L["Exchange.Donate"]</span> }

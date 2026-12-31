@@ -1,0 +1,27 @@
+@* The parts of Analytics and Reports. The model is the open one: overview, reports or ai. *@
+@model string
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@inject IStringLocalizer<StageSixResource> T
+@using Orbit.Web.Models
+<link rel="stylesheet" href="/admin/analytics.css" asp-append-version="true" />
+<script src="/shared/orbit-combo.js" asp-append-version="true" defer></script>
+<header class="ar-hub">
+    <div class="ar-brand">
+        <span aria-hidden="true">@OrbitIcons.Svg("chart", "lg")</span>
+        <h1>@S["Nav.AdminReports"]</h1>
+    </div>
+    <nav class="o-tabs ar-tabs" aria-label="@S["Nav.AdminReports"]">
+        <a class="o-tab ar-tab" href="/admin/reports" aria-current="@(Model == "reports" ? "page" : null)">@OrbitIcons.Svg("file", "sm")@T["SmartTabStandard"]</a>
+        <a class="o-tab ar-tab" href="/admin/reports/ai" aria-current="@(Model == "ai" ? "page" : null)">@OrbitIcons.Svg("sparkles", "sm")@T["SmartTab"]</a>
+        <a class="o-tab ar-tab" href="/admin/reports/overview" aria-current="@(Model == "overview" ? "page" : null)">@OrbitIcons.Svg("layers", "sm")@L["Reports.TabOverview"]</a>
+    </nav>
+    <template id="ar-icons">
+        @foreach (var icon in new[] { "users", "grad", "book", "school", "clock", "shield", "card", "file", "clipboard", "sparkles", "chart", "check", "user", "presentation", "comment", "layers", "calendar", "flag" })
+        {
+            <span class="o6-mark" data-icon="@icon" aria-hidden="true">@OrbitIcons.Svg(icon, "lg")</span>
+        }
+    </template>
+</header>

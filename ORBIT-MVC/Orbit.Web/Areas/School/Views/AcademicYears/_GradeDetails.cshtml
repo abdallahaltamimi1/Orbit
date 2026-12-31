@@ -28,7 +28,7 @@
             @foreach (var sectionRow in grade.Sections)
             {
                 <li>
-                    <div class="o-grow"><b><bdi>@sectionRow.Name</bdi></b> @if (sectionRow.Status == "Archived") { <span class="o-badge">@L["School.Common.Archived"]</span> }
+                    <div class="o-grow"><b><bdi>@AcademicLabels.Section(sectionRow.Name)</bdi></b> @if (sectionRow.Status == "Archived") { <span class="o-badge">@L["School.Common.Archived"]</span> }
                         <div class="o-xs o-muted o-num">@L["School.Sections.Enrollments", sectionRow.StudentCount]</div></div>
                     <button class="o-btn soft sm" type="button" data-o-open="#section-students" data-o-url="@yearRoot/sections/@sectionRow.Id/students">@OrbitIcons.Svg("users", "sm")@L["School.Sections.ViewStudents"]</button>
                 </li>

@@ -40,83 +40,6 @@ html[dir="rtl"] #orbit-page .orbit-top-back svg {
   margin: 0;
   background: none;
 }
-#orbit-page .orbit-site-footer {
-  background: #090f27;
-  color: #c0c9e4;
-  padding: 58px max(24px,5vw) 24px;
-  position: relative;
-  overflow: hidden;
-  border-top: 1px solid var(--orbit-accent);
-  background-image:
-    radial-gradient(circle at 90% 20%,color-mix(in srgb,var(--orbit-accent) 26.67%,transparent),transparent 35%),radial-gradient(circle at 10% 75%,#26477033,transparent 28%);
-}
-#orbit-page .orbit-footer-grid {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr 1.35fr;
-  gap: 36px;
-  max-width: 1200px;
-  margin: auto;
-  position: relative;
-}
-#orbit-page .orbit-footer-brand > a {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--orbit-soft);
-}
-#orbit-page .orbit-footer-brand p {
-  font-size: 14px;
-  line-height: 1.9;
-  color: #a6b3d4;
-  max-width: 300px;
-}
-#orbit-page .orbit-footer-brand > span {
-  color: var(--orbit-accent);
-  font: 10px monospace;
-  letter-spacing: 2px;
-}
-#orbit-page .orbit-site-footer h2 {
-  font-size: 14px;
-  margin: 0 0 20px;
-  color: #e7edff;
-}
-#orbit-page .orbit-site-footer ul {
-  display: grid;
-  gap: 12px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-#orbit-page .orbit-site-footer a {
-  font-size: 13px;
-  text-decoration: none;
-  color: #b7c4e8;
-  overflow-wrap: anywhere;
-}
-#orbit-page .orbit-site-footer a:hover {
-  color: var(--orbit-accent);
-}
-#orbit-page .orbit-site-footer a:focus-visible {
-  outline: 2px solid var(--orbit-accent);
-  outline-offset: 5px;
-}
-#orbit-page .orbit-footer-bottom {
-  border-top: 1px solid #333b56;
-  max-width: 1200px;
-  margin: 38px auto 0;
-  padding-top: 20px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 11px;
-  color: #8e9ec0;
-}
-#orbit-page .orbit-social-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-  margin-top: 20px;
-}
 /* The input owns one border. The former decorative wrapper adds no second box. */
 #orbit-page[data-orbit-page="login"] .input-box,
 #orbit-page[data-orbit-page="school-login"] .input-box {
@@ -309,9 +232,6 @@ html[dir="rtl"] #orbit-page .orbit-top-back svg {
   color: var(--orbit-muted);
 }
 @media (max-width:850px) {
-  #orbit-page .orbit-footer-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
   #orbit-page .about-grid {
     grid-template-columns: 1fr;
   }
@@ -320,13 +240,6 @@ html[dir="rtl"] #orbit-page .orbit-top-back svg {
   }
 }
 @media (max-width:550px) {
-  #orbit-page .orbit-footer-grid {
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
-  #orbit-page .orbit-site-footer {
-    padding: 38px 24px 24px;
-  }
   #orbit-page[data-orbit-page="channels"] .grid {
     grid-template-columns: 1fr;
   }
@@ -386,20 +299,4 @@ html[dir="rtl"] #orbit-page .orbit-top-back svg {
 }
 #orbit-page .login-form .orbit-field-error:empty {
   display: none;
-}
-#orbit-page .orbit-site-footer .orbit-footer-brand > a {
-  font-size: 22px;
-  color: var(--orbit-soft);
-}
-#orbit-page .orbit-site-footer:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: .2;
-  background-image: radial-gradient(circle,#a0b6ec 1px,transparent 1.5px);
-  background-size: 115px 95px;
-}
-#orbit-page .orbit-footer-bottom {
-  position: relative;
 }

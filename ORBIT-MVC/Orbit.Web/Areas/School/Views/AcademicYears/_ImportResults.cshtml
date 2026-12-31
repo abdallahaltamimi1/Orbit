@@ -1,0 +1,46 @@
+@model bool
+@{
+    var section = Model ? "teachers" : "roster";
+    var key = Model ? "TeacherImport" : "RosterImport";
+    var path = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{ViewContext.RouteData.Values["yearId"]}/{section}/import";
+}
+@if (TempData[key + "Error"] is string error)
+{
+    <div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert","sm")<bdi>@error</bdi></div>
+}
+@if (TempData[key + "Done"] is string done && done.Split('|') is [var count, var token])
+{
+    var mailStatus = TempData[key + "Mail"] as string ?? "BatchOffline";
+    <button class="o-btn secondary" type="button" data-o-open="#import-results" hidden>@L["School.Directory.Download"]</button>
+    <dialog class="o-modal account-result" id="import-results" aria-labelledby="results-title">
+        <div class="o-modal-h">
+            <span class="o-ico">@OrbitIcons.Svg("excel")</span>
+            <h2 id="results-title">@L[Model ? "School.Directory.TeachersDone" : "School.Directory.StudentsDone"]</h2>
+            <button type="button" class="o-iconbtn" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+        </div>
+        <div class="o-modal-b">
+            <ol class="account-steps">
+                @foreach (var step in new[] { "Upload", "Review", "Done" })
+                {
+                    <li><span class="o-ico">@OrbitIcons.Svg("check","sm")</span>@L["School.Directory." + step]</li>
+                }
+            </ol>
+            <div class="o-alert success">@OrbitIcons.Svg("check")<strong>@L["School.Directory.Created", count]</strong></div>
+            <div class="account-file">
+                <span class="o-ico">@OrbitIcons.Svg("excel")</span>
+                <div><strong dir="ltr">@(Model ? "teachers-results.xlsx" : "students-results.xlsx")</strong><p class="o-sub">@L["School.Directory.File"]</p></div>
+            </div>
+            <p class="account-note">@OrbitIcons.Svg("mail","sm")@L["School.Directory." + mailStatus]</p>
+            <p class="account-note">@OrbitIcons.Svg("lock","sm")@L["School.Directory.Change"]</p>
+            <div class="o-alert warning" id="credentials-warning">
+                @OrbitIcons.Svg("alert")
+                <div><strong>@L["School.Directory.Sensitive"]</strong>@L["School.Directory.Secure"]</div>
+            </div>
+        </div>
+        <div class="o-modal-f">
+            <a class="o-btn" href="@path/credentials/@token?format=xlsx" download aria-describedby="credentials-warning" data-used="@L["School.Directory.Used"].Value">
+                @OrbitIcons.Svg("download")@L["School.Directory.Download"]
+            </a>
+        </div>
+    </dialog>
+}

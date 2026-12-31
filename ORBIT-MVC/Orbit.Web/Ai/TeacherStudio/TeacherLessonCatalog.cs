@@ -33,8 +33,27 @@ public sealed record LessonCatalog(IReadOnlyList<CatalogSubject> Subjects, IRead
 /// limited to the subjects that have approved sources this teacher may read, plus the teacher's own teaching assignments. Nothing is
 /// invented here; the server checks the chosen lesson again when generating, so this list only keeps the teacher from picking what would be refused.
 /// </summary>
-public sealed class TeacherLessonCatalog(OrbitIdentityContext db, AiCurriculumService curriculum, IKnowledgeStore sources, SchoolChannelAccess assignments)
+public sealed class TeacherLessonCatalog(OrbitIdentityContext db, AiCurriculumService curriculum, IKnowledgeStore sources, SchoolChannelAccess assignments,
+    Materials.SchoolMaterialSources materials)
 {
+    /// <summary>
+    /// The official preparation page works for a class, so a teacher who has classes sees the curriculum of those classes. A teacher without any
+    /// class, in a school or not, sees every curriculum with approved sources. Creating a lesson never uses this limit (see BuildAsync).
+    /// </summary>
+    public async Task<LessonCatalog> BuildPreparationAsync(AiPrincipal who, CancellationToken ct)
+    {
+        var catalog = await BuildAsync(who, ct);
+        if (string.IsNullOrWhiteSpace(who.SchoolId) || catalog.Assignments.Count == 0) return catalog;
+        var gradeIds = catalog.Assignments.Where(row => row.GradeId is not null)
+            .Select(row => row.GradeId!.Value).ToHashSet();
+        var grades = catalog.Grades.Where(row => gradeIds.Contains(row.Id)).ToList();
+        var subjectCodes = grades.Select(row => row.Subject).ToHashSet();
+        var units = catalog.Units.Where(row => gradeIds.Contains(row.Parent)).ToList();
+        var unitIds = units.Select(row => row.Id).ToHashSet();
+        return new LessonCatalog(catalog.Subjects.Where(row => subjectCodes.Contains(row.Code)).ToList(), grades,
+            units, catalog.Lessons.Where(row => unitIds.Contains(row.Parent)).ToList(), catalog.Assignments);
+    }
+
     public async Task<LessonCatalog> BuildAsync(AiPrincipal who, CancellationToken ct)
     {
         var tree = await curriculum.ListAsync(ct);
@@ -42,13 +61,15 @@ public sealed class TeacherLessonCatalog(OrbitIdentityContext db, AiCurriculumSe
         // Same chain rules as the student pages: every node above is active and the lesson sits under an edition and a grade.
         var choices = StudentCurriculumChoices.Build(tree, null);
 
+        // A subject and grade with the school's own material can be taught too, also where ORBIT has no approved textbook.
+        var own = await materials.ReadableAsync(who, ct);
         var readyCache = new Dictionary<(Guid, string, string), bool>();
         async Task<bool> HasSourcesAsync(StudentCurriculumChoice choice)
         {
             var key = (choice.EditionId, choice.GradeCode, choice.SubjectCode);
             if (!readyCache.TryGetValue(key, out var ready))
             {
-                ready = (await sources.GetReadableSourcesAsync(new RetrievalFilter(who, choice.SubjectCode, choice.GradeCode, null, choice.EditionId.ToString()), ct)).Count > 0;
+                ready = own.Any(source => Materials.SchoolMaterialSources.IsFor(source, choice.SubjectCode, choice.GradeCode)) || (await sources.GetReadableSourcesAsync(new RetrievalFilter(who, choice.SubjectCode, choice.GradeCode, null, choice.EditionId.ToString()), ct)).Count > 0;
                 readyCache[key] = ready;
             }
             return ready;
@@ -135,6 +156,13 @@ public sealed class TeacherLessonCatalog(OrbitIdentityContext db, AiCurriculumSe
             result.Add(new CatalogAssignment(row.Id, $"{row.Subject} · {row.Grade} {row.Section} — {row.School}", gradeMatch, subjectMatch));
         }
         return result;
+    }
+
+    /// <summary>Whether this class is one of the teacher's own active assignments and studies the grade and subject of this curriculum node.</summary>
+    public async Task<bool> AssignmentFitsAsync(AiPrincipal who, Guid assignmentId, Guid nodeId, CancellationToken ct)
+    {
+        var choice = StudentCurriculumChoices.Build(await curriculum.ListAsync(ct), null).FirstOrDefault(x => x.NodeId == nodeId);
+        return choice is not null && (await AssignmentsAsync(who, [choice], ct)).Any(row => row.Id == assignmentId && row.GradeId == nodeId);
     }
 
     private static bool Same(string? a, string? b) =>

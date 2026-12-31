@@ -158,7 +158,7 @@ const contextQuery =
 const id = topics[params.get("topic")] ? params.get("topic") : "forces",
   topic = topics[id],
   text = (a) => t(...a),
-  isPractice = location.pathname.includes("/practice/");
+  isPractice = location.pathname.endsWith("/practice");
 if (selectedLevel === "primary") {
   const basic = {
     forces: [
@@ -267,7 +267,7 @@ function bindAI() {
 function catalog() {
   O.shell(
     t("Learn and discover your curriculum", "تعلّم واكتشف مناهجك"),
-    `<div class="catalog-top"><p>${t("Find a lesson, choose your subject and level, and start learning now.", "ابحث عن درس، اختر مادتك ومستواك، وابدأ التعلّم الآن.")}</p><button id="catalog-language" class="btn soft">${t("العربية", "English")}</button></div>
+    `<div class="catalog-top"><p>${t("Find a lesson, choose the subject and what you already know, and start learning now.", "ابحث عن درس، واختر المادة وما تعرفه عنه، وابدأ التعلّم الآن.")}</p><button id="catalog-language" class="btn soft">${t("العربية", "English")}</button></div>
     <section class="learning-hero">
       <div class="learning-hero-copy">
         <section class="card learn-form-card">
@@ -275,7 +275,7 @@ function catalog() {
             <label class="topic-label">${t("What would you like to learn?", "ماذا تريد أن تتعلّم؟")}<input name="topic" required maxlength="200" placeholder="${t("Search for a lesson, topic or concept…", "ابحث عن درس، موضوع أو مفهوم…")}"></label>
             <div class="learn-form-fields">
               <label>${t("Subject", "المادة")}<select name="subject"><option value="physics">${t("Physics", "الفيزياء")}</option><option value="math">${t("Math", "رياضيات")}</option><option value="arabic">${t("Arabic", "عربي")}</option><option value="english">${t("English", "إنجليزي")}</option><option value="biology">${t("Biology", "أحياء")}</option><option value="chemistry">${t("Chemistry", "كيمياء")}</option></select></label>
-              <label>${t("Educational level", "المستوى")}<select name="level"><option value="primary">${t("Basic Education", "أساسي")}</option><option value="secondary">${t("Secondary Education", "ثانوي")}</option></select></label>
+              <label>${t("What do you know about it?", "ماذا تعرف عنه؟")}<select name="prior"><option value="First">${t("Learning this for the first time", "أتعلمه لأول مرة")}</option><option value="Basics">${t("I know the basics", "أعرف الأساسيات")}</option><option value="Challenge">${t("Challenge me", "أريد تحديًا")}</option></select></label>
             </div>
             <button class="btn" type="submit">${t("Start learning", "ابدأ التعلّم")} <span aria-hidden="true">◉</span></button>
             <p id="learning-status" role="status"></p>
@@ -288,7 +288,7 @@ function catalog() {
     </section>
     <div id="generated-learning"></div>
     <section class="catalog-library">
-      <div class="library-heading"><div><h2>${t("Your lesson library", "مكتبة دروسك")}</h2><p>${t("Browse the lessons available in your curriculum.", "تصفّح الدروس المتاحة في المنهج.")}</p></div><a class="btn soft" href="../channels/channels.html">${t("Explore channels", "استكشف القنوات")} ↗</a></div>
+      <div class="library-heading"><div><h2>${t("Your lesson library", "مكتبة دروسك")}</h2><p>${t("Browse the lessons available in your curriculum.", "تصفّح الدروس المتاحة في المنهج.")}</p></div><a class="btn soft" href="/channel-workspace">${t("Explore channels", "استكشف القنوات")} ↗</a></div>
       <label class="library-search"><span class="sr-only">${t("Search lessons", "ابحث عن درس")}</span><input id="lesson-search" type="search" placeholder="${t("Search your lesson library…", "ابحث في مكتبة الدروس…")}" autocomplete="off"></label>
       <p id="lesson-count" class="muted" role="status"></p><div class="grid" id="lesson-results"></div>
     </section>`,
@@ -336,7 +336,7 @@ function catalog() {
         ).size,
         percent = Math.round(((Number(!!saved.understood) + correct) / (total + 1)) * 100);
       cards.push(
-        `<a class="card topic-card topic-${key}" href="../lesson/lesson.html?topic=${key}&subject=physics&level=${encodeURIComponent(level)}"><span class="topic-art" aria-hidden="true">${x.symbol}</span><span class="topic-card-copy"><strong>${text(x.name)}</strong><small>${t("Physics", "الفيزياء")}</small>${percent ? `<small>${t("Your progress", "تقدّمك")}: ${percent}%</small>` : ""}</span><span class="topic-play" aria-hidden="true">▶</span><span class="sr-only">${t("Explore lesson", "افتح الدرس")}</span></a>`,
+        `<a class="card topic-card topic-${key}" href="/lesson?topic=${key}&subject=physics&level=${encodeURIComponent(level)}"><span class="topic-art" aria-hidden="true">${x.symbol}</span><span class="topic-card-copy"><strong>${text(x.name)}</strong><small>${t("Physics", "الفيزياء")}</small>${percent ? `<small>${t("Your progress", "تقدّمك")}: ${percent}%</small>` : ""}</span><span class="topic-play" aria-hidden="true">▶</span><span class="sr-only">${t("Explore lesson", "افتح الدرس")}</span></a>`,
       );
     }
     for (const p of lessons) {
@@ -347,7 +347,7 @@ function catalog() {
       if (subject && c.subject !== subject) continue;
       if (!matches(title + " " + body + " " + teacher + " " + O.label(c))) continue;
       cards.push(
-        `<a class="card teacher-lesson-card" href="../channel/channel.html?id=${encodeURIComponent(c.id)}&post=${encodeURIComponent(p.id)}"><div class="topic-card-top"><span class="topic-symbol">↗</span><span class="lesson-kind">${t("Teacher content", "محتوى معلم")}</span></div><h2>${esc(title)}</h2><p>${esc(teacher)} · ${esc(O.label(c))}</p><p>${esc(body.slice(0, 140))}</p><span class="btn soft">${t("Read teacher explanation", "شوف شرح الأستاذ")} ↗</span></a>`,
+        `<a class="card teacher-lesson-card" href="/channel-workspace/${encodeURIComponent(c.id)}?show=Lesson#post-${encodeURIComponent(p.id)}"><div class="topic-card-top"><span class="topic-symbol">↗</span><span class="lesson-kind">${t("Teacher content", "محتوى معلم")}</span></div><h2>${esc(title)}</h2><p>${esc(teacher)} · ${esc(O.label(c))}</p><p>${esc(body.slice(0, 140))}</p><span class="btn soft">${t("Read teacher explanation", "شوف شرح الأستاذ")} ↗</span></a>`,
       );
     }
     document.getElementById("lesson-results").innerHTML =
@@ -371,8 +371,9 @@ function catalog() {
     search = document.getElementById("lesson-search"),
     cardsHost = document.getElementById("lesson-results");
   window.OrbitStudentLearn?.catalog();
+  const together = document.getElementById("learn-together");
+  if (together) button.before(together.content.cloneNode(true));
   start.noValidate = true;
-  start.level.value = selectedLevel;
   if ([...start.subject.options].some((o) => o.value === selectedSubject))
     start.subject.value = selectedSubject;
   let controller = null,
@@ -419,14 +420,41 @@ function catalog() {
       start.topic.focus();
       return;
     }
-    if (!supportedLevels.includes(v.level)) {
-      state("Error", t("Choose Basic or Secondary education.", "اختر المستوى الأساسي أو الثانوي."));
-      start.level.focus();
-      return;
-    }
     if (window.OrbitStudentAiEnabled) {
-      state("Launch", t("Opening AI Learning…", "نفتح التعلّم بالذكاء الاصطناعي…"));
-      location.assign(`/student/ai-learning?topic=${encodeURIComponent(v.topic)}`);
+      state("Launch", t("Opening the learning page…", "نفتح صفحة التعلّم…"));
+      if (together && v.topic.length >= 2 && v.topic.length <= 150) {
+        const data = new FormData(start);
+        data.set("mode", "Together");
+        data.set("topic", v.topic);
+        data.set("lessonLanguage", document.documentElement.lang === "ar" ? "ar" : "en");
+        const current = version;
+        controller = new AbortController();
+        button.disabled = true;
+        try {
+          const response = await fetch("/student/ai-learning/sessions", {
+            method: "POST", body: data, headers: { Accept: "application/json" }, signal: controller.signal,
+          });
+          const result = await response.json();
+          if (current !== version) return;
+          if (response.ok && result.sessionId) {
+            location.assign("/student/ai-learning/tutor?session=" + encodeURIComponent(result.sessionId));
+            return;
+          }
+          // Only ask for a choice when the server cannot resolve the grade and subject.
+          if (!result.choosePlace) {
+            const reasons = JSON.parse(together.dataset.reasons);
+            state("Error", [reasons[result.status] || reasons.Error, ...(result.topics || [])].join(" · "));
+            button.disabled = false;
+            return;
+          }
+        } catch {
+          if (current !== version) return;
+          state("Error", t("Unable to open this lesson. Try again.", "تعذّر فتح الدرس. حاول مرة أخرى."));
+          button.disabled = false;
+          return;
+        }
+      }
+      location.assign("/student/ai-learning?" + new URLSearchParams({ topic: v.topic, subject: v.subject, prior: v.prior }));
       return;
     }
     const token = version,
@@ -443,7 +471,7 @@ function catalog() {
     search.value = v.topic;
     try {
       // Results render immediately; the satellite can finish its arrival beside them.
-      const count = results(v.topic, v.subject, v.level);
+      const count = results(v.topic, v.subject);
       if (match) {
         state(
           "Results",
@@ -461,7 +489,7 @@ function catalog() {
             ? t("Matching lessons are shown below.", "الدروس المطابقة ظاهرة بالأسفل.")
             : t(
                 "No matching lesson is available. Try another topic or use AI Learning when it is enabled.",
-                "لا يوجد درس مطابق متاح. جرّب موضوعًا آخر أو استخدم التعلّم بالذكاء الاصطناعي عندما يتاح.",
+                "لا يوجد درس مطابق متاح. جرّب موضوعًا آخر أو جرّب التعلّم التفاعلي عندما يتاح.",
               ),
         );
         return;
@@ -569,7 +597,7 @@ function lesson() {
   );
   O.shell(
     text(topic.name),
-    `<a href="../lessons/lessons.html" class="btn soft">← ${t("All topics", "كل المواضيع")}</a><section class="hero"><span>${t("Understand the relationship", "افهم العلاقة")}</span><h2 dir="ltr">${topic.formula}</h2><p>${text(topic.summary)}</p></section><section class="card"><h2>${t("A simple explanation", "شرح مبسّط")}</h2><p>${text(topic.simple)}</p><p>${selectedLevel === "primary" ? t("Start by observing everyday examples, then use the relationship with small numbers.", "ابدأ بملاحظة أمثلة من يومك، ثم جرّب العلاقة بأرقام صغيرة.") : selectedLevel === "university" ? t("Define the system, assumptions and SI units before using the model. Check dimensions and explain the limits of the relationship.", "حدد النظام والافتراضات ووحدات SI قبل استخدام النموذج. تحقق من الأبعاد وفسّر حدود العلاقة.") : t("Identify the known quantities, rearrange the formula, then substitute with correct units.", "حدد المعطيات، أعد ترتيب القانون، ثم عوّض بالوحدات الصحيحة.")}</p><p class="pill">${t("Level", "المستوى")}: ${selectedLevel === "primary" ? t("Primary", "أساسي") : selectedLevel === "university" ? t("University", "جامعي") : t("Secondary", "ثانوي")}</p><button id="mark-understood" class="btn soft">${t("I understood this explanation", "فهمت الشرح")}</button><p id="learning-progress" role="status"></p><progress id="learning-meter" max="100" value="0" aria-label="Learning progress"></progress><a class="btn" href="../practice/practice.html?topic=${id}${contextQuery}">${t("Try questions", "جرّب الأسئلة")}</a> <a class="btn soft" href="../lab/lab.html">${t("Explore experiments", "استكشف التجارب")}</a></section><section class="card"><h2>${t("Suggested teacher videos", "فيديوهات معلمين مقترحة")}</h2><p class="muted">${t("Videos tagged with this topic. Private classroom videos require membership.", "فيديوهات نشرها المعلمون وربطوها بهذا الموضوع. فيديوهات الصف الخاص تحتاج عضوية.")}</p>${videos.map((p) => `<article><h3>${esc(p.title)}</h3><p>${esc(O.teacher(O.channels().find((c) => c.id === p.channel).teacher))}</p>${O.attachment(p)}<a class="btn soft" href="../channel/channel.html?id=${encodeURIComponent(p.channel)}">${t("View source channel", "شاهد القناة المصدر")}</a></article>`).join("") || `<p>${t("No teacher has added a video for this topic yet.", "لم ينشر معلم فيديو لهذا الموضوع بعد.")}</p>`}</section>${aiBox()}`,
+    `<a href="/lessons" class="btn soft">← ${t("All topics", "كل المواضيع")}</a><section class="hero"><span>${t("Understand the relationship", "افهم العلاقة")}</span><h2 dir="ltr">${topic.formula}</h2><p>${text(topic.summary)}</p></section><section class="card"><h2>${t("A simple explanation", "شرح مبسّط")}</h2><p>${text(topic.simple)}</p><p>${selectedLevel === "primary" ? t("Start by observing everyday examples, then use the relationship with small numbers.", "ابدأ بملاحظة أمثلة من يومك، ثم جرّب العلاقة بأرقام صغيرة.") : selectedLevel === "university" ? t("Define the system, assumptions and SI units before using the model. Check dimensions and explain the limits of the relationship.", "حدد النظام والافتراضات ووحدات SI قبل استخدام النموذج. تحقق من الأبعاد وفسّر حدود العلاقة.") : t("Identify the known quantities, rearrange the formula, then substitute with correct units.", "حدد المعطيات، أعد ترتيب القانون، ثم عوّض بالوحدات الصحيحة.")}</p><p class="pill">${t("Level", "المستوى")}: ${selectedLevel === "primary" ? t("Primary", "أساسي") : selectedLevel === "university" ? t("University", "جامعي") : t("Secondary", "ثانوي")}</p><button id="mark-understood" class="btn soft">${t("I understood this explanation", "فهمت الشرح")}</button><p id="learning-progress" role="status"></p><progress id="learning-meter" max="100" value="0" aria-label="Learning progress"></progress><a class="btn" href="/student/practice?topic=${id}${contextQuery}">${t("Try questions", "جرّب الأسئلة")}</a> <a class="btn soft" href="/lab">${t("Explore experiments", "استكشف التجارب")}</a></section><section class="card"><h2>${t("Suggested teacher videos", "فيديوهات معلمين مقترحة")}</h2><p class="muted">${t("Videos tagged with this topic. Private classroom videos require membership.", "فيديوهات نشرها المعلمون وربطوها بهذا الموضوع. فيديوهات الصف الخاص تحتاج عضوية.")}</p>${videos.map((p) => `<article><h3>${esc(p.title)}</h3><p>${esc(O.teacher(O.channels().find((c) => c.id === p.channel).teacher))}</p>${O.attachment(p)}<a class="btn soft" href="/channel-workspace/${encodeURIComponent(p.channel)}">${t("View source channel", "شاهد القناة المصدر")}</a></article>`).join("") || `<p>${t("No teacher has added a video for this topic yet.", "لم ينشر معلم فيديو لهذا الموضوع بعد.")}</p>`}</section>${aiBox()}`,
   );
   bindAI();
   const savedLearning = O.get("orbit.learning." + O.user.email, {})[id + "-" + selectedLevel];
@@ -602,7 +630,7 @@ function lesson() {
 function practice() {
   O.shell(
     t("Practice · ", "تدرب · ") + text(topic.name),
-    `<a class="btn soft" href="../lesson/lesson.html?topic=${id}${contextQuery}">← ${t("Back to explanation", "رجوع للشرح")}</a><p>${t("Try first. If the answer is incorrect, discover the mistake before revealing the solution.", "جرّب أولًا. إذا أخطأت، اكتشف الغلط قبل عرض الحل.")}</p>${topic.questions.map((q, i) => `<section class="card"><h2>${t("Question", "السؤال")} ${i + 1}</h2><p>${text(q.q)}</p><form data-question="${i}"><label>${t("Numeric answer", "الإجابة العددية")}<input name="answer" type="number" step="any" required></label><button class="btn">${t("Check answer", "تحقق من الإجابة")}</button></form><div id="feedback-${i}" role="status"></div></section>`).join("")}${aiBox()}`,
+    `<a class="btn soft" href="/lesson?topic=${id}${contextQuery}">← ${t("Back to explanation", "رجوع للشرح")}</a><p>${t("Try first. If the answer is incorrect, discover the mistake before revealing the solution.", "جرّب أولًا. إذا أخطأت، اكتشف الغلط قبل عرض الحل.")}</p>${topic.questions.map((q, i) => `<section class="card"><h2>${t("Question", "السؤال")} ${i + 1}</h2><p>${text(q.q)}</p><form data-question="${i}"><label>${t("Numeric answer", "الإجابة العددية")}<input name="answer" type="number" step="any" required></label><button class="btn">${t("Check answer", "تحقق من الإجابة")}</button></form><div id="feedback-${i}" role="status"></div></section>`).join("")}${aiBox()}`,
   );
   bindAI();
   document.querySelectorAll("[data-question]").forEach(
@@ -630,9 +658,9 @@ function practice() {
           : `<p class="error">${t("Not quite. Let’s discover the mistake.", "الإجابة غير صحيحة. خلّينا نكتشف الغلط.")}</p><button class="btn soft" id="discover-${i}">${t("Discover the mistake", "اكتشف الغلط")}</button>`;
         if (!correct)
           document.getElementById("discover-" + i).onclick = () => {
-            box.innerHTML = `<div class="solution"><h3>${t("Check this step", "راجع هذه الخطوة")}</h3><p>${text(q.hint)}</p><p dir="ltr">${q.solution}</p><h3>${t("A simpler explanation", "شرح أبسط")}</h3><p>${text(topic.simple)}</p><a class="btn soft" href="../lesson/lesson.html?topic=${id}${contextQuery}">${t("Review this explanation", "راجع الشرح")}</a></div>`;
+            box.innerHTML = `<div class="solution"><h3>${t("Check this step", "راجع هذه الخطوة")}</h3><p>${text(q.hint)}</p><p dir="ltr">${q.solution}</p><h3>${t("A simpler explanation", "شرح أبسط")}</h3><p>${text(topic.simple)}</p><a class="btn soft" href="/lesson?topic=${id}${contextQuery}">${t("Review this explanation", "راجع الشرح")}</a></div>`;
           };
       }),
   );
 }
-isPractice ? practice() : location.pathname.includes("/lessons/") ? catalog() : lesson();
+isPractice ? practice() : location.pathname.startsWith("/lessons") ? catalog() : lesson();

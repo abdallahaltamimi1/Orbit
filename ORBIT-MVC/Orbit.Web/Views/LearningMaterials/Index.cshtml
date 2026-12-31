@@ -1,0 +1,54 @@
+@* The school's learning materials for a student or teacher: ask about a subject, or open a file. The list and the question use the same permission check. *@
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> T
+@model Orbit.Web.Controllers.LearningMaterialsPage
+@{
+    Layout = "_OrbitWorkspaceLayout";
+    ViewData["Title"] = T["Nav.LearningMaterials"].Value;
+    var rtl = OrbitCulture.IsRtl;
+    var groups = Model.Items.GroupBy(x => (x.SubjectId, x.GradeId)).Select(x => (Value: $"{x.Key.SubjectId}|{x.Key.GradeId}", Name: $"{(rtl ? x.First().SubjectAr : x.First().SubjectEn)} · {x.First().Grade}")).ToList();
+}
+@section Head { <link rel="stylesheet" href="/shared/learning-materials.css" asp-append-version="true" /> }
+@section Scripts { <script src="/shared/learning-materials.js" asp-append-version="true" defer></script> }
+<header class="o-pagehead o-canvas-text">
+    <div><h1>@T["Nav.LearningMaterials"]</h1><p class="o-lead">@T["Materials.Lead"]</p></div>
+</header>
+@if (Model.Items.Count == 0)
+{
+    <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "book", T["Materials.Empty"].Value, T["Materials.EmptyText"].Value, Class: "o-card"))" />
+}
+else
+{
+    @if (Model.CanAsk)
+    {
+        <section class="o-card" aria-labelledby="lm-ask-t">
+            <h2 id="lm-ask-t">@T["Materials.AskTitle"]</h2>
+            <form method="post" action="/learning-materials/ask" class="lm-ask" data-lm-ask data-failed="@T["Materials.Status.Error"].Value">
+                @Html.AntiForgeryToken()
+                <div class="o-field"><label class="o-label" for="lm-group">@T["Materials.Subject"]</label>
+                    <select id="lm-group" class="o-select" name="group" required>
+                        @foreach (var group in groups) { <option value="@group.Value" selected="@(Model.Group == group.Value)">@group.Name</option> }
+                    </select></div>
+                <div class="o-field"><label class="o-label" for="lm-question">@T["Materials.Question"]</label>
+                    <input id="lm-question" class="o-input" name="question" minlength="2" maxlength="500" required autocomplete="off" dir="auto" value="@Model.Question" placeholder="@T["Materials.QuestionHint"].Value" /></div>
+                <button class="o-btn ai" type="submit">@OrbitIcons.Svg("sparkles", "sm")@T["Materials.Ask"]</button>
+            </form>
+            <p class="o-muted o-small" data-lm-working hidden>@T["Materials.Working"]</p>
+            <div data-lm-answer aria-live="polite">@if (Model.Answer is { } answer) { <partial name="_Answer" model="answer" /> }</div>
+        </section>
+    }
+    <section class="o-card" aria-labelledby="lm-list-t">
+        <h2 id="lm-list-t">@T["Materials.Files"]</h2>
+        <ul class="lm-list">
+            @foreach (var item in Model.Items)
+            {
+                <li>
+                    <span class="o-ico">@OrbitIcons.Svg("book")</span>
+                    <div><h3><bdi>@item.Title</bdi></h3>
+                        <p class="o-muted o-small"><bdi>@(rtl ? item.SubjectAr : item.SubjectEn)</bdi> · <bdi>@item.Grade@(item.Sections.Count == 0 ? "" : $" ({string.Join(rtl ? "، " : ", ", item.Sections)})")</bdi> · <bdi>@item.Year</bdi></p></div>
+                    @if (item.HasFile) { <a class="o-btn soft sm" href="/learning-materials/@item.Id/file">@OrbitIcons.Svg("download", "sm")@T["Materials.Download"]<span class="o-sr-only">: @item.Title</span></a> }
+                </li>
+            }
+        </ul>
+    </section>
+}

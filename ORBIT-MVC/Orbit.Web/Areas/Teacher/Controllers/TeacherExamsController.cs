@@ -61,20 +61,20 @@ public sealed class TeacherExamsController(OrbitIdentityContext db, UserManager<
         if (actor is null) return Forbid();
         if (!await grades.Ready(ct)) return StatusCode(503);
         if (state is "Missing" or "Absent") score = null;
-        if (!ValidMark(state, score)) return BadRequest("الدرجة أو الحالة غير صالحة.");
+        if (!CheckMark(state, score)) return BadRequest(ServerText.Say("الدرجة أو الحالة غير صالحة.", "The mark or status is not valid."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var exam = await Mine(actor.Id).SingleOrDefaultAsync(x => x.Id == id && x.State == "Open", ct);
         if (exam is null) return NotFound();
         if (!await db.Set<AcademicYear>().AnyAsync(x => x.Id == exam.AcademicYearId &&
-            x.SchoolId == exam.SchoolId && x.Status == "Active", ct)) return Conflict("السنة مؤرشفة.");
+            x.SchoolId == exam.SchoolId && x.Status == "Active", ct)) return Conflict(Orbit.Web.ServerText.Say("السنة مؤرشفة.", "The year is archived."));
         if (!await db.Database.SqlQuery<int>($"""
             SELECT 1 AS [Value] FROM dbo.Schools WITH (UPDLOCK,HOLDLOCK) WHERE Id={exam.SchoolId}
             """).AnyAsync(ct) || !await Mine(actor.Id).AnyAsync(x => x.Id == id && x.State == "Open", ct)) return NotFound();
-        if (score > exam.MaximumScore) return BadRequest("الدرجة تتجاوز الحد الأعلى.");
+        if (score > exam.MaximumScore) return this.FieldError(nameof(score), ServerText.Say("الدرجة تتجاوز الحد الأعلى.", "The mark is above the maximum."));
         var student = (await grades.Roster(exam).ToListAsync(ct)).SingleOrDefault(x => x.EnrollmentId == enrollmentId);
         if (student is null) return NotFound();
         var mark = await db.Set<ExamMark>().SingleOrDefaultAsync(x => x.AssessmentId == id && x.EnrollmentId == enrollmentId, ct);
-        if ((mark is null ? "" : Convert.ToHexString(mark.Version)) != (version ?? "")) return Conflict("تغيّرت الدرجة. أعد تحميل الصفحة.");
+        if ((mark is null ? "" : Convert.ToHexString(mark.Version)) != (version ?? "")) return Conflict(Orbit.Web.ServerText.Say("تغيّرت الدرجة. أعد تحميل الصفحة.", "The mark changed. Reload the page."));
         var now = DateTimeOffset.UtcNow;
         var audit = new ExamMarkAudit { Id = Guid.NewGuid(), ActorId = actor.Id, ChangedAt = now,
             Action = mark is null ? "Created" : "Edited", OldState = mark?.State, OldScore = mark?.Score,
@@ -92,7 +92,7 @@ public sealed class TeacherExamsController(OrbitIdentityContext db, UserManager<
             .MaxAsync(x => (int?)x.Revision, ct) ?? 0);
         db.Add(audit);
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّرت الدرجة. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Orbit.Web.ServerText.Say("تغيّرت الدرجة. أعد تحميل الصفحة.", "The mark changed. Reload the page.")); }
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -107,7 +107,7 @@ public sealed class TeacherExamsController(OrbitIdentityContext db, UserManager<
         var exam = await Mine(actor.Id).SingleOrDefaultAsync(x => x.Id == id && x.State == "Open", ct);
         if (exam is null) return NotFound();
         if (!await db.Set<AcademicYear>().AnyAsync(x => x.Id == exam.AcademicYearId &&
-            x.SchoolId == exam.SchoolId && x.Status == "Active", ct)) return Conflict("السنة مؤرشفة.");
+            x.SchoolId == exam.SchoolId && x.Status == "Active", ct)) return Conflict(Orbit.Web.ServerText.Say("السنة مؤرشفة.", "The year is archived."));
         if (Convert.ToHexString(exam.Version) != version) return Conflict();
         if (!await db.Database.SqlQuery<int>($"""
             SELECT 1 AS [Value] FROM dbo.Schools WITH (UPDLOCK,HOLDLOCK) WHERE Id={exam.SchoolId}
@@ -115,7 +115,7 @@ public sealed class TeacherExamsController(OrbitIdentityContext db, UserManager<
         var roster = (await grades.Roster(exam).ToListAsync(ct)).Select(x => x.EnrollmentId).ToList();
         var marks = await db.Set<ExamMark>().Where(x => x.AssessmentId == id).Select(x => x.EnrollmentId).ToListAsync(ct);
         if (roster.Count == 0 || marks.Count != roster.Count || marks.Any(x => !roster.Contains(x)))
-            return Conflict("سجّل حالة صريحة لكل طالب قبل التسليم.");
+            return Conflict(Orbit.Web.ServerText.Say("سجّل حالة صريحة لكل طالب قبل التسليم.", "Record an explicit status for every student before submitting."));
         exam.State = "Submitted"; exam.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(Details), new { id });
@@ -129,13 +129,14 @@ public sealed class TeacherExamsController(OrbitIdentityContext db, UserManager<
         if (actor is null) return Forbid();
         if (!await grades.Ready(ct)) return StatusCode(503);
         if (state is "Missing" or "Absent") score = null;
-        if (!ValidMark(state, score) || string.IsNullOrWhiteSpace(reason) || reason.Trim().Length > 500) return BadRequest();
+        var validReason = FormValidation.CheckText(ModelState, nameof(reason), reason, 500);
+        if (!CheckMark(state, score) || !validReason) return BadRequest();
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var exam = await Mine(actor.Id).SingleOrDefaultAsync(x => x.Id == id && x.State == "Published", ct);
         if (exam is null) return NotFound();
         if (!await db.Set<AcademicYear>().AnyAsync(x => x.Id == exam.AcademicYearId &&
-            x.SchoolId == exam.SchoolId && x.Status == "Active", ct)) return Conflict("السنة مؤرشفة.");
-        if (score > exam.MaximumScore) return BadRequest();
+            x.SchoolId == exam.SchoolId && x.Status == "Active", ct)) return Conflict(Orbit.Web.ServerText.Say("السنة مؤرشفة.", "The year is archived."));
+        if (score > exam.MaximumScore) return this.FieldError(nameof(score), ServerText.Say("الدرجة تتجاوز الحد الأعلى.", "The mark is above the maximum."));
         var mark = await db.Set<ExamMark>().SingleOrDefaultAsync(x => x.Id == markId && x.AssessmentId == id, ct);
         if (mark is null) return NotFound();
         if (await db.Set<ExamMarkCorrection>().AnyAsync(x => x.MarkId == markId && x.State == "Pending", ct)) return Conflict();
@@ -143,6 +144,15 @@ public sealed class TeacherExamsController(OrbitIdentityContext db, UserManager<
             RequestedAt = DateTimeOffset.UtcNow, ProposedState = state, ProposedScore = score, Reason = reason.Trim() });
         await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(Details), new { id });
+    }
+
+    private bool CheckMark(string state, decimal? score)
+    {
+        if (ValidMark(state, score)) return true;
+        if (state == "Recorded")
+            ModelState.AddModelError(nameof(score), ServerText.Say("أدخل درجة غير سالبة بمنزلتين عشريتين على الأكثر.", "Enter a non-negative score with at most two decimal places."));
+        else ModelState.AddModelError(nameof(state), FormValidation.Select);
+        return false;
     }
 
     private static bool ValidMark(string state, decimal? score) => state switch

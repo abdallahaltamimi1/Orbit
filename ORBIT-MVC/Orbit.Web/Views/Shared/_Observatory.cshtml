@@ -1,0 +1,80 @@
+@* A single decorative sky. All gradients use the identity's theme-independent artwork tokens. *@
+<svg class="observatory" viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+        <radialGradient id="dawn" cx=".62" cy=".86" r=".76">
+            <stop stop-color="var(--ds-orbit-light)"/>
+            <stop offset=".29" stop-color="var(--ds-orbit-sea)"/>
+            <stop offset=".68" stop-color="var(--ds-space)"/>
+            <stop offset="1" stop-color="var(--ds-navy)"/>
+        </radialGradient>
+        <linearGradient id="haze">
+            <stop stop-color="var(--ds-navy)"/>
+            <stop offset=".42" stop-color="var(--ds-navy)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="moon" x1=".15" y1="0" x2=".7" y2="1">
+            <stop stop-color="var(--ds-white)"/>
+            <stop offset=".35" stop-color="var(--ds-orbit-light)"/>
+            <stop offset=".8" stop-color="var(--ds-orbit-sea)"/>
+            <stop offset="1" stop-color="var(--ds-space)"/>
+        </linearGradient>
+        <linearGradient id="dome">
+            <stop stop-color="var(--ds-orbit-light)"/>
+            <stop offset=".29" stop-color="var(--ds-orbit-sea)"/>
+            <stop offset=".94" stop-color="var(--ds-navy)"/>
+        </linearGradient>
+        <path id="fir" d="M0 0l-6 17 3-2-6 14 5-3-8 16 10-3v6h4v-6l10 3-8-16 5 3-6-14 3 2Z"/>
+        <path id="nova" d="M0-8Q1-1 6 0 1 1 0 8-1 1-6 0-1-1 0-8"/>
+    </defs>
+    <path fill="url(#dawn)" d="M0 0h640v320H0z"/>
+    <g fill="var(--ds-white)">
+        @for (var i = 1; i < 85; i++)
+        {
+            <circle cx="@((i * 91 + i * i) % 640)" cy="@((i * 61 + i * i * 2) % 207)" r="@(i % 6 == 0 ? "1.5" : ".85")" opacity="@(i % 3 == 0 ? ".45" : ".83")"/>
+        }
+        <use href="#nova" x="222" y="113"/><use href="#nova" x="584" y="51"/>
+    </g>
+    <g fill="var(--ds-teaching-spark)">
+        <use href="#nova" x="413" y="62"/><use href="#nova" x="358" y="167"/>
+        <circle cx="527" cy="94" r="6"/><circle cx="172" cy="62" r="3"/>
+    </g>
+    <g fill="none" stroke="var(--ds-orbit-light)" opacity=".47">
+        <path d="M148 148Q363-22 624 31" stroke-dasharray="2 7"/>
+        <path d="M440 80l42-32 33 11 43-39m-302 35-76 43 41-26"/>
+        <circle cx="482" cy="48" r="2"/><circle cx="515" cy="59" r="2"/>
+    </g>
+    <g transform="translate(317 102) rotate(-22)">
+        <circle r="75" fill="var(--ds-orbit-light)" opacity=".06"/>
+        <circle r="64" fill="var(--ds-orbit-light)" opacity=".09"/>
+        <ellipse rx="109" ry="14" fill="none" stroke="var(--ds-orbit-light)" stroke-width="3"/>
+        <circle r="54" fill="url(#moon)"/>
+        <path d="M-54-2Q0 11 54-2M-48-22Q0-11 48-22M-36 38Q0 43 36 38" stroke="var(--ds-white)" fill="none" opacity=".2" stroke-width="5"/>
+        <path d="M-109 0A109 14 0 0 0 109 0" stroke="var(--ds-white)" stroke-width="3" fill="none"/>
+        <path d="M-109 3A109 16 0 0 0 109 3" stroke="var(--ds-orbit-light)" fill="none"/>
+    </g>
+    <path fill="var(--ds-orbit-sea)" d="M0 243l105-52 73 30 68-45 50 41 34-19 43 27 61-19 111 2 95-52v164H0Z"/>
+    <path fill="var(--ds-orbit-light)" opacity=".52" d="M191 213l55-37 32 26-32-14-15 9 2-6Zm106 4 33-19 23 14-23-7-9 6v-3Z"/>
+    <path fill="var(--ds-space)" d="M0 185l102-20 112 57 52-11 54 23 63-8 25 24 232-67v137H0Z"/>
+    <path fill="url(#moon)" opacity=".7" d="M134 239h334l-85 81H66Z"/>
+    <path stroke="var(--ds-orbit-light)" opacity=".68" d="M262 245h95m-67 6h39m-12 5h31m-89 11h53m-26 5h63m-96 13h56"/>
+    <g fill="var(--ds-navy)">
+        <path d="M0 190l150 17 77 29 35 14-85 16 99 33 50-15 36-12 55-47 96 2 127-48v141H0Z"/>
+        <use href="#fir" transform="translate(397 217) scale(.81)"/><use href="#fir" transform="translate(378 237) scale(.6)"/>
+        <use href="#fir" transform="translate(544 185) scale(1.23)"/><use href="#fir" transform="translate(574 167) scale(1.42)"/>
+        <use href="#fir" transform="translate(629 103) scale(2.1)"/><use href="#fir" transform="translate(602 151) scale(1.4)"/>
+    </g>
+    <g transform="translate(469 183)">
+        <path fill="url(#dome)" d="M-54 0a54 54 0 0 1 108 0v47H-54Z"/>
+        <path d="M-54 0a54 54 0 0 1 54-54Q-31-40-29-3m37-50Q38-39 39-3" fill="none" stroke="var(--ds-orbit-light)" opacity=".7"/>
+        <path d="M-49-22Q-39-46-13-53L4 0h-21Z" fill="var(--ds-navy)"/>
+        <g transform="translate(-24 -24) rotate(36)">
+            <path d="M-52-9h54v18h-54Z" fill="url(#moon)"/>
+            <rect x="-61" y="-14" width="13" height="28" rx="2" fill="var(--ds-navy)" stroke="var(--ds-orbit-light)"/>
+            <path d="M-33-9V9" stroke="var(--ds-space)" stroke-width="6"/>
+        </g>
+        <path d="M-60 0H59M-61 38H62" stroke="var(--ds-navy)" stroke-width="10"/>
+        <path d="M-60-5H58M-58 33H34" stroke="var(--ds-orbit-light)" stroke-width="2"/>
+        <path d="M-44 16h69" stroke="var(--ds-teaching-spark)" stroke-width="12" stroke-dasharray="6 9"/>
+    </g>
+    <path d="M305 320q19-38 127-56t32-33q139 18-6 43t-50 46" fill="url(#dome)" opacity=".72"/>
+    <path d="M0 0h640v320H0Z" fill="url(#haze)"/>
+</svg>

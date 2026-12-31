@@ -6,58 +6,47 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>التعلّم بالذكاء الاصطناعي</value></data>
   <data name="Welcome" xml:space="preserve"><value>ماذا تريد أن تتعلّم اليوم؟</value></data>
-  <data name="Intro" xml:space="preserve"><value>اختر درسًا من المنهج المعتمد واكتب موضوعك. يجهّز أوربت درسك من الكتاب المعتمد، ثم يرافقك خطوة بخطوة.</value></data>
-  <data name="Topic" xml:space="preserve"><value>موضوع التعلّم</value></data>
-  <data name="TopicHint" xml:space="preserve"><value>اكتب موضوعًا، أو اترك الحقل فارغًا لاستخدام الدرس المختار.</value></data>
-  <data name="Mode" xml:space="preserve"><value>نمط التعلّم</value></data>
+  <data name="Intro" xml:space="preserve"><value>اكتب عنوان الدرس، واختر كيف تريد أن تتعلّمه.</value></data>
+  <data name="Topic" xml:space="preserve"><value>عنوان الدرس</value></data>
+  <data name="TopicHint" xml:space="preserve"><value>مثال: قانون نيوتن الثالث</value></data>
   <data name="Mode.Smart" xml:space="preserve"><value>تعلّم ذكي</value></data>
   <data name="Mode.FromScratch" xml:space="preserve"><value>من البداية</value></data>
   <data name="Mode.QuickReview" xml:space="preserve"><value>مراجعة سريعة</value></data>
   <data name="Mode.Examples" xml:space="preserve"><value>أمثلة وتطبيقات</value></data>
-  <data name="NewSession" xml:space="preserve"><value>جلسة تعلّم جديدة</value></data>
-  <data name="Explorer" xml:space="preserve"><value>مستكشف المنهج</value></data>
-  <data name="ExplorerHint" xml:space="preserve"><value>اختر مادة أو وحدة أو درسًا من شجرة المنهج الفعلية.</value></data>
-  <data name="NoCurriculum" xml:space="preserve"><value>لا تتوفر لهذا الحساب طبعة منهج ومادة نشطتان بعد. اطلب من مسؤول أوربت التحقق من المنهاج أو صفك المدرسي.</value></data>
-  <data name="Selected" xml:space="preserve"><value>المنهج المختار</value></data>
-  <data name="Choose" xml:space="preserve"><value>اختيار</value></data>
+  <data name="NewSession" xml:space="preserve"><value>ابدأ التعلّم</value></data>
+  <data name="NoCurriculum" xml:space="preserve"><value>لا يحتوي ORBIT على منهج نشط بعد. ستظهر المواد هنا عند إضافتها.</value></data>
   <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
-  <data name="History" xml:space="preserve"><value>سجل التعلّم</value></data>
   <data name="Continue" xml:space="preserve"><value>متابعة التعلّم</value></data>
   <data name="Progress" xml:space="preserve"><value>تقدم التعلّم</value></data>
   <data name="NoHistory" xml:space="preserve"><value>ستظهر جلسات تعلّمك هنا.</value></data>
-  <data name="VerifiedGrade" xml:space="preserve"><value>الصف المدرسي المؤكد: {0}</value></data>
-  <data name="Independent" xml:space="preserve"><value>اختر منهجك وصفك للبدء.</value></data>
+  <data name="VerifiedGrade" xml:space="preserve"><value>صفك المسجّل: {0}</value></data>
   <data name="Stage.Discover" xml:space="preserve"><value>اكتشف</value></data>
   <data name="Stage.Learn" xml:space="preserve"><value>تعلّم</value></data>
   <data name="Stage.Practice" xml:space="preserve"><value>تدرّب</value></data>
   <data name="Stage.Understand" xml:space="preserve"><value>افهم</value></data>
   <data name="Stage.Experiment" xml:space="preserve"><value>جرّب</value></data>
   <data name="Stage.Master" xml:space="preserve"><value>راجع</value></data>
-  <data name="StartLearn" xml:space="preserve"><value>ابدأ التعلّم</value></data>
-  <data name="Explanation" xml:space="preserve"><value>شرح مستند إلى المصادر</value></data>
   <data name="Sources" xml:space="preserve"><value>مصادر مؤكدة</value></data>
-  <data name="FollowUp" xml:space="preserve"><value>سؤال متابعة</value></data>
-  <data name="FollowUpHint" xml:space="preserve"><value>اسأل عن هذا الدرس</value></data>
-  <data name="Ask" xml:space="preserve"><value>اسأل أوربت</value></data>
-  <data name="GeneratePractice" xml:space="preserve"><value>تدرّب على الدرس</value></data>
-  <data name="PracticeIntro" xml:space="preserve"><value>هذا تدريب للمساعدة على التعلّم ولا يؤثر في علامات المدرسة.</value></data>
+  <data name="FollowUp" xml:space="preserve"><value>اسأل عن هذا الجزء</value></data>
+  <data name="FollowUpHint" xml:space="preserve"><value>اسأل عن هذا الجزء من الدرس</value></data>
+  <data name="Ask" xml:space="preserve"><value>إرسال السؤال</value></data>
+  <data name="GeneratePractice" xml:space="preserve"><value>ابدأ التدريب</value></data>
+  <data name="PracticeIntro" xml:space="preserve"><value>هذا تدريب لك وحدك، ولا يؤثر في علاماتك المدرسية.</value></data>
   <data name="SubmitAnswer" xml:space="preserve"><value>تحقق من الإجابة</value></data>
   <data name="ShortAnswer" xml:space="preserve"><value>إجابتك القصيرة</value></data>
-  <data name="Correct" xml:space="preserve"><value>صحيح. تفكير جيد.</value></data>
-  <data name="Retry" xml:space="preserve"><value>حاول مجددًا. راجع الفكرة الشائعة والتلميح أدناه.</value></data>
+  <data name="Correct" xml:space="preserve"><value>إجابة صحيحة، أحسنت!</value></data>
+  <data name="Retry" xml:space="preserve"><value>محاولة جيدة، لكنها ليست الإجابة. جرّب مرة أخرى.</value></data>
   <data name="Hint" xml:space="preserve"><value>تلميح</value></data>
   <data name="Misconception" xml:space="preserve"><value>فكرة شائعة غير دقيقة</value></data>
-  <data name="Simpler" xml:space="preserve"><value>اشرح بطريقة أبسط</value></data>
-  <data name="Experiment" xml:space="preserve"><value>استكشف تجربة</value></data>
+  <data name="Simpler" xml:space="preserve"><value>شرح أبسط</value></data>
+  <data name="Experiment" xml:space="preserve"><value>جرّب في المختبر</value></data>
   <data name="Lab" xml:space="preserve"><value>افتح مختبر أوربت المرتبط</value></data>
   <data name="NoLab" xml:space="preserve"><value>لا يوجد مختبر أوربت مطابق لهذا الموضوع. يمكنك المتابعة.</value></data>
   <data name="Finish" xml:space="preserve"><value>أنهِ الجلسة ولخّصها</value></data>
   <data name="Working" xml:space="preserve"><value>يحضّر أوربت الخطوة التالية…</value></data>
   <data name="CancelRequest" xml:space="preserve"><value>إلغاء الطلب</value></data>
   <data name="Summary" xml:space="preserve"><value>ملخص الدرس</value></data>
-  <data name="Completed" xml:space="preserve"><value>جلسة تعلّم مكتملة</value></data>
-  <data name="PracticeScore" xml:space="preserve"><value>إجابة صحيحة عن {0} من {1} أسئلة · {2} محاولات</value></data>
-  <data name="ReviewMore" xml:space="preserve"><value>راجع الأسئلة التي لم تجب عنها إجابة صحيحة بعد.</value></data>
+  <data name="Completed" xml:space="preserve"><value>مكتمل</value></data>
   <data name="Status.Ok" xml:space="preserve"><value>حُفظ التقدم.</value></data>
   <data name="Status.Invalid" xml:space="preserve"><value>تحقق من اختيارك أو إجابتك وحاول مجددًا.</value></data>
   <data name="Status.GradeMismatch" xml:space="preserve"><value>اختر درسًا يطابق صفك المدرسي المؤكد.</value></data>
@@ -66,30 +55,254 @@
   <data name="Status.QuotaClosed" xml:space="preserve"><value>التعلّم بالذكاء الاصطناعي غير متاح لحسابك بعد.</value></data>
   <data name="Status.NoRelevantSources" xml:space="preserve"><value>لم يجد أوربت هذا الموضوع في الكتاب المعتمد. جرّب كلمات مختلفة أو اختر درسًا آخر.</value></data>
   <data name="Status.NoSources" xml:space="preserve"><value>لم ينتج استشهاد مؤكد. جرّب موضوعًا آخر.</value></data>
-  <data name="Status.InvalidModelOutput" xml:space="preserve"><value>تعذر التحقق من أسئلة التدريب. حاول لاحقًا.</value></data>
+  <data name="Status.InvalidModelOutput" xml:space="preserve"><value>لم نتمكن من تجهيز أسئلة موثوقة هذه المرة، ولم يُحتسب شيء. حاول مرة أخرى.</value></data>
   <data name="Status.AnswerRevealed" xml:space="preserve"><value>تعذر تقديم تلميح آمن. استخدم التلميح الموجود وحاول مجددًا.</value></data>
   <data name="Status.ProviderUnavailable" xml:space="preserve"><value>خدمة الذكاء الاصطناعي لا تستجيب الآن. درسك محفوظ، حاول مجددًا بعد دقيقة.</value></data>
   <data name="Status.Timeout" xml:space="preserve"><value>تأخّر الذكاء الاصطناعي في الرد. درسك محفوظ، حاول مجددًا.</value></data>
-  <data name="Status.ModelMissing" xml:space="preserve"><value>نموذج الذكاء الاصطناعي غير مثبّت على الخادم. أخبر مسؤول أوربت.</value></data>
+  <data name="Status.ModelMissing" xml:space="preserve"><value>خدمة الذكاء الاصطناعي غير متاحة الآن. أخبر مسؤول ORBIT إن استمر ذلك.</value></data>
   <data name="Status.Cancelled" xml:space="preserve"><value>أُلغي الطلب. درسك محفوظ ويمكنك المحاولة مجددًا.</value></data>
   <data name="Status.Rejected" xml:space="preserve"><value>تعذر إكمال طلب الذكاء الاصطناعي بأمان.</value></data>
   <data name="Status.Error" xml:space="preserve"><value>حدث خطأ ولم يتغير تقدمك.</value></data>
   <data name="Status.Busy" xml:space="preserve"><value>الجلسة مشغولة. حاول مجددًا.</value></data>
   <data name="Status.SourcesUnavailable" xml:space="preserve"><value>الكتاب المعتمد لهذه المادة غير متاح بعد، لذلك لا يمكن بدء الدرس. اطلب من مسؤول أوربت اعتماده.</value></data>
-  <data name="Grade" xml:space="preserve"><value>الصف</value></data>
-  <data name="Subject" xml:space="preserve"><value>المادة</value></data>
-  <data name="ChooseLesson" xml:space="preserve"><value>اختر درسًا من المنهج للبدء.</value></data>
-  <data name="NeedChoice" xml:space="preserve"><value>اختر درسًا من المنهج أولًا ثم ابدأ جلستك.</value></data>
-  <data name="AutoSelected" xml:space="preserve"><value>تم اختياره تلقائيًا لأنه الدرس الوحيد المتاح.</value></data>
-  <data name="NotReadyBadge" xml:space="preserve"><value>لا يوجد كتاب معتمد بعد</value></data>
-  <data name="Building" xml:space="preserve"><value>يجهّز أوربت درسك من الكتاب المعتمد. قد يستغرق ذلك حتى دقيقة، أبقِ هذه الصفحة مفتوحة.</value></data>
-  <data name="WorkingExplain" xml:space="preserve"><value>يكتب أوربت الشرح من الكتاب المعتمد. قد يستغرق ذلك حتى دقيقة.</value></data>
-  <data name="RetryExplain" xml:space="preserve"><value>أعد توليد الشرح</value></data>
-  <data name="RetryIntro" xml:space="preserve"><value>لم يتم توليد الشرح بعد. اختيارك للدرس محفوظ، لذلك يمكنك المحاولة مجددًا.</value></data>
+  <data name="RetryExplain" xml:space="preserve"><value>إنشاء الدرس</value></data>
+  <data name="RetryIntro" xml:space="preserve"><value>اختيارك محفوظ، لكن الدرس لم يُكتب بعد. يمكنك إنشاؤه الآن.</value></data>
   <data name="ExperimentTip" xml:space="preserve"><value>في المختبر، غيّر شيئًا واحدًا في كل مرة وقارن ما تراه بالشرح الذي تعلّمته.</value></data>
   <data name="ShowExample" xml:space="preserve"><value>اعرض مثالًا محلولًا</value></data>
-  <data name="WorkedExample" xml:space="preserve"><value>مثال محلول من الكتاب</value></data>
-  <data name="WorkingExample" xml:space="preserve"><value>يبحث أوربت عن مثال محلول في الكتاب المعتمد. قد يستغرق ذلك حتى دقيقة.</value></data>
+  <data name="WorkingExample" xml:space="preserve"><value>نُجهّز مثالًا محلولًا</value></data>
   <data name="Status.NoExample" xml:space="preserve"><value>لم يجد أوربت مثالًا محلولًا لهذا الموضوع في الكتاب المعتمد. يمكنك المتابعة إلى التدريب.</value></data>
-  <data name="DefaultHint" xml:space="preserve"><value>أعد قراءة الشرح وصفحات الكتاب المذكورة، ثم حاول مجددًا.</value></data>
+  <data name="DefaultHint" xml:space="preserve"><value>أعد قراءة الشرح، ثم حاول مجددًا.</value></data>
+  <data name="Lesson.LangAr" xml:space="preserve"><value>العربية</value></data>
+  <data name="Lesson.LangEn" xml:space="preserve"><value>الإنجليزية</value></data>
+  <data name="Lesson.FallbackNote" xml:space="preserve"><value>هذا شرح مختصر للدرس. يمكنك إنشاء الدرس كاملًا بأمثلته وملخصه.</value></data>
+  <data name="Lesson.TryFull" xml:space="preserve"><value>إنشاء الدرس كاملًا</value></data>
+  <data name="WorkingLesson" xml:space="preserve"><value>نُجهّز درسك. قد يستغرق هذا نحو دقيقة.</value></data>
+  <data name="SceneOf" xml:space="preserve"><value>الجزء {0} من {1}</value></data>
+  <data name="SceneList" xml:space="preserve"><value>أجزاء الدرس</value></data>
+  <data name="SceneNav" xml:space="preserve"><value>التنقل بين الأجزاء</value></data>
+  <data name="Purpose.hook" xml:space="preserve"><value>البداية</value></data>
+  <data name="Purpose.objectives" xml:space="preserve"><value>الأهداف</value></data>
+  <data name="Purpose.concept" xml:space="preserve"><value>مفهوم</value></data>
+  <data name="Purpose.diagram" xml:space="preserve"><value>رسم توضيحي</value></data>
+  <data name="Purpose.example" xml:space="preserve"><value>مثال محلول</value></data>
+  <data name="Purpose.activity" xml:space="preserve"><value>نشاط</value></data>
+  <data name="Purpose.summary" xml:space="preserve"><value>الخلاصة</value></data>
+  <data name="Purpose.explanation" xml:space="preserve"><value>شرح</value></data>
+  <data name="Example.GivenAr" xml:space="preserve"><value>المعطيات</value></data>
+  <data name="Example.GivenEn" xml:space="preserve"><value>Given</value></data>
+  <data name="Example.FindAr" xml:space="preserve"><value>المطلوب</value></data>
+  <data name="Example.FindEn" xml:space="preserve"><value>Find</value></data>
+  <data name="Example.AnswerAr" xml:space="preserve"><value>الجواب:</value></data>
+  <data name="Example.AnswerEn" xml:space="preserve"><value>Answer:</value></data>
+  <data name="WorkingSimpler" xml:space="preserve"><value>نُجهّز شرحًا أبسط</value></data>
+  <data name="Scene.Simpler" xml:space="preserve"><value>شرح أبسط</value></data>
+  <data name="Scene.Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Scene.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Scene.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Step.Lesson" xml:space="preserve"><value>الدرس</value></data>
+  <data name="Step.Video" xml:space="preserve"><value>الفيديو التعليمي</value></data>
+  <data name="Step.Quiz" xml:space="preserve"><value>التدريب</value></data>
+  <data name="Step.Results" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="NextSteps" xml:space="preserve"><value>الخطوات التالية</value></data>
+  <data name="QuizIntro" xml:space="preserve"><value>سؤالان للتأكد من فهمك للدرس، مع ملاحظات على كل إجابة.</value></data>
+  <data name="WorkingPractice" xml:space="preserve"><value>نُجهّز أسئلة التدريب ونتحقق من إجاباتها</value></data>
+  <data name="Setup.Title" xml:space="preserve"><value>كيف تريد أن تتعلّم؟</value></data>
+  <data name="Setup.Language" xml:space="preserve"><value>لغة الدرس</value></data>
+  <data name="Setup.Generate" xml:space="preserve"><value>ابدأ</value></data>
+  <data name="MyLessons" xml:space="preserve"><value>دروسي</value></data>
+  <data name="Delete" xml:space="preserve"><value>حذف نهائي</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>حذف الدرس نهائيًا؟</value></data>
+  <data name="DeleteConfirm" xml:space="preserve"><value>سيُحذف درس «{0}» مع أسئلتك وتقدّمك فيه، ولا يمكن استعادته.</value></data>
+  <data name="DeleteLabel" xml:space="preserve"><value>حذف درس {0}</value></data>
+  <data name="Status.LessonReady" xml:space="preserve"><value>درسك الشخصي جاهز.</value></data>
+  <data name="Status.LessonFallback" xml:space="preserve"><value>جهّزنا شرحًا مختصرًا لهذا الدرس.</value></data>
+  <data name="Status.LessonIncomplete" xml:space="preserve"><value>تعذر إنشاء الدرس كاملًا هذه المرة، وبقي الشرح الحالي كما هو. حاول لاحقًا.</value></data>
+  <data name="Status.Deleted" xml:space="preserve"><value>حُذف الدرس.</value></data>
+  <data name="Player.Focus"><value>وضع التركيز</value></data>
+  <data name="Player.Exit"><value>إنهاء وضع التركيز</value></data>
+  <data name="Player.Concept"><value>Concept explanation</value></data>
+  <data name="Player.SolutionEn"><value>Solution steps</value></data>
+  <data name="Player.SolutionAr"><value>خطوات الحل</value></data>
+  <data name="Player.Review" xml:space="preserve"><value>مراجعة الدرس</value></data>
+  <data name="Player.ConceptAr"><value>شرح المفهوم</value></data>
+  <data name="Player.Opening"><value>Opening</value></data>
+  <data name="Player.OpeningAr"><value>البداية</value></data>
+  <data name="Workspace.Tools" xml:space="preserve"><value>أدوات التعلّم</value></data>
+  <data name="Workspace.Lesson" xml:space="preserve"><value>درس جديد</value></data>
+  <data name="Workspace.Assistant" xml:space="preserve"><value>المساعد الذكي</value></data>
+  <data name="Workspace.Quizzes" xml:space="preserve"><value>الاختبارات · معاينة</value></data>
+  <data name="Workspace.Library" xml:space="preserve"><value>مكتبتي وتقدّمي</value></data>
+  <data name="Workspace.Slides" xml:space="preserve"><value>شرائح الدروس</value></data>
+  <data name="Workspace.Export" xml:space="preserve"><value>اختر درسًا لعرضه جزءًا جزءًا في وضع التركيز.</value></data>
+  <data name="Workspace.ChooseQuiz" xml:space="preserve"><value>معاينة للتطوير. اختر درسًا لإنشاء اختبار أو عرض نتائجه ومحاولاته السابقة. تتبع الأسئلة لغة الدرس.</value></data>
+  <data name="Workspace.ChoosePractice" xml:space="preserve"><value>اختر درسًا للتدرّب أو لمراجعة إجاباتك.</value></data>
+  <data name="Workspace.NeedLesson" xml:space="preserve"><value>أنشئ درسًا أولًا. سيظهر هنا عندما يصبح جاهزًا.</value></data>
+  <data name="Workspace.Completed" xml:space="preserve"><value>دروس مكتملة</value></data>
+  <data name="Workspace.Videos" xml:space="preserve"><value>الفيديوهات الأخيرة</value></data>
+  <data name="Workspace.Recent" xml:space="preserve"><value>آخر 30 درسًا، ويمكنك متابعة كل منها من حيث توقفت.</value></data>
+  <data name="Workspace.PracticeRecord" xml:space="preserve"><value>إجابات صحيحة: {0} من {1}</value></data>
+  <data name="Quiz.History" xml:space="preserve"><value>سجل الاختبارات</value></data>
+  <data name="Quiz.Preview" xml:space="preserve"><value>معاينة للتطوير</value></data>
+  <data name="Quiz.Configure" xml:space="preserve"><value>إعداد اختبار</value></data>
+  <data name="Quiz.Topic" xml:space="preserve"><value>الدرس</value></data>
+  <data name="Quiz.Language" xml:space="preserve"><value>لغة الأسئلة</value></data>
+  <data name="Quiz.Format" xml:space="preserve"><value>يحدد محتوى الكتاب ما يمكن التحقق منه من أسئلة الاختيار من متعدد والصواب والخطأ والمسائل العددية.</value></data>
+  <data name="Quiz.QuizCost" xml:space="preserve"><value>تُخصم أرصدة الذكاء الاصطناعي عند حفظ الاختبار فقط. لا تُخصم أرصدة عند الفشل.</value></data>
+  <data name="Quiz.Replace" xml:space="preserve"><value>يستبدل الاختبار الجديد الأسئلة الحالية. تبقى درجاتك السابقة في السجل.</value></data>
+  <data name="Quiz.Generate" xml:space="preserve"><value>إنشاء اختبار</value></data>
+  <data name="Quiz.New" xml:space="preserve"><value>اختبار جديد</value></data>
+  <data name="Quiz.Confirm" xml:space="preserve"><value>تأكيد الإنشاء</value></data>
+  <data name="Quiz.QuizWorking" xml:space="preserve"><value>جارٍ إعداد الأسئلة والتحقق منها بالرجوع إلى الكتاب…</value></data>
+  <data name="Quiz.QuizSaved" xml:space="preserve"><value>تم حفظ الاختبار</value></data>
+  <data name="Quiz.QuizFailed" xml:space="preserve"><value>تعذّر إنشاء الاختبار</value></data>
+  <data name="Quiz.QuizUnconfirmed" xml:space="preserve"><value>لم نتمكن من التحقق من عدد كافٍ من الأسئلة. لم تُخصم أرصدة. حاول مجددًا.</value></data>
+  <data name="Quiz.NoLesson" xml:space="preserve"><value>أكمل إنشاء الدرس أولًا.</value></data>
+  <data name="Quiz.Credits" xml:space="preserve"><value>رصيد الذكاء الاصطناعي غير كافٍ. تحقّق من رصيدك قبل المحاولة مجددًا.</value></data>
+  <data name="Quiz.Loading" xml:space="preserve"><value>جارٍ تحميل الاختبار…</value></data>
+  <data name="Quiz.Empty" xml:space="preserve"><value>لا يوجد اختبار لهذا الدرس بعد.</value></data>
+  <data name="Quiz.Unavailable" xml:space="preserve"><value>هذا الاختبار غير متاح. ارجع إلى مكتبتك لاختيار درس آخر.</value></data>
+  <data name="Quiz.Error" xml:space="preserve"><value>تعذّر تحميل الاختبار. حاول مجددًا.</value></data>
+  <data name="Quiz.Retry" xml:space="preserve"><value>إعادة المحاولة</value></data>
+  <data name="Quiz.Verified" xml:space="preserve"><value>تم التحقق من {0} من أصل {1} أسئلة.</value></data>
+  <data name="Quiz.Record" xml:space="preserve"><value>المحاولات · {0}   أفضل نتيجة · {1}</value></data>
+  <data name="Quiz.Start" xml:space="preserve"><value>بدء الاختبار</value></data>
+  <data name="Quiz.Retake" xml:space="preserve"><value>إعادة الاختبار</value></data>
+  <data name="Quiz.Starting" xml:space="preserve"><value>جارٍ بدء المحاولة…</value></data>
+  <data name="Quiz.Answered" xml:space="preserve"><value>أجبت عن {0} من {1}</value></data>
+  <data name="Quiz.Question" xml:space="preserve"><value>السؤال {0} من {1}</value></data>
+  <data name="Quiz.Nav" xml:space="preserve"><value>الأسئلة</value></data>
+  <data name="Quiz.Done" xml:space="preserve"><value>تمت الإجابة</value></data>
+  <data name="Quiz.Skipped" xml:space="preserve"><value>بدون إجابة</value></data>
+  <data name="Quiz.mcq" xml:space="preserve"><value>اختيار من متعدد</value></data>
+  <data name="Quiz.tf" xml:space="preserve"><value>صواب أم خطأ</value></data>
+  <data name="Quiz.num" xml:space="preserve"><value>إجابة عددية</value></data>
+  <data name="Quiz.true" xml:space="preserve"><value>صواب</value></data>
+  <data name="Quiz.false" xml:space="preserve"><value>خطأ</value></data>
+  <data name="Quiz.NumberHint" xml:space="preserve"><value>أدخل عددًا مع وحدة القياس أو بدونها. الحد الأقصى 60 حرفًا.</value></data>
+  <data name="Quiz.Previous" xml:space="preserve"><value>السابق</value></data>
+  <data name="Quiz.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Quiz.Review" xml:space="preserve"><value>مراجعة الإجابات</value></data>
+  <data name="Quiz.Change" xml:space="preserve"><value>تعديل</value></data>
+  <data name="Quiz.Missing" xml:space="preserve"><value>تُحسب الأسئلة بدون إجابة كإجابات خاطئة.</value></data>
+  <data name="Quiz.Submit" xml:space="preserve"><value>إرسال الإجابات</value></data>
+  <data name="Quiz.Submitting" xml:space="preserve"><value>جارٍ إرسال الإجابات…</value></data>
+  <data name="Quiz.Invalid" xml:space="preserve"><value>راجع إجاباتك وحاول مجددًا. الحد الأقصى لكل إجابة 60 حرفًا.</value></data>
+  <data name="Quiz.Busy" xml:space="preserve"><value>يجري إرسال محاولة بالفعل. راجع السجل قبل المحاولة مجددًا.</value></data>
+  <data name="Quiz.Limit" xml:space="preserve"><value>بلغت الحد الأقصى للمحاولات في هذا الاختبار.</value></data>
+  <data name="Quiz.Unknown" xml:space="preserve"><value>تعذّر تأكيد الإرسال. راجع السجل قبل إعادة المحاولة.</value></data>
+  <data name="Quiz.Score" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Quiz.Correct" xml:space="preserve"><value>صحيح</value></data>
+  <data name="Quiz.Incorrect" xml:space="preserve"><value>غير صحيح</value></data>
+  <data name="Quiz.Given" xml:space="preserve"><value>إجابتك</value></data>
+  <data name="Quiz.Key" xml:space="preserve"><value>الإجابة الصحيحة</value></data>
+  <data name="Quiz.Correction" xml:space="preserve"><value>العبارة المصححة</value></data>
+  <data name="Quiz.Relation" xml:space="preserve"><value>القانون</value></data>
+  <data name="Quiz.Explanation" xml:space="preserve"><value>التفسير</value></data>
+  <data name="Quiz.Evidence" xml:space="preserve"><value>الدليل من الكتاب</value></data>
+  <data name="Quiz.Pages" xml:space="preserve"><value>الإصدار {0} · الصفحات {1}</value></data>
+  <data name="Quiz.Passage" xml:space="preserve"><value>قراءة السياق</value></data>
+  <data name="Quiz.NoHistory" xml:space="preserve"><value>ستظهر درجاتك بعد إرسال الإجابات.</value></data>
+  <data name="Quiz.Attempt" xml:space="preserve"><value>اختبار {0} · محاولة {1}</value></data>
+  <data name="Quiz.LoadHistory" xml:space="preserve"><value>جارٍ تحميل المحاولات السابقة…</value></data>
+  <data name="Quiz.HistoryError" xml:space="preserve"><value>تعذّر تحميل المحاولات السابقة.</value></data>
+  <data name="Quiz.Refresh" xml:space="preserve"><value>تحديث السجل</value></data>
+  <data name="Quiz.More" xml:space="preserve"><value>عرض المزيد</value></data>
+  <data name="Workspace.Files" xml:space="preserve"><value>ملفات PowerPoint الأخيرة</value></data>
+  <data name="Workspace.NoFiles" xml:space="preserve"><value>لم تُحفظ أي عروض بعد.</value></data>
+  <data name="Workspace.NoDownload" xml:space="preserve"><value>التنزيل غير متاح</value></data>
+  <data name="Workspace.Download" xml:space="preserve"><value>تنزيل PowerPoint</value></data>
+  <data name="Quiz.Background" xml:space="preserve"><value>يمكنك مغادرة هذه الصفحة أثناء التحقق من الأسئلة.</value></data>
+  <data name="Quiz.Paused" xml:space="preserve"><value>تعذّر تحديث حالة الاختبار. جارٍ استعادة الاتصال…</value></data>
+  <data name="NoReadyBook" xml:space="preserve"><value>لا يوجد مبحث متاح لبدء درس جديد الآن. تبقى دروسك السابقة متاحة.</value></data>
+  <data name="OwnGradeNotReady" xml:space="preserve"><value>لا يوجد مبحث متاح للصف {0} بعد. يمكنك التعلّم من الصفوف الأخرى.</value></data>
+  <data name="Status.TextbookNotApproved" xml:space="preserve"><value>لا يمكن استخدام كتاب هذا الدرس السابق لإنشاء نص جديد. ابدأ درسًا جديدًا بالعنوان نفسه لتتابع. لم يُحتسب شيء.</value></data>
+  <data name="Status.SchoolMaterialPrivate" xml:space="preserve"><value>يعتمد هذا الدرس على ملفات خاصة بالمدرسة، ولا تُرسل هذه الملفات خارج ORBIT.</value></data>
+  <data name="Status.PersonalDetails" xml:space="preserve"><value>يبدو أن النص يحتوي على اسم أو بريد أو رقم شخصي، فلم يُرسل. احذفه ثم أنشئ الدرس من جديد.</value></data>
+  <data name="Status.ExternalNotAllowed" xml:space="preserve"><value>إنشاء الدروس غير متاح لهذا الحساب.</value></data>
+  <data name="Status.ProviderKey" xml:space="preserve"><value>خدمة الذكاء الاصطناعي متوقفة مؤقتًا، ولم يُحتسب شيء. أخبر مسؤول ORBIT.</value></data>
+  <data name="Status.ProviderBusy" xml:space="preserve"><value>الخدمة مشغولة الآن، ولم يُحتسب شيء. انتظر دقيقة ثم أعد المحاولة.</value></data>
+  <data name="Lesson.GeneralNote" xml:space="preserve"><value>المصدر: شرح عام للموضوع، وليس من كتاب مدرسي.</value></data>
+  <data name="Status.TopicUnclear" xml:space="preserve"><value>لم نعرف ما الذي تحب أن تتعلّمه هنا. اكتب الفكرة أو سؤالك عنها.</value></data>
+  <data name="Status.TopicUnrelated" xml:space="preserve"><value>هذا ليس من موضوعات هذه المادة. اكتب موضوعًا أو سؤالًا من مادة درسك.</value></data>
+  <data name="Status.TopicNotCovered" xml:space="preserve"><value>لم نجد هذا الموضوع في منهاج هذا الصف. جرّب موضوعًا آخر من كتابك.</value></data>
+  <data name="Status.NotVerified" xml:space="preserve"><value>لم نتمكن من كتابة نص دقيق هذه المرة، ولم يُحتسب شيء. حاول مرة أخرى.</value></data>
+  <data name="Place" xml:space="preserve"><value>المبحث والصف</value></data>
+  <data name="Place.Choose" xml:space="preserve"><value>اختر المبحث والصف</value></data>
+  <data name="Way.Together" xml:space="preserve"><value>تعلّم معي</value></data>
+  <data name="Way.Together.About" xml:space="preserve"><value>شرح فكرة بعد فكرة، مع أمثلة وأسئلة تتكيف مع إجاباتك.</value></data>
+  <data name="Way.Smart" xml:space="preserve"><value>شرح الدرس</value></data>
+  <data name="Way.Smart.About" xml:space="preserve"><value>درس كامل للقراءة: المفاهيم والعلاقات والأمثلة.</value></data>
+  <data name="Way.QuickReview" xml:space="preserve"><value>مراجعة سريعة</value></data>
+  <data name="Way.QuickReview.About" xml:space="preserve"><value>أهم الأفكار في دقائق قليلة.</value></data>
+  <data name="Prior" xml:space="preserve"><value>ماذا تعرف عن هذا الدرس؟</value></data>
+  <data name="Prior.First" xml:space="preserve"><value>أتعلمه لأول مرة</value></data>
+  <data name="Prior.Basics" xml:space="preserve"><value>أعرف الأساسيات</value></data>
+  <data name="Prior.Challenge" xml:space="preserve"><value>أريد تحديًا</value></data>
+  <data name="Setup.Privacy" xml:space="preserve"><value>بالضغط على «ابدأ» توافق على إرسال نص الدرس وإجاباتك إلى خدمة ذكاء اصطناعي خارجية. لا تكتب اسمك أو أي معلومات شخصية.</value></data>
+  <data name="IdeaOf" xml:space="preserve"><value>الفكرة {0} من {1}</value></data>
+  <data name="Pages" xml:space="preserve"><value>الصفحات {0}–{1}</value></data>
+  <data name="WorkingSceneExample" xml:space="preserve"><value>نُجهّز مثالًا آخر</value></data>
+  <data name="WorkingAnswer" xml:space="preserve"><value>نُجهّز جواب سؤالك</value></data>
+  <data name="Scene.Example" xml:space="preserve"><value>مثال آخر</value></data>
+  <data name="Practice.Title" xml:space="preserve"><value>التدريب النهائي</value></data>
+  <data name="Practice.Ready" xml:space="preserve"><value>هل أنت مستعد للتدريب؟</value></data>
+  <data name="Practice.Reviewed" xml:space="preserve"><value>مراجعة إجاباتك</value></data>
+  <data name="Practice.Question" xml:space="preserve"><value>السؤال {0} من {1}</value></data>
+  <data name="Practice.Checking" xml:space="preserve"><value>نتحقق من إجابتك</value></data>
+  <data name="Practice.Given" xml:space="preserve"><value>إجابتك:</value></data>
+  <data name="Practice.YourChoice" xml:space="preserve"><value>اختيارك</value></data>
+  <data name="Practice.RightChoice" xml:space="preserve"><value>الإجابة الصحيحة</value></data>
+  <data name="Practice.Answer" xml:space="preserve"><value>الإجابة الصحيحة:</value></data>
+  <data name="Practice.Finished" xml:space="preserve"><value>انتهت محاولاتك في هذا السؤال. لنفهم الإجابة معًا.</value></data>
+  <data name="Practice.Tries" xml:space="preserve"><value>المحاولات المتبقية: {0}</value></data>
+  <data name="Practice.LastTry" xml:space="preserve"><value>هذه محاولتك الأخيرة.</value></data>
+  <data name="Results.All" xml:space="preserve"><value>أحسنت! أجبت عن كل الأسئلة.</value></data>
+  <data name="Results.Some" xml:space="preserve"><value>تقدم جيد. بقيت فكرة تحتاج إلى مراجعة.</value></data>
+  <data name="Results.None" xml:space="preserve"><value>هذه بداية. راجع الدرس ثم جرّب من جديد.</value></data>
+  <data name="Results.Score" xml:space="preserve"><value>الإجابات الصحيحة: {0} من {1}</value></data>
+  <data name="Results.Again" xml:space="preserve"><value>أفكار تستحق مزيدًا من التدريب</value></data>
+  <data name="Results.New" xml:space="preserve"><value>تدريب جديد</value></data>
+  <data name="Results.Earlier" xml:space="preserve"><value>تدريباتك السابقة:</value></data>
+  <data name="Status.Failed" xml:space="preserve"><value>تعذر الاتصال الآن. تقدمك محفوظ، حاول مرة أخرى.</value></data>
+  <data name="Status.NotFound" xml:space="preserve"><value>لم نجد هذا الدرس. ارجع إلى صفحة التعلّم واختر درسًا.</value></data>
+  <data name="NeedsScript" xml:space="preserve"><value>يحتاج التعلّم التفاعلي إلى تفعيل JavaScript في المتصفح.</value></data>
+  <data name="Practice.FromLesson" xml:space="preserve"><value>من الدرس:</value></data>
+  <data name="More.Title" xml:space="preserve"><value>تعلّم مع معلّم</value></data>
+  <data name="More.Video" xml:space="preserve"><value>فيديو</value></data>
+  <data name="More.Lesson" xml:space="preserve"><value>شرح المعلم</value></data>
+  <data name="More.File" xml:space="preserve"><value>ملف</value></data>
+  <data name="More.Plan" xml:space="preserve"><value>درس مشارك</value></data>
+  <data name="More.Practice" xml:space="preserve"><value>أسئلة وأنشطة</value></data>
+  <data name="More.Files" xml:space="preserve"><value>ملفات</value></data>
+  <data name="Status.SchoolMaterialsOnly" xml:space="preserve"><value>لا تغطي مواد مدرستك هذا الموضوع، واختارت المدرسة استخدام موادها فقط. لم يُحتسب شيء.</value></data>
+  <data name="Status.SchoolSourcesChanged" xml:space="preserve"><value>تغيّرت المصادر التي تسمح بها مدرستك لهذا الدرس. ابدأ درسًا جديدًا بالعنوان نفسه. لم يُحتسب شيء.</value></data>
+  <data name="Feedback.Unclear.Title" xml:space="preserve"><value>ماذا تحب أن تتعلّم؟</value></data>
+  <data name="Feedback.Unclear.Text" xml:space="preserve"><value>لم نعرف أي فكرة تقصد بـ «{0}». اكتب اسم موضوع من مادة {1}، أو سؤالًا يدور في بالك عنه.</value></data>
+  <data name="Feedback.Misspelled.Title" xml:space="preserve"><value>هل تقصد «{4}»؟</value></data>
+  <data name="Feedback.Misspelled.Text" xml:space="preserve"><value>يبدو أن في «{0}» خطأ إملائيًا صغيرًا. اختر الموضوع الصحيح، أو عدّل ما كتبته.</value></data>
+  <data name="Feedback.Unrelated.Title" xml:space="preserve"><value>هذا ليس من موضوعات {1}</value></data>
+  <data name="Feedback.Unrelated.Text" xml:space="preserve"><value>اخترت مادة {1}، و«{0}» لا يتعلق بها. اكتب موضوعًا منها، أو اختر المادة المناسبة لسؤالك.</value></data>
+  <data name="Feedback.NotCovered.Title" xml:space="preserve"><value>هذا الموضوع ليس في منهاج صفك المختار</value></data>
+  <data name="Feedback.NotCovered.Text" xml:space="preserve"><value>بحثنا عن «{0}» في منهاج {1} ({2}) ولم نجده. جرّب موضوعًا آخر من كتابك.</value></data>
+  <data name="Feedback.OtherGrade.Title" xml:space="preserve"><value>ستجد هذا الموضوع في صف آخر</value></data>
+  <data name="Feedback.OtherGrade.Text" xml:space="preserve"><value>«{0}» من منهاج {3}. اختر هذا الصف لتبدأ الدرس، أو جرّب موضوعًا من {2}.</value></data>
+  <data name="Feedback.School.Title" xml:space="preserve"><value>هذا الموضوع ليس في مواد مدرستك</value></data>
+  <data name="Feedback.School.Text" xml:space="preserve"><value>تتعلّم هنا من مواد مدرستك فقط، ولم نجد فيها «{0}». جرّب موضوعًا آخر، أو اسأل معلمك.</value></data>
+  <data name="Feedback.Private.Title" xml:space="preserve"><value>هذا الدرس غير متاح الآن</value></data>
+  <data name="Feedback.Private.Text" xml:space="preserve"><value>يعتمد هذا الموضوع على مواد خاصة بمدرستك، ولا يمكن إعداد درس منها حاليًا. جرّب موضوعًا آخر، أو اسأل معلمك.</value></data>
+  <data name="Feedback.Account.Title" xml:space="preserve"><value>الدروس الذكية غير مفعّلة لحسابك الآن</value></data>
+  <data name="Feedback.Account.Text" xml:space="preserve"><value>ما كتبته سليم، لكن حسابك لا يستطيع بدء درس جديد حاليًا. اسأل معلمك أو إدارة مدرستك.</value></data>
+  <data name="Feedback.Personal.Title" xml:space="preserve"><value>اكتب الموضوع فقط</value></data>
+  <data name="Feedback.Personal.Text" xml:space="preserve"><value>يبدو أن ما كتبته يحتوي على اسم أو بريد إلكتروني أو رقم شخصي. احذفه حفاظًا على خصوصيتك، ثم ابدأ من جديد.</value></data>
+  <data name="Feedback.NoBook.Title" xml:space="preserve"><value>كتاب هذه المادة غير جاهز بعد</value></data>
+  <data name="Feedback.NoBook.Text" xml:space="preserve"><value>لا يمكن بدء درس فيها الآن. اختر مادة أو صفًا آخر من القائمة.</value></data>
+  <data name="Feedback.Invalid.Title" xml:space="preserve"><value>بقيت خطوة صغيرة</value></data>
+  <data name="Feedback.Invalid.Text" xml:space="preserve"><value>اكتب موضوعًا من حرفين على الأقل، واختر المادة والصف.</value></data>
+  <data name="Feedback.Limit.Title" xml:space="preserve"><value>مكتبة دروسك ممتلئة</value></data>
+  <data name="Feedback.Limit.Text" xml:space="preserve"><value>احذف درسًا قديمًا لا تحتاج إليه، ثم ابدأ الدرس الجديد.</value></data>
+  <data name="Feedback.Service.Title" xml:space="preserve"><value>تعذّر بدء الدرس الآن</value></data>
+  <data name="Feedback.Service.Text" xml:space="preserve"><value>المشكلة مؤقتة وليست منك، وما كتبته ما زال موجودًا. انتظر دقيقة ثم حاول مرة أخرى.</value></data>
+  <data name="Feedback.Choose" xml:space="preserve"><value>اختر الموضوع:</value></data>
+  <data name="Feedback.Near" xml:space="preserve"><value>موضوعات قريبة مما كتبت:</value></data>
+  <data name="Status.TopicMisspelled" xml:space="preserve"><value>يبدو أن في الكتابة خطأ إملائيًا صغيرًا. راجع الكلمة واكتبها مرة أخرى.</value></data>
 </root>

@@ -3,19 +3,14 @@
 @inject IHtmlLocalizer<AdminPagesResource> L
 @inject IStringLocalizer<SharedResource> S
 @{
+    ViewData["Recruitment"] = true;
     ViewData["Title"] = S["Nav.AdminRecruitment"].Value;
     var filtered = !string.IsNullOrWhiteSpace(Model.Search) || Model.Status is not null;
     string PageUrl(int page) => Url.Action("Index", "AdminRecruitment", new { area = "Admin", search = Model.Search, status = Model.Status, page })!;
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <span class="o-eyebrow">@L["Rec.Eyebrow"]</span>
-        <h1>@S["Nav.AdminRecruitment"]</h1>
-        <p class="o-lead">@L["Rec.Lead"]</p>
-    </div>
-</div>
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(S["Nav.AdminRecruitment"].Value, L["Rec.Lead"].Value, L["Rec.Eyebrow"].Value))" />
 
 <section class="o-card" aria-label="@L["Rec.Summary"].Value">
     <div class="o-pipe">
@@ -27,7 +22,7 @@
     </div>
 </section>
 
-<form class="o-toolbar" method="get" action="/admin/recruitment" role="search">
+<form class="o-toolbar o-card" method="get" action="/admin/recruitment" role="search">
     <div class="o-search">
         <label class="o-sr-only" for="rec-search">@L["Rec.SearchLabel"]</label>
         @OrbitIcons.Svg("search", "sm")
@@ -50,18 +45,18 @@
 else
 {
     <div class="o-tablewrap">
-        <table class="o-table">
+        <table class="o-table hire-table">
             <caption class="o-sr-only">@S["Nav.AdminRecruitment"]</caption>
             <thead><tr><th scope="col">@L["Rec.ColVacancy"]</th><th scope="col">@L["Rec.ColSchool"]</th><th scope="col">@L["Common.Status"]</th><th scope="col">@L["Rec.ColApplications"]</th><th scope="col">@L["Common.Created"]</th></tr></thead>
             <tbody>
                 @foreach (var row in Model.Rows)
                 {
                     <tr>
-                        <td><bdi>@row.Title</bdi></td>
-                        <td><a class="o-link" href="/admin/schools/@row.SchoolId"><bdi>@row.School</bdi></a></td>
-                        <td>@await Html.PartialAsync("_Badge", new AdminStatus("Job", row.Status))</td>
-                        <td class="o-num">@row.Applications</td>
-                        <td class="o-num o-nowrap">@row.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd")</td>
+                        <td data-label="@L["Rec.ColVacancy"].Value"><bdi>@row.Title</bdi></td>
+                        <td data-label="@L["Rec.ColSchool"].Value"><a class="o-link" href="/admin/schools/@row.SchoolId"><bdi>@row.School</bdi></a></td>
+                        <td data-label="@L["Common.Status"].Value"><partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" /></td>
+                        <td data-label="@L["Rec.ColApplications"].Value" class="o-num">@row.Applications</td>
+                        <td data-label="@L["Common.Created"].Value" class="o-num o-nowrap">@row.CreatedAt.UtcDateTime.ToString("yyyy-MM-dd")</td>
                     </tr>
                 }
             </tbody>

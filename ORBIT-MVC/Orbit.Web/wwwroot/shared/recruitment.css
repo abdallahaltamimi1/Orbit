@@ -90,8 +90,8 @@
 }
 #orbit-page .pill.closed,
 #orbit-page .pill.rejected {
-  color: #b83858;
-  background: #fff0f3;
+  color: var(--ds-danger);
+  background: var(--ds-danger-soft);
 }
 #orbit-page .pill.accepted {
   color: var(--orbit-accent);
@@ -208,7 +208,7 @@
   overflow-wrap: anywhere;
 }
 #orbit-page #recruit-errors {
-  color: #be3653;
+  color: var(--ds-danger);
 }
 #orbit-page .profile-filters input {
   min-width: 120px;

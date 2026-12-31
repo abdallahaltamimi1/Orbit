@@ -1,0 +1,45 @@
+@* The one navbar of the public pages, in the look of the original homepage navbar.
+   A page sets ViewData["NavStyle"]: "over" (see-through on top of the video), "fixed" (solid, stays on top) or nothing. *@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.PublicSiteResource> T
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    var here = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+    var other = OrbitCulture.Code == "en" ? "ar" : "en";
+    var role = WorkspaceShell.RoleOf(User, Context);
+    var style = ViewData["NavStyle"] as string ?? "sticky";
+    var links = new (string Href, string Key)[]
+    {
+        (AppRoutes.Home, "Nav.Home"), (AppRoutes.Home + "#services", "Nav.Services"), (AppRoutes.Pricing, "Nav.Pricing"),
+        (AppRoutes.About, "Nav.About"), (AppRoutes.Home + "#faq", "Footer.Faq"), (AppRoutes.Contact, "Nav.Contact")
+    };
+}
+<link rel="stylesheet" href="/public-site/chrome.css" asp-append-version="true" />
+<header class="pub-nav pub-nav--@style" data-public-nav>
+    <div class="pub-wrap pub-nav-row">
+        <a class="pub-brand" href="@AppRoutes.Home" aria-label="@T["Nav.Brand"]"><span class="orbit-logo" aria-hidden="true"></span></a>
+        <div class="pub-menu" id="pub-menu">
+            <nav class="pub-links" aria-label="@T["Nav.Label"]">
+                @foreach (var link in links)
+                {
+                    <a href="@link.Href" aria-current="@(string.Equals(link.Href, path, StringComparison.OrdinalIgnoreCase) ? "page" : null)">@T[link.Key]</a>
+                }
+            </nav>
+            <div class="pub-account">
+                <a class="pub-language" href="/culture?culture=@other&amp;returnUrl=@Uri.EscapeDataString(here)" lang="@other">@(other == "en" ? "English" : "العربية")</a>
+                @if (role is null)
+                {
+                    <a class="pub-login" href="@AppRoutes.Login">@T["Nav.Login"]</a>
+                    <a class="pub-signup" href="@AppRoutes.Register">@T["Nav.Signup"]</a>
+                }
+                else
+                {
+                    <a class="pub-signup" href="@WorkspaceNavigation.HomeForRole(role)">@T["Nav.Workspace"]</a>
+                }
+            </div>
+        </div>
+        <button class="pub-burger" type="button" aria-expanded="false" aria-controls="pub-menu" aria-label="@T["Nav.Menu"]">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</header>
+<script src="/public-site/chrome.js" asp-append-version="true" defer></script>

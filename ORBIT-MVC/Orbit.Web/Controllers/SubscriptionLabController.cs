@@ -31,7 +31,7 @@ public sealed class SubscriptionLabController(OrbitIdentityContext db, Subscript
             if (!schoolId.HasValue)
             {
                 var managed = await schools.ManagedSchools(actor).Take(2).ToListAsync(ct);
-                if (managed.Count != 1) return BadRequest("حدد المدرسة قبل تشغيل المختبر.");
+                if (managed.Count != 1) return BadRequest(Orbit.Web.ServerText.Say("حدد المدرسة قبل تشغيل المختبر.", "Choose the school before running the lab."));
                 schoolId = managed[0];
             }
             if (!await schools.IsManagerAsync(schoolId.Value, actor, ct)) return StatusCode(403);

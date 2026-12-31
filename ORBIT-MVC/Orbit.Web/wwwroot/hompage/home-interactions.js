@@ -102,12 +102,12 @@
   });
   const signup = $(".m-nav__cta");
   if (signup) {
-    signup.href = "../registration/registration.html";
+    signup.href = "/account/register";
     signup.textContent = t("Sign Up");
   }
   const navigation = $(".m-nav__links") || document.querySelector(".m-nav nav");
   if (navigation && !navigation.querySelector('[href*="pricing"]'))
-    navigation.insertAdjacentHTML("beforeend", '<a href="../pricing/pricing.html">Plans</a>');
+    navigation.insertAdjacentHTML("beforeend", '<a href="/pricing">Plans</a>');
   const burger = $("#navBurger");
   if (burger && !$("#navPanel")) {
     const panel = document.createElement("nav");
@@ -116,7 +116,7 @@
     panel.hidden = true;
     panel.setAttribute("aria-label", t("Mobile navigation"));
     panel.innerHTML =
-      '<a href="#features">Features</a><a href="#services">Services</a><a href="../pricing/pricing.html">Plans</a><a href="../registration/registration.html">Sign up</a><a href="../login/login.html">Log in</a>';
+      '<a href="#features">Features</a><a href="#services">Services</a><a href="/pricing">Plans</a><a href="/account/register">Sign up</a><a href="/account/login">Log in</a>';
     burger.closest("header").append(panel);
     burger.addEventListener(
       "click",
@@ -253,8 +253,69 @@
             : role === "teacher"
               ? "teacher-dashboard"
               : "school-dashboard";
-        location.href = "../" + dest + "/" + dest + ".html";
-      } else location.href = "../registration/registration.html?role=" + role;
+        location.href = { lessons: "/lessons", "teacher-dashboard": "/teacher/dashboard", "school-dashboard": "/school/dashboard" }[dest];
+      } else location.href = "/account/register?role=" + role;
     }),
   );
+})();
+
+// Animate only the original icons. The cards keep their normal layout at every size.
+(() => {
+  const root = document.querySelector("#orbit-page #top");
+  if (!root || !Element.prototype.animate) return;
+
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const pointer = matchMedia("(hover: hover) and (pointer: fine)");
+  const gestures = {
+    learn: ["perspective(90px) rotateY(-38deg)", "perspective(90px) rotateY(8deg)"],
+    teach: ["rotate(-8deg)", "rotate(3deg)"],
+    advance: ["translateY(-4px)", "translateY(1px)"],
+    teacher: ["translateX(-3px)", "translateX(1px)"],
+    schools: ["scaleY(.85)", "scaleY(1.06)"],
+    feedback: ["translateY(-2px) rotate(6deg)", "translateY(1px) scale(.93)"]
+  };
+
+  function bind(item, kind) {
+    const icon = item.querySelector("svg");
+    if (!icon || !kind) return;
+    item.dataset.orbitMotion = kind;
+    let entrance, gesture;
+
+    function animateIcon(delay = 0) {
+      if (reduced.matches || gesture?.playState === "running") return;
+      gesture = icon.animate(
+        { transform: ["none", ...gestures[kind], "none"] },
+        { delay, duration: 460, easing: "ease-in-out" }
+      );
+    }
+
+    // The page's scroll observer supplies the delay for each visible group.
+    item.addEventListener("orbit:reveal", event => {
+      if (reduced.matches || document.hidden) return;
+      const delay = event.detail;
+      entrance = item.animate(
+        [{ transform: "translateY(8px)" }, { transform: "none" }],
+        { delay, duration: 320, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }
+      );
+      animateIcon(delay + 70);
+    }, { once: true });
+
+    item.addEventListener("pointerenter", event => {
+      if (pointer.matches && event.pointerType !== "touch") animateIcon();
+    });
+    item.addEventListener("focusin", event => {
+      item.classList.add("is-in");
+      entrance?.cancel();
+      if (event.target.matches(":focus-visible")) animateIcon();
+    });
+    reduced.addEventListener("change", () => {
+      entrance?.cancel();
+      gesture?.cancel();
+    });
+  }
+
+  const intro = ["learn", "teach", "advance"];
+  const services = ["learn", "teacher", "schools", "feedback"];
+  root.querySelectorAll(".orbit-intro-features > div").forEach((item, i) => bind(item, intro[i]));
+  root.querySelectorAll(".m-services-grid > .m-service-card").forEach((item, i) => bind(item, services[i]));
 })();

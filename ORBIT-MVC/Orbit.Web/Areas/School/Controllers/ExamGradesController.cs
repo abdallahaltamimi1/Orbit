@@ -25,7 +25,7 @@ public sealed partial class ExamGradesController(OrbitIdentityContext db, School
             """).AnyAsync(ct) && await Allowed(schoolId, ct);
 
     private async Task<bool> Ready(CancellationToken ct) => await grades.Ready(ct);
-    private IActionResult Unavailable() => StatusCode(503, "الامتحانات والدرجات غير متاحة حاليًا.");
+    private IActionResult Unavailable() => StatusCode(503, Orbit.Web.ServerText.Say("الامتحانات والدرجات غير متاحة حاليًا.", "Exams and grades are not available right now."));
 
     [HttpGet("")]
     public async Task<IActionResult> Index(Guid schoolId, CancellationToken ct)
@@ -69,7 +69,7 @@ public sealed partial class ExamGradesController(OrbitIdentityContext db, School
             row.Status != "Archived", ct)) return NotFound();
         if (await db.Set<GradingPolicy>().AnyAsync(row => row.SchoolId == schoolId &&
             row.AcademicYearId == yearId && row.SemesterNumber == semester && row.State == "Draft", ct))
-            return Conflict("توجد مسودة سياسة لهذه الفترة.");
+            return Conflict(Orbit.Web.ServerText.Say("توجد مسودة سياسة لهذه الفترة.", "A draft policy already exists for this period."));
         var current = await db.Set<GradingPolicy>().Where(row => row.SchoolId == schoolId &&
             row.AcademicYearId == yearId && row.SemesterNumber == semester)
             .OrderByDescending(row => row.VersionNumber).FirstOrDefaultAsync(ct);
@@ -108,15 +108,15 @@ public sealed partial class ExamGradesController(OrbitIdentityContext db, School
     {
         if (!await Ready(ct)) return Unavailable();
         if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100 || weight < 0 || weight > 100 ||
-            decimal.Round(weight, 2) != weight) return BadRequest("بيانات الفئة غير صالحة.");
+            decimal.Round(weight, 2) != weight) return BadRequest(Orbit.Web.ServerText.Say("بيانات الفئة غير صالحة.", "The category details are not valid."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(schoolId, ct)) return Forbid();
         var policy = await DraftPolicy(schoolId, id, ct);
         if (policy is null) return NotFound();
-        if (Convert.ToHexString(policy.Version) != version) return Conflict("تغيّرت السياسة. أعد تحميل الصفحة.");
+        if (Convert.ToHexString(policy.Version) != version) return Conflict(Orbit.Web.ServerText.Say("تغيّرت السياسة. أعد تحميل الصفحة.", "The policy changed. Reload the page."));
         var normalized = name.Trim().ToUpperInvariant();
         if (await db.Set<GradingCategory>().AnyAsync(row => row.PolicyId == id &&
-            row.NormalizedName == normalized && row.Id != categoryId, ct)) return Conflict("الفئة مكررة.");
+            row.NormalizedName == normalized && row.Id != categoryId, ct)) return Conflict(Orbit.Web.ServerText.Say("الفئة مكررة.", "The category is duplicated."));
         var category = categoryId.HasValue ? await db.Set<GradingCategory>()
             .SingleOrDefaultAsync(row => row.Id == categoryId && row.PolicyId == id, ct) : null;
         if (categoryId.HasValue && category is null) return NotFound();
@@ -160,9 +160,9 @@ public sealed partial class ExamGradesController(OrbitIdentityContext db, School
         if (Convert.ToHexString(policy.Version) != version) return Conflict();
         var categories = await db.Set<GradingCategory>().Where(row => row.PolicyId == id).ToListAsync(ct);
         if (categories.Count == 0 || categories.Any(row => row.WeightPercent < 0) ||
-            categories.Sum(row => row.WeightPercent) != 100m) return Conflict("يجب أن يساوي مجموع الأوزان 100%.");
+            categories.Sum(row => row.WeightPercent) != 100m) return Conflict(Orbit.Web.ServerText.Say("يجب أن يساوي مجموع الأوزان 100%.", "The weights must add up to 100%."));
         if (!await db.Set<AcademicYear>().AnyAsync(row => row.Id == policy.AcademicYearId &&
-            row.SchoolId == schoolId && row.Status != "Archived", ct)) return Conflict("السنة مؤرشفة.");
+            row.SchoolId == schoolId && row.Status != "Archived", ct)) return Conflict(Orbit.Web.ServerText.Say("السنة مؤرشفة.", "The year is archived."));
         policy.State = "Active"; policy.ActivatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);

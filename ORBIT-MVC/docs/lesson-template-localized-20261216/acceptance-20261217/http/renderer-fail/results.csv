@@ -1,0 +1,4 @@
+﻿"Id","Result","Check","Evidence"
+"REN-FAIL-en","PASS","renderer process failure (en UI): 500 safe localized message, no file","500 ""The preparation document could not be created. Your saved preparation is unchanged."""
+"REN-FAIL-ar","PASS","renderer process failure (ar UI): 500 safe localized message, no file","500 ""تعذر إنشاء مستند التحضير. لم يتغير التحضير المحفوظ."""
+"REN-FAIL-2","PASS","temp folder removed after the failure; no credits",""

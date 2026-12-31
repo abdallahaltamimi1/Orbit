@@ -1,0 +1,12 @@
+@* The optional notification types: used by the settings page and by the notification preferences page. The page that uses it adds the hidden Version. *@
+@model Orbit.Web.Controllers.ActivityController.PreferenceInput
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
+<fieldset class="pf-choices">
+    <legend>@L["Notifications.PrefOptional"]</legend>
+    <label>@OrbitIcons.Svg("book")<span>@L["Notifications.PrefAcademic"]</span><input type="checkbox" name="Academic" value="true" checked="@Model.Academic" /></label>
+    <label>@OrbitIcons.Svg("briefcase")<span>@L["Notifications.PrefRecruitment"]</span><input type="checkbox" name="Recruitment" value="true" checked="@Model.Recruitment" /></label>
+    <label>@OrbitIcons.Svg("calendar")<span>@L["Notifications.PrefInterviews"]</span><input type="checkbox" name="Interviews" value="true" checked="@Model.Interviews" /></label>
+</fieldset>
+<p class="pf-protected">@OrbitIcons.Svg("shield")@L["Notifications.PrefSecurity"]</p>

@@ -1,31 +1,85 @@
-@* System health: live checks taken when the page loads (the same probe as the dashboard). External services are not measured. *@
-@model Orbit.Web.Areas.Admin.Controllers.AdminInsightsController.HealthPage
+@* System health: the application and its database (the same probe as the dashboard), the services around them, and the recent technical errors.
+   Loading this page never sends anything to an AI model, a mail server or a payment provider. See Infrastructure/SystemHealth.cs. *@
+@using Orbit.Web.Infrastructure
+@model Orbit.Web.Areas.Admin.Controllers.AdminInsightsController.HealthDetails
 @inject IHtmlLocalizer<AdminPagesResource> L
 @inject IStringLocalizer<SharedResource> S
 @{
     ViewData["Title"] = S["Nav.AdminHealth"].Value;
-    (string Label, string Value)[] checks = [(L["Health.Application"].Value, Model.Application), (L["Health.Database"].Value, Model.Database), (L["Health.Schema"].Value, Model.Schema)];
+    var core = Model.Core;
+    var uptime = DateTimeOffset.UtcNow - SystemHealth.StartedAt;
+    ServiceHealth[] platform =
+    [
+        new(L["Health.Application"].Value, "home", core.Application, L["Health.ApplicationOk"].Value,
+            [(L["Health.Uptime"].Value, L.GetString("Health.UptimeValue", (int)uptime.TotalHours, uptime.Minutes).Value)]),
+        new(L["Health.Database"].Value, "layers", core.Database, L[core.Database == "Healthy" ? "Health.DatabaseOk" : "Health.DatabaseDown"].Value,
+            core.QueryMilliseconds is { } ms ? [(L["Health.QueryTimeLabel"].Value, ms.ToString())] : []),
+        new(L["Health.Schema"].Value, "list", core.Schema, L[core.Schema switch { "Healthy" => "Health.SchemaOk", "Unhealthy" => "Health.SchemaMissing", _ => "Health.SchemaUnknown" }].Value, [])
+    ];
+    (string Title, IReadOnlyList<ServiceHealth> Items)[] groups =
+        [(L["Health.GroupPlatform"].Value, platform), (L["Health.GroupAi"].Value, Model.Services.Ai), (L["Health.GroupServices"].Value, Model.Services.Services)];
+    var all = groups.SelectMany(group => group.Items).ToList();
 }
-@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
+@section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" asp-append-version="true" /><script src="/admin/admin-workspace.js" defer></script> }
 
 <div class="o-pagehead o-canvas-text">
     <div>
-        <span class="o-eyebrow">@L["Health.Eyebrow"]</span>
         <h1>@S["Nav.AdminHealth"]</h1>
         <p class="o-lead">@L["Health.Lead"]</p>
     </div>
     <a class="o-btn secondary" href="/admin/insights/health">@OrbitIcons.Svg("refresh", "sm")@L["Health.Refresh"]</a>
 </div>
 
-<div class="o-grid">
-    @foreach (var check in checks)
-    {
-        <section class="o-card o-kpi o-c-4" aria-label="@check.Label">
-            <span class="o-ico@(AdminUi.Tone(check.Value) == "danger" ? " a-ico-danger" : "")">@OrbitIcons.Svg(check.Value == "Healthy" ? "check" : "alert", "lg")</span>
-            <span class="o-kpi-body"><span class="o-kpi-l">@check.Label</span><span><span class="o-badge dot @AdminUi.Tone(check.Value)">@L[AdminUi.StatusKey("Health", check.Value)!]</span></span></span>
-        </section>
-    }
-    <section class="o-card o-kpi o-c-6" aria-label="@L["Health.QueryTimeLabel"].Value"><span class="o-ico neutral">@OrbitIcons.Svg("clock", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@(Model.QueryMilliseconds?.ToString() ?? "—")</span><span class="o-kpi-l">@L["Health.QueryTimeLabel"]</span></span></section>
-    <section class="o-card o-kpi o-c-6" aria-label="@L["Health.External"].Value"><span class="o-ico neutral">@OrbitIcons.Svg("link", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">—</span><span class="o-kpi-l">@L["Health.External"]</span><span class="o-kpi-d">@L["Health.ExternalNote"]</span></span></section>
-</div>
-<p class="o-muted o-small o-canvas-text">@L["Health.LastCheck"]: <time datetime="@Model.CheckedAt.UtcDateTime.ToString("O")">@Model.CheckedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss") UTC</time></p>
+<section class="o-card" aria-label="@L["Health.Summary"].Value">
+    <div class="o-pipe">
+        @foreach (var status in new[] { SystemHealth.Healthy, SystemHealth.Unavailable, SystemHealth.NotVerified })
+        {
+            <div><b>@all.Count(item => item.Status == status)</b><span class="o-badge dot @AdminUi.Tone(status)">@L[AdminUi.StatusKey("Health", status)!]</span></div>
+        }
+    </div>
+</section>
+
+@foreach (var group in groups)
+{
+    <h2 class="o-canvas-text">@group.Title</h2>
+    <div class="a-health">
+        @foreach (var item in group.Items)
+        {
+            <section class="o-card" aria-label="@item.Name">
+                <div class="o-card-h">
+                    <h3>@OrbitIcons.Svg(item.Icon, "sm")<bdi>@item.Name</bdi></h3>
+                    <span class="o-badge dot @AdminUi.Tone(item.Status)">@L[AdminUi.StatusKey("Health", item.Status)!]</span>
+                </div>
+                <p>@item.Summary</p>
+                @if (item.Facts.Count > 0)
+                {
+                    <dl class="o-def">
+                        @foreach (var fact in item.Facts) { <dt>@fact.Label</dt><dd><bdi>@fact.Value</bdi></dd> }
+                    </dl>
+                }
+            </section>
+        }
+    </div>
+}
+
+<h2 class="o-canvas-text">@L["Health.Errors"]</h2>
+@if (Model.Services.Errors.Count == 0)
+{
+    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("check")</span><p>@L["Health.NoErrors"]</p></div>
+}
+else
+{
+    <div class="o-tablewrap">
+        <table class="o-table">
+            <caption class="o-sr-only">@L["Health.Errors"]</caption>
+            <thead><tr><th scope="col">@L["Audit.ColTime"]</th><th scope="col">@L["Health.ColSource"]</th><th scope="col">@L["Health.ColSubject"]</th><th scope="col">@L["Health.ColProblem"]</th></tr></thead>
+            <tbody>
+                @foreach (var error in Model.Services.Errors)
+                {
+                    <tr><td class="o-num o-nowrap">@error.At.UtcDateTime.ToString("yyyy-MM-dd HH:mm")</td><td>@error.Source</td><td><bdi>@error.Subject</bdi></td><td><bdi>@error.Problem</bdi></td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<p class="o-muted o-small o-canvas-text">@L["Health.LastCheck"]: <time datetime="@core.CheckedAt.UtcDateTime.ToString("O")">@core.CheckedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss") UTC</time></p>

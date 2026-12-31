@@ -10,14 +10,13 @@
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
-<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="@back">@S["Nav.AdminSubscriptions"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page">@L["Subs.HistoryTitle"]</span></nav>
+<a orbit-back href="@back">@S["Nav.AdminSubscriptions"]</a>
 <div class="o-pagehead compact o-canvas-text">
     <div><span class="o-eyebrow">@L["Subs.StoredPlan", storedKey is null ? Model.StoredPlan : L[storedKey].Value]</span><h1><bdi>@Model.OwnerName</bdi></h1></div>
-    <a class="o-btn secondary" href="@back">@L["Subs.Back"]</a>
 </div>
 @if (Model.Audits.Count == 0)
 {
-    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("list")</span><h3>@L["Audit.EmptyTitle"]</h3><p>@L["Subs.NoHistory"]</p></div>
+    <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "list", L["Audit.EmptyTitle"].Value, L["Subs.NoHistory"].Value, Class: "o-card"))" />
 }
 else
 {

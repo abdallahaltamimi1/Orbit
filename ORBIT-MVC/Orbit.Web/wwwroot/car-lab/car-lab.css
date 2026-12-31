@@ -65,23 +65,6 @@ body {
   align-items: center;
   gap: 10px;
 }
-#orbit-page .brand > span {
-  background: linear-gradient(135deg,var(--orbit-accent),var(--orbit-green-400));
-  color: white;
-  width: 35px;
-  height: 35px;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-}
-#orbit-page .brand .icon {
-  width: 25px;
-  height: 25px;
-}
-#orbit-page .brand b {
-  font-size: 19px;
-  letter-spacing: 2px;
-}
 #orbit-page .brand small {
   font-size: 7px;
   color: var(--muted);
@@ -1099,16 +1082,9 @@ body[data-theme="dark"] #orbit-page .scene {
     padding: 15px 17px;
     gap: 10px;
   }
-  #orbit-page .brand b {
-    font-size: 17px;
-  }
   #orbit-page .brand small {
     font-size: 6px;
     letter-spacing: .5px;
-  }
-  #orbit-page .brand > span {
-    width: 30px;
-    height: 30px;
   }
   #orbit-page .lab-header nav {
     display: none;

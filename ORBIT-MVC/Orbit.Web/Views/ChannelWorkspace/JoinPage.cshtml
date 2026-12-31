@@ -3,7 +3,7 @@
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherPagesResource> T
 @{ Layout = "../SchoolChannels/_ChannelLayout"; ViewData["Title"] = T["Channel.Join"].Value; }
-<p><a href="/channel-workspace">@T["Channel.Title"]</a></p>
+<a orbit-back href="/channel-workspace">@T["Channel.Title"]</a>
 <form class="card" method="post" action="/channel-workspace/@Model.Id/join">
     @Html.AntiForgeryToken()<h1>@T["Channel.JoinNamed", Model.Name]</h1>
     @if (Model.Private) { <p><label>@T["Channel.JoinCode"] <input name="code" maxlength="19" autocomplete="off" required /></label></p> }

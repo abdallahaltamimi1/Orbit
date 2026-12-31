@@ -131,4 +131,37 @@
   <data name="Action.SourceRetired" xml:space="preserve"><value>Source retired</value></data>
   <data name="Action.AudienceChanged" xml:space="preserve"><value>Audience changed</value></data>
   <data name="Action.IngestionRetried" xml:space="preserve"><value>Processing retried</value></data>
+  <data name="Action.MaterialCreated" xml:space="preserve"><value>Learning material added</value></data>
+  <data name="Action.MaterialEdited" xml:space="preserve"><value>Learning material edited</value></data>
+  <data name="Materials.Title" xml:space="preserve"><value>Learning materials</value></data>
+  <data name="Materials.Lead" xml:space="preserve"><value>Your school's own materials for each subject and grade. AI uses them first in your students' and teachers' lessons.</value></data>
+  <data name="Materials.Add" xml:space="preserve"><value>Add material</value></data>
+  <data name="Materials.NeedsRecords" xml:space="preserve"><value>Add an academic year, a subject and a grade before you upload materials.</value></data>
+  <data name="Materials.Settings" xml:space="preserve"><value>How AI uses the materials</value></data>
+  <data name="Materials.SettingsChange" xml:space="preserve"><value>Change</value></data>
+  <data name="Materials.Mode" xml:space="preserve"><value>Sources</value></data>
+  <data name="Materials.Mode.SchoolThenOrbit" xml:space="preserve"><value>School materials, with ORBIT's curriculum as a fallback</value></data>
+  <data name="Materials.Mode.SchoolThenOrbit.Text" xml:space="preserve"><value>When the school's materials do not have the answer, ORBIT's sources are used and named. When the two disagree, both are shown with their names.</value></data>
+  <data name="Materials.Mode.SchoolOnly" xml:space="preserve"><value>School materials only</value></data>
+  <data name="Materials.Mode.SchoolOnly.Text" xml:space="preserve"><value>Applies to every subject and grade that has an approved material. When the material does not have the answer, the user is told so. Subjects without a material keep ORBIT's curriculum.</value></data>
+  <data name="Materials.Hosted" xml:space="preserve"><value>External processing</value></data>
+  <data name="Materials.Hosted.Off" xml:space="preserve"><value>Inside ORBIT only</value></data>
+  <data name="Materials.Hosted.Off.Text" xml:space="preserve"><value>The school's materials never leave ORBIT. Answers and lessons made from them can take longer.</value></data>
+  <data name="Materials.Hosted.On" xml:space="preserve"><value>External provider allowed</value></data>
+  <data name="Materials.Hosted.On.Text" xml:space="preserve"><value>Passages of approved materials may be sent with the question to an external AI provider that writes the answer. Knowledge base documents are never sent.</value></data>
+  <data name="Materials.SettingsNote" xml:space="preserve"><value>The change applies to the very next request and is written to the audit log. What was already sent cannot be taken back.</value></data>
+  <data name="Materials.Empty" xml:space="preserve"><value>No learning materials yet</value></data>
+  <data name="Materials.Empty.Text" xml:space="preserve"><value>Upload the first material and choose its subject and grade. No material is used before you approve it.</value></data>
+  <data name="Materials.Search" xml:space="preserve"><value>Search the materials</value></data>
+  <data name="Materials.NoMatch" xml:space="preserve"><value>No matching results</value></data>
+  <data name="Materials.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Materials.Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Materials.Year" xml:space="preserve"><value>Academic year</value></data>
+  <data name="Materials.Classes" xml:space="preserve"><value>Classes</value></data>
+  <data name="Materials.AllClasses" xml:space="preserve"><value>All classes of the grade</value></data>
+  <data name="Materials.ClassesHint" xml:space="preserve"><value>Leave them unticked to include every class of the grade.</value></data>
+  <data name="Materials.YearNotActive" xml:space="preserve"><value>Not the current year</value></data>
+  <data name="Materials.Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="Materials.Waiting" xml:space="preserve"><value>Waiting for your approval</value></data>
+  <data name="Materials.Review" xml:space="preserve"><value>Review</value></data>
 </root>

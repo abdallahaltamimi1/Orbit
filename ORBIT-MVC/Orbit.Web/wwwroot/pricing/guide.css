@@ -1,0 +1,338 @@
+/* Keep the signed-in shell and public navigation outside the plan grid. */
+body.orbit-shell-mounted #orbit-page .phase4-public-nav { display: none; }
+.phase4-public-nav nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+.price-guide {
+  color: var(--ds-ink);
+  background: var(--ds-bg);
+  font: 400 1rem/1.6 var(--ds-font-body);
+  font-variant-numeric: tabular-nums;
+}
+.price-guide, .price-guide * { box-sizing: border-box; }
+.price-guide [hidden],
+.price-guide:not([data-billing]) .tier-starter .price-year,
+.price-guide[data-billing="month"] .price-year,
+.price-guide[data-billing="year"] .price-month { display: none; }
+.price-guide :is(h1,h2,h3,p,ul) { margin: 0; }
+.price-guide :is(h1,h2,h3) { font-family: var(--ds-font-display); text-wrap: balance; }
+.price-spread, .price-reference {
+  width: min(960px, 92%);
+  margin-inline: auto;
+}
+.price-intro {
+  text-align: center;
+  padding-block: clamp(30px, 5vh, 60px) clamp(24px, 3.8vh, 42px);
+}
+body #orbit-page .price-guide .price-intro h1 {
+  color: var(--ds-ink);
+  font: 650 clamp(2rem, 3vw, 2.55rem)/1.3 var(--ds-font-display);
+}
+.price-intro h1:lang(en) { letter-spacing: -.035em; }
+.price-intro p { margin-top: 8px; color: var(--ds-muted); text-wrap: balance; }
+
+/* Audience and billing are independent choices. */
+.price-tools, .price-audience, .price-period, .price-audience a, .price-bonus {
+  display: flex;
+  align-items: center;
+}
+.price-tools { justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.price-audience {
+  position: relative;
+  border-radius: var(--ds-r-full);
+  padding: 5px;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  box-shadow: var(--ds-shadow-1);
+}
+.price-audience::before {
+  content: "";
+  position: absolute;
+  inset-block: 5px;
+  inset-inline-start: 5px;
+  width: calc(50% - 5px);
+  border-radius: inherit;
+  background: var(--ds-primary);
+  transition: transform .3s var(--ds-ease);
+}
+.price-audience:not(:has([aria-current]))::before { content: none; }
+.price-audience:has(a:last-child[aria-current])::before { transform: translateX(100%); }
+.price-audience:dir(rtl):has(a:last-child[aria-current])::before { transform: translateX(-100%); }
+#orbit-page .price-audience a {
+  position: relative;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  width: 148px;
+  color: var(--ds-muted);
+  font-weight: 600;
+  border-radius: inherit;
+  text-decoration: none;
+  transition: color var(--ds-dur-fast);
+}
+#orbit-page .price-audience a:hover { color: var(--ds-primary-ink); }
+#orbit-page .price-audience a[aria-current] { color: var(--ds-on-primary); }
+.price-period {
+  border: 0;
+  border-radius: var(--ds-r-md);
+  background: none;
+  gap: 11px;
+  min-height: 44px;
+  padding: 0;
+  font: 600 .94rem/1.5 var(--ds-font-body);
+  color: var(--ds-muted);
+  cursor: pointer;
+}
+.price-period[aria-checked="false"] [data-period="month"],
+.price-period[aria-checked="true"] [data-period="year"]:not(.price-bonus) { color: var(--ds-ink); }
+.price-track {
+  display: flex;
+  width: 46px;
+  height: 26px;
+  border-radius: 20px;
+  padding: 4px;
+  background: var(--ds-border-strong);
+  transition: background var(--ds-dur-base);
+}
+.price-track::before {
+  content: "";
+  border-radius: 50%;
+  width: 18px;
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-1);
+  transition: transform var(--ds-dur-base) var(--ds-ease);
+}
+.price-period[aria-checked="true"] .price-track { background: var(--ds-primary); }
+.price-period[aria-checked="true"] .price-track::before { transform: translateX(20px); }
+.price-period:dir(rtl)[aria-checked="true"] .price-track::before { transform: translateX(-20px); }
+.price-bonus {
+  font-size: .81rem;
+  background: var(--ds-primary-soft);
+  color: var(--ds-primary-soft-ink);
+  border-radius: var(--ds-r-full);
+  padding: 5px 12px;
+}
+.price-tools :is(a,button):focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
+
+/* Plans */
+.price-panel { scroll-margin-top: 270px; }
+.price-panel + .price-panel { margin-top: 32px; }
+.price-panel[hidden] + .price-panel { margin-top: 0; }
+.price-cards {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 24px;
+}
+.price-card {
+  --plan-ink: var(--ds-ink);
+  --plan-text: var(--ds-muted);
+  --plan-icon: var(--ds-primary-ink);
+  --plan-line: var(--ds-border);
+  --orb-light: var(--ds-brand-100);
+  --orb-deep: var(--ds-brand-200);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 2.4vw, 34px);
+  border-radius: 26px;
+  background: var(--ds-surface);
+  color: var(--plan-ink);
+  border: 1px solid var(--plan-line);
+  overflow: hidden;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--ds-navy) 5%, transparent);
+}
+.tier-premium {
+  --plan-ink: var(--ds-space-ink);
+  --plan-text: var(--ds-space-muted);
+  --plan-icon: var(--ds-aqua);
+  --plan-line: var(--ds-space-line);
+  --orb-light: var(--ds-aqua);
+  --orb-deep: var(--ds-brand-500);
+  --ds-primary: var(--ds-aqua);
+  --ds-primary-hover: var(--ds-brand-200);
+  --ds-primary-active: var(--ds-brand-100);
+  --ds-on-primary: var(--ds-navy);
+  --ds-focus: var(--ds-white);
+  background: radial-gradient(ellipse 78% 60% at 88% 0%, var(--ds-brand-800), transparent), var(--ds-space);
+  border-color: var(--ds-space);
+  box-shadow: 0 14px 30px -10px color-mix(in srgb, var(--ds-space) 34%, transparent);
+}
+.tier-premium:dir(rtl) { background: radial-gradient(ellipse 78% 60% at 12% 0%, var(--ds-brand-800), transparent), var(--ds-space); }
+.price-orbit {
+  position: absolute;
+  pointer-events: none;
+  inset-block-start: -7px;
+  inset-inline-end: -12px;
+  width: 44%;
+  height: auto;
+  color: var(--ds-brand-400);
+}
+.price-orbit:dir(rtl) { scale: -1 1; }
+.tier-premium .price-orbit { color: var(--ds-brand-200); }
+.tier-heading { position: relative; display: flex; gap: 12px; align-items: center; }
+#orbit-page .tier-heading h2 {
+  font: 600 1.38rem/1.45 var(--ds-font-display);
+  color: var(--plan-ink);
+}
+.price-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--ds-r-full);
+  background: color-mix(in srgb,var(--ds-aqua) 12%,transparent);
+  color: var(--ds-brand-200);
+  font-size: .75rem;
+  font-weight: 600;
+}
+.tier-pricing { position: relative; margin-block: 17px 23px; }
+.tier-amount {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: .96rem;
+  color: var(--plan-text);
+  font-weight: 500;
+}
+.tier-amount bdi {
+  font: 650 clamp(2.5rem, 3.55vw, 3.2rem)/1.14 var(--ds-font-body);
+  letter-spacing: -.045em;
+  color: var(--plan-ink);
+}
+.tier-pricing p { margin-top: 7px; font-size: .94rem; color: var(--plan-text); }
+.tier-premium .tier-pricing p { color: var(--ds-brand-200); }
+.tier-pricing .price-unavailable { min-height: 75px; display: flex; align-items: center; }
+.price-guide .tier-benefits {
+  margin-top: auto;
+  padding: 21px 0 0;
+  border-top: 1px solid var(--plan-line);
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.tier-premium:has(.price-unavailable) .tier-benefits { margin-block: 0 auto; }
+.tier-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  line-height: 1.55;
+  color: var(--plan-ink);
+}
+.tier-benefits svg { color: var(--plan-icon); }
+.tier-benefits bdi { font-weight: 600; }
+.tier-action { display: grid; margin-top: 26px; }
+.tier-action a { border-radius: 13px; }
+#orbit-page .tier-action a { color: var(--ds-on-primary); }
+#orbit-page .tier-starter .tier-action a {
+  color: var(--ds-primary-ink);
+  border-color: var(--ds-primary);
+}
+.tier-action svg { transition: transform var(--ds-dur-base) var(--ds-ease); }
+.tier-action:dir(rtl) svg { scale: -1 1; }
+.tier-action a:hover svg { transform: translateX(4px); }
+
+/* Detailed comparison and optional packages */
+#orbit-page .price-compare, #orbit-page .price-reference h2 {
+  color: var(--ds-ink);
+  font: 600 clamp(1.45rem,2vw,1.8rem)/1.4 var(--ds-font-display);
+}
+#orbit-page .price-compare { text-align: center; margin-block: 58px 24px; }
+.price-matrix {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  text-align: center;
+  line-height: 1.5;
+}
+.price-matrix col:first-child { width: 42%; }
+.price-matrix :is(th,td) { padding: 15px 20px; border-bottom: 1px solid var(--ds-border); }
+.price-matrix th:first-child { text-align: start; }
+.price-matrix thead th { background: var(--ds-surface-2); font-weight: 600; }
+.price-matrix thead th:first-child { border-start-start-radius: 16px; }
+.price-matrix thead th:last-child { border-start-end-radius: 16px; background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.price-matrix tbody th { font-weight: 400; }
+.price-matrix tbody td { font-weight: 600; }
+.price-matrix tbody th svg { vertical-align: middle; margin-inline-end: 10px; color: var(--ds-muted); }
+.price-matrix tbody td:last-child { background: color-mix(in srgb,var(--ds-primary-soft) 32%,transparent); }
+.price-yes { display: inline-flex; vertical-align: middle; color: var(--ds-primary-ink); }
+.price-reference { padding-bottom: 5rem; }
+#orbit-page .price-reference h2 { margin-block: 3rem 1.2rem; }
+.phase4-plan-section {
+  display: grid;
+  grid-template-columns: 34% minmax(0,1fr);
+  gap: .5rem 6%;
+  padding-block: 1rem 1.5rem;
+  scroll-margin-top: 5rem;
+}
+.phase4-plan-section > :is(p,h3) { grid-column: 1; }
+.price-reference p, .phase4-addon-who { color: var(--ds-muted); font-size: .95rem; }
+.phase4-plan-section ul { grid-column: 2; grid-row: 1 / span 3; padding: 0; list-style: none; }
+.phase4-addon-list li { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; padding-block: 12px; border-bottom: 1px solid var(--ds-border); }
+.phase4-plan-section .phase4-credits-note { grid-row: 4; padding-top: 1rem; }
+.phase4-credits-note + ul { grid-row: 4; }
+.phase4-addon-label { font-weight: 600; }
+.phase4-addon-price { margin-inline-start: auto; color: var(--ds-primary-ink); font-weight: 600; }
+.phase4-plan-note + p { margin-top: .7rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .price-panel:not([hidden]) .price-cards { animation: plan-in .32s var(--ds-ease); }
+  [data-billing="year"] .tier-pricing .price-year,
+  [data-billing="month"] .tier-pricing .price-month { animation: plan-in .24s var(--ds-ease); }
+  .price-orbit { transition: translate .5s var(--ds-ease); }
+  .price-card:focus-within .price-orbit { translate: 0 4px; }
+  @media (hover:hover) { .price-card:hover .price-orbit { translate: 0 4px; } }
+  @keyframes plan-in { from { opacity: 0; transform: translateY(6px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .price-audience::before, .price-track::before, .price-guide * { transition: none; }
+}
+@media (max-width: 940px) {
+  .price-cards { gap: 16px; }
+  .price-card { padding: 23px; }
+  .price-orbit { width: 39%; inset-block-start: 18px; }
+  #orbit-page .tier-heading h2 { font-size: 1.25rem; }
+  .price-pick { padding: 3px 8px; }
+  .tier-pricing p { font-size: .88rem; }
+  .price-matrix :is(th,td) { padding-inline: 12px; }
+}
+@media (min-width: 741px) and (max-height: 855px) {
+  .price-intro { padding-block: clamp(20px, 3.2vh, 28px) 20px; }
+  .price-intro p { margin-top: 4px; }
+  body #orbit-page .price-guide .price-intro h1 { font-size: 2.2rem; }
+  .price-tools { margin-bottom: 16px; }
+  .price-panel { scroll-margin-top: 250px; }
+  .price-card { padding-block: 24px; }
+  .tier-pricing { margin-block: 11px 17px; }
+  .tier-pricing p { margin-top: 5px; }
+  .price-guide .tier-benefits { gap: 9px; padding-top: 16px; }
+  .tier-action { margin-top: 20px; }
+}
+@media (max-width: 740px) {
+  .price-spread, .price-reference { width: min(92%, 520px); }
+  .price-tools { flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .price-intro { padding-block: 26px 18px; }
+  .price-intro p { font-size: .94rem; }
+  .price-cards { grid-template-columns: 1fr; gap: 20px; }
+  .price-audience { width: min(100%, 336px); }
+  #orbit-page .price-audience a { width: 50%; }
+  .price-period { font-size: .9rem; gap: 9px; }
+  .price-bonus { padding-inline: 9px; }
+  .price-panel { scroll-margin-top: 335px; }
+  .price-card { padding: 24px; border-radius: 21px; }
+  .tier-heading { gap: 8px; }
+  .tier-pricing { margin-block: 14px 19px; }
+  .price-guide .tier-benefits { padding-top: 18px; gap: 10px; }
+  .tier-action { margin-top: 21px; }
+  #orbit-page .price-compare { margin-block: 38px 16px; }
+  .price-matrix { font-size: .875rem; }
+  .price-matrix :is(th,td) { padding: 12px 7px; overflow-wrap: anywhere; }
+  .price-matrix tbody th svg { display: none; }
+  .phase4-plan-section { display: block; }
+  .phase4-plan-section > p { margin-block: 6px 12px; }
+}
+@media (max-width: 390px) {
+  .price-card { padding: 20px; }
+  .tier-heading .price-pick svg { display: none; }
+  .price-orbit { width: 37%; inset-block-start: 24px; }
+  .price-period { gap: 7px; }
+  .price-bonus { font-size: .75rem; }
+}
+

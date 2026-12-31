@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ORBIT · الأسعار</title>
+<link rel="stylesheet" href="_tokens.css">
+<style>
+  .topbar { height: var(--ds-topbar-h); background: var(--ds-surface); border-bottom: 1px solid var(--ds-border); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; flex-wrap: wrap; gap: 10px; }
+  .brand { font-weight: 700; font-size: 18px; color: var(--ds-primary-ink); display: flex; align-items: center; gap: 8px; }
+  .brand .dot { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--ds-primary); }
+  .topnav { display: flex; gap: 28px; font-size: var(--ds-fs-md); color: var(--ds-muted); }
+  .topnav a { color: var(--ds-muted); text-decoration: none; }
+  .topnav a.active { color: var(--ds-primary-ink); font-weight: 600; }
+  .topactions { display: flex; gap: 10px; align-items: center; }
+  .lang-toggle { font-family: var(--font); background: var(--ds-surface); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-md); padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  main { max-width: 1100px; margin: 0 auto; padding: 48px 24px 80px; }
+  .hero { text-align: center; margin-bottom: 32px; }
+  .hero h1 { font-size: var(--ds-fs-3xl); margin: 0 0 10px; }
+  .hero p { color: var(--ds-muted); font-size: var(--ds-fs-lg); margin: 0; max-width: 620px; margin-inline: auto; }
+  .jump-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+  .jump-row a { font-size: var(--ds-fs-sm); font-weight: 600; color: var(--ds-primary-ink); background: var(--ds-primary-soft); padding: 7px 16px; border-radius: var(--ds-r-full); text-decoration: none; }
+
+  .audience { margin-bottom: 56px; scroll-margin-top: 20px; }
+  .audience-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 8px; }
+  .audience-head h2 { font-size: var(--ds-fs-xl); margin: 0; }
+  .toggle-wrap { display: flex; justify-content: flex-end; }
+  .toggle { display: flex; background: var(--ds-surface-2); border: 1px solid var(--ds-border); border-radius: var(--ds-r-full); padding: 4px; gap: 2px; }
+  .toggle button { font-family: var(--font); border: none; background: none; padding: 7px 18px; border-radius: var(--ds-r-full); font-size: var(--ds-fs-sm); font-weight: 600; color: var(--ds-muted); cursor: pointer; }
+  .toggle button.active { background: var(--ds-primary); color: var(--ds-on-primary); }
+  .toggle .save { font-size: 11px; background: var(--ds-success-soft); color: var(--ds-success); padding: 1px 7px; border-radius: var(--ds-r-full); margin-inline-start: 5px; }
+
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 22px; align-items: stretch; }
+  .cards.single { grid-template-columns: minmax(0, 420px); justify-content: center; }
+  .plan { padding: 26px 24px; position: relative; display: flex; flex-direction: column; }
+  .plan.featured { border: 2px solid var(--ds-primary); box-shadow: var(--ds-shadow-2); }
+  .plan .ribbon { position: absolute; top: -13px; inset-inline-end: 24px; background: var(--ds-primary); color: var(--ds-on-primary); font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: var(--ds-r-full); }
+  .plan .name-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .plan .name { font-size: var(--ds-fs-xl); font-weight: 700; }
+  .plan .tier-tag { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: var(--ds-r-full); }
+  .tier-tag.free { background: var(--ds-surface-2); color: var(--ds-muted); border: 1px solid var(--ds-border); }
+  .tier-tag.paid { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+  .plan .price-row { display: flex; align-items: baseline; gap: 6px; margin: 14px 0 2px; }
+  .plan .price { font-size: 34px; font-weight: 700; }
+  .plan .price-per { font-size: var(--ds-fs-md); font-weight: 500; color: var(--ds-muted); }
+  .plan .price-note { font-size: var(--ds-fs-sm); color: var(--ds-muted); margin-bottom: 18px; min-height: 18px; }
+  .plan hr { border: none; border-top: 1px solid var(--ds-border); margin: 4px 0 16px; }
+  .plan ul { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .plan li { font-size: var(--ds-fs-md); display: flex; align-items: flex-start; gap: 9px; line-height: 1.5; }
+  .check { width: 18px; height: 18px; border-radius: 50%; background: var(--ds-primary-soft); color: var(--ds-primary-ink); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; margin-top: 2px; }
+  .plan .cta { width: 100%; }
+  .compare-note { text-align: center; color: var(--ds-muted); font-size: var(--ds-fs-sm); margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--ds-border); }
+
+  @media (max-width: 720px) {
+    .cards { grid-template-columns: minmax(0,1fr); }
+  }
+  @media (max-width: 480px) {
+    .topbar { padding: 10px 16px; height: auto; }
+    .topnav { display: none; }
+    main { padding: 28px 16px 60px; }
+    .hero h1 { font-size: 24px; }
+    .audience-head { flex-direction: column; align-items: flex-start; }
+    .toggle-wrap { justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span>ORBIT</div>
+    <div class="topnav">
+      <a href="#" data-i18n="nav.home">الرئيسية</a><a href="#" class="active" data-i18n="nav.pricing">الأسعار</a><a href="#" data-i18n="nav.jobs">فرص التدريس</a>
+    </div>
+    <div class="topactions">
+      <button class="lang-toggle" data-next="en">English</button>
+      <button class="btn btn-ghost" data-i18n="btn.login">تسجيل الدخول</button>
+      <button class="btn btn-primary" data-i18n="btn.signup">إنشاء حساب</button>
+    </div>
+  </div>
+  <main>
+    <div class="hero">
+      <h1 data-i18n="h1">باقات ORBIT</h1>
+      <p data-i18n="sub">أسعار واضحة لكل دور — بلا رسوم خفية، وبلا قيود على عدد الطلاب أو الصفوف أو الدروس اليدوية.</p>
+    </div>
+    <div class="jump-row">
+      <a href="#for-students" data-i18n="jump.student">للطالب</a>
+      <a href="#for-teachers" data-i18n="jump.teacher">للمعلم</a>
+      <a href="#for-schools" data-i18n="jump.school">للمدرسة</a>
+    </div>
+
+    <section class="audience" id="for-students">
+      <div class="audience-head"><h2 data-i18n="student.h2">للطالب</h2></div>
+      <div class="cards single">
+        <div class="o-card plan">
+          <div class="name-row"><span class="name" data-i18n="student.name">حساب الطالب</span><span class="tier-tag free" data-i18n="tag.free">مجانية</span></div>
+          <div class="price-row"><span class="price">0 $</span><span class="price-per" data-i18n="permo">شهريًا</span></div>
+          <div class="price-note" data-i18n="student.notice">مجانية دائمًا لكل طالب — بلا استثناءات.</div>
+          <hr>
+          <ul>
+            <li><span class="check">✓</span><span data-i18n="student.f1">جميع الخدمات التعليمية الأساسية</span></li>
+            <li><span class="check">✓</span><span data-i18n="student.f2">الوصول إلى القنوات التعليمية</span></li>
+            <li><span class="check">✓</span><span data-i18n="student.f3"><bdi>50</bdi> رصيد ذكاء اصطناعي شهريًا</span></li>
+            <li><span class="check">✓</span><span data-i18n="student.f4"><bdi>500 MB</bdi> مساحة تخزين</span></li>
+          </ul>
+          <button class="btn btn-ghost cta" data-i18n="btn.signup">إنشاء حساب</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="audience" id="for-teachers">
+      <div class="audience-head">
+        <h2 data-i18n="teacher.h2">للمعلم</h2>
+        <div class="toggle-wrap">
+          <div class="toggle">
+            <button class="active" data-i18n="toggle.monthly">شهري</button>
+            <button><span data-i18n="toggle.annual">سنوي</span> <span class="save" data-i18n="toggle.save">وفّر شهرين</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="o-card plan">
+          <div class="name-row"><span class="name">Teacher Free</span><span class="tier-tag free" data-i18n="tag.free">مجانية</span></div>
+          <div class="price-row"><span class="price">0 $</span><span class="price-per" data-i18n="permo">شهريًا</span></div>
+          <div class="price-note">&nbsp;</div>
+          <hr>
+          <ul>
+            <li><span class="check">✓</span><span data-i18n="tf.f1"><bdi>1</bdi> قناة تعليمية</span></li>
+            <li><span class="check">✓</span><span data-i18n="tf.f2"><bdi>100</bdi> رصيد ذكاء اصطناعي شهريًا</span></li>
+            <li><span class="check">✓</span><span data-i18n="tf.f3"><bdi>1 GB</bdi> مساحة تخزين</span></li>
+            <li><span class="check">✓</span><span data-i18n="common.noCap">عدد غير محدود من الصفوف والطلاب والدروس اليدوية</span></li>
+          </ul>
+          <button class="btn btn-ghost cta" data-i18n="btn.signup">إنشاء حساب</button>
+        </div>
+        <div class="o-card plan featured">
+          <div class="ribbon" data-i18n="popular">الأكثر شيوعًا</div>
+          <div class="name-row"><span class="name">Teacher Pro</span><span class="tier-tag paid" data-i18n="tag.paid">احترافية</span></div>
+          <div class="price-row"><span class="price">20 $</span><span class="price-per" data-i18n="permo">شهريًا</span></div>
+          <div class="price-note" data-i18n="teacher.annual">أو <bdi>200 $</bdi> سنويًا (وفّر <bdi>40 $</bdi>)</div>
+          <hr>
+          <ul>
+            <li><span class="check">✓</span><span data-i18n="tp.f1"><bdi>5</bdi> قنوات تعليمية</span></li>
+            <li><span class="check">✓</span><span data-i18n="tp.f2"><bdi>1,000</bdi> رصيد ذكاء اصطناعي شهريًا</span></li>
+            <li><span class="check">✓</span><span data-i18n="tp.f3"><bdi>20 GB</bdi> مساحة تخزين</span></li>
+            <li><span class="check">✓</span><span data-i18n="common.noCap">عدد غير محدود من الصفوف والطلاب والدروس اليدوية</span></li>
+            <li><span class="check">✓</span><span data-i18n="tp.f5">تقارير متقدمة وأدوات إنتاجية</span></li>
+          </ul>
+          <button class="btn btn-primary cta" data-i18n="btn.upgradeTeacher">الترقية إلى Teacher Pro</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="audience" id="for-schools">
+      <div class="audience-head">
+        <h2 data-i18n="school.h2">للمدرسة</h2>
+        <div class="toggle-wrap">
+          <div class="toggle">
+            <button class="active" data-i18n="toggle.monthly">شهري</button>
+            <button><span data-i18n="toggle.annual">سنوي</span> <span class="save" data-i18n="toggle.save">وفّر شهرين</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="o-card plan">
+          <div class="name-row"><span class="name">School Free</span><span class="tier-tag free" data-i18n="tag.free">مجانية</span></div>
+          <div class="price-row"><span class="price">0 $</span><span class="price-per" data-i18n="permo">شهريًا</span></div>
+          <div class="price-note">&nbsp;</div>
+          <hr>
+          <ul>
+            <li><span class="check">✓</span><span data-i18n="sf.f1"><bdi>5</bdi> معلمين، <bdi>100</bdi> طالب</span></li>
+            <li><span class="check">✓</span><span data-i18n="sf.f2">رصيد ذكاء اصطناعي خاص بكل معلم ومدير</span></li>
+            <li><span class="check">✓</span><span data-i18n="sf.f3"><bdi>5 GB</bdi> مساحة تخزين</span></li>
+            <li><span class="check">✓</span><span data-i18n="common.noCap">عدد غير محدود من الصفوف والطلاب والدروس اليدوية</span></li>
+            <li><span class="check">✓</span><span data-i18n="sf.f5">نشر فرص تدريس</span></li>
+          </ul>
+          <button class="btn btn-ghost cta" data-i18n="btn.signup">إنشاء حساب</button>
+        </div>
+        <div class="o-card plan featured">
+          <div class="ribbon" data-i18n="recommended">موصى بها للمدارس الكبيرة</div>
+          <div class="name-row"><span class="name">School Premium</span><span class="tier-tag paid" data-i18n="tag.paid">احترافية</span></div>
+          <div class="price-row"><span class="price">100 $</span><span class="price-per" data-i18n="permo">شهريًا</span></div>
+          <div class="price-note" data-i18n="school.annual">أو <bdi>1,000 $</bdi> سنويًا (وفّر <bdi>200 $</bdi>)</div>
+          <hr>
+          <ul>
+            <li><span class="check">✓</span><span data-i18n="sp.f1">تغطية مميزة لـ<bdi>500</bdi> طالب و<bdi>50</bdi> معلمًا</span></li>
+            <li><span class="check">✓</span><span data-i18n="sp.f2"><bdi>30,000</bdi> رصيد ذكاء اصطناعي مشترك شهريًا</span></li>
+            <li><span class="check">✓</span><span data-i18n="sp.f3"><bdi>250 GB</bdi> مساحة تخزين</span></li>
+            <li><span class="check">✓</span><span data-i18n="common.noCap">عدد غير محدود من الصفوف والطلاب والدروس اليدوية</span></li>
+            <li><span class="check">✓</span><span data-i18n="sp.f5">تقارير وإحصاءات متقدمة، ونشر فرص تدريس</span></li>
+          </ul>
+          <button class="btn btn-primary cta" data-i18n="btn.upgradeSchool">ترقية المدرسة</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="compare-note" data-i18n="note">الأسعار بالدولار الأمريكي، أرقام أولية قابلة للتعديل لاحقًا. لا تتوفر بعد عمليات دفع حقيقية في هذه النسخة.</div>
+  </main>
+<script>
+window.I18N_DEFAULT='ar';
+window.I18N = {
+  ar: {
+    'nav.home':'الرئيسية','nav.pricing':'الأسعار','nav.jobs':'فرص التدريس','btn.login':'تسجيل الدخول','btn.signup':'إنشاء حساب',
+    h1:'باقات ORBIT', sub:'أسعار واضحة لكل دور — بلا رسوم خفية، وبلا قيود على عدد الطلاب أو الصفوف أو الدروس اليدوية.',
+    'jump.student':'للطالب','jump.teacher':'للمعلم','jump.school':'للمدرسة',
+    'student.h2':'للطالب','student.name':'حساب الطالب', permo:'شهريًا',
+    'student.notice':'مجانية دائمًا لكل طالب — بلا استثناءات.',
+    'tag.free':'مجانية','tag.paid':'احترافية',
+    'student.f1':'جميع الخدمات التعليمية الأساسية','student.f2':'الوصول إلى القنوات التعليمية',
+    'student.f3':'<bdi>50</bdi> رصيد ذكاء اصطناعي شهريًا','student.f4':'<bdi>500 MB</bdi> مساحة تخزين',
+    'teacher.h2':'للمعلم','toggle.monthly':'شهري','toggle.annual':'سنوي','toggle.save':'وفّر شهرين',
+    'tf.f1':'<bdi>1</bdi> قناة تعليمية','tf.f2':'<bdi>100</bdi> رصيد ذكاء اصطناعي شهريًا','tf.f3':'<bdi>1 GB</bdi> مساحة تخزين',
+    'common.noCap':'عدد غير محدود من الصفوف والطلاب والدروس اليدوية',
+    popular:'الأكثر شيوعًا', 'teacher.annual':'أو <bdi>200 $</bdi> سنويًا (وفّر <bdi>40 $</bdi>)',
+    'tp.f1':'<bdi>5</bdi> قنوات تعليمية','tp.f2':'<bdi>1,000</bdi> رصيد ذكاء اصطناعي شهريًا','tp.f3':'<bdi>20 GB</bdi> مساحة تخزين','tp.f5':'تقارير متقدمة وأدوات إنتاجية',
+    'btn.upgradeTeacher':'الترقية إلى Teacher Pro',
+    'school.h2':'للمدرسة',
+    'sf.f1':'<bdi>5</bdi> معلمين، <bdi>100</bdi> طالب','sf.f2':'رصيد ذكاء اصطناعي خاص بكل معلم ومدير','sf.f3':'<bdi>5 GB</bdi> مساحة تخزين','sf.f5':'نشر فرص تدريس',
+    recommended:'موصى بها للمدارس الكبيرة','school.annual':'أو <bdi>1,000 $</bdi> سنويًا (وفّر <bdi>200 $</bdi>)',
+    'sp.f1':'تغطية مميزة لـ<bdi>500</bdi> طالب و<bdi>50</bdi> معلمًا','sp.f2':'<bdi>30,000</bdi> رصيد ذكاء اصطناعي مشترك شهريًا','sp.f3':'<bdi>250 GB</bdi> مساحة تخزين',
+    'sp.f5':'تقارير وإحصاءات متقدمة، ونشر فرص تدريس',
+    'btn.upgradeSchool':'ترقية المدرسة',
+    note:'الأسعار بالدولار الأمريكي، أرقام أولية قابلة للتعديل لاحقًا. لا تتوفر بعد عمليات دفع حقيقية في هذه النسخة.'
+  },
+  en: {
+    'nav.home':'Home','nav.pricing':'Pricing','nav.jobs':'Teaching opportunities','btn.login':'Log in','btn.signup':'Create account',
+    h1:'ORBIT plans', sub:'Clear prices for every role — no hidden fees, and no commercial limit on students, classes or manual lessons.',
+    'jump.student':'Students','jump.teacher':'Teachers','jump.school':'Schools',
+    'student.h2':'For students','student.name':'Student account', permo:'/mo',
+    'student.notice':'Free, always, for every student — no exceptions.',
+    'tag.free':'Free','tag.paid':'Pro',
+    'student.f1':'All core educational services','student.f2':'Access to educational channels',
+    'student.f3':'<bdi>50</bdi> AI credits / month','student.f4':'<bdi>500 MB</bdi> storage',
+    'teacher.h2':'For teachers','toggle.monthly':'Monthly','toggle.annual':'Annual','toggle.save':'Save 2 months',
+    'tf.f1':'<bdi>1</bdi> educational channel','tf.f2':'<bdi>100</bdi> AI credits / month','tf.f3':'<bdi>1 GB</bdi> storage',
+    'common.noCap':'Unlimited classes, students and manual lessons',
+    popular:'Most popular', 'teacher.annual':'or <bdi>$200</bdi>/yr (save <bdi>$40</bdi>)',
+    'tp.f1':'<bdi>5</bdi> educational channels','tp.f2':'<bdi>1,000</bdi> AI credits / month','tp.f3':'<bdi>20 GB</bdi> storage','tp.f5':'Advanced reports & productivity tools',
+    'btn.upgradeTeacher':'Upgrade to Teacher Pro',
+    'school.h2':'For schools',
+    'sf.f1':'<bdi>5</bdi> teachers, <bdi>100</bdi> students','sf.f2':'AI credits for every teacher and manager','sf.f3':'<bdi>5 GB</bdi> storage','sf.f5':'Post teaching opportunities',
+    recommended:'Recommended for larger schools','school.annual':'or <bdi>$1,000</bdi>/yr (save <bdi>$200</bdi>)',
+    'sp.f1':'Premium coverage for <bdi>500</bdi> students & <bdi>50</bdi> teachers','sp.f2':'<bdi>30,000</bdi> shared AI credits / month','sp.f3':'<bdi>250 GB</bdi> storage',
+    'sp.f5':'Advanced reports & statistics, and post teaching opportunities',
+    'btn.upgradeSchool':'Upgrade your school',
+    note:'Prices in USD, initial values that can be adjusted later. Real payments aren’t available yet in this build.'
+  }
+};
+</script>
+<script src="_i18n.js"></script>
+</body>
+</html>

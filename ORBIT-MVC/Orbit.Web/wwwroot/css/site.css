@@ -1,3 +1,5 @@
+@import url("/shared/orbit-tokens.css");
+
 html {
   font-size: 14px;
 }
@@ -9,7 +11,7 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: var(--ds-focus-ring);
 }
 
 html {
@@ -18,6 +20,9 @@ html {
 }
 
 body {
+  background: var(--ds-bg);
+  color: var(--ds-ink);
+  font-family: var(--ds-font-body);
   margin-bottom: 60px;
 }
 

@@ -1,0 +1,21 @@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<PublicPagesResource> Jobs
+@inject IStringLocalizer<TeacherPagesResource> Teacher
+@model string
+@{
+    var invitation = Model.StartsWith("Invite.", StringComparison.Ordinal);
+    var status = invitation ? Model[7..] : Model;
+    var label = invitation ? Teacher[Model] : status is "Published" or "Draft" or "Closed"
+        ? Jobs[$"Jobs.{status}"] : Teacher[$"Career.Status.{status}"];
+    var tone = status switch
+    {
+        "Published" or "Approved" or "Completed" or "Accepted" => "success",
+        "Pending" or "Draft" => "warning",
+        "Rejected" or "Declined" => "danger",
+        "Review" or "Scheduled" => "info",
+        "Shortlisted" => "brand",
+        _ => ""
+    };
+}
+<span class="o-badge dot @tone">@label</span>

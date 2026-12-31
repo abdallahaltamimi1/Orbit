@@ -1,0 +1,199 @@
+/* Layout for Compare applicants. The single-applicant dialog owns the shared evidence and step motion. */
+#candidate-suggestion { inline-size: min(74rem, calc(100vw - var(--ds-s-8))); }
+#candidate-suggestion [hidden], #candidate-suggestion:not([data-state="working"]) .aa-when-working,
+#candidate-suggestion[data-state="working"] .aa-when-ended, #candidate-suggestion:not([data-state="ready"]) .cs-toggle { display: none; }
+.cs-body { font-size: var(--ds-fs-sm); line-height: var(--ds-lh-body); }
+.cs-heading, .cs-meta, .cs-meta > span, .cs-nominee, .cs-label, .cs-fact, .cs-actions, .cs-toolbar,
+.cs-name, .cs-need, .cs-disclosure > summary, .cs-finding > summary, .cs-profile > summary {
+    display: flex; align-items: center; gap: var(--ds-s-2); min-inline-size: 0;
+}
+.cs-heading { flex: 1; gap: var(--ds-s-4); }
+.cs-symbol {
+    position: relative; display: grid; place-items: center; flex: none; inline-size: var(--ds-s-12); block-size: var(--ds-s-12);
+    background: var(--ds-navy); color: var(--ds-white); border-radius: var(--ds-r-lg);
+}
+.cs-symbol span {
+    position: absolute; display: grid; place-items: center; inset-block-start: -4px; inset-inline-end: -5px;
+    inline-size: var(--ds-s-6); block-size: var(--ds-s-6); border-radius: 50%; background: var(--ds-accent); color: var(--ds-navy);
+}
+.cs-job { flex: 1; min-inline-size: 0; }
+.cs-meta { flex-wrap: wrap; gap: var(--ds-s-1) var(--ds-s-4); margin-block-start: var(--ds-s-1); color: var(--ds-muted); font-size: var(--ds-fs-sm); }
+.cs-meta > span { gap: var(--ds-s-1); }
+.cs-meta :is(b, bdi) { color: var(--ds-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cs-body summary { font-weight: 600; }
+.cs-disclosure > summary { inline-size: fit-content; min-block-size: var(--ds-s-8); color: var(--ds-link); }
+.cs-disclosure > summary:focus-visible, .cs-scroll:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.cs-body details[open] > summary > svg:last-child, .cs-toggle[aria-expanded="true"] > svg { transform: rotate(180deg); }
+
+/* Live status comes solely from the server's stage and applicant events. */
+.cs-work, .cs-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-s-5); }
+.cs-live { display: grid; gap: var(--ds-s-3); }
+[data-cs-bar] { transform: scaleX(0); transform-origin: 0 50%; }
+[dir="rtl"] [data-cs-bar] { transform-origin: 100% 50%; }
+.cs-stages { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.cs-stages li { grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: var(--ds-s-1) var(--ds-s-2); }
+.cs-stages small { grid-column: 2; }
+.cs-body small:empty, .cs-roster:empty, .cs-cells:empty, .cs-end [data-for], .cs-cell > span { display: none; }
+.cs-end[data-end="stopped"] [data-for="stopped"], .cs-end[data-end="timedout"] [data-for="timedout"],
+.cs-end[data-end="failed"] [data-for="failed"], .cs-cell[data-cell="Documented"] [data-for="Documented"],
+.cs-cell[data-cell="ByMeaning"] [data-for="ByMeaning"], .cs-cell[data-cell="Partly"] [data-for="Partly"],
+.cs-cell[data-cell="NotDocumented"] [data-for="NotDocumented"], .cs-cell[data-cell="ToVerify"] [data-for="ToVerify"] { display: grid; }
+.cs-person { display: grid; align-items: center; grid-template-columns: auto minmax(8rem, 1fr) auto minmax(0, auto); gap: var(--ds-s-3); padding-block: var(--ds-s-2); border-block-start: 1px solid var(--ds-border); }
+.cs-who { display: grid; min-inline-size: 0; font-weight: 600; }
+.cs-who small { font-weight: 400; }
+.cs-person:is([data-now="reading"], [data-now="ai"]) .cs-who { color: var(--ds-primary-ink); }
+.cs-records { color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+.cs-cells { display: flex; flex-wrap: wrap; gap: var(--ds-s-1); }
+
+/* The nomination and its explanation share a baseline. Only the identity has a tinted surface. */
+.cs-chosen { display: grid; grid-template-columns: minmax(15rem, 29%) 1fr; gap: var(--ds-s-6); align-items: start; }
+.cs-identity {
+    display: grid; justify-items: start; gap: var(--ds-s-3); padding: var(--ds-s-4) var(--ds-s-5);
+    background: linear-gradient(120deg, var(--ds-surface-2), color-mix(in srgb, var(--ds-primary-soft) 52%, var(--ds-surface)));
+    border-inline-start: var(--ds-s-1) solid var(--ds-primary); border-radius: var(--ds-r-md);
+}
+.cs-label, .cs-pick, .cs-said strong { color: var(--ds-primary-ink); font-weight: 600; }
+.cs-nominee { gap: var(--ds-s-3); }
+.cs-nominee > span:first-child { inline-size: var(--ds-s-12); block-size: var(--ds-s-12); font-size: var(--ds-fs-xl); background: var(--ds-navy); color: var(--ds-white); }
+.cs-nominee h3 { font-size: var(--ds-fs-xl); margin-block-end: var(--ds-s-1); }
+.cs-rationale { display: grid; gap: var(--ds-s-1); min-inline-size: 0; }
+.cs-rationale > p:first-child { font-weight: 500; font-size: var(--ds-fs-md); }
+.cs-said { color: var(--ds-muted); }
+.cs-said strong { margin-inline-end: var(--ds-s-1); }
+.cs-fact, .cs-actions, .cs-toolbar { flex-wrap: wrap; }
+.cs-fact > svg, .cs-need > svg { color: var(--ds-primary-ink); }
+.cs-check > :is(svg,strong), .cs-gaps h4 { color: var(--ds-warning); }
+.cs-none { display: flex; gap: var(--ds-s-3); align-items: start; padding: var(--ds-s-3) var(--ds-s-4); background: var(--ds-surface-2); border-radius: var(--ds-r-md); }
+.cs-none > svg { color: var(--ds-primary-ink); }
+.cs-none h3 { font-size: var(--ds-fs-md); margin-block-end: var(--ds-s-1); }
+.cs-none p, .cs-privacy { color: var(--ds-muted); }
+.cs-why > li { padding-block: var(--ds-s-2); border-block-start: 1px solid var(--ds-border); }
+.cs-why small { display: block; }
+
+/* Keep row and column labels in view in both writing directions. */
+.cs-order { margin-inline-end: var(--ds-s-2); }
+.cs-toolbar { justify-content: space-between; gap: var(--ds-s-3); margin-block-end: var(--ds-s-3); }
+.cs-toolbar:has([aria-controls="cs-profiles"][aria-pressed="true"]) {
+    position: sticky; inset-block-start: 0; z-index: var(--ds-z-topbar);
+    background: var(--ds-surface); padding-block: var(--ds-s-2);
+}
+.cs-scroll {
+    isolation: isolate; overflow: auto; max-block-size: min(62dvh, 42rem); border-radius: var(--ds-r-md);
+    scroll-padding-inline-start: 14rem; scroll-padding-block-start: 5rem;
+}
+.cs-matrix { table-layout: fixed; min-inline-size: calc(14rem + var(--applicants) * 12.5rem); border-collapse: separate; border-spacing: 0; }
+.cs-matrix :is(th, td) { box-sizing: border-box; min-inline-size: 12.5rem; white-space: normal; overflow-wrap: anywhere; padding: var(--ds-s-2) var(--ds-s-3); }
+.cs-matrix th { position: sticky; z-index: var(--ds-z-dropdown); }
+.cs-matrix thead th { inset-block-start: 0; z-index: var(--ds-z-topbar); }
+.cs-matrix th:first-child { inset-inline-start: 0; inline-size: 14rem; min-inline-size: 12rem; border-inline-end: 1px solid var(--ds-border); }
+.cs-matrix thead th:first-child { z-index: var(--ds-z-menu); }
+.cs-matrix tbody :is(th, td) { vertical-align: top; }
+.cs-matrix tbody th { background: var(--ds-surface); border-block-start: 1px solid var(--ds-border); color: var(--ds-ink); }
+.cs-matrix .cs-preferred { box-shadow: inset 0 3px var(--ds-primary); }
+.cs-name { background: transparent; color: var(--ds-ink); padding: var(--ds-s-1); border: 0; border-radius: var(--ds-r-sm); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+.cs-initial::before { content: attr(data-initial); }
+.cs-name bdi { min-inline-size: 0; }
+.cs-pick { display: grid; }
+.cs-need { gap: var(--ds-s-3); line-height: 1.4; }
+.cs-need small { display: block; font-weight: 400; }
+.cs-finding > summary { min-block-size: var(--ds-s-10); padding-inline: var(--ds-s-1); border-radius: var(--ds-r-sm); font-weight: 500; }
+.cs-finding > summary > svg { margin-inline-start: auto; color: var(--ds-muted); }
+.cs-finding[open] > summary::after, .cs-finding > summary.cs-dismiss::after { display: none; }
+.cs-finding > summary::after { max-inline-size: 100%; white-space: normal; box-sizing: border-box; }
+.cs-cell, .cs-mark { display: grid; place-items: center; flex: none; block-size: var(--ds-s-6); inline-size: var(--ds-s-6); border-radius: 50%; }
+:is(.cs-cell, summary)[data-cell="Documented"] { --tone: var(--ds-success); --tint: var(--ds-success-soft); }
+:is(.cs-cell, summary)[data-cell="ByMeaning"] { --tone: var(--ds-primary-soft-ink); --tint: var(--ds-primary-soft); }
+:is(.cs-cell, summary)[data-cell="Partly"] { --tone: var(--ds-info); --tint: var(--ds-info-soft); }
+:is(.cs-cell, summary)[data-cell="ToVerify"] { --tone: var(--ds-warning); --tint: var(--ds-warning-soft); }
+.cs-cell[data-cell], .cs-finding .cs-mark { color: var(--tone, var(--ds-muted)); background: var(--tint, var(--ds-surface-2)); }
+.cs-finding[open] > summary { color: var(--ds-primary-ink); font-weight: 600; }
+.cs-proof { padding: var(--ds-s-2) var(--ds-s-1); max-inline-size: 36rem; }
+.cs-record-list li { display: grid; margin-block-start: var(--ds-s-2); padding-inline-start: var(--ds-s-2); border-inline-start: 2px solid var(--ds-border-strong); }
+.cs-mobile { display: none; }
+
+/* A profile reuses the already-authorised record, with longer lists folded away. */
+.cs-profile { border-block-start: 1px solid var(--ds-border); scroll-margin-block-start: 5rem; }
+.cs-profile :is(summary, button, a) { scroll-margin-block-start: 5rem; }
+.cs-profile > summary { gap: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-2); }
+.cs-profile > summary .cs-who { flex: 1; }
+.cs-profile-body { display: grid; gap: var(--ds-s-3); padding: var(--ds-s-2) var(--ds-s-3) var(--ds-s-5); }
+.cs-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--ds-s-4); }
+.cs-fields dt { color: var(--ds-muted); font-weight: 500; }
+.cs-fields dd { overflow-wrap: anywhere; }
+.cs-gaps { padding: var(--ds-s-3); border-radius: var(--ds-r-md); background: var(--ds-surface-2); }
+.cs-gaps ul { list-style: disc; padding-inline-start: var(--ds-s-5); margin-block: var(--ds-s-1); }
+.cs-actions { gap: var(--ds-s-3); }
+.cs-profile[open] > summary { background: var(--ds-surface-2); }
+@media (hover: hover) and (pointer: fine) {
+    .cs-profile > summary:hover, .cs-finding > summary:hover, .cs-name:hover { background: var(--ds-hover-bg); color: var(--ds-primary-ink); }
+    .cs-disclosure > summary:hover { text-decoration: underline; }
+}
+
+@container (max-width: 42rem) {
+    .cs-profile, .cs-profile :is(summary, button, a) { scroll-margin-block-start: 6rem; }
+    .cs-chosen { grid-template-columns: minmax(0, 1fr); gap: var(--ds-s-3); }
+    .cs-identity { grid-template-columns: minmax(0, 1fr) auto; padding: var(--ds-s-3); gap: var(--ds-s-2); align-items: center; }
+    .cs-label { grid-column: 1 / -1; }
+    .cs-nominee { gap: var(--ds-s-2); }
+    .cs-nominee h3 { font-size: var(--ds-fs-md); }
+    .cs-nominee > span:first-child { inline-size: var(--ds-s-8); block-size: var(--ds-s-8); font-size: var(--ds-fs-sm); }
+    .cs-rationale > p:first-child { font-size: var(--ds-fs-sm); }
+    .cs-order { display: none; }
+    .cs-toolbar { gap: var(--ds-s-1); }
+    .cs-result { gap: var(--ds-s-3); }
+    .cs-finding > summary > svg { inline-size: var(--ds-s-3); }
+    .cs-finding > summary { padding-inline: 0; font-size: var(--ds-fs-xs); }
+    .cs-finding .cs-mark { inline-size: var(--ds-s-5); block-size: var(--ds-s-5); }
+    .cs-none { flex-wrap: wrap; gap: var(--ds-s-2); }
+    .cs-none > div { flex: 1 1 12rem; }
+    .cs-person { grid-template-columns: auto 1fr auto; gap: var(--ds-s-2); }
+    .cs-cells { grid-column: 2 / -1; }
+    .cs-scroll { overflow: visible; max-block-size: none; scroll-padding: 0; }
+    .cs-matrix, .cs-matrix tbody, .cs-matrix tr { display: block; min-inline-size: 0; }
+    .cs-matrix thead { display: none; }
+    .cs-matrix tbody th:first-child {
+        display: block; position: static; inline-size: auto; min-inline-size: 0; border: 0;
+        border-radius: var(--ds-r-sm); background: var(--ds-surface-2);
+    }
+    .cs-matrix tbody td { background: var(--ds-surface); display: grid; grid-template-columns: 1fr minmax(8.75rem, 45%); align-items: start; padding: var(--ds-s-2) 0; min-inline-size: 0; }
+    .cs-mobile { display: block; min-inline-size: 0; }
+    .cs-mobile .cs-name { min-block-size: var(--ds-s-10); gap: var(--ds-s-1); }
+    .cs-mobile .cs-name > span:first-child { display: none; }
+    .cs-finding > summary { gap: var(--ds-s-1); }
+    .cs-profile > summary { flex-wrap: wrap; gap: var(--ds-s-2); }
+    .cs-profile > summary .cs-who { flex-basis: 9rem; }
+    .cs-profile > summary > svg { margin-inline-start: auto; }
+}
+@container (max-width: 20rem) {
+    .cs-identity { grid-template-columns: minmax(0, 1fr); }
+    .cs-fact { gap: var(--ds-s-1); }
+}
+@media (max-width: 44rem) {
+    #candidate-suggestion { inline-size: calc(100vw - var(--ds-s-3)); max-inline-size: none; max-block-size: calc(100dvh - var(--ds-s-3)); }
+    .cs-heading { display: grid; gap: var(--ds-s-2); }
+    #candidate-suggestion[data-state="ready"] .aa-when-ended { display: none; }
+    .cs-job h2 { font-size: var(--ds-fs-lg); }
+    .cs-job { max-block-size: 24dvh; overflow: auto; }
+    .cs-meta > span + span { padding-inline-start: var(--ds-s-2); border-inline-start: 1px solid var(--ds-border-strong); }
+    .cs-symbol { display: none; }
+    .cs-toggle { justify-self: start; }
+    .cs-meta { gap: var(--ds-s-1) var(--ds-s-2); font-size: var(--ds-fs-xs); }
+    .cs-meta svg { display: none; }
+}
+@media (max-height: 32rem) {
+    .cs-toolbar:has([aria-controls="cs-profiles"][aria-pressed="true"]) { position: static; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-cs-bar] { transition: transform var(--ds-dur-base) var(--ds-ease); }
+    .cs-chosen, .cs-none, .cs-panel, .cs-person, #cs-history { animation: cs-enter var(--ds-dur-base) var(--ds-ease); }
+    .cs-cell > span { animation: cs-status var(--ds-dur-fast) var(--ds-ease); }
+    .cs-body summary > svg:last-child, .cs-toggle > svg { transition: transform var(--ds-dur-fast) var(--ds-ease); }
+    .cs-matrix tr > :nth-child(2) { --delay: 30ms; }
+    .cs-matrix tr > :nth-child(3) { --delay: 75ms; }
+    .cs-matrix tr > :nth-child(4) { --delay: 120ms; }
+    .cs-matrix tr > :nth-child(n+5) { --delay: 165ms; }
+    .cs-matrix thead .cs-name, .cs-finding { animation: cs-enter var(--ds-dur-base) var(--ds-ease) var(--delay) backwards; }
+}
+@keyframes cs-enter { from { opacity: 0; transform: translateY(6px); } }
+@keyframes cs-status { from { opacity: .35; transform: scale(.85); } }

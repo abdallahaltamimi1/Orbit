@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 using Orbit.Web.Data;
+using Orbit.Web.Models;
 
 namespace Orbit.Web.Controllers;
 
@@ -16,18 +17,8 @@ public sealed partial class EducationalAssignmentsController
     public async Task<IActionResult> MySubmissions(Guid channelId, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Challenge();
-        var now = DateTime.UtcNow;
-        if (await Context(channelId, actor, false, now, ct) is null) return NotFound();
-        var items = await (from assignment in SubmissionAssignments(channelId, actor, false, now)
-                           join submission in db.Set<AssignmentSubmission>() on assignment.Id equals submission.AssignmentId
-                           where Students(actor).Contains(submission.StudentId)
-                           join evaluationRow in db.Set<AssignmentEvaluation>() on submission.Id equals evaluationRow.SubmissionId into evaluations
-                           from evaluation in evaluations.DefaultIfEmpty()
-                           orderby submission.SubmittedAt descending
-                           select new MySubmission(assignment.Id, assignment.Title, submission.SubmittedAt, submission.Late))
-            .ToListAsync(ct);
-        ViewData["ChannelId"] = channelId;
-        return View(items);
+        // The list of the assignments shows the own submissions and results too, so old links lead there.
+        return await Context(channelId, actor, false, DateTime.UtcNow, ct) is null ? NotFound() : RedirectToAction(nameof(Index), new { channelId });
     }
 
     [Authorize(Roles = "Student")]
@@ -45,7 +36,8 @@ public sealed partial class EducationalAssignmentsController
         var writable = assignment.Status == "Published" && (current is null || CanEditSubmission(now, assignment.DueAt)) &&
             await IsActive(assignment, ct);
         var result = current is null ? null : await ReleasedEvaluation(channelId, id, actor, now.UtcDateTime, ct);
-        return View(new SubmissionPage(assignment, current, await Attachments(current, ct), writable, options.Value, result));
+        var attachments = await Attachments(current, ct);
+        return View(new SubmissionPage(assignment, current, attachments, writable, options.Value, result, await WorkOf(assignment, current, attachments.Count > 0, ct)));
     }
 
     [Authorize(Roles = "Student")]
@@ -61,15 +53,34 @@ public sealed partial class EducationalAssignmentsController
 
         var text = input.Text?.Trim();
         var limits = options.Value;
-        if (!ModelState.IsValid || string.IsNullOrWhiteSpace(text) || text.Length > 8000 ||
-            input.Files.Count > limits.FileCount || input.Files.Sum(file => file.Length) > limits.TotalBytes ||
-            input.Remove.Length > 10 || input.Remove.Distinct().Count() != input.Remove.Length)
-            return SubmissionError(400, "تحقق من نص التسليم وحدود المرفقات.");
+        // The setting says how this assignment is answered. Without one it is a text with files.
+        var setting = await SettingOf(id, ct);
+        var questions = AssignmentQuestions.Read(setting?.QuestionsJson);
+        var answers = AssignmentQuestions.AcceptAnswers(questions, input.Answers);
+        if (setting is { AcceptsText: false }) text = null;
+        if (answers is null)
+            ModelState.AddModelError(nameof(input.Answers), ServerText.Say("تحقق من إجابات الأسئلة.", "Check your answers to the assignment questions."));
+        if (setting is null && string.IsNullOrWhiteSpace(text))
+            ModelState.AddModelError(nameof(input.Text), ServerText.Say("اكتب إجابتك.", "Enter your answer."));
+        if (text?.Length > 8000) ModelState.AddModelError(nameof(input.Text), FormValidation.Length(8000));
+        if (setting is { AcceptsFiles: false } && input.Files.Count > 0)
+            ModelState.AddModelError(nameof(input.Files), ServerText.Say("لا يقبل هذا الواجب مرفقات.", "This assignment does not accept files."));
+        if (input.Files.Count > limits.FileCount || input.Files.Sum(file => file.Length) > limits.TotalBytes)
+            ModelState.AddModelError(nameof(input.Files), ServerText.Say("تجاوزت المرفقات العدد أو الحجم المسموح.", "The files exceed the count or total size limit."));
+        if (input.Remove.Length > 10 || input.Remove.Distinct().Count() != input.Remove.Length)
+            ModelState.AddModelError(nameof(input.Remove), ServerText.Say("تحقق من المرفقات المحددة للحذف.", "Check the files selected for removal."));
+        if (!ModelState.IsValid || answers is null)
+            return SubmissionError(400, Orbit.Web.ServerText.Say("تحقق من نص التسليم وحدود المرفقات.", "Check the submission text and the attachment limits."));
         var uploads = new List<SubmissionAttachment>();
         foreach (var file in input.Files)
         {
             var upload = await SubmissionUploads.Read(file, limits, ct);
-            if (upload is null) return SubmissionError(400, "صيغة المرفق أو حجمه غير مسموح به.");
+            if (upload is null)
+            {
+                var reason = ServerText.Say("صيغة المرفق أو حجمه غير مسموح به.", "The attachment format or size is not allowed.");
+                ModelState.AddModelError(nameof(input.Files), reason);
+                return SubmissionError(400, reason);
+            }
             uploads.Add(upload);
         }
 
@@ -82,7 +93,7 @@ public sealed partial class EducationalAssignmentsController
             .SingleOrDefaultAsync(row => row.Id == id, ct);
         if (assignment is null) return NotFound();
         if (assignment.Status != "Published" || !await IsActive(assignment, ct))
-            return SubmissionError(409, "التسليم غير متاح لهذا الواجب.");
+            return SubmissionError(409, Orbit.Web.ServerText.Say("التسليم غير متاح لهذا الواجب.", "Submission is not available for this assignment."));
         var student = await Students(actor).SingleAsync(ct);
         var current = await db.Set<AssignmentSubmission>().SingleOrDefaultAsync(
             row => row.AssignmentId == id && row.StudentId == student, ct);
@@ -91,11 +102,22 @@ public sealed partial class EducationalAssignmentsController
 
         var attachments = await Attachments(current, ct);
         if (input.Remove.Any(key => attachments.All(file => file.Id != key)))
-            return SubmissionError(400, "أحد المرفقات المحددة غير صالح.");
+            return SubmissionError(400, Orbit.Web.ServerText.Say("أحد المرفقات المحددة غير صالح.", "One of the selected attachments is not valid."));
         var retained = attachments.Where(file => !input.Remove.Contains(file.Id)).ToList();
         if (retained.Count + uploads.Count > limits.FileCount ||
             retained.Sum(file => file.Size) + uploads.Sum(file => file.Size) > limits.TotalBytes)
-            return SubmissionError(400, "تجاوزت المرفقات العدد أو الحجم الإجمالي المسموح به.");
+            return SubmissionError(400, Orbit.Web.ServerText.Say("تجاوزت المرفقات العدد أو الحجم الإجمالي المسموح به.", "The attachments exceed the allowed number or total size."));
+
+        if (setting is not null)
+        {
+            text = AssignmentQuestions.SubmissionText(text, questions, answers, retained.Count + uploads.Count > 0, OrbitCulture.Code == "ar");
+            if (text.Length == 0) return SubmissionError(400, Orbit.Web.ServerText.Say("أجب عن سؤال واحد على الأقل، أو اكتب إجابتك، أو أرفق ملفًا.", "Answer at least one question, write your answer, or attach a file."));
+        }
+
+        var storageDelta = uploads.Sum(file => (long)file.Size) -
+            attachments.Where(file => input.Remove.Contains(file.Id)).Sum(file => (long)file.Size);
+        if (!await entitlements.CanUploadFile("Student", actor, storageDelta, DateTimeOffset.UtcNow, ct))
+            return SubmissionError(400, Orbit.Web.ServerText.Say("تجاوزت مساحة التخزين المتاحة لحسابك.", "You have exceeded the storage available to your account."));
 
         var now = DateTimeOffset.UtcNow;
         if (current is null)
@@ -110,11 +132,19 @@ public sealed partial class EducationalAssignmentsController
         else
         {
             if (!CanEditSubmission(now, assignment.DueAt))
-                return SubmissionError(409, "انتهى الموعد المسموح لتعديل التسليم.");
+                return SubmissionError(409, Orbit.Web.ServerText.Say("انتهى الموعد المسموح لتعديل التسليم.", "The time allowed for editing the submission has ended."));
             db.Entry(current).Property(row => row.UpdatedAt).IsModified = true;
         }
         var changed = current.Text != text || uploads.Count > 0 || input.Remove.Length > 0;
-        current.Text = text;
+        if (questions.Count > 0)
+        {
+            var stored = await db.Set<SubmissionAnswerSet>().SingleOrDefaultAsync(row => row.SubmissionId == current.Id, ct);
+            if (stored is null) db.Add(stored = new SubmissionAnswerSet { SubmissionId = current.Id });
+            var written = AssignmentQuestions.WriteAnswers(answers);
+            changed |= stored.AnswersJson != written;
+            stored.AnswersJson = written;
+        }
+        current.Text = text!;
         current.UpdatedAt = now;
         foreach (var file in attachments.Where(file => input.Remove.Contains(file.Id)))
             db.Remove(new SubmissionAttachment { Id = file.Id, SubmissionId = current.Id, StudentId = student });
@@ -202,11 +232,12 @@ public sealed partial class EducationalAssignmentsController
 
     private static bool CanEditSubmission(DateTimeOffset now, DateTimeOffset deadline) => now < deadline;
 
-    private IActionResult StaleSubmission() => SubmissionError(409, "تغيّر التسليم. أعد تحميل الصفحة وحاول مجددًا.");
+    private IActionResult StaleSubmission() => SubmissionError(409, Orbit.Web.ServerText.Say("تغيّر التسليم. أعد تحميل الصفحة وحاول مجددًا.", "The submission changed. Reload the page and try again."));
     private IActionResult SubmissionError(int status, string message)
     {
         Response.StatusCode = status;
-        return View("SubmissionError", message);
+        // The page sends the form in the background and shows the reason beside it. Without scripts it is a page of its own.
+        return Request.Headers.XRequestedWith == "XMLHttpRequest" ? Content(message, "text/plain; charset=utf-8") : View("SubmissionError", message);
     }
 
     public sealed class SubmissionInput
@@ -215,15 +246,32 @@ public sealed partial class EducationalAssignmentsController
         public string? Version { get; set; }
         public List<IFormFile> Files { get; set; } = [];
         public Guid[] Remove { get; set; } = [];
+        /// <summary>The answers to the questions, by the id of the question.</summary>
+        public Dictionary<string, string?> Answers { get; set; } = [];
     }
 
     public sealed record AttachmentInfo(Guid Id, string DisplayName, int Size);
     public sealed record SubmissionPage(EducationalAssignment Assignment, AssignmentSubmission? Submission,
-        List<AttachmentInfo> Attachments, bool Writable, SubmissionUploadLimits Limits, ReleasedResult? Result);
-    public sealed record MySubmission(Guid AssignmentId, string Title, DateTimeOffset SubmittedAt, bool Late);
+        List<AttachmentInfo> Attachments, bool Writable, SubmissionUploadLimits Limits, ReleasedResult? Result, AssignmentWork? Work = null)
+    {
+        /// <summary>A teacher looks at the page of a student. Nothing can be sent from it.</summary>
+        public bool Preview { get; init; }
+    }
     public sealed record SubmissionSummary(Guid Id, string Name, DateTimeOffset SubmittedAt, bool Late, int AttachmentCount, decimal? Score, string? State, DateTimeOffset? ReleasedAt, bool Corrected);
-    public sealed record SubmissionRoster(EducationalAssignment Assignment, List<SubmissionSummary> Items);
+    /// <param name="NotSubmitted">Authorized students (placed in a section the assignment targets) with no submission; null for a draft.</param>
+    /// <param name="Expected">How many students the assignment is addressed to; null for a draft.</param>
+    public sealed record SubmissionRoster(EducationalAssignment Assignment, List<SubmissionSummary> Items, List<string>? NotSubmitted = null, int? Expected = null);
     public sealed record SubmissionReviewPage(Guid ChannelId, string Name, AssignmentSubmission Submission, List<AttachmentInfo> Attachments,
-        decimal MaximumScore, AssignmentEvaluation? Evaluation, List<EvaluationRevision> History, bool CanEvaluate);
+        decimal MaximumScore, AssignmentEvaluation? Evaluation, List<EvaluationRevision> History, bool CanEvaluate)
+    {
+        public string Title { get; init; } = "";
+        /// <summary>The next submission nobody has marked yet.</summary>
+        public Guid? Next { get; init; }
+        public string? Rubric { get; init; }
+        /// <summary>The questions with the key and the student's answers. Null for an assignment without questions.</summary>
+        public IReadOnlyList<MarkedAnswer>? Answers { get; init; }
+        /// <summary>The student's own words beside the answers.</summary>
+        public string? OwnText { get; init; }
+    }
 }
 

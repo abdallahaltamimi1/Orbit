@@ -9,7 +9,7 @@
         latest.Semester2CardId != Model.Preview.Semester2?.Id);
 }
 @section Head { <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>ORBIT · البطاقة السنوية</title><link rel="stylesheet" href="/shared/tokens.css" /><link rel="stylesheet" href="/shared/recruitment.css" /> }
-<main class="wrap" dir="rtl"><p><a href="@root">الامتحانات والدرجات</a></p><h1>معاينة البطاقة السنوية</h1><p>@Model.Year.Name</p>
+<main class="wrap" dir="rtl"><a orbit-back href="@root">الامتحانات والدرجات</a><h1>معاينة البطاقة السنوية</h1><p>@Model.Year.Name</p>
     <p>الفصل الأول: @(Model.Preview.Semester1 is null ? "غير منشور" : $"نسخة {Model.Preview.Semester1.VersionNumber}") · الفصل الثاني: @(Model.Preview.Semester2 is null ? "غير منشور" : $"نسخة {Model.Preview.Semester2.VersionNumber}")</p>
     @if (outdated) { <p role="status">البطاقة السنوية المنشورة قديمة بعد تصحيح إحدى بطاقتي الفصل. راجع المعاينة وانشر نسخة جديدة.</p> }
     @if (Model.Preview.Error is not null) { <p role="status">لا يمكن النشر: @Model.Preview.Error</p> }

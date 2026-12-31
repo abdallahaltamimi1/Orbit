@@ -60,10 +60,10 @@
     document.querySelector("#assignment-dialog")?.remove();
     const node = document.createElement("dialog");
     node.id = "assignment-dialog";
-    node.className = "assignment-dialog";
+    node.className = "o-modal lg assignment-dialog";
     node.setAttribute("aria-labelledby", "assignment-dialog-title");
     node.addEventListener("close", () => node.remove(), { once: true });
-    node.innerHTML = `<header><h2 id="assignment-dialog-title">${esc(name)}</h2><button class="assignment-button" type="button" data-close-assignment aria-label="${t("Close", "إغلاق")}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>${html}`;
+    node.innerHTML = `<header class="o-modal-h"><h2 id="assignment-dialog-title">${esc(name)}</h2><button class="o-iconbtn" type="button" data-close-assignment aria-label="${t("Close", "إغلاق")}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="o-modal-b">${html}</div>`;
     document.body.append(node);
     node.querySelector("[data-close-assignment]").onclick = () => node.close();
     node.showModal();

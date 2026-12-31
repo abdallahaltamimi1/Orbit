@@ -6,36 +6,79 @@
     var root = $"/schools/{Model.SchoolId}/promotions";
     string Outcome(string key) => StudentPromotionsController.Outcomes.ContainsKey(key) ? L["School.Promo.Outcome." + key].Value : L["School.Promo.InvalidOutcome"].Value;
 }
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <nav class="o-crumbs" aria-label="@L["School.Promo.Title"]"><a href="@root?SourceYearId=@Model.Plan.Source.Id&TargetYearId=@Model.Plan.Target.Id">@L["School.Promo.BackToSelection"]</a></nav>
-        <h1>@L["School.Promo.PreviewTitle"]</h1>
-        <p class="o-sub o-top"><span class="o-badge brand"><bdi>@Model.Plan.Source.Name</bdi> → <bdi>@Model.Plan.Target.Name</bdi></span></p>
-    </div>
-    @if (Model.Token is { } token)
-    {
-        <form method="post" action="@root/execute" data-o-async data-o-confirm="@L["School.Promo.ExecuteText"].Value" data-o-confirm-title="@L["School.Promo.ExecuteTitle"].Value" data-o-confirm-ok="@L["School.Promo.Execute"].Value">
-            @Html.AntiForgeryToken()<input type="hidden" name="Token" value="@token" /><input type="hidden" name="Confirmed" value="true" />
-            <button class="o-btn" type="submit">@OrbitIcons.Svg("check", "sm")@L["School.Promo.Execute"]</button>
-        </form>
-    }
+@section Head { <link rel="stylesheet" href="/school/promotions.css" asp-append-version="true" /> }
+<div class="promo-heading o-canvas-text">
+    <h1>@L["School.Promo.Title"]</h1>
+    <span class="promo-route"><bdi>@Model.Plan.Source.Name</bdi><span class="promo-arrow">@OrbitIcons.Svg("arrow", "sm")</span><bdi>@Model.Plan.Target.Name</bdi></span>
 </div>
-@if (Model.Token is null) { <div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Promo.FixErrors"]</span></div> }
-else { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Promo.Valid20"]</span></div> }
-<div class="o-tablewrap">
-    <table class="o-table">
+<div class="promo-workspace">
+    <partial name="_Steps" model="@(3)" />
+    <div class="promo-summary">
+        <strong>@L["School.Promo.BatchCount", Model.Plan.Entries.Count]</strong>
+        @foreach (var group in Model.Plan.Entries.GroupBy(entry => entry.Choice.Outcome))
+        {
+            <span class="o-badge brand">@L["School.Promo.Count", Outcome(group.Key), group.Count()]</span>
+        }
+        @if (Model.Token is not null) { <span class="promo-note">@OrbitIcons.Svg("clock", "sm")@L["School.Promo.Valid20"]</span> }
+    </div>
+    <section class="promo-stage" data-promo-review aria-labelledby="review-title">
+    <div class="promo-heading">
+        <h2 id="review-title" tabindex="-1">@L["School.Promo.Review"]</h2>
+        @* Back sends the choices along, so the form shows them again. *@
+        <form method="post" id="promo-selection" action="@root/selection">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="SourceYearId" value="@Model.Selection.SourceYearId" /><input type="hidden" name="TargetYearId" value="@Model.Selection.TargetYearId" />
+            <input type="hidden" name="SectionId" value="@Model.Selection.SectionId" /><input type="hidden" name="Page" value="@Model.Selection.Page" />
+            @for (var i = 0; i < Model.Selection.Choices.Count; i++)
+            {
+                var choice = Model.Selection.Choices[i];
+                <input type="hidden" name="Choices[@i].EnrollmentId" value="@choice.EnrollmentId" /><input type="hidden" name="Choices[@i].Selected" value="@(choice.Selected ? "true" : "false")" />
+                <input type="hidden" name="Choices[@i].Outcome" value="@choice.Outcome" /><input type="hidden" name="Choices[@i].SectionId" value="@choice.SectionId" />
+            }
+            <button class="o-btn secondary sm" type="submit">@OrbitIcons.Svg("edit", "sm")@L["School.Promo.BackToSelection"]</button>
+        </form>
+    </div>
+@if (Model.Token is null) { <div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Promo.FixErrors"] <a href="/schools/@Model.SchoolId/academic-years/@Model.Plan.Target.Id/sections">@L["School.Promo.OpenGrades"]</a></span></div> }
+<div class="promo-sheet">
+    <table class="promo-table" aria-labelledby="review-title">
         <thead><tr><th>@L["School.Promo.Student"]</th><th>@L["School.Promo.SourceCol"]</th><th>@L["School.Promo.Decision"]</th><th>@L["School.Promo.Destination"]</th><th>@L["School.Promo.Result"]</th></tr></thead>
         <tbody>
             @foreach (var entry in Model.Plan.Entries)
             {
                 <tr>
                     <td><b><bdi>@(entry.Student?.Name ?? L["School.Promo.Unavailable"].Value)</bdi></b></td>
-                    <td>@entry.Student?.Grade · @entry.Student?.Section</td>
-                    <td><span class="o-badge brand">@Outcome(entry.Choice.Outcome)</span></td>
-                    <td>@(entry.Destination is { } target ? $"{target.Grade} · {target.Section}" : "—")</td>
-                    <td>@if (entry.Error is null) { <span class="o-badge success dot">@L["School.Promo.Ready"]</span> } else { <span class="o-badge danger dot">@entry.Error</span> }</td>
+                    <td data-label="@L["School.Promo.SourceCol"]">@entry.Student?.Grade · @entry.Student?.Section</td>
+                    <td data-label="@L["School.Promo.Decision"]"><span class="o-badge brand">@Outcome(entry.Choice.Outcome)</span></td>
+                    <td data-label="@L["School.Promo.Destination"]">@(entry.Destination is { } target ? $"{target.Grade} · {target.Section}" : "—")</td>
+                    <td>@if (entry.Error is null) { <span class="o-badge success dot">@L["School.Promo.Ready"]</span> } else { <span class="promo-error">@OrbitIcons.Svg("alert", "sm")@entry.Error</span> }</td>
                 </tr>
             }
         </tbody>
     </table>
 </div>
+    <div class="promo-footer">
+        <button class="o-btn secondary" type="submit" form="promo-selection">@L["School.Promo.BackToSelection"]</button>
+        @if (Model.Token is not null)
+        {
+            <button class="o-btn" type="button" data-promo-next hidden>@L["School.Promo.Continue"]<span class="promo-arrow">@OrbitIcons.Svg("arrow", "sm")</span></button>
+        }
+    </div>
+    </section>
+    @if (Model.Token is { } token)
+    {
+        <form class="promo-stage promo-panel" method="post" action="@root/execute" data-promo-confirm aria-labelledby="confirm-title">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Token" value="@token" />
+            <div><h2 id="confirm-title" tabindex="-1">@L["School.Promo.ExecuteTitle"]</h2><p class="o-sub">@L["School.Promo.ExecuteText"]</p></div>
+            <label class="o-check promo-ack">
+                <input type="checkbox" name="Confirmed" value="true" required autocomplete="off" />
+                @L["School.Promo.Acknowledge"]
+            </label>
+            <div class="promo-footer">
+                <button class="o-btn secondary" type="button" data-promo-back hidden>@L["School.Promo.Review"]</button>
+                <button class="o-btn" type="submit">@OrbitIcons.Svg("check", "sm")@L["School.Promo.Execute"]</button>
+            </div>
+        </form>
+    }
+</div>
+@section Scripts { <script src="/shared/school-promotions.js" asp-append-version="true" defer></script> }

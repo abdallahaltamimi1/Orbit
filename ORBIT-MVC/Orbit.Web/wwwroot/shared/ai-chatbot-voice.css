@@ -1,0 +1,125 @@
+/* Scoped to the voice controls. The assistant keeps its existing layout and theme. */
+.oc .oc-v-btn, .oc .oc-v-lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--ds-primary-ink);
+  font: inherit;
+  font-size: .85rem;
+  line-height: 1.4;
+  font-weight: 600;
+  transition: background-color .16s ease, transform .14s ease;
+}
+.oc .oc-v-btn[hidden], .oc .oc-voice[hidden] { display: none; }
+.oc .oc-v-btn svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.oc .oc-v-btn:has(svg) { padding: 4px; border-radius: 50%; }
+.oc .oc-v-btn[data-voice="mic"] { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.oc .oc-v-btn[data-voice="mic"] svg { inline-size: 20px; block-size: 20px; }
+.oc .oc-v-btn:is([aria-expanded="true"], [data-voice="record"], [data-voice="finish"], [data-voice="insert"]) {
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
+}
+.oc .oc-v-btn:disabled { opacity: .55; cursor: default; }
+.oc :is(.oc-v-btn, .oc-v-lang, .oc-v-editor, .oc-v-audio):focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+.oc .oc-v-btn:enabled:active { transform: scale(.95); }
+@media (hover: hover) and (pointer: fine) {
+  .oc .oc-v-btn:hover:enabled { background: var(--ds-primary-hover); color: var(--ds-on-primary); }
+}
+.oc-voice, .oc-v-player {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  color: var(--ds-ink);
+  font-size: .85rem;
+  line-height: 1.5;
+}
+.oc-voice {
+  margin-block-end: 8px;
+  padding: 10px;
+  border: 1px solid var(--ds-border);
+  border-radius: 16px;
+  background: var(--ds-surface-2);
+  max-block-size: min(290px, 40dvh);
+  overflow: auto;
+}
+.oc .oc-v-lang {
+  flex: 1 1 115px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  border-color: var(--ds-border-strong);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+}
+.oc-v-status, .oc-v-note, .oc-v-draft, .oc .oc-v-editor, .oc-v-audio {
+  min-inline-size: 0;
+  flex: 1 0 100%;
+  inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.oc .oc-v-editor {
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: 10px;
+  resize: vertical;
+  font: inherit;
+  font-size: 1rem;
+  block-size: 4.5rem;
+  color: var(--ds-ink);
+  background: var(--ds-surface);
+}
+.oc-v-audio { block-size: 42px; }
+[data-theme="dark"] .oc-v-audio { color-scheme: dark; }
+.oc-v-note:empty, .oc-v-draft:empty { display: none; }
+.oc-v-draft { max-block-size: 3em; overflow: auto; }
+.oc-v-status { margin-block-end: 4px; }
+.oc-v-status[role=alert], .oc-v-note { color: var(--ds-danger); }
+.oc-v-time { margin-inline-end: auto; font-variant-numeric: tabular-nums; }
+.oc-v-player { align-self: flex-start; gap: 2px; }
+.oc-v-label { color: var(--ds-muted); }
+.oc-v-wave { display: inline-flex; align-items: center; gap: 3px; margin-inline-end: 5px; }
+.oc-v-wave i {
+  inline-size: 3px;
+  block-size: 18px;
+  border-radius: 3px;
+  background: var(--ds-primary);
+  animation: oc-voice-wave .68s ease-in-out infinite alternate;
+}
+.oc-v-wave i:nth-child(even) { animation-delay: -.4s; block-size: 12px; }
+.oc-v-wave i:nth-child(3n) { animation-delay: -.23s; block-size: 24px; }
+.oc-voice[data-phase=processing] .oc-v-status::before {
+  content: "";
+  display: inline-block;
+  inline-size: 10px;
+  block-size: 10px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--ds-primary);
+  animation: oc-voice-pulse .9s ease-in-out infinite alternate;
+}
+@keyframes oc-voice-wave { to { transform: scaleY(.28); } }
+@keyframes oc-voice-pulse { to { transform: scale(.72); opacity: .5; } }
+@media (prefers-reduced-motion: reduce) {
+  .oc .oc-v-btn { transition: none; }
+  .oc .oc-v-btn:enabled:active { transform: none; }
+  .oc-v-wave i, .oc-voice[data-phase=processing] .oc-v-status::before { animation: none; }
+}

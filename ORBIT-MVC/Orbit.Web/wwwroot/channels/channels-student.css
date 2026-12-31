@@ -16,21 +16,21 @@
   src: url('../student-dashboard/assets/Inter.ttf');
 }
 body:is(.student-channels, .teacher-channels) {
-  --orbit-accent: var(--orbit-green-800);
-  --orbit-focus: var(--orbit-green-700);
-  --orbit-ink: var(--orbit-green-900);
-  --orbit-muted: var(--orbit-green-700);
-  --orbit-surface: #fff;
-  --orbit-border: var(--orbit-green-100);
+  --orbit-accent: var(--ds-primary-ink);
+  --orbit-focus: var(--ds-focus);
+  --orbit-ink: var(--ds-ink);
+  --orbit-muted: var(--ds-muted);
+  --orbit-surface: var(--ds-surface);
+  --orbit-border: var(--ds-border);
   background: var(--orbit-green-50);
   color: var(--orbit-ink);
   font-family: ChannelArabic,ChannelEnglish,sans-serif;
 }
 body:is(.student-channels, .teacher-channels)[data-theme="dark"] {
-  --orbit-ink: var(--orbit-green-50);
-  --orbit-muted: var(--orbit-green-300);
-  --orbit-surface: var(--orbit-green-900);
-  --orbit-border: var(--orbit-green-800);
+  --orbit-ink: var(--ds-ink);
+  --orbit-muted: var(--ds-muted);
+  --orbit-surface: var(--ds-surface);
+  --orbit-border: var(--ds-border);
   background: var(--orbit-green-925);
 }
 body:is(.student-channels, .teacher-channels) #orbit-page .wrap {
@@ -151,7 +151,7 @@ body:is(.student-channels, .teacher-channels)
   .directory-tabs
   button[aria-pressed="true"] {
   background: var(--orbit-green-800);
-  color: white;
+  color: var(--ds-on-primary);
   box-shadow: 0 3px 7px color-mix(in srgb, var(--orbit-green-800) 8.24%, transparent);
 }
 body:is(.student-channels, .teacher-channels) #orbit-page .directory-search {
@@ -295,7 +295,7 @@ body:is(.student-channels, .teacher-channels) #invitation-code {
 body:is(.student-channels, .teacher-channels) .channel-join-dialog .btn {
   width: 100%;
   background: var(--orbit-green-800);
-  color: white;
+  color: var(--ds-on-primary);
   min-height: 46px;
   border: 0;
   border-radius: 12px;
@@ -308,14 +308,14 @@ body:is(.student-channels, .teacher-channels) .channel-join-dialog .btn:disabled
 }
 body:is(.student-channels, .teacher-channels) .channel-join-dialog .error {
   min-height: 28px;
-  color: #b42336;
+  color: var(--ds-danger);
   font-size: 14px;
 }
 body:is(.student-channels, .teacher-channels) .channel-join-dialog .join-success {
   color: var(--orbit-accent);
 }
 body:is(.student-channels, .teacher-channels)[data-theme="dark"] .channel-join-dialog .error {
-  color: #ffb3bf;
+  color: var(--ds-danger);
 }
 body:is(.student-channels, .teacher-channels)[data-theme="dark"]
   .channel-join-dialog
@@ -422,9 +422,9 @@ body:is(.student-channels, .teacher-channels)[data-theme="dark"]
 }
 body:is(.student-channels, .teacher-channels) #orbit-page[data-orbit-page="channels"] {
   font-family: ChannelArabic,ChannelEnglish,sans-serif;
-  --orbit-action: var(--orbit-green-800);
-  --orbit-on-action: #fff;
-  --orbit-soft: var(--orbit-green-100);
+  --orbit-action: var(--ds-primary);
+  --orbit-on-action: var(--ds-on-primary);
+  --orbit-soft: var(--ds-primary-soft);
 }
 body:is(.student-channels, .teacher-channels)
   #orbit-page[data-orbit-page="channels"]
@@ -480,24 +480,19 @@ body:is(.student-channels, .teacher-channels)
   }
 }
 /* Student channels refinement; teacher workflows retain their current presentation. */
-@font-face {
-  font-family: ChannelEnglishHeading;
-  src: url('../student-dashboard/assets/PlusJakartaSans.ttf');
-  font-display: swap;
-}
 body:is(.student-channels, .teacher-channels) #orbit-page[data-orbit-page="channels"] {
-  --orbit-ink: var(--orbit-green-900);
-  --orbit-muted: var(--orbit-green-700);
-  --orbit-surface: #fff;
-  --orbit-border: var(--orbit-green-100);
+  --orbit-ink: var(--ds-ink);
+  --orbit-muted: var(--ds-muted);
+  --orbit-surface: var(--ds-surface);
+  --orbit-border: var(--ds-border);
   font-family: ChannelArabic,ChannelEnglish,sans-serif;
 }
 body:is(.student-channels, .teacher-channels)[data-theme="dark"]
   #orbit-page[data-orbit-page="channels"] {
-  --orbit-ink: var(--orbit-green-50);
-  --orbit-muted: var(--orbit-green-300);
-  --orbit-surface: var(--orbit-green-900);
-  --orbit-border: var(--orbit-green-800);
+  --orbit-ink: var(--ds-ink);
+  --orbit-muted: var(--ds-muted);
+  --orbit-surface: var(--ds-surface);
+  --orbit-border: var(--ds-border);
 }
 body:is(.student-channels, .teacher-channels) #orbit-page[data-orbit-page="channels"] .wrap {
   max-width: 1320px;
@@ -517,7 +512,7 @@ html[lang="en"]
   body:is(.student-channels, .teacher-channels)
   #orbit-page[data-orbit-page="channels"]
   :is(h1, h2) {
-  font-family: ChannelEnglishHeading,sans-serif;
+  font-family: var(--ds-font-display);
 }
 html[lang="en"]
   body:is(.student-channels, .teacher-channels)
@@ -643,7 +638,7 @@ body:is(.student-channels, .teacher-channels)
   .directory-tabs
   button[aria-pressed="true"] {
   background: var(--orbit-green-800);
-  color: white;
+  color: var(--ds-on-primary);
   box-shadow: none;
 }
 body:is(.student-channels, .teacher-channels)

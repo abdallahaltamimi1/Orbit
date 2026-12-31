@@ -1,0 +1,34 @@
+@model string
+@* Decorative pictograms for recognized labels only. The model supplies all lesson text. *@
+@{
+    var symbol = Model.Trim().ToLowerInvariant() switch
+    {
+        "force" or "قوة" or "قوة مؤثرة" or "القوة" => "push",
+        "mass" or "الكتلة" or "كتلة" => "weight",
+        "acceleration" or "التسارع" or "تسارع الجسم" or "تسارع" => "motion",
+        _ => null
+    };
+}
+@if (symbol is not null)
+{
+    <svg class="sa-symbol" aria-hidden="true" focusable="false" viewBox="0 0 104 76" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+        @if (symbol == "push")
+        {
+            <path d="M46 29 77 29 77 60 46 60Z" fill="var(--ds-surface)" />
+            <path d="M46 29 59 18H90L77 29M77 60 90 49V18" fill="var(--ds-accent)" />
+            <path d="M6 44H38M28 34 38 44 28 54" stroke-width="5" />
+        }
+        else if (symbol == "weight")
+        {
+            <circle cx="52" cy="22" r="11" />
+            <path d="M31 30H73L83 62H21Z" fill="var(--ds-surface)" />
+            <path d="M35 39 31 53" stroke-width="6" stroke="var(--ds-brand-500)" />
+        }
+        else
+        {
+            <path d="M12 27H52M26 40H47M7 53H53" />
+            <circle cx="73" cy="40" r="20" fill="var(--ds-surface)" />
+            <path d="M69 31 78 40 69 49" stroke-width="5" />
+        }
+    </svg>
+}

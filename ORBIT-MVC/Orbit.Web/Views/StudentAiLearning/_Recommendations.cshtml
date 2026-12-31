@@ -1,0 +1,38 @@
+@* What the student's teachers published about this lesson (LearningRecommendationsController). The page adds it after it has loaded, and only when something fits. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Data
+@using Orbit.Web.Resources
+@using Orbit.Web.Lab
+@model IReadOnlyList<Recommendation>
+@inject IHtmlLocalizer<StudentAiResource> L
+@if (ViewData["Experiment"] is LabExperiment experiment)
+{
+    <a class="o-btn secondary" href="/lab/@experiment.Id">@L["Lab"] · @experiment.Title.Say()</a>
+}
+@if (Model.Count > 0)
+{
+<section class="o-card sl-more" aria-labelledby="sl-more-title">
+    <h2 id="sl-more-title">@OrbitIcons.Svg("sparkles") @L["More.Title"]</h2>
+    <ul class="sl-more-list">
+        @foreach (var item in Model)
+        {
+            var (icon, kind) = item.Kind switch { "Video" => ("video", "More.Video"), "Lesson" => ("book", "More.Lesson"), "File" => ("file", "More.File"), _ => ("layers", "More.Plan") };
+            <li>
+                <a class="sl-more-item" href="@item.Href">
+                    @if (item.Video?.Video is { Source: "YouTube", YouTubeId: { } clip }) { <img src="https://i.ytimg.com/vi/@clip/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" /> }
+                    else if (item.Video?.Video is { HasThumbnail: true } own) { <img src="/videos/@own.Id/thumbnail?v=@own.UpdatedAt.ToUnixTimeSeconds()" alt="" loading="lazy" /> }
+                    else { <span class="sl-more-icon" aria-hidden="true">@OrbitIcons.Svg(icon)</span> }
+                    <span class="sl-more-text">
+                        <strong dir="auto">@item.Title</strong>
+                        <small>@L[kind] · <bdi>@item.Teacher</bdi></small>
+                        @if (item.Practice || item.Files > 0)
+                        {
+                            <small class="sl-more-has">@if (item.Practice) { <span>@OrbitIcons.Svg("check", "sm") @L["More.Practice"]</span> } @if (item.Files > 0 && item.Kind != "File") { <span>@OrbitIcons.Svg("paperclip", "sm") @L["More.Files"]</span> }</small>
+                        }
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+</section>
+}

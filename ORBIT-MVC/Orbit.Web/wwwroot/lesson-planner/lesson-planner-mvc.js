@@ -35,7 +35,18 @@ document.querySelectorAll('[data-planner-manual]').forEach(section => {
     form.addEventListener('submit', event => {
         if (!refresh()) {
             event.preventDefault();
-            status.focus();
+            const errors = {};
+            const count = Number(sessions.value);
+            for (let session = 1; session <= count; session++) {
+                const fields = rows.filter(row => Number(row.dataset.plannerSession) === session)
+                    .map(row => row.querySelector('[data-planner-minutes]'));
+                if (fields.length && fields.reduce((sum, field) => sum + Number(field.value), 0) !== Number(duration.value)) {
+                    errors[fields[0].name] = document.documentElement.lang === "ar"
+                        ? "يجب أن يساوي مجموع دقائق المراحل مدة الحصة (" + duration.value + ")."
+                        : "Stage minutes must add up to " + duration.value + " for this session.";
+                }
+            }
+            if (!window.OrbitValidation?.show(form, errors)) status.focus();
         }
     });
     status.tabIndex = -1;

@@ -52,23 +52,23 @@
 }
 
 #orbit-page[data-orbit-page="teacher-profile"] {
-  --orbit-accent: var(--orbit-green-800);
-  --orbit-action: var(--orbit-green-800);
-  --orbit-focus: var(--orbit-green-800);
-  --orbit-soft: var(--orbit-green-100);
-  --orbit-on-soft: var(--orbit-green-800);
-  --portfolio-accent: var(--orbit-green-800);
-  --portfolio-brand: var(--orbit-green-800);
+  --orbit-accent: var(--ds-primary-ink);
+  --orbit-action: var(--ds-primary);
+  --orbit-focus: var(--ds-focus);
+  --orbit-soft: var(--ds-primary-soft);
+  --orbit-on-soft: var(--ds-primary-soft-ink);
+  --portfolio-accent: var(--ds-primary);
+  --portfolio-brand: var(--ds-primary);
 }
 body[data-theme="dark"] #orbit-page[data-orbit-page="teacher-profile"] {
-  --orbit-accent: var(--orbit-green-400);
-  --orbit-action: var(--orbit-green-400);
-  --orbit-focus: var(--orbit-green-400);
-  --orbit-soft: var(--orbit-green-900);
-  --orbit-on-soft: var(--orbit-green-400);
-  --orbit-on-action: var(--orbit-green-950);
-  --portfolio-accent: var(--orbit-green-400);
-  --portfolio-brand: var(--orbit-green-400);
+  --orbit-accent: var(--ds-primary-ink);
+  --orbit-action: var(--ds-primary);
+  --orbit-focus: var(--ds-focus);
+  --orbit-soft: var(--ds-primary-soft);
+  --orbit-on-soft: var(--ds-primary-soft-ink);
+  --orbit-on-action: var(--ds-on-primary);
+  --portfolio-accent: var(--ds-primary);
+  --portfolio-brand: var(--ds-primary);
 }
 #orbit-page #recruit-profile.professional-portfolio {
   max-width: 1000px;
@@ -92,7 +92,7 @@ body[data-theme="dark"] #orbit-page[data-orbit-page="teacher-profile"] {
   height: 76px;
   place-items: center;
   overflow: hidden;
-  color: #fff;
+  color: var(--ds-on-primary);
   background: var(--portfolio-brand, var(--orbit-green-800));
   border-radius: 18px;
   font-size: 22px;
@@ -184,10 +184,10 @@ body[data-theme="dark"] #orbit-page[data-orbit-page="teacher-profile"] {
   flex: 0 0 auto;
   background: var(--portfolio-accent, var(--orbit-green-800));
   border-color: var(--portfolio-accent, var(--orbit-green-800));
-  color: #fff;
+  color: var(--ds-on-primary);
 }
 body[data-theme="dark"] #orbit-page .professional-portfolio .portfolio-edit {
-  color: var(--orbit-green-950);
+  color: var(--ds-on-primary);
 }
 #orbit-page .portfolio-disclosure {
   margin: 24px 0 0;

@@ -1,0 +1,47 @@
+@* Fills the portfolio form from a CV (account-profile/cv-reader.js). The dialog only shows suggestions: the accepted ones go into the form, and the form saves them. *@
+@model (bool HasCv, bool Ai)
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<TeacherPagesResource> T
+@inject IStringLocalizer<WorkspaceResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    var texts = new[] { "Reading", "Found", "Skipped", "Current", "NothingNew", "Nothing", "Unclear", "Added", "Failed", "NotSupported", "AiWorking", "AiNothing", "AiConsentMissing", "AiEmpty" }.ToDictionary(key => key, key => T["Cv." + key].Value);
+    texts["Full"] = T["Portfolio.Full"].Value;
+    texts["Years"] = T["Profile.ExperienceYears"].Value;
+    texts["Subject"] = T["Profile.Specialization"].Value;
+    texts["Degree"] = T["Portfolio.Degree"].Value;
+    texts["Contact"] = L["Personal.Contact"].Value;
+    texts["Location"] = L["Personal.Location"].Value;
+}
+<dialog id="pt-cv-reader" class="o-modal lg" aria-labelledby="pt-cv-reader-title" data-has-cv="@(Model.HasCv ? "true" : "false")" data-max="@Orbit.Web.Documents.CvFile.MaxBytes">
+    <div class="o-modal-h"><h2 id="pt-cv-reader-title">@T["Cv.Fill"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-modal-b pt-cv">
+        <div class="pt-cv-source">
+            <div><strong><bdi data-cv-name data-saved="@T["Cv.Saved"]"></bdi></strong><p class="o-sub" id="pt-cv-rule">@T["Cv.Rule"]</p></div>
+            <label class="o-btn secondary sm" for="pt-cv-file">@OrbitIcons.Svg("upload", "sm")<span>@T["Cv.Choose"]</span></label>
+            <input class="o-sr-only" id="pt-cv-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="pt-cv-rule" />
+        </div>
+        <p class="pt-cv-state" data-cv-state role="status"></p>
+        <div class="o-alert warning" data-cv-problem role="alert" hidden><span></span></div>
+        <div class="pt-cv-groups" data-cv-groups></div>
+        @foreach (var (group, title) in new[] { ("main", T["Portfolio.Details"].Value), ("contact", T["Cv.Contact"].Value), ("bio", T["Portfolio.Bio"].Value), ("Education", T["Profile.Education"].Value),
+                      ("Positions", T["Portfolio.Experience"].Value), ("Certifications", T["Portfolio.Certificates"].Value), ("Skills", T["Profile.Skills"].Value) })
+        {
+            <template data-cv-group="@group"><fieldset><legend>@title</legend><ul></ul></fieldset></template>
+        }
+        @if (Model.Ai)
+        {
+            <section class="pt-cv-ai" data-cv-ai aria-labelledby="pt-cv-ai-title" hidden>
+                <h3 id="pt-cv-ai-title">@OrbitIcons.Svg("sparkles", "sm")@T["Cv.AiTitle"]</h3>
+                <p>@T["Cv.AiInfo"]</p>
+                <details><summary>@T["Cv.AiText"]</summary><textarea class="o-textarea" id="pt-cv-shared" rows="8" dir="auto" maxlength="@Orbit.Web.Documents.CvParser.MaxShared" aria-label="@T["Cv.AiText"]"></textarea></details>
+                <label class="o-check"><input type="checkbox" data-cv-agree /><span>@T["Cv.AiConsent"]</span></label>
+                <button type="button" class="o-btn secondary sm" data-cv-ask disabled>@T["Cv.AiRun"]</button>
+            </section>
+        }
+    </div>
+    <div class="o-modal-f"><button type="button" class="o-btn secondary" data-o-close>@S["Ui.Cancel"]</button><button type="button" class="o-btn" data-cv-apply disabled>@T["Cv.Apply"]</button></div>
+    <script type="application/json" data-cv-texts>@Html.Raw(System.Text.Json.JsonSerializer.Serialize(texts))</script>
+</dialog>

@@ -7,7 +7,7 @@
 }
 <div class="o-modal-h">
     <span class="o-ico">@OrbitIcons.Svg("users", "lg")</span>
-    <div class="o-grow"><h2><bdi>@L["School.Sections.StudentsTitle", Model.Section.Name]</bdi></h2><p class="o-modal-sub"><bdi>@GradeNames.DisplayName(Model.Grade.Name, arabic)</bdi> · @L["School.Sections.Enrollments", Model.Students.Count]</p></div>
+    <div class="o-grow"><h2><bdi>@L["School.Sections.StudentsTitle", AcademicLabels.Section(Model.Section.Name)]</bdi></h2><p class="o-modal-sub"><bdi>@GradeNames.DisplayName(Model.Grade.Name, arabic)</bdi> · @L["School.Sections.Enrollments", Model.Students.Count]</p></div>
     <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
 </div>
 <div class="o-modal-b" tabindex="0">
@@ -19,13 +19,13 @@
     {
         <div class="o-tablewrap">
             <table class="o-table">
-                <thead><tr><th scope="col">@L["School.Sections.StudentName"]</th><th scope="col">@L["School.Sections.StudentCode"]</th><th scope="col"><span class="o-sr-only">@L["School.Common.MoreActions"]</span></th></tr></thead>
+                <thead><tr><th scope="col">@L["School.Sections.StudentName"]</th><th scope="col">@L["School.Directory.StudentNo"]</th><th scope="col"><span class="o-sr-only">@L["School.Common.MoreActions"]</span></th></tr></thead>
                 <tbody>
                 @foreach (var student in Model.Students)
                 {
                     <tr>
                         <td><bdi>@student.FullName</bdi></td>
-                        <td><span class="o-badge o-trunc" dir="ltr" title="@student.StudentCode">@student.StudentCode</span></td>
+                        <td><bdi>@(AcademicLabels.StudentNumber(student.StudentCode) ?? "—")</bdi></td>
                         <td><button class="o-btn ghost sm" type="button" data-o-open="#section-student" data-o-url="@yearRoot/sections/@Model.Section.Id/students/@student.EnrollmentId" aria-label="@L["School.Sections.StudentDetails"] — @student.FullName">@OrbitIcons.Svg("eye", "sm")@L["School.Grades.Details"]</button></td>
                     </tr>
                 }

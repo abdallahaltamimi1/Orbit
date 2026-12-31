@@ -2,8 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 130;
-  background: var(--orbit-canvas,#f6f8fc);
-  color: var(--orbit-ink,#17243a);
+  background: var(--orbit-canvas,var(--ds-bg));
+  color: var(--orbit-ink,var(--ds-ink));
   overflow: auto;
   font-family: inherit;
 }
@@ -16,7 +16,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px 24px;
-  border-bottom: 1px solid var(--orbit-border,#dce4ef);
+  border-bottom: 1px solid var(--orbit-border,var(--ds-border));
   background: var(--orbit-surface,#fff);
 }
 .physics-room h1 {
@@ -38,18 +38,18 @@
 .physics-room button {
   min-height: 44px;
   padding: 10px 16px;
-  border: 1px solid var(--orbit-border,#dce4ef);
+  border: 1px solid var(--orbit-border,var(--ds-border));
   border-radius: 10px;
   background: var(--orbit-surface,#fff);
   color: inherit;
   cursor: pointer;
 }
 .physics-room button:hover {
-  background: var(--orbit-soft,#eaf1ff);
+  background: var(--orbit-soft,var(--ds-primary-soft));
 }
 .physics-room button:focus-visible,
 .physics-room input:focus-visible {
-  outline: 3px solid var(--orbit-action,#2563eb);
+  outline: 3px solid var(--orbit-action,var(--ds-primary));
   outline-offset: 3px;
 }
 .physics-room button:disabled {
@@ -58,7 +58,7 @@
 }
 .physics-room button[aria-pressed="true"],
 .physics-room .physics-run {
-  background: var(--orbit-action,#2563eb);
+  background: var(--orbit-action,var(--ds-primary));
   color: var(--orbit-on-action,#fff);
 }
 .physics-room button.physics-run:hover {
@@ -74,7 +74,7 @@
   position: relative;
   min-height: 480px;
   overflow: hidden;
-  background: var(--orbit-midnight,#142b4a);
+  background: var(--orbit-midnight,var(--ds-space));
 }
 .physics-stage canvas {
   display: block;
@@ -87,7 +87,7 @@
   position: absolute;
   inset: auto 20px 20px;
   background: var(--orbit-surface,#fff);
-  color: var(--orbit-ink,#17243a);
+  color: var(--orbit-ink,var(--ds-ink));
   padding: 10px 16px;
   border-radius: 10px;
   pointer-events: none;
@@ -115,7 +115,7 @@
 }
 .physics-controls input {
   width: 100%;
-  accent-color: var(--orbit-action,#2563eb);
+  accent-color: var(--orbit-action,var(--ds-primary));
   min-height: 32px;
 }
 .physics-controls output {

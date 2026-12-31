@@ -1,3 +1,4 @@
+@using Orbit.Web.Areas.School.Models.AcademicYears
 @model Orbit.Web.Areas.School.Models.AcademicYears.StudentDetailsPage
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
@@ -11,11 +12,29 @@
 }
 <div class="o-pagehead o-canvas-text">
     <div>
-        <nav class="o-crumbs" aria-label="@L["School.Roster.Title"]"><a href="/schools/@Model.SchoolId/academic-years/@Model.YearId/roster">@L["School.Roster.BackToRoster"]</a></nav>
+        <a orbit-back href="/schools/@Model.SchoolId/academic-years/@Model.YearId/roster">@L["School.Roster.BackToRoster"]</a>
         <h1><bdi>@Model.FullName</bdi></h1>
-        <p class="o-sub o-top"><span class="o-badge" dir="ltr">@Model.StudentCode</span></p>
+        @if (AcademicLabels.StudentNumber(Model.StudentCode) is string number)
+        {
+            <p class="o-sub o-top">@L["School.Directory.StudentNo"] <bdi>@number</bdi></p>
+        }
     </div>
 </div>
+@if (TempData["RosterReissued"] is string reissued && reissued.Split('|') is [var reissuedName, var reissueToken])
+{
+    <div class="o-alert success" role="status">@OrbitIcons.Svg("check", "sm")<span>@L["School.Roster.ReissueDone", reissuedName] <a class="o-link" href="/schools/@Model.SchoolId/academic-years/@Model.YearId/roster/import/credentials/@reissueToken">@L["School.Roster.ImportDownload"]</a></span></div>
+}
+@if (Model.CanReissue)
+{
+    <section class="o-card o-stack" aria-labelledby="reissue-h">
+        <div class="o-card-h"><h2 id="reissue-h">@L["School.Roster.ReissueTitle"]</h2></div>
+        <p class="o-muted o-small">@L["School.Roster.ReissueHelp"]</p>
+        <form method="post" action="/schools/@Model.SchoolId/academic-years/@Model.YearId/roster/@Model.EnrollmentId/reissue" data-o-confirm="@L["School.Roster.ReissueConfirm"]">
+            @Html.AntiForgeryToken()<input type="hidden" name="confirmed" value="true" />
+            <button class="o-btn secondary" type="submit">@L["School.Roster.ReissueAction"]</button>
+        </form>
+    </section>
+}
 <section class="o-card" aria-labelledby="hist-h">
     <div class="o-card-h"><h2 id="hist-h">@L["School.Roster.EnrollmentHistory"]</h2></div>
     @if (Model.Years.Count == 0) { <p class="o-muted o-small">@L["School.Roster.NoHistory"]</p> }

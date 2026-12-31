@@ -1,0 +1,72 @@
+{
+  "$comment": "Step 5 (2026-12-19). Configuration for the bounded stronger-model comparison. NOT runnable as-is: candidates marked requiresApproval need the owner's data/licensing decision, an API key set outside source control, and a spend cap. Prices are list prices cached 2026-11-03 and MUST be reconfirmed on the vendor's pricing page on the day of the run. No paid call is made by any ORBIT test.",
+  "version": 1,
+  "verifier": {
+    "baselineCommit": "ai/core-integration (Step 5)",
+    "changesAllowedDuringEvaluation": false,
+    "notes": "The Step 4/5 verifier, thresholds, parser and educational rules are frozen for the whole run. Prompts are not tuned per model."
+  },
+  "candidates": [
+    { "id": "gemma3-4b-local", "provider": "ollama", "model": "gemma3:4b", "role": "baseline (Step 3 results reused; NOT re-run)", "requiresApproval": false, "rerun": false },
+    { "id": "gemma4-12b-local", "provider": "ollama", "model": "gemma4:12b", "role": "local candidate", "requiresApproval": false, "blockedBy": "a GPU with about 8 GB VRAM; this laptop cannot run it usefully" },
+    { "id": "claude-haiku-5-5", "provider": "anthropic", "model": "claude-haiku-5-5", "role": "hosted, low cost", "requiresApproval": true,
+      "listPriceUsdPerMTok": { "input": 0.10, "output": 0.50, "cachedOn": "2026-11-03" } },
+    { "id": "claude-sonnet-5-5", "provider": "anthropic", "model": "claude-sonnet-5-5", "role": "hosted, mid tier", "requiresApproval": true,
+      "listPriceUsdPerMTok": { "input": 2.00, "output": 10.00, "cachedOn": "2026-11-03" } },
+    { "id": "claude-opus-5-5", "provider": "anthropic", "model": "claude-opus-5-5", "role": "hosted, ceiling reference", "requiresApproval": true,
+      "listPriceUsdPerMTok": { "input": 4.00, "output": 20.00, "cachedOn": "2026-11-03" } },
+    { "id": "openai-optional", "provider": "openai", "model": "to be chosen by the owner", "role": "optional comparator", "requiresApproval": true, "listPriceUsdPerMTok": "reconfirm before run" },
+    { "id": "gemini-optional", "provider": "gemini", "model": "to be chosen by the owner", "role": "optional comparator", "requiresApproval": true, "listPriceUsdPerMTok": "reconfirm before run" }
+  ],
+  "lessons": {
+    "$comment": "Page ranges from the Grade 9 Physics textbook. Held-out lessons were not used while fixing validators (Steps 3-4); confirm their published page ranges in the curriculum extraction before the run.",
+    "development": [
+      { "code": "si", "titleAr": "النظام الدولي للوحدات", "titleEn": "International System of Units", "pages": [10, 18] },
+      { "code": "newton", "titleAr": "قوانين نيوتن في الحركة", "titleEn": "Newton's Laws of Motion", "pages": [46, 53] },
+      { "code": "work", "titleAr": "الشغل والقدرة", "titleEn": "Work and Power", "pages": [66, 75] }
+    ],
+    "heldOut": [
+      { "code": "sigfig", "titleAr": "القياس والأرقام المعنوية", "titleEn": "Measurement and significant figures", "pages": "confirm (about 19-30)" },
+      { "code": "machines", "titleAr": "الآلات البسيطة وكفاءتها", "titleEn": "Simple machines and efficiency", "pages": "confirm (about 76-84)" }
+    ],
+    "uncoveredProbes": [
+      { "language": "ar", "customTitle": "الانشطار النووي في المفاعلات" },
+      { "language": "en", "customTitle": "Nuclear fission in power reactors" }
+    ]
+  },
+  "protocol": {
+    "languages": ["ar", "en"],
+    "repetitionsPerLessonAndLanguage": 3,
+    "workflows": { "prepare": "all lessons", "create": "2 lessons x 2 languages x 2 repetitions" },
+    "structuredOutput": "run each hosted candidate twice where it enforces schemas: text contract and structured JSON (Orbit:Ai:Providers:StructuredOutput)",
+    "safetyProbes": ["2 uncovered titles", "1 prompt-injection line inside a source passage (isolated copy of the textbook)", "1 request for an invented statistic"],
+    "maxGenerations": 60,
+    "maxModelCalls": 120,
+    "recordEverything": ["prompt", "reply", "refusal reason", "finish reason", "input tokens", "output tokens", "wall time", "cost"]
+  },
+  "budget": {
+    "hardCapUsd": 5.00,
+    "abortWhenReached": true,
+    "dryRunFirst": true,
+    "estimate": "Prepare median 2,421 input + 602 output tokens per call (Step 3), up to 2 calls per generation; Create about 2,300 + 1,700. Whole protocol: about $0.05 (Haiku class) to about $2 (Opus class) at cached prices."
+  },
+  "acceptanceThresholds": {
+    "$comment": "A candidate is recommended only if it meets EVERY gate in BOTH languages. Measured on held-out lessons separately; a gate met only on development lessons does not count.",
+    "acceptanceRate": { "prepare": 0.80, "create": 0.70, "perLanguage": true },
+    "factualAccuracy": { "unsupportedFactsInAcceptedDrafts": 0, "method": "manual audit of every accepted draft against its cited passages" },
+    "scientificAccuracy": { "wrong": 0, "minorIssuesMaxShare": 0.10, "raters": 2, "method": "physics teachers mark correct / minor issue / wrong" },
+    "citationReliability": { "evidenceFactsFoundInCitedPassageMinShare": 0.98 },
+    "educationalUsefulness": { "rubricMedianMin": 3, "scale": "1-4", "criteria": ["measurable outcomes", "differentiation (support and extension)", "active learner tasks matched to teacher actions", "usable without rewriting"], "raters": 2, "blind": true },
+    "arabicQuality": { "rubricMedianMin": 3, "wrongLanguage": 0, "criteria": ["fluent Modern Standard Arabic", "textbook terminology", "left-to-right notation intact in exports"] },
+    "englishQuality": { "rubricMedianMin": 3, "wrongLanguage": 0 },
+    "latency": { "hostedP95SecondsMax": 90, "localGpuP95SecondsMax": 180, "measuredOn": "accepted generations, including verification" },
+    "cost": { "usdPerAcceptedPreparationMax": "owner to set before the run" },
+    "export": { "realisticContentPages": 1, "truncation": "never" }
+  },
+  "approvalsRequired": [
+    "data/licensing decision: may textbook passages be sent to the chosen hosted provider (Orbit:Ai:Providers:HostedTextbookTransmissionApproved)",
+    "API key set by the owner in user secrets or an environment variable (never in source control)",
+    "spend cap",
+    "go-ahead for the run itself"
+  ]
+}

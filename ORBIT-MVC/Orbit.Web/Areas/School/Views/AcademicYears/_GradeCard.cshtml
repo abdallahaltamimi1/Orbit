@@ -1,5 +1,5 @@
-@* One grade with its sections. Model: (grade, year, editable, student counts available). Used for every grade on the page. *@
-@model (Orbit.Web.Areas.School.Models.AcademicYears.GradeCard Grade, Orbit.Web.Areas.School.Models.AcademicYears.YearRow Year, bool Editable, bool CountsAvailable)
+@* One grade with its sections. Model: (grade, year, editable, student counts available, open at first). Used for every grade on the page. *@
+@model (Orbit.Web.Areas.School.Models.AcademicYears.GradeCard Grade, Orbit.Web.Areas.School.Models.AcademicYears.YearRow Year, bool Editable, bool CountsAvailable, bool Open)
 @using Orbit.Web.Areas.School.Models.AcademicYears
 @{
     var grade = Model.Grade;
@@ -12,13 +12,20 @@
     var otherLanguageName = grade.Level is byte level ? GradeNames.StandardName(level, !arabic) : "";
     var searchText = $"{name} {otherLanguageName}";
 }
-<section class="o-card o-gradecard" aria-labelledby="grade-@grade.Id" data-o-filter-item data-o-filter-text="@searchText">
-    <div class="o-gradecard-head">
-        <button class="o-iconbtn" type="button" data-o-collapse aria-expanded="true" aria-controls="@bodyId" aria-label="@L["School.Grades.Toggle"] — @name">@OrbitIcons.Svg("down", "sm")</button>
-        <div class="o-grow">
+<section class="ay-grade" aria-labelledby="grade-@grade.Id" data-o-filter-item data-o-filter-text="@searchText">
+    <div class="ay-grade-head">
+        <span class="ay-level o-num" aria-hidden="true">
+            @if (grade.Level is byte number) { @number.ToString("D2") }
+            else { @OrbitIcons.Svg("grad") }
+        </span>
+        <div class="ay-identity">
             <h2 id="grade-@grade.Id"><bdi>@name</bdi></h2>
-            <p class="o-sub o-num">@L["School.Grades.StatSections"]: @grade.Sections.Count @if (Model.CountsAvailable) { <text>· @L["School.Sections.Enrollments", grade.StudentCount]</text> }</p>
+            <p class="ay-counts o-num">
+                <span>@L["School.Grades.StatSections"] <strong>@grade.Sections.Count</strong></span>
+                <span>@L["School.Grades.StatStudents"] <strong>@(Model.CountsAvailable ? grade.StudentCount.ToString() : "—")</strong></span>
+            </p>
         </div>
+        <button class="o-iconbtn ay-toggle" type="button" data-o-collapse data-o-collapse-keep aria-expanded="@(Model.Open ? "true" : "false")" aria-controls="@bodyId" aria-label="@L["School.Grades.Toggle"] — @name">@OrbitIcons.Svg("down", "sm")</button>
         <span class="o-pop">
             <button class="o-iconbtn" type="button" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["School.Common.MoreActions"] — @name">@OrbitIcons.Svg("more", "sm")</button>
             <div class="o-menu" role="menu">
@@ -50,7 +57,9 @@
             </div>
         </span>
     </div>
-    <div id="@bodyId" class="o-struct" data-o-collapse-body>
+    <div id="@bodyId" class="ay-fold" data-o-collapse-body hidden="@(!Model.Open)">
+      <div class="ay-fold-inner">
+        <div class="ay-sections">
         @foreach (var sectionRow in grade.Sections)
         {
             <partial name="_SectionChip" model="(sectionRow, Model.Year, Model.Editable, Model.CountsAvailable)" />
@@ -58,7 +67,9 @@
         @if (grade.Sections.Count == 0 && !Model.Editable) { <p class="o-muted o-small">@L["School.Grades.NoSections"]</p> }
         @if (Model.Editable)
         {
-            <button class="o-secchip add" type="button" data-o-open="#sections-add" data-o-set-gradeid="@grade.Id">@OrbitIcons.Svg("plus", "sm")@L["School.Grades.AddSection"]</button>
+            <button class="ay-add" type="button" data-o-open="#sections-add" data-o-set-gradeid="@grade.Id">@OrbitIcons.Svg("plus", "sm")@L["School.Grades.AddSection"]</button>
         }
+        </div>
+      </div>
     </div>
 </section>

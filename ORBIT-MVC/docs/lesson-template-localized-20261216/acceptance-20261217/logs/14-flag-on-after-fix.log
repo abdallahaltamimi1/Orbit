@@ -1,0 +1,31 @@
+host flag-on (pid 392) login page: 200
+Phase flagon against https://localhost:5561 / (localdb)\ORBIT_LessonPrepAcceptance_20261217 / ORBIT_LessonPrepAcceptance_20261217
+
+== Flag on: ready drafts are paginated by the renderer and downloaded ==
+  PASS  PAG-01  English ready draft: renderer says 1 page, English DOCX returned  [200 10270 ms]
+  PASS  PAG-02  Arabic ready draft: Arabic DOCX returned  [200 9212 ms]
+  PASS  PAG-03  flag on, Arabic UI: English draft still uses the English template  [200]
+
+== Flag on: overflow ==
+  PASS  OVF-en-en  en overflow draft, en UI: overflow page instead of a file, with a revise and an explicit all-pages link  [200 9433 ms; main dir=ltr; html lang=en; title="This preparation needs more than one page"]
+  PASS  OVF-DIR-en-en  en overflow draft, en UI: labels in the interface language, page direction matches them (no mixed direction)  [html dir=ltr, main dir=inherits, labels English]
+  PASS  OVF-ar-ar  ar overflow draft, ar UI: overflow page instead of a file, with a revise and an explicit all-pages link  [200 9988 ms; main dir=rtl; html lang=ar; title="يحتاج هذا التحضير إلى أكثر من صفحة"]
+  PASS  OVF-DIR-ar-ar  ar overflow draft, ar UI: labels in the interface language, page direction matches them (no mixed direction)  [html dir=rtl, main dir=inherits, labels Arabic]
+  PASS  OVF-en-ar  en overflow draft, ar UI: overflow page instead of a file, with a revise and an explicit all-pages link  [200 9586 ms; main dir=rtl; html lang=ar; title="يحتاج هذا التحضير إلى أكثر من صفحة"]
+  PASS  OVF-DIR-en-ar  en overflow draft, ar UI: labels in the interface language, page direction matches them (no mixed direction)  [html dir=rtl, main dir=inherits, labels Arabic]
+  PASS  OVF-ar-en  ar overflow draft, en UI: overflow page instead of a file, with a revise and an explicit all-pages link  [200 9080 ms; main dir=ltr; html lang=en; title="This preparation needs more than one page"]
+  PASS  OVF-DIR-ar-en  ar overflow draft, en UI: labels in the interface language, page direction matches them (no mixed direction)  [html dir=ltr, main dir=inherits, labels English]
+  PASS  OVF-02  explicit all-pages confirmation downloads the English multi-page DOCX  [200 9432 ms]
+  PASS  OVF-03  explicit all-pages confirmation downloads the Arabic multi-page DOCX  [200 13418 ms]
+  PASS  OVF-04  overflow handling changed neither saved draft
+  PASS  AUTH-08  flag on: teacher B cannot use the all-pages link on teacher A's draft  [404]
+  PASS  AUTH-09  flag on: anonymous all-pages request is redirected to sign-in  [302 -> https://localhost:5561/login?ReturnUrl=%2Fteacher%2Fai-studio%2F168579d7-e67b-4ee7-9de0-3720db375128%2Fexport%2Ftemplate%3FallowMultipage%3Dtrue]
+
+== Flag on: concurrent exports and temp cleanup ==
+  PASS  CONC-01  8 simultaneous exports (4 Arabic, 4 English) all return a DOCX  [200/57898ms 200/57916ms 200/15375ms 200/29922ms 200/44082ms 200/44073ms 200/15375ms 200/29964ms]
+  PASS  CONC-02  renderer concurrency stays within the cap of 2 LibreOffice processes  [max soffice.bin seen = 2; wall 57949 ms]
+  PASS  CONC-03  every per-request temp folder and LibreOffice profile was removed afterwards
+  PASS  CRD-10  all flag-on exports, overflow pages and concurrent downloads spent no credits  [tx 4->4, A 0+2->0+2]
+
+flagon: 20 passed, 0 failed.
+host stopped

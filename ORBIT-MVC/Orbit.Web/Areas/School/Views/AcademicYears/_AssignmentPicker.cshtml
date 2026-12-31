@@ -1,0 +1,103 @@
+@using Orbit.Web.Areas.School.Models.AcademicYears
+@model TeacherDetail
+@{
+    var save = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{Model.Year.Id}/teachers/{Model.Teacher.Id}/assignments";
+    var current = Model.Assignments.Where(a => a.Status == "Active").ToList();
+    var grades = Model.Sections.GroupBy(s => s.GradeId).ToList();
+    var subjects = Model.Subjects.OrderByDescending(s => s.Name == Model.Specialization).ThenBy(s => s.Name).ToList();
+}
+<dialog id="assign-add" class="o-modal lg" aria-labelledby="assign-add-t">
+    <form method="post" action="@save" data-o-async data-o-success="@L["School.Picker.Saved"].Value"
+          data-occupied="@System.Text.Json.JsonSerializer.Serialize(Model.Occupied)"
+          data-own="@L["School.Picker.Own"]" data-taken="@L["School.Picker.Taken"]" data-remove="@L["School.Picker.Remove"]">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Confirmed" value="true" />
+        <input type="hidden" name="TargetCount" value="0" />
+        <div class="o-modal-h">
+            <span class="o-ico">@OrbitIcons.Svg("book", "lg")</span>
+            <div class="o-grow">
+                <h2 id="assign-add-t">@L["School.Picker.Title"]</h2>
+                <p class="o-modal-sub"><bdi>@Model.Teacher.Name</bdi>
+                    @if (!string.IsNullOrWhiteSpace(Model.Specialization)) { <span> · @Model.Specialization</span> }
+                    · <bdi>@Model.Year.Name</bdi>
+                </p>
+            </div>
+            <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+        </div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            @if (current.Count > 0)
+            {
+                <div class="o-currentbar ap-current">
+                    <b>@L["School.Picker.Current"] (@current.Count)</b>
+                    @foreach (var group in current.GroupBy(a => new { a.SubjectId, a.SubjectName, a.GradeId, a.GradeName }))
+                    {
+                        <span class="o-badge"><bdi>@group.Key.SubjectName · @AcademicLabels.Grade(group.Key.GradeName) · @string.Join(" / ", group.Select(a => a.SectionName))</bdi></span>
+                    }
+                </div>
+            }
+            <div class="o-field">
+                <h3 id="ap-subject">@L["School.Teacher.Subject"]</h3>
+                <div class="o-chipbar ap-subjects" role="group" aria-labelledby="ap-subject">
+                    @foreach (var subject in subjects)
+                    {
+                        <button type="button" class="o-chip" data-subject="@subject.Id" aria-pressed="false"><bdi>@subject.Name</bdi></button>
+                    }
+                </div>
+            </div>
+            <div class="o-field">
+                <div class="o-row between wrap">
+                    <h3 id="ap-grades">@L["School.Picker.Grades"]</h3>
+                    <div class="o-row">
+                        <button type="button" class="o-btn soft sm" data-ap-all aria-label="@L["School.Picker.All"]" title="@L["School.Picker.All"]">@OrbitIcons.Svg("check","sm")@L["School.Grades.SelectAll"]</button>
+                        <button type="button" class="o-btn ghost sm" data-ap-clear>@L["School.Picker.Clear"]</button>
+                    </div>
+                </div>
+                <span class="o-hint">@L["School.Picker.Hint"]</span>
+                <div class="o-tiles compact ap-grades" role="group" aria-labelledby="ap-grades">
+                    @foreach (var grade in grades)
+                    {
+                        <label class="o-tile ap-grade">
+                            <span class="o-tile-top"><input type="checkbox" data-grade="@grade.Key" aria-controls="ap-@grade.Key" /><span class="o-tile-badge" dir="ltr"></span></span>
+                            <span class="o-tile-name">@AcademicLabels.Grade(grade.First().GradeName)</span>
+                        </label>
+                    }
+                </div>
+            </div>
+            <div class="ap-groups">
+                @foreach (var grade in grades)
+                {
+                    <div class="ap-group" id="ap-@grade.Key" hidden>
+                        <div class="o-row between wrap">
+                            <b id="ap-name-@grade.Key">@AcademicLabels.Grade(grade.First().GradeName)</b>
+                            <button type="button" class="o-btn ghost sm" data-ap-group aria-describedby="ap-name-@grade.Key">@L["School.Grades.SelectAll"]</button>
+                        </div>
+                        <div class="o-tiles compact ap-sections">
+                            @foreach (var section in grade)
+                            {
+                                <label class="o-tile ap-section">
+                                    <span class="o-tile-top">
+                                        <input type="checkbox" data-section="@(section.Id)" data-label="@AcademicLabels.Placement(section.GradeName, section.SectionName)" />
+                                        <span class="o-tile-name">@AcademicLabels.Section(section.SectionName)</span>
+                                    </span>
+                                    <span class="o-tile-note"></span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="o-field">
+                <div class="o-row"><h3>@L["School.Picker.Preview"]</h3>
+                    <output class="o-badge brand" data-count aria-label="@L["School.Picker.Preview"]">0</output>
+                </div>
+                <span class="o-hint" data-empty>@L["School.Picker.Empty"]</span>
+                <div class="o-chipbar ap-preview"></div>
+            </div>
+        </div>
+        <div class="o-modal-f">
+            <button type="button" class="o-btn secondary" data-o-close>@S["Ui.Cancel"]</button>
+            <button type="submit" class="o-btn" disabled>@OrbitIcons.Svg("check", "sm")<span>@L["School.Picker.Save"] (<span data-total>0</span>)</span></button>
+        </div>
+    </form>
+</dialog>

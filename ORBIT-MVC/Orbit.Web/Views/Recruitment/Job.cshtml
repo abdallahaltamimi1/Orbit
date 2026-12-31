@@ -3,26 +3,43 @@
 @using Microsoft.Extensions.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<PublicPagesResource> L
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @inject IHtmlLocalizer<SchoolPagesResource> SP
 @inject IStringLocalizer<SharedResource> S
+@inject IStringLocalizer<ApplicantAnalysisResource> A
+@inject Orbit.Web.Data.SchoolLogoStorage SchoolLogos
 @model RecruitmentController.JobPage
 @{
     // The school manager gets the School workspace page; applicants and visitors keep the teacher/public page.
     var manager = Model.Editor is not null;
-    Layout = manager ? "~/Views/Shared/_OrbitWorkspaceLayout.cshtml" : "~/Views/SchoolChannels/_ChannelLayout.cshtml";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["PublicFooter"] = User.Identity?.IsAuthenticated != true;
+    ViewData["Recruitment"] = true;
     var job = Model.Detail.Job;
     ViewData["Title"] = job.Title;
     var root = $"/schools/{job.SchoolId}/opportunities";
     var detail = $"{root}/{job.Id}";
-    string StatusLabel(string status) => L[status switch { "Published" => "Jobs.Published", "Draft" => "Jobs.Draft", _ => "Jobs.Closed" }].Value;
+    var filters = Microsoft.AspNetCore.Http.QueryString.Create(Context.Request.Query
+        .Where(pair => pair.Key is "search" or "page" or "subject" or "location" or "grade" or "maxExperience"));
     string EmploymentLabel(string value) => L[value switch { "FullTime" => "Jobs.FullTime", "PartTime" => "Jobs.PartTime", _ => "Jobs.Contract" }].Value;
+}
+@* Render a small public card fragment through the existing authorized vacancy view. *@
+@if (!manager && job.Status == "Published" && Context.Request.Headers["X-Orbit-View"] == "vacancy-card")
+{
+    Layout = null;
+    using var logo = SchoolLogos.Open(job.SchoolId)?.Stream;
+    <span data-vacancy="@job.Id" data-experience="@L["Jobs.RequiredExperience", job.Experience]"
+          data-grades="@job.Grades" data-grade-label="@L["Jobs.Form.Grades"].Value"
+          data-logo="@(logo is null ? null : $"/schools/{job.SchoolId}/logo")"></span>
+    return;
 }
 @if (Model.Editor is { } editor)
 {
     var stats = Model.Stats ?? new RecruitmentController.ApplicationStats(0, 0, 0, 0, 0, 0);
     var filter = Model.Filter ?? new RecruitmentController.ApplicationFilter(null, null, "newest");
     var isDraft = job.Status == "Draft";
-    var statusBadge = job.Status == "Published" ? "success dot" : isDraft ? "warning" : "";
+    // All open applications of the job count here, also those that the filter or the page of the table hides.
+    var canCompare = job.Status == "Published" && stats.New + stats.Review + stats.Shortlisted > 0;
 
     // Builds the link of the applications table. Every filter that is not passed stays off, so a statistic card starts from a clean list.
     string ListUrl(string? search, string? status, string sort, int page = 1)
@@ -35,22 +52,17 @@
         return (parts.Count == 0 ? detail : detail + "?" + string.Join("&", parts)) + "#job-apps";
     }
     string ApplicationStatusLabel(string status) => L[status switch { "Pending" => "Jobs.Pending", "Review" => "Jobs.Review", "Shortlisted" => "Jobs.Shortlisted", "Accepted" => "Jobs.Accepted", _ => "Jobs.Rejected" }].Value;
-    string ApplicationBadge(string status) => status is "Accepted" ? "success" : status is "Rejected" ? "danger" : status is "Shortlisted" ? "info" : "warning";
     // The first letter of the applicant name is the avatar (the application record has no photo).
-    string Initial(string name) => string.IsNullOrWhiteSpace(name) ? "?" : name.Trim()[0].ToString().ToUpperInvariant();
+    string Initial(string name) => string.IsNullOrWhiteSpace(name) ? "?" : System.Globalization.StringInfo.GetNextTextElement(name.Trim()).ToUpperInvariant();
     // Skills and qualifications are saved as one text; split them so they read as chips or a short list.
     string[] Split(string text, params char[] separators) => text.Split(separators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     var skills = Split(job.Skills, ',', '،', ';', '؛', '\n', '\r');
     var qualifications = Split(job.Qualifications, '\n', '\r');
     var hasText = job.Description.Length > 0 || skills.Length > 0 || qualifications.Length > 0;
-    var showingAll = filter.Status is null;
-    // Shared components: _StatCard (a card that is a link and filters the table) and _Facts (icon + label + value).
-    var statCards = new[]
+    var counts = new (string? Status, int Count)[]
     {
-        new UiStat(L["Jobs.V.StatTotal"].Value, stats.Total.ToString(), null, "users", "brand", ListUrl(null, null, filter.Sort), showingAll && string.IsNullOrEmpty(filter.Search)),
-        new UiStat(L["Jobs.V.StatNew"].Value, stats.New.ToString(), null, "mail", "info", ListUrl(null, "Pending", filter.Sort), filter.Status == "Pending"),
-        new UiStat(L["Jobs.V.StatShortlisted"].Value, stats.Shortlisted.ToString(), null, "flag", "warning", ListUrl(null, "Shortlisted", filter.Sort), filter.Status == "Shortlisted"),
-        new UiStat(L["Jobs.V.StatRejected"].Value, stats.Rejected.ToString(), null, "x", "danger", ListUrl(null, "Rejected", filter.Sort), filter.Status == "Rejected")
+        (null, stats.Total), ("Pending", stats.New), ("Review", stats.Review),
+        ("Shortlisted", stats.Shortlisted), ("Accepted", stats.Accepted), ("Rejected", stats.Rejected)
     };
     var facts = new List<UiFact> { new("book", L["Jobs.Subject"].Value, Model.Detail.Subject), new("pin", L["Jobs.Location"].Value, job.Location) };
     if (job.Grades.Length > 0) facts.Add(new("grad", L["Jobs.Grade"].Value, job.Grades));
@@ -58,7 +70,9 @@
 
     <div class="vd">
         <link rel="stylesheet" href="/school-recruitment/vacancy-details.css" asp-append-version="true" />
-        <nav class="o-crumbs o-canvas-text" aria-label="@SP["School.Recruit.Title"]"><a href="@root">@SP["School.Recruit.BackToVacancies"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@job.Title</bdi></span></nav>
+        <link rel="stylesheet" href="/school-recruitment/applicant-analysis.css" asp-append-version="true" />
+        <link rel="stylesheet" href="/school-recruitment/candidate-suggestion.css" asp-append-version="true" />
+        <a orbit-back href="@root">@SP["School.Recruit.BackToVacancies"]</a>
 
         @* ---------- Header: title, status, employment, experience and the two main actions ---------- *@
         <header class="o-card vd-head">
@@ -66,21 +80,13 @@
             <div class="vd-head-main">
                 <div class="vd-title">
                     <h1><bdi>@job.Title</bdi></h1>
-                    <span class="o-badge @statusBadge">@StatusLabel(job.Status)</span>
+                    <partial name="~/Views/Shared/_HiringStatus.cshtml" model="job.Status" />
                 </div>
                 <ul class="vd-chips">
-                    <li class="o-badge brand">@OrbitIcons.Svg("clock", "sm")@EmploymentLabel(job.Employment)</li>
-                    <li class="o-badge brand">@OrbitIcons.Svg("chart", "sm")@L["Jobs.RequiredExperience", job.Experience]</li>
+                    <li class="o-badge brand">@EmploymentLabel(job.Employment)</li>
+                    <li class="o-badge brand">@L["Jobs.RequiredExperience", job.Experience]</li>
                 </ul>
             </div>
-            <svg class="vd-art" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
-                <rect class="vd-art-board" x="40" y="6" width="112" height="62" rx="8" />
-                <path class="vd-art-line" d="M58 48 q12-30 24 0 t24 0 t24 0" />
-                <path class="vd-art-line" d="M58 22h40" />
-                <rect class="vd-art-book a" x="6" y="74" width="120" height="14" rx="4" />
-                <rect class="vd-art-book b" x="18" y="60" width="96" height="14" rx="4" />
-                <rect class="vd-art-book c" x="10" y="46" width="84" height="14" rx="4" />
-            </svg>
             <div class="vd-actions">
                 @if (job.Status != "Closed")
                 {
@@ -107,16 +113,16 @@
         </header>
 
         <div class="vd-top">
-            <div class="vd-main">
+            <div class="vd-main o-card">
                 @* ---------- Job information: real values only, nothing repeated from the header ---------- *@
-                <section class="o-card" aria-labelledby="vd-info-h">
-                    <h2 id="vd-info-h" class="vd-h">@OrbitIcons.Svg("briefcase", "sm")@L["Jobs.V.Info"]</h2>
+                <section class="vd-panel" aria-labelledby="vd-info-h">
+                    <h2 id="vd-info-h" class="vd-h">@L["Jobs.V.Info"]</h2>
                     <partial name="~/Views/Shared/Ui/_Facts.cshtml" model="facts" />
                 </section>
 
                 @* ---------- Description and requirements: only the parts the school filled in ---------- *@
-                <section class="o-card" aria-labelledby="vd-text-h">
-                    <h2 id="vd-text-h" class="vd-h">@OrbitIcons.Svg("file", "sm")@L["Jobs.V.DescTitle"]</h2>
+                <section class="vd-panel" aria-labelledby="vd-text-h">
+                    <h2 id="vd-text-h" class="vd-h">@L["Jobs.V.DescTitle"]</h2>
                     @if (!hasText)
                     {
                         <p class="o-sub">@L["Jobs.V.NoDescription"]</p>
@@ -126,16 +132,16 @@
                         <div class="vd-text">
                             @if (job.Description.Length > 0)
                             {
-                                <div><h3>@OrbitIcons.Svg("info", "sm")@L["Jobs.V.Overview"]</h3><p class="o-prewrap">@job.Description</p></div>
+                                <div><h3>@L["Jobs.V.Overview"]</h3><p class="o-prewrap">@job.Description</p></div>
                             }
                             @if (skills.Length > 0)
                             {
-                                <div><h3>@OrbitIcons.Svg("check", "sm")@L["Jobs.V.Skills"]</h3>
+                                <div><h3>@L["Jobs.V.Skills"]</h3>
                                     <ul class="vd-skills">@foreach (var skill in skills) { <li class="o-badge brand"><bdi>@skill</bdi></li> }</ul></div>
                             }
                             @if (qualifications.Length > 0)
                             {
-                                <div><h3>@OrbitIcons.Svg("grad", "sm")@L["Jobs.V.Requirements"]</h3>
+                                <div><h3>@L["Jobs.V.Requirements"]</h3>
                                     @if (qualifications.Length == 1) { <p class="o-prewrap">@qualifications[0]</p> }
                                     else { <ul class="vd-list">@foreach (var line in qualifications) { <li>@line</li> } </ul> }</div>
                             }
@@ -144,26 +150,34 @@
                 </section>
             </div>
 
-            @* ---------- Statistics: every number is counted from the real applications; a card filters the table below ---------- *@
-            <section class="vd-stats" aria-labelledby="vd-stats-h">
-                <h2 id="vd-stats-h" class="vd-h o-canvas-text">@OrbitIcons.Svg("chart", "sm")@L["Jobs.V.Stats"]</h2>
-                <div class="o-statgrid compact">
-                    @foreach (var card in statCards) { <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="card" /> }
-                </div>
-                <p class="o-sub o-canvas-text">@L["Jobs.V.StatHint"]</p>
-            </section>
         </div>
+        <section class="vd-stats" aria-labelledby="vd-stats-h">
+            <div class="o-row wrap"><h2 id="vd-stats-h" class="vd-h">@L["Jobs.V.Stats"]</h2>
+                <span class="o-sub">@L["Jobs.FilterStats"]</span>
+            </div>
+            <div class="hire-counts">
+                @foreach (var (status, count) in counts)
+                {
+                    var active = filter.Status == status && (status != null || string.IsNullOrEmpty(filter.Search));
+                    var label = status is null ? L["Jobs.V.StatTotal"].Value : ApplicationStatusLabel(status);
+                    <a href="@ListUrl(null, status, filter.Sort)" data-state="@(status ?? "All")" aria-current="@(active ? "true" : null)">
+                        <strong>@count</strong><span>@label</span>
+                    </a>
+                }
+            </div>
+        </section>
 
         @* ---------- Applications: search by name, status filter and sort by date are plain links/GET fields, so they work without JavaScript ---------- *@
-        <section id="job-apps" class="vd-apps" aria-labelledby="job-a">
-            <h2 id="job-a" class="vd-h o-canvas-text">@OrbitIcons.Svg("users", "sm")@L["Jobs.V.AppsTitle", stats.Total]</h2>
+        <section id="job-apps" class="o-card vd-apps" aria-labelledby="job-a">
+            <div class="o-row wrap"><h2 id="job-a" class="vd-h o-canvas-text">@L["Jobs.V.AppsTitle", stats.Total]</h2>
+                @if (canCompare) { <button class="o-btn o-end" type="button" data-o-open="#candidate-suggestion">@OrbitIcons.Svg("users", "sm")@A["Suggest.Open"]</button> }</div>
             @if (stats.Total == 0)
             {
                 <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model='new UiState("empty", "users", L["Jobs.V.NoneYet"].Value, L["Jobs.V.NoneYetText"].Value)' />
             }
             else
             {
-                <form class="o-card o-toolbar vd-toolbar" method="get" action="@detail" role="search">
+                <form class="o-toolbar vd-toolbar" method="get" action="@detail" role="search">
                     <div class="o-field vd-search"><label class="o-sr-only" for="vd-search">@L["Jobs.V.SearchLabel"]</label>
                         <div class="o-search">@OrbitIcons.Svg("search", "sm")<input id="vd-search" class="o-input" type="search" name="search" maxlength="150" value="@filter.Search" placeholder="@L["Jobs.V.SearchPlaceholder"]" /></div></div>
                     <div class="o-field"><label class="o-sr-only" for="vd-status">@L["Jobs.V.StatusLabel"]</label>
@@ -194,10 +208,15 @@
                                 @foreach (var row in Model.Applications)
                                 {
                                     <tr>
-                                        <td class="vd-who"><span class="o-avatar" aria-hidden="true">@Initial(row.Teacher)</span><b><bdi>@row.Teacher</bdi></b></td>
-                                        <td class="o-num"><time datetime="@row.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T', ' ')</time> · @L["Jobs.AmmanTime"]</td>
-                                        <td><span class="o-badge @ApplicationBadge(row.Status)">@ApplicationStatusLabel(row.Status)</span></td>
-                                        <td class="actions"><a class="o-btn soft sm" href="/applications/@row.Id">@OrbitIcons.Svg("eye", "sm")@L["Jobs.V.ViewApplication"]<span class="o-sr-only"> — <bdi>@row.Teacher</bdi></span></a></td>
+                                        <td class="vd-who"><span class="o-avatar" aria-hidden="true">@Initial(row.Teacher)</span><a class="hire-title" href="/applications/@row.Id"><bdi>@row.Teacher</bdi></a></td>
+                                        <td class="o-num"><time datetime="@row.CreatedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(row.CreatedAt).Replace('T', ' ')</time></td>
+                                        <td><partial name="~/Views/Shared/_HiringStatus.cshtml" model="row.Status" /></td>
+                                        <td class="actions">
+                                            @if (RecruitmentController.CanAnalyse(job.Status, row.Status))
+                                            {
+                                                <button class="o-btn secondary sm" type="button" data-o-open="#applicant-analysis" data-analyse="@row.Id" data-o-set-name="@row.Teacher" aria-label="@A["AnalyseName", row.Teacher]">@OrbitIcons.Svg("clipboard", "sm")@A["Analyse"]</button>
+                                            }
+                                            <a class="o-btn soft sm" href="/applications/@row.Id">@L["Jobs.ReviewCandidate"]<span class="o-sr-only"> — <bdi>@row.Teacher</bdi></span></a></td>
                                     </tr>
                                 }
                             </tbody>
@@ -227,9 +246,14 @@
             </form>
         </dialog>
     }
+    @if (canCompare)
+    {
+        <partial name="_ApplicantAnalysisDialog" />
+        <partial name="_CandidateSuggestionDialog" model="Model.Detail" />
+    }
     @if (Model.History.Count > 0)
     {
-        <dialog id="job-history" class="o-drawer lg" aria-labelledby="job-history-t">
+        <dialog id="job-history" class="o-modal lg" aria-labelledby="job-history-t">
             <div class="o-modal-h"><h2 id="job-history-t">@L["Jobs.AuditHeading"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
             <div class="o-modal-b"><partial name="_Audit" model="Model.History" /></div>
             <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Close"]</button></div>
@@ -238,35 +262,63 @@
 }
 else
 {
-    <p><a href="/jobs/jobs.html">@L["Jobs.Heading"]</a></p>
-    <h1 style="overflow-wrap:anywhere">@job.Title</h1>
-    <article class="card" style="overflow-wrap:anywhere">
-        <p>@Model.Detail.School · @Model.Detail.Subject · @job.Location</p>
-        <p>@EmploymentLabel(job.Employment) · @StatusLabel(job.Status) · @L["Jobs.RequiredExperience", job.Experience]</p>
-        @if (job.Grades.Length > 0) { <p>@L["Jobs.Grade"] · @job.Grades</p> }
-        @if (job.Skills.Length > 0) { <p>@L["Jobs.Skills"] · @job.Skills</p> }
-        @if (job.Qualifications.Length > 0) { <p style="white-space:pre-wrap">@L["Jobs.Qualifications"] · @job.Qualifications</p> }
-        @if (job.Description.Length > 0) { <p style="white-space:pre-wrap">@job.Description</p> }
-    </article>
-    @if (Model.OwnApplication is Guid application)
+    <a orbit-back href="@AppRoutes.Jobs@(filters)">@L["Jobs.Heading"]</a>
+    <header class="o-card hire-row hire-profile">
+        @{ using var schoolLogo = SchoolLogos.Open(job.SchoolId)?.Stream; }
+        <span class="hire-mark" aria-hidden="true">
+            @(string.IsNullOrWhiteSpace(Model.Detail.School) ? "" : System.Globalization.StringInfo.GetNextTextElement(Model.Detail.School.Trim()))
+            @if (schoolLogo is not null && job.Status == "Published") { <img alt="" src="/schools/@job.SchoolId/logo" data-o-hide-on-error /> }
+        </span>
+        <div class="o-grow"><h1><bdi>@job.Title</bdi></h1><p><bdi>@Model.Detail.School</bdi> · <bdi>@job.Location</bdi></p></div>
+        <partial name="~/Views/Shared/_HiringStatus.cshtml" model="job.Status" />
+    </header>
+    <div class="hire-split">
+        <article class="o-card hire-prose">
+            <h2>@L["Jobs.V.Overview"]</h2>
+            <dl class="o-def">
+                <dt>@L["Jobs.Subject"]</dt><dd>@Model.Detail.Subject</dd>
+                <dt>@L["Jobs.Employment"]</dt><dd>@EmploymentLabel(job.Employment)</dd>
+                <dt>@L["Jobs.Form.MinimumExperience"]</dt><dd>@job.Experience</dd>
+                @if (job.Grades.Length > 0) { <dt>@L["Jobs.Grade"]</dt><dd><bdi>@job.Grades</bdi></dd> }
+            </dl>
+            @if (job.Description.Length > 0) { <p class="o-prewrap" dir="auto">@job.Description</p> }
+            @if (job.Skills.Length > 0) { <h3>@L["Jobs.Skills"]</h3><p dir="auto">@job.Skills</p> }
+            @if (job.Qualifications.Length > 0) { <h3>@L["Jobs.Qualifications"]</h3><p class="o-prewrap" dir="auto">@job.Qualifications</p> }
+        </article>
+        @if (Model.OwnApplication is Guid application)
+        {
+            <a class="o-btn" href="/applications/@application">@L["Jobs.ViewApplication"]</a>
+        }
+        else if (Model.CanApply)
+        {
+            <form class="o-card o-stack hire-editor" method="post" action="/jobs/@job.Id/apply">
+                @Html.AntiForgeryToken()
+                <h2>@T["Career.TeacherApplication"]</h2>
+                <p class="o-sub">@T["Career.ConsentNote"]</p>
+                <div class="o-field"><label class="o-label" for="hire-message">@L["Jobs.Message"]</label>
+                    <textarea class="o-textarea" id="hire-message" name="Message" maxlength="2000" rows="5" dir="auto"></textarea></div>
+                <label class="hire-check"><input name="Consent" value="true" type="checkbox" required /> @L["Jobs.Consent"]</label>
+                <button class="o-btn">@L["Jobs.Apply"]</button>
+            </form>
+        }
+        else if (job.Status == "Published" && User.IsInRole("Teacher"))
+        {
+            <aside class="o-card o-stack">
+                <h2>@T["Career.Review"]</h2>
+                <p>@T["Career.Required"]</p>
+                <p class="o-muted">@T["Career.Check"]</p>
+                <a class="o-btn" href="/account/teaching-profile@(filters.Add("opportunity", job.Id.ToString()))">@T["Profile.Edit"]</a>
+                <a class="o-link" asp-area="" asp-controller="TeacherWorkspace" asp-action="Profile">@T["Profile.Back"]</a>
+            </aside>
+        }
+        else if (job.Status == "Published" && User.Identity?.IsAuthenticated != true)
+        {
+            <a class="o-btn" asp-route="Login">@L["Jobs.SignInTeacher"]</a>
+        }
+    </div>
+    if (User.Identity?.IsAuthenticated != true)
     {
-        <p><a class="btn" href="/applications/@application">@L["Jobs.ViewApplication"]</a></p>
-    }
-    else if (Model.CanApply)
-    {
-        <form class="card" method="post" action="/jobs/@job.Id/apply">
-            @Html.AntiForgeryToken()
-            <p><label>@L["Jobs.Message"] <textarea name="Message" maxlength="2000" rows="4"></textarea></label></p>
-            <p><label><input name="Consent" value="true" type="checkbox" required /> @L["Jobs.Consent"]</label></p>
-            <button class="btn">@L["Jobs.Apply"]</button>
-        </form>
-    }
-    else if (job.Status == "Published" && User.IsInRole("Teacher"))
-    {
-        <p><a href="/teacher-profile/teacher-profile.html">@L["Jobs.CompleteProfile"]</a></p>
-    }
-    else if (job.Status == "Published" && User.Identity?.IsAuthenticated != true)
-    {
-        <p><a href="/login">@L["Jobs.SignInTeacher"]</a></p>
+        ViewData["VisitorPage"] = "vacancy";
+        <partial name="PublicSite/_Assistant" />
     }
 }

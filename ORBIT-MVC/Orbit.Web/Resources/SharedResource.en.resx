@@ -16,8 +16,6 @@
   <data name="Role.Teacher" xml:space="preserve"><value>Teacher</value></data>
   <data name="Role.SchoolWorkspace" xml:space="preserve"><value>School workspace</value></data>
   <data name="NavGroup.Learning" xml:space="preserve"><value>Learning</value></data>
-  <data name="NavGroup.Channels" xml:space="preserve"><value>Channels</value></data>
-  <data name="NavGroup.MySchool" xml:space="preserve"><value>My school</value></data>
   <data name="NavGroup.General" xml:space="preserve"><value>General</value></data>
   <data name="NavGroup.Workspace" xml:space="preserve"><value>Your workspace</value></data>
   <data name="NavGroup.Career" xml:space="preserve"><value>Career</value></data>
@@ -27,10 +25,10 @@
   <data name="Nav.Learn" xml:space="preserve"><value>Learn</value></data>
   <data name="Nav.Lab" xml:space="preserve"><value>Lab</value></data>
   <data name="Nav.MyChannels" xml:space="preserve"><value>My channels</value></data>
-  <data name="Nav.Exchange" xml:space="preserve"><value>Exchange</value></data>
+  <data name="Nav.Exchange" xml:space="preserve"><value>Book Exchange</value></data>
   <data name="Nav.Achievements" xml:space="preserve"><value>Achievements</value></data>
   <data name="Nav.MyTimetable" xml:space="preserve"><value>My timetable</value></data>
-  <data name="Nav.Timetable" xml:space="preserve"><value>My timetable</value></data>
+  <data name="Nav.Timetable" xml:space="preserve"><value>My Schedule</value></data>
   <data name="Nav.ExamResults" xml:space="preserve"><value>Exam results</value></data>
   <data name="Nav.SchoolChannels" xml:space="preserve"><value>School channels</value></data>
   <data name="Nav.SchoolsChannels" xml:space="preserve"><value>School channels</value></data>
@@ -47,7 +45,6 @@
   <data name="Nav.TeachingOpportunities" xml:space="preserve"><value>Teaching opportunities</value></data>
   <data name="Nav.MyApplications" xml:space="preserve"><value>My applications</value></data>
   <data name="Nav.Meetings" xml:space="preserve"><value>Meetings</value></data>
-  <data name="Nav.Invitations" xml:space="preserve"><value>School invitations</value></data>
   <data name="Nav.Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Nav.Plans" xml:space="preserve"><value>Plans &amp; usage</value></data>
   <data name="Nav.SchoolDashboard" xml:space="preserve"><value>School dashboard</value></data>
@@ -121,7 +118,7 @@
   <data name="Ui.Err404" xml:space="preserve"><value>This item no longer exists.</value></data>
   <data name="Ui.Err409" xml:space="preserve"><value>This conflicts with existing data or the data has changed. Reload the page and try again.</value></data>
   <data name="Ui.Err429" xml:space="preserve"><value>Too many attempts. Wait a moment and try again.</value></data>
-  <data name="Ui.Err500" xml:space="preserve"><value>Something went wrong on the server. Nothing was changed. Try again.</value></data>
+  <data name="Ui.Err500" xml:space="preserve"><value>Something went wrong. Nothing was changed. Try again.</value></data>
   <data name="Ui.ErrNet" xml:space="preserve"><value>The connection failed. Check your network and try again.</value></data>
   <data name="Ui.SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
   <data name="Role.PlatformAdmin" xml:space="preserve"><value>Platform admin</value></data>
@@ -131,19 +128,21 @@
   <data name="Nav.AdminOverview" xml:space="preserve"><value>Overview</value></data>
   <data name="Nav.AdminSchoolReviews" xml:space="preserve"><value>School reviews</value></data>
   <data name="Nav.AdminSchools" xml:space="preserve"><value>Schools</value></data>
+  <data name="Nav.AdminSchoolManagement" xml:space="preserve"><value>School Management</value></data>
   <data name="Nav.AdminUsers" xml:space="preserve"><value>Users</value></data>
   <data name="Nav.AdminSubscriptions" xml:space="preserve"><value>Subscriptions</value></data>
   <data name="Nav.AdminModeration" xml:space="preserve"><value>Moderation</value></data>
   <data name="Nav.AdminRecruitment" xml:space="preserve"><value>Recruitment oversight</value></data>
   <data name="Nav.AdminAccountAudit" xml:space="preserve"><value>Account audit</value></data>
   <data name="Nav.AdminAuditHistory" xml:space="preserve"><value>Audit history</value></data>
+  <data name="Nav.Reports" xml:space="preserve"><value>Reports</value></data>
   <data name="Nav.AdminReports" xml:space="preserve"><value>Analytics &amp; reports</value></data>
   <data name="Nav.AdminHealth" xml:space="preserve"><value>System health</value></data>
-  <data name="Nav.AdminAi" xml:space="preserve"><value>AI management</value></data>
+  <data name="Nav.AdminAi" xml:space="preserve"><value>AI Management</value></data>
   <data name="Nav.AdminSettings" xml:space="preserve"><value>Admin settings</value></data>
   <data name="Nav.AdminProfile" xml:space="preserve"><value>Account</value></data>
   <data name="Assignment.InvalidDecimal" xml:space="preserve"><value>Enter a valid numeric score.</value></data>
-  <data name="Nav.SchoolAnnouncements" xml:space="preserve"><value>School announcements</value></data>
+  <data name="Nav.SchoolAnnouncements" xml:space="preserve"><value>School Announcements</value></data>
   <data name="Meetings.Title" xml:space="preserve"><value>Learning meetings</value></data>
   <data name="Meetings.Intro" xml:space="preserve"><value>Authorized teacher, student, and school meetings.</value></data>
   <data name="Meetings.Interviews" xml:space="preserve"><value>Recruitment interviews</value></data>
@@ -158,7 +157,8 @@
   <data name="Meetings.Name" xml:space="preserve"><value>Title</value></data>
   <data name="Meetings.Subject" xml:space="preserve"><value>Subject</value></data>
   <data name="Meetings.Description" xml:space="preserve"><value>Description</value></data>
-  <data name="Meetings.Start" xml:space="preserve"><value>Start time, Amman</value></data>
+  <data name="Meetings.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Meetings.Start" xml:space="preserve"><value>Start time</value></data>
   <data name="Meetings.Duration" xml:space="preserve"><value>Duration in minutes</value></data>
   <data name="Meetings.Link" xml:space="preserve"><value>Google Meet or Zoom link</value></data>
   <data name="Meetings.Save" xml:space="preserve"><value>Save meeting</value></data>
@@ -181,4 +181,230 @@
   <data name="Meetings.Changed" xml:space="preserve"><value>Meeting changed; reload the page.</value></data>
   <data name="Nav.SchoolAiKnowledge" xml:space="preserve"><value>School knowledge base</value></data>
   <data name="Nav.CreateLessonHub" xml:space="preserve"><value>Create Lesson</value></data>
+  <data name="Nav.Lessons" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Nav.EducationalChannels" xml:space="preserve"><value>Educational Channels</value></data>
+  <data name="Lessons.Resources.Title" xml:space="preserve"><value>Lesson resources</value></data>
+  <data name="Lessons.Resources.Description" xml:space="preserve"><value>Your lesson plan attachments and saved resources, with preview and download.</value></data>
+  <data name="Lessons.Resources.Open" xml:space="preserve"><value>Open lesson resources</value></data>
+  <data name="Lessons.Library.Title" xml:space="preserve"><value>Your saved work</value></data>
+  <data name="Lessons.Library.Studio" xml:space="preserve"><value>Explanations, slides, videos and questions</value></data>
+  <data name="Lessons.Library.Preparations" xml:space="preserve"><value>Preparation forms to review and download</value></data>
+  <data name="Lessons.Library.Manual" xml:space="preserve"><value>Plans you wrote yourself</value></data>
+  <data name="Lessons.Library.Resources" xml:space="preserve"><value>Files attached to your plans</value></data>
+  <data name="Lessons.Title" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Lessons.Intro" xml:space="preserve"><value>Prepare a lesson for yourself or create teaching content for your students.</value></data>
+  <data name="Lessons.Planner.Title" xml:space="preserve"><value>Lesson Planner</value></data>
+  <data name="Lessons.Planner.Description" xml:space="preserve"><value>Plan your lesson with the approved preparation template. Your plan stays private.</value></data>
+  <data name="Lessons.Private" xml:space="preserve"><value>Private to teacher</value></data>
+  <data name="Lessons.Planner.New" xml:space="preserve"><value>Prepare New Lesson</value></data>
+  <data name="Lessons.Planner.Saved" xml:space="preserve"><value>Previous preparations</value></data>
+  <data name="Lessons.Planner.Ai" xml:space="preserve"><value>Prepare with AI assistance</value></data>
+  <data name="Lessons.Studio.Title" xml:space="preserve"><value>Lesson Studio</value></data>
+  <data name="Lessons.Studio.Description" xml:space="preserve"><value>Create a lesson explanation, then make its PowerPoint, video, questions and worksheets in one place.</value></data>
+  <data name="Lessons.Studio.New" xml:space="preserve"><value>Create New Lesson</value></data>
+  <data name="Lessons.Studio.Saved" xml:space="preserve"><value>Previous lessons</value></data>
+  <data name="Lessons.Studio.Unavailable" xml:space="preserve"><value>AI lesson creation is unavailable. You can still open your saved plans.</value></data>
+  <data name="Lessons.Planner.Empty" xml:space="preserve"><value>No preparation documents yet.</value></data>
+  <data name="Lessons.Studio.Empty" xml:space="preserve"><value>No created lessons yet.</value></data>
+  <data name="Lessons.Drafts.Views" xml:space="preserve"><value>Draft views</value></data>
+  <data name="Lessons.Drafts.Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Lessons.Drafts.Archived" xml:space="preserve"><value>Archived</value></data>
+  <data name="Lessons.Drafts.ArchivedEmpty" xml:space="preserve"><value>No archived drafts.</value></data>
+  <data name="Lessons.Drafts.ArchivedHint" xml:space="preserve"><value>Archived drafts are read-only and do not count toward your active draft limit. Restore a draft to edit it.</value></data>
+  <data name="Lessons.Drafts.ArchivedBadge" xml:space="preserve"><value>Archived</value></data>
+  <data name="Lessons.Drafts.Actions" xml:space="preserve"><value>Actions for {0}</value></data>
+  <data name="Lessons.Drafts.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Lessons.Drafts.Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Lessons.Drafts.Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Lessons.Drafts.Delete" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="Lessons.Drafts.DeleteTitle" xml:space="preserve"><value>Delete this draft permanently?</value></data>
+  <data name="Lessons.Drafts.DeleteConfirm" xml:space="preserve"><value>The draft "{0}" will be deleted and cannot be recovered. Anything you already shared with students, or created from it in the lesson planner or assignments, stays as it is.</value></data>
+  <data name="Job.Title" xml:space="preserve"><value>Lesson activity</value></data>
+  <data name="Job.TeacherLesson" xml:space="preserve"><value>Lesson draft</value></data>
+  <data name="Job.StudentLesson" xml:space="preserve"><value>Personal lesson</value></data>
+  <data name="Job.Sending" xml:space="preserve"><value>Submitting your request…</value></data>
+  <data name="Job.Queued" xml:space="preserve"><value>Queued</value></data>
+  <data name="Job.Running" xml:space="preserve"><value>Generating</value></data>
+  <data name="Job.Starting" xml:space="preserve"><value>Starting</value></data>
+  <data name="Job.Cancelling" xml:space="preserve"><value>Cancellation requested</value></data>
+  <data name="Job.Completed" xml:space="preserve"><value>Ready</value></data>
+  <data name="Job.LessonFallback" xml:space="preserve"><value>Explanation ready</value></data>
+  <data name="Job.Failed" xml:space="preserve"><value>Generation failed</value></data>
+  <data name="Job.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Job.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Job.Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Job.Open" xml:space="preserve"><value>Open result</value></data>
+  <data name="Job.Background" xml:space="preserve"><value>You can leave this page. Your lesson will keep generating.</value></data>
+  <data name="Job.Pending" xml:space="preserve"><value>If the lesson finishes first, the result will be saved and normal credit use applies.</value></data>
+  <data name="Job.NoCost" xml:space="preserve"><value>This request uses no AI credits.</value></data>
+  <data name="Job.Cost" xml:space="preserve"><value>AI credits per saved result — {0}. Failed and cancelled jobs use no credits.</value></data>
+  <data name="Job.Attempt" xml:space="preserve"><value>Attempt {0} of {1}</value></data>
+  <data name="Job.Invalid" xml:space="preserve"><value>Check your lesson choices and try again.</value></data>
+  <data name="Job.SourcesChanged" xml:space="preserve"><value>Choose a lesson with available curriculum sources.</value></data>
+  <data name="Job.TemplateMissing" xml:space="preserve"><value>The approved template is unavailable in this language.</value></data>
+  <data name="Job.QuotaClosed" xml:space="preserve"><value>Check your AI credit balance or usage limit before trying again.</value></data>
+  <data name="Job.Limit" xml:space="preserve"><value>Too many requests. Please wait and try again.</value></data>
+  <data name="Job.Unavailable" xml:space="preserve"><value>This request is unavailable. Refresh the page to check access.</value></data>
+  <data name="Job.Network" xml:space="preserve"><value>We couldn’t confirm the request. Check your connection and retry with the same choices.</value></data>
+  <data name="Job.Offline" xml:space="preserve"><value>Status updates paused. Reconnecting…</value></data>
+  <data name="Job.Changed" xml:space="preserve"><value>This request has changed. Check its latest status.</value></data>
+  <data name="Job.Temporary" xml:space="preserve"><value>The service couldn’t finish this lesson. Please try again later.</value></data>
+  <data name="Job.Dismiss" xml:space="preserve"><value>Dismiss notification</value></data>
+  <data name="Video.Title" xml:space="preserve"><value>Video studio</value></data>
+  <data name="Video.Nav" xml:space="preserve"><value>Educational video</value></data>
+  <data name="Video.Open" xml:space="preserve"><value>Open video studio</value></data>
+  <data name="Video.TeacherIntro" xml:space="preserve"><value>Turn saved lesson slides into a private video with captions.</value></data>
+  <data name="Video.StudentIntro" xml:space="preserve"><value>Watch a personal lesson at your pace with narration and captions.</value></data>
+  <data name="Video.TeacherBack" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Video.StudentBack" xml:space="preserve"><value>Personal lessons</value></data>
+  <data name="Video.New" xml:space="preserve"><value>Create video</value></data>
+  <data name="Video.Choose" xml:space="preserve"><value>Saved lesson</value></data>
+  <data name="Video.Change" xml:space="preserve"><value>Choose another lesson</value></data>
+  <data name="Video.Review" xml:space="preserve"><value>Open lesson</value></data>
+  <data name="Video.PowerPoint" xml:space="preserve"><value>PowerPoint</value></data>
+  <data name="Video.Assessment" xml:space="preserve"><value>Questions and activities</value></data>
+  <data name="Video.Quiz" xml:space="preserve"><value>Go to quiz</value></data>
+  <data name="Video.Results" xml:space="preserve"><value>View results</value></data>
+  <data name="Video.Slides" xml:space="preserve"><value>Lesson slides</value></data>
+  <data name="Video.Scenes" xml:space="preserve"><value>Personal lesson</value></data>
+  <data name="Video.Settings" xml:space="preserve"><value>Video settings</value></data>
+  <data name="Video.Language" xml:space="preserve"><value>Lesson language</value></data>
+  <data name="Video.Voice" xml:space="preserve"><value>Narration</value></data>
+  <data name="Video.Auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Video.Evaluation" xml:space="preserve"><value>Evaluation only</value></data>
+  <data name="Video.EvalNote" xml:space="preserve"><value>Arabic Piper narration is for evaluation only. Pronunciation may be inaccurate.</value></data>
+  <data name="Video.Silent" xml:space="preserve"><value>Without narration</value></data>
+  <data name="Video.SilentNote" xml:space="preserve"><value>No voice is available for this language. The video will have captions only.</value></data>
+  <data name="Video.Unavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Video.NoVoice" xml:space="preserve"><value>No narration is available for this lesson. Choose a lesson in another supported language.</value></data>
+  <data name="Video.AutoNote" xml:space="preserve"><value>The saved lesson determines the language and voice.</value></data>
+  <data name="Video.CC" xml:space="preserve"><value>Captions</value></data>
+  <data name="Video.Included" xml:space="preserve"><value>Included</value></data>
+  <data name="Video.Ar" xml:space="preserve"><value>Arabic</value></data>
+  <data name="Video.En" xml:space="preserve"><value>English</value></data>
+  <data name="Video.Cost" xml:space="preserve"><value>No AI credits required</value></data>
+  <data name="Video.Private" xml:space="preserve"><value>Only you</value></data>
+  <data name="Video.Library" xml:space="preserve"><value>Recent videos</value></data>
+  <data name="Video.RecentHint" xml:space="preserve"><value>Completed videos from your 20 most recent requests.</value></data>
+  <data name="Video.Empty" xml:space="preserve"><value>Your finished videos will appear here.</value></data>
+  <data name="Video.Loading" xml:space="preserve"><value>Checking your recent videos…</value></data>
+  <data name="Video.LoadError" xml:space="preserve"><value>Couldn’t load recent videos. Reconnecting…</value></data>
+  <data name="Video.NoTeacher" xml:space="preserve"><value>Start with saved lesson content</value></data>
+  <data name="Video.NoStudent" xml:space="preserve"><value>Start with a personal lesson</value></data>
+  <data name="Video.TeacherHelp" xml:space="preserve"><value>Create lesson content first. Lesson preparations cannot be converted to video.</value></data>
+  <data name="Video.StudentHelp" xml:space="preserve"><value>Complete a personal lesson request to make your first video.</value></data>
+  <data name="Video.CreateLesson" xml:space="preserve"><value>Create lesson content</value></data>
+  <data name="Video.StartLesson" xml:space="preserve"><value>Start a personal lesson</value></data>
+  <data name="Video.Missing" xml:space="preserve"><value>This lesson is outside your recent list. Select a saved lesson.</value></data>
+  <data name="Video.Play" xml:space="preserve"><value>Watch video</value></data>
+  <data name="Video.Download" xml:space="preserve"><value>Download MP4</value></data>
+  <data name="Video.Vtt" xml:space="preserve"><value>Download captions</value></data>
+  <data name="Video.Back" xml:space="preserve"><value>Back to studio</value></data>
+  <data name="Video.PlayerError" xml:space="preserve"><value>This video could not be played. Reload the player or choose another video.</value></data>
+  <data name="Video.PlayerMissing" xml:space="preserve"><value>This video is outside your recent requests or no longer available.</value></data>
+  <data name="Video.Reload" xml:space="preserve"><value>Reload player</value></data>
+  <data name="Video.CaptionsError" xml:space="preserve"><value>Captions could not be loaded.</value></data>
+  <data name="Video.CaptionToggle" xml:space="preserve"><value>Show captions</value></data>
+  <data name="Video.Saved" xml:space="preserve"><value>Last updated</value></data>
+  <data name="Video.Ready" xml:space="preserve"><value>Your video is ready to watch.</value></data>
+  <data name="Video.Processing" xml:space="preserve"><value>A video for this lesson is in progress.</value></data>
+  <data name="Video.NoScript" xml:space="preserve"><value>Enable JavaScript to create and play videos.</value></data>
+  <data name="Video.TeacherLessonVideo" xml:space="preserve"><value>Lesson video</value></data>
+  <data name="Video.StudentLessonVideo" xml:space="preserve"><value>Personal lesson video</value></data>
+  <data name="Video.Script" xml:space="preserve"><value>Preparing scenes</value></data>
+  <data name="Video.Narration" xml:space="preserve"><value>Preparing audio and captions</value></data>
+  <data name="Video.Rendering" xml:space="preserve"><value>Rendering video</value></data>
+  <data name="Video.Checking" xml:space="preserve"><value>Checking playback</value></data>
+  <data name="Video.Background" xml:space="preserve"><value>Your video will keep processing if you leave this page.</value></data>
+  <data name="Video.Pending" xml:space="preserve"><value>Cancellation requested. A video that finishes first will still be saved.</value></data>
+  <data name="Video.NoLesson" xml:space="preserve"><value>Choose a saved lesson with content.</value></data>
+  <data name="Video.EmptyLesson" xml:space="preserve"><value>This lesson has no scenes to render. Choose another lesson.</value></data>
+  <data name="Video.NarrationFailed" xml:space="preserve"><value>Audio processing failed. Try again later.</value></data>
+  <data name="Video.RenderFailed" xml:space="preserve"><value>Video processing failed. Try again later.</value></data>
+  <data name="Video.Failed" xml:space="preserve"><value>Video could not be created</value></data>
+  <data name="Video.Invalid" xml:space="preserve"><value>Choose an available saved lesson with readable sources.</value></data>
+  <data name="Video.RetryLater" xml:space="preserve"><value>Check lesson availability before trying again.</value></data>
+  <data name="Nav.Invitations" xml:space="preserve"><value>School invitations</value></data>
+  <data name="Lessons.Back" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Meetings.IntroTeacher" xml:space="preserve"><value>Plan meetings with your students and follow your recruitment interviews.</value></data>
+  <data name="Meetings.IntroStudent" xml:space="preserve"><value>The meetings your teachers invited you to.</value></data>
+  <data name="Meetings.SchoolTab" xml:space="preserve"><value>School meetings</value></data>
+  <data name="Meetings.NoChannels" xml:space="preserve"><value>You need an active educational channel to plan a meeting.</value></data>
+  <data name="Meetings.UpcomingTitle" xml:space="preserve"><value>Upcoming</value></data>
+  <data name="Meetings.PastTitle" xml:space="preserve"><value>Past</value></data>
+  <data name="Meetings.NoneUpcoming" xml:space="preserve"><value>No upcoming meetings.</value></data>
+  <data name="Meetings.NonePast" xml:space="preserve"><value>No past meetings.</value></data>
+  <data name="Meetings.Minutes" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="Meetings.DurationLabel" xml:space="preserve"><value>Duration</value></data>
+  <data name="Meetings.WholeChannel" xml:space="preserve"><value>Whole channel</value></data>
+  <data name="Meetings.ChosenStudents" xml:space="preserve"><value>Selected students</value></data>
+  <data name="Meetings.JoinShort" xml:space="preserve"><value>Join</value></data>
+  <data name="Meetings.Created" xml:space="preserve"><value>The meeting was created and notifications were sent.</value></data>
+  <data name="Meetings.Saved" xml:space="preserve"><value>The changes were saved.</value></data>
+  <data name="Meetings.Channel" xml:space="preserve"><value>Educational channel</value></data>
+  <data name="Meetings.Choose" xml:space="preserve"><value>Choose</value></data>
+  <data name="Meetings.Who" xml:space="preserve"><value>Who is invited</value></data>
+  <data name="Meetings.Students" xml:space="preserve"><value>Students</value></data>
+  <data name="Meetings.StudentSearch" xml:space="preserve"><value>Search for a student</value></data>
+  <data name="Meetings.StudentsFailed" xml:space="preserve"><value>The students could not be loaded. Choose the channel again.</value></data>
+  <data name="Meetings.StudentsNone" xml:space="preserve"><value>Choose at least one student. If the list is empty, this channel has no students.</value></data>
+  <data name="Meetings.StudentsLoading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Meetings.StudentsCount" xml:space="preserve"><value>({0} of {1})</value></data>
+  <data name="Meetings.NewMeet" xml:space="preserve"><value>Create a Meet link</value></data>
+  <data name="Meetings.LinkHint" xml:space="preserve"><value>Create the room, then paste its link here, for example https://meet.google.com/abc-defg-hij or a Zoom link.</value></data>
+  <data name="Meetings.DescriptionOptional" xml:space="preserve"><value>Description (optional)</value></data>
+  <data name="Meetings.Organizer" xml:space="preserve"><value>Organizer</value></data>
+  <data name="Meetings.Reschedule" xml:space="preserve"><value>Reschedule or edit</value></data>
+  <data name="Meetings.SameAudience" xml:space="preserve"><value>The invited people stay the same and are notified of the change.</value></data>
+  <data name="Meetings.PersonalInvitation" xml:space="preserve"><value>Individual invitation</value></data>
+  <data name="NavGroup.Activities" xml:space="preserve"><value>Activities</value></data>
+  <data name="Nav.LearningMaterials" xml:space="preserve"><value>Learning materials</value></data>
+  <data name="Materials.Lead" xml:space="preserve"><value>Your school's materials for your subjects. Ask about them or open the files.</value></data>
+  <data name="Materials.Empty" xml:space="preserve"><value>No materials are available to you now</value></data>
+  <data name="Materials.EmptyText" xml:space="preserve"><value>Materials that your school approves for your classes appear here.</value></data>
+  <data name="Materials.AskTitle" xml:space="preserve"><value>Ask about a subject</value></data>
+  <data name="Materials.Subject" xml:space="preserve"><value>Subject and grade</value></data>
+  <data name="Materials.Question" xml:space="preserve"><value>Your question</value></data>
+  <data name="Materials.QuestionHint" xml:space="preserve"><value>Example: What is acceleration?</value></data>
+  <data name="Materials.Ask" xml:space="preserve"><value>Ask</value></data>
+  <data name="Materials.Working" xml:space="preserve"><value>Searching the materials and writing the answer. This can take a few minutes.</value></data>
+  <data name="Materials.Files" xml:space="preserve"><value>Files</value></data>
+  <data name="Materials.Download" xml:space="preserve"><value>Download</value></data>
+  <data name="Materials.Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Materials.FromSchool" xml:space="preserve"><value>School material</value></data>
+  <data name="Materials.FromOrbit" xml:space="preserve"><value>ORBIT curriculum</value></data>
+  <data name="Materials.FromOrbitOnly" xml:space="preserve"><value>Your school's materials do not have the answer. This answer is from ORBIT's curriculum.</value></data>
+  <data name="Materials.Differ" xml:space="preserve"><value>The two sources differ</value></data>
+  <data name="Materials.DifferText" xml:space="preserve"><value>This is what each source says. Check with your school which one it follows.</value></data>
+  <data name="Materials.Status.Invalid" xml:space="preserve"><value>Choose a subject and write a question of 2 to 500 characters.</value></data>
+  <data name="Materials.Status.NoMaterial" xml:space="preserve"><value>This material is no longer available to you. Refresh the page.</value></data>
+  <data name="Materials.Status.Busy" xml:space="preserve"><value>The service is busy right now. Try again shortly.</value></data>
+  <data name="Materials.Status.QuotaClosed" xml:space="preserve"><value>There is not enough credit to ask questions now.</value></data>
+  <data name="Materials.Status.SchoolMaterialsOnly" xml:space="preserve"><value>Your school's materials do not have the answer, and your school uses only its own materials.</value></data>
+  <data name="Materials.Status.NotCovered" xml:space="preserve"><value>Neither your school's materials nor ORBIT's available curriculum has the answer.</value></data>
+  <data name="Materials.Status.NotVerified" xml:space="preserve"><value>I could not write an answer confirmed by the source. Try other words. Nothing was charged.</value></data>
+  <data name="Materials.Status.NoRelevantSources" xml:space="preserve"><value>I could not write an answer confirmed by the source. Try other words. Nothing was charged.</value></data>
+  <data name="Materials.Status.Timeout" xml:space="preserve"><value>The answer took too long. Try again. Nothing was charged.</value></data>
+  <data name="Materials.Status.SchoolMaterialPrivate" xml:space="preserve"><value>Your school changed how its materials are processed. Send the question again.</value></data>
+  <data name="Materials.Status.PersonalDetails" xml:space="preserve"><value>The question seems to hold a name, an e-mail address or a personal number, so it was not sent. Remove it and try again.</value></data>
+  <data name="Materials.Status.Error" xml:space="preserve"><value>The question could not be answered now and nothing was charged. Try again.</value></data>
+  <data name="Nav.Roster" xml:space="preserve"><value>Student list</value></data>
+  <data name="Nav.TeacherList" xml:space="preserve"><value>Teacher list</value></data>
+  <data name="Nav.SectionList" xml:space="preserve"><value>Classes and sections</value></data>
+  <data name="Nav.SmartScheduling" xml:space="preserve"><value>Smart Timetable</value></data>
+  <data name="Nav.TeacherDistribution" xml:space="preserve"><value>Teacher Assignment</value></data>
+  <data name="Nav.ClassTimetables" xml:space="preserve"><value>Class timetables</value></data>
+  <data name="Nav.SchoolTour" xml:space="preserve"><value>School tour</value></data>
+  <data name="Nav.Quest" xml:space="preserve"><value>ORBIT Quest</value></data>
+  <data name="Quest.Notice" xml:space="preserve"><value>Preview: the questions are samples, and your game progress stays in this browser tab. It is not recorded on your account.</value></data>
+  <data name="Quest.NoScript" xml:space="preserve"><value>ORBIT Quest needs JavaScript.</value></data>
+  <data name="Validation.Required" xml:space="preserve"><value>This field is required.</value></data>
+  <data name="Validation.Length" xml:space="preserve"><value>Use between {2} and {1} characters.</value></data>
+  <data name="Validation.Max" xml:space="preserve"><value>Use at most {1} characters.</value></data>
+  <data name="Validation.Min" xml:space="preserve"><value>Use at least {1} characters.</value></data>
+  <data name="Validation.Email" xml:space="preserve"><value>Enter a valid email address.</value></data>
+  <data name="Validation.Compare" xml:space="preserve"><value>The two values must match.</value></data>
+  <data name="Validation.Range" xml:space="preserve"><value>Enter a value between {1} and {2}.</value></data>
+  <data name="Validation.Url" xml:space="preserve"><value>Enter a valid URL.</value></data>
+  <data name="Validation.Format" xml:space="preserve"><value>Check the format of this field.</value></data>
 </root>

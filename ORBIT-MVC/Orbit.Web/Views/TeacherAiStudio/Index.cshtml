@@ -4,10 +4,14 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Resources
 @inject IHtmlLocalizer<TeacherAiResource> L
+@inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> VideoText
 @{
+    var videoStudio = VideoSettings.Value.Enabled && Context.Request.Query["studio"] == "video";
     Layout = "_OrbitLayout";
-    ViewData["Title"] = L["Title"].Value;
+    ViewData["Title"] = videoStudio ? VideoText["Video.Title"].Value : L["Title"].Value;
     ViewData["Shell"] = "full";
+    ViewData["TeacherSkip"] = true;
     ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-ai\"";
     var ar = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     // After a failed submission the form shows again with what the teacher typed and one message per wrong field.
@@ -17,22 +21,39 @@
     string Error(string field) => form.Errors.TryGetValue(field, out var key) ? L[key].Value : "";
 }
 @section Head {
+    <title>@ViewData["Title"] · ORBIT</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script src="/shared/public-appearance.js"></script>
+    @if (videoStudio) { <partial name="_VideoStudioHead" /> }
     <link rel="stylesheet" href="/teacher-ai/teacher-ai.css" />
     <script src="/teacher-ai/teacher-ai.js" defer></script>
 }
+@if (videoStudio)
+{
+    var choices = Model.Drafts.Where(d => d.Workflow == "Create" && d.ArchivedAt is null)
+        .Select(d => new VideoLessonChoice(d.Id, d.Topic, d.Language, d.UpdatedAt)).ToList();
+    <partial name="_VideoStudio" model="new VideoStudioPage(true, choices)" />
+    return;
+}
 <main id="main-content" class="tai-page" data-working="@L["Working"]" data-cancel="@L["Cancel"]">
-    <header class="tai-hero"><span class="tai-eyebrow">✦ ORBIT AI</span><h1>@L["Title"]</h1><p>@L["Intro"]</p></header>
+    <a orbit-back href="/teacher/lesson-workspace">@VideoText["Lessons.Title"]</a>
+    <header class="tai-hero">
+        <partial name="_StudyIllustration" />
+        <span class="tai-eyebrow">ORBIT AI</span><h1>@L["Title"]</h1><p>@L["Intro"]</p>
+        @if (VideoSettings.Value.Enabled)
+        {
+            <a href="/teacher/ai-studio?studio=video" class="o-btn secondary">@OrbitIcons.Svg("video", "sm") @VideoText["Video.Title"]</a>
+        }
+    </header>
     <div class="tai-grid">
         <section class="tai-card tai-composer" aria-labelledby="tai-new">
             <h2 id="tai-new">@L["Create"] / @L["Prepare"]</h2>
             @* The reason a request did not start (or finished without a draft) is shown here, inside the form. *@
             @if (Model.Status is { } status && status != "Ok") { <div class="tai-alert" role="alert" id="tai-status">@L[$"Status.{status}"]</div> }
             @if (lessons.Count == 0) { <div class="tai-alert" role="status" id="tai-no-lessons">@L["NoLessons"]</div> }
-            <form method="post" action="/teacher/ai-studio/generate" data-ai-form>
+            <form method="post" action="/teacher/ai-studio/generate" data-ai-form data-job="TeacherLesson">
                 @Html.AntiForgeryToken()
-                <fieldset class="tai-choice"><legend>@L["Title"]</legend>
+                <fieldset class="tai-choice"><legend class="o-sr-only">@L["Title"]</legend>
                     <label><input type="radio" name="Workflow" value="Create" checked="@(form.Workflow != "Prepare")" /> @L["Create"]</label>
                     <label><input type="radio" name="Workflow" value="Prepare" checked="@(form.Workflow == "Prepare")" /> @L["Prepare"]</label>
                 </fieldset>
@@ -46,14 +67,14 @@
                 <div class="tai-fields"><div><label for="tai-duration">@L["Duration"]</label><input id="tai-duration" name="DurationMinutes" type="number" min="10" max="240" value="@form.DurationMinutes" required aria-describedby="tai-duration-error" aria-invalid="@(Error("DurationMinutes").Length > 0 ? "true" : "false")" />
                         <p class="tai-error" id="tai-duration-error" role="alert" hidden="@(Error("DurationMinutes").Length == 0)">@Error("DurationMinutes")</p></div>
                     <div><label for="tai-language">@L["Language"]</label><select id="tai-language" name="Language"><option value="ar" selected="@(form.Language == "ar")">العربية</option><option value="en" selected="@(form.Language == "en")">English</option></select></div></div>
-                <label for="tai-strategy">@L["Strategy"]</label><select id="tai-strategy" name="Strategy">
+                <div class="tai-fields"><div><label for="tai-strategy">@L["Strategy"]</label><select id="tai-strategy" name="Strategy">
                     <option value="recommend" selected="@(form.Strategy == "recommend")">@L["Recommended"]</option><option value="direct" selected="@(form.Strategy == "direct")">@L["Direct"]</option>
                     <option value="cooperative" selected="@(form.Strategy == "cooperative")">@L["Cooperative"]</option><option value="inquiry" selected="@(form.Strategy == "inquiry")">@L["Inquiry"]</option>
                     <option value="problems" selected="@(form.Strategy == "problems")">@L["Problems"]</option><option value="flipped" selected="@(form.Strategy == "flipped")">@L["Flipped"]</option>
                 </select>
-                <label for="tai-format">@L["Format"]</label><select id="tai-format" name="Format">
+                </div><div><label for="tai-format">@L["Format"]</label><select id="tai-format" name="Format">
                     <option value="docx" selected="@(form.Format == "docx")">Word</option><option value="pptx" selected="@(form.Format == "pptx")">PowerPoint</option><option value="pdf" selected="@(form.Format == "pdf")">PDF</option>
-                </select>
+                </select></div></div>
                 <p class="tai-error" id="tai-choice-error" role="alert" hidden="@(Error("Choice").Length == 0)">@Error("Choice")</p>
                 <button class="tai-button ai" type="submit" disabled="@(lessons.Count == 0)">✦ @L["Generate"]</button>
             </form>
@@ -66,10 +87,10 @@
         </section>
     </div>
 </main>
-<dialog id="tai-explorer" class="tai-dialog" aria-labelledby="tai-explorer-title">
-    <div class="tai-dialog-head"><h2 id="tai-explorer-title">@L["Explorer"]</h2><button type="button" class="tai-button secondary" data-explorer-close>@L["Close"]</button></div>
-    <div class="tai-tree">@foreach (var row in Model.Curriculum.Where(x => x.Node.IsActive)) {
+<dialog id="tai-explorer" class="o-modal lg tai-dialog" aria-labelledby="tai-explorer-title">
+    <div class="o-modal-h"><h2 id="tai-explorer-title">@L["Explorer"]</h2><button type="button" class="o-iconbtn" data-explorer-close aria-label="@L["Close"]">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-modal-b"><div class="tai-tree">@foreach (var row in Model.Curriculum.Where(x => x.Node.IsActive)) {
         <div class="tai-tree-row" style="--level:@row.Depth"><span><bdi>@(ar ? row.Node.NameAr : row.Node.NameEn)</bdi></span>
-        @if (row.Node.Kind == "Lesson") { <button type="button" class="tai-button small" data-node="@row.Node.Id" data-label="@(ar ? row.PathAr : row.PathEn)">@L["Choose"]</button> }</div>
-    }</div>
+        @if (row.Node.Kind == "Lesson") { <button type="button" class="tai-button small" data-node="@row.Node.Id" data-topic="@(ar ? row.Node.NameAr : row.Node.NameEn)" data-label="@(ar ? row.PathAr : row.PathEn)">@L["Choose"]</button> }</div>
+    }</div></div>
 </dialog>

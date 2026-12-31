@@ -1,0 +1,14 @@
+/* Loaded only on teacher channel, assignment and review routes. */
+@media (max-width: 540px) {
+    .ec-wrap .ec-tabs {
+        flex-direction: column;
+        overflow: visible;
+    }
+    .ec-wrap .ec-tabs .ec-tab {
+        flex: none;
+        justify-content: space-between;
+        text-align: start;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}

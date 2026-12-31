@@ -1,0 +1,31 @@
+@* Choosing a video: a file from the computer or a YouTube link. Used by the video dialog and by the forms of a post, inside a form with data-video-form.
+   Script: shared/videos.js. It reads the limits and the messages from the element with data-video-texts. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model VideoSourceFields
+@inject IHtmlLocalizer<TeacherPagesResource> T
+<div class="vd-source" data-video-texts data-max-bytes="@Model.Limit" data-t-size="@T["Video.TooLarge", Model.Limit / 1024 / 1024]" data-t-type="@T["Video.BadType"]" data-t-link="@T["Video.BadLink"]" data-t-codec="@T["Video.BadCodec"]">
+    <input type="hidden" name="Source" value="Upload" />
+    <input type="hidden" name="Seconds" value="" />
+    <div class="o-seg" role="group" aria-label="@T["Video.Source"]">
+        <button type="button" data-video-source="Upload" aria-pressed="true">@OrbitIcons.Svg("upload", "sm") @T["Video.Upload"]</button>
+        <button type="button" data-video-source="YouTube" aria-pressed="false">@OrbitIcons.Svg("link", "sm") YouTube</button>
+    </div>
+    <div class="vd-pick" data-video-panel="Upload">
+        <label class="vd-drop" data-video-drop>
+            <input class="o-sr-only" type="file" name="Video" accept="video/mp4,video/webm,.mp4,.m4v,.webm" data-video-file />
+            <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("upload")</span>
+            <span><strong data-video-name data-empty="@T["Video.Choose"]">@T["Video.Choose"]</strong><small class="o-muted">@T["Video.Limits", Model.MaxVideoBytes / 1024 / 1024, Model.FreeBytes / 1024 / 1024]</small></span>
+        </label>
+        <input class="o-sr-only" type="file" name="Thumbnail" accept="image/jpeg" tabindex="-1" aria-hidden="true" data-video-thumbnail />
+    </div>
+    <div class="vd-pick" data-video-panel="YouTube" hidden>
+        <input class="o-input" type="url" name="YouTubeUrl" maxlength="300" dir="ltr" placeholder="https://www.youtube.com/watch?v=" aria-label="@T["Video.Link"]" data-video-link disabled />
+    </div>
+    <p class="o-error" role="alert" data-video-problem hidden></p>
+    <div class="vd-chosen" data-video-chosen hidden>
+        <img class="vd-preview" alt="" data-video-preview hidden />
+        <button type="button" class="o-btn ghost sm" data-video-clear>@OrbitIcons.Svg("x", "sm") @T["Video.Unpick"]</button>
+    </div>
+</div>

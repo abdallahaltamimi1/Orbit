@@ -4,8 +4,13 @@
 @{
     var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
     var yearRoot = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{Model.Year.Id}";
-    // The A-Z codes a grade already has (the grade dropdown carries them so the tiles can be disabled without a request).
-    string TakenCodes(GradeCard grade) => string.Join(',', grade.Sections.Select(sectionRow => sectionRow.NormalizedName).Where(code => code.Length == 1 && code[0] is >= 'A' and <= 'Z'));
+    // Include legacy Arabic aliases when locking the preset tiles. Display the original names separately.
+    string TakenCodes(GradeCard grade) => string.Join(',', grade.Sections.Select(row =>
+    {
+        var code = row.NormalizedName.Replace("ـ", "");
+        var alias = Array.IndexOf(Orbit.Web.Areas.School.Controllers.AcademicYearsController.ArabicSections, code);
+        return alias < 0 ? code : ((char)('A' + alias)).ToString();
+    }).Where(code => code is [>= 'A' and <= 'E']));
 }
 <dialog id="sections-add" class="o-modal lg" aria-labelledby="sections-add-t">
     <form method="post" action="@yearRoot/sections/create" data-o-async data-o-tiles data-o-success="@L["School.Sections.CreatedSections"].Value">
@@ -28,7 +33,7 @@
                     <option value="">@L["School.Sections.PickGrade"]</option>
                     @foreach (var grade in Model.Grades)
                     {
-                        <option value="@grade.Id" data-taken="@TakenCodes(grade)">@GradeNames.DisplayName(grade.Name, arabic)</option>
+                        <option value="@grade.Id" data-taken="@TakenCodes(grade)" data-taken-names="@System.Text.Json.JsonSerializer.Serialize(grade.Sections.Select(row => row.Name))">@GradeNames.DisplayName(grade.Name, arabic)</option>
                     }
                 </select>
             </div>
@@ -45,25 +50,28 @@
                     </div>
                 </div>
                 <div class="o-tiles compact" role="group" aria-label="@L["School.Sections.PickSections"]">
-                    @for (var letter = 'A'; letter <= 'Z'; letter++)
+                    @for (var letter = 'A'; letter <= 'E'; letter++)
                     {
                         <label class="o-tile">
-                            <span class="o-tile-top"><input type="checkbox" name="codes" value="@letter" /><span class="o-tile-badge" dir="ltr">@letter</span></span>
-                            <span class="o-tile-name">@L["School.Sections.SectionTile", letter.ToString()]</span>
+                            <span class="o-tile-top"><input type="checkbox" name="codes" value="@letter" /><span class="o-tile-badge">@AcademicLabels.Section(letter.ToString()).Split(' ').Last()</span></span>
+                            <span class="o-tile-name">@AcademicLabels.Section(letter.ToString())</span>
                             <span class="o-tile-note">@L["School.Grades.AddedBefore"]</span>
                         </label>
                     }
-                </div>
-                <div class="o-currentbar">
-                    <b>@L["School.Sections.CurrentSections"]</b>
-                    <span class="o-chipbar" data-o-taken-list></span>
-                    <span class="o-muted o-small" data-o-taken-empty>@L["School.Sections.NoCurrentSections"]</span>
+                    <button class="section-manual" type="button" data-o-mode="custom" aria-pressed="false">
+                        @OrbitIcons.Svg("plus")@L["School.Sections.Manual"]
+                    </button>
                 </div>
             </div>
             <div class="o-field" data-o-mode-panel="custom" hidden>
                 <label class="o-label" for="sections-add-custom">@L["School.Sections.CustomName"]</label>
                 <input id="sections-add-custom" name="customName" class="o-input" maxlength="40" data-o-required placeholder="@L["School.Sections.CustomPlaceholder"]" />
                 <span class="o-hint">@L["School.Sections.CustomHint"]</span>
+            </div>
+            <div class="o-currentbar">
+                <b>@L["School.Sections.CurrentSections"]</b>
+                <span class="o-chipbar" data-o-taken-list></span>
+                <span class="o-muted o-small" data-o-taken-empty>@L["School.Sections.NoCurrentSections"]</span>
             </div>
         </div>
         <div class="o-modal-f">

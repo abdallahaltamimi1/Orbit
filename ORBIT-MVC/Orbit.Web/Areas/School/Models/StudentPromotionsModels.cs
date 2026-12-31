@@ -10,6 +10,9 @@ Orbit.Web.Areas.School.Models.StudentPromotions
     {
         public Guid SourceYearId { get; set; }
         public Guid TargetYearId { get; set; }
+        /// <summary>Where the manager was: the section shown and the page of the list. Only used to come back to the same place.</summary>
+        public Guid? SectionId { get; set; }
+        public int Page { get; set; } = 1;
         public List<DecisionInput> Choices { get; set; } = [];
     }
 
@@ -23,9 +26,23 @@ Orbit.Web.Areas.School.Models.StudentPromotions
 
     public sealed record Overview(Guid SchoolId, AcademicYear? Source, AcademicYear? Target, List<AcademicYear> Destinations,
         List<StudentPromotionPlan.SourceStudent> Students, List<StudentPromotionPlan.Destination> Sections, int Page, bool HasNext,
-        List<BatchSummary> History, int HistoryPage, bool HasMoreHistory);
+        List<BatchSummary> History, int HistoryPage, bool HasMoreHistory)
+    {
+        public List<SourceSection> SourceSections { get; init; } = [];
+        public Guid? SectionId { get; init; }
+        public Dictionary<Guid, StudentPromotionPlan.Suggestion> Suggestions { get; init; } = [];
+        public List<Gap> Gaps { get; init; } = [];
+        /// <summary>The choices the manager made before opening the preview, by enrollment.</summary>
+        public Dictionary<Guid, DecisionInput> Previous { get; init; } = [];
+        public string? Problem { get; init; }
+    }
 
-    public sealed record PreviewPage(Guid SchoolId, StudentPromotionPlan.Plan Plan, string? Token);
+    public sealed record SourceSection(Guid Id, string Name);
+
+    /// <summary>Why the students of one grade have no destination. Kind: "Level" (the grade has no level), "Grade" (no single next grade) or "Section" (the next grade has no section in the target year).</summary>
+    public sealed record Gap(string Kind, string Grade, string? NextGrade);
+
+    public sealed record PreviewPage(Guid SchoolId, StudentPromotionPlan.Plan Plan, string? Token, Selection Selection);
 
     public sealed record BatchSummary(Guid Id, string Source, string Target, DateTimeOffset ExecutedAt);
 

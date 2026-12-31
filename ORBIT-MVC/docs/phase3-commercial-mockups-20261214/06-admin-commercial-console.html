@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>ORBIT Admin · Commercial</title>
+<link rel="stylesheet" href="_tokens.css">
+<style>
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar { width: var(--ds-sidebar-w); background: var(--ds-sidebar-bg); color: var(--ds-sidebar-ink); flex-shrink: 0; padding: 20px 0; }
+  .sidebar .brand { font-weight: 700; font-size: 17px; padding: 0 20px 20px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--ds-sidebar-line); margin-bottom: 14px; }
+  .sidebar .dot { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--ds-sidebar-active-ink); }
+  .sidebar nav a { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: var(--ds-fs-md); color: var(--ds-sidebar-muted); text-decoration: none; position: relative; }
+  .sidebar nav a .ic { width: 18px; height: 18px; border-radius: 4px; background: rgba(255,255,255,.12); flex-shrink: 0; }
+  .sidebar nav a.active { background: var(--ds-sidebar-active-bg); color: var(--ds-sidebar-active-ink); font-weight: 600; }
+  .sidebar nav a.active::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px; width: 3px; background: var(--ds-sidebar-indicator); border-radius: 0 3px 3px 0; }
+  [dir="rtl"] .sidebar nav a.active::before { border-radius: 3px 0 0 3px; }
+  .main { flex: 1; min-width: 0; }
+  .topbar { height: var(--ds-topbar-h); background: var(--ds-surface); border-bottom: 1px solid var(--ds-border); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
+  .who { display: flex; align-items: center; gap: 10px; font-size: var(--ds-fs-md); font-weight: 600; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--ds-primary-soft); color: var(--ds-primary-ink); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .lang-toggle { font-family: var(--font); background: var(--ds-surface); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-md); padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .content { padding: 28px 32px 60px; max-width: 1080px; }
+  .pagehead h1 { font-size: var(--ds-fs-2xl); margin: 0 0 4px; }
+  .pagehead p { margin: 0 0 18px; color: var(--ds-muted); font-size: var(--ds-fs-md); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 24px; }
+  .section { margin-bottom: 30px; }
+  .section h2 { font-size: var(--ds-fs-lg); margin: 0 0 4px; }
+  .section .sub { font-size: var(--ds-fs-sm); color: var(--ds-muted); margin: 0 0 12px; }
+  table.cfg { width: 100%; border-collapse: collapse; font-size: var(--ds-fs-sm); }
+  table.cfg th { text-align: start; color: var(--ds-muted); font-weight: 600; padding: 8px; border-bottom: 1px solid var(--ds-border); }
+  table.cfg td { padding: 10px 8px; border-bottom: 1px solid var(--ds-border); }
+  .inp { font-family: var(--font); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-sm); padding: 5px 8px; font-size: var(--ds-fs-sm); width: 90px; }
+  .o-card.pad { padding: 18px; }
+  .two-col { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; }
+  .chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding: 10px 0; }
+  .chart-bars .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .chart-bars .bar { width: 100%; background: var(--ds-primary); border-radius: 4px 4px 0 0; }
+  .chart-bars .lbl { font-size: 11px; color: var(--ds-muted); }
+  .donut-row { display: flex; align-items: center; gap: 20px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-inline-end: 6px; }
+  @media (max-width: 480px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; padding: 10px 0; }
+    .sidebar nav { display: flex; overflow-x: auto; }
+    .sidebar nav a { white-space: nowrap; padding: 8px 14px; }
+    .sidebar nav a.active::before { display: none; }
+    .content { padding: 18px 16px 50px; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .a-tabs { overflow-x: auto; flex-wrap: nowrap; }
+    table.cfg { display: block; overflow-x: auto; white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="sidebar">
+    <div class="brand"><span class="dot"></span>ORBIT Admin</div>
+    <nav>
+      <a href="#" data-i18n="nav.overview">Overview</a>
+      <a href="#" data-i18n="nav.schools">Schools</a>
+      <a href="#" data-i18n="nav.users">Users</a>
+      <a href="#" data-i18n="nav.ai">AI management</a>
+      <a href="#" class="active" data-i18n="nav.commercial">Commercial</a>
+      <a href="#" data-i18n="nav.settings">Settings</a>
+    </nav>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <button class="lang-toggle" data-next="ar">العربية</button>
+      <div class="who"><div class="avatar">AD</div>Admin</div>
+    </div>
+    <div class="content">
+      <div class="pagehead"><h1 data-i18n="h1">Commercial</h1><p data-i18n="sub">Plans, AI credits, storage, orders, invoices and refunds — every commercial value here is configurable, never hardcoded.</p></div>
+      <div class="a-tabs" style="margin-bottom:22px;flex-wrap:wrap">
+        <button class="active" data-i18n="tab.overview">Overview</button>
+        <button data-i18n="tab.plans">Plans &amp; pricing</button>
+        <button data-i18n="tab.ai">AI credits &amp; service pricing</button>
+        <button data-i18n="tab.storage">Storage &amp; extensions</button>
+        <button data-i18n="tab.orders">Orders &amp; payments</button>
+        <button data-i18n="tab.invoices">Invoices</button>
+        <button data-i18n="tab.refunds">Refunds</button>
+        <button data-i18n="tab.reports">Reports</button>
+      </div>
+
+      <div class="kpis">
+        <div class="o-kpi"><div class="label" data-i18n="kpi.mrr">MRR (this month)</div><div class="value"><bdi>$4,280</bdi></div></div>
+        <div class="o-kpi"><div class="label" data-i18n="kpi.active">Active paid plans</div><div class="value"><bdi>61</bdi></div></div>
+        <div class="o-kpi"><div class="label" data-i18n="kpi.sold">AI credits sold (30d)</div><div class="value"><bdi>41,200</bdi></div></div>
+        <div class="o-kpi"><div class="label" data-i18n="kpi.refunds">Open refund requests</div><div class="value"><bdi>2</bdi></div></div>
+      </div>
+
+      <div class="section">
+        <h2 data-i18n="h2.plans">Plans &amp; pricing</h2>
+        <p class="sub" data-i18n="p.plans">Historical purchase prices are preserved automatically when a row here changes — past invoices never reprice.</p>
+        <div class="o-card pad">
+          <table class="cfg">
+            <tr><th data-i18n="th.plan">Plan</th><th data-i18n="th.monthly">Monthly</th><th data-i18n="th.annual">Annual</th><th data-i18n="th.storage">Storage</th><th data-i18n="th.channels">Channels</th><th data-i18n="th.credits">Monthly AI credits</th><th></th></tr>
+            <tr><td data-i18n="plan.tf">Teacher Free</td><td data-i18n="free">Free</td><td data-i18n="free">Free</td><td><input class="inp" value="1 GB"></td><td><input class="inp" value="1"></td><td><input class="inp" value="100"></td><td><button class="btn btn-ghost" data-i18n="btn.save">Save</button></td></tr>
+            <tr><td data-i18n="plan.tp">Teacher Pro</td><td><input class="inp" value="$20"></td><td><input class="inp" value="$200"></td><td><input class="inp" value="20 GB"></td><td><input class="inp" value="5"></td><td><input class="inp" value="1,000"></td><td><button class="btn btn-ghost" data-i18n="btn.save">Save</button></td></tr>
+            <tr><td data-i18n="plan.sf">School Free</td><td data-i18n="free">Free</td><td data-i18n="free">Free</td><td><input class="inp" value="5 GB"></td><td>—</td><td><input class="inp" value="indiv."></td><td><button class="btn btn-ghost" data-i18n="btn.save">Save</button></td></tr>
+            <tr><td data-i18n="plan.sp">School Premium</td><td><input class="inp" value="$100"></td><td><input class="inp" value="$1,000"></td><td><input class="inp" value="250 GB"></td><td>—</td><td><input class="inp" value="30,000"></td><td><button class="btn btn-ghost" data-i18n="btn.save">Save</button></td></tr>
+            <tr><td data-i18n="plan.st">Student</td><td data-i18n="free">Free</td><td data-i18n="free">Free</td><td><input class="inp" value="500 MB"></td><td>—</td><td><input class="inp" value="50"></td><td><button class="btn btn-ghost" data-i18n="btn.save">Save</button></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="section">
+          <h2 data-i18n="h2.ai">AI service pricing &amp; profitability</h2>
+          <p class="sub" data-i18n="p.ai">Only implemented, approved services appear here — nothing is activated by adding a price.</p>
+          <div class="o-card pad">
+            <table class="cfg">
+              <tr><th data-i18n="th.service">Service</th><th data-i18n="th.creditsCol">Credits</th><th data-i18n="th.status">Status</th></tr>
+              <tr><td data-i18n="svc.chat">AI chat question</td><td><input class="inp" value="1" style="width:50px"></td><td><span class="o-badge muted" data-i18n="st.built">Ready · not released</span></td></tr>
+              <tr><td data-i18n="svc.explain">Lesson explanation</td><td><input class="inp" value="3" style="width:50px"></td><td><span class="o-badge muted" data-i18n="st.built">Ready · not released</span></td></tr>
+              <tr><td data-i18n="svc.practice">Practice question generation</td><td><input class="inp" value="5" style="width:50px"></td><td><span class="o-badge muted" data-i18n="st.built">Ready · not released</span></td></tr>
+              <tr><td data-i18n="svc.prep">Lesson preparation</td><td><input class="inp" value="15" style="width:50px"></td><td><span class="o-badge muted" data-i18n="st.built">Ready · not released</span></td></tr>
+              <tr><td data-i18n="svc.exam">Exam generation</td><td><input class="inp" value="10" style="width:50px"></td><td><span class="o-badge" style="background:var(--ds-danger-soft);color:var(--ds-danger)" data-i18n="st.notbuilt">Not available — cannot be purchased</span></td></tr>
+              <tr><td data-i18n="svc.present">Presentation generation</td><td><input class="inp" value="25" style="width:50px"></td><td><span class="o-badge" style="background:var(--ds-danger-soft);color:var(--ds-danger)" data-i18n="st.notbuilt">Not available — cannot be purchased</span></td></tr>
+              <tr><td data-i18n="svc.analysis">File or source analysis</td><td><input class="inp" value="10" style="width:50px"></td><td><span class="o-badge" style="background:var(--ds-danger-soft);color:var(--ds-danger)" data-i18n="st.notbuilt">Not available — cannot be purchased</span></td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="section">
+          <h2 data-i18n="h2.pkgs">AI credit packages</h2>
+          <div class="o-card pad">
+            <table class="cfg">
+              <tr><th data-i18n="th.creditsCol">Credits</th><th data-i18n="th.price">Price</th><th></th></tr>
+              <tr><td>100</td><td><input class="inp" value="$1"></td><td><button class="btn btn-ghost" data-i18n="btn.save">Save</button></td></tr>
+              <tr><td>500</td><td><input class="inp" value="$5"></td><td><button class="btn btn-ghost" data-i18n="btn.save">Save</button></td></tr>
+              <tr><td>1,000</td><td><input class="inp" value="$10"></td><td><button class="btn btn-ghost" data-i18n="btn.save">Save</button></td></tr>
+              <tr><td>5,000</td><td><input class="inp" value="$50"></td><td><button class="btn btn-ghost" data-i18n="btn.save">Save</button></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 data-i18n="h2.orders">Orders &amp; payments (transaction monitoring)</h2>
+        <div class="o-card pad">
+          <table class="cfg">
+            <tr><th data-i18n="th.date">Date</th><th data-i18n="th.customer">Customer</th><th data-i18n="th.item">Item</th><th data-i18n="th.amount">Amount</th><th data-i18n="th.status">Status</th><th></th></tr>
+            <tr><td><bdi>Dec 13, 2026</bdi></td><td>Dalia Farah</td><td data-i18n="ord1">Teacher Pro, monthly</td><td><bdi>$20.00</bdi></td><td><span class="o-badge success" data-i18n="st.paid">Paid</span></td><td><a href="#">View</a></td></tr>
+            <tr><td><bdi>Dec 12, 2026</bdi></td><td>Horizon Science Academy</td><td data-i18n="ord2">+100 students ×3</td><td><bdi>$45.00</bdi></td><td><span class="o-badge success" data-i18n="st.paid">Paid</span></td><td><a href="#">View</a></td></tr>
+            <tr><td><bdi>Dec 11, 2026</bdi></td><td>Sara Ahmad</td><td data-i18n="ord3">500 AI credits</td><td><bdi>$5.00</bdi></td><td><span class="o-badge" style="background:var(--ds-danger-soft);color:var(--ds-danger)" data-i18n="st.failed">Failed</span></td><td><a href="#">View</a></td></tr>
+            <tr><td><bdi>Dec 11, 2026</bdi></td><td>Nour Hamdan</td><td data-i18n="ord4">Teacher Pro, monthly</td><td><bdi>$20.00</bdi></td><td><span class="o-badge" style="background:var(--ds-warning-soft);color:#7A560F" data-i18n="st.pending">Pending</span></td><td><a href="#">View</a></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 data-i18n="h2.invoices">Invoices</h2>
+        <div class="o-card pad">
+          <table class="cfg">
+            <tr><th data-i18n="th.invoice">Invoice #</th><th data-i18n="th.date">Date</th><th data-i18n="th.customer">Customer</th><th data-i18n="th.amount">Amount</th><th></th></tr>
+            <tr><td><bdi>INV-2026-10412</bdi></td><td><bdi>Dec 13, 2026</bdi></td><td>Dalia Farah</td><td><bdi>$20.00</bdi></td><td><a href="07-invoice-view.html" data-i18n="link.view">View</a> · <a href="07-invoice-view.html" data-i18n="link.download">Download PDF</a></td></tr>
+            <tr><td><bdi>INV-2026-10408</bdi></td><td><bdi>Dec 12, 2026</bdi></td><td>Horizon Science Academy</td><td><bdi>$45.00</bdi></td><td><a href="07-invoice-view.html" data-i18n="link.view">View</a> · <a href="07-invoice-view.html" data-i18n="link.download">Download PDF</a></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 data-i18n="h2.refunds">Refund management</h2>
+        <p class="sub" data-i18n="p.refunds">Seven-day conditional refund policy; duplicate-payment refunds handled separately. Every action is audited.</p>
+        <div class="o-card pad">
+          <table class="cfg">
+            <tr><th data-i18n="th.requested">Date requested</th><th data-i18n="th.customer">Customer</th><th data-i18n="th.order">Order</th><th data-i18n="th.reason">Reason</th><th></th></tr>
+            <tr><td><bdi>Dec 12, 2026</bdi></td><td>Nour Hamdan</td><td data-i18n="ref1">Teacher Pro, monthly</td><td data-i18n="ref1reason">Within 7-day window</td><td><button class="btn btn-primary" data-i18n="btn.approve">Approve</button> <button class="btn btn-ghost" data-i18n="btn.deny">Deny</button></td></tr>
+            <tr><td><bdi>Dec 10, 2026</bdi></td><td>Sara Ahmad</td><td data-i18n="ref2">500 AI credits (charged twice)</td><td data-i18n="ref2reason">Duplicate payment — same order, two charges</td><td><button class="btn btn-primary" data-i18n="btn.approve">Approve</button> <button class="btn btn-ghost" data-i18n="btn.deny">Deny</button></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2 data-i18n="h2.reports">Financial &amp; usage reports</h2>
+        <div class="two-col">
+          <div class="o-card pad">
+            <div style="font-weight:600;margin-bottom:10px" data-i18n="chart.mrr">Monthly recurring revenue (last 6 months)</div>
+            <div class="chart-bars">
+              <div class="bar-wrap"><div class="bar" style="height:55px"></div><div class="lbl">Jul</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:62px"></div><div class="lbl">Aug</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:70px"></div><div class="lbl">Sep</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:84px"></div><div class="lbl">Oct</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:95px"></div><div class="lbl">Nov</div></div>
+              <div class="bar-wrap"><div class="bar" style="height:120px;background:var(--ds-primary-hover)"></div><div class="lbl">Dec</div></div>
+            </div>
+          </div>
+          <div class="o-card pad">
+            <div style="font-weight:600;margin-bottom:10px" data-i18n="chart.dist">Active plans by type</div>
+            <div class="donut-row">
+              <div style="width:90px;height:90px;border-radius:50%;background:conic-gradient(var(--ds-primary) 0 45%, var(--ds-accent) 45% 70%, var(--ds-border-strong) 70% 100%)"></div>
+              <div style="font-size:13px">
+                <div><span class="legend-dot" style="background:var(--ds-primary)"></span><span data-i18n="legend.tp">Teacher Pro — 45%</span></div>
+                <div><span class="legend-dot" style="background:var(--ds-accent)"></span><span data-i18n="legend.sp">School Premium — 25%</span></div>
+                <div><span class="legend-dot" style="background:var(--ds-border-strong)"></span><span data-i18n="legend.free">Free tiers — 30%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="o-card pad" style="margin-top:16px">
+          <div style="font-weight:600;margin-bottom:10px" data-i18n="chart.ai">AI credits consumed by service (30 days)</div>
+          <div class="chart-bars" style="height:90px">
+            <div class="bar-wrap"><div class="bar" style="height:70px"></div><div class="lbl" data-i18n="svc.chat">AI chat question</div></div>
+            <div class="bar-wrap"><div class="bar" style="height:45px"></div><div class="lbl" data-i18n="svc.explain">Lesson explanation</div></div>
+            <div class="bar-wrap"><div class="bar" style="height:30px"></div><div class="lbl" data-i18n="svc.practice">Practice generation</div></div>
+            <div class="bar-wrap"><div class="bar" style="height:20px"></div><div class="lbl" data-i18n="svc.prep">Lesson preparation</div></div>
+          </div>
+          <div style="font-size:11px;color:var(--ds-faint);margin-top:8px" data-i18n="chart.note">Sample data</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+window.I18N_DEFAULT='en';
+window.I18N = {
+  en: {
+    'nav.overview':'Overview','nav.schools':'Schools','nav.users':'Users','nav.ai':'AI management','nav.commercial':'Commercial','nav.settings':'Settings',
+    h1:'Commercial', sub:'Plans, AI credits, storage, orders, invoices and refunds — every commercial value here is configurable, never hardcoded.',
+    'tab.overview':'Overview','tab.plans':'Plans & pricing','tab.ai':'AI credits & service pricing','tab.storage':'Storage & extensions',
+    'tab.orders':'Orders & payments','tab.invoices':'Invoices','tab.refunds':'Refunds','tab.reports':'Reports',
+    'kpi.mrr':'MRR (this month)','kpi.active':'Active paid plans','kpi.sold':'AI credits sold (30d)','kpi.refunds':'Open refund requests',
+    'h2.plans':'Plans & pricing','p.plans':'Historical purchase prices are preserved automatically when a row here changes — past invoices never reprice.',
+    'th.plan':'Plan','th.monthly':'Monthly','th.annual':'Annual','th.storage':'Storage','th.channels':'Channels','th.credits':'Monthly AI credits',
+    'plan.tf':'Teacher Free','plan.tp':'Teacher Pro','plan.sf':'School Free','plan.sp':'School Premium','plan.st':'Student',
+    free:'Free','btn.save':'Save',
+    'h2.ai':'AI service pricing & profitability','p.ai':'Only implemented, approved services appear here — nothing is activated by adding a price.',
+    'th.service':'Service','th.creditsCol':'Credits','th.status':'Status',
+    'svc.chat':'AI chat question','svc.explain':'Lesson explanation','svc.practice':'Practice question generation','svc.prep':'Lesson preparation',
+    'svc.exam':'Exam generation','svc.present':'Presentation generation','svc.analysis':'File or source analysis',
+    'st.built':'Ready · not released','st.notbuilt':'Not available — cannot be purchased',
+    'h2.pkgs':'AI credit packages','th.price':'Price',
+    'h2.orders':'Orders & payments (transaction monitoring)','th.customer':'Customer','th.item':'Item','th.date':'Date','th.amount':'Amount',
+    ord1:'Teacher Pro, monthly', ord2:'+100 students ×3', ord3:'500 AI credits', ord4:'Teacher Pro, monthly',
+    'st.paid':'Paid','st.failed':'Failed','st.pending':'Pending',
+    'h2.invoices':'Invoices','th.invoice':'Invoice #','link.view':'View','link.download':'Download PDF',
+    'h2.refunds':'Refund management','p.refunds':'Seven-day conditional refund policy; duplicate-payment refunds handled separately. Every action is audited.',
+    'th.requested':'Date requested','th.order':'Order','th.reason':'Reason',
+    ref1:'Teacher Pro, monthly', ref1reason:'Within 7-day window', ref2:'500 AI credits (charged twice)', ref2reason:'Duplicate payment — same order, two charges',
+    'btn.approve':'Approve','btn.deny':'Deny',
+    'h2.reports':'Financial & usage reports','chart.mrr':'Monthly recurring revenue (last 6 months)','chart.dist':'Active plans by type',
+    'legend.tp':'Teacher Pro — 45%','legend.sp':'School Premium — 25%','legend.free':'Free tiers — 30%',
+    'chart.ai':'AI credits consumed by service (30 days)','chart.note':'Sample data'
+  },
+  ar: {
+    'nav.overview':'نظرة عامة','nav.schools':'المدارس','nav.users':'المستخدمون','nav.ai':'إدارة الذكاء الاصطناعي','nav.commercial':'التجاري','nav.settings':'الإعدادات',
+    h1:'القسم التجاري', sub:'الباقات، رصيد الذكاء الاصطناعي، التخزين، الطلبات، الفواتير، والاسترداد — كل قيمة هنا قابلة للتهيئة، ولا شيء مُثبّت في الكود.',
+    'tab.overview':'نظرة عامة','tab.plans':'الباقات والأسعار','tab.ai':'رصيد الذكاء الاصطناعي وأسعار الخدمات','tab.storage':'التخزين والتوسعات',
+    'tab.orders':'الطلبات والمدفوعات','tab.invoices':'الفواتير','tab.refunds':'الاسترداد','tab.reports':'التقارير',
+    'kpi.mrr':'الإيراد الشهري المتكرر','kpi.active':'الباقات المدفوعة النشطة','kpi.sold':'رصيد مُباع (30 يومًا)','kpi.refunds':'طلبات استرداد مفتوحة',
+    'h2.plans':'الباقات والأسعار','p.plans':'تُحفظ أسعار الشراء التاريخية تلقائيًا عند تغيير أي صف هنا — الفواتير السابقة لا تتغير أبدًا.',
+    'th.plan':'الباقة','th.monthly':'شهري','th.annual':'سنوي','th.storage':'التخزين','th.channels':'القنوات','th.credits':'الرصيد الشهري',
+    'plan.tf':'Teacher Free','plan.tp':'Teacher Pro','plan.sf':'School Free','plan.sp':'School Premium','plan.st':'الطالب',
+    free:'مجاني','btn.save':'حفظ',
+    'h2.ai':'أسعار خدمات الذكاء الاصطناعي والربحية','p.ai':'تظهر هنا فقط الخدمات المُنفّذة والمعتمدة — لا شيء يُفعّل بمجرد إضافة سعر.',
+    'th.service':'الخدمة','th.creditsCol':'الرصيد','th.status':'الحالة',
+    'svc.chat':'سؤال محادثة ذكية','svc.explain':'شرح درس','svc.practice':'توليد أسئلة تدريبية','svc.prep':'تحضير درس',
+    'svc.exam':'توليد امتحان','svc.present':'توليد عرض تقديمي','svc.analysis':'تحليل ملف أو مصدر',
+    'st.built':'جاهزة · غير مُفعّلة بعد','st.notbuilt':'غير متاحة — لا يمكن شراؤها',
+    'h2.pkgs':'حزم رصيد الذكاء الاصطناعي','th.price':'السعر',
+    'h2.orders':'الطلبات والمدفوعات (مراقبة المعاملات)','th.customer':'العميل','th.item':'العنصر','th.date':'التاريخ','th.amount':'المبلغ',
+    ord1:'Teacher Pro، شهري', ord2:'100 طالب إضافي ×3', ord3:'500 رصيد ذكاء اصطناعي', ord4:'Teacher Pro، شهري',
+    'st.paid':'مدفوع','st.failed':'فشل','st.pending':'قيد الانتظار',
+    'h2.invoices':'الفواتير','th.invoice':'رقم الفاتورة','link.view':'عرض','link.download':'تحميل PDF',
+    'h2.refunds':'إدارة الاسترداد','p.refunds':'سياسة استرداد مشروطة لمدة 7 أيام؛ تُعالج حالات الدفع المكرر بشكل منفصل. كل إجراء مُدقّق.',
+    'th.requested':'تاريخ الطلب','th.order':'الطلب','th.reason':'السبب',
+    ref1:'Teacher Pro، شهري', ref1reason:'ضمن فترة 7 أيام', ref2:'500 رصيد ذكاء اصطناعي (خُصم مرتين)', ref2reason:'دفعة مكررة — نفس الطلب، خصمان',
+    'btn.approve':'موافقة','btn.deny':'رفض',
+    'h2.reports':'التقارير المالية وتقارير الاستخدام','chart.mrr':'الإيراد الشهري المتكرر (آخر 6 أشهر)','chart.dist':'الباقات النشطة حسب النوع',
+    'legend.tp':'Teacher Pro — 45%','legend.sp':'School Premium — 25%','legend.free':'الباقات المجانية — 30%',
+    'chart.ai':'رصيد الذكاء الاصطناعي المستهلك حسب الخدمة (30 يومًا)','chart.note':'بيانات توضيحية'
+  }
+};
+</script>
+<script src="_i18n.js"></script>
+</body>
+</html>

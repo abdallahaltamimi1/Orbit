@@ -1,0 +1,40 @@
+@* One experiment. lab.js (built from wwwroot/physics-lab/src, see tools/physics-lab) draws the bench and the panel from the JSON below; every reading comes from the server. *@
+@model Orbit.Web.Controllers.LabPage
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<LabResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = Model.Experiment.Title.Say();
+    ViewData["Focus"] = true;
+    ViewData["BodyAttributes"] = " class=\"ds-canvas physics-lab pl-bench-page\"";
+    var texts = L.GetAllStrings(includeParentCultures: true).ToDictionary(x => x.Name, x => x.Value);
+    var icons = new[] { "x", "send", "sparkles", "check", "alert", "info", "trash" }.ToDictionary(name => name, name => OrbitIcons.Svg(name, "sm").ToString());
+}
+@section Head {
+    <title>@ViewData["Title"] · @L["Title"] · ORBIT</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/orbit-components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/physics-lab/lab.css" asp-append-version="true" />
+}
+<main id="main-content" class="pl-lab" data-lab>
+    @Html.AntiForgeryToken()
+    <script type="application/json" data-lab-page>@Json.Serialize(new { experiment = Orbit.Web.Lab.LabDefinition.Of(Model.Experiment), saved = Model.Saved, session = Model.Session, texts, icons })</script>
+    <header class="pl-top">
+        <a orbit-back href="@Url.Action("Library", "Lab", new { area = "" })">@L["Back"]</a>
+        <h1>@Model.Experiment.Title.Say()</h1>
+        <span class="pl-saved" data-saved role="status"></span>
+        <button type="button" class="o-btn ghost icon" data-panel-toggle aria-pressed="true" aria-label="@L["Panel"].Value" title="@L["Panel"].Value">@OrbitIcons.Svg("list")</button>
+        <button type="button" class="o-btn ghost icon" data-fullscreen aria-pressed="false" aria-label="@L["Fullscreen"].Value" title="@L["Fullscreen"].Value"><svg class="o-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
+    </header>
+    <section class="pl-stage" data-stage aria-label="@L["StageLabel"].Value">
+        <p class="pl-loading" data-loading role="status"><img src="/physics-lab/pictures/@(Model.Experiment.Id).webp" alt="" asp-append-version="true" /><span>@L["Loading"]</span></p>
+        <noscript><p class="pl-loading"><span>@L["NeedsScript"]</span></p></noscript>
+    </section>
+    <section class="pl-dock" data-dock aria-label="@L["Measure"].Value"></section>
+    <aside class="pl-panel" data-panel aria-label="@L["Rows"].Value"></aside>
+</main>
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />
+<script src="/shared/mvc-lab-session.js" asp-append-version="true"></script>
+<script type="module" src="/physics-lab/lab.js" asp-append-version="true"></script>

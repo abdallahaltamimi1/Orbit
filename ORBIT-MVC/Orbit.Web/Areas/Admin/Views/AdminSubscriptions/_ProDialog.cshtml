@@ -1,0 +1,30 @@
+@* The dialog that activates, extends or renews Pro. A button of the list fills in the account and the record version (data-o-set-*). *@
+@model ProDialog
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@{ var id = Model.Intent.ToString().ToLowerInvariant(); }
+<dialog id="sub-@(id)" class="o-modal" aria-labelledby="sub-@(id)-t">
+    <form method="post" action="/admin/subscriptions" data-o-action="/admin/subscriptions/@Model.Kind/{id}/activate" data-o-async data-o-success="@L[$"Subs.Done{Model.Intent}"].Value">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="version" value="" data-o-field="version" />
+        <input type="hidden" name="confirmed" value="true" />
+        <input type="hidden" name="intent" value="@Model.Intent" />
+        <div class="o-modal-h"><h2 id="sub-@(id)-t">@L[$"Subs.{Model.Intent}Title"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+            <p class="o-modal-msg"><b><bdi data-o-bind="name"></bdi></b></p>
+            <dl class="o-def"><dt>@L["Subs.CurrentPlan"]</dt><dd data-o-bind="plan"></dd>@if (Model.Intent != ProIntent.Activate) { <dt>@L[Model.Intent == ProIntent.Renew ? "Subs.ColPrevEnd" : "Subs.CurrentEnd"]</dt><dd class="o-num" data-o-bind="ends"></dd> }</dl>
+            <p class="o-modal-msg">@L[$"Subs.{Model.Intent}Note"]</p>
+            <div class="o-field">
+                <label class="o-label" for="sub-@(id)-duration">@L["Subs.Duration"]</label>
+                <select id="sub-@(id)-duration" class="o-select" name="duration" required>
+                    <option value="ThirtyDays">@L["Subs.D30"]</option>
+                    <option value="NinetyDays">@L["Subs.D90"]</option>
+                    <option value="OneYear">@L["Subs.D365"]</option>
+                </select>
+            </div>
+            <div class="o-field"><label class="o-label" for="sub-@(id)-reason">@L[$"Subs.Reason{Model.Intent}"]</label><textarea id="sub-@(id)-reason" class="o-textarea" name="reason" maxlength="500" required></textarea></div>
+        </div>
+        <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L[$"Subs.{Model.Intent}Confirm"]</button></div>
+    </form>
+</dialog>

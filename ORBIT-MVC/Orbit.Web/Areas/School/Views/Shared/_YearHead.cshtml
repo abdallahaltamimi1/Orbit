@@ -1,32 +1,87 @@
-@* Page head and section tabs for one academic year. Model: (current tab, the year, page title). *@
-@model (string Current, Orbit.Web.Areas.School.Models.AcademicYears.YearRow Year, string Title)
+@* The top of the Academic Years workspace, the same on its five tabs: year list, status, dates, year actions and the tabs. *@
+@model Orbit.Web.Areas.School.Models.AcademicYears.YearHead
 @{
-    var schoolId = ViewContext.RouteData.Values["schoolId"];
-    var root = $"/schools/{schoolId}/academic-years";
+    var root = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
     var year = Model.Year;
-    var statusTone = year.Status == "Active" ? "success" : year.Status == "Archived" ? "" : "info";
-    var statusLabel = year.Status == "Active" ? L["School.Common.Active"] : year.Status == "Archived" ? L["School.Common.Archived"] : L["School.Common.Upcoming"];
+    var activeYear = Model.Years.FirstOrDefault(row => row.Status == "Active");
+    string StatusLabel(string status) => status == "Active" ? L["School.Common.Active"].Value : status == "Archived" ? L["School.Common.Archived"].Value : L["School.Common.Upcoming"].Value;
+    var tone = year.Status == "Active" ? "success" : year.Status == "Archived" ? "" : "info";
     (string Key, string Label)[] tabs =
     [
         ("sections", L["School.Years.Sections"].Value),
         ("roster", L["School.Years.Roster"].Value),
         ("teachers", L["School.Years.Teachers"].Value),
-        ("timetables", L["School.Years.Timetables"].Value)
+        ("timetables", L["School.Years.Timetables"].Value),
+        ("planning", L["School.Years.Planning"].Value)
     ];
 }
-<div class="o-pagehead o-canvas-text">
-    <div>
-        <nav class="o-crumbs" aria-label="@L["School.Common.AcademicYears"]"><a href="@root">@L["School.Common.AcademicYears"]</a><span aria-hidden="true">/</span><span aria-current="page"><bdi>@year.Name</bdi></span></nav>
-        <h1>@Model.Title</h1>
-    </div>
-    <div class="o-row wrap">
-        <span class="o-badge @statusTone dot">@statusLabel</span>
-        <span class="o-sub o-num" dir="ltr">@year.StartDate.ToString("yyyy-MM-dd") — @year.EndDate.ToString("yyyy-MM-dd")</span>
+<div class="ay-heading o-canvas-text">
+    <div><h1>@L["School.Years.Title"]</h1></div>
+    <div class="ay-actions">
+        @if (year.Status == "Upcoming")
+        {
+            var confirmation = activeYear is null
+                ? L.GetString("School.Years.First", year.Name).Value
+                : L.GetString("School.Years.Change", year.Name, activeYear.Name).Value;
+            <form method="post" action="@root/@year.Id/activate" data-o-async data-o-success="@L["School.Years.Activated"].Value"
+                  data-o-confirm="@confirmation" data-o-confirm-title="@L.GetString("School.Years.ActivateTitle", year.Name).Value" data-o-confirm-ok="@L["School.Years.ActivateOk"].Value">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="version" value="@Convert.ToHexString(year.Version)" />
+                <input type="hidden" name="confirmed" value="true" />
+                <input type="hidden" name="tab" value="@Model.Tab" />
+                <button class="o-btn soft" type="submit">@OrbitIcons.Svg("check", "sm")@L["School.Years.Activate"]</button>
+            </form>
+        }
+        @if (year.Status != "Archived") { <button class="o-btn secondary" type="button" data-o-open="#year-edit-@year.Id">@OrbitIcons.Svg("edit", "sm")@L["School.Common.Edit"]</button> }
+        <button class="o-btn soft" type="button" data-o-open="#year-new">@OrbitIcons.Svg("plus", "sm")@L["School.Years.New"]</button>
     </div>
 </div>
-<nav class="o-tabs nav" aria-label="@L["School.Common.YearNav"]">
+<form method="get" action="@root" class="ay-year">
+    <input type="hidden" name="tab" value="@Model.Tab" />
+    <label class="o-label" for="year-select">@L["School.Years.Select"]</label>
+    <select id="year-select" name="year" class="o-select" data-o-autosubmit title="@L["School.Years.SelectHint"]">
+        @foreach (var row in Model.Years) { <option value="@row.Id" selected="@(row.Id == year.Id)">@row.Name@(row.Status == "Active" ? "" : " · " + StatusLabel(row.Status))</option> }
+    </select>
+    <noscript><button class="o-btn secondary" type="submit">@L["School.Common.Show"]</button></noscript>
+    <span class="o-badge @tone dot">@StatusLabel(year.Status)</span>
+    <span class="ay-dates o-num">
+        @OrbitIcons.Svg("calendar", "sm")
+        <bdi dir="ltr"><time>@year.StartDate.ToString("yyyy-MM-dd")</time> – <time>@year.EndDate.ToString("yyyy-MM-dd")</time></bdi>
+    </span>
+</form>
+<nav class="ay-tabs" aria-label="@L["School.Common.YearNav"]">
     @foreach (var tab in tabs)
     {
-        <a class="o-tab" href="@root/@year.Id/@tab.Key" aria-current="@(tab.Key == Model.Current ? "page" : null)">@tab.Label</a>
+        <a class="ay-tab" href="@root/@year.Id/@tab.Key" aria-current="@(tab.Key == Model.Tab ? "page" : null)">
+            @if (tab.Key == Model.Tab) { <span class="ay-indicator" aria-hidden="true"></span> }
+            <span class="ay-tab-label">
+                @OrbitIcons.Svg(tab.Key switch { "sections" => "layers", "roster" => "users", "teachers" => "briefcase", "planning" => "sparkles", _ => "calendar" }, "sm")
+                @tab.Label
+            </span>
+        </a>
     }
 </nav>
+<partial name="~/Areas/School/Views/AcademicYears/_YearNew.cshtml" />
+@if (Model.Year is { Status: not "Archived" } edited)
+{
+    var active = edited.Status == "Active";
+    <dialog id="year-edit-@edited.Id" class="o-modal" aria-labelledby="year-edit-t-@edited.Id">
+        <form method="post" action="@root/save" data-o-async data-o-success="@L["School.Years.Saved"].Value" data-o-confirm="@(active ? L["School.Years.ConfirmDatesText"].Value : null)" data-o-confirm-title="@L["School.Years.ConfirmDates"].Value">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@edited.Id" />
+            <input type="hidden" name="Version" value="@Convert.ToHexString(edited.Version)" />
+            <input type="hidden" name="Tab" value="@Model.Tab" />
+            @if (active) { <input type="hidden" name="Confirmed" value="true" /> }
+            <div class="o-modal-h"><h2 id="year-edit-t-@edited.Id">@L["School.Years.EditTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <div class="o-field"><label class="o-label" for="year-name-@edited.Id">@L["School.Common.Name"]</label><input id="year-name-@edited.Id" name="Name" class="o-input" value="@edited.Name" maxlength="100" readonly="@active" required />@if (active) { <span class="o-hint">@L["School.Years.ActiveNameLocked"]</span> }</div>
+                <div class="o-formgrid">
+                    <div class="o-field"><label class="o-label" for="year-start-@edited.Id">@L["School.Year.Start"]</label><input id="year-start-@edited.Id" name="StartDate" type="date" class="o-input" value="@edited.StartDate.ToString("yyyy-MM-dd")" required /></div>
+                    <div class="o-field"><label class="o-label" for="year-end-@edited.Id">@L["School.Year.End"]</label><input id="year-end-@edited.Id" name="EndDate" type="date" class="o-input" value="@edited.EndDate.ToString("yyyy-MM-dd")" required /></div>
+                </div>
+            </div>
+            <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Common.Save"]</button></div>
+        </form>
+    </dialog>
+}

@@ -22,7 +22,7 @@ internal static class CompositionChecks
     {
         Verify.Section("Dependency injection: the engine is wired through ASP.NET Core services");
         var provider = w.Services;
-        Verify.That(provider.GetRequiredService<IKnowledgeStore>() is SqlServerKnowledgeStore, "the engine's store is the SQL Server store");
+        Verify.That(provider.GetRequiredService<IKnowledgeStore>() is CancellationAwareKnowledgeStore && provider.GetRequiredService<SqlServerKnowledgeStore>() is not null, "the engine's store is the SQL Server store, behind the wrapper that reports cancelled queries");
         Verify.That(provider.GetServices<IKnowledgeStore>().Count() == 1, "exactly one store is registered (the SQLite harness store is not)");
         // (The Ollama concurrency limit is a process-wide gate keyed by endpoint, so it holds even though chat and embeddings
         // are two provider instances.)

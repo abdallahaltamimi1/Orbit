@@ -1,0 +1,13 @@
+## Negative 1: pointed at the Phase 5.2.7 UI fixture catalog (must refuse, nothing touched)
+Unhandled exception. System.InvalidOperationException: The acceptance fixture requires its exact isolated LocalDB catalog.
+exit=127
+## Negative 2: pointed at ORBIT_Development (must refuse)
+Unhandled exception. System.InvalidOperationException: The acceptance fixture requires its exact isolated LocalDB catalog.
+exit=127
+## Negative 3: right catalog name, wrong instance (must refuse)
+Unhandled exception. System.InvalidOperationException: The acceptance fixture requires its exact isolated LocalDB catalog.
+exit=127
+## Negative 4: Development selector also present (must refuse)
+Unhandled exception. System.InvalidOperationException: The acceptance fixture requires its exact isolated LocalDB catalog.
+exit=127
+note: exit=127 lines above were printed by the shell pipeline, not by the fixture; each run ended in the shown InvalidOperationException before any SQL connection.

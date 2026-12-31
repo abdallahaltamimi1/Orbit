@@ -61,7 +61,8 @@
       list.textContent = "";
       items = [];
       Array.prototype.forEach.call(select.options, function (option) {
-        if (!option.value) return;
+        // A filter can explicitly offer "All" as a selectable option.
+        if (!option.value && !select.hasAttribute("data-o-combo-all")) return;
         var li = document.createElement("li");
         li.className = "o-combo-option";
         li.setAttribute("role", "option");

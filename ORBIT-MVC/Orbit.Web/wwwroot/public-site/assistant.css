@@ -1,0 +1,188 @@
+/* A single visitor prompt. Never inherit the public page's form or hero styles. */
+.pa {
+  position: fixed;
+  inset-inline-end: clamp(12px, 1.6vw, 24px);
+  inset-block-end: calc(max(14px, env(safe-area-inset-bottom)) + var(--pa-lift, 0px));
+  z-index: var(--ds-z-chat);
+  color: var(--ds-ink);
+  font: 400 1rem/1.55 var(--ds-font-body);
+  text-align: start;
+}
+.pa, .pa * { box-sizing: border-box }
+.pa[hidden], .pa [hidden] { display: none !important }
+.pa button, .pa input { font: inherit; color: inherit; margin: 0 }
+.pa button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 0;
+  min-height: 38px;
+}
+.pa :is(button,input):focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px }
+.pa button.pa-launcher {
+  display: flex;
+  width: 54px;
+  height: 54px;
+  border: 2px solid var(--ds-primary);
+  border-radius: 50%;
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-2);
+}
+.pa-launcher img { width: 46px; height: 46px; border-radius: 50% }
+
+.pa-panel {
+  width: min(376px, calc(100vw - 40px));
+  max-height: calc(100dvh - 110px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: .8rem 1.15rem .9rem;
+  border: 1px solid var(--ds-border);
+  border-radius: 22px;
+  box-shadow: var(--ds-shadow-3);
+  background: var(--ds-surface);
+}
+.pa-panel header { display: flex; align-items: center; gap: 2px; margin-inline-end: -.42rem }
+.pa-panel header strong {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex: 1;
+  color: var(--ds-primary-ink);
+  font: 600 .875rem/1.5 var(--ds-font-display);
+}
+.pa-panel header strong::before { content: ""; width: 1.1rem; border-block-start: 2px solid var(--ds-primary) }
+.pa-panel header button { width: 34px; min-height: 34px; color: var(--ds-muted) }
+.pa-panel header svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round }
+.pa-story { display: grid; grid-template-columns: 82px minmax(0,1fr); gap: .75rem; align-items: center; margin: .25rem 0 .9rem }
+.pa-story p { margin: 0; outline: 0; font: 500 1rem/1.55 var(--ds-font-body); color: var(--ds-ink); overflow-wrap: anywhere; text-wrap: pretty }
+.pa:dir(rtl) .pa-story p { font-size: 1.065rem; line-height: 1.7 }
+.pa-host {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle closest-side, var(--ds-primary-soft) 99%, transparent 100%);
+}
+.pa-host::before { content: ""; position: absolute; width: 110%; height: 36%; transform: rotate(-25deg); border: 1px solid var(--ds-brand-400); border-radius: 50% }
+.pa-host img { position: relative; display: block; width: 90px; height: auto; max-width: none; aspect-ratio: 4/5; object-fit: contain }
+.pa-actions, .pa-entry, .pa-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin: 0 }
+.pa-actions { justify-content: center; font-size: .93rem }
+.pa-actions .pa-primary, .pa-actions .pa-secondary { padding: .55rem .8rem; min-height: 44px; flex: 1 0 auto; max-width: 100%; text-align: center }
+.pa-actions .pa-primary { background: var(--ds-primary); color: var(--ds-on-primary) }
+.pa-actions .pa-secondary { background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink) }
+.pa-actions .pa-text { color: var(--ds-primary-ink); font-size: .88rem; padding: 0 .35rem; min-height: 35px }
+.pa-actions .pa-where { width: 100%; font-weight: 500 }
+.pa-actions .pa-where::before { content: ""; width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50% 50% 50% 0; transform: rotate(-45deg) }
+.pa-actions .pa-row {
+  flex: 0 0 100%; justify-content: space-between; text-align: start;
+  border-radius: 0; border-top: 1px solid var(--ds-border); min-height: 44px; padding-inline: .15rem;
+}
+.pa-actions .pa-row::after { content: ""; width: 7px; height: 7px; border-inline-end: 1.75px solid; border-block-start: 1.75px solid; color: var(--ds-primary-ink); transform: rotate(45deg); margin-inline-end: .4rem }
+.pa:dir(rtl) .pa-row::after { transform: rotate(-45deg) }
+.pa-panel:is([data-view=inquiries],[data-view=settings]) .pa-actions { gap: 0 }
+.pa-entry, .pa-meta { width: 100%; flex-wrap: nowrap }
+.pa-entry input { width: 0; flex: 1; min-width: 0; background: var(--ds-surface); border: 1px solid var(--ds-border-strong); border-radius: 10px; padding: .6rem .8rem; font-size: 1rem; height: 44px }
+.pa-entry input:placeholder-shown { text-align: start }
+.pa-entry input::placeholder { color: var(--ds-muted); opacity: 1; font-size: .91rem }
+.pa-entry input[aria-invalid=true] { border-color: var(--ds-danger) }
+.pa-entry .pa-primary { flex: none; padding-inline: 1rem }
+.pa-meta { font-size: .8rem; justify-content: space-between; color: var(--ds-muted) }
+.pa-error { width: 100%; font-size: .88rem; color: var(--ds-danger) }
+.pa-error:empty { display: none }
+.pa-progress { width: 100%; color: var(--ds-muted); font-size: .85rem; font-weight: 550 }
+/* One recommendation, one next step. Keep directions and the tour secondary. */
+.pa-panel[data-view=main] .pa-primary,
+.pa-panel[data-view=advice] .pa-primary { flex-basis: 100% }
+.pa-panel[data-view=main] .pa-secondary { flex-basis: 100% }
+.pa-panel[data-view=main] :is([data-tour],.pa-where) {
+  width: auto; min-height: 38px; font-size: .86rem; font-weight: 500;
+}
+.pa-panel[data-view=main] [data-tour] { margin-inline-end: auto }
+.pa-panel[data-view=main] .pa-where { text-align: start }
+.pa-panel[data-view=main] .pa-where::before { flex: none }
+.pa-panel[data-view=main] .pa-actions { column-gap: .25rem }
+.pa-panel .pa-purpose {
+  display: block;
+  font: 500 .84rem/1.5 var(--ds-font-body);
+  color: var(--ds-primary-ink);
+  margin-block-end: .25rem;
+}
+.pa-panel:is([data-view=audience],[data-view=goals],[data-view=settings]) .pa-actions { row-gap: .15rem }
+.pa-panel:is([data-view=audience],[data-view=goals],[data-view=settings]) .pa-row { min-height: 47px }
+.pa-panel .pa-row[aria-current=true] {
+  color: var(--ds-primary-ink);
+  background: var(--ds-primary-soft);
+  padding-inline: .65rem;
+}
+.pa-panel[data-view=advice] .pa-story {
+  grid-template-columns: 64px minmax(0,1fr);
+  margin-block: .1rem .3rem;
+}
+.pa-panel[data-view=advice] .pa-host img { width: 68px }
+.pa-panel[data-view=advice] .pa-story p {
+  font: 600 1.1rem/1.5 var(--ds-font-display);
+  text-wrap: balance;
+}
+.pa-panel .pa-advice {
+  margin: 0 0 .45rem;
+  color: var(--ds-ink);
+  font: 400 1rem/1.6 var(--ds-font-body);
+  text-wrap: pretty;
+}
+.pa:dir(rtl) .pa-advice { font-size: 1.05rem; line-height: 1.75 }
+.pa-panel:is([data-view=advice],[data-view=goals]) .pa-text { flex: 1 1 auto }
+.pa-panel[data-view=hint] .pa-story { margin-bottom: 0 }
+.pa-panel[data-view=hint] .pa-actions { justify-content: flex-end }
+/* Keep the video controls above a shallow guide on wider screens. */
+@media (min-width: 740px) {
+  .pa-panel[data-stop=video] {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) max-content;
+    column-gap: 1rem;
+    width: min(680px, calc(100vw - 50px));
+    padding-block: .55rem .7rem;
+  }
+  .pa-panel[data-stop=video] header { grid-area: 1 / 2 }
+  .pa-panel[data-stop=video] header strong::before { display: none }
+  .pa-panel[data-stop=video] header strong { font-size: .79rem; padding-inline-end: .8rem }
+  .pa-panel[data-stop=video] .pa-story { grid-area: 1 / 1 / 3; margin: 0; grid-template-columns: 68px minmax(0,1fr) }
+  .pa-panel[data-stop=video] img { width: 70px }
+  .pa-panel[data-stop=video] .pa-actions { grid-area: 2 / 2 }
+  .pa-panel[data-stop=video] .pa-progress { display: none }
+  .pa-panel[data-stop=video] .pa-primary { min-height: 40px }
+  .pa-panel[data-stop=video] .pa-story p { font-size: .95rem }
+}
+@media (hover:hover) {
+  .pa-panel header button:hover, .pa-actions .pa-row:hover { background: var(--ds-bg); color: var(--ds-primary-ink) }
+  .pa-actions .pa-primary:hover { background: var(--ds-primary-hover) }
+  .pa-actions .pa-secondary:hover { box-shadow: inset 0 0 0 1px var(--ds-primary) }
+  .pa-actions .pa-text:hover { text-decoration: underline; text-underline-offset: .22em }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .pa button { transition: background-color .15s ease, color .15s ease }
+}
+@media (max-width: 500px) {
+  .pa { inset-inline-end: 12px; max-width: calc(100% - 24px) }
+  .pa-panel { width: min(376px, calc(100vw - 24px)); max-width:100%; padding: .65rem .95rem .75rem }
+  .pa-story { grid-template-columns: 70px minmax(0,1fr); gap: .7rem }
+  .pa-host img { width: 76px }
+  .pa button.pa-launcher { width: 48px; height: 48px }
+  .pa-launcher img { width: 42px; height: 42px }
+}
+@media (max-width: 365px) {
+  .pa-panel { padding-inline: .75rem }
+  .pa-panel header strong::before { display: none }
+  .pa-actions .pa-primary, .pa-actions .pa-secondary { padding-inline: .6rem }
+  .pa-entry input { padding-inline: .5rem }
+  .pa-entry input::placeholder { font-size: .82rem }
+  .pa-panel[data-view=main] :is([data-tour],.pa-where) { font-size: .8rem; padding-inline: 0 }
+  .pa-panel[data-view=main] .pa-where::before { display: none }
+  .pa-panel[data-view=main] .pa-where { padding-inline-start: .65rem; border-inline-start: 1px solid var(--ds-border); border-radius: 0 }
+}
+@media print { .pa { display:none } }

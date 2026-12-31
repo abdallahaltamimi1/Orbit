@@ -129,13 +129,8 @@ html[dir="rtl"] .tour-hotspot {
   font-weight: 750;
   min-width: 0;
 }
-.tour-brand svg {
-  width: 28px;
-  height: 28px;
-  stroke: var(--orbit-turquoise);
-  stroke-width: 1.5;
-  fill: none;
-  flex-shrink: 0;
+.tour-brand .orbit-logo {
+  block-size: 2rem;
 }
 .brand-label {
   display: flex;

@@ -1,0 +1,20 @@
+@model IReadOnlyList<Orbit.Web.Areas.Admin.Controllers.AdminCommercialController.OrderRowVm>
+@inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Orbit.Web.Resources.CommercialAdminResource> L
+@{
+    ViewData["Title"] = L["Orders.Title"].Value;
+    static string StatusBadge(string status) => status switch { "Paid" => "success", "Failed" => "danger", "PendingPayment" => "warning", "Cancelled" => "", _ => "" };
+}
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(L["Orders.Title"].Value))" />
+@await Html.PartialAsync("_Nav")
+
+<section class="o-card" aria-label="@L["Orders.Title"].Value">
+    <ul class="o-list">
+        @foreach (var order in Model)
+        {
+            <li><span class="o-ico">@OrbitIcons.Svg("card", "sm")</span>
+                <span class="o-grow"><bdi>@order.OwnerKind</bdi> · @L["Orders.Owner"] <bdi>@order.OwnerId.ToString()[..8]</bdi> · <bdi>@order.CreatedAt.ToString("yyyy-MM-dd HH:mm")</bdi></span>
+                <span class="o-num"><bdi>@order.Currency @((order.TotalCents / 100m).ToString("0.00"))</bdi></span>
+                <span class="o-badge @StatusBadge(order.Status)">@order.Status</span></li>
+        }
+    </ul>
+</section>

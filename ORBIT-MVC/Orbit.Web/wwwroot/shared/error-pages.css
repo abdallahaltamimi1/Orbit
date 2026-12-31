@@ -4,8 +4,8 @@ body {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  background: var(--ds-primary-soft);
-  color: var(--ds-primary-ink);
+  background: var(--ds-bg);
+  color: var(--ds-ink);
   font-family: var(--orbit-font, system-ui, sans-serif);
 }
 .orbit-error {
@@ -14,10 +14,10 @@ body {
   margin: 2rem auto;
   padding: clamp(1.5rem, 6vw, 3rem);
   text-align: center;
-  background: #fff;
+  background: var(--ds-surface);
   border: 1px solid var(--ds-border);
-  border-radius: 20px;
-  box-shadow: 0 18px 50px rgb(6 78 59 / 10%);
+  border-radius: var(--ds-r-lg);
+  box-shadow: var(--ds-shadow-2);
 }
 .orbit-error-brand {
   display: inline-block;
@@ -51,10 +51,10 @@ body {
 }
 .orbit-error-actions a {
   box-sizing: border-box;
-  min-height: 44px;
+  min-height: var(--ds-control-height);
   padding: .7rem 1.25rem;
   border: 1px solid var(--ds-border-strong);
-  border-radius: 12px;
+  border-radius: var(--ds-control-radius);
   color: var(--ds-primary-ink);
   background: transparent;
   text-decoration: none;
@@ -65,23 +65,15 @@ body {
   background: var(--ds-primary-soft);
 }
 .orbit-error-actions a.orbit-error-primary {
-  color: #fff;
+  color: var(--ds-on-primary);
   background: var(--ds-primary);
   border-color: var(--ds-primary);
 }
 .orbit-error-actions a.orbit-error-primary:hover,
 .orbit-error-actions a.orbit-error-primary:focus-visible {
-  background: var(--ds-primary);
+  background: var(--ds-primary-hover);
 }
 .orbit-error a:focus-visible {
   outline: 3px solid var(--ds-brand);
   outline-offset: 2px;
 }
-html[data-theme="dark"] body { background: var(--orbit-canvas, #0b1220); color: var(--ds-ink); }
-html[data-theme="dark"] .orbit-error { background: var(--orbit-surface, #111b30); border-color: var(--orbit-border, #1f3a4d); box-shadow: none; }
-html[data-theme="dark"] .orbit-error-message { color: var(--ds-primary-ink); }
-html[data-theme="dark"] .orbit-error-brand,
-html[data-theme="dark"] .orbit-error-actions a { color: var(--ds-primary-ink); border-color: #2f6f5a; }
-html[data-theme="dark"] .orbit-error-actions a:hover,
-html[data-theme="dark"] .orbit-error-actions a:focus-visible { background: color-mix(in srgb, var(--ds-brand-300) 12%, transparent); }
-html[data-theme="dark"] .orbit-error-actions a.orbit-error-primary { color: #052e22; background: var(--ds-brand); border-color: var(--ds-brand); }

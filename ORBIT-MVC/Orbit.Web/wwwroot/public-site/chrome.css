@@ -1,0 +1,57 @@
+/* Shared public navigation. */
+.pub-nav { box-sizing: border-box; font-family: var(--ds-font-body); line-height: 1.6; }
+.pub-nav * { box-sizing: border-box; }
+.pub-wrap { width: min(1200px, calc(100% - 40px)); margin-inline: auto; }
+
+.pub-nav { position: sticky; inset-block-start: 0; inset-inline: 0; z-index: var(--ds-z-topbar); margin: 0; padding: 0; background: var(--ds-surface); border-block-end: 1px solid var(--ds-border); color: var(--ds-space); transition: background-color .2s, border-color .2s; }
+.pub-nav.pub-nav--fixed, .pub-nav.pub-nav--over { position: fixed; }
+.pub-nav .pub-nav-row { display: flex; align-items: center; gap: 24px; min-height: 76px; padding-block: 12px; }
+.pub-nav .pub-brand { flex: none; display: flex; }
+.pub-nav .pub-brand .orbit-logo { block-size: 2.4rem; }
+.pub-nav .pub-menu { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 20px; }
+.pub-nav .pub-links, .pub-nav .pub-account { display: flex; align-items: center; margin: 0; padding: 0; }
+.pub-nav .pub-links { gap: 22px; margin-inline: auto; }
+.pub-nav .pub-account { gap: 12px; }
+.pub-nav a { color: inherit; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.pub-nav .pub-links a { padding-block: 6px; border-block-end: 2px solid transparent; }
+.pub-nav .pub-links a:hover, .pub-nav .pub-links a[aria-current] { border-block-end-color: var(--ds-primary); }
+.pub-nav .pub-language { padding: 6px 12px; border: 1px solid var(--ds-border); border-radius: 11px; }
+.pub-nav .pub-signup { padding: 9px 17px; border-radius: 11px; background: var(--ds-primary); color: var(--ds-on-primary); font-weight: 600; }
+.pub-nav a:focus-visible, .pub-nav button:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 4px; }
+
+/* Over the video: see-through with light text, until the page is scrolled or the menu is opened. */
+.pub-nav.pub-nav--over:not(.is-solid, .is-open) { background: transparent; border-block-end-color: transparent; color: var(--ds-space-ink); }
+.pub-nav.pub-nav--over:not(.is-solid, .is-open) .orbit-logo { background-image: url("/brand/orbit-logo-dark.svg"); }
+
+.pub-nav .pub-burger { display: none; flex: none; flex-direction: column; justify-content: center; align-items: center; gap: 5px; width: 44px; height: 44px; margin-inline-start: auto; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.pub-nav .pub-burger span { display: block; width: 22px; height: 2px; background: currentColor; }
+
+/* The homepage's #orbit-page a rule otherwise overrides the button label. */
+#orbit-page .pub-nav .pub-signup { color: var(--ds-white); }
+.pub-nav.pub-nav--over:is(.is-solid, .is-open),
+.pub-nav.pub-nav--over.is-open .pub-menu { color: var(--ds-ink); }
+.pub-nav.pub-nav--over:not(.is-solid, .is-open) .pub-links a:is(:hover, [aria-current]) {
+  border-block-end-color: var(--ds-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pub-nav.pub-nav--over { transition: color .3s ease, background-color .3s ease, border-color .3s ease; }
+  .pub-nav--over .pub-links a { transition: border-block-end-color .18s ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pub-nav.pub-nav--over { transition: none; }
+  html:has(.pub-nav--over) { scroll-behavior: auto; }
+}
+
+@media (max-width: 1100px) {
+  .pub-nav .pub-burger { display: flex; }
+  .pub-nav .pub-menu { display: none; position: absolute; inset-block-start: 100%; inset-inline: 0; flex-direction: column; align-items: stretch; max-height: calc(100dvh - 80px); overflow-y: auto; padding: 12px 20px 20px; background: var(--ds-surface); border-block-end: 1px solid var(--ds-border); color: var(--ds-space); }
+  .pub-nav.is-open .pub-menu { display: flex; }
+  .pub-nav .pub-links { flex-direction: column; align-items: stretch; gap: 0; margin: 0; }
+  .pub-nav .pub-account { flex-wrap: wrap; }
+  .pub-nav .pub-links a, .pub-nav .pub-account a { display: flex; align-items: center; min-height: 44px; }
+}
+
+@media print { .pub-nav { display: none; } }
+.pub-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The older page script adds its own language button; the navbar already has one. */
+body:has(.pub-nav) #orbit-language-button { display: none; }

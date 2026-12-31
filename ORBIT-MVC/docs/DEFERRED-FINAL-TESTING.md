@@ -1,5 +1,13 @@
 # Deferred final testing
 
+> **⚠ Superseded (noted 2026-12-13, nothing below this line was changed).** This file's final **NO-GO** verdicts
+> (2026-12-02) were about accessibility/WCAG findings across pages and an unexecuted development-database update.
+> The 2026-12-08 "final stability pass" (`9ab701f` on `orbit-mvp-integration`, see `PROGRESS.md`'s "Documentation
+> catch-up" entry and `docs/curriculum-extraction.md`) fixed accessibility and responsive-layout regressions and
+> repaired legacy tests, and `ORBIT_Development` has since received owner-approved migrations through Migration 50.
+> Treat this document as a historical record of the 2026-12-02 pass, not as the current release status. See
+> `docs/DEVELOPMENT-STATUS.md` for the current shared status.
+
 ## Dedicated functional/security verification continuation — 2026-12-02
 
 The earlier missing-catalog block described below was resolved without altering the visual-audit process. The original `(localdb)\\ORBIT_AreaMigration_Test` instance reported Stopped while a reachable SQL process contained `ORBIT_VisualAudit_20261202` but not `ORBIT_FinalVerification_20261202`. No recoverable final-verification MDF/LDF was found in the inspected project and LocalDB instance directories. The backup at `C:\Users\Public\Documents\ORBIT_Development_Verification_20261202.bak` still matched SHA-256 `517364474E32077C6D58C722D307A63CA5119BBB35AA9284B9102751ED2F9A49`; `RESTORE VERIFYONLY WITH CHECKSUM` passed. A new `(localdb)\\ORBIT_FunctionalVerification_20261202` instance was created, and the backup was restored as the **only user catalog** `ORBIT_FinalVerification_20261202`, with new MDF/LDF files in this task's `work` directory. The restore began at 26 migrations and 81 tables; the seven deferred migrations applied in order, ending at `20261202105005_AdminAccountArchiveAudit`, 33 migrations and 84 tables. The dedicated catalog passed `DBCC CHECKDB`, with zero disabled or untrusted foreign keys or check constraints. Existing database files were not deleted or overwritten.

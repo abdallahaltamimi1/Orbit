@@ -1,0 +1,61 @@
+@using Orbit.Web.Areas.School.Models.AcademicYears
+@* The uploaded accounts before anything is created. Rows with problems come first; the import can be confirmed only when there are none. *@
+@model Orbit.Web.Areas.School.Models.AcademicYears.ImportPreviewPage
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    var teachers = Model.IsTeacher;
+    ViewData["Title"] = L[teachers ? "School.Directory.Preview" : "School.Import.PreviewTitle"].Value;
+    var roster = $"/schools/{Model.SchoolId}/academic-years/{Model.Year.Id}/{(teachers ? "teachers" : "roster")}";
+    var problems = Model.Rows.Count - Model.Ready;
+}
+<div class="o-pagehead o-canvas-text"><div>
+    <a orbit-back href="@roster">@L[teachers ? "School.Directory.Back" : "School.Roster.BackToRoster"]</a>
+    <h1>@ViewData["Title"]</h1><p class="o-lead"><bdi>@Model.Year.Name</bdi></p>
+</div></div>
+<div class="o-statgrid compact">
+    <div class="o-card o-kpi"><span class="o-ico">@OrbitIcons.Svg("check")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.Ready</span><span class="o-kpi-l">@L["School.Import.Ready"]</span></span></div>
+    <div class="o-card o-kpi @(problems > 0 ? "danger" : "")"><span class="o-ico">@OrbitIcons.Svg("alert")</span><span class="o-kpi-body"><span class="o-kpi-v">@problems</span><span class="o-kpi-l">@L["School.Import.WithProblems"]</span></span></div>
+</div>
+@if (problems > 0)
+{
+    <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Import.FixFirst"]</span></div>
+    <form method="post" action="@roster/import" enctype="multipart/form-data" class="o-toolbar">
+        @Html.AntiForgeryToken()
+        <div class="o-field o-grow"><label class="o-label" for="import-again">@L["School.Import.Corrected"]</label><input id="import-again" class="o-input" type="file" name="workbook" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required /></div>
+        <button class="o-btn" type="submit">@L["School.Import.Review"]</button>
+    </form>
+}
+else
+{
+    <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Directory.Before"]</span></div>
+    <form method="post" action="@roster/import/confirm" class="o-row wrap">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="token" value="@Model.Token" /><input type="hidden" name="confirmed" value="true" />
+        <button class="o-btn" type="submit">@OrbitIcons.Svg("check", "sm")@L[teachers ? "School.Directory.Confirm" : "School.Import.Confirm", Model.Ready]</button>
+        <a class="o-btn secondary" href="@roster">@S["Ui.Cancel"]</a>
+    </form>
+}
+<div class="o-tablewrap">
+    <table class="o-table">
+        <thead><tr><th>@L["School.Import.Row"]</th><th>@L["School.Common.Name"]</th><th>@L["School.Roster.SchoolEmail"]</th>@if (!teachers) { <th>@L["School.Roster.Grade"]</th><th>@L["School.Roster.Section"]</th> }<th>@L["School.Common.Status"]</th></tr></thead>
+        <tbody>
+            @foreach (var row in Model.Rows.OrderBy(row => row.Problems.Count == 0).ThenBy(row => row.Number))
+            {
+                <tr>
+                    <td class="o-num">@row.Number</td>
+                    <td><bdi>@(row.Name.Length == 0 ? "—" : row.Name)</bdi></td>
+                    <td><bdi dir="ltr">@(row.Email.Length == 0 ? L["School.Directory.Generated"].Value : row.Email)</bdi></td>
+                    @if (!teachers)
+                    {
+                        <td>@(row.Grade.Length == 0 ? "—" : AcademicLabels.Grade(row.Grade))</td>
+                        <td><bdi>@(row.Section.Length == 0 ? "—" : AcademicLabels.Section(row.Section))</bdi></td>
+                    }
+                    <td>
+                        @if (row.Problems.Count == 0) { <span class="o-badge success dot">@L["School.Import.RowReady"]</span> }
+                        else { foreach (var problem in row.Problems) { <div><span class="o-badge danger">@problem</span></div> } }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

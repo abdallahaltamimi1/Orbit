@@ -3,13 +3,15 @@
    no !important. Behaviour: shared/orbit-ui.js. Markup contract is documented in docs/ORBIT-UI.md. */
 
 /* ---- Page frame (School and Admin workspaces) ---- */
-.o-page { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-s-5); max-width: 1240px; margin-inline: auto; padding: var(--ds-s-4) clamp(16px, 3vw, 38px) var(--ds-s-12); font-family: var(--ds-font-body); color: var(--ds-ink); }
+.o-page { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-s-5); margin-inline: auto; padding: var(--ds-s-4) clamp(16px, 3vw, 38px) var(--ds-s-12); font-family: var(--ds-font-body); color: var(--ds-ink); }
+/* The mounted workspace already reserves the rail in body padding. */
+:where(body:not(.orbit-shell-mounted)) .o-page { max-width: 1240px; }
 .o-page.narrow { max-width: 880px; }
-.o-page h1 { margin: 0; font: 600 var(--ds-fs-3xl) / 1.25 var(--ds-font-display); color: var(--ds-ink); }
-.o-page h2 { margin: 0; font: 600 var(--ds-fs-lg) / 1.4 var(--ds-font-display); color: var(--ds-ink); }
+.o-page h1 { margin: 0; font: var(--ds-fw-display) var(--ds-fs-3xl) / var(--ds-lh-display) var(--ds-font-display); color: var(--ds-ink); }
+.o-page h2 { margin: 0; font: var(--ds-fw-display) var(--ds-fs-xl) / var(--ds-lh-display) var(--ds-font-display); color: var(--ds-ink); }
 .o-page h3 { margin: 0; font: 600 var(--ds-fs-md) / 1.4 var(--ds-font-body); color: var(--ds-ink); }
 .o-page p { margin: 0; }
-.o-skip { position: absolute; inset-block-start: -48px; inset-inline-start: 16px; z-index: 1500; padding: 10px 16px; border-radius: var(--ds-r-md); background: var(--ds-primary); color: var(--ds-on-primary); font-weight: 600; text-decoration: none; }
+.o-skip { position: absolute; inset-block-start: -48px; inset-inline-start: 16px; z-index: var(--ds-z-skip, 1500); padding: 10px 16px; border-radius: var(--ds-r-md); background: var(--ds-primary); color: var(--ds-on-primary); font-weight: 600; text-decoration: none; }
 .o-skip:focus { inset-block-start: 12px; }
 .o-eyebrow { display: block; margin-block-end: var(--ds-s-1); color: var(--ds-muted); font-size: var(--ds-fs-sm); }
 .o-pagehead.compact { margin-block-end: 0; }
@@ -36,7 +38,7 @@
 .o-card.o-kpi { display: flex; align-items: center; gap: var(--ds-s-4); padding: var(--ds-s-4) var(--ds-s-5); }
 .o-kpi .o-ico { width: 48px; height: 48px; }
 .o-kpi-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.o-kpi-v { color: var(--ds-primary); font: 600 var(--ds-fs-3xl) / 1.15 var(--ds-font-display); font-variant-numeric: tabular-nums; }
+.o-kpi-v { color: var(--ds-primary-ink); font: var(--ds-fw-display) var(--ds-fs-3xl) / 1.15 var(--ds-font-display); font-variant-numeric: tabular-nums; }
 .o-kpi-l { color: var(--ds-ink); font-size: var(--ds-fs-sm); }
 .o-kpi-d { color: var(--ds-muted); font-size: var(--ds-fs-xs); }
 a.o-card.o-kpi, a.o-card.o-kpi:hover { text-decoration: none; }
@@ -60,15 +62,41 @@ a.o-card.o-kpi, a.o-card.o-kpi:hover { text-decoration: none; }
 .o-bars i { display: block; width: 100%; max-width: 46px; border-radius: 6px 6px 2px 2px; background: var(--ds-primary); opacity: .85; }
 
 /* ---- Toolbar, filters, form grid, definition rows ---- */
-.o-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ds-s-3); }
+.o-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
+form.o-toolbar { align-items: flex-end; }
+.o-toolbar > * { min-inline-size: 0; max-inline-size: 100%; }
+.o-toolbar :is(.o-input, .o-select, .o-btn) { min-height: var(--ds-control-height); }
 .o-toolbar .o-search { flex: 1 1 260px; }
-.o-toolbar .o-field { flex: 0 1 200px; }
+.o-toolbar .o-field { flex: 0 1 12.5rem; }
+/* Allocate the available row evenly when several labelled filters share an action. */
+form.o-toolbar:has(> .o-field ~ .o-field ~ .o-field) > .o-field { flex: 1 1 9.5rem; }
+form.o-toolbar > .o-end { align-self: flex-end; }
 .o-toolbar .o-end { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
+.o-toolbar > .o-toolbar.o-grow { flex: 1 1 620px; min-inline-size: 0; }
+.o-toolbar > .o-end { flex: 0 1 auto; align-items: center; }
+.o-toolbar .o-search, .o-toolbar .o-field { min-inline-size: 0; }
+.o-toolbar .o-search .o-input { inline-size: 100%; }
+@media (max-width: 700px) {
+  .o-toolbar > .o-toolbar.o-grow, .o-toolbar > .o-end { flex-basis: 100%; }
+  .o-toolbar .o-search { flex-basis: 100%; }
+  .o-toolbar .o-field { flex: 1 1 180px; }
+}
+@media (max-width: 420px) {
+  .o-toolbar > .o-end { align-items: stretch; }
+  .o-toolbar > .o-end .o-btn { flex: 1 1 130px; }
+  form.o-toolbar > :is(.o-field, .o-btn, .o-end) { flex: 1 1 100%; }
+  form.o-toolbar > .o-end > .o-btn { flex-grow: 1; }
+  .o-toolbar > .o-toolbar.o-grow > .o-btn { flex: 1 1 100%; }
+}
 .o-formgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-4); }
 .o-formgrid .full { grid-column: 1 / -1; }
 @media (max-width: 640px) { .o-formgrid { grid-template-columns: minmax(0, 1fr); } }
 .o-def { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: var(--ds-s-2) var(--ds-s-4); margin: 0; font-size: var(--ds-fs-sm); }
 .o-def dt { color: var(--ds-muted); }
+@media (max-width: 560px) {
+  .o-def:not(.o-def-stats) { grid-template-columns: minmax(0, 1fr); row-gap: var(--ds-s-1); }
+  .o-def dd + dt { margin-block-start: var(--ds-s-2); }
+}
 .o-def dd { margin: 0; overflow-wrap: anywhere; }
 .o-cell-main { display: flex; flex-direction: column; min-width: 0; }
 .o-cell-main small { color: var(--ds-muted); font-size: var(--ds-fs-xs); overflow-wrap: anywhere; }
@@ -78,25 +106,110 @@ a.o-card.o-kpi, a.o-card.o-kpi:hover { text-decoration: none; }
 .o-pages a { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--ds-border); border-radius: var(--ds-r-sm); background: var(--ds-surface); color: var(--ds-ink); font: 400 var(--ds-fs-sm) / 1 var(--ds-font-body); text-decoration: none; }
 .o-pages a:hover { border-color: var(--ds-primary); }
 .o-pages a[aria-current="page"] { background: var(--ds-primary); border-color: var(--ds-primary); color: var(--ds-on-primary); font-weight: 600; }
-.o-pages a[aria-disabled="true"] { opacity: .4; pointer-events: none; }
-.o-gridcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--ds-s-4); }
+.o-pages a[aria-disabled="true"] { background: var(--ds-disabled-bg); color: var(--ds-disabled-ink); pointer-events: none; }
+.o-gridcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--ds-s-4); }
 .o-link-card { display: flex; align-items: center; gap: var(--ds-s-3); min-height: 64px; }
 .o-link-card .o-grow b { display: block; }
 .o-link-card .o-grow span { color: var(--ds-muted); font-size: var(--ds-fs-xs); }
 
 /* ---- Modal (native <dialog>): dialogs, wizards and confirmations ---- */
-dialog.o-modal { box-sizing: border-box; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-r-xl); background: var(--ds-surface); color: var(--ds-ink); box-shadow: var(--ds-shadow-3); }
+dialog.o-modal { inset: 0; font: var(--ds-fs-md) / var(--ds-lh-body) var(--ds-font-body); box-sizing: border-box; width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--ds-border); border-radius: var(--ds-r-xl); background: var(--ds-surface); color: var(--ds-ink); box-shadow: var(--ds-shadow-3); }
 dialog.o-modal[open] { display: flex; flex-direction: column; animation: o-pop-in .16s ease-out; }
 dialog.o-modal.sm { width: min(420px, calc(100vw - 32px)); }
 dialog.o-modal.lg { width: min(760px, calc(100vw - 32px)); }
 dialog.o-modal::backdrop { background: var(--ds-overlay); }
 :root[data-theme="dark"] dialog.o-modal, body[data-theme="dark"] dialog.o-modal { box-shadow: var(--ds-shadow-3), 0 0 40px color-mix(in srgb, var(--ds-brand) 7%, transparent); }
 .o-modal > form, .o-modal > .o-modal-form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-.o-modal-h { display: flex; align-items: center; gap: var(--ds-s-3); padding: var(--ds-s-5) var(--ds-s-6) var(--ds-s-3); }
-.o-modal-h h2 { flex: 1; margin: 0; font: 600 var(--ds-fs-lg) / 1.4 var(--ds-font-display); }
-.o-modal-b { display: flex; flex-direction: column; gap: var(--ds-s-4); padding: var(--ds-s-3) var(--ds-s-6); overflow-y: auto; }
-.o-modal-f { display: flex; align-items: center; justify-content: flex-end; gap: var(--ds-s-2); padding: var(--ds-s-4) var(--ds-s-6) var(--ds-s-5); border-block-start: 1px solid var(--ds-border); }
+.o-modal-h, .o-modal-f { flex: none; background: var(--ds-surface-2); }
+.o-modal-h { display: flex; align-items: center; gap: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-6); border-block-end: 1px solid var(--ds-border); }
+.o-modal-h :is(h1, h2, h3) { min-inline-size: 0; overflow-wrap: anywhere; flex: 1; margin: 0; font: var(--ds-fw-display) var(--ds-fs-xl) / var(--ds-lh-display) var(--ds-font-display); }
+.o-modal-h > .o-iconbtn { margin-inline-start: auto; font-size: var(--ds-fs-xl); }
+.o-modal-h > .o-iconbtn:hover { background: var(--ds-selected-bg); color: var(--ds-primary-soft-ink); }
+.o-modal-b { display: flex; flex: 1 1 auto; min-block-size: 0; flex-direction: column; gap: var(--ds-s-4); padding: var(--ds-s-5) var(--ds-s-6); overflow-y: auto; overscroll-behavior: contain; }
+.o-modal-f { display: flex; align-items: center; justify-content: flex-end; gap: var(--ds-s-2); padding: var(--ds-s-3) var(--ds-s-6); border-block-start: 1px solid var(--ds-border); }
 .o-modal-f .o-grow { flex: 1; }
+/* Allow landscape phones and high zoom to scroll past tall titles and wrapped actions. */
+@media (max-height: 28rem) {
+  dialog.o-modal { overflow-y: auto; overscroll-behavior: contain; }
+  .o-modal > form, .o-modal > .o-modal-form, .o-modal .o-modal-b { flex: none; overflow: visible; }
+}
+dialog.o-modal :is(.o-modal-h, .o-modal-b, .o-modal-f) { min-inline-size: 0; }
+dialog.o-modal .o-modal-f { flex-wrap: wrap; }
+dialog.o-modal .o-modal-f .o-btn { max-inline-size: 100%; white-space: normal; text-align: center; }
+dialog.o-modal input[type="file"] { box-sizing: border-box; max-inline-size: 100%; min-block-size: var(--ds-control-height); padding: var(--ds-s-1); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-md); background: var(--ds-surface); color: var(--ds-ink); font: inherit; }
+dialog.o-modal input[type="file"]::file-selector-button { min-block-size: 34px; margin-inline-end: var(--ds-s-2); padding-inline: var(--ds-s-3); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-sm); background: var(--ds-surface-2); color: var(--ds-ink); font: inherit; cursor: pointer; }
+
+.o-modal-h .o-ico.danger { background: var(--ds-danger-soft); color: var(--ds-danger); }
+.o-modal-b label:has(> :is(select, textarea, input:not([type="radio"], [type="checkbox"], [type="hidden"]))):not(.o-check, .o-switch, .o-search, [hidden]) {
+  display: grid;
+  gap: var(--ds-s-2);
+  min-inline-size: 0;
+}
+/* Old content templates retain their hooks and form ownership inside the shared native dialog. */
+:is(#orbit-page, body) dialog.o-modal .o-modal-b :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"]), select, textarea):not(.o-input, .o-select, .o-textarea) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: var(--ds-control-height);
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-control-radius);
+  font: inherit;
+  padding: var(--ds-s-2) var(--ds-s-3);
+}
+:is(#orbit-page, body) dialog.o-modal :is(.assignment-actions, .meeting-actions, .orbit-access-actions, .recruit-actions, .dialog-actions):last-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ds-s-2);
+  margin-block: var(--ds-s-3) 0;
+  padding-block-start: var(--ds-s-3);
+  border-block-start: 1px solid var(--ds-border);
+}
+:is(#orbit-page, body) dialog.o-modal .o-modal-b :is(.btn, .assignment-button, .meeting-button, .orbit-access-button, .orbit-link-body button) {
+  min-block-size: var(--ds-control-height);
+  box-sizing: border-box;
+  border-radius: var(--ds-control-radius);
+  padding: var(--ds-s-2) var(--ds-s-4);
+  font: 600 var(--ds-fs-control) / 1.4 var(--ds-font-body);
+  border: 1px solid var(--ds-border-strong);
+  color: var(--ds-ink);
+  background: var(--ds-surface);
+}
+:is(#orbit-page, body) dialog.o-modal .o-modal-b :is(.btn, .primary, .orbit-access-button, [data-consent="true"], button[type="submit"]):not(.secondary,.soft,.outline,.danger) {
+  background: var(--ds-primary);
+  color: var(--ds-on-primary);
+  border-color: transparent;
+}
+:is(#orbit-page, body) dialog.o-modal .o-modal-b :is(.btn, .assignment-button, .meeting-button).danger {
+  background: var(--ds-danger);
+  color: var(--ds-surface);
+  border-color: transparent;
+}
+:is(#orbit-page, body) dialog.o-modal .o-modal-b :is(.assignment-button, .meeting-button, .orbit-access-button, .orbit-link-body button, .btn):not(:disabled):hover {
+  border-color: var(--ds-primary);
+  background: var(--ds-hover-bg);
+  color: var(--ds-ink);
+}
+:is(#orbit-page, body) dialog.o-modal .o-modal-b :is(.btn, .primary, .orbit-access-button, [data-consent="true"], button[type="submit"]):not(.secondary, .soft, .outline, .danger, :disabled):hover {
+  background: var(--ds-primary-hover);
+  color: var(--ds-on-primary);
+}
+:is(#orbit-page, body) dialog.o-modal .o-modal-b :is(.btn, .assignment-button, .meeting-button, .orbit-access-button, .orbit-link-body button):disabled {
+  background: var(--ds-disabled-bg);
+  color: var(--ds-disabled-ink);
+  border-color: var(--ds-border);
+  opacity: 1;
+}
+dialog.o-modal input[type="file"]:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+@media (max-width: 480px) {
+  dialog.o-modal .o-modal-f .o-btn { flex: 1 1 140px; }
+  dialog.o-modal .o-modal-h, dialog.o-modal .o-modal-b, dialog.o-modal .o-modal-f { padding-inline: var(--ds-s-4); }
+  dialog.o-modal .o-def { grid-template-columns: minmax(0, 1fr); }
+  dialog.o-modal .o-def dd { margin-block-end: var(--ds-s-2); }
+}
 .o-modal-msg { margin: 0; color: var(--ds-muted); line-height: 1.6; }
 .o-modal-error { display: none; }
 .o-modal-error.on { display: flex; }
@@ -108,19 +221,9 @@ dialog.o-modal::backdrop { background: var(--ds-overlay); }
 .o-step-count { color: var(--ds-muted); font-size: var(--ds-fs-xs); }
 @keyframes o-pop-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
 
-/* ---- Drawer: a side panel for details and long forms, opens from the inline end ---- */
-dialog.o-drawer { box-sizing: border-box; width: min(480px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; margin-inline-start: auto; padding: 0; overflow: hidden; border: 0; border-inline-start: 1px solid var(--ds-border); border-radius: 0; background: var(--ds-surface); color: var(--ds-ink); box-shadow: var(--ds-shadow-3); }
-dialog.o-drawer[open] { display: flex; flex-direction: column; animation: o-drawer-in .2s ease-out; }
-dialog.o-drawer.lg { width: min(680px, 100vw); }
-dialog.o-drawer::backdrop { background: var(--ds-overlay); }
-dialog.o-drawer .o-modal-b { flex: 1; }
-@keyframes o-drawer-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
-html[dir="rtl"] dialog.o-drawer[open] { animation-name: o-drawer-in-rtl; }
-@keyframes o-drawer-in-rtl { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
-
 /* ---- Popover (row menus, filters) ---- */
 .o-pop { position: relative; display: inline-block; }
-.o-pop > .o-menu { position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; z-index: 60; display: none; }
+.o-pop > .o-menu { position: absolute; inset-block-start: calc(100% + 6px); inset-inline-end: 0; z-index: var(--ds-z-menu, 60); display: none; }
 .o-pop.open > .o-menu { display: block; }
 .o-pop.start > .o-menu { inset-inline-end: auto; inset-inline-start: 0; }
 .o-menu form { margin: 0; }
@@ -128,7 +231,7 @@ html[dir="rtl"] dialog.o-drawer[open] { animation-name: o-drawer-in-rtl; }
 .o-menu hr { margin: 4px 0; border: 0; border-block-start: 1px solid var(--ds-border); }
 
 /* ---- Toasts ---- */
-.o-toasts { position: fixed; inset-block-end: var(--ds-s-5); inset-inline-end: var(--ds-s-5); z-index: 1400; display: flex; flex-direction: column; gap: var(--ds-s-2); width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+.o-toasts { position: fixed; inset-block-end: var(--ds-s-5); inset-inline-end: var(--ds-s-5); z-index: var(--ds-z-toast, 1400); display: flex; flex-direction: column; gap: var(--ds-s-2); width: min(380px, calc(100vw - 32px)); pointer-events: none; }
 .o-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: var(--ds-s-3); padding: var(--ds-s-3) var(--ds-s-4); border: 1px solid var(--ds-border); border-radius: var(--ds-r-md); background: var(--ds-surface); color: var(--ds-ink); box-shadow: var(--ds-shadow-3); font-size: var(--ds-fs-sm); animation: o-pop-in .18s ease-out; }
 .o-toast.success { border-color: color-mix(in srgb, var(--ds-success) 45%, var(--ds-border)); }
 .o-toast.danger { border-color: color-mix(in srgb, var(--ds-danger) 55%, var(--ds-border)); }
@@ -142,7 +245,7 @@ html[dir="rtl"] dialog.o-drawer[open] { animation-name: o-drawer-in-rtl; }
 @media (max-width: 640px) { .o-toasts { inset-inline: 16px; inset-block-end: 16px; width: auto; } }
 
 @media (prefers-reduced-motion: reduce) {
-  dialog.o-modal[open], dialog.o-drawer[open], .o-toast { animation: none; }
+  dialog.o-modal[open], .o-toast { animation: none; }
   .o-fold > summary .o-chev { transition: none; }
 }
 
@@ -187,11 +290,13 @@ body.orbit-shell-mounted.ds-canvas { overflow-x: clip; }
 /* Specificity fixes found while building the Admin workspace. */
 .o-alert.o-modal-error { display: none; }
 .o-alert.o-modal-error.on { display: flex; }
-.o-drawer > form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .o-page .o-top { margin-block-start: var(--ds-s-4); }
 
 /* ---- Grades and sections: stat row, grade card, section chips (School > Academic management) ---- */
 .o-statgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--ds-s-4); }
+/* The year row at the top of the Academic Years workspace: list, status and dates on one line. */
+.o-card.o-yearbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3) var(--ds-s-4); padding: var(--ds-s-3) var(--ds-s-5); }
+.o-yearbar .o-select { flex: 0 1 16rem; min-width: 10rem; }
 .o-gradecard { display: flex; flex-direction: column; gap: var(--ds-s-4); padding: var(--ds-s-4) var(--ds-s-5); }
 .o-gradecard-head { display: flex; align-items: center; gap: var(--ds-s-3); }
 .o-gradecard-head h2 { font-size: var(--ds-fs-lg); }
@@ -249,7 +354,9 @@ html[dir="rtl"] .o-gradecard-head .o-iconbtn[aria-expanded="false"] .o-i { trans
 @media (prefers-reduced-motion: reduce) { .o-tile { transition: none; } }
 
 /* ---- Attachment picker (Views/Shared/Ui/_AttachmentPicker.cshtml, data-o-picker in orbit-ui.js) ---- */
-.o-picker { display: flex; flex-direction: column; gap: var(--ds-s-2); }
+.o-picker { display: flex; flex-direction: column; gap: var(--ds-s-2); border-radius: var(--ds-r-md); }
+.o-picker.is-dragging { outline: 2px dashed var(--ds-primary); outline-offset: var(--ds-s-1); background: var(--ds-primary-soft); }
+.o-picker-item > img { flex: none; width: 40px; height: 40px; object-fit: cover; border-radius: var(--ds-r-sm); }
 .o-picker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-s-3); }
 .o-picker-list { display: flex; flex-direction: column; gap: var(--ds-s-2); margin: 0; padding: 0; list-style: none; }
 .o-picker-list:empty, .o-picker .o-error[hidden] { display: none; }
@@ -290,3 +397,16 @@ a.o-card.o-kpi:focus-visible { outline: 2px solid var(--ds-focus); outline-offse
 .o-fact { display: flex; align-items: center; gap: var(--ds-s-3); min-width: 0; }
 .o-fact-l { display: block; color: var(--ds-muted); font-size: var(--ds-fs-xs); }
 .o-fact-v { display: block; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Files to download, the same everywhere: PDF is red, Excel is blue. Everything else keeps the teal of ORBIT. */
+:is(a, button).o-file.pdf { border: 1px solid var(--ds-danger); background: var(--ds-surface); color: var(--ds-danger); }
+:is(a, button).o-file.word { border: 1px solid var(--ds-file-word); background: var(--ds-surface); color: var(--ds-file-word); }
+:is(a, button).o-file.ppt { border: 1px solid var(--ds-file-ppt); background: var(--ds-surface); color: var(--ds-file-ppt); }
+/* The mark of a file type: the colour people know it by, always next to its name. */
+.o-filemark { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--ds-r-md); background: color-mix(in srgb, currentColor 13%, transparent); }
+.o-filemark.ppt { color: var(--ds-file-ppt); }
+.o-filemark.word { color: var(--ds-file-word); }
+.o-filemark.pdf { color: var(--ds-file-pdf); }
+:is(a, button).o-file.excel { border: 1px solid var(--ds-info); background: var(--ds-surface); color: var(--ds-info); }
+:is(a, button).o-file.pdf:hover:not(:disabled) { background: var(--ds-danger-soft); color: var(--ds-danger); }
+:is(a, button).o-file.excel:hover:not(:disabled) { background: var(--ds-info-soft); color: var(--ds-info); }

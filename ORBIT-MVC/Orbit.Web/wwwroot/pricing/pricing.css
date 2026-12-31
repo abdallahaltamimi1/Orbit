@@ -1,18 +1,18 @@
 /* Pricing-only presentation; shared tokens, entitlements and authentication remain authoritative. */
 #orbit-page[data-orbit-page="pricing"] .wrap {
   max-width: 1320px;
-  padding: 28px 28px 48px;
+  padding: var(--ds-s-4) clamp(16px, 3vw, 38px) var(--ds-s-12);
 }
 #orbit-page[data-orbit-page="pricing"] .wrap > h1 {
-  font-size: 30px;
-  margin-block: 22px 14px;
+  font-size: var(--ds-fs-3xl);
+  margin-block: var(--ds-s-4) var(--ds-s-2);
 }
 #orbit-page[data-orbit-page="pricing"] .hero {
   background: none;
   border: 0;
   box-shadow: none;
   padding: 0;
-  margin: 0 0 26px;
+  margin: 0 0 var(--ds-s-4);
   color: var(--orbit-ink);
 }
 #orbit-page[data-orbit-page="pricing"] .hero::after {
@@ -49,18 +49,18 @@
   gap: 4px;
   padding: 5px;
   border: 1px solid var(--orbit-border);
-  border-radius: 12px;
+  border-radius: var(--ds-r-lg);
   background: var(--orbit-surface);
   flex-shrink: 0;
 }
 #orbit-page[data-orbit-page="pricing"] [data-plan-audience] {
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--ds-control-radius);
   background: none;
   color: var(--orbit-muted);
   padding: 8px 13px;
-  min-height: 42px;
-  font: 500 14px/1.5 var(--orbit-font);
+  min-height: var(--ds-control-height);
+  font: 600 var(--ds-fs-control)/1.4 var(--ds-font-body);
   cursor: pointer;
   transition: color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
@@ -85,7 +85,7 @@
   position: relative;
   padding: 22px 18px;
   border: 1px solid var(--orbit-border);
-  border-radius: 16px;
+  border-radius: var(--ds-r-xl);
   background: var(--orbit-surface);
   box-shadow: none;
   margin: 0;
@@ -126,7 +126,6 @@
   font-size: 19px;
   line-height: 1.5;
   margin: 17px 0 10px;
-  direction: ltr;
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -138,7 +137,7 @@
 #orbit-page[data-orbit-page="pricing"] .orbit-plan-price {
   font-size: 19px;
   line-height: 1.7;
-  min-height: 60px;
+  min-height: 0;
   color: var(--orbit-ink);
   font-weight: 600;
 }
@@ -437,3 +436,12 @@
     transition: none;
   }
 }
+
+#orbit-page[data-orbit-page="pricing"] .orbit-plan-card {
+  border-radius:var(--ds-r-xl); padding:clamp(1rem,2vw,1.6rem);
+}
+#orbit-page[data-orbit-page="pricing"] .orbit-plan-card .orbit-plan-price {
+  font-variant-numeric:tabular-nums; color:var(--ds-primary-ink); line-height:1.3;
+}
+#orbit-page[data-orbit-page="pricing"] .orbit-plan-card:focus-within { border-color:var(--ds-primary); }
+#orbit-page[data-orbit-page="pricing"] .orbit-plan-card.pricing-recommended { border-block-start:4px solid var(--ds-primary); }

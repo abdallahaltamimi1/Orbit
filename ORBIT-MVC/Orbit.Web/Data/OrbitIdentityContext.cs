@@ -56,6 +56,11 @@ public sealed class OrbitIdentityContext(DbContextOptions<OrbitIdentityContext> 
         if (ChangeTracker.Entries<SubscriptionAdminAudit>().Any(row => row.State is EntityState.Modified or EntityState.Deleted) ||
             ChangeTracker.Entries<SubscriptionUsageEvent>().Any(row => row.State is EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("Subscription history is append-only.");
+        if (ChangeTracker.Entries<CommercialAdminAudit>().Any(row => row.State is EntityState.Modified or EntityState.Deleted) ||
+            ChangeTracker.Entries<CommercialInvoice>().Any(row => row.State is EntityState.Modified or EntityState.Deleted) ||
+            ChangeTracker.Entries<CommercialInvoiceLine>().Any(row => row.State is EntityState.Modified or EntityState.Deleted) ||
+            ChangeTracker.Entries<AiCreditTransaction>().Any(row => row.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Commercial invoice and audit history is append-only.");
         if (ChangeTracker.Entries<ExamMarkAudit>().Any(row => row.State is EntityState.Modified or EntityState.Deleted) ||
             ChangeTracker.Entries<GradingPolicy>().Any(row => row.State == EntityState.Deleted ||
                 row.State == EntityState.Modified && (string?)row.OriginalValues[nameof(GradingPolicy.State)] == "Active") ||
@@ -81,6 +86,7 @@ public sealed class OrbitIdentityContext(DbContextOptions<OrbitIdentityContext> 
         TeacherLinkInvitationConfiguration.Configure(builder);
         StudentLinkInvitationConfiguration.Configure(builder);
         TeacherCvConfiguration.Configure(builder);
+        UserPhotoConfiguration.Configure(builder);
         TimetableModelConfiguration.Configure(builder);
         ChannelModelConfiguration.Configure(builder);
         ChannelContentConfiguration.Configure(builder);
@@ -95,6 +101,8 @@ public sealed class OrbitIdentityContext(DbContextOptions<OrbitIdentityContext> 
         AdminAccountAuditConfiguration.Configure(builder);
         AdminModerationConfiguration.Configure(builder);
         SubscriptionModelConfiguration.Configure(builder);
+        CommercialModelConfiguration.Configure(builder);
+        CommercialAiCreditConfiguration.Configure(builder);
         LessonPlanConfiguration.Configure(builder);
         LessonPlannerPhaseTwoConfiguration.Configure(builder);
         ExamGradesConfiguration.Configure(builder);
@@ -104,7 +112,16 @@ public sealed class OrbitIdentityContext(DbContextOptions<OrbitIdentityContext> 
         AiStorageConfiguration.Configure(builder);
         AiAdminConfiguration.Configure(builder);
         AiLearningSessionConfiguration.Configure(builder);
+        LearningQuizAttemptConfiguration.Configure(builder);
         TeacherAiDraftConfiguration.Configure(builder);
+        AiJobConfiguration.Configure(builder);
+        ChatConversationConfiguration.Configure(builder);
+        SchoolApplicationConfiguration.Configure(builder);
+        ClassroomConfiguration.Configure(builder);
+        LabConfiguration.Configure(builder);
+        SchoolMaterialConfiguration.Configure(builder);
+        SavedSmartReportConfiguration.Configure(builder);
+        SchedulingConfiguration.Configure(builder);
         builder.Entity<OrbitUser>(user =>
         {
             user.Property(x => x.DisplayName).HasMaxLength(160).IsRequired();

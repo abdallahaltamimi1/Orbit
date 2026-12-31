@@ -1,0 +1,3 @@
+﻿"Id","Result","Check","Evidence"
+"TPL-ON-1","PASS","flag on, English template missing: English export refused (404 + message), no fallback file","404 ""The official preparation template has not been added yet, so a preparation cannot be generated now. """
+"TPL-ON-2","PASS","Arabic export is unaffected by the missing English template","200"

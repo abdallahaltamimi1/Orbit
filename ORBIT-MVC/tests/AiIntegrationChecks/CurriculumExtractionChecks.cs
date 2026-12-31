@@ -349,7 +349,7 @@ internal static class CurriculumExtractionChecks
         Verify.That(copied?.Draft.LessonSource == "Custom" && copied.Draft.UnitTitle == "My unit title", "duplicating keeps the lesson's custom marking");
         var prepared = page is null ? null : await Studio(services, s => s.ContinueAsPreparationAsync(world.Teacher, page.Draft.Id, default));
         var preparedPage = prepared?.Id is { } preparedId ? await Studio(services, s => s.GetAsync(world.Teacher, preparedId, default)) : null;
-        Verify.That(preparedPage?.Draft.LessonSource == "Custom" && preparedPage.Sections.Count == 10, "continuing into Prepare Lesson keeps it custom");
+        Verify.That(preparedPage?.Draft.LessonSource == "Custom" && preparedPage.Sections.Count == TeacherStudioParser.PrepareKeys.Length, "continuing into Prepare Lesson keeps it custom");
 
         var uncovered = await Studio(services, s => s.GenerateAsync(world.Teacher, Typed(i => i.Topic = "volcano eruption tectonic plates magma"), default));
         Verify.That(uncovered.Status == "CustomNoSources" && uncovered.Id is null, "a typed title that no approved source covers produces no lesson (no claim of curriculum alignment)");

@@ -97,11 +97,30 @@ public static partial class ArabicText
         Array.Reverse(chars);
         var sb = new StringBuilder(chars.Length);
         var run = new StringBuilder();
-        void Flush() { if (run.Length == 0) return; var r = run.ToString().TrimEnd().ToCharArray(); var trailing = run.Length - r.Length; Array.Reverse(r); sb.Append(r); sb.Append(' ', trailing); run.Clear(); }
+        void Flush()
+        {
+            if (run.Length == 0) return;
+            var value = run.ToString().TrimEnd();
+            var trailing = run.Length - value.Length;
+            // An equality sign directly after Arabic text belongs before the LTR formula.
+            // Reversing it with the formula would put it at the far right.
+            if (value.StartsWith('=') && sb.Length > 0 && ArabicRatio(sb.ToString()) > 0)
+            {
+                sb.Append("= ");
+                value = value[1..].TrimStart();
+            }
+            var r = value.ToCharArray();
+            Array.Reverse(r);
+            sb.Append(r);
+            sb.Append(' ', trailing);
+            run.Clear();
+        }
         for (var i = 0; i < chars.Length; i++)
         {
             var ch = chars[i];
-            if (IsLtr(ch)) { run.Append(ch); continue; }
+            // A colon between two digits is part of a time or a ratio (7:30). Splitting there would swap its two sides (30:7).
+            var insideTime = ch == ':' && run.Length > 0 && char.IsAsciiDigit(run[^1]) && i + 1 < chars.Length && char.IsAsciiDigit(chars[i + 1]);
+            if (IsLtr(ch) || insideTime) { run.Append(ch); continue; }
             if (ch == ' ' && run.Length > 0)
             {
                 var j = i + 1; while (j < chars.Length && chars[j] == ' ') j++;
@@ -115,7 +134,8 @@ public static partial class ArabicText
 
     private static bool IsLtr(char ch) =>
         (ch < 0x80 && (char.IsLetterOrDigit(ch) || ch is '.' or ',' or '%' or '/' or '=' or '+' or '*' or '^' or '-' or '_' or '(' or ')'))
-        || ch is '²' or '³' or '°' or 'Ω' or 'μ' or 'Δ' or 'π' or 'θ' or 'λ' or 'ρ' or 'α' or 'β' or 'Ɵ';
+        || CharUnicodeInfo.GetUnicodeCategory(ch) is UnicodeCategory.MathSymbol or UnicodeCategory.OtherNumber
+        || ch is '°' or 'Ω' or 'μ' or 'Δ' or 'π' or 'θ' or 'λ' or 'ρ' or 'α' or 'β' or 'Ɵ';
 
     private static readonly string[] LogicalMarkers = { " في ", " من ", " على ", " إلى ", " التي ", " الذي ", " هذا ", " عن " };
     private static readonly string[] VisualMarkers = { " يف ", " نم ", " ىلع ", " ىلإ ", " يتلا ", " يذلا ", " اذه ", " نع " };

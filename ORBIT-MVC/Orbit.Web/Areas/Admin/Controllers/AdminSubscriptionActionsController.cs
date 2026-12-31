@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Orbit.Web.Areas.Admin.Models;
 using Orbit.Web.Data;
 using Orbit.Web.Resources;
 
@@ -15,7 +16,7 @@ namespace Orbit.Web.Areas.Admin.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("admin/subscriptions")]
 public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, UserManager<OrbitUser> users,
-    IStringLocalizer<AdminPagesResource> err) : Controller
+    IStringLocalizer<AdminPagesResource> err, SubscriptionActivationService activation) : Controller
 {
     private static string? OwnerKind(string kind) => kind switch
     {
@@ -74,18 +75,23 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
         var name = await EligibleOwner(ownerKind, ownerId, ct);
         if (name is null) return NotFound();
         var row = await Subscription(ownerKind, ownerId).AsNoTracking().SingleOrDefaultAsync(ct);
-        var current = SubscriptionCatalog.Effective(row, ownerKind, DateTimeOffset.UtcNow);
+        var now = DateTimeOffset.UtcNow;
+        if (ProActions.Of(row, ownerKind, now).Intent is not { } intent) return Conflict(err["Err.ProNoEnd"].Value);
+        var current = SubscriptionCatalog.Effective(row, ownerKind, now);
         return View(new ActivationForm(kind, ownerId, name, current.Name,
-            row?.ProExpiresAt, row is null ? "none" : Convert.ToHexString(row.Version)));
+            row?.ProExpiresAt, row is null ? "none" : Convert.ToHexString(row.Version), intent));
     }
 
+    /// <summary>Activates, extends or renews Pro. The version stops a second click from adding the period twice.
+    /// <paramref name="intent"/> is the action the administrator saw; when the status has changed since (for example Pro
+    /// expired while the dialog was open) nothing is saved.</summary>
     [HttpPost("{kind}/{ownerId:guid}/activate")]
     public async Task<IActionResult> Activate(string kind, Guid ownerId, string duration, string? reason,
-        string version, bool confirmed, CancellationToken ct)
+        string version, bool confirmed, CancellationToken ct, ProIntent? intent = null)
     {
         var ownerKind = OwnerKind(kind);
         if (ownerKind is null) return NotFound();
-        if (!confirmed || duration is not ("ThirtyDays" or "NinetyDays" or "OneYear") ||
+        if (!ModelState.IsValid || !confirmed || duration is not ("ThirtyDays" or "NinetyDays" or "OneYear") ||
             string.IsNullOrWhiteSpace(reason) || reason.Length > 500 || string.IsNullOrWhiteSpace(version) ||
             (version != "none" && (version.Length != 16 || !version.All(Uri.IsHexDigit)))) return BadRequest();
         if (!Guid.TryParse(users.GetUserId(User), out var adminId)) return Forbid();
@@ -99,35 +105,21 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
             : await db.Database.SqlQuery<int>($"SELECT 1 AS [Value] FROM dbo.Schools WITH (UPDLOCK,HOLDLOCK) WHERE Id={ownerId}").AnyAsync(ct);
         if (!ownerExists || await EligibleOwner(ownerKind, ownerId, ct) is null) return NotFound();
 
-        var row = await Subscription(ownerKind, ownerId).SingleOrDefaultAsync(ct);
-        if (row is null && version != "none" || row is not null &&
-            !string.Equals(Convert.ToHexString(row.Version), version, StringComparison.OrdinalIgnoreCase))
+        var existing = await Subscription(ownerKind, ownerId).AsNoTracking().SingleOrDefaultAsync(ct);
+        if (existing is null && version != "none" || existing is not null &&
+            !string.Equals(Convert.ToHexString(existing.Version), version, StringComparison.OrdinalIgnoreCase))
             return Conflict(err["Err.SubChanged"].Value);
 
         var now = DateTimeOffset.UtcNow;
-        var previousPlan = row?.PlanId ?? SubscriptionCatalog.FreeId(ownerKind);
-        var previousExpiry = row?.ProExpiresAt;
-        var wasActivePro = row is not null &&
-            SubscriptionCatalog.Effective(row, ownerKind, now).Id ==
-            (ownerKind == "Teacher" ? SubscriptionCatalog.TeacherProId : SubscriptionCatalog.SchoolProId);
-        var action = wasActivePro ? "Extend" : previousPlan == SubscriptionCatalog.FreeId(ownerKind) ? "Activate" : "Reactivate";
-        var start = wasActivePro && previousExpiry > now ? previousExpiry.Value : now;
-        var newExpiry = SubscriptionCatalog.ProExpiration(start, Enum.Parse<ProDuration>(duration));
-        if (row is null)
-        {
-            row = new OrbitSubscription { Id = Guid.NewGuid(), OwnerKind = ownerKind,
-                TeacherUserId = ownerKind == "Teacher" ? ownerId : null,
-                SchoolId = ownerKind == "School" ? ownerId : null, CreatedAt = now };
-            db.Add(row);
-        }
-        row.PlanId = ownerKind == "Teacher" ? SubscriptionCatalog.TeacherProId : SubscriptionCatalog.SchoolProId;
-        row.ProActivatedAt = wasActivePro ? row.ProActivatedAt : now;
-        row.ProExpiresAt = newExpiry;
-        row.UpdatedAt = now;
-        db.Add(new SubscriptionAdminAudit { Id = Guid.NewGuid(), SubscriptionId = row.Id,
-            AdminId = adminId, Action = action, Reason = reason.Trim(), PreviousPlanId = previousPlan,
-            NewPlanId = row.PlanId, PreviousProExpiresAt = previousExpiry,
-            NewProExpiresAt = newExpiry, OccurredAt = now });
+        var available = ProActions.Of(existing, ownerKind, now).Intent;
+        // Pro without an end date: adding a period would shorten it instead of extending it.
+        if (available is null) return Conflict(err["Err.ProNoEnd"].Value);
+        if (intent is not null && intent != available) return Conflict(err["Err.SubChanged"].Value);
+        var result = await activation.ActivateOrExtendAsync(ownerKind, ownerId, Enum.Parse<ProDuration>(duration), now, ct);
+        db.Add(new SubscriptionAdminAudit { Id = Guid.NewGuid(), SubscriptionId = result.Row.Id,
+            AdminId = adminId, Action = result.Action, Reason = reason.Trim(), PreviousPlanId = result.PreviousPlanId,
+            NewPlanId = result.Row.PlanId, PreviousProExpiresAt = result.PreviousExpiry,
+            NewProExpiresAt = result.Row.ProExpiresAt, OccurredAt = now });
         try
         {
             await db.SaveChangesAsync(ct);
@@ -173,23 +165,19 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
             ? await db.Database.SqlQuery<int>($"SELECT 1 AS [Value] FROM dbo.AspNetUsers WITH (UPDLOCK,HOLDLOCK) WHERE Id={ownerId}").AnyAsync(ct)
             : await db.Database.SqlQuery<int>($"SELECT 1 AS [Value] FROM dbo.Schools WITH (UPDLOCK,HOLDLOCK) WHERE Id={ownerId}").AnyAsync(ct);
         if (!ownerExists || await EligibleOwner(ownerKind, ownerId, ct) is null) return NotFound();
-        var row = await Subscription(ownerKind, ownerId).SingleOrDefaultAsync(ct);
-        if (row is null || !string.Equals(Convert.ToHexString(row.Version), version,
+        var existing = await Subscription(ownerKind, ownerId).AsNoTracking().SingleOrDefaultAsync(ct);
+        if (existing is null || !string.Equals(Convert.ToHexString(existing.Version), version,
             StringComparison.OrdinalIgnoreCase) ||
-            row.PlanId is not (SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId))
+            existing.PlanId is not (SubscriptionCatalog.TeacherProId or SubscriptionCatalog.SchoolProId))
             return Conflict(err["Err.SubChanged"].Value);
 
         var now = DateTimeOffset.UtcNow;
-        var previousPlan = row.PlanId;
-        var previousExpiry = row.ProExpiresAt;
-        row.PlanId = SubscriptionCatalog.FreeId(ownerKind);
-        row.ProActivatedAt = null;
-        row.ProExpiresAt = null;
-        row.UpdatedAt = now;
-        db.Add(new SubscriptionAdminAudit { Id = Guid.NewGuid(), SubscriptionId = row.Id,
+        var result = await activation.DowngradeAsync(ownerKind, ownerId, now, ct);
+        if (result is null) return Conflict(err["Err.SubChanged"].Value);
+        db.Add(new SubscriptionAdminAudit { Id = Guid.NewGuid(), SubscriptionId = result.Row.Id,
             AdminId = adminId, Action = "Downgrade", Reason = reason.Trim(),
-            PreviousPlanId = previousPlan, NewPlanId = row.PlanId,
-            PreviousProExpiresAt = previousExpiry, NewProExpiresAt = null, OccurredAt = now });
+            PreviousPlanId = result.PreviousPlanId, NewPlanId = result.Row.PlanId,
+            PreviousProExpiresAt = result.PreviousExpiry, NewProExpiresAt = null, OccurredAt = now });
         try
         {
             await db.SaveChangesAsync(ct);
@@ -223,7 +211,7 @@ public sealed class AdminSubscriptionActionsController(OrbitIdentityContext db, 
     }
 
     public sealed record ActivationForm(string Kind, Guid OwnerId, string OwnerName,
-        string CurrentPlan, DateTimeOffset? CurrentExpiry, string Version);
+        string CurrentPlan, DateTimeOffset? CurrentExpiry, string Version, ProIntent Intent);
     public sealed record DowngradeForm(string Kind, Guid OwnerId, string OwnerName,
         string CurrentPlan, DateTimeOffset? CurrentExpiry, string Version);
     public sealed record AuditRow(DateTimeOffset At, string Action, string PreviousPlan,

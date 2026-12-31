@@ -1,6 +1,7 @@
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Data;
 
@@ -10,7 +11,16 @@ public sealed class NotificationWriter(OrbitIdentityContext db, SchoolChannelAcc
     {
         var id = Guid.NewGuid();
         db.Add(new OrbitNotification { Id = id, RecipientId = recipient, EventKey = $"security:{id:N}",
-            Category = "Security", Message = message, Destination = "/account", CreatedAt = DateTimeOffset.UtcNow });
+            Category = "Security", Message = message, Destination = AppRoutes.Profile, CreatedAt = DateTimeOffset.UtcNow });
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>A decision on a school application. It has no SchoolId: the applicant does not manage an approved school yet.</summary>
+    public async Task SchoolApplication(Guid applicant, string message, CancellationToken ct)
+    {
+        var id = Guid.NewGuid();
+        db.Add(new OrbitNotification { Id = id, RecipientId = applicant, EventKey = $"school-application:{id:N}",
+            Category = "Security", Message = message, Destination = "/school-application", CreatedAt = DateTimeOffset.UtcNow });
         await db.SaveChangesAsync(ct);
     }
 
@@ -22,11 +32,65 @@ public sealed class NotificationWriter(OrbitIdentityContext db, SchoolChannelAcc
         Write(recipients, role, "Academic", schoolId, $"school-announcement:{announcementId:N}",
             "نُشر إعلان جديد من مدرستك.", $"/school-announcements/{announcementId:D}", ct);
 
-    public Task LearningMeeting(LearningMeeting meeting, IQueryable<Guid> recipients, string role, CancellationToken ct) =>
+    public Task LearningMeeting(LearningMeeting meeting, IQueryable<Guid> recipients, string role, CancellationToken ct, string change = "changed") =>
         Write(recipients, role, "Academic", meeting.SchoolId,
             $"meeting:{meeting.Id:N}:{Convert.ToHexString(meeting.Version)}",
-            meeting.Status == "Cancelled" ? "أُلغي اجتماع تعليمي يخصّك." : "يوجد تحديث لاجتماع تعليمي يخصّك.",
+            meeting.Status == "Cancelled" ? "أُلغي اجتماع تعليمي يخصّك." : change switch
+            {
+                "new" => "دُعيت إلى اجتماع تعليمي جديد.",
+                "moved" => "تغيّر موعد اجتماع تعليمي يخصّك.",
+                _ => "يوجد تحديث لاجتماع تعليمي يخصّك."
+            },
             $"/meetings/learning/{meeting.Id:D}", ct);
+
+    /// <summary>A lesson or an announcement for the students of a channel. An ordinary post is part of the conversation and notifies nobody.</summary>
+    public Task NewPost(EducationalChannel channel, ChannelPost post, CancellationToken ct) => post.Kind == "Post" ? Task.CompletedTask :
+        Write(ChannelStudents(channel), "STUDENT", "Academic", channel.SchoolId, $"channel-{post.Kind.ToLowerInvariant()}:{post.Id:N}",
+            post.Kind == "Lesson" ? "نُشر درس جديد في إحدى قنواتك." : "نُشر إعلان جديد في إحدى قنواتك.",
+            $"/channel-workspace/{channel.Id:D}{(post.Kind == "Lesson" ? "?show=Lesson" : "")}#post-{post.Id:D}", ct);
+
+    /// <summary>One notification for each student and video, also when the student is in several of its channels.</summary>
+    public Task NewVideo(EducationalChannel channel, EducationalVideo video, CancellationToken ct) =>
+        Write(ChannelStudents(channel), "STUDENT", "Academic", channel.SchoolId, $"channel-video:{video.Id:N}",
+            "نُشر فيديو تعليمي جديد في إحدى قنواتك.", $"/videos/{video.Id:D}", ct);
+
+    /// <summary>The deadline is near and the student has not submitted. A moved deadline has a new key, so it is reminded of again.</summary>
+    public Task AssignmentDue(EducationalAssignment assignment, CancellationToken ct)
+    {
+        var submitted = from submission in db.Set<AssignmentSubmission>()
+                        join student in db.Set<StudentRecord>() on submission.StudentId equals student.Id
+                        where submission.AssignmentId == assignment.Id && student.UserId != null
+                        select student.UserId!.Value;
+        return Write(EligibleStudents(assignment).Where(student => !submitted.Contains(student)), "STUDENT", "Academic", assignment.SchoolId,
+            $"assignment-due:{assignment.Id:N}:{assignment.DueAt.UtcTicks}", "اقترب موعد تسليم واجب لم تسلّمه بعد.", $"{AssignmentPath(assignment)}/submission", ct);
+    }
+
+    /// <summary>A student asked for a book. The message holds no name and no contact: those are on the exchange page, for the owner only.</summary>
+    public Task ExchangeRequested(ExchangeListing listing, ExchangeRequest request, CancellationToken ct) =>
+        Write(db.Users.Where(account => account.Id == listing.OwnerId).Select(account => account.Id), "STUDENT", "Academic", listing.SchoolId,
+            $"exchange:{request.Id:N}:requested", "وصل طلب جديد على كتاب عرضته للتبادل.", "/exchange#ex-incoming", ct);
+
+    public Task ExchangeDecided(ExchangeListing listing, ExchangeRequest request, CancellationToken ct) =>
+        Write(db.Users.Where(account => account.Id == request.RequesterId).Select(account => account.Id), "STUDENT", "Academic", listing.SchoolId,
+            $"exchange:{request.Id:N}:decided", request.Status == "Accepted" ? "قُبل طلبك على أحد الكتب." : "لم يُقبل طلبك على أحد الكتب.",
+            $"/exchange/{listing.Id:D}", ct);
+
+    /// <summary>Tells the author of a post about a new comment. Nobody is told about their own comment.</summary>
+    public Task PostComment(EducationalChannel channel, Guid postId, Guid author, ChannelComment comment, CancellationToken ct) =>
+        PostAuthor(channel, postId, author, comment.AuthorId, $"post-comment:{comment.Id:N}", "أضاف أحدهم تعليقًا على منشورك.", ct);
+
+    /// <summary>One notification for each person and post: taking a like back and liking again does not write a second one.</summary>
+    public Task PostLike(EducationalChannel channel, Guid postId, Guid author, Guid actor, CancellationToken ct) =>
+        PostAuthor(channel, postId, author, actor, $"post-like:{postId:N}:{actor:N}", "أُعجب أحدهم بمنشورك.", ct);
+
+    private async Task PostAuthor(EducationalChannel channel, Guid postId, Guid author, Guid actor, string key, string message, CancellationToken ct)
+    {
+        if (author == actor) return;
+        // A post is written by a teacher or by a manager of the school. The same key for both roles keeps it to one row.
+        foreach (var role in new[] { "TEACHER", "SCHOOL" })
+            await Write(db.Users.Where(account => account.Id == author).Select(account => account.Id), role, "Academic", channel.SchoolId,
+                key, message, $"/channel-workspace/{channel.Id:D}#post-{postId:D}", ct);
+    }
 
     public async Task Submission(EducationalAssignment assignment, AssignmentSubmission submission, CancellationToken ct)
     {
@@ -52,7 +116,7 @@ public sealed class NotificationWriter(OrbitIdentityContext db, SchoolChannelAcc
             teacher.NotifyInterest && teacher.PrimarySubjectId == job.SubjectId &&
             teacher.FullName != "" && teacher.Qualification != null && teacher.Qualification != "")
             .Select(teacher => teacher.UserId!.Value), "TEACHER", "Recruitment", job.SchoolId, $"job:{job.Id:N}:published",
-            "نُشرت فرصة تدريس في تخصصك.", $"/jobs/jobs.html?id={job.Id:D}", ct);
+            "نُشرت فرصة تدريس في تخصصك.", $"{AppRoutes.Jobs}?id={job.Id:D}", ct);
 
     public Task ApplicationReceived(RecruitmentApplication application, CancellationToken ct) =>
         Write(schools.Managers(application.SchoolId), "SCHOOL", "Recruitment", application.SchoolId, $"application:{application.Id:N}:created",
@@ -81,6 +145,10 @@ public sealed class NotificationWriter(OrbitIdentityContext db, SchoolChannelAcc
             .Where(row => targets.Any(target => target.ChannelId == row.ChannelId && target.SectionId == row.SectionId))
             .Select(row => row.UserId);
     }
+
+    private IQueryable<Guid> ChannelStudents(EducationalChannel channel) => channel.Kind == "School"
+        ? channels.StudentChannelSections(null, DateTime.UtcNow, channel.Id).Select(row => row.UserId)
+        : db.Set<ChannelMembership>().Where(row => row.ChannelId == channel.Id && row.Status == "Active" && row.LeftAt == null).Select(row => row.UserId);
 
     private static string AssignmentPath(EducationalAssignment assignment) =>
         $"/school-channels/{assignment.ChannelId:D}/assignments/{assignment.Id:D}";

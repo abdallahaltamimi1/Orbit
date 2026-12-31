@@ -1,0 +1,68 @@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@using Orbit.Web.Ai.Admin
+@using Orbit.Web.Ai.Entitlement
+@using Orbit.Ai.Rag
+@inject IStringLocalizer<SharedResource> L
+@inject IStringLocalizer<TeacherAiResource> TeacherLabels
+@inject IStringLocalizer<StudentAiResource> StudentLabels
+@inject AiFeatureService Features
+@inject Microsoft.Extensions.Options.IOptions<Orbit.Web.Ai.Video.VideoOptions> VideoSettings
+@{
+    var teacher = User.IsInRole("Teacher");
+    var feature = teacher ? AiFeature.TeacherLessonStudio : AiFeature.StudentLearning;
+    if (!await Features.IsEnabledAsync(feature, Context.RequestAborted)) { return; }
+
+    // Only show a price when the installed quota policy meters this task and the service is sellable.
+    var price = L["Job.NoCost"].Value;
+    if (Context.RequestServices.GetService<CreditAwareAiQuotaPolicy>() != null)
+    {
+        var task = teacher ? EducationalTask.TeacherLessonPlan : EducationalTask.Explain;
+        var ledger = Context.RequestServices.GetRequiredService<Orbit.Web.Commercial.AiCreditLedgerService>();
+        var pricing = await ledger.ServicePricingAsync(EducationalTaskServiceKeys.ServiceKeyFor(task)!, Context.RequestAborted);
+        if (pricing is { IsAvailableForPurchase: true }) { price = L["Job.Cost", pricing.CreditsCost].Value; }
+    }
+    string[] keys = [
+        "Title", "TeacherLesson", "StudentLesson", "Sending", "Queued", "Running", "Starting", "Cancelling",
+        "Completed", "LessonFallback", "Failed", "Cancelled", "Cancel", "Retry", "Open", "Background",
+        "Pending", "NoCost", "Cost", "Attempt", "Invalid", "SourcesChanged", "TemplateMissing", "QuotaClosed",
+        "Limit", "Unavailable", "Network", "Offline", "Changed", "Temporary", "Dismiss"
+    ];
+    var labels = keys.ToDictionary(key => key, key => L["Job." + key].Value);
+    string[] errors = ["NoSources", "NoRelevantSources", "Timeout", "ProviderUnavailable", "ModelMissing", "CustomNoSources",
+        "GradeMismatch", "LessonIncomplete", "InvalidCurriculum", "SubscriptionClosed", "Rejected",
+        "TextbookNotApproved", "SchoolMaterialPrivate", "PersonalDetails", "ExternalNotAllowed", "ProviderKey", "ProviderBusy", "TopicUnclear", "TopicMisspelled", "TopicUnrelated", "TopicNotCovered", "NotVerified", "SchoolMaterialsOnly", "SchoolSourcesChanged"];
+    foreach (var error in errors)
+    {
+        var label = teacher ? TeacherLabels["Status." + error] : StudentLabels["Status." + error];
+        if (!label.ResourceNotFound) labels[error] = label.Value;
+    }
+    if (!teacher && ViewData["QuizPreview"] is true)
+    {
+        labels["StudentQuiz"] = StudentLabels["Step.Quiz"].Value;
+        foreach (var code in new[] { "QuizUnconfirmed", "NoLesson", "QuizCost", "QuizWorking", "QuizFailed", "QuizSaved", "Background" })
+        { labels[code == "Background" ? "QuizBackground" : code] = StudentLabels["Quiz." + code].Value; }
+    }
+    if (!teacher) labels["InsufficientCredits"] = StudentLabels["Quiz.Credits"].Value;
+    var video = VideoSettings.Value.Enabled;
+    if (video)
+    {
+        string[] videoKeys = ["TeacherLessonVideo", "StudentLessonVideo", "Script", "Narration", "Rendering", "Checking",
+            "NoLesson", "EmptyLesson", "NarrationFailed", "RenderFailed", "NoVoice", "Play", "Cost", "Background",
+            "Pending", "Failed", "Invalid", "RetryLater"];
+        foreach (var key in videoKeys) labels["Video" + key] = L["Video." + key].Value;
+    }
+    var owner = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+<section class="aj-panel" id="ai-jobs" aria-label="@L["Job.Title"]" data-owner="@owner" data-video="@(video ? "true" : "false")" data-price="@price" hidden>
+    @Html.AntiForgeryToken()
+    <div class="aj-heading">
+        <strong tabindex="-1">@L["Job.Title"]</strong>
+        <button type="button" class="o-iconbtn" data-dismiss aria-label="@L["Job.Dismiss"]">@OrbitIcons.Svg("x", "sm")</button>
+    </div>
+    <div role="alert"></div>
+    <div data-current></div>
+</section>
+<div id="ai-job-announcement" class="o-sr-only" role="status" aria-atomic="true"></div>
+<script id="ai-job-labels" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(labels))</script>
+<script src="/shared/ai-jobs.js" asp-append-version="true" defer></script>

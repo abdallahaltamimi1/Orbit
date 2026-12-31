@@ -1,0 +1,5 @@
+@* The empty dialog that adds or changes a video. A button with data-o-open="#video-editor" and data-o-url="/videos/editor…" fills it. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherPagesResource> T
+<dialog id="video-editor" class="o-modal lg" data-o-remote data-o-loading="@T["Video.Loading"]" data-o-failed="@T["ChannelUi.ActionFailed"]"></dialog>

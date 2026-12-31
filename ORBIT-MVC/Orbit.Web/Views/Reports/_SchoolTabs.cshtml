@@ -1,0 +1,10 @@
+@* The two parts of the reports of a school manager or teacher. Root is where the role's reports are; Open is the open part: reports or ai. *@
+@model (string Root, string Open)
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<StageSixResource> T
+@{ var school = Guid.TryParse(Context.Request.Query["school"], out var id) ? "?school=" + id : ""; }
+<nav class="o-tabs nav" aria-label="@T["Reports"]">
+    <a class="o-tab" href="@(Model.Root)@(school)" aria-current="@(Model.Open == "reports" ? "page" : null)">@T["SmartTabStandard"]</a>
+    <a class="o-tab" href="@(Model.Root)/ai@(school)" aria-current="@(Model.Open == "ai" ? "page" : null)">@T["SmartTab"]</a>
+</nav>

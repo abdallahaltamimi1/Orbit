@@ -11,7 +11,7 @@
 }
 @if (item is not null) { <input type="hidden" name="Version" value="@Convert.ToHexString(item.Version)" /> }
 <input type="hidden" name="Operation" value="schedule" />
-<div class="o-formgrid">
+<div class="o-formgrid" data-interview-fields>
     <div class="o-field"><label class="o-label" for="@p-start">@T["Career.Start"]</label><input id="@p-start" class="o-input" type="datetime-local" name="Start" required value="@(item is null ? null : EducationalAssignmentsController.LocalDeadline(item.StartAt))" /></div>
     <div class="o-field"><label class="o-label" for="@p-duration">@T["Career.Duration"]</label><input id="@p-duration" class="o-input" type="number" name="Duration" min="15" max="180" required value="@(item is null ? 30 : (int)(item.EndAt - item.StartAt).TotalMinutes)" /></div>
     <div class="o-field"><label class="o-label" for="@p-mode">@T["Career.Mode"]</label>

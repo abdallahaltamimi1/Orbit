@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Controllers;
 
@@ -43,12 +44,61 @@ public sealed partial class AccountController
             if (claimed == 1)
             {
                 var code = Encode(await users.GeneratePasswordResetTokenAsync(user));
-                await securityMail.SendAsync(user.Email!, "ORBIT · استعادة كلمة المرور",
-                    securityMail.Link("/account/reset-password", user.Id, code), ct);
+                await accountMail.PasswordReset(user.Email!, user.Id, code);
             }
         }
         return MailResult(GenericMail);
     }
+
+    [AllowAnonymous, HttpGet("/account/set-password")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult SetSchoolPassword()
+    {
+        ViewData["SchoolSetup"] = true;
+        return View("ResetPassword", new ResetInput());
+    }
+
+    [AllowAnonymous, HttpPost("/account/set-password"), EnableRateLimiting(RecoveryPolicy)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> SetSchoolPassword(ResetInput input, CancellationToken ct)
+    {
+        ViewData["SchoolSetup"] = true;
+        if (!HasDatabaseProvider || !ModelState.IsValid) return View("ResetPassword", input);
+        if (Decode(input.Token) is not string token) return InvalidReset(input);
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        if (!await LockAccount(input.Id, ct)) return InvalidReset(input);
+        var account = await users.FindByIdAsync(input.Id.ToString());
+        if (account is null) return InvalidReset(input);
+        await db.Entry(account).ReloadAsync(ct);
+        if (account is not { AccountStatus: "Active", MustChangePassword: true, ProvisionedSchoolId: not null } ||
+            !await users.VerifyUserTokenAsync(account, users.Options.Tokens.PasswordResetTokenProvider, AccountMail.SetupPurpose, token))
+            return InvalidReset(input);
+
+        // Identity rotates the security stamp on success, retiring both the link and temporary password.
+        if (await users.CheckPasswordAsync(account, input.NewPassword))
+        {
+            ModelState.AddModelError(nameof(input.NewPassword), ServerText.Say("اختر كلمة مرور مختلفة عن المؤقتة.", "Choose a password different from the temporary one."));
+            return View("ResetPassword", input);
+        }
+        account.MustChangePassword = false;
+        account.PasswordChangedAt = account.UpdatedAt = DateTime.UtcNow;
+        var result = await users.ResetPasswordAsync(account, await users.GeneratePasswordResetTokenAsync(account), input.NewPassword);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                var field = error.Code == "PasswordMismatch" ? "CurrentPassword" :
+                    error.Code.StartsWith("Password", StringComparison.Ordinal) ? "NewPassword" : "";
+                ModelState.AddModelError(field, error.Description);
+            }
+            return View("ResetPassword", input);
+        }
+        await notifications.Security(account.Id, "تم تعيين كلمة مرور حسابك.", ct);
+        await transaction.CommitAsync(ct);
+        await signIn.SignOutAsync();
+        return Redirect(AppRoutes.Login);
+    }
+
 
     [AllowAnonymous, HttpGet("/account/reset-password")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
@@ -71,13 +121,18 @@ public sealed partial class AccountController
         if (!result.Succeeded)
         {
             if (result.Errors.Any(error => error.Code == "InvalidToken")) return InvalidReset(input);
-            foreach (var error in result.Errors) ModelState.AddModelError("", error.Description);
+            foreach (var error in result.Errors)
+            {
+                var field = error.Code == "PasswordMismatch" ? "CurrentPassword" :
+                    error.Code.StartsWith("Password", StringComparison.Ordinal) ? "NewPassword" : "";
+                ModelState.AddModelError(field, error.Description);
+            }
             return View(input);
         }
         await notifications.Security(user.Id, "تمت إعادة تعيين كلمة مرور حسابك.", ct);
         await transaction.CommitAsync(ct);
         await signIn.SignOutAsync();
-        return Redirect("/login");
+        return Redirect(AppRoutes.Login);
     }
 
     [Authorize, HttpGet("/account/change-email")]
@@ -95,21 +150,34 @@ public sealed partial class AccountController
     public async Task<IActionResult> ChangeEmail(ChangeEmailInput input, [FromServices] ILogger<AccountController> logger, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var id)) return Challenge();
-        if (!ModelState.IsValid) return View(input);
+        var email = input.Email?.Trim() ?? "";
+        if (email.Length > 0 && !SchoolApplicationRules.IsEmail(email) &&
+            ModelState[nameof(input.Email)]?.Errors.Count is not > 0) ModelState.AddModelError(nameof(input.Email), registrationText["Registration.EmailInvalid"]);
+        if (!ModelState.IsValid)
+        {
+            ViewData["CurrentEmail"] = (await users.GetUserAsync(User))?.Email;
+            return View(input);
+        }
         if (!securityMail.Available)
         {
             logger.LogWarning("Email confirmation delivery is unavailable.");
-            return MailResult(GenericMail);
+            ModelState.AddModelError("", ServerText.Say("خدمة التحقق من البريد غير متاحة حاليًا. حاول لاحقًا.",
+                "Email verification is currently unavailable. Please try again later."));
+            ViewData["CurrentEmail"] = (await users.GetUserAsync(User))?.Email;
+            return View(input);
         }
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockAccount(id, ct)) return Challenge();
         var user = await users.FindByIdAsync(id.ToString());
         if (user is null) return Challenge();
         await db.Entry(user).ReloadAsync(ct);
-        if (user.AccountStatus != "Active" || user.MustChangePassword || !await users.CheckPasswordAsync(user, input.CurrentPassword))
-            return ErrorEmail(input, "تعذّر التحقق من الحساب أو كلمة المرور.");
-        var email = input.Email.Trim();
-        if (await EmailTaken(email, ct)) return MailResult(GenericMail);
+        ViewData["CurrentEmail"] = user.Email;
+        if (user.AccountStatus != "Active" || user.MustChangePassword) return Forbid();
+        if (!await users.CheckPasswordAsync(user, input.CurrentPassword))
+            return ErrorEmail(input, nameof(input.CurrentPassword), ServerText.Say("كلمة المرور الحالية غير صحيحة.", "The current password is incorrect."));
+        if (await EmailTaken(email, ct))
+            return ErrorEmail(input, nameof(input.Email), ServerText.Say("هذا البريد غير متاح. أدخل عنوانًا آخر.",
+                "This email address is unavailable. Enter another address."));
         var request = await db.Set<PendingEmailChange>().SingleOrDefaultAsync(row => row.UserId == id, ct);
         var now = DateTimeOffset.UtcNow;
         if (request is not null && users.NormalizeEmail(request.NewEmail) == users.NormalizeEmail(email) && request.RequestedAt > now.AddMinutes(-2))
@@ -190,9 +258,9 @@ public sealed partial class AccountController
         return View("ResetPassword", input);
     }
 
-    private IActionResult ErrorEmail(ChangeEmailInput input, string message)
+    private IActionResult ErrorEmail(ChangeEmailInput input, string field, string message)
     {
-        ModelState.AddModelError("", message);
+        ModelState.AddModelError(field, message);
         return View("ChangeEmail", input);
     }
 

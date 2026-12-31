@@ -10,3 +10,35 @@
 body.orbit-shell-mounted #orbit-page .phase4-public-nav { display: none; }
 @media (max-width: 780px) { #orbit-page .phase4-public-nav { padding-inline-end: 78px; } #orbit-page .phase4-public-nav nav { gap: 9px; flex-wrap: wrap; font-size: 12px; } }
 @media (max-width: 520px) { #orbit-page .phase4-public-nav nav { display: none; } #orbit-page[data-orbit-page="pricing"] .wrap { padding-inline: 16px; } }
+
+/* Phase 4 completion: Student single-card section, add-ons/credits reference lists */
+#orbit-page[data-orbit-page="pricing"] .phase4-plan-section.single .orbit-pricing-grid { grid-template-columns: minmax(0,1fr); }
+#orbit-page[data-orbit-page="pricing"] .phase4-addon-list { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 2px; }
+#orbit-page[data-orbit-page="pricing"] .phase4-addon-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 4px; border-bottom: 1px solid var(--orbit-border); }
+#orbit-page[data-orbit-page="pricing"] .phase4-addon-label { font-weight: 600; }
+#orbit-page[data-orbit-page="pricing"] .phase4-addon-who { font-size: 12px; color: var(--orbit-muted); }
+#orbit-page[data-orbit-page="pricing"] .phase4-addon-price { font-weight: 600; color: var(--orbit-focus); white-space: nowrap; }
+#orbit-page[data-orbit-page="pricing"] .phase4-credits-note { margin: 18px 0 0; font-weight: 600; }
+@media (max-width: 520px) {
+  #orbit-page[data-orbit-page="pricing"] .phase4-addon-list li { flex-direction: column; align-items: flex-start; gap: 2px; }
+}
+
+/* The student account has one tier, so present it as a single comparison row. */
+#orbit-page[data-orbit-page="pricing"] .phase4-plan-section:target > h2 {
+  color:var(--ds-primary-ink); text-decoration:underline; text-underline-offset:.3em;
+}
+@media(min-width:1040px) {
+  #orbit-page[data-orbit-page="pricing"] #student-plan .orbit-plan-card {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(9rem,auto);
+    align-items:center; gap:.45rem 1.25rem;
+  }
+  #orbit-page[data-orbit-page="pricing"] #student-plan :is(.pricing-card-labels,h2,.orbit-plan-price) {
+    margin:0; grid-column:1;
+  }
+  #orbit-page[data-orbit-page="pricing"] #student-plan > h2 { margin-block-end:1rem; }
+  #orbit-page[data-orbit-page="pricing"] #student-plan ul {
+    grid-area:1 / 2 / span 3; margin:0;
+    border-inline-start:1px solid var(--ds-border); padding-inline-start:1.25rem;
+  }
+  #orbit-page[data-orbit-page="pricing"] #student-plan .orbit-access-button { grid-area:1 / 3 / span 3; margin:0; }
+}

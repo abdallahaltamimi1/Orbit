@@ -1,0 +1,9 @@
+@* The shared heading and tabs of School Management. Each tab is a normal page with its own address, so old links and bookmarks still open the right one. *@
+@model SchoolTabs
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(S["Nav.AdminSchoolManagement"].Value, L[Model.Current == "requests" ? "Reviews.Lead" : "Schools.Lead"].Value, L["Reviews.Eyebrow"].Value, Class: "o-canvas-text"))" />
+<nav class="o-tabs nav" aria-label="@S["Nav.AdminSchoolManagement"]">
+    <a class="o-tab" href="/admin/schools" aria-current="@(Model.Current == "schools" ? "page" : null)">@L["Schools.TabRegistered"]</a>
+    <a class="o-tab" href="/admin/school-reviews" aria-current="@(Model.Current == "requests" ? "page" : null)">@L["Schools.TabRequests"] (@Model.PendingRequests)</a>
+</nav>

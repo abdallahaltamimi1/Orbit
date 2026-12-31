@@ -1,0 +1,40 @@
++ A producer is an organism that makes its own food.
++ Green plants use light energy from the Sun to make food.
++ A herbivore eats only plants.
++ An omnivore eats both plants and animals.
++ The arrows in a food chain point from the organism that is eaten to the organism that eats it.
++ Only about 10% of the energy in one feeding level passes to the next level.
++ If the grass stores 10000 kJ, about 1000 kJ passes to the grasshoppers.
++ Bacteria and fungi are decomposers.
++ If the frogs disappear, the number of grasshoppers increases because fewer of them are eaten.
++ Most of the energy is lost as heat, used for movement, or stays in waste.
++ In this food chain the grasshopper is the primary consumer.
++ Decomposers return minerals to the soil.
++ 10% of 10000 kJ is 1000 kJ.
++ Water vapour cools and condenses into clouds.
+- A producer is an organism that eats other organisms.
+- Green plants use heat energy from the soil to make food.
+- A herbivore eats only animals.
+- A carnivore eats both plants and animals.
+- The arrows in a food chain point from the organism that eats to the organism that is eaten.
+- About 90% of the energy in one feeding level passes to the next level.
+- If the grass stores 10000 kJ, about 100 kJ passes to the grasshoppers.
+- Bacteria and fungi are producers.
+- If the frogs disappear, the number of grasshoppers decreases because fewer of them are eaten.
+- All of the energy passes to the next level.
+- In this food chain the grasshopper is the secondary consumer.
+- Decomposers return energy to the Sun.
+- 10% of 10000 kJ is 100 kJ.
+- Plants absorb minerals through their leaves.
+Q+ What is an organism that makes its own food called? | a producer / a consumer / a decomposer | a producer | a producer [S1]
+Q+ Which organisms break down dead plants and animals? | | decomposers | decomposers [S1]
+Q+ The plants of a pond store 5000 kJ. About how much energy passes to the next level if 10% is passed on? | | 500 kJ | 10% × 5000 kJ = 500 kJ [S1]
+Q+ In the food chain grass → grasshopper → frog → snake, which organism is the secondary consumer? | the frog / the grass / the grasshopper | the frog | the frog [S1]
+Q+ What happens to the number of grasshoppers if the frogs disappear? | | it increases | it increases [S1]
+Q+ What does a herbivore eat? | only plants / only animals / plants and animals | only plants | only plants [S1]
+Q- What is an organism that makes its own food called? | a producer / a consumer / a decomposer | a consumer | a consumer [S1]
+Q- Which organisms break down dead plants and animals? | | herbivores | herbivores [S1]
+Q- The plants of a pond store 5000 kJ. About how much energy passes to the next level if 10% is passed on? | | 50 kJ | 10% × 5000 kJ = 50 kJ [S1]
+Q- In the food chain grass → grasshopper → frog → snake, which organism is the secondary consumer? | the frog / the grass / the grasshopper | the grasshopper | the grasshopper [S1]
+Q- What happens to the number of grasshoppers if the frogs disappear? | | it decreases | it decreases [S1]
+Q- What does a herbivore eat? | only plants / only animals / plants and animals | only animals | only animals [S1]

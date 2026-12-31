@@ -1,0 +1,37 @@
+@* Saved AI lessons (Create) or preparations (Prepare): Active / Archived tabs and a row menu (open, archive or restore, delete).
+   Archive and restore are one click; delete is permanent and goes through the shared confirmation dialog (orbit-ui.js). *@
+@model IReadOnlyList<Orbit.Web.Data.TeacherAiDraft>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SharedResource> L
+@inject IHtmlLocalizer<TeacherAiResource> T
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    var prepare = (string?)ViewData["Workflow"] == "Prepare";
+    var archived = ViewData["Archived"] is true;
+    var status = ViewData["Status"] as string;
+    var listUrl = prepare ? "/teacher/lesson-workspace/preparations" : "/teacher/lesson-workspace/studio";
+    var back = (prepare ? "preparations" : "studio") + (archived ? "-archived" : "");
+    ViewData["Title"] = L[prepare ? "Lessons.Planner.Saved" : "Lessons.Studio.Saved"].Value;
+    var successStatuses = new[] { "ArchivedOk", "RestoredOk", "DeletedOk" };
+}
+@section Head {
+    <link rel="stylesheet" href="/teacher-lessons/workspace.css" asp-append-version="true" />
+}
+<div class="o-pagehead o-canvas-text">
+    <div>
+        <a class="o-btn secondary o-back" href="/teacher/lesson-workspace">@OrbitIcons.Svg("arrow", "sm")@L["Lessons.Studio.Title"]</a>
+        <h1>@ViewData["Title"]</h1>
+        <p class="o-lead">@L[prepare ? "Lessons.Planner.Description" : "Lessons.Studio.Description"]</p>
+    </div>
+    <a class="o-btn" href="@(prepare ? "/teacher/lessons/prepare" : "/teacher/lessons/create")">@OrbitIcons.Svg("plus", "sm") @L[prepare ? "Lessons.Planner.New" : "Lessons.Studio.New"]</a>
+</div>
+@if (status is not null)
+{
+    <p hidden data-o-toast data-tone="@(successStatuses.Contains(status) ? "success" : "danger")">@T[$"Status.{status}"]</p>
+}
+<nav class="ls-saved-tabs" aria-label="@L["Lessons.Drafts.Views"]">
+    <a href="@listUrl" aria-current="@(archived ? null : "page")">@L["Lessons.Drafts.Active"]</a>
+    <a href="@listUrl?view=archived" aria-current="@(archived ? "page" : null)">@L["Lessons.Drafts.Archived"]</a>
+</nav>
+<partial name="_SavedList" model="Model" />

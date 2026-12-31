@@ -13,11 +13,6 @@
   src: url('../student-dashboard/assets/Inter.ttf');
   font-display: swap;
 }
-@font-face {
-  font-family: LandingEnglishHeading;
-  src: url('../student-dashboard/assets/PlusJakartaSans.ttf');
-  font-display: swap;
-}
 #orbit-page[data-orbit-page="hompage"] .m-nav {
   background: transparent;
   border-bottom: 1px solid transparent;
@@ -139,7 +134,7 @@ html[lang="ar"] #orbit-page[data-orbit-page="hompage"] .m-nav :is(a, button) {
 }
 .orbit-project-overview h2 {
   font:
-    600 32px/1.6 LandingEnglishHeading,sans-serif;
+    var(--ds-fw-display) var(--ds-fs-3xl)/var(--ds-lh-display) var(--ds-font-display);
   margin: 0 0 15px;
 }
 .orbit-project-overview header p {
@@ -178,7 +173,7 @@ html[lang="ar"] #orbit-page[data-orbit-page="hompage"] .m-nav :is(a, button) {
 }
 .overview-card h3 {
   font:
-    600 19px/1.7 LandingEnglishHeading,sans-serif;
+    var(--ds-fw-display) var(--ds-fs-xl)/var(--ds-lh-display) var(--ds-font-display);
   margin: 21px 0 8px;
 }
 .overview-card p {
@@ -383,28 +378,20 @@ body[data-theme="dark"] .orbit-project-overview p {
 
 /* Reference-led homepage composition. Styles are scoped to the public landing page. */
 #orbit-page[data-orbit-page="hompage"] {
-  --home-canvas: var(--orbit-green-50);
-  --home-surface: #ffffff;
-  --home-raised: var(--orbit-green-50);
-  --home-ink: var(--orbit-green-900);
-  --home-muted: var(--orbit-green-700);
-  --home-border: var(--orbit-green-100);
-  --home-teal: var(--orbit-green-800);
-  --home-teal-deep: var(--orbit-green-800);
-  --home-soft: var(--orbit-green-100);
+  --home-canvas: var(--ds-bg);
+  --home-surface: var(--ds-surface);
+  --home-raised: var(--ds-surface-2);
+  --home-ink: var(--ds-ink);
+  --home-muted: var(--ds-muted);
+  --home-border: var(--ds-border);
+  --home-teal: var(--ds-primary);
+  --home-teal-deep: var(--ds-primary-ink);
+  --home-soft: var(--ds-primary-soft);
+  font-family: var(--ds-font-body);
   color: var(--home-muted);
   background: var(--home-canvas);
 }
 body.orbit-homepage[data-theme="dark"] #orbit-page[data-orbit-page="hompage"] {
-  --home-canvas: transparent;
-  --home-surface: color-mix(in srgb, var(--orbit-green-925) 92.00%, transparent);
-  --home-raised: color-mix(in srgb, var(--orbit-green-900) 96.00%, transparent);
-  --home-ink: var(--orbit-green-50);
-  --home-muted: var(--orbit-green-300);
-  --home-border: var(--orbit-green-800);
-  --home-teal: var(--orbit-green-500);
-  --home-teal-deep: var(--orbit-green-400);
-  --home-soft: color-mix(in srgb, var(--orbit-green-700) 13.00%, transparent);
   background: transparent;
 }
 #orbit-page[data-orbit-page="hompage"] .m-container {
@@ -939,7 +926,7 @@ body.orbit-homepage[data-theme="dark"] #orbit-page #hero.orbit-home-hero[data-he
 }
 #orbit-page #hero.orbit-home-hero .orbit-home-hero__layout { height:auto; }
 #orbit-page #hero.orbit-home-hero .orbit-home-hero__copy { width:auto; max-width:500px; margin:0; transform:none; }
-#orbit-page #hero.orbit-home-hero .u-h1 { color:var(--home-ink); font-size:clamp(30px,3.35vw,40px); line-height:1.25; }
+#orbit-page #hero.orbit-home-hero .u-h1 { font-weight:var(--ds-fw-display); font-family:var(--ds-font-display); color:var(--home-ink); font-size:clamp(30px,3.35vw,40px); line-height:1.25; }
 #orbit-page #hero.orbit-home-hero .u-h1 em { color:var(--home-teal-deep); background:none; animation:none; -webkit-text-fill-color:currentColor; }
 #orbit-page #hero.orbit-home-hero .u-lede { color:var(--home-muted); }
 #orbit-page #hero.orbit-home-hero #sky { display:none; }

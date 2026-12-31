@@ -1,0 +1,49 @@
+/* The reading companion on its small beach: how the assistant's launcher looks on a desktop screen. Decoration only: the button, its name and
+   what it does belong to ai-chatbot.js. Below 900 px the round launcher of ai-chatbot.css stays as it is. */
+.orc, .orc-say { display: none; }
+
+@media (min-width: 900px) {
+  /* The film shows the robot in the middle of its beach. Only the robot is the button; the sand and the sea around it let
+     clicks through to the page. left and right are meant literally: the picture is the same in Arabic and in English. */
+  /* --orc: the size of the scene, 1 is 264 px wide. orbit-companion.js sets it so that the scene never lies on the page's content. */
+  #orbit-chat { --orc: .6; }
+  #orbit-chat[data-state="closed"] { inset-block-end: 2px; inset-inline-end: 4px; pointer-events: none; }
+  #oc-launcher#oc-launcher {
+    inline-size: calc(124px * var(--orc)); block-size: calc(184px * var(--orc)); margin: 0 calc(54px * var(--orc)) 0 calc(86px * var(--orc)); border: 0; border-radius: calc(44px * var(--orc)); background: none; box-shadow: none; transform: none; pointer-events: auto;
+  }
+  #oc-launcher:has(.orc) > :is(img, .oc-dot) { display: none; }
+
+  .orc { position: absolute; top: 0; left: calc(-86px * var(--orc)); display: block; inline-size: calc(264px * var(--orc)); block-size: calc(188px * var(--orc)); pointer-events: none; }
+  .orc-sea, .orc-robot { position: absolute; inset: 0; }
+  .orc-robot { transition: transform .35s ease; transform-origin: 57% 88%; }
+  #oc-launcher:hover .orc-robot { transform: scale(1.03); }
+  /* The next picture appears over the last one, which leaves a moment later: the robot never becomes transparent. */
+  #oc-launcher .orc :is(img, video) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border-radius: 0; object-fit: contain; opacity: 0; transition: opacity 0s .16s; }
+  #oc-launcher .orc [data-on] { opacity: 1; transition: opacity .16s ease; }
+
+  .orc-say {
+    position: absolute; inset-block-end: calc(100% + 2px); inset-inline-end: 4px; display: block; box-sizing: border-box; inline-size: max-content; max-inline-size: min(236px, calc(264px * var(--orc) - 8px));   /* as wide as the scene: it stays off the content too */
+    padding: 9px 13px; border: 1px solid color-mix(in srgb, var(--ds-aqua) 45%, var(--ds-border)); border-radius: 18px;
+    background: var(--ds-surface); color: var(--ds-ink); box-shadow: var(--ds-shadow-2); font-size: .85rem; font-weight: 600; line-height: 1.55; text-align: center; text-wrap: balance;
+    pointer-events: none; opacity: 0; visibility: hidden; transform: translateY(8px) scale(.94); transform-origin: 70% 100%;
+    transition: opacity .22s ease, transform .32s cubic-bezier(.2, 1.3, .4, 1), visibility 0s .32s;
+  }
+  [dir="rtl"] .orc-say { transform-origin: 50% 100%; }
+  .orc-say::after {                                             /* the tail, above the robot's head */
+    content: ""; position: absolute; inset-block-end: -7px; inset-inline-end: calc(113px * var(--orc) - 10px); inline-size: 12px; block-size: 12px; background: inherit;
+    border: solid color-mix(in srgb, var(--ds-aqua) 45%, var(--ds-border)); border-width: 0 1px 1px 0; transform: rotate(45deg);
+  }
+  [dir="rtl"] .orc-say::after { inset-inline-end: calc(151px * var(--orc) - 10px); }
+  .orc-say[data-on] { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  #orbit-chat:not([data-state="closed"]) .orc-say { display: none; }
+
+  /* A short message appears above the robot, not on it */
+  body:has(> #orbit-chat[data-state="closed"]) .o-toasts { inset-block-end: 204px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orc-robot, #oc-launcher .orc :is(img, video), .orc-say { transition: none; }
+  #oc-launcher:hover .orc-robot { transform: none; }
+  .orc-say { transform: none; }
+}
+@media print { .orc-say { display: none; } }

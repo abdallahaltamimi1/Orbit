@@ -3,10 +3,11 @@
 ## Workspace and ownership
 
 - Authoritative repository: `C:\Projects\ORBIT`; application: `C:\Projects\ORBIT\ORBIT-MVC`.
-- Shared integration branch: `orbit-mvp-integration`, created from approved baseline `b7d09a71558984b135f3e7b51dd5d245fade8257`.
-- Codex and Claude may work across UI, backend, database, AI, security, and tests. There are no permanent tool-specific branches.
-- Before each task, confirm branch, commit, clean Git status, task scope, and that no other agent is editing the same worktree. Sequential work starts from the latest approved integration commit. Parallel work uses separate temporary task branches and worktrees from that commit.
-- Verify each task with focused checks and request approval before integrating it. Do not push, deploy, or merge without explicit approval.
+- Shared integration branch: `orbit-mvp-integration` in the authoritative workspace.
+- `C:\Projects\ORBIT` is the single authoritative development workspace. Codex and Claude work there across UI, backend, database, AI, security, and tests. Do not create another worktree, clone, or project copy without the owner's explicit approval.
+- Before each task, confirm branch, commit, Git status, task scope, and concurrent activity. Coordinate agents by assigning file ownership and sequencing edits to shared files; preserve another agent's pending changes.
+- Use explicitly named isolated databases for verification when needed. Keep production AI and real payments disabled until separately approved. Do not delete existing worktrees until their contents have been reviewed, integrated where approved, and verified.
+- Verify each task with focused checks. Do not commit, push, deploy, or merge without explicit approval.
 
 ## Product direction
 
@@ -15,7 +16,10 @@
 - Educational meetings with external links and school announcements are required. Book Exchange permits new donations/exchanges only; preserve historical sale listings and require owner consent for conversion. Protect minors' contact information.
 - Hide official exams, grades, grade-based reports, and attendance from MVP navigation while preserving their implementation and data. Keep Teacher Free/Pro and School Free/Pro plans, limits, and enforcement.
 - Browser print-to-PDF is an interim MVP output. Assess Word and PowerPoint generation separately; they remain approved product requirements.
-- Defer native video, AI video, model training, agents, advanced adaptive learning, smart timetable generation, automated curriculum extraction, advanced delegated RBAC, broad resource-library expansion, advanced analytics/support, online payments, new simulation editors, and new official grading or attendance work.
+- Defer native video, AI video, model training, agents, advanced adaptive learning, smart timetable generation, automated curriculum extraction, advanced delegated RBAC, broad resource-library expansion, advanced analytics/support, new simulation editors, and new official grading or attendance work.
+- Approved 2026-12-22, replacing the deferral above for these items only: the student adaptive tutor with learning progress, the unified lesson creator, standard reports with Excel and PDF, and AI report analysis. Scope and order: `docs/AI-REPORTING-IMPLEMENTATION-PLAN-2026-12-22.md`, section 7.
+- Reports and AI analytics for Platform Admin, School Manager and Teacher follow `docs/ORBIT-REPORTING-ROADMAP-2026-12-24.md`. It replaces earlier reporting instructions where they conflict. Its stages run one at a time, each after the owner's approval.
+- Online payments (JoPACC) are an approved direction, not deferred: see `docs/JOPACC-PAYMENT-INTEGRATION-PLAN-2026-12-15.md`. A Sandbox-only `IPaymentProvider` implementation exists, selected only via `Orbit:Commercial:PaymentProvider=JopaccSandbox` and refused outright in Production; the default remains the simulated provider. JoPACC's real authentication, refund, webhook and settlement-status contract are still unconfirmed, so production payments stay disabled until JoPACC's own documentation/credentials are available and a separate go-live approval is given.
 
 ## Data and verification safety
 
@@ -78,12 +82,27 @@ After completing each phase or step, provide an explanation written for a beginn
 
 ## Design system rules (permanent, Codex and Claude)
 
-The visual identity is **Aqua & Teal**, approved by the owner. It lives in one file and the rest of the platform follows it.
+The approved ORBIT identity (owner, 2026-12-27) is **Aqua Horizon** in light mode and **Midnight Orbit** in dark mode. Tagline: "Where Education Meets Intelligence" / "حيث يلتقي التعليم بالذكاء". Lagoon, Meridian, Emerald and Aqua & Teal are retired: never use them, even where an old document or screenshot shows them. Do not introduce another palette, font set, logo or sidebar look. The values live in one file and the rest of the platform follows it.
 
-- **Single source of truth:** `ORBIT-MVC/Orbit.Web/wwwroot/shared/orbit-tokens.css`. Palette: Primary `#4FA3A5`, Accent `#85CED1`, Light background `#DCE8EB`, Deep navy `#121A24`, Light surface `#FFFFFF`. Light mode: white sidebar, soft blue-gray page, white cards, deep navy text. Dark mode keeps "Deep Space" (near-black space with stars, dark surfaces, aqua accents).
+**`docs/DESIGN-SYSTEM.md` holds the full, mandatory UI/UX standards** (approved 2026-12-15): core UX
+principles (simplicity first, selection first/typing last, enter data once, auto-populate known information,
+minimize clicks/typing/navigation, context-aware defaults, show only what's relevant, progressive disclosure),
+rules for forms and data entry (never discard entered data on a validation failure), navigation and data
+display (preserve filters/sort/page on navigation, newest-first, paginate large lists, never show a raw
+internal ID to a user, real empty/loading/error states), an explicit WCAG 2.2 AA accessibility target, rules
+for AI-assisted UX (confirmation before any consequential AI action, AI never required to complete a standard
+task), and the seven-question design review to run before implementing or modifying any interface. These apply
+across every role and module — Student, Teacher, School, Admin, AI, Payments, Subscriptions, and all future
+ones. Read it alongside this section and `docs/ORBIT-UI.md`; it does not replace or loosen anything below, and
+does not require redesigning any existing page on its own (see that file's "Implementation and rollout"
+section and `docs/DESIGN-SYSTEM-AUDIT-2026-12-15.md` for the tracked backlog of existing gaps).
+
+- **Single source of truth:** `ORBIT-MVC/Orbit.Web/wwwroot/shared/orbit-tokens.css`. Aqua Horizon (light): Deep petrol `#062F3B`, Ocean teal `#006B73`, Orbit aqua `#20D5CF`, Soft aqua `#DDF5F4`, Page `#F3F9FA`, Surface `#FFFFFF`, Text `#102F3B`, Secondary `#617D86`. Midnight Orbit (dark): Space `#07141F`, Surface `#102630`, Sidebar `#06212D`, Glow `#20D5CF`, Text `#DDF5F4`, Secondary `#9BB7C2`. Fonts: Alexandria for Arabic headings, IBM Plex Sans Arabic for Arabic text, Inter for English. Exported files (PowerPoint, Word, video) take the same colours from `OrbitDeckTheme.cs`.
+- **Logo:** only the approved artwork in `Orbit.Web/wwwroot/brand` (see `tools/brand/README.md`), shown with the `.orbit-logo` class. Never redraw it, type the word ORBIT in its place, recolour it or mirror it. Green is for success only and red for errors and destructive actions.
 - **Tokens only:** in CSS, Razor views and scripts use the semantic `--ds-*` variables (`--ds-surface`, `--ds-ink`, `--ds-primary`, `--ds-success` ...). Never write a hex or `rgb()` colour in a page or component. If a needed colour has no token, add a semantic token in `orbit-tokens.css` first. `--orbit-*` and `--identity-*` are legacy aliases of the tokens; do not add new ones.
-- **Accessibility:** `#4FA3A5` on white is only 2.95:1, so it is for fills, indicators and decoration. Text and links use `--ds-primary-ink` / `--ds-link`; buttons use `--ds-primary` with `--ds-on-primary`. Run `node tests/design-contrast.cjs` (text 4.5:1, borders 3:1, both themes) and `node tests/design-palette-scan.cjs` (no retired Emerald or cyan literals) after any palette or token change.
-- **Reuse before creating:** the shared components are documented and shown live in the component showcase (`/design-system`, Admin only) and in `ORBIT-MVC/docs/ORBIT-UI.md`: sidebar and top bar (`_OrbitLayout` / `_OrbitWorkspaceLayout`), page header, statistic card, buttons, cards, tables, search, filters, pagination, forms, dropdowns, checkboxes, radios, modal, drawer, confirmation, wizard, toasts, badges, tooltips, loading/empty/success/error states and the AI chatbot. Use the `o-*` classes and the partials in `Views/Shared/Ui`. A new component needs the owner's approval and an entry in the showcase. Do not duplicate a component design or add page CSS that restyles `#orbit-rail`, `.o-*` or the chatbot; fix the shared file instead so every role changes together.
+- **Accessibility:** `#006B73` is the daylight action fill; aqua `#20D5CF` is never text on a light surface. Small secondary text uses `--ds-muted` (`#54707A`, the readable form of `#617D86`). Use the paired foreground token in either theme. Text and links use `--ds-primary-ink` / `--ds-link`; buttons use `--ds-primary` with `--ds-on-primary`. Run `node tests/design-contrast.cjs` (text 4.5:1, borders 3:1, both themes), `node tests/design-palette-scan.cjs`, `node tests/design-components-guard.cjs` and `node tests/design-architecture-guard.cjs` after any interface change.
+- **Reuse before creating (required, in this order):** (1) look up the need in `ORBIT-MVC/docs/UI-COMPONENTS.md`, which lists every shared component, its files and how to use it; (2) look at the live showcase `/design-system` (Admin only); (3) use the existing `o-*` classes, tag helpers and partials in `Views/Shared/Ui`; (4) if a component is close but not enough, extend the shared one so every role changes together; (5) only then propose a new component, which needs the owner's approval, a showcase example and an entry in the inventory. Do not add page CSS that restyles `#orbit-rail`, `.o-*` or the chatbot, do not build a second sidebar or toast in JavaScript, and do not add a menu item outside `Models/WorkspaceNavigation.cs`.
+- **Global usability standard (permanent, owner 2026-12-24, every new feature):** structured selection controls (searchable dropdowns, checkboxes, date pickers, cascading selectors) before manual text entry; fill in what the system already knows; prevent invalid combinations; few user actions; clear labels and navigation; no excessive cards or clutter; the same actions and patterns everywhere. Full text: `docs/ORBIT-REPORTING-ROADMAP-2026-12-24.md`, section 6.
 - **Permanent UX principles:** Selection First, Typing Last (lists, switches, chips and radios before free text); Modal First where appropriate (create, edit, confirm and multi-step flows open in a dialog, drawer or wizard); one consistent visual hierarchy (one page title, one primary action per area); minimal unnecessary navigation; reuse before creating.
 - **Always preserved:** Arabic RTL and English LTR (logical CSS properties), responsive layouts, visible focus, reduced-motion support, light and dark themes. Re-theming must never touch business logic, data or RAG content.
 

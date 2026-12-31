@@ -1,0 +1,138 @@
+@model VideoStudioPage
+@using Orbit.Web.Ai.Video
+@using Orbit.Web.Resources
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> L
+@inject Microsoft.Extensions.Options.IOptions<VideoOptions> Settings
+@inject ISpeechSynthesizer Speech
+@{
+    var teacher = Model.Teacher;
+    var home = Model.Home;
+    var back = teacher ? "/teacher/lesson-workspace" : home;
+    var chosen = Context.Request.Query["lesson"].ToString();
+    var single = Model.Lessons.Count == 1 && (chosen.Length == 0 || chosen == Model.Lessons[0].Id.ToString());
+    var labels = new[] { "Loading", "LoadError", "Empty", "Missing", "Play", "Private", "NoVoice", "SilentNote",
+        "AutoNote", "EvalNote", "Processing", "PlayerMissing", "Ready", "TeacherLessonVideo", "StudentLessonVideo" }
+        .ToDictionary(key => key, key => L["Video." + key].Value);
+}
+<main id="main-content" class="vs-page" data-video-studio data-kind="@Model.Kind" data-home="@home">
+    <a orbit-back href="@back">@L[teacher ? "Video.TeacherBack" : "Video.StudentBack"]</a>
+    <header class="vs-heading">
+        <h1>@L["Video.Title"]</h1>
+        <span class="o-badge brand">@OrbitIcons.Svg("lock", "sm") @L["Video.Private"]</span>
+    </header>
+    <noscript>@L["Video.NoScript"]</noscript>
+    <div data-vs-activity></div>
+    <section class="o-card flat vs-work" data-vs-create aria-label="@L["Video.New"]">
+        <div class="vs-source">
+            <div class="vs-cover">
+                <partial name="_VideoCover" />
+                <div class="vs-cover-text">
+                    <span>@OrbitIcons.Svg(teacher ? "presentation" : "book", "sm") @L[teacher ? "Video.Slides" : "Video.Scenes"]</span>
+                    <strong dir="auto" data-topic>@L["Video.Title"]</strong>
+                </div>
+            </div>
+            <nav class="vs-links" aria-label="@L["Video.Choose"]" hidden>
+                <a data-source>@OrbitIcons.Svg("book", "sm") @L["Video.Review"]</a>
+                @if (teacher)
+                {
+                    <a data-slides>@OrbitIcons.Svg("download", "sm") @L["Video.PowerPoint"]</a>
+                    <a data-assessment>@OrbitIcons.Svg("list", "sm") @L["Video.Assessment"]</a>
+                }
+                else
+                {
+                    <a data-quiz>@OrbitIcons.Svg("list", "sm") @L["Video.Quiz"]</a>
+                    <a data-results>@OrbitIcons.Svg("chart", "sm") @L["Video.Results"]</a>
+                }
+            </nav>
+        </div>
+        @if (Model.Lessons.Count == 0)
+        {
+            <div class="vs-empty">
+                <h2>@L[teacher ? "Video.NoTeacher" : "Video.NoStudent"]</h2>
+                <p class="o-muted">@L[teacher ? "Video.TeacherHelp" : "Video.StudentHelp"]</p>
+                <a class="o-btn" href="@(teacher ? "/teacher/lessons/create" : home)">@OrbitIcons.Svg("plus") @L[teacher ? "Video.CreateLesson" : "Video.StartLesson"]</a>
+            </div>
+        }
+        else
+        {
+            <form class="vs-settings" data-job="@Model.Kind" data-video-form method="post">
+                <h2>@L["Video.Settings"]</h2>
+                <div class="o-field">
+                    <div class="vs-label">
+                        @if (single)
+                        {
+                            <span class="o-muted o-small">@L["Video.Saved"] <bdi>@Model.Lessons[0].Updated.ToString("d MMM yyyy")</bdi></span>
+                        }
+                        else { <label class="o-label" for="vs-lesson">@L["Video.Choose"]</label> }
+                        @if (Model.FromSession) { <a href="@(home)?studio=video">@L["Video.Change"]</a> }
+                    </div>
+                    <select class="o-select" id="vs-lesson" name="lesson" required hidden="@single" aria-label="@L["Video.Choose"]">
+                        <option value="">@L["Video.Choose"]</option>
+                        @for (var index = 0; index < Model.Lessons.Count; index++)
+                        {
+                            var item = Model.Lessons[index];
+                            var hasVoice = Speech.CanSpeak(item.Language);
+                            var voice = Settings.Value.Voices.GetValueOrDefault(item.Language);
+                            var evaluation = hasVoice && (voice?.ClearedForCommercialUse != true || item.Language == "ar" && voice.Engine == "piper");
+                            var silent = !hasVoice && Settings.Value.AllowSilentVideo;
+                            var state = evaluation ? "EvalNote" : hasVoice ? "AutoNote" : silent ? "SilentNote" : "NoVoice";
+                            var voiceLabel = evaluation ? "Evaluation" : hasVoice ? "Auto" : silent ? "Silent" : "Unavailable";
+                            <option value="@item.Id" data-topic="@item.Topic" data-updated="@item.Updated.ToString("g")" data-lang="@item.Language" data-target="@item.Next"
+                                    data-language="@L[item.Language == "ar" ? "Video.Ar" : "Video.En"]"
+                                    data-voice="@L["Video." + voiceLabel]" data-state="@state"
+                                    selected="@(chosen == item.Id.ToString() || (chosen.Length == 0 && item == Model.Lessons[0]))">
+                                @(index + 1). &#x2068;@item.Topic&#x2069;
+                            </option>
+                        }
+                    </select>
+                    @if (!single)
+                    {
+                        <small class="o-muted" data-selected-date hidden>@L["Video.Saved"] <bdi></bdi></small>
+                    }
+                </div>
+                <dl class="vs-facts" hidden>
+                    <div><dt>@OrbitIcons.Svg("globe", "sm") @L["Video.Language"]</dt><dd data-language></dd></div>
+                    <div><dt>@OrbitIcons.Svg("comment", "sm") @L["Video.Voice"]</dt><dd data-voice></dd></div>
+                    <div><dt>@OrbitIcons.Svg("list", "sm") @L["Video.CC"]</dt><dd>@L["Video.Included"]</dd></div>
+                </dl>
+                <p class="vs-note" id="vs-note" role="status"></p>
+                <button class="o-btn lg" type="submit" aria-describedby="vs-note vs-credit" disabled>@OrbitIcons.Svg("video") @L["Video.New"]</button>
+                <small id="vs-credit">@L["Video.Cost"]</small>
+            </form>
+        }
+    </section>
+    <section class="o-card flat vs-watch" data-vs-watch hidden aria-labelledby="vs-watch-title">
+        <div class="vs-watch-head">
+            <h2 id="vs-watch-title" tabindex="-1" dir="auto"></h2>
+            <button type="button" class="o-btn secondary" data-vs-back>@L["Video.Back"]</button>
+        </div>
+        <video controls playsinline preload="metadata" aria-labelledby="vs-watch-title"></video>
+        <div class="o-alert danger" data-play-error role="alert" hidden>
+            @L["Video.PlayerError"] <button type="button" class="o-btn secondary" data-reload>@L["Video.Reload"]</button>
+        </div>
+        <p role="alert" data-track-error hidden>@L["Video.CaptionsError"]</p>
+        <div class="vs-actions">
+            <label><input type="checkbox" data-captions checked /> @L["Video.CaptionToggle"]</label>
+            <a data-vtt class="o-btn ghost" download="ORBIT.vtt">@L["Video.Vtt"]</a>
+            <a data-mp4 class="o-btn secondary" download="ORBIT.mp4">@OrbitIcons.Svg("download", "sm") @L["Video.Download"]</a>
+        </div>
+    </section>
+    <section class="vs-library" aria-labelledby="vs-library-title">
+        <h2 id="vs-library-title">@L["Video.Library"]</h2>
+        <p class="o-muted">@L["Video.RecentHint"]</p>
+        <p role="status" class="vs-status" data-library-status>@L["Video.Loading"]</p>
+        <div class="vs-list"></div>
+        <template id="vs-item">
+            <button type="button" class="vs-item">
+                <span class="o-sr-only">@L["Video.Play"]</span>
+                <span class="vs-thumb">
+                    <video muted playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+                    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><path d="M16 12 28 20 16 28Z"/></svg>
+                    <span class="vs-duration" dir="ltr"></span>
+                </span>
+                <bdi></bdi><time></time>
+            </button>
+        </template>
+    </section>
+    <script type="application/json" id="vs-labels">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(labels))</script>
+</main>

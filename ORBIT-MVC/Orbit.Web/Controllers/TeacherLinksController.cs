@@ -10,7 +10,7 @@ namespace Orbit.Web.Controllers;
 
 [AutoValidateAntiforgeryToken]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class TeacherLinksController(OrbitIdentityContext db, SchoolAccess access, UserManager<OrbitUser> users) : Controller
+public sealed class TeacherLinksController(OrbitIdentityContext db, SchoolAccess access, UserManager<OrbitUser> users, AccountMail mail) : Controller
 {
     [Authorize(Roles = "School")]
     [HttpGet("/schools/{schoolId:guid}/academic-years/{yearId:guid}/teachers/invitations")]
@@ -21,10 +21,11 @@ public sealed class TeacherLinksController(OrbitIdentityContext db, SchoolAccess
         if (year is null) return NotFound();
         var rows = await (
             from invitation in db.Set<TeacherLinkInvitation>().AsNoTracking()
-            join account in db.Users.AsNoTracking() on invitation.TargetUserId equals account.Id
+            join teacher in db.Set<TeacherRecord>().AsNoTracking() on invitation.TeacherId equals teacher.Id
             where invitation.SchoolId == schoolId && invitation.AcademicYearId == yearId
             orderby invitation.CreatedAt descending, invitation.Id descending
-            select new InvitationRow(invitation.Id, account.Email ?? "", invitation.Status, invitation.Version))
+            // The teacher's name, never the e-mail: a teacher invited from Teacher Discovery keeps their address private.
+            select new InvitationRow(invitation.Id, teacher.FullName, invitation.Status, invitation.Version))
             .ToListAsync(ct);
         return View(new SchoolInvitationsPage(schoolId, yearId, year.Name, year.Status == "Archived", rows));
     }
@@ -38,27 +39,43 @@ public sealed class TeacherLinksController(OrbitIdentityContext db, SchoolAccess
         if (!await LockSchool(schoolId, ct) || !await access.IsManagerAsync(schoolId, manager, ct)) return Forbid();
         var year = await ReadYear(schoolId, yearId, ct);
         if (year is null) return NotFound();
-        if (year.Status == "Archived") return Conflict("السنة المؤرشفة للقراءة فقط.");
-        if (!ModelState.IsValid || !input.Confirmed) return BadRequest("راجع البريد وأكّد إرسال الدعوة.");
+        if (year.Status == "Archived") return Conflict(Orbit.Web.ServerText.Say("السنة المؤرشفة للقراءة فقط.", "Archived years are read-only."));
+        var email = input.Email?.Trim() ?? "";
+        if (!ModelState.IsValid || !input.Confirmed || (email.Length == 0) == (input.TeacherId is null))
+            return BadRequest(Orbit.Web.ServerText.Say("راجع البريد وأكّد إرسال الدعوة.", "Check the e-mail and confirm sending the invitation."));
 
-        var email = input.Email.Trim();
-        var target = await users.FindByNameAsync(email);
+        OrbitUser? target;
+        if (input.TeacherId is Guid discovered)
+        {
+            // Invited from Teacher Discovery: only a teacher who is available and chose to share their profile with schools.
+            var userId = await db.Set<TeacherRecord>().Where(row => row.Id == discovered && row.Available && row.ShareWithSchools)
+                .Select(row => row.UserId).SingleOrDefaultAsync(ct);
+            target = userId is Guid id ? await users.FindByIdAsync(id.ToString()) : null;
+        }
+        else
+        {
+            target = await users.FindByNameAsync(email);
+            if (target is not null && target.NormalizedEmail != users.NormalizeEmail(email)) target = null;
+        }
         if (target is null || target.Id == manager || target.AccountStatus != "Active" || target.MustChangePassword ||
-            target.NormalizedEmail != users.NormalizeEmail(email) || !await users.IsInRoleAsync(target, "Teacher"))
-            return Conflict("لا يمكن إرسال دعوة إلى هذا الحساب.");
+            !await users.IsInRoleAsync(target, "Teacher"))
+            return Conflict(Orbit.Web.ServerText.Say("لا يمكن إرسال دعوة إلى هذا الحساب.", "An invitation cannot be sent to this account."));
         var teacherId = await db.Set<TeacherRecord>().Where(row => row.UserId == target.Id)
             .Select(row => row.Id).SingleOrDefaultAsync(ct);
         if (teacherId == Guid.Empty || await HasRosterEntry(schoolId, teacherId, ct) ||
             await db.Set<TeacherLinkInvitation>().AnyAsync(row =>
                 row.SchoolId == schoolId && row.TargetUserId == target.Id && row.Status == "Pending", ct))
-            return Conflict("لا يمكن إرسال دعوة جديدة إلى هذا الحساب.");
+            return Conflict(Orbit.Web.ServerText.Say("لا يمكن إرسال دعوة جديدة إلى هذا الحساب.", "A new invitation cannot be sent to this account."));
 
         db.Add(new TeacherLinkInvitation
         {
             SchoolId = schoolId, AcademicYearId = yearId, TeacherId = teacherId,
             TargetUserId = target.Id, RequestedById = manager
         });
-        return await Commit(transaction, RedirectToAction(nameof(SchoolInvitations), new { schoolId, yearId }), ct);
+        var sent = RedirectToAction(nameof(SchoolInvitations), new { schoolId, yearId });
+        var result = await Commit(transaction, sent, ct);
+        if (result == sent) await mail.TeacherInvitation(target.Id);   // only when the invitation was saved
+        return result;
     }
 
     [Authorize(Roles = "School")]
@@ -71,7 +88,7 @@ public sealed class TeacherLinksController(OrbitIdentityContext db, SchoolAccess
         var invitation = await db.Set<TeacherLinkInvitation>().SingleOrDefaultAsync(row =>
             row.Id == id && row.SchoolId == schoolId && row.AcademicYearId == yearId, ct);
         if (invitation is null) return NotFound();
-        if (!IsPendingVersion(invitation, version)) return Conflict("تغيّرت حالة الدعوة.");
+        if (!IsPendingVersion(invitation, version)) return Conflict(Orbit.Web.ServerText.Say("تغيّرت حالة الدعوة.", "The invitation status changed."));
         SetDecision(invitation, manager, "Cancelled");
         return await Commit(transaction, RedirectToAction(nameof(SchoolInvitations), new { schoolId, yearId }), ct);
     }
@@ -110,17 +127,19 @@ public sealed class TeacherLinksController(OrbitIdentityContext db, SchoolAccess
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Conflict("تغيّرت حالة الدعوة.");
+            return Conflict(Orbit.Web.ServerText.Say("تغيّرت حالة الدعوة.", "The invitation status changed."));
         }
         catch (DbUpdateException error) when (error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 or 1205 })
         {
-            return Conflict("تغيّرت حالة الدعوة.");
+            return Conflict(Orbit.Web.ServerText.Say("تغيّرت حالة الدعوة.", "The invitation status changed."));
         }
     }
 
     public sealed class InviteInput
     {
-        [Required, EmailAddress, StringLength(256)] public string Email { get; set; } = "";
+        // Either the teacher's e-mail, or (from Teacher Discovery) the discovered teacher's record.
+        [EmailAddress, StringLength(256)] public string? Email { get; set; }
+        public Guid? TeacherId { get; set; }
         public bool Confirmed { get; set; }
     }
 

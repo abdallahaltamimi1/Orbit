@@ -32,6 +32,24 @@ const ratio = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x,
 
 // [foreground token, background token, minimum ratio, what it is]
 const pairs = [
+  ['--ds-primary', '--ds-bg', 3, 'primary on bg'],
+  ['--ds-primary', '--ds-surface', 3, 'primary on surface'],
+  ['--ds-border-strong', '--ds-surface-2', 3, 'border-strong on surface-2'],
+  ['--ds-focus', '--ds-sidebar-bg', 3, 'sidebar-focus on sidebar-bg'],
+  ['--ds-focus', '--ds-sidebar-hover', 3, 'sidebar-focus on sidebar-hover'],
+  ['--ds-ink', '--ds-topbar-bg', 4.5, 'ink on topbar-bg'],
+  ['--ds-link', '--ds-surface-2', 4.5, 'link on surface-2'],
+  ['--ds-primary-ink', '--ds-primary-soft', 4.5, 'primary-ink on primary-soft'],
+  ['--ds-danger', '--ds-sidebar-bg', 4.5, 'sidebar-danger on sidebar-bg'],
+  ['--ds-sidebar-indicator', '--ds-sidebar-active-bg', 3, 'selected navigation marker'],
+  ['--ds-sidebar-muted', '--ds-sidebar-hover', 4.5, 'sidebar name and role card'],
+  ['--ds-teaching-deep', '--ds-teaching-action', 4.5, 'teacher dashboard action'],
+  ['--ds-navy', '--ds-teaching-action', 4.5, 'illustrated action'],
+  ['--ds-orbit-light', '--ds-teaching-teal', 4.5, 'illustrated panel link'],
+  ['--ds-orbit-light', '--ds-orbit-glow', 4.5, 'night panel link'],
+  ['--ds-space-ink', '--ds-teaching-teal', 4.5, 'illustrated panel text'],
+  ['--ds-on-primary', '--ds-ai', 4.5, 'AI action'],
+  ['--ds-focus', '--ds-surface-2', 3, 'focus on secondary surface'],
   ['--ds-ink', '--ds-bg', 4.5, 'body text on the page'], ['--ds-ink', '--ds-surface', 4.5, 'body text on a card'], ['--ds-ink', '--ds-surface-2', 4.5, 'text on a quiet surface'],
   ['--ds-muted', '--ds-bg', 4.5, 'secondary text on the page'], ['--ds-muted', '--ds-surface', 4.5, 'secondary text on a card'], ['--ds-muted', '--ds-surface-2', 4.5, 'secondary text on a quiet surface'],
   ['--ds-faint', '--ds-surface', 4.5, 'hint text on a card'], ['--ds-faint', '--ds-bg', 4.5, 'hint text on the page'],
@@ -52,15 +70,22 @@ const pairs = [
 let failures = 0;
 for (const [themeName, theme] of [['light', light], ['dark', dark]]) {
   for (const [fg, bg, minimum, what] of pairs) {
-    // --ds-brand (#4FA3A5) is deliberately not checked: it is 2.95:1 on white, so it is only used for decoration that is always
-    // accompanied by text or a darker border (sidebar indicator, chart fills), never as the only carrier of meaning.
     const value = ratio(toRgb(resolve(theme, fg)), toRgb(resolve(theme, bg)));
     const ok = value >= minimum;
     if (!ok) { failures++; console.error(`FAIL ${themeName}: ${what} (${fg} on ${bg}) ${value.toFixed(2)} < ${minimum}`); }
   }
 }
-// The approved palette values must stay as approved.
-const approved = { '--ds-brand-500': '#4FA3A5', '--ds-brand-300': '#85CED1', '--ds-sky': '#DCE8EB', '--ds-navy': '#121A24', '--ds-white': '#FFFFFF' };
-for (const [name, value] of Object.entries(approved)) if (resolve(light, name).toUpperCase() !== value) { failures++; console.error(`FAIL approved palette: ${name} must be ${value}`); }
+// The approved palette values must stay as approved (Aqua Horizon and Midnight Orbit).
+const approved = {
+  light: { '--ds-petrol': '#062F3B', '--ds-ocean': '#006B73', '--ds-aqua': '#20D5CF', '--ds-soft-aqua': '#DDF5F4', '--ds-secondary': '#617D86', '--ds-brand-500': '#006B73', '--ds-sky': '#F3F9FA', '--ds-white': '#FFFFFF', '--ds-ink': '#102F3B', '--ds-navy': '#062F3B' },
+  dark: { '--ds-bg': '#07141F', '--ds-surface': '#102630', '--ds-sidebar-bg': '#06212D', '--ds-primary': '#20D5CF', '--ds-ink': '#DDF5F4', '--ds-muted': '#9BB7C2' },
+};
+for (const [themeName, theme] of [['light', light], ['dark', dark]])
+  for (const [name, value] of Object.entries(approved[themeName]))
+    if (resolve(theme, name).toUpperCase() !== value) { failures++; console.error(`FAIL approved palette (${themeName}): ${name} must be ${value}`); }
+// Text on the gradients is checked at every stop.
+for (const [themeName, stops] of [['light', ['#006B73', '#00828A']], ['dark', ['#075761', '#006B73']]])
+  for (const stop of stops) if (ratio(toRgb('#FFFFFF'), toRgb(stop)) < 4.5) { failures++; console.error(`FAIL ${themeName}: white on the active sidebar gradient stop ${stop}`); }
+for (const stop of ['#062F3B', '#006B73', '#005961']) if (ratio(toRgb('#C4E2E6'), toRgb(stop)) < 4.5) { failures++; console.error('FAIL assistant header text on ' + stop); }
 console.log(`${pairs.length * 2} contrast pairs checked (light and dark), ${failures} failure(s)`);
 process.exit(failures === 0 ? 0 : 1);

@@ -121,10 +121,17 @@ public sealed class AiIngestionQueue
 /// outcome on the job row. It never throws for an ordinary failure; it writes a short, safe message instead.
 /// </summary>
 public sealed class AiIngestionRunner(OrbitIdentityContext db, IKnowledgeStore store, IngestionService ingestion, AiUploadStorage storage,
-    AiAdminAccess access, SchoolAiAccess schoolAccess, IOptions<AiIngestionOptions> options, ILogger<AiIngestionRunner> log)
+    AiAdminAccess access, SchoolAiAccess schoolAccess, IOptions<AiIngestionOptions> options, AiFeatureGate gate, ILogger<AiIngestionRunner> log)
 {
     public async Task RunAsync(Guid jobId, CancellationToken ct)
     {
+        // Ingestion calls the embedding model, so it is AI work: while AI is switched off (Orbit:Ai:Enabled=false) nothing may
+        // start. The job is left exactly as it is (still Queued, upload kept) so it is not lost and runs once AI is on again.
+        if (!gate.IsEnabled)
+        {
+            log.LogInformation("AI is disabled: ingestion job {JobId} was not started and stays queued.", jobId);
+            return;
+        }
         var job = await db.Set<AiIngestionJob>().SingleOrDefaultAsync(x => x.Id == jobId, ct);
         if (job is null || job.Status != "Queued") return;
 
@@ -230,16 +237,29 @@ internal static class StringExtensions
 /// The background worker. On start it repairs the job table (a job that was "Running" when the application stopped can
 /// never finish, and "Queued" jobs are put back in line); then it processes one job at a time, which is the resource limit:
 /// at most one PDF is being extracted at any moment.
+/// <para>AI switched off (<see cref="AiFeatureGate"/>): the repair and clean-up still run (they only touch the job table and
+/// the upload folder, never a model), but no job is put back in line or processed. Waiting jobs stay "Queued" with their
+/// upload, so nothing is lost, and they continue after a restart with AI on.</para>
 /// </summary>
-public sealed class AiIngestionWorker(IServiceScopeFactory scopes, AiIngestionQueue queue, AiUploadStorage storage, ILogger<AiIngestionWorker> log) : BackgroundService
+public sealed class AiIngestionWorker(IServiceScopeFactory scopes, AiIngestionQueue queue, AiUploadStorage storage, AiFeatureGate gate,
+    ILogger<AiIngestionWorker> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        try { await RecoverAsync(stoppingToken); }
+        // Maintenance is safe with AI on or off; only putting jobs back in line depends on the switch.
+        try { await RecoverAsync(requeueWaitingJobs: gate.IsEnabled, stoppingToken); }
         catch (Exception ex) when (ex is not OperationCanceledException) { log.LogError(ex, "AI ingestion recovery failed."); }
+
+        if (!gate.IsEnabled)
+        {
+            log.LogInformation("AI is disabled: the ingestion worker only repaired the job table. Queued jobs stay queued and no model is called.");
+            return;
+        }
 
         await foreach (var jobId in queue.ReadAllAsync(stoppingToken))
         {
+            // Defensive re-check: the job row stays Queued in the database, so it is picked up again when AI is on.
+            if (!gate.IsEnabled) continue;
             try
             {
                 await using var scope = scopes.CreateAsyncScope();
@@ -255,7 +275,7 @@ public sealed class AiIngestionWorker(IServiceScopeFactory scopes, AiIngestionQu
         }
     }
 
-    private async Task RecoverAsync(CancellationToken ct)
+    private async Task RecoverAsync(bool requeueWaitingJobs, CancellationToken ct)
     {
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrbitIdentityContext>();
@@ -266,7 +286,8 @@ public sealed class AiIngestionWorker(IServiceScopeFactory scopes, AiIngestionQu
 
         foreach (var job in await db.Set<AiIngestionJob>().Where(x => x.Status == "Queued").OrderBy(x => x.CreatedAt).ToListAsync(ct))
         {
-            if (storage.Exists(job.Id)) { queue.Enqueue(job.Id); continue; }
+            // A waiting job whose upload exists is left alone while AI is off (still Queued), and put back in line when it is on.
+            if (storage.Exists(job.Id)) { if (requeueWaitingJobs) queue.Enqueue(job.Id); continue; }
             job.Status = "Failed";
             job.ErrorMessage = "Error.Ingestion.FileMissing";
             job.FinishedAt = now;

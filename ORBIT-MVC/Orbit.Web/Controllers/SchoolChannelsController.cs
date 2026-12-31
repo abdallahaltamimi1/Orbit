@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
+using Orbit.Web.Models;
 
 namespace Orbit.Web.Controllers;
 
@@ -26,6 +27,14 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
         var manager = User.IsInRole("School");
         var teacher = User.IsInRole("Teacher");
         if (manager && (!schoolId.HasValue || !await schools.IsManagerAsync(schoolId.Value, actor.Id, ct))) return Forbid();
+        // A teacher's channel lists live together on /teacher/channels (Educational Channels); this address and its filters keep working.
+        if (teacher && !manager && !User.IsInRole("Student"))
+            return LocalRedirect("/teacher/channels?tab=school" +
+                (schoolId.HasValue ? $"&schoolId={schoolId}" : "") + (yearId.HasValue ? $"&yearId={yearId}" : "") +
+                (string.IsNullOrWhiteSpace(search) ? "" : "&search=" + Uri.EscapeDataString(search.Trim())));
+
+        // A student's school channels are on "My channels", together with the independent ones.
+        if (!manager && !teacher) return LocalRedirect("/channel-workspace");
 
         var query = Cards(Visible(actor.Id, manager, teacher, schoolId));
         var scopes = await query.Select(row => new ChannelScope { SchoolId = row.SchoolId, YearId = row.YearId, School = row.School, Year = row.Year })
@@ -39,29 +48,34 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
         return View(new ChannelList(cards, scopes, assignments, schoolId, yearId, search, manager, teacher));
     }
 
+    /// <summary>
+    /// The address of a school channel from before its page of posts was opened directly. Old links, bookmarks and notifications keep working:
+    /// whoever may see the channel is sent to the posts, and everybody else gets the same answer as for a channel that does not exist.
+    /// </summary>
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Details(Guid id, CancellationToken ct)
     {
         var actor = await users.GetUserAsync(User);
         if (actor is null) return Challenge();
-        var manager = User.IsInRole("School");
-        var teacher = User.IsInRole("Teacher");
-        var card = await Cards(Visible(actor.Id, manager, teacher, null)).SingleOrDefaultAsync(row => row.Id == id, ct);
-        if (card is null) return NotFound();
-        var targets = new List<string>();
-        if (manager || teacher)
-        {
-            targets = await (from target in db.Set<ChannelSection>()
-                join section in db.Set<Section>() on target.SectionId equals section.Id
-                join grade in db.Set<Grade>() on section.GradeId equals grade.Id
-                where target.ChannelId == id
-                orderby grade.Name, section.Name
-                select grade.Name + " · " + section.Name).ToListAsync(ct);
-        }
-        var canEdit = teacher && card.YearStatus == "Active" && card.Status == "Active";
-        var canTransfer = manager && card.YearStatus == "Active" && card.Status == "Active";
-        var candidates = canTransfer ? await TransferCandidates(id, ct) : [];
-        return View(new ChannelDetails(card, targets, canEdit, canTransfer, manager, candidates));
+        return await Visible(actor.Id, User.IsInRole("School"), User.IsInRole("Teacher"), null).AnyAsync(row => row.Id == id, ct) ? Posts(id) : NotFound();
+    }
+
+    // The query holds the filters of the list the reader came from (list_...), so the back button of the posts page can restore them.
+    private LocalRedirectResult Posts(Guid id) => LocalRedirect($"/channel-workspace/{id}{Request.QueryString}");
+
+    /// <summary>
+    /// The settings are a dialog on the channel itself. This older address opens the channel with the dialog when the reader may change something,
+    /// and the posts alone when not.
+    /// </summary>
+    [HttpGet("{id:guid}/settings")]
+    public async Task<IActionResult> Settings(Guid id, CancellationToken ct)
+    {
+        var actor = await users.GetUserAsync(User);
+        if (actor is null) return Challenge();
+        var channel = await Visible(actor.Id, User.IsInRole("School"), User.IsInRole("Teacher"), null).AsNoTracking().SingleOrDefaultAsync(row => row.Id == id, ct);
+        if (channel is null) return NotFound();
+        var header = await ChannelHeader.ReadAsync(db, channels, channel, User, actor.Id, ct);
+        return header.CanOpenSettings ? LocalRedirect($"/channel-workspace/{id}{Request.QueryString.Add("settings", "1")}") : Posts(id);
     }
 
     [Authorize(Roles = "Teacher,School")]
@@ -75,7 +89,7 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
         var schoolId = await visible.Where(row => row.Id == id).Select(row => row.SchoolId).SingleOrDefaultAsync(ct);
         if (schoolId is null) return NotFound();
         if (!ModelState.IsValid || input.Version is not { Length: 16 } || !input.Version.All(Uri.IsHexDigit))
-            return BadRequest("أعد تحميل بيانات القناة.");
+            return BadRequest(Orbit.Web.ServerText.Say("أعد تحميل بيانات القناة.", "Reload the channel details."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockSchool(schoolId.Value, ct)) return NotFound();
         var channel = await visible.SingleOrDefaultAsync(row => row.Id == id, ct);
@@ -83,7 +97,7 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
         if (channel.Status != "Active" || Convert.ToHexString(channel.Version) != input.Version ||
             !await db.Set<AcademicYear>().AnyAsync(row => row.SchoolId == schoolId && row.Id == channel.AcademicYearId &&
                 row.Status == "Active", ct))
-            return Conflict("القناة للقراءة فقط أو تغيّرت. أعد تحميلها.");
+            return Conflict(Orbit.Web.ServerText.Say("القناة للقراءة فقط أو تغيّرت. أعد تحميلها.", "The channel is read-only or changed. Reload it."));
 
         var now = DateTime.UtcNow;
         if (manager)
@@ -91,7 +105,7 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
             var reason = Clean(input.Reason);
             if (input.Operation != "transfer" || !input.Confirmed || reason is null ||
                 !(await TransferCandidates(id, ct)).Any(row => row.Id == input.NewOwnerId))
-                return BadRequest("اختر معلمًا مؤهلًا لجميع الشعب وأكّد النقل مع ذكر السبب.");
+                return BadRequest(Orbit.Web.ServerText.Say("اختر معلمًا مؤهلًا لجميع الشعب وأكّد النقل مع ذكر السبب.", "Choose a teacher qualified for all the sections and confirm the transfer with a reason."));
             db.Add(new ChannelOwnershipChange
             {
                 Id = Guid.NewGuid(), ChannelId = id, FromUserId = channel.OwnerUserId,
@@ -106,12 +120,14 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
         }
         else
         {
-            return BadRequest("أدخل اسم القناة.");
+            return this.FieldError(nameof(input.Name), Orbit.Web.ServerText.Say("أدخل اسم القناة.", "Enter the channel name."));
         }
         channel.UpdatedAt = now;
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        return RedirectToAction(nameof(Details), new { id });
+        // Back to the tab the dialog was opened on. Only the two known tabs exist, so nothing from the browser is used as an address.
+        if (input.Tab is "videos" or "members") return LocalRedirect($"/channel-workspace/{id}/{input.Tab}{Request.QueryString}");
+        return input.Tab == "assignments" && !manager ? LocalRedirect($"/school-channels/{id}/assignments{Request.QueryString}") : Posts(id);
     }
 
     private IQueryable<EducationalChannel> Visible(Guid actor, bool manager, bool teacher, Guid? schoolId)
@@ -125,11 +141,25 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
                 db.Set<School>().Any(school => school.Id == row.SchoolId && school.Status == "Approved"));
         }
 
-        var allowed = teacher ? channels.TeacherChannels(actor) : channels.StudentChannels(actor, DateTime.UtcNow);
-        return query.Where(row => allowed.Contains(row.Id) && (teacher || row.Status == "Active"));
+        if (teacher) return TeacherVisible(db, channels, actor);
+        var allowed = channels.StudentChannels(actor, DateTime.UtcNow);
+        return query.Where(row => allowed.Contains(row.Id) && row.Status == "Active");
     }
 
-    private IQueryable<ChannelCard> Cards(IQueryable<EducationalChannel> query) =>
+    // The school channels a teacher may see (SchoolChannelAccess.TeacherChannels), shared with the Educational Channels page.
+    private static IQueryable<EducationalChannel> TeacherVisible(OrbitIdentityContext db, SchoolChannelAccess access, Guid actor)
+    {
+        var allowed = access.TeacherChannels(actor);
+        return db.Set<EducationalChannel>().Where(row => row.Kind == "School" && allowed.Contains(row.Id));
+    }
+
+    /// <summary>The teacher's school channel cards with exactly the rule and projection this page uses.</summary>
+    internal static IQueryable<ChannelCard> TeacherCards(OrbitIdentityContext db, SchoolChannelAccess access, Guid actor) =>
+        Cards(db, TeacherVisible(db, access, actor));
+
+    private IQueryable<ChannelCard> Cards(IQueryable<EducationalChannel> query) => Cards(db, query);
+
+    private static IQueryable<ChannelCard> Cards(OrbitIdentityContext db, IQueryable<EducationalChannel> query) =>
         from row in query
         join school in db.Set<School>() on row.SchoolId equals (Guid?)school.Id
         join year in db.Set<AcademicYear>() on row.AcademicYearId equals (Guid?)year.Id
@@ -159,6 +189,7 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
         [StringLength(4000)] public string? Description { get; set; }
         public string? Version { get; set; }
         public string? Operation { get; set; }
+        public string? Tab { get; set; }
         public Guid? NewOwnerId { get; set; }
         [StringLength(500)] public string? Reason { get; set; }
         public bool Confirmed { get; set; }
@@ -188,7 +219,5 @@ public sealed class SchoolChannelsController(OrbitIdentityContext db, SchoolChan
     public sealed record ChannelList(List<ChannelCard> Channels, List<ChannelScope> Scopes,
         List<SchoolChannelAccess.ChannelAssignment> Assignments, Guid? SchoolId, Guid? YearId,
         string? Search, bool Manager, bool Teacher);
-    public sealed record ChannelDetails(ChannelCard Channel, List<string> Targets, bool CanEdit, bool CanTransfer,
-        bool Manager, List<TransferCandidate> Candidates);
 }
 

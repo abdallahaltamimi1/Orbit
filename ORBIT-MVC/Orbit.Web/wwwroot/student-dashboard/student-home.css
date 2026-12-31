@@ -1,96 +1,58 @@
-/* Student home: approved final design. A calm aqua page with the ORBIT robot, a greeting, one large search box and three
-   compact shortcut tiles. Light and dark share one layout; dark mode shows the shared Deep Space star canvas (body class
-   ds-canvas) because the --ds-home-bg-* tokens are transparent there.
-   Built from the shared design system only (orbit-tokens.css / orbit-components.css): tokens for every colour, logical properties
-   for RTL and LTR, no !important and no ids for styling. */
-
-/* This page is full-bleed (the aqua wash touches every edge), so the browser's default 8px body margin is removed. */
-body.student-workspace {
-  margin: 0;
-}
-
-.sd-page {
-  /* Width of the robot picture; it shrinks on short windows so everything still fits one screen. */
-  --sd-robot-w: clamp(190px, min(23vw, 32vh), 380px);
-  /* Space the shared shell keeps above the page (0 on desktop; the solid mobile bar on phones). */
-  --sd-top-gap: 0px;
-  position: relative;
-  box-sizing: border-box;
-  min-height: calc(100dvh - var(--sd-top-gap));
-  /* Slide up under the transparent top bar so the wash reaches the top of the window. */
-  margin-block-start: calc(var(--ds-topbar-h) * -1);
-  font-family: var(--ds-font-body);
-  color: var(--ds-ink);
-  /* Soft aqua wash with two faint waves along the bottom edge (all transparent in dark mode). */
-  background:
-    radial-gradient(70% 38% at 12% 104%, var(--ds-home-wave) 0 99%, transparent 100%),
-    radial-gradient(60% 34% at 92% 108%, var(--ds-home-wave) 0 99%, transparent 100%),
-    linear-gradient(180deg, var(--ds-home-bg-top), var(--ds-home-bg-bottom));
-}
-
+/* One study surface with artwork on the trailing edge in both directions. */
+body.student-workspace { margin: 0; }
+.sd-page { color: var(--ds-ink); font-family: var(--ds-font-body); }
 .sd-main {
   box-sizing: border-box;
+  width: min(100%, 1220px);
+  margin-inline: auto;
+  padding: clamp(14px, 2.4vw, 36px) clamp(12px, 2.6vw, 40px) 5rem;
+  overflow-wrap: anywhere;
+}
+.sd-intro {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: calc(100dvh - var(--sd-top-gap));
-  padding: calc(var(--ds-topbar-h) + var(--ds-s-4)) clamp(16px, 3vw, 38px) var(--ds-s-12);
-}
-.sd-center {
-  box-sizing: border-box;
-  width: min(100%, 960px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ds-s-5);
-  text-align: center;
-}
-
-/* ---- Robot: head and shoulders only, fading out at the bottom ---- */
-.sd-robot {
-  width: var(--sd-robot-w);
-  aspect-ratio: 1145 / 800;
+  min-height: clamp(260px, 23vw, 330px);
+  background: var(--ds-navy);
+  border-radius: var(--ds-r-xl);
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(#000 72%, transparent);
-  mask-image: linear-gradient(#000 72%, transparent);
+  color: var(--ds-space-ink);
 }
-.sd-robot img {
-  display: block;
-  width: 100%;
-  height: auto;
+.sd-intro .observatory {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: 0;
+  bottom: 0;
+  width: 60%;
 }
-
-/* ---- Greeting ---- */
-.sd-title {
-  margin: 0;
-  font: 700 clamp(32px, 3.4vw, 54px) / 1.25 var(--ds-font-display);
-  color: var(--ds-primary-soft-ink);
+[dir="rtl"] .observatory { transform: scaleX(-1); }
+.sd-prompt {
+  width: 55%;
+  box-sizing: border-box;
+  padding-block: 2rem;
+  padding-inline-start: clamp(22px, 3vw, 48px);
 }
-.sd-sub {
-  margin: calc(var(--ds-s-2) * -1) 0 var(--ds-s-2);
-  font: 400 clamp(17px, 1.6vw, 24px) / 1.4 var(--ds-font-body);
-  color: var(--ds-muted);
+.sd-intro .sd-title {
+  font: 680 clamp(1.85rem, 2.7vw, 2.7rem)/1.17 var(--ds-font-display);
+  margin: .48rem 0 1.45rem;
+  text-wrap: balance;
+  color: inherit;
 }
-
-/* ---- Search: the main action of the page ---- */
-.sd-form {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ds-s-2);
-}
+:lang(ar) .sd-intro .sd-title { line-height: 1.42; }
+.sd-greeting { font-size: 1.06rem; font-weight: 600; color: var(--ds-orbit-light); margin: 0; }
+.sd-form { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .5rem; }
 .sd-search {
   box-sizing: border-box;
   width: min(100%, 950px);
-  min-height: 78px;
+  min-height: 56px;
   display: flex;
   align-items: center;
   gap: var(--ds-s-3);
   padding: var(--ds-s-2);
   padding-inline: var(--ds-s-6) var(--ds-s-3);
   border: 1px solid var(--ds-border);
-  border-radius: 39px;
+  border-radius: var(--ds-r-lg);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow-2);
 }
@@ -113,12 +75,12 @@ body.student-workspace {
 .sd-search textarea::placeholder {
   color: var(--ds-faint);
 }
-/* The search button is the shared .o-btn, made into a wide pill for this page (the element selector wins over .o-btn.icon). */
+/* Keep the submit target large as the search field grows. */
 .sd-search button.sd-search-btn {
   flex: none;
-  width: 92px;
-  height: 56px;
-  border-radius: var(--ds-r-full);
+  width: 48px;
+  height: 44px;
+  border-radius: var(--ds-control-radius);
 }
 .sd-search-btn .o-i {
   width: 26px;
@@ -127,7 +89,7 @@ body.student-workspace {
 }
 .sd-status {
   margin: 0;
-  color: var(--ds-muted);
+  color: var(--ds-space-muted);
   font-size: var(--ds-fs-sm);
 }
 #student-search-cancel[hidden],
@@ -135,137 +97,94 @@ body.student-workspace {
   display: none;
 }
 
-/* ---- Three compact shortcut tiles: Learn, My channels, Lab ---- */
-.sd-tiles {
-  width: min(100%, 860px);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--ds-s-8);
-  margin-block-start: var(--ds-s-6);
-}
-.sd-tile {
-  box-sizing: border-box;
-  min-height: 180px;
+
+.sd-search button.sd-search-btn { background: var(--ds-fresh); color: var(--ds-fresh-ink); }
+.sd-search button.sd-search-btn:hover { background: var(--ds-brand-200); }
+.sd-paths {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  padding: .65rem;
+  gap: .25rem;
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-1);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-r-lg);
+  margin-block: 1rem 2rem;
+}
+.sd-paths a, .sd-agenda :is(p,a) {
   align-items: center;
-  justify-content: center;
-  gap: var(--ds-s-3);
-  padding: var(--ds-s-5) var(--ds-s-3);
-  border: 1.5px solid var(--ds-home-tile-border);
-  border-radius: 28px;
-  background: var(--ds-home-tile-bg);
-  box-shadow: var(--ds-home-tile-shadow);
+  display: flex;
+  gap: .66rem;
   color: var(--ds-ink);
   text-decoration: none;
-  transition: transform var(--ds-dur-base) var(--ds-ease), box-shadow var(--ds-dur-base) var(--ds-ease);
+  padding: .65rem;
+  border-radius: var(--ds-control-radius);
+  min-height: 44px;
+  box-sizing: border-box;
 }
-/* Learn is the highlighted tile; Laboratory has its own soft violet tint. */
-.sd-tile-learn {
-  border-color: var(--ds-home-tile-active-border);
-  background: var(--ds-home-tile-active-bg);
+.sd-paths a { flex: 1 1 0; justify-content: center; font-weight: 620; font-size: .95rem; }
+.sd-paths a:first-child { background: var(--ds-primary-soft); color: var(--ds-primary-ink); }
+.sd-paths .o-i, .sd-agenda .o-i { color: var(--ds-primary-ink); flex: none; }
+.sd-desk { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(1.5rem,3vw,3rem); }
+.sd-desk > :only-child { grid-column: 1/-1; }
+.sd-desk h2 { margin: 0 0 1rem; font: 640 1.22rem/1.5 var(--ds-font-display); }
+.sd-feature {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1.2rem,2.2vw,2rem);
+  border-radius: var(--ds-r-lg);
+  background: linear-gradient(110deg,var(--ds-surface-2),var(--ds-primary-soft));
+  border: 1px solid var(--ds-border);
+  text-decoration: none;
+  color: var(--ds-ink);
 }
-.sd-tile-lab {
-  background: var(--ds-home-tile-lab-bg);
+.sd-feature > svg { width: 32%; max-width: 11rem; flex: none; color: var(--ds-primary-ink); }
+.sd-meta { color: var(--ds-primary-ink); font-size: .87rem; font-weight: 620; }
+.sd-feature h3 { font: 660 clamp(1.25rem,1.8vw,1.6rem)/1.4 var(--ds-font-display); margin: .4rem 0 1.4rem; }
+.sd-feature .o-btn { white-space: normal; }
+.sd-progress { display: flex; gap: .8rem; align-items: center; margin-bottom: 1rem; }
+.sd-progress progress { width: 100%; min-width: 0; accent-color: var(--ds-primary); height: .7rem; }
+.sd-agenda { border-block: 1px solid var(--ds-border); }
+.sd-tour { display: flex; align-items: center; gap: 1rem; padding: 1rem; margin-block-end: 1rem; border: 1px solid var(--ds-border); border-radius: var(--ds-r-lg); background: linear-gradient(120deg, var(--ds-primary-soft), var(--ds-surface)); color: var(--ds-ink); text-decoration: none; }
+.sd-tour-art { position: relative; display: grid; place-items: center; flex: none; width: 4.5rem; height: 4.5rem; overflow: hidden; border-radius: var(--ds-r-md); color: var(--ds-primary-ink); background: var(--ds-surface); }
+.sd-tour-art > .o-i { width: 2.25rem; height: 2.25rem; }
+.sd-tour-art img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.sd-tour-copy { min-width: 0; display: grid; gap: .25rem; }
+.sd-tour-copy strong { font-size: 1rem; overflow-wrap: anywhere; }
+.sd-tour-copy small { color: var(--ds-muted); }
+.sd-tour-action { display: inline-flex; align-items: center; gap: .35rem; color: var(--ds-primary-ink); font-weight: 650; }
+[dir="rtl"] .sd-tour-action .o-i { transform: scaleX(-1); }
+.sd-agenda :is(p,a) { margin: .4rem 0; padding: .85rem .5rem; }
+.sd-agenda p, .sd-agenda :is(small,time) { color: var(--ds-muted); }
+.sd-agenda a span { flex: 1; display: grid; gap: .36rem; }
+.sd-agenda :is(small,time) { font-size: .875rem; justify-self: start; }
+.sd-agenda .o-i:first-child { padding: .6rem; background: var(--ds-primary-soft); border-radius: 50%; box-sizing: content-box; }
+[dir="rtl"] :is(.sd-agenda a,.sd-feature .o-btn) .o-i:last-child { transform: scaleX(-1); }
+.sd-main a:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
+@media (hover:hover) and (pointer:fine) {
+  .sd-paths a:hover, .sd-agenda a:hover { background: var(--ds-primary-soft); color: var(--ds-link); }
+  .sd-feature:hover { border-color: var(--ds-primary); }
 }
-.sd-tile:hover {
-  box-shadow: var(--ds-shadow-3);
-  transform: translateY(-3px);
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .sd-feature > svg { transition: transform 240ms var(--ds-ease); }
+  .sd-feature:hover > svg { transform: rotate(12deg); }
 }
-.sd-tile:focus-visible {
-  outline: 3px solid var(--ds-focus);
-  outline-offset: 3px;
+@media(max-width:1050px) {
+  .sd-desk { grid-template-columns: minmax(0,1fr); }
+  .sd-intro .observatory { width: 65%; }
 }
-/* Two-class selectors below beat the shared .o-i size (20px) that loads after this file. */
-.sd-tile .sd-tile-icon {
-  width: 48px;
-  height: 48px;
-  stroke-width: 1.6;
-  color: var(--ds-primary);
-}
-.sd-tile-lab .sd-tile-icon {
-  color: var(--ds-home-lab-icon);
-}
-.sd-tile-label {
-  font: 700 clamp(19px, 1.6vw, 24px) / 1.3 var(--ds-font-display);
-}
-.sd-tile .sd-tile-go {
-  width: 22px;
-  height: 22px;
-  stroke-width: 1.75;
-  color: var(--ds-muted);
-}
-
-/* ---- Phones and tablets ---- */
-/* The shared shell keeps a solid 68px bar at the top on phones, so the page starts below it. */
-@media (max-width: 780px) {
-  .sd-page {
-    --sd-top-gap: 68px;
-  }
-  .sd-tiles {
-    gap: var(--ds-s-4);
-  }
-}
-@media (max-width: 560px) {
-  .sd-center {
-    gap: var(--ds-s-4);
-  }
-  .sd-search {
-    min-height: 60px;
-    padding-inline: var(--ds-s-4) var(--ds-s-2);
-  }
-  .sd-search textarea {
-    font-size: var(--ds-fs-sm);
-  }
-  .sd-search button.sd-search-btn {
-    width: 64px;
-    height: 44px;
-  }
-  .sd-search-btn .o-i {
-    width: 22px;
-    height: 22px;
-  }
-  .sd-tiles {
-    gap: var(--ds-s-2);
-    margin-block-start: var(--ds-s-2);
-  }
-  .sd-tile {
-    min-height: 130px;
-    gap: var(--ds-s-2);
-    padding: var(--ds-s-3) var(--ds-s-2);
-    border-radius: var(--ds-r-xl);
-  }
-  .sd-tile .sd-tile-icon {
-    width: 34px;
-    height: 34px;
-  }
-  .sd-tile-label {
-    font-size: var(--ds-fs-md);
-  }
-  .sd-tile .sd-tile-go {
-    width: 18px;
-    height: 18px;
-  }
-}
-
-/* Short windows (small laptops) keep everything on one screen instead of scrolling. */
-@media (min-width: 781px) and (max-height: 820px) {
-  .sd-center {
-    gap: var(--ds-s-4);
-  }
-  .sd-tile {
-    min-height: 150px;
-  }
-  .sd-main {
-    padding-block-end: var(--ds-s-6);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sd-tile {
-    transition: none;
-  }
-  .sd-tile:hover {
-    transform: none;
-  }
+@media(max-width:730px) {
+  .sd-prompt { width: 100%; padding: 1.35rem 1rem clamp(148px,45vw,235px); }
+  .sd-intro .observatory { width: min(100%,510px); }
+  .sd-intro .sd-title { font-size: 1.65rem; margin-bottom: 1rem; }
+  .sd-search { padding: .38rem; padding-inline-start: .8rem; }
+  .sd-search textarea { font-size: 1rem; }
+  .sd-paths { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: .4rem; margin-bottom: 1.4rem; }
+  .sd-paths a { font-size: .875rem; justify-content: start; padding: .45rem; gap: .45rem; }
+  .sd-paths a:first-child:nth-last-child(3) { grid-column: 1/-1; justify-content: center; }
+  .sd-feature { gap: .25rem; padding: 1rem; }
+  .sd-feature > svg { width: 25%; }
 }

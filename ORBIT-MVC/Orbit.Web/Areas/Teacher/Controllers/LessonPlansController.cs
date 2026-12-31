@@ -29,7 +29,6 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         (await users.GetUserAsync(User)) is { AccountStatus: "Active" } teacher ? teacher : null;
 
     [HttpGet("")]
-    [HttpGet("lesson-planner.html")]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
         if (!await SchemaReady(ct)) return Unavailable();
@@ -42,15 +41,10 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
             row.Topic, row.Status, row.UpdatedAt, Convert.ToHexString(row.Version))).ToList());
     }
 
+    /// <summary>Preparations are created with ORBIT AI from the lesson workspace; the blank manual form is no longer offered.
+    /// Old links and bookmarks lead there. Saved preparations keep their editor, preview and exports.</summary>
     [HttpGet("new")]
-    public async Task<IActionResult> Create(CancellationToken ct)
-    {
-        if (!await SchemaReady(ct)) return Unavailable();
-        var teacher = await CurrentTeacher();
-        if (teacher is null) return Forbid();
-        return View("Editor", new LessonPlanEditor(null,
-            LessonPlannerManualMapping.New(new LessonPlanInput()), await AssignmentOptions(teacher.Id, ct)));
-    }
+    public IActionResult Create() => Redirect("/teacher/lesson-workspace");
 
     [HttpGet("{id:guid}/edit")]
     public async Task<IActionResult> Edit(Guid id, CancellationToken ct)
@@ -81,7 +75,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         var teacher = await CurrentTeacher();
         if (teacher is null) return Forbid();
         if (!ModelState.IsValid || input.Status is not ("Draft" or "Ready"))
-            return BadRequest("راجع حقول التحضير.");
+            return BadRequest(Say("راجع حقول التحضير.", "Check the lesson plan fields (required fields, and stage minutes that add up to each session)."));
 
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         await entitlements.GetOrCreateForUpdate("Teacher", teacher.Id, ct);
@@ -92,7 +86,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         {
             plan = await OwnPlan(id.Value, teacher.Id).SingleOrDefaultAsync(ct) ?? null!;
             if (plan is null) return NotFound();
-            if (!ValidVersion(input.Version, plan.Version)) return Conflict("تغيّر التحضير. أعد تحميل الصفحة.");
+            if (!ValidVersion(input.Version, plan.Version)) return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page."));
         }
         else
         {
@@ -104,7 +98,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         // An expired assignment remains an optional historical reference on an existing draft.
         if (input.TeachingAssignmentId != plan.TeachingAssignmentId && input.TeachingAssignmentId.HasValue &&
             !(await channelAccess.Assignments(teacher.Id, ct)).Any(row => row.Id == input.TeachingAssignmentId.Value))
-            return BadRequest("التكليف التدريسي غير متاح لك حاليًا.");
+            return BadRequest(Say("التكليف التدريسي غير متاح لك حاليًا.", "This teaching assignment is not available to you now."));
 
         if (input.TeachingAssignmentId.HasValue)
         {
@@ -144,8 +138,8 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
             foreach (var share in activeShares) share.RevokedAt = now;
         }
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّر التحضير. أعد تحميل الصفحة."); }
-        catch (DbUpdateException) { return Conflict("تعذّر حفظ التحضير. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page.")); }
+        catch (DbUpdateException) { return Conflict(Say("تعذّر حفظ التحضير. أعد تحميل الصفحة.", "The lesson plan could not be saved. Reload the page.")); }
         return RedirectToAction(nameof(Preview), new { id = plan.Id });
     }
 
@@ -192,7 +186,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         if (personal is null || !personal.Allows(SubscriptionFeature.Productivity)) return Forbid();
         var source = await OwnPlan(id, teacher.Id).AsNoTracking().SingleOrDefaultAsync(ct);
         if (source is null) return NotFound();
-        if (!ValidVersion(version, source.Version)) return Conflict("تغيّر التحضير. أعد تحميل الصفحة.");
+        if (!ValidVersion(version, source.Version)) return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page."));
         if (source.TeachingAssignmentId is Guid assignmentId)
         {
             var schoolId = (await channelAccess.Assignments(teacher.Id, ct))
@@ -226,8 +220,44 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
             }));
         }
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
-        catch (DbUpdateException) { return Conflict("تعذّر نسخ التحضير. أعد تحميل الصفحة."); }
+        catch (DbUpdateException) { return Conflict(Say("تعذّر نسخ التحضير. أعد تحميل الصفحة.", "The lesson plan could not be copied. Reload the page.")); }
         return RedirectToAction(nameof(Preview), new { id = copy.Id });
+    }
+
+    /// <summary>
+    /// The manual plan in the official Ministry lesson-preparation form (no AI): Word, or PDF when the document renderer is configured.
+    /// The form's language follows the interface language. Owner-only, like every other planner action.
+    /// </summary>
+    [HttpGet("{id:guid}/export/template")]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(Orbit.Web.Infrastructure.WorkRateLimits.LessonFiles)]
+    public async Task<IActionResult> ExportTemplate(Guid id, string? format, [FromServices] Orbit.Web.Ai.TeacherStudio.LocalizedPreparationTemplates templates,
+        [FromServices] Orbit.Web.Documents.IPdfConverter renderer, CancellationToken ct)
+    {
+        if (!await SchemaReady(ct)) return Unavailable();
+        if (format is not (null or "docx" or "pdf")) return BadRequest();
+        var teacher = await CurrentTeacher();
+        if (teacher is null) return Forbid();
+        var plan = await OwnPlan(id, teacher.Id).AsNoTracking().SingleOrDefaultAsync(ct);
+        if (plan is null) return NotFound();
+        var input = LessonPlannerManualMapping.Read(plan, new LessonPlanInput
+        {
+            Title = plan.Title, Subject = plan.Subject, Topic = plan.Topic, GradeLevel = plan.GradeLevel, DurationMinutes = plan.DurationMinutes,
+            Objectives = plan.Objectives, Strategies = plan.Strategies, Activities = plan.Activities, Materials = plan.Materials,
+            Assessment = plan.Assessment, Status = plan.Status
+        });
+        var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+        var docx = templates.Fill(Orbit.Web.Areas.Teacher.Models.TeacherLearning.ManualPlanTemplate.Values(plan, input, teacher.DisplayName, arabic), arabic ? "ar" : "en");
+        if (docx is null) return NotFound(Say("نموذج التحضير الرسمي غير متاح حاليًا.", "The official preparation template is not available right now."));
+        Response.Headers.CacheControl = "no-store";
+        if (format == "pdf")
+        {
+            var pdf = await renderer.ConvertToPdfAsync(docx, ct);
+            return pdf is null
+                ? StatusCode(503, Say("تعذّر إنشاء ملف PDF الآن. نزّل ملف Word بدلًا من ذلك.",
+                    "The PDF file could not be made right now. Download the Word file instead."))
+                : File(pdf, "application/pdf", $"orbit-lesson-plan-{id:N}.pdf");
+        }
+        return File(docx, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", $"orbit-lesson-plan-{id:N}.docx");
     }
 
     [HttpGet("{id:guid}/export.json")]
@@ -257,10 +287,10 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         if (!await SchemaReady(ct)) return Unavailable();
         var teacher = await CurrentTeacher();
         if (teacher is null) return Forbid();
-        if (!confirmed) return BadRequest("أكّد حذف التحضير.");
+        if (!confirmed) return BadRequest(Say("أكّد حذف التحضير.", "Confirm deleting the lesson plan."));
         var plan = await OwnPlan(id, teacher.Id).SingleOrDefaultAsync(ct);
         if (plan is null) return NotFound();
-        if (!ValidVersion(version, plan.Version)) return Conflict("تغيّر التحضير. أعد تحميل الصفحة.");
+        if (!ValidVersion(version, plan.Version)) return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var now = DateTimeOffset.UtcNow;
         plan.DeletedAt = now;
@@ -269,7 +299,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
             .Where(row => row.LessonPlanId == id && row.RevokedAt == null).ToListAsync(ct);
         foreach (var share in shares) share.RevokedAt = now;
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّر التحضير. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page.")); }
         return RedirectToAction(nameof(Index));
     }
 
@@ -279,7 +309,7 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         if (!await SchemaReady(ct)) return Unavailable();
         var teacher = await CurrentTeacher();
         if (teacher is null) return Forbid();
-        if (!confirmed || channelId == Guid.Empty) return BadRequest("اختر قناة وأكّد المشاركة.");
+        if (!confirmed || channelId == Guid.Empty) return BadRequest(Say("اختر قناة وأكّد المشاركة.", "Choose a channel and confirm sharing."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var channel = await EligibleChannels(teacher.Id).SingleOrDefaultAsync(row => row.Id == channelId, ct);
         if (channel is null || !channel.SchoolId.HasValue) return NotFound();
@@ -295,16 +325,16 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         if (schoolPlan is null || !schoolPlan.Allows(SubscriptionFeature.Planning)) return Forbid();
         var plan = await OwnPlan(id, teacher.Id).SingleOrDefaultAsync(ct);
         if (plan is null) return NotFound();
-        if (!ValidVersion(version, plan.Version)) return Conflict("تغيّر التحضير. أعد تحميل الصفحة.");
-        if (plan.Status != "Ready") return Conflict("اجعل التحضير جاهزًا قبل المشاركة.");
+        if (!ValidVersion(version, plan.Version)) return Conflict(Say("تغيّر التحضير. أعد تحميل الصفحة.", "The lesson plan changed. Reload the page."));
+        if (plan.Status != "Ready") return Conflict(Say("اجعل التحضير جاهزًا قبل المشاركة.", "Mark the lesson plan as Ready before sharing it."));
         if (await db.Set<LessonPlanShare>().AnyAsync(row => row.LessonPlanId == id &&
             row.ChannelId == channelId && row.RevokedAt == null, ct))
-            return Conflict("التحضير مشارك مع هذه القناة بالفعل.");
+            return Conflict(Say("التحضير مشارك مع هذه القناة بالفعل.", "The lesson plan is already shared with this channel."));
         db.Add(new LessonPlanShare { Id = Guid.NewGuid(), LessonPlanId = id,
             ChannelId = channelId, SharedById = teacher.Id, SharedAt = DateTimeOffset.UtcNow });
         try { await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّرت المشاركة. أعد تحميل الصفحة."); }
-        catch (DbUpdateException) { return Conflict("تعذّر إنشاء المشاركة. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Say("تغيّرت المشاركة. أعد تحميل الصفحة.", "The share changed. Reload the page.")); }
+        catch (DbUpdateException) { return Conflict(Say("تعذّر إنشاء المشاركة. أعد تحميل الصفحة.", "The share could not be created. Reload the page.")); }
         return RedirectToAction(nameof(Preview), new { id });
     }
 
@@ -314,15 +344,15 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
         if (!await SchemaReady(ct)) return Unavailable();
         var teacher = await CurrentTeacher();
         if (teacher is null) return Forbid();
-        if (!confirmed) return BadRequest("أكّد إلغاء المشاركة.");
+        if (!confirmed) return BadRequest(Say("أكّد إلغاء المشاركة.", "Confirm removing the share."));
         if (!await OwnPlan(id, teacher.Id).AnyAsync(ct)) return NotFound();
         var share = await db.Set<LessonPlanShare>()
             .SingleOrDefaultAsync(row => row.Id == shareId && row.LessonPlanId == id && row.RevokedAt == null, ct);
         if (share is null) return NotFound();
-        if (!ValidVersion(version, share.Version)) return Conflict("تغيّرت المشاركة. أعد تحميل الصفحة.");
+        if (!ValidVersion(version, share.Version)) return Conflict(Say("تغيّرت المشاركة. أعد تحميل الصفحة.", "The share changed. Reload the page."));
         share.RevokedAt = DateTimeOffset.UtcNow;
         try { await db.SaveChangesAsync(ct); }
-        catch (DbUpdateConcurrencyException) { return Conflict("تغيّرت المشاركة. أعد تحميل الصفحة."); }
+        catch (DbUpdateConcurrencyException) { return Conflict(Say("تغيّرت المشاركة. أعد تحميل الصفحة.", "The share changed. Reload the page.")); }
         return RedirectToAction(nameof(Preview), new { id });
     }
 
@@ -346,4 +376,8 @@ public sealed class LessonPlansController(OrbitIdentityContext db, DbContextOpti
     private static bool ValidVersion(string? value, byte[] actual) =>
         value is { Length: 16 } && value.All(Uri.IsHexDigit) &&
         string.Equals(value, Convert.ToHexString(actual), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Picks the Arabic or English text for a server message (same helper as the academic-year controllers).</summary>
+    private static string Say(string arabic, string english) =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? arabic : english;
 }

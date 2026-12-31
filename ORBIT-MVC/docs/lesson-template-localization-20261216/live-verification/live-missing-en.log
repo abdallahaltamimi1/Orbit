@@ -1,0 +1,18 @@
+﻿
+== Prepare page: selection-first language choice, defaulting from the interface language ==
+  PASS  English interface: language chips shown, English preselected
+  PASS  Arabic interface: Arabic preselected
+  PASS  one template block per language with its own readiness
+  PASS  the English template is labelled as an ORBIT adaptation in both interface languages
+  PASS  en interface: one click switches to ar; the ar template block is shown
+  PASS  submit follows the ar template readiness (true)
+  PASS  ar interface: one click switches to en; the en template block is shown
+  PASS  submit follows the en template readiness (false)
+
+== Missing English template: blocked for English only, no fallback ==
+  PASS  English template block reports Not available
+  PASS  an English preparation is sent back to the form
+  PASS  with the TemplateMissing message
+  PASS  no draft was created
+
+12 live checks passed (missing-template run).

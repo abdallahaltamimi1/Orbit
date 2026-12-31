@@ -14,16 +14,11 @@
   src: url('../student-dashboard/assets/Inter.ttf');
   font-display: swap;
 }
-@font-face {
-  font-family: StudentWorkspaceEnglishHeading;
-  src: url('../student-dashboard/assets/PlusJakartaSans.ttf');
-  font-display: swap;
-}
 body.student-workspace {
   --student-space: 24px;
-  --orbit-accent: var(--orbit-green-800);
-  --orbit-action: var(--orbit-green-800);
-  --orbit-soft: var(--orbit-green-100);
+  --orbit-accent: var(--ds-primary-ink);
+  --orbit-action: var(--ds-primary);
+  --orbit-soft: var(--ds-primary-soft);
 }
 body.student-workspace #orbit-page {
   font-family: StudentWorkspaceArabic,StudentWorkspaceEnglish,sans-serif;
@@ -36,7 +31,7 @@ body.student-workspace #orbit-page :is(h1, h2, h3) {
   letter-spacing: normal;
 }
 html[lang="en"] body.student-workspace #orbit-page :is(h1, h2, h3) {
-  font-family: StudentWorkspaceEnglishHeading,sans-serif;
+  font-family: var(--ds-font-display);
 }
 body.student-workspace #orbit-page :is(.wrap, .main) {
   max-width: 1320px;
@@ -53,11 +48,11 @@ body.student-workspace #orbit-page :is(input, select, textarea, button) {
   font-family: inherit;
 }
 body.student-workspace #orbit-page :is(input, select, textarea):focus-visible {
-  outline: 2px solid var(--orbit-green-700);
+  outline: 2px solid var(--ds-primary);
   outline-offset: 2px;
 }
 body.student-workspace #orbit-page :is(a, button):focus-visible {
-  outline: 2px solid var(--orbit-green-800);
+  outline: 2px solid var(--ds-primary);
   outline-offset: 4px;
 }
 body.student-workspace #orbit-page :is(.panel, .card) {
@@ -658,7 +653,7 @@ body.student-workspace #orbit-page #student-explore .student-discovery-tile {
     transform 200ms cubic-bezier(.16,1,.3,1),border-color 200ms,background-color 200ms;
 }
 body.student-workspace #orbit-page #student-explore .discovery-lessons {
-  background: linear-gradient(110deg,var(--orbit-surface),var(--orbit-green-50));
+  background: linear-gradient(110deg,var(--orbit-surface),var(--ds-surface-2));
 }
 body.student-workspace #orbit-page #student-explore .student-tile-icon {
   display: grid;
@@ -666,7 +661,7 @@ body.student-workspace #orbit-page #student-explore .student-tile-icon {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: var(--orbit-green-50);
+  background: var(--ds-surface-2);
   color: var(--orbit-accent);
 }
 body.student-workspace #orbit-page #student-explore .student-tile-icon svg {
@@ -683,7 +678,7 @@ body.student-workspace #orbit-page #student-explore .student-tile-copy strong {
   color: var(--orbit-ink);
 }
 html[lang="en"] body.student-workspace #orbit-page #student-explore .student-tile-copy strong {
-  font-family: StudentWorkspaceEnglishHeading,sans-serif;
+  font-family: var(--ds-font-display);
 }
 body.student-workspace #orbit-page #student-explore .student-tile-copy small {
   display: block;
@@ -702,9 +697,9 @@ html[dir="rtl"] body.student-workspace #orbit-page #student-explore .student-til
   transform: scaleX(-1);
 }
 body.student-workspace #orbit-page #student-explore .student-discovery-tile:focus-visible {
-  outline: 3px solid var(--orbit-green-800);
+  outline: 3px solid var(--ds-primary);
   outline-offset: 3px;
-  border-color: var(--orbit-green-800);
+  border-color: var(--ds-primary);
 }
 body.student-workspace #orbit-page #student-explore .student-discovery-tile:active {
   transform: translateY(0);
@@ -723,8 +718,8 @@ body.student-workspace[data-theme="dark"] #orbit-page #student-explore .student-
 @media (hover:hover) and (pointer:fine) {
   body.student-workspace #orbit-page #student-explore .student-discovery-tile:hover {
     transform: translateY(-3px);
-    border-color: var(--orbit-green-800);
-    background-color: color-mix(in srgb,var(--orbit-surface),var(--orbit-green-700) 5%);
+    border-color: var(--ds-primary);
+    background-color: color-mix(in srgb,var(--orbit-surface),var(--ds-primary) 5%);
   }
   body.student-workspace
     #orbit-page

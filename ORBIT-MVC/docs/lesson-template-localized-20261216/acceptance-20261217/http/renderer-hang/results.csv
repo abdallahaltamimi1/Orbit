@@ -1,0 +1,5 @@
+﻿"Id","Result","Check","Evidence"
+"REN-HANG-1","PASS","hung renderer (stub sleeps 120 s, timeout 5 s): 503 safe message, no file","503 after 5637 ms ""We could not verify the document's pagination. Try again later; it has not been changed."""
+"REN-HANG-2","PASS","the request returned within the configured timeout window, not after the renderer finished","5637 ms"
+"REN-HANG-3","PASS","the timed-out renderer process tree was killed (no leftover stub child)","PING.EXE before 0, after 0"
+"REN-HANG-4","PASS","temp folder removed after the timeout; no credits",""

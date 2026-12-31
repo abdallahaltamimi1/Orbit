@@ -1,0 +1,90 @@
+Lesson 1: Quantities and units
+Measuring means comparing a quantity with an agreed unit. A result is complete only when it has a number and a unit.
+Distance is measured in metres (m), mass is measured in kilograms (kg) and time is measured in seconds (s).
+The prefix kilo means one thousand times. So 1 km = 1000 m, and 1 kg = 1000 g.
+The prefix centi means one hundredth. So 1 m = 100 cm.
+To change from a large unit to a smaller unit we multiply, and to change from a small unit to a larger unit we divide.
+Example: a school corridor has a length of 0.4 km, which equals 400 m.
+Common mistake: adding two quantities that have different units before changing them to the same unit.
+=== page ===
+Lesson 2: Measurement and significant figures
+No measurement is perfectly exact, because every instrument has a smallest division that it can show.
+Significant figures are the certain digits of a measurement together with one last estimated digit.
+Every digit that is not zero is significant. A zero between two non-zero digits is significant.
+Zeros to the left of the first non-zero digit are not significant, because they only fix the place of the decimal point.
+Example: the measurement 4.07 m has three significant figures, and the measurement 0.052 m has two significant figures.
+Random error becomes smaller when a measurement is repeated and the average is taken.
+Common mistake: believing that writing more digits makes a measurement more exact. The instrument and the way it is used decide how exact it is.
+=== page ===
+Lesson 3: Speed and acceleration
+Average speed equals distance divided by time: v = d / t.
+Speed is measured in metres per second (m/s).
+Example: a bicycle covers a distance of 60 m in 12 s, so its average speed is 5 m/s.
+Acceleration is the change in velocity in each unit of time. Acceleration is measured in metres per second squared (m/s²).
+An object that moves at constant speed in a straight line has zero acceleration.
+An object that speeds up, slows down or changes direction has an acceleration.
+Common mistake: believing that a fast object always has a large acceleration. Speed describes the motion, and acceleration describes how the velocity changes.
+=== page ===
+Lesson 4: Newton's first law and inertia
+A force is a push or a pull that acts on an object. The net force is the single force that has the effect of all the forces together.
+Newton's first law states that an object at rest stays at rest, and a moving object keeps moving at constant speed in a straight line, unless a net force acts on it.
+Inertia is the resistance of an object to any change in its motion.
+An object with a larger mass has more inertia.
+Example: when a school bus stops suddenly, the passengers lurch forward, because their bodies tend to continue moving.
+Another example: a cupboard full of books is harder to start moving than an empty cupboard, because its mass is larger.
+Common mistake: believing that a moving object always needs a net force to keep moving. At constant speed in a straight line the net force is zero.
+=== page ===
+Lesson 5: Newton's second law
+Newton's second law states that the acceleration of an object is directly proportional to the net force on it and inversely proportional to its mass.
+The second law is written F = m a, where F is the net force, m is the mass and a is the acceleration.
+Force is measured in newtons (N).
+When the mass stays the same, the acceleration increases as the net force increases.
+When the net force stays the same, the acceleration decreases as the mass increases.
+The acceleration has the same direction as the net force.
+Example: a net force of 12 N acts on a box of mass 4 kg, so its acceleration is 3 m/s².
+Everyday example: a worker pushes an empty shopping trolley and then a full trolley with the same force, and the empty trolley accelerates more.
+Common mistake: multiplying the force by the mass to find the acceleration. To find the acceleration we divide the net force by the mass.
+=== page ===
+Lesson 6: Newton's third law
+Newton's third law states that every action has a reaction that is equal in size and opposite in direction.
+Forces always appear in pairs, and the action and the reaction act on two different objects.
+Example: a swimmer pushes the wall of the pool backwards, and the wall pushes the swimmer forwards.
+Another example: a walker's foot pushes the ground backwards, and the ground pushes the foot forwards.
+The action does not cancel the reaction, because each force acts on a different object.
+Common mistake: believing that the object with the larger mass exerts a larger force in a collision. The two forces are equal in size, but the object with the smaller mass accelerates more.
+=== page ===
+Lesson 7: Weight and friction
+Weight is the force with which the Earth attracts an object. Weight is measured in newtons (N).
+Mass is the amount of matter in an object, and the mass does not change when the place changes.
+The weight of an object is smaller on the Moon, because the gravity of the Moon is weaker than the gravity of the Earth. Its mass stays the same.
+Friction is a force that resists the sliding of two touching surfaces over each other.
+Friction increases when the surfaces are rougher, and friction decreases when oil is used between the surfaces.
+Example: a tin slides more easily on a wet floor than on a carpet, because the friction with the carpet is larger.
+Common mistake: using the word weight to mean mass. Weight is a force, and mass is not a force.
+=== page ===
+Lesson 8: Work
+In physics a force does work when it moves an object a distance in the direction of the force.
+Work equals force times distance, written W = F d.
+Work is measured in joules (J).
+Example: a force of 30 N pushes a box a distance of 4 m in the direction of the force, so the work done is 120 J.
+If the object does not move, the work done on it is zero, however large the force is.
+Everyday example: a person who pushes a fixed wall gets tired but does no work on the wall, because the wall does not move.
+Common mistake: believing that every tiring effort is work in physics. Work needs a force and a distance in the direction of the force.
+=== page ===
+Lesson 9: Power
+Power is the work done in each unit of time, written P = W / t.
+Power is measured in watts (W).
+A machine with more power does the same work in less time.
+Example: a crane does 900 J of work in 6 s, so its power is 150 W.
+Everyday example: two students with the same weight climb the same stairs and do the same work, but the faster student has more power.
+Common mistake: believing that power means work. Power describes how quickly work is done.
+=== page ===
+Lesson 10: Simple machines
+A simple machine is a tool that makes work easier by changing the size or the direction of a force.
+The lever, the inclined plane and the pulley are simple machines.
+An inclined plane reduces the force needed to raise an object, but it increases the distance that the object moves.
+A fixed pulley changes the direction of a force and does not reduce its size.
+With a lever, the force needed becomes smaller when it acts farther from the pivot.
+Example: pushing a barrel up a sloping board into a truck is easier than lifting it straight up, because the force needed is smaller.
+A simple machine does not save work. The force that it saves is matched by a longer distance.
+Common mistake: believing that a simple machine creates energy from nothing.

@@ -1,0 +1,19 @@
+db srv
+-- ---
+ORBIT_LessonPrepAcceptance_20261217 DESKTOP-2SGK0CA\LOCALDB#5F0369D3
+name
+----
+ORBIT_LessonPrepAcceptance_20261217
+Email IncludedRemaining PurchasedRemaining
+----- ----------------- ------------------
+lp-teacher-b@example.test 1 0
+lp-teacher-a@example.test 2 3
+ServiceKey CreditsCost IsAvailableForPurchase
+---------- ----------- ----------------------
+LessonPrep 1 1
+drafts
+------
+0
+tx
+--
+0

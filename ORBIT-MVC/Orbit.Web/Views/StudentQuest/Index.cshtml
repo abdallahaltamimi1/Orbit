@@ -1,0 +1,86 @@
+@model Orbit.Web.Controllers.StudentQuestPage
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@using Orbit.Web.Routing
+@inject IStringLocalizer<SharedResource> T
+@inject IStringLocalizer<WorkspaceResource> Progress
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    Layout = null;
+    ViewData["Title"] = T["Nav.Quest"].Value;
+
+    var record = Model.Record;
+    var config = new
+    {
+        storageKey = $"orbitQuest:{Model.StudentId:N}",
+        roundUrl = AppRoutes.StudentQuest,
+        snapshot = Model.Snapshot,
+        antiforgery = Antiforgery.GetAndStoreTokens(Context).RequestToken,
+        record = new
+        {
+            url = AppRoutes.Achievements,
+            xp = record.Xp,
+            level = record.Level,
+            streak = record.Streak,
+            badges = record.Badges.Select(badge => new
+            {
+                name = Progress["Progress.Badge." + badge.Key].Value,
+                rule = Progress["Progress.Badge." + badge.Key + ".Rule", badge.Target].Value,
+                earned = badge.Earned,
+                shown = badge.Shown,
+                target = badge.Target
+            }),
+            challenges = record.Challenges.Select(item => new
+            {
+                name = Progress["Progress.Challenge." + item.Key, item.Target].Value,
+                shown = item.Shown,
+                target = item.Target
+            })
+        }
+    };
+}
+<!DOCTYPE html>
+<html lang="@OrbitCulture.Code" dir="@OrbitCulture.Dir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="orbit-culture" content="@OrbitCulture.Code" />
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <partial name="~/Views/Shared/_PersonalityAssets.cshtml" />
+    <script src="/shared/culture-sync.js" asp-append-version="true"></script>
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/shared/orbit-tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/quest/quest.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/quest/quest-student.css" asp-append-version="true" />
+</head>
+<body class="q-scope q-student">
+    <a class="q-skip" href="#q-stage">@T["Ui.SkipToContent"]</a>
+    <div class="q-sidebar">
+        <nav id="q-nav" class="q-nav" aria-label="ORBIT Quest"></nav>
+        <div class="q-exit">
+            <a class="q-return" href="@AppRoutes.StudentDashboard">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 12H4m7-7-7 7 7 7"/>
+                </svg>
+                @(OrbitCulture.IsRtl ? "العودة إلى ORBIT" : "Back to ORBIT")
+            </a>
+            <a class="q-language" href="/culture?culture=@OrbitCulture.Other&amp;returnUrl=@AppRoutes.StudentQuest" lang="@OrbitCulture.Other">@(OrbitCulture.IsRtl ? "English" : "العربية")</a>
+        </div>
+        <p class="q-notice">@(OrbitCulture.IsRtl ? "تُحفظ المهمات المكتملة. تكسب النقاط مرة واحدة لكل مهمة." : "Completed missions are saved. Each mission awards XP once.")</p>
+    </div>
+    <main id="q-stage" class="q-stage" tabindex="-1">
+        <noscript>@T["Quest.NoScript"]</noscript>
+    </main>
+    <aside id="q-rail" class="q-rail"></aside>
+    <div id="q-layer"></div>
+    <div id="q-live" class="q-sr" aria-live="polite"></div>
+    <script type="application/json" id="q-config">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(config, System.Text.Json.JsonSerializerOptions.Web))</script>
+    <script src="/quest/quest-content.js" asp-append-version="true"></script>
+    <script src="/quest/quest-art.js" asp-append-version="true"></script>
+    <script src="/quest/quest-games.js" asp-append-version="true"></script>
+    <script src="/quest/quest-voice.js" asp-append-version="true"></script>
+    <script src="/quest/quest-app.js" asp-append-version="true"></script>
+</body>
+</html>

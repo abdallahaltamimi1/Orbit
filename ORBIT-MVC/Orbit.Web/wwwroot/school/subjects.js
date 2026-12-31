@@ -77,11 +77,19 @@
   const editButton = document.querySelector("#subject-edit-toggle");
   const editForm = document.querySelector("#subject-edit-form");
   document.addEventListener("click", (event) => {
-    const card = event.target.closest(".subject-card");
+    const card = event.target.closest(".subject-card-main")?.closest(".subject-card");
     if (!card) return;
     editButton.hidden = card.dataset.subjectType !== "custom" || addDialog.querySelector("#subject-custom-panel button[type=submit]").disabled;
     editForm.hidden = true;
   }, true);
+  // Reuse the details opener so version, permissions, and confirmation stay on the existing forms.
+  document.querySelector("#subjects-grid")?.addEventListener("click", event => {
+    const item = event.target.closest("[data-subject-action]");
+    if (!item) return;
+    item.closest(".subject-card").querySelector(".subject-card-main").click();
+    if (item.dataset.subjectAction === "edit" && !editButton.hidden) editButton.click();
+    if (item.dataset.subjectAction === "status") details.querySelector("#subject-status-form button[type=submit]").focus();
+  });
   editButton.addEventListener("click", () => {
     editForm.hidden = !editForm.hidden;
     if (!editForm.hidden) editForm.querySelector("input[name=Name]").focus();

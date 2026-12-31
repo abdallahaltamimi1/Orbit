@@ -1,0 +1,395 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Smart Timetable</value></data>
+  <data name="Lead" xml:space="preserve"><value>Set weekly periods for each subject. The timetable uses the school’s approved teaching assignments.</value></data>
+  <data name="NotReady" xml:space="preserve"><value>This workspace is not switched on yet</value></data>
+  <data name="NotReadyText" xml:space="preserve"><value>It needs new tables in the database. The rest of ORBIT works as usual.</value></data>
+  <data name="Tab.Setup" xml:space="preserve"><value>Set workloads</value></data>
+  <data name="Tab.Assign" xml:space="preserve"><value>Teacher Assignment</value></data>
+  <data name="Tab.Timetable" xml:space="preserve"><value>Generate timetable</value></data>
+  <data name="Tab.Rules" xml:space="preserve"><value>AI Instructions</value></data>
+  <data name="Tab.Issues" xml:space="preserve"><value>Validation and Conflicts</value></data>
+  <data name="Tab.Review" xml:space="preserve"><value>Edit and publish</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading the school's data</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>The data could not be loaded. Check the connection and try again.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Failed" xml:space="preserve"><value>The request failed. Try again.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="AllGrades" xml:space="preserve"><value>All grades</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="ReadOnly" xml:space="preserve"><value>Archived years are read-only.</value></data>
+  <data name="NoSections" xml:space="preserve"><value>There are no active classes in this year.</value></data>
+  <data name="OpenSections" xml:space="preserve"><value>Open grades and classes</value></data>
+  <data name="PeriodsN" xml:space="preserve"><value>{0} periods</value></data>
+  <data name="Setup.Week" xml:space="preserve"><value>School week</value></data>
+  <data name="Setup.Needs" xml:space="preserve"><value>Weekly periods</value></data>
+  <data name="Setup.Teachers" xml:space="preserve"><value>Teachers and workloads</value></data>
+  <data name="Setup.Rooms" xml:space="preserve"><value>Shared rooms</value></data>
+  <data name="Setup.Optional" xml:space="preserve"><value>Optional</value></data>
+  <data name="Setup.Default" xml:space="preserve"><value>Default: 7 periods</value></data>
+  <data name="Setup.WeekSet" xml:space="preserve"><value>{0} periods a week</value></data>
+  <data name="Setup.NeedsSet" xml:space="preserve"><value>{0} of {1} classes ready</value></data>
+  <data name="Setup.TeachersSet" xml:space="preserve"><value>{0} of {1} have a workload</value></data>
+  <data name="Setup.RoomsSet" xml:space="preserve"><value>{0} rooms</value></data>
+  <data name="Week.Hint" xml:space="preserve"><value>Set periods per day. Choose zero for a day off.</value></data>
+  <data name="Week.Count" xml:space="preserve"><value>Periods on {0}</value></data>
+  <data name="Week.Break" xml:space="preserve"><value>Break after period</value></data>
+  <data name="Week.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Week.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Week.Period" xml:space="preserve"><value>Period {0}</value></data>
+  <data name="Needs.Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Needs.Scope" xml:space="preserve"><value>Applies to</value></data>
+  <data name="Needs.WholeGrade" xml:space="preserve"><value>All classes of the grade</value></data>
+  <data name="Needs.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Needs.Periods" xml:space="preserve"><value>Periods a week</value></data>
+  <data name="Needs.PerDay" xml:space="preserve"><value>Most a day</value></data>
+  <data name="Needs.Room" xml:space="preserve"><value>Shared room</value></data>
+  <data name="Needs.RoomPeriods" xml:space="preserve"><value>In the room</value></data>
+  <data name="Needs.Total" xml:space="preserve"><value>Total {0} of {1}</value></data>
+  <data name="Needs.CopyFrom" xml:space="preserve"><value>Copy from another grade</value></data>
+  <data name="Needs.FromTimetable" xml:space="preserve"><value>Fill from the current timetable</value></data>
+  <data name="Needs.FromTimetableNone" xml:space="preserve"><value>There is no saved timetable for this choice.</value></data>
+  <data name="Needs.Filled" xml:space="preserve"><value>Filled in. Check the numbers, then save.</value></data>
+  <data name="Needs.LikeGrade" xml:space="preserve"><value>As the grade: {0}</value></data>
+  <data name="Needs.NoSubjects" xml:space="preserve"><value>The school has no active subjects.</value></data>
+  <data name="Teachers.Name" xml:space="preserve"><value>Teacher</value></data>
+  <data name="Teachers.Subjects" xml:space="preserve"><value>Subjects</value></data>
+  <data name="Teachers.Workload" xml:space="preserve"><value>Weekly workload</value></data>
+  <data name="Teachers.PerDay" xml:space="preserve"><value>Most a day</value></data>
+  <data name="Teachers.Away" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Teachers.AwayHint" xml:space="preserve"><value>Press the periods in which the teacher cannot teach.</value></data>
+  <data name="Teachers.NotSet" xml:space="preserve"><value>Not set</value></data>
+  <data name="Teachers.Missing" xml:space="preserve"><value>{0} teachers have no workload. Nothing is assigned to them automatically.</value></data>
+  <data name="Teachers.SetAll" xml:space="preserve"><value>Set it for them</value></data>
+  <data name="Teachers.FromProfile" xml:space="preserve"><value>From the teacher's profile</value></data>
+  <data name="Teachers.NoSubject" xml:space="preserve"><value>No subject</value></data>
+  <data name="Teachers.NoAccount" xml:space="preserve"><value>No account</value></data>
+  <data name="Teachers.None" xml:space="preserve"><value>The school has no active teachers.</value></data>
+  <data name="Rooms.Name" xml:space="preserve"><value>Name of the room or laboratory</value></data>
+  <data name="Rooms.Capacity" xml:space="preserve"><value>Classes at the same time</value></data>
+  <data name="Rooms.None" xml:space="preserve"><value>There are no shared rooms. Add only laboratories that classes share.</value></data>
+  <data name="Rooms.DeleteAsk" xml:space="preserve"><value>"{0}" will be deleted.</value></data>
+  <data name="Assign.Scope" xml:space="preserve"><value>Grades</value></data>
+  <data name="Assign.Keep" xml:space="preserve"><value>Keep the current teachers</value></data>
+  <data name="Assign.KeepHint" xml:space="preserve"><value>Subjects used in a current timetable always keep their teacher.</value></data>
+  <data name="Assign.Generate" xml:space="preserve"><value>Suggest an assignment</value></data>
+  <data name="Assign.Again" xml:space="preserve"><value>Suggest again, keep locked</value></data>
+  <data name="Assign.Manual" xml:space="preserve"><value>Assign by hand</value></data>
+  <data name="Assign.Empty" xml:space="preserve"><value>No assignment proposal is open</value></data>
+  <data name="Assign.EmptyText" xml:space="preserve"><value>Suggest one from subjects and workloads, or start by hand.</value></data>
+  <data name="Assign.Loads" xml:space="preserve"><value>Teacher workloads</value></data>
+  <data name="Assign.Load" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Assign.Remaining" xml:space="preserve"><value>{0} left</value></data>
+  <data name="Assign.Exceeded" xml:space="preserve"><value>{0} over</value></data>
+  <data name="Assign.Unassigned" xml:space="preserve"><value>No teacher</value></data>
+  <data name="Assign.Before" xml:space="preserve"><value>Before: {0}</value></data>
+  <data name="Assign.New" xml:space="preserve"><value>New</value></data>
+  <data name="Assign.Fixed" xml:space="preserve"><value>Used in a current timetable</value></data>
+  <data name="Assign.Done" xml:space="preserve"><value>{0} of {1} assigned</value></data>
+  <data name="Assign.DragHint" xml:space="preserve"><value>Choose the teacher from the list, or drag the subject onto the teacher's card.</value></data>
+  <data name="Assign.ShowAll" xml:space="preserve"><value>Show all teachers</value></data>
+  <data name="Lock" xml:space="preserve"><value>Lock</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Unlock</value></data>
+  <data name="Time.Mode" xml:space="preserve"><value>Method</value></data>
+  <data name="Mode.New" xml:space="preserve"><value>New timetable</value></data>
+  <data name="Mode.Improve" xml:space="preserve"><value>Improve the current one</value></data>
+  <data name="Mode.Fill" xml:space="preserve"><value>Add what is missing</value></data>
+  <data name="Mode.Manual" xml:space="preserve"><value>Edit by hand</value></data>
+  <data name="Mode.NewHint" xml:space="preserve"><value>Create a proposal without changing the published timetable.</value></data>
+  <data name="Mode.ImproveHint" xml:space="preserve"><value>Starts from the current timetable and moves a lesson only when it helps.</value></data>
+  <data name="Mode.FillHint" xml:space="preserve"><value>Keeps every lesson in its place and adds only missing ones.</value></data>
+  <data name="Mode.ManualHint" xml:space="preserve"><value>Opens the current timetable as a proposal that you edit by drag and drop.</value></data>
+  <data name="Time.Seconds" xml:space="preserve"><value>Search time</value></data>
+  <data name="Time.SecondsN" xml:space="preserve"><value>{0} seconds</value></data>
+  <data name="Time.Incomplete" xml:space="preserve"><value>Continue although some data is missing</value></data>
+  <data name="Time.Generate" xml:space="preserve"><value>Generate Smart Timetable</value></data>
+  <data name="Time.OpenManual" xml:space="preserve"><value>Open for editing</value></data>
+  <data name="Time.Continue" xml:space="preserve"><value>From the open proposal</value></data>
+  <data name="Time.Empty" xml:space="preserve"><value>No timetable proposal is open</value></data>
+  <data name="Time.EmptyText" xml:space="preserve"><value>Generate a timetable from existing teaching assignments or open a saved proposal.</value></data>
+  <data name="Time.ByClass" xml:space="preserve"><value>By class</value></data>
+  <data name="Time.ByTeacher" xml:space="preserve"><value>By teacher</value></data>
+  <data name="Time.Class" xml:space="preserve"><value>Class</value></data>
+  <data name="Time.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="Time.After" xml:space="preserve"><value>Proposal</value></data>
+  <data name="Time.Before" xml:space="preserve"><value>Before</value></data>
+  <data name="Time.Compare" xml:space="preserve"><value>Before and after</value></data>
+  <data name="Time.Tray" xml:space="preserve"><value>Lessons without a period</value></data>
+  <data name="Time.TrayDone" xml:space="preserve"><value>Every lesson has a period.</value></data>
+  <data name="Time.MoveHint" xml:space="preserve"><value>Drag a lesson to another period, or press it and then press the new period.</value></data>
+  <data name="Time.Picked" xml:space="preserve"><value>{0} is picked. Press the new period, or Esc to cancel.</value></data>
+  <data name="Time.TakeOut" xml:space="preserve"><value>Take out</value></data>
+  <data name="Time.LockAll" xml:space="preserve"><value>Lock all</value></data>
+  <data name="Time.UnlockAll" xml:space="preserve"><value>Unlock all</value></data>
+  <data name="Time.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Time.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Time.Moved" xml:space="preserve"><value>Moved</value></data>
+  <data name="Time.Best" xml:space="preserve"><value>Best possible</value></data>
+  <data name="Time.Good" xml:space="preserve"><value>Proposed timetable</value></data>
+  <data name="Job.Waiting" xml:space="preserve"><value>Waiting for another request to finish</value></data>
+  <data name="Job.Reading" xml:space="preserve"><value>Reading school assignments</value></data>
+  <data name="Job.Searching" xml:space="preserve"><value>Generating timetable</value></data>
+  <data name="Job.Explaining" xml:space="preserve"><value>Finding out why lessons are missing</value></data>
+  <data name="Job.Verifying" xml:space="preserve"><value>Checking conflicts</value></data>
+  <data name="Job.Saving" xml:space="preserve"><value>Preparing draft</value></data>
+  <data name="Job.Cancelled" xml:space="preserve"><value>Generation was stopped. Nothing changed.</value></data>
+  <data name="Job.Failed" xml:space="preserve"><value>Generation failed because of a server error. Nothing changed.</value></data>
+  <data name="Job.Blocked" xml:space="preserve"><value>No proposal was made. See the reasons.</value></data>
+  <data name="Job.SearchLimit" xml:space="preserve"><value>The search stopped. No conflict was found.</value></data>
+  <data name="Job.Done" xml:space="preserve"><value>Unpublished draft saved.</value></data>
+  <data name="Job.Placed" xml:space="preserve"><value>{0} of {1} placed</value></data>
+  <data name="Job.Solutions" xml:space="preserve"><value>Better solutions: {0}</value></data>
+  <data name="Job.Time" xml:space="preserve"><value>{0} s of {1}</value></data>
+  <data name="Job.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Rules.Write" xml:space="preserve"><value>Write an instruction</value></data>
+  <data name="Rules.Placeholder" xml:space="preserve"><value>Example: do not give the mathematics teacher period 7</value></data>
+  <data name="Rules.Privacy" xml:space="preserve"><value>AI only reads the sentence and does not make the timetable. Teacher names are not sent. Do not write student names.</value></data>
+  <data name="Rules.Read" xml:space="preserve"><value>Turn into rules</value></data>
+  <data name="Rules.Reading" xml:space="preserve"><value>Reading the instruction</value></data>
+  <data name="Rules.AiOff" xml:space="preserve"><value>Reading instructions with AI is off. Choose rules from the list.</value></data>
+  <data name="Rules.Found" xml:space="preserve"><value>Understood rules</value></data>
+  <data name="Rules.FoundHint" xml:space="preserve"><value>Check them before you add them.</value></data>
+  <data name="Rules.AddFound" xml:space="preserve"><value>Add selected</value></data>
+  <data name="Rules.Unsupported" xml:space="preserve"><value>Not supported</value></data>
+  <data name="Rules.Questions" xml:space="preserve"><value>Needs clarification</value></data>
+  <data name="Rules.Current" xml:space="preserve"><value>Current rules</value></data>
+  <data name="Rules.None" xml:space="preserve"><value>No rules yet. The basics always apply: no clash for a teacher, a class or a room.</value></data>
+  <data name="Rules.Required" xml:space="preserve"><value>Mandatory</value></data>
+  <data name="Rules.Wish" xml:space="preserve"><value>Wish</value></data>
+  <data name="Rules.Always" xml:space="preserve"><value>Always a wish</value></data>
+  <data name="Rules.Choose" xml:space="preserve"><value>Add a rule from the list</value></data>
+  <data name="Rules.Kind" xml:space="preserve"><value>Rule</value></data>
+  <data name="Rules.Target" xml:space="preserve"><value>Applies to</value></data>
+  <data name="Rules.Item" xml:space="preserve"><value>Choice</value></data>
+  <data name="Rules.In" xml:space="preserve"><value>Within</value></data>
+  <data name="Rules.Everywhere" xml:space="preserve"><value>All classes</value></data>
+  <data name="Rules.With" xml:space="preserve"><value>Grade, class or subject</value></data>
+  <data name="Rules.Days" xml:space="preserve"><value>Days</value></data>
+  <data name="Rules.Periods" xml:space="preserve"><value>Periods</value></data>
+  <data name="Rules.Count" xml:space="preserve"><value>Number</value></data>
+  <data name="Rules.ForAssign" xml:space="preserve"><value>Assignment</value></data>
+  <data name="Rules.ForTime" xml:space="preserve"><value>Timetable</value></data>
+  <data name="Rules.Broken" xml:space="preserve"><value>Not used: {0}</value></data>
+  <data name="Rules.Example1" xml:space="preserve"><value>Do not give mathematics teachers period 7</value></data>
+  <data name="Rules.Example2" xml:space="preserve"><value>Spread physics lessons over the week</value></data>
+  <data name="Rules.Example3" xml:space="preserve"><value>Reduce empty periods for teachers</value></data>
+  <data name="Rules.Example4" xml:space="preserve"><value>Share classes among mathematics teachers by workload</value></data>
+  <data name="Kind.Avoid" xml:space="preserve"><value>No lessons in</value></data>
+  <data name="Kind.Only" xml:space="preserve"><value>Lessons only in</value></data>
+  <data name="Kind.MaxPerDay" xml:space="preserve"><value>Most lessons a day</value></data>
+  <data name="Kind.Spread" xml:space="preserve"><value>Spread over the week</value></data>
+  <data name="Kind.NoConsecutive" xml:space="preserve"><value>Avoid lessons in a row</value></data>
+  <data name="Kind.FewerGaps" xml:space="preserve"><value>Fewer empty periods</value></data>
+  <data name="Kind.BalanceLoad" xml:space="preserve"><value>Balance workloads</value></data>
+  <data name="Kind.NotAssigned" xml:space="preserve"><value>Do not assign</value></data>
+  <data name="Kind.Assigned" xml:space="preserve"><value>Assign to</value></data>
+  <data name="Target.AllTeachers" xml:space="preserve"><value>All teachers</value></data>
+  <data name="Target.Teacher" xml:space="preserve"><value>A teacher</value></data>
+  <data name="Target.SubjectTeachers" xml:space="preserve"><value>Teachers of a subject</value></data>
+  <data name="Target.AllSubjects" xml:space="preserve"><value>All subjects</value></data>
+  <data name="Target.Subject" xml:space="preserve"><value>A subject</value></data>
+  <data name="Target.Grade" xml:space="preserve"><value>A grade</value></data>
+  <data name="Target.Section" xml:space="preserve"><value>A class</value></data>
+  <data name="Target.Resource" xml:space="preserve"><value>A room</value></data>
+  <data name="Issues.None" xml:space="preserve"><value>No problems</value></data>
+  <data name="Issues.NoneText" xml:space="preserve"><value>All mandatory rules are met.</value></data>
+  <data name="Issues.NoPlan" xml:space="preserve"><value>There is no open proposal to check.</value></data>
+  <data name="Issues.Conflict" xml:space="preserve"><value>Conflicts that stop approval</value></data>
+  <data name="Issues.Incomplete" xml:space="preserve"><value>Missing data or lessons</value></data>
+  <data name="Issues.Wish" xml:space="preserve"><value>Wishes that are not met</value></data>
+  <data name="Issues.Show" xml:space="preserve"><value>Show</value></data>
+  <data name="Issues.Suggest" xml:space="preserve"><value>To complete the timetable, relax one of these mandatory rules</value></data>
+  <data name="Issues.Last" xml:space="preserve"><value>Why the last generation stopped</value></data>
+  <data name="Issues.More" xml:space="preserve"><value>and {0} more</value></data>
+  <data name="Quality.Placed" xml:space="preserve"><value>Lessons placed</value></data>
+  <data name="Quality.TeacherGaps" xml:space="preserve"><value>Empty periods of teachers</value></data>
+  <data name="Quality.ClassGaps" xml:space="preserve"><value>Empty periods of classes</value></data>
+  <data name="Quality.CrowdedSubjects" xml:space="preserve"><value>Subjects crowded on a day</value></data>
+  <data name="Quality.Consecutive" xml:space="preserve"><value>Subject lessons in a row</value></data>
+  <data name="Quality.UnmetWishes" xml:space="preserve"><value>Wishes not met</value></data>
+  <data name="Review.Assign" xml:space="preserve"><value>Assignment proposal</value></data>
+  <data name="Review.Time" xml:space="preserve"><value>Review timetable</value></data>
+  <data name="Review.None" xml:space="preserve"><value>No proposal is open.</value></data>
+  <data name="Review.Changes" xml:space="preserve"><value>{0} new or changed assignments</value></data>
+  <data name="Review.NoChanges" xml:space="preserve"><value>Nothing differs from the current assignments.</value></data>
+  <data name="Review.Approve" xml:space="preserve"><value>Approve the assignment</value></data>
+  <data name="Review.ApproveAsk" xml:space="preserve"><value>The proposal becomes real assignments. Each new class subject gets a channel, and the channel of the earlier teacher is archived.</value></data>
+  <data name="Review.Approved" xml:space="preserve"><value>The assignment was approved.</value></data>
+  <data name="Review.Draft" xml:space="preserve"><value>Save as drafts</value></data>
+  <data name="Review.DraftAsk" xml:space="preserve"><value>The drafts of {0} classes will be replaced. Published timetables do not change.</value></data>
+  <data name="Review.DraftDone" xml:space="preserve"><value>The drafts were saved. You can edit them on the Timetables page.</value></data>
+  <data name="Review.Publish" xml:space="preserve"><value>Publish the timetable</value></data>
+  <data name="Review.PublishAsk" xml:space="preserve"><value>Teachers and students will see the timetable of {0} classes now. Earlier versions stay in the history.</value></data>
+  <data name="Review.Published" xml:space="preserve"><value>The timetable was published to teachers and students.</value></data>
+  <data name="Review.OnlyActive" xml:space="preserve"><value>Only the active year can be published.</value></data>
+  <data name="Review.Incomplete" xml:space="preserve"><value>{0} items are missing. Continue with an incomplete proposal?</value></data>
+  <data name="Review.IncompleteText" xml:space="preserve"><value>Missing subjects or lessons stay open, and you can complete them later.</value></data>
+  <data name="Review.ContinueAnyway" xml:space="preserve"><value>Continue incomplete</value></data>
+  <data name="Review.Replace" xml:space="preserve"><value>Replace the manual change</value></data>
+  <data name="Review.Discard" xml:space="preserve"><value>Discard the proposal</value></data>
+  <data name="Review.DiscardAsk" xml:space="preserve"><value>The proposal closes without any change in the school.</value></data>
+  <data name="Review.Discarded" xml:space="preserve"><value>The proposal was closed.</value></data>
+  <data name="Review.Blocked" xml:space="preserve"><value>{0} conflicts. Fix them first.</value></data>
+  <data name="Review.CannotPublish" xml:space="preserve"><value>An incomplete timetable cannot be published. Complete {0} first.</value></data>
+  <data name="Review.Ready" xml:space="preserve"><value>No conflicts or missing periods.</value></data>
+  <data name="Status.Draft" xml:space="preserve"><value>Proposal</value></data>
+  <data name="Status.Applied" xml:space="preserve"><value>Approved</value></data>
+  <data name="Status.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Plan.Open" xml:space="preserve"><value>Open another proposal</value></data>
+  <data name="Plan.Reloaded" xml:space="preserve"><value>The proposal changed elsewhere and was reloaded.</value></data>
+  <data name="Week.Summary" xml:space="preserve"><value>{0} school days · {1} available periods</value></data>
+  <data name="Week.ClosedCount" xml:space="preserve"><value>Previously closed periods: {0}</value></data>
+  <data name="Flow.Teacher" xml:space="preserve"><value>Assigned teacher</value></data>
+  <data name="Flow.Check" xml:space="preserve"><value>Check teaching assignments on the Teachers page.</value></data>
+  <data name="Flow.Teachers" xml:space="preserve"><value>View teachers</value></data>
+  <data name="Flow.Missing" xml:space="preserve"><value>No teacher assigned</value></data>
+  <data name="Flow.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Flow.SaveNext" xml:space="preserve"><value>Save and continue</value></data>
+  <data name="Flow.Unsaved" xml:space="preserve"><value>Save or cancel your changes before continuing.</value></data>
+  <data name="Flow.Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Flow.Scope" xml:space="preserve"><value>Timetable scope</value></data>
+  <data name="Flow.Overview" xml:space="preserve"><value>Approved teaching assignments</value></data>
+  <data name="Flow.Classes" xml:space="preserve"><value>Classes</value></data>
+  <data name="Flow.TeachersCount" xml:space="preserve"><value>Teachers</value></data>
+  <data name="Flow.Subjects" xml:space="preserve"><value>Subjects</value></data>
+  <data name="Flow.Draft" xml:space="preserve"><value>The proposal stays private until you publish it.</value></data>
+  <data name="Flow.Saved" xml:space="preserve"><value>View saved timetables</value></data>
+  <data name="Flow.Existing" xml:space="preserve"><value>Edit current timetable</value></data>
+  <data name="Flow.NoAssignments" xml:space="preserve"><value>There are no approved teaching assignments in this scope.</value></data>
+  <data name="Flow.Weekly" xml:space="preserve"><value>Weekly teacher workloads</value></data>
+  <data name="Flow.Periods" xml:space="preserve"><value>Weekly subject periods</value></data>
+  <data name="Flow.Unset" xml:space="preserve"><value>Not set</value></data>
+  <data name="Flow.NoWeek" xml:space="preserve"><value>Choose at least one school day.</value></data>
+  <data name="Flow.Issues" xml:space="preserve"><value>Timetable checks</value></data>
+  <data name="Bulk.Subjects" xml:space="preserve"><value>Subject workloads</value></data>
+  <data name="Bulk.Teachers" xml:space="preserve"><value>Teacher workloads</value></data>
+  <data name="Bulk.SubjectsHint" xml:space="preserve"><value>Weekly periods per section. Paste from Excel or select a range by dragging or using Shift and the arrow keys.</value></data>
+  <data name="Bulk.TeacherHint" xml:space="preserve"><value>Required periods come from each section’s teaching assignments. Set a default, then adjust individual limits.</value></data>
+  <data name="Bulk.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="Bulk.Specialty" xml:space="preserve"><value>Specialization</value></data>
+  <data name="Bulk.Assignments" xml:space="preserve"><value>Teaching assignments</value></data>
+  <data name="Bulk.Required" xml:space="preserve"><value>Required</value></data>
+  <data name="Bulk.Max" xml:space="preserve"><value>Weekly limit</value></data>
+  <data name="Bulk.Balance" xml:space="preserve"><value>Remaining</value></data>
+  <data name="Bulk.Short" xml:space="preserve"><value>Short by {0}</value></data>
+  <data name="Bulk.Left" xml:space="preserve"><value>{0} left</value></data>
+  <data name="Bulk.Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Bulk.Unassigned" xml:space="preserve"><value>No assignments</value></data>
+  <data name="Bulk.Missing" xml:space="preserve"><value>Unset</value></data>
+  <data name="Bulk.Unknown" xml:space="preserve"><value>{0} unset</value></data>
+  <data name="Bulk.EmptyGrade" xml:space="preserve"><value>No active grades.</value></data>
+  <data name="Bulk.EmptyTeacher" xml:space="preserve"><value>There are no teachers at this school.</value></data>
+  <data name="Bulk.Total" xml:space="preserve"><value>Weekly total</value></data>
+  <data name="Bulk.Over" xml:space="preserve"><value>{0} over capacity</value></data>
+  <data name="Bulk.Default" xml:space="preserve"><value>Default limit</value></data>
+  <data name="Bulk.ApplyAll" xml:space="preserve"><value>Apply to all</value></data>
+  <data name="Bulk.Template" xml:space="preserve"><value>Download template</value></data>
+  <data name="Bulk.Import" xml:space="preserve"><value>Import Excel</value></data>
+  <data name="Bulk.SheetHint" xml:space="preserve"><value>Use an .xlsx up to 2 MB. Blank cells leave values unchanged. Review edits before saving.</value></data>
+  <data name="Bulk.Imported" xml:space="preserve"><value>Loaded {0} values for review. Save to apply your changes.</value></data>
+  <data name="Bulk.Timetable" xml:space="preserve"><value>From timetable</value></data>
+  <data name="Bulk.ChooseSection" xml:space="preserve"><value>Choose a section</value></data>
+  <data name="Bulk.Skip" xml:space="preserve"><value>Skip this grade</value></data>
+  <data name="Bulk.NoneSaved" xml:space="preserve"><value>No lessons are saved for this year.</value></data>
+  <data name="Bulk.SourceHint" xml:space="preserve"><value>Choose a source section for each grade. Its draft takes priority over its published timetable. Only subjects with lessons are imported.</value></data>
+  <data name="Bulk.Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="Bulk.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Bulk.Copy" xml:space="preserve"><value>Copy grades</value></data>
+  <data name="Bulk.From" xml:space="preserve"><value>From grade</value></data>
+  <data name="Bulk.To" xml:space="preserve"><value>To grades</value></data>
+  <data name="Bulk.CopyHint" xml:space="preserve"><value>Copy replaces the selected grades, including blank cells.</value></data>
+  <data name="Bulk.Choose" xml:space="preserve"><value>Select at least one destination.</value></data>
+  <data name="Bulk.Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Bulk.Preview" xml:space="preserve"><value>Load for review</value></data>
+  <data name="Bulk.Fill" xml:space="preserve"><value>Fill</value></data>
+  <data name="Bulk.Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Bulk.Selected" xml:space="preserve"><value>{0} cells selected</value></data>
+  <data name="Bulk.Value" xml:space="preserve"><value>Value</value></data>
+  <data name="Bulk.Select" xml:space="preserve"><value>Select all</value></data>
+  <data name="Bulk.Range" xml:space="preserve"><value>Enter a whole number from {0} to 35.</value></data>
+  <data name="Bulk.NoFit" xml:space="preserve"><value>This range does not fit here.</value></data>
+  <data name="Bulk.Fix" xml:space="preserve"><value>Correct the highlighted values or totals before saving.</value></data>
+  <data name="Bulk.Unchanged" xml:space="preserve"><value>No changes</value></data>
+  <data name="Bulk.Pending" xml:space="preserve"><value>Unsaved changes ({0})</value></data>
+  <data name="Bulk.Save" xml:space="preserve"><value>Save workloads</value></data>
+  <data name="Bulk.Discard" xml:space="preserve"><value>Reset changes</value></data>
+  <data name="Bulk.DiscardAsk" xml:space="preserve"><value>Discard all unsaved workload edits?</value></data>
+  <data name="Bulk.Exception" xml:space="preserve"><value>Section overrides</value></data>
+  <data name="Bulk.Replace" xml:space="preserve"><value>These edits replace section-specific periods in {0} cells. Apply them to all sections?</value></data>
+  <data name="Bulk.ExceptionHint" xml:space="preserve"><value>Marked cells have section overrides. Editing a cell applies its value to all sections.</value></data>
+  <data name="Bulk.Reload" xml:space="preserve"><value>School data changed. Reload before importing.</value></data>
+  <data name="Bulk.GradeCount" xml:space="preserve"><value>{0} grades</value></data>
+  <data name="Bulk.TeacherCount" xml:space="preserve"><value>{0} teachers</value></data>
+  <data name="Bulk.Shortages" xml:space="preserve"><value>Teachers over capacity ({0})</value></data>
+  <data name="Bulk.Capacity" xml:space="preserve"><value>Week capacity</value></data>
+  <data name="Bulk.LimitHint" xml:space="preserve"><value>Available capacity uses the lower of the weekly limit and open school periods.</value></data>
+  <data name="Bulk.ClearHint" xml:space="preserve"><value>Clear a cell to unset it. Enter 0 for no periods.</value></data>
+  <data name="Job.Validating" xml:space="preserve"><value>Validating workloads</value></data>
+  <data name="Smart.Help" xml:space="preserve"><value>Explain this result</value></data>
+  <data name="Smart.Steps" xml:space="preserve"><value>What to review</value></data>
+  <data name="Smart.Note" xml:space="preserve"><value>ORBIT writes this explanation from the result itself, without an AI model. It is read-only and changes nothing.</value></data>
+  <data name="Edit4.School" xml:space="preserve"><value>School</value></data>
+  <data name="Edit4.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Edit4.Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="Edit4.Regen" xml:space="preserve"><value>Regenerate around locks</value></data>
+  <data name="Edit4.Accept" xml:space="preserve"><value>Accept preview</value></data>
+  <data name="Edit4.Reject" xml:space="preserve"><value>Reject preview</value></data>
+  <data name="Edit4.Review" xml:space="preserve"><value>Review changes before accepting</value></data>
+  <data name="Edit4.Pending" xml:space="preserve"><value>Unsaved changes</value></data>
+  <data name="Edit4.Missing" xml:space="preserve"><value>Missing lessons</value></data>
+  <data name="Edit4.Teacher" xml:space="preserve"><value>Teacher conflicts</value></data>
+  <data name="Edit4.Section" xml:space="preserve"><value>Section conflicts</value></data>
+  <data name="Edit4.Load" xml:space="preserve"><value>Workload issues</value></data>
+  <data name="Edit4.Locks" xml:space="preserve"><value>Locked lessons</value></data>
+  <data name="Edit4.Valid" xml:space="preserve"><value>Valid draft</value></data>
+  <data name="Edit4.Blocked" xml:space="preserve"><value>Blocking errors</value></data>
+  <data name="Edit4.Warn" xml:space="preserve"><value>Warnings</value></data>
+  <data name="Edit4.Save" xml:space="preserve"><value>Save draft</value></data>
+  <data name="Edit4.Reset" xml:space="preserve"><value>Reset edits</value></data>
+  <data name="Edit4.Busy" xml:space="preserve"><value>Validating</value></data>
+  <data name="Edit4.Locked" xml:space="preserve"><value>Locked lesson. Unlock and save first.</value></data>
+  <data name="Edit4.Conflict" xml:space="preserve"><value>Teacher already scheduled</value></data>
+  <data name="Edit4.Other" xml:space="preserve"><value>Choose an empty period or a lesson in the same section</value></data>
+  <data name="Edit4.Open" xml:space="preserve"><value>Available period</value></data>
+  <data name="Edit4.Swap" xml:space="preserve"><value>Swap lessons</value></data>
+  <data name="Edit4.Diff" xml:space="preserve"><value>Moved lessons</value></data>
+  <data name="Edit4.Day" xml:space="preserve"><value>Day</value></data>
+  <data name="Edit4.Inspect" xml:space="preserve"><value>Select a lesson to inspect it, then choose a highlighted period to move or swap.</value></data>
+  <data name="Edit4.All" xml:space="preserve"><value>All grades</value></data>
+  <data name="Edit4.Required" xml:space="preserve"><value>Scheduled / required</value></data>
+  <data name="Edit4.Changed" xml:space="preserve"><value>Change validated</value></data>
+  <data name="Edit4.Reload" xml:space="preserve"><value>Reopen the draft to review newer edits</value></data>
+  <data name="Edit4.Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Edit4.Same" xml:space="preserve"><value>No placements changed</value></data>
+  <data name="Edit4.Place" xml:space="preserve"><value>Lessons</value></data>
+  <data name="Edit4.Close" xml:space="preserve"><value>Clear selection</value></data>
+  <data name="Edit4.Unavailable" xml:space="preserve"><value>Teacher unavailable</value></data>
+  <data name="Ask.Title" xml:space="preserve"><value>Change with an instruction</value></data>
+  <data name="Ask.Placeholder" xml:space="preserve"><value>Example: Teacher Abdallah is unavailable on Sunday</value></data>
+  <data name="Ask.Note" xml:space="preserve"><value>AI only reads the sentence, without teachers' names. The current timetable stays until you approve.</value></data>
+  <data name="Ask.Send" xml:space="preserve"><value>Suggest a change</value></data>
+  <data name="Ask.Off" xml:space="preserve"><value>Reading instructions with AI is off.</value></data>
+  <data name="Ask.SaveFirst" xml:space="preserve"><value>Save or reset your edits first.</value></data>
+  <data name="Ask.Reading" xml:space="preserve"><value>Reading the instruction</value></data>
+  <data name="Ask.Arranging" xml:space="preserve"><value>Looking for the smallest change</value></data>
+  <data name="Ask.Unclear" xml:space="preserve"><value>Please make this clear</value></data>
+  <data name="Ask.Changes" xml:space="preserve"><value>Proposed changes</value></data>
+  <data name="Ask.Moved" xml:space="preserve"><value>Lessons that move</value></data>
+  <data name="Ask.Classes" xml:space="preserve"><value>Classes affected</value></data>
+  <data name="Ask.Lessons" xml:space="preserve"><value>All lessons</value></data>
+  <data name="Ask.ClassGaps" xml:space="preserve"><value>Empty periods of classes</value></data>
+  <data name="Ask.TeacherGaps" xml:space="preserve"><value>Empty periods of teachers</value></data>
+  <data name="Ask.New" xml:space="preserve"><value>Not placed before</value></data>
+  <data name="Ask.Nothing" xml:space="preserve"><value>No lesson has to move. These periods now stay free in this proposal.</value></data>
+  <data name="Ask.Kept" xml:space="preserve"><value>Weekly periods, teaching assignments and locked lessons are unchanged. The rule belongs to this proposal; a completely new timetable starts without it.</value></data>
+</root>

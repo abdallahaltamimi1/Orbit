@@ -33,16 +33,16 @@ public sealed partial class ExamGradesController
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(schoolId, ct)) return Forbid();
         if (!await db.Set<AcademicYear>().AnyAsync(x => x.Id == yearId && x.SchoolId == schoolId && x.Status == "Active", ct))
-            return Conflict("السنة المؤرشفة للقراءة فقط.");
+            return Conflict(Orbit.Web.ServerText.Say("السنة المؤرشفة للقراءة فقط.", "Archived years are read-only."));
         if (!await db.Set<StudentEnrollment>().AnyAsync(x => x.Id == enrollmentId && x.SchoolId == schoolId &&
             x.AcademicYearId == yearId, ct)) return NotFound();
         var previous = await db.Set<SemesterReportCard>().Where(x => x.SchoolId == schoolId &&
             x.AcademicYearId == yearId && x.SemesterNumber == semester && x.EnrollmentId == enrollmentId)
             .OrderByDescending(x => x.VersionNumber).FirstOrDefaultAsync(ct);
-        if (previous?.Id != previousId) return Conflict("تغيّرت البطاقة. أعد تحميل الصفحة.");
+        if (previous?.Id != previousId) return Conflict(Orbit.Web.ServerText.Say("تغيّرت البطاقة. أعد تحميل الصفحة.", "The report card changed. Reload the page."));
         reason = reason?.Trim();
         if (previous is not null && (string.IsNullOrWhiteSpace(reason) || reason.Length > 500))
-            return BadRequest("أدخل سببًا لإصدار نسخة مصححة.");
+            return BadRequest(Orbit.Web.ServerText.Say("أدخل سببًا لإصدار نسخة مصححة.", "Enter a reason for issuing a corrected version."));
         var calculated = await grades.Calculate(schoolId, yearId, semester, enrollmentId, ct);
         if (calculated.Error is not null || calculated.PolicyId is null || calculated.Subjects.Count == 0)
             return Conflict(calculated.Error ?? "لا توجد نتائج قابلة للنشر.");

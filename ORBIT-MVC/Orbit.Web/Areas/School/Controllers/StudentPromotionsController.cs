@@ -24,8 +24,19 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
     private ITimeLimitedDataProtector PreviewProtector => protection.CreateProtector("Orbit.Promotion.Preview.v1").ToTimeLimitedDataProtector();
 
     [HttpGet("")]
-    public async Task<IActionResult> Index([FromRoute] Guid schoolId, [FromQuery] Guid? sourceYearId, [FromQuery] Guid? targetYearId,
-        [FromQuery] int page, [FromQuery] int historyPage, CancellationToken ct)
+    public Task<IActionResult> Index([FromRoute] Guid schoolId, [FromQuery] Guid? sourceYearId, [FromQuery] Guid? targetYearId,
+        [FromQuery] Guid? sectionId, [FromQuery] int page, [FromQuery] int historyPage, CancellationToken ct) =>
+        SelectionPage(schoolId, sourceYearId, targetYearId, sectionId, page, historyPage, [], null, ct);
+
+    /// <summary>Back from the preview. The choices are sent along, so the form shows them again. Nothing is saved.</summary>
+    [HttpPost("selection")]
+    public Task<IActionResult> Selection([FromRoute] Guid schoolId, [FromForm] Selection selection, CancellationToken ct) => Again(schoolId, selection, null, ct);
+
+    private Task<IActionResult> Again(Guid schoolId, Selection selection, string? problem, CancellationToken ct) =>
+        SelectionPage(schoolId, selection.SourceYearId, selection.TargetYearId, selection.SectionId, selection.Page, 1, selection.Choices, problem, ct);
+
+    private async Task<IActionResult> SelectionPage(Guid schoolId, Guid? sourceYearId, Guid? targetYearId, Guid? sectionId, int page, int historyPage,
+        List<DecisionInput> previous, string? problem, CancellationToken ct)
     {
         if (await Manager(schoolId, ct) is null) return Forbid();
         if (!ModelState.IsValid || page is < 0 or > 100000 || historyPage is < 0 or > 100000) return BadRequest();
@@ -33,7 +44,9 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
         historyPage = Math.Max(historyPage, 1);
         var years = await planning.Years(schoolId).OrderBy(y => y.StartDate).ToListAsync(ct);
         var source = years.SingleOrDefault(y => y.Id == sourceYearId) ?? (sourceYearId is null ? years.SingleOrDefault(y => y.Status == "Active") : null);
-        var target = years.SingleOrDefault(y => y.Id == targetYearId);
+        var upcoming = years.Where(y => StudentPromotionPlan.ValidYears(source, y)).ToList();
+        // With one possible target year there is nothing to choose.
+        var target = targetYearId is null && upcoming.Count == 1 ? upcoming[0] : years.SingleOrDefault(y => y.Id == targetYearId);
         var history = await (from batch in db.Set<PromotionBatch>()
                              join fromYear in planning.Years(schoolId) on batch.SourceYearId equals fromYear.Id
                              join toYear in planning.Years(schoolId) on batch.TargetYearId equals toYear.Id
@@ -43,18 +56,44 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
             .Skip((historyPage - 1) * 20).Take(21).ToListAsync(ct);
         var candidates = new List<StudentPromotionPlan.SourceStudent>();
         var destinations = new List<StudentPromotionPlan.Destination>();
+        var grades = new List<StudentPromotionPlan.GradeLevel>();
+        var sections = new List<SourceSection>();
+        var gaps = new List<Gap>();
         if (source is not null && target is not null && StudentPromotionPlan.ValidYears(source, target))
         {
-            candidates = await planning.Students(schoolId, source.Id, DateTime.UtcNow)
-                .Where(row => !db.Set<PromotionDecision>().Any(d => d.SchoolId == schoolId && d.SourceEnrollmentId == row.Id))
+            sections = await (from section in db.Set<Section>()
+                              join grade in db.Set<Grade>() on section.GradeId equals grade.Id
+                              where section.SchoolId == schoolId && section.AcademicYearId == source.Id && section.Status == "Active" && grade.Status == "Active"
+                              orderby grade.NumericLevel, grade.Name, section.Name
+                              select new SourceSection(section.Id, grade.Name + " · " + section.Name)).ToListAsync(ct);
+            if (sections.All(section => section.Id != sectionId)) sectionId = null;
+            var undecided = planning.Students(schoolId, source.Id, DateTime.UtcNow)
+                .Where(row => !db.Set<PromotionDecision>().Any(d => d.SchoolId == schoolId && d.SourceEnrollmentId == row.Id));
+            candidates = await undecided.Where(row => sectionId == null || row.SectionId == sectionId)
                 .OrderBy(row => row.Name).ThenBy(row => row.Id).Skip((page - 1) * StudentPromotionPlan.PageSize)
                 .Take(StudentPromotionPlan.PageSize + 1).ToListAsync(ct);
             destinations = await planning.Destinations(schoolId, target.Id).ToListAsync(ct);
+            grades = await planning.GradeLevels(schoolId, ct);
+            // Every grade that still has students to decide, not only the ones on this page.
+            foreach (var grade in await undecided.Where(row => row.GradeId != null && row.ActiveSection).Select(row => new { row.GradeId, row.Grade, row.NumericLevel }).Distinct()
+                         .OrderBy(row => row.NumericLevel).ThenBy(row => row.Grade).ToListAsync(ct))
+            {
+                if (grade.NumericLevel == StudentPromotionPlan.FinalGrade) continue;
+                var next = StudentPromotionPlan.NextGrade(grade.NumericLevel, grades);
+                if (grade.NumericLevel is null) gaps.Add(new("Level", grade.Grade!, null));
+                else if (next is null) gaps.Add(new("Grade", grade.Grade!, null));
+                else if (destinations.All(d => d.GradeId != next.Id)) gaps.Add(new("Section", grade.Grade!, next.Name));
+            }
         }
-        else if (targetYearId.HasValue) return Error(400, "اختر سنة مصدر نشطة وسنة قادمة تبدأ بعد انتهائها.");
-        return View(new Overview(schoolId, source, target, years.Where(y => StudentPromotionPlan.ValidYears(source, y)).ToList(),
-            candidates.Take(StudentPromotionPlan.PageSize).ToList(), destinations, page, candidates.Count > StudentPromotionPlan.PageSize,
-            history.Take(20).ToList(), historyPage, history.Count > 20));
+        else if (targetYearId.HasValue) return Error(400, Orbit.Web.ServerText.Say("اختر سنة مصدر نشطة وسنة قادمة تبدأ بعد انتهائها.", "Choose an active source year and an upcoming year that starts after it ends."));
+        var shown = candidates.Take(StudentPromotionPlan.PageSize).ToList();
+        return View(nameof(Index), new Overview(schoolId, source, target, upcoming, shown, destinations, page, candidates.Count > StudentPromotionPlan.PageSize,
+            history.Take(20).ToList(), historyPage, history.Count > 20)
+        {
+            SourceSections = sections, SectionId = sectionId, Gaps = gaps, Problem = problem,
+            Suggestions = shown.ToDictionary(row => row.Id, row => StudentPromotionPlan.Suggest(row, destinations, grades)),
+            Previous = previous.GroupBy(choice => choice.EnrollmentId).ToDictionary(group => group.Key, group => group.First())
+        });
     }
 
     [HttpPost("preview")]
@@ -63,17 +102,19 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
         var actor = await Manager(schoolId, ct);
         if (actor is null) return Forbid();
         if (!ModelState.IsValid || selection.Choices.Count > StudentPromotionPlan.PageSize)
-            return Error(400, "الاختيارات غير صالحة.");
+            return Error(400, Orbit.Web.ServerText.Say("الاختيارات غير صالحة.", "The selections are not valid."));
         var choices = selection.Choices.Where(choice => choice.Selected)
             .Select(choice => new StudentPromotionPlan.Choice(choice.EnrollmentId, choice.Outcome ?? "", choice.SectionId)).ToArray();
-        if (choices.Length == 0 || choices.Select(c => c.EnrollmentId).Distinct().Count() != choices.Length ||
+        if (choices.Length == 0)
+            return await Again(schoolId, selection, Orbit.Web.ServerText.Say("اختر طالبًا واحدًا على الأقل.", "Select at least one student."), ct);
+        if (choices.Select(c => c.EnrollmentId).Distinct().Count() != choices.Length ||
             choices.Any(c => c.EnrollmentId == Guid.Empty || c.Outcome.Length > 8))
-            return Error(400, "اختر طلبة مختلفين وراجع القرارات.");
+            return Error(400, Orbit.Web.ServerText.Say("اختر طلبة مختلفين وراجع القرارات.", "Choose different students and review the decisions."));
         var plan = await planning.Prepare(schoolId, selection.SourceYearId, selection.TargetYearId, choices, ct);
-        if (plan is null) return Error(400, "اختر سنة مصدر نشطة وسنة قادمة تبدأ بعد انتهائها.");
+        if (plan is null) return Error(400, Orbit.Web.ServerText.Say("اختر سنة مصدر نشطة وسنة قادمة تبدأ بعد انتهائها.", "Choose an active source year and an upcoming year that starts after it ends."));
         var token = plan.Ready ? PreviewProtector.Protect(JsonSerializer.Serialize(new PreviewTicket(Guid.NewGuid(),
             schoolId, actor.Value, selection.SourceYearId, selection.TargetYearId, choices, plan.Fingerprint())), TimeSpan.FromMinutes(20)) : null;
-        return View(new PreviewPage(schoolId, plan, token));
+        return View(new PreviewPage(schoolId, plan, token, selection));
     }
 
     [HttpPost("execute")]
@@ -82,12 +123,12 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
         var actor = await Manager(schoolId, ct);
         if (actor is null) return Forbid();
         if (!ModelState.IsValid || !confirmed || token is null || token.Length > 40000)
-            return Error(400, "أكّد تنفيذ المعاينة.");
+            return Error(400, Orbit.Web.ServerText.Say("أكّد تنفيذ المعاينة.", "Confirm executing the preview."));
         PreviewTicket? ticket;
         try { ticket = JsonSerializer.Deserialize<PreviewTicket>(PreviewProtector.Unprotect(token)); }
         catch (Exception error) when (error is CryptographicException or JsonException)
         {
-            return Error(409, "انتهت المعاينة أو تغيّرت. أنشئ معاينة جديدة.");
+            return Error(409, Orbit.Web.ServerText.Say("انتهت المعاينة أو تغيّرت. أنشئ معاينة جديدة.", "The preview expired or changed. Create a new preview."));
         }
         if (ticket is null || ticket.SchoolId != schoolId || ticket.ActorId != actor.Value)
             return Forbid();
@@ -99,7 +140,7 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
 
         var plan = await planning.Prepare(schoolId, ticket.SourceYearId, ticket.TargetYearId, ticket.Choices, ct);
         if (plan is not { Ready: true } || plan.Fingerprint() != ticket.Fingerprint)
-            return Error(409, "تغيّرت بيانات المعاينة. أنشئ معاينة جديدة.");
+            return Error(409, Orbit.Web.ServerText.Say("تغيّرت بيانات المعاينة. أنشئ معاينة جديدة.", "The preview data changed. Create a new preview."));
         var now = await UtcNow(ct);
         db.Add(new PromotionBatch { Id = ticket.BatchId, SchoolId = schoolId, SourceYearId = plan.Source.Id,
             TargetYearId = plan.Target.Id, ExecutedById = actor.Value, ExecutedAt = new DateTimeOffset(now, TimeSpan.Zero) });
@@ -139,7 +180,7 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
         }
         catch (DbUpdateException error) when (error.InnerException is SqlException { Number: 1205 or 2601 or 2627 })
         {
-            return Error(409, "تعارضت الدفعة مع تغيير آخر. راجع السجل وأعد المعاينة.");
+            return Error(409, Orbit.Web.ServerText.Say("تعارضت الدفعة مع تغيير آخر. راجع السجل وأعد المعاينة.", "The batch conflicted with another change. Review the history and preview again."));
         }
         return RedirectToAction(nameof(Batch), new { schoolId, id = ticket.BatchId });
     }
@@ -183,7 +224,7 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
         if (actor is null) return Forbid();
         reason = reason?.Trim();
         if (!ModelState.IsValid || !confirmed || string.IsNullOrWhiteSpace(reason) || reason.Length > 500)
-            return Error(400, "أدخل سبب التصحيح وأكّد العملية.");
+            return Error(400, Orbit.Web.ServerText.Say("أدخل سبب التصحيح وأكّد العملية.", "Enter the correction reason and confirm."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await LockSchool(schoolId, ct) || await Manager(schoolId, ct) != actor) return Forbid();
         var context = await (from candidate in db.Set<PromotionDecision>()
@@ -196,7 +237,7 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
         if (context is null) return NotFound();
         if (context.Target.Status != "Upcoming" ||
             await db.Set<PromotionCorrection>().AnyAsync(c => c.DecisionId == decisionId, ct))
-            return Error(409, "التصحيح غير متاح بعد تفعيل السنة المستهدفة أو بعد تسجيل تصحيح سابق.");
+            return Error(409, Orbit.Web.ServerText.Say("التصحيح غير متاح بعد تفعيل السنة المستهدفة أو بعد تسجيل تصحيح سابق.", "Correction is not available after the target year is activated or after an earlier correction."));
 
         var decision = context.Decision;
         var laterThan = decision.TargetEnrollmentId.HasValue ? context.Target.StartDate : context.SourceEnd;
@@ -204,7 +245,7 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
                    join year in db.Set<AcademicYear>() on enrollment.AcademicYearId equals year.Id
                    where enrollment.StudentId == context.StudentId && year.StartDate > laterThan
                    select enrollment.Id).AnyAsync(ct))
-            return Error(409, "يوجد تسجيل لاحق يمنع التصحيح الآلي.");
+            return Error(409, Orbit.Web.ServerText.Say("يوجد تسجيل لاحق يمنع التصحيح الآلي.", "A later enrollment prevents an automatic correction."));
         var now = await UtcNow(ct);
         if (decision.TargetEnrollmentId is Guid enrollmentId)
         {
@@ -221,7 +262,7 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
                        join assignment in db.Set<EducationalAssignment>() on section.AssignmentId equals assignment.Id
                        where section.SectionId == placements[0].SectionId && assignment.SchoolId == schoolId &&
                            assignment.AcademicYearId == decision.TargetYearId select section.AssignmentId).AnyAsync(ct))
-                return Error(409, "تغيّر التسجيل أو توجد بيانات تابعة تمنع التصحيح الآلي.");
+                return Error(409, Orbit.Web.ServerText.Say("تغيّر التسجيل أو توجد بيانات تابعة تمنع التصحيح الآلي.", "The enrollment changed or dependent data prevents an automatic correction."));
             enrollment.Status = "Withdrawn";
             enrollment.EndedAt = now;
             enrollment.UpdatedAt = now;
@@ -234,10 +275,10 @@ public sealed class StudentPromotionsController(OrbitIdentityContext db, SchoolA
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
         }
-        catch (DbUpdateConcurrencyException) { return Error(409, "تغيّر التسجيل. راجع الدفعة."); }
+        catch (DbUpdateConcurrencyException) { return Error(409, Orbit.Web.ServerText.Say("تغيّر التسجيل. راجع الدفعة.", "The enrollment changed. Review the batch.")); }
         catch (DbUpdateException error) when (error.InnerException is SqlException { Number: 1205 or 2601 or 2627 })
         {
-            return Error(409, "تغيّر القرار. راجع الدفعة.");
+            return Error(409, Orbit.Web.ServerText.Say("تغيّر القرار. راجع الدفعة.", "The decision changed. Review the batch."));
         }
         return RedirectToAction(nameof(Batch), new { schoolId, id });
     }

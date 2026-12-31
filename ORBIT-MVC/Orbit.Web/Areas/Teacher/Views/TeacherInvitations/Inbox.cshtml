@@ -1,21 +1,65 @@
 @model IReadOnlyList<Orbit.Web.Controllers.TeacherLinksController.InvitationRow>
-@{ Layout = "~/Views/Account/_AccountLayout.cshtml"; ViewData["Title"] = "دعوات ربط حساب المعلم"; }
-<h1>دعوات ربط حساب المعلم</h1>
-<p><a href="/account">الحساب</a></p>
-@if (Model.Count == 0) { <p>لا توجد دعوات.</p> }
+@using Orbit.Web.Resources
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<TeacherPagesResource> T
+@inject IStringLocalizer<SharedResource> S
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Recruitment"] = true;
+    ViewData["Title"] = S["Nav.Invitations"].Value;
+}
+<header class="o-pagehead">
+    <div><h1>@S["Nav.Invitations"]</h1><p class="o-lead">@T["Invite.Note"]</p></div>
+    <a class="o-btn secondary" asp-area="" asp-controller="Account" asp-action="Profile">@OrbitIcons.Svg("user","sm")@T["Invite.Account"]</a>
+</header>
+<section class="o-card o-stack">
+    <h2>@T["Career.PendingLinks", Model.Count(item => item.Status == "Pending")]</h2>
+    <p>@T["Career.FromSchool"] <a class="o-link" asp-area="" asp-controller="Recruitment" asp-action="MyApplications">@T["Career.MyApplications"]</a></p>
+</section>
+@if (Model.Count == 0)
+{
+    <div class="o-card o-state"><span class="o-ico">@OrbitIcons.Svg("mail")</span><p>@T["Invite.Empty"]</p></div>
+}
 @foreach (var invitation in Model)
 {
-    <section>
-        <h2>@invitation.Label</h2>
-        <p>@invitation.StatusLabel</p>
+    <section class="o-card hire-row">
+        <span class="o-ico">@OrbitIcons.Svg("mail")</span>
+        <div class="o-grow">
+            <h2><bdi>@invitation.Label</bdi></h2>
+            <partial name="~/Views/Shared/_HiringStatus.cshtml" model='@($"Invite.{invitation.Status}")' />
+        </div>
         @if (invitation.Status == "Pending")
         {
-            <form action="/account/teacher-invitations/@invitation.Id/decide" method="post">
-                @Html.AntiForgeryToken()
-                <input name="version" type="hidden" value="@Convert.ToHexString(invitation.Version)" />
-                <button type="submit" name="decision" value="approve">الموافقة على ربط الحساب</button>
-                <button type="submit" name="decision" value="decline">رفض الدعوة</button>
-            </form>
+            <div class="o-row wrap">
+                @foreach (var decision in new[] { "approve", "decline" })
+                {
+                    var link = decision == "approve";
+                    var action = T[link ? "Invite.Approve" : "Invite.Decline"];
+                    var dialogId = $"invite-{invitation.Id:N}-{decision}";
+                    <button class="o-btn @(link ? "" : "secondary")" type="button" data-o-open="#@dialogId" aria-haspopup="dialog">
+                        @OrbitIcons.Svg(link ? "check" : "x", "sm")@action<span class="o-sr-only"> — @invitation.Label</span>
+                    </button>
+                    <dialog class="o-modal sm" id="@dialogId" aria-labelledby="@(dialogId)-title" aria-describedby="@(dialogId)-note">
+                        <form action="/account/teacher-invitations/@invitation.Id/decide" method="post">
+                            @Html.AntiForgeryToken()
+                            <input name="version" type="hidden" value="@Convert.ToHexString(invitation.Version)" />
+                            <input name="decision" type="hidden" value="@decision" />
+                            <div class="o-modal-h">
+                                <h2 id="@(dialogId)-title">@T[link ? "Invite.LinkQuestion" : "Invite.DeclineQuestion", invitation.Label]</h2>
+                            </div>
+                            <div class="o-modal-b"><p id="@(dialogId)-note">@T[link ? "Invite.LinkEffect" : "Invite.DeclineEffect"]</p></div>
+                            <div class="o-modal-f">
+                                <button class="o-btn secondary" type="button" data-o-close autofocus>@S["Ui.Cancel"]</button>
+                                <button class="o-btn @(link ? "" : "danger")" type="submit">@action</button>
+                            </div>
+                        </form>
+                    </dialog>
+                }
+            </div>
         }
     </section>
+}
+
+@section Scripts {
+    <script src="/teacher-dashboard/invitations.js" asp-append-version="true" defer></script>
 }

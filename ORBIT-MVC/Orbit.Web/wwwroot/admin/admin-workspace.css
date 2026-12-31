@@ -9,11 +9,11 @@
 a.o-card.o-kpi, a.o-card.o-kpi:hover { text-decoration: none; }
 
 /* Kind switch (schools / teachers) rendered as links with aria-current. */
-.a-tabs { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }
-.a-tabs a { display: inline-flex; align-items: center; gap: var(--ds-s-2); box-sizing: border-box; height: 36px; padding: 0 var(--ds-s-4); border: 1px solid var(--ds-border); border-radius: var(--ds-r-full); background: var(--ds-surface); color: var(--ds-ink); font: 600 var(--ds-fs-sm) / 1 var(--ds-font-body); text-decoration: none; }
+.a-tabs { display:flex; flex-wrap:wrap; gap:.35rem; padding:.35rem; background:var(--ds-surface); border-radius:var(--ds-r-lg); border:1px solid var(--ds-border); }
+.a-tabs a { display: inline-flex; align-items: center; gap: var(--ds-s-2); box-sizing: border-box; min-height: 42px; padding: 0 var(--ds-s-4); border: 1px solid transparent; border-radius: var(--ds-r-md); background: var(--ds-surface); color: var(--ds-ink); font: 600 var(--ds-fs-sm) / 1 var(--ds-font-body); text-decoration: none; }
 .a-tabs a:hover { border-color: var(--ds-primary); }
 .a-tabs a:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
-.a-tabs a[aria-current="page"] { border-color: var(--ds-primary); background: var(--ds-primary-soft); color: var(--ds-primary-soft-ink); }
+.a-tabs a[aria-current="page"] { background:var(--ds-primary); color:var(--ds-on-primary); }
 
 /* Direction-aware arrows: the shared "arrow" icon points to the inline end in LTR, so mirror it for RTL and for "previous". */
 .a-sep, .a-arrow { display: inline-flex; align-items: center; color: var(--ds-faint); }
@@ -38,6 +38,11 @@ html[dir="rtl"] .a-next .o-i, html[dir="rtl"] .a-sep .o-i, html[dir="rtl"] .a-ar
 .a-chart-axis { display: flex; justify-content: space-between; margin-block-start: var(--ds-s-2); }
 .a-fold { margin-block-start: var(--ds-s-4); box-shadow: none; }
 
+/* System health: one card for each service. */
+.a-health { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--ds-s-4); }
+.a-health h3 { display: inline-flex; align-items: center; gap: var(--ds-s-2); }
+.a-health dd { overflow-wrap: anywhere; }
+
 /* Audit read markers (cosmetic, kept per browser). */
 .o-btn.a-read { opacity: 1; color: var(--ds-success); }
 
@@ -56,12 +61,15 @@ html[dir="rtl"] .a-next .o-i, html[dir="rtl"] .a-sep .o-i, html[dir="rtl"] .a-ar
 .o-tablewrap { position: relative; }
 
 .o-tablewrap:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
-@media (max-width: 720px) { .o-tablewrap > .o-table { min-width: 640px; } }
 
 /* The error box of a dialog stays hidden until the script marks it: .o-alert (components stylesheet) is declared after .o-modal-error and would otherwise win. */
 .o-alert.o-modal-error { display: none; }
 .o-alert.o-modal-error.on { display: flex; }
 
-/* Drawer forms fill the drawer so the footer sits at the bottom (the shared rule only covers .o-modal). */
-.o-drawer > form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .o-table td .o-cell-main { min-width: 180px; }
+
+.ai-usage .o-list li { display:grid; grid-template-columns:minmax(0,1fr) 30% auto; align-items:center; gap:.65rem; padding-block:.4rem; }
+.ai-usage meter { width:100%; }
+.ai-usage meter::-webkit-meter-optimum-value { background:var(--ds-primary); }
+.ai-usage bdi { overflow-wrap:anywhere; }
+.ai-usage .o-num { font-weight:700; font-variant-numeric:tabular-nums; }

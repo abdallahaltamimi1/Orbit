@@ -16,6 +16,8 @@ public sealed class UserProfile
     public string? Address { get; set; }
     public string? Contact { get; set; }
     public string? Location { get; set; }
+    /// <summary>The person's own professional title ("Mathematics teacher", "Principal"), shown with their name. Optional.</summary>
+    public string? ProfessionalTitle { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     public byte[] Version { get; set; } = [];

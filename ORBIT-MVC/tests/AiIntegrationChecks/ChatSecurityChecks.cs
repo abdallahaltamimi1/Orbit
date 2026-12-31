@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using Orbit.Web.Ai.Chat;
 using Orbit.Web.Controllers;
 using Orbit.Web.Resources;
 
@@ -25,17 +26,18 @@ internal static class ChatSecurity
         Verify.That(!type.GetCustomAttributes<AllowAnonymousAttribute>(inherit: true).Any() && !type.GetMethods().Any(m => m.GetCustomAttributes<AllowAnonymousAttribute>().Any()), "nothing is anonymous");
 
         var actions = type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Where(m => typeof(Task<IActionResult>).IsAssignableFrom(m.ReturnType)).ToList();
-        Verify.That(actions.Count == 3 && actions.All(a => a.GetCustomAttributes<HttpMethodAttribute>().Any()), "three actions, each naming its HTTP verb");
-        Verify.That(actions.Where(a => a.Name is "Send" or "Delete").All(a => a.GetCustomAttributes<HttpPostAttribute>().Any()) &&
-                    actions.Single(a => a.Name == "Transcript").GetCustomAttributes<HttpGetAttribute>().Any(), "changing actions are POST only; reading is GET");
+        Verify.That(actions.Count == 12 && actions.All(a => a.GetCustomAttributes<HttpMethodAttribute>().Any()), "twelve actions (send, history, latest, transcript, delete, show more; open, view, change, confirm and cancel an action, attach a file), each naming its HTTP verb");
+        Verify.That(actions.Where(a => a.Name is "Send" or "Delete" or "More" or "OpenAction" or "UpdateAction" or "ConfirmAction" or "CancelAction" or "AttachFile").All(a => a.GetCustomAttributes<HttpPostAttribute>().Any()) &&
+                    actions.Where(a => a.Name is "Transcript" or "Latest" or "History" or "ViewAction").All(a => a.GetCustomAttributes<HttpGetAttribute>().Any()), "changing actions are POST only; reading (history, transcript, latest) is GET");
         Verify.That(actions.Single(a => a.Name == "Send").GetCustomAttributes<MaxRequestBodyAttribute>().Any(), "the message endpoint refuses oversized bodies with 413 before reading them");
-        Verify.That(typeof(ChatMessageInput).GetProperties().Select(p => p.Name).OrderBy(n => n).SequenceEqual(["ConversationId", "Message"]),
-            "the browser can send only a conversation id and a message: no role, school or user fields exist");
+        Verify.That(typeof(ChatMessageInput).GetProperties().Select(p => p.Name).OrderBy(n => n).SequenceEqual(["ConversationId", "Message", "Page"]) &&
+            typeof(ChatPage).GetProperties().Select(p => p.Name).OrderBy(n => n).SequenceEqual(["Filters", "Key", "Path", "Report"]),
+            "the browser can send only a conversation id, a message and which page is open: no role or user fields exist");
 
         var source = File.ReadAllText(Path.Combine(FindFolder("Orbit.Web", "Controllers"), "AiChatController.cs"));
-        Verify.That(Regex.Matches(source, @"await EnterAsync\(ct\)").Count == 3, "every action starts with the feature + identity guard");
+        Verify.That(Regex.Matches(source, @"await EnterAsync\(ct\)").Count == 7 && Regex.Matches(source, @"\bActionAsync\(").Count == 7, "every action starts with the feature + identity guard");
 
-        var script = File.ReadAllText(Path.Combine(FindFolder("Orbit.Web", "wwwroot", "shared"), "ai-chatbot.js"));
+        var script = Script();
         // Strip comments first: the file explains the rule in words.
         var code = Regex.Replace(Regex.Replace(script, @"/\*.*?\*/", "", RegexOptions.Singleline), @"//[^\n]*", "");
         Verify.That(!Regex.IsMatch(code, @"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|createContextualFragment"),
@@ -51,7 +53,7 @@ internal static class ChatSecurity
     {
         Verify.Section("Chatbot: every text key exists in Arabic and English");
         var chat = provider.GetRequiredService<IStringLocalizer<ChatResource>>();
-        var script = File.ReadAllText(Path.Combine(FindFolder("Orbit.Web", "wwwroot", "shared"), "ai-chatbot.js"));
+        var script = Script();
         var keys = new List<string> { "Chat.Greeting", "Status.NoSourcesLinks" };
         keys.AddRange(new[] { "NoSources", "Unavailable", "Timeout", "Cancelled", "Busy", "QuotaClosed", "Rejected", "Error" }.Select(s => $"Status.{s}"));
         keys.AddRange(new[] { "Student", "Teacher", "SchoolAdmin", "PlatformAdmin" }.SelectMany(role => Enumerable.Range(1, 3).Select(n => $"Suggest.{role}.{n}")));
@@ -69,6 +71,9 @@ internal static class ChatSecurity
         Verify.That(chat["Chat.Greeting"].Value == "Welcome to ORBIT! How can I help you today?", "the English greeting is exactly the approved sentence");
         CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
     }
+
+    /// <summary>Both files of the widget: the conversation and the card of an action.</summary>
+    private static string Script() => string.Join('\n', new[] { "ai-chatbot.js", "ai-chatbot-card.js" }.Select(file => File.ReadAllText(Path.Combine(FindFolder("Orbit.Web", "wwwroot", "shared"), file))));
 
     private static string FindFolder(params string[] parts)
     {

@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Analyse" xml:space="preserve"><value>تحليل</value></data>
+  <data name="AnalyseName" xml:space="preserve"><value>تحليل طلب {0}</value></data>
+  <data name="Title" xml:space="preserve"><value>تحليل المتقدم</value></data>
+  <data name="Lead" xml:space="preserve"><value>مقارنة المعلومات الموثّقة بمتطلبات الوظيفة</value></data>
+  <data name="Working" xml:space="preserve"><value>جارٍ المقارنة</value></data>
+  <data name="Ready" xml:space="preserve"><value>المقارنة جاهزة.</value></data>
+  <data name="Trail" xml:space="preserve"><value>اكتملت الخطوات خلال {0} ث</value></data>
+  <data name="TrailSteps" xml:space="preserve"><value>عرض الخطوات</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Again" xml:space="preserve"><value>حاول مرة أخرى</value></data>
+  <data name="OpenApplication" xml:space="preserve"><value>فتح الطلب</value></data>
+  <data name="NoAi" xml:space="preserve"><value>قواعد ثابتة، بلا ذكاء اصطناعي. القرار لك.</value></data>
+  <data name="Step.Requirements" xml:space="preserve"><value>قراءة متطلبات الوظيفة</value></data>
+  <data name="Step.Application" xml:space="preserve"><value>قراءة الطلب</value></data>
+  <data name="Step.Portfolio" xml:space="preserve"><value>قراءة الملف المهني</value></data>
+  <data name="Step.Cv" xml:space="preserve"><value>قراءة السيرة الذاتية</value></data>
+  <data name="Step.Compare" xml:space="preserve"><value>مقارنة كل متطلب بالأدلة</value></data>
+  <data name="Step.Prepare" xml:space="preserve"><value>تجهيز النتيجة</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>التحليل متاح للطلبات المفتوحة في وظيفة منشورة فقط. حدّث الصفحة لرؤية الحالة الحالية.</value></data>
+  <data name="Failed" xml:space="preserve"><value>تعذرت المقارنة بسبب خطأ في الخادم. لم يتغير شيء في الطلب.</value></data>
+  <data name="Busy" xml:space="preserve"><value>طلبات كثيرة خلال دقيقة واحدة. انتظر قليلًا ثم حاول مرة أخرى.</value></data>
+  <data name="Gone" xml:space="preserve"><value>لم يعد هذا الطلب متاحًا لحسابك. حدّث الصفحة.</value></data>
+  <data name="Offline" xml:space="preserve"><value>تعذر الوصول إلى الخادم. تحقق من الاتصال ثم حاول مرة أخرى.</value></data>
+  <data name="ErrorTitle" xml:space="preserve"><value>لم تكتمل المقارنة</value></data>
+  <data name="Overview" xml:space="preserve"><value>نظرة عامة على المتقدم</value></data>
+  <data name="Kind.Subject" xml:space="preserve"><value>التخصص</value></data>
+  <data name="Kind.Years" xml:space="preserve"><value>سنوات الخبرة المصرّح بها</value></data>
+  <data name="Kind.Degree" xml:space="preserve"><value>المؤهل العلمي</value></data>
+  <data name="Kind.Position" xml:space="preserve"><value>الخبرة التدريسية والعملية</value></data>
+  <data name="Kind.Certificate" xml:space="preserve"><value>الشهادات والدورات</value></data>
+  <data name="Kind.Skill" xml:space="preserve"><value>المهارات</value></data>
+  <data name="Applied" xml:space="preserve"><value>تاريخ التقديم</value></data>
+  <data name="NotStated" xml:space="preserve"><value>غير مذكور</value></data>
+  <data name="Sources" xml:space="preserve"><value>المصادر المستخدمة</value></data>
+  <data name="Source.Application" xml:space="preserve"><value>الطلب</value></data>
+  <data name="Source.Portfolio" xml:space="preserve"><value>الملف المهني</value></data>
+  <data name="Source.Cv" xml:space="preserve"><value>السيرة الذاتية</value></data>
+  <data name="Application.Read" xml:space="preserve"><value>نسخة يوم التقديم</value></data>
+  <data name="Portfolio.Read" xml:space="preserve"><value>متاح للمدارس</value></data>
+  <data name="Portfolio.NotShared" xml:space="preserve"><value>غير متاح للمدارس حاليًا</value></data>
+  <data name="Cv.Read" xml:space="preserve"><value>قُرئت آليًا</value></data>
+  <data name="Cv.PartlyRead" xml:space="preserve"><value>قُرئت جزئيًا</value></data>
+  <data name="Cv.Unreadable" xml:space="preserve"><value>تعذرت قراءة الملف</value></data>
+  <data name="Cv.NotShared" xml:space="preserve"><value>لا توجد سيرة متاحة للمدارس</value></data>
+  <data name="OpenPortfolio" xml:space="preserve"><value>فتح الملف المهني</value></data>
+  <data name="OpenCv" xml:space="preserve"><value>تنزيل السيرة الذاتية</value></data>
+  <data name="Requirements" xml:space="preserve"><value>متطلبات الوظيفة</value></data>
+  <data name="RequirementsLead" xml:space="preserve"><value>كما كتبتها المدرسة. اختر متطلبًا للانتقال إلى مقارنته.</value></data>
+  <data name="Requirement.Subject" xml:space="preserve"><value>المادة</value></data>
+  <data name="Requirement.Experience" xml:space="preserve"><value>الحد الأدنى للخبرة</value></data>
+  <data name="Requirement.Qualification" xml:space="preserve"><value>مؤهل</value></data>
+  <data name="Requirement.Skill" xml:space="preserve"><value>مهارة</value></data>
+  <data name="Requirement.Grades" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="Comparison" xml:space="preserve"><value>المقارنة حسب كل متطلب</value></data>
+  <data name="Status.Met" xml:space="preserve"><value>متحقق</value></data>
+  <data name="Status.Partial" xml:space="preserve"><value>موثّق جزئيًا</value></data>
+  <data name="Status.NotDocumented" xml:space="preserve"><value>غير موثّق</value></data>
+  <data name="Status.Manual" xml:space="preserve"><value>يحتاج إلى تحقق يدوي</value></data>
+  <data name="Evidence" xml:space="preserve"><value>الأدلة الداعمة</value></data>
+  <data name="EvidenceShow" xml:space="preserve"><value>عرض كل الأدلة</value></data>
+  <data name="EvidenceHide" xml:space="preserve"><value>إخفاء كل الأدلة</value></data>
+  <data name="From" xml:space="preserve"><value>من: {0}</value></data>
+  <data name="Reason.SubjectFound" xml:space="preserve"><value>المادة المطلوبة مذكورة في معلومات المتقدم.</value></data>
+  <data name="Reason.SubjectInPositions" xml:space="preserve"><value>المادة مذكورة في الخبرات فقط، وليست تخصصًا مصرّحًا به.</value></data>
+  <data name="Reason.SubjectOther" xml:space="preserve"><value>التخصص المذكور مادة أخرى. تحقق من المتقدم إن كان يدرّس المادة المطلوبة.</value></data>
+  <data name="Reason.SubjectNone" xml:space="preserve"><value>لم يُذكر أي تخصص في المعلومات المتاحة.</value></data>
+  <data name="Reason.YearsReached" xml:space="preserve"><value>عدد السنوات المصرّح به يبلغ الحد الأدنى المطلوب. لم يتحقق ORBIT منه.</value></data>
+  <data name="Reason.YearsInPositions" xml:space="preserve"><value>توجد خبرات موثّقة، لكن دون ذكر مجموع السنوات. لا يجمع ORBIT الفترات تلقائيًا.</value></data>
+  <data name="Reason.YearsFewer" xml:space="preserve"><value>عدد السنوات المصرّح به أقل من الحد الأدنى المكتوب. قد تكون هناك خبرة غير مذكورة، فتحقق من المتقدم.</value></data>
+  <data name="Reason.YearsDiffer" xml:space="preserve"><value>المصادر تذكر أعدادًا مختلفة من السنوات. تحقق من المتقدم.</value></data>
+  <data name="Reason.YearsNone" xml:space="preserve"><value>لم تُذكر سنوات الخبرة في المعلومات المتاحة.</value></data>
+  <data name="Reason.DegreeFound" xml:space="preserve"><value>يوجد مؤهل مذكور يطابق النص المطلوب.</value></data>
+  <data name="Reason.DegreeLevelOnly" xml:space="preserve"><value>مستوى المؤهل موثّق. لم تجد القواعد بقية النص، مثل التخصص، في السجل نفسه.</value></data>
+  <data name="Reason.DegreeOther" xml:space="preserve"><value>المؤهل المذكور مستواه مختلف عن المطلوب. قد يكون هناك مؤهل غير مذكور، فتحقق من المتقدم.</value></data>
+  <data name="Reason.DegreeUnread" xml:space="preserve"><value>يوجد مؤهل مذكور، لكن لا يمكن تحديد مستواه أو أنه لم يكتمل بعد.</value></data>
+  <data name="Reason.DegreeNone" xml:space="preserve"><value>لم يُذكر أي مؤهل في المعلومات المتاحة.</value></data>
+  <data name="Reason.TextFound" xml:space="preserve"><value>يوجد سجل يذكر هذا المتطلب.</value></data>
+  <data name="Reason.TextPartly" xml:space="preserve"><value>يوجد سجل قريب، لكنه لا يذكر كل ما في المتطلب.</value></data>
+  <data name="Reason.TextNone" xml:space="preserve"><value>لم يُعثر على سجل يذكر هذا المتطلب في المعلومات المتاحة.</value></data>
+  <data name="Reason.TextUnclear" xml:space="preserve"><value>لا تستطيع القواعد الثابتة الحكم على هذا النص. تحقق منه بنفسك.</value></data>
+  <data name="Reason.Grades" xml:space="preserve"><value>لا يحفظ ORBIT الصفوف التي درّسها المعلم. اسأل المتقدم عنها.</value></data>
+  <data name="Documented" xml:space="preserve"><value>المؤهلات الموثّقة</value></data>
+  <data name="DocumentedLead" xml:space="preserve"><value>هذه أقوال المتقدم كما سجّلها، ولم يتحقق منها ORBIT.</value></data>
+  <data name="DocumentedNone" xml:space="preserve"><value>لا توجد مؤهلات مذكورة في المعلومات المتاحة.</value></data>
+  <data name="Missing" xml:space="preserve"><value>معلومات ناقصة أو غير موثّقة</value></data>
+  <data name="MissingLead" xml:space="preserve"><value>غياب المعلومة لا يعني غياب المؤهل. يمكنك سؤال المتقدم عنها.</value></data>
+  <data name="MissingNone" xml:space="preserve"><value>لا توجد معلومات ناقصة في هذه المقارنة.</value></data>
+  <data name="MissingRequirements" xml:space="preserve"><value>متطلبات لم يُعثر على سجل لها</value></data>
+  <data name="MissingKinds" xml:space="preserve"><value>أقسام لا تحتوي على سجلات</value></data>
+  <data name="MissingPortfolio" xml:space="preserve"><value>الملف المهني غير متاح للمدارس حاليًا، فاستُخدم الطلب وحده.</value></data>
+  <data name="MissingCv" xml:space="preserve"><value>لا توجد سيرة ذاتية متاحة للمدارس.</value></data>
+  <data name="MissingCvUnreadable" xml:space="preserve"><value>تعذرت قراءة السيرة الذاتية آليًا، وقد تكون صورة ممسوحة. افتح الملف لقراءته.</value></data>
+  <data name="MissingCvPartly" xml:space="preserve"><value>لم تُقرأ كل أجزاء السيرة الذاتية بيقين. افتح الملف قبل الاعتماد على النقص.</value></data>
+  <data name="Differences" xml:space="preserve"><value>تغيّر منذ التقديم</value></data>
+  <data name="DifferenceText" xml:space="preserve"><value>في الطلب: {0} · في الملف المهني الآن: {1}</value></data>
+  <data name="Contributions" xml:space="preserve"><value>مساهمات إضافية في ORBIT</value></data>
+  <data name="ContributionsLead" xml:space="preserve"><value>معلومات عامة إضافية لا تدخل في المقارنة.</value></data>
+  <data name="Channel" xml:space="preserve"><value>قناة تعليمية عامة</value></data>
+  <data name="Post" xml:space="preserve"><value>منشور عام</value></data>
+  <data name="Limits" xml:space="preserve"><value>ما الذي لم يُقارن؟</value></data>
+  <data name="LimitDescription" xml:space="preserve"><value>وصف الوظيفة، لأنه نص حر.</value></data>
+  <data name="LimitMessage" xml:space="preserve"><value>رسالة المتقدم. تجدها في صفحة الطلب.</value></data>
+  <data name="LimitPlace" xml:space="preserve"><value>مكان العمل ونوع الدوام.</value></data>
+  <data name="LimitWords" xml:space="preserve"><value>الكلمات المختلفة بالمعنى نفسه قد لا تتعرف عليها القواعد الثابتة.</value></data>
+  <data name="TimedOut" xml:space="preserve"><value>استغرقت المقارنة وقتًا أطول من المسموح فتوقفت. لم يتغيّر شيء في الطلبات. حاول مرة أخرى بعد قليل.</value></data>
+  <data name="TimedOutTitle" xml:space="preserve"><value>انتهى الوقت</value></data>
+  <data name="Reason.SubjectDiffers" xml:space="preserve"><value>تذكر المصادر تخصصات مختلفة، أحدها هو المطلوب. تحقّق من المتقدم.</value></data>
+  <data name="Suggest.Open" xml:space="preserve"><value>مقارنة المتقدمين</value></data>
+  <data name="Suggest.Title" xml:space="preserve"><value>مقارنة المتقدمين</value></data>
+  <data name="Suggest.Working" xml:space="preserve"><value>جارٍ مقارنة المتقدمين</value></data>
+  <data name="Suggest.Ready" xml:space="preserve"><value>المقارنة جاهزة.</value></data>
+  <data name="Suggest.Stop" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Suggest.StoppedTitle" xml:space="preserve"><value>توقفت المقارنة</value></data>
+  <data name="Suggest.Stopped" xml:space="preserve"><value>لم يُحفظ شيء ولم تتغيّر أي حالة.</value></data>
+  <data name="Suggest.Gone" xml:space="preserve"><value>هذه الوظيفة لم تعد متاحة لحسابك. حدّث الصفحة.</value></data>
+  <data name="Suggest.NoneOpen" xml:space="preserve"><value>لا توجد طلبات مفتوحة للمقارنة. حدّث الصفحة لرؤية الحالة الحالية.</value></data>
+  <data name="Suggest.TooMany" xml:space="preserve"><value>يمكن مقارنة {0} طلبًا مفتوحًا على الأكثر في المرة الواحدة. استخدم زر «تحليل» لكل متقدم.</value></data>
+  <data name="Suggest.YourDecision" xml:space="preserve"><value>القرار لك. لا يغيّر ORBIT حالة أي طلب.</value></data>
+  <data name="Suggest.Step.Requirements" xml:space="preserve"><value>متطلبات الوظيفة</value></data>
+  <data name="Suggest.Step.Evidence" xml:space="preserve"><value>قراءة المعلومات المشتركة</value></data>
+  <data name="Suggest.Step.Compare" xml:space="preserve"><value>المقارنة بالقواعد الثابتة</value></data>
+  <data name="Suggest.Step.Ai" xml:space="preserve"><value>قراءة المعنى بالذكاء الاصطناعي</value></data>
+  <data name="Suggest.Step.Decide" xml:space="preserve"><value>فحص كفاية الأدلة</value></data>
+  <data name="Suggest.Partly" xml:space="preserve"><value>لم تكتمل قراءة جميع المتقدمين</value></data>
+  <data name="Suggest.Records" xml:space="preserve"><value>المعلومات: {0}</value></data>
+  <data name="Read.Off" xml:space="preserve"><value>قواعد ثابتة، بلا ذكاء اصطناعي</value></data>
+  <data name="Read.NoConsent" xml:space="preserve"><value>دعوة من المدرسة بلا موافقة تقديم، لذلك قواعد ثابتة فقط</value></data>
+  <data name="Read.NothingToRead" xml:space="preserve"><value>لا معلومات مناسبة للقراءة بالذكاء الاصطناعي، قواعد ثابتة فقط</value></data>
+  <data name="Read.Read" xml:space="preserve"><value>قواعد ثابتة وقراءة بالذكاء الاصطناعي</value></data>
+  <data name="Read.Unavailable" xml:space="preserve"><value>الذكاء الاصطناعي غير متاح، بقيت القواعد الثابتة</value></data>
+  <data name="Read.TimedOut" xml:space="preserve"><value>انتهى وقت الذكاء الاصطناعي، بقيت القواعد الثابتة</value></data>
+  <data name="Read.Refused" xml:space="preserve"><value>لم تجتز إجابة الذكاء الاصطناعي الفحص، بقيت القواعد الثابتة</value></data>
+  <data name="Support.Documented" xml:space="preserve"><value>موثّق</value></data>
+  <data name="Support.ByMeaning" xml:space="preserve"><value>موثّق بصياغة أخرى (قراءة الذكاء الاصطناعي)</value></data>
+  <data name="Support.Partly" xml:space="preserve"><value>موثّق جزئيًا</value></data>
+  <data name="Support.NotDocumented" xml:space="preserve"><value>غير موثّق</value></data>
+  <data name="Support.ToVerify" xml:space="preserve"><value>يتطلب تحققًا يدويًا</value></data>
+  <data name="Suggest.Label" xml:space="preserve"><value>المرشح المقترح</value></data>
+  <data name="Suggest.Why" xml:space="preserve"><value>توثّق المعلومات المشتركة {0} من {1} من المتطلبات القابلة للمقارنة، ومنها كل شروط التخصص والخبرة والدرجة العلمية. ولا يوجد طلب مفتوح آخر توثّقت شروطه وله هذا القدر من التوثيق.</value></data>
+  <data name="Suggest.WhyOnly" xml:space="preserve"><value>توثّق المعلومات المشتركة {0} من {1} من المتطلبات القابلة للمقارنة، ومنها كل شروط التخصص والخبرة والدرجة العلمية. وهذا هو الطلب المفتوح الوحيد.</value></data>
+  <data name="Suggest.Matches" xml:space="preserve"><value>لماذا يطابق المتطلبات؟</value></data>
+  <data name="Suggest.Summary" xml:space="preserve"><value>ملخص الذكاء الاصطناعي من المعلومات المذكورة</value></data>
+  <data name="Suggest.Topic.Experience" xml:space="preserve"><value>الخبرة التعليمية</value></data>
+  <data name="Suggest.Topic.Qualifications" xml:space="preserve"><value>المؤهلات</value></data>
+  <data name="Suggest.Topic.Skills" xml:space="preserve"><value>المهارات</value></data>
+  <data name="Suggest.Verify" xml:space="preserve"><value>تحقّق قبل القرار</value></data>
+  <data name="Suggest.Full" xml:space="preserve"><value>المقارنة الكاملة</value></data>
+  <data name="Suggest.NoneTitle" xml:space="preserve"><value>لا يوجد اقتراح</value></data>
+  <data name="Suggest.RulesTitle" xml:space="preserve"><value>مقارنة بالقواعد الثابتة</value></data>
+  <data name="Suggest.No.AiOff" xml:space="preserve"><value>قراءة الذكاء الاصطناعي غير مستخدمة هنا، لذلك لا يقترح ORBIT مرشحًا. تعرض النتائج أدناه ما توثّقه المعلومات المشتركة لكل متقدم.</value></data>
+  <data name="Suggest.No.AiIncomplete" xml:space="preserve"><value>لم يكتمل الذكاء الاصطناعي لجميع المتقدمين. الاقتراح الآن لن يكون منصفًا لمن لم تُقرأ معلوماتهم. نتائج القواعد الثابتة كاملة أدناه.</value></data>
+  <data name="Suggest.No.NotEnough" xml:space="preserve"><value>لا توثّق المعلومات المشتركة لأي متقدم كل شروط التخصص والخبرة والدرجة العلمية ونصف المتطلبات على الأقل. قد تكون المعلومات ناقصة، وهذا لا يعني نقص المؤهلات.</value></data>
+  <data name="Suggest.No.Equal" xml:space="preserve"><value>يوثّق أكثر من متقدم العدد نفسه من المتطلبات. لا تكفي الأدلة لتفضيل أحدهم.</value></data>
+  <data name="Suggest.No.FullestNotRead" xml:space="preserve"><value>المعلومات الأكثر اكتمالًا تعود لطلب لم يقرأه الذكاء الاصطناعي. لذلك لا يقترح ORBIT أحدًا.</value></data>
+  <data name="Suggest.All" xml:space="preserve"><value>جميع الطلبات المفتوحة ({0})</value></data>
+  <data name="Suggest.AllLead" xml:space="preserve"><value>بترتيب التقديم. تعود الأرقام إلى المتطلبات.</value></data>
+  <data name="Suggest.Details" xml:space="preserve"><value>ما الذي وُجد؟</value></data>
+  <data name="Suggest.AboutAi" xml:space="preserve"><value>قرأ الذكاء الاصطناعي التخصص وسنوات الخبرة والمؤهلات والوظائف والشهادات والمهارات وعناوين الدروس العامة في ORBIT فقط، بلا أسماء أو أماكن أو تواريخ. كل مطابقة منه معلّمة ومعها مصدرها، وقد تكون خاطئة. تُقرأ معلومات المتقدمين الحقيقيين داخل ORBIT ولا تُرسل إلى مزوّد خارجي. لا يُحفظ شيء عن المتقدمين.</value></data>
+  <data name="Suggest.AboutRules" xml:space="preserve"><value>لم يُرسل شيء إلى الذكاء الاصطناعي، ولا يُحفظ شيء.</value></data>
+  <data name="Kind.Activity" xml:space="preserve"><value>دروس منشورة في ORBIT</value></data>
+  <data name="Source.Orbit" xml:space="preserve"><value>ORBIT، درس عام</value></data>
+  <data name="Read.Limit" xml:space="preserve"><value>اكتمل حد استخدام الذكاء الاصطناعي، بقيت القواعد الثابتة</value></data>
+  <data name="Suggest.Step.Explain" xml:space="preserve"><value>شرح الاقتراح بالذكاء الاصطناعي</value></data>
+  <data name="Suggest.NoneReadable" xml:space="preserve"><value>جميع المتقدمين مدعوون من المدرسة بلا موافقة تقديم</value></data>
+  <data name="Suggest.ReadsLocally" xml:space="preserve"><value>داخل ORBIT، متقدمًا بعد آخر. قد يستغرق ذلك بضع دقائق</value></data>
+  <data name="Suggest.NothingToExplain" xml:space="preserve"><value>لا يوجد اقتراح لشرحه</value></data>
+  <data name="Suggest.NotExplained" xml:space="preserve"><value>لا يوجد شرح من الذكاء الاصطناعي، بقيت القاعدة</value></data>
+  <data name="Suggest.Topic.Contributions" xml:space="preserve"><value>النشاط المهني في ORBIT</value></data>
+  <data name="Suggest.No.NotConfirmed" xml:space="preserve"><value>لم تصل القاعدة وقراءة الذكاء الاصطناعي إلى الطلب نفسه. الحالة غير واضحة، لذلك لا يقترح ORBIT أحدًا. راجع أدناه المطابقات التي قرأها الذكاء الاصطناعي مع أدلتها.</value></data>
+  <data name="Suggest.Confirmed" xml:space="preserve"><value>قارن الذكاء الاصطناعي الطلبات بلا أسماء ووجد أن هذا الطلب يوثّق المتطلبات على أكمل وجه. جمله معلّمة أدناه.</value></data>
+  <data name="Suggest.ConfirmedOnly" xml:space="preserve"><value>قرأ الذكاء الاصطناعي هذا الطلب بلا اسم. جمله معلّمة أدناه.</value></data>
+  <data name="Suggest.RuleOnly" xml:space="preserve"><value>تعذّر شرح هذا الاقتراح بالذكاء الاصطناعي. الأسباب أدناه من المقارنة الثابتة.</value></data>
+  <data name="Suggest.OnlyHere" xml:space="preserve"><value>من بين جميع الطلبات المفتوحة، يوثّق هذا الطلب وحده:</value></data>
+  <data name="Suggest.AiSays" xml:space="preserve"><value>شرح الذكاء الاصطناعي</value></data>
+  <data name="Suggest.ContributionsLead" xml:space="preserve"><value>دروس عامة للمتقدم. هي معلومات إضافية ولا تحسم أي اقتراح.</value></data>
+  <data name="Board.Applicants" xml:space="preserve"><value>المتقدمون</value></data>
+  <data name="Board.Needs" xml:space="preserve"><value>المتطلبات</value></data>
+  <data name="Board.Time" xml:space="preserve"><value>{0} ث</value></data>
+  <data name="Board.Steps" xml:space="preserve"><value>تفاصيل التحليل</value></data>
+  <data name="Board.Progress" xml:space="preserve"><value>تقدّم التحليل</value></data>
+  <data name="Board.Review" xml:space="preserve"><value>مراجعة الملف</value></data>
+  <data name="Board.Chosen" xml:space="preserve"><value>مرشّح للمراجعة</value></data>
+  <data name="Board.Why" xml:space="preserve"><value>يوثّق الطلب {0} من أصل {1} من المتطلبات القابلة للمقارنة، بما فيها شروط التخصص والخبرة والدرجة العلمية. وهو الأكثر توثيقًا بين الطلبات المستوفية للشروط.</value></data>
+  <data name="Board.WhyOnly" xml:space="preserve"><value>الطلب المفتوح الوحيد يوثّق {0} من أصل {1} من المتطلبات القابلة للمقارنة، بما فيها شروط التخصص والخبرة والدرجة العلمية.</value></data>
+  <data name="Board.Confirmed" xml:space="preserve"><value>أيّدت مراجعة الذكاء الاصطناعي للسجلات دون أسماء نتيجة المقارنة.</value></data>
+  <data name="Board.RuleOnly" xml:space="preserve"><value>الاقتراح مبني على القواعد الثابتة. لم يتوفر شرح من الذكاء الاصطناعي.</value></data>
+  <data name="Board.Check" xml:space="preserve"><value>للمراجعة</value></data>
+  <data name="Board.More" xml:space="preserve"><value>و{0} أخرى</value></data>
+  <data name="Board.Compare" xml:space="preserve"><value>المقارنة</value></data>
+  <data name="Board.Profiles" xml:space="preserve"><value>الملفات</value></data>
+  <data name="Board.PrivacyNote" xml:space="preserve"><value>تقتصر قراءة الذكاء الاصطناعي على التخصص وسنوات الخبرة والمؤهلات والوظائف والشهادات والمهارات وعناوين الدروس العامة دون أسماء أو أماكن أو تواريخ. تبقى بيانات المتقدمين الحقيقيين داخل ORBIT. راجع المطابقات بالمعنى مع مصادرها فقد تخطئ. لا تُحفظ بيانات المتقدمين في هذه المقارنة.</value></data>
+  <data name="Board.Matrix" xml:space="preserve"><value>المتقدمون حسب متطلبات الوظيفة</value></data>
+  <data name="Board.Hint" xml:space="preserve"><value>اختر حالة لعرض أدلتها.</value></data>
+  <data name="Board.Documented" xml:space="preserve"><value>موثّق</value></data>
+  <data name="Board.ByMeaning" xml:space="preserve"><value>تطابق بالذكاء الاصطناعي</value></data>
+  <data name="Board.Partly" xml:space="preserve"><value>جزئي</value></data>
+  <data name="Board.NotDocumented" xml:space="preserve"><value>غير موثّق</value></data>
+  <data name="Board.ToVerify" xml:space="preserve"><value>تحقّق يدويًا</value></data>
+  <data name="Board.Tip.Documented" xml:space="preserve"><value>مذكور في المعلومات المشتركة</value></data>
+  <data name="Board.Tip.ByMeaning" xml:space="preserve"><value>وجد الذكاء الاصطناعي صياغة مكافئة</value></data>
+  <data name="Board.Tip.Partly" xml:space="preserve"><value>موثّق جزئيًا فقط</value></data>
+  <data name="Board.Tip.NotDocumented" xml:space="preserve"><value>لم يُعثر على دليل داعم</value></data>
+  <data name="Board.Tip.ToVerify" xml:space="preserve"><value>يتطلب تحققًا يدويًا</value></data>
+  <data name="Board.reading" xml:space="preserve"><value>جارٍ قراءة السجلات</value></data>
+  <data name="Board.ai" xml:space="preserve"><value>جارٍ التحليل بالذكاء الاصطناعي</value></data>
+  <data name="Board.Order" xml:space="preserve"><value>حسب ترتيب التقديم</value></data>
+  <data name="Board.Privacy" xml:space="preserve"><value>المصادر والخصوصية</value></data>
+  <data name="Board.School" xml:space="preserve"><value>قرار التوظيف للمدرسة. لا تتغيّر حالة الطلبات.</value></data>
+</root>

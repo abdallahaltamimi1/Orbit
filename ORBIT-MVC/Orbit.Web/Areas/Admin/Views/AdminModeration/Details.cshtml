@@ -10,7 +10,7 @@
 }
 @section Head { <link rel="stylesheet" href="/admin/admin-workspace.css" /><script src="/admin/admin-workspace.js" defer></script> }
 
-<nav class="o-crumbs o-canvas-text" aria-label="@L["Common.Breadcrumb"].Value"><a href="/admin/moderation">@S["Nav.AdminModeration"]</a><span class="a-sep" aria-hidden="true">@OrbitIcons.Svg("arrow", "sm")</span><span aria-current="page"><bdi>@post.Title</bdi></span></nav>
+<a orbit-back href="/admin/moderation">@S["Nav.AdminModeration"]</a>
 <div class="o-pagehead compact o-canvas-text">
     <div>
         <span class="o-eyebrow">@L["Mod.DetailEyebrow"]</span>
@@ -46,6 +46,14 @@
                 <dt>@L["Mod.ColReports"]</dt><dd class="o-num">@post.Reports</dd>
             </dl>
             <div class="a-prewrap o-top"><bdi>@Model.Body</bdi></div>
+            @if (Model.Video is { } video)
+            {
+                @* The post came with a video. The film has its own address here, because the player of the channels is closed to administrators. *@
+                <div class="o-top">
+                    @if (video.Source == "YouTube") { <a class="o-link" href="https://www.youtube.com/watch?v=@video.YouTubeId" target="_blank" rel="noopener noreferrer">@OrbitIcons.Svg("video", "sm") @L["Mod.Video"]</a> }
+                    else { <video controls playsinline preload="metadata" src="/admin/moderation/@post.Id/video" aria-label="@L["Mod.Video"]" style="inline-size:100%;max-block-size:420px"></video> }
+                </div>
+            }
             @if (Model.Files.Count > 0)
             {
                 <ul class="o-list o-top">

@@ -1,43 +1,44 @@
 @using Orbit.Web.Controllers
+@using static Orbit.Web.ServerText
 @model AcademicMonitoringController.CreatePage
 @{
     Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "إضافة سجل متابعة";
+    ViewData["Title"] = Say("إضافة سجل متابعة", "Add a follow-up record");
     var root = $"/schools/{Model.SchoolId}/academic-monitoring";
 }
-<p><a href="@root">المتابعة الأكاديمية</a></p>
-<h1>إضافة سجل متابعة</h1>
+<a orbit-back href="@root?tab=records">@Say("سجلات المتابعة", "Follow-up records")</a>
+<h1>@ViewData["Title"]</h1>
 @if (Model.Placements.Count == 0)
 {
-    <p>لا يوجد طلبة ضمن توزيع نشط ومتاح.</p>
+    <p>@Say("لا يوجد طلبة ضمن توزيع نشط ومتاح.", "There are no students with an active placement.")</p>
 }
 else
 {
     <form class="card" method="post" action="@root/create">
         @Html.AntiForgeryToken()
-        <p><label>الطالب والشعبة <select name="PlacementId" required style="max-width:100%">
-            <option value="">اختر طالبًا</option>
+        <p><label>@Say("الطالب والشعبة", "Student and section") <select name="PlacementId" required style="max-width:100%">
+            <option value="">@Say("اختر طالبًا", "Choose a student")</option>
             @foreach (var placement in Model.Placements)
             {
                 <option value="@placement.Id">@placement.Student · @placement.Context</option>
             }
         </select></label></p>
-        <p><label>التكليف التدريسي <select name="TeachingAssignmentId" required="@(!Model.Manager)" style="max-width:100%">
-            <option value="">@(Model.Manager ? "دون مادة محددة" : "اختر تكليفًا في الشعبة نفسها")</option>
+        <p><label>@Say("التكليف التدريسي", "Teaching assignment") <select name="TeachingAssignmentId" required="@(!Model.Manager)" style="max-width:100%">
+            <option value="">@(Model.Manager ? Say("دون مادة محددة", "No specific subject") : Say("اختر تكليفًا في الشعبة نفسها", "Choose an assignment in the same section"))</option>
             @foreach (var assignment in Model.Assignments)
             {
                 <option value="@assignment.Id">@assignment.Name</option>
             }
         </select></label></p>
-        <p><label>النوع <select name="Kind" required>
-            <option value="">اختر النوع</option>
+        <p><label>@Say("النوع", "Type") <select name="Kind" required>
+            <option value="">@Say("اختر النوع", "Choose a type")</option>
             @foreach (var kind in AcademicMonitoringController.Kinds)
             {
-                <option value="@kind.Key">@kind.Value</option>
+                <option value="@kind">@AcademicMonitoringController.Kind(kind)</option>
             }
         </select></label></p>
         @await Html.PartialAsync("_Fields", (Orbit.Web.Data.MonitoringRecord?)null)
-        <button class="btn">حفظ السجل</button>
+        <button class="btn">@Say("حفظ السجل", "Save record")</button>
     </form>
 }
 

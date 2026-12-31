@@ -1,0 +1,17 @@
+@* The reports of one role, one at a time, for the school manager, the teacher and the platform admin. reports.js reads the data from the role's own
+   addresses, so this page decides nothing about access. Model: where the role's reports are and which one is open. *@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@model Orbit.Web.Controllers.ReportFilesController.ReportPage
+@inject IStringLocalizer<StageSixResource> T
+@inject IStringLocalizer<SharedResource> S
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    var admin = Model.Root == "/admin/reports";
+    ViewData["Title"] = admin ? S["Nav.AdminReports"].Value : T["Library"].Value;
+    var school = Guid.TryParse(Context.Request.Query["school"], out var id) ? id : (Guid?)null;
+}
+@if (admin) { <partial name="~/Areas/Admin/Views/Shared/_ReportTabs.cshtml" model="@("reports")" /> }
+@if (Model.Root is "/reports" or "/teacher/reports") { <partial name="~/Views/Reports/_SchoolTabs.cshtml" model="@((Model.Root, "reports"))" /> }
+<partial name="_StageSixMount" model="@(new StageSixMount("reports", new { Model.Root, Model.Key, Model.Start }))" />
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext(Model.AssistantPage, school, Report: Model.Key ?? Model.Start))" />

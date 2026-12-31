@@ -1,7 +1,7 @@
 /* Behaviour for the server-rendered workspace shell (#orbit-rail and the top-bar actions).
    Presentation preferences only: theme, sidebar collapse and the mobile menu. Language is decided by the server
    (culture cookie, GET /culture) and every label is rendered localized, so nothing here translates or stores a language.
-   The role, name, links and notifications are rendered by the server; nothing here reads or stores an account, role or session. */
+   The role, name, links and notifications are rendered by the server; only the signed-in photo is loaded here, without browser storage. */
 (() => {
   "use strict";
   const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2m12-12-2 2"/>';
@@ -105,7 +105,36 @@
     }
   }
 
+  // Only the two signed-in shell avatars. Keep initials until an authorized
+  // image has loaded, and ignore stale loads after replacement or removal.
+  function accountPhoto() {
+    const avatars = [...document.querySelectorAll("#orbit-rail .orbit-identity .orbit-avatar, .orbit-workspace-actions .orbit-account-menu > .top-avatar")];
+    if (!avatars.length) return;
+    const initials = avatars.map(el => el.textContent);
+    let current;
+    function show(url) {
+      current = url;
+      avatars.forEach((el, index) => {
+        el.textContent = initials[index];
+        if (!url) return;
+        const photo = new Image();
+        photo.alt = "";
+        photo.onload = () => { if (url === current) el.replaceChildren(photo); };
+        photo.src = url;
+      });
+    }
+    if (document.getElementById("pf-details")) {
+      document.addEventListener("orbit:account-photo", event => show(event.detail));
+    } else {
+      fetch("/account/profile-details", { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000) })
+        .then(response => response.ok ? response.json() : null)
+        .then(data => show(data?.photoUrl))
+        .catch(() => { /* Initials remain available offline. */ });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    accountPhoto();
     themeButton();
     rail();
     menus();

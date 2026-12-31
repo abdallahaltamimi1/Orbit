@@ -1,9 +1,11 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.TeacherPagesResource> T
 @model string
 @{
-    Layout = "~/Views/SchoolChannels/_ChannelLayout.cshtml";
-    ViewData["Title"] = "تعذّر حفظ الطلب";
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Recruitment"] = true;
+    ViewData["Title"] = T["Career.SaveError"].Value;
 }
-<h1>تعذّر إكمال العملية</h1>
-<p role="alert">@Model</p>
-<p><a href="/jobs/jobs.html">فرص التدريس</a> · <a href="/meetings">المقابلات</a></p>
+<h1>@T["Career.SaveError"]</h1>
+<p class="o-alert danger" role="alert">@Model</p>
+<p><a class="o-link" asp-area="" asp-controller="Recruitment" asp-action="Jobs">@T["Career.Opportunities"]</a> · <a class="o-link" href="/meetings">@T["Career.Interviews"]</a></p>
 

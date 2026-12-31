@@ -15,9 +15,7 @@
   <data name="Role.Student" xml:space="preserve"><value>طالب</value></data>
   <data name="Role.Teacher" xml:space="preserve"><value>معلم</value></data>
   <data name="Role.SchoolWorkspace" xml:space="preserve"><value>مساحة المدرسة</value></data>
-  <data name="NavGroup.Learning" xml:space="preserve"><value>تعلّم</value></data>
-  <data name="NavGroup.Channels" xml:space="preserve"><value>قنوات</value></data>
-  <data name="NavGroup.MySchool" xml:space="preserve"><value>مدرستي</value></data>
+  <data name="NavGroup.Learning" xml:space="preserve"><value>التعلم</value></data>
   <data name="NavGroup.General" xml:space="preserve"><value>عام</value></data>
   <data name="NavGroup.Workspace" xml:space="preserve"><value>مساحة عملك</value></data>
   <data name="NavGroup.Career" xml:space="preserve"><value>المسار المهني</value></data>
@@ -27,7 +25,7 @@
   <data name="Nav.Learn" xml:space="preserve"><value>تعلّم</value></data>
   <data name="Nav.Lab" xml:space="preserve"><value>المختبر</value></data>
   <data name="Nav.MyChannels" xml:space="preserve"><value>قنواتي</value></data>
-  <data name="Nav.Exchange" xml:space="preserve"><value>التبادل</value></data>
+  <data name="Nav.Exchange" xml:space="preserve"><value>تبادل الكتب</value></data>
   <data name="Nav.Achievements" xml:space="preserve"><value>الإنجازات</value></data>
   <data name="Nav.MyTimetable" xml:space="preserve"><value>جدولي الدراسي</value></data>
   <data name="Nav.Timetable" xml:space="preserve"><value>جدولي</value></data>
@@ -47,7 +45,6 @@
   <data name="Nav.TeachingOpportunities" xml:space="preserve"><value>فرص التدريس</value></data>
   <data name="Nav.MyApplications" xml:space="preserve"><value>طلباتي</value></data>
   <data name="Nav.Meetings" xml:space="preserve"><value>الاجتماعات</value></data>
-  <data name="Nav.Invitations" xml:space="preserve"><value>دعوات المدارس</value></data>
   <data name="Nav.Notifications" xml:space="preserve"><value>الإشعارات</value></data>
   <data name="Nav.Plans" xml:space="preserve"><value>الخطط والاستخدام</value></data>
   <data name="Nav.SchoolDashboard" xml:space="preserve"><value>لوحة المدرسة</value></data>
@@ -121,7 +118,7 @@
   <data name="Ui.Err404" xml:space="preserve"><value>هذا العنصر لم يعد موجودًا.</value></data>
   <data name="Ui.Err409" xml:space="preserve"><value>يتعارض هذا مع بيانات موجودة أو أن البيانات تغيّرت. أعد تحميل الصفحة وحاول مرة أخرى.</value></data>
   <data name="Ui.Err429" xml:space="preserve"><value>محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.</value></data>
-  <data name="Ui.Err500" xml:space="preserve"><value>حدث خطأ في الخادم ولم يتغيّر شيء. حاول مرة أخرى.</value></data>
+  <data name="Ui.Err500" xml:space="preserve"><value>حدث خطأ غير متوقع ولم يتغيّر شيء. حاول مرة أخرى.</value></data>
   <data name="Ui.ErrNet" xml:space="preserve"><value>تعذّر الاتصال. تحقق من الشبكة وحاول مرة أخرى.</value></data>
   <data name="Ui.SkipToContent" xml:space="preserve"><value>تخطَّ إلى المحتوى</value></data>
   <data name="Role.PlatformAdmin" xml:space="preserve"><value>مشرف المنصة</value></data>
@@ -131,15 +128,17 @@
   <data name="Nav.AdminOverview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Nav.AdminSchoolReviews" xml:space="preserve"><value>طلبات المدارس</value></data>
   <data name="Nav.AdminSchools" xml:space="preserve"><value>المدارس والسجل</value></data>
+  <data name="Nav.AdminSchoolManagement" xml:space="preserve"><value>إدارة المدارس</value></data>
   <data name="Nav.AdminUsers" xml:space="preserve"><value>المستخدمون</value></data>
   <data name="Nav.AdminSubscriptions" xml:space="preserve"><value>الاشتراكات</value></data>
-  <data name="Nav.AdminModeration" xml:space="preserve"><value>مراجعة المحتوى</value></data>
+  <data name="Nav.AdminModeration" xml:space="preserve"><value>البلاغات والإشراف</value></data>
   <data name="Nav.AdminRecruitment" xml:space="preserve"><value>متابعة التوظيف</value></data>
   <data name="Nav.AdminAccountAudit" xml:space="preserve"><value>سجل إجراءات الحسابات</value></data>
   <data name="Nav.AdminAuditHistory" xml:space="preserve"><value>سجل التدقيق الموحد</value></data>
+  <data name="Nav.Reports" xml:space="preserve"><value>التقارير</value></data>
   <data name="Nav.AdminReports" xml:space="preserve"><value>التحليلات والتقارير</value></data>
   <data name="Nav.AdminHealth" xml:space="preserve"><value>حالة النظام</value></data>
-  <data name="Nav.AdminAi" xml:space="preserve"><value>إدارة الذكاء الاصطناعي</value></data>
+  <data name="Nav.AdminAi" xml:space="preserve"><value>الذكاء الاصطناعي</value></data>
   <data name="Nav.AdminSettings" xml:space="preserve"><value>إعدادات الإدارة</value></data>
   <data name="Nav.AdminProfile" xml:space="preserve"><value>الحساب</value></data>
   <data name="Assignment.InvalidDecimal" xml:space="preserve"><value>أدخل درجة رقمية صالحة.</value></data>
@@ -158,7 +157,8 @@
   <data name="Meetings.Name" xml:space="preserve"><value>العنوان</value></data>
   <data name="Meetings.Subject" xml:space="preserve"><value>الموضوع</value></data>
   <data name="Meetings.Description" xml:space="preserve"><value>الوصف</value></data>
-  <data name="Meetings.Start" xml:space="preserve"><value>موعد البدء بتوقيت عمّان</value></data>
+  <data name="Meetings.Date" xml:space="preserve"><value>التاريخ</value></data>
+  <data name="Meetings.Start" xml:space="preserve"><value>موعد البدء</value></data>
   <data name="Meetings.Duration" xml:space="preserve"><value>المدة بالدقائق</value></data>
   <data name="Meetings.Link" xml:space="preserve"><value>رابط Google Meet أو Zoom</value></data>
   <data name="Meetings.Save" xml:space="preserve"><value>حفظ الاجتماع</value></data>
@@ -181,4 +181,230 @@
   <data name="Meetings.Changed" xml:space="preserve"><value>تغير الاجتماع؛ أعد تحميل الصفحة.</value></data>
   <data name="Nav.SchoolAiKnowledge" xml:space="preserve"><value>قاعدة معرفة المدرسة</value></data>
   <data name="Nav.CreateLessonHub"><value>إنشاء درس</value></data>
+  <data name="Nav.Lessons" xml:space="preserve"><value>الدروس</value></data>
+  <data name="Nav.EducationalChannels" xml:space="preserve"><value>القنوات التعليمية</value></data>
+  <data name="Lessons.Resources.Title" xml:space="preserve"><value>موارد الدروس</value></data>
+  <data name="Lessons.Resources.Description" xml:space="preserve"><value>مرفقات تحضيراتك والموارد المحفوظة، مع المعاينة والتنزيل.</value></data>
+  <data name="Lessons.Resources.Open" xml:space="preserve"><value>فتح موارد الدروس</value></data>
+  <data name="Lessons.Library.Title" xml:space="preserve"><value>أعمالك المحفوظة</value></data>
+  <data name="Lessons.Library.Studio" xml:space="preserve"><value>الشرح والعروض والفيديو والأسئلة</value></data>
+  <data name="Lessons.Library.Preparations" xml:space="preserve"><value>نماذج التحضير الجاهزة للمراجعة والتنزيل</value></data>
+  <data name="Lessons.Library.Manual" xml:space="preserve"><value>خطط كتبتها بنفسك</value></data>
+  <data name="Lessons.Library.Resources" xml:space="preserve"><value>الملفات المرفقة بخططك</value></data>
+  <data name="Lessons.Title" xml:space="preserve"><value>الدروس</value></data>
+  <data name="Lessons.Intro" xml:space="preserve"><value>اختر تحضير الدرس لنفسك أو إنشاء محتوى تعليمي لطلابك.</value></data>
+  <data name="Lessons.Planner.Title" xml:space="preserve"><value>تحضير الدرس</value></data>
+  <data name="Lessons.Planner.Description" xml:space="preserve"><value>خطط لحصتك باستخدام نموذج التحضير المعتمد. يبقى التحضير خاصًا بك.</value></data>
+  <data name="Lessons.Private" xml:space="preserve"><value>خاص بالمعلم</value></data>
+  <data name="Lessons.Planner.New" xml:space="preserve"><value>تحضير درس جديد</value></data>
+  <data name="Lessons.Planner.Saved" xml:space="preserve"><value>تحضيراتي السابقة</value></data>
+  <data name="Lessons.Planner.Ai" xml:space="preserve"><value>التحضير بمساعدة الذكاء الاصطناعي</value></data>
+  <data name="Lessons.Studio.Title" xml:space="preserve"><value>استوديو الحصص</value></data>
+  <data name="Lessons.Studio.Description" xml:space="preserve"><value>أنشئ شرح الدرس، ثم أعدّ عرض البوربوينت والفيديو والأسئلة وأوراق العمل في مكان واحد.</value></data>
+  <data name="Lessons.Studio.New" xml:space="preserve"><value>إنشاء حصة جديدة</value></data>
+  <data name="Lessons.Studio.Saved" xml:space="preserve"><value>حصصي السابقة</value></data>
+  <data name="Lessons.Studio.Unavailable" xml:space="preserve"><value>إنشاء الدروس بالذكاء الاصطناعي غير متاح. لا يزال بإمكانك فتح خططك المحفوظة.</value></data>
+  <data name="Lessons.Planner.Empty" xml:space="preserve"><value>لا توجد تحضيرات محفوظة بعد.</value></data>
+  <data name="Lessons.Studio.Empty" xml:space="preserve"><value>لا توجد حصص منشأة بعد.</value></data>
+  <data name="Lessons.Drafts.Views" xml:space="preserve"><value>عرض المسودات</value></data>
+  <data name="Lessons.Drafts.Active" xml:space="preserve"><value>النشطة</value></data>
+  <data name="Lessons.Drafts.Archived" xml:space="preserve"><value>المؤرشفة</value></data>
+  <data name="Lessons.Drafts.ArchivedEmpty" xml:space="preserve"><value>لا توجد مسودات مؤرشفة.</value></data>
+  <data name="Lessons.Drafts.ArchivedHint" xml:space="preserve"><value>المسودات المؤرشفة للقراءة فقط ولا تُحسب ضمن حد المسودات النشطة. استعد المسودة لتعديلها.</value></data>
+  <data name="Lessons.Drafts.ArchivedBadge" xml:space="preserve"><value>مؤرشفة</value></data>
+  <data name="Lessons.Drafts.Actions" xml:space="preserve"><value>إجراءات {0}</value></data>
+  <data name="Lessons.Drafts.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Lessons.Drafts.Archive" xml:space="preserve"><value>أرشفة</value></data>
+  <data name="Lessons.Drafts.Restore" xml:space="preserve"><value>استعادة</value></data>
+  <data name="Lessons.Drafts.Delete" xml:space="preserve"><value>حذف نهائي</value></data>
+  <data name="Lessons.Drafts.DeleteTitle" xml:space="preserve"><value>حذف المسودة نهائيًا؟</value></data>
+  <data name="Lessons.Drafts.DeleteConfirm" xml:space="preserve"><value>ستُحذف مسودة «{0}» ولا يمكن استعادتها. ما شاركته مع الطلبة، وما أنشأته منها في مخطط الدروس أو الواجبات، يبقى كما هو.</value></data>
+  <data name="Job.Title" xml:space="preserve"><value>نشاط الدروس</value></data>
+  <data name="Job.TeacherLesson" xml:space="preserve"><value>مسودة الدرس</value></data>
+  <data name="Job.StudentLesson" xml:space="preserve"><value>الدرس الشخصي</value></data>
+  <data name="Job.Sending" xml:space="preserve"><value>جارٍ إرسال طلبك…</value></data>
+  <data name="Job.Queued" xml:space="preserve"><value>في الانتظار</value></data>
+  <data name="Job.Running" xml:space="preserve"><value>جارٍ إنشاء الدرس</value></data>
+  <data name="Job.Starting" xml:space="preserve"><value>جارٍ البدء</value></data>
+  <data name="Job.Cancelling" xml:space="preserve"><value>طُلب الإلغاء</value></data>
+  <data name="Job.Completed" xml:space="preserve"><value>جاهز</value></data>
+  <data name="Job.LessonFallback" xml:space="preserve"><value>الشرح جاهز</value></data>
+  <data name="Job.Failed" xml:space="preserve"><value>تعذّر إنشاء الدرس</value></data>
+  <data name="Job.Cancelled" xml:space="preserve"><value>أُلغي الطلب</value></data>
+  <data name="Job.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Job.Retry" xml:space="preserve"><value>إعادة المحاولة</value></data>
+  <data name="Job.Open" xml:space="preserve"><value>فتح النتيجة</value></data>
+  <data name="Job.Background" xml:space="preserve"><value>يمكنك مغادرة الصفحة. سيستمر إنشاء الدرس في الخلفية.</value></data>
+  <data name="Job.Pending" xml:space="preserve"><value>إذا اكتمل الدرس قبل الإلغاء فسيُحفظ وتُطبّق تكلفة الإنشاء المعتادة.</value></data>
+  <data name="Job.NoCost" xml:space="preserve"><value>لن يُخصم رصيد ذكاء اصطناعي لهذا الطلب.</value></data>
+  <data name="Job.Cost" xml:space="preserve"><value>تكلفة كل نتيجة محفوظة من رصيد الذكاء الاصطناعي — {0}. لا يُخصم رصيد للطلبات الفاشلة والملغاة.</value></data>
+  <data name="Job.Attempt" xml:space="preserve"><value>المحاولة {0} من {1}</value></data>
+  <data name="Job.Invalid" xml:space="preserve"><value>راجع خيارات الدرس وحاول مجددًا.</value></data>
+  <data name="Job.SourcesChanged" xml:space="preserve"><value>اختر درسًا تتوفر له مصادر من المنهاج.</value></data>
+  <data name="Job.TemplateMissing" xml:space="preserve"><value>القالب المعتمد غير متاح بهذه اللغة.</value></data>
+  <data name="Job.QuotaClosed" xml:space="preserve"><value>تحقق من رصيد الذكاء الاصطناعي أو حد الاستخدام قبل إعادة المحاولة.</value></data>
+  <data name="Job.Limit" xml:space="preserve"><value>طلبات كثيرة. انتظر قليلًا وحاول مجددًا.</value></data>
+  <data name="Job.Unavailable" xml:space="preserve"><value>هذا الطلب غير متاح. حدّث الصفحة للتحقق من صلاحية الوصول.</value></data>
+  <data name="Job.Network" xml:space="preserve"><value>تعذّر تأكيد الطلب. تحقق من اتصالك وأعد المحاولة بالخيارات نفسها.</value></data>
+  <data name="Job.Offline" xml:space="preserve"><value>توقّف تحديث الحالة مؤقتًا. جارٍ إعادة الاتصال…</value></data>
+  <data name="Job.Changed" xml:space="preserve"><value>تغيّرت حالة الطلب. راجع آخر تحديث.</value></data>
+  <data name="Job.Temporary" xml:space="preserve"><value>تعذّر على الخدمة إكمال الدرس. حاول لاحقًا.</value></data>
+  <data name="Job.Dismiss" xml:space="preserve"><value>إغلاق الإشعار</value></data>
+  <data name="Video.Title" xml:space="preserve"><value>استوديو الفيديو</value></data>
+  <data name="Video.Nav" xml:space="preserve"><value>فيديو تعليمي</value></data>
+  <data name="Video.Open" xml:space="preserve"><value>فتح استوديو الفيديو</value></data>
+  <data name="Video.TeacherIntro" xml:space="preserve"><value>حوّل شرائح درس محفوظ إلى فيديو خاص مع نص متزامن.</value></data>
+  <data name="Video.StudentIntro" xml:space="preserve"><value>شاهد درسك الشخصي بالسرعة التي تناسبك مع التعليق الصوتي والنص المتزامن.</value></data>
+  <data name="Video.TeacherBack" xml:space="preserve"><value>الدروس</value></data>
+  <data name="Video.StudentBack" xml:space="preserve"><value>دروسي الشخصية</value></data>
+  <data name="Video.New" xml:space="preserve"><value>إنشاء الفيديو</value></data>
+  <data name="Video.Choose" xml:space="preserve"><value>الدرس المحفوظ</value></data>
+  <data name="Video.Change" xml:space="preserve"><value>اختيار درس آخر</value></data>
+  <data name="Video.Review" xml:space="preserve"><value>فتح الدرس</value></data>
+  <data name="Video.PowerPoint" xml:space="preserve"><value>باوربوينت</value></data>
+  <data name="Video.Assessment" xml:space="preserve"><value>الأسئلة والأنشطة</value></data>
+  <data name="Video.Quiz" xml:space="preserve"><value>الانتقال إلى الاختبار</value></data>
+  <data name="Video.Results" xml:space="preserve"><value>عرض النتائج</value></data>
+  <data name="Video.Slides" xml:space="preserve"><value>شرائح الدرس</value></data>
+  <data name="Video.Scenes" xml:space="preserve"><value>درس شخصي</value></data>
+  <data name="Video.Settings" xml:space="preserve"><value>إعدادات الفيديو</value></data>
+  <data name="Video.Language" xml:space="preserve"><value>لغة الدرس</value></data>
+  <data name="Video.Voice" xml:space="preserve"><value>التعليق الصوتي</value></data>
+  <data name="Video.Auto" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="Video.Evaluation" xml:space="preserve"><value>للتقييم فقط</value></data>
+  <data name="Video.EvalNote" xml:space="preserve"><value>التعليق العربي بصوت بايبر مخصّص للتقييم فقط. قد تكون بعض الكلمات غير دقيقة النطق.</value></data>
+  <data name="Video.Silent" xml:space="preserve"><value>بدون تعليق صوتي</value></data>
+  <data name="Video.SilentNote" xml:space="preserve"><value>لا يتوفر صوت لهذه اللغة. سيُنشأ الفيديو مع النص المتزامن فقط.</value></data>
+  <data name="Video.Unavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Video.NoVoice" xml:space="preserve"><value>لا يتوفر تعليق صوتي لهذا الدرس. اختر درسًا بلغة أخرى مدعومة.</value></data>
+  <data name="Video.AutoNote" xml:space="preserve"><value>تتحدد اللغة والصوت حسب الدرس المحفوظ.</value></data>
+  <data name="Video.CC" xml:space="preserve"><value>النص المتزامن</value></data>
+  <data name="Video.Included" xml:space="preserve"><value>مضمّن</value></data>
+  <data name="Video.Ar" xml:space="preserve"><value>العربية</value></data>
+  <data name="Video.En" xml:space="preserve"><value>الإنجليزية</value></data>
+  <data name="Video.Cost" xml:space="preserve"><value>لا يستهلك رصيد الذكاء الاصطناعي</value></data>
+  <data name="Video.Private" xml:space="preserve"><value>خاص بك</value></data>
+  <data name="Video.Library" xml:space="preserve"><value>الفيديوهات الأخيرة</value></data>
+  <data name="Video.RecentHint" xml:space="preserve"><value>الفيديوهات المكتملة ضمن آخر ٢٠ طلبًا لك.</value></data>
+  <data name="Video.Empty" xml:space="preserve"><value>ستظهر فيديوهاتك المكتملة هنا.</value></data>
+  <data name="Video.Loading" xml:space="preserve"><value>جارٍ البحث عن فيديوهاتك الأخيرة…</value></data>
+  <data name="Video.LoadError" xml:space="preserve"><value>تعذّر تحميل الفيديوهات الأخيرة. جارٍ إعادة الاتصال…</value></data>
+  <data name="Video.NoTeacher" xml:space="preserve"><value>ابدأ بمحتوى درس محفوظ</value></data>
+  <data name="Video.NoStudent" xml:space="preserve"><value>ابدأ بدرس شخصي</value></data>
+  <data name="Video.TeacherHelp" xml:space="preserve"><value>أنشئ محتوى درس أولًا. لا يمكن تحويل نماذج تحضير الدروس إلى فيديو.</value></data>
+  <data name="Video.StudentHelp" xml:space="preserve"><value>أنشئ درسًا شخصيًا لتتمكن من إنشاء أول فيديو لك.</value></data>
+  <data name="Video.CreateLesson" xml:space="preserve"><value>إنشاء محتوى درس</value></data>
+  <data name="Video.StartLesson" xml:space="preserve"><value>بدء درس شخصي</value></data>
+  <data name="Video.Missing" xml:space="preserve"><value>هذا الدرس خارج قائمتك الأخيرة. اختر درسًا محفوظًا.</value></data>
+  <data name="Video.Play" xml:space="preserve"><value>مشاهدة الفيديو</value></data>
+  <data name="Video.Download" xml:space="preserve"><value>تنزيل MP4</value></data>
+  <data name="Video.Vtt" xml:space="preserve"><value>تنزيل النص المتزامن</value></data>
+  <data name="Video.Back" xml:space="preserve"><value>العودة إلى الاستوديو</value></data>
+  <data name="Video.PlayerError" xml:space="preserve"><value>تعذّر تشغيل الفيديو. أعد تحميل المشغّل أو اختر فيديو آخر.</value></data>
+  <data name="Video.PlayerMissing" xml:space="preserve"><value>هذا الفيديو خارج طلباتك الأخيرة أو لم يعد متاحًا.</value></data>
+  <data name="Video.Reload" xml:space="preserve"><value>إعادة تحميل المشغّل</value></data>
+  <data name="Video.CaptionsError" xml:space="preserve"><value>تعذّر تحميل النص المتزامن.</value></data>
+  <data name="Video.CaptionToggle" xml:space="preserve"><value>إظهار النص المتزامن</value></data>
+  <data name="Video.Saved" xml:space="preserve"><value>آخر تحديث</value></data>
+  <data name="Video.Ready" xml:space="preserve"><value>الفيديو جاهز للمشاهدة.</value></data>
+  <data name="Video.Processing" xml:space="preserve"><value>يجري إنشاء فيديو لهذا الدرس.</value></data>
+  <data name="Video.NoScript" xml:space="preserve"><value>فعّل جافاسكربت لإنشاء الفيديوهات وتشغيلها.</value></data>
+  <data name="Video.TeacherLessonVideo" xml:space="preserve"><value>فيديو الدرس</value></data>
+  <data name="Video.StudentLessonVideo" xml:space="preserve"><value>فيديو الدرس الشخصي</value></data>
+  <data name="Video.Script" xml:space="preserve"><value>جارٍ إعداد المشاهد</value></data>
+  <data name="Video.Narration" xml:space="preserve"><value>جارٍ إعداد الصوت والنص المتزامن</value></data>
+  <data name="Video.Rendering" xml:space="preserve"><value>جارٍ إنتاج الفيديو</value></data>
+  <data name="Video.Checking" xml:space="preserve"><value>جارٍ التحقق من التشغيل</value></data>
+  <data name="Video.Background" xml:space="preserve"><value>سيستمر إعداد الفيديو إذا غادرت الصفحة.</value></data>
+  <data name="Video.Pending" xml:space="preserve"><value>طُلب الإلغاء. إذا اكتمل الفيديو أولًا فسيُحفظ.</value></data>
+  <data name="Video.NoLesson" xml:space="preserve"><value>اختر درسًا يتضمن محتوى محفوظًا.</value></data>
+  <data name="Video.EmptyLesson" xml:space="preserve"><value>لا يتضمن هذا الدرس مشاهد قابلة للتحويل إلى فيديو. اختر درسًا آخر.</value></data>
+  <data name="Video.NarrationFailed" xml:space="preserve"><value>تعذّر إعداد الصوت. حاول مجددًا لاحقًا.</value></data>
+  <data name="Video.RenderFailed" xml:space="preserve"><value>تعذّر إنتاج الفيديو. حاول مجددًا لاحقًا.</value></data>
+  <data name="Video.Failed" xml:space="preserve"><value>تعذّر إنشاء الفيديو</value></data>
+  <data name="Video.Invalid" xml:space="preserve"><value>اختر درسًا محفوظًا تتوفر مصادره للقراءة.</value></data>
+  <data name="Video.RetryLater" xml:space="preserve"><value>تحقّق من توفر الدرس قبل إعادة المحاولة.</value></data>
+  <data name="Nav.Invitations" xml:space="preserve"><value>دعوات المدارس</value></data>
+  <data name="Lessons.Back" xml:space="preserve"><value>الدروس</value></data>
+  <data name="Meetings.IntroTeacher" xml:space="preserve"><value>خطّط اجتماعات طلبتك وتابع مقابلات التوظيف.</value></data>
+  <data name="Meetings.IntroStudent" xml:space="preserve"><value>الاجتماعات التي دعاك إليها معلموك.</value></data>
+  <data name="Meetings.SchoolTab" xml:space="preserve"><value>اجتماعات المدرسة</value></data>
+  <data name="Meetings.NoChannels" xml:space="preserve"><value>لتخطيط اجتماع تحتاج إلى قناة تعليمية نشطة.</value></data>
+  <data name="Meetings.UpcomingTitle" xml:space="preserve"><value>القادمة</value></data>
+  <data name="Meetings.PastTitle" xml:space="preserve"><value>السابقة</value></data>
+  <data name="Meetings.NoneUpcoming" xml:space="preserve"><value>لا توجد اجتماعات قادمة.</value></data>
+  <data name="Meetings.NonePast" xml:space="preserve"><value>لا توجد اجتماعات سابقة.</value></data>
+  <data name="Meetings.Minutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Meetings.DurationLabel" xml:space="preserve"><value>المدة</value></data>
+  <data name="Meetings.WholeChannel" xml:space="preserve"><value>القناة كاملة</value></data>
+  <data name="Meetings.ChosenStudents" xml:space="preserve"><value>طلبة محددون</value></data>
+  <data name="Meetings.JoinShort" xml:space="preserve"><value>انضمام</value></data>
+  <data name="Meetings.Created" xml:space="preserve"><value>أُنشئ الاجتماع وأُرسلت الإشعارات.</value></data>
+  <data name="Meetings.Saved" xml:space="preserve"><value>حُفظت التغييرات.</value></data>
+  <data name="Meetings.Channel" xml:space="preserve"><value>القناة التعليمية</value></data>
+  <data name="Meetings.Choose" xml:space="preserve"><value>اختر</value></data>
+  <data name="Meetings.Who" xml:space="preserve"><value>المدعوون</value></data>
+  <data name="Meetings.Students" xml:space="preserve"><value>الطلبة</value></data>
+  <data name="Meetings.StudentSearch" xml:space="preserve"><value>ابحث عن طالب</value></data>
+  <data name="Meetings.StudentsFailed" xml:space="preserve"><value>تعذّر تحميل الطلبة. اختر القناة مرة أخرى.</value></data>
+  <data name="Meetings.StudentsNone" xml:space="preserve"><value>اختر طالبًا واحدًا على الأقل. إذا كانت القائمة فارغة فلا يوجد طلبة في هذه القناة.</value></data>
+  <data name="Meetings.StudentsLoading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
+  <data name="Meetings.StudentsCount" xml:space="preserve"><value>({0} من {1})</value></data>
+  <data name="Meetings.NewMeet" xml:space="preserve"><value>إنشاء رابط Meet</value></data>
+  <data name="Meetings.LinkHint" xml:space="preserve"><value>أنشئ الغرفة ثم الصق رابطها هنا، مثل https://meet.google.com/abc-defg-hij أو رابط Zoom.</value></data>
+  <data name="Meetings.DescriptionOptional" xml:space="preserve"><value>الوصف (اختياري)</value></data>
+  <data name="Meetings.Organizer" xml:space="preserve"><value>المنظّم</value></data>
+  <data name="Meetings.Reschedule" xml:space="preserve"><value>تعديل الموعد والتفاصيل</value></data>
+  <data name="Meetings.SameAudience" xml:space="preserve"><value>يبقى المدعوون كما هم، ويصلهم إشعار بالتغيير.</value></data>
+  <data name="Meetings.PersonalInvitation" xml:space="preserve"><value>دعوة فردية</value></data>
+  <data name="NavGroup.Activities" xml:space="preserve"><value>الأنشطة</value></data>
+  <data name="Nav.LearningMaterials" xml:space="preserve"><value>المواد التعليمية</value></data>
+  <data name="Materials.Lead" xml:space="preserve"><value>مواد مدرستك لمباحثك. اسأل عنها أو افتح ملفاتها.</value></data>
+  <data name="Materials.Empty" xml:space="preserve"><value>لا توجد مواد متاحة لك الآن</value></data>
+  <data name="Materials.EmptyText" xml:space="preserve"><value>تظهر هنا المواد التي تعتمدها مدرستك لصفوفك.</value></data>
+  <data name="Materials.AskTitle" xml:space="preserve"><value>اسأل عن المادة</value></data>
+  <data name="Materials.Subject" xml:space="preserve"><value>المبحث والصف</value></data>
+  <data name="Materials.Question" xml:space="preserve"><value>سؤالك</value></data>
+  <data name="Materials.QuestionHint" xml:space="preserve"><value>مثال: ما المقصود بالتسارع؟</value></data>
+  <data name="Materials.Ask" xml:space="preserve"><value>اسأل</value></data>
+  <data name="Materials.Working" xml:space="preserve"><value>جارٍ البحث في المواد وكتابة الإجابة. قد يستغرق ذلك بضع دقائق.</value></data>
+  <data name="Materials.Files" xml:space="preserve"><value>الملفات</value></data>
+  <data name="Materials.Download" xml:space="preserve"><value>تنزيل</value></data>
+  <data name="Materials.Sources" xml:space="preserve"><value>المصادر</value></data>
+  <data name="Materials.FromSchool" xml:space="preserve"><value>مادة المدرسة</value></data>
+  <data name="Materials.FromOrbit" xml:space="preserve"><value>منهاج ORBIT</value></data>
+  <data name="Materials.FromOrbitOnly" xml:space="preserve"><value>لم أجد الإجابة في مواد مدرستك. هذه الإجابة من منهاج ORBIT.</value></data>
+  <data name="Materials.Differ" xml:space="preserve"><value>يختلف المصدران</value></data>
+  <data name="Materials.DifferText" xml:space="preserve"><value>هذا ما يقوله كل مصدر. اسأل معلمك أيهما تعتمد مدرستك.</value></data>
+  <data name="Materials.Status.Invalid" xml:space="preserve"><value>اختر المبحث واكتب سؤالًا من حرفين إلى 500 حرف.</value></data>
+  <data name="Materials.Status.NoMaterial" xml:space="preserve"><value>لم تعد هذه المادة متاحة لك. حدّث الصفحة.</value></data>
+  <data name="Materials.Status.Busy" xml:space="preserve"><value>الخدمة مشغولة الآن. حاول بعد قليل.</value></data>
+  <data name="Materials.Status.QuotaClosed" xml:space="preserve"><value>لا يوجد رصيد كافٍ لطرح الأسئلة الآن.</value></data>
+  <data name="Materials.Status.SchoolMaterialsOnly" xml:space="preserve"><value>لا تتضمن مواد مدرستك إجابة هذا السؤال، واختارت المدرسة استخدام موادها فقط.</value></data>
+  <data name="Materials.Status.NotCovered" xml:space="preserve"><value>لا تتضمن مواد مدرستك ولا منهاج ORBIT المتاح إجابة هذا السؤال.</value></data>
+  <data name="Materials.Status.NotVerified" xml:space="preserve"><value>لم أتمكن من كتابة إجابة مؤكدة من المصدر. جرّب صياغة أخرى. لم يُحتسب شيء.</value></data>
+  <data name="Materials.Status.NoRelevantSources" xml:space="preserve"><value>لم أتمكن من كتابة إجابة مؤكدة من المصدر. جرّب صياغة أخرى. لم يُحتسب شيء.</value></data>
+  <data name="Materials.Status.Timeout" xml:space="preserve"><value>استغرقت الإجابة وقتًا أطول من المسموح. حاول مرة أخرى. لم يُحتسب شيء.</value></data>
+  <data name="Materials.Status.SchoolMaterialPrivate" xml:space="preserve"><value>غيّرت مدرستك إعداد معالجة موادها. أعد إرسال السؤال.</value></data>
+  <data name="Materials.Status.PersonalDetails" xml:space="preserve"><value>يبدو أن السؤال يحتوي على اسم أو بريد أو رقم شخصي، فلم يُرسل. احذفه ثم أعد المحاولة.</value></data>
+  <data name="Materials.Status.Error" xml:space="preserve"><value>تعذّرت الإجابة الآن، ولم يُحتسب شيء. حاول مرة أخرى.</value></data>
+  <data name="Nav.Roster" xml:space="preserve"><value>قائمة الطلاب</value></data>
+  <data name="Nav.TeacherList" xml:space="preserve"><value>قائمة المعلمين</value></data>
+  <data name="Nav.SectionList" xml:space="preserve"><value>الصفوف والشعب</value></data>
+  <data name="Nav.SmartScheduling" xml:space="preserve"><value>الجدول الدراسي الذكي</value></data>
+  <data name="Nav.TeacherDistribution" xml:space="preserve"><value>توزيع المعلمين</value></data>
+  <data name="Nav.ClassTimetables" xml:space="preserve"><value>جداول الشعب</value></data>
+  <data name="Nav.SchoolTour" xml:space="preserve"><value>الجولة المدرسية</value></data>
+  <data name="Nav.Quest" xml:space="preserve"><value>رحلة التعلم</value></data>
+  <data name="Quest.Notice" xml:space="preserve"><value>نسخة تجريبية: الأسئلة أمثلة، وتقدّمك في اللعبة يبقى في هذه النافذة فقط ولا يُسجَّل في حسابك.</value></data>
+  <data name="Quest.NoScript" xml:space="preserve"><value>تحتاج رحلة التعلم إلى تشغيل JavaScript.</value></data>
+  <data name="Validation.Required" xml:space="preserve"><value>هذا الحقل مطلوب.</value></data>
+  <data name="Validation.Length" xml:space="preserve"><value>استخدم من {2} إلى {1} حرفًا.</value></data>
+  <data name="Validation.Max" xml:space="preserve"><value>استخدم {1} حرفًا كحد أقصى.</value></data>
+  <data name="Validation.Min" xml:space="preserve"><value>استخدم {1} حرفًا على الأقل.</value></data>
+  <data name="Validation.Email" xml:space="preserve"><value>أدخل عنوان بريد إلكتروني صالحًا.</value></data>
+  <data name="Validation.Compare" xml:space="preserve"><value>القيمتان غير متطابقتين.</value></data>
+  <data name="Validation.Range" xml:space="preserve"><value>أدخل قيمة من {1} إلى {2}.</value></data>
+  <data name="Validation.Url" xml:space="preserve"><value>أدخل رابطًا صالحًا.</value></data>
+  <data name="Validation.Format" xml:space="preserve"><value>تحقق من صيغة هذا الحقل.</value></data>
 </root>

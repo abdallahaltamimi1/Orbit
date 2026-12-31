@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Controllers;
 
@@ -10,7 +11,7 @@ namespace Orbit.Web.Controllers;
 public sealed class PublishedTimetablesController(OrbitIdentityContext db, UserManager<OrbitUser> users) : Controller
 {
     [Authorize(Roles = "Teacher")]
-    [HttpGet("/teacher-dashboard/timetable")]
+    [HttpGet(AppRoutes.TeacherTimetable)]
     public async Task<IActionResult> Teacher(Guid? schoolId, Guid? yearId, CancellationToken ct)
     {
         var user = await users.GetUserAsync(User);
@@ -45,7 +46,7 @@ public sealed class PublishedTimetablesController(OrbitIdentityContext db, UserM
     }
 
     [Authorize(Roles = "Student")]
-    [HttpGet("/student-dashboard/timetable")]
+    [HttpGet(AppRoutes.StudentTimetable)]
     public async Task<IActionResult> Student(Guid? schoolId, Guid? yearId, CancellationToken ct)
     {
         var user = await users.GetUserAsync(User);

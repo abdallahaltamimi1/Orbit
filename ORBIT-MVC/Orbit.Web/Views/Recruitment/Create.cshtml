@@ -7,13 +7,14 @@
 @model RecruitmentController.JobEditor
 @{
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Recruitment"] = true;
     ViewData["Title"] = SP["School.Recruit.NewTitle"].Value;
     ViewData["PageClass"] = "narrow";
 }
 <div class="o-pagehead o-canvas-text">
-    <div><nav class="o-crumbs" aria-label="@SP["School.Recruit.Title"]"><a href="/schools/@Model.SchoolId/opportunities">@SP["School.Recruit.BackToVacancies"]</a></nav><h1>@SP["School.Recruit.NewTitle"]</h1><p class="o-lead">@SP["School.Recruit.NewHint"]</p></div>
+    <div><a orbit-back href="/schools/@Model.SchoolId/opportunities">@SP["School.Recruit.BackToVacancies"]</a><h1>@SP["School.Recruit.NewTitle"]</h1><p class="o-lead">@SP["School.Recruit.NewHint"]</p></div>
 </div>
-<form class="o-card o-stack" method="post" action="/schools/@Model.SchoolId/opportunities/create">
+<form class="o-card o-stack hire-editor" method="post" action="/schools/@Model.SchoolId/opportunities/create">
     @Html.AntiForgeryToken()
     <partial name="_JobForm" model="Model" view-data="@(new ViewDataDictionary(ViewData) { ["Prefix"] = "create" })" />
     <div class="o-row"><button class="o-btn" type="submit">@L["Jobs.Form.SaveDraft"]</button><a class="o-btn ghost" href="/schools/@Model.SchoolId/opportunities">@SP["School.Common.Back"]</a></div>

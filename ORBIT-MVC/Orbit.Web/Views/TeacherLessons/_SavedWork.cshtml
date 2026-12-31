@@ -1,0 +1,6 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SharedResource> L
+@inject IHtmlLocalizer<TeacherAiResource> T
+<a class="o-btn secondary" href="/teacher/lesson-workspace/studio" data-o-open="#tl-saved" data-o-url="/teacher/lesson-workspace/studio?drawer=true" aria-haspopup="dialog">@OrbitIcons.Svg("layers", "sm")@L["Lessons.Studio.Saved"]</a>
+<dialog id="tl-saved" class="o-modal lg tl-saved-drawer" aria-labelledby="tl-saved-t" data-o-remote data-o-loading="@L["Meetings.StudentsLoading"]" data-o-failed="@T["Lw.Failed"]"></dialog>

@@ -1,0 +1,83 @@
+@* The player with everything that belongs to the video: its files, practice questions and more videos of the same subject and grade. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model VideoPage
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    Layout = "_OrbitWorkspaceLayout";
+    var video = Model.Card.Video;
+    ViewData["Title"] = video.Title;
+    var home = Model.Channels.Count > 0 ? $"/channel-workspace/{Model.Channels[0].Id}#post-{video.Id}" : "/videos";
+    var place = string.Join(" · ", new[] { video.Unit, video.Lesson }.Where(part => !string.IsNullOrWhiteSpace(part)));
+    var side = Model.Files.Count > 0 || Model.Questions.Count > 0;
+}
+@section Head {
+    <link rel="stylesheet" href="/shared/channel-feed.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/shared/classroom.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/shared/videos.css" asp-append-version="true" />
+}
+<a orbit-back href="@home">@(Model.Channels.Count > 0 ? Model.Channels[0].Name : T["Video.Library"].Value)</a>
+<div class="vd-page @(side ? "has-side" : "")">
+    <div class="vd-main">
+        <partial name="~/Views/Shared/Channel/_VideoPlayer.cshtml" model="video" view-data='new ViewDataDictionary(ViewData) { ["VideoPreload"] = "metadata" }' />
+        <header class="vd-head">
+            <h1><bdi>@video.Title</bdi></h1>
+            @if (Model.Card.IsOwn)
+            {
+                <div class="vd-actions">
+                    @if (video.Status == "Draft") { <form method="post" action="/videos/@video.Id/publish" data-o-async data-o-success="@T["ChannelUi.Published"]">@Html.AntiForgeryToken()<button type="submit" class="o-btn sm">@T[video.PublishAt is null ? "Channel.Publish" : "Room.PublishNow"]</button></form> }
+                    <button type="button" class="o-btn secondary sm" data-o-open="#video-editor" data-o-url="/videos/editor?id=@video.Id@(Model.Channels.Count == 1 ? $"&channelId={Model.Channels[0].Id}" : "")">@OrbitIcons.Svg("edit", "sm") @T["Channel.Edit"]</button>
+                    <form method="post" action="/videos/@video.Id/remove" data-o-async data-o-success="@T["ChannelUi.Deleted"]" data-o-confirm="@T["Video.RemoveNote"]" data-o-confirm-tone="danger">@Html.AntiForgeryToken()<input type="hidden" name="confirmed" value="true" /><button type="submit" class="o-btn ghost sm icon" aria-label="@T["Channel.Delete"]" title="@T["Channel.Delete"]">@OrbitIcons.Svg("trash", "sm")</button></form>
+                </div>
+            }
+        </header>
+        <ul class="vd-facts">
+            @if (video.Status == "Draft") { <li><span class="o-badge warning">@if (video.PublishAt is { } at) { <text>@T["Room.WaitsUntil"] <span dir="ltr">@ChannelFeedFormat.When(at)</span></text> } else { @T["Video.Draft"] }</span></li> }
+            <li>@OrbitIcons.Svg("book", "sm")<bdi>@Model.Card.Subject</bdi></li>
+            <li>@OrbitIcons.Svg("layers", "sm")@T["Video.GradeN", video.GradeLevel]</li>
+            <li>@OrbitIcons.Svg("user", "sm")<bdi>@Model.Card.Teacher</bdi></li>
+            @if (place.Length > 0) { <li>@OrbitIcons.Svg("flag", "sm")<bdi>@place</bdi></li> }
+            @if (video.PublishedAt is { } published) { <li>@OrbitIcons.Svg("calendar", "sm")<span dir="ltr">@ChannelFeedFormat.When(published)</span></li> }
+        </ul>
+        @if (!string.IsNullOrWhiteSpace(video.Description)) { <p class="vd-text" dir="auto">@video.Description</p> }
+        @if (VideoFormat.ReadTags(video.TagsJson) is { Count: > 0 } tags) { <p class="vd-tags">@foreach (var tag in tags) { <span class="o-badge"><bdi>@tag</bdi></span> }</p> }
+    </div>
+    @if (side)
+    {
+        <aside class="vd-side">
+            @if (Model.Files.Count > 0)
+            {
+                <section class="o-card vd-box"><h2>@T["Video.Files"]</h2>
+                    <ul class="cf-files">
+                        @foreach (var file in Model.Files)
+                        {
+                            var pdf = file.ContentType == "application/pdf";
+                            <li class="cf-file"><span class="cf-file-icon @(pdf ? "is-pdf" : "is-image")" aria-hidden="true">@(pdf ? "PDF" : "IMG")</span><span class="cf-file-text"><a class="cf-file-name" href="/videos/@video.Id/files/@file.Id" download><bdi>@file.Name</bdi></a><span class="o-muted o-xs" dir="ltr">@ChannelFeedFormat.FileSize(file.Size)</span></span></li>
+                        }
+                    </ul>
+                </section>
+            }
+            @if (Model.Questions.Count > 0)
+            {
+                <section class="o-card vd-box"><h2>@T["Video.Practice"]</h2>
+                    <form class="vd-quiz" method="post" action="/videos/@video.Id/check" data-video-quiz data-t-right="@T["Video.Right"]" data-t-wrong="@T["Video.Wrong"]" data-t-missing="@T["Video.Missing"]" data-t-score="@T["Video.Score"].Value" data-t-failed="@T["ChannelUi.ActionFailed"]">
+                        @Html.AntiForgeryToken()
+                        <partial name="~/Views/Shared/Channel/_QuestionFields.cshtml" model='new QuestionFields(Model.Questions, "vq")' />
+                        <button type="submit" class="o-btn">@T["Video.Check"]</button>
+                        <p class="vd-score" role="status" data-video-score hidden></p>
+                    </form>
+                </section>
+            }
+        </aside>
+    }
+</div>
+@if (Model.Related.Count > 0)
+{
+    <section class="vd-more"><h2>@T["Video.More"]</h2><div class="vd-grid">@foreach (var card in Model.Related) { <partial name="~/Views/Shared/Channel/_VideoCard.cshtml" model="card" /> }</div></section>
+}
+@if (Model.Card.IsOwn) { <partial name="~/Views/Shared/Channel/_VideoDialog.cshtml" /> }
+@section Scripts {
+    @if (Model.Card.IsOwn) { <script src="/shared/channel-head.js" asp-append-version="true"></script> <partial name="_EditorScripts" /> }
+    else { <script src="/shared/videos.js" asp-append-version="true"></script> }
+}

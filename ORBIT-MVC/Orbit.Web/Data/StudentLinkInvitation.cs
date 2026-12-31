@@ -2,6 +2,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Orbit.Web.Data;
 
+/// <summary>
+/// History only: the student invitation feature was removed, so nothing creates or answers these rows any more.
+/// The table stays so past records are kept and no database migration is needed.
+/// </summary>
 public sealed class StudentLinkInvitation
 {
     public Guid Id { get; set; }

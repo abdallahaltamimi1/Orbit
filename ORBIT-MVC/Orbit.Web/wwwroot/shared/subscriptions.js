@@ -298,47 +298,25 @@
     document.getElementById("orbit-access-dialog")?.remove();
     const dialog = document.createElement("dialog");
     dialog.id = "orbit-access-dialog";
-    dialog.className = "orbit-access-dialog";
-    dialog.innerHTML = `<button type="button" class="orbit-dialog-close" aria-label="${t("Close", "إغلاق")}">×</button><span class="orbit-access-mark" aria-hidden="true">✧</span><h2>${escape(title)}</h2>${body}`;
+    dialog.className = "o-modal orbit-access-dialog";
+    dialog.setAttribute("aria-labelledby", "orbit-access-title");
+    dialog.innerHTML = `<header class="o-modal-h"><h2 id="orbit-access-title">${escape(title)}</h2><button type="button" class="o-iconbtn orbit-dialog-close" aria-label="${t("Close", "إغلاق")}">×</button></header><div class="o-modal-b">${body}</div>`;
     (document.getElementById("orbit-page") || document.body).append(dialog);
     dialog.querySelector(".orbit-dialog-close").onclick = () => dialog.close();
     dialog.addEventListener("close", () => dialog.remove(), { once: true });
     dialog.showModal();
     return dialog;
   }
-  const knownRoutes = new Set([
-    "admin",
-    "hompage",
-    "lessons",
-    "lesson",
-    "lab",
-    "car-lab",
-    "channels",
-    "channel",
-    "teacher-directory",
-    "teacher-profile",
-    "lesson-planner",
-    "exchange",
-    "pricing",
-    "school-dashboard",
-    "teacher-dashboard",
-    "student-dashboard",
-    "applications",
-    "jobs",
-    "practice",
-    "quiz",
-    "account-profile",
-    "notifications",
-    "settings",
-    "achievements",
-  ]);
+  // First part of every address that sign-in may return to.
+  const knownRoutes = new Set(["", "admin", "account", "student", "teacher", "school", "teachers", "lessons", "lesson", "lab", "car-lab",
+    "channel-workspace", "lesson-planner", "exchange", "pricing", "applications", "jobs", "notifications"]);
   function safeNext(value) {
     try {
       const url = new URL(value, location.href),
         parts = url.pathname.split("/").filter(Boolean);
       return url.origin === location.origin &&
-        knownRoutes.has(parts[0]) &&
-        parts[1] === parts[0] + ".html"
+        knownRoutes.has(parts[0] || "") &&
+        !/^\/account\/(login|school-login|register|school-register|logout)(\/|$)/.test(url.pathname)
         ? url.pathname + url.search + url.hash
         : null;
     } catch {
@@ -356,7 +334,7 @@
     if (user.email) {
       modal(
         t("Choose the appropriate workspace", "اختر مساحة العمل المناسبة"),
-        `<p>${t("This action needs a " + role + " account. Public previews remain available.", "هذا الإجراء يحتاج حساب " + ({ teacher: "معلم", student: "طالب", school: "مدرسة" }[role] || "مناسب") + ". المعاينة العامة متاحة.")}</p><a class="orbit-access-button" href="../hompage/hompage.html">${t("Return home", "العودة للرئيسية")}</a>`,
+        `<p>${t("This action needs a " + role + " account. Public previews remain available.", "هذا الإجراء يحتاج حساب " + ({ teacher: "معلم", student: "طالب", school: "مدرسة" }[role] || "مناسب") + ". المعاينة العامة متاحة.")}</p><a class="orbit-access-button" href="/">${t("Return home", "العودة للرئيسية")}</a>`,
       );
       return false;
     }
@@ -364,7 +342,7 @@
       query = next ? "?next=" + encodeURIComponent(next) : "";
     modal(
       t("Continue your learning orbit", "كمل مدارك التعليمي"),
-      `<p>${t("You can keep exploring. Sign in to save, join or publish.", "يمكنك متابعة الاستكشاف. سجّل الدخول للحفظ أو الانضمام أو النشر.")}</p><div class="orbit-access-actions"><a class="orbit-access-button" href="../login/login.html${query}">${t("Log in", "تسجيل الدخول")}</a><a class="orbit-access-button secondary" href="../registration/registration.html${query}${role ? (query ? "&" : "?") + "role=" + role : ""}">${t("Sign up", "إنشاء حساب")}</a><button class="orbit-access-button secondary" data-access-back type="button">${t("Keep exploring", "متابعة الاستكشاف")}</button></div>`,
+      `<p>${t("You can keep exploring. Sign in to save, join or publish.", "يمكنك متابعة الاستكشاف. سجّل الدخول للحفظ أو الانضمام أو النشر.")}</p><div class="orbit-access-actions"><a class="orbit-access-button" href="/account/login${query}">${t("Log in", "تسجيل الدخول")}</a><a class="orbit-access-button secondary" href="/account/register${query}${role ? (query ? "&" : "?") + "role=" + role : ""}">${t("Sign up", "إنشاء حساب")}</a><button class="orbit-access-button secondary" data-access-back type="button">${t("Keep exploring", "متابعة الاستكشاف")}</button></div>`,
     ).querySelector("[data-access-back]").onclick = () =>
       document.getElementById("orbit-access-dialog")?.close();
     return false;
@@ -428,7 +406,7 @@
       : "";
     const dialog = modal(
       names[result.resource] || t("Subscription plans", "خطط الاشتراك"),
-      `<p>${message}</p>${result.limit !== undefined && result.limit !== null ? `<p class="orbit-usage-number">${result.used} / ${result.limit} ${t("used", "مستخدم")}</p>` : ""}${date ? `<p>${t("Next monthly reset: ", "موعد تجديد الاستخدام: ")}${escape(date)}</p>` : ""}<div class="orbit-access-actions"><a class="orbit-access-button" href="../pricing/pricing.html">${t("Explore plans", "استكشف الخطط")}</a><button type="button" class="orbit-access-button secondary" data-access-back>${t("Return", "العودة")}</button></div>`,
+      `<p>${message}</p>${result.limit !== undefined && result.limit !== null ? `<p class="orbit-usage-number">${result.used} / ${result.limit} ${t("used", "مستخدم")}</p>` : ""}${date ? `<p>${t("Next monthly reset: ", "موعد تجديد الاستخدام: ")}${escape(date)}</p>` : ""}<div class="orbit-access-actions"><a class="orbit-access-button" href="/pricing">${t("Explore plans", "استكشف الخطط")}</a><button type="button" class="orbit-access-button secondary" data-access-back>${t("Return", "العودة")}</button></div>`,
     );
     dialog.querySelector("[data-access-back]").onclick = () => dialog.close();
   }
@@ -642,7 +620,7 @@
   const intent = new URLSearchParams(location.search).get("next");
   if (intent) remember(intent);
   document.addEventListener("DOMContentLoaded", () => {
-    if (!/\/(login|school-login|registration|school-registration)\//.test(location.pathname))
+    if (!/^\/account\/(login|school-login|register|school-register)(\/|$)/.test(location.pathname))
       return;
     const next = safeNext(sessionStorage.getItem("orbit.auth.next"));
     if (next)

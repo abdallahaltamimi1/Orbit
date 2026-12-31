@@ -1,3 +1,4 @@
+using Orbit.Web.Routing;
 namespace Orbit.Web.Areas.Student.Models.StudentDashboard;
 
 /// <summary>
@@ -9,7 +10,7 @@ public sealed record LearningTopic(string Key, string Topic, string Level, int Q
     public string TitleKey => $"Student.Topic.{Topic}";
     public string SubjectKey => "Student.Subject.physics";
     public string LevelKey => $"Student.Level.{Level}";
-    public string Url => $"/lesson/lesson.html?topic={Topic}&subject=physics&level={Level}";
+    public string Url => $"{AppRoutes.Lesson}?topic={Topic}&subject=physics&level={Level}";
     public string Image => Topic switch { "forces" => "experiment-newton.png", "circuits" => "experiment-ohm.png", _ => "experiment-motion.png" };
 }
 

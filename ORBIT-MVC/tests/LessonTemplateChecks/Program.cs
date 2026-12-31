@@ -13,6 +13,8 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 // The Word template built here is a FICTIONAL TEST FIXTURE made only to exercise the code; it is NOT the school's official template.
 //   dotnet run --project tests/LessonTemplateChecks                -> run the checks
 //   dotnet run --project tests/LessonTemplateChecks -- <file.docx>  -> also write the fictional fixture to that path (for browser checks)
+if (args is ["--subjects", var subjects]) return await SubjectEvaluation.RunAsync(subjects);
+if (args is ["--recorded", var cases0, .. var runs]) return SubjectEvaluation.Recorded(cases0, runs);
 var failures = 0;
 void Check(bool condition, string text) { Console.WriteLine((condition ? "  PASS  " : "  FAIL  ") + text); if (!condition) failures++; }
 
@@ -27,6 +29,21 @@ try
     Check("coop,brain,inq,pbl,disc,direct".Length <= 40, "all six strategies fit the 40-character draft column");
     Check(TeacherLessonOptions.NormalizeStrategy(["brain", "bogus", "coop", "coop"]) == "coop,brain" && TeacherLessonOptions.NormalizeStrategy([]) == "recommend",
         "manual strategies are filtered to known codes, in form order, once each");
+    TeachingPlanChecks.Run(Check);
+    VerificationChecks.Run(Check);
+LessonModelChecks.Run(Check);
+LessonDocumentChecks.Run(Check);
+GeneratedLessonChecks.Run(Check);
+LessonQualityChecks.Run(Check);
+ArabicNotationChecks.Run(Check);
+AnswerRuleChecks.Run(Check);
+SavedLessonChecks.Run(Check);
+var cases = new DirectoryInfo(AppContext.BaseDirectory);
+while (cases is not null && !Directory.Exists(Path.Combine(cases.FullName, "tests", "lesson-evaluation"))) cases = cases.Parent;
+if ((cases is not null ? Path.Combine(cases.FullName, "tests", "lesson-evaluation") : Directory.Exists("tests/lesson-evaluation") ? "tests/lesson-evaluation" : null) is { } evaluation) await SubjectEvaluation.RunAsync(evaluation, Check);
+else Console.WriteLine("  SKIP  the subject evaluation: its files were not found");
+// Optional and read-only: lessons exported from an isolated database.
+if (args is ["--stored-lessons", var storedLessons]) LessonModelChecks.Stored(storedLessons, Check);
     var input = new TeacherStudioInput { Topic = "Force", Workflow = "Create", Strategy = "coop,brain", CustomStrategy = "Jigsaw",
         Components = [TeacherLessonOptions.ComponentsBase, "visuals", "homework", "videos"], Instructions = "Use\r\nlocal \"examples\"" };
     var text = TeacherLessonOptions.BuildInstruction(input);
@@ -42,7 +59,7 @@ try
     Check(TeacherStudioParser.Valid(all, "Create") && TeacherStudioParser.Valid(all.Where(x => x.Key != "Examples").ToList(), "Create") &&
           !TeacherStudioParser.Valid(all.Where(x => x.Key != "Summary").ToList(), "Create") && !TeacherStudioParser.Valid([.. all, all[0]], "Create"),
         "a created lesson may omit optional parts but never a required one, and never repeat a part");
-    Check(!TeacherStudioParser.Valid(all.Take(6).ToList(), "Prepare"), "a preparation still needs all ten sections");
+    Check(!TeacherStudioParser.Valid(all.Take(6).ToList(), "Prepare"), "a preparation needs its full shape (the current or the legacy one), never a partial list");
 
     // ---- Official template pipeline --------------------------------------------------------------------------
     PreparationTemplateStatus StatusFor(string? path)
@@ -64,12 +81,12 @@ try
     Check(incompleteStatus.State == PreparationTemplateState.Invalid && incompleteStatus.MissingFields.SequenceEqual(["Reflection"]), "a template without a control for one field: Invalid, and it names the field");
 
     var good = Path.Combine(work, "official-fixture.docx"); BuildFixture(good);
-    if (args.Length > 0) { File.Copy(good, args[0], true); Console.WriteLine("Fictional fixture written to " + args[0]); }
+    if (args.Length == 1) { File.Copy(good, args[0], true); Console.WriteLine("Fictional fixture written to " + args[0]); }
     var before = SHA256.HashData(File.ReadAllBytes(good));
     var template = Template(new() { ["Orbit:TeacherStudio:PreparationTemplate:Path"] = good, ["Orbit:TeacherStudio:PreparationTemplate:Language"] = "ar" });
     Check(template.Status().IsReady && template.Language == "ar", "a template with every field: Ready, and the owner's language setting is read");
     var values = LessonPreparationTemplate.Values(new TeacherStudioPage(new Orbit.Web.Data.TeacherAiDraft { Topic = "القوة والتسارع", DurationMinutes = 45, Language = "ar" },
-        TeacherStudioParser.PrepareKeys.Select(key => new TeacherStudioSection(key, key, key == "Timing" ? "سطر أول\nسطر ثانٍ" : "نص " + key)).ToList(), [], true, null), "الفيزياء", "الصف التاسع");
+        TeacherStudioParser.PrepareKeys.Select(key => new TeacherStudioSection(key, key, key == "EngagementTeacher" ? "سطر أول\nسطر ثانٍ" : "نص " + key)).ToList(), [], true, null), "الفيزياء", "الصف التاسع", "النظام والفوضى");
     var bytes = template.Fill(values, true);
     Check(bytes is not null && bytes.Length > 1000, "Fill returns a new Word file");
     Check(SHA256.HashData(File.ReadAllBytes(good)).SequenceEqual(before), "the original template file is not changed");
@@ -78,13 +95,18 @@ try
     var body = document.MainDocumentPart!.Document!.Body!;
     var plain = body.InnerText;
     Check(plain.Contains("نص Outcomes") && plain.Contains("سطر أول") && plain.Contains("القوة والتسارع"), "section text and lesson facts are placed into the controls");
-    Check(body.Descendants<Paragraph>().Count(p => p.InnerText == "سطر أول") == 1 && body.Descendants<Paragraph>().Count(p => p.InnerText == "سطر ثانٍ") == 1, "a multi-line value becomes one paragraph per line");
-    Check(body.Descendants<Table>().Count() == 1 && body.Descendants<TableCell>().Count() == 10, "the template's table and its cells are kept");
+    // Phase 2C (approved 2026-12-16) keeps the template's own paragraph and run, so a multi-line value is ONE paragraph with line breaks.
+    // Updated in AI core step 2: this check still expected the older one-paragraph-per-line output and stopped the run.
+    var multiLine = body.Descendants<Paragraph>().First(p => p.InnerText == "سطر أولسطر ثانٍ");
+    Check(multiLine.Descendants<Break>().Count() == 1 && string.Join("|", multiLine.Descendants<Text>().Select(x => x.Text)) == "سطر أول|سطر ثانٍ",
+        "a multi-line value keeps its lines (one line break between them) in the template's own paragraph");
+    // BuildFixture pairs fields two per row and pads the last row with one empty, untagged cell when the field count is odd.
+    var expectedCells = LessonPreparationTemplate.SectionFields.Count + LessonPreparationTemplate.SectionFields.Count % 2;
+    Check(body.Descendants<Table>().Count() == 1 && body.Descendants<TableCell>().Count() == expectedCells, "the template's table and its cells are kept");
     Check(document.MainDocumentPart.HeaderParts.First().Header!.InnerText.Contains("الصف التاسع"), "a control in the page header is filled too");
     Check(body.Descendants<SectionProperties>().First().GetFirstChild<PageSize>()?.Orient?.Value == PageOrientationValues.Landscape, "page orientation is kept");
-    var timing = body.Descendants<Paragraph>().First(p => p.InnerText == "سطر أول");
-    Check(timing.ParagraphProperties?.GetFirstChild<BiDi>() is not null && timing.Descendants<RunProperties>().First().GetFirstChild<RightToLeftText>() is not null, "Arabic text is right-to-left");
-    Check(timing.Descendants<RunProperties>().First().GetFirstChild<RunFonts>()?.Ascii?.Value == "Arial" && timing.Descendants<RunProperties>().First().RunStyle is null, "the template's font is kept and the grey placeholder style is dropped");
+    Check(multiLine.ParagraphProperties?.GetFirstChild<BiDi>() is not null && multiLine.Descendants<RunProperties>().First().GetFirstChild<RightToLeftText>() is not null, "Arabic text is right-to-left");
+    Check(multiLine.Descendants<RunProperties>().First().GetFirstChild<RunFonts>()?.Ascii?.Value == "Arial" && multiLine.Descendants<RunProperties>().First().RunStyle is null, "the template's font is kept and the grey placeholder style is dropped");
     Check(!body.Descendants<ShowingPlaceholder>().Any(), "filled controls no longer show as placeholders");
 }
 finally { Directory.Delete(work, true); }

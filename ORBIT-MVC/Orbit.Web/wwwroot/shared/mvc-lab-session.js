@@ -1,5 +1,10 @@
 (() => {
   "use strict";
+  async function showError(message) {
+    if (!window.OrbitUI) await import("/shared/orbit-ui.js");
+    window.OrbitUI.toast(message, { tone: "danger" });
+  }
+  const en = document.documentElement.lang === "en";
   window.OrbitMvcSubscriptions = {
     async startLab() {
       const schoolId = new URLSearchParams(location.search).get("schoolId") || "";
@@ -22,16 +27,16 @@
         });
         if (!response.ok) {
           if (response.status === 403) sessionStorage.removeItem(key);
-          window.alert(response.status === 400
-            ? "حدد المدرسة قبل تشغيل المختبر."
-            : "لا تسمح الباقة بتشغيل جلسة مختبر جديدة حاليًا.");
+          await showError(response.status === 400
+            ? en ? "Choose a school before starting the lab." : "حدد المدرسة قبل تشغيل المختبر."
+            : en ? "Your plan does not allow another lab session right now." : "لا تسمح الباقة بتشغيل جلسة مختبر جديدة حاليًا.");
           return false;
         }
         const result = await response.json();
         if (result.token) sessionStorage.setItem(key, result.token);
         return result.allowed === true;
       } catch {
-        window.alert("تعذر التحقق من جلسة المختبر. حاول مجددًا.");
+        await showError(en ? "Could not verify your lab session. Try again." : "تعذر التحقق من جلسة المختبر. حاول مجددًا.");
         return false;
       }
     }

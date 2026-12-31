@@ -1,0 +1,28 @@
+@model Orbit.Web.Controllers.PreparationOverflowView
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<TeacherAiResource> L
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = L["Lesson.Export.Overflow.Title"].Value;
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons teacher-ai\"";
+}
+@* _OrbitLayout requires a Head section. The labels are interface chrome, so lang and dir come from the request culture
+   (the layout's localization contract), never from the draft's language: no system labels in the other direction. *@
+@section Head {
+    <title>@ViewData["Title"] - ORBIT</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/teacher-lessons/lesson-forms.css" />
+}
+<main id="main-content" class="o-page tai-page tl-page" aria-labelledby="overflow-title">
+    <section class="o-card" role="region" aria-describedby="overflow-message">
+        <h1 id="overflow-title">@L["Lesson.Export.Overflow.Title"]</h1>
+        <p id="overflow-message">@L["Lesson.Export.Overflow.Message"]</p>
+        <div class="o-row wrap">
+            <a class="o-btn secondary" href="/teacher/ai-studio/@Model.DraftId">@L["Lesson.Export.Overflow.Revise"]</a>
+            <a class="o-btn primary" href="/teacher/ai-studio/@Model.DraftId/export/template?allowMultipage=true">@L["Lesson.Export.Overflow.Download"]</a>
+        </div>
+    </section>
+</main>

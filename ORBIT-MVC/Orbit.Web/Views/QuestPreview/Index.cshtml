@@ -1,0 +1,33 @@
+@using System.Globalization
+@{
+    Layout = null;
+    var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "ar" : "en";
+    var direction = language == "ar" ? "rtl" : "ltr";
+}
+<!DOCTYPE html>
+<html lang="@language" dir="@direction">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>ORBIT Quest · @(language == "ar" ? "رحلة التعلم" : "The learning journey")</title>
+    <link rel="icon" href="~/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/shared/orbit-tokens.css" asp-append-version="true" />
+    <partial name="~/Views/Shared/_PersonalityAssets.cshtml" />
+    <link rel="stylesheet" href="~/quest/quest.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/quest/quest-preview.css" asp-append-version="true" />
+</head>
+<body class="q-scope">
+    <nav id="q-nav" class="q-nav"></nav>
+    <main id="q-stage" class="q-stage"></main>
+    <aside id="q-rail" class="q-rail"></aside>
+    <div id="q-layer"></div>
+    <div id="q-live" class="q-sr" aria-live="polite"></div>
+    <noscript>ORBIT Quest needs JavaScript.</noscript>
+
+    <script src="~/quest/quest-content.js" asp-append-version="true"></script>
+    <script src="~/quest/quest-art.js" asp-append-version="true"></script>
+    <script src="~/quest/quest-games.js" asp-append-version="true"></script>
+    <script src="~/quest/quest-app.js" asp-append-version="true"></script>
+</body>
+</html>

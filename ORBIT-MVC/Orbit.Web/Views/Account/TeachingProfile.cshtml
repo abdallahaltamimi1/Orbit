@@ -1,29 +1,288 @@
+@* The professional portfolio, as the teacher edits it. The hidden text fields (skills, education, positions, certificates, biography) are what is sent:
+   the lists and dialogs of account-profile/portfolio.js only write into them. Without the script they stay visible as plain text fields. *@
 @model Orbit.Web.Controllers.AccountController.TeachingProfileInput
 @using Orbit.Web.Data
+@using Orbit.Web.Models
 @using Orbit.Web.Resources
 @using Microsoft.Extensions.Localization
 @inject IStringLocalizer<TeacherPagesResource> T
-@{ Layout = "_AccountLayout"; ViewData["Title"] = T["Profile.Edit"].Value; }
-<h1>@T["Profile.Edit"]</h1>
-<form action="/account/teaching-profile" method="post" enctype="multipart/form-data">
+@inject IStringLocalizer<WorkspaceResource> L
+@inject IStringLocalizer<SharedResource> S
+@inject IStringLocalizer<PublicPagesResource> P
+@inject Orbit.Web.Ai.Admin.AiFeatureService Features
+@{
+    if (Context.Request.Method == "GET" && Context.Request.Query["profileCard"] == "sharing")
+    {
+        // This teacher-only GET already reads the saved record. Do not include form fields or versions here.
+        Layout = null;
+        var preferences = new[] { ("Personal.Availability", Model.Available), ("Personal.Discovery", Model.ShareWithSchools),
+                                  ("Personal.CvConsent", Model.ShareCV) };
+        <dl class="pf-saved" data-pf-result>
+            @foreach (var (key, enabled) in preferences)
+            {
+                <div>
+                    <dt>@L[key]</dt>
+                    <dd class="o-badge @(enabled ? "success" : "")">@L[enabled ? "Personal.On" : "Personal.Off"]</dd>
+                </div>
+            }
+        </dl>
+        return;
+    }
+    Layout = "~/Views/Account/_ProfileLayout.cshtml";
+    ViewData["Recruitment"] = true;
+    ViewData["Portfolio"] = true;
+    ViewData["Title"] = S["Nav.Portfolio"].Value;
+    var savePath = "/account/teaching-profile";
+    string? vacancy = null;
+    if (Guid.TryParse(Context.Request.Query["opportunity"], out var id))
+    {
+        var filters = Microsoft.AspNetCore.Http.QueryString.Create(Context.Request.Query
+            .Where(pair => pair.Key is "search" or "page" or "subject" or "location" or "grade" or "maxExperience"));
+        vacancy = AppRoutes.Jobs + filters.Add("id", id.ToString()).ToString();
+        // Keep context on validation errors. Browsers carry the fragment across the existing account redirect.
+        var query = filters.Add("opportunity", id.ToString()).ToString();
+        savePath += query + "#" + query.Substring(1);
+    }
+    const string preview = AppRoutes.TeacherProfile + "?preview=true";
+    var known = PortfolioText.Degrees.Any(x => x.Arabic == Model.Qualification);
+    // One dialog for each kind of record. Field: the text field that keeps the lines.
+    var records = new[]
+    {
+        (Field: "Education", Icon: "grad", Title: "Profile.Education", Hint: "Portfolio.EducationHint", Add: "Portfolio.AddEducation", Name: "Portfolio.Major", Place: "Portfolio.University", Kinds: PortfolioText.Degrees, Range: false, Max: 1000),
+        (Field: "Positions", Icon: "briefcase", Title: "Portfolio.Experience", Hint: "Portfolio.ExperienceHint", Add: "Portfolio.AddExperience", Name: "Portfolio.JobTitle", Place: "Portfolio.School", Kinds: [], Range: true, Max: 1000),
+        (Field: "Certifications", Icon: "award", Title: "Portfolio.Certificates", Hint: "Portfolio.CertificatesHint", Add: "Portfolio.AddCertificate", Name: "Portfolio.CertificateName", Place: "Portfolio.Issuer", Kinds: PortfolioText.CertificateKinds, Range: false, Max: 2000)
+    };
+    string? Stored(string field) => field switch { "Education" => Model.Education, "Positions" => Model.Positions, _ => Model.Certifications };
+    var year = DateTime.UtcNow.Year;
+    var cvAi = await Features.IsEnabledAsync(Orbit.Web.Ai.Admin.AiFeature.TeacherLessonStudio, Context.RequestAborted);
+    var data = new
+    {
+        words = PortfolioText.Words(), skills = PortfolioText.Skills.Select(x => x.Arabic), present = PortfolioText.Present.Arabic,
+        text = new Dictionary<string, string>
+        {
+            ["remove"] = L["Personal.RemoveSkill"].Value, ["edit"] = T["Portfolio.Edit"].Value, ["delete"] = T["Portfolio.Delete"].Value, ["add"] = T["Portfolio.AddSkill"].Value,
+            ["none"] = T["Portfolio.NoSkill"].Value, ["full"] = T["Portfolio.Full"].Value, ["empty"] = T["Portfolio.NoBio"].Value, ["order"] = T["Portfolio.YearOrder"].Value,
+            ["ask"] = T["Portfolio.DeleteConfirm"].Value
+        }
+    };
+}
+<form class="pt-form" id="pt-form" action="@savePath" method="post" enctype="multipart/form-data" data-profile-editor data-o-success="@T["Portfolio.Saved"]">
     @Html.AntiForgeryToken()
-    <div asp-validation-summary="All" role="alert"></div>
     <input asp-for="Version" type="hidden" />
-    <p><label asp-for="Bio">@T["Profile.About"]</label><textarea asp-for="Bio" rows="4" maxlength="3000"></textarea></p>
-    <p><label asp-for="PrimarySubjectId">@T["Profile.Specialization"]</label><select asp-for="PrimarySubjectId"><option value="">@T["Profile.SelectSubject"]</option>@foreach (var subject in (IEnumerable<SubjectCatalogEntry>)ViewBag.Subjects) { <option value="@subject.Id">@(OrbitCulture.Code == "ar" ? subject.NameAr : subject.NameEn)</option> }</select></p>
-    <p><label asp-for="Qualification">@T["Profile.Qualifications"]</label><textarea asp-for="Qualification" rows="3" maxlength="800"></textarea></p>
-    <p><label asp-for="Education">@T["Profile.Education"]</label><textarea asp-for="Education" rows="3" maxlength="1000"></textarea></p>
-    <p><label asp-for="ExperienceYears">@T["Profile.ExperienceYears"]</label><input asp-for="ExperienceYears" type="number" min="0" max="60" /></p>
-    <p><label asp-for="Positions">@T["Profile.Positions"]</label><textarea asp-for="Positions" rows="3" maxlength="1000"></textarea></p>
-    <p><label asp-for="Certifications">@T["Profile.Certifications"]</label><textarea asp-for="Certifications" rows="3" maxlength="2000"></textarea></p>
-    <p><label asp-for="Skills">@T["Profile.Skills"]</label><textarea asp-for="Skills" rows="3" maxlength="1000"></textarea></p>
-    <p><label for="cv">@T["Profile.CvUpload"]</label><input id="cv" name="cv" type="file" accept="application/pdf,.pdf" /></p>
-    @if (Model.HasCv) { <p><a href="/teacher-profile/cv">@T["Profile.CvDownload"]</a> <label><input type="checkbox" name="removeCv" value="true" /> @T["Profile.CvRemove"]</label></p> }
-    <p><label><input asp-for="Available" /> @T["Profile.Available"]</label></p>
-    <p><label><input asp-for="ShareWithSchools" /> @T["Profile.ShareSchools"]</label></p>
-    <p><label><input asp-for="ShareCV" /> @T["Profile.ShareCv"]</label></p>
-    <p><label><input asp-for="NotifyInterest" /> @T["Profile.NotifyInterest"]</label></p>
-    <button type="submit">@T["Profile.Save"]</button>
-</form>
-<p><a href="/teacher-profile/teacher-profile.html">@T["Profile.Back"]</a></p>
+    <header class="pt-head">
+        <div><h1>@S["Nav.Portfolio"]</h1><p class="o-sub">@T["Portfolio.Lead"]</p></div>
+        <div class="pt-actions">
+            <span class="pt-dirty" data-pt-dirty role="status" hidden>@T["Portfolio.Unsaved"]</span>
+            <a class="o-btn secondary" href="@preview" target="_blank" rel="noopener">@OrbitIcons.Svg("eye", "sm")@T["Portfolio.Preview"]</a>
+            <button class="o-btn" type="submit">@OrbitIcons.Svg("check", "sm")@T["Profile.Save"]</button>
+        </div>
+    </header>
+    @if (vacancy != null)
+    {
+        <div class="o-card pt-vacancy"><p>@T["Career.Required"] @T["Career.Optional"]</p><a class="o-link" href="@vacancy">@T["Career.Return"]</a></div>
+    }
+    <div class="o-alert danger o-modal-error" role="alert"><span class="o-modal-error-text"></span></div>
+    <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+    <div class="pt-grid">
+        <div class="pt-col">
+            <section class="o-card pt-card" aria-labelledby="pt-main">
+                <h2 id="pt-main">@OrbitIcons.Svg("briefcase")@T["Portfolio.Details"]</h2>
+                <div class="pt-three">
+                    <div class="o-field">
+                        <label class="o-label" for="PrimarySubjectId">@T["Profile.Specialization"]</label>
+                        <select class="o-select" asp-for="PrimarySubjectId" data-o-combo data-o-combo-empty="@T["Portfolio.NoMatch"]"><option value="">@T["Profile.SelectSubject"]</option>@foreach (var subject in (IEnumerable<SubjectCatalogEntry>)ViewBag.Subjects) { <option value="@subject.Id">@(OrbitCulture.Code == "ar" ? subject.NameAr ?? subject.NameEn : subject.NameEn)</option> }</select>
+                    </div>
+                    <div class="o-field">
+                        <label class="o-label" for="ExperienceYears">@T["Profile.ExperienceYears"]</label>
+                        <select class="o-select" id="ExperienceYears" name="ExperienceYears">
+                            <option value="">@T["Portfolio.Choose"]</option>
+                            @for (var n = 0; n <= Math.Max(PortfolioText.MaxYears, (int)(Model.ExperienceYears ?? 0)); n++) { <option value="@n" selected="@(Model.ExperienceYears == n)">@PortfolioText.Years(n)</option> }
+                        </select>
+                    </div>
+                    <div class="o-field">
+                        <label class="o-label" for="Qualification">@T["Portfolio.Degree"]</label>
+                        <select class="o-select" id="Qualification" name="Qualification">
+                            <option value="">@T["Portfolio.Choose"]</option>
+                            @foreach (var degree in PortfolioText.Degrees) { <option value="@degree.Arabic" selected="@(Model.Qualification == degree.Arabic)">@PortfolioText.Show(degree.Arabic)</option> }
+                            @* What the teacher wrote before this list existed stays selected until another degree is chosen. *@
+                            @if (!known && !string.IsNullOrWhiteSpace(Model.Qualification)) { <option value="@Model.Qualification" selected>@Model.Qualification</option> }
+                        </select>
+                    </div>
+                </div>
 
+                <div class="pt-block">
+                    <h3><label for="Skills">@OrbitIcons.Svg("layers", "sm")@T["Profile.Skills"]</label></h3>
+                    <textarea class="o-textarea" dir="auto" asp-for="Skills" rows="3" maxlength="1000" data-pt-skills></textarea>
+                    <div class="pt-search" data-pt-picker hidden>
+                        @OrbitIcons.Svg("search", "sm")
+                        <input class="o-input" id="pt-skill" type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="pt-skill-list" aria-label="@T["Portfolio.PickSkills"]" placeholder="@T["Portfolio.PickSkills"]" maxlength="60" autocomplete="off" />
+                        <ul id="pt-skill-list" class="o-combo-list" role="listbox" aria-label="@T["Profile.Skills"]" hidden></ul>
+                    </div>
+                    <ul class="pt-chips" data-pt-chips hidden></ul>
+                    <p class="o-error" data-pt-skill-error role="alert" hidden></p>
+                </div>
+
+                <div class="pt-block">
+                    <h3>@OrbitIcons.Svg("user", "sm")@T["Portfolio.Bio"]</h3>
+                    <div class="pt-bio" data-pt-bio hidden>
+                        <p class="o-prewrap" data-pt-bio-text dir="auto"></p>
+                        <button type="button" class="o-btn secondary sm" data-o-open="#pt-bio" aria-haspopup="dialog">@OrbitIcons.Svg("edit", "sm")@T["Portfolio.Edit"]</button>
+                    </div>
+                    <textarea class="o-textarea" dir="auto" asp-for="Bio" rows="4" maxlength="3000" aria-label="@T["Portfolio.Bio"]"></textarea>
+                </div>
+
+                @* Contact details are part of the account. They appear here only after the teacher took them over from the CV, and are saved with the form. *@
+                @{ var contact = Model.Contact is not null || Model.Location is not null; }
+                <div class="pt-block" data-pt-contact hidden="@(!contact)">
+                    <h3>@OrbitIcons.Svg("user", "sm")@T["Cv.Contact"]</h3>
+                    <div class="pt-two">
+                        <div class="o-field"><label class="o-label" for="Contact">@L["Personal.Contact"]</label><input class="o-input" asp-for="Contact" dir="auto" maxlength="200" disabled="@(!contact)" /></div>
+                        <div class="o-field"><label class="o-label" for="Location">@L["Personal.Location"]</label><input class="o-input" asp-for="Location" dir="auto" maxlength="200" disabled="@(!contact)" /></div>
+                    </div>
+                    <p class="o-sub">@T["Cv.ContactNote"]</p>
+                </div>
+            </section>
+
+            <section class="o-card pt-card" aria-labelledby="pt-background">
+                <h2 id="pt-background">@OrbitIcons.Svg("layers")@T["Portfolio.Background"]</h2>
+                @foreach (var record in records.Take(2))
+                {
+                    <div class="pt-record" data-pt-records="@record.Field" data-max="@record.Max">
+                        <div class="pt-record-head">
+                            <span class="pt-ico">@OrbitIcons.Svg(record.Icon)</span>
+                            <div><h3>@T[record.Title]</h3><p class="o-sub">@T[record.Hint]</p></div>
+                            <button type="button" class="o-btn secondary sm" data-pt-add hidden>@OrbitIcons.Svg("plus", "sm")@T[record.Add]</button>
+                        </div>
+                        <ul class="pt-lines" hidden></ul>
+                        <textarea class="o-textarea" dir="auto" name="@record.Field" rows="2" maxlength="@record.Max" aria-label="@T[record.Title]">@Stored(record.Field)</textarea>
+                    </div>
+                }
+            </section>
+
+            @{ var last = records[2]; }
+            <section class="o-card pt-card" aria-labelledby="pt-certificates">
+                <div data-pt-records="@last.Field" data-max="@last.Max">
+                    <div class="pt-record-head">
+                        <h2 id="pt-certificates">@OrbitIcons.Svg(last.Icon)@T[last.Title]</h2>
+                        <button type="button" class="o-btn secondary sm" data-pt-add hidden>@OrbitIcons.Svg("plus", "sm")@T[last.Add]</button>
+                    </div>
+                    <ul class="pt-lines" hidden></ul>
+                    <textarea class="o-textarea" dir="auto" name="@last.Field" rows="2" maxlength="@last.Max" aria-label="@T[last.Title]">@Stored(last.Field)</textarea>
+                </div>
+            </section>
+        </div>
+
+        <aside class="pt-col">
+            <section class="o-card pt-card" id="profile-cv" tabindex="-1" aria-labelledby="pt-cv">
+                <h2 id="pt-cv">@OrbitIcons.Svg("file")@T["Portfolio.Cv"]</h2>
+                <div class="pt-file">
+                    @if (Model.HasCv)
+                    {
+                        <a class="pt-file-name" asp-area="" asp-controller="TeacherWorkspace" asp-action="Cv" title="@T["Profile.CvDownload"]">
+                            <span class="pt-pdf" dir="ltr">PDF</span><span>@T["Portfolio.CvFile"]</span>@OrbitIcons.Svg("download", "sm")<span class="o-sr-only">@T["Profile.CvDownload"]</span>
+                        </a>
+                    }
+                    else { <p class="o-sub">@T["Portfolio.NoCv"]</p> }
+                    <div class="pt-file-actions">
+                        <label class="pf-picker o-btn secondary sm" for="cv">
+                            @OrbitIcons.Svg("upload", "sm")<span>@T[Model.HasCv ? "Portfolio.ReplaceFile" : "Portfolio.UploadFile"]</span>
+                            <input data-invalid="@T["Profile.CvInvalid"]" data-conflict="@L["Personal.CvConflict"]"
+                                   id="cv" name="cv" type="file" accept="application/pdf,.pdf" aria-describedby="cv-rule cv-error" />
+                        </label>
+                        @if (Model.HasCv)
+                        {
+                            <label class="pt-delete"><input type="checkbox" name="removeCv" value="true" />@OrbitIcons.Svg("trash", "sm")<span>@T["Portfolio.Delete"]</span></label>
+                        }
+                    </div>
+                    <div class="pf-selection" hidden>
+                        <bdi aria-live="polite"></bdi>
+                        <button type="button" class="o-btn ghost sm">@OrbitIcons.Svg("x", "sm")@L["Personal.ClearFile"]</button>
+                    </div>
+                    <p class="pt-removed o-sub">@T["Portfolio.CvRemoved"]</p>
+                    <p class="o-sub" id="cv-rule">@L["Personal.UploadTip"]</p>
+                    <p id="cv-error" role="alert" class="pf-error"></p>
+                </div>
+                <button type="button" class="o-btn secondary pt-wide pt-cv-open" id="pt-cv-open" aria-haspopup="dialog" hidden>@OrbitIcons.Svg("file", "sm")@T["Cv.Fill"]</button>
+            </section>
+
+            <fieldset class="o-card pt-card pt-switches" id="profile-visibility" tabindex="-1">
+                <legend class="o-sr-only">@T["Portfolio.Visibility"]</legend>
+                <h2><span aria-hidden="true">@T["Portfolio.Visibility"]</span>
+                    <details class="pt-info"><summary aria-label="@T["Portfolio.VisibilityInfo"]">@OrbitIcons.Svg("info", "sm")</summary><p>@T["Profile.AudienceHelp"]</p></details>
+                </h2>
+                <label><span>@T["Portfolio.Available"]</span><span class="o-switch"><input asp-for="Available" role="switch" /><i></i></span></label>
+                <label><span>@T["Portfolio.ShareSchools"]</span><span class="o-switch"><input asp-for="ShareWithSchools" role="switch" /><i></i></span></label>
+                <label><span>@T["Portfolio.ShareCv"]</span><span class="o-switch"><input asp-for="ShareCV" role="switch" /><i></i></span></label>
+                <label><span>@T["Portfolio.Notify"]</span><span class="o-switch"><input asp-for="NotifyInterest" role="switch" /><i></i></span></label>
+            </fieldset>
+
+            <a class="o-btn secondary pt-wide" href="@preview" target="_blank" rel="noopener">@OrbitIcons.Svg("eye", "sm")@T["Portfolio.PreviewFull"]</a>
+            <p class="o-sub pt-center">@T["Portfolio.PreviewNote"]</p>
+        </aside>
+    </div>
+</form>
+
+@* The dialogs stand outside the form. They have no fields of the request: portfolio.js writes the accepted text into the form. *@
+<dialog id="pt-bio" class="o-modal" aria-labelledby="pt-bio-title">
+    <div class="o-modal-h"><h2 id="pt-bio-title">@T["Portfolio.Bio"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+    <div class="o-modal-b">
+        <div class="o-field">
+            <label class="o-label" for="pt-bio-input">@T["Portfolio.BioLabel"]</label>
+            <textarea class="o-textarea" id="pt-bio-input" dir="auto" rows="6" maxlength="3000" aria-describedby="pt-bio-hint"></textarea>
+            <p class="o-hint" id="pt-bio-hint">@T["Portfolio.BioHint"]</p>
+        </div>
+    </div>
+    <div class="o-modal-f"><button type="button" class="o-btn secondary" data-o-close>@S["Ui.Cancel"]</button><button type="button" class="o-btn" data-pt-accept>@T["Portfolio.Apply"]</button></div>
+</dialog>
+@foreach (var record in records)
+{
+    var key = "pt-" + record.Field;
+    <dialog id="@key" class="o-modal" aria-labelledby="@key-title">
+        <div class="o-modal-h"><h2 id="@key-title">@T[record.Title]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
+        <div class="o-modal-b">
+            <div class="o-formgrid">
+                @if (record.Kinds.Length > 0)
+                {
+                    <div class="o-field full">
+                        <label class="o-label" for="@key-kind">@T[record.Field == "Education" ? "Portfolio.Degree" : "Portfolio.Kind"]</label>
+                        <select class="o-select" id="@key-kind" data-pt-part="kind">
+                            <option value="">@T["Portfolio.Choose"]</option>
+                            @foreach (var kind in record.Kinds) { <option value="@kind.Arabic">@PortfolioText.Show(kind.Arabic)</option> }
+                        </select>
+                    </div>
+                }
+                <div class="o-field full">
+                    <label class="o-label" for="@key-name">@T[record.Name] <span class="o-req" aria-hidden="true">*</span></label>
+                    <input class="o-input" id="@key-name" data-pt-part="name" maxlength="300" required aria-describedby="@key-error" autocomplete="off" dir="auto" />
+                    <p class="o-error" id="@key-error" data-missing="@T["Portfolio.NameMissing"]" role="alert" hidden></p>
+                </div>
+                <div class="o-field full">
+                    <label class="o-label" for="@key-place">@T[record.Place]</label>
+                    <input class="o-input" id="@key-place" data-pt-part="place" maxlength="150" autocomplete="off" dir="auto" />
+                </div>
+                <div class="o-field @(record.Range ? "" : "full")">
+                    <label class="o-label" for="@key-from">@T[record.Range ? "Portfolio.From" : record.Field == "Education" ? "Portfolio.Graduated" : "Portfolio.Year"]</label>
+                    <select class="o-select" id="@key-from" data-pt-part="from" data-o-year-picker>
+                        <option value="">@T["Portfolio.Choose"]</option>
+                        @for (var n = year; n >= year - 60; n--) { <option value="@n">@n</option> }
+                    </select>
+                </div>
+                @if (record.Range)
+                {
+                    <div class="o-field">
+                        <label class="o-label" for="@key-to">@T["Portfolio.To"]</label>
+                        <select class="o-select" id="@key-to" data-pt-part="to" data-o-year-picker>
+                            <option value="@PortfolioText.Present.Arabic">@T["Portfolio.Present"]</option>
+                            @for (var n = year; n >= year - 60; n--) { <option value="@n">@n</option> }
+                        </select>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="o-modal-f"><button type="button" class="o-btn secondary" data-o-close>@S["Ui.Cancel"]</button><button type="button" class="o-btn" data-pt-accept>@T["Portfolio.Apply"]</button></div>
+    </dialog>
+}
+<partial name="_CvReader" model="(Model.HasCv, cvAi)" />
+<template id="pt-icon-edit">@OrbitIcons.Svg("edit", "sm")</template>
+<template id="pt-icon-trash">@OrbitIcons.Svg("trash", "sm")</template>
+<script type="application/json" id="pt-data">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(data))</script>

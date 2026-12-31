@@ -37,7 +37,9 @@
 .tc-stats li { display: inline-flex; align-items: center; gap: var(--ds-s-2); color: var(--ds-muted); }
 .tc-stats strong { color: var(--ds-ink); }
 .tc-card-actions { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); margin-block-start: auto; }
-.tc-card-actions .o-btn { flex: 1 1 120px; }
+.tc-card-actions > .o-btn, .tc-card-actions > form { flex: 1 1 120px; }
+.tc-card-actions form { display: flex; margin: 0; }
+.tc-card-actions form .o-btn { flex: 1; }
 
 /* ---------- Paging ---------- */
 .tc-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-s-3); font-size: var(--ds-fs-sm); }
@@ -48,7 +50,7 @@ html[dir="rtl"] .tc-pager .tc-prev .o-i { transform: none; }
 html[dir="rtl"] .tc-pager .tc-next .o-i { transform: scaleX(-1); }
 
 /* ---------- Create / manage dialogs ---------- */
-.tc-required { color: var(--ds-danger); }
+.tc-required { color: var(--ds-danger); }   /* old name of .o-req, kept for a copy of the app built before the rename */
 .tc-type { min-width: 0; margin: 0; padding: 0; border: 0; }
 .tc-type-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-s-3); }
 .tc-tile-text { font-size: var(--ds-fs-xs); line-height: 1.5; color: var(--ds-muted); }
@@ -67,3 +69,4 @@ dialog.o-modal .o-modal-h .o-ico { width: 36px; height: 36px; }
 }
 .o-field .o-error { margin: 0; }
 .tc-card-actions .o-btn { padding-inline: var(--ds-s-3); }
+.tc-head-actions { display: flex; flex-wrap: wrap; gap: var(--ds-s-2); }

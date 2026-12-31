@@ -29,8 +29,12 @@ public sealed class OllamaProvider : IChatModelProvider, IEmbeddingProvider
     }
 
     public string Name => ProviderName;
-    public bool IsLocal => true; // loopback/LAN Ollama; a remote Ollama must be wrapped by a different provider type
+    // Decided from the configured address, never assumed: loopback, or a host explicitly trusted over https (ProviderLocality). An
+    // untrusted Ollama is treated like a hosted provider: every privacy guard applies to it.
+    public bool IsLocal => Security.ProviderLocality.IsTrustedLocal(_options.BaseUrl, _options.TrustedLocalHosts);
     public string DefaultModel => _options.EmbeddingModel;
+    /// <summary>Ollama enforces a JSON schema through its "format" field (Ollama 0.5 and later), streams, and reports tokens and the stop reason.</summary>
+    public ProviderCapabilities Capabilities => new(IsLocal, StructuredOutputSupport.JsonSchema, Streaming: true, ReportsTokenUsage: true, ReportsTruncation: true);
 
     public async Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken cancellationToken = default)
     {
@@ -39,6 +43,7 @@ public sealed class OllamaProvider : IChatModelProvider, IEmbeddingProvider
         var timeout = request.Timeout ?? _options.ChatTimeout;
         var sw = Stopwatch.StartNew();
         var remaining = await EnterAsync(timeout, cancellationToken);
+        var queueMs = sw.Elapsed.TotalMilliseconds;
         JsonDocument doc;
         try { doc = await SendAsync(() => new HttpRequestMessage(HttpMethod.Post, "api/chat") { Content = JsonContent.Create(body) }, remaining, model, cancellationToken, readBody: true); }
         finally { Gate.Release(); }
@@ -47,8 +52,12 @@ public sealed class OllamaProvider : IChatModelProvider, IEmbeddingProvider
         var text = root.TryGetProperty("message", out var m) && m.TryGetProperty("content", out var c) ? c.GetString() ?? "" : "";
         int? pt = root.TryGetProperty("prompt_eval_count", out var p) ? p.GetInt32() : null;
         int? ot = root.TryGetProperty("eval_count", out var o) ? o.GetInt32() : null;
-        var truncated = root.TryGetProperty("done_reason", out var dr) && dr.GetString() == "length";
-        return new ChatResponse(text.Trim(), model, Name, sw.Elapsed, pt, ot, truncated);
+        var reason = root.TryGetProperty("done_reason", out var dr) ? dr.GetString() : null;
+        var truncated = reason == "length";
+        var finish = reason switch { "length" => FinishReason.Length, "stop" => FinishReason.Stop, _ => FinishReason.Unknown };
+        _log.LogInformation("AI provider model={Model} queueMs={QueueMs} totalMs={TotalMs} promptTokens={PromptTokens} outputTokens={OutputTokens} truncated={Truncated}",
+            model, queueMs, sw.Elapsed.TotalMilliseconds, pt, ot, truncated);
+        return new ChatResponse(text.Trim(), model, Name, sw.Elapsed, pt, ot, truncated) { Finish = finish, Structured = request.Schema is not null };
     }
 
     public async IAsyncEnumerable<string> StreamAsync(ChatRequest request, [EnumeratorCancellation] CancellationToken cancellationToken = default)
@@ -151,15 +160,25 @@ public sealed class OllamaProvider : IChatModelProvider, IEmbeddingProvider
         }
     }
 
-    private object BuildChatBody(ChatRequest r, string model, bool stream) => new
+    private Dictionary<string, object?> BuildChatBody(ChatRequest r, string model, bool stream)
     {
-        model,
-        stream,
-        think = _options.Think,
-        keep_alive = _options.KeepAlive,
-        messages = r.Messages.Select(m => new { role = m.Role.ToString().ToLowerInvariant(), content = m.Content }),
-        options = ModelOptions(r)
-    };
+        var body = new Dictionary<string, object?>
+        {
+            ["model"] = model,
+            ["stream"] = stream,
+            ["think"] = _options.Think,
+            ["keep_alive"] = _options.KeepAlive,
+            ["messages"] = r.Messages.Select(m => new { role = m.Role.ToString().ToLowerInvariant(), content = m.Content }),
+            ["options"] = ModelOptions(r)
+        };
+        // Step 5: a schema becomes Ollama's "format" (the schema object itself). A malformed schema is a programming error, not a model failure.
+        if (r.Schema is { } schema)
+        {
+            try { body["format"] = JsonDocument.Parse(schema.Json).RootElement.Clone(); }
+            catch (JsonException ex) { throw new AiProviderException(AiErrorKind.Rejected, Name, $"The response schema '{schema.Name}' is not valid JSON.", ex); }
+        }
+        return body;
+    }
 
     private Dictionary<string, object> ModelOptions(ChatRequest r)
     {

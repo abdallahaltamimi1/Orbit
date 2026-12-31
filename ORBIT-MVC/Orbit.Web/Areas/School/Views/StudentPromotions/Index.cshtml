@@ -6,71 +6,153 @@
     Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
     ViewData["Title"] = L["School.Promo.Title"].Value;
     var root = $"/schools/{Model.SchoolId}/promotions";
-    string RosterPage(int page) => $"{root}?SourceYearId={Model.Source?.Id}&TargetYearId={Model.Target?.Id}&Page={page}";
+    string RosterPage(int page) => $"{root}?SourceYearId={Model.Source?.Id}&TargetYearId={Model.Target?.Id}&SectionId={Model.SectionId}&Page={page}";
     string HistoryPage(int page) => $"{root}?HistoryPage={page}#promotion-history";
     string Outcome(string key) => L["School.Promo.Outcome." + key].Value;
+    var yearSections = $"/schools/{Model.SchoolId}/academic-years/{Model.Target?.Id}/sections";
+    // A single destination is preselected by the service. Still start at the year picker on initial entry.
+    var selecting = Model.Target is not null && Model.Source is not null &&
+        (Context.Request.Method == "POST" || (Context.Request.Query.ContainsKey("TargetYearId") && Context.Request.Query["stage"] != "years"));
 }
-<div class="o-pagehead o-canvas-text">
+@section Head { <link rel="stylesheet" href="/school/promotions.css" asp-append-version="true" /> }
+<div class="promo-heading o-canvas-text">
     <div>
-        <nav class="o-crumbs" aria-label="@L["School.Common.AcademicYears"]"><a href="/schools/@Model.SchoolId/academic-years">@L["School.Common.AcademicYears"]</a><span aria-hidden="true">/</span><span aria-current="page">@L["School.Promo.Title"]</span></nav>
-        <h1>@L["School.Promo.Title"]</h1><p class="o-lead">@L["School.Promo.Subtitle"]</p>
+        <a orbit-back href="/schools/@Model.SchoolId/academic-years">@L["School.Common.AcademicYears"]</a>
+        <h1>@L["School.Promo.Title"]</h1>
     </div>
+    <a class="o-btn secondary sm" href="#promotion-history">@OrbitIcons.Svg("clock", "sm")@L["School.Promo.History"]</a>
 </div>
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("school-promotions", Model.SchoolId))" />
 
-@if (Model.Source is { } source)
+<div class="promo-workspace">
+<partial name="_Steps" model="@(selecting ? 2 : 1)" />
+@if (Model.Source is null)
 {
-    <form class="o-card o-toolbar" method="get" action="@root">
-        <div class="o-field"><label class="o-label" for="promo-source">@L["School.Promo.Source"]</label><select id="promo-source" name="SourceYearId" class="o-select"><option value="@source.Id">@source.Name</option></select></div>
-        <div class="o-field"><label class="o-label" for="promo-target">@L["School.Promo.Target"]</label>
-            <select id="promo-target" name="TargetYearId" class="o-select" required>
-                <option value="">@L["School.Promo.PickTarget"]</option>
-                @foreach (var year in Model.Destinations) { <option value="@year.Id" selected="@(year.Id == Model.Target?.Id)">@year.Name</option> }
-            </select></div>
-        <button class="o-btn" type="submit">@L["School.Promo.ShowStudents"]</button>
+    <div class="o-card"><partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "calendar", L["School.Promo.NoSource"].Value, L["School.Promo.NoSourceText"].Value, Class: ""))" /></div>
+}
+else if (!selecting || Model.Target is null)
+{
+    <form class="promo-panel promo-stage" method="get" action="@root">
+        <div><h2>@L["School.Promo.Years"]</h2><p class="o-sub">@L["School.Promo.Subtitle"]</p></div>
+        <div class="promo-years">
+            <div class="o-field">
+                <label class="o-label" for="promo-source">@OrbitIcons.Svg("calendar", "sm") @L["School.Promo.Source"]</label>
+                <select id="promo-source" name="SourceYearId" class="o-select"><option value="@Model.Source.Id">@Model.Source.Name</option></select>
+            </div>
+            <span class="promo-direction">@OrbitIcons.Svg("arrow")</span>
+            <div class="o-field">
+                <label class="o-label" for="promo-target">@OrbitIcons.Svg("calendar", "sm") @L["School.Promo.Target"]</label>
+                <select id="promo-target" name="TargetYearId" class="o-select" required disabled="@(Model.Destinations.Count == 0)">
+                    <option value="">@L["School.Promo.PickTarget"]</option>
+                    @foreach (var year in Model.Destinations) { <option value="@year.Id" selected="@(year.Id == Model.Target?.Id)">@year.Name</option> }
+                </select>
+            </div>
+        </div>
+        @if (Model.Destinations.Count > 0)
+        {
+            <div class="promo-footer">
+                <p class="promo-note">@OrbitIcons.Svg("shield", "sm")@L["School.Promo.NoChanges"]</p>
+                <button class="o-btn" type="submit">@L["School.Promo.ShowStudents"]<span class="promo-arrow">@OrbitIcons.Svg("arrow", "sm")</span></button>
+            </div>
+        }
+        else
+        {
+            <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Promo.NoTarget"] <a class="o-link" href="/schools/@Model.SchoolId/academic-years">@L["School.Common.AcademicYears"]</a></span></div>
+        }
     </form>
 }
 else
 {
-    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("calendar")</span><h3>@L["School.Promo.NoSource"]</h3><p>@L["School.Promo.NoSourceText"]</p></div></div>
-}
-
-@if (Model.Source is not null && Model.Target is not null)
-{
-    <section class="o-stack" aria-labelledby="sel-h">
-        <div><h2 id="sel-h" class="o-canvas-text">@L["School.Promo.SelectTitle"]</h2><p class="o-sub o-canvas-text">@L["School.Promo.SelectHint"]</p></div>
+    <section class="promo-stage" aria-labelledby="sel-h">
+        <div class="promo-heading">
+            <div><h2 id="sel-h">@L["School.Promo.SelectTitle"]</h2>
+                <span class="promo-route"><bdi>@Model.Source.Name</bdi><span class="promo-arrow">@OrbitIcons.Svg("arrow", "sm")</span><bdi>@Model.Target.Name</bdi></span>
+            </div>
+            <a class="o-btn secondary sm" href="@root?SourceYearId=@Model.Source.Id&TargetYearId=@Model.Target.Id&stage=years">@L["School.Common.Back"] · @L["School.Promo.Years"]</a>
+        </div>
+        <p class="o-sub">@L["School.Promo.SelectHint"]</p>
+        @if (Model.SourceSections.Count > 0)
+        {
+            <form class="promo-filter" method="get" action="@root">
+                <input type="hidden" name="SourceYearId" value="@Model.Source.Id" />
+                <input type="hidden" name="TargetYearId" value="@Model.Target.Id" />
+                <label class="o-label" for="promo-section">@L["School.Promo.FromSection"]</label>
+                <select id="promo-section" name="SectionId" class="o-select" data-o-autosubmit>
+                    <option value="">@L["School.Promo.AllSections"]</option>
+                    @foreach (var item in Model.SourceSections) { <option value="@item.Id" selected="@(item.Id == Model.SectionId)">@item.Name</option> }
+                </select>
+                <noscript><button class="o-btn secondary" type="submit">@L["School.Promo.ShowStudents"]</button></noscript>
+            </form>
+        }
+        @if (Model.Problem is { } problem) { <div class="o-alert danger" role="alert">@OrbitIcons.Svg("alert", "sm")<span>@problem</span></div> }
+        @if (Model.Gaps.Count > 0)
+        {
+            <div class="o-alert warning" role="note">@OrbitIcons.Svg("alert", "sm")
+                <div class="o-stack"><b>@L["School.Promo.GapsTitle", Model.Target.Name]</b><span>@L["School.Promo.GapsText"]</span>
+                    <ul>@foreach (var gap in Model.Gaps) { <li>@L["School.Promo.Gap" + gap.Kind, gap.Grade, gap.NextGrade ?? ""]</li> }</ul>
+                    <span><a class="o-btn secondary sm" href="@yearSections">@L["School.Promo.OpenGrades"]</a></span></div></div>
+        }
         @if (Model.Students.Count == 0)
         {
-            <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("grad")</span><h3>@L["School.Promo.NoStudents"]</h3></div></div>
+            <div class="o-card"><partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "grad", L["School.Promo.NoStudents"].Value, Class: ""))" /></div>
         }
         else
         {
-            <form method="post" action="@root/preview" class="o-stack">
+            <form method="post" action="@root/preview" class="promo-decisions" data-promo-form>
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="SourceYearId" value="@Model.Source.Id" />
                 <input type="hidden" name="TargetYearId" value="@Model.Target.Id" />
-                <div class="o-tablewrap">
-                    <table class="o-table">
-                        <thead><tr><th>@L["School.Promo.Include"]</th><th>@L["School.Promo.Student"]</th><th>@L["School.Promo.Current"]</th><th>@L["School.Promo.Decision"]</th><th>@L["School.Promo.TargetSection"]</th></tr></thead>
+                <input type="hidden" name="SectionId" value="@Model.SectionId" />
+                <input type="hidden" name="Page" value="@Model.Page" />
+                @* Shown by school-promotions.js. Without it every student can still be decided in the table. *@
+                <div class="promo-bulk" data-promo-bulk hidden role="group" aria-label="@L["School.Promo.Bulk"]">
+                    <div class="o-field"><label class="o-label" for="bulk-outcome">@L["School.Promo.Decision"]</label>
+                        <select id="bulk-outcome" class="o-select" data-promo-bulk-outcome>
+                            <option value="">@L["School.Promo.BulkKeep"]</option>
+                            @foreach (var outcome in StudentPromotionsController.Outcomes.Keys) { <option value="@outcome">@Outcome(outcome)</option> }
+                        </select></div>
+                    <div class="o-field"><label class="o-label" for="bulk-section">@L["School.Promo.TargetSection"]</label>
+                        <select id="bulk-section" class="o-select" data-promo-bulk-section>
+                            <option value="">@L["School.Promo.BulkKeep"]</option>
+                            @foreach (var destination in Model.Sections) { <option value="@destination.Id">@destination.Grade · @destination.Section</option> }
+                        </select></div>
+                    <button type="button" class="o-btn secondary" data-promo-bulk-apply>@L["School.Promo.Bulk"]</button>
+                    <span class="o-small o-muted" role="status" data-promo-bulk-status data-text="@L["School.Promo.BulkDone"].Value"></span>
+                </div>
+                <div class="promo-sheet">
+                    <table class="promo-table" aria-labelledby="sel-h">
+                        <thead><tr><th><label class="o-check"><input type="checkbox" data-promo-all aria-label="@L["School.Promo.SelectAll"]" /><span class="promo-all-label">@L["School.Promo.SelectAll"]</span></label></th><th>@L["School.Promo.Student"]</th><th>@L["School.Promo.Current"]</th><th>@L["School.Promo.Decision"]</th><th>@L["School.Promo.TargetSection"]</th></tr></thead>
                         <tbody>
                             @for (var index = 0; index < Model.Students.Count; index++)
                             {
                                 var student = Model.Students[index];
-                                var final = student.NumericLevel == StudentPromotionPlan.FinalGrade;
+                                var suggestion = Model.Suggestions[student.Id];
+                                var previous = Model.Previous.GetValueOrDefault(student.Id);
                                 var prefix = $"Choices[{index}]";
-                                <tr>
-                                    <td><input type="hidden" name="@(prefix).EnrollmentId" value="@student.Id" /><label class="o-check"><input type="checkbox" name="@(prefix).Selected" value="true" checked aria-label="@L["School.Promo.IncludeStudent", student.Name]" /></label></td>
+                                var chosen = previous?.Outcome ?? suggestion.Outcome;
+                                // Only decisions the rules allow: the last grade graduates, the others move up.
+                                var outcomes = StudentPromotionsController.Outcomes.Keys.Where(key => key != (suggestion.Outcome == "Graduate" ? "Promote" : "Graduate")).ToList();
+                                var groups = new[] { ("Promote", suggestion.NextGradeId, suggestion.PromoteTo), ("Repeat", student.GradeId, suggestion.RepeatIn) }.Where(g => outcomes.Contains(g.Item1)).ToList();
+                                var section = previous is not null ? previous.SectionId : chosen == "Promote" ? suggestion.PromoteTo : chosen == "Repeat" ? suggestion.RepeatIn : null;
+                                // A student without any destination is left out until the manager decides otherwise. One who only needs a choice stays selected, so the preview asks for it.
+                                var ready = suggestion.Eligible && (suggestion.Outcome == "Graduate" || Model.Sections.Any(item => item.GradeId == suggestion.NextGradeId));
+                                <tr data-promo-row>
+                                    <td><input type="hidden" name="@(prefix).EnrollmentId" value="@student.Id" /><label class="o-check"><input type="checkbox" name="@(prefix).Selected" value="true" checked="@(previous?.Selected ?? ready)" data-promo-pick aria-label="@L["School.Promo.IncludeStudent", student.Name]" /></label></td>
                                     <td><span class="o-cell-main"><b><bdi>@student.Name</bdi></b><small dir="ltr">@student.StudentCode</small></span></td>
-                                    <td>@student.Grade · @student.Section</td>
-                                    <td><label class="o-sr-only" for="outcome-@index">@L["School.Promo.Decision"]</label>
-                                        <select id="outcome-@index" name="@(prefix).Outcome" class="o-select o-select-auto">
-                                            @foreach (var outcome in StudentPromotionsController.Outcomes) { <option value="@outcome.Key" selected="@(outcome.Key == (final ? "Graduate" : "Promote"))">@Outcome(outcome.Key)</option> }
+                                    <td data-label="@L["School.Promo.Current"]">@if (suggestion.Eligible) { @($"{student.Grade} · {student.Section}") }
+                                        else { <span class="o-badge warning">@L["School.Promo.NotPlaced"]</span> <a class="o-small" href="/schools/@Model.SchoolId/academic-years/@Model.Source.Id/roster/@student.Id">@L["School.Promo.OpenRoster"]</a> }</td>
+                                    <td data-label="@L["School.Promo.Decision"]"><label class="o-sr-only" for="outcome-@index">@L["School.Promo.Decision"] — @student.Name</label>
+                                        <select id="outcome-@index" name="@(prefix).Outcome" class="o-select" data-promo-outcome data-suggested="@suggestion.Outcome">
+                                            @foreach (var outcome in outcomes) { <option value="@outcome" selected="@(outcome == chosen)">@Outcome(outcome)</option> }
                                         </select></td>
-                                    <td><label class="o-sr-only" for="section-@index">@L["School.Promo.TargetSection"]</label>
-                                        <select id="section-@index" name="@(prefix).SectionId" class="o-select o-select-auto">
+                                    <td data-label="@L["School.Promo.TargetSection"]"><label class="o-sr-only" for="section-@index">@L["School.Promo.TargetSection"] — @student.Name</label>
+                                        <select id="section-@index" name="@(prefix).SectionId" class="o-select" data-promo-section data-choose="@L["School.Promo.ChooseSection"].Value" data-none="@L["School.Promo.NotNeeded"].Value" data-missing="@L["School.Promo.NoDestination"].Value">
                                             <option value="">@L["School.Promo.NoSection"]</option>
-                                            @foreach (var destination in Model.Sections.Where(item => item.GradeId == student.GradeId || (student.NumericLevel.HasValue && item.NumericLevel == student.NumericLevel.Value + 1)))
+                                            @foreach (var (outcome, grade, suggested) in groups)
                                             {
-                                                <option value="@destination.Id">@destination.Grade · @destination.Section</option>
+                                                <optgroup label="@Outcome(outcome)" data-outcome="@outcome" data-suggested="@suggested">
+                                                    @foreach (var destination in Model.Sections.Where(item => grade is not null && item.GradeId == grade)) { <option value="@destination.Id" selected="@(destination.Id == section && outcome == chosen)">@destination.Grade · @destination.Section</option> }
+                                                </optgroup>
                                             }
                                         </select></td>
                                 </tr>
@@ -78,7 +160,10 @@ else
                         </tbody>
                     </table>
                 </div>
-                <div class="o-row"><button class="o-btn" type="submit">@L["School.Promo.PreviewBatch"]</button></div>
+                <div class="promo-footer">
+                    <span class="o-badge brand" role="status" data-promo-selected data-format="@L["School.Promo.Selected"].Value"></span>
+                    <button class="o-btn" type="submit">@L["School.Promo.Review"]<span class="promo-arrow">@OrbitIcons.Svg("arrow", "sm")</span></button>
+                </div>
             </form>
         }
         @if (Model.Page > 1 || Model.HasNext)
@@ -92,23 +177,31 @@ else
     </section>
 }
 
-<section class="o-card o-stack" id="promotion-history" aria-labelledby="hist-h">
-    <div class="o-card-h"><h2 id="hist-h">@L["School.Promo.History"]</h2></div>
+<section class="promo-history" id="promotion-history" aria-labelledby="hist-h">
+    <div class="promo-heading"><h2 id="hist-h">@L["School.Promo.History"]</h2></div>
     @if (Model.History.Count == 0)
     {
         <p class="o-muted o-small">@L["School.Promo.NoHistory"]</p>
     }
     else
     {
-        <ul class="o-list">
+        <div class="promo-sheet">
+        <table class="promo-table promo-log" aria-labelledby="hist-h">
+            <thead><tr><th>@L["School.Promo.Source"]</th><th>@L["School.Promo.Target"]</th><th>@L["School.Promo.ExecutionDate"]</th><th>@L["School.Common.Status"]</th><th><span class="o-sr-only">@L["School.Common.Actions"]</span></th></tr></thead>
+            <tbody>
             @foreach (var batch in Model.History)
             {
-                <li><span class="o-ico">@OrbitIcons.Svg("grad", "sm")</span>
-                    <div class="o-grow"><b><bdi>@batch.Source</bdi> → <bdi>@batch.Target</bdi></b>
-                        <div class="o-xs o-muted"><time datetime="@batch.ExecutedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(batch.ExecutedAt).Replace('T', ' ')</time> · @L["School.Promo.AmmanTime"]</div></div>
-                    <a class="o-btn soft sm" href="@root/@batch.Id">@L["School.Common.Details"]</a></li>
+                <tr>
+                    <td data-label="@L["School.Promo.Source"]"><bdi>@batch.Source</bdi></td>
+                    <td data-label="@L["School.Promo.Target"]"><bdi>@batch.Target</bdi></td>
+                    <td data-label="@L["School.Promo.ExecutionDate"]"><time datetime="@batch.ExecutedAt.ToString("O")" dir="ltr">@EducationalAssignmentsController.LocalDeadline(batch.ExecutedAt).Replace('T', ' ')</time></td>
+                    <td><span class="o-badge success dot">@L["School.Promo.Executed"]</span></td>
+                    <td><a class="o-btn soft sm" href="@root/@batch.Id">@OrbitIcons.Svg("eye", "sm")@L["School.Common.Details"]</a></td>
+                </tr>
             }
-        </ul>
+            </tbody>
+        </table>
+        </div>
     }
     @if (Model.HistoryPage > 1 || Model.HasMoreHistory)
     {
@@ -119,3 +212,5 @@ else
             </span></nav>
     }
 </section>
+</div>
+@section Scripts { <script src="/shared/school-promotions.js" asp-append-version="true" defer></script> }

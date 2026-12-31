@@ -6,7 +6,7 @@ namespace
 Orbit.Web.Areas.Student.Models.StudentDashboard
 ;
 
-    public sealed record Enrollment(string School, string AcademicYear, string? Grade, string? Section);
+    public sealed record Enrollment(Guid SchoolId, string School, string AcademicYear, string? Grade, string? Section);
 
     public sealed record DashboardAssignment(Guid Id, Guid ChannelId, string Title, DateTimeOffset DueAt);
     public sealed record DashboardChannel(Guid Id, string Name, bool School);

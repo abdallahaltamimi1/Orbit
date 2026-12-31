@@ -1,7 +1,13 @@
 namespace Orbit.Web.Data;
 
-public sealed record SubscriptionLimits(int? Teachers, int? Students, int Classes, int StudentsPerClass,
-    int Lessons, int Labs, int Assignments, int? Jobs);
+/// <summary>
+/// The only numeric plan limits that still exist. By the owner's rules (COMMERCIAL-BUSINESS-RULES, 2026-12-18 update)
+/// there is deliberately NO commercial limit on teachers, students, school classes, students per channel, or
+/// lessons (manual or published) - those fields were removed on purpose so nothing can enforce them by accident.
+/// <para>Classes = how many PRIVATE educational channels a teacher may own (Free 1, Pro 10).
+/// Labs, Assignments and Jobs are monthly allowances; StorageBytes is the storage quota.</para>
+/// </summary>
+public sealed record SubscriptionLimits(int Classes, int Labs, int Assignments, int? Jobs, long StorageBytes);
 
 public sealed record SubscriptionFeatures(bool Publishing, bool Planning, bool BasicReports,
     bool AdvancedReports, bool Productivity, bool Recruitment, bool SchoolStats);
@@ -26,20 +32,28 @@ public static class SubscriptionCatalog
     public const string SchoolFreeId = "school-starter";
     public const string SchoolProId = "school-pro";
 
+    private const long Mb = 1024L * 1024;
+    private const long Gb = 1024L * Mb;
+
+    /// <summary>Students have no plan/tier concept (COMMERCIAL-BUSINESS-RULES-2026-12-14 §8), so - exactly like
+    /// their flat 50 monthly AI credits in AiCreditLedgerService - their 500 MB storage allowance is a flat
+    /// constant here rather than a SubscriptionPlan entry.</summary>
+    public const long StudentStorageBytes = 500 * Mb;
+
     private static readonly IReadOnlyDictionary<string, SubscriptionPlan> Plans =
         new Dictionary<string, SubscriptionPlan>(StringComparer.Ordinal)
         {
             [TeacherFreeId] = new(TeacherFreeId, "Teacher Free", "Teacher",
-                new(null, null, 1, 20, 3, 10, 5, null),
+                new(1, 10, 5, null, 1 * Gb),
                 new(true, true, true, false, false, false, false)),
             [TeacherProId] = new(TeacherProId, "Teacher Pro", "Teacher",
-                new(null, null, 10, 100, 50, 100, 50, null),
+                new(10, 100, 50, null, 20 * Gb),
                 new(true, true, true, true, true, false, false)),
             [SchoolFreeId] = new(SchoolFreeId, "Free School", "School",
-                new(5, 100, 10, 100, 100, 200, 100, 3),
+                new(10, 200, 100, 3, 5 * Gb),
                 new(true, true, true, false, true, true, false)),
             [SchoolProId] = new(SchoolProId, "School Pro", "School",
-                new(50, 1000, 100, 100, 1000, 2000, 1000, 100),
+                new(100, 2000, 1000, 100, 250 * Gb),
                 new(true, true, true, true, true, true, true))
         };
 

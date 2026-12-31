@@ -1,0 +1,35 @@
+@* What a student fills in for an assignment: the questions, the text and the files. Used by the page of the student and by the teacher's preview of it.
+   The model has the questions without their answers, so nothing about the key can reach the page. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Controllers
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model EducationalAssignmentsController.SubmissionPage
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    var work = Model.Work;
+    var questions = work?.Questions ?? [];
+    var acceptsText = work?.AcceptsText ?? true;
+    var acceptsFiles = work?.AcceptsFiles ?? true;
+    var ownText = work is null ? Model.Submission?.Text : work.OwnText;
+    var files = $"/school-channels/{Model.Assignment.ChannelId}/assignments/{Model.Assignment.Id}/submissions/{Model.Submission?.Id}/attachments";
+}
+@if (questions.Count > 0)
+{
+    <div class="aw-qhead"><h2>@T["Work.Questions"]</h2><span class="o-muted" role="status" data-aw-count-line="@T["Work.Answered"].Value" data-total="@questions.Count"></span></div>
+    <partial name="~/Views/Shared/Channel/_QuestionFields.cshtml" model='new QuestionFields(questions, "aq", work!.Answers)' />
+}
+@if (acceptsText)
+{
+    <div class="o-field"><label class="o-label" for="submission-text">@T[questions.Count > 0 ? "Work.TextToo" : "Assignment.Text"]</label>
+        <textarea class="o-textarea" id="submission-text" name="Text" maxlength="8000" rows="@(questions.Count > 0 ? 3 : 7)" dir="auto" required="@(work is null)">@ownText</textarea></div>
+}
+@if (acceptsFiles)
+{
+    <div class="o-field"><span class="o-label">@T["Work.FileAnswer"]</span>
+        @foreach (var file in Model.Attachments)
+        {
+            <div class="aw-file"><a href="@files/@file.Id" download>@OrbitIcons.Svg("file", "sm")<bdi>@file.DisplayName</bdi></a><label class="o-check"><input name="Remove" type="checkbox" value="@file.Id" /> @T["Video.RemoveFile"]</label></div>
+        }
+        <partial name="~/Views/Shared/Ui/_AttachmentPicker.cshtml" model='new UiAttachmentPicker("submission", Model.Limits.FileCount, Model.Limits.FileBytes)' /></div>
+}

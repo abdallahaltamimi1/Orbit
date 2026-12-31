@@ -1,35 +1,40 @@
 @model Orbit.Web.Areas.School.Models.AcademicYears.GradesPage
 @using Orbit.Web.Areas.School.Models.AcademicYears
 @{
-    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
-    ViewData["Title"] = L["School.Sections.Title"].Value;
-    var yearRoot = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years/{Model.Year.Id}";
+    Layout = "_AcademicYearsLayout";
+    ViewData["Title"] = L["School.Years.Title"].Value + " · " + L["School.Years.Sections"].Value;
     var editable = Model.Year.Status != "Archived";
-    var head = ("sections", Model.Year, L["School.Sections.Title"].Value);
+    ViewData["YearHead"] = new YearHead("sections", Model.Year, Model.Years);
 }
-<partial name="_YearHead" model="head" />
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("school-sections", Guid.Parse((string)ViewContext.RouteData.Values["schoolId"]!), new { year = Model.Year.Id }))" />
 
-<p class="o-lead">@L["School.Grades.Subtitle"]</p>
+@if (Model.Year.Status == "Upcoming" && Model.Years.Any(row => row.Status == "Active"))
+{
+    <div class="o-alert info">
+        @OrbitIcons.Svg("info", "sm")
+        <span>@L["School.Years.Prepare"] <a class="o-link" href="/schools/@ViewContext.RouteData.Values["schoolId"]/promotions">@L["School.Years.Decisions"]</a></span>
+    </div>
+}
 
-<div class="o-statgrid">
-    <div class="o-card o-kpi"><span class="o-ico">@OrbitIcons.Svg("grad", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.Grades.Count</span><span class="o-kpi-l">@L["School.Grades.StatGrades"]</span></span></div>
-    <div class="o-card o-kpi"><span class="o-ico">@OrbitIcons.Svg("layers", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@Model.SectionTotal</span><span class="o-kpi-l">@L["School.Grades.StatSections"]</span></span></div>
-    <div class="o-card o-kpi"><span class="o-ico">@OrbitIcons.Svg("users", "lg")</span><span class="o-kpi-body"><span class="o-kpi-v">@(Model.CountsAvailable ? Model.StudentTotal.ToString() : "—")</span><span class="o-kpi-l">@L["School.Grades.StatStudents"]</span></span></div>
-</div>
-
+<div class="ay-summary">
+    <div class="o-statgrid compact ay-totals">
+        <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["School.Grades.StatGrades"].Value, Model.Grades.Count.ToString(), Icon: "grad", Class: "ay-total"))" />
+        <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["School.Grades.StatSections"].Value, Model.SectionTotal.ToString(), Icon: "layers", Class: "ay-total"))" />
+        <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["School.Grades.StatStudents"].Value, Model.CountsAvailable ? Model.StudentTotal.ToString() : "—", Icon: "users", Class: "ay-total"))" />
+    </div>
 @if (!editable) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Common.ReadOnlyYear"]</span></div> }
 @if (!Model.CountsAvailable) { <div class="o-alert warning">@OrbitIcons.Svg("alert", "sm")<span>@L["School.Sections.CountsUnavailable"]</span></div> }
 
-<div class="o-toolbar">
-    <div class="o-search">
+<div class="ay-tools">
+    <div class="o-search ay-search">
         <label class="o-sr-only" for="grade-search">@L["School.Grades.SearchLabel"]</label>
         @OrbitIcons.Svg("search", "sm")
         <input id="grade-search" class="o-input" type="search" maxlength="40" autocomplete="off" placeholder="@L["School.Grades.SearchPlaceholder"]" data-o-filter="#grade-list" />
     </div>
     @if (editable)
     {
-        <div class="o-end">
-            <button class="o-btn secondary" type="button" data-o-open="#sections-add">@OrbitIcons.Svg("layers", "sm")@L["School.Grades.AddSections"]</button>
+        <div class="ay-actions">
+            <button class="o-btn secondary" type="button" data-o-open="#sections-add">@OrbitIcons.Svg("plus", "sm")@L["School.Grades.AddSections"]</button>
             <button class="o-btn" type="button" data-o-open="#grades-add">@OrbitIcons.Svg("plus", "sm")@L["School.Grades.AddGrades"]</button>
         </div>
     }
@@ -43,14 +48,15 @@
 }
 else
 {
-    <div id="grade-list" class="o-stack">
+    <div id="grade-list" class="ay-grades">
         @foreach (var grade in Model.Grades)
         {
-            <partial name="_GradeCard" model="(grade, Model.Year, editable, Model.CountsAvailable)" />
+            <partial name="_GradeCard" model="(grade, Model.Year, editable, Model.CountsAvailable, true)" />
         }
-        <div class="o-card" data-o-filter-empty hidden><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("search")</span><h3>@L["School.Grades.NoMatch"]</h3><p>@L["School.Grades.NoMatchText"]</p></div></div>
+        <div class="o-card ay-no-match" data-o-filter-empty hidden><partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model="@(new UiState("empty", "search", L["School.Grades.NoMatch"].Value, L["School.Grades.NoMatchText"].Value, Class: ""))" /></div>
     </div>
 }
+</div>
 
 <partial name="_ClassDialogs" model="Model" />
 @if (editable)

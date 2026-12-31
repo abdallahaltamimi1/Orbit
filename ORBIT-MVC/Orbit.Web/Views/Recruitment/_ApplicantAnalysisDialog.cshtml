@@ -1,0 +1,51 @@
+@* The dialog behind the "Analyse" buttons of the job page. school-recruitment/applicant-analysis.js shows the steps while the server reports them, and then the
+   finished part (_ApplicantAnalysis.cshtml). Nothing here is written by AI: the texts say "fixed rules" on purpose. *@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Controllers
+@using Orbit.Web.Resources
+@inject IStringLocalizer<ApplicantAnalysisResource> A
+@inject IStringLocalizer<SharedResource> S
+@{
+    string StepIcon(string step) => step switch { "Requirements" => "list", "Application" => "mail", "Portfolio" => "briefcase", "Cv" => "file", "Compare" => "layers", _ => "clipboard" };
+}
+<dialog id="applicant-analysis" class="o-modal lg aa" aria-labelledby="aa-title" data-state="working"
+        data-failed="@A["Failed"]" data-offline="@A["Offline"]" data-busy="@A["Busy"]" data-gone="@A["Gone"]" data-working="@A["Working"]" data-ready="@A["Ready"]" data-trail="@A["Trail", "{0}"]"
+        data-timedout="@A["TimedOut"]" data-seconds="@((int)RecruitmentController.AnalysisLimit.TotalSeconds + 10)">
+    @Html.AntiForgeryToken()
+    <div class="o-modal-h">
+        <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("clipboard")</span>
+        <div class="o-grow"><h2 id="aa-title">@A["Title"]: <bdi data-o-bind="name"></bdi></h2><p class="o-modal-sub">@A["Lead"]</p></div>
+        <button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button>
+    </div>
+    <div class="o-modal-b"><p class="o-sr-only" role="status" data-aa-say></p><div class="aa-view" data-aa-view></div></div>
+    <div class="o-modal-f">
+        <p class="aa-rules">@OrbitIcons.Svg("shield", "sm")<span>@A["NoAi"]</span></p>
+        <button class="o-btn secondary" type="button" data-o-close><span class="aa-when-working">@A["Cancel"]</span><span class="aa-when-ended">@S["Ui.Close"]</span></button>
+        <a class="o-btn" data-aa-open>@A["OpenApplication"]</a>
+    </div>
+
+    <template data-aa-work>
+        <section class="aa-work">
+            @* The drawing shows the same steps as the list. A sheet is scanned only while the server really reads that source. *@
+            <div class="aa-scene" aria-hidden="true">
+                @foreach (var source in new[] { "Application", "Portfolio", "Cv" })
+                {
+                    <div class="aa-doc" data-step="@source"><span class="aa-doc-i">@OrbitIcons.Svg(StepIcon(source), "sm")</span><i></i><i></i><i></i><i></i><b class="aa-beam"></b></div>
+                }
+                <div class="aa-flow" data-step="Compare"><i></i><i></i><i></i></div>
+                <div class="aa-doc aa-sheet" data-step="Requirements"><span class="aa-doc-i">@OrbitIcons.Svg("list", "sm")</span><i></i><i></i><i></i><i></i><b class="aa-beam"></b></div>
+            </div>
+            <ol class="aa-steps">
+                @foreach (var step in RecruitmentController.AnalysisSteps)
+                {
+                    <li data-step="@step"><span class="aa-step-i" aria-hidden="true">@OrbitIcons.Svg("check", "sm")</span><span>@A["Step." + step]</span><small></small></li>
+                }
+            </ol>
+        </section>
+    </template>
+    <template data-aa-error>
+        <div class="o-state error"><span class="o-ico" aria-hidden="true">@OrbitIcons.Svg("alert")</span><h3>@A["ErrorTitle"]</h3><p data-aa-message></p>
+            <button class="o-btn secondary" type="button" data-aa-again>@OrbitIcons.Svg("refresh", "sm")@A["Again"]</button></div>
+    </template>
+</dialog>
+<script type="module" src="/school-recruitment/applicant-analysis.js" asp-append-version="true"></script>

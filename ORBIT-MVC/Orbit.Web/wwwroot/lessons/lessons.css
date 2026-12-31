@@ -67,7 +67,7 @@
 }
 #orbit-page #learning-status[data-state="Empty"],
 #orbit-page #learning-status[data-state="Error"] {
-  color: #b94272;
+  color: var(--ds-danger);
 }
 #orbit-page .learning-scene {
   position: relative;
@@ -734,3 +734,11 @@ body[data-theme="dark"] #orbit-page[data-orbit-page="lessons"] {
     grid-template-columns: 1fr;
   }
 }
+
+#orbit-page[data-orbit-page="lessons"] .catalog-library .library-heading h2 { text-wrap:balance; }
+#orbit-page[data-orbit-page="lessons"] #lesson-results :is(.topic-card,.teacher-lesson-card) {
+  border-radius:var(--ds-r-lg); color:var(--ds-ink); border:1px solid var(--ds-border);
+  border-inline-start:4px solid var(--ds-accent); background:var(--ds-surface); text-align:start; overflow-wrap:anywhere;
+}
+#orbit-page[data-orbit-page="lessons"] #lesson-results .teacher-lesson-card { border-inline-start-color:var(--ds-primary); }
+#orbit-page[data-orbit-page="lessons"] #lesson-results .card:is(:hover,:focus-visible) { border-color:var(--ds-primary); background:var(--ds-surface-2); }

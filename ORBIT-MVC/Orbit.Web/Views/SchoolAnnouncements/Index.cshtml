@@ -10,6 +10,16 @@
     ViewData["Shell"] = "full";
     ViewData["BodyAttributes"] = " class=\"ds-canvas\"";
     ViewData["AssetBase"] = "/school-announcements";
+    var manager = Model.Schools.Count > 0;
+    var f = Model.Filter;
+    var filtered = f.Tab != "All" || !string.IsNullOrEmpty(f.Q) || f.Audience != null || f.Pinned;
+    var url = "/school-announcements";
+    string Hub(string key) => T["Announcements.Hub." + key].Value;
+    string Link(string tab, int page = 1) => url + QueryString.Create(new Dictionary<string, string?>
+    {
+        ["tab"] = tab, ["q"] = f.Q, ["audience"] = f.Audience, ["pinned"] = manager && f.Pinned ? "true" : null,
+        ["page"] = page > 1 ? page.ToString() : null
+    }.Where(pair => !string.IsNullOrEmpty(pair.Value)));
     var jordanTime = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
 }
 @section Head {
@@ -18,63 +28,141 @@
     <title>ORBIT · @T["Announcements.Title"]</title>
     <script src="/shared/public-appearance.js"></script>
     <link rel="stylesheet" href="/shared/tokens.css" />
-    <link rel="stylesheet" href="/shared/orbit-components.css" />
-    <link rel="stylesheet" href="/shared/orbit-ui.css" />
+    @if (!WorkspaceShell.Active(User, Context)) { <link rel="stylesheet" href="/shared/orbit-components.css" /> }
+    @if (!WorkspaceShell.Active(User, Context)) { <link rel="stylesheet" href="/shared/orbit-ui.css" /> }
+    <link rel="stylesheet" href="/school/academic-years.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/school/academic-motion.css" asp-append-version="true" />
     <link rel="stylesheet" href="/school-announcements/announcements.css" asp-append-version="true" />
+    <script src="/school/academic-motion.js" asp-append-version="true" defer></script>
     <script src="/shared/orbit-ui.js" defer></script>
     <script src="/school-announcements/announcements.js" asp-append-version="true" defer></script>
 }
 <div id="orbit-page" class="orbit-content">
-    <main id="main-content" class="o-page o-announcements-page">
-        <header class="o-announcements-heading">
-            <div class="o-announcements-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10v4a2 2 0 0 0 2 2h2l2 4h2l-1-4h1l7 3V5l-7 3H6a2 2 0 0 0-2 2Z"/><path d="M20 10a3 3 0 0 1 0 4"/></svg></div>
-            <div><h1>@T["Announcements.Title"]</h1><p>@T["Announcements.Intro"]</p></div>
-        </header>
-        @if (Model.Schools.Count > 0)
-        {
-            <div class="o-announcements-create-list">
-                @foreach (var school in Model.Schools)
-                {
-                    var dialogId = $"announcement-new-{school.School.Id:N}";
-                    <section class="o-announcements-create o-card" aria-label="@school.School.Name">
-                        <div><span class="o-announcements-create-label">@T["Announcements.School"]</span><h2>@school.School.Name</h2></div>
-                        <button class="o-btn" type="button" data-o-open="#@dialogId"><span aria-hidden="true">＋</span> @T["Announcements.Create"]</button>
-                    </section>
-                    @await Html.PartialAsync("_AnnouncementForm", new SchoolAnnouncementsController.AnnouncementForm(school, null, [], []))
-                }
+    <main id="main-content" class="o-page sa-hub">
+        <header class="sa-head">
+            <div class="sa-intro">
+                <span class="sa-symbol">@OrbitIcons.Svg("megaphone", "lg")</span>
+                <div><h1>@T["Announcements.Title"]</h1><p>@(manager ? Hub("ManagerIntro") : T["Announcements.Intro"].Value)</p></div>
             </div>
-        }
-        <section class="o-announcements-list" aria-labelledby="announcements-list-heading">
-            <div class="o-announcements-list-head"><h2 id="announcements-list-heading">@T["Announcements.Recent"]</h2><span>@Model.Items.Count @T["Announcements.Count"]</span></div>
-            @if (Model.Items.Count == 0)
+            @if (Model.Schools.Count == 1)
             {
-                @await Html.PartialAsync("~/Views/Shared/Ui/_EmptyState.cshtml", new UiState("empty", "bell", T["Announcements.Empty"].Value, T["Announcements.EmptyHint"].Value))
+                <button class="o-btn" type="button" data-o-open="#announcement-new-@Model.Schools[0].School.Id.ToString("N")">@OrbitIcons.Svg("plus")@T["Announcements.Create"]</button>
             }
-            else
+            else if (manager)
             {
-                <div class="o-announcements-cards">
-                    @foreach (var item in Model.Items)
-                    {
-                        var date = item.PublishedAt ?? item.ScheduledAt;
-                        <article class="o-announcements-card o-card">
-                            <div class="o-announcements-card-top">
-                                <span class="o-announcements-school">@item.School</span>
-                                <div class="o-announcements-card-badges">
-                                    @if (item.Pinned) { <span class="o-announcement-badge">@T["Announcements.Pinned"]</span> }
-                                    @if (item.IsUnread) { <span class="o-announcement-badge unread">@T["Announcements.Unread"]</span> }
-                                    @if (item.Status != "Published") { <span class="o-announcement-badge status">@T[$"Announcements.Status.{item.Status}"]</span> }
-                                </div>
-                            </div>
-                            <h3><a href="/school-announcements/@item.Id">@item.Title</a></h3>
-                            <p class="o-announcements-excerpt">@(item.Content.Length > 240 ? item.Content[..240] + "…" : item.Content)</p>
-                            <div class="o-announcements-card-bottom">
-                                @if (date.HasValue) { <time datetime="@date.Value.ToString("O")">@TimeZoneInfo.ConvertTime(date.Value, jordanTime).ToString("d", CultureInfo.CurrentCulture)</time> }
-                                <a class="o-announcements-open" href="/school-announcements/@item.Id">@T["Announcements.Open"] <span aria-hidden="true">↗</span></a>
-                            </div>
-                        </article>
-                    }
+                <div class="o-pop">
+                    <button class="o-btn" type="button" data-o-pop-toggle aria-expanded="false" aria-haspopup="menu">@OrbitIcons.Svg("plus")@T["Announcements.Create"]@OrbitIcons.Svg("down", "sm")</button>
+                    <div class="o-menu" role="menu" aria-label="@Hub("Choose")">
+                        @foreach (var school in Model.Schools)
+                        {
+                            <button role="menuitem" type="button" data-o-open="#announcement-new-@school.School.Id.ToString("N")">@OrbitIcons.Svg("school")@school.School.Name</button>
+                        }
+                    </div>
                 </div>
             }
+        </header>
+        <section class="sa-board" aria-label="@T["Announcements.Recent"]">
+            <nav class="ay-tabs sa-tabs" data-motion-tabs aria-label="@Hub("Status")">
+                @foreach (var (key, count) in Model.Totals)
+                {
+                    var label = key == "All" ? Hub(key) : T[key is "Pinned" or "Unread" ? "Announcements." + key : "Announcements.Status." + key].Value;
+                    <a href="@Link(key)" class="ay-tab" aria-current="@(f.Tab == key ? "page" : null)">
+                        @if (f.Tab == key) { <span class="ay-indicator" aria-hidden="true"></span> }
+                        <span class="ay-tab-label">@label <span class="o-badge">@count</span></span>
+                    </a>
+                }
+            </nav>
+            <form class="sa-filters" action="@url" method="get" role="search">
+                <input type="hidden" name="tab" value="@f.Tab" />
+                <div class="o-search">
+                    @OrbitIcons.Svg("search")
+                    <input type="search" name="q" value="@f.Q" class="o-input" placeholder="@Hub("Search")" aria-label="@Hub("Find")" />
+                </div>
+                <select class="o-select" name="audience" aria-label="@T["Announcements.Audience"]" data-o-autosubmit>
+                    <option value="">@Hub("Audience")</option>
+                    @foreach (var (kind, name) in SchoolAnnouncementsController.AudienceKeys)
+                    {
+                        <option value="@kind" selected="@(kind == f.Audience)">@T["Announcements." + name]</option>
+                    }
+                </select>
+                @if (manager)
+                {
+                    <label class="o-check"><input type="checkbox" name="pinned" value="true" checked="@f.Pinned" data-o-autosubmit />@Hub("OnlyPinned")</label>
+                }
+                <button type="submit" class="o-btn secondary">@T["Announcements.Search"]</button>
+                @if (filtered && Model.Items.Count > 0)
+                {
+                    <a class="o-iconbtn" href="@url" aria-label="@Hub("Reset")" title="@Hub("Reset")">@OrbitIcons.Svg("x")</a>
+                }
+            </form>
+            <div class="sa-loading" role="status" hidden>@Hub("Loading")</div>
+            @if (Model.Items.Count == 0)
+            {
+                <div class="sa-empty">
+                    <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model='@(new UiState("empty", filtered ? "search" : "megaphone",
+                        filtered ? Hub("None") : T["Announcements.Empty"].Value,
+                        filtered ? Hub("Try") : manager ? Hub("NewHint") : T["Announcements.EmptyHint"].Value, Class: ""))' />
+                    @if (filtered) { <a class="o-btn secondary" href="@url">@OrbitIcons.Svg("refresh","sm")@Hub("Reset")</a> }
+                </div>
+            }
+            @foreach (var item in Model.Items)
+            {
+                var date = item.PublishedAt ?? item.ScheduledAt ?? item.CreatedAt;
+                var local = TimeZoneInfo.ConvertTime(date, jordanTime);
+                var when = item.PublishedAt.HasValue ? T["Announcements.PublishedOn"].Value :
+                    item.ScheduledAt.HasValue ? T["Announcements.ScheduledFor"].Value : Hub("Created");
+                var detail = $"{url}/{item.Id}";
+                var audience = Model.Audiences[item.Id].Where(SchoolAnnouncementsController.AudienceKeys.ContainsKey)
+                    .Select(kind => T["Announcements." + SchoolAnnouncementsController.AudienceKeys[kind]].Value);
+                <article class="sa-entry @(item.Pinned ? "sa-pinned" : "")">
+                    <time class="sa-date" datetime="@date.ToString("O")" title="@when · @local.ToString("f") · @Hub("Time")">
+                        <span>@local.ToString("MMM")</span><strong>@local.ToString("dd")</strong><small>@local.Year</small>
+                    </time>
+                    <div class="sa-copy">
+                        <div class="sa-title">
+                            <h2><a href="@detail"><bdi>@item.Title</bdi></a></h2>
+                            @if (item.Pinned) { <span class="o-badge brand">@OrbitIcons.Svg("pin", "sm")@T["Announcements.Pinned"]</span> }
+                            @if (item.IsUnread) { <span class="o-badge dot brand">@T["Announcements.Unread"]</span> }
+                            @if (item.CanManage && item.Status is "Draft" or "Archived")
+                            {
+                                <span class="o-badge dot">@T["Announcements.Status." + item.Status]</span>
+                            }
+                        </div>
+                        <p class="sa-excerpt"><bdi>@item.Content@(item.Content.Length == 320 ? "…" : "")</bdi></p>
+                        <div class="sa-meta">
+                            <span>@OrbitIcons.Svg("clock", "sm")@when <bdi>@local.ToString("t")</bdi></span>
+                            @if (Model.Audiences.Contains(item.Id))
+                            {
+                                <span>@OrbitIcons.Svg("users", "sm")@string.Join(CultureInfo.CurrentCulture.TextInfo.ListSeparator + " ", audience)</span>
+                            }
+                            @if (item.FileCount > 0)
+                            {
+                                <span title="@T["Announcements.AttachmentsHeading"]">@OrbitIcons.Svg("paperclip", "sm")@T["Announcements.AttachmentsHeading"] (@item.FileCount)</span>
+                            }
+                            @if (!item.CanManage || Model.Schools.Count > 1) { <span>@OrbitIcons.Svg("school", "sm")<bdi>@item.School</bdi></span> }
+                        </div>
+                    </div>
+                    <div class="sa-actions">
+                        @if (item.CanManage && item.Status != "Archived")
+                        {
+                            <a class="o-iconbtn" href="@detail?dialog=announcement-edit" aria-label="@T["Announcements.Edit"] · @item.Title" title="@T["Announcements.Edit"]">@OrbitIcons.Svg("edit")</a>
+                        }
+                        <a class="o-iconbtn" href="@detail" aria-label="@T["Announcements.Open"] · @item.Title" title="@T["Announcements.Open"]">@OrbitIcons.Svg("arrow", "o-i-flip")</a>
+                    </div>
+                </article>
+            }
+            @if (Model.Pages > 1)
+            {
+                <nav class="sa-pages" aria-label="@T["Announcements.Recent"]">
+                    @if (f.Page > 1) { <a class="o-btn secondary sm" href="@Link(f.Tab, f.Page - 1)">@Hub("Previous")</a> }
+                    <bdi>@f.Page / @Model.Pages</bdi>
+                    @if (f.Page < Model.Pages) { <a class="o-btn secondary sm" href="@Link(f.Tab, f.Page + 1)">@Hub("Next")</a> }
+                </nav>
+            }
         </section>
+        @foreach (var school in Model.Schools)
+        {
+            <partial name="_AnnouncementForm" model="@(new SchoolAnnouncementsController.AnnouncementForm(school, null, [], []))" />
+        }
     </main>
 </div>

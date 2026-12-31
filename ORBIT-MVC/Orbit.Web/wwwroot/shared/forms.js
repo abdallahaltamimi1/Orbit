@@ -249,6 +249,7 @@
       }
     }
     function valid(step, report = true) {
+      if (window.OrbitValidation && report) return window.OrbitValidation.validate(form, step);
       for (const el of step.querySelectorAll("input,select,textarea"))
         if (permitted(el, form) && !el.checkValidity()) {
           if (report) {
@@ -280,8 +281,8 @@
             index = i;
             render();
             const invalid = steps[i].querySelector("[aria-invalid=true]");
-            invalid?.focus();
-            invalid?.reportValidity();
+            if (window.OrbitValidation) window.OrbitValidation.validate(form, steps[i]);
+            else { invalid?.focus(); invalid?.reportValidity(); }
             return;
           }
       },

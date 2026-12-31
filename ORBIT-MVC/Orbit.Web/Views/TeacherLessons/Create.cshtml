@@ -1,77 +1,137 @@
-@* Create Lesson Content: one page. Selection first (curriculum lists, chips, checkboxes), typing last (one optional box). *@
+@* Create Lesson: the essential choices are on the page. The strategy, components, phases and optional settings each have a dialog, and the page
+   shows a one-line summary of each. The dialogs are inside the form, so their fields are sent with it and keep their values when a dialog closes. *@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Orbit.Web.Ai.TeacherStudio
+@using Orbit.Web.Ai.TeacherStudio.Planning
 @using Orbit.Web.Resources
 @model Orbit.Web.Ai.TeacherStudio.TeacherLessonFormPage
+@inject IHtmlLocalizer<TeacherPagesResource> T
 @inject IHtmlLocalizer<TeacherAiResource> L
+@inject Microsoft.Extensions.Localization.IStringLocalizer<StageSixResource> S6
 @{
     Layout = "_OrbitLayout";
     ViewData["Title"] = L["Lesson.Create.Title"].Value;
     ViewData["Shell"] = "full";
-    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons\"";
+    ViewData["TeacherSkip"] = true;
+    ViewData["BodyAttributes"] = " class=\"ds-canvas teacher-lessons tl-create\"";
     var form = Model.Form;
     var format = form.Format is "docx" or "pdf" ? form.Format : "pptx";
-    var formats = new[] { ("pptx", "presentation"), ("docx", "word"), ("pdf", "file") };
-    var language = form.Language == "en" ? "en" : "ar";
+    (string Key, string Title, string Icon, string Action)[] tiles =
+    [
+        ("strategy", L["Lesson.Field.Strategy"].Value, "grad", "Lesson.Edit"),
+        ("components", L["Lesson.Field.Components"].Value, "layers", "Lesson.Edit"),
+        ("phases", S6["Phases"].Value, "calendar", "Lesson.Preview"),
+    ];
 }
 @section Head {
     <title>@ViewData["Title"] - ORBIT</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script src="/shared/public-appearance.js"></script>
-    <link rel="stylesheet" href="/teacher-lessons/lesson-forms.css" />
+    @if (!WorkspaceShell.Active(User, Context)) { <link rel="stylesheet" href="/shared/orbit-ui.css" asp-append-version="true" /> }
+    <link rel="stylesheet" href="/teacher-lessons/lesson-forms.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/teacher-lessons/lesson-create.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/teacher-lessons/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/teacher-ai/lesson-workspace.css" asp-append-version="true" />
     <script src="/shared/orbit-combo.js" defer></script>
-    <script src="/teacher-lessons/lesson-forms.js" defer></script>
+    <script src="/teacher-lessons/lesson-forms.js" asp-append-version="true" defer></script>
+    <script src="/teacher-lessons/lesson-create.js" asp-append-version="true" defer></script>
 }
-<main id="main-content" class="tl-page">
+<main id="main-content" class="tl-page tl-studio">
     <partial name="_LessonHeader" model="Model" />
-    <form method="post" action="/teacher/lessons/create" id="tl-form" class="tl-form" novalidate>
+    <partial name="~/Views/TeacherAiStudio/_LessonSteps.cshtml" model="@(new Orbit.Web.Models.LessonSteps(1))" />
+    <form method="post" action="/teacher/lessons/create" id="tl-form" data-job="TeacherLesson" data-job-input="/teacher/lessons/create/job-input" class="tl-form" novalidate>
         @Html.AntiForgeryToken()
         <script type="application/json" id="tl-catalog">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Catalog, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)))</script>
         <partial name="_LessonContext" model="Model" />
 
-        <div class="tl-two">
-            <partial name="_LessonStrategy" model="Model" />
+        <section class="o-card tl-card tl-setup" aria-labelledby="tl-setup-title">
+            <h2 id="tl-setup-title" class="tl-card-title">@OrbitIcons.Svg("settings", "sm")@L["Lesson.Section.Setup"]</h2>
+            <div class="tl-tiles" data-recommend="@L["Lesson.Summary.Recommend"].Value" data-components="@L["Lesson.Summary.Components"].Value" data-none="@L["Lesson.Summary.None"].Value"
+                 data-minutes="@L["Lesson.Summary.Minutes"].Value" data-phases="@L["Lesson.Summary.Phases"].Value" data-content="@L["Lesson.Summary.ContentOnly"].Value" data-more="@L["Lesson.Summary.More"].Value">
+                @foreach (var tile in tiles)
+                {
+                    <div class="tl-tile" data-tl-tile="@tile.Key">
+                        <span class="tl-tile-icon" aria-hidden="true">@OrbitIcons.Svg(tile.Icon)</span>
+                        <div class="tl-tile-text">
+                            <h3>@tile.Title</h3>
+                            <p data-tl-summary aria-live="polite"></p>
+                            <p class="o-error" data-tl-tile-error hidden></p>
+                        </div>
+                        <button type="button" class="o-btn secondary sm" data-o-open="#tl-dialog-@tile.Key" aria-haspopup="dialog">@L[tile.Action]<span class="o-sr-only"> @tile.Title</span></button>
+                    </div>
+                }
+                <button type="button" class="tl-tile tl-more" data-tl-tile="more" data-o-open="#tl-dialog-more" aria-haspopup="dialog">
+                    <span class="tl-tile-icon" aria-hidden="true">@OrbitIcons.Svg("filter")</span>
+                    <span class="tl-tile-text">
+                        <b>@L["Lesson.Section.More"]</b>
+                        <span data-tl-summary>@L["Lesson.Optional"]</span>
+                    </span>
+                    @OrbitIcons.Svg("arrow", "o-i-flip")
+                </button>
+            </div>
+        </section>
+        <div class="o-card tl-foot">
+            <label class="o-check tl-official">
+                <input type="checkbox" name="Outputs" value="@LessonOutputService.Preparation" checked="@form.Outputs.Contains(LessonOutputService.Preparation)" />
+                <span>@L["Lesson.Create.OfficialPlan"]</span>
+            </label>
+            <div class="tl-foot-actions">
+                <button id="tl-submit" class="o-btn" type="submit" disabled="@(!Model.Catalog.HasGrades)" data-tl-has-grades="@(Model.Catalog.HasGrades ? "true" : "false")">@OrbitIcons.Svg("sparkles", "sm")<span>@L["Lesson.Create.Submit"]</span></button>
+                <a class="o-btn secondary" href="/teacher/lesson-workspace/studio">@T["ChannelUi.Cancel"]</a>
+            </div>
+        </div>
 
-            <section class="o-card tl-card" aria-labelledby="tl-components-title">
-                <h2 id="tl-components-title" class="tl-card-title">@OrbitIcons.Svg("list", "sm")@L["Lesson.Field.Components"]</h2>
+        @* The request still names a file format. The files themselves are made on the lesson page, after the content is approved. *@
+        <input type="hidden" id="tl-format" name="Format" value="@format" />
+
+        <dialog id="tl-dialog-strategy" class="o-modal" aria-labelledby="tl-strategy-title">
+            <div class="o-modal-h"><h2 id="tl-strategy-title">@L["Lesson.Field.Strategy"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b"><partial name="_LessonStrategyOptions" model="Model" /></div>
+            <div class="o-modal-f"><button type="button" class="o-btn" data-o-close>@L["Lesson.Done"]</button></div>
+        </dialog>
+
+        <dialog id="tl-dialog-components" class="o-modal" aria-labelledby="tl-components-title">
+            <div class="o-modal-h"><h2 id="tl-components-title">@L["Lesson.Field.Components"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
                 <div class="tl-checks tl-components">
                     @foreach (var code in TeacherLessonOptions.Components)
                     {
                         var hint = code is "visuals" or "experiments" or "videos";
                         <div class="tl-component">
-                            <label class="o-check"><input type="checkbox" name="Components" value="@code" checked="@form.Components.Contains(code)" @(hint ? $"aria-describedby=tl-hint-{code}" : "") />@L[$"Lesson.Component.{code}"]</label>
+                            <label class="o-check"><input type="checkbox" name="Components" value="@code" checked="@form.Components.Contains(code)" aria-describedby="@(hint ? $"tl-hint-{code}" : null)" />@(code == "videos" ? T["Flow.VideoIdeas"] : L[$"Lesson.Component.{code}"])</label>
                             @if (hint) { <span class="o-hint" id="tl-hint-@code">@L[$"Lesson.Component.{code}.Hint"]</span> }
                         </div>
                     }
                 </div>
-            </section>
-        </div>
-
-        <section class="o-card tl-card tl-output" aria-labelledby="tl-output-title">
-            <h2 id="tl-output-title" class="o-sr-only">@L["Lesson.Field.Format"]</h2>
-            <div class="o-field">
-                <span class="o-label" id="tl-format-label">@L["Lesson.Field.Format"]</span>
-                <div class="o-chipbar" role="group" aria-labelledby="tl-format-label" data-tl-chips="format">
-                    @foreach (var (code, icon) in formats)
-                    {
-                        <button type="button" class="o-chip" data-value="@code" aria-pressed="@(format == code ? "true" : "false")">@OrbitIcons.Svg(icon, "sm")@L[$"Lesson.Format.{char.ToUpper(code[0])}{code[1..]}"]</button>
-                    }
-                </div>
-                <input type="hidden" id="tl-format" name="Format" value="@format" />
-                <p class="o-hint" id="tl-pdf-hint" hidden="@(format != "pdf")">@L["Lesson.Format.PdfHint"]</p>
             </div>
-            <div class="o-field">
-                <span class="o-label" id="tl-language-label">@L["Lesson.Field.Language"]</span>
-                <div class="o-chipbar" role="group" aria-labelledby="tl-language-label" data-tl-chips="language">
-                    @foreach (var code in new[] { "ar", "en" })
-                    {
-                        <button type="button" class="o-chip" data-value="@code" aria-pressed="@(language == code ? "true" : "false")">@OrbitIcons.Svg("globe", "sm")@L[$"Lesson.Language.{code}"]</button>
-                    }
-                </div>
-                <input type="hidden" id="tl-language" name="Language" value="@language" />
-            </div>
-        </section>
+            <div class="o-modal-f"><button type="button" class="o-btn" data-o-close>@L["Lesson.Done"]</button></div>
+        </dialog>
 
-        <partial name="_LessonSubmit" model="Model" />
+        <dialog id="tl-dialog-phases" class="o-modal" aria-labelledby="tl-phases-title">
+            <div class="o-modal-h"><h2 id="tl-phases-title">@S6["Phases"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b"><partial name="_StageSixMount" model="@(new StageSixMount("lesson-form", new { }))" /></div>
+            <div class="o-modal-f"><button type="button" class="o-btn" data-o-close>@L["Lesson.Done"]</button></div>
+        </dialog>
+
+        <dialog id="tl-dialog-more" class="o-modal" aria-labelledby="tl-more-title">
+            <div class="o-modal-h"><h2 id="tl-more-title">@L["Lesson.Section.More"]</h2><button type="button" class="o-iconbtn" data-o-close aria-label="@T["ChannelUi.Close"]">@OrbitIcons.Svg("x")</button></div>
+            <div class="o-modal-b">
+                <div class="o-field">
+                    <label class="o-label" for="tl-objectives">@L["Lesson.Field.Objectives"]</label>
+                    <textarea id="tl-objectives" name="LearningObjectives" class="o-textarea" rows="3" maxlength="@TeacherLessonOptions.MaxObjectivesLength" aria-describedby="tl-objectives-hint">@form.LearningObjectives</textarea>
+                    <p id="tl-objectives-hint" class="o-hint">@L["Lesson.Field.ObjectivesHint"]</p>
+                </div>
+                <div class="o-field">
+                    <label class="o-label" for="tl-resources">@S6["Resources"]</label>
+                    <input id="tl-resources" class="o-input" name="AvailableResources" maxlength="200" value="@form.AvailableResources" />
+                </div>
+                <div class="o-field">
+                    <label class="o-label" for="tl-instructions">@L["Lesson.Field.Instructions"]</label>
+                    <textarea id="tl-instructions" name="Instructions" class="o-textarea" rows="4" maxlength="@TeacherLessonOptions.MaxInstructionsLength" placeholder="@L["Lesson.Instructions.Create"]">@form.Instructions</textarea>
+                </div>
+            </div>
+            <div class="o-modal-f"><button type="button" class="o-btn" data-o-close>@L["Lesson.Done"]</button></div>
+        </dialog>
     </form>
 </main>
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />

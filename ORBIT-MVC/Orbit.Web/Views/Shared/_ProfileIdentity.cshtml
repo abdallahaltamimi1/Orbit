@@ -1,0 +1,108 @@
+@model (string Name, string Role, string Caption, string? Detail, string? Action, string? Destination, string Icon)
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Resources
+@inject IStringLocalizer<WorkspaceResource> L
+@inject IStringLocalizer<SharedResource> S
+@{
+    var ownProfile = ViewData["OwnProfile"] is true;
+    // Someone else's portfolio (school view): the server passes the authorized photo URL and title; initials stay as the fallback.
+    var viewedPhoto = ownProfile ? null : ViewData["PhotoUrl"] as string;
+    var viewedTitle = ownProfile ? null : ViewData["ProfessionalTitle"] as string;
+    var parts = Model.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    string Initial(string value) => System.Globalization.StringInfo.GetNextTextElement(value).ToUpperInvariant();
+    var initials = parts.Length == 0 ? "O" : Initial(parts[0]) + (parts.Length > 1 ? Initial(parts[^1]) : "");
+}
+<header class="o-card pf-identity">
+    <svg class="pf-orbits" viewBox="0 0 540 180" fill="none" aria-hidden="true" focusable="false">
+        <g stroke="currentColor" transform="rotate(-22 285 90)">
+            <ellipse cx="285" cy="90" rx="268" ry="68" />
+            <ellipse cx="285" cy="90" rx="221" ry="52" stroke-dasharray="3 6" />
+            <ellipse cx="285" cy="90" rx="164" ry="38" />
+            <circle cx="285" cy="90" r="104" />
+            <circle cx="285" cy="90" r="134" />
+            <circle cx="285" cy="90" r="183" stroke-dasharray="2 5" />
+            <g fill="currentColor">
+                <circle cx="154" cy="68" r="4" />
+                <circle cx="285" cy="158" r="3" />
+                <circle cx="392" cy="135" r="5" />
+            </g>
+        </g>
+    </svg>
+    <div class="pf-avatar">
+        <bdi aria-hidden="true">@initials</bdi>
+        @if (!string.IsNullOrWhiteSpace(viewedPhoto)) { <img src="@viewedPhoto" alt="" data-o-hide-on-error /> }
+        @if (ownProfile)
+        {
+            <img id="pf-image" alt="" hidden />
+            <button type="button" id="pf-edit-photo" aria-label="@L["Identity.Photo"]" title="@L["Identity.Photo"]" aria-haspopup="dialog" hidden></button>
+        }
+        <span aria-hidden="true">@OrbitIcons.Svg(ownProfile ? "edit" : Model.Icon, "sm")</span>
+    </div>
+    <div class="pf-name">
+        <span class="pf-caption">@Model.Caption</span>
+        <h1><bdi>@Model.Name</bdi></h1>
+        @if (!string.IsNullOrWhiteSpace(viewedTitle)) { <p class="pf-headline"><bdi>@viewedTitle</bdi></p> }
+        @if (ownProfile)
+        {
+            <button type="button" id="pf-edit-title" aria-haspopup="dialog" title="@L["Identity.Edit"]" hidden>
+                <bdi id="pf-subtitle"></bdi><span>@L["Identity.Add"]</span>@OrbitIcons.Svg("edit", "sm")
+            </button>
+        }
+        <div class="pf-meta"><span class="o-badge brand">@Model.Role</span>
+            @if (!string.IsNullOrWhiteSpace(Model.Detail)) { <bdi>@Model.Detail</bdi> }
+        </div>
+    </div>
+    @if (Model.Destination != null)
+    {
+        <a class="o-btn" href="@Model.Destination">@OrbitIcons.Svg(Model.Destination.StartsWith(AppRoutes.SchoolTeachers) ? "users" : "edit","sm")@Model.Action</a>
+    }
+</header>
+
+@if (ownProfile)
+{
+    <div id="pf-details" data-failed="@L["Identity.Failed"]" data-saved="@L["Identity.Saved"]"
+         data-conflict="@L["Identity.Conflict"]" data-invalid="@L["Identity.PhotoHelp"]">
+        @Html.AntiForgeryToken()
+        <div role="status" class="pf-outcome"></div>
+        <button type="button" class="o-btn secondary" id="pf-retry" hidden>@L["Identity.Retry"]</button>
+        <dialog class="o-modal" id="pf-photo" aria-labelledby="pf-photo-heading">
+            <form action="/account/photo" method="post" enctype="multipart/form-data">
+                <div class="o-modal-h"><h2 id="pf-photo-heading">@L["Identity.Photo"]</h2></div>
+                <div class="o-modal-b">
+                    <div class="o-field">
+                        <label class="o-btn secondary pf-picker" for="pf-file">
+                            @OrbitIcons.Svg("upload", "sm")@L["Identity.Choose"]
+                            <input type="file" name="photo" id="pf-file" required aria-describedby="pf-filename pf-help" />
+                        </label>
+                        <bdi id="pf-filename" role="status"></bdi>
+                        <small id="pf-help">@L["Identity.PhotoHelp"]</small>
+                    </div>
+                    <div role="alert"></div>
+                </div>
+                <div class="o-modal-f">
+                    <button class="o-btn ghost" type="button" id="pf-remove" data-question="@L["Identity.Confirm"]" hidden>@L["Identity.Remove"]</button>
+                    <button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button>
+                    <button class="o-btn" type="submit">@L["Identity.Upload"]</button>
+                </div>
+            </form>
+        </dialog>
+        <dialog class="o-modal" id="pf-title" aria-labelledby="pf-title-heading">
+            <form action="/account/title" method="post">
+                <div class="o-modal-h"><h2 id="pf-title-heading">@L["Identity.Title"]</h2></div>
+                <div class="o-modal-b">
+                    <div class="o-field">
+                        <label class="o-sr-only" for="pf-headline">@L["Identity.Title"]</label>
+                        <input class="o-input" type="text" id="pf-headline" name="Title" dir="auto" autocomplete="organization-title" aria-describedby="pf-clear" />
+                        <small id="pf-clear">@L["Identity.Clear"]</small>
+                    </div>
+                    <div role="alert"></div>
+                    <button class="o-btn secondary" type="button" id="pf-refresh" hidden>@L["Identity.Refresh"]</button>
+                </div>
+                <div class="o-modal-f">
+                    <button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button>
+                    <button class="o-btn" type="submit">@L["Personal.Save"]</button>
+                </div>
+            </form>
+        </dialog>
+    </div>
+}

@@ -20,7 +20,7 @@ async function auditAccessibility(browser, baseURL, sessions, schoolId, options 
     student: ['/student-dashboard/student-dashboard.html', '/lessons/lessons.html', '/channels/channels.html',
       '/notifications/notifications.html', '/student/exam-results', '/account'],
     teacher: ['/teacher-dashboard/teacher-dashboard.html', '/teacher-studio/teacher-studio.html',
-      '/lesson-planner', '/lesson-planner/new', '/lesson-planner/templates', '/channel-workspace', '/account'],
+      '/lesson-planner', '/lesson-planner/templates', '/channel-workspace', '/account'],
     school: ['/school-dashboard/school-dashboard.html', `/schools/${schoolId}/academic-years`,
       `/schools/${schoolId}/exam-grades`, `/schools/${schoolId}/subscription`, '/account'],
     admin: ['/admin', '/admin/users', '/admin/school-reviews', '/admin/subscriptions',

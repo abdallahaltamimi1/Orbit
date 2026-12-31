@@ -1,60 +1,141 @@
+@using Orbit.Web.Areas.School.Models.AcademicYears
 @model Orbit.Web.Areas.School.Models.AcademicYears.TeacherList
 @{
-    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
-    ViewData["Title"] = L["School.Teachers.Title"].Value;
-    var years = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
+    Layout = "_AcademicYearsLayout";
+    ViewData["Title"] = L["School.Years.Title"].Value + " · " + L["School.Years.Teachers"].Value;
+    var schoolId = ViewContext.RouteData.Values["schoolId"];
+    var years = $"/schools/{schoolId}/academic-years";
     var teachers = $"{years}/{Model.Year.Id}/teachers";
     var editable = Model.Year.Status != "Archived";
-    var head = ("teachers", Model.Year, L["School.Teachers.Title"].Value);
+    var filtered = Model.Assigned.HasValue || !string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.Status);
+    ViewData["YearHead"] = new Orbit.Web.Areas.School.Models.AcademicYears.YearHead("teachers", Model.Year, Model.Years);
 }
-<partial name="_YearHead" model="head" />
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("school-teachers", Guid.Parse((string)ViewContext.RouteData.Values["schoolId"]!), new { year = Model.Year.Id }))" />
 
-<div class="o-toolbar">
-    <form method="get" action="@teachers" class="o-toolbar o-grow" role="search">
-        <div class="o-search"><label class="o-sr-only" for="te-search">@L["School.Teachers.SearchLabel"]</label>@OrbitIcons.Svg("search", "sm")<input id="te-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="160" placeholder="@L["School.Teachers.SearchLabel"]" /></div>
-        <button class="o-btn secondary" type="submit">@L["School.Common.Show"]</button>
-    </form>
-    <div class="o-end">
-        <a class="o-btn secondary" href="@teachers/invitations">@L["School.Teachers.Invitations"]</a>
-        @if (editable) { <button class="o-btn" type="button" data-o-open="#teacher-issue">@OrbitIcons.Svg("plus", "sm")@L["School.Teachers.Issue"]</button> }
-    </div>
+@section Head { <link rel="stylesheet" href="/school/roster.css" asp-append-version="true" /> }
+@section Scripts { <script src="/school/account-results.js" asp-append-version="true" defer></script> }
+<partial name="_ImportResults" model="true" />
+<div class="directory-heading">
+    <div class="directory-title"><h2>@L["School.Years.Teachers"]</h2><span class="directory-count">@L["School.Directory.Shown", Model.Teachers.Count]</span></div>
+    @if (editable)
+    {
+        <div class="directory-actions">
+            <button class="o-btn secondary" type="button" data-o-open="#teachers-import">@OrbitIcons.Svg("excel","sm")@L["School.Directory.ImportExcel"]</button>
+            <button class="o-btn" type="button" data-o-open="#teacher-issue">@OrbitIcons.Svg("plus", "sm")@L["School.Directory.AddTeacher"]</button>
+        </div>
+    }
+    else { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")@L["School.Common.ReadOnlyYear"]</div> }
 </div>
-@if (!editable) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Common.ReadOnlyYear"]</span></div> }
-
-@if (Model.Teachers.Count == 0)
-{
-    <div class="o-card"><div class="o-state"><span class="o-ico">@OrbitIcons.Svg("users")</span><h3>@L["School.Teachers.Empty"]</h3><p>@L["School.Teachers.EmptyText"]</p></div></div>
-}
-else
-{
-    <div class="o-tablewrap">
-        <table class="o-table">
-            <thead><tr><th>@L["School.Common.Name"]</th><th>@L["School.Common.Status"]</th><th class="actions"><span class="o-sr-only">@L["School.Common.Actions"]</span></th></tr></thead>
-            <tbody>
+<section class="directory-panel" aria-label="@L["School.Years.Teachers"]">
+    <form method="get" action="@teachers" class="directory-filters" role="search">
+        <div class="o-search">
+            <label class="o-sr-only" for="te-search">@L["School.Teachers.SearchLabel"]</label>
+            @OrbitIcons.Svg("search", "sm")
+            <input id="te-search" class="o-input" type="search" name="search" value="@Model.Search" maxlength="160" placeholder="@L["School.Teachers.SearchLabel"]" />
+        </div>
+        <div class="o-field">
+            <label class="o-sr-only" for="te-status">@L["School.Common.Status"]</label>
+            <select id="te-status" class="o-select" name="status" data-o-autosubmit>
+                <option value="">@L["School.Roster.AllStatuses"]</option>
+                @foreach (var status in new[] { "Active", "Pending", "Inactive" })
+                {
+                    <option value="@status" selected="@(Model.Status == status)">@L["School.Teachers.Status" + status]</option>
+                }
+            </select>
+        </div>
+        <div class="o-field">
+            <label class="o-sr-only" for="te-assigned">@L["School.Teacher.Assignments"]</label>
+            <select id="te-assigned" class="o-select" name="assigned" data-o-autosubmit>
+                <option value="">@L["School.Directory.AllAssignments"]</option>
+                <option value="true" selected="@(Model.Assigned == true)">@L["School.Directory.Assigned"]</option>
+                <option value="false" selected="@(Model.Assigned == false)">@L["School.Directory.Unassigned"]</option>
+            </select>
+        </div>
+        <button class="o-btn secondary" type="submit">@L["School.Common.Show"]</button>
+        @if (filtered) { <a class="o-iconbtn" href="@teachers" title="@L["School.Directory.Clear"]" aria-label="@L["School.Directory.Clear"]">@OrbitIcons.Svg("refresh","sm")</a> }
+    </form>
+    @if (Model.Teachers.Count == 0)
+    {
+        <partial name="~/Views/Shared/Ui/_EmptyState.cshtml" model='@(new UiState("empty", filtered ? "search" : "users",
+            L[filtered ? "School.Directory.Match" : "School.Teachers.Empty"].Value,
+            L[filtered ? "School.Directory.Hint" : editable ? "School.Directory.EmptyTeachers" : "School.Teachers.EmptyText"].Value, Class: ""))' />
+    }
+    else
+    {
+        <div class="o-tablewrap roster-tablewrap teacher-tablewrap">
+            <table class="o-table roster-table teacher-table">
+                <thead><tr>
+                    <th scope="col">@L["School.Teachers.TeacherName"]</th>
+                    <th scope="col">@L["School.Common.Status"]</th>
+                    <th scope="col">@L["School.Teacher.Assignments"]</th>
+                    <th scope="col" class="actions">@L["School.Common.Actions"]</th>
+                </tr></thead>
+                <tbody>
                 @foreach (var teacher in Model.Teachers)
                 {
+                    var details = $"{teachers}/{teacher.Id}";
+                    var assignments = Model.Assignments[teacher.Id].ToList();
+                    var active = teacher.Status == "Active";
+                    var status = !active ? "Inactive" : teacher.PendingFirstLogin ? "Pending" : "Active";
+                    var tone = !active ? "dot" : teacher.PendingFirstLogin ? "warning dot" : "success dot";
                     <tr>
-                        <td><span class="o-row"><span class="o-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(teacher.Name) ? "?" : teacher.Name.Trim()[..1])</span><b><bdi>@teacher.Name</bdi></b></span></td>
-                        <td>@if (teacher.Status != "Active") { <span class="o-badge">@L["School.Teachers.StatusInactive"]</span> } else if (teacher.PendingFirstLogin) { <span class="o-badge warning dot">@L["School.Teachers.StatusPending"]</span> } else { <span class="o-badge success dot">@L["School.Teachers.StatusActive"]</span> }</td>
-                        <td class="actions"><a class="o-btn soft sm" href="@teachers/@teacher.Id">@L["School.Teachers.Manage"]</a></td>
+                        <td><div class="directory-person">
+                            <span class="o-avatar" aria-hidden="true">@AcademicLabels.Initial(teacher.Name)</span>
+                            <b><bdi>@teacher.Name</bdi></b>
+                        </div></td>
+                        <td><span class="o-badge @tone">@L["School.Teachers.Status" + status]</span></td>
+                        <td class="directory-teaching">
+                            @if (assignments.Count > 0)
+                            {
+                                var first = assignments[0];
+                                <span class="directory-assignment">
+                                    <bdi>@first.Subject</bdi>
+                                    <span class="o-muted"><bdi>@AcademicLabels.Placement(first.Grade, first.Section)</bdi></span>
+                                    @if (assignments.Count > 1)
+                                    {
+                                        <a class="o-link" href="@details#as-h">@L["School.Directory.More", assignments.Count - 1]</a>
+                                    }
+                                </span>
+                            }
+                            else { <span class="o-muted">@L["School.Directory.None"]</span> }
+                        </td>
+                        <td class="actions">
+                            <span class="directory-row-actions">
+                                <a class="o-btn secondary sm" href="@details" aria-label="@L["School.Common.Details"] — @teacher.Name">@L["School.Common.Details"]</a>
+                                <span class="o-pop">
+                                    <button class="o-iconbtn" type="button" data-o-pop-toggle aria-haspopup="menu" aria-expanded="false" aria-label="@L["School.Common.MoreActions"] — @teacher.Name">@OrbitIcons.Svg("more", "sm")</button>
+                                    <div class="o-menu" role="menu">
+                                        <a role="menuitem" href="@details#as-h">@OrbitIcons.Svg("book","sm")@L["School.Teacher.Assignments"]</a>
+                                        @if (active)
+                                        {
+                                            <a role="menuitem" href="/schools/@schoolId/teachers/@teacher.Id/subscription-permissions">@OrbitIcons.Svg("shield","sm")@L["School.Directory.Permissions"]</a>
+                                        }
+                                    </div>
+                                </span>
+                            </span>
+                        </td>
                     </tr>
                 }
-            </tbody>
-        </table>
-    </div>
-}
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
 
 @if (editable)
 {
+    <partial name="_DirectoryImport" model="true" />
+
     <dialog id="teacher-issue" class="o-modal" aria-labelledby="teacher-issue-t">
-        <form method="post" action="@teachers/issue" data-o-async>
+        <form method="post" action="@teachers/issue" data-issue-account="@L["School.Directory.Check"].Value">
             @Html.AntiForgeryToken()<input type="hidden" name="Confirmed" value="true" />
             <div class="o-modal-h"><h2 id="teacher-issue-t">@L["School.Teachers.IssueTitle"]</h2><button class="o-iconbtn" type="button" data-o-close aria-label="@S["Ui.Close"]">@OrbitIcons.Svg("x")</button></div>
             <div class="o-modal-b">
                 <p class="o-modal-msg">@L["School.Teachers.IssueText"]</p>
+                <p class="o-sub">@L["School.Directory.Alias"]</p>
                 <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
                 <div class="o-field"><label class="o-label" for="tissue-name">@L["School.Teachers.TeacherName"]</label><input id="tissue-name" name="Name" class="o-input" maxlength="160" required /></div>
-                <div class="o-field"><label class="o-label" for="tissue-email">@L["School.Teachers.SchoolEmail"]</label><input id="tissue-email" name="Email" type="email" class="o-input" maxlength="256" required dir="ltr" /></div>
+                <div class="o-field"><label class="o-label" for="tissue-email">@L["School.Directory.Email"]</label><input id="tissue-email" name="Email" type="email" class="o-input" maxlength="256" dir="ltr" /></div>
             </div>
             <div class="o-modal-f"><button class="o-btn secondary" type="button" data-o-close>@S["Ui.Cancel"]</button><button class="o-btn" type="submit">@L["School.Teachers.IssueOk"]</button></div>
         </form>

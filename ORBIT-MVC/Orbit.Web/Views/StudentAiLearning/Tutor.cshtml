@@ -1,0 +1,38 @@
+@* Interactive learning ("Learn with me"): one idea at a time, led by the adaptive tutor. tutor.js draws the session it gets from
+   /student/ai-learning/{id}/tutor; the server decides every next step. *@
+@model Guid
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<StudentAiResource> L
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    Layout = "_OrbitLayout";
+    ViewData["Title"] = L["Way.Together"].Value;
+    ViewData["Shell"] = "full";
+    ViewData["BodyAttributes"] = " class=\"ds-canvas student-ai\"";
+    var arabic = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+    var icons = new[] { "check", "x", "send", "sparkles", "refresh", "plus", "info", "comment", "book" }.ToDictionary(name => name, name => OrbitIcons.Svg(name, "sm").ToString());
+}
+@section Head {
+    <title>@ViewData["Title"] · ORBIT</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="/shared/public-appearance.js"></script>
+    <link rel="stylesheet" href="/student-ai/student-ai.css" />
+    <link rel="stylesheet" href="/student-ai/learn.css" asp-append-version="true" />
+}
+<main id="main-content" class="sa-page sl-page">
+    <header class="sl-head o-canvas-text">
+        <a orbit-back class="sa-back" href="/student/ai-learning">@L["Title"]</a>
+        <h1 data-sl-topic>@L["Way.Together"]</h1>
+    </header>
+    <div id="sl-tutor" data-session="@Model" data-token="@Antiforgery.GetAndStoreTokens(Context).RequestToken" data-failed="@L["Status.Failed"]" data-missing="@L["Status.NotFound"]">
+        @* The words before the first answer of the server; afterwards the session brings its own, in the language of the lesson. *@
+        <script type="application/json" data-sl-labels>@Json.Serialize(Orbit.Web.Ai.StudentLearning.Tutor.TutorLabels.For(arabic))</script>
+        @foreach (var (name, svg) in icons) { <template data-icon="@name">@Html.Raw(svg)</template> }
+        <div data-sl-content></div>
+    </div>
+    <div data-sl-more="/student/ai-learning/@Model/recommendations" hidden></div>
+    <noscript><p class="o-alert warning">@L["NeedsScript"]</p></noscript>
+</main>
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />
+<script type="module" src="/student-ai/tutor.js" asp-append-version="true"></script>

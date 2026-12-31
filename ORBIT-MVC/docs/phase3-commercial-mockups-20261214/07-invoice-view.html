@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>ORBIT · Invoice INV-2026-10412</title>
+<link rel="stylesheet" href="_tokens.css">
+<style>
+  body { background: var(--ds-bg); }
+  .topbar2 { display:flex; justify-content: space-between; padding: 16px 24px; max-width: 760px; margin: 0 auto; }
+  .lang-toggle { font-family: var(--font); background: var(--ds-surface); border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-md); padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  main { max-width: 760px; margin: 0 auto; padding: 0 24px 60px; }
+  .invoice { padding: 40px; }
+  .inv-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+  .brand { font-weight: 700; font-size: 20px; color: var(--ds-primary-ink); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--ds-primary); }
+  .inv-meta { text-align: end; font-size: var(--ds-fs-sm); color: var(--ds-muted); }
+  .inv-meta .num { font-size: var(--ds-fs-lg); font-weight: 700; color: var(--ds-ink); }
+  .bill-to { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; margin-bottom: 28px; font-size: var(--ds-fs-sm); }
+  .bill-to .label { color: var(--ds-muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  table.items { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  table.items th { text-align: start; font-size: 12px; color: var(--ds-muted); font-weight: 600; padding: 8px 4px; border-bottom: 1px solid var(--ds-border-strong); }
+  table.items td { padding: 12px 4px; border-bottom: 1px solid var(--ds-border); font-size: var(--ds-fs-sm); }
+  .items .amt { text-align: end; }
+  .totals { display: flex; justify-content: flex-end; }
+  .totals table { font-size: var(--ds-fs-sm); }
+  .totals td { padding: 5px 4px; }
+  .totals .label { color: var(--ds-muted); padding-inline-end: 24px; }
+  .totals .grand td { font-weight: 700; font-size: var(--ds-fs-lg); border-top: 1px solid var(--ds-border-strong); padding-top: 10px; }
+  .status-row { display: flex; justify-content: space-between; align-items: center; margin: 24px 0; padding: 14px 16px; background: var(--ds-success-soft); border-radius: var(--ds-r-md); }
+  .foot { font-size: 12px; color: var(--ds-muted); margin-top: 24px; border-top: 1px solid var(--ds-border); padding-top: 16px; }
+  .actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; max-width: 760px; margin-inline: auto; padding: 0 24px; }
+  @media (max-width: 480px) {
+    .invoice { padding: 24px 18px; }
+    .inv-head { flex-direction: column; gap: 14px; }
+    .inv-meta { text-align: start; }
+    .bill-to { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar2"><div></div><button class="lang-toggle" data-next="ar">العربية</button></div>
+<main>
+  <div class="o-card invoice">
+    <div class="inv-head">
+      <div class="brand"><span class="dot"></span>ORBIT</div>
+      <div class="inv-meta">
+        <div class="num">INV-2026-10412</div>
+        <div data-i18n="issued">Issued Dec 13, 2026</div>
+      </div>
+    </div>
+    <div class="bill-to">
+      <div><div class="label" data-i18n="billedto">Billed to</div><div>Dalia Farah<br><span style="color:var(--ds-muted)">dalia.farah@example.com</span></div></div>
+      <div><div class="label" data-i18n="paidvia">Paid via</div><div data-i18n="paidviaval">Credit / debit card ·••4471</div></div>
+    </div>
+    <table class="items">
+      <tr><th data-i18n="th.desc">Description</th><th data-i18n="th.period">Period</th><th class="amt" data-i18n="th.amount">Amount</th></tr>
+      <tr><td data-i18n="item1">Teacher Pro subscription</td><td data-i18n="item1period"><bdi>Nov 3, 2026 – May 3, 2027</bdi> (extended)</td><td class="amt"><bdi>$120.00</bdi></td></tr>
+    </table>
+    <div class="totals">
+      <table>
+        <tr><td class="label" data-i18n="subtotal">Subtotal</td><td><bdi>$120.00</bdi></td></tr>
+        <tr><td class="label" data-i18n="discount">Discount</td><td><bdi>$0.00</bdi></td></tr>
+        <tr class="grand"><td data-i18n="total">Total paid</td><td><bdi>$120.00</bdi></td></tr>
+      </table>
+    </div>
+    <div class="status-row">
+      <span style="color:var(--ds-success);font-weight:600" data-i18n="statuspaid">✓ Paid in full</span>
+      <span style="font-size:12px;color:var(--ds-muted)" data-i18n="refundwindow">Eligible for refund request until <bdi>Dec 20, 2026</bdi></span>
+    </div>
+    <div class="foot" data-i18n="footnote">This price reflects what was actually charged at the time of purchase and will not change even if plan prices change later. Contact support for billing questions.</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-ghost" data-i18n="btn.refund">Request refund</button>
+    <button class="btn btn-primary" data-i18n="btn.download">Download PDF</button>
+  </div>
+</main>
+<script>
+window.I18N_DEFAULT='en';
+window.I18N = {
+  en: {
+    issued:'Issued <bdi>Dec 13, 2026</bdi>', billedto:'Billed to', paidvia:'Paid via', paidviaval:'Credit / debit card ·••4471',
+    'th.desc':'Description','th.period':'Period','th.amount':'Amount',
+    item1:'Teacher Pro subscription', item1period:'<bdi>Nov 3, 2026 – May 3, 2027</bdi> (extended)',
+    subtotal:'Subtotal', discount:'Discount', total:'Total paid',
+    statuspaid:'✓ Paid in full', refundwindow:'Eligible for refund request until <bdi>Dec 20, 2026</bdi>',
+    footnote:'This price reflects what was actually charged at the time of purchase and will not change even if plan prices change later. Contact support for billing questions.',
+    'btn.refund':'Request refund','btn.download':'Download PDF'
+  },
+  ar: {
+    issued:'صدرت في <bdi>13 ديسمبر 2026</bdi>', billedto:'إلى', paidvia:'طريقة الدفع', paidviaval:'بطاقة ائتمان ·••4471',
+    'th.desc':'الوصف','th.period':'الفترة','th.amount':'المبلغ',
+    item1:'اشتراك Teacher Pro', item1period:'<bdi>3 نوفمبر 2026 – 3 مايو 2027</bdi> (بعد التمديد)',
+    subtotal:'المجموع الفرعي', discount:'الخصم', total:'الإجمالي المدفوع',
+    statuspaid:'✓ مدفوعة بالكامل', refundwindow:'يحق طلب الاسترداد حتى <bdi>20 ديسمبر 2026</bdi>',
+    footnote:'يعكس هذا السعر ما دُفع فعليًا وقت الشراء ولن يتغير حتى لو تغيّرت أسعار الباقات لاحقًا. للاستفسارات تواصل مع الدعم.',
+    'btn.refund':'طلب استرداد','btn.download':'تحميل PDF'
+  }
+};
+</script>
+<script src="_i18n.js"></script>
+</body>
+</html>

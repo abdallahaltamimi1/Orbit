@@ -1,0 +1,21 @@
+@* Non-AI resources for teachers without access to Lesson Studio. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SharedResource> L
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["Lessons.Title"].Value;
+}
+@section Head {
+    <link rel="stylesheet" href="/teacher-lessons/workspace.css" asp-append-version="true" />
+}
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(L["Lessons.Title"].Value, L["Lessons.Intro"].Value))" />
+<p class="ls-notice" role="status">@L["Lessons.Studio.Unavailable"]</p>
+<nav class="ls-shelf" aria-labelledby="ls-shelf-title">
+    <h2 id="ls-shelf-title">@L["Lessons.Library.Title"]</h2>
+    <ul>
+        <li><a asp-area="Teacher" asp-controller="LessonPlans" asp-action="Index">@OrbitIcons.Svg("edit")<span><strong>@T["Flow.Manual"]</strong><small>@L["Lessons.Library.Manual"]</small></span></a></li>
+        <li><a href="/teacher/resources">@OrbitIcons.Svg("paperclip")<span><strong>@L["Lessons.Resources.Title"]</strong><small>@L["Lessons.Library.Resources"]</small></span></a></li>
+    </ul>
+</nav>

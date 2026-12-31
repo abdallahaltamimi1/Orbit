@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
   <data name="Login.Title" xml:space="preserve"><value>Log in · ORBIT</value></data>
-  <data name="Login.Badge" xml:space="preserve"><value>Continue your journey</value></data>
-  <data name="Login.Discovery" xml:space="preserve"><value>Your next discovery</value></data>
-  <data name="Login.Hero" xml:space="preserve"><value>is waiting.</value></data>
-  <data name="Login.HeroBody" xml:space="preserve"><value>Return to your learning universe and continue exploring, teaching and growing.</value></data>
-  <data name="Login.Footer" xml:space="preserve"><value>Learn. Teach. Discover.</value></data>
-  <data name="Login.Welcome" xml:space="preserve"><value>Welcome back</value></data>
-  <data name="Login.Heading" xml:space="preserve"><value>Log in to your account</value></data>
-  <data name="Login.Continue" xml:space="preserve"><value>Continue where you left off.</value></data>
+  <data name="Login.Tagline" xml:space="preserve"><value>Where Education Meets Intelligence.</value></data>
+  <data name="Login.Ecosystem" xml:space="preserve"><value>Intelligent Education Ecosystem</value></data>
+  <data name="Login.Headline" xml:space="preserve"><value>Welcome back to ORBIT</value></data>
+  <data name="Login.Audience" xml:space="preserve"><value>One sign-in for students, teachers and schools.</value></data>
+  <data name="Login.BackHome" xml:space="preserve"><value>Back to home</value></data>
+  <data name="Login.PageLinks" xml:space="preserve"><value>Page links</value></data>
+  <data name="Login.EmailRequired" xml:space="preserve"><value>Enter your email address.</value></data>
+  <data name="Login.EmailInvalid" xml:space="preserve"><value>Write the email like name@example.com.</value></data>
+  <data name="Login.PasswordRequired" xml:space="preserve"><value>Enter your password.</value></data>
   <data name="Login.StudentOnly" xml:space="preserve"><value>This page is for Student accounts. Sign in as a Student and we will bring you straight back.</value></data>
   <data name="Login.Email" xml:space="preserve"><value>Email address</value></data>
   <data name="Login.Password" xml:space="preserve"><value>Password</value></data>
@@ -30,14 +31,57 @@
   <data name="Common.Pricing" xml:space="preserve"><value>Plans</value></data>
   <data name="Common.Navigation" xml:space="preserve"><value>Main navigation</value></data>
   <data name="Pricing.Title" xml:space="preserve"><value>ORBIT · Plans</value></data>
+  <data name="Pricing.PageTitle" xml:space="preserve"><value>Plans &amp; pricing</value></data>
+  <data name="Pricing.Overview" xml:space="preserve"><value>Compare tools, storage, and monthly limits for your account.</value></data>
+  <data name="Pricing.Audience" xml:space="preserve"><value>Account type</value></data>
+  <data name="Pricing.AnnualBilling" xml:space="preserve"><value>Yearly billing</value></data>
+  <data name="Pricing.Premium" xml:space="preserve"><value>Premium</value></data>
+  <data name="Pricing.StartTeacher" xml:space="preserve"><value>For planning lessons and sharing classwork.</value></data>
+  <data name="Pricing.StartSchool" xml:space="preserve"><value>For managing schoolwork and posting jobs.</value></data>
+  <data name="Pricing.SaveYear" xml:space="preserve"><value>Save {0} a year with yearly billing</value></data>
+  <data name="Pricing.Saved" xml:space="preserve"><value>You save {0} compared with monthly billing</value></data>
+  <data name="Pricing.LabCount" xml:space="preserve"><value>labs per month</value></data>
+  <data name="Pricing.LabCountLarge" xml:space="preserve"><value>labs per month</value></data>
+  <data name="Pricing.TaskCount" xml:space="preserve"><value>assignments per month</value></data>
+  <data name="Pricing.TaskCountLarge" xml:space="preserve"><value>assignments per month</value></data>
+  <data name="Pricing.TaskCountHundred" xml:space="preserve"><value>assignments per month</value></data>
+  <data name="Pricing.PostCount" xml:space="preserve"><value>job postings per month</value></data>
+  <data name="Pricing.PostCountLarge" xml:space="preserve"><value>job postings per month</value></data>
+  <data name="Pricing.StorageCount" xml:space="preserve"><value>of storage</value></data>
+  <data name="Pricing.FreeAction" xml:space="preserve"><value>Sign in to get started</value></data>
+  <data name="Pricing.PremiumAction" xml:space="preserve"><value>Sign in for Premium</value></data>
+  <data name="Pricing.FeatureLabel" xml:space="preserve"><value>Feature</value></data>
+  <data name="Pricing.Lead" xml:space="preserve"><value>Plans &amp;</value></data>
+  <data name="Pricing.Accent" xml:space="preserve"><value>pricing.</value></data>
+  <data name="Pricing.Guide" xml:space="preserve"><value>Choose who you’re planning for to see what’s included.</value></data>
+  <data name="Pricing.Students" xml:space="preserve"><value>Students</value></data>
+  <data name="Pricing.Educators" xml:space="preserve"><value>Teachers</value></data>
+  <data name="Pricing.Institutions" xml:space="preserve"><value>Schools</value></data>
+  <data name="Pricing.Month" xml:space="preserve"><value>Monthly</value></data>
+  <data name="Pricing.Year" xml:space="preserve"><value>Yearly</value></data>
+  <data name="Pricing.MonthlyRate" xml:space="preserve"><value>/ month</value></data>
+  <data name="Pricing.AnnualRate" xml:space="preserve"><value>/ year</value></data>
+  <data name="Pricing.Bonus" xml:space="preserve"><value>2 months free</value></data>
+  <data name="Pricing.Labs" xml:space="preserve"><value>Labs per month</value></data>
+  <data name="Pricing.Assignments" xml:space="preserve"><value>Assignments per month</value></data>
+  <data name="Pricing.Channels" xml:space="preserve"><value>Private channels</value></data>
+  <data name="Pricing.Jobs" xml:space="preserve"><value>Job postings per month</value></data>
+  <data name="Pricing.Capacity" xml:space="preserve"><value>Storage</value></data>
+  <data name="Pricing.Included" xml:space="preserve"><value>Included</value></data>
+  <data name="Pricing.Excluded" xml:space="preserve"><value>Not included</value></data>
+  <data name="Pricing.Extras" xml:space="preserve"><value>More for your account</value></data>
+  <data name="Pricing.Details" xml:space="preserve"><value>How plans work</value></data>
+  <data name="Pricing.StudentIntro" xml:space="preserve"><value>Your student account includes</value></data>
+  <data name="Pricing.Compare" xml:space="preserve"><value>Compare features</value></data>
   <data name="Pricing.Heading" xml:space="preserve"><value>ORBIT plans</value></data>
   <data name="Pricing.Hero" xml:space="preserve"><value>A plan for every next step</value></data>
-  <data name="Pricing.Intro" xml:space="preserve"><value>Compare real features and limits for teachers and schools. Prices and payment are not currently available.</value></data>
+  <data name="Pricing.Intro" xml:space="preserve"><value>Compare real prices, features and limits for students, teachers and schools.</value></data>
   <data name="Pricing.Select" xml:space="preserve"><value>Choose the right plan</value></data>
   <data name="Pricing.SelectBody" xml:space="preserve"><value>Limits and features come from the authoritative subscription catalog.</value></data>
   <data name="Pricing.Teachers" xml:space="preserve"><value>Teacher plans</value></data>
   <data name="Pricing.Schools" xml:space="preserve"><value>School plans</value></data>
   <data name="Pricing.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Pricing.Unavailable" xml:space="preserve"><value>Price currently unavailable</value></data>
   <data name="Pricing.Pro" xml:space="preserve"><value>Pro</value></data>
   <data name="Pricing.Recommended" xml:space="preserve"><value>Recommended</value></data>
   <data name="Pricing.TeacherFree" xml:space="preserve"><value>Teacher Free</value></data>
@@ -45,11 +89,9 @@
   <data name="Pricing.SchoolFree" xml:space="preserve"><value>Free School</value></data>
   <data name="Pricing.SchoolPro" xml:space="preserve"><value>School Pro</value></data>
   <data name="Pricing.PriceSoon" xml:space="preserve"><value>Pricing coming soon</value></data>
-  <data name="Pricing.TeachersLimit" xml:space="preserve"><value>{0} teachers</value></data>
-  <data name="Pricing.StudentsLimit" xml:space="preserve"><value>{0} students</value></data>
-  <data name="Pricing.ClassesLimit" xml:space="preserve"><value>{0} classes</value></data>
-  <data name="Pricing.StudentsPerClass" xml:space="preserve"><value>{0} students per class</value></data>
-  <data name="Pricing.LearningLimits" xml:space="preserve"><value>{0} lessons · {1} labs · {2} assignments</value></data>
+  <data name="Pricing.LearningLimits" xml:space="preserve"><value>{0} labs · {1} assignments</value></data>
+  <data name="Pricing.PrivateChannelsOne" xml:space="preserve"><value>1 private channel</value></data>
+  <data name="Pricing.PrivateChannels" xml:space="preserve"><value>{0} private channels</value></data>
   <data name="Pricing.JobsLimit" xml:space="preserve"><value>{0} job opportunities per month</value></data>
   <data name="Pricing.Publishing" xml:space="preserve"><value>Publishing</value></data>
   <data name="Pricing.Planning" xml:space="preserve"><value>Planning</value></data>
@@ -61,7 +103,36 @@
   <data name="Pricing.Usage" xml:space="preserve"><value>Plan and usage details</value></data>
   <data name="Pricing.Account" xml:space="preserve"><value>My account details</value></data>
   <data name="Pricing.SignIn" xml:space="preserve"><value>Sign in for details</value></data>
-  <data name="Pricing.Note" xml:space="preserve"><value>This page is for comparison only. It collects no payment details and activates no subscription. Activation requires the appropriate account permission.</value></data>
+  <data name="Pricing.Note" xml:space="preserve"><value>This page never collects payment details directly. A real purchase requires signing in with the appropriate account (teacher or school manager).</value></data>
+  <data name="Pricing.SchoolPremium" xml:space="preserve"><value>School Premium</value></data>
+  <data name="Pricing.StorageGb" xml:space="preserve"><value>{0} GB</value></data>
+  <data name="Pricing.StorageMb" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="Pricing.StorageSuffix" xml:space="preserve"><value>storage</value></data>
+  <data name="Pricing.PriceMonthlyAnnual" xml:space="preserve"><value>${0}/mo · ${1}/yr (2 months free)</value></data>
+  <data name="Pricing.StudentNav" xml:space="preserve"><value>For students</value></data>
+  <data name="Pricing.StudentPlanName" xml:space="preserve"><value>Student account</value></data>
+  <data name="Pricing.StudentCredits" xml:space="preserve"><value>{0} AI credits / month</value></data>
+  <data name="Pricing.Upgrade" xml:space="preserve"><value>Upgrade now</value></data>
+  <data name="Pricing.AddonsHeading" xml:space="preserve"><value>Extension packages</value></data>
+  <data name="Pricing.AddonsIntro" xml:space="preserve"><value>Optional add-ons on top of your base plan's allowance, priced separately.</value></data>
+  <data name="Pricing.AddonForSchool" xml:space="preserve"><value>For schools</value></data>
+  <data name="Pricing.AddonForAny" xml:space="preserve"><value>For any account</value></data>
+  <data name="Pricing.AddonStudents" xml:space="preserve"><value>+{0} students</value></data>
+  <data name="Pricing.AddonTeachers" xml:space="preserve"><value>+{0} teachers</value></data>
+  <data name="Pricing.AddonStorage" xml:space="preserve"><value>+{0} GB storage</value></data>
+  <data name="Pricing.PerMonthEach" xml:space="preserve"><value>${0}/mo each pack</value></data>
+  <data name="Pricing.CreditsHeading" xml:space="preserve"><value>AI credits</value></data>
+  <data name="Pricing.CreditsIntro" xml:space="preserve"><value>Buy extra credits that never expire, on top of each account's free monthly allowance.</value></data>
+  <data name="Pricing.CreditsAmount" xml:space="preserve"><value>{0} credits</value></data>
+  <data name="Pricing.PriceOnce" xml:space="preserve"><value>${0} (one-time)</value></data>
+  <data name="Pricing.CreditsUsage" xml:space="preserve"><value>Cost per use, in credits:</value></data>
+  <data name="Pricing.CreditsCost" xml:space="preserve"><value>{0} credits</value></data>
+  <data name="Pricing.NoQuantityLimitsNote" xml:space="preserve"><value>No plan limits how many teachers, students, school classes or lessons you have. The allowances shown on each plan (private channels, labs, assignments, job postings, storage and AI credits) are the only limits.</value></data>
+  <data name="Pricing.FreeRetainedNote" xml:space="preserve"><value>Upgrading never removes any free benefit. Usage beyond School Premium's coverage threshold stays within free benefits and is never blocked.</value></data>
+  <data name="AiService.Chat" xml:space="preserve"><value>AI chat question</value></data>
+  <data name="AiService.Explain" xml:space="preserve"><value>Lesson explanation</value></data>
+  <data name="AiService.Practice" xml:space="preserve"><value>Practice question generation</value></data>
+  <data name="AiService.LessonPrep" xml:space="preserve"><value>Lesson preparation</value></data>
   <data name="Jobs.Title" xml:space="preserve"><value>ORBIT · Teaching opportunities</value></data>
   <data name="Jobs.Heading" xml:space="preserve"><value>Teaching opportunities</value></data>
   <data name="Jobs.Kicker" xml:space="preserve"><value>A thoughtful next step</value></data>
@@ -122,7 +193,6 @@
   <data name="Jobs.Form.SaveDraft" xml:space="preserve"><value>Save draft</value></data>
   <data name="Jobs.Form.SaveChanges" xml:space="preserve"><value>Save changes</value></data>
   <data name="Jobs.NoApplications" xml:space="preserve"><value>No applications yet.</value></data>
-  <data name="Jobs.AmmanTime" xml:space="preserve"><value>Amman time</value></data>
   <data name="Jobs.Pending" xml:space="preserve"><value>Pending</value></data>
   <data name="Jobs.Review" xml:space="preserve"><value>Under review</value></data>
   <data name="Jobs.Shortlisted" xml:space="preserve"><value>Shortlisted</value></data>
@@ -179,4 +249,15 @@
   <data name="Jobs.V.Applicant" xml:space="preserve"><value>Applicant</value></data>
   <data name="Jobs.V.ViewApplication" xml:space="preserve"><value>View application</value></data>
   <data name="Jobs.V.MoreActions" xml:space="preserve"><value>More actions</value></data>
+  <data name="Jobs.Custom" xml:space="preserve"><value>Enter another value…</value></data>
+  <data name="Jobs.ShowChoices" xml:space="preserve"><value>Show choices</value></data>
+  <data name="Jobs.FilterHelp" xml:space="preserve"><value>Suggestions come from the vacancies on this page. You can also type a different value.</value></data>
+  <data name="Jobs.EmptyHint" xml:space="preserve"><value>Try a broader search or clear your filters to see all openings.</value></data>
+  <data name="Jobs.NoneOpen" xml:space="preserve"><value>There are no open teaching positions right now.</value></data>
+  <data name="Jobs.FilterYears" xml:space="preserve"><value>Experience limit (years)</value></data>
+  <data name="Jobs.FilterStats" xml:space="preserve"><value>Choose a status to filter applicants.</value></data>
+  <data name="Jobs.ProfileCV" xml:space="preserve"><value>Curriculum vitae</value></data>
+  <data name="Jobs.Latest" xml:space="preserve"><value>Recent teaching activity</value></data>
+  <data name="Jobs.NoRecord" xml:space="preserve"><value>No professional details have been added yet.</value></data>
+  <data name="Jobs.ReviewCandidate" xml:space="preserve"><value>Review application</value></data>
 </root>

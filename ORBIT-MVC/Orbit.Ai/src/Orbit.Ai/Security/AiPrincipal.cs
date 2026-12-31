@@ -15,6 +15,18 @@ public sealed record AiPrincipal(
     public static readonly AiPrincipal Anonymous = new("anonymous", AiRole.Anonymous);
 }
 
+/// <summary>
+/// One class a person belongs to right now: a student's enrolment, or a teacher's active teaching assignment. The host reads it from its own records.
+/// </summary>
+/// <param name="SubjectId">The subject a teacher teaches in this class. Null for a student, who studies every subject of the class.</param>
+public sealed record ClassMembership(string AcademicYearId, string GradeId, string SectionId, string? SubjectId = null);
+
+/// <summary>
+/// For whom a school's own learning material is: one subject and grade in one academic year, and only these classes when any are named.
+/// A source with a place is a "school learning material"; every other school document has none.
+/// </summary>
+public sealed record MaterialPlace(string SubjectId, string GradeId, string AcademicYearId, IReadOnlyCollection<string> SectionIds);
+
 /// <summary>Who may retrieve a source. Enforced inside the retrieval filter, never by the prompt.</summary>
 public enum SourceScope
 {

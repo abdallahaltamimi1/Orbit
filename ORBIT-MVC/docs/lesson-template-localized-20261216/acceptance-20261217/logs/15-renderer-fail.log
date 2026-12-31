@@ -1,0 +1,8 @@
+host renderer-fail (pid 1373) login page: 200
+Phase renderer-fail against https://localhost:5561 / (localdb)\ORBIT_LessonPrepAcceptance_20261217 / ORBIT_LessonPrepAcceptance_20261217
+  PASS  REN-FAIL-en  renderer process failure (en UI): 500 safe localized message, no file  [500 "The preparation document could not be created. Your saved preparation is unchanged."]
+  PASS  REN-FAIL-ar  renderer process failure (ar UI): 500 safe localized message, no file  [500 "تعذر إنشاء مستند التحضير. لم يتغير التحضير المحفوظ."]
+  PASS  REN-FAIL-2  temp folder removed after the failure; no credits
+
+renderer-fail: 3 passed, 0 failed.
+host stopped

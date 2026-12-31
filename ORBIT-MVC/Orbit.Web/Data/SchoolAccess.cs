@@ -8,14 +8,12 @@ public sealed class SchoolAccess(OrbitIdentityContext db)
         ManagedSchools(userId).ContainsAsync(schoolId, cancellationToken);
 
     public IQueryable<Guid> ManagedSchools(Guid userId) =>
-        db.Database.SqlQuery<Guid>($"""
-            SELECT school.Id AS [Value]
-            FROM dbo.SchoolMemberships AS membership
-            INNER JOIN dbo.Schools AS school ON school.Id = membership.SchoolId
-            WHERE school.Status = 'Approved'
-              AND membership.UserId = {userId} AND membership.MembershipRole = 'Manager'
-              AND membership.Status = 'Active' AND membership.EndedAt IS NULL
-            """);
+        from membership in db.Set<SchoolMembership>().AsNoTracking()
+        join school in db.Set<School>().AsNoTracking() on membership.SchoolId equals school.Id
+        where school.Status == "Approved" && membership.UserId == userId &&
+            membership.MembershipRole == "Manager" && membership.Status == "Active" && membership.EndedAt == null
+        select school.Id;
+
     public IQueryable<Guid> Managers(Guid schoolId) => db.Database.SqlQuery<Guid>($"""
         SELECT membership.UserId AS [Value]
         FROM dbo.SchoolMemberships membership

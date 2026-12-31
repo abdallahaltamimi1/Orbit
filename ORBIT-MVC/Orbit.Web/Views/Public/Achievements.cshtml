@@ -1,50 +1,107 @@
-@model string
-@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery LearningAntiforgery
+@* A student's own learning progress. Every number comes from recorded activities (Data/StudentProgress.cs); nobody else sees this page. *@
+@model Orbit.Web.Data.StudentProgress
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<WorkspaceResource> L
 @{
-    Layout = "_OrbitLayout";
-    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
-    ViewData["BodyAttributes"] = " class=\"student-workspace\"";
-    ViewData["Shell"] = "full";
-    ViewData["AssetBase"] = "/achievements/achievements.html";
+    Layout = "_OrbitWorkspaceLayout";
+    ViewData["Title"] = L["Progress.Title"].Value;
+    string[] levelIcons = ["orbit", "globe", "search", "sparkles", "award"];
+    var next = Model.NextLevel;
 }
-@section Head {
-    <meta name="orbit-learning-token" content="@LearningAntiforgery.GetAndStoreTokens(Context).RequestToken" />
-    <script src="/shared/student-learning-api.js"></script>
-    <script src="/shared/public-appearance.js"></script>
+@section Head { <link rel="stylesheet" href="/achievements/achievements.css" asp-append-version="true" /> }
+<div class="ac-page">
+    <header class="o-pagehead"><div><h1>@L["Progress.Title"]</h1><p class="o-lead">@L["Progress.Lead"]</p></div></header>
 
-    <link rel="stylesheet" href="../shared/tokens.css" />
-    <link rel="stylesheet" href="../shared/title-orbit.css" />
-    <script src="../shared/title-orbit.js"></script>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ORBIT | الإنجازات</title>
-    <link rel="stylesheet" href="/quiz/quiz.css" />
-    <link rel="stylesheet" href="/shared/student-workspace.css" />
-    <script src="/quiz/quiz.js" defer></script>
-    <script src="../shared/config.js"></script>
-    <script src="../shared/recruitment-service.js"></script>
-    <script src="../shared/profiles.js"></script>
-    <script src="../shared/auth.js"></script>
-    <script src="../shared/subscription-config.js"></script>
-    <script src="../shared/subscriptions.js"></script>
-    <link rel="stylesheet" href="../shared/subscriptions.css" />
-    <script src="../shared/subscription-ui.js" defer></script>
-    <link rel="stylesheet" href="../shared/portal-shell.css" />
-    <link rel="stylesheet" href="../shared/forms.css" />
-    <script src="../shared/forms.js" defer></script>
-    <link rel="stylesheet" href="../shared/ui-improvements.css" />
-    <script src="../shared/ui-improvements.js" defer></script>
-    <link rel="stylesheet" href="../shared/final-polish.css" />
-    <script src="../shared/language-control.js" defer></script>
-    <link rel="stylesheet" href="../shared/cinematic.css" />
-    <link rel="stylesheet" href="../shared/role-themes.css" />
-    <script src="../shared/cinematic.js" defer></script>
-  
-}
+    <section class="o-card ac-level" aria-labelledby="ac-level-name">
+        <span class="ac-emblem" aria-hidden="true">@OrbitIcons.Svg(levelIcons[Model.Level - 1] == "orbit" ? "atom" : levelIcons[Model.Level - 1], "lg")<b class="o-num">@Model.Level</b></span>
+        <div class="ac-level-main">
+            <p class="o-muted o-small">@L["Progress.Level", Model.Level]</p>
+            <h2 id="ac-level-name">@L["Progress.Level." + Model.Level]</h2>
+            <progress class="ac-bar" max="100" value="@Model.LevelPercent" aria-label="@L["Progress.ToNext"]"></progress>
+            <p class="o-small">
+                @if (next is int goal) { @L["Progress.XpLeft", goal - Model.Xp, L["Progress.Level." + (Model.Level + 1)].Value] }
+                else { @L["Progress.TopLevel"] }
+            </p>
+        </div>
+        <dl class="ac-facts">
+            <div><dt>@L["Progress.Xp"]</dt><dd class="o-num">@Model.Xp</dd></div>
+            <div><dt>@L["Progress.Lessons"]</dt><dd class="o-num">@Model.CompletedLessons</dd></div>
+            <div><dt>@L["Progress.Earned"]</dt><dd class="o-num">@Model.EarnedBadges<small>/@Model.Badges.Count</small></dd></div>
+            <div><dt>@L["Progress.Streak"]</dt><dd class="o-num">@Model.Streak</dd></div>
+        </dl>
+        <ol class="ac-path" aria-label="@L["Progress.LevelsLabel"]">
+            @for (var level = 1; level <= Orbit.Web.Data.StudentProgress.Levels; level++)
+            {
+                <li class="@(level <= Model.Level ? "is-reached" : "")" aria-current="@(level == Model.Level ? "step" : null)"><i aria-hidden="true"></i>@L["Progress.Level." + level]</li>
+            }
+        </ol>
+    </section>
 
-    <div id="orbit-page" class="orbit-content" data-orbit-page="achievements" data-progress-owner="@Model">
-      <div id="app"></div>
-      <div id="toast" role="status" aria-live="polite"></div>
-      <noscript>يرجى تفعيل JavaScript لتشغيل ORBIT.</noscript>
-    </div>
-  
+    @if (Model.Xp == 0)
+    {
+        <div class="o-card"><div class="o-state" role="status"><span class="o-ico">@OrbitIcons.Svg("sparkles")</span><h3>@L["Progress.EmptyTitle"]</h3><p>@L["Progress.EmptyHint"]</p><a class="o-btn" asp-area="" asp-controller="Public" asp-action="Lessons">@L["Progress.StartLearning"]</a></div></div>
+    }
+
+    <section aria-labelledby="ac-week">
+        <h2 id="ac-week" class="ac-heading">@L["Progress.Week"]</h2>
+        <ul class="ac-challenges">
+            @foreach (var item in Model.Challenges)
+            {
+                <li class="o-card ac-challenge @(item.Done ? "is-done" : "")">
+                    <span class="o-ico" aria-hidden="true">@OrbitIcons.Svg(item.Done ? "check" : item.Icon)</span>
+                    <div><h3>@L["Progress.Challenge." + item.Key, item.Target]</h3>
+                        <progress class="ac-bar" max="@item.Target" value="@item.Shown" aria-label="@L["Progress.Challenge." + item.Key, item.Target]"></progress></div>
+                    <p class="o-small"><bdi class="o-num">@item.Shown/@item.Target</bdi><span class="o-badge @(item.Done ? "success" : "gold")"><bdi dir="ltr">+@item.Xp XP</bdi></span></p>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section aria-labelledby="ac-badges">
+        <h2 id="ac-badges" class="ac-heading">@L["Progress.Badges"]</h2>
+        <ul class="ac-badges">
+            @foreach (var badge in Model.Badges)
+            {
+                <li class="o-card ac-badge tone-@badge.Tone @(badge.Earned ? "is-earned" : "is-locked")">
+                    <span class="ac-medal" aria-hidden="true">@OrbitIcons.Svg(badge.Icon, "lg")</span>
+                    <h3>@L["Progress.Badge." + badge.Key]</h3>
+                    <p class="o-small o-muted">@L["Progress.Badge." + badge.Key + ".Rule", badge.Target]</p>
+                    @if (badge.Earned)
+                    {
+                        <span class="o-badge success">@OrbitIcons.Svg("check", "sm") @L["Progress.BadgeEarned"]</span>
+                    }
+                    else
+                    {
+                        <progress class="ac-bar" max="@badge.Target" value="@badge.Shown" aria-label="@L["Progress.Badge." + badge.Key]"></progress>
+                        <span class="o-badge">@OrbitIcons.Svg("lock", "sm") @L["Progress.BadgeLocked"] <bdi class="o-num">@badge.Shown/@badge.Target</bdi></span>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="o-card" aria-labelledby="ac-sources">
+        <h2 id="ac-sources" class="ac-heading">@L["Progress.Sources"]</h2>
+        <ul class="ac-sources">
+            @foreach (var source in Model.Sources.Where(source => source.Key != "earlier" || source.Count > 0))
+            {
+                <li><span>@L["Progress.Source." + source.Key]@if (source.Each > 0) { <small class="o-muted"> <bdi dir="ltr">+@source.Each XP</bdi></small> }</span><span class="o-muted o-num">× @source.Count</span><b><bdi dir="ltr">@source.Total XP</bdi></b></li>
+            }
+        </ul>
+        @if (Model.Awards.Count > 0)
+        {
+            <details class="ac-history"><summary>@L["Progress.History"]</summary>
+                <ul class="ac-sources">
+                    @foreach (var award in Model.Awards)
+                    {
+                        var name = L["Progress.Award." + award.Key];
+                        <li><span>@(name.IsResourceNotFound ? L["Progress.Award"] : name)</span><time class="o-muted o-num" dir="ltr" datetime="@award.AwardedAt.ToString("O")">@ChannelFeedFormat.Day(award.AwardedAt.UtcDateTime)</time><b><bdi dir="ltr">@award.Xp XP</bdi></b></li>
+                    }
+                </ul>
+            </details>
+        }
+        <p class="o-small o-muted">@L["Progress.NotGrades"]</p>
+    </section>
+</div>

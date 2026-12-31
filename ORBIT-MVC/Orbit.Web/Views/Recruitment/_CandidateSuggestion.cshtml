@@ -1,0 +1,284 @@
+@* Application order comes from the school-scoped comparison. The browser never ranks or re-evaluates a finding. *@
+@using Microsoft.Extensions.Localization
+@using Orbit.Web.Ai.Recruitment
+@using Orbit.Web.Controllers
+@using Orbit.Web.Recruitment
+@using Orbit.Web.Resources
+@model RecruitmentController.SuggestionView
+@inject IStringLocalizer<ApplicantAnalysisResource> A
+@inject IStringLocalizer<TeacherPagesResource> T
+@{
+    var chosen = Model.Result.Suggested;
+    var explained = chosen is null ? null : Model.Explained.Explanation;
+    var rulesOnly = Model.Candidates.All(one => one.Read.State is ReadState.Off or ReadState.NoConsent or ReadState.NothingToRead);
+    string Initial(string name) => string.IsNullOrWhiteSpace(name) ? "?" : System.Globalization.StringInfo.GetNextTextElement(name.Trim()).ToUpperInvariant();
+    string Sources(Evidence item) => string.Join(OrbitCulture.IsRtl ? "، " : ", ", Enum.GetValues<EvidenceSource>()
+        .Where(source => item.Sources.HasFlag(source)).Select(source => A["Source." + source].Value));
+    string Icon(Support support) => support switch
+    {
+        Support.Documented => "check", Support.ByMeaning => "sparkles", Support.Partly => "more",
+        Support.ToVerify => "eye", _ => "file"
+    };
+    string KindIcon(RequirementKind kind) => kind switch
+    {
+        RequirementKind.Subject => "book", RequirementKind.Qualification => "grad",
+        RequirementKind.Experience => "briefcase", RequirementKind.Grades => "layers", _ => "award"
+    };
+    IEnumerable<SupportedRequirement> Open(Candidate one) =>
+        one.Requirements.Where(row => !row.IsDocumented && !ApplicantPrivacy.IsPersonal(row.Finding.Requirement.Text));
+
+    void Records(IReadOnlyList<Evidence> items)
+    {
+        if (items.Count == 0) { return; }
+        <ul class="cs-record-list">
+            @foreach (var item in items)
+            {
+                <li><small>@A["Kind." + item.Kind]</small><bdi>@PortfolioText.Record(item.Text)</bdi><small>@A["From", Sources(item)]</small></li>
+            }
+        </ul>
+    }
+    void EvidenceDetails(IReadOnlyList<Evidence> items)
+    {
+        if (items.Count == 0) { return; }
+        <details class="cs-disclosure">
+            <summary>@A["Evidence"] (@items.Count) @OrbitIcons.Svg("down", "sm")</summary>
+            @{ Records(items); }
+        </details>
+    }
+    void NameButton(Candidate one)
+    {
+        <button type="button" class="cs-name" data-cs-profile="cs-person-@one.Application">
+            <span class="o-avatar cs-initial" aria-hidden="true" data-initial="@Initial(one.Name)"></span>
+            <span class="o-sr-only">@A["Board.Review"] </span><bdi>@one.Name</bdi>
+            @if (one == chosen) { <span class="cs-pick">@OrbitIcons.Svg("sparkles", "sm")<span class="o-sr-only">@A["Board.Chosen"]</span></span> }
+        </button>
+    }
+    string? SourceGap(ApplicantRecord record)
+    {
+        if (record.Portfolio != SourceState.Read) { return A["MissingPortfolio"].Value; }
+        if (record.Cv == SourceState.Read) { return null; }
+        return A[record.Cv switch { SourceState.Unreadable => "MissingCvUnreadable", SourceState.PartlyRead => "MissingCvPartly", _ => "MissingCv" }].Value;
+    }
+}
+<div class="cs-result" data-count="@Model.Candidates.Count" data-total="@Model.Requirements.Count">
+@if (chosen is not null)
+{
+    var counted = chosen.Requirements.Where(row => row.Counts).ToList();
+    var matches = counted.Where(row => row.IsDocumented).ToList();
+    var open = Open(chosen).ToList();
+    var degree = chosen.Record.Evidence.FirstOrDefault(item => item.Kind == EvidenceKind.Degree);
+    var firstReason = explained?.Reasons.FirstOrDefault();
+    <section class="cs-chosen" data-cs-chosen="@chosen.Application" aria-labelledby="cs-chosen">
+        <div class="cs-identity">
+            <p class="cs-label">@OrbitIcons.Svg("sparkles", "sm")@A["Board.Chosen"]</p>
+            <div class="cs-nominee">
+                <span class="o-avatar" aria-hidden="true">@Initial(chosen.Name)</span>
+                <div><h3 id="cs-chosen"><bdi>@chosen.Name</bdi></h3><partial name="~/Views/Shared/_HiringStatus.cshtml" model="chosen.Status" /></div>
+            </div>
+            <button type="button" class="o-btn sm" data-cs-profile="cs-person-@chosen.Application">@A["Board.Review"]@OrbitIcons.Svg("arrow", "sm o-i-flip")</button>
+        </div>
+        <div class="cs-rationale">
+            <p>@A[Model.Candidates.Count == 1 ? "Board.WhyOnly" : "Board.Why", chosen.Documented, counted.Count]</p>
+            <p class="cs-said" data-cs-explained="@(explained is null ? "no" : "yes")">
+                @if (firstReason is not null) { <strong>@A["Suggest.AiSays"]</strong> <bdi>@firstReason.Text</bdi> }
+                else { @A[explained is null ? "Board.RuleOnly" : "Board.Confirmed"] }
+            </p>
+            @if (degree is not null) { <p class="cs-fact">@OrbitIcons.Svg("grad", "sm")<bdi>@PortfolioText.Record(degree.Text)</bdi></p> }
+            @if (open.Count > 0 || chosen.Record.Differences.Count > 0 || SourceGap(chosen.Record) != null)
+            {
+                <p class="cs-fact cs-check">@OrbitIcons.Svg("eye", "sm")<strong>@A["Board.Check"]</strong>
+                    @if (open.Count > 0)
+                    {
+                        <bdi>@open[0].Finding.Requirement.Text</bdi>
+                        @if (open.Count > 1) { <span>@A["Board.More", open.Count - 1]</span> }
+                    }
+                    else { <span>@(chosen.Record.Differences.Count > 0 ? A["Differences"].Value : SourceGap(chosen.Record))</span> }
+                </p>
+            }
+            <details class="cs-disclosure">
+                <summary>@A["Suggest.Matches"]@OrbitIcons.Svg("down", "sm")</summary>
+                <ul class="cs-why">
+                    @foreach (var row in matches)
+                    {
+                        var need = row.Finding.Requirement;
+                        var sentence = explained?.Reasons.FirstOrDefault(item => item.Requirement == need.Number);
+                        var unique = Model.Candidates.Count > 1 && !Model.Candidates.Any(other => other != chosen &&
+                            other.Requirements.Any(same => same.IsDocumented && same.Finding.Requirement.Number == need.Number));
+                        <li>
+                            @if (unique) { <small>@A["Suggest.OnlyHere"]</small> }
+                            <strong><bdi>@need.Text</bdi></strong> · @A["Support." + row.Support]
+                            @if (sentence != null) { <p><strong>@A["Suggest.AiSays"]</strong> <bdi>@sentence.Text</bdi></p> }
+                            else { <p dir="auto">@(row.Read?.Reason ?? A["Reason." + row.Finding.Reason].Value)</p> }
+                            @{ EvidenceDetails(sentence?.Evidence ?? row.Read?.Evidence ?? row.Finding.Evidence); }
+                        </li>
+                    }
+                </ul>
+            </details>
+        </div>
+    </section>
+}
+else
+{
+    <section class="cs-none" aria-labelledby="cs-none">
+        @OrbitIcons.Svg(Model.Result.Reason == NoSuggestion.AiOff ? "layers" : "info")
+        <div><h3 id="cs-none">@A[Model.Result.Reason == NoSuggestion.AiOff ? "Suggest.RulesTitle" : "Suggest.NoneTitle"]</h3>
+            <p>@A["Suggest.No." + Model.Result.Reason]</p></div>
+        @if (Model.Result.Reason == NoSuggestion.AiIncomplete)
+        {
+            <button class="o-btn secondary sm" type="button" data-cs-again>@OrbitIcons.Svg("refresh", "sm")@A["Again"]</button>
+        }
+    </section>
+}
+
+<section aria-labelledby="cs-all">
+    <div class="cs-toolbar">
+        <div><h3 id="cs-all">@A["Suggest.All", Model.Candidates.Count]</h3>
+            <small><span class="cs-order">@A["Board.Order"]</span> <span data-cs-hint>@A["Board.Hint"]</span></small></div>
+        <div class="o-seg" role="group" aria-labelledby="cs-all">
+            <button type="button" aria-controls="cs-matrix" aria-pressed="true" data-cs-mode>@A["Board.Compare"]</button>
+            <button type="button" aria-controls="cs-profiles" aria-pressed="false" data-cs-mode>@A["Board.Profiles"]</button>
+        </div>
+    </div>
+    <div id="cs-matrix" class="cs-panel cs-scroll" tabindex="0" role="region" aria-label="@A["Board.Matrix"]">
+        <table class="o-table cs-matrix" role="table" aria-label="@A["Board.Matrix"]">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">@A["Board.Needs"]</th>
+                    @foreach (var one in Model.Candidates)
+                    {
+                        <th scope="col" role="columnheader" class="@(one == chosen ? "cs-preferred" : null)">@{ NameButton(one); }</th>
+                    }
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                @for (var index = 0; index < Model.Requirements.Count; index++)
+                {
+                    var need = Model.Requirements[index];
+                    <tr role="row">
+                        <th scope="row" role="rowheader">
+                            <div class="cs-need">@OrbitIcons.Svg(KindIcon(need.Kind), "sm")<div><small>@A["Requirement." + need.Kind]</small><bdi>@need.Text</bdi></div></div>
+                        </th>
+                        @foreach (var one in Model.Candidates)
+                        {
+                            // Each candidate has one finding per requirement in the server's original order.
+                            var row = one.Requirements[index];
+                            <td role="cell">
+                                <div class="cs-mobile">@{ NameButton(one); }</div>
+                                <details class="cs-finding">
+                                    <summary data-cell="@row.Support" data-o-tip="@A["Board.Tip." + row.Support]">
+                                        <span class="cs-mark">@OrbitIcons.Svg(Icon(row.Support), "sm")</span>
+                                        @A["Board." + row.Support]
+                                        <span class="o-sr-only"> — @one.Name · @need.Text · @A["Support." + row.Support]</span>
+                                        @OrbitIcons.Svg("down", "sm")
+                                    </summary>
+                                    <div class="cs-proof">
+                                        <p dir="auto">@(row.Read?.Reason ?? A["Reason." + row.Finding.Reason].Value)</p>
+                                        @{ Records(row.Read?.Evidence ?? row.Finding.Evidence); }
+                                    </div>
+                                </details>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div id="cs-profiles" class="cs-panel" hidden>
+        @foreach (var one in Model.Candidates)
+        {
+            var record = one.Record;
+            var gaps = Open(one).ToList();
+            var sourceGap = SourceGap(record);
+            <details class="cs-profile" id="cs-person-@one.Application">
+                <summary>
+                    <span class="o-avatar" aria-hidden="true">@Initial(one.Name)</span>
+                    <span class="cs-who"><bdi>@one.Name</bdi><small>@A["Read." + one.Read.State]</small></span>
+                    <partial name="~/Views/Shared/_HiringStatus.cshtml" model="one.Status" />
+                    @OrbitIcons.Svg("down", "sm")
+                </summary>
+                <div class="cs-profile-body">
+                    <p class="aa-lead">@A["DocumentedLead"]</p>
+                    <dl class="cs-fields">
+                        @foreach (var kind in new[] { EvidenceKind.Subject, EvidenceKind.Years, EvidenceKind.Degree, EvidenceKind.Position, EvidenceKind.Certificate, EvidenceKind.Skill })
+                        {
+                            var items = record.Evidence.Where(item => item.Kind == kind).ToList();
+                            <div>
+                                <dt>@A["Kind." + kind]</dt>
+                                <dd>
+                                    @if (items.Count == 0) { <span class="aa-lead">@A["NotStated"]</span> }
+                                    else
+                                    {
+                                        <bdi>@PortfolioText.Record(items[0].Text)</bdi> <small>· @Sources(items[0])</small>
+                                        @if (items.Count > 1) { EvidenceDetails(items.Skip(1).ToList()); }
+                                    }
+                                </dd>
+                            </div>
+                        }
+                    </dl>
+                    @if (one.Read.Reading is { Summary.Count: > 0 } reading)
+                    {
+                        <details class="cs-disclosure">
+                            <summary>@OrbitIcons.Svg("sparkles", "sm")@A["Suggest.Summary"]@OrbitIcons.Svg("down", "sm")</summary>
+                            @foreach (var item in reading.Summary)
+                            {
+                                <h4>@A["Suggest.Topic." + item.Topic]</h4>
+                                <p dir="auto">@item.Text</p>
+                                EvidenceDetails(item.Evidence);
+                            }
+                        </details>
+                    }
+                    @if (one == chosen && Model.Channels.Count + Model.Posts.Count > 0)
+                    {
+                        <details class="cs-disclosure">
+                            <summary>@A["Contributions"]@OrbitIcons.Svg("down", "sm")</summary>
+                            <p class="aa-lead">@A["Suggest.ContributionsLead"]</p>
+                            <ul class="aa-links">
+                                @foreach (var channel in Model.Channels)
+                                {
+                                    <li><a href="/channel-workspace/@channel.Id" target="_blank" rel="noopener">@OrbitIcons.Svg("users", "sm")<bdi>@(OrbitCulture.IsRtl ? channel.NameAr ?? channel.NameEn : channel.NameEn)</bdi></a></li>
+                                }
+                                @foreach (var post in Model.Posts)
+                                {
+                                    <li><a href="/channel-workspace/@post.ChannelId#post-@post.Id" target="_blank" rel="noopener">@OrbitIcons.Svg("book", "sm")<span><bdi>@post.Title</bdi><small>@T[$"Profile.PostType.{post.Kind}"]</small></span></a></li>
+                                }
+                            </ul>
+                        </details>
+                    }
+                    else if (record.Activity.Count > 0)
+                    {
+                        <details class="cs-disclosure">
+                            <summary>@A["Contributions"]@OrbitIcons.Svg("down", "sm")</summary>
+                            <p class="aa-lead">@A["Suggest.ContributionsLead"]</p>
+                            @{ Records(record.Activity); }
+                        </details>
+                    }
+                    @if (gaps.Count > 0 || record.Differences.Count > 0 || sourceGap != null)
+                    {
+                        <div class="cs-gaps">
+                            <h4>@OrbitIcons.Svg("eye", "sm")@A["Suggest.Verify"]</h4>
+                            <ul>
+                                @foreach (var row in gaps) { <li><bdi>@row.Finding.Requirement.Text</bdi> · @A["Support." + row.Support]</li> }
+                                @foreach (var change in record.Differences)
+                                {
+                                    <li><b>@A["Differences"] · @A["Kind." + change.Kind]</b> <bdi>@A["DifferenceText", PortfolioText.Record(change.InApplication), PortfolioText.Record(change.InPortfolio)]</bdi></li>
+                                }
+                                @if (sourceGap != null) { <li>@sourceGap</li> }
+                            </ul>
+                            <p class="aa-lead">@A["MissingLead"]</p>
+                        </div>
+                    }
+                    <div class="cs-actions">
+                        <a class="o-btn soft sm" href="/applications/@one.Application">@A["OpenApplication"]</a>
+                        <button class="o-btn secondary sm" type="button" data-o-open="#applicant-analysis" data-analyse="@one.Application" data-o-set-name="@one.Name">@A["Suggest.Full"]</button>
+                    </div>
+                </div>
+            </details>
+        }
+    </div>
+</section>
+<details class="cs-disclosure cs-privacy">
+    <summary>@OrbitIcons.Svg("shield", "sm")@A["Board.Privacy"]@OrbitIcons.Svg("down", "sm")</summary>
+    <p>@A["DocumentedLead"] @A["MissingLead"]</p>
+    <p>@A[rulesOnly ? "Suggest.AboutRules" : "Board.PrivacyNote"]</p>
+</details>
+</div>

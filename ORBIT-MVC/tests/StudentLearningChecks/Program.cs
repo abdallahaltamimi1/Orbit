@@ -25,7 +25,7 @@ foreach (var level in new[] { "primary", "secondary", "university" })
 }
 Check(!StudentLearningRules.TryAnswers("fake-secondary", out _), "unknown topic rejected");
 Check(StudentLearningRules.ParseCorrect("1,0,1,-2,invalid").SequenceEqual([0, 1]), "correct question deduplication");
-var dashboardRoute = "/student-dashboard/student-dashboard.html";
+var dashboardRoute = "/student/dashboard";
 var dashboardActions = new[] { typeof(StudentController), typeof(PublicController) }
     .SelectMany(type => type.GetMethods().Select(method => (type, method)))
     .Where(item => item.method.GetCustomAttributes(typeof(HttpGetAttribute), false)
@@ -49,6 +49,16 @@ Check(achievement.FindPrimaryKey()!.Properties.Select(x => x.Name).SequenceEqual
 var progress = db.Model.FindEntityType(typeof(StudentLearningProgress))!;
 Check(progress.FindPrimaryKey()!.Properties.Select(x => x.Name).SequenceEqual(["UserId", "TopicKey"]),
     "progress scoped to user and topic");
+TutorAdaptiveChecks.Run(Check);
+Check(StudyTopic.TitleMatch("الزخم", "Motion / الحركة") == 0 && StudyTopic.TitleMatch("Momentum", "الحركة") == 0, "motion alone is not momentum");
+Check(StudyTopic.TitleMatch("Momentum", "الزخم") > StudyTopic.TitleMatch("Momentum", "Conservation of momentum") &&
+    StudyTopic.TitleMatch("الزخم", "Conservation of momentum") > 0, "exact bilingual title outranks an explicitly related title");
+Check(StudyTopic.TitleMatch("كمية الحركة", "الحركة") == 0 && StudyTopic.TitleMatch("الزخم", "كمية الحركة") > 0, "match the whole lesson, not a shared word");
+Check(StudyTopic.Matches("measurement units", "وحدات القياس") && StudyTopic.Matches("الكسور", "Fractions intro"), "bilingual study topics");
+Check(!StudyTopic.Matches("light", "flight") && !StudyTopic.Matches("motion", "emotion"), "topic word boundaries");
+Check(StudyTopic.Experiment("physics", "القانون الثاني لنيوتن")?.Id == "newton" &&
+    StudyTopic.Experiment("physics", "البندول")?.Id == "pendulum" &&
+    StudyTopic.Experiment("physics", "Newton's first law") is null && StudyTopic.Experiment("english", "light") is null, "only appropriate labs");
 Console.WriteLine("Student learning policy and model checks passed.");
 
 static void Check(bool value, string label)

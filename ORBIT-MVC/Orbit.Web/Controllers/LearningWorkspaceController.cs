@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Orbit.Web.Data;
+using Orbit.Web.Routing;
 
 namespace Orbit.Web.Controllers;
 
@@ -16,7 +17,7 @@ public sealed class LearningWorkspaceController(
     private bool HasDatabaseProvider => databaseOptions.Extensions.Any(extension => extension.Info.IsDatabaseProvider);
 
     [Authorize(Roles = "Student")]
-    [HttpGet("/teacher-profile/teaching-profile.html")]
+    [HttpGet(AppRoutes.TeachingProfile)]
     public async Task<IActionResult> TeachingProfile(Guid id, CancellationToken ct)
     {
         if (id == Guid.Empty) return NotFound();
@@ -44,7 +45,7 @@ public sealed class LearningWorkspaceController(
     }
 
     [Authorize(Roles = "Student,Teacher,School")]
-    [HttpGet("/meetings/meeting.html")]
+    [HttpGet(AppRoutes.MeetingDetails)]
     public async Task<IActionResult> Meeting(Guid id, CancellationToken ct)
     {
         if (id == Guid.Empty && !Request.Query.ContainsKey("id") && (User.IsInRole("Teacher") || User.IsInRole("School")))
@@ -79,10 +80,6 @@ public sealed class LearningWorkspaceController(
             """).SingleOrDefaultAsync(ct);
         return meeting is null ? NotFound() : View(meeting);
     }
-
-    [Authorize(Roles = "Student")]
-    [HttpGet("/exchange/exchange.html")]
-    public IActionResult Exchange() => LocalRedirect("/exchange");
 
     public sealed record TeachingChannel(string FullName, string Name, string? Description, bool IsPrivate);
     public sealed record MeetingDetails(string Title, string Subject, string Description, DateTime StartAt, DateTime EndAt, string Status);

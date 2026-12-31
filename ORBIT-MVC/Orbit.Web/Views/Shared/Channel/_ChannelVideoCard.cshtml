@@ -1,0 +1,30 @@
+@* A video of the channel that was added without a post. It stands in the feed with the look of a post, so nothing that was uploaded before is lost.
+   Its page (/videos/{id}) holds the files, the practice questions, and for its teacher the ways to change, publish and remove it. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Data
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model VideoCard
+@inject IHtmlLocalizer<TeacherPagesResource> T
+@{
+    var video = Model.Video;
+    var outline = ViewData["Outline"] as ChannelOutline;
+    var draft = video.Status == "Draft";
+}
+<article class="cf-post @(draft ? "is-waiting" : "")" id="post-@video.Id" data-cf-post data-kind="Video" data-topics="@outline?.Keys(Model.TopicId)">
+    <header class="cf-post-head">
+        <span class="o-avatar" aria-hidden="true">@ChannelFeedFormat.Initials(Model.Teacher)</span>
+        <div class="cf-post-meta">
+            <strong><bdi>@Model.Teacher</bdi></strong>
+            <span class="o-muted o-xs"><time datetime="@((video.PublishedAt ?? video.CreatedAt).ToString("O"))" dir="ltr">@ChannelFeedFormat.When(video.PublishedAt ?? video.CreatedAt)</time></span>
+        </div>
+        @if (draft && video.PublishAt is { } at) { <span class="o-badge warning">@OrbitIcons.Svg("clock", "sm") <span dir="ltr">@ChannelFeedFormat.When(at)</span></span> }
+        else if (draft) { <span class="o-badge warning">@T["Video.Draft"]</span> }
+        <span class="o-badge">@OrbitIcons.Svg("video", "sm") @T["Room.Video"]</span>
+    </header>
+    @if (outline?.Path(Model.TopicId) is { } unit) { <span class="cr-unit">@OrbitIcons.Svg("layers", "sm")<bdi>@unit</bdi></span> }
+    <h3 class="cf-post-title" dir="auto">@video.Title</h3>
+    @if (!string.IsNullOrWhiteSpace(video.Description)) { <p class="cf-post-body o-prewrap" dir="auto">@video.Description</p> }
+    <div class="cf-video" data-cf-video><partial name="~/Views/Shared/Channel/_VideoPlayer.cshtml" model="video" /></div>
+    <footer class="cf-post-actions"><a class="cf-act" href="/videos/@video.Id">@OrbitIcons.Svg("info", "sm") <span>@T[Model.IsOwn ? "Video.Manage" : "Video.Details"]</span></a></footer>
+</article>

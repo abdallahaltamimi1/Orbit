@@ -49,7 +49,7 @@
       heading.id = "student-task-heading";
       main.prepend(heading);
     }
-    heading.innerHTML = `<a href="./student-dashboard.html">${t("Back to home", "ارجع للرئيسية")}</a><h1>${t(...names[id])}</h1>`;
+    heading.innerHTML = `<a href="/student/dashboard">${t("Back to home", "ارجع للرئيسية")}</a><h1>${t(...names[id])}</h1>`;
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "instant" });
       if (event?.type === "hashchange") {
@@ -136,7 +136,7 @@
     ]
       .map(
         ([route, en, ar, description, descriptionAr, icon], i) =>
-          `<a class="student-discovery-tile ${i > 3 ? "student-discovery-shortcut" : ""} discovery-${route}" href="../${route}/${route}.html"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${window.OrbitDashboardIcons?.[icon] || { "school": '<path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6M7 10h2m6 0h2"/>', "radio": '<circle cx="12" cy="12" r="3"/><path d="M5 6a9 9 0 0 0 0 12M19 6a9 9 0 0 1 0 12"/>' }[icon] || '<path d="M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3ZM12 6v16"/>'}</svg></span><span class="student-tile-copy"><strong>${t(en, ar)}</strong><small>${t(description, descriptionAr)}</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>`,
+          `<a class="student-discovery-tile ${i > 3 ? "student-discovery-shortcut" : ""} discovery-${route}" href="${{ lessons: "/lessons", lab: "/lab", "school-tour": "/student/school-tour", "teacher-directory": "/school/teachers", channels: "/channel-workspace", exchange: "/exchange" }[route]}"><span class="student-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${window.OrbitDashboardIcons?.[icon] || { "school": '<path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6M7 10h2m6 0h2"/>', "radio": '<circle cx="12" cy="12" r="3"/><path d="M5 6a9 9 0 0 0 0 12M19 6a9 9 0 0 1 0 12"/>' }[icon] || '<path d="M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3ZM12 6v16"/>'}</svg></span><span class="student-tile-copy"><strong>${t(en, ar)}</strong><small>${t(description, descriptionAr)}</small></span><svg class="student-tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>`,
       )
       .join(
         "",

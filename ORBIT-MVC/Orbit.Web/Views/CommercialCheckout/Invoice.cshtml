@@ -1,0 +1,59 @@
+@using Orbit.Web.Models
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Resources
+@inject IHtmlLocalizer<SchoolPagesResource> L
+@model Orbit.Web.Controllers.CommercialCheckoutController.InvoicePage
+@{
+    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
+    ViewData["Title"] = L["School.Plan.Invoice.Title"].Value + " " + Model.Invoice.InvoiceNumber;
+    ViewData["PageClass"] = "narrow billing-page billing-invoice-page";
+    string Money(int cents) => (cents / 100m).ToString("0.00");
+}
+@section Head { <link rel="stylesheet" href="/shared/billing.css" asp-append-version="true" /> }
+<div class="o-pagehead o-canvas-text billing-invoice-head">
+    <div><h1>@L["School.Plan.Invoice.Title"] <bdi>@Model.Invoice.InvoiceNumber</bdi></h1>
+        <span class="o-sub">@L["School.Plan.Invoice.Issued"]: <bdi>@Model.Invoice.IssuedAt.ToString("yyyy-MM-dd")</bdi></span>
+    </div>
+</div>
+
+<partial name="_ReceiptExperience" model="@(new Orbit.Web.Controllers.CommercialCheckoutController.ReceiptExperienceModel(Model.Invoice, Model.Lines, Model.Payment, Model.TestPayment, Model.OrderLines))" />
+
+<p class="o-sub o-canvas-text">@L["School.Plan.Invoice.FrozenPriceNote"]</p>
+
+<section class="o-card" aria-labelledby="inv-refund">
+    <div class="o-card-h"><h2 id="inv-refund">@L["School.Plan.Refund.Heading"]</h2></div>
+    @if (Model.RefundError is { } error)
+    {
+        <div class="o-alert danger">@OrbitIcons.Svg("alert", "sm")<span>@error</span></div>
+    }
+    @if (Model.ExistingRefundRequest is { } request)
+    {
+        var statusLabel = request.Status switch
+        {
+            "Pending" => L["School.Plan.Refund.StatusPending"].Value,
+            "Approved" => L["School.Plan.Refund.StatusApproved"].Value,
+            _ => L["School.Plan.Refund.StatusDenied"].Value
+        };
+        var statusClass = request.Status switch { "Approved" => "success", "Denied" => "danger", _ => "warning" };
+        <div class="o-row wrap o-top"><span class="o-grow">@L["School.Plan.Refund.Requested", request.RequestedAt.ToString("yyyy-MM-dd")]</span>
+            <span class="o-badge @statusClass">@statusLabel</span></div>
+        @if (request.Status == "Approved")
+        {
+            <p class="o-sub"><bdi>@Model.Invoice.Currency @Money(request.RefundAmountCents ?? 0)</bdi> @L["School.Plan.Refund.Executed"]</p>
+        }
+    }
+    else if (Model.WithinRefundWindow)
+    {
+        <p class="o-sub">@L["School.Plan.Refund.WindowNote"]</p>
+        <form method="post" action="/commercial/invoices/@Model.Invoice.Id/refund-request" class="o-stack">
+            @Html.AntiForgeryToken()
+            <label class="o-field"><span class="o-label">@L["School.Plan.Refund.ReasonLabel"]</span>
+                <textarea name="reason" required maxlength="500" rows="3" class="o-textarea"></textarea></label>
+            <button type="submit" class="o-btn secondary">@L["School.Plan.Refund.Submit"]</button>
+        </form>
+    }
+    else
+    {
+        <p class="o-sub">@L["School.Plan.Refund.WindowExpired"]</p>
+    }
+</section>

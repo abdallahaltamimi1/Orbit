@@ -1,0 +1,75 @@
+/* ORBIT Quest inside the student workspace (Views/StudentQuest/Index.cshtml). The workspace already has a side menu, so the
+   game's own menu becomes a row of tabs above the stage; the stage and the side panel stay as in the approved design. */
+:root { --q-front: var(--ds-z-toast); }
+
+#main-content.quest-page { display: flex; flex-direction: column; gap: 8px; max-inline-size: none; block-size: calc(100dvh - var(--ds-topbar-h, 68px) - 4px); min-block-size: 560px; margin: 0; padding: 8px 12px 12px; }
+.q-notice { margin: 0; padding: 6px 12px; border: 2px dashed var(--ds-border); border-radius: var(--ds-r-md); color: var(--ds-muted); font-size: var(--ds-fs-xs); text-align: center; }
+
+.q-app { flex: 1; min-block-size: 0; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: auto minmax(0, 1fr); border: 2px solid var(--ds-border); border-radius: 24px; overflow: hidden; }
+.q-app .q-nav { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; padding: 8px 12px; border-inline-end: 0; border-block-end: 2px solid var(--ds-border); overflow: visible; min-inline-size: 0; }
+.q-app .q-brand { flex: none; }
+.q-app .q-menu { display: flex; flex: 1; min-inline-size: 0; overflow-x: auto; gap: 4px; }
+.q-app .q-menu button { flex: none; gap: 8px; padding: 5px 10px; white-space: nowrap; }
+.q-app .q-menu .q-art { inline-size: 28px; }
+.q-app .q-tools { flex: none; margin: 0; flex-wrap: nowrap; }
+.q-app .q-stage, .q-app .q-rail { min-block-size: 0; }
+.q-app .q-rail { border-inline-start: 2px solid var(--ds-border); }
+
+.q-practice-label { margin: 0; color: var(--ds-muted); font-size: var(--ds-fs-xs); font-weight: 800; text-align: center; }
+.q-record header a { color: var(--ds-primary-ink); font-weight: 800; }
+.q-record dl { display: flex; justify-content: space-between; gap: 8px; margin: 0; text-align: center; }
+.q-record dl > div { flex: 1; }
+.q-record dt { color: var(--ds-muted); font-size: var(--ds-fs-xs); }
+.q-record dd { margin: 0; font: 800 var(--ds-fs-xl) var(--ds-font-display); }
+.q-record p { font-size: var(--ds-fs-xs); }
+
+/* Narrower (tablet, or a narrow desktop window): the side panel drops away. The real record stays on the Badges tab. */
+@container (max-width: 940px) {
+  .q-app .q-nav, .q-app .q-stage, .q-app .q-rail { grid-column: 1 / -1; }
+  .q-app .q-rail { display: none; }
+  .q-app .q-brand span { display: none; }
+}
+
+@media (max-width: 700px) {
+  #main-content.quest-page { padding: 6px; min-block-size: 520px; }
+  .q-app { border-radius: 16px; }
+  .q-app .q-nav { gap: 6px; padding: 6px; }
+  .q-app .q-brand { display: none; }
+  .q-app .q-menu button { flex-direction: column; gap: 0; padding: 4px 8px; font-size: var(--ds-fs-xs); }
+  .q-app .q-tools button { padding: 6px; }
+  .q-app .q-planets { flex-direction: column; align-items: center; gap: 14px; }
+  .q-app .q-planet { inline-size: min(320px, 100%); }
+  .q-app .q-planet .q-globe { inline-size: 150px; }
+  .q-app .q-home { justify-content: flex-start; }
+  .q-app .q-home h1 { font-size: var(--ds-fs-2xl); }
+  .q-app .q-continue { min-inline-size: 0; inline-size: min(320px, 100%); }
+  .q-app .q-guide, .q-app .q-landmark { display: none; }
+  .q-app .q-path { padding-inline: 8px; }
+  .q-app .q-path-head { flex-wrap: wrap; }
+  .q-app .q-path-head .q-globe { inline-size: 48px; }
+  .q-app .q-path-head .q-meter { inline-size: 100%; }
+  .q-app .q-banner { padding: 10px 14px; }
+  .q-app .q-options, .q-app .g-options { grid-template-columns: 1fr; }
+  .q-app .g-bins { grid-template-columns: 1fr; }
+  .q-app .g-match { gap: 14px; }
+  .q-app .g-array { grid-template-columns: repeat(6, minmax(0, 44px)); }
+  .q-app .g-line { flex-wrap: wrap; }
+  .q-app .g-stop { inline-size: 40px; }
+  .q-app .q-scores { gap: 6px; }
+  .q-app .q-scores > div { min-inline-size: 96px; }
+  .q-app .q-play > header { gap: 8px; padding: 10px; }
+  .q-app .q-mode { display: none; }
+  .q-app .q-play > footer { flex-direction: column; min-block-size: 0; padding: 10px 14px; text-align: center; }
+  .q-app .q-play > footer .q-primary { inline-size: 100%; }
+  .q-app .q-row { flex-wrap: wrap; justify-content: center; }
+  .q-app .q-modes { grid-template-columns: 1fr; }
+}
+
+.q-app .q-meter bdi { white-space: nowrap; }
+.q-app .q-medals > li { block-size: auto; }
+.q-app .q-planet .q-globe { inline-size: min(200px, 22vh); }
+@media (max-width: 700px) { .q-app .q-planet .q-globe { inline-size: 150px; } }
+
+/* The rail already shows the record; the copy on the Badges tab is for when the rail is hidden. */
+.q-app .q-page .q-record { display: none; }
+@container (max-width: 940px) { .q-app .q-page .q-record { display: block; } }

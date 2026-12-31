@@ -7,6 +7,7 @@ using Orbit.Ai.Rag;
 using Orbit.Ai.Security;
 using Orbit.Web.Ai;
 using Orbit.Web.Ai.Admin;
+using Orbit.Web.Ai.Entitlement;
 using Orbit.Web.Ai.StudentLearning;
 using Orbit.Web.Data;
 using Orbit.Web.Models;
@@ -19,10 +20,12 @@ internal static class StudentAiLearningChecks
         Verify.Section("Student AI: gated, persistent learning with source and owner boundaries");
         var (firstEdition, firstSubject, secondSubject, sourceId, chemistrySubject) = await SeedAsync(world);
 
+        var charges = new ChargeLog();
         using var enabled = TestWorld.BuildServices(true, customize: services =>
         {
             Replace<IAiQuotaPolicy>(services, new VerificationQuotaPolicy());
             Replace<IChatModelProvider>(services, new ScriptedChatProvider());
+            Replace<IAiUsageConfirmation>(services, charges);
         });
         Verify.That(!await Run(enabled, s => s.GetRequiredService<AiFeatureService>()
             .IsEnabledAsync(AiFeature.StudentLearning, default)), "student learning begins switched off");
@@ -58,8 +61,13 @@ internal static class StudentAiLearningChecks
             learned.State.Sources.All(x => x.SourceId == sourceId), "the explanation has citations from the chosen approved edition only");
         Verify.That((await Learning(enabled, s => s.FollowUpAsync(independent, id, "Can you explain force?", default))).Status == "Ok",
             "follow-up questions remain in the lesson");
+        var chargesBeforePractice = charges.Tasks.Count;
         Verify.That((await Learning(enabled, s => s.PracticeAsync(independent, id, default))).Status == "Ok",
             "the learner can request formative practice");
+        // Readiness audit B2: the question set and the internal checks of its keys were each charged; now one accepted set = one charge.
+        var practiceCharges = charges.Tasks.Skip(chargesBeforePractice).ToList();
+        Verify.That(practiceCharges.Count == 1 && practiceCharges[0] == EducationalTask.PracticeQuestions,
+            $"an accepted practice set is charged exactly once, as PracticeQuestions (charges: {string.Join(",", practiceCharges)})");
         var practice = await Learning(enabled, s => s.GetAsync(independent, id, default));
         Verify.That(practice?.State.Questions.Count == 2 && practice.Session.Stage == "Practice", "one MC and one short question persist");
         var browserModel = StudentAiSessionPage.From(practice!, null);
@@ -75,7 +83,7 @@ internal static class StudentAiLearningChecks
             "retry and short-answer feedback update the progress counts");
         Verify.That((await Learning(enabled, s => s.ExperimentAsync(independent, id, default))).Status == "Ok",
             "the lesson advances to Experiment");
-        Verify.That((await Learning(enabled, s => s.GetAsync(independent, id, default)))?.LabHref == "/lab/forces.html",
+        Verify.That((await Learning(enabled, s => s.GetAsync(independent, id, default)))?.LabHref == "/lab/newton",
             "the experiment suggests an existing lab route");
         Verify.That((await Learning(enabled, s => s.CompleteAsync(independent, id, default))).Status == "Ok",
             "the grounded summary completes Master");
@@ -104,8 +112,8 @@ internal static class StudentAiLearningChecks
             "a subject whose textbook is uploaded but not approved cannot start a session (status: " + unapproved.Status + ")");
         Verify.That((await Learning(enabled, s => s.HistoryAsync(independent, default))).Count == beforeSessions,
             "a refused start saves no session");
-        var firstClick = await Learning(enabled, s => s.CreateAsync(independent, firstSubject, "dedupe check", "Smart", "en", default));
-        var secondClick = await Learning(enabled, s => s.CreateAsync(independent, firstSubject, "dedupe check", "Smart", "en", default));
+        var firstClick = await Learning(enabled, s => s.CreateAsync(independent, firstSubject, "force dedupe check", "Smart", "en", default));
+        var secondClick = await Learning(enabled, s => s.CreateAsync(independent, firstSubject, "force dedupe check", "Smart", "en", default));
         Verify.That(firstClick.Status == "Ok" && secondClick.SessionId == firstClick.SessionId,
             "a double click reuses the same unfinished session instead of creating two");
         var oneClick = await Learning(enabled, s => s.StartAsync(independent, firstSubject, "force mass acceleration again", "Smart", "en", default));
@@ -161,15 +169,16 @@ internal static class StudentAiLearningChecks
             LearningPracticeParser.Parse("MC|Which unit?|newtons|kilograms|metres|4|Think [S1]\nSHORT|What?|x|Think [S1]", 2).Count == 0 &&
             LearningPracticeParser.Parse("MC|Which unit?|newtons|kilograms|metres|1|Think\nSHORT|What?|x|Think", 2).Count == 0,
             "duplicate choices, a bad correct-choice number or a missing source marker are still rejected");
-        Verify.That(StudentAiLearningService.ShortAnswerMatches("F = m a", "F=ma") && StudentAiLearningService.ShortAnswerMatches("the force is newtons", "Newtons") &&
+        Verify.That(!StudentAiLearningService.ShortAnswerMatches("F = m a", "F=ma") && !StudentAiLearningService.ShortAnswerMatches("the force is newtons", "Newtons") &&
+            StudentAiLearningService.ShortAnswerMatches("Newtons", "newtons") &&
             !StudentAiLearningService.ShortAnswerMatches("joules", "newtons") && !StudentAiLearningService.ShortAnswerMatches("", "newtons"),
-            "short answers ignore case, spaces and punctuation but a wrong answer still fails");
+            "short answers use conservative exact grading so longer, possibly negated text cannot earn false credit");
         Verify.That(StudentAiLearningService.RemoveTopicEcho("اشرحلي القوى\n\n1. الفكرة", "اشرحلي القوى").StartsWith("1.") &&
             StudentAiLearningService.RemoveTopicEcho("1. الفكرة\n2. القوة", "اشرحلي القوى").StartsWith("1."),
             "a repeated topic title is removed from the explanation and real content is kept");
         Verify.That(StudentAiLearningService.PracticeRequest("القوى", "ar").Length < 2000 && StudentAiLearningService.PracticeRequest("forces", "en").Length < 2000,
             "the practice request fits the engine's input limit");
-        var noLab = await Learning(enabled, s => s.CreateAsync(independent, firstSubject, "energy", "Smart", "en", default));
+        var noLab = await Learning(enabled, s => s.CreateAsync(independent, firstSubject, "metres per second squared", "Smart", "en", default));
         Verify.That((await Learning(enabled, s => s.GetAsync(independent, noLab.SessionId!.Value, default)))?.LabHref is null,
             "an unmatched topic has no invented lab link");
         var failed = await Learning(enabled, s => s.CreateAsync(independent, firstSubject,
@@ -182,8 +191,8 @@ internal static class StudentAiLearningChecks
             "provider failures do not persist generated content");
         var slow = await Learning(enabled, s => s.CreateAsync(independent, firstSubject,
             "force mass acceleration", "Smart", "en", default));
-        using var slowProvider = FaultContainer(FaultKind.Slow);
-        using var cancelled = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+        using var cancelled = new CancellationTokenSource();
+        using var slowProvider = FaultContainer(FaultKind.Slow, cancelled.Cancel);   // cancelled when the model is really being asked
         var wasCancelled = false;
         try { await Learning(slowProvider, s => s.ExplainAsync(independent, slow.SessionId!.Value, cancelled.Token)); }
         catch (OperationCanceledException) { wasCancelled = true; }
@@ -198,7 +207,7 @@ internal static class StudentAiLearningChecks
             "revoked material cannot be used on a follow-up");
     }
 
-    private static async Task<(Guid Edition, Guid Subject, Guid OtherSubject, string Source, Guid Chemistry)> SeedAsync(TestWorld w)
+    internal static async Task<(Guid Edition, Guid Subject, Guid OtherSubject, string Source, Guid Chemistry)> SeedAsync(TestWorld w)
     {
         async Task<Guid> Node(Guid? parent, string kind, string code, string name) => Guid.Parse((await Run(w.Services,
             s => s.GetRequiredService<AiCurriculumService>().AddAsync(w.PlatformAdmin,
@@ -247,6 +256,17 @@ internal static class StudentAiLearningChecks
         return await action(scope.ServiceProvider);
     }
 
+    /// <summary>Records every credit confirmation, so a check can count what a workflow charged.</summary>
+    private sealed class ChargeLog : IAiUsageConfirmation
+    {
+        public List<EducationalTask> Tasks { get; } = [];
+        public Task ConfirmSuccessfulUseAsync(AiPrincipal principal, EducationalTask task, CancellationToken ct = default)
+        {
+            lock (Tasks) Tasks.Add(task);
+            return Task.CompletedTask;
+        }
+    }
+
     private static void Replace<T>(IServiceCollection services, T instance) where T : class
     {
         var prior = services.Single(x => x.ServiceType == typeof(T));
@@ -256,20 +276,24 @@ internal static class StudentAiLearningChecks
 
     private enum FaultKind { Unavailable, Slow }
 
-    private static ServiceProvider FaultContainer(FaultKind kind) => TestWorld.BuildServices(true, customize: services =>
+    private static ServiceProvider FaultContainer(FaultKind kind, Action? asked = null) => TestWorld.BuildServices(true, customize: services =>
     {
         Replace<IAiQuotaPolicy>(services, new VerificationQuotaPolicy());
-        Replace<IChatModelProvider>(services, new FaultProvider(kind));
+        Replace<IChatModelProvider>(services, new FaultProvider(kind, asked));
     });
 
-    private sealed class FaultProvider(FaultKind kind) : IChatModelProvider
+    private sealed class FaultProvider(FaultKind kind, Action? asked) : IChatModelProvider
     {
         public string Name => "isolated-fault";
         public bool IsLocal => true;
         public async Task<ChatResponse> ChatAsync(ChatRequest request, CancellationToken ct = default)
         {
+            // These faults happen while a lesson is written. A fault during the check of the title is covered by CurriculumGateChecks.
+            if (request.Messages[0].Content.StartsWith("You read what a school student typed", StringComparison.Ordinal))
+                return new ChatResponse(ScriptedChatProvider.TopicReading(request.Messages[^1].Content), "scripted", Name, TimeSpan.Zero, null, null, false);
             if (kind == FaultKind.Unavailable)
                 throw new AiProviderException(AiErrorKind.Unavailable, Name, "isolated unavailable provider");
+            asked?.Invoke();
             await Task.Delay(TimeSpan.FromSeconds(5), ct);
             return new ChatResponse("", "scripted", Name, TimeSpan.Zero, null, null, false);
         }

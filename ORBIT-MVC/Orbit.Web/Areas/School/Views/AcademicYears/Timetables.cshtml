@@ -1,21 +1,25 @@
 @model Orbit.Web.Areas.School.Models.AcademicYears.TimetablePage
 @{
-    Layout = "~/Views/Shared/_OrbitWorkspaceLayout.cshtml";
-    ViewData["Title"] = L["School.Timetable.Title"].Value;
+    Layout = "_AcademicYearsLayout";
+    ViewData["Title"] = L["School.Years.Title"].Value + " · " + L["School.Years.Timetables"].Value;
     var root = $"/schools/{ViewContext.RouteData.Values["schoolId"]}/academic-years";
     var url = $"{root}/{Model.Year.Id}/timetables";
     var writable = Model.Selected?.Writable == true && Model.Year.Status != "Archived";
     string[] days = [L["School.Timetable.Day0"].Value, L["School.Timetable.Day1"].Value, L["School.Timetable.Day2"].Value, L["School.Timetable.Day3"].Value, L["School.Timetable.Day4"].Value];
-    var head = ("timetables", Model.Year, L["School.Timetable.Title"].Value);
-    var draftGrid = (Model.DraftCells, writable, "draft");
-    var publishedGrid = (Model.PublishedCells, false, "published");
-    var previewGrid = (Model.DraftCells, false, "preview");
+    ViewData["YearHead"] = new Orbit.Web.Areas.School.Models.AcademicYears.YearHead("timetables", Model.Year, Model.Years);
+    HashSet<int> none = [];
+    var draftGrid = (Model.DraftCells, writable, "draft", Model.Published is null ? none : Model.Changes);
+    var publishedGrid = (Model.PublishedCells, false, "published", none);
+    var previewGrid = (Model.DraftCells, false, "preview", none);
+    var show = Model.ShowPublished ? "published" : "draft";
+    var json = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
 }
 @section Head {
-    <link rel="stylesheet" href="/timetables.css" />
-    <script src="/timetables.js" defer></script>
+    <link rel="stylesheet" href="/timetables.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/school/year-timetable.css" asp-append-version="true" />
+    <script src="/timetables.js" asp-append-version="true" defer></script>
 }
-<partial name="_YearHead" model="head" />
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("school-timetables", Guid.Parse((string)ViewContext.RouteData.Values["schoolId"]!), new { year = Model.Year.Id }))" />
 
 @if (Model.Selected is not { } section)
 {
@@ -23,44 +27,90 @@
 }
 else
 {
-    <div class="o-toolbar">
-        <form action="@url" method="get" class="o-toolbar o-grow">
-            <div class="o-field"><label class="o-label" for="section-id">@L["School.Timetable.Section"]</label>
-                <select name="sectionId" id="section-id" class="o-select" data-o-autosubmit>
+    var sectionUrl = $"{url}?sectionId={section.Id}";
+    <section class="tt ay-timetable" aria-label="@L["School.Timetable.Title"]" data-tt data-unsaved="@L["School.Timetable.Leave"].Value">
+        <div class="tt-bar">
+            <form action="@url" method="get" class="tt-section">
+                <label class="o-label" for="section-id">@L["School.Roster.Grade"] · @L["School.Timetable.Section"]</label>
+                <select name="sectionId" id="section-id" class="o-select">
                     @foreach (var item in Model.Sections) { <option value="@item.Id" selected="@(item.Id == section.Id)">@item.GradeName · @item.Name</option> }
-                </select></div>
-            <noscript><button class="o-btn secondary" type="submit">@L["School.Common.Show"]</button></noscript>
-        </form>
-        <span class="o-badge @(Model.Year.Status == "Active" && section.Writable ? "success dot" : Model.Year.Status == "Upcoming" ? "info" : "")">@(Model.Year.Status == "Archived" || !section.Writable ? L["School.Timetable.ReadOnly"] : Model.Year.Status == "Upcoming" ? L["School.Timetable.UpcomingDraft"] : L["School.Timetable.ActiveYear"])</span>
-    </div>
+                </select>
+                <input type="hidden" name="view" value="@show" data-tt-view />
+                <noscript><button class="o-btn secondary" type="submit">@L["School.Common.Show"]</button></noscript>
+            </form>
+            <nav class="tt-tabs" aria-label="@L["School.Timetable.Title"]">
+                <a class="tt-mode" href="@sectionUrl&amp;view=draft" data-tt-tab="draft" aria-current="@(show == "draft" ? "page" : null)">@L["School.Timetable.TabDraft"]</a>
+                <a class="tt-mode" href="@sectionUrl&amp;view=published" data-tt-tab="published" aria-current="@(show == "published" ? "page" : null)">@L["School.Timetable.TabPublished"]</a>
+            </nav>
+            <div class="tt-state">
+                @if (!writable) { <span class="o-badge">@L["School.Timetable.ReadOnly"]</span> }
+                else if (Model.Year.Status == "Upcoming") { <span class="o-badge info">@L["School.Timetable.UpcomingDraft"]</span> }
+                @if (Model.Published is null) { <span class="o-badge dot">@L["School.Timetable.NeverPublished"]</span> }
+                else if (Model.Changes.Count > 0) { <span class="o-badge warning">@L["School.Timetable.Unpublished", Model.Changes.Count]</span> }
+                else if (Model.Draft is not null) { <span class="o-badge success dot">@L["School.Timetable.SameAsPublished"]</span> }
+                else { <span class="o-badge success dot">@L["School.Timetable.TabPublished"]</span> }
+            </div>
+        </div>
 
-    <section class="o-card o-stack" aria-labelledby="draft-h">
-        <div class="o-card-h"><div><h2 id="draft-h">@L["School.Timetable.Draft"]</h2>@if (writable) { <p class="o-sub">@L["School.Timetable.DraftHint"]</p> }</div>
-            <div class="o-row wrap">
-                @if (writable && Model.Sources.Count > 0) { <button class="o-btn secondary" type="button" data-o-open="#copy-dialog">@L["School.Timetable.CopyFrom"]</button> }
-                @if (writable) { <button type="button" class="o-btn secondary" id="preview-draft">@OrbitIcons.Svg("eye", "sm")@L["School.Timetable.Preview"]</button> }
-            </div></div>
-        @if (writable && Model.Assignments.Count == 0) { <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Timetable.NoTeachingHint"]</span></div> }
-        <form action="@url/@(section.Id)" method="post" id="draft-form" data-o-async data-o-success="@L["School.Timetable.DraftSaved"].Value"
-              data-empty="@L["School.Timetable.EmptyPeriod"].Value" data-edited="@L["School.Timetable.Edited"].Value">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="Operation" value="save" />
-            <input type="hidden" name="DraftId" value="@Model.Draft?.Id" />
-            @for (var slot = 0; slot < 35; slot++)
+        <div data-tt-panel="draft" hidden="@(show != "draft")">
+            @if (writable && Model.Assignments.Count == 0)
             {
-                var cell = Model.DraftCells.SingleOrDefault(x => x.DayNumber == slot / 7 && x.PeriodNumber == slot % 7 + 1);
-                <input type="hidden" name="Slots[@slot]" value="@cell?.AssignmentId" />
+                <div class="o-alert info">@OrbitIcons.Svg("info", "sm")<span>@L["School.Timetable.NoTeachingHint"] <a class="o-link" href="@root/@Model.Year.Id/teachers">@L["School.Years.Teachers"]</a></span></div>
             }
-            <partial name="_TimetableGrid" model="draftGrid" />
-            @if (writable)
-            {
-                <div class="sp-controls o-top"><button class="o-btn" type="submit">@L["School.Timetable.SaveDraft"]</button><p id="draft-feedback" class="sp-feedback" role="status" hidden></p></div>
-            }
-        </form>
-    </section>
-
-    <section class="o-card o-stack" aria-labelledby="pub-h">
-        <div class="o-card-h"><div><h2 id="pub-h">@L["School.Timetable.Published"]</h2>@if (Model.Published is not null) { <p class="o-sub"><time datetime="@Model.Published.SavedAt.ToString("O")">@L["School.Timetable.PublishedOn", Model.Published.SavedAt.ToString("yyyy-MM-dd")]</time></p> }</div>
+            <form action="@url/@(section.Id)" method="post" id="draft-form" class="o-stack" data-o-async data-o-success="@L["School.Timetable.DraftSaved"].Value"
+                  data-empty="@L["School.Timetable.EmptyPeriod"].Value" data-edited="@L["School.Timetable.Edited"].Value" data-busy="@L["School.Timetable.BusyIn"].Value"
+                  data-count="@L["School.Timetable.PeriodsCount"].Value" data-picked="@L["School.Timetable.Picked"].Value"
+                  data-conflicts="@L["School.Timetable.ConflictsFound"].Value" data-choose="@L["School.Timetable.ChooseTeacher"].Value">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Operation" value="save" />
+                <input type="hidden" name="DraftId" value="@Model.Draft?.Id" />
+                @for (var slot = 0; slot < 35; slot++)
+                {
+                    var cell = Model.DraftCells.SingleOrDefault(x => x.DayNumber == slot / 7 && x.PeriodNumber == slot % 7 + 1);
+                    <input type="hidden" name="Slots[@slot]" value="@cell?.AssignmentId" />
+                }
+                @if (writable && Model.Assignments.Count > 0)
+                {
+                    <script type="application/json" id="tt-data">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new { assignments = Model.Assignments, busy = Model.Busy }, json))</script>
+                    @* Every subject of the section. Drag one onto a period, or press it to choose several periods for it. *@
+                    <div class="tt-palette" role="group" aria-label="@L["School.Timetable.Palette"]">
+                        @foreach (var item in Model.Assignments)
+                        {
+                            <button type="button" class="tt-lesson" draggable="true" data-tt-lesson="@item.Id" aria-pressed="false" title="@L["School.Timetable.PaletteHint"]">
+                                <strong>@item.SubjectName</strong><small>@item.TeacherName</small><span class="tt-count o-num" data-tt-count></span>
+                            </button>
+                        }
+                    </div>
+                    <div class="tt-bulk" id="tt-bulk" hidden>
+                        <div class="o-field"><label class="o-label" for="tt-subject">@L["School.Timetable.Subject"]</label>
+                            <select id="tt-subject" class="o-select">
+                                <option value="">@L["School.Timetable.ChooseSubject"]</option>
+                                @foreach (var item in Model.Assignments.DistinctBy(x => x.SubjectId)) { <option value="@item.SubjectId">@item.SubjectName</option> }
+                            </select></div>
+                        <div class="o-field"><label class="o-label" for="tt-teacher">@L["School.Timetable.Teacher"]</label>
+                            <select id="tt-teacher" class="o-select" disabled><option value="">@L["School.Timetable.ChooseSubject"]</option></select></div>
+                        <p class="tt-picked" role="status" id="tt-picked">@L["School.Timetable.PickPeriods"]</p>
+                        <div class="tt-bulk-actions">
+                            <button type="button" class="o-btn" id="tt-allocate" disabled>@L["School.Timetable.Allocate"]</button>
+                            <button type="button" class="o-btn secondary" id="tt-clear" disabled>@L["School.Timetable.ClearPicked"]</button>
+                            <button type="button" class="o-btn ghost" id="tt-stop">@L["School.Timetable.StopPicking"]</button>
+                        </div>
+                    </div>
+                }
+                <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
+                <partial name="_TimetableGrid" model="draftGrid" />
+                @if (writable)
+                {
+                    <p id="draft-feedback" class="sp-feedback" role="status" hidden></p>
+                    <div class="tt-actions">
+                        <button class="o-btn" type="submit">@OrbitIcons.Svg("check", "sm")@L["School.Timetable.SaveDraft"]</button>
+                        @if (Model.Assignments.Count > 0) { <button type="button" class="o-btn secondary" id="tt-start" aria-expanded="false" aria-controls="tt-bulk">@OrbitIcons.Svg("layers", "sm")@L["School.Timetable.Bulk"]</button> }
+                        <button type="button" class="o-btn secondary" id="preview-draft">@OrbitIcons.Svg("eye", "sm")@L["School.Timetable.Preview"]</button>
+                        @if (Model.Sources.Count > 0) { <button class="o-btn secondary" type="button" data-o-open="#copy-dialog">@OrbitIcons.Svg("clipboard", "sm")@L["School.Timetable.CopyFrom"]</button> }
+                        @if (Model.Year.Status == "Active" && Model.Draft is not null) { <button class="o-btn secondary tt-publish" type="submit" form="publish-form" id="publish-button">@OrbitIcons.Svg("send", "sm")@L["School.Timetable.Publish"]</button> }
+                    </div>
+                }
+            </form>
             @if (writable && Model.Year.Status == "Active" && Model.Draft is not null)
             {
                 <form action="@url/@(section.Id)" method="post" id="publish-form" data-o-async data-o-success="@L["School.Timetable.TimetablePublished"].Value"
@@ -68,12 +118,34 @@ else
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="Operation" value="publish" /><input type="hidden" name="DraftId" value="@Model.Draft.Id" />
                     <input type="hidden" name="PublicationId" value="@Model.Published?.Id" /><input type="hidden" name="Confirmed" value="true" />
-                    <button class="o-btn" type="submit">@OrbitIcons.Svg("check", "sm")@L["School.Timetable.Publish"]</button>
+                    <div class="o-alert danger o-modal-error" role="alert">@OrbitIcons.Svg("alert", "sm")<span class="o-modal-error-text"></span></div>
                 </form>
             }
         </div>
-        @if (Model.Published is null) { <div class="o-state"><span class="o-ico">@OrbitIcons.Svg("clock")</span><p>@L["School.Timetable.NotPublished"]</p></div> }
-        else { <partial name="_TimetableGrid" model="publishedGrid" /> }
+
+        <div data-tt-panel="published" hidden="@(show != "published")">
+            @if (Model.Published is null)
+            {
+                <div class="o-state"><span class="o-ico">@OrbitIcons.Svg("clock")</span><p>@L["School.Timetable.NotPublished"]</p></div>
+            }
+            else
+            {
+                <partial name="_TimetableGrid" model="publishedGrid" />
+                <div class="tt-actions">
+                    @if (writable) { <span class="o-badge">@OrbitIcons.Svg("lock", "sm")@L["School.Timetable.ReadOnly"]</span> }
+                    <p class="o-sub"><time datetime="@Model.Published.SavedAt.ToString("O")">@L["School.Timetable.PublishedOn", Model.Published.SavedAt.ToString("yyyy-MM-dd")]</time></p>
+                    @if (writable)
+                    {
+                        <form action="@url/@(section.Id)" method="post" data-o-async data-o-success="@L["School.Timetable.Restored"].Value"
+                              data-o-confirm="@L["School.Timetable.RestoreText"].Value" data-o-confirm-title="@L["School.Timetable.Restore"].Value" data-o-confirm-ok="@L["School.Timetable.Restore"].Value">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="Operation" value="restore" /><input type="hidden" name="DraftId" value="@Model.Draft?.Id" /><input type="hidden" name="Confirmed" value="true" />
+                            <button class="o-btn secondary" type="submit">@OrbitIcons.Svg("edit", "sm")@L["School.Timetable.Restore"]</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
     </section>
 
     @if (writable)
@@ -92,6 +164,7 @@ else
                             <option value="">@L["School.Timetable.NoSwap"]</option>
                             @for (var i = 0; i < 35; i++) { <option value="@i">@days[i / 7] · @(i % 7 + 1)</option> }
                         </select></div>
+                    <p class="sp-feedback tt-warn" id="period-warning" role="status" hidden></p>
                 </div>
                 <div class="o-modal-f"><button class="o-btn secondary" value="cancel">@S["Ui.Cancel"]</button><button class="o-btn" value="apply">@L["School.Timetable.Apply"]</button></div>
             </form>

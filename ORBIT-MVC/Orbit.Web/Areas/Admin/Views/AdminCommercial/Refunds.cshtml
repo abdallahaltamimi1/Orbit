@@ -1,0 +1,62 @@
+@model Orbit.Web.Areas.Admin.Controllers.AdminCommercialController.RefundsVm
+@inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Orbit.Web.Resources.CommercialAdminResource> L
+@{
+    ViewData["Title"] = L["Refunds.Title"].Value;
+}
+<partial name="~/Views/Shared/Ui/_PageHeader.cshtml" model="@(new UiPageHeader(L["Refunds.Title"].Value))" />
+@await Html.PartialAsync("_Nav")
+
+<section class="o-stack" aria-labelledby="ref-pending">
+    <h2 id="ref-pending" class="o-canvas-text">@L["Refunds.PendingHeading"]</h2>
+    @if (Model.Pending.Count == 0)
+    {
+        <p class="o-sub o-canvas-text">@L["Refunds.None"]</p>
+    }
+    else
+    {
+        @foreach (var request in Model.Pending)
+        {
+            <div class="o-card tight">
+                <div class="o-card-h"><h3><bdi>@request.InvoiceNumber</bdi> — <bdi>@request.Currency @((request.InvoiceTotalCents / 100m).ToString("0.00"))</bdi></h3></div>
+                <p class="o-sub">@L["Refunds.Reason"]: <bdi>@request.Reason</bdi></p>
+                <p class="o-sub">@L["Refunds.RequestedBy"] <bdi>@request.RequestedByUserId.ToString()[..8]</bdi> · @L["Refunds.RequestedAt"] <bdi>@request.RequestedAt.ToString("yyyy-MM-dd")</bdi> · <bdi>@request.Kind</bdi></p>
+                <form method="post" action="/admin/commercial/refunds/@request.Id/decide" class="o-stack">
+                    @Html.AntiForgeryToken()
+                    <div class="o-field"><label class="o-label" for="amount-@request.Id">@L["Refunds.Amount"]</label>
+                        <input id="amount-@request.Id" class="o-input" type="number" min="0" step="0.01" name="refundAmountDollars" value="@((request.InvoiceTotalCents / 100m).ToString("0.00"))" /></div>
+                    <div class="o-field"><label class="o-label" for="reason-@request.Id">@L["Refunds.AdminReason"]</label>
+                        <textarea id="reason-@request.Id" class="o-textarea" name="adminReason" maxlength="500" required></textarea></div>
+                    <div class="o-row wrap o-top">
+                        <button type="submit" name="approve" value="true" class="o-btn primary sm">@OrbitIcons.Svg("check", "sm") @L["Refunds.Approve"]</button>
+                        <button type="submit" name="approve" value="false" class="o-btn danger sm">@OrbitIcons.Svg("x", "sm") @L["Refunds.Deny"]</button>
+                    </div>
+                </form>
+            </div>
+        }
+    }
+</section>
+
+<section class="o-stack" aria-labelledby="ref-history">
+    <h2 id="ref-history" class="o-canvas-text">@L["Refunds.HistoryHeading"]</h2>
+    <ul class="o-list">
+        @foreach (var decided in Model.Decided)
+        {
+            <li><span class="o-ico">@OrbitIcons.Svg("file", "sm")</span>
+                <span class="o-grow"><bdi class="o-truncate">@decided.InvoiceNumber</bdi>@if (decided.ReviewedAt is { } at) { <text> — <bdi>@at.ToString("yyyy-MM-dd")</bdi></text> }</span>
+                @if (decided.RefundAmountCents is int cents) { <span class="o-num"><bdi>@decided.Currency @((cents / 100m).ToString("0.00"))</bdi></span> }
+                <span class="o-badge @(decided.Status == "Approved" ? "success" : "danger")">@(decided.Status == "Approved" ? L["Refunds.StatusApproved"] : L["Refunds.StatusDenied"])</span></li>
+        }
+    </ul>
+</section>
+
+<section class="o-stack" aria-labelledby="ref-audit">
+    <h2 id="ref-audit" class="o-canvas-text">@L["Refunds.AuditHeading"]</h2>
+    <ul class="o-list">
+        @foreach (var audit in Model.Audits)
+        {
+            <li><span class="o-ico">@OrbitIcons.Svg("list", "sm")</span>
+                <span class="o-grow"><bdi>@audit.Action</bdi> · <bdi>@audit.EntityKind</bdi> — @audit.Reason</span>
+                <span class="o-sub"><bdi>@audit.OccurredAt.ToString("yyyy-MM-dd HH:mm")</bdi></span></li>
+        }
+    </ul>
+</section>

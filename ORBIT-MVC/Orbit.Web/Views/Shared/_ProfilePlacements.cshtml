@@ -1,0 +1,20 @@
+@model IReadOnlyList<(string School, string Year, string? Grade, string? Section, string? Subject)>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.WorkspaceResource> L
+<div data-pf-result>
+    @foreach (var group in Model.GroupBy(row => (row.School, row.Year)))
+    {
+        <div class="pf-place">
+            <h3><bdi>@group.Key.School</bdi></h3>
+            <p class="o-sub">@L["Personal.Year"] · <bdi>@group.Key.Year</bdi></p>
+            @foreach (var row in group.Distinct().Where(row => !string.IsNullOrWhiteSpace(row.Subject) || !string.IsNullOrWhiteSpace(row.Grade) || !string.IsNullOrWhiteSpace(row.Section)))
+            {
+                <ul class="pf-tags">
+                    @if (!string.IsNullOrWhiteSpace(row.Subject)) { <li><bdi>@row.Subject</bdi></li> }
+                    @if (!string.IsNullOrWhiteSpace(row.Grade)) { <li><span class="o-sr-only">@L["Personal.Grade"] </span><bdi>@row.Grade</bdi></li> }
+                    @if (!string.IsNullOrWhiteSpace(row.Section)) { <li>@L["Personal.Section"] · <bdi>@row.Section</bdi></li> }
+                </ul>
+            }
+        </div>
+    }
+    @if (Model.Count > 0) { <p class="pf-note">@OrbitIcons.Svg("lock","sm")@L["Personal.SchoolManaged"]</p> }
+</div>

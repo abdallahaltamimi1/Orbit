@@ -1,0 +1,102 @@
+@* The Overview tab of Analytics and Reports: aggregate counts from real rows. Current totals are separate from activity inside the selected UTC range. *@
+@model Orbit.Web.Areas.Admin.Controllers.AdminInsightsController.ReportPage
+@inject IHtmlLocalizer<AdminPagesResource> L
+@inject IStringLocalizer<SharedResource> S
+@inject IStringLocalizer<StageSixResource> T
+@{
+    ViewData["Title"] = S["Nav.AdminReports"].Value;
+    var from = Model.From.ToString("yyyy-MM-dd");
+    var to = Model.To.ToString("yyyy-MM-dd");
+    var school = Model.SchoolId?.ToString() ?? "";
+    var query = $"schoolId={school}&from={from}&to={to}";
+    var perDay = Model.Registrations.ToDictionary(x => DateOnly.FromDateTime(x.Day), x => x.Count);
+    var days = Enumerable.Range(0, Math.Max(1, Model.To.DayNumber - Model.From.DayNumber + 1)).Select(offset => Model.From.AddDays(offset)).ToList();
+    var filtered = Model.SchoolId is not null || Context.Request.Query.ContainsKey("from");
+}
+@section Head {
+    <link rel="stylesheet" href="/shared/stage-six/studio.css" asp-append-version="true" />
+    <script type="module" src="/admin/analytics.js" asp-append-version="true"></script>
+}
+
+@await Html.PartialAsync("_ReportTabs", "overview")
+
+<div class="o6 o6-report ar-overview">
+<form class="o-card o6-card o6-choose ar-toolbar" method="get" action="/admin/reports/overview">
+    <div class="o-field o6-field">
+        <label class="o-label" for="rep-school">@L["Reports.School"]</label>
+        <select id="rep-school" class="o-select" name="schoolId" data-o-combo data-o-combo-all data-o-combo-empty="@T["Empty"]">
+            <option value="">@L["Reports.AllSchools"]</option>
+            @foreach (var option in Model.SchoolOptions) { <option value="@option.Id" selected="@(Model.SchoolId == option.Id)">@option.Name</option> }
+        </select>
+    </div>
+    <div class="o-field o6-field"><label class="o-label" for="rep-from">@L["Audit.From"]</label><input id="rep-from" class="o-input" type="date" name="from" value="@from" required /></div>
+    <div class="o-field o6-field"><label class="o-label" for="rep-to">@L["Audit.To"]</label><input id="rep-to" class="o-input" type="date" name="to" value="@to" required /></div>
+    <div class="o6-actions"><button class="o-btn o6-primary" type="submit">@L["Common.Apply"]</button>@if (filtered) { <a class="o-btn ghost" href="/admin/reports/overview">@L["Common.Reset"]</a> }</div>
+    <a class="o-btn secondary o-file excel ar-csv" href="/admin/insights/reports.csv?@query">@OrbitIcons.Svg("excel", "sm")@L["Reports.Export"]</a>
+</form>
+
+<h2 class="ar-heading">@L["Reports.SchoolsTitle"]</h2>
+<div class="o6-metrics">
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.AllSchoolsCount"].Value, $"{Model.CurrentSchools}", Icon: "school", Class: "ar-stat"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.Approved"].Value, $"{Model.ActiveSchools}", Icon: "check", Class: "ar-stat"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.OtherStatuses"].Value, $"{Model.InactiveSchools}", Icon: "clock", Tone: "neutral", Class: "ar-stat"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.RegisteredInRange"].Value, $"{Model.SchoolsRegistered}", Icon: "calendar", Class: "ar-stat"))" />
+</div>
+
+<div class="ar-activity">
+<section class="o-card o6-card ar-roles">
+<h2>@L["Reports.UsersTitle"]</h2>
+<p class="o-muted o-small">@(Model.SchoolId is null ? L["Reports.UsersNoteAll"] : L["Reports.UsersNoteSchool"])</p>
+<div class="o6-metrics">
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.Students"].Value, $"{Model.Students}", Icon: "grad", Class: "ar-stat"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.Teachers"].Value, $"{Model.Teachers}", Icon: "users", Class: "ar-stat"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.SchoolAdmins"].Value, $"{Model.SchoolAdmins}", Icon: "school", Class: "ar-stat"))" />
+</div>
+</section>
+<section class="o-card o6-card ar-registration" aria-labelledby="reg-h">
+    <h2 id="reg-h">@L["Reports.Registrations"]</h2>
+    @if (Model.SchoolId is not null)
+    {
+        <p class="o-muted o-small">@L["Reports.RegistrationsSchoolNote"]</p>
+    }
+    else if (Model.Registrations.Count == 0)
+    {
+        <p class="o-muted o-small">@L["Reports.NoRegistrations"]</p>
+    }
+    else
+    {
+        <div class="ar-daily" role="group" aria-label="@L.GetString("Reports.ChartLabel", Model.Registrations.Sum(x => x.Count)).Value"
+             data-series="@L["Reports.ColCount"]" data-values="@Json.Serialize(days.Select(day => perDay.GetValueOrDefault(day)))" data-start="@from"></div>
+        <details class="o6-card">
+            <summary>@L["Reports.ShowTable"]</summary>
+            <div class="ar-days">
+                <div class="o6-scroll" tabindex="0">
+                    <table class="o-table">
+                        <caption class="o-sr-only">@L["Reports.Registrations"]</caption>
+                        <thead><tr><th scope="col">@L["Reports.ColDay"]</th><th scope="col">@L["Reports.ColCount"]</th></tr></thead>
+                        <tbody>@foreach (var day in days) { <tr><td class="o-num" dir="ltr">@day.ToString("yyyy-MM-dd")</td><td class="o-num">@perDay.GetValueOrDefault(day)</td></tr> }</tbody>
+                    </table>
+                </div>
+            </div>
+        </details>
+    }
+</section>
+</div>
+
+<h2 class="ar-heading">@L["Reports.RecruitmentTitle"]</h2>
+<div class="o6-metrics">
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.Vacancies"].Value, $"{Model.Vacancies}", Icon: "briefcase", Class: "ar-stat"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.Applications"].Value, $"{Model.Applications}", Icon: "file", Class: "ar-stat"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.VacanciesInRange"].Value, $"{Model.VacanciesCreated}", Icon: "plus", Class: "ar-stat"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.ApplicationsInRange"].Value, $"{Model.ApplicationsCreated}", Icon: "clipboard", Class: "ar-stat"))" />
+</div>
+
+<h2 class="ar-heading">@L["Reports.ModerationTitle"]</h2>
+<div class="o6-metrics">
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.AllReports"].Value, $"{Model.PostReports}", Icon: "flag", Class: "ar-stat"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.PendingReports"].Value, $"{Model.PendingReports}", Icon: "clock", Tone: "gold", Class: "ar-stat"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.HiddenPosts"].Value, $"{Model.HiddenPosts}", Icon: "eyeoff", Class: "ar-stat"))" />
+    <partial name="~/Views/Shared/Ui/_StatCard.cshtml" model="@(new UiStat(L["Reports.ActionsInRange"].Value, $"{Model.ModerationActions}", Icon: "shield", Class: "ar-stat"))" />
+</div>
+</div>
+<partial name="~/Views/Shared/_AssistantContext.cshtml" model="@(new Orbit.Web.Models.AssistantContext("admin-reports"))" />

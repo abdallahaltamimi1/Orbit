@@ -28,7 +28,7 @@ public sealed record ExtractionSummary(Guid Id, int SourceVersion, string Status
 ///      units and lessons that are not in the curriculum yet. Existing nodes are matched by title and are never changed.
 /// </summary>
 public sealed class AiCurriculumExtractionService(OrbitIdentityContext db, AiCurriculumService curriculum, IChatModelProvider chat,
-    AiFeatureGate gate, ILogger<AiCurriculumExtractionService> log)
+    AiFeatureGate gate, ILogger<AiCurriculumExtractionService> log, Microsoft.Extensions.Options.IOptions<AiOptions>? ai = null)
 {
     public const int MaxUnits = 60, MaxLessonsPerUnit = 60, MaxTitleLength = 160, MaxDraftJsonChars = 200_000;
     private const int FrontPages = 25;
@@ -150,6 +150,8 @@ public sealed class AiCurriculumExtractionService(OrbitIdentityContext db, AiCur
         var lines = CurriculumTocReader.NumberedLines(tocText);
         IReadOnlyDictionary<int, TocRole>? roles = null;
         string? modelName = null;
+        // The contents lines are textbook text: a hosted model may read them only after that was approved. Otherwise the parser reads them alone.
+        if (chat.IsLocalFor(null) || ai?.Value.Providers.HostedTextbookTransmissionApproved == true)
         try
         {
             var numbered = string.Join('\n', lines.Select(line => $"{line.Number} | {line.Title} | {line.Page}"));

@@ -16,8 +16,8 @@
   gap: 10px;
   padding: clamp(20px, 3vw, 34px);
   border-radius: 22px;
-  color: #fff;
-  background: linear-gradient(135deg, var(--ds-primary) 0%, var(--ds-brand) 100%);
+  color: var(--ds-space-ink);
+  background: var(--ds-space);
   isolation: isolate;
 }
 .wp-hero::before {
@@ -40,25 +40,27 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-height: 42px;
+  min-height: var(--ds-control-height);
   padding: 0 16px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--ds-control-radius);
   background: var(--orbit-action, var(--ds-primary));
-  color: var(--orbit-on-action, #fff);
+  color: var(--ds-on-primary);
   font: 600 14px/1 var(--orbit-font, inherit);
   text-decoration: none;
   cursor: pointer;
 }
-.wp-btn:hover { filter: brightness(1.06); }
+.wp-btn:hover { background: var(--ds-primary-hover); }
+.wp-btn:active { background: var(--ds-primary-active); }
+.wp-btn.soft:hover { background: var(--ds-hover-bg); }
 .wp-btn.soft {
-  background: var(--orbit-surface, #fff);
+  background: var(--ds-surface);
   color: var(--orbit-accent, var(--ds-primary-ink));
   border-color: var(--orbit-border, var(--ds-border));
 }
 /* The hero button is white in both themes, so its text must be the fixed dark teal of the ramp; --ds-primary-ink turns light in dark mode. */
-.wp-hero .wp-btn { background: #fff; color: var(--ds-brand-700); }
-.wp-hero .wp-btn.soft { background: rgb(255 255 255 / 16%); color: #fff; border-color: rgb(255 255 255 / 40%); }
+.wp-hero .wp-btn { background: var(--ds-white); color: var(--ds-brand-700); }
+.wp-hero .wp-btn.soft { background: rgb(255 255 255 / 16%); color: var(--ds-space-ink); border-color: rgb(255 255 255 / 40%); }
 .wp-btn:focus-visible, .wp-card a:focus-visible, .wp-panel a:focus-visible { outline: 3px solid var(--orbit-focus, var(--ds-brand)); outline-offset: 2px; }
 
 .wp-stats {
@@ -74,8 +76,8 @@
   box-sizing: border-box;
   padding: 16px 18px;
   border: 1px solid var(--orbit-border, var(--ds-border));
-  border-radius: 16px;
-  background: var(--orbit-surface, #fff);
+  border-radius: var(--ds-r-lg);
+  background: var(--ds-surface);
   color: inherit;
   text-decoration: none;
 }
@@ -88,7 +90,7 @@ a.wp-stat:hover { background: var(--orbit-soft, var(--ds-primary-soft)); }
   flex: none;
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: var(--ds-control-radius);
   background: var(--orbit-soft, var(--ds-primary-soft));
   color: var(--orbit-accent, var(--ds-primary-ink));
 }
@@ -100,8 +102,8 @@ a.wp-stat:hover { background: var(--orbit-soft, var(--ds-primary-soft)); }
   padding: 18px 20px;
   margin-block-end: 18px;
   border: 1px solid var(--orbit-border, var(--ds-border));
-  border-radius: 18px;
-  background: var(--orbit-surface, #fff);
+  border-radius: var(--ds-r-lg);
+  background: var(--ds-surface);
 }
 .wp-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-block-end: 12px; }
 .wp-section-head h2 { font-size: 1.15rem; }
@@ -114,8 +116,8 @@ a.wp-stat:hover { background: var(--orbit-soft, var(--ds-primary-soft)); }
   align-content: start;
   padding: 16px;
   border: 1px solid var(--orbit-border, var(--ds-border));
-  border-radius: 16px;
-  background: var(--orbit-surface, #fff);
+  border-radius: var(--ds-r-lg);
+  background: var(--ds-surface);
 }
 .wp-card h3 { font-size: 1.05rem; overflow-wrap: anywhere; }
 .wp-card p { margin: 0; color: var(--orbit-muted, var(--ds-muted)); line-height: 1.6; }
@@ -134,7 +136,7 @@ a.wp-stat:hover { background: var(--orbit-soft, var(--ds-primary-soft)); }
 .wp-list li:last-child { border-block-end: 0; }
 .wp-list a { color: var(--orbit-accent, var(--ds-primary-ink)); text-decoration: none; }
 .wp-list a:hover { text-decoration: underline; }
-.wp-empty { margin: 0; padding: 14px; border: 1px dashed var(--orbit-border, var(--ds-border)); border-radius: 12px; color: var(--orbit-muted, var(--ds-muted)); text-align: center; }
+.wp-empty { margin: 0; padding: 14px; border: 1px dashed var(--orbit-border, var(--ds-border)); border-radius: var(--ds-control-radius); color: var(--orbit-muted, var(--ds-muted)); text-align: center; }
 .wp-progress { display: block; height: 8px; border-radius: 99px; background: var(--orbit-soft, var(--ds-primary-soft)); overflow: hidden; }
 .wp-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--orbit-action, var(--ds-brand)); }
 .wp-field { display: grid; gap: 4px; padding: 10px 0; border-block-end: 1px solid var(--orbit-border, var(--ds-border)); }
@@ -148,7 +150,7 @@ a.wp-stat:hover { background: var(--orbit-soft, var(--ds-primary-soft)); }
   height: 64px;
   border-radius: 50%;
   background: var(--orbit-action, var(--ds-primary));
-  color: var(--orbit-on-action, #fff);
+  color: var(--ds-on-primary);
   font-size: 1.3rem;
   font-weight: 700;
 }
@@ -157,11 +159,11 @@ a.wp-stat:hover { background: var(--orbit-soft, var(--ds-primary-soft)); }
 .wp-form :is(input:not([type=checkbox]), select, textarea) {
   box-sizing: border-box;
   width: 100%;
-  min-height: 42px;
+  min-height: var(--ds-control-height);
   padding: 8px 12px;
   border: 1px solid var(--orbit-border, var(--ds-border-strong));
   border-radius: 10px;
-  background: var(--orbit-surface, #fff);
+  background: var(--ds-surface);
   color: inherit;
   font: inherit;
 }
@@ -174,9 +176,9 @@ a.wp-stat:hover { background: var(--orbit-soft, var(--ds-primary-soft)); }
   text-decoration: none;
   font-size: .9rem;
 }
-.wp-tabs a[aria-current="page"], .wp-tabs a.is-active { background: var(--orbit-action, var(--ds-primary)); color: var(--orbit-on-action, #fff); border-color: transparent; }
+.wp-tabs a[aria-current="page"], .wp-tabs a.is-active { background: var(--orbit-action, var(--ds-primary)); color: var(--ds-on-primary); border-color: transparent; }
 
-.settings-links { margin-block-start: 18px; padding: 16px 20px; border: 1px solid var(--orbit-border, var(--ds-border)); border-radius: 16px; background: var(--orbit-surface, #fff); }
+.settings-links { margin-block-start: 18px; padding: 16px 20px; border: 1px solid var(--orbit-border, var(--ds-border)); border-radius: var(--ds-r-lg); background: var(--ds-surface); }
 .settings-links h3 { margin: 0 0 8px; font-size: 1rem; }
 .settings-links ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .settings-links a { color: var(--orbit-accent, var(--ds-primary-ink)); }
@@ -184,11 +186,29 @@ a.wp-stat:hover { background: var(--orbit-soft, var(--ds-primary-soft)); }
 @media (max-width: 900px) { .wp-columns { grid-template-columns: minmax(0, 1fr); } }
 
 /* Page-level link colours in the role layouts are scoped to #orbit-page; match that so button text stays readable. */
-#orbit-page .wp-btn { color: var(--orbit-on-action, #fff); text-decoration: none; }
+#orbit-page .wp-btn { color: var(--ds-on-primary); text-decoration: none; }
 #orbit-page .wp-btn.soft { color: var(--orbit-accent, var(--ds-primary-ink)); }
-#orbit-page .wp-hero .wp-btn { background: #fff; color: var(--ds-brand-700); }
-#orbit-page .wp-hero .wp-btn.soft { background: rgb(255 255 255 / 16%); color: #fff; border-color: rgb(255 255 255 / 40%); }
+#orbit-page .wp-hero .wp-btn { background: var(--ds-white); color: var(--ds-brand-700); }
+#orbit-page .wp-hero .wp-btn.soft { background: rgb(255 255 255 / 16%); color: var(--ds-space-ink); border-color: rgb(255 255 255 / 40%); }
 #orbit-page .wp-list a, #orbit-page .wp-section-head a, #orbit-page .wp-card a { color: var(--orbit-accent, var(--ds-primary-ink)); }
 #orbit-page a.wp-stat { color: inherit; }
 #orbit-page .wp-btn:not(.soft) { background: var(--ds-primary); color: var(--ds-on-primary); }
-#orbit-page .wp-hero .wp-btn:not(.soft) { background: #fff; color: var(--ds-brand-700); }
+#orbit-page .wp-hero .wp-btn:not(.soft) { background: var(--ds-white); color: var(--ds-brand-700); }
+
+/* Teacher-shared lessons in a channel read as a single index. */
+[data-orbit-page="school-channels"] .shared-reading a,
+[data-orbit-page="school-channels"] .reading-list article {
+  display:flex; align-items:center; gap:.75rem;
+}
+[data-orbit-page="school-channels"] .reading-list {
+  display:grid; overflow-wrap:anywhere; padding-inline:1.25rem;
+  background:var(--ds-surface); border:1px solid var(--ds-border); border-radius:var(--ds-r-lg);
+}
+.reading-list article { position:relative; padding-block:1.2rem; }
+.reading-list article + article { border-block-start:1px solid var(--ds-border); }
+.reading-list article > div { flex:1; }
+.reading-list article h2 { font-size:1.12rem; margin:0; }
+.reading-list article p { margin:.25rem 0 0; color:var(--ds-muted); }
+.reading-list article a::after { content:""; position:absolute; inset:0; }
+.reading-list article .o-i { color:var(--ds-primary-ink); }
+.reading-list article > svg:first-child { box-sizing:content-box; padding:.8rem; background:var(--ds-primary-soft); border-radius:var(--ds-r-md); }

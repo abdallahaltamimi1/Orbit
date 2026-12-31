@@ -4,53 +4,116 @@
 @inject IHtmlLocalizer<WorkspaceResource> L
 @functions {
     string StatusLabel(string status) => L["Status." + status].IsResourceNotFound ? status : L["Status." + status].Value;
-    string Category(string value) => value switch { "book" => L["Exchange.Book"].Value, "tool" => L["Exchange.Tool"].Value, "equipment" => L["Exchange.Equipment"].Value, _ => value };
-    string Condition(string value) => value switch { "new" => L["Exchange.CondNew"].Value, "good" => L["Exchange.CondGood"].Value, "used" => L["Exchange.CondUsed"].Value, _ => value };
 }
 @{
     Layout = "~/Views/Exchange/_ExchangeLayout.cshtml";
-    ViewData["Title"] = Model.Listing.Title;
-    var x = Model.Listing; var mine = x.OwnerId == Model.ActorId;
+    var x = Model.Listing;
+    ViewData["Title"] = x.Title;
+    var mine = x.OwnerId == Model.ActorId;
+    var available = Math.Max(0, x.Quantity - Model.Accepted);
+    var contact = mine ? x.Contact : Model.OwnerContact;
+    var requestKey = x.Type switch { "sale" => "Exchange.RequestSale", "lend" => "Exchange.RequestLoan", _ => "Exchange.RequestDonation" };
 }
-<p class="o-small"><a href="/exchange">← @L["Exchange.Title"]</a></p>
-<article class="o-card ex-detail">
-    <div class="o-row"><span class="o-badge @(x.Type == "sale" ? "gold" : "brand")">@L[x.Type switch { "donate" => "Exchange.Donate", "exchange" => "Exchange.Trade", "sale" => "Exchange.Sale", _ => "Exchange.Lend" }]</span></div>
-    <h1>@x.Title</h1>
-    @foreach (var image in Model.Images) { <img class="book-photo" src="/exchange/@x.Id/images/@image.Id" alt="@L["Exchange.PhotoAlt", x.Title]" /> }
-    <p class="o-muted">@Category(x.Category) · @Condition(x.Condition)</p>
-    <p>@x.Description</p>
-    <p class="o-small o-muted">@(x.Governorate is null ? L["Exchange.LegacyLocation"].Value : L["Exchange.Gov." + x.Governorate].Value) · @L["Exchange.Copies", x.Quantity]</p>
-    @if (x.GradeLevel.HasValue) { <p>@L["Exchange.Grade"] @x.GradeLevel</p> }
-    <p class="o-small">@L["Exchange.Available", Math.Max(0, x.Quantity - Model.Accepted)]</p>
-    <h2 class="ex-h2">@Model.Owner</h2>
-    @if (mine && !string.IsNullOrEmpty(x.Contact)) { <p class="o-small">@L["Exchange.ContactMethod", x.Contact]</p> }
-    @if (!mine && !string.IsNullOrEmpty(Model.OwnerContact)) { <p class="o-small">@L["Exchange.ContactMethod", Model.OwnerContact]</p> }
-    @if (mine)
-    {
-        <div class="o-row">
-            <a class="o-btn" href="/exchange/@x.Id/edit">@L["Exchange.Edit"]</a>
-            <form method="post" action="/exchange/@x.Id/delete" onsubmit="return confirm('@L["Exchange.DeleteConfirm"]')">@Html.AntiForgeryToken()<input type="hidden" name="version" value="@Convert.ToHexString(x.Version)" /><input type="hidden" name="confirmed" value="true" /><button class="o-btn danger">@L["Exchange.CloseListing"]</button></form>
-        </div>
-    }
-</article>
-@if (TempData["ExchangeSuccess"] is string success) { <div class="o-alert success" role="status">@success</div> }
-@if (!mine)
+<a orbit-back href="/exchange">@L["Exchange.Title"]</a>
+@if (TempData["ExchangeSuccess"] is string success)
 {
-    <form class="o-card o-stack" method="post" action="/exchange/@x.Id/report">@Html.AntiForgeryToken()
-        <label class="o-label" for="ex-report">@L["Exchange.Report"]</label><textarea class="o-textarea" id="ex-report" name="reason" maxlength="500" required></textarea>
-        <button class="o-btn secondary" type="submit">@L["Exchange.SendReport"]</button>
-    </form>
-    @if (Model.RequestStatus is not null) { <div class="o-alert info" role="status">@L["Exchange.RequestSaved", StatusLabel(Model.RequestStatus)]</div> }
-    else if (Model.Accepted >= x.Quantity) { <div class="o-alert warning" role="status">@L["Exchange.NoLongerAvailable"]</div> }
-    else
-    {
-        <form class="o-card o-stack" method="post" action="/exchange/@x.Id/requests">@Html.AntiForgeryToken()
-            <h2 class="ex-h2">@L[x.Type == "donate" ? "Exchange.RequestDonation" : "Exchange.RequestTrade"]</h2>
-            <div class="o-field"><label class="o-label" for="ex-contact">@L["Exchange.PrivateContact"]</label><input class="o-input" id="ex-contact" name="contact" maxlength="30" type="tel" /></div>
-            <div class="o-field"><label class="o-label" for="ex-message">@L["Exchange.YourMessage"]</label><textarea class="o-textarea" id="ex-message" name="message" maxlength="1000"></textarea></div>
-            <label class="o-check"><input type="checkbox" name="consent" value="true" required /> @L["Exchange.Consent"]</label>
-            <div><button class="o-btn">@L["Exchange.SendRequest"]</button></div>
-            <p class="o-small o-muted">@L["Exchange.RequestHint"]</p>
-        </form>
-    }
+    <div class="o-alert success ex-success" role="status">@OrbitIcons.Svg("check") @success</div>
 }
+<article class="o-card ex-product">
+    <div class="ex-gallery">
+        @if (Model.Images.Count == 0) { <div class="ex-art"><partial name="_Cover" /></div> }
+        @foreach (var image in Model.Images)
+        {
+            <div class="ex-art"><img src="/exchange/@x.Id/images/@image.Id" alt="@L["Exchange.PhotoAlt", x.Title]" /></div>
+        }
+    </div>
+    <div class="o-stack-lg ex-info">
+        @if (Model.Archived) { <div class="o-alert info">@L["Exchange.ArchiveNote"]</div> }
+        else
+        {
+            <div class="o-row ex-offer">
+                <partial name="_Type" model="x.Type" />
+                @if (x.Type == "sale" && x.Price is decimal price) { <strong><bdi>@L["Exchange.PricePerCopy", price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)]</bdi></strong> }
+            </div>
+        }
+        <h1><bdi>@x.Title</bdi></h1>
+        <dl class="ex-facts">
+            <div><dt>@L["Exchange.Subject"]</dt><dd>@(Model.Subject ?? L["Exchange.Unknown"].Value)</dd></div>
+            <div><dt>@L["Exchange.Grade"]</dt><dd>@(x.GradeLevel?.ToString() ?? L["Exchange.Unknown"].Value)</dd></div>
+            <div><dt>@L["Exchange.Governorate"]</dt><dd>@L[x.Governorate == null ? "Exchange.Unknown" : "Exchange.Gov." + x.Governorate]</dd></div>
+            <div><dt>@L["Exchange.Condition"]</dt><dd>@L[x.Condition switch { "new" => "Exchange.CondNew", "good" => "Exchange.CondGood", _ => "Exchange.CondUsed" }]</dd></div>
+            <div><dt>@L["Exchange.Quantity"]</dt><dd>@L["Exchange.Copies", x.Quantity] · @L["Exchange.Available", available]</dd></div>
+            <div><dt>@L["Exchange.By"]</dt><dd><bdi>@Model.Owner</bdi></dd></div>
+        </dl>
+        <div class="o-stack">
+            <h2>@L["Exchange.Description"]</h2>
+            <p class="o-prewrap" dir="auto">@x.Description</p>
+            @if (x.Type == "lend" && x.LoanDays is int days)
+            {
+                <h2>@L["Exchange.ReturnTerms"] · @L["Exchange.Days", days]</h2>
+                <p class="o-prewrap" dir="auto">@x.ReturnTerms</p>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(contact)) { <p>@L["Exchange.ContactMethod", contact]</p> }
+        @if (mine && !Model.Archived)
+        {
+            <div class="o-row wrap">
+                <a class="o-btn" href="/exchange/@x.Id/edit">@OrbitIcons.Svg("edit","sm") @L["Exchange.Edit"]</a>
+                <form method="post" action="/exchange/@x.Id/delete" data-o-confirm-tone="danger" data-o-confirm="@L["Exchange.DeleteConfirm"]">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="version" value="@Convert.ToHexString(x.Version)" />
+                    <input type="hidden" name="confirmed" value="true" />
+                    <button class="o-btn danger">@L["Exchange.CloseListing"]</button>
+                </form>
+            </div>
+        }
+        @if (!mine)
+        {
+            @if (Model.RequestStatus is not null) { <div class="o-alert info" role="status">@L["Exchange.RequestSaved", StatusLabel(Model.RequestStatus)]</div> }
+            else if (available == 0) { <div class="o-alert warning" role="status">@L["Exchange.NoLongerAvailable"]</div> }
+            else if (!Model.Archived)
+            {
+                <button class="o-btn" type="button" data-o-open="#ex-request">@OrbitIcons.Svg("send","sm") @L[requestKey]</button>
+                <dialog class="o-modal" id="ex-request" aria-labelledby="ex-request-title">
+                    <form method="post" action="/exchange/@x.Id/requests">
+                        @Html.AntiForgeryToken()
+                        <div class="o-modal-h">
+                            <h2 id="ex-request-title">@L[requestKey]</h2>
+                            <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Exchange.CloseDialog"]">@OrbitIcons.Svg("x")</button>
+                        </div>
+                        <div class="o-modal-b">
+                            <div class="o-field">
+                                <label class="o-label" for="ex-contact">@L["Exchange.PrivateContact"]</label>
+                                <input class="o-input" id="ex-contact" name="contact" maxlength="30" type="tel" aria-describedby="ex-guardian" />
+                                <span class="o-small o-muted" id="ex-guardian">@L["Exchange.Guardian"]</span>
+                            </div>
+                            <div class="o-field">
+                                <label class="o-label" for="ex-message">@L["Exchange.YourMessage"]</label>
+                                <textarea class="o-textarea" id="ex-message" name="message" maxlength="1000"></textarea>
+                            </div>
+                            <label class="o-check"><input type="checkbox" name="consent" value="true" required /> @L["Exchange.Consent"]</label>
+                            <p class="o-small o-muted">@L["Exchange.RequestHint"]</p>
+                        </div>
+                        <div class="o-modal-f"><button class="o-btn">@L["Exchange.SendRequest"]</button></div>
+                    </form>
+                </dialog>
+            }
+            <button class="o-btn secondary" type="button" data-o-open="#ex-report">@OrbitIcons.Svg("flag","sm") @L["Exchange.Report"]</button>
+            <dialog class="o-modal" id="ex-report" aria-labelledby="ex-report-title">
+                <form method="post" action="/exchange/@x.Id/report">
+                    @Html.AntiForgeryToken()
+                    <div class="o-modal-h">
+                        <h2 id="ex-report-title">@L["Exchange.Report"]</h2>
+                        <button type="button" class="o-iconbtn" data-o-close aria-label="@L["Exchange.CloseDialog"]">@OrbitIcons.Svg("x")</button>
+                    </div>
+                    <div class="o-modal-b">
+                        <label class="o-label" for="ex-reason">@L["Exchange.Reason"]</label>
+                        <textarea class="o-textarea" id="ex-reason" name="reason" maxlength="500" required></textarea>
+                    </div>
+                    <div class="o-modal-f"><button class="o-btn">@L["Exchange.SendReport"]</button></div>
+                </form>
+            </dialog>
+        }
+    </div>
+</article>
+<partial name="~/Views/Shared/Ui/_UiScript.cshtml" />

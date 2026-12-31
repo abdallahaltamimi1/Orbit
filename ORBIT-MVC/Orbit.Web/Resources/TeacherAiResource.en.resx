@@ -42,7 +42,7 @@
   <data name="Back"><value>Back to studio</value></data>
   <data name="Working"><value>Generating from approved sources…</value></data>
   <data name="Cancel"><value>Cancel</value></data>
-  <data name="Status.InvalidModelOutput"><value>The model did not return a valid lesson structure. Please try again.</value></data>
+  <data name="Status.InvalidModelOutput" xml:space="preserve"><value>The content could not be completed this time and nothing was charged. Try again.</value></data>
   <data name="Status.NoSources"><value>The answer did not cite any approved source for this lesson, so no draft was created. Try a topic closer to the approved sources.</value></data>
   <data name="Status.QuotaClosed"><value>AI access is currently closed.</value></data>
   <data name="Status.SourcesChanged"><value>Source access or school membership changed.</value></data>
@@ -55,15 +55,15 @@
   <data name="Status.InvalidCurriculum"><value>Choose an active approved curriculum lesson.</value></data>
   <data name="Status.Limit"><value>The draft or content limit has been reached.</value></data>
   <data name="Status.NoRelevantSources"><value>No approved source for this lesson covers the requested topic. Ask your ORBIT administrator to approve sources for the lesson, or change the topic.</value></data>
-  <data name="Status.ProviderUnavailable"><value>The AI service is temporarily unavailable.</value></data>
-  <data name="Status.Timeout"><value>The request timed out. Please try again.</value></data>
+  <data name="Status.ProviderUnavailable" xml:space="preserve"><value>Content creation is not available right now and nothing was charged. Try again shortly.</value></data>
+  <data name="Status.Timeout" xml:space="preserve"><value>This took too long and was stopped. Nothing was charged. Try again.</value></data>
   <data name="Status.Cancelled"><value>The request was cancelled.</value></data>
-  <data name="Status.ModelMissing"><value>The AI model is unavailable.</value></data>
+  <data name="Status.ModelMissing" xml:space="preserve"><value>Content creation is not available right now. Tell an ORBIT administrator if this continues.</value></data>
   <data name="Status.Rejected"><value>The requested content could not be created.</value></data>
   <data name="Status.Error"><value>Generation failed. Please try again.</value></data>
   <data name="Status.SubscriptionClosed"><value>Saving to Lesson Planner requires planning access in your subscription.</value></data>
-  <data name="Status.Busy"><value>The draft changed. Reload this page.</value></data>
-  <data name="Status.InvalidOrBusy"><value>Check the sections or reload the draft.</value></data>
+  <data name="Status.Busy" xml:space="preserve"><value>This lesson was changed in another window. Reload the page and try again.</value></data>
+  <data name="Status.InvalidOrBusy" xml:space="preserve"><value>Check what you wrote, or reload the page if the lesson is open in another window.</value></data>
   <data name="Lesson.Hub.Title" xml:space="preserve"><value>Create Lesson</value></data>
   <data name="Lesson.Hub.Lead" xml:space="preserve"><value>Choose what you want to create</value></data>
   <data name="Lesson.Hub.Saved" xml:space="preserve"><value>My saved lessons and drafts</value></data>
@@ -72,8 +72,8 @@
   <data name="Lesson.Hub.PrepareTitle" xml:space="preserve"><value>Prepare Lesson</value></data>
   <data name="Lesson.Hub.PrepareText" xml:space="preserve"><value>Prepare the lesson plan for the teacher.</value></data>
   <data name="Lesson.Create.Title" xml:space="preserve"><value>Create Lesson Content</value></data>
-  <data name="Lesson.Create.Lead" xml:space="preserve"><value>Create the lesson content with AI, from your approved curriculum.</value></data>
-  <data name="Lesson.Create.Submit" xml:space="preserve"><value>Generate Lesson with AI</value></data>
+  <data name="Lesson.Create.Lead" xml:space="preserve"><value>Write the title of the lesson. ORBIT prepares the content for your review.</value></data>
+  <data name="Lesson.Create.Submit" xml:space="preserve"><value>Create lesson</value></data>
   <data name="Lesson.Prepare.Title" xml:space="preserve"><value>Prepare Lesson</value></data>
   <data name="Lesson.Prepare.Lead" xml:space="preserve"><value>Fill the approved preparation template automatically.</value></data>
   <data name="Lesson.Prepare.Submit" xml:space="preserve"><value>Generate Lesson Preparation</value></data>
@@ -82,6 +82,19 @@
   <data name="Lesson.Field.Subject" xml:space="preserve"><value>Subject</value></data>
   <data name="Lesson.Field.Grade" xml:space="preserve"><value>Grade</value></data>
   <data name="Lesson.Field.Unit" xml:space="preserve"><value>Unit</value></data>
+  <data name="Lesson.Field.PeriodCount" xml:space="preserve"><value>Number of periods</value></data>
+  <data name="Lesson.Field.GradeSection" xml:space="preserve"><value>Grade/Section</value></data>
+  <data name="Lesson.Field.PeriodOrder" xml:space="preserve"><value>Period order</value></data>
+  <data name="Lesson.Delivery.Title" xml:space="preserve"><value>Lesson delivery</value></data>
+  <data name="Lesson.Delivery.NotYet" xml:space="preserve"><value>This lesson has not been delivered yet. Once you have taught it, mark it delivered to show the real delivery date, and any recorded attendance, on the official export.</value></data>
+  <data name="Lesson.Delivery.Mark" xml:space="preserve"><value>Mark as delivered</value></data>
+  <data name="Lesson.Delivery.Done" xml:space="preserve"><value>Delivered on {0}.</value></data>
+  <data name="Lesson.Delivery.Attendance" xml:space="preserve"><value>Recorded attendance that day: {0} absent out of {1}.</value></data>
+  <data name="Lesson.Delivery.NoAttendance" xml:space="preserve"><value>No attendance has been recorded yet for this section and subject on that day.</value></data>
+  <data name="Lesson.Prepare.TeacherAction" xml:space="preserve"><value>Teacher Action</value></data>
+  <data name="Lesson.Prepare.LearnerAction" xml:space="preserve"><value>Learner Action</value></data>
+  <data name="Lesson.Prepare.Duration" xml:space="preserve"><value>Duration (minutes)</value></data>
+  <data name="Status.StageDurationMismatch" xml:space="preserve"><value>The four stage durations must add up to the lesson's total duration.</value></data>
   <data name="Lesson.Field.Lesson" xml:space="preserve"><value>Lesson</value></data>
   <data name="Lesson.Choose" xml:space="preserve"><value>Choose</value></data>
   <data name="Lesson.ChooseAssignment" xml:space="preserve"><value>Choose your class (optional)</value></data>
@@ -127,11 +140,10 @@
   <data name="Lesson.Language.ar" xml:space="preserve"><value>Arabic</value></data>
   <data name="Lesson.Language.en" xml:space="preserve"><value>English</value></data>
   <data name="Lesson.Field.Instructions" xml:space="preserve"><value>Additional instructions (optional)</value></data>
-  <data name="Lesson.Instructions.Create" xml:space="preserve"><value>For example: focus on practical applications, or add everyday examples.</value></data>
+  <data name="Lesson.Instructions.Create" xml:space="preserve"><value>Use examples from everyday life.</value></data>
   <data name="Lesson.Instructions.Prepare" xml:space="preserve"><value>Any notes or special requirements for the preparation.</value></data>
   <data name="Lesson.Loading" xml:space="preserve"><value>ORBIT AI is preparing your lesson. This can take a minute.</value></data>
-  <data name="Lesson.NoCurriculum" xml:space="preserve"><value>No approved curriculum is available for your subjects yet. Ask your ORBIT administrator to add the lessons and approve their sources, or write your plan yourself in the Lesson Planner.</value></data>
-  <data name="Lesson.OpenPlanner" xml:space="preserve"><value>Open Lesson Planner</value></data>
+  <data name="Lesson.NoCurriculum" xml:space="preserve"><value>ORBIT has no approved curriculum yet. Subjects will appear here once their books are approved.</value></data>
   <data name="Lesson.NeedScript" xml:space="preserve"><value>This page needs JavaScript to choose a lesson.</value></data>
   <data name="Lesson.Template.Title" xml:space="preserve"><value>Approved preparation template</value></data>
   <data name="Lesson.Template.Type" xml:space="preserve"><value>Official Word template</value></data>
@@ -140,10 +152,22 @@
   <data name="Lesson.Template.NotReady" xml:space="preserve"><value>Not available yet</value></data>
   <data name="Lesson.Template.Missing" xml:space="preserve"><value>The official preparation template has not been added yet, so a preparation cannot be generated now. It will work as soon as the template is added.</value></data>
   <data name="Lesson.Template.Invalid" xml:space="preserve"><value>The template exists but is incomplete or invalid. Contact your ORBIT administrator.</value></data>
+  <data name="Lesson.Export.Overflow.Title" xml:space="preserve"><value>This preparation needs more than one page</value></data>
+  <data name="Lesson.Export.Overflow.Message" xml:space="preserve"><value>Your saved preparation is unchanged. You can return to revise it, or download the complete document across multiple pages.</value></data>
+  <data name="Lesson.Export.Overflow.Revise" xml:space="preserve"><value>Review preparation</value></data>
+  <data name="Lesson.Export.Overflow.Download" xml:space="preserve"><value>Download all pages</value></data>
+  <data name="Lesson.Export.PaginationUnavailable" xml:space="preserve"><value>We could not verify the document's pagination. Try again later; it has not been changed.</value></data>
+  <data name="Lesson.Export.Invalid" xml:space="preserve"><value>The preparation document could not be validated and was not downloaded.</value></data>
+  <data name="Lesson.Export.Failed" xml:space="preserve"><value>The preparation document could not be created. Your saved preparation is unchanged.</value></data>
+  <data name="Lesson.Prepare.Language" xml:space="preserve"><value>Preparation language</value></data>
+  <data name="Lesson.Prepare.LanguageHint" xml:space="preserve"><value>The preparation and its Word file are written in this language. It is saved with the preparation and does not change if you switch the interface language later.</value></data>
+  <data name="Lesson.Template.EnglishAdaptation" xml:space="preserve"><value>English adaptation of the Ministry lesson plan form prepared by ORBIT; it is not an official Ministry document.</value></data>
+  <data name="Status.WrongLanguage" xml:space="preserve"><value>The generated preparation was not written in the language you chose, so it was not saved and no credits were used. Please try again.</value></data>
   <data name="Status.TemplateMissing" xml:space="preserve"><value>The official preparation template is not ready yet, so a preparation cannot be generated now.</value></data>
   <data name="Lesson.Draft.Back" xml:space="preserve"><value>Back to Create Lesson</value></data>
   <data name="Lesson.Draft.Download" xml:space="preserve"><value>Download</value></data>
   <data name="Lesson.Draft.Template" xml:space="preserve"><value>Download preparation (Word template)</value></data>
+  <data name="Lesson.Draft.TemplatePdf" xml:space="preserve"><value>Official form (PDF)</value></data>
   <data name="Lesson.Draft.PlainWord" xml:space="preserve"><value>Plain Word (without the template)</value></data>
   <data name="Lesson.Draft.MoreFormats" xml:space="preserve"><value>Other formats</value></data>
   <data name="Lesson.Draft.Hint" xml:space="preserve"><value>Downloads use the last saved version, so save your edits first.</value></data>
@@ -168,10 +192,313 @@
   <data name="Lesson.Draft.Official" xml:space="preserve"><value>Official curriculum lesson</value></data>
   <data name="Lesson.Draft.Custom" xml:space="preserve"><value>Custom lesson</value></data>
   <data name="Lesson.Draft.CustomNote" xml:space="preserve"><value>This lesson was typed by the teacher and is not an official curriculum lesson. The content was written only from approved textbook passages that matched the title and does not claim official curriculum alignment.</value></data>
-  <data name="Lesson.Draft.ReviewNote" xml:space="preserve"><value>This lesson was written by AI from approved textbook passages. It is a draft: read it, correct it and add your own judgment before you use or share it.</value></data>
-  <data name="Lesson.Submit.ReviewNote" xml:space="preserve"><value>ORBIT AI writes a draft from approved textbook passages. You review and edit it before using it.</value></data>
+  <data name="Lesson.Submit.ReviewNote" xml:space="preserve"><value>Review the preparation and edit it before you use it.</value></data>
   <data name="Field.Grade" xml:space="preserve"><value>Choose the grade from the list.</value></data>
   <data name="Field.Unit" xml:space="preserve"><value>Choose a unit from the list.</value></data>
   <data name="Field.CustomLesson" xml:space="preserve"><value>Type a lesson title of 2 to 160 characters.</value></data>
   <data name="Status.CustomNoSources" xml:space="preserve"><value>No approved textbook covers this title, so ORBIT did not write an unsupported lesson. Choose the closest official lesson or change the title.</value></data>
+  <data name="Status.Archived" xml:space="preserve"><value>This draft is archived. Restore it first to edit or share it.</value></data>
+  <data name="Status.ArchivedOk" xml:space="preserve"><value>Draft archived. You can restore it from the archived list.</value></data>
+  <data name="Status.RestoredOk" xml:space="preserve"><value>Draft restored to your active drafts.</value></data>
+  <data name="Status.DeletedOk" xml:space="preserve"><value>Draft deleted permanently.</value></data>
+  <data name="Status.ArchiveLimit" xml:space="preserve"><value>You have reached the archived draft limit (300). Delete some archived drafts first.</value></data>
+  <data name="Lesson.Draft.Manage" xml:space="preserve"><value>Manage draft</value></data>
+  <data name="Lesson.Draft.ArchivedBanner" xml:space="preserve"><value>This draft is archived: you can read and download it, but not edit or share it until you restore it.</value></data>
+  <data name="Lesson.Share.Title" xml:space="preserve"><value>Share the lesson with students</value></data>
+  <data name="Lesson.Share.Hint" xml:space="preserve"><value>A copy of the saved lesson goes to one of your class channels as a lesson post, visible only to students in that channel's class sections. Editing, archiving or deleting the draft later does not change the shared copy.</value></data>
+  <data name="Lesson.Share.NoChannels" xml:space="preserve"><value>You have no active class channel of your own in this school, so the lesson cannot be shared yet.</value></data>
+  <data name="Lesson.Share.Open" xml:space="preserve"><value>Share…</value></data>
+  <data name="Lesson.Share.Class" xml:space="preserve"><value>Class (class channel)</value></data>
+  <data name="Lesson.Share.Sections" xml:space="preserve"><value>Lesson parts to share</value></data>
+  <data name="Lesson.Share.SectionsHint" xml:space="preserve"><value>The assessment part is not selected by default because it may contain answers written for the teacher. Select it only if it suits students.</value></data>
+  <data name="Lesson.Share.Include" xml:space="preserve"><value>Attachments</value></data>
+  <data name="Lesson.Share.Slides" xml:space="preserve"><value>PowerPoint slides of the selected parts</value></data>
+  <data name="Lesson.Share.Questions" xml:space="preserve"><value>Practice questions ({0}) without their answers</value></data>
+  <data name="Lesson.Share.NoAnswers" xml:space="preserve"><value>Answer keys and their explanations are never shared with students.</value></data>
+  <data name="Lesson.Share.SavedOnly" xml:space="preserve"><value>The last saved version is shared. Save your edits before sharing.</value></data>
+  <data name="Lesson.Share.Approve" xml:space="preserve"><value>I have reviewed this content and approve sharing it with the students of this class.</value></data>
+  <data name="Lesson.Share.Submit" xml:space="preserve"><value>Share</value></data>
+  <data name="Lesson.Share.OpenChannel" xml:space="preserve"><value>Open the class channel</value></data>
+  <data name="Status.SharedOk" xml:space="preserve"><value>The lesson was shared with the class.</value></data>
+  <data name="Status.ApprovalRequired" xml:space="preserve"><value>Confirm that you reviewed the content before sharing it.</value></data>
+  <data name="Status.ShareNothing" xml:space="preserve"><value>Choose at least one part of the lesson to share.</value></data>
+  <data name="Status.PublishClosed" xml:space="preserve"><value>Your school's permissions or plan do not allow publishing lessons in the channel right now.</value></data>
+  <data name="Status.StorageFull" xml:space="preserve"><value>There is not enough storage for the slides. Share the lesson without slides, or ask your school for more storage.</value></data>
+  <data name="Lesson.Assess.Title" xml:space="preserve"><value>Questions and learning activities</value></data>
+  <data name="Lesson.Assess.Generate" xml:space="preserve"><value>Generate questions</value></data>
+  <data name="Lesson.Assess.AddQuestion" xml:space="preserve"><value>Add question</value></data>
+  <data name="Lesson.Assess.AddActivity" xml:space="preserve"><value>Add activity</value></data>
+  <data name="Lesson.Assess.Hint" xml:space="preserve"><value>ORBIT writes multiple-choice and short-answer questions from the lesson's approved sources and adds a question only after its answer is confirmed from the source. True/false questions are added by you. Activities are taken from the lesson's own text. Review and edit every item before using it.</value></data>
+  <data name="Lesson.Assess.Empty" xml:space="preserve"><value>No questions or activities yet.</value></data>
+  <data name="Lesson.Assess.Questions" xml:space="preserve"><value>Questions ({0})</value></data>
+  <data name="Lesson.Assess.Activities" xml:space="preserve"><value>Learning activities ({0})</value></data>
+  <data name="Lesson.Assess.Type.mcq" xml:space="preserve"><value>Multiple choice</value></data>
+  <data name="Lesson.Assess.Type.tf" xml:space="preserve"><value>True or false</value></data>
+  <data name="Lesson.Assess.Type.short" xml:space="preserve"><value>Short answer</value></data>
+  <data name="Lesson.Assess.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Lesson.Assess.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Lesson.Assess.DeleteConfirm" xml:space="preserve"><value>Remove this item from the questions and activities?</value></data>
+  <data name="Lesson.Assess.Correct" xml:space="preserve"><value>Correct answer</value></data>
+  <data name="Lesson.Assess.Answer" xml:space="preserve"><value>Answer:</value></data>
+  <data name="Lesson.Assess.True" xml:space="preserve"><value>True</value></data>
+  <data name="Lesson.Assess.False" xml:space="preserve"><value>False</value></data>
+  <data name="Lesson.Assess.TeacherOnly" xml:space="preserve"><value>Answers and explanations are for the teacher only: students never see them in a shared lesson or an assignment.</value></data>
+  <data name="Lesson.Assess.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Lesson.Assess.ImportActivities" xml:space="preserve"><value>Add the lesson's activities</value></data>
+  <data name="Lesson.Assess.Use" xml:space="preserve"><value>Use with students</value></data>
+  <data name="Lesson.Assess.UsePlanner" xml:space="preserve"><value>Sending the preparation to the lesson planner carries the worksheet (without answers) and the answer key into it.</value></data>
+  <data name="Lesson.Assess.UseAssignment" xml:space="preserve"><value>Create an assignment from the worksheet in one of your class channels. It contains only the questions and activities, and you review it before publishing.</value></data>
+  <data name="Lesson.Assess.QuestionDialog" xml:space="preserve"><value>Question</value></data>
+  <data name="Lesson.Assess.TypeLabel" xml:space="preserve"><value>Question type</value></data>
+  <data name="Lesson.Assess.Prompt" xml:space="preserve"><value>Question text</value></data>
+  <data name="Lesson.Assess.Options" xml:space="preserve"><value>Options (at least two)</value></data>
+  <data name="Lesson.Assess.Option" xml:space="preserve"><value>Option {0}</value></data>
+  <data name="Lesson.Assess.CorrectOption" xml:space="preserve"><value>Correct option</value></data>
+  <data name="Lesson.Assess.Explanation" xml:space="preserve"><value>Teacher explanation (optional)</value></data>
+  <data name="Lesson.Assess.ActivityDialog" xml:space="preserve"><value>Learning activity</value></data>
+  <data name="Lesson.Assess.ActivityTitle" xml:space="preserve"><value>Activity title</value></data>
+  <data name="Lesson.Assess.ActivityMinutes" xml:space="preserve"><value>Duration in minutes</value></data>
+  <data name="Lesson.Assess.ActivitySteps" xml:space="preserve"><value>Steps (one per line)</value></data>
+  <data name="Status.AssessmentOk" xml:space="preserve"><value>Questions with source-confirmed answers were added. Review and edit them before use.</value></data>
+  <data name="Status.AssessmentPartial" xml:space="preserve"><value>Only some questions were added: any question whose answer could not be confirmed from the sources was left out.</value></data>
+  <data name="Status.AssessmentSaved" xml:space="preserve"><value>Questions and activities saved.</value></data>
+  <data name="Status.AssessmentUnconfirmed" xml:space="preserve"><value>The generated answers could not be confirmed from the sources, so no question was added and nothing was charged. Try again or add the questions yourself.</value></data>
+  <data name="Status.QuestionInvalid" xml:space="preserve"><value>Check the question: it needs its text and a correct answer, and a multiple-choice question needs at least two different options with the correct one selected.</value></data>
+  <data name="Status.ActivityInvalid" xml:space="preserve"><value>Check the activity: it needs a title, a duration (1 to 240 minutes) and steps.</value></data>
+  <data name="Status.NoActivities" xml:space="preserve"><value>No activities were found in the lesson text to add.</value></data>
+  <data name="Lessons.Drafts.Archive" xml:space="preserve"><value>Archive</value></data>
+  <data name="Lessons.Drafts.Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Lessons.Drafts.Delete" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="Lessons.Drafts.DeleteTitle" xml:space="preserve"><value>Delete this draft permanently?</value></data>
+  <data name="Lessons.Drafts.DeleteConfirm" xml:space="preserve"><value>The draft "{0}" will be deleted and cannot be recovered. Anything you already shared with students, or created from it in the lesson planner or assignments, stays as it is.</value></data>
+  <data name="Draft.Preview"><value>Lesson preview</value></data>
+  <data name="Draft.Edit"><value>Edit content</value></data>
+  <data name="Lesson.Assignment.Edit"><value>Edit subject and grade</value></data>
+  <data name="Draft.Unsaved" xml:space="preserve"><value>Unsaved changes. Save your edits before previewing or sharing.</value></data>
+  <data name="Draft.SavedPreview" xml:space="preserve"><value>Preview saved lesson</value></data>
+  <data name="Draft.SourceRef" xml:space="preserve"><value>Version {0} · pages {1}–{2}</value></data>
+  <data name="Lesson.Strategy.talk" xml:space="preserve"><value>Discussion</value></data>
+  <data name="Lesson.Strategy.proj" xml:space="preserve"><value>Project-Based Learning</value></data>
+  <data name="Lesson.Strategy.diff" xml:space="preserve"><value>Differentiated Instruction</value></data>
+  <data name="Lesson.Strategy.game" xml:space="preserve"><value>Game-Based Learning</value></data>
+  <data name="Lesson.Error.StrategyLimit" xml:space="preserve"><value>Choose at most six strategies.</value></data>
+  <data name="Status.StrategyTime" xml:space="preserve"><value>The lesson is too short for this many strategies. Choose fewer or use a longer lesson.</value></data>
+  <data name="Status.PlanNeeded" xml:space="preserve"><value>This lesson has no teaching plan yet. Choose a strategy first.</value></data>
+  <data name="Status.PlanInvalid" xml:space="preserve"><value>Check the lesson phases: each needs a name, a time, a teacher role and a student role, and the four stages must all be there in order.</value></data>
+  <data name="Status.PlanUnreadable" xml:space="preserve"><value>The lesson phases could not be saved. Each phase needs a name, its minutes, a teacher role and a student role.</value></data>
+  <data name="Status.RegenerateActivities" xml:space="preserve"><value>This section is written together with the activities. Regenerate Activities to update it.</value></data>
+  <data name="Status.PreparationEdited" xml:space="preserve"><value>You edited this preparation. Confirm the replacement to update it from the lesson.</value></data>
+  <data name="Status.PreparationArchived" xml:space="preserve"><value>The preparation of this lesson is archived. Restore it first.</value></data>
+  <data name="Status.PreparationTooLong" xml:space="preserve"><value>The lesson text is too long for the preparation form. Shorten the phases and try again. The lesson is saved.</value></data>
+  <data name="Status.PreparationFailed" xml:space="preserve"><value>The preparation could not be made. The lesson is saved and you can try again.</value></data>
+  <data name="Status.PresentationFailed" xml:space="preserve"><value>The PowerPoint file could not be made. The lesson is saved and you can try again.</value></data>
+  <data name="Status.AssignmentMismatch" xml:space="preserve"><value>The chosen class does not study this grade and subject, or it is not one of your classes. Choose a class that matches the lesson.</value></data>
+  <data name="Status.AssessmentMissing" xml:space="preserve"><value>The lesson is saved, but its assessment is not complete: it has no confirmed questions yet. Generate or add questions before you use the file.</value></data>
+  <data name="Status.AssessmentIncomplete" xml:space="preserve"><value>Some lesson objectives have no confirmed question yet. Generate or add more questions.</value></data>
+  <data name="Status.PreparationOverOnePage" xml:space="preserve"><value>The preparation probably needs more than the one page of the official form, so the signatures may move to a second page. This is an estimate: check it in Word before you print, and shorten the longest fields.</value></data>
+  <data name="Status.LessonNeedsReview" xml:space="preserve"><value>The lesson is saved, but parts of it wait for your review. Open the lesson page before you use the file.</value></data>
+  <data name="Status.ReviewAccepted" xml:space="preserve"><value>Your decision is saved.</value></data>
+  <data name="Status.AssessmentReview" xml:space="preserve"><value>No question could be confirmed. The ones kept below wait for your review, and students do not see them. No credit was used.</value></data>
+  <data name="Status.ShareUnverified" xml:space="preserve"><value>The lesson was not shared: the parts you chose have lines that wait for your review. Correct or accept them first.</value></data>
+  <data name="Status.ShareQuestionsUnverified" xml:space="preserve"><value>The lesson was not shared: it has questions whose answers are not confirmed. Review them first, or share the lesson without them.</value></data>
+  <data name="Review.Title" xml:space="preserve"><value>Waiting for your review ({0})</value></data>
+  <data name="Review.Hint" xml:space="preserve"><value>Students do not receive these until you correct or accept them.</value></data>
+  <data name="Review.Accept" xml:space="preserve"><value>I checked it, accept</value></data>
+  <data name="Review.Reason.Statement" xml:space="preserve"><value>The review doubts that this line means what the source says.</value></data>
+  <data name="Review.Reason.ReviewIncomplete" xml:space="preserve"><value>The automatic review of the lesson did not finish. Read the lesson before you share it.</value></data>
+  <data name="Review.Reason.ForeignWord" xml:space="preserve"><value>This line has a word in another language.</value></data>
+  <data name="Review.Reason.LeftOut" xml:space="preserve"><value>This line was left out of the lesson because the sources do not support it.</value></data>
+  <data name="Review.Reason.More" xml:space="preserve"><value>There are more lines to review than this list shows. Read the whole lesson.</value></data>
+  <data name="Review.Reason.NotAnswered" xml:space="preserve"><value>The source has the words of the answer, but it does not answer this question with them.</value></data>
+  <data name="Review.Reason.RelationNotInSource" xml:space="preserve"><value>The two calculations agree, but no source of the lesson prints the relation they used. Check that it is the right one.</value></data>
+  <data name="Review.Reason.ReactionNotInSource" xml:space="preserve"><value>The equation is balanced, but no source of the lesson gives this reaction. Check that it really happens.</value></data>
+  <data name="Review.Reason.Underdetermined" xml:space="preserve"><value>The question does not give enough information to decide the answer. Add what is missing or change the question.</value></data>
+  <data name="Review.Reason.TwoAnswers" xml:space="preserve"><value>The source supports more than one choice.</value></data>
+  <data name="Review.Reason.Opposite" xml:space="preserve"><value>The question and its source do not agree on what is so and what is not so.</value></data>
+  <data name="Review.Reason.GivesAnswer" xml:space="preserve"><value>The question already contains its answer.</value></data>
+  <data name="Review.Reason.OlderQuestion" xml:space="preserve"><value>This question was generated before the current answer check. Check its answer once.</value></data>
+  <data name="Lesson.Section.Details" xml:space="preserve"><value>Lesson details</value></data>
+  <data name="Lesson.Section.Setup" xml:space="preserve"><value>Teaching options</value></data>
+  <data name="Lesson.Section.More" xml:space="preserve"><value>Additional settings</value></data>
+  <data name="Lesson.Optional" xml:space="preserve"><value>Objectives, resources and instructions (optional)</value></data>
+  <data name="Lesson.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Lesson.Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Lesson.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Lesson.Summary.Recommend" xml:space="preserve"><value>Let ORBIT choose</value></data>
+  <data name="Lesson.Summary.Components" xml:space="preserve"><value>{0} selected</value></data>
+  <data name="Lesson.Summary.None" xml:space="preserve"><value>Nothing selected</value></data>
+  <data name="Lesson.Summary.Minutes" xml:space="preserve"><value>{0} minutes total</value></data>
+  <data name="Lesson.Summary.Phases" xml:space="preserve"><value>{0} phases · {1} minutes</value></data>
+  <data name="Lesson.Summary.ContentOnly" xml:space="preserve"><value>Lesson content only</value></data>
+  <data name="Lesson.Summary.More" xml:space="preserve"><value>(+{0})</value></data>
+  <data name="Lesson.Create.OfficialPlan" xml:space="preserve"><value>Also generate an official lesson plan.</value></data>
+  <data name="Lesson.Create.ResultNote" xml:space="preserve"><value>You review and edit the content before any file is made.</value></data>
+  <data name="Lesson.NoClassCurriculum" xml:space="preserve"><value>No approved book matches your classes yet, and the official preparation is made for a class. You can create a lesson from any available curriculum:</value></data>
+  <data name="Field.Class" xml:space="preserve"><value>Choose the class you are preparing for.</value></data>
+  <data name="Status.TextbookNotApproved" xml:space="preserve"><value>This lesson's textbook is not approved for lesson creation yet. Ask an ORBIT administrator to approve it on the textbooks page.</value></data>
+  <data name="Status.SchoolMaterialPrivate" xml:space="preserve"><value>This lesson uses your school's private documents, which are never sent outside ORBIT.</value></data>
+  <data name="Status.PersonalDetails" xml:space="preserve"><value>The text seems to hold a name, an e-mail address or a personal number, so it was not sent. Remove it and create the lesson again.</value></data>
+  <data name="Status.ExternalNotAllowed" xml:space="preserve"><value>Lesson creation is not available to this account. Contact an ORBIT administrator.</value></data>
+  <data name="Status.ProviderKey" xml:space="preserve"><value>Content creation is paused and nothing was charged. Tell an ORBIT administrator.</value></data>
+  <data name="Status.ProviderBusy" xml:space="preserve"><value>ORBIT is busy right now and nothing was charged. Wait a minute and try again.</value></data>
+  <data name="Lesson.Field.Objectives" xml:space="preserve"><value>Learning objectives (optional)</value></data>
+  <data name="Lesson.Field.ObjectivesHint" xml:space="preserve"><value>If you leave this empty, ORBIT suggests objectives that fit the lesson title.</value></data>
+  <data name="Lesson.Draft.Grounded" xml:space="preserve"><value>Based on an approved textbook</value></data>
+  <data name="Lesson.Draft.CustomGeneralNote" xml:space="preserve"><value>The teacher typed the title of this lesson. It is not an official curriculum lesson.</value></data>
+  <data name="Lesson.Draft.GeneralSources" xml:space="preserve"><value>This lesson was prepared from its title and objectives, not from an approved textbook.</value></data>
+  <data name="Review.Reason.GeneralLesson" xml:space="preserve"><value>This lesson is not based on an approved textbook. Read all of it, make sure its science is right, then accept it.</value></data>
+  <data name="Review.Reason.GeneralQuestion" xml:space="preserve"><value>No textbook confirms the answer to this question. Check the answer, then accept or edit the question.</value></data>
+  <data name="Status.GeneralRegenerate" xml:space="preserve"><value>This lesson is not based on a textbook, so a part of it cannot be written again from one. Edit the text yourself, or create the lesson again. Nothing was charged.</value></data>
+  <data name="Status.GeneralQuestions" xml:space="preserve"><value>This lesson is not based on a textbook, so new questions cannot be generated and confirmed. Add questions yourself, or accept the proposed ones. Nothing was charged.</value></data>
+  <data name="Status.TopicUnclear" xml:space="preserve"><value>This title does not seem to be a lesson topic in this subject. Write a clearer title and try again. Nothing was charged.</value></data>
+  <data name="Lw.Steps" xml:space="preserve"><value>Lesson stages</value></data>
+  <data name="Lw.Step.Setup" xml:space="preserve"><value>Lesson setup</value></data>
+  <data name="Lw.Step.Content" xml:space="preserve"><value>Content review</value></data>
+  <data name="Lw.Step.Documents" xml:space="preserve"><value>Documents and sharing</value></data>
+  <data name="Lw.Saving" xml:space="preserve"><value>Saving</value></data>
+  <data name="Lw.Writing" xml:space="preserve"><value>Writing. This can take a minute or more, so keep this page open.</value></data>
+  <data name="Lw.Failed" xml:space="preserve"><value>This did not go through. Check your connection and try again.</value></data>
+  <data name="Lw.Limit" xml:space="preserve"><value>Too many requests in a short time. Wait a minute and try again.</value></data>
+  <data name="Lw.Discard" xml:space="preserve"><value>You have not saved what you wrote here. Close anyway?</value></data>
+  <data name="Lw.Discard.Ok" xml:space="preserve"><value>Close without saving</value></data>
+  <data name="Lw.Facts.Subject" xml:space="preserve"><value>Subject</value></data>
+  <data name="Lw.Facts.Grade" xml:space="preserve"><value>Grade</value></data>
+  <data name="Lw.Facts.Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Lw.Facts.Language" xml:space="preserve"><value>Lesson language</value></data>
+  <data name="Lw.Facts.Hint" xml:space="preserve"><value>To change the subject, grade or duration, create a new lesson.</value></data>
+  <data name="Lw.Content.Lead" xml:space="preserve"><value>Available after you approve the lesson</value></data>
+  <data name="Lw.Parts" xml:space="preserve"><value>Parts of the lesson</value></data>
+  <data name="Lw.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Lw.More" xml:space="preserve"><value>More options</value></data>
+  <data name="Lw.Shown" xml:space="preserve"><value>In documents</value></data>
+  <data name="Lw.Hidden" xml:space="preserve"><value>Not in documents</value></data>
+  <data name="Lw.Shown.Hint" xml:space="preserve"><value>This part appears in the documents. Select to leave it out.</value></data>
+  <data name="Lw.Hidden.Hint" xml:space="preserve"><value>This part is left out of the documents. Select to include it.</value></data>
+  <data name="Lw.NeedsReview" xml:space="preserve"><value>Needs your review</value></data>
+  <data name="Lw.DeleteConfirm" xml:space="preserve"><value>This will be removed from the lesson.</value></data>
+  <data name="Lw.AnswersPrivate" xml:space="preserve"><value>Answers are for you only. They never appear in student files or assignments.</value></data>
+  <data name="Lw.Pages" xml:space="preserve"><value>pages {0}</value></data>
+  <data name="Lw.Approve" xml:space="preserve"><value>Save and approve content</value></data>
+  <data name="Lw.Approve.Note" xml:space="preserve"><value>Your changes are saved as you make them. Approve the content to make the documents.</value></data>
+  <data name="Lw.Approve.Open" xml:space="preserve"><value>{0} review points are still open. You can make your own documents now, but students cannot receive the parts they concern until you accept them.</value></data>
+  <data name="Lw.Approved" xml:space="preserve"><value>The content is approved. Any change asks for a new approval.</value></data>
+  <data name="Lw.ToDocuments" xml:space="preserve"><value>Go to documents and sharing</value></data>
+  <data name="Lw.ToContent" xml:space="preserve"><value>Back to the content</value></data>
+  <data name="Lw.Ai.Rewrite" xml:space="preserve"><value>This part will be written again. It replaces the current text and your edits in it, and uses your AI credits. The other parts stay as they are.</value></data>
+  <data name="Lw.Ai.Phases" xml:space="preserve"><value>The lesson phases will be written again, together with Resources and Differentiation. This replaces the current text and your edits in them, and uses your AI credits.</value></data>
+  <data name="Lw.Ai.Rewrite.Ok" xml:space="preserve"><value>Rewrite with AI</value></data>
+  <data name="Lw.Ai.Questions" xml:space="preserve"><value>New questions will be written in place of the AI questions. This uses your AI credits.</value></data>
+  <data name="Lw.Kind.Line" xml:space="preserve"><value>Text</value></data>
+  <data name="Lw.Kind.Idea" xml:space="preserve"><value>Key idea</value></data>
+  <data name="Lw.Kind.Term" xml:space="preserve"><value>Term</value></data>
+  <data name="Lw.Kind.Law" xml:space="preserve"><value>Law</value></data>
+  <data name="Lw.Kind.Formula" xml:space="preserve"><value>Formula</value></data>
+  <data name="Lw.Kind.Life" xml:space="preserve"><value>Everyday use</value></data>
+  <data name="Lw.Kind.Mistake" xml:space="preserve"><value>Common mistake</value></data>
+  <data name="Lw.Kind.Picture" xml:space="preserve"><value>Picture</value></data>
+  <data name="Lw.Kind.Example" xml:space="preserve"><value>Worked example</value></data>
+  <data name="Lw.Kind.Experiment" xml:space="preserve"><value>Practical activity</value></data>
+  <data name="Lw.F.Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="Lw.F.Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Lw.F.Term" xml:space="preserve"><value>Term</value></data>
+  <data name="Lw.F.Meaning" xml:space="preserve"><value>Meaning</value></data>
+  <data name="Lw.F.Expression" xml:space="preserve"><value>Formula</value></data>
+  <data name="Lw.F.Symbols" xml:space="preserve"><value>Symbols</value></data>
+  <data name="Lw.F.SymbolsHint" xml:space="preserve"><value>One symbol on each line, then its quantity and unit. Example: F force (N)</value></data>
+  <data name="Lw.F.OnePerLine" xml:space="preserve"><value>Write each one on its own line.</value></data>
+  <data name="Lw.F.Wrong" xml:space="preserve"><value>Mistake</value></data>
+  <data name="Lw.F.Right" xml:space="preserve"><value>Correct idea</value></data>
+  <data name="Lw.F.Given" xml:space="preserve"><value>Given</value></data>
+  <data name="Lw.F.Asked" xml:space="preserve"><value>Asked</value></data>
+  <data name="Lw.F.Steps" xml:space="preserve"><value>Steps</value></data>
+  <data name="Lw.F.Answer" xml:space="preserve"><value>Answer</value></data>
+  <data name="Lw.F.Question" xml:space="preserve"><value>Question</value></data>
+  <data name="Lw.F.Prediction" xml:space="preserve"><value>Prediction</value></data>
+  <data name="Lw.F.Materials" xml:space="preserve"><value>Materials</value></data>
+  <data name="Lw.F.Independent" xml:space="preserve"><value>Independent variable</value></data>
+  <data name="Lw.F.Dependent" xml:space="preserve"><value>Dependent variable</value></data>
+  <data name="Lw.F.Controlled" xml:space="preserve"><value>Controlled variables</value></data>
+  <data name="Lw.F.Columns" xml:space="preserve"><value>Results table columns</value></data>
+  <data name="Lw.F.Analysis" xml:space="preserve"><value>Analysis questions</value></data>
+  <data name="Lw.F.Conclusion" xml:space="preserve"><value>Conclusion</value></data>
+  <data name="Lw.F.Outcome" xml:space="preserve"><value>Expected result</value></data>
+  <data name="Lw.F.MoreDetails" xml:space="preserve"><value>More details</value></data>
+  <data name="Lw.F.Teacher" xml:space="preserve"><value>Teacher</value></data>
+  <data name="Lw.F.Students" xml:space="preserve"><value>Students</value></data>
+  <data name="Lw.F.Check" xml:space="preserve"><value>Closing question</value></data>
+  <data name="Lw.Optional" xml:space="preserve"><value>(optional)</value></data>
+  <data name="Lw.Q.Options" xml:space="preserve"><value>Options. Mark the correct one</value></data>
+  <data name="Lw.Phase" xml:space="preserve"><value>Lesson phase</value></data>
+  <data name="Lw.Phase.Stage" xml:space="preserve"><value>Place in the lesson</value></data>
+  <data name="Lw.Phase.Name" xml:space="preserve"><value>Phase name</value></data>
+  <data name="Lw.Phase.TimeHint" xml:space="preserve"><value>The lesson lasts {0} minutes. The longest other phase is adjusted for you so the total stays the same.</value></data>
+  <data name="Lw.Stage.Engagement" xml:space="preserve"><value>Opening</value></data>
+  <data name="Lw.Stage.Explanation" xml:space="preserve"><value>Explanation</value></data>
+  <data name="Lw.Stage.Elaboration" xml:space="preserve"><value>Practice and support</value></data>
+  <data name="Lw.Stage.Closing" xml:space="preserve"><value>Closing</value></data>
+  <data name="Lw.Strategy.Change" xml:space="preserve"><value>Change teaching strategy</value></data>
+  <data name="Lw.Strategy.Note" xml:space="preserve"><value>The phases of the new strategy replace the current phases and your edits in them. AI is not used.</value></data>
+  <data name="Lw.Strategy.Choose" xml:space="preserve"><value>Choose up to {0} strategies</value></data>
+  <data name="Lw.Strategy.Own" xml:space="preserve"><value>Your own strategy</value></data>
+  <data name="Lw.Files" xml:space="preserve"><value>Lesson files</value></data>
+  <data name="Lw.Files.Lead" xml:space="preserve"><value>Each file is made from the content you approved last. It uses no AI credits.</value></data>
+  <data name="Lw.File.Slides" xml:space="preserve"><value>Download slides</value></data>
+  <data name="Lw.File.Slides.Hint" xml:space="preserve"><value>Slides for the class, with answers in the speaker notes.</value></data>
+  <data name="Lw.File.Form" xml:space="preserve"><value>Official lesson plan</value></data>
+  <data name="Lw.File.Lesson" xml:space="preserve"><value>Full lesson</value></data>
+  <data name="Lw.File.Word.Hint" xml:space="preserve"><value>Editable copy of the full lesson.</value></data>
+  <data name="Lw.File.Word.Download" xml:space="preserve"><value>Download Word file</value></data>
+  <data name="Lw.File.Pdf.Hint" xml:space="preserve"><value>Full lesson formatted for printing.</value></data>
+  <data name="Lw.File.Pdf.Download" xml:space="preserve"><value>Download PDF</value></data>
+  <data name="Lw.File.PlanWordOnly" xml:space="preserve"><value>The official plan is currently available in Word only.</value></data>
+  <data name="Lw.File.Making" xml:space="preserve"><value>Making the file</value></data>
+  <data name="Lw.File.Ready" xml:space="preserve"><value>The file is ready and downloading.</value></data>
+  <data name="Lw.File.Replace" xml:space="preserve"><value>Replace the preparation</value></data>
+  <data name="Lw.File.NeedsPlan" xml:space="preserve"><value>The official preparation needs lesson phases. Choose a teaching strategy first.</value></data>
+  <data name="Lw.File.FormOpen" xml:space="preserve"><value>You can complete the fields that only the official preparation has.</value></data>
+  <data name="Lw.File.FormEdited" xml:space="preserve"><value>You edited the official preparation yourself. We ask before replacing it.</value></data>
+  <data name="Lw.File.OpenForm" xml:space="preserve"><value>Open the official preparation</value></data>
+  <data name="Lw.Share" xml:space="preserve"><value>Share the lesson</value></data>
+  <data name="Lw.Share.Lesson" xml:space="preserve"><value>Post the lesson to a class channel</value></data>
+  <data name="Lw.Share.Lesson.Hint" xml:space="preserve"><value>Students see the parts and slides you choose, without the answers.</value></data>
+  <data name="Lw.Share.Review" xml:space="preserve"><value>{0} review points are still open. Students cannot receive the parts they concern until you accept them.</value></data>
+  <data name="Lw.Share.ReviewLink" xml:space="preserve"><value>Show them</value></data>
+  <data name="Lw.Assign" xml:space="preserve"><value>Assignment from this lesson</value></data>
+  <data name="Lw.Assign.Hint" xml:space="preserve"><value>Choose questions and activities, then set the deadline and the score.</value></data>
+  <data name="Lw.Assign.Create" xml:space="preserve"><value>Create assignment</value></data>
+  <data name="Lw.Assign.Choose" xml:space="preserve"><value>What the assignment contains</value></data>
+  <data name="Lw.Assign.Next" xml:space="preserve"><value>Next you set the deadline and the maximum score. Students receive nothing until you confirm publishing.</value></data>
+  <data name="Lw.Assign.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Status.ContentApproved" xml:space="preserve"><value>Content approved. You can now make the documents and share the lesson.</value></data>
+  <data name="Status.ApproveFirst" xml:space="preserve"><value>Approve the lesson content first. Then you can make documents or share it.</value></data>
+  <data name="Status.LastItem" xml:space="preserve"><value>This part needs at least one item. Edit it instead of deleting it.</value></data>
+  <data name="Status.ItemIncomplete" xml:space="preserve"><value>Complete the required fields.</value></data>
+  <data name="Status.ItemTooLong" xml:space="preserve"><value>The text is too long. Shorten it to 1000 characters or fewer.</value></data>
+  <data name="Status.SymbolInvalid" xml:space="preserve"><value>Write each symbol on its own line: the symbol, its quantity, then the unit in brackets. Example: F force (N)</value></data>
+  <data name="Status.ColumnInvalid" xml:space="preserve"><value>Write each column name on its own line, with its unit in brackets if it has one.</value></data>
+  <data name="Status.SectionTooLong" xml:space="preserve"><value>This part is now too long. Remove or shorten an item.</value></data>
+  <data name="Status.PhaseTime" xml:space="preserve"><value>The lesson has no room for this many minutes. Choose fewer.</value></data>
+  <data name="Status.PhaseLimit" xml:space="preserve"><value>This lesson already has the largest number of phases.</value></data>
+  <data name="Status.PhaseNeeded" xml:space="preserve"><value>Each part of the lesson needs at least one phase. Edit this phase instead of deleting it.</value></data>
+  <data name="Status.NotConfirmed" xml:space="preserve"><value>Nothing was deleted because it was not confirmed.</value></data>
+  <data name="Status.FileFailed" xml:space="preserve"><value>The file could not be made. Your lesson is saved, so try again.</value></data>
+  <data name="Status.PdfUnavailable" xml:space="preserve"><value>The PDF is not available right now. You can download the Word file.</value></data>
+  <data name="Status.PaginationUnavailable" xml:space="preserve"><value>The page count of the preparation could not be checked. Try again shortly.</value></data>
+  <data name="Status.NotFound" xml:space="preserve"><value>This item no longer exists. Reload the page.</value></data>
+  <data name="Status.AssignmentEmpty" xml:space="preserve"><value>The lesson has nothing to assign yet. Add a question, an activity or homework, and accept anything that waits for your review.</value></data>
+  <data name="Status.AssignmentChoose" xml:space="preserve"><value>Choose a channel and at least one item.</value></data>
+  <data name="Lw.Part.Objectives" xml:space="preserve"><value>Objectives</value></data>
+  <data name="Lw.Part.Introduction" xml:space="preserve"><value>Introduction</value></data>
+  <data name="Lw.Part.Concepts" xml:space="preserve"><value>Explanation</value></data>
+  <data name="Lw.Part.Examples" xml:space="preserve"><value>Examples</value></data>
+  <data name="Lw.Part.Activities" xml:space="preserve"><value>Lesson phases</value></data>
+  <data name="Lw.Part.Investigation" xml:space="preserve"><value>Practical activity</value></data>
+  <data name="Lw.Part.Resources" xml:space="preserve"><value>Resources</value></data>
+  <data name="Lw.Part.Differentiation" xml:space="preserve"><value>Different learner levels</value></data>
+  <data name="Lw.Part.Assessment" xml:space="preserve"><value>Questions</value></data>
+  <data name="Lw.Part.ClassActivities" xml:space="preserve"><value>Learning activities</value></data>
+  <data name="Lw.Part.Homework" xml:space="preserve"><value>Homework</value></data>
+  <data name="Lw.Part.Summary" xml:space="preserve"><value>Summary</value></data>
+  <data name="Status.SchoolMaterialsOnly" xml:space="preserve"><value>Your school's materials do not cover this topic, and your school uses only its own materials. Nothing was charged.</value></data>
+  <data name="Status.SchoolSourcesChanged" xml:space="preserve"><value>The sources your school allows for this lesson have changed. Start a new lesson with the same title. Nothing was charged.</value></data>
 </root>

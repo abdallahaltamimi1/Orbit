@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const catalog = require('./isolated-catalog.cjs');
 const { randomUUID } = require('node:crypto');
+const { registerSchool, verifySchool } = require('./school-application-fixture.cjs');
 const { execFileSync } = require('node:child_process');
 const { request, chromium } = require(catalog.playwrightPath);
 
@@ -36,8 +37,8 @@ async function main() {
   });
   const account = async (ctx,role,tag) => {
     const Email=tag+'-'+key+'@example.test';
-    const response=await post(ctx,'/register',{Role:role,Name:'Smoke '+tag+' '+key,Email,Password:pass,ConfirmPassword:pass,
-      SchoolType:'Private',Location:'Amman',Contact:'Development test',Levels:'Primary, secondary, PRIMARY',SubjectId:role==='Teacher'?subjectId:undefined,Qualification:'Physics degree',ExperienceYears:12,TeacherLocation:'Amman'});
+    const response=role==='School' ? await registerSchool(ctx,'Smoke '+tag+' '+key,Email,pass) : await post(ctx,'/register',{Role:role,Name:'Smoke '+tag,Email,Password:pass,ConfirmPassword:pass,
+      Phone:role==='Teacher'?'079 123 4567':undefined,SubjectId:role==='Teacher'?subjectId:undefined,Qualification:'Physics degree',ExperienceYears:12,TeacherLocation:'Amman'});
     assert.equal(response.status(),302,'registration '+role);
     return Email;
   };
@@ -75,7 +76,6 @@ async function main() {
     assert.equal((await login(school,schoolEmail)).status(),302);
     const schoolId=sql("SELECT CONVERT(varchar(36),s.Id) FROM dbo.Schools s JOIN dbo.SchoolMemberships m ON m.SchoolId=s.Id JOIN dbo.AspNetUsers u ON u.Id=m.UserId WHERE u.Email='"+schoolEmail+"'");
     const reviewId=sql("SELECT CONVERT(varchar(36),Id) FROM dbo.SchoolRegistrationReviews WHERE SchoolId='"+schoolId+"'");
-    assert.equal(sql("SELECT STRING_AGG(LevelCode, ',') WITHIN GROUP (ORDER BY LevelCode) FROM dbo.SchoolLevels WHERE SchoolId='"+schoolId+"'"),'primary,secondary');
     const edit = await student.get('/account/edit');
     const version = (await edit.text()).match(/name="Version"[^>]*value="([A-F0-9]{16})"/)?.[1];
     assert.ok(version);
@@ -86,12 +86,14 @@ async function main() {
     assert.match(reviewId,/^[a-f0-9-]{36}$/i);
     assert.equal((await school.get('/schools/'+schoolId+'/access')).status(),403);
     assert.equal((await login(admin,adminEmail,adminPassword)).status(),302);
+    assert.equal((await verifySchool(admin,reviewId)).status(),302);
     assert.equal((await post(admin,'/admin/school-reviews/'+reviewId+'/approve',{reason:'Synthetic smoke approval'},'/admin/school-reviews')).status(),302);
     assert.equal((await school.get('/schools/'+schoolId+'/access')).status(),204);
     assert.equal((await school.get('/schools/'+randomUUID()+'/access')).status(),403);
     assert.equal((await student.get('/schools/'+schoolId+'/access')).status(),403);
     const otherSchool=sql("SELECT CONVERT(varchar(36),s.Id) FROM dbo.Schools s JOIN dbo.SchoolMemberships m ON m.SchoolId=s.Id JOIN dbo.AspNetUsers u ON u.Id=m.UserId WHERE u.Email='"+otherEmail+"'");
     const otherReview=sql("SELECT CONVERT(varchar(36),Id) FROM dbo.SchoolRegistrationReviews WHERE SchoolId='"+otherSchool+"'");
+    assert.equal((await verifySchool(admin,otherReview)).status(),302);
     assert.equal((await post(admin,'/admin/school-reviews/'+otherReview+'/approve',{reason:'Synthetic smoke approval'},'/admin/school-reviews')).status(),302);
     assert.equal((await login(other,otherEmail)).status(),302);
     assert.equal((await other.get('/schools/'+otherSchool+'/access')).status(),204);
@@ -230,6 +232,8 @@ async function main() {
     assert.equal((await setSubject('false',subjectVersion())).status(),302);
     assert.equal(sql("SELECT COUNT(*) FROM dbo.TeachingAssignments WHERE SchoolId='"+schoolId+"' AND AcademicYearId='"+second+"' AND Status='Retired'"),'2');
     assert.equal(sql("SELECT COUNT(*) FROM dbo.TeachingAssignmentHistory WHERE SchoolId='"+schoolId+"' AND AcademicYearId='"+second+"'"),'4');
+    assert.equal((await post(school,yearRoot+'/'+third+'/activate',{version:yearRecord('Third')[1],confirmed:'true'},yearRoot)).status(),409,'students without a promotion decision block activation');
+    sql("UPDATE dbo.StudentEnrollments SET Status='Withdrawn', EndedAt=SYSUTCDATETIME() WHERE SchoolId='"+schoolId+"' AND AcademicYearId='"+second+"' AND Status='Enrolled'");
     assert.equal((await post(school,yearRoot+'/'+third+'/activate',{version:yearRecord('Third')[1],confirmed:'true'},yearRoot)).status(),302);
     assert.equal(sql("SELECT Status FROM dbo.AcademicYears WHERE Id='"+second+"'"),'Archived');
     assert.match(await (await school.get(detail)).text(),/Smoke subject/);

@@ -24,13 +24,8 @@
   <data name="Registration.City" xml:space="preserve"><value>City</value></data>
   <data name="Registration.SchoolType" xml:space="preserve"><value>School type</value></data>
   <data name="Registration.Private" xml:space="preserve"><value>Private</value></data>
-  <data name="Registration.Public" xml:space="preserve"><value>Public</value></data>
-  <data name="Registration.International" xml:space="preserve"><value>International</value></data>
-  <data name="Registration.Location" xml:space="preserve"><value>School location</value></data>
-  <data name="Registration.Levels" xml:space="preserve"><value>Education levels, separated by commas</value></data>
-  <data name="Registration.Contact" xml:space="preserve"><value>Public contact information</value></data>
-  <data name="Registration.Website" xml:space="preserve"><value>Website (optional HTTPS)</value></data>
-  <data name="Registration.Description" xml:space="preserve"><value>About your school</value></data>
+  <data name="Registration.Public" xml:space="preserve"><value>Government</value></data>
+  <data name="Registration.International" xml:space="preserve"><value>Foreign</value></data>
   <data name="Registration.Submit" xml:space="preserve"><value>Create account</value></data>
   <data name="Registration.HaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
   <data name="Registration.SignIn" xml:space="preserve"><value>Log in</value></data>
@@ -40,9 +35,6 @@
   <data name="Registration.EmailUnavailable" xml:space="preserve"><value>This email address cannot be used for registration.</value></data>
   <data name="Registration.InvalidRole" xml:space="preserve"><value>Choose a valid account type.</value></data>
   <data name="Registration.NameRequired" xml:space="preserve"><value>A name is required.</value></data>
-  <data name="Registration.SchoolFieldsRequired" xml:space="preserve"><value>Complete the school details.</value></data>
-  <data name="Registration.InvalidLevels" xml:space="preserve"><value>Enter education levels separated by commas.</value></data>
-  <data name="Registration.WebsiteInvalid" xml:space="preserve"><value>Use a valid HTTPS website URL.</value></data>
   <data name="Registration.InvalidInput" xml:space="preserve"><value>Check the required fields and try again.</value></data>
   <data name="Registration.SubjectUnavailable" xml:space="preserve"><value>Choose an available subject.</value></data>
   <data name="Registration.EmailExists" xml:space="preserve"><value>This email address is already registered.</value></data>
@@ -53,33 +45,27 @@
   <data name="SchoolRegistration.Hero" xml:space="preserve"><value>Find your next inspiring teacher.</value></data>
   <data name="SchoolRegistration.HeroBody" xml:space="preserve"><value>Create a school account and a dedicated recruitment workspace.</value></data>
   <data name="SchoolRegistration.Step1" xml:space="preserve"><value>School</value></data>
-  <data name="SchoolRegistration.Step2" xml:space="preserve"><value>Details</value></data>
+  <data name="SchoolRegistration.Step2" xml:space="preserve"><value>Verification</value></data>
   <data name="SchoolRegistration.Step3" xml:space="preserve"><value>Account</value></data>
   <data name="SchoolRegistration.Step4" xml:space="preserve"><value>Review</value></data>
   <data name="SchoolRegistration.Step1Title" xml:space="preserve"><value>Tell us about your school</value></data>
-  <data name="SchoolRegistration.Step2Title" xml:space="preserve"><value>Details and logo</value></data>
+  <data name="SchoolRegistration.Step2Title" xml:space="preserve"><value>Applicant and documents</value></data>
   <data name="SchoolRegistration.Step3Title" xml:space="preserve"><value>Account credentials</value></data>
   <data name="SchoolRegistration.Step4Title" xml:space="preserve"><value>Review before submitting</value></data>
-  <data name="SchoolRegistration.SchoolName" xml:space="preserve"><value>School name</value></data>
+  <data name="SchoolRegistration.SchoolName" xml:space="preserve"><value>Official school name</value></data>
   <data name="SchoolRegistration.Logo" xml:space="preserve"><value>School logo (optional)</value></data>
   <data name="SchoolRegistration.LogoHint" xml:space="preserve"><value>PNG, JPEG or WebP, up to 5 MB.</value></data>
-  <data name="SchoolRegistration.NoLogo" xml:space="preserve"><value>No logo selected</value></data>
   <data name="SchoolRegistration.Next" xml:space="preserve"><value>Next</value></data>
   <data name="SchoolRegistration.Back" xml:space="preserve"><value>Back</value></data>
   <data name="SchoolRegistration.Review" xml:space="preserve"><value>Review details</value></data>
-  <data name="SchoolRegistration.Submit" xml:space="preserve"><value>Create school account</value></data>
+  <data name="SchoolRegistration.Submit" xml:space="preserve"><value>Submit application</value></data>
   <data name="SchoolRegistration.Already" xml:space="preserve"><value>Already registered?</value></data>
   <data name="SchoolRegistration.Login" xml:space="preserve"><value>School login</value></data>
   <data name="SchoolRegistration.ReviewName" xml:space="preserve"><value>School name</value></data>
   <data name="SchoolRegistration.ReviewType" xml:space="preserve"><value>School type</value></data>
-  <data name="SchoolRegistration.ReviewLocation" xml:space="preserve"><value>Location</value></data>
-  <data name="SchoolRegistration.ReviewLevels" xml:space="preserve"><value>Education levels</value></data>
-  <data name="SchoolRegistration.ReviewContact" xml:space="preserve"><value>Public contact</value></data>
-  <data name="SchoolRegistration.ReviewEmail" xml:space="preserve"><value>Account email</value></data>
   <data name="SchoolRegistration.ReviewLogo" xml:space="preserve"><value>Logo</value></data>
   <data name="SchoolRegistration.Required" xml:space="preserve"><value>Complete the required fields before continuing.</value></data>
   <data name="SchoolRegistration.PasswordMismatch" xml:space="preserve"><value>The passwords do not match.</value></data>
-  <data name="SchoolRegistration.LogoClientInvalid" xml:space="preserve"><value>Choose a PNG, JPEG or WebP logo no larger than 5 MB.</value></data>
   <data name="SchoolLogin.Title" xml:space="preserve"><value>School login · ORBIT</value></data>
   <data name="SchoolLogin.Badge" xml:space="preserve"><value>Continue your journey</value></data>
   <data name="SchoolLogin.Discovery" xml:space="preserve"><value>Your next discovery</value></data>
@@ -93,7 +79,7 @@
   <data name="SchoolLogin.Register" xml:space="preserve"><value>Register your school</value></data>
   <data name="Registration.FieldRequired" xml:space="preserve"><value>This field is required.</value></data>
   <data name="Registration.FieldInvalid" xml:space="preserve"><value>Check this field and try again.</value></data>
-  <data name="Registration.EmailInvalid" xml:space="preserve"><value>Enter a valid email address (up to 256 characters).</value></data>
+  <data name="Registration.EmailInvalid" xml:space="preserve"><value>Enter a valid email address, such as school@example.com.</value></data>
   <data name="Registration.PasswordInvalid" xml:space="preserve"><value>Use a password of 10 to 256 characters.</value></data>
   <data name="Registration.PasswordMismatch" xml:space="preserve"><value>The passwords do not match.</value></data>
   <data name="Registration.ExperienceInvalid" xml:space="preserve"><value>Enter a whole number of years from 0 to 60.</value></data>
@@ -102,4 +88,214 @@
   <data name="Registration.UnavailableHeading" xml:space="preserve"><value>Registration is temporarily unavailable</value></data>
   <data name="Registration.UnavailableBody" xml:space="preserve"><value>We cannot create accounts right now. Please try again later.</value></data>
   <data name="Registration.UnavailableBack" xml:space="preserve"><value>Return home</value></data>
+  <data name="SchoolApplication.Purpose" xml:space="preserve"><value>ORBIT checks the school details before activating its account. This is platform verification, not government licensing.</value></data>
+  <data name="SchoolApplication.OwnForm" xml:space="preserve"><value>Schools register with their own form.</value></data>
+  <data name="SchoolApplication.Governorate" xml:space="preserve"><value>Governorate</value></data>
+  <data name="SchoolApplication.ChooseGovernorate" xml:space="preserve"><value>Choose a governorate</value></data>
+  <data name="SchoolApplication.Directorate" xml:space="preserve"><value>Education directorate</value></data>
+  <data name="SchoolApplication.Address" xml:space="preserve"><value>Address</value></data>
+  <data name="SchoolApplication.Phone" xml:space="preserve"><value>Official school phone</value></data>
+  <data name="SchoolApplication.OfficialEmail" xml:space="preserve"><value>Official school email</value></data>
+  <data name="SchoolApplication.EmailHint" xml:space="preserve"><value>Use the official school email. You will sign in with it.</value></data>
+  <data name="SchoolApplication.ApplicantName" xml:space="preserve"><value>Applicant name</value></data>
+  <data name="SchoolApplication.JobTitle" xml:space="preserve"><value>Applicant role</value></data>
+  <data name="SchoolApplication.ChooseRole" xml:space="preserve"><value>Choose your role</value></data>
+  <data name="SchoolApplication.Owner" xml:space="preserve"><value>School owner</value></data>
+  <data name="SchoolApplication.Principal" xml:space="preserve"><value>School principal</value></data>
+  <data name="SchoolApplication.Representative" xml:space="preserve"><value>Authorized representative</value></data>
+  <data name="SchoolApplication.RoleRequired" xml:space="preserve"><value>Choose your role in the school.</value></data>
+  <data name="SchoolApplication.RepresentativeLetterRequired" xml:space="preserve"><value>Attach an official authorization letter for a representative.</value></data>
+  <data name="SchoolApplication.LicenseNumber" xml:space="preserve"><value>Ministry license number</value></data>
+  <data name="SchoolApplication.NationalNumber" xml:space="preserve"><value>School national number</value></data>
+  <data name="SchoolApplication.License" xml:space="preserve"><value>Ministry school license</value></data>
+  <data name="SchoolApplication.Evidence" xml:space="preserve"><value>Official institutional evidence (such as an official letter)</value></data>
+  <data name="SchoolApplication.EvidenceReview" xml:space="preserve"><value>School document</value></data>
+  <data name="SchoolApplication.Letter" xml:space="preserve"><value>Proof of applicant authority</value></data>
+  <data name="SchoolApplication.LetterHint" xml:space="preserve"><value>Owners need proof of ownership or representation. Principals need proof of appointment. Representatives must attach an official authorization letter. If the school document already proves your authority, do not upload it twice.</value></data>
+  <data name="SchoolApplication.DocumentHint" xml:space="preserve"><value>PDF, PNG, JPEG or WebP, up to 5 MB.</value></data>
+  <data name="SchoolApplication.Privacy" xml:space="preserve"><value>Documents are private: only you and the platform admins can open them.</value></data>
+  <data name="SchoolApplication.NoFile" xml:space="preserve"><value>No file selected</value></data>
+  <data name="SchoolApplication.FileClientInvalid" xml:space="preserve"><value>Choose a file of an allowed type, no larger than 5 MB.</value></data>
+  <data name="SchoolApplication.DocumentInvalid" xml:space="preserve"><value>Choose a valid PDF, PNG, JPEG or WebP file no larger than 5 MB.</value></data>
+  <data name="SchoolApplication.EvidenceRequired" xml:space="preserve"><value>Attach the required school document.</value></data>
+  <data name="SchoolApplication.PhoneInvalid" xml:space="preserve"><value>Enter a valid Jordanian phone number, such as 0791234567, 065001234 or +962791234567.</value></data>
+  <data name="SchoolApplication.NationalNumberInvalid" xml:space="preserve"><value>Enter the school national number using digits only, exactly as shown on the official document.</value></data>
+  <data name="SchoolApplication.Duplicate" xml:space="preserve"><value>This school is already registered or has an application under review. If you work there, contact its ORBIT manager.</value></data>
+  <data name="SchoolApplication.NotEditable" xml:space="preserve"><value>The application cannot be edited now. Reload the page.</value></data>
+  <data name="SchoolApplication.PageTitle" xml:space="preserve"><value>School application</value></data>
+  <data name="SchoolApplication.Status.Pending" xml:space="preserve"><value>Your application is under review. We will notify you when there is a decision.</value></data>
+  <data name="SchoolApplication.Status.InformationRequested" xml:space="preserve"><value>We need more information. Complete the application and resubmit it.</value></data>
+  <data name="SchoolApplication.Status.Approved" xml:space="preserve"><value>Your school is approved.</value></data>
+  <data name="SchoolApplication.Status.Rejected" xml:space="preserve"><value>The application was not approved.</value></data>
+  <data name="SchoolApplication.Message" xml:space="preserve"><value>Note from the platform</value></data>
+  <data name="SchoolApplication.Sent" xml:space="preserve"><value>The application was sent for review.</value></data>
+  <data name="SchoolApplication.Details" xml:space="preserve"><value>Application details</value></data>
+  <data name="SchoolApplication.Documents" xml:space="preserve"><value>Documents</value></data>
+  <data name="SchoolApplication.KeepFile" xml:space="preserve"><value>Leave empty to keep the current file.</value></data>
+  <data name="SchoolApplication.Resubmit" xml:space="preserve"><value>Resubmit application</value></data>
+  <data name="SchoolApplication.GoToSchools" xml:space="preserve"><value>My schools</value></data>
+  <data name="SchoolApplication.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="SchoolApplication.LetterName" xml:space="preserve"><value>Authorization letter</value></data>
+  <data name="SchoolApplication.TooLong" xml:space="preserve"><value>Use at most {0} characters.</value></data>
+  <data name="SchoolApplication.TextInvalid" xml:space="preserve"><value>Enter readable text with at least two letters, not only numbers or symbols.</value></data>
+  <data name="SchoolApplication.PersonNameInvalid" xml:space="preserve"><value>Enter the name in letters only, without numbers.</value></data>
+  <data name="SchoolApplication.GovernorateInvalid" xml:space="preserve"><value>Choose a governorate from the list.</value></data>
+  <data name="SchoolApplication.LicenseNumberInvalid" xml:space="preserve"><value>Enter the license number as shown on the document: digits, optionally with letters, / or -.</value></data>
+  <data name="SchoolApplication.DocumentTooLarge" xml:space="preserve"><value>The file is larger than 5 MB. Choose a smaller file.</value></data>
+  <data name="Registration.PasswordRules" xml:space="preserve"><value>The password needs an uppercase letter, a lowercase letter, a digit and a symbol.</value></data>
+  <data name="Registration.Ecosystem" xml:space="preserve"><value>Intelligent Education Ecosystem</value></data>
+  <data name="Registration.BrandStory" xml:space="preserve"><value>Learning across ORBIT</value></data>
+  <data name="Registration.BrandPromise" xml:space="preserve"><value>Where Education Meets Intelligence.</value></data>
+  <data name="Registration.BrandBody" xml:space="preserve"><value>One place to learn, teach, and connect your school.</value></data>
+  <data name="Registration.StudentMessageTitle" xml:space="preserve"><value>For curious learners</value></data>
+  <data name="Registration.StudentMessage" xml:space="preserve"><value>Find lessons, practice ideas, and a learning path that grows with you.</value></data>
+  <data name="Registration.TeacherMessageTitle" xml:space="preserve"><value>For teachers who create</value></data>
+  <data name="Registration.TeacherMessage" xml:space="preserve"><value>Prepare lessons and bring your teaching into one connected workspace.</value></data>
+  <data name="Registration.SchoolMessageTitle" xml:space="preserve"><value>For connected schools</value></data>
+  <data name="Registration.SchoolMessage" xml:space="preserve"><value>Bring your people and educational work together after verification.</value></data>
+  <data name="Registration.StartHere" xml:space="preserve"><value>Get started</value></data>
+  <data name="Registration.ChoosePath" xml:space="preserve"><value>Choose the account that fits you.</value></data>
+  <data name="Registration.StudentRoleHint" xml:space="preserve"><value>Learn and explore</value></data>
+  <data name="Registration.TeacherRoleHint" xml:space="preserve"><value>Teach and create</value></data>
+  <data name="Registration.SchoolRoleHint" xml:space="preserve"><value>Connect your school</value></data>
+  <data name="Registration.StudentName" xml:space="preserve"><value>Student's full name</value></data>
+  <data name="Registration.TeacherName" xml:space="preserve"><value>Teacher's full name</value></data>
+  <data name="Registration.TeacherMobile" xml:space="preserve"><value>Mobile number</value></data>
+  <data name="Registration.TeachingDetails" xml:space="preserve"><value>Teaching focus</value></data>
+  <data name="Registration.TeacherProfileLater" xml:space="preserve"><value>Add qualifications, experience, certificates, and your CV later in your profile.</value></data>
+  <data name="Registration.PasswordShort" xml:space="preserve"><value>Password</value></data>
+  <data name="Registration.Show" xml:space="preserve"><value>Show</value></data>
+  <data name="Registration.Hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="Registration.ShowPassword" xml:space="preserve"><value>Show password</value></data>
+  <data name="Registration.HidePassword" xml:space="preserve"><value>Hide password</value></data>
+  <data name="Registration.PasswordLengthRule" xml:space="preserve"><value>10 characters</value></data>
+  <data name="Registration.PasswordUpperRule" xml:space="preserve"><value>Uppercase</value></data>
+  <data name="Registration.PasswordLowerRule" xml:space="preserve"><value>Lowercase</value></data>
+  <data name="Registration.PasswordDigitRule" xml:space="preserve"><value>Number</value></data>
+  <data name="Registration.PasswordSymbolRule" xml:space="preserve"><value>Symbol</value></data>
+  <data name="Registration.PersonNameInvalid" xml:space="preserve"><value>Enter a valid full name using letters.</value></data>
+  <data name="Registration.TeacherPhoneInvalid" xml:space="preserve"><value>Enter a valid Jordanian mobile number, such as 079 123 4567.</value></data>
+  <data name="Registration.SuccessTitle" xml:space="preserve"><value>You're ready to begin</value></data>
+  <data name="Registration.SuccessStudent" xml:space="preserve"><value>Sign in to start learning.</value></data>
+  <data name="Registration.SuccessTeacher" xml:space="preserve"><value>Sign in to complete your professional profile.</value></data>
+  <data name="Registration.SuccessSchool" xml:space="preserve"><value>ORBIT will review your application before activating the school workspace.</value></data>
+  <data name="Onboarding.FullName" xml:space="preserve"><value>Full name</value></data>
+  <data name="Onboarding.PersonHint" xml:space="preserve"><value>Enter your full name</value></data>
+  <data name="Onboarding.SchoolHint" xml:space="preserve"><value>Enter the official school name</value></data>
+  <data name="Onboarding.Access" xml:space="preserve"><value>Account</value></data>
+  <data name="Onboarding.Info" xml:space="preserve"><value>School details</value></data>
+  <data name="Onboarding.Docs" xml:space="preserve"><value>Documents</value></data>
+  <data name="Onboarding.ChooseType" xml:space="preserve"><value>Choose school type</value></data>
+  <data name="Onboarding.Theme" xml:space="preserve"><value>Toggle dark mode</value></data>
+  <data name="Onboarding.Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Onboarding.Pick" xml:space="preserve"><value>Choose file</value></data>
+  <data name="Onboarding.Waiting" xml:space="preserve"><value>Submitting…</value></data>
+  <data name="Onboarding.Review" xml:space="preserve"><value>ORBIT reviews your application before activating the school workspace.</value></data>
+  <data name="Onboarding.Reselect" xml:space="preserve"><value>Please reattach your files before resubmitting.</value></data>
+  <data name="Onboarding.Min" xml:space="preserve"><value>10+ characters</value></data>
+  <data name="Onboarding.Upper" xml:space="preserve"><value>Uppercase</value></data>
+  <data name="Onboarding.Lower" xml:space="preserve"><value>Lowercase</value></data>
+  <data name="Onboarding.Digit" xml:space="preserve"><value>Number</value></data>
+  <data name="Onboarding.Symbol" xml:space="preserve"><value>Symbol</value></data>
+  <data name="Onboarding.SchoolDone" xml:space="preserve"><value>Application submitted</value></data>
+  <data name="Onboarding.Existing" xml:space="preserve"><value>Already have an account?</value></data>
+  <data name="Onboarding.ShowConfirm" xml:space="preserve"><value>Show password confirmation</value></data>
+  <data name="Onboarding.HideConfirm" xml:space="preserve"><value>Hide password confirmation</value></data>
+
+  <data name="Onboarding.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Onboarding.Met" xml:space="preserve"><value>Met</value></data>
+  <data name="Guide.Welcome" xml:space="preserve"><value>Welcome to ORBIT!</value></data>
+  <data name="Guide.Prompt" xml:space="preserve"><value>I’m glad you’re here. How will you use ORBIT?</value></data>
+  <data name="Guide.Student" xml:space="preserve"><value>I’m a student</value></data>
+  <data name="Guide.Teacher" xml:space="preserve"><value>I’m a teacher</value></data>
+  <data name="Guide.School" xml:space="preserve"><value>I represent a school</value></data>
+  <data name="Guide.Skip" xml:space="preserve"><value>Skip welcome</value></data>
+  <data name="Guide.Return" xml:space="preserve"><value>Back to welcome</value></data>
+  <data name="Guide.HelloStudent" xml:space="preserve"><value>Let’s get you ready to learn.</value></data>
+  <data name="Guide.HelloTeacher" xml:space="preserve"><value>Let’s set up your teaching space.</value></data>
+  <data name="Guide.HelloSchool" xml:space="preserve"><value>I’ll guide you through your school application.</value></data>
+  <data name="Guide.DoneStudent" xml:space="preserve"><value>Your student account is ready</value></data>
+  <data name="Guide.DoneTeacher" xml:space="preserve"><value>Your teacher account is ready</value></data>
+  <data name="Join.Rail" xml:space="preserve"><value>Your answers so far</value></data>
+  <data name="Join.Change" xml:space="preserve"><value>Change: {name}</value></data>
+  <data name="Join.Skip" xml:space="preserve"><value>Skip the chat, show me the form</value></data>
+  <data name="Join.Return" xml:space="preserve"><value>Back to the conversation</value></data>
+  <data name="Join.Who.Line" xml:space="preserve"><value>Hi, I'm glad you're here.</value></data>
+  <data name="Join.Who.Ask" xml:space="preserve"><value>What brings you to ORBIT?</value></data>
+  <data name="Join.Who.Student" xml:space="preserve"><value>I'm here to learn</value></data>
+  <data name="Join.Who.Teacher" xml:space="preserve"><value>I teach</value></data>
+  <data name="Join.Who.School" xml:space="preserve"><value>I represent a school</value></data>
+  <data name="Join.Name.LineStudent" xml:space="preserve"><value>Wonderful. Curiosity is all you need.</value></data>
+  <data name="Join.Name.LineTeacher" xml:space="preserve"><value>Then I'm in very good company.</value></data>
+  <data name="Join.Name.LineSchool" xml:space="preserve"><value>A whole school! I like big plans.</value></data>
+  <data name="Join.Name.AskPerson" xml:space="preserve"><value>What should I call you?</value></data>
+  <data name="Join.Name.AskSchool" xml:space="preserve"><value>What is it called?</value></data>
+  <data name="Join.Name.DonePerson" xml:space="preserve"><value>That's me</value></data>
+  <data name="Join.Name.DoneSchool" xml:space="preserve"><value>That's us</value></data>
+  <data name="Join.About.LineStudent" xml:space="preserve"><value>Nice to meet you, {name}.</value></data>
+  <data name="Join.About.AskStudent" xml:space="preserve"><value>What makes you curious?</value></data>
+  <data name="Join.About.LineTeacher" xml:space="preserve"><value>Good to have you here, {name}.</value></data>
+  <data name="Join.About.AskTeacher" xml:space="preserve"><value>What do you teach?</value></data>
+  <data name="Join.About.LineSchool" xml:space="preserve"><value>{name}. I'll remember that.</value></data>
+  <data name="Join.About.AskSchool" xml:space="preserve"><value>What kind of school is it?</value></data>
+  <data name="Join.About.Private" xml:space="preserve"><value>Just between us. We don't save this one.</value></data>
+  <data name="Join.About.Go" xml:space="preserve"><value>Now, my account</value></data>
+  <data name="Join.About.Pass" xml:space="preserve"><value>Straight to my account</value></data>
+  <data name="Join.About.Ready" xml:space="preserve"><value>We're ready</value></data>
+  <data name="Join.Topic.Motion" xml:space="preserve"><value>How things move</value></data>
+  <data name="Join.Topic.Matter" xml:space="preserve"><value>What things are made of</value></data>
+  <data name="Join.Topic.Life" xml:space="preserve"><value>How life works</value></data>
+  <data name="Join.Topic.Shapes" xml:space="preserve"><value>Shapes and patterns</value></data>
+  <data name="Join.Topic.World" xml:space="preserve"><value>The sky above us</value></data>
+  <data name="Join.Topic.Words" xml:space="preserve"><value>Stories and words</value></data>
+  <data name="Join.Fact.Motion" xml:space="preserve"><value>One ball in, one ball out. The push travels straight through the ones that stay still.</value></data>
+  <data name="Join.Fact.Matter" xml:space="preserve"><value>Nine atoms, and you get ethanol. Arrange the same nine differently and it's another substance.</value></data>
+  <data name="Join.Fact.Life" xml:space="preserve"><value>Stretch out the DNA from one of your cells and it's about two metres long.</value></data>
+  <data name="Join.Fact.Shapes" xml:space="preserve"><value>Twelve corners outside, twelve faces inside. These two shapes are secret partners.</value></data>
+  <data name="Join.Fact.World" xml:space="preserve"><value>People read the sky with this for centuries, long before the telescope.</value></data>
+  <data name="Join.Fact.Words" xml:space="preserve"><value>A book lets you listen to someone who lived a thousand years ago.</value></data>
+  <data name="Join.Fact.Private" xml:space="preserve"><value>Then have two numbers at hand: the ministry license and the national establishment number. And a copy of the license.</value></data>
+  <data name="Join.Fact.Public" xml:space="preserve"><value>Then all I need is an official letter from the school.</value></data>
+  <data name="Join.Form.Student" xml:space="preserve"><value>I've written down your name. Your email and a password, and you're in.</value></data>
+  <data name="Join.Form.Teacher" xml:space="preserve"><value>Name and subject are done. Your mobile, email and a password are left.</value></data>
+  <data name="Join.Form.School" xml:space="preserve"><value>Name and type are done. Three short steps, and I'm with you in each one.</value></data>
+  <data name="Join.Form.Plain" xml:space="preserve"><value>Take your time. I'm here if you need me.</value></data>
+  <data name="Join.Form.Failed" xml:space="preserve"><value>Almost. Look at what's marked, everything else is still here.</value></data>
+  <data name="Join.Form.Missing" xml:space="preserve"><value>Just this one is missing.</value></data>
+  <data name="Join.Form.Welcome" xml:space="preserve"><value>Welcome back. Everything you wrote is still here.</value></data>
+  <data name="Join.Step.1" xml:space="preserve"><value>Now the papers. Only you and the ORBIT team can open them.</value></data>
+  <data name="Join.Step.2" xml:space="preserve"><value>Last step. Choose the password for the school's account.</value></data>
+  <data name="Join.Step.Saving" xml:space="preserve"><value>One moment, I'm taking it over.</value></data>
+  <data name="Join.Hint.Name" xml:space="preserve"><value>As you'd like others to see it.</value></data>
+  <data name="Join.Hint.SchoolName" xml:space="preserve"><value>The way it stands on official papers.</value></data>
+  <data name="Join.Hint.Email" xml:space="preserve"><value>You'll sign in with this one, so choose one you open often.</value></data>
+  <data name="Join.Hint.SchoolEmail" xml:space="preserve"><value>The school's official address. You'll also sign in with it.</value></data>
+  <data name="Join.Hint.Phone" xml:space="preserve"><value>A Jordanian mobile number, starting with 07.</value></data>
+  <data name="Join.Hint.SchoolPhone" xml:space="preserve"><value>The number we can reach the school on.</value></data>
+  <data name="Join.Hint.SubjectId" xml:space="preserve"><value>Your main subject. One is enough for now.</value></data>
+  <data name="Join.Hint.SchoolType" xml:space="preserve"><value>This decides which papers I'll ask for.</value></data>
+  <data name="Join.Hint.Governorate" xml:space="preserve"><value>Where is the school?</value></data>
+  <data name="Join.Hint.EducationDirectorate" xml:space="preserve"><value>The directorate your school belongs to.</value></data>
+  <data name="Join.Hint.Address" xml:space="preserve"><value>Area, street, building. So people find you.</value></data>
+  <data name="Join.Hint.ApplicantName" xml:space="preserve"><value>That's you, the person who is applying.</value></data>
+  <data name="Join.Hint.ApplicantJobTitle" xml:space="preserve"><value>Your role at the school, for example principal.</value></data>
+  <data name="Join.Hint.LicenseNumber" xml:space="preserve"><value>You'll find it on the ministry license.</value></data>
+  <data name="Join.Hint.NationalNumber" xml:space="preserve"><value>Digits only, from 6 to 15.</value></data>
+  <data name="Join.Hint.Evidence" xml:space="preserve"><value>A clear photo is fine too.</value></data>
+  <data name="Join.Hint.AuthorizationLetter" xml:space="preserve"><value>You can leave this out for now.</value></data>
+  <data name="Join.Hint.Logo" xml:space="preserve"><value>This will be the face of your school here.</value></data>
+  <data name="Join.Hint.Password" xml:space="preserve"><value>I'm not looking. Promise.</value></data>
+  <data name="Join.Hint.ConfirmPassword" xml:space="preserve"><value>Once more, so we're both sure.</value></data>
+  <data name="Join.Hint.Strong" xml:space="preserve"><value>That's a strong one.</value></data>
+  <data name="Join.Done.Student" xml:space="preserve"><value>Welcome, {name}!</value></data>
+  <data name="Join.Done.Plain" xml:space="preserve"><value>You're in!</value></data>
+  <data name="Join.Done.School" xml:space="preserve"><value>Your application is with us.</value></data>
+  <data name="Join.Done.TextStudent" xml:space="preserve"><value>Your account is ready. Sign in, and the first lesson is yours to choose.</value></data>
+  <data name="Join.Done.TextTeacher" xml:space="preserve"><value>Your account is ready. Sign in and make your first channel your own.</value></data>
+  <data name="Join.Done.School1" xml:space="preserve"><value>Received</value></data>
+  <data name="Join.Done.School1Text" xml:space="preserve"><value>Your details and documents have arrived.</value></data>
+  <data name="Join.Done.School2" xml:space="preserve"><value>Review</value></data>
+  <data name="Join.Done.School2Text" xml:space="preserve"><value>The ORBIT team checks them. We'll let you know when there is a decision.</value></data>
+  <data name="Join.Done.School3" xml:space="preserve"><value>Your workspace</value></data>
+  <data name="Join.Done.School3Text" xml:space="preserve"><value>Once approved, it opens for you. Sign in at any time to follow your application.</value></data>
 </root>

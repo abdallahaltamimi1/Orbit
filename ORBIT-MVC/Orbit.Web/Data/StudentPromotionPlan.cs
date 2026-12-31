@@ -2,6 +2,8 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 
+using static Orbit.Web.ServerText;
+
 namespace Orbit.Web.Data;
 
 public sealed class StudentPromotionPlan(OrbitIdentityContext db)
@@ -45,6 +47,33 @@ public sealed class StudentPromotionPlan(OrbitIdentityContext db)
         orderby grade.NumericLevel, grade.Name, section.Name, section.Id
         select new Destination(section.Id, grade.Id, grade.NumericLevel, grade.Name, section.Name, section.Version, grade.Version);
 
+    /// <summary>The school's active grades that have a level, the only ones a student can be promoted into.</summary>
+    public Task<List<GradeLevel>> GradeLevels(Guid school, CancellationToken ct) =>
+        db.Set<Grade>().Where(g => g.SchoolId == school && g.Status == "Active" && g.NumericLevel != null)
+            .Select(g => new GradeLevel(g.Id, g.Name, g.NumericLevel!.Value)).ToListAsync(ct);
+
+    /// <summary>The one active grade a level higher. Null after the final grade, without a level, and when there is none or more than one.</summary>
+    public static GradeLevel? NextGrade(byte? level, IEnumerable<GradeLevel> grades) =>
+        level is null or FinalGrade ? null : grades.Where(g => g.Level == level + 1).Take(2).ToList() is [var only] ? only : null;
+
+    /// <summary>
+    /// What the page proposes for a student. It only fills in the form: the manager can change it, and <see cref="Prepare"/> checks whatever is sent.
+    /// The proposed section has the same name as the present one, or is the only section of the grade. Otherwise the manager has to choose.
+    /// </summary>
+    public static Suggestion Suggest(SourceStudent student, IReadOnlyList<Destination> destinations, IReadOnlyList<GradeLevel> grades)
+    {
+        Guid? Match(Guid? grade)
+        {
+            var sections = destinations.Where(d => grade is not null && d.GradeId == grade).ToList();
+            return (sections.FirstOrDefault(d => string.Equals(d.Section.Trim(), student.Section?.Trim(), StringComparison.OrdinalIgnoreCase))
+                ?? (sections.Count == 1 ? sections[0] : null))?.Id;
+        }
+        var next = NextGrade(student.NumericLevel, grades)?.Id;
+        return new(Placed(student), student.NumericLevel == FinalGrade ? "Graduate" : "Promote", next, Match(next), Match(student.GradeId));
+    }
+
+    private static bool Placed(SourceStudent student) => student.PlacementCount == 1 && student.ActiveSection;
+
     public static bool ValidYears(AcademicYear? source, AcademicYear? target) =>
         source is { Status: "Active" } && target is { Status: "Upcoming" } && target.StartDate > source.EndDate;
 
@@ -59,8 +88,7 @@ public sealed class StudentPromotionPlan(OrbitIdentityContext db)
             .ToListAsync(ct)).ToDictionary(row => row.Id);
         var studentIds = students.Values.Select(row => row.StudentId).ToArray();
         var destinations = (await Destinations(school, target.Id).ToListAsync(ct)).ToDictionary(row => row.Id);
-        var grades = (await db.Set<Grade>().Where(g => g.SchoolId == school && g.Status == "Active" && g.NumericLevel != null)
-            .Select(g => new { g.Id, Level = g.NumericLevel!.Value }).ToListAsync(ct)).ToLookup(g => (int)g.Level, g => g.Id);
+        var grades = await GradeLevels(school, ct);
         var decided = (await db.Set<PromotionDecision>().Where(row => row.SchoolId == school && keys.Contains(row.SourceEnrollmentId))
             .Select(row => row.SourceEnrollmentId).ToListAsync(ct)).ToHashSet();
         var existing = (await db.Set<StudentEnrollment>().Where(row => row.SchoolId == school &&
@@ -84,37 +112,40 @@ public sealed class StudentPromotionPlan(OrbitIdentityContext db)
             students.TryGetValue(choice.EnrollmentId, out var student);
             destinations.TryGetValue(choice.SectionId ?? Guid.Empty, out var destination);
             string? error;
-            if (student is null || student.PlacementCount != 1 || !student.ActiveSection)
-                error = "التسجيل أو الشعبة الحالية غير مؤهلين.";
+            if (student is null || !Placed(student))
+                error = Say("التسجيل أو الشعبة الحالية غير مؤهلين.", "The current enrollment or section is not eligible.");
             else if (decided.Contains(student.Id) || graduates.Contains(student.StudentId))
-                error = "يوجد قرار سابق لهذا التسجيل أو حالة تخرّج سارية.";
+                error = Say("يوجد قرار سابق لهذا التسجيل أو حالة تخرّج سارية.", "This enrollment already has a decision, or the student has graduated.");
             else if (choice.Outcome is "Promote" or "Repeat")
             {
                 error = (existing.Contains(student.StudentId), overlapping.Contains(student.StudentId)) switch
                 {
-                    (true, _) => "يوجد تسجيل في السنة المستهدفة.",
-                    (_, true) => "يوجد تسجيل متداخل.",
+                    (true, _) => Say("يوجد تسجيل في السنة المستهدفة.", "The student is already enrolled in the target year."),
+                    (_, true) => Say("يوجد تسجيل متداخل.", "The student has an overlapping enrollment."),
                     _ => DestinationError(student, destination, choice.Outcome, grades)
                 };
             }
-            else if (choice.SectionId.HasValue) error = "هذا القرار لا يتطلب شعبة مستهدفة.";
+            else if (choice.SectionId.HasValue) error = Say("هذا القرار لا يتطلب شعبة مستهدفة.", "This decision takes no target section.");
             else if (choice.Outcome == "Graduate")
-                error = student.NumericLevel != FinalGrade ? "التخرّج متاح لطلبة الصف الثاني عشر فقط."
-                    : later.Contains(student.StudentId) ? "يوجد تسجيل لاحق يمنع التخرّج." : null;
-            else error = choice.Outcome == "Exclude" ? null : "القرار غير صالح.";
+                error = student.NumericLevel != FinalGrade ? Say("التخرّج متاح لطلبة الصف الثاني عشر فقط.", "Only students of grade twelve can graduate.")
+                    : later.Contains(student.StudentId) ? Say("يوجد تسجيل لاحق يمنع التخرّج.", "A later enrollment prevents graduation.") : null;
+            else error = choice.Outcome == "Exclude" ? null : Say("القرار غير صالح.", "The decision is not valid.");
             entries.Add(new Entry(choice, student, destination, error));
         }
         return new Plan(source, target, entries);
     }
 
-    private static string? DestinationError(SourceStudent student, Destination? target, string outcome, ILookup<int, Guid> grades)
+    private static string? DestinationError(SourceStudent student, Destination? target, string outcome, IReadOnlyList<GradeLevel> grades)
     {
-        if (outcome == "Promote" && (student.NumericLevel is null or FinalGrade || grades[student.NumericLevel.Value + 1].Count() != 1))
-            return "تسلسل الصف التالي غير متاح أو غير محدد.";
-        if (target is null) return "اختر شعبة مستهدفة صالحة.";
-        var wanted = outcome == "Repeat" ? student.GradeId : grades[student.NumericLevel!.Value + 1].Single();
-        return target.GradeId == wanted ? null : "الشعبة المستهدفة لا تطابق الصف المطلوب.";
+        var next = NextGrade(student.NumericLevel, grades);
+        if (outcome == "Promote" && next is null) return Say("تسلسل الصف التالي غير متاح أو غير محدد.", "The next grade does not exist or is not clear.");
+        if (target is null) return Say("اختر شعبة مستهدفة صالحة.", "Choose a valid target section.");
+        return target.GradeId == (outcome == "Repeat" ? student.GradeId : next!.Id) ? null : Say("الشعبة المستهدفة لا تطابق الصف المطلوب.", "The target section does not belong to the required grade.");
     }
+
+    public sealed record GradeLevel(Guid Id, string Name, byte Level);
+    /// <param name="Eligible">False without one clear place in an active section: such a student cannot be decided yet.</param>
+    public sealed record Suggestion(bool Eligible, string Outcome, Guid? NextGradeId, Guid? PromoteTo, Guid? RepeatIn);
 
     public sealed record Choice(Guid EnrollmentId, string Outcome, Guid? SectionId);
     public sealed record SourceStudent(Guid Id, Guid StudentId, Guid SchoolStudentId, string Name, string StudentCode,

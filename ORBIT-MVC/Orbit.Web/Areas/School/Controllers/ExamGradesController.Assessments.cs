@@ -14,12 +14,12 @@ public sealed partial class ExamGradesController
         if (!await Ready(ct)) return Unavailable();
         if (semester is not (1 or 2) || string.IsNullOrWhiteSpace(title) || title.Trim().Length > 160 ||
             maximumScore <= 0 || maximumScore > 10000 || decimal.Round(maximumScore, 2) != maximumScore)
-            return BadRequest("بيانات الامتحان غير صالحة.");
+            return BadRequest(Orbit.Web.ServerText.Say("بيانات الامتحان غير صالحة.", "The exam details are not valid."));
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await Lock(schoolId, ct)) return Forbid();
         var year = await db.Set<AcademicYear>().SingleOrDefaultAsync(row => row.SchoolId == schoolId &&
             row.Id == yearId && row.Status == "Active", ct);
-        if (year is null || scheduledDate < year.StartDate || scheduledDate > year.EndDate) return BadRequest("تاريخ الامتحان خارج السنة النشطة.");
+        if (year is null || scheduledDate < year.StartDate || scheduledDate > year.EndDate) return BadRequest(Orbit.Web.ServerText.Say("تاريخ الامتحان خارج السنة النشطة.", "The exam date is outside the active year."));
         var assignment = await (from row in db.Set<TeachingAssignment>()
                                 join section in db.Set<Section>() on row.SectionId equals section.Id
                                 join subject in db.Set<SchoolSubject>() on row.SubjectId equals subject.Id
@@ -35,7 +35,7 @@ public sealed partial class ExamGradesController
             row.AcademicYearId == yearId && row.SemesterNumber == semester && row.State == "Active")
             .OrderByDescending(row => row.VersionNumber).FirstOrDefaultAsync(ct);
         if (policy is null || !await db.Set<GradingCategory>().AnyAsync(row => row.Id == categoryId &&
-            row.PolicyId == policy.Id, ct)) return BadRequest("اختر فئة من السياسة النشطة.");
+            row.PolicyId == policy.Id, ct)) return BadRequest(Orbit.Web.ServerText.Say("اختر فئة من السياسة النشطة.", "Choose a category from the active policy."));
         var now = DateTimeOffset.UtcNow;
         var assessment = new ExamAssessment
         {
@@ -101,7 +101,7 @@ public sealed partial class ExamGradesController
         var marks = await db.Set<ExamMark>().Where(mark => mark.AssessmentId == id).ToListAsync(ct);
         if (roster.Count == 0 || marks.Count != roster.Count || marks.Any(mark => !roster.Contains(mark.EnrollmentId) ||
             mark.State == "Recorded" && (mark.Score is null || mark.Score < 0 || mark.Score > row.MaximumScore)))
-            return Conflict("راجع قائمة الطلبة والدرجات قبل النشر.");
+            return Conflict(Orbit.Web.ServerText.Say("راجع قائمة الطلبة والدرجات قبل النشر.", "Review the student list and marks before publishing."));
         row.State = "Published"; row.PublishedAt = DateTimeOffset.UtcNow; row.UpdatedAt = row.PublishedAt.Value;
         await db.SaveChangesAsync(ct); await transaction.CommitAsync(ct);
         return RedirectToAction(nameof(Assessment), new { schoolId, id });
@@ -122,7 +122,7 @@ public sealed partial class ExamGradesController
             x.SchoolId == schoolId && x.State == "Published", ct);
         if (exam is null) return NotFound();
         if (!await db.Set<AcademicYear>().AnyAsync(y => y.Id == exam.AcademicYearId && y.SchoolId == schoolId && y.Status == "Active", ct))
-            return Conflict("السنة المؤرشفة للقراءة فقط.");
+            return Conflict(Orbit.Web.ServerText.Say("السنة المؤرشفة للقراءة فقط.", "Archived years are read-only."));
         if (request.ProposedState == "Recorded" && (request.ProposedScore is null || request.ProposedScore > exam.MaximumScore)) return BadRequest();
         var now = DateTimeOffset.UtcNow;
         var audit = new ExamMarkAudit { Id = Guid.NewGuid(), MarkId = mark.Id,

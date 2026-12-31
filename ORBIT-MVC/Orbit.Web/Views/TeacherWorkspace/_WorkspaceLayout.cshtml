@@ -1,7 +1,8 @@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Orbit.Web.Resources.SharedResource> NavText
 @{
     Layout = "_OrbitLayout";
-    ViewData["HtmlAttributes"] = "lang=\"ar\" dir=\"rtl\"";
     ViewData["Shell"] = "full";
+    ViewData["TeacherSkip"] = true;
     var shellOn = WorkspaceShell.Active(User, Context);
 }
 @section Head {
@@ -15,8 +16,8 @@
     @await RenderSectionAsync("WorkspaceHead", required: false)
 }
 <div id="orbit-page" class="orbit-content" data-orbit-page="@ViewData["Page"]">
-    @if (!shellOn) { <header class="bar"><a class="logo" href="/">◉ ORBIT</a><nav><a href="/account">الحساب</a>@if (!User.IsInRole("Admin")) { <a href="/settings/settings.html">الإعدادات</a> }</nav></header> }
-    <main class="wrap">
+    @if (!shellOn) { <header class="bar"><a class="logo" href="/"><span class="orbit-logo" role="img" aria-label="ORBIT"></span></a><nav><a asp-area="" asp-controller="Account" asp-action="Profile">@NavText["Nav.Profile"]</a>@if (!User.IsInRole("Admin")) { <a asp-area="" asp-controller="Public" asp-action="Settings">@NavText["Nav.Settings"]</a> }</nav></header> }
+    <main id="main-content" class="wrap">
         @RenderBody()
     </main>
 </div>

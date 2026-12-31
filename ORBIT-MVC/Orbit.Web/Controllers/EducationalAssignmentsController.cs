@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using System.Data;
-using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using Orbit.Web.Data;
 using Orbit.Web.Models;
 using Orbit.Web.Resources;
@@ -18,33 +18,40 @@ namespace Orbit.Web.Controllers;
 [Route("school-channels/{channelId:guid}/assignments")]
 public sealed partial class EducationalAssignmentsController(OrbitIdentityContext db, SchoolChannelAccess access,
     UserManager<OrbitUser> users, NotificationWriter notifications,
-    IStringLocalizer<TeacherPagesResource> text) : Controller
+    IStringLocalizer<TeacherPagesResource> text, SubscriptionEntitlements entitlements) : Controller
 {
-    private const string DeadlineZoneId = "Asia/Amman";
-    private static readonly TimeZoneInfo DeadlineZone = TimeZoneInfo.FindSystemTimeZoneById(DeadlineZoneId);
-
     [HttpGet("")]
-    public async Task<IActionResult> Index(Guid channelId, Guid? worksheetPlanId, CancellationToken ct)
+    public async Task<IActionResult> Index(Guid channelId, Guid? worksheetPlanId, Guid? worksheetDraftId, string? parts, CancellationToken ct)
     {
         if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Challenge();
         var teacher = User.IsInRole("Teacher");
         var now = DateTime.UtcNow;
         var channel = await Context(channelId, actor, teacher, now, ct);
         if (channel is null) return NotFound();
-        var items = await Visible(channelId, actor, teacher, now)
-            .OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id).ToListAsync(ct);
-        var targets = teacher && channel.Writable ? await Targets(channelId, ct) : [];
-        LessonWorksheetAssignmentDraft? worksheet = null;
-        if (worksheetPlanId.HasValue)
+        var ready = await ClassroomAvailability.IsReadyAsync(db, ct);
+        // A lesson page can open the dialog with its questions. What cannot be sent to students is refused here, where the teacher can still be told why.
+        string? editor = null;
+        if ((worksheetPlanId ?? worksheetDraftId) is not null)
         {
             if (!teacher || !channel.Writable) return NotFound();
-            var plan = await db.Set<LessonPlan>().AsNoTracking().SingleOrDefaultAsync(row =>
-                row.Id == worksheetPlanId.Value && row.TeacherId == actor && row.DeletedAt == null, ct);
-            if (plan is null) return NotFound();
-            worksheet = LessonWorksheetAssignmentDraft.FromPlan(plan);
-            if (worksheet is null) return NotFound();
+            var (seed, problem) = await AssignmentLessons.SeedAsync(db, actor, worksheetPlanId, worksheetDraftId, parts, ready, ct);
+            if (seed is null)
+            {
+                if (problem == AssignmentLessons.NotFound) return NotFound();
+                TempData["TeacherStudioStatus"] = problem;
+                return Redirect($"/teacher/ai-studio/{worksheetDraftId}");
+            }
+            editor = $"/school-channels/{channelId}/assignments/editor{Request.QueryString}";
         }
-        return View(new AssignmentList(channel, items, targets, worksheet));
+        // A student also keeps the closed assignments they handed in, with their result.
+        var visible = teacher ? Visible(channelId, actor, true, now) : SubmissionAssignments(channelId, actor, false, now).Where(row => row.Status == "Published" ||
+            db.Set<AssignmentSubmission>().Any(submission => submission.AssignmentId == row.Id && Students(actor).Contains(submission.StudentId)));
+        var items = await visible.OrderByDescending(row => row.CreatedAt).ThenByDescending(row => row.Id).ToListAsync(ct);
+        var facts = teacher ? await TeacherFacts(channelId, items, ready, now, ct) : await StudentFacts(items, actor, ready, ct);
+        var targets = teacher && channel.Writable ? await Targets(channelId, ct) : [];
+        var record = await db.Set<EducationalChannel>().AsNoTracking().SingleAsync(row => row.Id == channelId, ct);
+        var header = await ChannelHeader.ReadAsync(db, access, record, User, actor, ct);
+        return View(new AssignmentList(channel, items, targets, header, facts, ready ? await ChannelOutline.ReadAsync(db, channelId, false, ct) : null, editor));
     }
 
     [HttpGet("{id:guid}")]
@@ -57,14 +64,31 @@ public sealed partial class EducationalAssignmentsController(OrbitIdentityContex
         if (channel is null) return NotFound();
         var assignment = await Visible(channelId, actor, teacher, now).SingleOrDefaultAsync(row => row.Id == id, ct);
         if (assignment is null) return NotFound();
+        // A student reads, answers and sees the result on one page.
+        if (!teacher) return RedirectToAction(nameof(Submission), new { channelId, id });
 
-        var targets = teacher ? await Targets(channelId, ct) : [];
-        var selected = teacher
-            ? await db.Set<AssignmentSection>().Where(row => row.AssignmentId == id).Select(row => row.SectionId).ToListAsync(ct)
-            : [];
-        var submittedLate = teacher ? null : await ReadableSubmissions(channelId, id, actor, false, now)
-            .Select(row => (bool?)row.Late).SingleOrDefaultAsync(ct);
-        return View(new AssignmentDetails(channel, assignment, targets, selected, submittedLate));
+        var targets = await Targets(channelId, ct);
+        var selected = await db.Set<AssignmentSection>().Where(row => row.AssignmentId == id).Select(row => row.SectionId).ToListAsync(ct);
+        var setting = await SettingOf(id, ct);
+        var (video, lesson) = await LinksOf(setting, ct);
+        var topic = setting?.TopicId is null ? null : (await ChannelOutline.ReadAsync(db, channelId, false, ct)).Path(setting.TopicId);
+        var facts = (await TeacherFacts(channelId, [assignment], false, now, ct))[id];
+        return View(new AssignmentDetails(channel, assignment, targets, selected, setting, topic, video, lesson, facts.Submitted, facts.Expected));
+    }
+
+    /// <summary>
+    /// Shows a teacher the page of a student. It uses the same view and the same data as <see cref="Submission"/>, so the key is never read into the page,
+    /// and it only reads: nothing is stored, and the form cannot be sent (sending one is for students only).
+    /// </summary>
+    [Authorize(Roles = "Teacher")]
+    [HttpGet("{id:guid}/preview")]
+    public async Task<IActionResult> Preview(Guid channelId, Guid id, [FromServices] IOptions<SubmissionUploadLimits> options, CancellationToken ct)
+    {
+        if (!Guid.TryParse(users.GetUserId(User), out var actor)) return Challenge();
+        var assignment = await Visible(channelId, actor, true, DateTime.UtcNow).SingleOrDefaultAsync(row => row.Id == id, ct);
+        if (assignment is null) return NotFound();
+        var work = await WorkOf(assignment, null, false, ct);
+        return View(nameof(Submission), new SubmissionPage(assignment, null, [], true, options.Value, null, work) { Preview = true });
     }
 
     private IQueryable<EducationalChannel> AllowedChannels(Guid actor, bool teacher, DateTime now)
@@ -108,18 +132,7 @@ public sealed partial class EducationalAssignmentsController(OrbitIdentityContex
          orderby grade.Name, section.Name, section.Id
          select new TargetOption(section.Id, grade.Name + " · " + section.Name)).ToListAsync(ct);
 
-    private static bool TryDeadline(string? input, out DateTimeOffset result)
-    {
-        result = default;
-        if (!DateTime.TryParseExact(input, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture,
-                DateTimeStyles.None, out var time) || time.Year is < 1900 or > 9998 ||
-            DeadlineZone.IsInvalidTime(time) || DeadlineZone.IsAmbiguousTime(time)) return false;
-        result = new DateTimeOffset(time, DeadlineZone.GetUtcOffset(time)).ToUniversalTime();
-        return true;
-    }
-
-    public static string LocalDeadline(DateTimeOffset due) =>
-        TimeZoneInfo.ConvertTime(due, DeadlineZone).ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
+    public static string LocalDeadline(DateTimeOffset due) => AmmanTime.Field(due);
 
     public sealed class AssignmentInput
     {
@@ -131,16 +144,25 @@ public sealed partial class EducationalAssignmentsController(OrbitIdentityContex
         public string? Operation { get; set; }
         public string? Version { get; set; }
         public Guid[] SectionIds { get; set; } = [];
+
+        /// <summary>Sent by the dialog: the form holds the whole assignment, so publishing also saves it, and the values below count.</summary>
+        public bool Complete { get; set; }
+        public string? PublishAt { get; set; }
+        public Guid? TopicId { get; set; }
+        public Guid? LessonPostId { get; set; }
+        public Guid? VideoId { get; set; }
+        public bool AcceptsText { get; set; }
+        public bool AcceptsFiles { get; set; }
+        public string? QuestionsJson { get; set; }
+        public string? Rubric { get; set; }
     }
 
     public sealed record AssignmentContext(Guid ChannelId, Guid YearId, Guid SubjectId, string Channel, string Subject,
         string Year, bool Archived, bool Writable);
     public sealed record TargetOption(Guid Id, string Name);
-    public sealed record DraftFields(EducationalAssignment? Assignment, List<TargetOption> Targets,
-        List<Guid> SelectedSections, LessonWorksheetAssignmentDraft? Worksheet = null);
     public sealed record AssignmentList(AssignmentContext Context, List<EducationalAssignment> Items,
-        List<TargetOption> Targets, LessonWorksheetAssignmentDraft? Worksheet = null);
+        List<TargetOption> Targets, ChannelHeader Header, IReadOnlyDictionary<Guid, AssignmentFacts> Facts, ChannelOutline? Outline = null, string? OpenEditor = null);
     public sealed record AssignmentDetails(AssignmentContext Context, EducationalAssignment Assignment, List<TargetOption> Targets,
-        List<Guid> SelectedSections, bool? SubmittedLate);
+        List<Guid> SelectedSections, AssignmentSetting? Setting, string? Topic, AssignmentLink? Video, AssignmentLink? Lesson, int Submitted, int Expected);
 }
 

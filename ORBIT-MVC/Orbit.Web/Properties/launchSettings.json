@@ -5,20 +5,30 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "http://localhost:5153",
+      "applicationUrl": "https://localhost:5153",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "Orbit__DevelopmentDatabase": "ORBIT_Development"
+        "Orbit__DevelopmentDatabase": "ORBIT_Development",
+        "Orbit__Ai__HostedTrial__ApprovalsFile": "C:\\Projects\\ORBIT-tools\\orbit-dev\\tutor-hosted-test.json",
+        "Orbit__Ai__HostedTrial__KeyFile": "C:\\Projects\\ORBIT-tools\\orbit-dev\\secret\\nvidia.clixml",
+        "Orbit__Commercial__PaymentProvider": "PayPalSandbox",
+        "Orbit__Commercial__PayPal__CredentialFile": "C:\\Projects\\ORBIT-tools\\orbit-dev\\secret\\paypal-sandbox.clixml",
+        "Orbit__Commercial__PayPal__PublicBaseUrl": "https://localhost:5153"
       }
     },
     "https": {
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "https://localhost:7042;http://localhost:5153",
+      "applicationUrl": "https://localhost:5153;https://localhost:7042",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "Orbit__DevelopmentDatabase": "ORBIT_Development"
+        "Orbit__DevelopmentDatabase": "ORBIT_Development",
+        "Orbit__Ai__HostedTrial__ApprovalsFile": "C:\\Projects\\ORBIT-tools\\orbit-dev\\tutor-hosted-test.json",
+        "Orbit__Ai__HostedTrial__KeyFile": "C:\\Projects\\ORBIT-tools\\orbit-dev\\secret\\nvidia.clixml",
+        "Orbit__Commercial__PaymentProvider": "PayPalSandbox",
+        "Orbit__Commercial__PayPal__CredentialFile": "C:\\Projects\\ORBIT-tools\\orbit-dev\\secret\\paypal-sandbox.clixml",
+        "Orbit__Commercial__PayPal__PublicBaseUrl": "https://localhost:5153"
       }
     }
   }

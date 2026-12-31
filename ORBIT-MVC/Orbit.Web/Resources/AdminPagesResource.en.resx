@@ -48,15 +48,15 @@
   <data name="Health.Schema" xml:space="preserve"><value>Schema</value></data>
   <data name="Health.QueryTime" xml:space="preserve"><value>Check time: {0} ms</value></data>
   <data name="Health.Eyebrow" xml:space="preserve"><value>Insights</value></data>
-  <data name="Health.Lead" xml:space="preserve"><value>Checks run when this page loads. They are not continuous monitoring or external service status.</value></data>
+  <data name="Health.Lead" xml:space="preserve"><value>Healthy means confirmed now or in the last 24 hours. Not verified means set up, without recent proof that it works.</value></data>
   <data name="Health.Refresh" xml:space="preserve"><value>Refresh now</value></data>
   <data name="Health.QueryTimeLabel" xml:space="preserve"><value>Check query time (ms)</value></data>
   <data name="Health.External" xml:space="preserve"><value>External services</value></data>
   <data name="Health.ExternalNote" xml:space="preserve"><value>Not measured</value></data>
   <data name="Health.LastCheck" xml:space="preserve"><value>Last check</value></data>
   <data name="Status.Health.Healthy" xml:space="preserve"><value>Healthy</value></data>
-  <data name="Status.Health.Unhealthy" xml:space="preserve"><value>Unhealthy</value></data>
-  <data name="Status.Health.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Status.Health.Unhealthy" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="Status.Health.Unknown" xml:space="preserve"><value>Not verified</value></data>
   <data name="Common.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Common.AllStatuses" xml:space="preserve"><value>All statuses</value></data>
   <data name="Common.Search" xml:space="preserve"><value>Search</value></data>
@@ -117,8 +117,8 @@
   <data name="Plan.SchoolFree" xml:space="preserve"><value>Free School</value></data>
   <data name="Plan.SchoolPro" xml:space="preserve"><value>School Pro</value></data>
   <data name="School.Type.Private" xml:space="preserve"><value>Private</value></data>
-  <data name="School.Type.Public" xml:space="preserve"><value>Public</value></data>
-  <data name="School.Type.International" xml:space="preserve"><value>International</value></data>
+  <data name="School.Type.Public" xml:space="preserve"><value>Government</value></data>
+  <data name="School.Type.International" xml:space="preserve"><value>Foreign</value></data>
   <data name="Schools.Eyebrow" xml:space="preserve"><value>School registry</value></data>
   <data name="Schools.SearchLabel" xml:space="preserve"><value>Search schools</value></data>
   <data name="Schools.SearchPlaceholder" xml:space="preserve"><value>Name or location…</value></data>
@@ -128,6 +128,9 @@
   <data name="Schools.ColSchool" xml:space="preserve"><value>School</value></data>
   <data name="Schools.ColLocation" xml:space="preserve"><value>Location</value></data>
   <data name="Schools.Review" xml:space="preserve"><value>Review request</value></data>
+  <data name="Schools.TabRegistered" xml:space="preserve"><value>Registered Schools</value></data>
+  <data name="Schools.TabRequests" xml:space="preserve"><value>Registration Requests</value></data>
+  <data name="Schools.Lead" xml:space="preserve"><value>Every school in ORBIT and its status. Open a school to see its details, managers and approval history.</value></data>
   <data name="School.Eyebrow" xml:space="preserve"><value>School details</value></data>
   <data name="School.OpenReviews" xml:space="preserve"><value>Open school requests</value></data>
   <data name="School.Subscription" xml:space="preserve"><value>Subscription</value></data>
@@ -152,7 +155,7 @@
   <data name="AccountAudit.ColAccount" xml:space="preserve"><value>Account</value></data>
   <data name="AccountAudit.ColTransition" xml:space="preserve"><value>Status change</value></data>
   <data name="Audit.Eyebrow" xml:space="preserve"><value>Audit</value></data>
-  <data name="Audit.Lead" xml:space="preserve"><value>Account, school, moderation and manual subscription decisions.</value></data>
+  <data name="Audit.Lead" xml:space="preserve"><value>Every admin decision in one place. Open an account to see its full history.</value></data>
   <data name="Audit.SearchLabel" xml:space="preserve"><value>Search the audit history</value></data>
   <data name="Audit.SearchPlaceholder" xml:space="preserve"><value>Administrator, entity or reason…</value></data>
   <data name="Audit.AllCategories" xml:space="preserve"><value>All categories</value></data>
@@ -173,6 +176,21 @@
   <data name="Audit.MarkRead" xml:space="preserve"><value>Mark as read</value></data>
   <data name="Audit.Read" xml:space="preserve"><value>Read</value></data>
   <data name="Audit.ReadNote" xml:space="preserve"><value>Read markers are saved in this browser only; the audit records stay on the server.</value></data>
+  <data name="Audit.ListSeparator" xml:space="preserve"><value>, </value></data>
+  <data name="Audit.By" xml:space="preserve"><value>By</value></data>
+  <data name="Audit.Range" xml:space="preserve"><value>Showing {0} to {1} of {2}</value></data>
+  <data name="Audit.UnreadOnPage" xml:space="preserve"><value>Unread on this page:</value></data>
+  <data name="Audit.MarkPageRead" xml:space="preserve"><value>Mark page as read</value></data>
+  <data name="Audit.MarkUnread" xml:space="preserve"><value>Mark as unread</value></data>
+  <data name="Audit.Unread" xml:space="preserve"><value>Unread</value></data>
+  <data name="Audit.ShowDetails" xml:space="preserve"><value>Show record details</value></data>
+  <data name="Audit.StatusChange" xml:space="preserve"><value>Status change</value></data>
+  <data name="Audit.RecordId" xml:space="preserve"><value>Record ID</value></data>
+  <data name="Audit.PostId" xml:space="preserve"><value>Post ID</value></data>
+  <data name="Audit.NoReason" xml:space="preserve"><value>No reason recorded</value></data>
+  <data name="Audit.OpenRequest" xml:space="preserve"><value>Open request</value></data>
+  <data name="Audit.OpenAccount" xml:space="preserve"><value>Open account history</value></data>
+  <data name="Audit.ReportedPost" xml:space="preserve"><value>Reported post</value></data>
   <data name="Users.Eyebrow" xml:space="preserve"><value>Account management</value></data>
   <data name="Users.Lead" xml:space="preserve"><value>Find an account, review its role and status, and open the details before acting.</value></data>
   <data name="Users.Export" xml:space="preserve"><value>Download accounts report (CSV)</value></data>
@@ -211,7 +229,7 @@
   <data name="Users.Schools" xml:space="preserve"><value>Linked schools</value></data>
   <data name="Users.NoSchools" xml:space="preserve"><value>No linked school.</value></data>
   <data name="Users.SchoolsNote" xml:space="preserve"><value>Reactivating an account does not change the school or membership status.</value></data>
-  <data name="Users.Activity" xml:space="preserve"><value>Recent account actions</value></data>
+  <data name="Users.Activity" xml:space="preserve"><value>Account action history</value></data>
   <data name="Users.NoActivity" xml:space="preserve"><value>No recorded actions.</value></data>
   <data name="Users.ChangedFields" xml:space="preserve"><value>Fields changed: {0}</value></data>
   <data name="Users.FieldName" xml:space="preserve"><value>Display name</value></data>
@@ -241,12 +259,28 @@
   <data name="Subs.RecordStored" xml:space="preserve"><value>Stored</value></data>
   <data name="Subs.RecordDefault" xml:space="preserve"><value>Default free</value></data>
   <data name="Subs.Activate" xml:space="preserve"><value>Activate Pro</value></data>
-  <data name="Subs.Downgrade" xml:space="preserve"><value>Back to free</value></data>
+  <data name="Subs.Downgrade" xml:space="preserve"><value>Return to Free</value></data>
+  <data name="Subs.Expired" xml:space="preserve"><value>Pro expired</value></data>
+  <data name="Subs.EndedOn" xml:space="preserve"><value>Ended on {0}</value></data>
+  <data name="Subs.Extend" xml:space="preserve"><value>Extend subscription</value></data>
+  <data name="Subs.ExtendTitle" xml:space="preserve"><value>Extend Pro subscription</value></data>
+  <data name="Subs.ExtendNote" xml:space="preserve"><value>The duration is added to the current Pro end, so no remaining day is lost.</value></data>
+  <data name="Subs.ReasonExtend" xml:space="preserve"><value>Reason for extension</value></data>
+  <data name="Subs.ExtendConfirm" xml:space="preserve"><value>Confirm extension</value></data>
+  <data name="Subs.DoneExtend" xml:space="preserve"><value>Pro subscription extended.</value></data>
+  <data name="Subs.ConfirmExtendCheck" xml:space="preserve"><value>I confirm extending Pro for this account</value></data>
+  <data name="Subs.Renew" xml:space="preserve"><value>Renew Pro</value></data>
+  <data name="Subs.RenewTitle" xml:space="preserve"><value>Renew Pro plan</value></data>
+  <data name="Subs.RenewNote" xml:space="preserve"><value>The previous Pro period has ended. The new one starts when you confirm.</value></data>
+  <data name="Subs.ReasonRenew" xml:space="preserve"><value>Reason for renewal</value></data>
+  <data name="Subs.RenewConfirm" xml:space="preserve"><value>Confirm renewal</value></data>
+  <data name="Subs.DoneRenew" xml:space="preserve"><value>Pro plan renewed.</value></data>
+  <data name="Subs.ConfirmRenewCheck" xml:space="preserve"><value>I confirm renewing Pro for this account</value></data>
   <data name="Subs.History" xml:space="preserve"><value>History</value></data>
   <data name="Subs.ActivateTitle" xml:space="preserve"><value>Activate Pro plan</value></data>
   <data name="Subs.CurrentPlan" xml:space="preserve"><value>Current plan</value></data>
   <data name="Subs.CurrentEnd" xml:space="preserve"><value>Current Pro end</value></data>
-  <data name="Subs.ActivateNote" xml:space="preserve"><value>If Pro is active, the duration is added to its current end. Otherwise it starts when you confirm.</value></data>
+  <data name="Subs.ActivateNote" xml:space="preserve"><value>Pro starts when you confirm and lasts for the chosen duration.</value></data>
   <data name="Subs.Duration" xml:space="preserve"><value>Duration</value></data>
   <data name="Subs.D30" xml:space="preserve"><value>30 days</value></data>
   <data name="Subs.D90" xml:space="preserve"><value>90 days</value></data>
@@ -270,7 +304,7 @@
   <data name="Subs.ColPrevEnd" xml:space="preserve"><value>Previous end</value></data>
   <data name="Subs.ColNewEnd" xml:space="preserve"><value>New end</value></data>
   <data name="Mod.Eyebrow" xml:space="preserve"><value>Trust &amp; safety</value></data>
-  <data name="Mod.Lead" xml:space="preserve"><value>Posts reported in channels. Open a report to review the content and decide.</value></data>
+  <data name="Mod.Lead" xml:space="preserve"><value>What people reported in channels and the Book Exchange.</value></data>
   <data name="Mod.Summary" xml:space="preserve"><value>Report summary</value></data>
   <data name="Mod.CountTotal" xml:space="preserve"><value>All reported posts</value></data>
   <data name="Mod.CountPending" xml:space="preserve"><value>Under review</value></data>
@@ -295,6 +329,7 @@
   <data name="Mod.School" xml:space="preserve"><value>School</value></data>
   <data name="Mod.Independent" xml:space="preserve"><value>Independent</value></data>
   <data name="Mod.FileSize" xml:space="preserve"><value>{0} KB</value></data>
+  <data name="Mod.Video" xml:space="preserve"><value>Attached video</value></data>
   <data name="Mod.Reports" xml:space="preserve"><value>Reports</value></data>
   <data name="Mod.ReportOpen" xml:space="preserve"><value>Open</value></data>
   <data name="Mod.ReportDone" xml:space="preserve"><value>Reviewed</value></data>
@@ -331,20 +366,19 @@
   <data name="Rec.ColSchool" xml:space="preserve"><value>School</value></data>
   <data name="Rec.ColApplications" xml:space="preserve"><value>Applications</value></data>
   <data name="Reviews.Eyebrow" xml:space="preserve"><value>Operations</value></data>
-  <data name="Reviews.Lead" xml:space="preserve"><value>School registrations waiting for a decision. Every decision needs a written reason.</value></data>
+  <data name="Reviews.Lead" xml:space="preserve"><value>School applications waiting for review. Open one to verify it and decide.</value></data>
   <data name="Reviews.EmptyTitle" xml:space="preserve"><value>No pending requests</value></data>
   <data name="Reviews.EmptyText" xml:space="preserve"><value>Every request has been reviewed.</value></data>
   <data name="Reviews.ColSchool" xml:space="preserve"><value>School</value></data>
   <data name="Reviews.ColType" xml:space="preserve"><value>Type</value></data>
-  <data name="Reviews.ColRequester" xml:space="preserve"><value>Requested by</value></data>
-  <data name="Reviews.ColContact" xml:space="preserve"><value>Public contact</value></data>
+  <data name="Reviews.ColRequester" xml:space="preserve"><value>Applicant</value></data>
   <data name="Reviews.ColDate" xml:space="preserve"><value>Request date</value></data>
   <data name="Reviews.Approve" xml:space="preserve"><value>Approve</value></data>
   <data name="Reviews.Reject" xml:space="preserve"><value>Reject</value></data>
   <data name="Reviews.ApproveTitle" xml:space="preserve"><value>Approve school</value></data>
   <data name="Reviews.ApproveText" xml:space="preserve"><value>The school becomes approved and the requester becomes its active manager.</value></data>
   <data name="Reviews.RejectTitle" xml:space="preserve"><value>Reject school</value></data>
-  <data name="Reviews.RejectText" xml:space="preserve"><value>The request is rejected and the requester's membership is removed.</value></data>
+  <data name="Reviews.RejectText" xml:space="preserve"><value>The application is rejected, the applicant's membership is removed, and they see the reason.</value></data>
   <data name="Reviews.ApproveConfirm" xml:space="preserve"><value>Confirm approval</value></data>
   <data name="Reviews.RejectConfirm" xml:space="preserve"><value>Confirm rejection</value></data>
   <data name="Reviews.DoneApprove" xml:space="preserve"><value>School approved.</value></data>
@@ -353,7 +387,7 @@
   <data name="Reviews.ReasonHint" xml:space="preserve"><value>1 to 500 characters.</value></data>
   <data name="Reports.Eyebrow" xml:space="preserve"><value>Insights</value></data>
   <data name="Reports.Lead" xml:space="preserve"><value>Current totals are separate from activity between {0} and {1} (UTC). Inactive schools include every status other than Approved.</value></data>
-  <data name="Reports.Export" xml:space="preserve"><value>Download aggregates (CSV)</value></data>
+  <data name="Reports.Export" xml:space="preserve"><value>Download for Excel (CSV)</value></data>
   <data name="Reports.School" xml:space="preserve"><value>School</value></data>
   <data name="Reports.AllSchools" xml:space="preserve"><value>All schools</value></data>
   <data name="Reports.Category" xml:space="preserve"><value>Category</value></data>
@@ -362,7 +396,7 @@
   <data name="Reports.CatUsers" xml:space="preserve"><value>Users</value></data>
   <data name="Reports.CatRecruitment" xml:space="preserve"><value>Recruitment</value></data>
   <data name="Reports.CatModeration" xml:space="preserve"><value>Moderation</value></data>
-  <data name="Reports.SchoolsTitle" xml:space="preserve"><value>Schools · current totals</value></data>
+  <data name="Reports.SchoolsTitle" xml:space="preserve"><value>Schools</value></data>
   <data name="Reports.AllSchoolsCount" xml:space="preserve"><value>All schools</value></data>
   <data name="Reports.Approved" xml:space="preserve"><value>Approved</value></data>
   <data name="Reports.OtherStatuses" xml:space="preserve"><value>Other statuses</value></data>
@@ -374,7 +408,7 @@
   <data name="Reports.ColTeachers" xml:space="preserve"><value>Teachers</value></data>
   <data name="Reports.ColVacancies" xml:space="preserve"><value>Vacancies</value></data>
   <data name="Reports.ColApplications" xml:space="preserve"><value>Applications in range</value></data>
-  <data name="Reports.UsersTitle" xml:space="preserve"><value>Users · current totals</value></data>
+  <data name="Reports.UsersTitle" xml:space="preserve"><value>Users</value></data>
   <data name="Reports.UsersNoteAll" xml:space="preserve"><value>Account counts by platform role.</value></data>
   <data name="Reports.UsersNoteSchool" xml:space="preserve"><value>Current school links; active school managers only.</value></data>
   <data name="Reports.Students" xml:space="preserve"><value>Students</value></data>
@@ -392,7 +426,7 @@
   <data name="Reports.Applications" xml:space="preserve"><value>All applications</value></data>
   <data name="Reports.VacanciesInRange" xml:space="preserve"><value>Vacancies created in range</value></data>
   <data name="Reports.ApplicationsInRange" xml:space="preserve"><value>Applications in range</value></data>
-  <data name="Reports.ModerationTitle" xml:space="preserve"><value>Content moderation</value></data>
+  <data name="Reports.ModerationTitle" xml:space="preserve"><value>Moderation</value></data>
   <data name="Reports.AllReports" xml:space="preserve"><value>All reports</value></data>
   <data name="Reports.PendingReports" xml:space="preserve"><value>Pending reports</value></data>
   <data name="Reports.HiddenPosts" xml:space="preserve"><value>Hidden posts now</value></data>
@@ -412,9 +446,11 @@
   <data name="Dash.LinkUsers" xml:space="preserve"><value>Search and manage accounts</value></data>
   <data name="Dash.LinkSchools" xml:space="preserve"><value>School registry and statuses</value></data>
   <data name="Dash.LinkSubscriptions" xml:space="preserve"><value>Teacher and school plans</value></data>
-  <data name="Dash.LinkModeration" xml:space="preserve"><value>Review reported posts</value></data>
+  <data name="Dash.LinkModeration" xml:space="preserve"><value>Reports and decisions</value></data>
   <data name="Dash.LinkRecruitment" xml:space="preserve"><value>Vacancies and applications</value></data>
-  <data name="Dash.LinkReports" xml:space="preserve"><value>Aggregate figures and CSV export</value></data>
+  <data name="Dash.LinkReports" xml:space="preserve"><value>Figures, reports and exports</value></data>
+  <data name="Dash.CommercialTitle" xml:space="preserve"><value>Commercial</value></data>
+  <data name="Dash.LinkCommercial" xml:space="preserve"><value>Pricing, orders, invoices and refunds</value></data>
   <data name="Err.ReviewReason" xml:space="preserve"><value>Enter a reason for the decision, 1 to 500 characters.</value></data>
   <data name="Err.ReviewChanged" xml:space="preserve"><value>The request or membership has changed. Reload the page.</value></data>
   <data name="Err.ArchiveNotReady" xml:space="preserve"><value>Archiving accounts is unavailable until the database upgrade is complete.</value></data>
@@ -425,6 +461,103 @@
   <data name="Err.ArchiveEmail" xml:space="preserve"><value>Type the account email exactly to confirm.</value></data>
   <data name="Err.LastAdmin" xml:space="preserve"><value>The last active admin cannot be suspended.</value></data>
   <data name="Err.SubChanged" xml:space="preserve"><value>The subscription has changed. Reload the page.</value></data>
+  <data name="Err.ProNoEnd" xml:space="preserve"><value>This Pro plan has no end date, so there is nothing to extend.</value></data>
   <data name="Err.SubSave" xml:space="preserve"><value>The subscription could not be saved. Reload the page.</value></data>
   <data name="Err.NoPro" xml:space="preserve"><value>No Pro plan is recorded.</value></data>
+  <data name="Status.Application.Ready" xml:space="preserve"><value>Ready for review</value></data>
+  <data name="Status.Application.InformationRequested" xml:space="preserve"><value>Waiting for applicant</value></data>
+  <data name="Status.Application.Incomplete" xml:space="preserve"><value>Incomplete details</value></data>
+  <data name="Reviews.Open" xml:space="preserve"><value>Review Application</value></data>
+  <data name="Reviews.ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Review.Title" xml:space="preserve"><value>Review school application</value></data>
+  <data name="Review.Purpose" xml:space="preserve"><value>This is ORBIT platform verification, not government licensing.</value></data>
+  <data name="Review.SchoolInfo" xml:space="preserve"><value>School details</value></data>
+  <data name="Review.Governorate" xml:space="preserve"><value>Governorate</value></data>
+  <data name="Review.Directorate" xml:space="preserve"><value>Education directorate</value></data>
+  <data name="Review.OfficialEmail" xml:space="preserve"><value>Official school email</value></data>
+  <data name="Review.LicenseNumber" xml:space="preserve"><value>Ministry license number</value></data>
+  <data name="Review.NationalNumber" xml:space="preserve"><value>School national number</value></data>
+  <data name="Review.Applicant" xml:space="preserve"><value>Applicant</value></data>
+  <data name="Review.ApplicantName" xml:space="preserve"><value>Name</value></data>
+  <data name="Review.JobTitle" xml:space="preserve"><value>Applicant role or title</value></data>
+  <data name="Review.Account" xml:space="preserve"><value>Sign-in account</value></data>
+  <data name="Review.Submitted" xml:space="preserve"><value>Submitted</value></data>
+  <data name="Review.Documents" xml:space="preserve"><value>Documents</value></data>
+  <data name="Review.NoDocuments" xml:space="preserve"><value>No documents were uploaded.</value></data>
+  <data name="Review.License" xml:space="preserve"><value>School license</value></data>
+  <data name="Review.Evidence" xml:space="preserve"><value>Institutional evidence</value></data>
+  <data name="Review.Letter" xml:space="preserve"><value>Proof of applicant authority</value></data>
+  <data name="Review.Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Review.OpenDocument" xml:space="preserve"><value>Open in a new window</value></data>
+  <data name="Review.Verification" xml:space="preserve"><value>Verification</value></data>
+  <data name="Review.VerificationHint" xml:space="preserve"><value>All three checks must be confirmed and saved before approval.</value></data>
+  <data name="Review.Legitimacy" xml:space="preserve"><value>The school is legitimate</value></data>
+  <data name="Review.Information" xml:space="preserve"><value>The submitted information is correct and matches the documents</value></data>
+  <data name="Review.Authorization" xml:space="preserve"><value>The applicant is authorized to represent the school</value></data>
+  <data name="Review.AuthorizationNote" xml:space="preserve"><value>How was the applicant's authority established?</value></data>
+  <data name="Review.AuthorizationNoteHint" xml:space="preserve"><value>Required when there is no authorization letter, for example a call to the official school phone.</value></data>
+  <data name="Review.SaveVerification" xml:space="preserve"><value>Save verification</value></data>
+  <data name="Review.Saved" xml:space="preserve"><value>Verification saved.</value></data>
+  <data name="Review.Decision" xml:space="preserve"><value>Decision</value></data>
+  <data name="Review.NotReady" xml:space="preserve"><value>Save all three checks first to enable approval.</value></data>
+  <data name="Review.Waiting" xml:space="preserve"><value>Waiting for the applicant to answer the information request.</value></data>
+  <data name="Review.Legacy" xml:space="preserve"><value>This request is older than the verification process and lacks the required details. Request the missing information so the applicant can complete it.</value></data>
+  <data name="Review.Similar" xml:space="preserve"><value>Other schools with the same name</value></data>
+  <data name="Review.Request" xml:space="preserve"><value>Request missing information</value></data>
+  <data name="Review.RequestText" xml:space="preserve"><value>The applicant is notified and can edit and resubmit the application.</value></data>
+  <data name="Review.RequestMessage" xml:space="preserve"><value>What is missing?</value></data>
+  <data name="Review.RequestHint" xml:space="preserve"><value>1 to 1000 characters. The applicant sees this text.</value></data>
+  <data name="Review.RequestDone" xml:space="preserve"><value>The applicant was asked for the information.</value></data>
+  <data name="Review.Requests" xml:space="preserve"><value>Information requests</value></data>
+  <data name="Review.Answered" xml:space="preserve"><value>Answered</value></data>
+  <data name="Review.Unanswered" xml:space="preserve"><value>Waiting</value></data>
+  <data name="Review.DecidedBy" xml:space="preserve"><value>Decided by</value></data>
+  <data name="Review.DecidedAt" xml:space="preserve"><value>Decided on</value></data>
+  <data name="Err.AuthorizationNote" xml:space="preserve"><value>There is no authorization letter. Write how the applicant's authority was established, or request the letter.</value></data>
+  <data name="Err.ReviewMessage" xml:space="preserve"><value>Write what is missing, 1 to 1000 characters.</value></data>
+  <data name="Err.ReviewIncomplete" xml:space="preserve"><value>Approval needs complete details, the required document and all three saved checks.</value></data>
+  <data name="Mod.TabPosts" xml:space="preserve"><value>Channel posts</value></data>
+  <data name="Reports.TabReports" xml:space="preserve"><value>Reports</value></data>
+  <data name="Reports.TabOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Health.Summary" xml:space="preserve"><value>Status summary</value></data>
+  <data name="Health.GroupPlatform" xml:space="preserve"><value>Platform</value></data>
+  <data name="Health.GroupAi" xml:space="preserve"><value>Artificial intelligence</value></data>
+  <data name="Health.GroupServices" xml:space="preserve"><value>Email and payments</value></data>
+  <data name="Health.ApplicationOk" xml:space="preserve"><value>The application is running.</value></data>
+  <data name="Health.Uptime" xml:space="preserve"><value>Running for</value></data>
+  <data name="Health.UptimeValue" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Health.DatabaseOk" xml:space="preserve"><value>The database answers.</value></data>
+  <data name="Health.DatabaseDown" xml:space="preserve"><value>The database does not answer.</value></data>
+  <data name="Health.SchemaOk" xml:space="preserve"><value>The main tables exist.</value></data>
+  <data name="Health.SchemaMissing" xml:space="preserve"><value>Some main tables are missing.</value></data>
+  <data name="Health.SchemaUnknown" xml:space="preserve"><value>The schema was not checked.</value></data>
+  <data name="Health.Errors" xml:space="preserve"><value>Recent technical errors</value></data>
+  <data name="Health.NoErrors" xml:space="preserve"><value>No technical errors were recorded in the last 30 days.</value></data>
+  <data name="Health.ColSource" xml:space="preserve"><value>Source</value></data>
+  <data name="Health.ColSubject" xml:space="preserve"><value>Part</value></data>
+  <data name="Health.ColProblem" xml:space="preserve"><value>Problem</value></data>
+  <data name="Category.Assistant" xml:space="preserve"><value>ORBIT assistant</value></data>
+  <data name="Action.Confirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="Action.Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Action.Refused" xml:space="preserve"><value>Not carried out</value></data>
+  <data name="Action.Queued" xml:space="preserve"><value>In progress</value></data>
+  <data name="Assistant.school.student" xml:space="preserve"><value>Register a student</value></data>
+  <data name="Assistant.school.import" xml:space="preserve"><value>Register students from Excel</value></data>
+  <data name="Assistant.school.grades" xml:space="preserve"><value>Create grades</value></data>
+  <data name="Assistant.school.sections" xml:space="preserve"><value>Create sections</value></data>
+  <data name="Assistant.school.teacher" xml:space="preserve"><value>Assign a teacher</value></data>
+  <data name="Assistant.school.channel" xml:space="preserve"><value>Transfer a channel</value></data>
+  <data name="Assistant.school.announcement" xml:space="preserve"><value>Publish a school announcement</value></data>
+  <data name="Assistant.school.meeting" xml:space="preserve"><value>Schedule a school meeting</value></data>
+  <data name="Assistant.teacher.lesson" xml:space="preserve"><value>Create a lesson</value></data>
+  <data name="Assistant.teacher.channel" xml:space="preserve"><value>Create a class channel</value></data>
+  <data name="Assistant.teacher.public_channel" xml:space="preserve"><value>Create a public channel</value></data>
+  <data name="Assistant.teacher.post" xml:space="preserve"><value>Write a post</value></data>
+  <data name="Assistant.teacher.assignment" xml:space="preserve"><value>Create an assignment</value></data>
+  <data name="Assistant.teacher.meeting" xml:space="preserve"><value>Schedule a meeting with students</value></data>
+  <data name="Assistant.student.lesson" xml:space="preserve"><value>Create a personal lesson</value></data>
+  <data name="Assistant.student.session" xml:space="preserve"><value>Start a learning session</value></data>
+  <data name="Assistant.student.join" xml:space="preserve"><value>Join a channel</value></data>
+  <data name="Assistant.student.notifications" xml:space="preserve"><value>Mark notifications as read</value></data>
+  <data name="Assistant.admin.information" xml:space="preserve"><value>Ask a school for information</value></data>
 </root>

@@ -1,0 +1,18 @@
+@* Chooses the unit or topic of an item. Nothing is typed: units are added in the outline of the channel. *@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Orbit.Web.Models
+@using Orbit.Web.Resources
+@model TopicSelect
+@inject IHtmlLocalizer<TeacherPagesResource> T
+<div class="o-field">
+    <label class="o-label" for="@Model.Id">@T["Room.Unit"]</label>
+    <select class="o-select" id="@Model.Id" name="@Model.Name" data-o-field="@Model.Bind">
+        <option value="">@T["Room.NoUnit"]</option>
+        @foreach (var unit in Model.Outline.Units)
+        {
+            <option value="@unit.Id" selected="@(unit.Id == Model.Selected)">@unit.Title</option>
+            @foreach (var topic in Model.Outline.In(unit)) { <option value="@topic.Id" selected="@(topic.Id == Model.Selected)">@unit.Title · @topic.Title</option> }
+        }
+    </select>
+    @if (Model.Outline.Topics.Count == 0) { <p class="o-hint">@T["Room.NoUnitsYet"]</p> }
+</div>

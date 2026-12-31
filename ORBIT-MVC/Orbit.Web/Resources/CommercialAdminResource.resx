@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav.Title" xml:space="preserve"><value>الإدارة التجارية</value></data>
+  <data name="Nav.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="Nav.Plans" xml:space="preserve"><value>الباقات والأسعار</value></data>
+  <data name="Nav.Extensions" xml:space="preserve"><value>باقات التوسعة</value></data>
+  <data name="Nav.Ai" xml:space="preserve"><value>تسعير الذكاء الاصطناعي</value></data>
+  <data name="Nav.Orders" xml:space="preserve"><value>الطلبات</value></data>
+  <data name="Nav.Invoices" xml:space="preserve"><value>الفواتير</value></data>
+  <data name="Nav.Refunds" xml:space="preserve"><value>الاسترداد والتدقيق</value></data>
+  <data name="Nav.Payments" xml:space="preserve"><value>مزوّد الدفع (JoPACC)</value></data>
+  <data name="Payments.Title" xml:space="preserve"><value>مزوّد الدفع (JoPACC Sandbox)</value></data>
+  <data name="Payments.SandboxNote" xml:space="preserve"><value>هذه صفحة بيئة تجريبية (Sandbox) فقط. لا يمكن تفعيل مزوّد JoPACC في بيئة الإنتاج.</value></data>
+  <data name="Payments.CurrencyRate.Heading" xml:space="preserve"><value>سعر الصرف: دولار أمريكي إلى دينار أردني</value></data>
+  <data name="Payments.CurrencyRate.Current" xml:space="preserve"><value>السعر الحالي: 1 دولار = {0} دينار (آخر تحديث {1})</value></data>
+  <data name="Payments.CurrencyRate.None" xml:space="preserve"><value>لم يُحدَّد أي سعر صرف بعد. يجب تحديد سعر قبل أي عملية دفع عبر JoPACC.</value></data>
+  <data name="Payments.CurrencyRate.Rate" xml:space="preserve"><value>السعر الجديد (دينار لكل دولار)</value></data>
+  <data name="Payments.CurrencyRate.Reason" xml:space="preserve"><value>سبب التعديل</value></data>
+  <data name="Payments.CurrencyRate.Save" xml:space="preserve"><value>حفظ سعر الصرف</value></data>
+  <data name="Payments.Pending.Heading" xml:space="preserve"><value>دفعات JoPACC بانتظار تحقق التسوية</value></data>
+  <data name="Payments.Pending.Empty" xml:space="preserve"><value>لا توجد دفعات معلّقة بانتظار المراجعة.</value></data>
+  <data name="Payments.Pending.Order" xml:space="preserve"><value>الطلب</value></data>
+  <data name="Payments.Pending.Charged" xml:space="preserve"><value>المبلغ المحصَّل</value></data>
+  <data name="Payments.Pending.LastObserved" xml:space="preserve"><value>آخر حالة لوحظت من JoPACC</value></data>
+  <data name="Payments.Pending.CheckNow" xml:space="preserve"><value>تحقق الآن</value></data>
+  <data name="Payments.Pending.Confirm" xml:space="preserve"><value>تأكيد الدفع (تم التحقق يدويًا)</value></data>
+  <data name="Payments.Pending.MarkFailed" xml:space="preserve"><value>وضع علامة فشل</value></data>
+  <data name="Payments.Pending.VerifyWarning" xml:space="preserve"><value>لا تؤكد الدفع إلا بعد التحقق فعليًا من حالة التسوية لدى JoPACC - التأكيد يُفعّل الاشتراك فورًا.</value></data>
+  <data name="Overview.Title" xml:space="preserve"><value>نظرة عامة تجارية</value></data>
+  <data name="Overview.PaidOrders" xml:space="preserve"><value>طلبات مدفوعة هذا الشهر</value></data>
+  <data name="Overview.Revenue" xml:space="preserve"><value>إيراد هذا الشهر</value></data>
+  <data name="Overview.RevenueNote" xml:space="preserve"><value>مجموع قيمة الطلبات المدفوعة هذا الشهر (اشتراكات وشراء لمرة واحدة معًا) — ليس مقياس إيراد متكرر شهري دقيق.</value></data>
+  <data name="Overview.ActiveSubs" xml:space="preserve"><value>اشتراكات مدفوعة نشطة</value></data>
+  <data name="Overview.PendingRefunds" xml:space="preserve"><value>طلبات استرداد قيد المراجعة</value></data>
+  <data name="Plans.Title" xml:space="preserve"><value>الباقات والأسعار</value></data>
+  <data name="Plans.SchoolPremiumName" xml:space="preserve"><value>مدرسة مميزة</value></data>
+  <data name="Plans.Free" xml:space="preserve"><value>مجانية</value></data>
+  <data name="Plans.PriceUnavailable" xml:space="preserve"><value>لم يتم ضبط السعر، لذلك الشراء غير متاح.</value></data>
+  <data name="Plans.Monthly" xml:space="preserve"><value>السعر الشهري (دولار)</value></data>
+  <data name="Plans.Annual" xml:space="preserve"><value>السعر السنوي (دولار)</value></data>
+  <data name="Plans.Reason" xml:space="preserve"><value>سبب التعديل</value></data>
+  <data name="Plans.Save" xml:space="preserve"><value>حفظ السعر</value></data>
+  <data name="Plans.Limits" xml:space="preserve"><value>الحدود الحالية (للعرض فقط)</value></data>
+  <data name="Plans.LimitStorage" xml:space="preserve"><value>مساحة التخزين</value></data>
+  <data name="Plans.LimitTeachers" xml:space="preserve"><value>المعلمون</value></data>
+  <data name="Plans.LimitStudents" xml:space="preserve"><value>الطلاب</value></data>
+  <data name="Plans.LimitClasses" xml:space="preserve"><value>الصفوف</value></data>
+  <data name="Plans.StudentNote" xml:space="preserve"><value>لا يوجد للطالب مفهوم باقة. يحصل كل طالب على 500 ميجابايت تخزين و50 رصيدًا شهريًا ثابتًا من الذكاء الاصطناعي.</value></data>
+  <data name="Extensions.Title" xml:space="preserve"><value>باقات التوسعة</value></data>
+  <data name="Extensions.Intro" xml:space="preserve"><value>أدر حزم التخزين المتكررة. لا يمكن تغيير السعة أو نطاق المستفيدين بعد الشراء.</value></data>
+  <data name="Extensions.CreateTitle" xml:space="preserve"><value>إنشاء حزمة تخزين</value></data>
+  <data name="Extensions.CreateNote" xml:space="preserve"><value>تبدأ الحزم الجديدة غير مفعّلة. أدخل السعة والأسعار من السياسة التجارية المعتمدة، ثم فعّلها بعد المراجعة.</value></data>
+  <data name="Extensions.Scope" xml:space="preserve"><value>متاحة لـ</value></data>
+  <data name="Extensions.ScopeSchool" xml:space="preserve"><value>المدارس</value></data>
+  <data name="Extensions.ScopeAny" xml:space="preserve"><value>الحسابات المؤهلة</value></data>
+  <data name="Extensions.CapacityGb" xml:space="preserve"><value>سعة التخزين (GB)</value></data>
+  <data name="Extensions.Create" xml:space="preserve"><value>إنشاء حزمة غير مفعّلة</value></data>
+  <data name="Extensions.Active" xml:space="preserve"><value>متاحة للشراء</value></data>
+  <data name="Extensions.PurchasedPackageNote" xml:space="preserve"><value>تم قفل السعة ونطاق المستفيدين لوجود مشتريات مرتبطة بهذه الحزمة. تسري تغييرات السعر على الطلبات الجديدة فقط، وتبقى الاستحقاقات الحالية كما هي.</value></data>
+  <data name="Extensions.LegacyCapacityNote" xml:space="preserve"><value>لا يمكن إعادة تفعيل حزم السعة القديمة. سيبقى سجل المشتريات السابقة محفوظًا.</value></data>
+  <data name="Extensions.InvalidPrice" xml:space="preserve"><value>أدخل أسعارًا صحيحة بوحدات السنت الكاملة.</value></data>
+  <data name="Extensions.ValidationError" xml:space="preserve"><value>تحقق من قيم الحزمة وأدخل سببًا من حرف واحد إلى 500 حرف.</value></data>
+  <data name="Extensions.Duplicate" xml:space="preserve"><value>توجد حزمة مفعّلة بالفعل بالسعة والفئة نفسيهما.</value></data>
+  <data name="Extensions.Quantity" xml:space="preserve"><value>الكمية لكل حزمة</value></data>
+  <data name="Extensions.MaxPerOwner" xml:space="preserve"><value>الحد الأقصى لكل مالك</value></data>
+  <data name="Ai.Title" xml:space="preserve"><value>تسعير الذكاء الاصطناعي</value></data>
+  <data name="Ai.ServicesHeading" xml:space="preserve"><value>خدمات الذكاء الاصطناعي المهيأة (تكلفة الرصيد)</value></data>
+  <data name="Ai.Available" xml:space="preserve"><value>متاحة للشراء</value></data>
+  <data name="Ai.Configured" xml:space="preserve"><value>مهيأة</value></data>
+  <data name="Ai.Inactive" xml:space="preserve"><value>غير مفعّلة</value></data>
+  <data name="Ai.Purchasable" xml:space="preserve"><value>متاحة للشراء</value></data>
+  <data name="Ai.PurchasingClosed" xml:space="preserve"><value>الشراء مغلق</value></data>
+  <data name="Ai.PurchasingClosedNote" xml:space="preserve"><value>شراء رصيد الذكاء الاصطناعي مغلق حاليًا. الخدمات والباقات أدناه أسعار مهيأة فقط، ولا يمكن شراء أي منها حتى يُعاد فتح الشراء.</value></data>
+  <data name="Ai.Cost" xml:space="preserve"><value>التكلفة بالرصيد</value></data>
+  <data name="Ai.Save" xml:space="preserve"><value>حفظ التكلفة</value></data>
+  <data name="Ai.UnbuiltHeading" xml:space="preserve"><value>خدمات غير مكتملة بعد</value></data>
+  <data name="Ai.NotAvailable" xml:space="preserve"><value>غير متاحة — الميزة لم تُبنَ بعد</value></data>
+  <data name="Ai.PackagesHeading" xml:space="preserve"><value>باقات رصيد الذكاء الاصطناعي</value></data>
+  <data name="Ai.Price" xml:space="preserve"><value>السعر (دولار)</value></data>
+  <data name="Ai.Credits" xml:space="preserve"><value>رصيد</value></data>
+  <data name="Orders.Title" xml:space="preserve"><value>الطلبات (أحدث 50)</value></data>
+  <data name="Orders.Owner" xml:space="preserve"><value>المالك</value></data>
+  <data name="Invoices.Title" xml:space="preserve"><value>الفواتير (أحدث 50)</value></data>
+  <data name="Refunds.Title" xml:space="preserve"><value>طلبات الاسترداد والتدقيق</value></data>
+  <data name="Refunds.PendingHeading" xml:space="preserve"><value>طلبات قيد المراجعة</value></data>
+  <data name="Refunds.None" xml:space="preserve"><value>لا توجد طلبات استرداد قيد المراجعة.</value></data>
+  <data name="Refunds.Reason" xml:space="preserve"><value>سبب الطلب</value></data>
+  <data name="Refunds.RequestedBy" xml:space="preserve"><value>قدّمه</value></data>
+  <data name="Refunds.RequestedAt" xml:space="preserve"><value>بتاريخ</value></data>
+  <data name="Refunds.Amount" xml:space="preserve"><value>مبلغ الاسترداد (دولار)</value></data>
+  <data name="Refunds.AdminReason" xml:space="preserve"><value>سبب القرار (مطلوب)</value></data>
+  <data name="Refunds.Approve" xml:space="preserve"><value>الموافقة واسترداد المبلغ</value></data>
+  <data name="Refunds.Deny" xml:space="preserve"><value>رفض الطلب</value></data>
+  <data name="Refunds.HistoryHeading" xml:space="preserve"><value>قرارات سابقة (أحدث 20)</value></data>
+  <data name="Refunds.StatusApproved" xml:space="preserve"><value>تمت الموافقة</value></data>
+  <data name="Refunds.StatusDenied" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Refunds.AuditHeading" xml:space="preserve"><value>سجل النشاط الإداري (أحدث 50)</value></data>
+  <data name="Common.Currency" xml:space="preserve"><value>USD</value></data>
+  <data name="Payments.CurrencyRate.Invalid" xml:space="preserve"><value>أدخل سعر تحويل موجبًا من USD إلى JOD بحد أقصى ست منازل عشرية وسببًا للتغيير.</value></data>
+</root>

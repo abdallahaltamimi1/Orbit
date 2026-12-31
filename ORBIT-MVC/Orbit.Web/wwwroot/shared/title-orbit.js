@@ -1,9 +1,6 @@
 /* Homepage uses its original implementation unchanged. Other pages batch decorative measurements. */
 if (
-  /\/hompage(?:\/|$)/.test(location.pathname) ||
-  location.pathname === "/" ||
-  location.pathname === "/home" ||
-  /\/index\.html$/.test(location.pathname)
+  location.pathname === "/"
 ) {
   (() => {
     "use strict";

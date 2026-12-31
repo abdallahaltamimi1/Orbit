@@ -15,9 +15,10 @@ public sealed partial class AcademicYearsController
     public async Task<IActionResult> Sections(Guid schoolId, Guid yearId, CancellationToken ct)
     {
         if (!await Allowed(schoolId, ct)) return Forbid();
-        var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
+        var years = await ReadYears(schoolId, ct);
+        var year = years.SingleOrDefault(row => row.Id == yearId);
         if (year is null) return NotFound();
-        return View(await ReadGradesPage(schoolId, year, ct));
+        return View(await ReadGradesPage(schoolId, year, ct) with { Years = years });
     }
 
     /// <summary>
@@ -283,7 +284,7 @@ public sealed partial class AcademicYearsController
             """).AnyAsync(ct))
             return NotFound();
 
-        // The plan's section limit counts only sections that will really be added to THIS grade.
+        // Count only sections that will really be added to this grade.
         var siblingNames = await db.Set<Section>().AsNoTracking()
             .Where(row => row.SchoolId == schoolId && row.AcademicYearId == yearId && row.GradeId == gradeId)
             .Select(row => row.NormalizedName).ToListAsync(ct);
@@ -291,7 +292,7 @@ public sealed partial class AcademicYearsController
             ? (siblingNames.Any(sibling => NormalizeSectionName(sibling) == NormalizeSectionName(custom)) ? 0 : 1)
             : selectedCodes.Count(code => !siblingNames.Any(sibling => NormalizeSectionName(sibling) == code));
         if (newCount > 0 && !await entitlements.CanAddSections(schoolId, yearId, newCount, ct))
-            return Conflict(Say("بلغت المدرسة حد الشعب في باقتها.", "The school has reached the section limit of its plan."));
+            return Conflict(Say("المدرسة أو السنة الدراسية غير متاحة لإضافة شعب.", "The school or academic year is unavailable for adding sections."));
 
         var created = 0;
         if (usesCustom && newCount == 1)
@@ -328,31 +329,31 @@ public sealed partial class AcademicYearsController
         if (!await LockAndAuthorize(schoolId, ct)) return Forbid();
         var year = (await ReadYears(schoolId, ct)).SingleOrDefault(row => row.Id == yearId);
         if (year is null) return NotFound();
-        if (year.Status == "Archived") return Conflict("السنة المؤرشفة للقراءة فقط.");
+        if (year.Status == "Archived") return Conflict(Orbit.Web.ServerText.Say("السنة المؤرشفة للقراءة فقط.", "Archived years are read-only."));
         if (!ModelState.IsValid || version is not { Length: 16 } || !version.All(Uri.IsHexDigit))
-            return BadRequest("أعد تحميل بيانات الشعبة.");
+            return BadRequest(Orbit.Web.ServerText.Say("أعد تحميل بيانات الشعبة.", "Reload the section details."));
         var section = await db.Database.SqlQuery<SectionState>($"""
             SELECT GradeId, Status, Version FROM dbo.Sections
             WHERE Id = {sectionId} AND SchoolId = {schoolId} AND AcademicYearId = {yearId}
             """).SingleOrDefaultAsync(ct);
         if (section is null) return NotFound();
         if (section.Status != "Active" || Convert.ToHexString(section.Version) != version)
-            return Conflict("الشعبة مؤرشفة أو تغيّرت. أعد تحميل الصفحة.");
+            return Conflict(Orbit.Web.ServerText.Say("الشعبة مؤرشفة أو تغيّرت. أعد تحميل الصفحة.", "The section is archived or has changed. Reload the page."));
 
         if (archive)
         {
-            if (!confirmed) return BadRequest("أكّد أرشفة الشعبة.");
+            if (!confirmed) return BadRequest(Orbit.Web.ServerText.Say("أكّد أرشفة الشعبة.", "Confirm archiving the section."));
             if (await HasClassDependencyTable("EnrollmentPlacements", ct) && await db.Database.SqlQuery<int>($"""
                 SELECT 1 AS [Value] FROM dbo.EnrollmentPlacements
                 WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId} AND SectionId = {sectionId}
                   AND (EffectiveTo IS NULL OR EffectiveTo > SYSUTCDATETIME())
                 """).AnyAsync(ct))
-                return Conflict("لا يمكن أرشفة شعبة لها تسجيلات قائمة أو مجدولة.");
+                return Conflict(Orbit.Web.ServerText.Say("لا يمكن أرشفة شعبة لها تسجيلات قائمة أو مجدولة.", "A section with current or scheduled enrollments cannot be archived."));
             if (await HasClassDependencyTable("TeachingAssignments", ct) && await db.Database.SqlQuery<int>($"""
                 SELECT 1 AS [Value] FROM dbo.TeachingAssignments
                 WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId} AND SectionId = {sectionId} AND Status = 'Active'
                 """).AnyAsync(ct))
-                return Conflict("لا يمكن أرشفة شعبة لها تكليفات تدريس نشطة.");
+                return Conflict(Orbit.Web.ServerText.Say("لا يمكن أرشفة شعبة لها تكليفات تدريس نشطة.", "A section with active teaching assignments cannot be archived."));
             await db.Database.ExecuteSqlInterpolatedAsync($"""
                 UPDATE dbo.Sections SET Status = 'Archived', UpdatedAt = SYSUTCDATETIME()
                 WHERE Id = {sectionId} AND SchoolId = {schoolId} AND AcademicYearId = {yearId} AND Version = {section.Version}
@@ -363,13 +364,13 @@ public sealed partial class AcademicYearsController
             var display = name?.Trim() ?? "";
             var normalized = NormalizeSectionName(display);
             if (display.Length is < 1 or > 40 || normalized.Length is < 1 or > 40)
-                return BadRequest("أدخل اسم شعبة من حرف واحد إلى ٤٠ حرفًا.");
+                return BadRequest(Orbit.Web.ServerText.Say("أدخل اسم شعبة من حرف واحد إلى ٤٠ حرفًا.", "Enter a section name of 1 to 40 characters."));
             var siblings = await db.Database.SqlQuery<string>($"""
                 SELECT NormalizedName AS [Value] FROM dbo.Sections
                 WHERE SchoolId = {schoolId} AND AcademicYearId = {yearId} AND GradeId = {section.GradeId} AND Id <> {sectionId}
                 """).ToListAsync(ct);
             if (siblings.Any(sibling => NormalizeSectionName(sibling) == normalized))
-                return Conflict("اسم الشعبة مستخدم في هذا الصف والسنة.");
+                return Conflict(Orbit.Web.ServerText.Say("اسم الشعبة مستخدم في هذا الصف والسنة.", "This section name is already used in this grade and year."));
             try
             {
                 await db.Database.ExecuteSqlInterpolatedAsync($"""
@@ -379,7 +380,7 @@ public sealed partial class AcademicYearsController
             }
             catch (Microsoft.Data.SqlClient.SqlException error) when (error.Number is 2601 or 2627)
             {
-                return Conflict("اسم الشعبة مستخدم في هذا الصف والسنة.");
+                return Conflict(Orbit.Web.ServerText.Say("اسم الشعبة مستخدم في هذا الصف والسنة.", "This section name is already used in this grade and year."));
             }
         }
         await transaction.CommitAsync(ct);
@@ -396,7 +397,7 @@ public sealed partial class AcademicYearsController
 
     private sealed record SectionState(Guid GradeId, string Status, byte[] Version);
 
-    private static readonly string[] ArabicSections =
+    internal static readonly string[] ArabicSections =
         ["أ","ب","ج","د","ه","و","ز","ح","ط","ي","ك","ل","م","ن","س","ع","ف","ص","ق","ر","ش","ت","ث","خ","ذ","ض"];
 
 

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Data.Sqlite;
 using Orbit.Ai.Abstractions;
 using Orbit.Ai.Ingestion;
 using Orbit.Ai.Knowledge;
@@ -9,6 +10,48 @@ namespace Orbit.Ai.Tests;
 public class StoreAndPermissionTests
 {
     private static RetrievalFilter F(AiPrincipal p) => new(p);
+
+    [Fact] public async Task Region_metadata_round_trips_and_legacy_chunks_remain_nullable()
+    {
+        using var store = new SqliteKnowledgeStore(":memory:");
+        var source = T.Source("region-test");
+        await store.AddVersionAsync(source, new SourceVersion { ContentHash = "fixture", PageCount = 1 },
+        [
+            new Chunk { Ordinal = 0, PageStart = 1, PageEnd = 1, Text = "A supported scientific paragraph with a mapped source region.",
+                RegionMetadata = "[{\"Page\":1,\"Number\":0}]" },
+            new Chunk { Ordinal = 1, PageStart = 1, PageEnd = 1, Text = "A legacy scientific paragraph without any mapped source region." }
+        ]);
+        var rows = await store.GetReadableChunksAsync(F(T.Student), false);
+        Assert.Equal("[{\"Page\":1,\"Number\":0}]", rows[0].Chunk.RegionMetadata);
+        Assert.Null(rows[1].Chunk.RegionMetadata);
+    }
+
+    [Fact] public void Existing_sqlite_chunk_table_gets_nullable_region_column()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"orbit-phase1-{Guid.NewGuid():N}.db");
+        try
+        {
+            using (var connection = new SqliteConnection($"Data Source={path}"))
+            {
+                connection.Open();
+                using var command = connection.CreateCommand();
+                command.CommandText = "CREATE TABLE chunks(id TEXT PRIMARY KEY, source_id TEXT, version INTEGER, ordinal INTEGER, page_start INTEGER, page_end INTEGER, heading TEXT, text TEXT, embedding BLOB)";
+                command.ExecuteNonQuery();
+            }
+            using (var store = new SqliteKnowledgeStore(path)) { }
+            using (var reopened = new SqliteConnection($"Data Source={path}"))
+            {
+                reopened.Open();
+                using var inspect = reopened.CreateCommand();
+                inspect.CommandText = "PRAGMA table_info(chunks)";
+                using var reader = inspect.ExecuteReader();
+                var found = false;
+                while (reader.Read()) found |= reader.GetString(1) == "region_metadata" && reader.GetInt32(3) == 0;
+                Assert.True(found);
+            }
+        }
+        finally { SqliteConnection.ClearAllPools(); File.Delete(path); }
+    }
 
     [Fact] public async Task Curriculum_is_readable_by_every_authenticated_role_but_not_anonymous()
     {

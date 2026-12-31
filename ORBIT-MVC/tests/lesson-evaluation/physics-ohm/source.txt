@@ -1,0 +1,32 @@
+Electric current
+Electric current is the rate at which electric charge flows through a conductor. Current is measured in amperes (A) with an ammeter. An ammeter is connected in series with the component, so the same current passes through both.
+
+Potential difference
+Potential difference is the energy transferred for each unit of charge that passes between two points. Potential difference is measured in volts (V) with a voltmeter. A voltmeter is connected in parallel with the component.
+
+Resistance
+Resistance is a measure of how much a component opposes the flow of electric current. Resistance is measured in ohms (Ω). A component with a larger resistance lets a smaller current pass when the potential difference is the same.
+
+Ohm's law
+Ohm's law states that the current through a metal conductor is directly proportional to the potential difference across it, as long as its temperature stays constant. Ohm's law is written as V = I R, where V is the potential difference in volts, I is the current in amperes and R is the resistance in ohms. When the potential difference is doubled at constant temperature, the current is doubled too.
+
+Graphs of current and potential difference
+The graph of current against potential difference for an ohmic conductor is a straight line through the origin. A conductor that obeys Ohm's law is called an ohmic conductor. The filament of a lamp gets hot, so its resistance increases and its graph is a curve.
+
+Worked example
+A resistor carries a current of 2 A when the potential difference across it is 12 V. We use the relation R = V / I. The resistance is 12 V ÷ 2 A = 6 Ω.
+
+Investigation
+To investigate a resistor, connect a battery, a switch, an ammeter in series and a voltmeter in parallel with the resistor. Change the potential difference by changing the number of cells. Record the current for each potential difference. Open the switch between readings so that the resistor does not get hot. Use only low voltage cells and never use the mains supply.
+
+A common mistake
+Some students think that current is used up in a resistor. The current is the same before and after the resistor in a series circuit.
+
+Everyday uses
+The volume control of a radio is a variable resistor. When its resistance is increased, the current in the circuit decreases. A thin wire has a larger resistance than a thick wire of the same length and material.
+
+Series circuits
+In a series circuit there is only one path for the current. The total resistance of resistors in series is the sum of their resistances. If one lamp in a series circuit breaks, the other lamps go out.
+
+Magnets
+A magnet has a north pole and a south pole. Two north poles repel each other. A north pole and a south pole attract each other. Iron and steel are magnetic materials.
